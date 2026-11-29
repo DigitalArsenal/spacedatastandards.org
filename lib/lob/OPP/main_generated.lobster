@@ -59,6 +59,34 @@ enum oppSurfaceKind:
     oppSurfaceKind_SHIELD = 12
     oppSurfaceKind_DOCKING_INTERFACE = 13
     oppSurfaceKind_OTHER = 14
+    /// A wire or rod antenna.
+    oppSurfaceKind_ANTENNA_WHIP = 15
+    /// The antenna of an imaging or tracking radar.
+    oppSurfaceKind_RADAR_ANTENNA = 16
+    /// A body carried in order to be released, such as a kinetic rod.
+    oppSurfaceKind_KINETIC_PROJECTILE = 17
+    /// An aperture that sends out a beam of directed energy.
+    oppSurfaceKind_BEAM_EMITTER = 18
+
+/// The face of the object a surface is mounted on, named by where that face
+/// points in the object's nominal attitude: flying along its velocity with its
+/// top away from the central body. In that attitude the body axes are +X
+/// toward RAM, +Y toward ORBIT_NORMAL and +Z toward ZENITH. Append new values
+/// only; never reorder or reuse existing values.
+enum oppMountFace:
+    oppMountFace_UNSPECIFIED = 0
+    /// Along the velocity.
+    oppMountFace_RAM = 1
+    /// Against the velocity.
+    oppMountFace_WAKE = 2
+    /// Away from the central body.
+    oppMountFace_ZENITH = 3
+    /// Toward the central body.
+    oppMountFace_NADIR = 4
+    /// Along the orbit's angular momentum.
+    oppMountFace_ORBIT_NORMAL = 5
+    /// Against the orbit's angular momentum.
+    oppMountFace_ANTI_NORMAL = 6
 
 /// Coarse material classification for surfaces whose exact material name is
 /// unknown or unhelpful. MATERIAL always carries the source's verbatim name;
@@ -569,13 +597,22 @@ class OPPSurface : flatbuffers.handle
         return flatbuffers.field_int32(buf_, pos_, 32, -1)
     def NOTES() -> string:
         return flatbuffers.field_string(buf_, pos_, 34)
+    /// The face this surface is mounted on. UNSPECIFIED when not stated.
+    def MOUNT_FACE() -> oppMountFace:
+        return oppMountFace(flatbuffers.field_int8(buf_, pos_, 36, 0))
+    /// Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+    /// the body axes oppMountFace defines, DIAMETER for a round surface, and
+    /// SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+    def DIMENSIONS() -> OPPDimensions?:
+        let o = flatbuffers.field_table(buf_, pos_, 38)
+        return if o: OPPDimensions { buf_, o } else: nil
 
 def GetRootAsOPPSurface(buf:string): return OPPSurface { buf, flatbuffers.indirect(buf, 0) }
 
 struct OPPSurfaceBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(16)
+        b_.StartObject(18)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -624,6 +661,12 @@ struct OPPSurfaceBuilder:
         return this
     def add_NOTES(NOTES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(15, NOTES)
+        return this
+    def add_MOUNT_FACE(MOUNT_FACE:oppMountFace):
+        b_.PrependInt8Slot(16, MOUNT_FACE, 0)
+        return this
+    def add_DIMENSIONS(DIMENSIONS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, DIMENSIONS)
         return this
     def end():
         return b_.EndObject()

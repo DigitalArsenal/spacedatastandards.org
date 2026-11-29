@@ -20,6 +20,14 @@ class oppSurfaceKind
     const SHIELD = 12;
     const DOCKING_INTERFACE = 13;
     const OTHER = 14;
+    /// A wire or rod antenna.
+    const ANTENNA_WHIP = 15;
+    /// The antenna of an imaging or tracking radar.
+    const RADAR_ANTENNA = 16;
+    /// A body carried in order to be released, such as a kinetic rod.
+    const KINETIC_PROJECTILE = 17;
+    /// An aperture that sends out a beam of directed energy.
+    const BEAM_EMITTER = 18;
 
     private static $names = array(
         oppSurfaceKind::UNSPECIFIED=>"UNSPECIFIED",
@@ -37,6 +45,10 @@ class oppSurfaceKind
         oppSurfaceKind::SHIELD=>"SHIELD",
         oppSurfaceKind::DOCKING_INTERFACE=>"DOCKING_INTERFACE",
         oppSurfaceKind::OTHER=>"OTHER",
+        oppSurfaceKind::ANTENNA_WHIP=>"ANTENNA_WHIP",
+        oppSurfaceKind::RADAR_ANTENNA=>"RADAR_ANTENNA",
+        oppSurfaceKind::KINETIC_PROJECTILE=>"KINETIC_PROJECTILE",
+        oppSurfaceKind::BEAM_EMITTER=>"BEAM_EMITTER",
     );
 
     public static function Name($e)

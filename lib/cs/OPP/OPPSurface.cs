@@ -91,6 +91,12 @@ public struct OPPSurface : IFlatbufferObject
   public ArraySegment<byte>? GetNOTESBytes() { return __p.__vector_as_arraysegment(34); }
 #endif
   public byte[] GetNOTESArray() { return __p.__vector_as_array<byte>(34); }
+  /// The face this surface is mounted on. UNSPECIFIED when not stated.
+  public oppMountFace MOUNT_FACE { get { int o = __p.__offset(36); return o != 0 ? (oppMountFace)__p.bb.GetSbyte(o + __p.bb_pos) : oppMountFace.UNSPECIFIED; } }
+  /// Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+  /// the body axes oppMountFace defines, DIAMETER for a round surface, and
+  /// SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+  public OPPDimensions? DIMENSIONS { get { int o = __p.__offset(38); return o != 0 ? (OPPDimensions?)(new OPPDimensions()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<OPPSurface> CreateOPPSurface(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -108,8 +114,11 @@ public struct OPPSurface : IFlatbufferObject
       StringOffset PANEL_IDOffset = default(StringOffset),
       StringOffset GLTF_MATERIAL_NAMEOffset = default(StringOffset),
       int GLTF_MATERIAL_INDEX = -1,
-      StringOffset NOTESOffset = default(StringOffset)) {
-    builder.StartTable(16);
+      StringOffset NOTESOffset = default(StringOffset),
+      oppMountFace MOUNT_FACE = oppMountFace.UNSPECIFIED,
+      Offset<OPPDimensions> DIMENSIONSOffset = default(Offset<OPPDimensions>)) {
+    builder.StartTable(18);
+    OPPSurface.AddDIMENSIONS(builder, DIMENSIONSOffset);
     OPPSurface.AddNOTES(builder, NOTESOffset);
     OPPSurface.AddGLTF_MATERIAL_INDEX(builder, GLTF_MATERIAL_INDEX);
     OPPSurface.AddGLTF_MATERIAL_NAME(builder, GLTF_MATERIAL_NAMEOffset);
@@ -124,12 +133,13 @@ public struct OPPSurface : IFlatbufferObject
     OPPSurface.AddCOUNT(builder, COUNT);
     OPPSurface.AddMATERIAL(builder, MATERIALOffset);
     OPPSurface.AddID(builder, IDOffset);
+    OPPSurface.AddMOUNT_FACE(builder, MOUNT_FACE);
     OPPSurface.AddMATERIAL_CLASS(builder, MATERIAL_CLASS);
     OPPSurface.AddKIND(builder, KIND);
     return OPPSurface.EndOPPSurface(builder);
   }
 
-  public static void StartOPPSurface(FlatBufferBuilder builder) { builder.StartTable(16); }
+  public static void StartOPPSurface(FlatBufferBuilder builder) { builder.StartTable(18); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddKIND(FlatBufferBuilder builder, oppSurfaceKind KIND) { builder.AddSbyte(1, (sbyte)KIND, 0); }
   public static void AddMATERIAL(FlatBufferBuilder builder, StringOffset MATERIALOffset) { builder.AddOffset(2, MATERIALOffset.Value, 0); }
@@ -146,6 +156,8 @@ public struct OPPSurface : IFlatbufferObject
   public static void AddGLTF_MATERIAL_NAME(FlatBufferBuilder builder, StringOffset GLTF_MATERIAL_NAMEOffset) { builder.AddOffset(13, GLTF_MATERIAL_NAMEOffset.Value, 0); }
   public static void AddGLTF_MATERIAL_INDEX(FlatBufferBuilder builder, int GLTF_MATERIAL_INDEX) { builder.AddInt(14, GLTF_MATERIAL_INDEX, -1); }
   public static void AddNOTES(FlatBufferBuilder builder, StringOffset NOTESOffset) { builder.AddOffset(15, NOTESOffset.Value, 0); }
+  public static void AddMOUNT_FACE(FlatBufferBuilder builder, oppMountFace MOUNT_FACE) { builder.AddSbyte(16, (sbyte)MOUNT_FACE, 0); }
+  public static void AddDIMENSIONS(FlatBufferBuilder builder, Offset<OPPDimensions> DIMENSIONSOffset) { builder.AddOffset(17, DIMENSIONSOffset.Value, 0); }
   public static Offset<OPPSurface> EndOPPSurface(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -173,6 +185,8 @@ public struct OPPSurface : IFlatbufferObject
     _o.GLTF_MATERIAL_NAME = this.GLTF_MATERIAL_NAME;
     _o.GLTF_MATERIAL_INDEX = this.GLTF_MATERIAL_INDEX;
     _o.NOTES = this.NOTES;
+    _o.MOUNT_FACE = this.MOUNT_FACE;
+    _o.DIMENSIONS = this.DIMENSIONS.HasValue ? this.DIMENSIONS.Value.UnPack() : null;
   }
   public static Offset<OPPSurface> Pack(FlatBufferBuilder builder, OPPSurfaceT _o) {
     if (_o == null) return default(Offset<OPPSurface>);
@@ -188,6 +202,7 @@ public struct OPPSurface : IFlatbufferObject
     var _PANEL_ID = _o.PANEL_ID == null ? default(StringOffset) : builder.CreateString(_o.PANEL_ID);
     var _GLTF_MATERIAL_NAME = _o.GLTF_MATERIAL_NAME == null ? default(StringOffset) : builder.CreateString(_o.GLTF_MATERIAL_NAME);
     var _NOTES = _o.NOTES == null ? default(StringOffset) : builder.CreateString(_o.NOTES);
+    var _DIMENSIONS = _o.DIMENSIONS == null ? default(Offset<OPPDimensions>) : OPPDimensions.Pack(builder, _o.DIMENSIONS);
     return CreateOPPSurface(
       builder,
       _ID,
@@ -205,7 +220,9 @@ public struct OPPSurface : IFlatbufferObject
       _PANEL_ID,
       _GLTF_MATERIAL_NAME,
       _o.GLTF_MATERIAL_INDEX,
-      _NOTES);
+      _NOTES,
+      _o.MOUNT_FACE,
+      _DIMENSIONS);
   }
 }
 
@@ -227,6 +244,8 @@ public class OPPSurfaceT
   public string GLTF_MATERIAL_NAME { get; set; }
   public int GLTF_MATERIAL_INDEX { get; set; }
   public string NOTES { get; set; }
+  public oppMountFace MOUNT_FACE { get; set; }
+  public OPPDimensionsT DIMENSIONS { get; set; }
 
   public OPPSurfaceT() {
     this.ID = null;
@@ -245,6 +264,8 @@ public class OPPSurfaceT
     this.GLTF_MATERIAL_NAME = null;
     this.GLTF_MATERIAL_INDEX = -1;
     this.NOTES = null;
+    this.MOUNT_FACE = oppMountFace.UNSPECIFIED;
+    this.DIMENSIONS = null;
   }
 }
 
@@ -270,6 +291,8 @@ static public class OPPSurfaceVerify
       && verifier.VerifyString(tablePos, 30 /*GLTF_MATERIAL_NAME*/, false)
       && verifier.VerifyField(tablePos, 32 /*GLTF_MATERIAL_INDEX*/, 4 /*int*/, 4, false)
       && verifier.VerifyString(tablePos, 34 /*NOTES*/, false)
+      && verifier.VerifyField(tablePos, 36 /*MOUNT_FACE*/, 1 /*oppMountFace*/, 1, false)
+      && verifier.VerifyTable(tablePos, 38 /*DIMENSIONS*/, OPPDimensionsVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

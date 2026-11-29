@@ -114,6 +114,17 @@ public final class OPPSurface extends com.google.flatbuffers.Table {
   public String NOTES() { int o = __offset(34); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer NOTESAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
   public ByteBuffer NOTESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
+  /**
+   * The face this surface is mounted on. UNSPECIFIED when not stated.
+   */
+  public byte MOUNT_FACE() { int o = __offset(36); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+   * the body axes oppMountFace defines, DIAMETER for a round surface, and
+   * SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+   */
+  public OPPDimensions DIMENSIONS() { return DIMENSIONS(new OPPDimensions()); }
+  public OPPDimensions DIMENSIONS(OPPDimensions obj) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createOPPSurface(FlatBufferBuilder builder,
       int IDOffset,
@@ -131,8 +142,11 @@ public final class OPPSurface extends com.google.flatbuffers.Table {
       int PANEL_IDOffset,
       int GLTF_MATERIAL_NAMEOffset,
       int GLTF_MATERIAL_INDEX,
-      int NOTESOffset) {
-    builder.startTable(16);
+      int NOTESOffset,
+      byte MOUNT_FACE,
+      int DIMENSIONSOffset) {
+    builder.startTable(18);
+    OPPSurface.addDimensions(builder, DIMENSIONSOffset);
     OPPSurface.addNotes(builder, NOTESOffset);
     OPPSurface.addGltfMaterialIndex(builder, GLTF_MATERIAL_INDEX);
     OPPSurface.addGltfMaterialName(builder, GLTF_MATERIAL_NAMEOffset);
@@ -147,12 +161,13 @@ public final class OPPSurface extends com.google.flatbuffers.Table {
     OPPSurface.addCount(builder, COUNT);
     OPPSurface.addMaterial(builder, MATERIALOffset);
     OPPSurface.addId(builder, IDOffset);
+    OPPSurface.addMountFace(builder, MOUNT_FACE);
     OPPSurface.addMaterialClass(builder, MATERIAL_CLASS);
     OPPSurface.addKind(builder, KIND);
     return OPPSurface.endOPPSurface(builder);
   }
 
-  public static void startOPPSurface(FlatBufferBuilder builder) { builder.startTable(16); }
+  public static void startOPPSurface(FlatBufferBuilder builder) { builder.startTable(18); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, byte KIND) { builder.addByte(1, KIND, 0); }
   public static void addMaterial(FlatBufferBuilder builder, int MATERIALOffset) { builder.addOffset(2, MATERIALOffset, 0); }
@@ -169,6 +184,8 @@ public final class OPPSurface extends com.google.flatbuffers.Table {
   public static void addGltfMaterialName(FlatBufferBuilder builder, int GLTF_MATERIAL_NAMEOffset) { builder.addOffset(13, GLTF_MATERIAL_NAMEOffset, 0); }
   public static void addGltfMaterialIndex(FlatBufferBuilder builder, int GLTF_MATERIAL_INDEX) { builder.addInt(14, GLTF_MATERIAL_INDEX, -1); }
   public static void addNotes(FlatBufferBuilder builder, int NOTESOffset) { builder.addOffset(15, NOTESOffset, 0); }
+  public static void addMountFace(FlatBufferBuilder builder, byte MOUNT_FACE) { builder.addByte(16, MOUNT_FACE, 0); }
+  public static void addDimensions(FlatBufferBuilder builder, int DIMENSIONSOffset) { builder.addOffset(17, DIMENSIONSOffset, 0); }
   public static int endOPPSurface(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

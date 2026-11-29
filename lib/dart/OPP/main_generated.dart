@@ -119,7 +119,11 @@ enum oppSurfaceKind {
   NOZZLE(11),
   SHIELD(12),
   DOCKING_INTERFACE(13),
-  OTHER(14);
+  OTHER(14),
+  ANTENNA_WHIP(15),
+  RADAR_ANTENNA(16),
+  KINETIC_PROJECTILE(17),
+  BEAM_EMITTER(18);
 
   final int value;
   const oppSurfaceKind(this.value);
@@ -141,6 +145,10 @@ enum oppSurfaceKind {
       case 12: return oppSurfaceKind.SHIELD;
       case 13: return oppSurfaceKind.DOCKING_INTERFACE;
       case 14: return oppSurfaceKind.OTHER;
+      case 15: return oppSurfaceKind.ANTENNA_WHIP;
+      case 16: return oppSurfaceKind.RADAR_ANTENNA;
+      case 17: return oppSurfaceKind.KINETIC_PROJECTILE;
+      case 18: return oppSurfaceKind.BEAM_EMITTER;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -149,7 +157,7 @@ enum oppSurfaceKind {
       value == null ? null : oppSurfaceKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 14;
+  static const int maxValue = 18;
   static const fb.Reader<oppSurfaceKind> reader = _oppSurfaceKindReader();
 }
 
@@ -162,6 +170,55 @@ class _oppSurfaceKindReader extends fb.Reader<oppSurfaceKind> {
   @override
   oppSurfaceKind read(fb.BufferContext bc, int offset) =>
       oppSurfaceKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  The face of the object a surface is mounted on, named by where that face
+///  points in the object's nominal attitude: flying along its velocity with its
+///  top away from the central body. In that attitude the body axes are +X
+///  toward RAM, +Y toward ORBIT_NORMAL and +Z toward ZENITH. Append new values
+///  only; never reorder or reuse existing values.
+enum oppMountFace {
+  UNSPECIFIED(0),
+  RAM(1),
+  WAKE(2),
+  ZENITH(3),
+  NADIR(4),
+  ORBIT_NORMAL(5),
+  ANTI_NORMAL(6);
+
+  final int value;
+  const oppMountFace(this.value);
+
+  factory oppMountFace.fromValue(int value) {
+    switch (value) {
+      case 0: return oppMountFace.UNSPECIFIED;
+      case 1: return oppMountFace.RAM;
+      case 2: return oppMountFace.WAKE;
+      case 3: return oppMountFace.ZENITH;
+      case 4: return oppMountFace.NADIR;
+      case 5: return oppMountFace.ORBIT_NORMAL;
+      case 6: return oppMountFace.ANTI_NORMAL;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static oppMountFace? _createOrNull(int? value) =>
+      value == null ? null : oppMountFace.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<oppMountFace> reader = _oppMountFaceReader();
+}
+
+class _oppMountFaceReader extends fb.Reader<oppMountFace> {
+  const _oppMountFaceReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  oppMountFace read(fb.BufferContext bc, int offset) =>
+      oppMountFace.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  Coarse material classification for surfaces whose exact material name is
@@ -1245,10 +1302,17 @@ class OPPSurface {
   int get GLTF_MATERIAL_INDEX => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 32, -1);
   int get gltfMaterialIndex => GLTF_MATERIAL_INDEX;
   String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 34);
+  ///  The face this surface is mounted on. UNSPECIFIED when not stated.
+  oppMountFace get MOUNT_FACE => oppMountFace.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 36, 0));
+  oppMountFace get mountFace => MOUNT_FACE;
+  ///  Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+  ///  the body axes oppMountFace defines, DIAMETER for a round surface, and
+  ///  SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+  OPPDimensions? get DIMENSIONS => OPPDimensions.reader.vTableGetNullable(_bc, _bcOffset, 38);
 
   @override
   String toString() {
-    return 'OPPSurface{ID: ${ID}, KIND: ${KIND}, MATERIAL: ${MATERIAL}, materialClass: ${materialClass}, COUNT: ${COUNT}, PROVENANCE: ${PROVENANCE}, AREA: ${AREA}, MASS: ${MASS}, specularReflectivity: ${specularReflectivity}, diffuseReflectivity: ${diffuseReflectivity}, ABSORPTIVITY: ${ABSORPTIVITY}, EMISSIVITY: ${EMISSIVITY}, panelId: ${panelId}, gltfMaterialName: ${gltfMaterialName}, gltfMaterialIndex: ${gltfMaterialIndex}, NOTES: ${NOTES}}';
+    return 'OPPSurface{ID: ${ID}, KIND: ${KIND}, MATERIAL: ${MATERIAL}, materialClass: ${materialClass}, COUNT: ${COUNT}, PROVENANCE: ${PROVENANCE}, AREA: ${AREA}, MASS: ${MASS}, specularReflectivity: ${specularReflectivity}, diffuseReflectivity: ${diffuseReflectivity}, ABSORPTIVITY: ${ABSORPTIVITY}, EMISSIVITY: ${EMISSIVITY}, panelId: ${panelId}, gltfMaterialName: ${gltfMaterialName}, gltfMaterialIndex: ${gltfMaterialIndex}, NOTES: ${NOTES}, mountFace: ${mountFace}, DIMENSIONS: ${DIMENSIONS}}';
   }
 }
 
@@ -1266,7 +1330,7 @@ class OPPSurfaceBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(16);
+    fbBuilder.startTable(18);
   }
 
   int addIdOffset(int? offset) {
@@ -1333,6 +1397,14 @@ class OPPSurfaceBuilder {
     fbBuilder.addOffset(15, offset);
     return fbBuilder.offset;
   }
+  int addMountFace(oppMountFace? MOUNT_FACE) {
+    fbBuilder.addInt8(16, MOUNT_FACE?.value);
+    return fbBuilder.offset;
+  }
+  int addDimensionsOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1356,6 +1428,8 @@ class OPPSurfaceObjectBuilder extends fb.ObjectBuilder {
   final String? _GLTF_MATERIAL_NAME;
   final int? _GLTF_MATERIAL_INDEX;
   final String? _NOTES;
+  final oppMountFace? _MOUNT_FACE;
+  final OPPDimensionsObjectBuilder? _DIMENSIONS;
 
   OPPSurfaceObjectBuilder({
     String? ID,
@@ -1380,6 +1454,9 @@ class OPPSurfaceObjectBuilder extends fb.ObjectBuilder {
     int? GLTF_MATERIAL_INDEX,
     int? gltfMaterialIndex,
     String? NOTES,
+    oppMountFace? MOUNT_FACE,
+    oppMountFace? mountFace,
+    OPPDimensionsObjectBuilder? DIMENSIONS,
   })
       : _ID = ID,
         _KIND = KIND,
@@ -1396,7 +1473,9 @@ class OPPSurfaceObjectBuilder extends fb.ObjectBuilder {
         _PANEL_ID = panelId ?? PANEL_ID,
         _GLTF_MATERIAL_NAME = gltfMaterialName ?? GLTF_MATERIAL_NAME,
         _GLTF_MATERIAL_INDEX = gltfMaterialIndex ?? GLTF_MATERIAL_INDEX,
-        _NOTES = NOTES;
+        _NOTES = NOTES,
+        _MOUNT_FACE = mountFace ?? MOUNT_FACE,
+        _DIMENSIONS = DIMENSIONS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1418,7 +1497,8 @@ class OPPSurfaceObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_GLTF_MATERIAL_NAME!);
     final int? NOTESOffset = _NOTES == null ? null
         : fbBuilder.writeString(_NOTES!);
-    fbBuilder.startTable(16);
+    final int? DIMENSIONSOffset = _DIMENSIONS?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(18);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addInt8(1, _KIND?.value);
     fbBuilder.addOffset(2, MATERIALOffset);
@@ -1435,6 +1515,8 @@ class OPPSurfaceObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(13, GLTF_MATERIAL_NAMEOffset);
     fbBuilder.addInt32(14, _GLTF_MATERIAL_INDEX);
     fbBuilder.addOffset(15, NOTESOffset);
+    fbBuilder.addInt8(16, _MOUNT_FACE?.value);
+    fbBuilder.addOffset(17, DIMENSIONSOffset);
     return fbBuilder.endTable();
   }
 

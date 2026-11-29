@@ -264,11 +264,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for oppRcsAspect {}
 pub const ENUM_MIN_OPP_SURFACE_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_OPP_SURFACE_KIND: i8 = 14;
+pub const ENUM_MAX_OPP_SURFACE_KIND: i8 = 18;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_OPP_SURFACE_KIND: [oppSurfaceKind; 15] = [
+pub const ENUM_VALUES_OPP_SURFACE_KIND: [oppSurfaceKind; 19] = [
     oppSurfaceKind::UNSPECIFIED,
     oppSurfaceKind::BUS_BODY,
     oppSurfaceKind::SOLAR_ARRAY,
@@ -284,6 +284,10 @@ pub const ENUM_VALUES_OPP_SURFACE_KIND: [oppSurfaceKind; 15] = [
     oppSurfaceKind::SHIELD,
     oppSurfaceKind::DOCKING_INTERFACE,
     oppSurfaceKind::OTHER,
+    oppSurfaceKind::ANTENNA_WHIP,
+    oppSurfaceKind::RADAR_ANTENNA,
+    oppSurfaceKind::KINETIC_PROJECTILE,
+    oppSurfaceKind::BEAM_EMITTER,
 ];
 
 /// Functional role of one exterior surface. Append new values only; never
@@ -309,9 +313,17 @@ impl oppSurfaceKind {
     pub const SHIELD: Self = Self(12);
     pub const DOCKING_INTERFACE: Self = Self(13);
     pub const OTHER: Self = Self(14);
+    /// A wire or rod antenna.
+    pub const ANTENNA_WHIP: Self = Self(15);
+    /// The antenna of an imaging or tracking radar.
+    pub const RADAR_ANTENNA: Self = Self(16);
+    /// A body carried in order to be released, such as a kinetic rod.
+    pub const KINETIC_PROJECTILE: Self = Self(17);
+    /// An aperture that sends out a beam of directed energy.
+    pub const BEAM_EMITTER: Self = Self(18);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 14;
+    pub const ENUM_MAX: i8 = 18;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::BUS_BODY,
@@ -328,6 +340,10 @@ impl oppSurfaceKind {
         Self::SHIELD,
         Self::DOCKING_INTERFACE,
         Self::OTHER,
+        Self::ANTENNA_WHIP,
+        Self::RADAR_ANTENNA,
+        Self::KINETIC_PROJECTILE,
+        Self::BEAM_EMITTER,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -348,6 +364,10 @@ impl oppSurfaceKind {
             Self::SHIELD => Some("SHIELD"),
             Self::DOCKING_INTERFACE => Some("DOCKING_INTERFACE"),
             Self::OTHER => Some("OTHER"),
+            Self::ANTENNA_WHIP => Some("ANTENNA_WHIP"),
+            Self::RADAR_ANTENNA => Some("RADAR_ANTENNA"),
+            Self::KINETIC_PROJECTILE => Some("KINETIC_PROJECTILE"),
+            Self::BEAM_EMITTER => Some("BEAM_EMITTER"),
             _ => None,
         }
     }
@@ -408,6 +428,132 @@ impl<'a> ::flatbuffers::Verifiable for oppSurfaceKind {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for oppSurfaceKind {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OPP_MOUNT_FACE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OPP_MOUNT_FACE: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OPP_MOUNT_FACE: [oppMountFace; 7] = [
+    oppMountFace::UNSPECIFIED,
+    oppMountFace::RAM,
+    oppMountFace::WAKE,
+    oppMountFace::ZENITH,
+    oppMountFace::NADIR,
+    oppMountFace::ORBIT_NORMAL,
+    oppMountFace::ANTI_NORMAL,
+];
+
+/// The face of the object a surface is mounted on, named by where that face
+/// points in the object's nominal attitude: flying along its velocity with its
+/// top away from the central body. In that attitude the body axes are +X
+/// toward RAM, +Y toward ORBIT_NORMAL and +Z toward ZENITH. Append new values
+/// only; never reorder or reuse existing values.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct oppMountFace(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl oppMountFace {
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Along the velocity.
+    pub const RAM: Self = Self(1);
+    /// Against the velocity.
+    pub const WAKE: Self = Self(2);
+    /// Away from the central body.
+    pub const ZENITH: Self = Self(3);
+    /// Toward the central body.
+    pub const NADIR: Self = Self(4);
+    /// Along the orbit's angular momentum.
+    pub const ORBIT_NORMAL: Self = Self(5);
+    /// Against the orbit's angular momentum.
+    pub const ANTI_NORMAL: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::RAM,
+        Self::WAKE,
+        Self::ZENITH,
+        Self::NADIR,
+        Self::ORBIT_NORMAL,
+        Self::ANTI_NORMAL,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::RAM => Some("RAM"),
+            Self::WAKE => Some("WAKE"),
+            Self::ZENITH => Some("ZENITH"),
+            Self::NADIR => Some("NADIR"),
+            Self::ORBIT_NORMAL => Some("ORBIT_NORMAL"),
+            Self::ANTI_NORMAL => Some("ANTI_NORMAL"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for oppMountFace {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for oppMountFace {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for oppMountFace {
+    type Output = oppMountFace;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for oppMountFace {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for oppMountFace {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for oppMountFace {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_OPP_MATERIAL_CLASS: i8 = 0;
@@ -2647,6 +2793,8 @@ impl<'a> OPPSurface<'a> {
     pub const VT_GLTF_MATERIAL_NAME: ::flatbuffers::VOffsetT = 30;
     pub const VT_GLTF_MATERIAL_INDEX: ::flatbuffers::VOffsetT = 32;
     pub const VT_NOTES: ::flatbuffers::VOffsetT = 34;
+    pub const VT_MOUNT_FACE: ::flatbuffers::VOffsetT = 36;
+    pub const VT_DIMENSIONS: ::flatbuffers::VOffsetT = 38;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2659,6 +2807,7 @@ impl<'a> OPPSurface<'a> {
         args: &'args OPPSurfaceArgs<'args>
     ) -> ::flatbuffers::WIPOffset<OPPSurface<'bldr>> {
         let mut builder = OPPSurfaceBuilder::new(_fbb);
+        if let Some(x) = args.DIMENSIONS { builder.add_DIMENSIONS(x); }
         if let Some(x) = args.NOTES { builder.add_NOTES(x); }
         builder.add_GLTF_MATERIAL_INDEX(args.GLTF_MATERIAL_INDEX);
         if let Some(x) = args.GLTF_MATERIAL_NAME { builder.add_GLTF_MATERIAL_NAME(x); }
@@ -2673,6 +2822,7 @@ impl<'a> OPPSurface<'a> {
         builder.add_COUNT(args.COUNT);
         if let Some(x) = args.MATERIAL { builder.add_MATERIAL(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_MOUNT_FACE(args.MOUNT_FACE);
         builder.add_MATERIAL_CLASS(args.MATERIAL_CLASS);
         builder.add_KIND(args.KIND);
         builder.finish()
@@ -2720,6 +2870,10 @@ impl<'a> OPPSurface<'a> {
         let NOTES = self.NOTES().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let MOUNT_FACE = self.MOUNT_FACE();
+        let DIMENSIONS = self.DIMENSIONS().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         OPPSurfaceT {
             ID,
             KIND,
@@ -2737,6 +2891,8 @@ impl<'a> OPPSurface<'a> {
             GLTF_MATERIAL_NAME,
             GLTF_MATERIAL_INDEX,
             NOTES,
+            MOUNT_FACE,
+            DIMENSIONS,
         }
     }
 
@@ -2888,6 +3044,26 @@ impl<'a> OPPSurface<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OPPSurface::VT_NOTES, None)}
     }
+
+    /// The face this surface is mounted on. UNSPECIFIED when not stated.
+    #[inline]
+    pub fn MOUNT_FACE(&self) -> oppMountFace {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<oppMountFace>(OPPSurface::VT_MOUNT_FACE, Some(oppMountFace::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+    /// the body axes oppMountFace defines, DIAMETER for a round surface, and
+    /// SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+    #[inline]
+    pub fn DIMENSIONS(&self) -> Option<OPPDimensions<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OPPDimensions>>(OPPSurface::VT_DIMENSIONS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OPPSurface<'_> {
@@ -2912,6 +3088,8 @@ impl ::flatbuffers::Verifiable for OPPSurface<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GLTF_MATERIAL_NAME", Self::VT_GLTF_MATERIAL_NAME, false)?
             .visit_field::<i32>("GLTF_MATERIAL_INDEX", Self::VT_GLTF_MATERIAL_INDEX, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
+            .visit_field::<oppMountFace>("MOUNT_FACE", Self::VT_MOUNT_FACE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<OPPDimensions>>("DIMENSIONS", Self::VT_DIMENSIONS, false)?
             .finish();
         Ok(())
     }
@@ -2934,6 +3112,8 @@ pub struct OPPSurfaceArgs<'a> {
     pub GLTF_MATERIAL_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub GLTF_MATERIAL_INDEX: i32,
     pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MOUNT_FACE: oppMountFace,
+    pub DIMENSIONS: Option<::flatbuffers::WIPOffset<OPPDimensions<'a>>>,
 }
 
 impl<'a> Default for OPPSurfaceArgs<'a> {
@@ -2956,6 +3136,8 @@ impl<'a> Default for OPPSurfaceArgs<'a> {
             GLTF_MATERIAL_NAME: None,
             GLTF_MATERIAL_INDEX: -1,
             NOTES: None,
+            MOUNT_FACE: oppMountFace::UNSPECIFIED,
+            DIMENSIONS: None,
         }
     }
 }
@@ -3047,6 +3229,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OPPSurfaceBuilder<'a, 'b, A> 
     }
 
     #[inline]
+    pub fn add_MOUNT_FACE(&mut self, MOUNT_FACE: oppMountFace) {
+        self.fbb_.push_slot::<oppMountFace>(OPPSurface::VT_MOUNT_FACE, MOUNT_FACE, oppMountFace::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_DIMENSIONS(&mut self, DIMENSIONS: ::flatbuffers::WIPOffset<OPPDimensions<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<OPPDimensions>>(OPPSurface::VT_DIMENSIONS, DIMENSIONS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OPPSurfaceBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OPPSurfaceBuilder {
@@ -3082,6 +3274,8 @@ impl ::core::fmt::Debug for OPPSurface<'_> {
         ds.field("GLTF_MATERIAL_NAME", &self.GLTF_MATERIAL_NAME());
         ds.field("GLTF_MATERIAL_INDEX", &self.GLTF_MATERIAL_INDEX());
         ds.field("NOTES", &self.NOTES());
+        ds.field("MOUNT_FACE", &self.MOUNT_FACE());
+        ds.field("DIMENSIONS", &self.DIMENSIONS());
         ds.finish()
     }
 }
@@ -3105,6 +3299,8 @@ pub struct OPPSurfaceT {
     pub GLTF_MATERIAL_NAME: Option<alloc::string::String>,
     pub GLTF_MATERIAL_INDEX: i32,
     pub NOTES: Option<alloc::string::String>,
+    pub MOUNT_FACE: oppMountFace,
+    pub DIMENSIONS: Option<alloc::boxed::Box<OPPDimensionsT>>,
 }
 
 impl Default for OPPSurfaceT {
@@ -3126,6 +3322,8 @@ impl Default for OPPSurfaceT {
             GLTF_MATERIAL_NAME: None,
             GLTF_MATERIAL_INDEX: -1,
             NOTES: None,
+            MOUNT_FACE: oppMountFace::UNSPECIFIED,
+            DIMENSIONS: None,
         }
     }
 }
@@ -3176,6 +3374,10 @@ impl OPPSurfaceT {
         let NOTES = self.NOTES.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let MOUNT_FACE = self.MOUNT_FACE;
+        let DIMENSIONS = self.DIMENSIONS.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         OPPSurface::create(_fbb, &OPPSurfaceArgs{
             ID,
             KIND,
@@ -3193,6 +3395,8 @@ impl OPPSurfaceT {
             GLTF_MATERIAL_NAME,
             GLTF_MATERIAL_INDEX,
             NOTES,
+            MOUNT_FACE,
+            DIMENSIONS,
         })
     }
 }

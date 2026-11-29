@@ -1,5 +1,5 @@
-// Hash: 6b78b8f34837f81565c7de8b1f3fef8652e8885da02cbd826534c874fa27e402
-// Version: 1.171.2
+// Hash: 0eab50e41f8a4703303577eb332933a42e05ca5507e16531887b7bd12789c9e8
+// Version: 1.171.3
 // -----------------------------------END_HEADER
 /// How one physical value was determined. Append new values only; never
 /// reorder or reuse existing values.
@@ -60,7 +60,36 @@ enum oppSurfaceKind : byte {
   NOZZLE,
   SHIELD,
   DOCKING_INTERFACE,
-  OTHER
+  OTHER,
+  /// A wire or rod antenna.
+  ANTENNA_WHIP,
+  /// The antenna of an imaging or tracking radar.
+  RADAR_ANTENNA,
+  /// A body carried in order to be released, such as a kinetic rod.
+  KINETIC_PROJECTILE,
+  /// An aperture that sends out a beam of directed energy.
+  BEAM_EMITTER
+}
+
+/// The face of the object a surface is mounted on, named by where that face
+/// points in the object's nominal attitude: flying along its velocity with its
+/// top away from the central body. In that attitude the body axes are +X
+/// toward RAM, +Y toward ORBIT_NORMAL and +Z toward ZENITH. Append new values
+/// only; never reorder or reuse existing values.
+enum oppMountFace : byte {
+  UNSPECIFIED,
+  /// Along the velocity.
+  RAM,
+  /// Against the velocity.
+  WAKE,
+  /// Away from the central body.
+  ZENITH,
+  /// Toward the central body.
+  NADIR,
+  /// Along the orbit's angular momentum.
+  ORBIT_NORMAL,
+  /// Against the orbit's angular momentum.
+  ANTI_NORMAL
 }
 
 /// Coarse material classification for surfaces whose exact material name is
@@ -274,6 +303,12 @@ table OPPSurface {
   /// Negative one means no glTF material corresponds to this surface.
   GLTF_MATERIAL_INDEX:int = -1;
   NOTES:string;
+  /// The face this surface is mounted on. UNSPECIFIED when not stated.
+  MOUNT_FACE:oppMountFace = UNSPECIFIED;
+  /// Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+  /// the body axes oppMountFace defines, DIAMETER for a round surface, and
+  /// SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+  DIMENSIONS:OPPDimensions;
 }
 
 /// Binding to the exact 3D asset bytes this record accompanies.

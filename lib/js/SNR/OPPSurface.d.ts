@@ -1,7 +1,9 @@
 import * as flatbuffers from 'flatbuffers';
+import { OPPDimensions, OPPDimensionsT } from './OPPDimensions.js';
 import { OPPProvenance, OPPProvenanceT } from './OPPProvenance.js';
 import { OPPQuantity, OPPQuantityT } from './OPPQuantity.js';
 import { oppMaterialClass } from './oppMaterialClass.js';
+import { oppMountFace } from './oppMountFace.js';
 import { oppSurfaceKind } from './oppSurfaceKind.js';
 /**
  * One exterior surface of the object: what it is made of, how large it is and
@@ -87,6 +89,16 @@ export declare class OPPSurface implements flatbuffers.IUnpackableObject<OPPSurf
     GLTF_MATERIAL_INDEX(): number;
     NOTES(): string | null;
     NOTES(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * The face this surface is mounted on. UNSPECIFIED when not stated.
+     */
+    MOUNT_FACE(): oppMountFace;
+    /**
+     * Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+     * the body axes oppMountFace defines, DIAMETER for a round surface, and
+     * SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+     */
+    DIMENSIONS(obj?: OPPDimensions): OPPDimensions | null;
     static startOPPSurface(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addKind(builder: flatbuffers.Builder, KIND: oppSurfaceKind): void;
@@ -104,6 +116,8 @@ export declare class OPPSurface implements flatbuffers.IUnpackableObject<OPPSurf
     static addGltfMaterialName(builder: flatbuffers.Builder, GLTF_MATERIAL_NAMEOffset: flatbuffers.Offset): void;
     static addGltfMaterialIndex(builder: flatbuffers.Builder, GLTF_MATERIAL_INDEX: number): void;
     static addNotes(builder: flatbuffers.Builder, NOTESOffset: flatbuffers.Offset): void;
+    static addMountFace(builder: flatbuffers.Builder, MOUNT_FACE: oppMountFace): void;
+    static addDimensions(builder: flatbuffers.Builder, DIMENSIONSOffset: flatbuffers.Offset): void;
     static endOPPSurface(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): OPPSurfaceT;
     unpackTo(_o: OPPSurfaceT): void;
@@ -125,7 +139,9 @@ export declare class OPPSurfaceT implements flatbuffers.IGeneratedObject {
     GLTF_MATERIAL_NAME: string | Uint8Array | null;
     GLTF_MATERIAL_INDEX: number;
     NOTES: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, KIND?: oppSurfaceKind, MATERIAL?: string | Uint8Array | null, MATERIAL_CLASS?: oppMaterialClass, COUNT?: number, PROVENANCE?: OPPProvenanceT | null, AREA?: OPPQuantityT | null, MASS?: OPPQuantityT | null, SPECULAR_REFLECTIVITY?: OPPQuantityT | null, DIFFUSE_REFLECTIVITY?: OPPQuantityT | null, ABSORPTIVITY?: OPPQuantityT | null, EMISSIVITY?: OPPQuantityT | null, PANEL_ID?: string | Uint8Array | null, GLTF_MATERIAL_NAME?: string | Uint8Array | null, GLTF_MATERIAL_INDEX?: number, NOTES?: string | Uint8Array | null);
+    MOUNT_FACE: oppMountFace;
+    DIMENSIONS: OPPDimensionsT | null;
+    constructor(ID?: string | Uint8Array | null, KIND?: oppSurfaceKind, MATERIAL?: string | Uint8Array | null, MATERIAL_CLASS?: oppMaterialClass, COUNT?: number, PROVENANCE?: OPPProvenanceT | null, AREA?: OPPQuantityT | null, MASS?: OPPQuantityT | null, SPECULAR_REFLECTIVITY?: OPPQuantityT | null, DIFFUSE_REFLECTIVITY?: OPPQuantityT | null, ABSORPTIVITY?: OPPQuantityT | null, EMISSIVITY?: OPPQuantityT | null, PANEL_ID?: string | Uint8Array | null, GLTF_MATERIAL_NAME?: string | Uint8Array | null, GLTF_MATERIAL_INDEX?: number, NOTES?: string | Uint8Array | null, MOUNT_FACE?: oppMountFace, DIMENSIONS?: OPPDimensionsT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=OPPSurface.d.ts.map

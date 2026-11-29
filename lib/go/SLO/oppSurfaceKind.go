@@ -9,57 +9,73 @@ import "strconv"
 type oppSurfaceKind int8
 
 const (
-	oppSurfaceKindUNSPECIFIED       oppSurfaceKind = 0
-	oppSurfaceKindBUS_BODY          oppSurfaceKind = 1
-	oppSurfaceKindSOLAR_ARRAY       oppSurfaceKind = 2
-	oppSurfaceKindANTENNA_DISH      oppSurfaceKind = 3
-	oppSurfaceKindANTENNA_PANEL     oppSurfaceKind = 4
-	oppSurfaceKindRADIATOR          oppSurfaceKind = 5
-	oppSurfaceKindTHERMAL_BLANKET   oppSurfaceKind = 6
-	oppSurfaceKindOPTICAL_APERTURE  oppSurfaceKind = 7
-	oppSurfaceKindBOOM              oppSurfaceKind = 8
-	oppSurfaceKindTRUSS             oppSurfaceKind = 9
-	oppSurfaceKindTANK              oppSurfaceKind = 10
-	oppSurfaceKindNOZZLE            oppSurfaceKind = 11
-	oppSurfaceKindSHIELD            oppSurfaceKind = 12
-	oppSurfaceKindDOCKING_INTERFACE oppSurfaceKind = 13
-	oppSurfaceKindOTHER             oppSurfaceKind = 14
+	oppSurfaceKindUNSPECIFIED        oppSurfaceKind = 0
+	oppSurfaceKindBUS_BODY           oppSurfaceKind = 1
+	oppSurfaceKindSOLAR_ARRAY        oppSurfaceKind = 2
+	oppSurfaceKindANTENNA_DISH       oppSurfaceKind = 3
+	oppSurfaceKindANTENNA_PANEL      oppSurfaceKind = 4
+	oppSurfaceKindRADIATOR           oppSurfaceKind = 5
+	oppSurfaceKindTHERMAL_BLANKET    oppSurfaceKind = 6
+	oppSurfaceKindOPTICAL_APERTURE   oppSurfaceKind = 7
+	oppSurfaceKindBOOM               oppSurfaceKind = 8
+	oppSurfaceKindTRUSS              oppSurfaceKind = 9
+	oppSurfaceKindTANK               oppSurfaceKind = 10
+	oppSurfaceKindNOZZLE             oppSurfaceKind = 11
+	oppSurfaceKindSHIELD             oppSurfaceKind = 12
+	oppSurfaceKindDOCKING_INTERFACE  oppSurfaceKind = 13
+	oppSurfaceKindOTHER              oppSurfaceKind = 14
+	/// A wire or rod antenna.
+	oppSurfaceKindANTENNA_WHIP       oppSurfaceKind = 15
+	/// The antenna of an imaging or tracking radar.
+	oppSurfaceKindRADAR_ANTENNA      oppSurfaceKind = 16
+	/// A body carried in order to be released, such as a kinetic rod.
+	oppSurfaceKindKINETIC_PROJECTILE oppSurfaceKind = 17
+	/// An aperture that sends out a beam of directed energy.
+	oppSurfaceKindBEAM_EMITTER       oppSurfaceKind = 18
 )
 
 var EnumNamesoppSurfaceKind = map[oppSurfaceKind]string{
-	oppSurfaceKindUNSPECIFIED:       "UNSPECIFIED",
-	oppSurfaceKindBUS_BODY:          "BUS_BODY",
-	oppSurfaceKindSOLAR_ARRAY:       "SOLAR_ARRAY",
-	oppSurfaceKindANTENNA_DISH:      "ANTENNA_DISH",
-	oppSurfaceKindANTENNA_PANEL:     "ANTENNA_PANEL",
-	oppSurfaceKindRADIATOR:          "RADIATOR",
-	oppSurfaceKindTHERMAL_BLANKET:   "THERMAL_BLANKET",
-	oppSurfaceKindOPTICAL_APERTURE:  "OPTICAL_APERTURE",
-	oppSurfaceKindBOOM:              "BOOM",
-	oppSurfaceKindTRUSS:             "TRUSS",
-	oppSurfaceKindTANK:              "TANK",
-	oppSurfaceKindNOZZLE:            "NOZZLE",
-	oppSurfaceKindSHIELD:            "SHIELD",
-	oppSurfaceKindDOCKING_INTERFACE: "DOCKING_INTERFACE",
-	oppSurfaceKindOTHER:             "OTHER",
+	oppSurfaceKindUNSPECIFIED:        "UNSPECIFIED",
+	oppSurfaceKindBUS_BODY:           "BUS_BODY",
+	oppSurfaceKindSOLAR_ARRAY:        "SOLAR_ARRAY",
+	oppSurfaceKindANTENNA_DISH:       "ANTENNA_DISH",
+	oppSurfaceKindANTENNA_PANEL:      "ANTENNA_PANEL",
+	oppSurfaceKindRADIATOR:           "RADIATOR",
+	oppSurfaceKindTHERMAL_BLANKET:    "THERMAL_BLANKET",
+	oppSurfaceKindOPTICAL_APERTURE:   "OPTICAL_APERTURE",
+	oppSurfaceKindBOOM:               "BOOM",
+	oppSurfaceKindTRUSS:              "TRUSS",
+	oppSurfaceKindTANK:               "TANK",
+	oppSurfaceKindNOZZLE:             "NOZZLE",
+	oppSurfaceKindSHIELD:             "SHIELD",
+	oppSurfaceKindDOCKING_INTERFACE:  "DOCKING_INTERFACE",
+	oppSurfaceKindOTHER:              "OTHER",
+	oppSurfaceKindANTENNA_WHIP:       "ANTENNA_WHIP",
+	oppSurfaceKindRADAR_ANTENNA:      "RADAR_ANTENNA",
+	oppSurfaceKindKINETIC_PROJECTILE: "KINETIC_PROJECTILE",
+	oppSurfaceKindBEAM_EMITTER:       "BEAM_EMITTER",
 }
 
 var EnumValuesoppSurfaceKind = map[string]oppSurfaceKind{
-	"UNSPECIFIED":       oppSurfaceKindUNSPECIFIED,
-	"BUS_BODY":          oppSurfaceKindBUS_BODY,
-	"SOLAR_ARRAY":       oppSurfaceKindSOLAR_ARRAY,
-	"ANTENNA_DISH":      oppSurfaceKindANTENNA_DISH,
-	"ANTENNA_PANEL":     oppSurfaceKindANTENNA_PANEL,
-	"RADIATOR":          oppSurfaceKindRADIATOR,
-	"THERMAL_BLANKET":   oppSurfaceKindTHERMAL_BLANKET,
-	"OPTICAL_APERTURE":  oppSurfaceKindOPTICAL_APERTURE,
-	"BOOM":              oppSurfaceKindBOOM,
-	"TRUSS":             oppSurfaceKindTRUSS,
-	"TANK":              oppSurfaceKindTANK,
-	"NOZZLE":            oppSurfaceKindNOZZLE,
-	"SHIELD":            oppSurfaceKindSHIELD,
-	"DOCKING_INTERFACE": oppSurfaceKindDOCKING_INTERFACE,
-	"OTHER":             oppSurfaceKindOTHER,
+	"UNSPECIFIED":        oppSurfaceKindUNSPECIFIED,
+	"BUS_BODY":           oppSurfaceKindBUS_BODY,
+	"SOLAR_ARRAY":        oppSurfaceKindSOLAR_ARRAY,
+	"ANTENNA_DISH":       oppSurfaceKindANTENNA_DISH,
+	"ANTENNA_PANEL":      oppSurfaceKindANTENNA_PANEL,
+	"RADIATOR":           oppSurfaceKindRADIATOR,
+	"THERMAL_BLANKET":    oppSurfaceKindTHERMAL_BLANKET,
+	"OPTICAL_APERTURE":   oppSurfaceKindOPTICAL_APERTURE,
+	"BOOM":               oppSurfaceKindBOOM,
+	"TRUSS":              oppSurfaceKindTRUSS,
+	"TANK":               oppSurfaceKindTANK,
+	"NOZZLE":             oppSurfaceKindNOZZLE,
+	"SHIELD":             oppSurfaceKindSHIELD,
+	"DOCKING_INTERFACE":  oppSurfaceKindDOCKING_INTERFACE,
+	"OTHER":              oppSurfaceKindOTHER,
+	"ANTENNA_WHIP":       oppSurfaceKindANTENNA_WHIP,
+	"RADAR_ANTENNA":      oppSurfaceKindRADAR_ANTENNA,
+	"KINETIC_PROJECTILE": oppSurfaceKindKINETIC_PROJECTILE,
+	"BEAM_EMITTER":       oppSurfaceKindBEAM_EMITTER,
 }
 
 func (v oppSurfaceKind) String() string {

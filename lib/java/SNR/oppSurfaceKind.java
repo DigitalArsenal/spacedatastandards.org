@@ -22,8 +22,24 @@ public final class oppSurfaceKind {
   public static final byte SHIELD = 12;
   public static final byte DOCKING_INTERFACE = 13;
   public static final byte OTHER = 14;
+  /**
+   * A wire or rod antenna.
+   */
+  public static final byte ANTENNA_WHIP = 15;
+  /**
+   * The antenna of an imaging or tracking radar.
+   */
+  public static final byte RADAR_ANTENNA = 16;
+  /**
+   * A body carried in order to be released, such as a kinetic rod.
+   */
+  public static final byte KINETIC_PROJECTILE = 17;
+  /**
+   * An aperture that sends out a beam of directed energy.
+   */
+  public static final byte BEAM_EMITTER = 18;
 
-  public static final String[] names = { "UNSPECIFIED", "BUS_BODY", "SOLAR_ARRAY", "ANTENNA_DISH", "ANTENNA_PANEL", "RADIATOR", "THERMAL_BLANKET", "OPTICAL_APERTURE", "BOOM", "TRUSS", "TANK", "NOZZLE", "SHIELD", "DOCKING_INTERFACE", "OTHER", };
+  public static final String[] names = { "UNSPECIFIED", "BUS_BODY", "SOLAR_ARRAY", "ANTENNA_DISH", "ANTENNA_PANEL", "RADIATOR", "THERMAL_BLANKET", "OPTICAL_APERTURE", "BOOM", "TRUSS", "TANK", "NOZZLE", "SHIELD", "DOCKING_INTERFACE", "OTHER", "ANTENNA_WHIP", "RADAR_ANTENNA", "KINETIC_PROJECTILE", "BEAM_EMITTER", };
 
   public static String name(int e) { return names[e]; }
 }

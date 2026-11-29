@@ -85,9 +85,45 @@ public enum oppSurfaceKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
   case shield = 12
   case dockingInterface = 13
   case other = 14
+  ///  A wire or rod antenna.
+  case antennaWhip = 15
+  ///  The antenna of an imaging or tracking radar.
+  case radarAntenna = 16
+  ///  A body carried in order to be released, such as a kinetic rod.
+  case kineticProjectile = 17
+  ///  An aperture that sends out a beam of directed energy.
+  case beamEmitter = 18
 
-  public static var max: oppSurfaceKind { return .other }
+  public static var max: oppSurfaceKind { return .beamEmitter }
   public static var min: oppSurfaceKind { return .unspecified }
+}
+
+
+///  The face of the object a surface is mounted on, named by where that face
+///  points in the object's nominal attitude: flying along its velocity with its
+///  top away from the central body. In that attitude the body axes are +X
+///  toward RAM, +Y toward ORBIT_NORMAL and +Z toward ZENITH. Append new values
+///  only; never reorder or reuse existing values.
+public enum oppMountFace: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  ///  Along the velocity.
+  case ram = 1
+  ///  Against the velocity.
+  case wake = 2
+  ///  Away from the central body.
+  case zenith = 3
+  ///  Toward the central body.
+  case nadir = 4
+  ///  Along the orbit's angular momentum.
+  case orbitNormal = 5
+  ///  Against the orbit's angular momentum.
+  case antiNormal = 6
+
+  public static var max: oppMountFace { return .antiNormal }
+  public static var min: oppMountFace { return .unspecified }
 }
 
 
@@ -696,6 +732,8 @@ public struct OPPSurface: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     static let GLTF_MATERIAL_NAME: VOffset = 30
     static let GLTF_MATERIAL_INDEX: VOffset = 32
     static let NOTES: VOffset = 34
+    static let MOUNT_FACE: VOffset = 36
+    static let DIMENSIONS: VOffset = 38
   }
 
   ///  Stable identifier for this surface within the record.
@@ -740,7 +778,13 @@ public struct OPPSurface: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public var GLTF_MATERIAL_INDEX: Int32 { let o = _accessor.offset(VT.GLTF_MATERIAL_INDEX); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
   public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
   public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
-  public static func startOPPSurface(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
+  ///  The face this surface is mounted on. UNSPECIFIED when not stated.
+  public var MOUNT_FACE: oppMountFace { let o = _accessor.offset(VT.MOUNT_FACE); return o == 0 ? .unspecified : oppMountFace(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+  ///  the body axes oppMountFace defines, DIAMETER for a round surface, and
+  ///  SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+  public var DIMENSIONS: OPPDimensions? { let o = _accessor.offset(VT.DIMENSIONS); return o == 0 ? nil : OPPDimensions(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startOPPSurface(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 18) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(KIND: oppSurfaceKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
   public static func add(MATERIAL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MATERIAL, at: VT.MATERIAL) }
@@ -757,6 +801,8 @@ public struct OPPSurface: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public static func add(GLTF_MATERIAL_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GLTF_MATERIAL_NAME, at: VT.GLTF_MATERIAL_NAME) }
   public static func add(GLTF_MATERIAL_INDEX: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GLTF_MATERIAL_INDEX, def: -1, at: VT.GLTF_MATERIAL_INDEX) }
   public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func add(MOUNT_FACE: oppMountFace, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOUNT_FACE.rawValue, def: 0, at: VT.MOUNT_FACE) }
+  public static func add(DIMENSIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DIMENSIONS, at: VT.DIMENSIONS) }
   public static func endOPPSurface(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createOPPSurface(
     _ fbb: inout FlatBufferBuilder,
@@ -775,7 +821,9 @@ public struct OPPSurface: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     PANEL_IDOffset PANEL_ID: Offset = Offset(),
     GLTF_MATERIAL_NAMEOffset GLTF_MATERIAL_NAME: Offset = Offset(),
     GLTF_MATERIAL_INDEX: Int32 = -1,
-    NOTESOffset NOTES: Offset = Offset()
+    NOTESOffset NOTES: Offset = Offset(),
+    MOUNT_FACE: oppMountFace = .unspecified,
+    DIMENSIONSOffset DIMENSIONS: Offset = Offset()
   ) -> Offset {
     let __start = OPPSurface.startOPPSurface(&fbb)
     OPPSurface.add(ID: ID, &fbb)
@@ -794,6 +842,8 @@ public struct OPPSurface: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     OPPSurface.add(GLTF_MATERIAL_NAME: GLTF_MATERIAL_NAME, &fbb)
     OPPSurface.add(GLTF_MATERIAL_INDEX: GLTF_MATERIAL_INDEX, &fbb)
     OPPSurface.add(NOTES: NOTES, &fbb)
+    OPPSurface.add(MOUNT_FACE: MOUNT_FACE, &fbb)
+    OPPSurface.add(DIMENSIONS: DIMENSIONS, &fbb)
     return OPPSurface.endOPPSurface(&fbb, start: __start)
   }
 
@@ -815,6 +865,8 @@ public struct OPPSurface: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     try _v.visit(field: VT.GLTF_MATERIAL_NAME, fieldName: "GLTF_MATERIAL_NAME", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.GLTF_MATERIAL_INDEX, fieldName: "GLTF_MATERIAL_INDEX", required: false, type: Int32.self)
     try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MOUNT_FACE, fieldName: "MOUNT_FACE", required: false, type: oppMountFace.self)
+    try _v.visit(field: VT.DIMENSIONS, fieldName: "DIMENSIONS", required: false, type: ForwardOffset<OPPDimensions>.self)
     _v.finish()
   }
 }

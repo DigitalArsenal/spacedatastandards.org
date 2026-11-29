@@ -4,9 +4,11 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { OPPDimensions, OPPDimensionsT } from './OPPDimensions.js';
 import { OPPProvenance, OPPProvenanceT } from './OPPProvenance.js';
 import { OPPQuantity, OPPQuantityT } from './OPPQuantity.js';
 import { oppMaterialClass } from './oppMaterialClass.js';
+import { oppMountFace } from './oppMountFace.js';
 import { oppSurfaceKind } from './oppSurfaceKind.js';
 
 
@@ -175,8 +177,26 @@ NOTES(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * The face this surface is mounted on. UNSPECIFIED when not stated.
+ */
+MOUNT_FACE():oppMountFace {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : oppMountFace.UNSPECIFIED;
+}
+
+/**
+ * Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+ * the body axes oppMountFace defines, DIAMETER for a round surface, and
+ * SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+ */
+DIMENSIONS(obj?:OPPDimensions):OPPDimensions|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? (obj || new OPPDimensions()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startOPPSurface(builder:flatbuffers.Builder) {
-  builder.startObject(16);
+  builder.startObject(18);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -243,6 +263,14 @@ static addNotes(builder:flatbuffers.Builder, NOTESOffset:flatbuffers.Offset) {
   builder.addFieldOffset(15, NOTESOffset, 0);
 }
 
+static addMountFace(builder:flatbuffers.Builder, MOUNT_FACE:oppMountFace) {
+  builder.addFieldInt8(16, MOUNT_FACE, oppMountFace.UNSPECIFIED);
+}
+
+static addDimensions(builder:flatbuffers.Builder, DIMENSIONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(17, DIMENSIONSOffset, 0);
+}
+
 static endOPPSurface(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -267,7 +295,9 @@ unpack(): OPPSurfaceT {
     this.PANEL_ID(),
     this.GLTF_MATERIAL_NAME(),
     this.GLTF_MATERIAL_INDEX(),
-    this.NOTES()
+    this.NOTES(),
+    this.MOUNT_FACE(),
+    (this.DIMENSIONS() !== null ? this.DIMENSIONS()!.unpack() : null)
   );
 }
 
@@ -289,6 +319,8 @@ unpackTo(_o: OPPSurfaceT): void {
   _o.GLTF_MATERIAL_NAME = this.GLTF_MATERIAL_NAME();
   _o.GLTF_MATERIAL_INDEX = this.GLTF_MATERIAL_INDEX();
   _o.NOTES = this.NOTES();
+  _o.MOUNT_FACE = this.MOUNT_FACE();
+  _o.DIMENSIONS = (this.DIMENSIONS() !== null ? this.DIMENSIONS()!.unpack() : null);
 }
 }
 
@@ -309,7 +341,9 @@ constructor(
   public PANEL_ID: string|Uint8Array|null = null,
   public GLTF_MATERIAL_NAME: string|Uint8Array|null = null,
   public GLTF_MATERIAL_INDEX: number = -1,
-  public NOTES: string|Uint8Array|null = null
+  public NOTES: string|Uint8Array|null = null,
+  public MOUNT_FACE: oppMountFace = oppMountFace.UNSPECIFIED,
+  public DIMENSIONS: OPPDimensionsT|null = null
 ){}
 
 
@@ -326,6 +360,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PANEL_ID = (this.PANEL_ID !== null ? builder.createString(this.PANEL_ID!) : 0);
   const GLTF_MATERIAL_NAME = (this.GLTF_MATERIAL_NAME !== null ? builder.createString(this.GLTF_MATERIAL_NAME!) : 0);
   const NOTES = (this.NOTES !== null ? builder.createString(this.NOTES!) : 0);
+  const DIMENSIONS = (this.DIMENSIONS !== null ? this.DIMENSIONS!.pack(builder) : 0);
 
   OPPSurface.startOPPSurface(builder);
   OPPSurface.addId(builder, ID);
@@ -344,6 +379,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   OPPSurface.addGltfMaterialName(builder, GLTF_MATERIAL_NAME);
   OPPSurface.addGltfMaterialIndex(builder, this.GLTF_MATERIAL_INDEX);
   OPPSurface.addNotes(builder, NOTES);
+  OPPSurface.addMountFace(builder, this.MOUNT_FACE);
+  OPPSurface.addDimensions(builder, DIMENSIONS);
 
   return OPPSurface.endOPPSurface(builder);
 }

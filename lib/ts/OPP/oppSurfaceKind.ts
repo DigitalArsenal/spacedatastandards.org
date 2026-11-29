@@ -21,5 +21,25 @@ export enum oppSurfaceKind {
   NOZZLE = 11,
   SHIELD = 12,
   DOCKING_INTERFACE = 13,
-  OTHER = 14
+  OTHER = 14,
+
+  /**
+   * A wire or rod antenna.
+   */
+  ANTENNA_WHIP = 15,
+
+  /**
+   * The antenna of an imaging or tracking radar.
+   */
+  RADAR_ANTENNA = 16,
+
+  /**
+   * A body carried in order to be released, such as a kinetic rod.
+   */
+  KINETIC_PROJECTILE = 17,
+
+  /**
+   * An aperture that sends out a beam of directed energy.
+   */
+  BEAM_EMITTER = 18
 }

@@ -22,5 +22,21 @@ class oppSurfaceKind private constructor() {
         const val SHIELD: Byte = 12
         const val DOCKING_INTERFACE: Byte = 13
         const val OTHER: Byte = 14
+        /**
+         * A wire or rod antenna.
+         */
+        const val ANTENNA_WHIP: Byte = 15
+        /**
+         * The antenna of an imaging or tracking radar.
+         */
+        const val RADAR_ANTENNA: Byte = 16
+        /**
+         * A body carried in order to be released, such as a kinetic rod.
+         */
+        const val KINETIC_PROJECTILE: Byte = 17
+        /**
+         * An aperture that sends out a beam of directed energy.
+         */
+        const val BEAM_EMITTER: Byte = 18
     }
 }
