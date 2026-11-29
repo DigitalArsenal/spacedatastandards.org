@@ -221,7 +221,9 @@ struct TFNOperatingSurface FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tabl
     VT_TRUE_BEARING_DEG = 20,
     VT_THRESHOLD_LATITUDE = 22,
     VT_THRESHOLD_LONGITUDE = 24,
-    VT_LIGHTED = 26
+    VT_LIGHTED = 26,
+    VT_THRESHOLD_ELEVATION_M = 28,
+    VT_DISPLACED_THRESHOLD_M = 30
   };
   /// Publisher-stable identifier of this surface within the facility.
   const ::flatbuffers::String *SURFACE_ID() const {
@@ -273,6 +275,19 @@ struct TFNOperatingSurface FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tabl
   bool LIGHTED() const {
     return GetField<uint8_t>(VT_LIGHTED, 0) != 0;
   }
+  /// Elevation of the threshold or reference point of this surface, metres
+  /// above mean sea level as the source publishes it. NaN when unpublished;
+  /// an arrival plans its descent to this height, not to the facility's.
+  double THRESHOLD_ELEVATION_M() const {
+    return GetField<double>(VT_THRESHOLD_ELEVATION_M, 0.0);
+  }
+  /// Distance the landing threshold is displaced along the operating
+  /// direction from where the surface begins, metres, as the source publishes
+  /// it. NaN when unpublished; zero is a published threshold that is not
+  /// displaced.
+  double DISPLACED_THRESHOLD_M() const {
+    return GetField<double>(VT_DISPLACED_THRESHOLD_M, 0.0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -292,6 +307,8 @@ struct TFNOperatingSurface FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tabl
            VerifyField<double>(verifier, VT_THRESHOLD_LATITUDE, 8) &&
            VerifyField<double>(verifier, VT_THRESHOLD_LONGITUDE, 8) &&
            VerifyField<uint8_t>(verifier, VT_LIGHTED, 1) &&
+           VerifyField<double>(verifier, VT_THRESHOLD_ELEVATION_M, 8) &&
+           VerifyField<double>(verifier, VT_DISPLACED_THRESHOLD_M, 8) &&
            verifier.EndTable();
   }
 };
@@ -336,6 +353,12 @@ struct TFNOperatingSurfaceBuilder {
   void add_LIGHTED(bool LIGHTED) {
     fbb_.AddElement<uint8_t>(TFNOperatingSurface::VT_LIGHTED, static_cast<uint8_t>(LIGHTED), 0);
   }
+  void add_THRESHOLD_ELEVATION_M(double THRESHOLD_ELEVATION_M) {
+    fbb_.AddElement<double>(TFNOperatingSurface::VT_THRESHOLD_ELEVATION_M, THRESHOLD_ELEVATION_M, 0.0);
+  }
+  void add_DISPLACED_THRESHOLD_M(double DISPLACED_THRESHOLD_M) {
+    fbb_.AddElement<double>(TFNOperatingSurface::VT_DISPLACED_THRESHOLD_M, DISPLACED_THRESHOLD_M, 0.0);
+  }
   explicit TFNOperatingSurfaceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -361,8 +384,12 @@ inline ::flatbuffers::Offset<TFNOperatingSurface> CreateTFNOperatingSurface(
     double TRUE_BEARING_DEG = 0.0,
     double THRESHOLD_LATITUDE = 0.0,
     double THRESHOLD_LONGITUDE = 0.0,
-    bool LIGHTED = false) {
+    bool LIGHTED = false,
+    double THRESHOLD_ELEVATION_M = 0.0,
+    double DISPLACED_THRESHOLD_M = 0.0) {
   TFNOperatingSurfaceBuilder builder_(_fbb);
+  builder_.add_DISPLACED_THRESHOLD_M(DISPLACED_THRESHOLD_M);
+  builder_.add_THRESHOLD_ELEVATION_M(THRESHOLD_ELEVATION_M);
   builder_.add_THRESHOLD_LONGITUDE(THRESHOLD_LONGITUDE);
   builder_.add_THRESHOLD_LATITUDE(THRESHOLD_LATITUDE);
   builder_.add_TRUE_BEARING_DEG(TRUE_BEARING_DEG);
@@ -391,7 +418,9 @@ inline ::flatbuffers::Offset<TFNOperatingSurface> CreateTFNOperatingSurfaceDirec
     double TRUE_BEARING_DEG = 0.0,
     double THRESHOLD_LATITUDE = 0.0,
     double THRESHOLD_LONGITUDE = 0.0,
-    bool LIGHTED = false) {
+    bool LIGHTED = false,
+    double THRESHOLD_ELEVATION_M = 0.0,
+    double DISPLACED_THRESHOLD_M = 0.0) {
   auto SURFACE_ID__ = SURFACE_ID ? _fbb.CreateString(SURFACE_ID) : 0;
   auto SURFACE_TYPE_CODE__ = SURFACE_TYPE_CODE ? _fbb.CreateString(SURFACE_TYPE_CODE) : 0;
   auto DESIGNATOR__ = DESIGNATOR ? _fbb.CreateString(DESIGNATOR) : 0;
@@ -409,7 +438,9 @@ inline ::flatbuffers::Offset<TFNOperatingSurface> CreateTFNOperatingSurfaceDirec
       TRUE_BEARING_DEG,
       THRESHOLD_LATITUDE,
       THRESHOLD_LONGITUDE,
-      LIGHTED);
+      LIGHTED,
+      THRESHOLD_ELEVATION_M,
+      DISPLACED_THRESHOLD_M);
 }
 
 /// Dataset lineage and redistribution terms for one facility record.
@@ -702,7 +733,9 @@ struct TFN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ANCHORAGE_DEPTH_M = 26,
     VT_HARBOR_TYPE = 28,
     VT_SHELTER_AFFORDED = 30,
-    VT_SOURCE = 32
+    VT_SOURCE = 32,
+    VT_FACILITY_CLASS_CODE = 34,
+    VT_SCHEDULED_SERVICE = 36
   };
   /// Publisher-stable identifier for this facility record.
   const ::flatbuffers::String *ID() const {
@@ -769,6 +802,17 @@ struct TFN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const TFNProvenance *SOURCE() const {
     return GetPointer<const TFNProvenance *>(VT_SOURCE);
   }
+  /// The source's own class token for the facility, verbatim: the size or
+  /// service class the source assigns it (an aerodrome's size class, for
+  /// example). Never re-derived by the publisher from its surfaces or traffic;
+  /// absent when the source assigns none.
+  const ::flatbuffers::String *FACILITY_CLASS_CODE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FACILITY_CLASS_CODE);
+  }
+  /// The source states the facility has scheduled passenger service.
+  bool SCHEDULED_SERVICE() const {
+    return GetField<uint8_t>(VT_SCHEDULED_SERVICE, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -798,6 +842,9 @@ struct TFN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(SHELTER_AFFORDED()) &&
            VerifyOffsetRequired(verifier, VT_SOURCE) &&
            verifier.VerifyTable(SOURCE()) &&
+           VerifyOffset(verifier, VT_FACILITY_CLASS_CODE) &&
+           verifier.VerifyString(FACILITY_CLASS_CODE()) &&
+           VerifyField<uint8_t>(verifier, VT_SCHEDULED_SERVICE, 1) &&
            verifier.EndTable();
   }
 };
@@ -851,6 +898,12 @@ struct TFNBuilder {
   void add_SOURCE(::flatbuffers::Offset<TFNProvenance> SOURCE) {
     fbb_.AddOffset(TFN::VT_SOURCE, SOURCE);
   }
+  void add_FACILITY_CLASS_CODE(::flatbuffers::Offset<::flatbuffers::String> FACILITY_CLASS_CODE) {
+    fbb_.AddOffset(TFN::VT_FACILITY_CLASS_CODE, FACILITY_CLASS_CODE);
+  }
+  void add_SCHEDULED_SERVICE(bool SCHEDULED_SERVICE) {
+    fbb_.AddElement<uint8_t>(TFN::VT_SCHEDULED_SERVICE, static_cast<uint8_t>(SCHEDULED_SERVICE), 0);
+  }
   explicit TFNBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -880,12 +933,15 @@ inline ::flatbuffers::Offset<TFN> CreateTFN(
     double ANCHORAGE_DEPTH_M = 0.0,
     ::flatbuffers::Offset<::flatbuffers::String> HARBOR_TYPE = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SHELTER_AFFORDED = 0,
-    ::flatbuffers::Offset<TFNProvenance> SOURCE = 0) {
+    ::flatbuffers::Offset<TFNProvenance> SOURCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FACILITY_CLASS_CODE = 0,
+    bool SCHEDULED_SERVICE = false) {
   TFNBuilder builder_(_fbb);
   builder_.add_ANCHORAGE_DEPTH_M(ANCHORAGE_DEPTH_M);
   builder_.add_MAXIMUM_DRAFT_M(MAXIMUM_DRAFT_M);
   builder_.add_MAGNETIC_VARIATION_DEG(MAGNETIC_VARIATION_DEG);
   builder_.add_ELEVATION_M(ELEVATION_M);
+  builder_.add_FACILITY_CLASS_CODE(FACILITY_CLASS_CODE);
   builder_.add_SOURCE(SOURCE);
   builder_.add_SHELTER_AFFORDED(SHELTER_AFFORDED);
   builder_.add_HARBOR_TYPE(HARBOR_TYPE);
@@ -895,6 +951,7 @@ inline ::flatbuffers::Offset<TFN> CreateTFN(
   builder_.add_NAME(NAME);
   builder_.add_PLACE_ID(PLACE_ID);
   builder_.add_ID(ID);
+  builder_.add_SCHEDULED_SERVICE(SCHEDULED_SERVICE);
   builder_.add_ELEVATION_PUBLISHED(ELEVATION_PUBLISHED);
   builder_.add_FACILITY_TYPE(FACILITY_TYPE);
   return builder_.Finish();
@@ -916,7 +973,9 @@ inline ::flatbuffers::Offset<TFN> CreateTFNDirect(
     double ANCHORAGE_DEPTH_M = 0.0,
     const char *HARBOR_TYPE = nullptr,
     const char *SHELTER_AFFORDED = nullptr,
-    ::flatbuffers::Offset<TFNProvenance> SOURCE = 0) {
+    ::flatbuffers::Offset<TFNProvenance> SOURCE = 0,
+    const char *FACILITY_CLASS_CODE = nullptr,
+    bool SCHEDULED_SERVICE = false) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto PLACE_ID__ = PLACE_ID ? _fbb.CreateString(PLACE_ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
@@ -925,6 +984,7 @@ inline ::flatbuffers::Offset<TFN> CreateTFNDirect(
   auto OPERATING_SURFACES__ = OPERATING_SURFACES ? _fbb.CreateVector<::flatbuffers::Offset<TFNOperatingSurface>>(*OPERATING_SURFACES) : 0;
   auto HARBOR_TYPE__ = HARBOR_TYPE ? _fbb.CreateString(HARBOR_TYPE) : 0;
   auto SHELTER_AFFORDED__ = SHELTER_AFFORDED ? _fbb.CreateString(SHELTER_AFFORDED) : 0;
+  auto FACILITY_CLASS_CODE__ = FACILITY_CLASS_CODE ? _fbb.CreateString(FACILITY_CLASS_CODE) : 0;
   return CreateTFN(
       _fbb,
       ID__,
@@ -941,7 +1001,9 @@ inline ::flatbuffers::Offset<TFN> CreateTFNDirect(
       ANCHORAGE_DEPTH_M,
       HARBOR_TYPE__,
       SHELTER_AFFORDED__,
-      SOURCE);
+      SOURCE,
+      FACILITY_CLASS_CODE__,
+      SCHEDULED_SERVICE);
 }
 
 inline const TFN *GetTFN(const void *buf) {

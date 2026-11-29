@@ -85,6 +85,19 @@ public final class TFNOperatingSurface extends com.google.flatbuffers.Table {
    * The surface is lighted.
    */
   public boolean LIGHTED() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Elevation of the threshold or reference point of this surface, metres
+   * above mean sea level as the source publishes it. NaN when unpublished;
+   * an arrival plans its descent to this height, not to the facility's.
+   */
+  public double THRESHOLD_ELEVATION_M() { int o = __offset(28); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Distance the landing threshold is displaced along the operating
+   * direction from where the surface begins, metres, as the source publishes
+   * it. NaN when unpublished; zero is a published threshold that is not
+   * displaced.
+   */
+  public double DISPLACED_THRESHOLD_M() { int o = __offset(30); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
 
   public static int createTFNOperatingSurface(FlatBufferBuilder builder,
       int SURFACE_IDOffset,
@@ -98,8 +111,12 @@ public final class TFNOperatingSurface extends com.google.flatbuffers.Table {
       double TRUE_BEARING_DEG,
       double THRESHOLD_LATITUDE,
       double THRESHOLD_LONGITUDE,
-      boolean LIGHTED) {
-    builder.startTable(12);
+      boolean LIGHTED,
+      double THRESHOLD_ELEVATION_M,
+      double DISPLACED_THRESHOLD_M) {
+    builder.startTable(14);
+    TFNOperatingSurface.addDisplacedThresholdM(builder, DISPLACED_THRESHOLD_M);
+    TFNOperatingSurface.addThresholdElevationM(builder, THRESHOLD_ELEVATION_M);
     TFNOperatingSurface.addThresholdLongitude(builder, THRESHOLD_LONGITUDE);
     TFNOperatingSurface.addThresholdLatitude(builder, THRESHOLD_LATITUDE);
     TFNOperatingSurface.addTrueBearingDeg(builder, TRUE_BEARING_DEG);
@@ -115,7 +132,7 @@ public final class TFNOperatingSurface extends com.google.flatbuffers.Table {
     return TFNOperatingSurface.endTFNOperatingSurface(builder);
   }
 
-  public static void startTFNOperatingSurface(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startTFNOperatingSurface(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addSurfaceId(FlatBufferBuilder builder, int SURFACE_IDOffset) { builder.addOffset(0, SURFACE_IDOffset, 0); }
   public static void addSurfaceType(FlatBufferBuilder builder, byte SURFACE_TYPE) { builder.addByte(1, SURFACE_TYPE, 0); }
   public static void addSurfaceTypeCode(FlatBufferBuilder builder, int SURFACE_TYPE_CODEOffset) { builder.addOffset(2, SURFACE_TYPE_CODEOffset, 0); }
@@ -128,6 +145,8 @@ public final class TFNOperatingSurface extends com.google.flatbuffers.Table {
   public static void addThresholdLatitude(FlatBufferBuilder builder, double THRESHOLD_LATITUDE) { builder.addDouble(9, THRESHOLD_LATITUDE, 0.0); }
   public static void addThresholdLongitude(FlatBufferBuilder builder, double THRESHOLD_LONGITUDE) { builder.addDouble(10, THRESHOLD_LONGITUDE, 0.0); }
   public static void addLighted(FlatBufferBuilder builder, boolean LIGHTED) { builder.addBoolean(11, LIGHTED, false); }
+  public static void addThresholdElevationM(FlatBufferBuilder builder, double THRESHOLD_ELEVATION_M) { builder.addDouble(12, THRESHOLD_ELEVATION_M, 0.0); }
+  public static void addDisplacedThresholdM(FlatBufferBuilder builder, double DISPLACED_THRESHOLD_M) { builder.addDouble(13, DISPLACED_THRESHOLD_M, 0.0); }
   public static int endTFNOperatingSurface(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // SURFACE_ID

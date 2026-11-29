@@ -239,10 +239,21 @@ class TFNOperatingSurface {
   double get thresholdLongitude => THRESHOLD_LONGITUDE;
   ///  The surface is lighted.
   bool get LIGHTED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 26, false);
+  ///  Elevation of the threshold or reference point of this surface, metres
+  ///  above mean sea level as the source publishes it. NaN when unpublished;
+  ///  an arrival plans its descent to this height, not to the facility's.
+  double get THRESHOLD_ELEVATION_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, 0.0);
+  double get thresholdElevationM => THRESHOLD_ELEVATION_M;
+  ///  Distance the landing threshold is displaced along the operating
+  ///  direction from where the surface begins, metres, as the source publishes
+  ///  it. NaN when unpublished; zero is a published threshold that is not
+  ///  displaced.
+  double get DISPLACED_THRESHOLD_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, 0.0);
+  double get displacedThresholdM => DISPLACED_THRESHOLD_M;
 
   @override
   String toString() {
-    return 'TFNOperatingSurface{surfaceId: ${surfaceId}, surfaceType: ${surfaceType}, surfaceTypeCode: ${surfaceTypeCode}, DESIGNATOR: ${DESIGNATOR}, lengthM: ${lengthM}, widthM: ${widthM}, depthM: ${depthM}, surfaceMaterial: ${surfaceMaterial}, trueBearingDeg: ${trueBearingDeg}, thresholdLatitude: ${thresholdLatitude}, thresholdLongitude: ${thresholdLongitude}, LIGHTED: ${LIGHTED}}';
+    return 'TFNOperatingSurface{surfaceId: ${surfaceId}, surfaceType: ${surfaceType}, surfaceTypeCode: ${surfaceTypeCode}, DESIGNATOR: ${DESIGNATOR}, lengthM: ${lengthM}, widthM: ${widthM}, depthM: ${depthM}, surfaceMaterial: ${surfaceMaterial}, trueBearingDeg: ${trueBearingDeg}, thresholdLatitude: ${thresholdLatitude}, thresholdLongitude: ${thresholdLongitude}, LIGHTED: ${LIGHTED}, thresholdElevationM: ${thresholdElevationM}, displacedThresholdM: ${displacedThresholdM}}';
   }
 }
 
@@ -260,7 +271,7 @@ class TFNOperatingSurfaceBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(14);
   }
 
   int addSurfaceIdOffset(int? offset) {
@@ -311,6 +322,14 @@ class TFNOperatingSurfaceBuilder {
     fbBuilder.addBool(11, LIGHTED);
     return fbBuilder.offset;
   }
+  int addThresholdElevationM(double? THRESHOLD_ELEVATION_M) {
+    fbBuilder.addFloat64(12, THRESHOLD_ELEVATION_M);
+    return fbBuilder.offset;
+  }
+  int addDisplacedThresholdM(double? DISPLACED_THRESHOLD_M) {
+    fbBuilder.addFloat64(13, DISPLACED_THRESHOLD_M);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -330,6 +349,8 @@ class TFNOperatingSurfaceObjectBuilder extends fb.ObjectBuilder {
   final double? _THRESHOLD_LATITUDE;
   final double? _THRESHOLD_LONGITUDE;
   final bool? _LIGHTED;
+  final double? _THRESHOLD_ELEVATION_M;
+  final double? _DISPLACED_THRESHOLD_M;
 
   TFNOperatingSurfaceObjectBuilder({
     String? SURFACE_ID,
@@ -354,6 +375,10 @@ class TFNOperatingSurfaceObjectBuilder extends fb.ObjectBuilder {
     double? THRESHOLD_LONGITUDE,
     double? thresholdLongitude,
     bool? LIGHTED,
+    double? THRESHOLD_ELEVATION_M,
+    double? thresholdElevationM,
+    double? DISPLACED_THRESHOLD_M,
+    double? displacedThresholdM,
   })
       : _SURFACE_ID = surfaceId ?? SURFACE_ID,
         _SURFACE_TYPE = surfaceType ?? SURFACE_TYPE,
@@ -366,7 +391,9 @@ class TFNOperatingSurfaceObjectBuilder extends fb.ObjectBuilder {
         _TRUE_BEARING_DEG = trueBearingDeg ?? TRUE_BEARING_DEG,
         _THRESHOLD_LATITUDE = thresholdLatitude ?? THRESHOLD_LATITUDE,
         _THRESHOLD_LONGITUDE = thresholdLongitude ?? THRESHOLD_LONGITUDE,
-        _LIGHTED = LIGHTED;
+        _LIGHTED = LIGHTED,
+        _THRESHOLD_ELEVATION_M = thresholdElevationM ?? THRESHOLD_ELEVATION_M,
+        _DISPLACED_THRESHOLD_M = displacedThresholdM ?? DISPLACED_THRESHOLD_M;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -379,7 +406,7 @@ class TFNOperatingSurfaceObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_DESIGNATOR!);
     final int? SURFACE_MATERIALOffset = _SURFACE_MATERIAL == null ? null
         : fbBuilder.writeString(_SURFACE_MATERIAL!);
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(14);
     fbBuilder.addOffset(0, SURFACE_IDOffset);
     fbBuilder.addInt8(1, _SURFACE_TYPE?.value);
     fbBuilder.addOffset(2, SURFACE_TYPE_CODEOffset);
@@ -392,6 +419,8 @@ class TFNOperatingSurfaceObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(9, _THRESHOLD_LATITUDE);
     fbBuilder.addFloat64(10, _THRESHOLD_LONGITUDE);
     fbBuilder.addBool(11, _LIGHTED);
+    fbBuilder.addFloat64(12, _THRESHOLD_ELEVATION_M);
+    fbBuilder.addFloat64(13, _DISPLACED_THRESHOLD_M);
     return fbBuilder.endTable();
   }
 
@@ -734,10 +763,19 @@ class TFN {
   String? get shelterAfforded => SHELTER_AFFORDED;
   ///  Dataset lineage and licence. Required.
   TFNProvenance? get SOURCE => TFNProvenance.reader.vTableGetNullable(_bc, _bcOffset, 32);
+  ///  The source's own class token for the facility, verbatim: the size or
+  ///  service class the source assigns it (an aerodrome's size class, for
+  ///  example). Never re-derived by the publisher from its surfaces or traffic;
+  ///  absent when the source assigns none.
+  String? get FACILITY_CLASS_CODE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 34);
+  String? get facilityClassCode => FACILITY_CLASS_CODE;
+  ///  The source states the facility has scheduled passenger service.
+  bool get SCHEDULED_SERVICE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 36, false);
+  bool get scheduledService => SCHEDULED_SERVICE;
 
   @override
   String toString() {
-    return 'TFN{ID: ${ID}, placeId: ${placeId}, facilityType: ${facilityType}, NAME: ${NAME}, DESIGNATORS: ${DESIGNATORS}, countryCode: ${countryCode}, elevationM: ${elevationM}, elevationPublished: ${elevationPublished}, magneticVariationDeg: ${magneticVariationDeg}, operatingSurfaces: ${operatingSurfaces}, maximumDraftM: ${maximumDraftM}, anchorageDepthM: ${anchorageDepthM}, harborType: ${harborType}, shelterAfforded: ${shelterAfforded}, SOURCE: ${SOURCE}}';
+    return 'TFN{ID: ${ID}, placeId: ${placeId}, facilityType: ${facilityType}, NAME: ${NAME}, DESIGNATORS: ${DESIGNATORS}, countryCode: ${countryCode}, elevationM: ${elevationM}, elevationPublished: ${elevationPublished}, magneticVariationDeg: ${magneticVariationDeg}, operatingSurfaces: ${operatingSurfaces}, maximumDraftM: ${maximumDraftM}, anchorageDepthM: ${anchorageDepthM}, harborType: ${harborType}, shelterAfforded: ${shelterAfforded}, SOURCE: ${SOURCE}, facilityClassCode: ${facilityClassCode}, scheduledService: ${scheduledService}}';
   }
 }
 
@@ -755,7 +793,7 @@ class TFNBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(15);
+    fbBuilder.startTable(17);
   }
 
   int addIdOffset(int? offset) {
@@ -818,6 +856,14 @@ class TFNBuilder {
     fbBuilder.addOffset(14, offset);
     return fbBuilder.offset;
   }
+  int addFacilityClassCodeOffset(int? offset) {
+    fbBuilder.addOffset(15, offset);
+    return fbBuilder.offset;
+  }
+  int addScheduledService(bool? SCHEDULED_SERVICE) {
+    fbBuilder.addBool(16, SCHEDULED_SERVICE);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -840,6 +886,8 @@ class TFNObjectBuilder extends fb.ObjectBuilder {
   final String? _HARBOR_TYPE;
   final String? _SHELTER_AFFORDED;
   final TFNProvenanceObjectBuilder? _SOURCE;
+  final String? _FACILITY_CLASS_CODE;
+  final bool? _SCHEDULED_SERVICE;
 
   TFNObjectBuilder({
     String? ID,
@@ -868,6 +916,10 @@ class TFNObjectBuilder extends fb.ObjectBuilder {
     String? SHELTER_AFFORDED,
     String? shelterAfforded,
     TFNProvenanceObjectBuilder? SOURCE,
+    String? FACILITY_CLASS_CODE,
+    String? facilityClassCode,
+    bool? SCHEDULED_SERVICE,
+    bool? scheduledService,
   })
       : _ID = ID,
         _PLACE_ID = placeId ?? PLACE_ID,
@@ -883,7 +935,9 @@ class TFNObjectBuilder extends fb.ObjectBuilder {
         _ANCHORAGE_DEPTH_M = anchorageDepthM ?? ANCHORAGE_DEPTH_M,
         _HARBOR_TYPE = harborType ?? HARBOR_TYPE,
         _SHELTER_AFFORDED = shelterAfforded ?? SHELTER_AFFORDED,
-        _SOURCE = SOURCE;
+        _SOURCE = SOURCE,
+        _FACILITY_CLASS_CODE = facilityClassCode ?? FACILITY_CLASS_CODE,
+        _SCHEDULED_SERVICE = scheduledService ?? SCHEDULED_SERVICE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -905,7 +959,9 @@ class TFNObjectBuilder extends fb.ObjectBuilder {
     final int? SHELTER_AFFORDEDOffset = _SHELTER_AFFORDED == null ? null
         : fbBuilder.writeString(_SHELTER_AFFORDED!);
     final int? SOURCEOffset = _SOURCE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(15);
+    final int? FACILITY_CLASS_CODEOffset = _FACILITY_CLASS_CODE == null ? null
+        : fbBuilder.writeString(_FACILITY_CLASS_CODE!);
+    fbBuilder.startTable(17);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, PLACE_IDOffset);
     fbBuilder.addInt8(2, _FACILITY_TYPE?.value);
@@ -921,6 +977,8 @@ class TFNObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(12, HARBOR_TYPEOffset);
     fbBuilder.addOffset(13, SHELTER_AFFORDEDOffset);
     fbBuilder.addOffset(14, SOURCEOffset);
+    fbBuilder.addOffset(15, FACILITY_CLASS_CODEOffset);
+    fbBuilder.addBool(16, _SCHEDULED_SERVICE);
     return fbBuilder.endTable();
   }
 

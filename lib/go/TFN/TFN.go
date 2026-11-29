@@ -365,8 +365,50 @@ func (rcv *TFN) Source(obj *TFNProvenance) *TFNProvenance {
 }
 
 /// Dataset lineage and licence. Required.
+/// The source's own class token for the facility, verbatim: the size or
+/// service class the source assigns it (an aerodrome's size class, for
+/// example). Never re-derived by the publisher from its surfaces or traffic;
+/// absent when the source assigns none.
+func (rcv *TFN) FACILITY_CLASS_CODE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *TFN) FacilityClassCode() []byte {
+	return rcv.FACILITY_CLASS_CODE()
+}
+
+/// The source's own class token for the facility, verbatim: the size or
+/// service class the source assigns it (an aerodrome's size class, for
+/// example). Never re-derived by the publisher from its surfaces or traffic;
+/// absent when the source assigns none.
+/// The source states the facility has scheduled passenger service.
+func (rcv *TFN) SCHEDULED_SERVICE() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *TFN) ScheduledService() bool {
+	return rcv.SCHEDULED_SERVICE()
+}
+
+/// The source states the facility has scheduled passenger service.
+func (rcv *TFN) MutateSCHEDULED_SERVICE(n bool) bool {
+	return rcv._tab.MutateBoolSlot(36, n)
+}
+
+func (rcv *TFN) MutateScheduledService(n bool) bool {
+	return rcv.MutateSCHEDULED_SERVICE(n)
+}
+
 func TFNStart(builder *flatbuffers.Builder) {
-	builder.StartObject(15)
+	builder.StartObject(17)
 }
 func TFNAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -469,6 +511,18 @@ func TFNAddSOURCE(builder *flatbuffers.Builder, SOURCE flatbuffers.UOffsetT) {
 }
 func TFNAddSource(builder *flatbuffers.Builder, SOURCE flatbuffers.UOffsetT) {
 	TFNAddSOURCE(builder, SOURCE)
+}
+func TFNAddFACILITY_CLASS_CODE(builder *flatbuffers.Builder, FACILITY_CLASS_CODE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(15, flatbuffers.UOffsetT(FACILITY_CLASS_CODE), 0)
+}
+func TFNAddFacilityClassCode(builder *flatbuffers.Builder, FACILITY_CLASS_CODE flatbuffers.UOffsetT) {
+	TFNAddFACILITY_CLASS_CODE(builder, FACILITY_CLASS_CODE)
+}
+func TFNAddSCHEDULED_SERVICE(builder *flatbuffers.Builder, SCHEDULED_SERVICE bool) {
+	builder.PrependBoolSlot(16, SCHEDULED_SERVICE, false)
+}
+func TFNAddScheduledService(builder *flatbuffers.Builder, SCHEDULED_SERVICE bool) {
+	TFNAddSCHEDULED_SERVICE(builder, SCHEDULED_SERVICE)
 }
 func TFNEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

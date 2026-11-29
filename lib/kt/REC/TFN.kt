@@ -210,6 +210,31 @@ class TFN : Table() {
             throw AssertionError("No value for (required) field source")
         }
     }
+    /**
+     * The source's own class token for the facility, verbatim: the size or
+     * service class the source assigns it (an aerodrome's size class, for
+     * example). Never re-derived by the publisher from its surfaces or traffic;
+     * absent when the source assigns none.
+     */
+    val facilityClassCode : String?
+        get() {
+            val o = __offset(34)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val facilityClassCodeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(34, 1)
+    fun facilityClassCodeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 34, 1)
+    /**
+     * The source states the facility has scheduled passenger service.
+     */
+    val scheduledService : Boolean
+        get() {
+            val o = __offset(36)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsTFN(_bb: ByteBuffer): TFN = getRootAsTFN(_bb, TFN())
@@ -218,12 +243,13 @@ class TFN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun TFNBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$TFN")
-        fun createTFN(builder: FlatBufferBuilder, idOffset: Int, placeIdOffset: Int, facilityType: Byte, nameOffset: Int, designatorsOffset: Int, countryCodeOffset: Int, elevationM: Double, elevationPublished: Boolean, magneticVariationDeg: Double, operatingSurfacesOffset: Int, maximumDraftM: Double, anchorageDepthM: Double, harborTypeOffset: Int, shelterAffordedOffset: Int, sourceOffset: Int) : Int {
-            builder.startTable(15)
+        fun createTFN(builder: FlatBufferBuilder, idOffset: Int, placeIdOffset: Int, facilityType: Byte, nameOffset: Int, designatorsOffset: Int, countryCodeOffset: Int, elevationM: Double, elevationPublished: Boolean, magneticVariationDeg: Double, operatingSurfacesOffset: Int, maximumDraftM: Double, anchorageDepthM: Double, harborTypeOffset: Int, shelterAffordedOffset: Int, sourceOffset: Int, facilityClassCodeOffset: Int, scheduledService: Boolean) : Int {
+            builder.startTable(17)
             addANCHORAGEDEPTHM(builder, anchorageDepthM)
             addMAXIMUMDRAFTM(builder, maximumDraftM)
             addMAGNETICVARIATIONDEG(builder, magneticVariationDeg)
             addELEVATIONM(builder, elevationM)
+            addFACILITYCLASSCODE(builder, facilityClassCodeOffset)
             addSOURCE(builder, sourceOffset)
             addSHELTERAFFORDED(builder, shelterAffordedOffset)
             addHARBORTYPE(builder, harborTypeOffset)
@@ -233,11 +259,12 @@ class TFN : Table() {
             addNAME(builder, nameOffset)
             addPLACEID(builder, placeIdOffset)
             addID(builder, idOffset)
+            addSCHEDULEDSERVICE(builder, scheduledService)
             addELEVATIONPUBLISHED(builder, elevationPublished)
             addFACILITYTYPE(builder, facilityType)
             return endTFN(builder)
         }
-        fun startTFN(builder: FlatBufferBuilder) = builder.startTable(15)
+        fun startTFN(builder: FlatBufferBuilder) = builder.startTable(17)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addPLACEID(builder: FlatBufferBuilder, placeId: Int) = builder.addOffset(1, placeId, 0)
         fun addFACILITYTYPE(builder: FlatBufferBuilder, facilityType: Byte) = builder.addByte(2, facilityType, 0)
@@ -269,6 +296,8 @@ class TFN : Table() {
         fun addHARBORTYPE(builder: FlatBufferBuilder, harborType: Int) = builder.addOffset(12, harborType, 0)
         fun addSHELTERAFFORDED(builder: FlatBufferBuilder, shelterAfforded: Int) = builder.addOffset(13, shelterAfforded, 0)
         fun addSOURCE(builder: FlatBufferBuilder, source: Int) = builder.addOffset(14, source, 0)
+        fun addFACILITYCLASSCODE(builder: FlatBufferBuilder, facilityClassCode: Int) = builder.addOffset(15, facilityClassCode, 0)
+        fun addSCHEDULEDSERVICE(builder: FlatBufferBuilder, scheduledService: Boolean) = builder.addBoolean(16, scheduledService, false)
         fun endTFN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

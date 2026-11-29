@@ -182,8 +182,29 @@ SOURCE(obj?:TFNProvenance):TFNProvenance|null {
   return offset ? (obj || new TFNProvenance()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * The source's own class token for the facility, verbatim: the size or
+ * service class the source assigns it (an aerodrome's size class, for
+ * example). Never re-derived by the publisher from its surfaces or traffic;
+ * absent when the source assigns none.
+ */
+FACILITY_CLASS_CODE():string|null
+FACILITY_CLASS_CODE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+FACILITY_CLASS_CODE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * The source states the facility has scheduled passenger service.
+ */
+SCHEDULED_SERVICE():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startTFN(builder:flatbuffers.Builder) {
-  builder.startObject(15);
+  builder.startObject(17);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -270,6 +291,14 @@ static addSource(builder:flatbuffers.Builder, SOURCEOffset:flatbuffers.Offset) {
   builder.addFieldOffset(14, SOURCEOffset, 0);
 }
 
+static addFacilityClassCode(builder:flatbuffers.Builder, FACILITY_CLASS_CODEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(15, FACILITY_CLASS_CODEOffset, 0);
+}
+
+static addScheduledService(builder:flatbuffers.Builder, SCHEDULED_SERVICE:boolean) {
+  builder.addFieldInt8(16, +SCHEDULED_SERVICE, +false);
+}
+
 static endTFN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -302,7 +331,9 @@ unpack(): TFNT {
     this.ANCHORAGE_DEPTH_M(),
     this.HARBOR_TYPE(),
     this.SHELTER_AFFORDED(),
-    (this.SOURCE() !== null ? this.SOURCE()!.unpack() : null)
+    (this.SOURCE() !== null ? this.SOURCE()!.unpack() : null),
+    this.FACILITY_CLASS_CODE(),
+    this.SCHEDULED_SERVICE()
   );
 }
 
@@ -323,6 +354,8 @@ unpackTo(_o: TFNT): void {
   _o.HARBOR_TYPE = this.HARBOR_TYPE();
   _o.SHELTER_AFFORDED = this.SHELTER_AFFORDED();
   _o.SOURCE = (this.SOURCE() !== null ? this.SOURCE()!.unpack() : null);
+  _o.FACILITY_CLASS_CODE = this.FACILITY_CLASS_CODE();
+  _o.SCHEDULED_SERVICE = this.SCHEDULED_SERVICE();
 }
 }
 
@@ -342,7 +375,9 @@ constructor(
   public ANCHORAGE_DEPTH_M: number = 0.0,
   public HARBOR_TYPE: string|Uint8Array|null = null,
   public SHELTER_AFFORDED: string|Uint8Array|null = null,
-  public SOURCE: TFNProvenanceT|null = null
+  public SOURCE: TFNProvenanceT|null = null,
+  public FACILITY_CLASS_CODE: string|Uint8Array|null = null,
+  public SCHEDULED_SERVICE: boolean = false
 ){}
 
 
@@ -356,6 +391,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const HARBOR_TYPE = (this.HARBOR_TYPE !== null ? builder.createString(this.HARBOR_TYPE!) : 0);
   const SHELTER_AFFORDED = (this.SHELTER_AFFORDED !== null ? builder.createString(this.SHELTER_AFFORDED!) : 0);
   const SOURCE = (this.SOURCE !== null ? this.SOURCE!.pack(builder) : 0);
+  const FACILITY_CLASS_CODE = (this.FACILITY_CLASS_CODE !== null ? builder.createString(this.FACILITY_CLASS_CODE!) : 0);
 
   TFN.startTFN(builder);
   TFN.addId(builder, ID);
@@ -373,6 +409,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   TFN.addHarborType(builder, HARBOR_TYPE);
   TFN.addShelterAfforded(builder, SHELTER_AFFORDED);
   TFN.addSource(builder, SOURCE);
+  TFN.addFacilityClassCode(builder, FACILITY_CLASS_CODE);
+  TFN.addScheduledService(builder, this.SCHEDULED_SERVICE);
 
   return TFN.endTFN(builder);
 }

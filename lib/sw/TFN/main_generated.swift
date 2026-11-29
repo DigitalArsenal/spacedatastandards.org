@@ -129,6 +129,8 @@ public struct TFNOperatingSurface: FlatBufferVerifiableTable, FlatbuffersVectorI
     static let THRESHOLD_LATITUDE: VOffset = 22
     static let THRESHOLD_LONGITUDE: VOffset = 24
     static let LIGHTED: VOffset = 26
+    static let THRESHOLD_ELEVATION_M: VOffset = 28
+    static let DISPLACED_THRESHOLD_M: VOffset = 30
   }
 
   ///  Publisher-stable identifier of this surface within the facility.
@@ -161,7 +163,16 @@ public struct TFNOperatingSurface: FlatBufferVerifiableTable, FlatbuffersVectorI
   public var THRESHOLD_LONGITUDE: Double { let o = _accessor.offset(VT.THRESHOLD_LONGITUDE); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  The surface is lighted.
   public var LIGHTED: Bool { let o = _accessor.offset(VT.LIGHTED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startTFNOperatingSurface(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
+  ///  Elevation of the threshold or reference point of this surface, metres
+  ///  above mean sea level as the source publishes it. NaN when unpublished;
+  ///  an arrival plans its descent to this height, not to the facility's.
+  public var THRESHOLD_ELEVATION_M: Double { let o = _accessor.offset(VT.THRESHOLD_ELEVATION_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Distance the landing threshold is displaced along the operating
+  ///  direction from where the surface begins, metres, as the source publishes
+  ///  it. NaN when unpublished; zero is a published threshold that is not
+  ///  displaced.
+  public var DISPLACED_THRESHOLD_M: Double { let o = _accessor.offset(VT.DISPLACED_THRESHOLD_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startTFNOperatingSurface(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
   public static func add(SURFACE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SURFACE_ID, at: VT.SURFACE_ID) }
   public static func add(SURFACE_TYPE: tfnSurfaceKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SURFACE_TYPE.rawValue, def: 0, at: VT.SURFACE_TYPE) }
   public static func add(SURFACE_TYPE_CODE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SURFACE_TYPE_CODE, at: VT.SURFACE_TYPE_CODE) }
@@ -175,6 +186,8 @@ public struct TFNOperatingSurface: FlatBufferVerifiableTable, FlatbuffersVectorI
   public static func add(THRESHOLD_LONGITUDE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THRESHOLD_LONGITUDE, def: 0.0, at: VT.THRESHOLD_LONGITUDE) }
   public static func add(LIGHTED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LIGHTED, def: false,
    at: VT.LIGHTED) }
+  public static func add(THRESHOLD_ELEVATION_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THRESHOLD_ELEVATION_M, def: 0.0, at: VT.THRESHOLD_ELEVATION_M) }
+  public static func add(DISPLACED_THRESHOLD_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DISPLACED_THRESHOLD_M, def: 0.0, at: VT.DISPLACED_THRESHOLD_M) }
   public static func endTFNOperatingSurface(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createTFNOperatingSurface(
     _ fbb: inout FlatBufferBuilder,
@@ -189,7 +202,9 @@ public struct TFNOperatingSurface: FlatBufferVerifiableTable, FlatbuffersVectorI
     TRUE_BEARING_DEG: Double = 0.0,
     THRESHOLD_LATITUDE: Double = 0.0,
     THRESHOLD_LONGITUDE: Double = 0.0,
-    LIGHTED: Bool = false
+    LIGHTED: Bool = false,
+    THRESHOLD_ELEVATION_M: Double = 0.0,
+    DISPLACED_THRESHOLD_M: Double = 0.0
   ) -> Offset {
     let __start = TFNOperatingSurface.startTFNOperatingSurface(&fbb)
     TFNOperatingSurface.add(SURFACE_ID: SURFACE_ID, &fbb)
@@ -204,6 +219,8 @@ public struct TFNOperatingSurface: FlatBufferVerifiableTable, FlatbuffersVectorI
     TFNOperatingSurface.add(THRESHOLD_LATITUDE: THRESHOLD_LATITUDE, &fbb)
     TFNOperatingSurface.add(THRESHOLD_LONGITUDE: THRESHOLD_LONGITUDE, &fbb)
     TFNOperatingSurface.add(LIGHTED: LIGHTED, &fbb)
+    TFNOperatingSurface.add(THRESHOLD_ELEVATION_M: THRESHOLD_ELEVATION_M, &fbb)
+    TFNOperatingSurface.add(DISPLACED_THRESHOLD_M: DISPLACED_THRESHOLD_M, &fbb)
     return TFNOperatingSurface.endTFNOperatingSurface(&fbb, start: __start)
   }
 
@@ -221,6 +238,8 @@ public struct TFNOperatingSurface: FlatBufferVerifiableTable, FlatbuffersVectorI
     try _v.visit(field: VT.THRESHOLD_LATITUDE, fieldName: "THRESHOLD_LATITUDE", required: false, type: Double.self)
     try _v.visit(field: VT.THRESHOLD_LONGITUDE, fieldName: "THRESHOLD_LONGITUDE", required: false, type: Double.self)
     try _v.visit(field: VT.LIGHTED, fieldName: "LIGHTED", required: false, type: Bool.self)
+    try _v.visit(field: VT.THRESHOLD_ELEVATION_M, fieldName: "THRESHOLD_ELEVATION_M", required: false, type: Double.self)
+    try _v.visit(field: VT.DISPLACED_THRESHOLD_M, fieldName: "DISPLACED_THRESHOLD_M", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -410,6 +429,8 @@ public struct TFN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let HARBOR_TYPE: VOffset = 28
     static let SHELTER_AFFORDED: VOffset = 30
     static let SOURCE: VOffset = 32
+    static let FACILITY_CLASS_CODE: VOffset = 34
+    static let SCHEDULED_SERVICE: VOffset = 36
   }
 
   ///  Publisher-stable identifier for this facility record.
@@ -453,7 +474,15 @@ public struct TFN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var SHELTER_AFFORDEDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SHELTER_AFFORDED) }
   ///  Dataset lineage and licence. Required.
   public var SOURCE: TFNProvenance! { let o = _accessor.offset(VT.SOURCE); return TFNProvenance(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startTFN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
+  ///  The source's own class token for the facility, verbatim: the size or
+  ///  service class the source assigns it (an aerodrome's size class, for
+  ///  example). Never re-derived by the publisher from its surfaces or traffic;
+  ///  absent when the source assigns none.
+  public var FACILITY_CLASS_CODE: String? { let o = _accessor.offset(VT.FACILITY_CLASS_CODE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FACILITY_CLASS_CODESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FACILITY_CLASS_CODE) }
+  ///  The source states the facility has scheduled passenger service.
+  public var SCHEDULED_SERVICE: Bool { let o = _accessor.offset(VT.SCHEDULED_SERVICE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startTFN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(PLACE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLACE_ID, at: VT.PLACE_ID) }
   public static func add(FACILITY_TYPE: tfnFacilityType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FACILITY_TYPE.rawValue, def: 0, at: VT.FACILITY_TYPE) }
@@ -470,6 +499,9 @@ public struct TFN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(HARBOR_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HARBOR_TYPE, at: VT.HARBOR_TYPE) }
   public static func add(SHELTER_AFFORDED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SHELTER_AFFORDED, at: VT.SHELTER_AFFORDED) }
   public static func add(SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE, at: VT.SOURCE) }
+  public static func add(FACILITY_CLASS_CODE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FACILITY_CLASS_CODE, at: VT.FACILITY_CLASS_CODE) }
+  public static func add(SCHEDULED_SERVICE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SCHEDULED_SERVICE, def: false,
+   at: VT.SCHEDULED_SERVICE) }
   public static func endTFN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 32]); return end }
   public static func createTFN(
     _ fbb: inout FlatBufferBuilder,
@@ -487,7 +519,9 @@ public struct TFN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ANCHORAGE_DEPTH_M: Double = 0.0,
     HARBOR_TYPEOffset HARBOR_TYPE: Offset = Offset(),
     SHELTER_AFFORDEDOffset SHELTER_AFFORDED: Offset = Offset(),
-    SOURCEOffset SOURCE: Offset
+    SOURCEOffset SOURCE: Offset,
+    FACILITY_CLASS_CODEOffset FACILITY_CLASS_CODE: Offset = Offset(),
+    SCHEDULED_SERVICE: Bool = false
   ) -> Offset {
     let __start = TFN.startTFN(&fbb)
     TFN.add(ID: ID, &fbb)
@@ -505,6 +539,8 @@ public struct TFN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     TFN.add(HARBOR_TYPE: HARBOR_TYPE, &fbb)
     TFN.add(SHELTER_AFFORDED: SHELTER_AFFORDED, &fbb)
     TFN.add(SOURCE: SOURCE, &fbb)
+    TFN.add(FACILITY_CLASS_CODE: FACILITY_CLASS_CODE, &fbb)
+    TFN.add(SCHEDULED_SERVICE: SCHEDULED_SERVICE, &fbb)
     return TFN.endTFN(&fbb, start: __start)
   }
 
@@ -525,6 +561,8 @@ public struct TFN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.HARBOR_TYPE, fieldName: "HARBOR_TYPE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SHELTER_AFFORDED, fieldName: "SHELTER_AFFORDED", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SOURCE, fieldName: "SOURCE", required: true, type: ForwardOffset<TFNProvenance>.self)
+    try _v.visit(field: VT.FACILITY_CLASS_CODE, fieldName: "FACILITY_CLASS_CODE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SCHEDULED_SERVICE, fieldName: "SCHEDULED_SERVICE", required: false, type: Bool.self)
     _v.finish()
   }
 }

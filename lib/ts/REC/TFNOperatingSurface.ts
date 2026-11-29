@@ -134,8 +134,29 @@ LIGHTED():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * Elevation of the threshold or reference point of this surface, metres
+ * above mean sea level as the source publishes it. NaN when unpublished;
+ * an arrival plans its descent to this height, not to the facility's.
+ */
+THRESHOLD_ELEVATION_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Distance the landing threshold is displaced along the operating
+ * direction from where the surface begins, metres, as the source publishes
+ * it. NaN when unpublished; zero is a published threshold that is not
+ * displaced.
+ */
+DISPLACED_THRESHOLD_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
 static startTFNOperatingSurface(builder:flatbuffers.Builder) {
-  builder.startObject(12);
+  builder.startObject(14);
 }
 
 static addSurfaceId(builder:flatbuffers.Builder, SURFACE_IDOffset:flatbuffers.Offset) {
@@ -186,13 +207,21 @@ static addLighted(builder:flatbuffers.Builder, LIGHTED:boolean) {
   builder.addFieldInt8(11, +LIGHTED, +false);
 }
 
+static addThresholdElevationM(builder:flatbuffers.Builder, THRESHOLD_ELEVATION_M:number) {
+  builder.addFieldFloat64(12, THRESHOLD_ELEVATION_M, 0.0);
+}
+
+static addDisplacedThresholdM(builder:flatbuffers.Builder, DISPLACED_THRESHOLD_M:number) {
+  builder.addFieldFloat64(13, DISPLACED_THRESHOLD_M, 0.0);
+}
+
 static endTFNOperatingSurface(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // SURFACE_ID
   return offset;
 }
 
-static createTFNOperatingSurface(builder:flatbuffers.Builder, SURFACE_IDOffset:flatbuffers.Offset, SURFACE_TYPE:tfnSurfaceKind, SURFACE_TYPE_CODEOffset:flatbuffers.Offset, DESIGNATOROffset:flatbuffers.Offset, LENGTH_M:number, WIDTH_M:number, DEPTH_M:number, SURFACE_MATERIALOffset:flatbuffers.Offset, TRUE_BEARING_DEG:number, THRESHOLD_LATITUDE:number, THRESHOLD_LONGITUDE:number, LIGHTED:boolean):flatbuffers.Offset {
+static createTFNOperatingSurface(builder:flatbuffers.Builder, SURFACE_IDOffset:flatbuffers.Offset, SURFACE_TYPE:tfnSurfaceKind, SURFACE_TYPE_CODEOffset:flatbuffers.Offset, DESIGNATOROffset:flatbuffers.Offset, LENGTH_M:number, WIDTH_M:number, DEPTH_M:number, SURFACE_MATERIALOffset:flatbuffers.Offset, TRUE_BEARING_DEG:number, THRESHOLD_LATITUDE:number, THRESHOLD_LONGITUDE:number, LIGHTED:boolean, THRESHOLD_ELEVATION_M:number, DISPLACED_THRESHOLD_M:number):flatbuffers.Offset {
   TFNOperatingSurface.startTFNOperatingSurface(builder);
   TFNOperatingSurface.addSurfaceId(builder, SURFACE_IDOffset);
   TFNOperatingSurface.addSurfaceType(builder, SURFACE_TYPE);
@@ -206,6 +235,8 @@ static createTFNOperatingSurface(builder:flatbuffers.Builder, SURFACE_IDOffset:f
   TFNOperatingSurface.addThresholdLatitude(builder, THRESHOLD_LATITUDE);
   TFNOperatingSurface.addThresholdLongitude(builder, THRESHOLD_LONGITUDE);
   TFNOperatingSurface.addLighted(builder, LIGHTED);
+  TFNOperatingSurface.addThresholdElevationM(builder, THRESHOLD_ELEVATION_M);
+  TFNOperatingSurface.addDisplacedThresholdM(builder, DISPLACED_THRESHOLD_M);
   return TFNOperatingSurface.endTFNOperatingSurface(builder);
 }
 
@@ -222,7 +253,9 @@ unpack(): TFNOperatingSurfaceT {
     this.TRUE_BEARING_DEG(),
     this.THRESHOLD_LATITUDE(),
     this.THRESHOLD_LONGITUDE(),
-    this.LIGHTED()
+    this.LIGHTED(),
+    this.THRESHOLD_ELEVATION_M(),
+    this.DISPLACED_THRESHOLD_M()
   );
 }
 
@@ -240,6 +273,8 @@ unpackTo(_o: TFNOperatingSurfaceT): void {
   _o.THRESHOLD_LATITUDE = this.THRESHOLD_LATITUDE();
   _o.THRESHOLD_LONGITUDE = this.THRESHOLD_LONGITUDE();
   _o.LIGHTED = this.LIGHTED();
+  _o.THRESHOLD_ELEVATION_M = this.THRESHOLD_ELEVATION_M();
+  _o.DISPLACED_THRESHOLD_M = this.DISPLACED_THRESHOLD_M();
 }
 }
 
@@ -256,7 +291,9 @@ constructor(
   public TRUE_BEARING_DEG: number = 0.0,
   public THRESHOLD_LATITUDE: number = 0.0,
   public THRESHOLD_LONGITUDE: number = 0.0,
-  public LIGHTED: boolean = false
+  public LIGHTED: boolean = false,
+  public THRESHOLD_ELEVATION_M: number = 0.0,
+  public DISPLACED_THRESHOLD_M: number = 0.0
 ){}
 
 
@@ -278,7 +315,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.TRUE_BEARING_DEG,
     this.THRESHOLD_LATITUDE,
     this.THRESHOLD_LONGITUDE,
-    this.LIGHTED
+    this.LIGHTED,
+    this.THRESHOLD_ELEVATION_M,
+    this.DISPLACED_THRESHOLD_M
   );
 }
 }

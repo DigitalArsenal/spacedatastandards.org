@@ -108,13 +108,24 @@ class TFNOperatingSurface : flatbuffers.handle
     /// The surface is lighted.
     def LIGHTED() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 26, 0))
+    /// Elevation of the threshold or reference point of this surface, metres
+    /// above mean sea level as the source publishes it. NaN when unpublished;
+    /// an arrival plans its descent to this height, not to the facility's.
+    def THRESHOLD_ELEVATION_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, 0.0)
+    /// Distance the landing threshold is displaced along the operating
+    /// direction from where the surface begins, metres, as the source publishes
+    /// it. NaN when unpublished; zero is a published threshold that is not
+    /// displaced.
+    def DISPLACED_THRESHOLD_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 30, 0.0)
 
 def GetRootAsTFNOperatingSurface(buf:string): return TFNOperatingSurface { buf, flatbuffers.indirect(buf, 0) }
 
 struct TFNOperatingSurfaceBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(12)
+        b_.StartObject(14)
         return this
     def add_SURFACE_ID(SURFACE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SURFACE_ID)
@@ -151,6 +162,12 @@ struct TFNOperatingSurfaceBuilder:
         return this
     def add_LIGHTED(LIGHTED:bool):
         b_.PrependBoolSlot(11, LIGHTED, 0)
+        return this
+    def add_THRESHOLD_ELEVATION_M(THRESHOLD_ELEVATION_M:float):
+        b_.PrependFloat64Slot(12, THRESHOLD_ELEVATION_M, 0.0)
+        return this
+    def add_DISPLACED_THRESHOLD_M(DISPLACED_THRESHOLD_M:float):
+        b_.PrependFloat64Slot(13, DISPLACED_THRESHOLD_M, 0.0)
         return this
     def end():
         return b_.EndObject()
@@ -322,13 +339,22 @@ class TFN : flatbuffers.handle
     def SOURCE() -> TFNProvenance:
         let o = flatbuffers.field_table(buf_, pos_, 32)
         return TFNProvenance { buf_, assert o }
+    /// The source's own class token for the facility, verbatim: the size or
+    /// service class the source assigns it (an aerodrome's size class, for
+    /// example). Never re-derived by the publisher from its surfaces or traffic;
+    /// absent when the source assigns none.
+    def FACILITY_CLASS_CODE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 34)
+    /// The source states the facility has scheduled passenger service.
+    def SCHEDULED_SERVICE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 36, 0))
 
 def GetRootAsTFN(buf:string): return TFN { buf, flatbuffers.indirect(buf, 0) }
 
 struct TFNBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(15)
+        b_.StartObject(17)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -374,6 +400,12 @@ struct TFNBuilder:
         return this
     def add_SOURCE(SOURCE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(14, SOURCE)
+        return this
+    def add_FACILITY_CLASS_CODE(FACILITY_CLASS_CODE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(15, FACILITY_CLASS_CODE)
+        return this
+    def add_SCHEDULED_SERVICE(SCHEDULED_SERVICE:bool):
+        b_.PrependBoolSlot(16, SCHEDULED_SERVICE, 0)
         return this
     def end():
         return b_.EndObject()

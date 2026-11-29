@@ -63,6 +63,19 @@ export declare class TFNOperatingSurface implements flatbuffers.IUnpackableObjec
      * The surface is lighted.
      */
     LIGHTED(): boolean;
+    /**
+     * Elevation of the threshold or reference point of this surface, metres
+     * above mean sea level as the source publishes it. NaN when unpublished;
+     * an arrival plans its descent to this height, not to the facility's.
+     */
+    THRESHOLD_ELEVATION_M(): number;
+    /**
+     * Distance the landing threshold is displaced along the operating
+     * direction from where the surface begins, metres, as the source publishes
+     * it. NaN when unpublished; zero is a published threshold that is not
+     * displaced.
+     */
+    DISPLACED_THRESHOLD_M(): number;
     static startTFNOperatingSurface(builder: flatbuffers.Builder): void;
     static addSurfaceId(builder: flatbuffers.Builder, SURFACE_IDOffset: flatbuffers.Offset): void;
     static addSurfaceType(builder: flatbuffers.Builder, SURFACE_TYPE: tfnSurfaceKind): void;
@@ -76,8 +89,10 @@ export declare class TFNOperatingSurface implements flatbuffers.IUnpackableObjec
     static addThresholdLatitude(builder: flatbuffers.Builder, THRESHOLD_LATITUDE: number): void;
     static addThresholdLongitude(builder: flatbuffers.Builder, THRESHOLD_LONGITUDE: number): void;
     static addLighted(builder: flatbuffers.Builder, LIGHTED: boolean): void;
+    static addThresholdElevationM(builder: flatbuffers.Builder, THRESHOLD_ELEVATION_M: number): void;
+    static addDisplacedThresholdM(builder: flatbuffers.Builder, DISPLACED_THRESHOLD_M: number): void;
     static endTFNOperatingSurface(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createTFNOperatingSurface(builder: flatbuffers.Builder, SURFACE_IDOffset: flatbuffers.Offset, SURFACE_TYPE: tfnSurfaceKind, SURFACE_TYPE_CODEOffset: flatbuffers.Offset, DESIGNATOROffset: flatbuffers.Offset, LENGTH_M: number, WIDTH_M: number, DEPTH_M: number, SURFACE_MATERIALOffset: flatbuffers.Offset, TRUE_BEARING_DEG: number, THRESHOLD_LATITUDE: number, THRESHOLD_LONGITUDE: number, LIGHTED: boolean): flatbuffers.Offset;
+    static createTFNOperatingSurface(builder: flatbuffers.Builder, SURFACE_IDOffset: flatbuffers.Offset, SURFACE_TYPE: tfnSurfaceKind, SURFACE_TYPE_CODEOffset: flatbuffers.Offset, DESIGNATOROffset: flatbuffers.Offset, LENGTH_M: number, WIDTH_M: number, DEPTH_M: number, SURFACE_MATERIALOffset: flatbuffers.Offset, TRUE_BEARING_DEG: number, THRESHOLD_LATITUDE: number, THRESHOLD_LONGITUDE: number, LIGHTED: boolean, THRESHOLD_ELEVATION_M: number, DISPLACED_THRESHOLD_M: number): flatbuffers.Offset;
     unpack(): TFNOperatingSurfaceT;
     unpackTo(_o: TFNOperatingSurfaceT): void;
 }
@@ -94,7 +109,9 @@ export declare class TFNOperatingSurfaceT implements flatbuffers.IGeneratedObjec
     THRESHOLD_LATITUDE: number;
     THRESHOLD_LONGITUDE: number;
     LIGHTED: boolean;
-    constructor(SURFACE_ID?: string | Uint8Array | null, SURFACE_TYPE?: tfnSurfaceKind, SURFACE_TYPE_CODE?: string | Uint8Array | null, DESIGNATOR?: string | Uint8Array | null, LENGTH_M?: number, WIDTH_M?: number, DEPTH_M?: number, SURFACE_MATERIAL?: string | Uint8Array | null, TRUE_BEARING_DEG?: number, THRESHOLD_LATITUDE?: number, THRESHOLD_LONGITUDE?: number, LIGHTED?: boolean);
+    THRESHOLD_ELEVATION_M: number;
+    DISPLACED_THRESHOLD_M: number;
+    constructor(SURFACE_ID?: string | Uint8Array | null, SURFACE_TYPE?: tfnSurfaceKind, SURFACE_TYPE_CODE?: string | Uint8Array | null, DESIGNATOR?: string | Uint8Array | null, LENGTH_M?: number, WIDTH_M?: number, DEPTH_M?: number, SURFACE_MATERIAL?: string | Uint8Array | null, TRUE_BEARING_DEG?: number, THRESHOLD_LATITUDE?: number, THRESHOLD_LONGITUDE?: number, LIGHTED?: boolean, THRESHOLD_ELEVATION_M?: number, DISPLACED_THRESHOLD_M?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=TFNOperatingSurface.d.ts.map
