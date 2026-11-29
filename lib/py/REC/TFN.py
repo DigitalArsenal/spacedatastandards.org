@@ -194,8 +194,27 @@ class TFN(object):
             return obj
         return None
 
+    # The source's own class token for the facility, verbatim: the size or
+    # service class the source assigns it (an aerodrome's size class, for
+    # example). Never re-derived by the publisher from its surfaces or traffic;
+    # absent when the source assigns none.
+    # TFN
+    def FACILITY_CLASS_CODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # The source states the facility has scheduled passenger service.
+    # TFN
+    def SCHEDULED_SERVICE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def TFNStart(builder):
-    builder.StartObject(15)
+    builder.StartObject(17)
 
 def Start(builder):
     TFNStart(builder)
@@ -314,6 +333,18 @@ def TFNAddSOURCE(builder, SOURCE):
 def AddSOURCE(builder, SOURCE):
     TFNAddSOURCE(builder, SOURCE)
 
+def TFNAddFACILITY_CLASS_CODE(builder, FACILITY_CLASS_CODE):
+    builder.PrependUOffsetTRelativeSlot(15, flatbuffers.number_types.UOffsetTFlags.py_type(FACILITY_CLASS_CODE), 0)
+
+def AddFACILITY_CLASS_CODE(builder, FACILITY_CLASS_CODE):
+    TFNAddFACILITY_CLASS_CODE(builder, FACILITY_CLASS_CODE)
+
+def TFNAddSCHEDULED_SERVICE(builder, SCHEDULED_SERVICE):
+    builder.PrependBoolSlot(16, SCHEDULED_SERVICE, 0)
+
+def AddSCHEDULED_SERVICE(builder, SCHEDULED_SERVICE):
+    TFNAddSCHEDULED_SERVICE(builder, SCHEDULED_SERVICE)
+
 def TFNEnd(builder):
     return builder.EndObject()
 
@@ -348,6 +379,8 @@ class TFNT(object):
         HARBOR_TYPE = None,
         SHELTER_AFFORDED = None,
         SOURCE = None,
+        FACILITY_CLASS_CODE = None,
+        SCHEDULED_SERVICE = False,
     ):
         self.ID = ID  # type: Optional[str]
         self.PLACE_ID = PLACE_ID  # type: Optional[str]
@@ -364,6 +397,8 @@ class TFNT(object):
         self.HARBOR_TYPE = HARBOR_TYPE  # type: Optional[str]
         self.SHELTER_AFFORDED = SHELTER_AFFORDED  # type: Optional[str]
         self.SOURCE = SOURCE  # type: Optional[TFNProvenance.TFNProvenanceT]
+        self.FACILITY_CLASS_CODE = FACILITY_CLASS_CODE  # type: Optional[str]
+        self.SCHEDULED_SERVICE = SCHEDULED_SERVICE  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -416,6 +451,8 @@ class TFNT(object):
         self.SHELTER_AFFORDED = TFN.SHELTER_AFFORDED()
         if TFN.SOURCE() is not None:
             self.SOURCE = TFNProvenance.TFNProvenanceT.InitFromObj(TFN.SOURCE())
+        self.FACILITY_CLASS_CODE = TFN.FACILITY_CLASS_CODE()
+        self.SCHEDULED_SERVICE = TFN.SCHEDULED_SERVICE()
 
     # TFNT
     def Pack(self, builder):
@@ -449,6 +486,8 @@ class TFNT(object):
             SHELTER_AFFORDED = builder.CreateString(self.SHELTER_AFFORDED)
         if self.SOURCE is not None:
             SOURCE = self.SOURCE.Pack(builder)
+        if self.FACILITY_CLASS_CODE is not None:
+            FACILITY_CLASS_CODE = builder.CreateString(self.FACILITY_CLASS_CODE)
         TFNStart(builder)
         if self.ID is not None:
             TFNAddID(builder, ID)
@@ -474,5 +513,8 @@ class TFNT(object):
             TFNAddSHELTER_AFFORDED(builder, SHELTER_AFFORDED)
         if self.SOURCE is not None:
             TFNAddSOURCE(builder, SOURCE)
+        if self.FACILITY_CLASS_CODE is not None:
+            TFNAddFACILITY_CLASS_CODE(builder, FACILITY_CLASS_CODE)
+        TFNAddSCHEDULED_SERVICE(builder, self.SCHEDULED_SERVICE)
         TFN = TFNEnd(builder)
         return TFN

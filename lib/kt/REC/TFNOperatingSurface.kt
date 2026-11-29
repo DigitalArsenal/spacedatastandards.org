@@ -151,6 +151,27 @@ class TFNOperatingSurface : Table() {
             val o = __offset(26)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * Elevation of the threshold or reference point of this surface, metres
+     * above mean sea level as the source publishes it. NaN when unpublished;
+     * an arrival plans its descent to this height, not to the facility's.
+     */
+    val thresholdElevationM : Double
+        get() {
+            val o = __offset(28)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Distance the landing threshold is displaced along the operating
+     * direction from where the surface begins, metres, as the source publishes
+     * it. NaN when unpublished; zero is a published threshold that is not
+     * displaced.
+     */
+    val displacedThresholdM : Double
+        get() {
+            val o = __offset(30)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsTFNOperatingSurface(_bb: ByteBuffer): TFNOperatingSurface = getRootAsTFNOperatingSurface(_bb, TFNOperatingSurface())
@@ -158,8 +179,10 @@ class TFNOperatingSurface : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createTFNOperatingSurface(builder: FlatBufferBuilder, surfaceIdOffset: Int, surfaceType: Byte, surfaceTypeCodeOffset: Int, designatorOffset: Int, lengthM: Double, widthM: Double, depthM: Double, surfaceMaterialOffset: Int, trueBearingDeg: Double, thresholdLatitude: Double, thresholdLongitude: Double, lighted: Boolean) : Int {
-            builder.startTable(12)
+        fun createTFNOperatingSurface(builder: FlatBufferBuilder, surfaceIdOffset: Int, surfaceType: Byte, surfaceTypeCodeOffset: Int, designatorOffset: Int, lengthM: Double, widthM: Double, depthM: Double, surfaceMaterialOffset: Int, trueBearingDeg: Double, thresholdLatitude: Double, thresholdLongitude: Double, lighted: Boolean, thresholdElevationM: Double, displacedThresholdM: Double) : Int {
+            builder.startTable(14)
+            addDISPLACEDTHRESHOLDM(builder, displacedThresholdM)
+            addTHRESHOLDELEVATIONM(builder, thresholdElevationM)
             addTHRESHOLDLONGITUDE(builder, thresholdLongitude)
             addTHRESHOLDLATITUDE(builder, thresholdLatitude)
             addTRUEBEARINGDEG(builder, trueBearingDeg)
@@ -174,7 +197,7 @@ class TFNOperatingSurface : Table() {
             addSURFACETYPE(builder, surfaceType)
             return endTFNOperatingSurface(builder)
         }
-        fun startTFNOperatingSurface(builder: FlatBufferBuilder) = builder.startTable(12)
+        fun startTFNOperatingSurface(builder: FlatBufferBuilder) = builder.startTable(14)
         fun addSURFACEID(builder: FlatBufferBuilder, surfaceId: Int) = builder.addOffset(0, surfaceId, 0)
         fun addSURFACETYPE(builder: FlatBufferBuilder, surfaceType: Byte) = builder.addByte(1, surfaceType, 0)
         fun addSURFACETYPECODE(builder: FlatBufferBuilder, surfaceTypeCode: Int) = builder.addOffset(2, surfaceTypeCode, 0)
@@ -187,6 +210,8 @@ class TFNOperatingSurface : Table() {
         fun addTHRESHOLDLATITUDE(builder: FlatBufferBuilder, thresholdLatitude: Double) = builder.addDouble(9, thresholdLatitude, 0.0)
         fun addTHRESHOLDLONGITUDE(builder: FlatBufferBuilder, thresholdLongitude: Double) = builder.addDouble(10, thresholdLongitude, 0.0)
         fun addLIGHTED(builder: FlatBufferBuilder, lighted: Boolean) = builder.addBoolean(11, lighted, false)
+        fun addTHRESHOLDELEVATIONM(builder: FlatBufferBuilder, thresholdElevationM: Double) = builder.addDouble(12, thresholdElevationM, 0.0)
+        fun addDISPLACEDTHRESHOLDM(builder: FlatBufferBuilder, displacedThresholdM: Double) = builder.addDouble(13, displacedThresholdM, 0.0)
         fun endTFNOperatingSurface(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

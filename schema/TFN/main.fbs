@@ -1,5 +1,5 @@
-// Hash: 8aed576356813b50cef260e43096212e494b71ff946d3f9afb47c313af20216a
-// Version: 1.191.0
+// Hash: c9cf04f02271b9c3e7f4b5dee9a502a668907374584b5bf4ed4de93924b45531
+// Version: 1.191.1
 // -----------------------------------END_HEADER
 // Transport Facility Node (TFN)
 // Description
@@ -100,6 +100,15 @@ table TFNOperatingSurface {
   THRESHOLD_LONGITUDE:double;
   /// The surface is lighted.
   LIGHTED:bool = false;
+  /// Elevation of the threshold or reference point of this surface, metres
+  /// above mean sea level as the source publishes it. NaN when unpublished;
+  /// an arrival plans its descent to this height, not to the facility's.
+  THRESHOLD_ELEVATION_M:double;
+  /// Distance the landing threshold is displaced along the operating
+  /// direction from where the surface begins, metres, as the source publishes
+  /// it. NaN when unpublished; zero is a published threshold that is not
+  /// displaced.
+  DISPLACED_THRESHOLD_M:double;
 }
 
 /// Dataset lineage and redistribution terms for one facility record.
@@ -183,6 +192,14 @@ table TFN {
 
   /// Dataset lineage and licence. Required.
   SOURCE:TFNProvenance (required);
+
+  /// The source's own class token for the facility, verbatim: the size or
+  /// service class the source assigns it (an aerodrome's size class, for
+  /// example). Never re-derived by the publisher from its surfaces or traffic;
+  /// absent when the source assigns none.
+  FACILITY_CLASS_CODE:string;
+  /// The source states the facility has scheduled passenger service.
+  SCHEDULED_SERVICE:bool = false;
 }
 
 root_type TFN;

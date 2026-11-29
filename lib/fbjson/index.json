@@ -473913,6 +473913,16 @@
                             "description": "The surface is lighted.",
                             "x-flatbuffer-type": "bool",
                             "x-flatbuffer-default": "false"
+                        },
+                        "THRESHOLD_ELEVATION_M": {
+                            "type": "number",
+                            "description": "Elevation of the threshold or reference point of this surface, metres\nabove mean sea level as the source publishes it. NaN when unpublished;\nan arrival plans its descent to this height, not to the facility's.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "DISPLACED_THRESHOLD_M": {
+                            "type": "number",
+                            "description": "Distance the landing threshold is displaced along the operating\ndirection from where the surface begins, metres, as the source publishes\nit. NaN when unpublished; zero is a published threshold that is not\ndisplaced.",
+                            "x-flatbuffer-type": "double"
                         }
                     },
                     "required": [
@@ -474131,6 +474141,17 @@
                             "description": "Dataset lineage and licence. Required.",
                             "x-flatbuffer-type": "TFNProvenance",
                             "x-flatbuffer-required": true
+                        },
+                        "FACILITY_CLASS_CODE": {
+                            "type": "string",
+                            "description": "The source's own class token for the facility, verbatim: the size or\nservice class the source assigns it (an aerodrome's size class, for\nexample). Never re-derived by the publisher from its surfaces or traffic;\nabsent when the source assigns none.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SCHEDULED_SERVICE": {
+                            "type": "boolean",
+                            "description": "The source states the facility has scheduled passenger service.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "required": [
@@ -499057,6 +499078,16 @@
                             "description": "The surface is lighted.",
                             "x-flatbuffer-type": "bool",
                             "x-flatbuffer-default": "false"
+                        },
+                        "THRESHOLD_ELEVATION_M": {
+                            "type": "number",
+                            "description": "Elevation of the threshold or reference point of this surface, metres\nabove mean sea level as the source publishes it. NaN when unpublished;\nan arrival plans its descent to this height, not to the facility's.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "DISPLACED_THRESHOLD_M": {
+                            "type": "number",
+                            "description": "Distance the landing threshold is displaced along the operating\ndirection from where the surface begins, metres, as the source publishes\nit. NaN when unpublished; zero is a published threshold that is not\ndisplaced.",
+                            "x-flatbuffer-type": "double"
                         }
                     },
                     "required": [
@@ -499275,6 +499306,17 @@
                             "description": "Dataset lineage and licence. Required.",
                             "x-flatbuffer-type": "TFNProvenance",
                             "x-flatbuffer-required": true
+                        },
+                        "FACILITY_CLASS_CODE": {
+                            "type": "string",
+                            "description": "The source's own class token for the facility, verbatim: the size or\nservice class the source assigns it (an aerodrome's size class, for\nexample). Never re-derived by the publisher from its surfaces or traffic;\nabsent when the source assigns none.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SCHEDULED_SERVICE": {
+                            "type": "boolean",
+                            "description": "The source states the facility has scheduled passenger service.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "required": [

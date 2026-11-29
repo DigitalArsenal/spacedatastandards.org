@@ -129,8 +129,29 @@ class TFNOperatingSurface(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # Elevation of the threshold or reference point of this surface, metres
+    # above mean sea level as the source publishes it. NaN when unpublished;
+    # an arrival plans its descent to this height, not to the facility's.
+    # TFNOperatingSurface
+    def THRESHOLD_ELEVATION_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Distance the landing threshold is displaced along the operating
+    # direction from where the surface begins, metres, as the source publishes
+    # it. NaN when unpublished; zero is a published threshold that is not
+    # displaced.
+    # TFNOperatingSurface
+    def DISPLACED_THRESHOLD_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
 def TFNOperatingSurfaceStart(builder):
-    builder.StartObject(12)
+    builder.StartObject(14)
 
 def Start(builder):
     TFNOperatingSurfaceStart(builder)
@@ -207,6 +228,18 @@ def TFNOperatingSurfaceAddLIGHTED(builder, LIGHTED):
 def AddLIGHTED(builder, LIGHTED):
     TFNOperatingSurfaceAddLIGHTED(builder, LIGHTED)
 
+def TFNOperatingSurfaceAddTHRESHOLD_ELEVATION_M(builder, THRESHOLD_ELEVATION_M):
+    builder.PrependFloat64Slot(12, THRESHOLD_ELEVATION_M, 0.0)
+
+def AddTHRESHOLD_ELEVATION_M(builder, THRESHOLD_ELEVATION_M):
+    TFNOperatingSurfaceAddTHRESHOLD_ELEVATION_M(builder, THRESHOLD_ELEVATION_M)
+
+def TFNOperatingSurfaceAddDISPLACED_THRESHOLD_M(builder, DISPLACED_THRESHOLD_M):
+    builder.PrependFloat64Slot(13, DISPLACED_THRESHOLD_M, 0.0)
+
+def AddDISPLACED_THRESHOLD_M(builder, DISPLACED_THRESHOLD_M):
+    TFNOperatingSurfaceAddDISPLACED_THRESHOLD_M(builder, DISPLACED_THRESHOLD_M)
+
 def TFNOperatingSurfaceEnd(builder):
     return builder.EndObject()
 
@@ -231,6 +264,8 @@ class TFNOperatingSurfaceT(object):
         THRESHOLD_LATITUDE = 0.0,
         THRESHOLD_LONGITUDE = 0.0,
         LIGHTED = False,
+        THRESHOLD_ELEVATION_M = 0.0,
+        DISPLACED_THRESHOLD_M = 0.0,
     ):
         self.SURFACE_ID = SURFACE_ID  # type: Optional[str]
         self.SURFACE_TYPE = SURFACE_TYPE  # type: int
@@ -244,6 +279,8 @@ class TFNOperatingSurfaceT(object):
         self.THRESHOLD_LATITUDE = THRESHOLD_LATITUDE  # type: float
         self.THRESHOLD_LONGITUDE = THRESHOLD_LONGITUDE  # type: float
         self.LIGHTED = LIGHTED  # type: bool
+        self.THRESHOLD_ELEVATION_M = THRESHOLD_ELEVATION_M  # type: float
+        self.DISPLACED_THRESHOLD_M = DISPLACED_THRESHOLD_M  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -278,6 +315,8 @@ class TFNOperatingSurfaceT(object):
         self.THRESHOLD_LATITUDE = TFNOperatingSurface.THRESHOLD_LATITUDE()
         self.THRESHOLD_LONGITUDE = TFNOperatingSurface.THRESHOLD_LONGITUDE()
         self.LIGHTED = TFNOperatingSurface.LIGHTED()
+        self.THRESHOLD_ELEVATION_M = TFNOperatingSurface.THRESHOLD_ELEVATION_M()
+        self.DISPLACED_THRESHOLD_M = TFNOperatingSurface.DISPLACED_THRESHOLD_M()
 
     # TFNOperatingSurfaceT
     def Pack(self, builder):
@@ -306,5 +345,7 @@ class TFNOperatingSurfaceT(object):
         TFNOperatingSurfaceAddTHRESHOLD_LATITUDE(builder, self.THRESHOLD_LATITUDE)
         TFNOperatingSurfaceAddTHRESHOLD_LONGITUDE(builder, self.THRESHOLD_LONGITUDE)
         TFNOperatingSurfaceAddLIGHTED(builder, self.LIGHTED)
+        TFNOperatingSurfaceAddTHRESHOLD_ELEVATION_M(builder, self.THRESHOLD_ELEVATION_M)
+        TFNOperatingSurfaceAddDISPLACED_THRESHOLD_M(builder, self.DISPLACED_THRESHOLD_M)
         TFNOperatingSurface = TFNOperatingSurfaceEnd(builder)
         return TFNOperatingSurface

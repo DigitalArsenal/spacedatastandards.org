@@ -462,6 +462,8 @@ impl<'a> TFNOperatingSurface<'a> {
     pub const VT_THRESHOLD_LATITUDE: ::flatbuffers::VOffsetT = 22;
     pub const VT_THRESHOLD_LONGITUDE: ::flatbuffers::VOffsetT = 24;
     pub const VT_LIGHTED: ::flatbuffers::VOffsetT = 26;
+    pub const VT_THRESHOLD_ELEVATION_M: ::flatbuffers::VOffsetT = 28;
+    pub const VT_DISPLACED_THRESHOLD_M: ::flatbuffers::VOffsetT = 30;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -474,6 +476,8 @@ impl<'a> TFNOperatingSurface<'a> {
         args: &'args TFNOperatingSurfaceArgs<'args>
     ) -> ::flatbuffers::WIPOffset<TFNOperatingSurface<'bldr>> {
         let mut builder = TFNOperatingSurfaceBuilder::new(_fbb);
+        builder.add_DISPLACED_THRESHOLD_M(args.DISPLACED_THRESHOLD_M);
+        builder.add_THRESHOLD_ELEVATION_M(args.THRESHOLD_ELEVATION_M);
         builder.add_THRESHOLD_LONGITUDE(args.THRESHOLD_LONGITUDE);
         builder.add_THRESHOLD_LATITUDE(args.THRESHOLD_LATITUDE);
         builder.add_TRUE_BEARING_DEG(args.TRUE_BEARING_DEG);
@@ -511,6 +515,8 @@ impl<'a> TFNOperatingSurface<'a> {
         let THRESHOLD_LATITUDE = self.THRESHOLD_LATITUDE();
         let THRESHOLD_LONGITUDE = self.THRESHOLD_LONGITUDE();
         let LIGHTED = self.LIGHTED();
+        let THRESHOLD_ELEVATION_M = self.THRESHOLD_ELEVATION_M();
+        let DISPLACED_THRESHOLD_M = self.DISPLACED_THRESHOLD_M();
         TFNOperatingSurfaceT {
             SURFACE_ID,
             SURFACE_TYPE,
@@ -524,6 +530,8 @@ impl<'a> TFNOperatingSurface<'a> {
             THRESHOLD_LATITUDE,
             THRESHOLD_LONGITUDE,
             LIGHTED,
+            THRESHOLD_ELEVATION_M,
+            DISPLACED_THRESHOLD_M,
         }
     }
 
@@ -636,6 +644,29 @@ impl<'a> TFNOperatingSurface<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(TFNOperatingSurface::VT_LIGHTED, Some(false)).unwrap()}
     }
+
+    /// Elevation of the threshold or reference point of this surface, metres
+    /// above mean sea level as the source publishes it. NaN when unpublished;
+    /// an arrival plans its descent to this height, not to the facility's.
+    #[inline]
+    pub fn THRESHOLD_ELEVATION_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(TFNOperatingSurface::VT_THRESHOLD_ELEVATION_M, Some(0.0)).unwrap()}
+    }
+
+    /// Distance the landing threshold is displaced along the operating
+    /// direction from where the surface begins, metres, as the source publishes
+    /// it. NaN when unpublished; zero is a published threshold that is not
+    /// displaced.
+    #[inline]
+    pub fn DISPLACED_THRESHOLD_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(TFNOperatingSurface::VT_DISPLACED_THRESHOLD_M, Some(0.0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for TFNOperatingSurface<'_> {
@@ -656,6 +687,8 @@ impl ::flatbuffers::Verifiable for TFNOperatingSurface<'_> {
             .visit_field::<f64>("THRESHOLD_LATITUDE", Self::VT_THRESHOLD_LATITUDE, false)?
             .visit_field::<f64>("THRESHOLD_LONGITUDE", Self::VT_THRESHOLD_LONGITUDE, false)?
             .visit_field::<bool>("LIGHTED", Self::VT_LIGHTED, false)?
+            .visit_field::<f64>("THRESHOLD_ELEVATION_M", Self::VT_THRESHOLD_ELEVATION_M, false)?
+            .visit_field::<f64>("DISPLACED_THRESHOLD_M", Self::VT_DISPLACED_THRESHOLD_M, false)?
             .finish();
         Ok(())
     }
@@ -674,6 +707,8 @@ pub struct TFNOperatingSurfaceArgs<'a> {
     pub THRESHOLD_LATITUDE: f64,
     pub THRESHOLD_LONGITUDE: f64,
     pub LIGHTED: bool,
+    pub THRESHOLD_ELEVATION_M: f64,
+    pub DISPLACED_THRESHOLD_M: f64,
 }
 
 impl<'a> Default for TFNOperatingSurfaceArgs<'a> {
@@ -692,6 +727,8 @@ impl<'a> Default for TFNOperatingSurfaceArgs<'a> {
             THRESHOLD_LATITUDE: 0.0,
             THRESHOLD_LONGITUDE: 0.0,
             LIGHTED: false,
+            THRESHOLD_ELEVATION_M: 0.0,
+            DISPLACED_THRESHOLD_M: 0.0,
         }
     }
 }
@@ -763,6 +800,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> TFNOperatingSurfaceBuilder<'a
     }
 
     #[inline]
+    pub fn add_THRESHOLD_ELEVATION_M(&mut self, THRESHOLD_ELEVATION_M: f64) {
+        self.fbb_.push_slot::<f64>(TFNOperatingSurface::VT_THRESHOLD_ELEVATION_M, THRESHOLD_ELEVATION_M, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DISPLACED_THRESHOLD_M(&mut self, DISPLACED_THRESHOLD_M: f64) {
+        self.fbb_.push_slot::<f64>(TFNOperatingSurface::VT_DISPLACED_THRESHOLD_M, DISPLACED_THRESHOLD_M, 0.0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> TFNOperatingSurfaceBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         TFNOperatingSurfaceBuilder {
@@ -794,6 +841,8 @@ impl ::core::fmt::Debug for TFNOperatingSurface<'_> {
         ds.field("THRESHOLD_LATITUDE", &self.THRESHOLD_LATITUDE());
         ds.field("THRESHOLD_LONGITUDE", &self.THRESHOLD_LONGITUDE());
         ds.field("LIGHTED", &self.LIGHTED());
+        ds.field("THRESHOLD_ELEVATION_M", &self.THRESHOLD_ELEVATION_M());
+        ds.field("DISPLACED_THRESHOLD_M", &self.DISPLACED_THRESHOLD_M());
         ds.finish()
     }
 }
@@ -813,6 +862,8 @@ pub struct TFNOperatingSurfaceT {
     pub THRESHOLD_LATITUDE: f64,
     pub THRESHOLD_LONGITUDE: f64,
     pub LIGHTED: bool,
+    pub THRESHOLD_ELEVATION_M: f64,
+    pub DISPLACED_THRESHOLD_M: f64,
 }
 
 impl Default for TFNOperatingSurfaceT {
@@ -830,6 +881,8 @@ impl Default for TFNOperatingSurfaceT {
             THRESHOLD_LATITUDE: 0.0,
             THRESHOLD_LONGITUDE: 0.0,
             LIGHTED: false,
+            THRESHOLD_ELEVATION_M: 0.0,
+            DISPLACED_THRESHOLD_M: 0.0,
         }
     }
 }
@@ -860,6 +913,8 @@ impl TFNOperatingSurfaceT {
         let THRESHOLD_LATITUDE = self.THRESHOLD_LATITUDE;
         let THRESHOLD_LONGITUDE = self.THRESHOLD_LONGITUDE;
         let LIGHTED = self.LIGHTED;
+        let THRESHOLD_ELEVATION_M = self.THRESHOLD_ELEVATION_M;
+        let DISPLACED_THRESHOLD_M = self.DISPLACED_THRESHOLD_M;
         TFNOperatingSurface::create(_fbb, &TFNOperatingSurfaceArgs{
             SURFACE_ID,
             SURFACE_TYPE,
@@ -873,6 +928,8 @@ impl TFNOperatingSurfaceT {
             THRESHOLD_LATITUDE,
             THRESHOLD_LONGITUDE,
             LIGHTED,
+            THRESHOLD_ELEVATION_M,
+            DISPLACED_THRESHOLD_M,
         })
     }
 }
@@ -1486,6 +1543,8 @@ impl<'a> TFN<'a> {
     pub const VT_HARBOR_TYPE: ::flatbuffers::VOffsetT = 28;
     pub const VT_SHELTER_AFFORDED: ::flatbuffers::VOffsetT = 30;
     pub const VT_SOURCE: ::flatbuffers::VOffsetT = 32;
+    pub const VT_FACILITY_CLASS_CODE: ::flatbuffers::VOffsetT = 34;
+    pub const VT_SCHEDULED_SERVICE: ::flatbuffers::VOffsetT = 36;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1502,6 +1561,7 @@ impl<'a> TFN<'a> {
         builder.add_MAXIMUM_DRAFT_M(args.MAXIMUM_DRAFT_M);
         builder.add_MAGNETIC_VARIATION_DEG(args.MAGNETIC_VARIATION_DEG);
         builder.add_ELEVATION_M(args.ELEVATION_M);
+        if let Some(x) = args.FACILITY_CLASS_CODE { builder.add_FACILITY_CLASS_CODE(x); }
         if let Some(x) = args.SOURCE { builder.add_SOURCE(x); }
         if let Some(x) = args.SHELTER_AFFORDED { builder.add_SHELTER_AFFORDED(x); }
         if let Some(x) = args.HARBOR_TYPE { builder.add_HARBOR_TYPE(x); }
@@ -1511,6 +1571,7 @@ impl<'a> TFN<'a> {
         if let Some(x) = args.NAME { builder.add_NAME(x); }
         if let Some(x) = args.PLACE_ID { builder.add_PLACE_ID(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_SCHEDULED_SERVICE(args.SCHEDULED_SERVICE);
         builder.add_ELEVATION_PUBLISHED(args.ELEVATION_PUBLISHED);
         builder.add_FACILITY_TYPE(args.FACILITY_TYPE);
         builder.finish()
@@ -1552,6 +1613,10 @@ impl<'a> TFN<'a> {
             let x = self.SOURCE();
             alloc::boxed::Box::new(x.unpack())
         };
+        let FACILITY_CLASS_CODE = self.FACILITY_CLASS_CODE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SCHEDULED_SERVICE = self.SCHEDULED_SERVICE();
         TFNT {
             ID,
             PLACE_ID,
@@ -1568,6 +1633,8 @@ impl<'a> TFN<'a> {
             HARBOR_TYPE,
             SHELTER_AFFORDED,
             SOURCE,
+            FACILITY_CLASS_CODE,
+            SCHEDULED_SERVICE,
         }
     }
 
@@ -1710,6 +1777,27 @@ impl<'a> TFN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<TFNProvenance>>(TFN::VT_SOURCE, None).unwrap()}
     }
+
+    /// The source's own class token for the facility, verbatim: the size or
+    /// service class the source assigns it (an aerodrome's size class, for
+    /// example). Never re-derived by the publisher from its surfaces or traffic;
+    /// absent when the source assigns none.
+    #[inline]
+    pub fn FACILITY_CLASS_CODE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TFN::VT_FACILITY_CLASS_CODE, None)}
+    }
+
+    /// The source states the facility has scheduled passenger service.
+    #[inline]
+    pub fn SCHEDULED_SERVICE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(TFN::VT_SCHEDULED_SERVICE, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for TFN<'_> {
@@ -1733,6 +1821,8 @@ impl ::flatbuffers::Verifiable for TFN<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("HARBOR_TYPE", Self::VT_HARBOR_TYPE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SHELTER_AFFORDED", Self::VT_SHELTER_AFFORDED, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<TFNProvenance>>("SOURCE", Self::VT_SOURCE, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FACILITY_CLASS_CODE", Self::VT_FACILITY_CLASS_CODE, false)?
+            .visit_field::<bool>("SCHEDULED_SERVICE", Self::VT_SCHEDULED_SERVICE, false)?
             .finish();
         Ok(())
     }
@@ -1754,6 +1844,8 @@ pub struct TFNArgs<'a> {
     pub HARBOR_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SHELTER_AFFORDED: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SOURCE: Option<::flatbuffers::WIPOffset<TFNProvenance<'a>>>,
+    pub FACILITY_CLASS_CODE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SCHEDULED_SERVICE: bool,
 }
 
 impl<'a> Default for TFNArgs<'a> {
@@ -1775,6 +1867,8 @@ impl<'a> Default for TFNArgs<'a> {
             HARBOR_TYPE: None,
             SHELTER_AFFORDED: None,
             SOURCE: None, // required field
+            FACILITY_CLASS_CODE: None,
+            SCHEDULED_SERVICE: false,
         }
     }
 }
@@ -1861,6 +1955,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> TFNBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_FACILITY_CLASS_CODE(&mut self, FACILITY_CLASS_CODE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TFN::VT_FACILITY_CLASS_CODE, FACILITY_CLASS_CODE);
+    }
+
+    #[inline]
+    pub fn add_SCHEDULED_SERVICE(&mut self, SCHEDULED_SERVICE: bool) {
+        self.fbb_.push_slot::<bool>(TFN::VT_SCHEDULED_SERVICE, SCHEDULED_SERVICE, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> TFNBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         TFNBuilder {
@@ -1896,6 +2000,8 @@ impl ::core::fmt::Debug for TFN<'_> {
         ds.field("HARBOR_TYPE", &self.HARBOR_TYPE());
         ds.field("SHELTER_AFFORDED", &self.SHELTER_AFFORDED());
         ds.field("SOURCE", &self.SOURCE());
+        ds.field("FACILITY_CLASS_CODE", &self.FACILITY_CLASS_CODE());
+        ds.field("SCHEDULED_SERVICE", &self.SCHEDULED_SERVICE());
         ds.finish()
     }
 }
@@ -1918,6 +2024,8 @@ pub struct TFNT {
     pub HARBOR_TYPE: Option<alloc::string::String>,
     pub SHELTER_AFFORDED: Option<alloc::string::String>,
     pub SOURCE: alloc::boxed::Box<TFNProvenanceT>,
+    pub FACILITY_CLASS_CODE: Option<alloc::string::String>,
+    pub SCHEDULED_SERVICE: bool,
 }
 
 impl Default for TFNT {
@@ -1938,6 +2046,8 @@ impl Default for TFNT {
             HARBOR_TYPE: None,
             SHELTER_AFFORDED: None,
             SOURCE: Default::default(),
+            FACILITY_CLASS_CODE: None,
+            SCHEDULED_SERVICE: false,
         }
     }
 }
@@ -1982,6 +2092,10 @@ impl TFNT {
             let x = &self.SOURCE;
             x.pack(_fbb)
         });
+        let FACILITY_CLASS_CODE = self.FACILITY_CLASS_CODE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SCHEDULED_SERVICE = self.SCHEDULED_SERVICE;
         TFN::create(_fbb, &TFNArgs{
             ID,
             PLACE_ID,
@@ -1998,6 +2112,8 @@ impl TFNT {
             HARBOR_TYPE,
             SHELTER_AFFORDED,
             SOURCE,
+            FACILITY_CLASS_CODE,
+            SCHEDULED_SERVICE,
         })
     }
 }

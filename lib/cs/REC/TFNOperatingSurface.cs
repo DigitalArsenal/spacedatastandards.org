@@ -69,6 +69,15 @@ public struct TFNOperatingSurface : IFlatbufferObject
   public double THRESHOLD_LONGITUDE { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// The surface is lighted.
   public bool LIGHTED { get { int o = __p.__offset(26); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Elevation of the threshold or reference point of this surface, metres
+  /// above mean sea level as the source publishes it. NaN when unpublished;
+  /// an arrival plans its descent to this height, not to the facility's.
+  public double THRESHOLD_ELEVATION_M { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Distance the landing threshold is displaced along the operating
+  /// direction from where the surface begins, metres, as the source publishes
+  /// it. NaN when unpublished; zero is a published threshold that is not
+  /// displaced.
+  public double DISPLACED_THRESHOLD_M { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
 
   public static Offset<TFNOperatingSurface> CreateTFNOperatingSurface(FlatBufferBuilder builder,
       StringOffset SURFACE_IDOffset = default(StringOffset),
@@ -82,8 +91,12 @@ public struct TFNOperatingSurface : IFlatbufferObject
       double TRUE_BEARING_DEG = 0.0,
       double THRESHOLD_LATITUDE = 0.0,
       double THRESHOLD_LONGITUDE = 0.0,
-      bool LIGHTED = false) {
-    builder.StartTable(12);
+      bool LIGHTED = false,
+      double THRESHOLD_ELEVATION_M = 0.0,
+      double DISPLACED_THRESHOLD_M = 0.0) {
+    builder.StartTable(14);
+    TFNOperatingSurface.AddDISPLACED_THRESHOLD_M(builder, DISPLACED_THRESHOLD_M);
+    TFNOperatingSurface.AddTHRESHOLD_ELEVATION_M(builder, THRESHOLD_ELEVATION_M);
     TFNOperatingSurface.AddTHRESHOLD_LONGITUDE(builder, THRESHOLD_LONGITUDE);
     TFNOperatingSurface.AddTHRESHOLD_LATITUDE(builder, THRESHOLD_LATITUDE);
     TFNOperatingSurface.AddTRUE_BEARING_DEG(builder, TRUE_BEARING_DEG);
@@ -99,7 +112,7 @@ public struct TFNOperatingSurface : IFlatbufferObject
     return TFNOperatingSurface.EndTFNOperatingSurface(builder);
   }
 
-  public static void StartTFNOperatingSurface(FlatBufferBuilder builder) { builder.StartTable(12); }
+  public static void StartTFNOperatingSurface(FlatBufferBuilder builder) { builder.StartTable(14); }
   public static void AddSURFACE_ID(FlatBufferBuilder builder, StringOffset SURFACE_IDOffset) { builder.AddOffset(0, SURFACE_IDOffset.Value, 0); }
   public static void AddSURFACE_TYPE(FlatBufferBuilder builder, tfnSurfaceKind SURFACE_TYPE) { builder.AddSbyte(1, (sbyte)SURFACE_TYPE, 0); }
   public static void AddSURFACE_TYPE_CODE(FlatBufferBuilder builder, StringOffset SURFACE_TYPE_CODEOffset) { builder.AddOffset(2, SURFACE_TYPE_CODEOffset.Value, 0); }
@@ -112,6 +125,8 @@ public struct TFNOperatingSurface : IFlatbufferObject
   public static void AddTHRESHOLD_LATITUDE(FlatBufferBuilder builder, double THRESHOLD_LATITUDE) { builder.AddDouble(9, THRESHOLD_LATITUDE, 0.0); }
   public static void AddTHRESHOLD_LONGITUDE(FlatBufferBuilder builder, double THRESHOLD_LONGITUDE) { builder.AddDouble(10, THRESHOLD_LONGITUDE, 0.0); }
   public static void AddLIGHTED(FlatBufferBuilder builder, bool LIGHTED) { builder.AddBool(11, LIGHTED, false); }
+  public static void AddTHRESHOLD_ELEVATION_M(FlatBufferBuilder builder, double THRESHOLD_ELEVATION_M) { builder.AddDouble(12, THRESHOLD_ELEVATION_M, 0.0); }
+  public static void AddDISPLACED_THRESHOLD_M(FlatBufferBuilder builder, double DISPLACED_THRESHOLD_M) { builder.AddDouble(13, DISPLACED_THRESHOLD_M, 0.0); }
   public static Offset<TFNOperatingSurface> EndTFNOperatingSurface(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // SURFACE_ID
@@ -135,6 +150,8 @@ public struct TFNOperatingSurface : IFlatbufferObject
     _o.THRESHOLD_LATITUDE = this.THRESHOLD_LATITUDE;
     _o.THRESHOLD_LONGITUDE = this.THRESHOLD_LONGITUDE;
     _o.LIGHTED = this.LIGHTED;
+    _o.THRESHOLD_ELEVATION_M = this.THRESHOLD_ELEVATION_M;
+    _o.DISPLACED_THRESHOLD_M = this.DISPLACED_THRESHOLD_M;
   }
   public static Offset<TFNOperatingSurface> Pack(FlatBufferBuilder builder, TFNOperatingSurfaceT _o) {
     if (_o == null) return default(Offset<TFNOperatingSurface>);
@@ -155,7 +172,9 @@ public struct TFNOperatingSurface : IFlatbufferObject
       _o.TRUE_BEARING_DEG,
       _o.THRESHOLD_LATITUDE,
       _o.THRESHOLD_LONGITUDE,
-      _o.LIGHTED);
+      _o.LIGHTED,
+      _o.THRESHOLD_ELEVATION_M,
+      _o.DISPLACED_THRESHOLD_M);
   }
 }
 
@@ -173,6 +192,8 @@ public class TFNOperatingSurfaceT
   public double THRESHOLD_LATITUDE { get; set; }
   public double THRESHOLD_LONGITUDE { get; set; }
   public bool LIGHTED { get; set; }
+  public double THRESHOLD_ELEVATION_M { get; set; }
+  public double DISPLACED_THRESHOLD_M { get; set; }
 
   public TFNOperatingSurfaceT() {
     this.SURFACE_ID = null;
@@ -187,6 +208,8 @@ public class TFNOperatingSurfaceT
     this.THRESHOLD_LATITUDE = 0.0;
     this.THRESHOLD_LONGITUDE = 0.0;
     this.LIGHTED = false;
+    this.THRESHOLD_ELEVATION_M = 0.0;
+    this.DISPLACED_THRESHOLD_M = 0.0;
   }
 }
 
@@ -208,6 +231,8 @@ static public class TFNOperatingSurfaceVerify
       && verifier.VerifyField(tablePos, 22 /*THRESHOLD_LATITUDE*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 24 /*THRESHOLD_LONGITUDE*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 26 /*LIGHTED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 28 /*THRESHOLD_ELEVATION_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 30 /*DISPLACED_THRESHOLD_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

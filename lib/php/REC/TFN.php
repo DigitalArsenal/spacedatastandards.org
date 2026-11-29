@@ -196,22 +196,42 @@ class TFN extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// The source's own class token for the facility, verbatim: the size or
+    /// service class the source assigns it (an aerodrome's size class, for
+    /// example). Never re-derived by the publisher from its surfaces or traffic;
+    /// absent when the source assigns none.
+    public function getFACILITY_CLASS_CODE()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// The source states the facility has scheduled passenger service.
+    /**
+     * @return bool
+     */
+    public function getSCHEDULED_SERVICE()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startTFN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(15);
+        $builder->StartObject(17);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return TFN
      */
-    public static function createTFN(FlatBufferBuilder $builder, $ID, $PLACE_ID, $FACILITY_TYPE, $NAME, $DESIGNATORS, $COUNTRY_CODE, $ELEVATION_M, $ELEVATION_PUBLISHED, $MAGNETIC_VARIATION_DEG, $OPERATING_SURFACES, $MAXIMUM_DRAFT_M, $ANCHORAGE_DEPTH_M, $HARBOR_TYPE, $SHELTER_AFFORDED, $SOURCE)
+    public static function createTFN(FlatBufferBuilder $builder, $ID, $PLACE_ID, $FACILITY_TYPE, $NAME, $DESIGNATORS, $COUNTRY_CODE, $ELEVATION_M, $ELEVATION_PUBLISHED, $MAGNETIC_VARIATION_DEG, $OPERATING_SURFACES, $MAXIMUM_DRAFT_M, $ANCHORAGE_DEPTH_M, $HARBOR_TYPE, $SHELTER_AFFORDED, $SOURCE, $FACILITY_CLASS_CODE, $SCHEDULED_SERVICE)
     {
-        $builder->startObject(15);
+        $builder->startObject(17);
         self::addID($builder, $ID);
         self::addPLACE_ID($builder, $PLACE_ID);
         self::addFACILITY_TYPE($builder, $FACILITY_TYPE);
@@ -227,6 +247,8 @@ class TFN extends Table
         self::addHARBOR_TYPE($builder, $HARBOR_TYPE);
         self::addSHELTER_AFFORDED($builder, $SHELTER_AFFORDED);
         self::addSOURCE($builder, $SOURCE);
+        self::addFACILITY_CLASS_CODE($builder, $FACILITY_CLASS_CODE);
+        self::addSCHEDULED_SERVICE($builder, $SCHEDULED_SERVICE);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         $builder->required($o, 32);  // SOURCE
@@ -429,6 +451,26 @@ class TFN extends Table
     public static function addSOURCE(FlatBufferBuilder $builder, $SOURCE)
     {
         $builder->addOffsetX(14, $SOURCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addFACILITY_CLASS_CODE(FlatBufferBuilder $builder, $FACILITY_CLASS_CODE)
+    {
+        $builder->addOffsetX(15, $FACILITY_CLASS_CODE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addSCHEDULED_SERVICE(FlatBufferBuilder $builder, $SCHEDULED_SERVICE)
+    {
+        $builder->addBoolX(16, $SCHEDULED_SERVICE, false);
     }
 
     /**

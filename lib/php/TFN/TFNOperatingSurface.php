@@ -153,22 +153,47 @@ class TFNOperatingSurface extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// Elevation of the threshold or reference point of this surface, metres
+    /// above mean sea level as the source publishes it. NaN when unpublished;
+    /// an arrival plans its descent to this height, not to the facility's.
+    /**
+     * @return double
+     */
+    public function getTHRESHOLD_ELEVATION_M()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Distance the landing threshold is displaced along the operating
+    /// direction from where the surface begins, metres, as the source publishes
+    /// it. NaN when unpublished; zero is a published threshold that is not
+    /// displaced.
+    /**
+     * @return double
+     */
+    public function getDISPLACED_THRESHOLD_M()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startTFNOperatingSurface(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(12);
+        $builder->StartObject(14);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return TFNOperatingSurface
      */
-    public static function createTFNOperatingSurface(FlatBufferBuilder $builder, $SURFACE_ID, $SURFACE_TYPE, $SURFACE_TYPE_CODE, $DESIGNATOR, $LENGTH_M, $WIDTH_M, $DEPTH_M, $SURFACE_MATERIAL, $TRUE_BEARING_DEG, $THRESHOLD_LATITUDE, $THRESHOLD_LONGITUDE, $LIGHTED)
+    public static function createTFNOperatingSurface(FlatBufferBuilder $builder, $SURFACE_ID, $SURFACE_TYPE, $SURFACE_TYPE_CODE, $DESIGNATOR, $LENGTH_M, $WIDTH_M, $DEPTH_M, $SURFACE_MATERIAL, $TRUE_BEARING_DEG, $THRESHOLD_LATITUDE, $THRESHOLD_LONGITUDE, $LIGHTED, $THRESHOLD_ELEVATION_M, $DISPLACED_THRESHOLD_M)
     {
-        $builder->startObject(12);
+        $builder->startObject(14);
         self::addSURFACE_ID($builder, $SURFACE_ID);
         self::addSURFACE_TYPE($builder, $SURFACE_TYPE);
         self::addSURFACE_TYPE_CODE($builder, $SURFACE_TYPE_CODE);
@@ -181,6 +206,8 @@ class TFNOperatingSurface extends Table
         self::addTHRESHOLD_LATITUDE($builder, $THRESHOLD_LATITUDE);
         self::addTHRESHOLD_LONGITUDE($builder, $THRESHOLD_LONGITUDE);
         self::addLIGHTED($builder, $LIGHTED);
+        self::addTHRESHOLD_ELEVATION_M($builder, $THRESHOLD_ELEVATION_M);
+        self::addDISPLACED_THRESHOLD_M($builder, $DISPLACED_THRESHOLD_M);
         $o = $builder->endObject();
         $builder->required($o, 4);  // SURFACE_ID
         return $o;
@@ -304,6 +331,26 @@ class TFNOperatingSurface extends Table
     public static function addLIGHTED(FlatBufferBuilder $builder, $LIGHTED)
     {
         $builder->addBoolX(11, $LIGHTED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTHRESHOLD_ELEVATION_M(FlatBufferBuilder $builder, $THRESHOLD_ELEVATION_M)
+    {
+        $builder->addDoubleX(12, $THRESHOLD_ELEVATION_M, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDISPLACED_THRESHOLD_M(FlatBufferBuilder $builder, $DISPLACED_THRESHOLD_M)
+    {
+        $builder->addDoubleX(13, $DISPLACED_THRESHOLD_M, 0.0);
     }
 
     /**

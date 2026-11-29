@@ -114,6 +114,19 @@ public final class TFN extends com.google.flatbuffers.Table {
    */
   public TFNProvenance SOURCE() { return SOURCE(new TFNProvenance()); }
   public TFNProvenance SOURCE(TFNProvenance obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * The source's own class token for the facility, verbatim: the size or
+   * service class the source assigns it (an aerodrome's size class, for
+   * example). Never re-derived by the publisher from its surfaces or traffic;
+   * absent when the source assigns none.
+   */
+  public String FACILITY_CLASS_CODE() { int o = __offset(34); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FACILITY_CLASS_CODEAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
+  public ByteBuffer FACILITY_CLASS_CODEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
+  /**
+   * The source states the facility has scheduled passenger service.
+   */
+  public boolean SCHEDULED_SERVICE() { int o = __offset(36); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createTFN(FlatBufferBuilder builder,
       int IDOffset,
@@ -130,12 +143,15 @@ public final class TFN extends com.google.flatbuffers.Table {
       double ANCHORAGE_DEPTH_M,
       int HARBOR_TYPEOffset,
       int SHELTER_AFFORDEDOffset,
-      int SOURCEOffset) {
-    builder.startTable(15);
+      int SOURCEOffset,
+      int FACILITY_CLASS_CODEOffset,
+      boolean SCHEDULED_SERVICE) {
+    builder.startTable(17);
     TFN.addAnchorageDepthM(builder, ANCHORAGE_DEPTH_M);
     TFN.addMaximumDraftM(builder, MAXIMUM_DRAFT_M);
     TFN.addMagneticVariationDeg(builder, MAGNETIC_VARIATION_DEG);
     TFN.addElevationM(builder, ELEVATION_M);
+    TFN.addFacilityClassCode(builder, FACILITY_CLASS_CODEOffset);
     TFN.addSource(builder, SOURCEOffset);
     TFN.addShelterAfforded(builder, SHELTER_AFFORDEDOffset);
     TFN.addHarborType(builder, HARBOR_TYPEOffset);
@@ -145,12 +161,13 @@ public final class TFN extends com.google.flatbuffers.Table {
     TFN.addName(builder, NAMEOffset);
     TFN.addPlaceId(builder, PLACE_IDOffset);
     TFN.addId(builder, IDOffset);
+    TFN.addScheduledService(builder, SCHEDULED_SERVICE);
     TFN.addElevationPublished(builder, ELEVATION_PUBLISHED);
     TFN.addFacilityType(builder, FACILITY_TYPE);
     return TFN.endTFN(builder);
   }
 
-  public static void startTFN(FlatBufferBuilder builder) { builder.startTable(15); }
+  public static void startTFN(FlatBufferBuilder builder) { builder.startTable(17); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addPlaceId(FlatBufferBuilder builder, int PLACE_IDOffset) { builder.addOffset(1, PLACE_IDOffset, 0); }
   public static void addFacilityType(FlatBufferBuilder builder, byte FACILITY_TYPE) { builder.addByte(2, FACILITY_TYPE, 0); }
@@ -170,6 +187,8 @@ public final class TFN extends com.google.flatbuffers.Table {
   public static void addHarborType(FlatBufferBuilder builder, int HARBOR_TYPEOffset) { builder.addOffset(12, HARBOR_TYPEOffset, 0); }
   public static void addShelterAfforded(FlatBufferBuilder builder, int SHELTER_AFFORDEDOffset) { builder.addOffset(13, SHELTER_AFFORDEDOffset, 0); }
   public static void addSource(FlatBufferBuilder builder, int SOURCEOffset) { builder.addOffset(14, SOURCEOffset, 0); }
+  public static void addFacilityClassCode(FlatBufferBuilder builder, int FACILITY_CLASS_CODEOffset) { builder.addOffset(15, FACILITY_CLASS_CODEOffset, 0); }
+  public static void addScheduledService(FlatBufferBuilder builder, boolean SCHEDULED_SERVICE) { builder.addBoolean(16, SCHEDULED_SERVICE, false); }
   public static int endTFN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

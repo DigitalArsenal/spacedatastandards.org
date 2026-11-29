@@ -92,6 +92,19 @@ public struct TFN : IFlatbufferObject
   public byte[] GetSHELTER_AFFORDEDArray() { return __p.__vector_as_array<byte>(30); }
   /// Dataset lineage and licence. Required.
   public TFNProvenance? SOURCE { get { int o = __p.__offset(32); return o != 0 ? (TFNProvenance?)(new TFNProvenance()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// The source's own class token for the facility, verbatim: the size or
+  /// service class the source assigns it (an aerodrome's size class, for
+  /// example). Never re-derived by the publisher from its surfaces or traffic;
+  /// absent when the source assigns none.
+  public string FACILITY_CLASS_CODE { get { int o = __p.__offset(34); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFACILITY_CLASS_CODEBytes() { return __p.__vector_as_span<byte>(34, 1); }
+#else
+  public ArraySegment<byte>? GetFACILITY_CLASS_CODEBytes() { return __p.__vector_as_arraysegment(34); }
+#endif
+  public byte[] GetFACILITY_CLASS_CODEArray() { return __p.__vector_as_array<byte>(34); }
+  /// The source states the facility has scheduled passenger service.
+  public bool SCHEDULED_SERVICE { get { int o = __p.__offset(36); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<TFN> CreateTFN(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -108,12 +121,15 @@ public struct TFN : IFlatbufferObject
       double ANCHORAGE_DEPTH_M = 0.0,
       StringOffset HARBOR_TYPEOffset = default(StringOffset),
       StringOffset SHELTER_AFFORDEDOffset = default(StringOffset),
-      Offset<TFNProvenance> SOURCEOffset = default(Offset<TFNProvenance>)) {
-    builder.StartTable(15);
+      Offset<TFNProvenance> SOURCEOffset = default(Offset<TFNProvenance>),
+      StringOffset FACILITY_CLASS_CODEOffset = default(StringOffset),
+      bool SCHEDULED_SERVICE = false) {
+    builder.StartTable(17);
     TFN.AddANCHORAGE_DEPTH_M(builder, ANCHORAGE_DEPTH_M);
     TFN.AddMAXIMUM_DRAFT_M(builder, MAXIMUM_DRAFT_M);
     TFN.AddMAGNETIC_VARIATION_DEG(builder, MAGNETIC_VARIATION_DEG);
     TFN.AddELEVATION_M(builder, ELEVATION_M);
+    TFN.AddFACILITY_CLASS_CODE(builder, FACILITY_CLASS_CODEOffset);
     TFN.AddSOURCE(builder, SOURCEOffset);
     TFN.AddSHELTER_AFFORDED(builder, SHELTER_AFFORDEDOffset);
     TFN.AddHARBOR_TYPE(builder, HARBOR_TYPEOffset);
@@ -123,12 +139,13 @@ public struct TFN : IFlatbufferObject
     TFN.AddNAME(builder, NAMEOffset);
     TFN.AddPLACE_ID(builder, PLACE_IDOffset);
     TFN.AddID(builder, IDOffset);
+    TFN.AddSCHEDULED_SERVICE(builder, SCHEDULED_SERVICE);
     TFN.AddELEVATION_PUBLISHED(builder, ELEVATION_PUBLISHED);
     TFN.AddFACILITY_TYPE(builder, FACILITY_TYPE);
     return TFN.EndTFN(builder);
   }
 
-  public static void StartTFN(FlatBufferBuilder builder) { builder.StartTable(15); }
+  public static void StartTFN(FlatBufferBuilder builder) { builder.StartTable(17); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddPLACE_ID(FlatBufferBuilder builder, StringOffset PLACE_IDOffset) { builder.AddOffset(1, PLACE_IDOffset.Value, 0); }
   public static void AddFACILITY_TYPE(FlatBufferBuilder builder, tfnFacilityType FACILITY_TYPE) { builder.AddSbyte(2, (sbyte)FACILITY_TYPE, 0); }
@@ -154,6 +171,8 @@ public struct TFN : IFlatbufferObject
   public static void AddHARBOR_TYPE(FlatBufferBuilder builder, StringOffset HARBOR_TYPEOffset) { builder.AddOffset(12, HARBOR_TYPEOffset.Value, 0); }
   public static void AddSHELTER_AFFORDED(FlatBufferBuilder builder, StringOffset SHELTER_AFFORDEDOffset) { builder.AddOffset(13, SHELTER_AFFORDEDOffset.Value, 0); }
   public static void AddSOURCE(FlatBufferBuilder builder, Offset<TFNProvenance> SOURCEOffset) { builder.AddOffset(14, SOURCEOffset.Value, 0); }
+  public static void AddFACILITY_CLASS_CODE(FlatBufferBuilder builder, StringOffset FACILITY_CLASS_CODEOffset) { builder.AddOffset(15, FACILITY_CLASS_CODEOffset.Value, 0); }
+  public static void AddSCHEDULED_SERVICE(FlatBufferBuilder builder, bool SCHEDULED_SERVICE) { builder.AddBool(16, SCHEDULED_SERVICE, false); }
   public static Offset<TFN> EndTFN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -185,6 +204,8 @@ public struct TFN : IFlatbufferObject
     _o.HARBOR_TYPE = this.HARBOR_TYPE;
     _o.SHELTER_AFFORDED = this.SHELTER_AFFORDED;
     _o.SOURCE = this.SOURCE.HasValue ? this.SOURCE.Value.UnPack() : null;
+    _o.FACILITY_CLASS_CODE = this.FACILITY_CLASS_CODE;
+    _o.SCHEDULED_SERVICE = this.SCHEDULED_SERVICE;
   }
   public static Offset<TFN> Pack(FlatBufferBuilder builder, TFNT _o) {
     if (_o == null) return default(Offset<TFN>);
@@ -207,6 +228,7 @@ public struct TFN : IFlatbufferObject
     var _HARBOR_TYPE = _o.HARBOR_TYPE == null ? default(StringOffset) : builder.CreateString(_o.HARBOR_TYPE);
     var _SHELTER_AFFORDED = _o.SHELTER_AFFORDED == null ? default(StringOffset) : builder.CreateString(_o.SHELTER_AFFORDED);
     var _SOURCE = _o.SOURCE == null ? default(Offset<TFNProvenance>) : TFNProvenance.Pack(builder, _o.SOURCE);
+    var _FACILITY_CLASS_CODE = _o.FACILITY_CLASS_CODE == null ? default(StringOffset) : builder.CreateString(_o.FACILITY_CLASS_CODE);
     return CreateTFN(
       builder,
       _ID,
@@ -223,7 +245,9 @@ public struct TFN : IFlatbufferObject
       _o.ANCHORAGE_DEPTH_M,
       _HARBOR_TYPE,
       _SHELTER_AFFORDED,
-      _SOURCE);
+      _SOURCE,
+      _FACILITY_CLASS_CODE,
+      _o.SCHEDULED_SERVICE);
   }
 }
 
@@ -244,6 +268,8 @@ public class TFNT
   public string HARBOR_TYPE { get; set; }
   public string SHELTER_AFFORDED { get; set; }
   public TFNProvenanceT SOURCE { get; set; }
+  public string FACILITY_CLASS_CODE { get; set; }
+  public bool SCHEDULED_SERVICE { get; set; }
 
   public TFNT() {
     this.ID = null;
@@ -261,6 +287,8 @@ public class TFNT
     this.HARBOR_TYPE = null;
     this.SHELTER_AFFORDED = null;
     this.SOURCE = null;
+    this.FACILITY_CLASS_CODE = null;
+    this.SCHEDULED_SERVICE = false;
   }
   public static TFNT DeserializeFromBinary(byte[] fbBuffer) {
     return TFN.GetRootAsTFN(new ByteBuffer(fbBuffer)).UnPack();
@@ -293,6 +321,8 @@ static public class TFNVerify
       && verifier.VerifyString(tablePos, 28 /*HARBOR_TYPE*/, false)
       && verifier.VerifyString(tablePos, 30 /*SHELTER_AFFORDED*/, false)
       && verifier.VerifyTable(tablePos, 32 /*SOURCE*/, TFNProvenanceVerify.Verify, true)
+      && verifier.VerifyString(tablePos, 34 /*FACILITY_CLASS_CODE*/, false)
+      && verifier.VerifyField(tablePos, 36 /*SCHEDULED_SERVICE*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

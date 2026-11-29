@@ -86,6 +86,18 @@ export declare class TFN implements flatbuffers.IUnpackableObject<TFNT> {
      * Dataset lineage and licence. Required.
      */
     SOURCE(obj?: TFNProvenance): TFNProvenance | null;
+    /**
+     * The source's own class token for the facility, verbatim: the size or
+     * service class the source assigns it (an aerodrome's size class, for
+     * example). Never re-derived by the publisher from its surfaces or traffic;
+     * absent when the source assigns none.
+     */
+    FACILITY_CLASS_CODE(): string | null;
+    FACILITY_CLASS_CODE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * The source states the facility has scheduled passenger service.
+     */
+    SCHEDULED_SERVICE(): boolean;
     static startTFN(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addPlaceId(builder: flatbuffers.Builder, PLACE_IDOffset: flatbuffers.Offset): void;
@@ -106,6 +118,8 @@ export declare class TFN implements flatbuffers.IUnpackableObject<TFNT> {
     static addHarborType(builder: flatbuffers.Builder, HARBOR_TYPEOffset: flatbuffers.Offset): void;
     static addShelterAfforded(builder: flatbuffers.Builder, SHELTER_AFFORDEDOffset: flatbuffers.Offset): void;
     static addSource(builder: flatbuffers.Builder, SOURCEOffset: flatbuffers.Offset): void;
+    static addFacilityClassCode(builder: flatbuffers.Builder, FACILITY_CLASS_CODEOffset: flatbuffers.Offset): void;
+    static addScheduledService(builder: flatbuffers.Builder, SCHEDULED_SERVICE: boolean): void;
     static endTFN(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishTFNBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedTFNBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -128,7 +142,9 @@ export declare class TFNT implements flatbuffers.IGeneratedObject {
     HARBOR_TYPE: string | Uint8Array | null;
     SHELTER_AFFORDED: string | Uint8Array | null;
     SOURCE: TFNProvenanceT | null;
-    constructor(ID?: string | Uint8Array | null, PLACE_ID?: string | Uint8Array | null, FACILITY_TYPE?: tfnFacilityType, NAME?: string | Uint8Array | null, DESIGNATORS?: (TFNDesignatorT)[], COUNTRY_CODE?: string | Uint8Array | null, ELEVATION_M?: number, ELEVATION_PUBLISHED?: boolean, MAGNETIC_VARIATION_DEG?: number, OPERATING_SURFACES?: (TFNOperatingSurfaceT)[], MAXIMUM_DRAFT_M?: number, ANCHORAGE_DEPTH_M?: number, HARBOR_TYPE?: string | Uint8Array | null, SHELTER_AFFORDED?: string | Uint8Array | null, SOURCE?: TFNProvenanceT | null);
+    FACILITY_CLASS_CODE: string | Uint8Array | null;
+    SCHEDULED_SERVICE: boolean;
+    constructor(ID?: string | Uint8Array | null, PLACE_ID?: string | Uint8Array | null, FACILITY_TYPE?: tfnFacilityType, NAME?: string | Uint8Array | null, DESIGNATORS?: (TFNDesignatorT)[], COUNTRY_CODE?: string | Uint8Array | null, ELEVATION_M?: number, ELEVATION_PUBLISHED?: boolean, MAGNETIC_VARIATION_DEG?: number, OPERATING_SURFACES?: (TFNOperatingSurfaceT)[], MAXIMUM_DRAFT_M?: number, ANCHORAGE_DEPTH_M?: number, HARBOR_TYPE?: string | Uint8Array | null, SHELTER_AFFORDED?: string | Uint8Array | null, SOURCE?: TFNProvenanceT | null, FACILITY_CLASS_CODE?: string | Uint8Array | null, SCHEDULED_SERVICE?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=TFN.d.ts.map

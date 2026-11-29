@@ -280,8 +280,62 @@ func (rcv *TFNOperatingSurface) MutateLighted(n bool) bool {
 	return rcv.MutateLIGHTED(n)
 }
 
+/// Elevation of the threshold or reference point of this surface, metres
+/// above mean sea level as the source publishes it. NaN when unpublished;
+/// an arrival plans its descent to this height, not to the facility's.
+func (rcv *TFNOperatingSurface) THRESHOLD_ELEVATION_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *TFNOperatingSurface) ThresholdElevationM() float64 {
+	return rcv.THRESHOLD_ELEVATION_M()
+}
+
+/// Elevation of the threshold or reference point of this surface, metres
+/// above mean sea level as the source publishes it. NaN when unpublished;
+/// an arrival plans its descent to this height, not to the facility's.
+func (rcv *TFNOperatingSurface) MutateTHRESHOLD_ELEVATION_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(28, n)
+}
+
+func (rcv *TFNOperatingSurface) MutateThresholdElevationM(n float64) bool {
+	return rcv.MutateTHRESHOLD_ELEVATION_M(n)
+}
+
+/// Distance the landing threshold is displaced along the operating
+/// direction from where the surface begins, metres, as the source publishes
+/// it. NaN when unpublished; zero is a published threshold that is not
+/// displaced.
+func (rcv *TFNOperatingSurface) DISPLACED_THRESHOLD_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *TFNOperatingSurface) DisplacedThresholdM() float64 {
+	return rcv.DISPLACED_THRESHOLD_M()
+}
+
+/// Distance the landing threshold is displaced along the operating
+/// direction from where the surface begins, metres, as the source publishes
+/// it. NaN when unpublished; zero is a published threshold that is not
+/// displaced.
+func (rcv *TFNOperatingSurface) MutateDISPLACED_THRESHOLD_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(30, n)
+}
+
+func (rcv *TFNOperatingSurface) MutateDisplacedThresholdM(n float64) bool {
+	return rcv.MutateDISPLACED_THRESHOLD_M(n)
+}
+
 func TFNOperatingSurfaceStart(builder *flatbuffers.Builder) {
-	builder.StartObject(12)
+	builder.StartObject(14)
 }
 func TFNOperatingSurfaceAddSURFACE_ID(builder *flatbuffers.Builder, SURFACE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SURFACE_ID), 0)
@@ -354,6 +408,18 @@ func TFNOperatingSurfaceAddLIGHTED(builder *flatbuffers.Builder, LIGHTED bool) {
 }
 func TFNOperatingSurfaceAddLighted(builder *flatbuffers.Builder, LIGHTED bool) {
 	TFNOperatingSurfaceAddLIGHTED(builder, LIGHTED)
+}
+func TFNOperatingSurfaceAddTHRESHOLD_ELEVATION_M(builder *flatbuffers.Builder, THRESHOLD_ELEVATION_M float64) {
+	builder.PrependFloat64Slot(12, THRESHOLD_ELEVATION_M, 0.0)
+}
+func TFNOperatingSurfaceAddThresholdElevationM(builder *flatbuffers.Builder, THRESHOLD_ELEVATION_M float64) {
+	TFNOperatingSurfaceAddTHRESHOLD_ELEVATION_M(builder, THRESHOLD_ELEVATION_M)
+}
+func TFNOperatingSurfaceAddDISPLACED_THRESHOLD_M(builder *flatbuffers.Builder, DISPLACED_THRESHOLD_M float64) {
+	builder.PrependFloat64Slot(13, DISPLACED_THRESHOLD_M, 0.0)
+}
+func TFNOperatingSurfaceAddDisplacedThresholdM(builder *flatbuffers.Builder, DISPLACED_THRESHOLD_M float64) {
+	TFNOperatingSurfaceAddDISPLACED_THRESHOLD_M(builder, DISPLACED_THRESHOLD_M)
 }
 func TFNOperatingSurfaceEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
