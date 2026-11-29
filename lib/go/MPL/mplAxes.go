@@ -22,6 +22,9 @@ const (
 	/// Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N;
 	/// components ordered V, N, C. Differs from RIC away from the apsides.
 	mplAxesVNC         mplAxes = 3
+	/// Earth-fixed (ITRF): positions about the Earth's centre in its rotating
+	/// axes, and velocities relative to those axes.
+	mplAxesEarthFixed  mplAxes = 4
 )
 
 var EnumNamesmplAxes = map[mplAxes]string{
@@ -29,6 +32,7 @@ var EnumNamesmplAxes = map[mplAxes]string{
 	mplAxesInertial:    "Inertial",
 	mplAxesRIC:         "RIC",
 	mplAxesVNC:         "VNC",
+	mplAxesEarthFixed:  "EarthFixed",
 }
 
 var EnumValuesmplAxes = map[string]mplAxes{
@@ -36,6 +40,7 @@ var EnumValuesmplAxes = map[string]mplAxes{
 	"Inertial":    mplAxesInertial,
 	"RIC":         mplAxesRIC,
 	"VNC":         mplAxesVNC,
+	"EarthFixed":  mplAxesEarthFixed,
 }
 
 func (v mplAxes) String() string {

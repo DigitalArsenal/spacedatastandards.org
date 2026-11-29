@@ -32,7 +32,10 @@ const REQUEST = ['mplRequest', 7, '880f3e29738e7d16', ['INITIAL_MASS_KG:double='
 // ([109, '363e8a801081c7af']), refreshed for 1.289.0 after appends only (1.285.0): PPEPositionRecord EPOCH_MID_SECONDS,
 // POS_COEFF_HEAD_COUNT, VEL_COEFF_HEAD_COUNT; PPE REFERENCE_EPOCH, BUILD, UNSERVED_MID_SECONDS, UNSERVED_HALF_SPAN,
 // UNSERVED_STATUS; the new PPEBuild and ppeWindowStatus.
-const OTHERS = [111, 'b24e80907111b3b6'];
+// Refreshed for 1.304.0 after appends only (scripts/e2e/mpl-return.mjs): mplProblem Return and GroundPass, mplAxes
+// EarthFixed, MPL RETURN_FLIGHT and GROUND_PASS, and the new mplReturnRequest, mplReturnSolution, mplGroundPassRequest and
+// mplGroundPassSolution.
+const OTHERS = [116, '11b89981d7753eea'];
 const MASS = 1250.5, ISP = 228.75;
 
 try {
@@ -40,7 +43,8 @@ try {
   const mpl = parseIdl(schemaRoot, 'MPL');
   const fields = mpl.tables.get(REQUEST[0]).fields;
   assert.equal(sha(tableSig({ fields: fields.slice(0, REQUEST[1]) })).slice(0, 16), REQUEST[2], 'mplRequest: the 1.283.0 fields are untouched');
-  assert.deepEqual(fields.slice(REQUEST[1]).map(fieldSig), REQUEST[3], 'mplRequest: the additions, last');
+  // 1.304.0 appends RETURN_FLIGHT and GROUND_PASS after these two (scripts/e2e/mpl-return.mjs).
+  assert.deepEqual(fields.slice(REQUEST[1], REQUEST[1] + 2).map(fieldSig), REQUEST[3], 'mplRequest: the additions, after the 1.283.0 fields');
   const types = new Map();
   for (const [n, x] of mpl.tables) types.set(`T${n}`, sha(tableSig(x)));
   for (const [n, e] of mpl.enums) types.set(`E${n}`, sha(enumSig(e)));
@@ -132,7 +136,7 @@ try {
 
   // ---- c. fbjson.
   const props = Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'lib/fbjson/MPL/main.fb.schema.json'), 'utf8')).definitions.mplRequest.properties);
-  assert.deepEqual(props.slice(REQUEST[1]), ['INITIAL_MASS_KG', 'SPECIFIC_IMPULSE_S'], 'fbjson mplRequest ends with INITIAL_MASS_KG, SPECIFIC_IMPULSE_S');
+  assert.deepEqual(props.slice(REQUEST[1], REQUEST[1] + 2), ['INITIAL_MASS_KG', 'SPECIFIC_IMPULSE_S'], 'fbjson mplRequest has INITIAL_MASS_KG, SPECIFIC_IMPULSE_S after its 1.283.0 fields');
 
   const version = fs.readFileSync(path.join(schemaRoot, 'MPL/main.fbs'), 'utf8').match(/^\/\/ Version: (\S+)$/m)[1];
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version.split('+')[0];

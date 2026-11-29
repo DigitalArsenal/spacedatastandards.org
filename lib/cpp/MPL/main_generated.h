@@ -62,6 +62,12 @@ struct mplRendezvousRequestBuilder;
 struct mplGeometryRequest;
 struct mplGeometryRequestBuilder;
 
+struct mplReturnRequest;
+struct mplReturnRequestBuilder;
+
+struct mplGroundPassRequest;
+struct mplGroundPassRequestBuilder;
+
 struct mplRequest;
 struct mplRequestBuilder;
 
@@ -77,6 +83,12 @@ struct mplRendezvousSolutionBuilder;
 struct mplGeometrySolution;
 struct mplGeometrySolutionBuilder;
 
+struct mplReturnSolution;
+struct mplReturnSolutionBuilder;
+
+struct mplGroundPassSolution;
+struct mplGroundPassSolutionBuilder;
+
 struct MPL;
 struct MPLBuilder;
 
@@ -89,7 +101,9 @@ struct MPLBuilder;
 /// (from a phase angle, or from the chaser's and target's orbits),
 /// relative-motion planning about a reference orbit (relative-orbital-element
 /// state transition, waypoint missions, approach corridors, closed-loop
-/// rendezvous) and collision-avoidance planning, together with the
+/// rendezvous), collision-avoidance planning and the return of a released
+/// body to a ground point (and the orbit whose ground track passes over that
+/// point), together with the
 /// orbit-geometry questions a planner asks along the way (the state and
 /// elements at a point of an orbit, anomaly conversion, time of flight between
 /// anomalies, sampled orbit tracks, and delta-v frame rotation).
@@ -158,11 +172,18 @@ enum mplProblem : uint8_t {
   mplProblem_OrbitSampling = 17,
   /// Rotation of a delta-v between the RIC and inertial axes.
   mplProblem_DeltaVTransform = 18,
+  /// A body released from the plan's object (a return capsule) brought down
+  /// at a ground point: the release time and the deorbit impulse, or the
+  /// flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT).
+  mplProblem_Return = 19,
+  /// A circular orbit whose ground track passes over a ground point at a
+  /// stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).
+  mplProblem_GroundPass = 20,
   mplProblem_MIN = mplProblem_Unspecified,
-  mplProblem_MAX = mplProblem_DeltaVTransform
+  mplProblem_MAX = mplProblem_GroundPass
 };
 
-inline const mplProblem (&EnumValuesmplProblem())[19] {
+inline const mplProblem (&EnumValuesmplProblem())[21] {
   static const mplProblem values[] = {
     mplProblem_Unspecified,
     mplProblem_Hohmann,
@@ -182,13 +203,15 @@ inline const mplProblem (&EnumValuesmplProblem())[19] {
     mplProblem_AnomalyConversion,
     mplProblem_TimeOfFlight,
     mplProblem_OrbitSampling,
-    mplProblem_DeltaVTransform
+    mplProblem_DeltaVTransform,
+    mplProblem_Return,
+    mplProblem_GroundPass
   };
   return values;
 }
 
 inline const char * const *EnumNamesmplProblem() {
-  static const char * const names[20] = {
+  static const char * const names[22] = {
     "Unspecified",
     "Hohmann",
     "BiElliptic",
@@ -208,13 +231,15 @@ inline const char * const *EnumNamesmplProblem() {
     "TimeOfFlight",
     "OrbitSampling",
     "DeltaVTransform",
+    "Return",
+    "GroundPass",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamemplProblem(mplProblem e) {
-  if (::flatbuffers::IsOutRange(e, mplProblem_Unspecified, mplProblem_DeltaVTransform)) return "";
+  if (::flatbuffers::IsOutRange(e, mplProblem_Unspecified, mplProblem_GroundPass)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesmplProblem()[index];
 }
@@ -235,33 +260,38 @@ enum mplAxes : uint8_t {
   /// Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N;
   /// components ordered V, N, C. Differs from RIC away from the apsides.
   mplAxes_VNC = 3,
+  /// Earth-fixed (ITRF): positions about the Earth's centre in its rotating
+  /// axes, and velocities relative to those axes.
+  mplAxes_EarthFixed = 4,
   mplAxes_MIN = mplAxes_Unspecified,
-  mplAxes_MAX = mplAxes_VNC
+  mplAxes_MAX = mplAxes_EarthFixed
 };
 
-inline const mplAxes (&EnumValuesmplAxes())[4] {
+inline const mplAxes (&EnumValuesmplAxes())[5] {
   static const mplAxes values[] = {
     mplAxes_Unspecified,
     mplAxes_Inertial,
     mplAxes_RIC,
-    mplAxes_VNC
+    mplAxes_VNC,
+    mplAxes_EarthFixed
   };
   return values;
 }
 
 inline const char * const *EnumNamesmplAxes() {
-  static const char * const names[5] = {
+  static const char * const names[6] = {
     "Unspecified",
     "Inertial",
     "RIC",
     "VNC",
+    "EarthFixed",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamemplAxes(mplAxes e) {
-  if (::flatbuffers::IsOutRange(e, mplAxes_Unspecified, mplAxes_VNC)) return "";
+  if (::flatbuffers::IsOutRange(e, mplAxes_Unspecified, mplAxes_EarthFixed)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesmplAxes()[index];
 }
@@ -3440,6 +3470,381 @@ inline ::flatbuffers::Offset<mplGeometryRequest> CreatemplGeometryRequest(
   return builder_.Finish();
 }
 
+/// Return: a body released from the plan's object (a return capsule) and
+/// brought down at a ground point. The release is solved as a deorbit is
+/// planned: the release time and the impulse in the object's RIC axes at the
+/// release, with the impulse's in-track part held and the release time and
+/// cross-track part solved; the earliest release in the window within
+/// MAX_DELTA_V_KM_S is the plan. A flight of a release (COAST stated) starts
+/// its atmospheric phase where the coast first descends through
+/// HANDOVER_ALTITUDE_KM and ends at END_ALTITUDE_KM. Times are seconds from
+/// the plan's start (PLAN_EPOCH_MS).
+struct mplReturnRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef mplReturnRequestBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_HOST = 4,
+    VT_COAST = 6,
+    VT_TARGET_LATITUDE_DEG = 8,
+    VT_TARGET_LONGITUDE_DEG = 10,
+    VT_MASS_KG = 12,
+    VT_REFERENCE_AREA_M2 = 14,
+    VT_DRAG_COEFFICIENT = 16,
+    VT_LIFT_TO_DRAG = 18,
+    VT_NOSE_RADIUS_M = 20,
+    VT_HANDOVER_ALTITUDE_KM = 22,
+    VT_END_ALTITUDE_KM = 24,
+    VT_DEORBIT_IN_TRACK_KM_S = 26,
+    VT_MAX_DELTA_V_KM_S = 28,
+    VT_PLANNING_BANK_DEG = 30,
+    VT_SCAN_FROM_S = 32,
+    VT_HAS_SCAN_FROM = 34,
+    VT_AIM_LATITUDE_DEG = 36,
+    VT_AIM_LONGITUDE_DEG = 38,
+    VT_END_LATITUDE_DEG = 40,
+    VT_END_LONGITUDE_DEG = 42,
+    VT_HAS_CORRECTION = 44
+  };
+  /// The object's states over the search window (the earliest to the latest
+  /// release), AXES = EarthFixed.
+  const mplTrajectory *HOST() const {
+    return GetPointer<const mplTrajectory *>(VT_HOST);
+  }
+  /// A flight: the released body's states from the release on, on the
+  /// caller's propagator, AXES = EarthFixed. Empty for a plan.
+  const mplTrajectory *COAST() const {
+    return GetPointer<const mplTrajectory *>(VT_COAST);
+  }
+  /// The chosen point, geodetic (WGS 84), deg.
+  double TARGET_LATITUDE_DEG() const {
+    return GetField<double>(VT_TARGET_LATITUDE_DEG, 0.0);
+  }
+  double TARGET_LONGITUDE_DEG() const {
+    return GetField<double>(VT_TARGET_LONGITUDE_DEG, 0.0);
+  }
+  /// The body's mass, kg.
+  double MASS_KG() const {
+    return GetField<double>(VT_MASS_KG, 0.0);
+  }
+  /// The body's aerodynamic reference area, m^2.
+  double REFERENCE_AREA_M2() const {
+    return GetField<double>(VT_REFERENCE_AREA_M2, 0.0);
+  }
+  /// The body's hypersonic drag coefficient on REFERENCE_AREA_M2.
+  double DRAG_COEFFICIENT() const {
+    return GetField<double>(VT_DRAG_COEFFICIENT, 1.3);
+  }
+  /// The body's hypersonic trim lift-to-drag ratio: 0 = ballistic; above 0 a
+  /// lifting body whose bank is steered to the chosen point.
+  double LIFT_TO_DRAG() const {
+    return GetField<double>(VT_LIFT_TO_DRAG, 0.0);
+  }
+  /// The nose radius the stagnation-point heating is evaluated at, m.
+  double NOSE_RADIUS_M() const {
+    return GetField<double>(VT_NOSE_RADIUS_M, 0.5);
+  }
+  /// The altitude the atmospheric phase starts at, km (400,000 ft, the entry
+  /// interface of crewed returns).
+  double HANDOVER_ALTITUDE_KM() const {
+    return GetField<double>(VT_HANDOVER_ALTITUDE_KM, 121.92);
+  }
+  /// The altitude the simulated phase ends at, km (a parachute deployment).
+  double END_ALTITUDE_KM() const {
+    return GetField<double>(VT_END_ALTITUDE_KM, 5.486);
+  }
+  /// The impulse's in-track part, km/s, signed (a retrograde impulse is
+  /// negative); held while the release time and cross-track part are solved.
+  double DEORBIT_IN_TRACK_KM_S() const {
+    return GetField<double>(VT_DEORBIT_IN_TRACK_KM_S, -0.15);
+  }
+  /// The impulse's magnitude limit, km/s.
+  double MAX_DELTA_V_KM_S() const {
+    return GetField<double>(VT_MAX_DELTA_V_KM_S, 0.3);
+  }
+  /// A lifting body is planned on the vertical part of its lift at this bank,
+  /// deg, so that its steered flight keeps margin both ways.
+  double PLANNING_BANK_DEG() const {
+    return GetField<double>(VT_PLANNING_BANK_DEG, 60.0);
+  }
+  /// The earliest release considered, s; read only when HAS_SCAN_FROM.
+  double SCAN_FROM_S() const {
+    return GetField<double>(VT_SCAN_FROM_S, 0.0);
+  }
+  bool HAS_SCAN_FROM() const {
+    return GetField<uint8_t>(VT_HAS_SCAN_FROM, 0) != 0;
+  }
+  /// A correction, read only when HAS_CORRECTION: the aim of the previous plan
+  /// and the point the caller's flight of it ended at (geodetic, deg). The aim
+  /// moves by that miss, so the solution closes on the caller's propagator.
+  double AIM_LATITUDE_DEG() const {
+    return GetField<double>(VT_AIM_LATITUDE_DEG, 0.0);
+  }
+  double AIM_LONGITUDE_DEG() const {
+    return GetField<double>(VT_AIM_LONGITUDE_DEG, 0.0);
+  }
+  double END_LATITUDE_DEG() const {
+    return GetField<double>(VT_END_LATITUDE_DEG, 0.0);
+  }
+  double END_LONGITUDE_DEG() const {
+    return GetField<double>(VT_END_LONGITUDE_DEG, 0.0);
+  }
+  bool HAS_CORRECTION() const {
+    return GetField<uint8_t>(VT_HAS_CORRECTION, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_HOST) &&
+           verifier.VerifyTable(HOST()) &&
+           VerifyOffset(verifier, VT_COAST) &&
+           verifier.VerifyTable(COAST()) &&
+           VerifyField<double>(verifier, VT_TARGET_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_TARGET_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_MASS_KG, 8) &&
+           VerifyField<double>(verifier, VT_REFERENCE_AREA_M2, 8) &&
+           VerifyField<double>(verifier, VT_DRAG_COEFFICIENT, 8) &&
+           VerifyField<double>(verifier, VT_LIFT_TO_DRAG, 8) &&
+           VerifyField<double>(verifier, VT_NOSE_RADIUS_M, 8) &&
+           VerifyField<double>(verifier, VT_HANDOVER_ALTITUDE_KM, 8) &&
+           VerifyField<double>(verifier, VT_END_ALTITUDE_KM, 8) &&
+           VerifyField<double>(verifier, VT_DEORBIT_IN_TRACK_KM_S, 8) &&
+           VerifyField<double>(verifier, VT_MAX_DELTA_V_KM_S, 8) &&
+           VerifyField<double>(verifier, VT_PLANNING_BANK_DEG, 8) &&
+           VerifyField<double>(verifier, VT_SCAN_FROM_S, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_SCAN_FROM, 1) &&
+           VerifyField<double>(verifier, VT_AIM_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_AIM_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_END_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_END_LONGITUDE_DEG, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_CORRECTION, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct mplReturnRequestBuilder {
+  typedef mplReturnRequest Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_HOST(::flatbuffers::Offset<mplTrajectory> HOST) {
+    fbb_.AddOffset(mplReturnRequest::VT_HOST, HOST);
+  }
+  void add_COAST(::flatbuffers::Offset<mplTrajectory> COAST) {
+    fbb_.AddOffset(mplReturnRequest::VT_COAST, COAST);
+  }
+  void add_TARGET_LATITUDE_DEG(double TARGET_LATITUDE_DEG) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_TARGET_LATITUDE_DEG, TARGET_LATITUDE_DEG, 0.0);
+  }
+  void add_TARGET_LONGITUDE_DEG(double TARGET_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_TARGET_LONGITUDE_DEG, TARGET_LONGITUDE_DEG, 0.0);
+  }
+  void add_MASS_KG(double MASS_KG) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_MASS_KG, MASS_KG, 0.0);
+  }
+  void add_REFERENCE_AREA_M2(double REFERENCE_AREA_M2) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_REFERENCE_AREA_M2, REFERENCE_AREA_M2, 0.0);
+  }
+  void add_DRAG_COEFFICIENT(double DRAG_COEFFICIENT) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_DRAG_COEFFICIENT, DRAG_COEFFICIENT, 1.3);
+  }
+  void add_LIFT_TO_DRAG(double LIFT_TO_DRAG) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_LIFT_TO_DRAG, LIFT_TO_DRAG, 0.0);
+  }
+  void add_NOSE_RADIUS_M(double NOSE_RADIUS_M) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_NOSE_RADIUS_M, NOSE_RADIUS_M, 0.5);
+  }
+  void add_HANDOVER_ALTITUDE_KM(double HANDOVER_ALTITUDE_KM) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_HANDOVER_ALTITUDE_KM, HANDOVER_ALTITUDE_KM, 121.92);
+  }
+  void add_END_ALTITUDE_KM(double END_ALTITUDE_KM) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_END_ALTITUDE_KM, END_ALTITUDE_KM, 5.486);
+  }
+  void add_DEORBIT_IN_TRACK_KM_S(double DEORBIT_IN_TRACK_KM_S) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_DEORBIT_IN_TRACK_KM_S, DEORBIT_IN_TRACK_KM_S, -0.15);
+  }
+  void add_MAX_DELTA_V_KM_S(double MAX_DELTA_V_KM_S) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_MAX_DELTA_V_KM_S, MAX_DELTA_V_KM_S, 0.3);
+  }
+  void add_PLANNING_BANK_DEG(double PLANNING_BANK_DEG) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_PLANNING_BANK_DEG, PLANNING_BANK_DEG, 60.0);
+  }
+  void add_SCAN_FROM_S(double SCAN_FROM_S) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_SCAN_FROM_S, SCAN_FROM_S, 0.0);
+  }
+  void add_HAS_SCAN_FROM(bool HAS_SCAN_FROM) {
+    fbb_.AddElement<uint8_t>(mplReturnRequest::VT_HAS_SCAN_FROM, static_cast<uint8_t>(HAS_SCAN_FROM), 0);
+  }
+  void add_AIM_LATITUDE_DEG(double AIM_LATITUDE_DEG) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_AIM_LATITUDE_DEG, AIM_LATITUDE_DEG, 0.0);
+  }
+  void add_AIM_LONGITUDE_DEG(double AIM_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_AIM_LONGITUDE_DEG, AIM_LONGITUDE_DEG, 0.0);
+  }
+  void add_END_LATITUDE_DEG(double END_LATITUDE_DEG) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_END_LATITUDE_DEG, END_LATITUDE_DEG, 0.0);
+  }
+  void add_END_LONGITUDE_DEG(double END_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(mplReturnRequest::VT_END_LONGITUDE_DEG, END_LONGITUDE_DEG, 0.0);
+  }
+  void add_HAS_CORRECTION(bool HAS_CORRECTION) {
+    fbb_.AddElement<uint8_t>(mplReturnRequest::VT_HAS_CORRECTION, static_cast<uint8_t>(HAS_CORRECTION), 0);
+  }
+  explicit mplReturnRequestBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<mplReturnRequest> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<mplReturnRequest>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<mplReturnRequest> CreatemplReturnRequest(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<mplTrajectory> HOST = 0,
+    ::flatbuffers::Offset<mplTrajectory> COAST = 0,
+    double TARGET_LATITUDE_DEG = 0.0,
+    double TARGET_LONGITUDE_DEG = 0.0,
+    double MASS_KG = 0.0,
+    double REFERENCE_AREA_M2 = 0.0,
+    double DRAG_COEFFICIENT = 1.3,
+    double LIFT_TO_DRAG = 0.0,
+    double NOSE_RADIUS_M = 0.5,
+    double HANDOVER_ALTITUDE_KM = 121.92,
+    double END_ALTITUDE_KM = 5.486,
+    double DEORBIT_IN_TRACK_KM_S = -0.15,
+    double MAX_DELTA_V_KM_S = 0.3,
+    double PLANNING_BANK_DEG = 60.0,
+    double SCAN_FROM_S = 0.0,
+    bool HAS_SCAN_FROM = false,
+    double AIM_LATITUDE_DEG = 0.0,
+    double AIM_LONGITUDE_DEG = 0.0,
+    double END_LATITUDE_DEG = 0.0,
+    double END_LONGITUDE_DEG = 0.0,
+    bool HAS_CORRECTION = false) {
+  mplReturnRequestBuilder builder_(_fbb);
+  builder_.add_END_LONGITUDE_DEG(END_LONGITUDE_DEG);
+  builder_.add_END_LATITUDE_DEG(END_LATITUDE_DEG);
+  builder_.add_AIM_LONGITUDE_DEG(AIM_LONGITUDE_DEG);
+  builder_.add_AIM_LATITUDE_DEG(AIM_LATITUDE_DEG);
+  builder_.add_SCAN_FROM_S(SCAN_FROM_S);
+  builder_.add_PLANNING_BANK_DEG(PLANNING_BANK_DEG);
+  builder_.add_MAX_DELTA_V_KM_S(MAX_DELTA_V_KM_S);
+  builder_.add_DEORBIT_IN_TRACK_KM_S(DEORBIT_IN_TRACK_KM_S);
+  builder_.add_END_ALTITUDE_KM(END_ALTITUDE_KM);
+  builder_.add_HANDOVER_ALTITUDE_KM(HANDOVER_ALTITUDE_KM);
+  builder_.add_NOSE_RADIUS_M(NOSE_RADIUS_M);
+  builder_.add_LIFT_TO_DRAG(LIFT_TO_DRAG);
+  builder_.add_DRAG_COEFFICIENT(DRAG_COEFFICIENT);
+  builder_.add_REFERENCE_AREA_M2(REFERENCE_AREA_M2);
+  builder_.add_MASS_KG(MASS_KG);
+  builder_.add_TARGET_LONGITUDE_DEG(TARGET_LONGITUDE_DEG);
+  builder_.add_TARGET_LATITUDE_DEG(TARGET_LATITUDE_DEG);
+  builder_.add_COAST(COAST);
+  builder_.add_HOST(HOST);
+  builder_.add_HAS_CORRECTION(HAS_CORRECTION);
+  builder_.add_HAS_SCAN_FROM(HAS_SCAN_FROM);
+  return builder_.Finish();
+}
+
+/// GroundPass: a circular orbit of a stated altitude and inclination whose
+/// ground track passes over a ground point PASS_OFFSET_S after the plan's
+/// start.
+struct mplGroundPassRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef mplGroundPassRequestBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ALTITUDE_KM = 4,
+    VT_INCLINATION_DEG = 6,
+    VT_LATITUDE_DEG = 8,
+    VT_LONGITUDE_DEG = 10,
+    VT_PASS_OFFSET_S = 12,
+    VT_DESCENDING = 14
+  };
+  /// Altitude above the WGS 84 equatorial radius, km.
+  double ALTITUDE_KM() const {
+    return GetField<double>(VT_ALTITUDE_KM, 0.0);
+  }
+  double INCLINATION_DEG() const {
+    return GetField<double>(VT_INCLINATION_DEG, 0.0);
+  }
+  /// The point, geodetic (WGS 84), deg.
+  double LATITUDE_DEG() const {
+    return GetField<double>(VT_LATITUDE_DEG, 0.0);
+  }
+  double LONGITUDE_DEG() const {
+    return GetField<double>(VT_LONGITUDE_DEG, 0.0);
+  }
+  /// The pass, s after the plan's start.
+  double PASS_OFFSET_S() const {
+    return GetField<double>(VT_PASS_OFFSET_S, 7200.0);
+  }
+  /// Over the point northbound (false) or southbound (true).
+  bool DESCENDING() const {
+    return GetField<uint8_t>(VT_DESCENDING, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_ALTITUDE_KM, 8) &&
+           VerifyField<double>(verifier, VT_INCLINATION_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_PASS_OFFSET_S, 8) &&
+           VerifyField<uint8_t>(verifier, VT_DESCENDING, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct mplGroundPassRequestBuilder {
+  typedef mplGroundPassRequest Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ALTITUDE_KM(double ALTITUDE_KM) {
+    fbb_.AddElement<double>(mplGroundPassRequest::VT_ALTITUDE_KM, ALTITUDE_KM, 0.0);
+  }
+  void add_INCLINATION_DEG(double INCLINATION_DEG) {
+    fbb_.AddElement<double>(mplGroundPassRequest::VT_INCLINATION_DEG, INCLINATION_DEG, 0.0);
+  }
+  void add_LATITUDE_DEG(double LATITUDE_DEG) {
+    fbb_.AddElement<double>(mplGroundPassRequest::VT_LATITUDE_DEG, LATITUDE_DEG, 0.0);
+  }
+  void add_LONGITUDE_DEG(double LONGITUDE_DEG) {
+    fbb_.AddElement<double>(mplGroundPassRequest::VT_LONGITUDE_DEG, LONGITUDE_DEG, 0.0);
+  }
+  void add_PASS_OFFSET_S(double PASS_OFFSET_S) {
+    fbb_.AddElement<double>(mplGroundPassRequest::VT_PASS_OFFSET_S, PASS_OFFSET_S, 7200.0);
+  }
+  void add_DESCENDING(bool DESCENDING) {
+    fbb_.AddElement<uint8_t>(mplGroundPassRequest::VT_DESCENDING, static_cast<uint8_t>(DESCENDING), 0);
+  }
+  explicit mplGroundPassRequestBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<mplGroundPassRequest> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<mplGroundPassRequest>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<mplGroundPassRequest> CreatemplGroundPassRequest(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double ALTITUDE_KM = 0.0,
+    double INCLINATION_DEG = 0.0,
+    double LATITUDE_DEG = 0.0,
+    double LONGITUDE_DEG = 0.0,
+    double PASS_OFFSET_S = 7200.0,
+    bool DESCENDING = false) {
+  mplGroundPassRequestBuilder builder_(_fbb);
+  builder_.add_PASS_OFFSET_S(PASS_OFFSET_S);
+  builder_.add_LONGITUDE_DEG(LONGITUDE_DEG);
+  builder_.add_LATITUDE_DEG(LATITUDE_DEG);
+  builder_.add_INCLINATION_DEG(INCLINATION_DEG);
+  builder_.add_ALTITUDE_KM(ALTITUDE_KM);
+  builder_.add_DESCENDING(DESCENDING);
+  return builder_.Finish();
+}
+
 /// The question: which problem and its inputs. Only the sub-table matching
 /// PROBLEM is read.
 struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
@@ -3453,7 +3858,9 @@ struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_RENDEZVOUS = 14,
     VT_GEOMETRY = 16,
     VT_INITIAL_MASS_KG = 18,
-    VT_SPECIFIC_IMPULSE_S = 20
+    VT_SPECIFIC_IMPULSE_S = 20,
+    VT_RETURN_FLIGHT = 22,
+    VT_GROUND_PASS = 24
   };
   /// Gravitational parameter of the central body, km^3/s^2; 0 = Earth
   /// (398600.4418).
@@ -3501,6 +3908,12 @@ struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double SPECIFIC_IMPULSE_S() const {
     return GetField<double>(VT_SPECIFIC_IMPULSE_S, 0.0);
   }
+  const mplReturnRequest *RETURN_FLIGHT() const {
+    return GetPointer<const mplReturnRequest *>(VT_RETURN_FLIGHT);
+  }
+  const mplGroundPassRequest *GROUND_PASS() const {
+    return GetPointer<const mplGroundPassRequest *>(VT_GROUND_PASS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3519,6 +3932,10 @@ struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(GEOMETRY()) &&
            VerifyField<double>(verifier, VT_INITIAL_MASS_KG, 8) &&
            VerifyField<double>(verifier, VT_SPECIFIC_IMPULSE_S, 8) &&
+           VerifyOffset(verifier, VT_RETURN_FLIGHT) &&
+           verifier.VerifyTable(RETURN_FLIGHT()) &&
+           VerifyOffset(verifier, VT_GROUND_PASS) &&
+           verifier.VerifyTable(GROUND_PASS()) &&
            verifier.EndTable();
   }
 };
@@ -3554,6 +3971,12 @@ struct mplRequestBuilder {
   void add_SPECIFIC_IMPULSE_S(double SPECIFIC_IMPULSE_S) {
     fbb_.AddElement<double>(mplRequest::VT_SPECIFIC_IMPULSE_S, SPECIFIC_IMPULSE_S, 0.0);
   }
+  void add_RETURN_FLIGHT(::flatbuffers::Offset<mplReturnRequest> RETURN_FLIGHT) {
+    fbb_.AddOffset(mplRequest::VT_RETURN_FLIGHT, RETURN_FLIGHT);
+  }
+  void add_GROUND_PASS(::flatbuffers::Offset<mplGroundPassRequest> GROUND_PASS) {
+    fbb_.AddOffset(mplRequest::VT_GROUND_PASS, GROUND_PASS);
+  }
   explicit mplRequestBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3575,11 +3998,15 @@ inline ::flatbuffers::Offset<mplRequest> CreatemplRequest(
     ::flatbuffers::Offset<mplRendezvousRequest> RENDEZVOUS = 0,
     ::flatbuffers::Offset<mplGeometryRequest> GEOMETRY = 0,
     double INITIAL_MASS_KG = 0.0,
-    double SPECIFIC_IMPULSE_S = 0.0) {
+    double SPECIFIC_IMPULSE_S = 0.0,
+    ::flatbuffers::Offset<mplReturnRequest> RETURN_FLIGHT = 0,
+    ::flatbuffers::Offset<mplGroundPassRequest> GROUND_PASS = 0) {
   mplRequestBuilder builder_(_fbb);
   builder_.add_SPECIFIC_IMPULSE_S(SPECIFIC_IMPULSE_S);
   builder_.add_INITIAL_MASS_KG(INITIAL_MASS_KG);
   builder_.add_MU_KM3_S2(MU_KM3_S2);
+  builder_.add_GROUND_PASS(GROUND_PASS);
+  builder_.add_RETURN_FLIGHT(RETURN_FLIGHT);
   builder_.add_GEOMETRY(GEOMETRY);
   builder_.add_RENDEZVOUS(RENDEZVOUS);
   builder_.add_RELATIVE(RELATIVE);
@@ -4705,6 +5132,269 @@ inline ::flatbuffers::Offset<mplGeometrySolution> CreatemplGeometrySolutionDirec
       BURN);
 }
 
+/// Return detail: the release solved, or the flight of a release. The release
+/// itself is BURNS[0] (PURPOSE = DEORBIT, AXES = RIC); the passes weighed are
+/// OPTIONS (NAME the release's offset in seconds, TOTAL_DELTA_V_KM_S the
+/// impulse each needs, WITHIN_BUDGET, SELECTED); a flight's atmospheric phase
+/// is TRAJECTORY (AXES = EarthFixed) and its entry figures a $REM.
+struct mplReturnSolution FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef mplReturnSolutionBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_AIM_LATITUDE_DEG = 4,
+    VT_AIM_LONGITUDE_DEG = 6,
+    VT_RELEASE_STATE = 8,
+    VT_HANDOVER_OFFSET_S = 10,
+    VT_HANDOVER_STATE = 12,
+    VT_END_OFFSET_S = 14,
+    VT_END_LATITUDE_DEG = 16,
+    VT_END_LONGITUDE_DEG = 18,
+    VT_MISS_KM = 20,
+    VT_CROSS_TRACK_REACH_KM = 22,
+    VT_GUIDANCE = 24,
+    VT_BANK_REVERSALS = 26
+  };
+  /// Where the plan aimed: the chosen point moved by the corrections, deg.
+  double AIM_LATITUDE_DEG() const {
+    return GetField<double>(VT_AIM_LATITUDE_DEG, 0.0);
+  }
+  double AIM_LONGITUDE_DEG() const {
+    return GetField<double>(VT_AIM_LONGITUDE_DEG, 0.0);
+  }
+  /// The released body's state just after the impulse, AXES = EarthFixed,
+  /// 6 values (km, km/s).
+  const ::flatbuffers::Vector<double> *RELEASE_STATE() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_RELEASE_STATE);
+  }
+  /// From the release to the hand-over to the atmospheric phase, s.
+  double HANDOVER_OFFSET_S() const {
+    return GetField<double>(VT_HANDOVER_OFFSET_S, 0.0);
+  }
+  /// The hand-over state, AXES = EarthFixed, 6 values (km, km/s).
+  const ::flatbuffers::Vector<double> *HANDOVER_STATE() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_HANDOVER_STATE);
+  }
+  /// From the release to the end of the simulated phase, s.
+  double END_OFFSET_S() const {
+    return GetField<double>(VT_END_OFFSET_S, 0.0);
+  }
+  /// Where the simulated phase ends, geodetic (WGS 84), deg.
+  double END_LATITUDE_DEG() const {
+    return GetField<double>(VT_END_LATITUDE_DEG, 0.0);
+  }
+  double END_LONGITUDE_DEG() const {
+    return GetField<double>(VT_END_LONGITUDE_DEG, 0.0);
+  }
+  /// The end point's great-circle distance from the chosen point (a plan:
+  /// from its aim), km.
+  double MISS_KM() const {
+    return GetField<double>(VT_MISS_KM, 0.0);
+  }
+  /// The cross-track distance from the ground track the impulse limit can
+  /// reach, km.
+  double CROSS_TRACK_REACH_KM() const {
+    return GetField<double>(VT_CROSS_TRACK_REACH_KM, 0.0);
+  }
+  /// The entry guidance flown: "predictor-corrector" or "ballistic".
+  const ::flatbuffers::String *GUIDANCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GUIDANCE);
+  }
+  /// Bank reversals the steered flight made.
+  uint32_t BANK_REVERSALS() const {
+    return GetField<uint32_t>(VT_BANK_REVERSALS, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_AIM_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_AIM_LONGITUDE_DEG, 8) &&
+           VerifyOffset(verifier, VT_RELEASE_STATE) &&
+           verifier.VerifyVector(RELEASE_STATE()) &&
+           VerifyField<double>(verifier, VT_HANDOVER_OFFSET_S, 8) &&
+           VerifyOffset(verifier, VT_HANDOVER_STATE) &&
+           verifier.VerifyVector(HANDOVER_STATE()) &&
+           VerifyField<double>(verifier, VT_END_OFFSET_S, 8) &&
+           VerifyField<double>(verifier, VT_END_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_END_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_MISS_KM, 8) &&
+           VerifyField<double>(verifier, VT_CROSS_TRACK_REACH_KM, 8) &&
+           VerifyOffset(verifier, VT_GUIDANCE) &&
+           verifier.VerifyString(GUIDANCE()) &&
+           VerifyField<uint32_t>(verifier, VT_BANK_REVERSALS, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct mplReturnSolutionBuilder {
+  typedef mplReturnSolution Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_AIM_LATITUDE_DEG(double AIM_LATITUDE_DEG) {
+    fbb_.AddElement<double>(mplReturnSolution::VT_AIM_LATITUDE_DEG, AIM_LATITUDE_DEG, 0.0);
+  }
+  void add_AIM_LONGITUDE_DEG(double AIM_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(mplReturnSolution::VT_AIM_LONGITUDE_DEG, AIM_LONGITUDE_DEG, 0.0);
+  }
+  void add_RELEASE_STATE(::flatbuffers::Offset<::flatbuffers::Vector<double>> RELEASE_STATE) {
+    fbb_.AddOffset(mplReturnSolution::VT_RELEASE_STATE, RELEASE_STATE);
+  }
+  void add_HANDOVER_OFFSET_S(double HANDOVER_OFFSET_S) {
+    fbb_.AddElement<double>(mplReturnSolution::VT_HANDOVER_OFFSET_S, HANDOVER_OFFSET_S, 0.0);
+  }
+  void add_HANDOVER_STATE(::flatbuffers::Offset<::flatbuffers::Vector<double>> HANDOVER_STATE) {
+    fbb_.AddOffset(mplReturnSolution::VT_HANDOVER_STATE, HANDOVER_STATE);
+  }
+  void add_END_OFFSET_S(double END_OFFSET_S) {
+    fbb_.AddElement<double>(mplReturnSolution::VT_END_OFFSET_S, END_OFFSET_S, 0.0);
+  }
+  void add_END_LATITUDE_DEG(double END_LATITUDE_DEG) {
+    fbb_.AddElement<double>(mplReturnSolution::VT_END_LATITUDE_DEG, END_LATITUDE_DEG, 0.0);
+  }
+  void add_END_LONGITUDE_DEG(double END_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(mplReturnSolution::VT_END_LONGITUDE_DEG, END_LONGITUDE_DEG, 0.0);
+  }
+  void add_MISS_KM(double MISS_KM) {
+    fbb_.AddElement<double>(mplReturnSolution::VT_MISS_KM, MISS_KM, 0.0);
+  }
+  void add_CROSS_TRACK_REACH_KM(double CROSS_TRACK_REACH_KM) {
+    fbb_.AddElement<double>(mplReturnSolution::VT_CROSS_TRACK_REACH_KM, CROSS_TRACK_REACH_KM, 0.0);
+  }
+  void add_GUIDANCE(::flatbuffers::Offset<::flatbuffers::String> GUIDANCE) {
+    fbb_.AddOffset(mplReturnSolution::VT_GUIDANCE, GUIDANCE);
+  }
+  void add_BANK_REVERSALS(uint32_t BANK_REVERSALS) {
+    fbb_.AddElement<uint32_t>(mplReturnSolution::VT_BANK_REVERSALS, BANK_REVERSALS, 0);
+  }
+  explicit mplReturnSolutionBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<mplReturnSolution> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<mplReturnSolution>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<mplReturnSolution> CreatemplReturnSolution(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double AIM_LATITUDE_DEG = 0.0,
+    double AIM_LONGITUDE_DEG = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> RELEASE_STATE = 0,
+    double HANDOVER_OFFSET_S = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> HANDOVER_STATE = 0,
+    double END_OFFSET_S = 0.0,
+    double END_LATITUDE_DEG = 0.0,
+    double END_LONGITUDE_DEG = 0.0,
+    double MISS_KM = 0.0,
+    double CROSS_TRACK_REACH_KM = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> GUIDANCE = 0,
+    uint32_t BANK_REVERSALS = 0) {
+  mplReturnSolutionBuilder builder_(_fbb);
+  builder_.add_CROSS_TRACK_REACH_KM(CROSS_TRACK_REACH_KM);
+  builder_.add_MISS_KM(MISS_KM);
+  builder_.add_END_LONGITUDE_DEG(END_LONGITUDE_DEG);
+  builder_.add_END_LATITUDE_DEG(END_LATITUDE_DEG);
+  builder_.add_END_OFFSET_S(END_OFFSET_S);
+  builder_.add_HANDOVER_OFFSET_S(HANDOVER_OFFSET_S);
+  builder_.add_AIM_LONGITUDE_DEG(AIM_LONGITUDE_DEG);
+  builder_.add_AIM_LATITUDE_DEG(AIM_LATITUDE_DEG);
+  builder_.add_BANK_REVERSALS(BANK_REVERSALS);
+  builder_.add_GUIDANCE(GUIDANCE);
+  builder_.add_HANDOVER_STATE(HANDOVER_STATE);
+  builder_.add_RELEASE_STATE(RELEASE_STATE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<mplReturnSolution> CreatemplReturnSolutionDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double AIM_LATITUDE_DEG = 0.0,
+    double AIM_LONGITUDE_DEG = 0.0,
+    const std::vector<double> *RELEASE_STATE = nullptr,
+    double HANDOVER_OFFSET_S = 0.0,
+    const std::vector<double> *HANDOVER_STATE = nullptr,
+    double END_OFFSET_S = 0.0,
+    double END_LATITUDE_DEG = 0.0,
+    double END_LONGITUDE_DEG = 0.0,
+    double MISS_KM = 0.0,
+    double CROSS_TRACK_REACH_KM = 0.0,
+    const char *GUIDANCE = nullptr,
+    uint32_t BANK_REVERSALS = 0) {
+  auto RELEASE_STATE__ = RELEASE_STATE ? _fbb.CreateVector<double>(*RELEASE_STATE) : 0;
+  auto HANDOVER_STATE__ = HANDOVER_STATE ? _fbb.CreateVector<double>(*HANDOVER_STATE) : 0;
+  auto GUIDANCE__ = GUIDANCE ? _fbb.CreateString(GUIDANCE) : 0;
+  return CreatemplReturnSolution(
+      _fbb,
+      AIM_LATITUDE_DEG,
+      AIM_LONGITUDE_DEG,
+      RELEASE_STATE__,
+      HANDOVER_OFFSET_S,
+      HANDOVER_STATE__,
+      END_OFFSET_S,
+      END_LATITUDE_DEG,
+      END_LONGITUDE_DEG,
+      MISS_KM,
+      CROSS_TRACK_REACH_KM,
+      GUIDANCE__,
+      BANK_REVERSALS);
+}
+
+/// GroundPass detail: the orbit.
+struct mplGroundPassSolution FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef mplGroundPassSolutionBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ELEMENTS = 4,
+    VT_MEAN_MOTION_REV_PER_DAY = 6
+  };
+  /// Mean elements at the plan's start in TEME (the frame of SGP4's elements):
+  /// circular, argument of periapsis 0, MEAN_ANOMALY_DEG placing the object.
+  const mplElements *ELEMENTS() const {
+    return GetPointer<const mplElements *>(VT_ELEMENTS);
+  }
+  /// Mean motion, revolutions per day.
+  double MEAN_MOTION_REV_PER_DAY() const {
+    return GetField<double>(VT_MEAN_MOTION_REV_PER_DAY, 0.0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_ELEMENTS) &&
+           verifier.VerifyTable(ELEMENTS()) &&
+           VerifyField<double>(verifier, VT_MEAN_MOTION_REV_PER_DAY, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct mplGroundPassSolutionBuilder {
+  typedef mplGroundPassSolution Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ELEMENTS(::flatbuffers::Offset<mplElements> ELEMENTS) {
+    fbb_.AddOffset(mplGroundPassSolution::VT_ELEMENTS, ELEMENTS);
+  }
+  void add_MEAN_MOTION_REV_PER_DAY(double MEAN_MOTION_REV_PER_DAY) {
+    fbb_.AddElement<double>(mplGroundPassSolution::VT_MEAN_MOTION_REV_PER_DAY, MEAN_MOTION_REV_PER_DAY, 0.0);
+  }
+  explicit mplGroundPassSolutionBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<mplGroundPassSolution> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<mplGroundPassSolution>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<mplGroundPassSolution> CreatemplGroundPassSolution(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<mplElements> ELEMENTS = 0,
+    double MEAN_MOTION_REV_PER_DAY = 0.0) {
+  mplGroundPassSolutionBuilder builder_(_fbb);
+  builder_.add_MEAN_MOTION_REV_PER_DAY(MEAN_MOTION_REV_PER_DAY);
+  builder_.add_ELEMENTS(ELEMENTS);
+  return builder_.Finish();
+}
+
 /// Maneuver Plan - one planning request and the plan that answers it.
 struct MPL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef MPLBuilder Builder;
@@ -4732,7 +5422,9 @@ struct MPL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PHASING = 44,
     VT_RELATIVE = 46,
     VT_RENDEZVOUS = 48,
-    VT_GEOMETRY = 50
+    VT_GEOMETRY = 50,
+    VT_RETURN_FLIGHT = 52,
+    VT_GROUND_PASS = 54
   };
   /// Identifier of the plan; empty = not assigned.
   const ::flatbuffers::String *ID() const {
@@ -4825,6 +5517,12 @@ struct MPL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const mplGeometrySolution *GEOMETRY() const {
     return GetPointer<const mplGeometrySolution *>(VT_GEOMETRY);
   }
+  const mplReturnSolution *RETURN_FLIGHT() const {
+    return GetPointer<const mplReturnSolution *>(VT_RETURN_FLIGHT);
+  }
+  const mplGroundPassSolution *GROUND_PASS() const {
+    return GetPointer<const mplGroundPassSolution *>(VT_GROUND_PASS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -4872,6 +5570,10 @@ struct MPL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(RENDEZVOUS()) &&
            VerifyOffset(verifier, VT_GEOMETRY) &&
            verifier.VerifyTable(GEOMETRY()) &&
+           VerifyOffset(verifier, VT_RETURN_FLIGHT) &&
+           verifier.VerifyTable(RETURN_FLIGHT()) &&
+           VerifyOffset(verifier, VT_GROUND_PASS) &&
+           verifier.VerifyTable(GROUND_PASS()) &&
            verifier.EndTable();
   }
 };
@@ -4952,6 +5654,12 @@ struct MPLBuilder {
   void add_GEOMETRY(::flatbuffers::Offset<mplGeometrySolution> GEOMETRY) {
     fbb_.AddOffset(MPL::VT_GEOMETRY, GEOMETRY);
   }
+  void add_RETURN_FLIGHT(::flatbuffers::Offset<mplReturnSolution> RETURN_FLIGHT) {
+    fbb_.AddOffset(MPL::VT_RETURN_FLIGHT, RETURN_FLIGHT);
+  }
+  void add_GROUND_PASS(::flatbuffers::Offset<mplGroundPassSolution> GROUND_PASS) {
+    fbb_.AddOffset(MPL::VT_GROUND_PASS, GROUND_PASS);
+  }
   explicit MPLBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -4988,13 +5696,17 @@ inline ::flatbuffers::Offset<MPL> CreateMPL(
     ::flatbuffers::Offset<mplPhasingSolution> PHASING = 0,
     ::flatbuffers::Offset<mplRelativeSolution> RELATIVE = 0,
     ::flatbuffers::Offset<mplRendezvousSolution> RENDEZVOUS = 0,
-    ::flatbuffers::Offset<mplGeometrySolution> GEOMETRY = 0) {
+    ::flatbuffers::Offset<mplGeometrySolution> GEOMETRY = 0,
+    ::flatbuffers::Offset<mplReturnSolution> RETURN_FLIGHT = 0,
+    ::flatbuffers::Offset<mplGroundPassSolution> GROUND_PASS = 0) {
   MPLBuilder builder_(_fbb);
   builder_.add_TOTAL_DELTA_MASS_KG(TOTAL_DELTA_MASS_KG);
   builder_.add_TOTAL_TIME_S(TOTAL_TIME_S);
   builder_.add_TOTAL_DELTA_V_KM_S(TOTAL_DELTA_V_KM_S);
   builder_.add_PLAN_EPOCH_MS(PLAN_EPOCH_MS);
   builder_.add_CREATED_AT_MS(CREATED_AT_MS);
+  builder_.add_GROUND_PASS(GROUND_PASS);
+  builder_.add_RETURN_FLIGHT(RETURN_FLIGHT);
   builder_.add_GEOMETRY(GEOMETRY);
   builder_.add_RENDEZVOUS(RENDEZVOUS);
   builder_.add_RELATIVE(RELATIVE);
@@ -5042,7 +5754,9 @@ inline ::flatbuffers::Offset<MPL> CreateMPLDirect(
     ::flatbuffers::Offset<mplPhasingSolution> PHASING = 0,
     ::flatbuffers::Offset<mplRelativeSolution> RELATIVE = 0,
     ::flatbuffers::Offset<mplRendezvousSolution> RENDEZVOUS = 0,
-    ::flatbuffers::Offset<mplGeometrySolution> GEOMETRY = 0) {
+    ::flatbuffers::Offset<mplGeometrySolution> GEOMETRY = 0,
+    ::flatbuffers::Offset<mplReturnSolution> RETURN_FLIGHT = 0,
+    ::flatbuffers::Offset<mplGroundPassSolution> GROUND_PASS = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto PLANNER__ = PLANNER ? _fbb.CreateString(PLANNER) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
@@ -5077,7 +5791,9 @@ inline ::flatbuffers::Offset<MPL> CreateMPLDirect(
       PHASING,
       RELATIVE,
       RENDEZVOUS,
-      GEOMETRY);
+      GEOMETRY,
+      RETURN_FLIGHT,
+      GROUND_PASS);
 }
 
 inline const MPL *GetMPL(const void *buf) {

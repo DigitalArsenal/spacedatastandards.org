@@ -19,11 +19,11 @@ extern crate alloc;
 pub const ENUM_MIN_MPL_PROBLEM: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MPL_PROBLEM: u8 = 18;
+pub const ENUM_MAX_MPL_PROBLEM: u8 = 20;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MPL_PROBLEM: [mplProblem; 19] = [
+pub const ENUM_VALUES_MPL_PROBLEM: [mplProblem; 21] = [
     mplProblem::Unspecified,
     mplProblem::Hohmann,
     mplProblem::BiElliptic,
@@ -43,6 +43,8 @@ pub const ENUM_VALUES_MPL_PROBLEM: [mplProblem; 19] = [
     mplProblem::TimeOfFlight,
     mplProblem::OrbitSampling,
     mplProblem::DeltaVTransform,
+    mplProblem::Return,
+    mplProblem::GroundPass,
 ];
 
 /// Maneuver Plan (MPL)
@@ -54,7 +56,9 @@ pub const ENUM_VALUES_MPL_PROBLEM: [mplProblem; 19] = [
 /// (from a phase angle, or from the chaser's and target's orbits),
 /// relative-motion planning about a reference orbit (relative-orbital-element
 /// state transition, waypoint missions, approach corridors, closed-loop
-/// rendezvous) and collision-avoidance planning, together with the
+/// rendezvous), collision-avoidance planning and the return of a released
+/// body to a ground point (and the orbit whose ground track passes over that
+/// point), together with the
 /// orbit-geometry questions a planner asks along the way (the state and
 /// elements at a point of an orbit, anomaly conversion, time of flight between
 /// anomalies, sampled orbit tracks, and delta-v frame rotation).
@@ -128,9 +132,16 @@ impl mplProblem {
     pub const OrbitSampling: Self = Self(17);
     /// Rotation of a delta-v between the RIC and inertial axes.
     pub const DeltaVTransform: Self = Self(18);
+    /// A body released from the plan's object (a return capsule) brought down
+    /// at a ground point: the release time and the deorbit impulse, or the
+    /// flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT).
+    pub const Return: Self = Self(19);
+    /// A circular orbit whose ground track passes over a ground point at a
+    /// stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).
+    pub const GroundPass: Self = Self(20);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 18;
+    pub const ENUM_MAX: u8 = 20;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unspecified,
         Self::Hohmann,
@@ -151,6 +162,8 @@ impl mplProblem {
         Self::TimeOfFlight,
         Self::OrbitSampling,
         Self::DeltaVTransform,
+        Self::Return,
+        Self::GroundPass,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -175,6 +188,8 @@ impl mplProblem {
             Self::TimeOfFlight => Some("TimeOfFlight"),
             Self::OrbitSampling => Some("OrbitSampling"),
             Self::DeltaVTransform => Some("DeltaVTransform"),
+            Self::Return => Some("Return"),
+            Self::GroundPass => Some("GroundPass"),
             _ => None,
         }
     }
@@ -240,15 +255,16 @@ impl ::flatbuffers::SimpleToVerifyInSlice for mplProblem {}
 pub const ENUM_MIN_MPL_AXES: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MPL_AXES: u8 = 3;
+pub const ENUM_MAX_MPL_AXES: u8 = 4;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MPL_AXES: [mplAxes; 4] = [
+pub const ENUM_VALUES_MPL_AXES: [mplAxes; 5] = [
     mplAxes::Unspecified,
     mplAxes::Inertial,
     mplAxes::RIC,
     mplAxes::VNC,
+    mplAxes::EarthFixed,
 ];
 
 /// The axes a delta-v, relative position or relative velocity is expressed
@@ -272,14 +288,18 @@ impl mplAxes {
     /// Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N;
     /// components ordered V, N, C. Differs from RIC away from the apsides.
     pub const VNC: Self = Self(3);
+    /// Earth-fixed (ITRF): positions about the Earth's centre in its rotating
+    /// axes, and velocities relative to those axes.
+    pub const EarthFixed: Self = Self(4);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 3;
+    pub const ENUM_MAX: u8 = 4;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unspecified,
         Self::Inertial,
         Self::RIC,
         Self::VNC,
+        Self::EarthFixed,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -289,6 +309,7 @@ impl mplAxes {
             Self::Inertial => Some("Inertial"),
             Self::RIC => Some("RIC"),
             Self::VNC => Some("VNC"),
+            Self::EarthFixed => Some("EarthFixed"),
             _ => None,
         }
     }
@@ -7760,6 +7781,950 @@ impl mplGeometryRequestT {
     }
 }
 
+pub enum mplReturnRequestOffset {}
+
+/// Return: a body released from the plan's object (a return capsule) and
+/// brought down at a ground point. The release is solved as a deorbit is
+/// planned: the release time and the impulse in the object's RIC axes at the
+/// release, with the impulse's in-track part held and the release time and
+/// cross-track part solved; the earliest release in the window within
+/// MAX_DELTA_V_KM_S is the plan. A flight of a release (COAST stated) starts
+/// its atmospheric phase where the coast first descends through
+/// HANDOVER_ALTITUDE_KM and ends at END_ALTITUDE_KM. Times are seconds from
+/// the plan's start (PLAN_EPOCH_MS).
+#[derive(Copy, Clone, PartialEq)]
+pub struct mplReturnRequest<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mplReturnRequest<'a> {
+    type Inner = mplReturnRequest<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> mplReturnRequest<'a> {
+    pub const VT_HOST: ::flatbuffers::VOffsetT = 4;
+    pub const VT_COAST: ::flatbuffers::VOffsetT = 6;
+    pub const VT_TARGET_LATITUDE_DEG: ::flatbuffers::VOffsetT = 8;
+    pub const VT_TARGET_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MASS_KG: ::flatbuffers::VOffsetT = 12;
+    pub const VT_REFERENCE_AREA_M2: ::flatbuffers::VOffsetT = 14;
+    pub const VT_DRAG_COEFFICIENT: ::flatbuffers::VOffsetT = 16;
+    pub const VT_LIFT_TO_DRAG: ::flatbuffers::VOffsetT = 18;
+    pub const VT_NOSE_RADIUS_M: ::flatbuffers::VOffsetT = 20;
+    pub const VT_HANDOVER_ALTITUDE_KM: ::flatbuffers::VOffsetT = 22;
+    pub const VT_END_ALTITUDE_KM: ::flatbuffers::VOffsetT = 24;
+    pub const VT_DEORBIT_IN_TRACK_KM_S: ::flatbuffers::VOffsetT = 26;
+    pub const VT_MAX_DELTA_V_KM_S: ::flatbuffers::VOffsetT = 28;
+    pub const VT_PLANNING_BANK_DEG: ::flatbuffers::VOffsetT = 30;
+    pub const VT_SCAN_FROM_S: ::flatbuffers::VOffsetT = 32;
+    pub const VT_HAS_SCAN_FROM: ::flatbuffers::VOffsetT = 34;
+    pub const VT_AIM_LATITUDE_DEG: ::flatbuffers::VOffsetT = 36;
+    pub const VT_AIM_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 38;
+    pub const VT_END_LATITUDE_DEG: ::flatbuffers::VOffsetT = 40;
+    pub const VT_END_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 42;
+    pub const VT_HAS_CORRECTION: ::flatbuffers::VOffsetT = 44;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        mplReturnRequest { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args mplReturnRequestArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<mplReturnRequest<'bldr>> {
+        let mut builder = mplReturnRequestBuilder::new(_fbb);
+        builder.add_END_LONGITUDE_DEG(args.END_LONGITUDE_DEG);
+        builder.add_END_LATITUDE_DEG(args.END_LATITUDE_DEG);
+        builder.add_AIM_LONGITUDE_DEG(args.AIM_LONGITUDE_DEG);
+        builder.add_AIM_LATITUDE_DEG(args.AIM_LATITUDE_DEG);
+        builder.add_SCAN_FROM_S(args.SCAN_FROM_S);
+        builder.add_PLANNING_BANK_DEG(args.PLANNING_BANK_DEG);
+        builder.add_MAX_DELTA_V_KM_S(args.MAX_DELTA_V_KM_S);
+        builder.add_DEORBIT_IN_TRACK_KM_S(args.DEORBIT_IN_TRACK_KM_S);
+        builder.add_END_ALTITUDE_KM(args.END_ALTITUDE_KM);
+        builder.add_HANDOVER_ALTITUDE_KM(args.HANDOVER_ALTITUDE_KM);
+        builder.add_NOSE_RADIUS_M(args.NOSE_RADIUS_M);
+        builder.add_LIFT_TO_DRAG(args.LIFT_TO_DRAG);
+        builder.add_DRAG_COEFFICIENT(args.DRAG_COEFFICIENT);
+        builder.add_REFERENCE_AREA_M2(args.REFERENCE_AREA_M2);
+        builder.add_MASS_KG(args.MASS_KG);
+        builder.add_TARGET_LONGITUDE_DEG(args.TARGET_LONGITUDE_DEG);
+        builder.add_TARGET_LATITUDE_DEG(args.TARGET_LATITUDE_DEG);
+        if let Some(x) = args.COAST { builder.add_COAST(x); }
+        if let Some(x) = args.HOST { builder.add_HOST(x); }
+        builder.add_HAS_CORRECTION(args.HAS_CORRECTION);
+        builder.add_HAS_SCAN_FROM(args.HAS_SCAN_FROM);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> mplReturnRequestT {
+        let HOST = self.HOST().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let COAST = self.COAST().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let TARGET_LATITUDE_DEG = self.TARGET_LATITUDE_DEG();
+        let TARGET_LONGITUDE_DEG = self.TARGET_LONGITUDE_DEG();
+        let MASS_KG = self.MASS_KG();
+        let REFERENCE_AREA_M2 = self.REFERENCE_AREA_M2();
+        let DRAG_COEFFICIENT = self.DRAG_COEFFICIENT();
+        let LIFT_TO_DRAG = self.LIFT_TO_DRAG();
+        let NOSE_RADIUS_M = self.NOSE_RADIUS_M();
+        let HANDOVER_ALTITUDE_KM = self.HANDOVER_ALTITUDE_KM();
+        let END_ALTITUDE_KM = self.END_ALTITUDE_KM();
+        let DEORBIT_IN_TRACK_KM_S = self.DEORBIT_IN_TRACK_KM_S();
+        let MAX_DELTA_V_KM_S = self.MAX_DELTA_V_KM_S();
+        let PLANNING_BANK_DEG = self.PLANNING_BANK_DEG();
+        let SCAN_FROM_S = self.SCAN_FROM_S();
+        let HAS_SCAN_FROM = self.HAS_SCAN_FROM();
+        let AIM_LATITUDE_DEG = self.AIM_LATITUDE_DEG();
+        let AIM_LONGITUDE_DEG = self.AIM_LONGITUDE_DEG();
+        let END_LATITUDE_DEG = self.END_LATITUDE_DEG();
+        let END_LONGITUDE_DEG = self.END_LONGITUDE_DEG();
+        let HAS_CORRECTION = self.HAS_CORRECTION();
+        mplReturnRequestT {
+            HOST,
+            COAST,
+            TARGET_LATITUDE_DEG,
+            TARGET_LONGITUDE_DEG,
+            MASS_KG,
+            REFERENCE_AREA_M2,
+            DRAG_COEFFICIENT,
+            LIFT_TO_DRAG,
+            NOSE_RADIUS_M,
+            HANDOVER_ALTITUDE_KM,
+            END_ALTITUDE_KM,
+            DEORBIT_IN_TRACK_KM_S,
+            MAX_DELTA_V_KM_S,
+            PLANNING_BANK_DEG,
+            SCAN_FROM_S,
+            HAS_SCAN_FROM,
+            AIM_LATITUDE_DEG,
+            AIM_LONGITUDE_DEG,
+            END_LATITUDE_DEG,
+            END_LONGITUDE_DEG,
+            HAS_CORRECTION,
+        }
+    }
+
+    /// The object's states over the search window (the earliest to the latest
+    /// release), AXES = EarthFixed.
+    #[inline]
+    pub fn HOST(&self) -> Option<mplTrajectory<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplTrajectory>>(mplReturnRequest::VT_HOST, None)}
+    }
+
+    /// A flight: the released body's states from the release on, on the
+    /// caller's propagator, AXES = EarthFixed. Empty for a plan.
+    #[inline]
+    pub fn COAST(&self) -> Option<mplTrajectory<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplTrajectory>>(mplReturnRequest::VT_COAST, None)}
+    }
+
+    /// The chosen point, geodetic (WGS 84), deg.
+    #[inline]
+    pub fn TARGET_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_TARGET_LATITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn TARGET_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_TARGET_LONGITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// The body's mass, kg.
+    #[inline]
+    pub fn MASS_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_MASS_KG, Some(0.0)).unwrap()}
+    }
+
+    /// The body's aerodynamic reference area, m^2.
+    #[inline]
+    pub fn REFERENCE_AREA_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_REFERENCE_AREA_M2, Some(0.0)).unwrap()}
+    }
+
+    /// The body's hypersonic drag coefficient on REFERENCE_AREA_M2.
+    #[inline]
+    pub fn DRAG_COEFFICIENT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_DRAG_COEFFICIENT, Some(1.3)).unwrap()}
+    }
+
+    /// The body's hypersonic trim lift-to-drag ratio: 0 = ballistic; above 0 a
+    /// lifting body whose bank is steered to the chosen point.
+    #[inline]
+    pub fn LIFT_TO_DRAG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_LIFT_TO_DRAG, Some(0.0)).unwrap()}
+    }
+
+    /// The nose radius the stagnation-point heating is evaluated at, m.
+    #[inline]
+    pub fn NOSE_RADIUS_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_NOSE_RADIUS_M, Some(0.5)).unwrap()}
+    }
+
+    /// The altitude the atmospheric phase starts at, km (400,000 ft, the entry
+    /// interface of crewed returns).
+    #[inline]
+    pub fn HANDOVER_ALTITUDE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_HANDOVER_ALTITUDE_KM, Some(121.92)).unwrap()}
+    }
+
+    /// The altitude the simulated phase ends at, km (a parachute deployment).
+    #[inline]
+    pub fn END_ALTITUDE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_END_ALTITUDE_KM, Some(5.486)).unwrap()}
+    }
+
+    /// The impulse's in-track part, km/s, signed (a retrograde impulse is
+    /// negative); held while the release time and cross-track part are solved.
+    #[inline]
+    pub fn DEORBIT_IN_TRACK_KM_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_DEORBIT_IN_TRACK_KM_S, Some(-0.15)).unwrap()}
+    }
+
+    /// The impulse's magnitude limit, km/s.
+    #[inline]
+    pub fn MAX_DELTA_V_KM_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_MAX_DELTA_V_KM_S, Some(0.3)).unwrap()}
+    }
+
+    /// A lifting body is planned on the vertical part of its lift at this bank,
+    /// deg, so that its steered flight keeps margin both ways.
+    #[inline]
+    pub fn PLANNING_BANK_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_PLANNING_BANK_DEG, Some(60.0)).unwrap()}
+    }
+
+    /// The earliest release considered, s; read only when HAS_SCAN_FROM.
+    #[inline]
+    pub fn SCAN_FROM_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_SCAN_FROM_S, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn HAS_SCAN_FROM(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(mplReturnRequest::VT_HAS_SCAN_FROM, Some(false)).unwrap()}
+    }
+
+    /// A correction, read only when HAS_CORRECTION: the aim of the previous plan
+    /// and the point the caller's flight of it ended at (geodetic, deg). The aim
+    /// moves by that miss, so the solution closes on the caller's propagator.
+    #[inline]
+    pub fn AIM_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_AIM_LATITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn AIM_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_AIM_LONGITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn END_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_END_LATITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn END_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnRequest::VT_END_LONGITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn HAS_CORRECTION(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(mplReturnRequest::VT_HAS_CORRECTION, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for mplReturnRequest<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplTrajectory>>("HOST", Self::VT_HOST, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplTrajectory>>("COAST", Self::VT_COAST, false)?
+            .visit_field::<f64>("TARGET_LATITUDE_DEG", Self::VT_TARGET_LATITUDE_DEG, false)?
+            .visit_field::<f64>("TARGET_LONGITUDE_DEG", Self::VT_TARGET_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("MASS_KG", Self::VT_MASS_KG, false)?
+            .visit_field::<f64>("REFERENCE_AREA_M2", Self::VT_REFERENCE_AREA_M2, false)?
+            .visit_field::<f64>("DRAG_COEFFICIENT", Self::VT_DRAG_COEFFICIENT, false)?
+            .visit_field::<f64>("LIFT_TO_DRAG", Self::VT_LIFT_TO_DRAG, false)?
+            .visit_field::<f64>("NOSE_RADIUS_M", Self::VT_NOSE_RADIUS_M, false)?
+            .visit_field::<f64>("HANDOVER_ALTITUDE_KM", Self::VT_HANDOVER_ALTITUDE_KM, false)?
+            .visit_field::<f64>("END_ALTITUDE_KM", Self::VT_END_ALTITUDE_KM, false)?
+            .visit_field::<f64>("DEORBIT_IN_TRACK_KM_S", Self::VT_DEORBIT_IN_TRACK_KM_S, false)?
+            .visit_field::<f64>("MAX_DELTA_V_KM_S", Self::VT_MAX_DELTA_V_KM_S, false)?
+            .visit_field::<f64>("PLANNING_BANK_DEG", Self::VT_PLANNING_BANK_DEG, false)?
+            .visit_field::<f64>("SCAN_FROM_S", Self::VT_SCAN_FROM_S, false)?
+            .visit_field::<bool>("HAS_SCAN_FROM", Self::VT_HAS_SCAN_FROM, false)?
+            .visit_field::<f64>("AIM_LATITUDE_DEG", Self::VT_AIM_LATITUDE_DEG, false)?
+            .visit_field::<f64>("AIM_LONGITUDE_DEG", Self::VT_AIM_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("END_LATITUDE_DEG", Self::VT_END_LATITUDE_DEG, false)?
+            .visit_field::<f64>("END_LONGITUDE_DEG", Self::VT_END_LONGITUDE_DEG, false)?
+            .visit_field::<bool>("HAS_CORRECTION", Self::VT_HAS_CORRECTION, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct mplReturnRequestArgs<'a> {
+    pub HOST: Option<::flatbuffers::WIPOffset<mplTrajectory<'a>>>,
+    pub COAST: Option<::flatbuffers::WIPOffset<mplTrajectory<'a>>>,
+    pub TARGET_LATITUDE_DEG: f64,
+    pub TARGET_LONGITUDE_DEG: f64,
+    pub MASS_KG: f64,
+    pub REFERENCE_AREA_M2: f64,
+    pub DRAG_COEFFICIENT: f64,
+    pub LIFT_TO_DRAG: f64,
+    pub NOSE_RADIUS_M: f64,
+    pub HANDOVER_ALTITUDE_KM: f64,
+    pub END_ALTITUDE_KM: f64,
+    pub DEORBIT_IN_TRACK_KM_S: f64,
+    pub MAX_DELTA_V_KM_S: f64,
+    pub PLANNING_BANK_DEG: f64,
+    pub SCAN_FROM_S: f64,
+    pub HAS_SCAN_FROM: bool,
+    pub AIM_LATITUDE_DEG: f64,
+    pub AIM_LONGITUDE_DEG: f64,
+    pub END_LATITUDE_DEG: f64,
+    pub END_LONGITUDE_DEG: f64,
+    pub HAS_CORRECTION: bool,
+}
+
+impl<'a> Default for mplReturnRequestArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        mplReturnRequestArgs {
+            HOST: None,
+            COAST: None,
+            TARGET_LATITUDE_DEG: 0.0,
+            TARGET_LONGITUDE_DEG: 0.0,
+            MASS_KG: 0.0,
+            REFERENCE_AREA_M2: 0.0,
+            DRAG_COEFFICIENT: 1.3,
+            LIFT_TO_DRAG: 0.0,
+            NOSE_RADIUS_M: 0.5,
+            HANDOVER_ALTITUDE_KM: 121.92,
+            END_ALTITUDE_KM: 5.486,
+            DEORBIT_IN_TRACK_KM_S: -0.15,
+            MAX_DELTA_V_KM_S: 0.3,
+            PLANNING_BANK_DEG: 60.0,
+            SCAN_FROM_S: 0.0,
+            HAS_SCAN_FROM: false,
+            AIM_LATITUDE_DEG: 0.0,
+            AIM_LONGITUDE_DEG: 0.0,
+            END_LATITUDE_DEG: 0.0,
+            END_LONGITUDE_DEG: 0.0,
+            HAS_CORRECTION: false,
+        }
+    }
+}
+
+pub struct mplReturnRequestBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplReturnRequestBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_HOST(&mut self, HOST: ::flatbuffers::WIPOffset<mplTrajectory<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplTrajectory>>(mplReturnRequest::VT_HOST, HOST);
+    }
+
+    #[inline]
+    pub fn add_COAST(&mut self, COAST: ::flatbuffers::WIPOffset<mplTrajectory<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplTrajectory>>(mplReturnRequest::VT_COAST, COAST);
+    }
+
+    #[inline]
+    pub fn add_TARGET_LATITUDE_DEG(&mut self, TARGET_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_TARGET_LATITUDE_DEG, TARGET_LATITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_TARGET_LONGITUDE_DEG(&mut self, TARGET_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_TARGET_LONGITUDE_DEG, TARGET_LONGITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MASS_KG(&mut self, MASS_KG: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_MASS_KG, MASS_KG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_AREA_M2(&mut self, REFERENCE_AREA_M2: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_REFERENCE_AREA_M2, REFERENCE_AREA_M2, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DRAG_COEFFICIENT(&mut self, DRAG_COEFFICIENT: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_DRAG_COEFFICIENT, DRAG_COEFFICIENT, 1.3);
+    }
+
+    #[inline]
+    pub fn add_LIFT_TO_DRAG(&mut self, LIFT_TO_DRAG: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_LIFT_TO_DRAG, LIFT_TO_DRAG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_NOSE_RADIUS_M(&mut self, NOSE_RADIUS_M: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_NOSE_RADIUS_M, NOSE_RADIUS_M, 0.5);
+    }
+
+    #[inline]
+    pub fn add_HANDOVER_ALTITUDE_KM(&mut self, HANDOVER_ALTITUDE_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_HANDOVER_ALTITUDE_KM, HANDOVER_ALTITUDE_KM, 121.92);
+    }
+
+    #[inline]
+    pub fn add_END_ALTITUDE_KM(&mut self, END_ALTITUDE_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_END_ALTITUDE_KM, END_ALTITUDE_KM, 5.486);
+    }
+
+    #[inline]
+    pub fn add_DEORBIT_IN_TRACK_KM_S(&mut self, DEORBIT_IN_TRACK_KM_S: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_DEORBIT_IN_TRACK_KM_S, DEORBIT_IN_TRACK_KM_S, -0.15);
+    }
+
+    #[inline]
+    pub fn add_MAX_DELTA_V_KM_S(&mut self, MAX_DELTA_V_KM_S: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_MAX_DELTA_V_KM_S, MAX_DELTA_V_KM_S, 0.3);
+    }
+
+    #[inline]
+    pub fn add_PLANNING_BANK_DEG(&mut self, PLANNING_BANK_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_PLANNING_BANK_DEG, PLANNING_BANK_DEG, 60.0);
+    }
+
+    #[inline]
+    pub fn add_SCAN_FROM_S(&mut self, SCAN_FROM_S: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_SCAN_FROM_S, SCAN_FROM_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HAS_SCAN_FROM(&mut self, HAS_SCAN_FROM: bool) {
+        self.fbb_.push_slot::<bool>(mplReturnRequest::VT_HAS_SCAN_FROM, HAS_SCAN_FROM, false);
+    }
+
+    #[inline]
+    pub fn add_AIM_LATITUDE_DEG(&mut self, AIM_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_AIM_LATITUDE_DEG, AIM_LATITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_AIM_LONGITUDE_DEG(&mut self, AIM_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_AIM_LONGITUDE_DEG, AIM_LONGITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_END_LATITUDE_DEG(&mut self, END_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_END_LATITUDE_DEG, END_LATITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_END_LONGITUDE_DEG(&mut self, END_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnRequest::VT_END_LONGITUDE_DEG, END_LONGITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HAS_CORRECTION(&mut self, HAS_CORRECTION: bool) {
+        self.fbb_.push_slot::<bool>(mplReturnRequest::VT_HAS_CORRECTION, HAS_CORRECTION, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplReturnRequestBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        mplReturnRequestBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<mplReturnRequest<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for mplReturnRequest<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("mplReturnRequest");
+        ds.field("HOST", &self.HOST());
+        ds.field("COAST", &self.COAST());
+        ds.field("TARGET_LATITUDE_DEG", &self.TARGET_LATITUDE_DEG());
+        ds.field("TARGET_LONGITUDE_DEG", &self.TARGET_LONGITUDE_DEG());
+        ds.field("MASS_KG", &self.MASS_KG());
+        ds.field("REFERENCE_AREA_M2", &self.REFERENCE_AREA_M2());
+        ds.field("DRAG_COEFFICIENT", &self.DRAG_COEFFICIENT());
+        ds.field("LIFT_TO_DRAG", &self.LIFT_TO_DRAG());
+        ds.field("NOSE_RADIUS_M", &self.NOSE_RADIUS_M());
+        ds.field("HANDOVER_ALTITUDE_KM", &self.HANDOVER_ALTITUDE_KM());
+        ds.field("END_ALTITUDE_KM", &self.END_ALTITUDE_KM());
+        ds.field("DEORBIT_IN_TRACK_KM_S", &self.DEORBIT_IN_TRACK_KM_S());
+        ds.field("MAX_DELTA_V_KM_S", &self.MAX_DELTA_V_KM_S());
+        ds.field("PLANNING_BANK_DEG", &self.PLANNING_BANK_DEG());
+        ds.field("SCAN_FROM_S", &self.SCAN_FROM_S());
+        ds.field("HAS_SCAN_FROM", &self.HAS_SCAN_FROM());
+        ds.field("AIM_LATITUDE_DEG", &self.AIM_LATITUDE_DEG());
+        ds.field("AIM_LONGITUDE_DEG", &self.AIM_LONGITUDE_DEG());
+        ds.field("END_LATITUDE_DEG", &self.END_LATITUDE_DEG());
+        ds.field("END_LONGITUDE_DEG", &self.END_LONGITUDE_DEG());
+        ds.field("HAS_CORRECTION", &self.HAS_CORRECTION());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct mplReturnRequestT {
+    pub HOST: Option<alloc::boxed::Box<mplTrajectoryT>>,
+    pub COAST: Option<alloc::boxed::Box<mplTrajectoryT>>,
+    pub TARGET_LATITUDE_DEG: f64,
+    pub TARGET_LONGITUDE_DEG: f64,
+    pub MASS_KG: f64,
+    pub REFERENCE_AREA_M2: f64,
+    pub DRAG_COEFFICIENT: f64,
+    pub LIFT_TO_DRAG: f64,
+    pub NOSE_RADIUS_M: f64,
+    pub HANDOVER_ALTITUDE_KM: f64,
+    pub END_ALTITUDE_KM: f64,
+    pub DEORBIT_IN_TRACK_KM_S: f64,
+    pub MAX_DELTA_V_KM_S: f64,
+    pub PLANNING_BANK_DEG: f64,
+    pub SCAN_FROM_S: f64,
+    pub HAS_SCAN_FROM: bool,
+    pub AIM_LATITUDE_DEG: f64,
+    pub AIM_LONGITUDE_DEG: f64,
+    pub END_LATITUDE_DEG: f64,
+    pub END_LONGITUDE_DEG: f64,
+    pub HAS_CORRECTION: bool,
+}
+
+impl Default for mplReturnRequestT {
+    fn default() -> Self {
+        Self {
+            HOST: None,
+            COAST: None,
+            TARGET_LATITUDE_DEG: 0.0,
+            TARGET_LONGITUDE_DEG: 0.0,
+            MASS_KG: 0.0,
+            REFERENCE_AREA_M2: 0.0,
+            DRAG_COEFFICIENT: 1.3,
+            LIFT_TO_DRAG: 0.0,
+            NOSE_RADIUS_M: 0.5,
+            HANDOVER_ALTITUDE_KM: 121.92,
+            END_ALTITUDE_KM: 5.486,
+            DEORBIT_IN_TRACK_KM_S: -0.15,
+            MAX_DELTA_V_KM_S: 0.3,
+            PLANNING_BANK_DEG: 60.0,
+            SCAN_FROM_S: 0.0,
+            HAS_SCAN_FROM: false,
+            AIM_LATITUDE_DEG: 0.0,
+            AIM_LONGITUDE_DEG: 0.0,
+            END_LATITUDE_DEG: 0.0,
+            END_LONGITUDE_DEG: 0.0,
+            HAS_CORRECTION: false,
+        }
+    }
+}
+
+impl mplReturnRequestT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<mplReturnRequest<'b>> {
+        let HOST = self.HOST.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let COAST = self.COAST.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let TARGET_LATITUDE_DEG = self.TARGET_LATITUDE_DEG;
+        let TARGET_LONGITUDE_DEG = self.TARGET_LONGITUDE_DEG;
+        let MASS_KG = self.MASS_KG;
+        let REFERENCE_AREA_M2 = self.REFERENCE_AREA_M2;
+        let DRAG_COEFFICIENT = self.DRAG_COEFFICIENT;
+        let LIFT_TO_DRAG = self.LIFT_TO_DRAG;
+        let NOSE_RADIUS_M = self.NOSE_RADIUS_M;
+        let HANDOVER_ALTITUDE_KM = self.HANDOVER_ALTITUDE_KM;
+        let END_ALTITUDE_KM = self.END_ALTITUDE_KM;
+        let DEORBIT_IN_TRACK_KM_S = self.DEORBIT_IN_TRACK_KM_S;
+        let MAX_DELTA_V_KM_S = self.MAX_DELTA_V_KM_S;
+        let PLANNING_BANK_DEG = self.PLANNING_BANK_DEG;
+        let SCAN_FROM_S = self.SCAN_FROM_S;
+        let HAS_SCAN_FROM = self.HAS_SCAN_FROM;
+        let AIM_LATITUDE_DEG = self.AIM_LATITUDE_DEG;
+        let AIM_LONGITUDE_DEG = self.AIM_LONGITUDE_DEG;
+        let END_LATITUDE_DEG = self.END_LATITUDE_DEG;
+        let END_LONGITUDE_DEG = self.END_LONGITUDE_DEG;
+        let HAS_CORRECTION = self.HAS_CORRECTION;
+        mplReturnRequest::create(_fbb, &mplReturnRequestArgs{
+            HOST,
+            COAST,
+            TARGET_LATITUDE_DEG,
+            TARGET_LONGITUDE_DEG,
+            MASS_KG,
+            REFERENCE_AREA_M2,
+            DRAG_COEFFICIENT,
+            LIFT_TO_DRAG,
+            NOSE_RADIUS_M,
+            HANDOVER_ALTITUDE_KM,
+            END_ALTITUDE_KM,
+            DEORBIT_IN_TRACK_KM_S,
+            MAX_DELTA_V_KM_S,
+            PLANNING_BANK_DEG,
+            SCAN_FROM_S,
+            HAS_SCAN_FROM,
+            AIM_LATITUDE_DEG,
+            AIM_LONGITUDE_DEG,
+            END_LATITUDE_DEG,
+            END_LONGITUDE_DEG,
+            HAS_CORRECTION,
+        })
+    }
+}
+
+pub enum mplGroundPassRequestOffset {}
+
+/// GroundPass: a circular orbit of a stated altitude and inclination whose
+/// ground track passes over a ground point PASS_OFFSET_S after the plan's
+/// start.
+#[derive(Copy, Clone, PartialEq)]
+pub struct mplGroundPassRequest<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mplGroundPassRequest<'a> {
+    type Inner = mplGroundPassRequest<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> mplGroundPassRequest<'a> {
+    pub const VT_ALTITUDE_KM: ::flatbuffers::VOffsetT = 4;
+    pub const VT_INCLINATION_DEG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_LATITUDE_DEG: ::flatbuffers::VOffsetT = 8;
+    pub const VT_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 10;
+    pub const VT_PASS_OFFSET_S: ::flatbuffers::VOffsetT = 12;
+    pub const VT_DESCENDING: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        mplGroundPassRequest { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args mplGroundPassRequestArgs
+    ) -> ::flatbuffers::WIPOffset<mplGroundPassRequest<'bldr>> {
+        let mut builder = mplGroundPassRequestBuilder::new(_fbb);
+        builder.add_PASS_OFFSET_S(args.PASS_OFFSET_S);
+        builder.add_LONGITUDE_DEG(args.LONGITUDE_DEG);
+        builder.add_LATITUDE_DEG(args.LATITUDE_DEG);
+        builder.add_INCLINATION_DEG(args.INCLINATION_DEG);
+        builder.add_ALTITUDE_KM(args.ALTITUDE_KM);
+        builder.add_DESCENDING(args.DESCENDING);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> mplGroundPassRequestT {
+        let ALTITUDE_KM = self.ALTITUDE_KM();
+        let INCLINATION_DEG = self.INCLINATION_DEG();
+        let LATITUDE_DEG = self.LATITUDE_DEG();
+        let LONGITUDE_DEG = self.LONGITUDE_DEG();
+        let PASS_OFFSET_S = self.PASS_OFFSET_S();
+        let DESCENDING = self.DESCENDING();
+        mplGroundPassRequestT {
+            ALTITUDE_KM,
+            INCLINATION_DEG,
+            LATITUDE_DEG,
+            LONGITUDE_DEG,
+            PASS_OFFSET_S,
+            DESCENDING,
+        }
+    }
+
+    /// Altitude above the WGS 84 equatorial radius, km.
+    #[inline]
+    pub fn ALTITUDE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplGroundPassRequest::VT_ALTITUDE_KM, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn INCLINATION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplGroundPassRequest::VT_INCLINATION_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// The point, geodetic (WGS 84), deg.
+    #[inline]
+    pub fn LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplGroundPassRequest::VT_LATITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplGroundPassRequest::VT_LONGITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// The pass, s after the plan's start.
+    #[inline]
+    pub fn PASS_OFFSET_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplGroundPassRequest::VT_PASS_OFFSET_S, Some(7200.0)).unwrap()}
+    }
+
+    /// Over the point northbound (false) or southbound (true).
+    #[inline]
+    pub fn DESCENDING(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(mplGroundPassRequest::VT_DESCENDING, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for mplGroundPassRequest<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("ALTITUDE_KM", Self::VT_ALTITUDE_KM, false)?
+            .visit_field::<f64>("INCLINATION_DEG", Self::VT_INCLINATION_DEG, false)?
+            .visit_field::<f64>("LATITUDE_DEG", Self::VT_LATITUDE_DEG, false)?
+            .visit_field::<f64>("LONGITUDE_DEG", Self::VT_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("PASS_OFFSET_S", Self::VT_PASS_OFFSET_S, false)?
+            .visit_field::<bool>("DESCENDING", Self::VT_DESCENDING, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct mplGroundPassRequestArgs {
+    pub ALTITUDE_KM: f64,
+    pub INCLINATION_DEG: f64,
+    pub LATITUDE_DEG: f64,
+    pub LONGITUDE_DEG: f64,
+    pub PASS_OFFSET_S: f64,
+    pub DESCENDING: bool,
+}
+
+impl<'a> Default for mplGroundPassRequestArgs {
+    #[inline]
+    fn default() -> Self {
+        mplGroundPassRequestArgs {
+            ALTITUDE_KM: 0.0,
+            INCLINATION_DEG: 0.0,
+            LATITUDE_DEG: 0.0,
+            LONGITUDE_DEG: 0.0,
+            PASS_OFFSET_S: 7200.0,
+            DESCENDING: false,
+        }
+    }
+}
+
+pub struct mplGroundPassRequestBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplGroundPassRequestBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ALTITUDE_KM(&mut self, ALTITUDE_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplGroundPassRequest::VT_ALTITUDE_KM, ALTITUDE_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_INCLINATION_DEG(&mut self, INCLINATION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplGroundPassRequest::VT_INCLINATION_DEG, INCLINATION_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_LATITUDE_DEG(&mut self, LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplGroundPassRequest::VT_LATITUDE_DEG, LATITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_LONGITUDE_DEG(&mut self, LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplGroundPassRequest::VT_LONGITUDE_DEG, LONGITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_PASS_OFFSET_S(&mut self, PASS_OFFSET_S: f64) {
+        self.fbb_.push_slot::<f64>(mplGroundPassRequest::VT_PASS_OFFSET_S, PASS_OFFSET_S, 7200.0);
+    }
+
+    #[inline]
+    pub fn add_DESCENDING(&mut self, DESCENDING: bool) {
+        self.fbb_.push_slot::<bool>(mplGroundPassRequest::VT_DESCENDING, DESCENDING, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplGroundPassRequestBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        mplGroundPassRequestBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<mplGroundPassRequest<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for mplGroundPassRequest<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("mplGroundPassRequest");
+        ds.field("ALTITUDE_KM", &self.ALTITUDE_KM());
+        ds.field("INCLINATION_DEG", &self.INCLINATION_DEG());
+        ds.field("LATITUDE_DEG", &self.LATITUDE_DEG());
+        ds.field("LONGITUDE_DEG", &self.LONGITUDE_DEG());
+        ds.field("PASS_OFFSET_S", &self.PASS_OFFSET_S());
+        ds.field("DESCENDING", &self.DESCENDING());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct mplGroundPassRequestT {
+    pub ALTITUDE_KM: f64,
+    pub INCLINATION_DEG: f64,
+    pub LATITUDE_DEG: f64,
+    pub LONGITUDE_DEG: f64,
+    pub PASS_OFFSET_S: f64,
+    pub DESCENDING: bool,
+}
+
+impl Default for mplGroundPassRequestT {
+    fn default() -> Self {
+        Self {
+            ALTITUDE_KM: 0.0,
+            INCLINATION_DEG: 0.0,
+            LATITUDE_DEG: 0.0,
+            LONGITUDE_DEG: 0.0,
+            PASS_OFFSET_S: 7200.0,
+            DESCENDING: false,
+        }
+    }
+}
+
+impl mplGroundPassRequestT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<mplGroundPassRequest<'b>> {
+        let ALTITUDE_KM = self.ALTITUDE_KM;
+        let INCLINATION_DEG = self.INCLINATION_DEG;
+        let LATITUDE_DEG = self.LATITUDE_DEG;
+        let LONGITUDE_DEG = self.LONGITUDE_DEG;
+        let PASS_OFFSET_S = self.PASS_OFFSET_S;
+        let DESCENDING = self.DESCENDING;
+        mplGroundPassRequest::create(_fbb, &mplGroundPassRequestArgs{
+            ALTITUDE_KM,
+            INCLINATION_DEG,
+            LATITUDE_DEG,
+            LONGITUDE_DEG,
+            PASS_OFFSET_S,
+            DESCENDING,
+        })
+    }
+}
+
 pub enum mplRequestOffset {}
 
 /// The question: which problem and its inputs. Only the sub-table matching
@@ -7788,6 +8753,8 @@ impl<'a> mplRequest<'a> {
     pub const VT_GEOMETRY: ::flatbuffers::VOffsetT = 16;
     pub const VT_INITIAL_MASS_KG: ::flatbuffers::VOffsetT = 18;
     pub const VT_SPECIFIC_IMPULSE_S: ::flatbuffers::VOffsetT = 20;
+    pub const VT_RETURN_FLIGHT: ::flatbuffers::VOffsetT = 22;
+    pub const VT_GROUND_PASS: ::flatbuffers::VOffsetT = 24;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -7803,6 +8770,8 @@ impl<'a> mplRequest<'a> {
         builder.add_SPECIFIC_IMPULSE_S(args.SPECIFIC_IMPULSE_S);
         builder.add_INITIAL_MASS_KG(args.INITIAL_MASS_KG);
         builder.add_MU_KM3_S2(args.MU_KM3_S2);
+        if let Some(x) = args.GROUND_PASS { builder.add_GROUND_PASS(x); }
+        if let Some(x) = args.RETURN_FLIGHT { builder.add_RETURN_FLIGHT(x); }
         if let Some(x) = args.GEOMETRY { builder.add_GEOMETRY(x); }
         if let Some(x) = args.RENDEZVOUS { builder.add_RENDEZVOUS(x); }
         if let Some(x) = args.RELATIVE { builder.add_RELATIVE(x); }
@@ -7834,6 +8803,12 @@ impl<'a> mplRequest<'a> {
         });
         let INITIAL_MASS_KG = self.INITIAL_MASS_KG();
         let SPECIFIC_IMPULSE_S = self.SPECIFIC_IMPULSE_S();
+        let RETURN_FLIGHT = self.RETURN_FLIGHT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let GROUND_PASS = self.GROUND_PASS().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         mplRequestT {
             MU_KM3_S2,
             TRANSFER,
@@ -7844,6 +8819,8 @@ impl<'a> mplRequest<'a> {
             GEOMETRY,
             INITIAL_MASS_KG,
             SPECIFIC_IMPULSE_S,
+            RETURN_FLIGHT,
+            GROUND_PASS,
         }
     }
 
@@ -7937,6 +8914,22 @@ impl<'a> mplRequest<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(mplRequest::VT_SPECIFIC_IMPULSE_S, Some(0.0)).unwrap()}
     }
+
+    #[inline]
+    pub fn RETURN_FLIGHT(&self) -> Option<mplReturnRequest<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplReturnRequest>>(mplRequest::VT_RETURN_FLIGHT, None)}
+    }
+
+    #[inline]
+    pub fn GROUND_PASS(&self) -> Option<mplGroundPassRequest<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplGroundPassRequest>>(mplRequest::VT_GROUND_PASS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for mplRequest<'_> {
@@ -7954,6 +8947,8 @@ impl ::flatbuffers::Verifiable for mplRequest<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<mplGeometryRequest>>("GEOMETRY", Self::VT_GEOMETRY, false)?
             .visit_field::<f64>("INITIAL_MASS_KG", Self::VT_INITIAL_MASS_KG, false)?
             .visit_field::<f64>("SPECIFIC_IMPULSE_S", Self::VT_SPECIFIC_IMPULSE_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplReturnRequest>>("RETURN_FLIGHT", Self::VT_RETURN_FLIGHT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplGroundPassRequest>>("GROUND_PASS", Self::VT_GROUND_PASS, false)?
             .finish();
         Ok(())
     }
@@ -7969,6 +8964,8 @@ pub struct mplRequestArgs<'a> {
     pub GEOMETRY: Option<::flatbuffers::WIPOffset<mplGeometryRequest<'a>>>,
     pub INITIAL_MASS_KG: f64,
     pub SPECIFIC_IMPULSE_S: f64,
+    pub RETURN_FLIGHT: Option<::flatbuffers::WIPOffset<mplReturnRequest<'a>>>,
+    pub GROUND_PASS: Option<::flatbuffers::WIPOffset<mplGroundPassRequest<'a>>>,
 }
 
 impl<'a> Default for mplRequestArgs<'a> {
@@ -7984,6 +8981,8 @@ impl<'a> Default for mplRequestArgs<'a> {
             GEOMETRY: None,
             INITIAL_MASS_KG: 0.0,
             SPECIFIC_IMPULSE_S: 0.0,
+            RETURN_FLIGHT: None,
+            GROUND_PASS: None,
         }
     }
 }
@@ -8040,6 +9039,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplRequestBuilder<'a, 'b, A> 
     }
 
     #[inline]
+    pub fn add_RETURN_FLIGHT(&mut self, RETURN_FLIGHT: ::flatbuffers::WIPOffset<mplReturnRequest<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplReturnRequest>>(mplRequest::VT_RETURN_FLIGHT, RETURN_FLIGHT);
+    }
+
+    #[inline]
+    pub fn add_GROUND_PASS(&mut self, GROUND_PASS: ::flatbuffers::WIPOffset<mplGroundPassRequest<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplGroundPassRequest>>(mplRequest::VT_GROUND_PASS, GROUND_PASS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplRequestBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         mplRequestBuilder {
@@ -8067,6 +9076,8 @@ impl ::core::fmt::Debug for mplRequest<'_> {
         ds.field("GEOMETRY", &self.GEOMETRY());
         ds.field("INITIAL_MASS_KG", &self.INITIAL_MASS_KG());
         ds.field("SPECIFIC_IMPULSE_S", &self.SPECIFIC_IMPULSE_S());
+        ds.field("RETURN_FLIGHT", &self.RETURN_FLIGHT());
+        ds.field("GROUND_PASS", &self.GROUND_PASS());
         ds.finish()
     }
 }
@@ -8083,6 +9094,8 @@ pub struct mplRequestT {
     pub GEOMETRY: Option<alloc::boxed::Box<mplGeometryRequestT>>,
     pub INITIAL_MASS_KG: f64,
     pub SPECIFIC_IMPULSE_S: f64,
+    pub RETURN_FLIGHT: Option<alloc::boxed::Box<mplReturnRequestT>>,
+    pub GROUND_PASS: Option<alloc::boxed::Box<mplGroundPassRequestT>>,
 }
 
 impl Default for mplRequestT {
@@ -8097,6 +9110,8 @@ impl Default for mplRequestT {
             GEOMETRY: None,
             INITIAL_MASS_KG: 0.0,
             SPECIFIC_IMPULSE_S: 0.0,
+            RETURN_FLIGHT: None,
+            GROUND_PASS: None,
         }
     }
 }
@@ -8127,6 +9142,12 @@ impl mplRequestT {
         });
         let INITIAL_MASS_KG = self.INITIAL_MASS_KG;
         let SPECIFIC_IMPULSE_S = self.SPECIFIC_IMPULSE_S;
+        let RETURN_FLIGHT = self.RETURN_FLIGHT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let GROUND_PASS = self.GROUND_PASS.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         mplRequest::create(_fbb, &mplRequestArgs{
             MU_KM3_S2,
             TRANSFER,
@@ -8137,6 +9158,8 @@ impl mplRequestT {
             GEOMETRY,
             INITIAL_MASS_KG,
             SPECIFIC_IMPULSE_S,
+            RETURN_FLIGHT,
+            GROUND_PASS,
         })
     }
 }
@@ -10660,6 +11683,616 @@ impl mplGeometrySolutionT {
     }
 }
 
+pub enum mplReturnSolutionOffset {}
+
+/// Return detail: the release solved, or the flight of a release. The release
+/// itself is BURNS[0] (PURPOSE = DEORBIT, AXES = RIC); the passes weighed are
+/// OPTIONS (NAME the release's offset in seconds, TOTAL_DELTA_V_KM_S the
+/// impulse each needs, WITHIN_BUDGET, SELECTED); a flight's atmospheric phase
+/// is TRAJECTORY (AXES = EarthFixed) and its entry figures a $REM.
+#[derive(Copy, Clone, PartialEq)]
+pub struct mplReturnSolution<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mplReturnSolution<'a> {
+    type Inner = mplReturnSolution<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> mplReturnSolution<'a> {
+    pub const VT_AIM_LATITUDE_DEG: ::flatbuffers::VOffsetT = 4;
+    pub const VT_AIM_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_RELEASE_STATE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_HANDOVER_OFFSET_S: ::flatbuffers::VOffsetT = 10;
+    pub const VT_HANDOVER_STATE: ::flatbuffers::VOffsetT = 12;
+    pub const VT_END_OFFSET_S: ::flatbuffers::VOffsetT = 14;
+    pub const VT_END_LATITUDE_DEG: ::flatbuffers::VOffsetT = 16;
+    pub const VT_END_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 18;
+    pub const VT_MISS_KM: ::flatbuffers::VOffsetT = 20;
+    pub const VT_CROSS_TRACK_REACH_KM: ::flatbuffers::VOffsetT = 22;
+    pub const VT_GUIDANCE: ::flatbuffers::VOffsetT = 24;
+    pub const VT_BANK_REVERSALS: ::flatbuffers::VOffsetT = 26;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        mplReturnSolution { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args mplReturnSolutionArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<mplReturnSolution<'bldr>> {
+        let mut builder = mplReturnSolutionBuilder::new(_fbb);
+        builder.add_CROSS_TRACK_REACH_KM(args.CROSS_TRACK_REACH_KM);
+        builder.add_MISS_KM(args.MISS_KM);
+        builder.add_END_LONGITUDE_DEG(args.END_LONGITUDE_DEG);
+        builder.add_END_LATITUDE_DEG(args.END_LATITUDE_DEG);
+        builder.add_END_OFFSET_S(args.END_OFFSET_S);
+        builder.add_HANDOVER_OFFSET_S(args.HANDOVER_OFFSET_S);
+        builder.add_AIM_LONGITUDE_DEG(args.AIM_LONGITUDE_DEG);
+        builder.add_AIM_LATITUDE_DEG(args.AIM_LATITUDE_DEG);
+        builder.add_BANK_REVERSALS(args.BANK_REVERSALS);
+        if let Some(x) = args.GUIDANCE { builder.add_GUIDANCE(x); }
+        if let Some(x) = args.HANDOVER_STATE { builder.add_HANDOVER_STATE(x); }
+        if let Some(x) = args.RELEASE_STATE { builder.add_RELEASE_STATE(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> mplReturnSolutionT {
+        let AIM_LATITUDE_DEG = self.AIM_LATITUDE_DEG();
+        let AIM_LONGITUDE_DEG = self.AIM_LONGITUDE_DEG();
+        let RELEASE_STATE = self.RELEASE_STATE().map(|x| {
+            x.into_iter().collect()
+        });
+        let HANDOVER_OFFSET_S = self.HANDOVER_OFFSET_S();
+        let HANDOVER_STATE = self.HANDOVER_STATE().map(|x| {
+            x.into_iter().collect()
+        });
+        let END_OFFSET_S = self.END_OFFSET_S();
+        let END_LATITUDE_DEG = self.END_LATITUDE_DEG();
+        let END_LONGITUDE_DEG = self.END_LONGITUDE_DEG();
+        let MISS_KM = self.MISS_KM();
+        let CROSS_TRACK_REACH_KM = self.CROSS_TRACK_REACH_KM();
+        let GUIDANCE = self.GUIDANCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BANK_REVERSALS = self.BANK_REVERSALS();
+        mplReturnSolutionT {
+            AIM_LATITUDE_DEG,
+            AIM_LONGITUDE_DEG,
+            RELEASE_STATE,
+            HANDOVER_OFFSET_S,
+            HANDOVER_STATE,
+            END_OFFSET_S,
+            END_LATITUDE_DEG,
+            END_LONGITUDE_DEG,
+            MISS_KM,
+            CROSS_TRACK_REACH_KM,
+            GUIDANCE,
+            BANK_REVERSALS,
+        }
+    }
+
+    /// Where the plan aimed: the chosen point moved by the corrections, deg.
+    #[inline]
+    pub fn AIM_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnSolution::VT_AIM_LATITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn AIM_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnSolution::VT_AIM_LONGITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// The released body's state just after the impulse, AXES = EarthFixed,
+    /// 6 values (km, km/s).
+    #[inline]
+    pub fn RELEASE_STATE(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(mplReturnSolution::VT_RELEASE_STATE, None)}
+    }
+
+    /// From the release to the hand-over to the atmospheric phase, s.
+    #[inline]
+    pub fn HANDOVER_OFFSET_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnSolution::VT_HANDOVER_OFFSET_S, Some(0.0)).unwrap()}
+    }
+
+    /// The hand-over state, AXES = EarthFixed, 6 values (km, km/s).
+    #[inline]
+    pub fn HANDOVER_STATE(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(mplReturnSolution::VT_HANDOVER_STATE, None)}
+    }
+
+    /// From the release to the end of the simulated phase, s.
+    #[inline]
+    pub fn END_OFFSET_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnSolution::VT_END_OFFSET_S, Some(0.0)).unwrap()}
+    }
+
+    /// Where the simulated phase ends, geodetic (WGS 84), deg.
+    #[inline]
+    pub fn END_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnSolution::VT_END_LATITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn END_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnSolution::VT_END_LONGITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// The end point's great-circle distance from the chosen point (a plan:
+    /// from its aim), km.
+    #[inline]
+    pub fn MISS_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnSolution::VT_MISS_KM, Some(0.0)).unwrap()}
+    }
+
+    /// The cross-track distance from the ground track the impulse limit can
+    /// reach, km.
+    #[inline]
+    pub fn CROSS_TRACK_REACH_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReturnSolution::VT_CROSS_TRACK_REACH_KM, Some(0.0)).unwrap()}
+    }
+
+    /// The entry guidance flown: "predictor-corrector" or "ballistic".
+    #[inline]
+    pub fn GUIDANCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplReturnSolution::VT_GUIDANCE, None)}
+    }
+
+    /// Bank reversals the steered flight made.
+    #[inline]
+    pub fn BANK_REVERSALS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(mplReturnSolution::VT_BANK_REVERSALS, Some(0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for mplReturnSolution<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("AIM_LATITUDE_DEG", Self::VT_AIM_LATITUDE_DEG, false)?
+            .visit_field::<f64>("AIM_LONGITUDE_DEG", Self::VT_AIM_LONGITUDE_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("RELEASE_STATE", Self::VT_RELEASE_STATE, false)?
+            .visit_field::<f64>("HANDOVER_OFFSET_S", Self::VT_HANDOVER_OFFSET_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("HANDOVER_STATE", Self::VT_HANDOVER_STATE, false)?
+            .visit_field::<f64>("END_OFFSET_S", Self::VT_END_OFFSET_S, false)?
+            .visit_field::<f64>("END_LATITUDE_DEG", Self::VT_END_LATITUDE_DEG, false)?
+            .visit_field::<f64>("END_LONGITUDE_DEG", Self::VT_END_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("MISS_KM", Self::VT_MISS_KM, false)?
+            .visit_field::<f64>("CROSS_TRACK_REACH_KM", Self::VT_CROSS_TRACK_REACH_KM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GUIDANCE", Self::VT_GUIDANCE, false)?
+            .visit_field::<u32>("BANK_REVERSALS", Self::VT_BANK_REVERSALS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct mplReturnSolutionArgs<'a> {
+    pub AIM_LATITUDE_DEG: f64,
+    pub AIM_LONGITUDE_DEG: f64,
+    pub RELEASE_STATE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub HANDOVER_OFFSET_S: f64,
+    pub HANDOVER_STATE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub END_OFFSET_S: f64,
+    pub END_LATITUDE_DEG: f64,
+    pub END_LONGITUDE_DEG: f64,
+    pub MISS_KM: f64,
+    pub CROSS_TRACK_REACH_KM: f64,
+    pub GUIDANCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BANK_REVERSALS: u32,
+}
+
+impl<'a> Default for mplReturnSolutionArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        mplReturnSolutionArgs {
+            AIM_LATITUDE_DEG: 0.0,
+            AIM_LONGITUDE_DEG: 0.0,
+            RELEASE_STATE: None,
+            HANDOVER_OFFSET_S: 0.0,
+            HANDOVER_STATE: None,
+            END_OFFSET_S: 0.0,
+            END_LATITUDE_DEG: 0.0,
+            END_LONGITUDE_DEG: 0.0,
+            MISS_KM: 0.0,
+            CROSS_TRACK_REACH_KM: 0.0,
+            GUIDANCE: None,
+            BANK_REVERSALS: 0,
+        }
+    }
+}
+
+pub struct mplReturnSolutionBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplReturnSolutionBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_AIM_LATITUDE_DEG(&mut self, AIM_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnSolution::VT_AIM_LATITUDE_DEG, AIM_LATITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_AIM_LONGITUDE_DEG(&mut self, AIM_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnSolution::VT_AIM_LONGITUDE_DEG, AIM_LONGITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_RELEASE_STATE(&mut self, RELEASE_STATE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplReturnSolution::VT_RELEASE_STATE, RELEASE_STATE);
+    }
+
+    #[inline]
+    pub fn add_HANDOVER_OFFSET_S(&mut self, HANDOVER_OFFSET_S: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnSolution::VT_HANDOVER_OFFSET_S, HANDOVER_OFFSET_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HANDOVER_STATE(&mut self, HANDOVER_STATE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplReturnSolution::VT_HANDOVER_STATE, HANDOVER_STATE);
+    }
+
+    #[inline]
+    pub fn add_END_OFFSET_S(&mut self, END_OFFSET_S: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnSolution::VT_END_OFFSET_S, END_OFFSET_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_END_LATITUDE_DEG(&mut self, END_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnSolution::VT_END_LATITUDE_DEG, END_LATITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_END_LONGITUDE_DEG(&mut self, END_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnSolution::VT_END_LONGITUDE_DEG, END_LONGITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MISS_KM(&mut self, MISS_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnSolution::VT_MISS_KM, MISS_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_CROSS_TRACK_REACH_KM(&mut self, CROSS_TRACK_REACH_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplReturnSolution::VT_CROSS_TRACK_REACH_KM, CROSS_TRACK_REACH_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_GUIDANCE(&mut self, GUIDANCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplReturnSolution::VT_GUIDANCE, GUIDANCE);
+    }
+
+    #[inline]
+    pub fn add_BANK_REVERSALS(&mut self, BANK_REVERSALS: u32) {
+        self.fbb_.push_slot::<u32>(mplReturnSolution::VT_BANK_REVERSALS, BANK_REVERSALS, 0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplReturnSolutionBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        mplReturnSolutionBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<mplReturnSolution<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for mplReturnSolution<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("mplReturnSolution");
+        ds.field("AIM_LATITUDE_DEG", &self.AIM_LATITUDE_DEG());
+        ds.field("AIM_LONGITUDE_DEG", &self.AIM_LONGITUDE_DEG());
+        ds.field("RELEASE_STATE", &self.RELEASE_STATE());
+        ds.field("HANDOVER_OFFSET_S", &self.HANDOVER_OFFSET_S());
+        ds.field("HANDOVER_STATE", &self.HANDOVER_STATE());
+        ds.field("END_OFFSET_S", &self.END_OFFSET_S());
+        ds.field("END_LATITUDE_DEG", &self.END_LATITUDE_DEG());
+        ds.field("END_LONGITUDE_DEG", &self.END_LONGITUDE_DEG());
+        ds.field("MISS_KM", &self.MISS_KM());
+        ds.field("CROSS_TRACK_REACH_KM", &self.CROSS_TRACK_REACH_KM());
+        ds.field("GUIDANCE", &self.GUIDANCE());
+        ds.field("BANK_REVERSALS", &self.BANK_REVERSALS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct mplReturnSolutionT {
+    pub AIM_LATITUDE_DEG: f64,
+    pub AIM_LONGITUDE_DEG: f64,
+    pub RELEASE_STATE: Option<alloc::vec::Vec<f64>>,
+    pub HANDOVER_OFFSET_S: f64,
+    pub HANDOVER_STATE: Option<alloc::vec::Vec<f64>>,
+    pub END_OFFSET_S: f64,
+    pub END_LATITUDE_DEG: f64,
+    pub END_LONGITUDE_DEG: f64,
+    pub MISS_KM: f64,
+    pub CROSS_TRACK_REACH_KM: f64,
+    pub GUIDANCE: Option<alloc::string::String>,
+    pub BANK_REVERSALS: u32,
+}
+
+impl Default for mplReturnSolutionT {
+    fn default() -> Self {
+        Self {
+            AIM_LATITUDE_DEG: 0.0,
+            AIM_LONGITUDE_DEG: 0.0,
+            RELEASE_STATE: None,
+            HANDOVER_OFFSET_S: 0.0,
+            HANDOVER_STATE: None,
+            END_OFFSET_S: 0.0,
+            END_LATITUDE_DEG: 0.0,
+            END_LONGITUDE_DEG: 0.0,
+            MISS_KM: 0.0,
+            CROSS_TRACK_REACH_KM: 0.0,
+            GUIDANCE: None,
+            BANK_REVERSALS: 0,
+        }
+    }
+}
+
+impl mplReturnSolutionT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<mplReturnSolution<'b>> {
+        let AIM_LATITUDE_DEG = self.AIM_LATITUDE_DEG;
+        let AIM_LONGITUDE_DEG = self.AIM_LONGITUDE_DEG;
+        let RELEASE_STATE = self.RELEASE_STATE.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let HANDOVER_OFFSET_S = self.HANDOVER_OFFSET_S;
+        let HANDOVER_STATE = self.HANDOVER_STATE.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let END_OFFSET_S = self.END_OFFSET_S;
+        let END_LATITUDE_DEG = self.END_LATITUDE_DEG;
+        let END_LONGITUDE_DEG = self.END_LONGITUDE_DEG;
+        let MISS_KM = self.MISS_KM;
+        let CROSS_TRACK_REACH_KM = self.CROSS_TRACK_REACH_KM;
+        let GUIDANCE = self.GUIDANCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BANK_REVERSALS = self.BANK_REVERSALS;
+        mplReturnSolution::create(_fbb, &mplReturnSolutionArgs{
+            AIM_LATITUDE_DEG,
+            AIM_LONGITUDE_DEG,
+            RELEASE_STATE,
+            HANDOVER_OFFSET_S,
+            HANDOVER_STATE,
+            END_OFFSET_S,
+            END_LATITUDE_DEG,
+            END_LONGITUDE_DEG,
+            MISS_KM,
+            CROSS_TRACK_REACH_KM,
+            GUIDANCE,
+            BANK_REVERSALS,
+        })
+    }
+}
+
+pub enum mplGroundPassSolutionOffset {}
+
+/// GroundPass detail: the orbit.
+#[derive(Copy, Clone, PartialEq)]
+pub struct mplGroundPassSolution<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mplGroundPassSolution<'a> {
+    type Inner = mplGroundPassSolution<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> mplGroundPassSolution<'a> {
+    pub const VT_ELEMENTS: ::flatbuffers::VOffsetT = 4;
+    pub const VT_MEAN_MOTION_REV_PER_DAY: ::flatbuffers::VOffsetT = 6;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        mplGroundPassSolution { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args mplGroundPassSolutionArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<mplGroundPassSolution<'bldr>> {
+        let mut builder = mplGroundPassSolutionBuilder::new(_fbb);
+        builder.add_MEAN_MOTION_REV_PER_DAY(args.MEAN_MOTION_REV_PER_DAY);
+        if let Some(x) = args.ELEMENTS { builder.add_ELEMENTS(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> mplGroundPassSolutionT {
+        let ELEMENTS = self.ELEMENTS().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let MEAN_MOTION_REV_PER_DAY = self.MEAN_MOTION_REV_PER_DAY();
+        mplGroundPassSolutionT {
+            ELEMENTS,
+            MEAN_MOTION_REV_PER_DAY,
+        }
+    }
+
+    /// Mean elements at the plan's start in TEME (the frame of SGP4's elements):
+    /// circular, argument of periapsis 0, MEAN_ANOMALY_DEG placing the object.
+    #[inline]
+    pub fn ELEMENTS(&self) -> Option<mplElements<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplElements>>(mplGroundPassSolution::VT_ELEMENTS, None)}
+    }
+
+    /// Mean motion, revolutions per day.
+    #[inline]
+    pub fn MEAN_MOTION_REV_PER_DAY(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplGroundPassSolution::VT_MEAN_MOTION_REV_PER_DAY, Some(0.0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for mplGroundPassSolution<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplElements>>("ELEMENTS", Self::VT_ELEMENTS, false)?
+            .visit_field::<f64>("MEAN_MOTION_REV_PER_DAY", Self::VT_MEAN_MOTION_REV_PER_DAY, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct mplGroundPassSolutionArgs<'a> {
+    pub ELEMENTS: Option<::flatbuffers::WIPOffset<mplElements<'a>>>,
+    pub MEAN_MOTION_REV_PER_DAY: f64,
+}
+
+impl<'a> Default for mplGroundPassSolutionArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        mplGroundPassSolutionArgs {
+            ELEMENTS: None,
+            MEAN_MOTION_REV_PER_DAY: 0.0,
+        }
+    }
+}
+
+pub struct mplGroundPassSolutionBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplGroundPassSolutionBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ELEMENTS(&mut self, ELEMENTS: ::flatbuffers::WIPOffset<mplElements<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplElements>>(mplGroundPassSolution::VT_ELEMENTS, ELEMENTS);
+    }
+
+    #[inline]
+    pub fn add_MEAN_MOTION_REV_PER_DAY(&mut self, MEAN_MOTION_REV_PER_DAY: f64) {
+        self.fbb_.push_slot::<f64>(mplGroundPassSolution::VT_MEAN_MOTION_REV_PER_DAY, MEAN_MOTION_REV_PER_DAY, 0.0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplGroundPassSolutionBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        mplGroundPassSolutionBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<mplGroundPassSolution<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for mplGroundPassSolution<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("mplGroundPassSolution");
+        ds.field("ELEMENTS", &self.ELEMENTS());
+        ds.field("MEAN_MOTION_REV_PER_DAY", &self.MEAN_MOTION_REV_PER_DAY());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct mplGroundPassSolutionT {
+    pub ELEMENTS: Option<alloc::boxed::Box<mplElementsT>>,
+    pub MEAN_MOTION_REV_PER_DAY: f64,
+}
+
+impl Default for mplGroundPassSolutionT {
+    fn default() -> Self {
+        Self {
+            ELEMENTS: None,
+            MEAN_MOTION_REV_PER_DAY: 0.0,
+        }
+    }
+}
+
+impl mplGroundPassSolutionT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<mplGroundPassSolution<'b>> {
+        let ELEMENTS = self.ELEMENTS.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let MEAN_MOTION_REV_PER_DAY = self.MEAN_MOTION_REV_PER_DAY;
+        mplGroundPassSolution::create(_fbb, &mplGroundPassSolutionArgs{
+            ELEMENTS,
+            MEAN_MOTION_REV_PER_DAY,
+        })
+    }
+}
+
 pub enum MPLOffset {}
 
 /// Maneuver Plan - one planning request and the plan that answers it.
@@ -10702,6 +12335,8 @@ impl<'a> MPL<'a> {
     pub const VT_RELATIVE: ::flatbuffers::VOffsetT = 46;
     pub const VT_RENDEZVOUS: ::flatbuffers::VOffsetT = 48;
     pub const VT_GEOMETRY: ::flatbuffers::VOffsetT = 50;
+    pub const VT_RETURN_FLIGHT: ::flatbuffers::VOffsetT = 52;
+    pub const VT_GROUND_PASS: ::flatbuffers::VOffsetT = 54;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -10719,6 +12354,8 @@ impl<'a> MPL<'a> {
         builder.add_TOTAL_DELTA_V_KM_S(args.TOTAL_DELTA_V_KM_S);
         builder.add_PLAN_EPOCH_MS(args.PLAN_EPOCH_MS);
         builder.add_CREATED_AT_MS(args.CREATED_AT_MS);
+        if let Some(x) = args.GROUND_PASS { builder.add_GROUND_PASS(x); }
+        if let Some(x) = args.RETURN_FLIGHT { builder.add_RETURN_FLIGHT(x); }
         if let Some(x) = args.GEOMETRY { builder.add_GEOMETRY(x); }
         if let Some(x) = args.RENDEZVOUS { builder.add_RENDEZVOUS(x); }
         if let Some(x) = args.RELATIVE { builder.add_RELATIVE(x); }
@@ -10800,6 +12437,12 @@ impl<'a> MPL<'a> {
         let GEOMETRY = self.GEOMETRY().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let RETURN_FLIGHT = self.RETURN_FLIGHT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let GROUND_PASS = self.GROUND_PASS().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         MPLT {
             ID,
             CREATED_AT_MS,
@@ -10825,6 +12468,8 @@ impl<'a> MPL<'a> {
             RELATIVE,
             RENDEZVOUS,
             GEOMETRY,
+            RETURN_FLIGHT,
+            GROUND_PASS,
         }
     }
 
@@ -11038,6 +12683,22 @@ impl<'a> MPL<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplGeometrySolution>>(MPL::VT_GEOMETRY, None)}
     }
+
+    #[inline]
+    pub fn RETURN_FLIGHT(&self) -> Option<mplReturnSolution<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplReturnSolution>>(MPL::VT_RETURN_FLIGHT, None)}
+    }
+
+    #[inline]
+    pub fn GROUND_PASS(&self) -> Option<mplGroundPassSolution<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplGroundPassSolution>>(MPL::VT_GROUND_PASS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MPL<'_> {
@@ -11070,6 +12731,8 @@ impl ::flatbuffers::Verifiable for MPL<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<mplRelativeSolution>>("RELATIVE", Self::VT_RELATIVE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<mplRendezvousSolution>>("RENDEZVOUS", Self::VT_RENDEZVOUS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<mplGeometrySolution>>("GEOMETRY", Self::VT_GEOMETRY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplReturnSolution>>("RETURN_FLIGHT", Self::VT_RETURN_FLIGHT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplGroundPassSolution>>("GROUND_PASS", Self::VT_GROUND_PASS, false)?
             .finish();
         Ok(())
     }
@@ -11100,6 +12763,8 @@ pub struct MPLArgs<'a> {
     pub RELATIVE: Option<::flatbuffers::WIPOffset<mplRelativeSolution<'a>>>,
     pub RENDEZVOUS: Option<::flatbuffers::WIPOffset<mplRendezvousSolution<'a>>>,
     pub GEOMETRY: Option<::flatbuffers::WIPOffset<mplGeometrySolution<'a>>>,
+    pub RETURN_FLIGHT: Option<::flatbuffers::WIPOffset<mplReturnSolution<'a>>>,
+    pub GROUND_PASS: Option<::flatbuffers::WIPOffset<mplGroundPassSolution<'a>>>,
 }
 
 impl<'a> Default for MPLArgs<'a> {
@@ -11130,6 +12795,8 @@ impl<'a> Default for MPLArgs<'a> {
             RELATIVE: None,
             RENDEZVOUS: None,
             GEOMETRY: None,
+            RETURN_FLIGHT: None,
+            GROUND_PASS: None,
         }
     }
 }
@@ -11261,6 +12928,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MPLBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_RETURN_FLIGHT(&mut self, RETURN_FLIGHT: ::flatbuffers::WIPOffset<mplReturnSolution<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplReturnSolution>>(MPL::VT_RETURN_FLIGHT, RETURN_FLIGHT);
+    }
+
+    #[inline]
+    pub fn add_GROUND_PASS(&mut self, GROUND_PASS: ::flatbuffers::WIPOffset<mplGroundPassSolution<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplGroundPassSolution>>(MPL::VT_GROUND_PASS, GROUND_PASS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MPLBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MPLBuilder {
@@ -11303,6 +12980,8 @@ impl ::core::fmt::Debug for MPL<'_> {
         ds.field("RELATIVE", &self.RELATIVE());
         ds.field("RENDEZVOUS", &self.RENDEZVOUS());
         ds.field("GEOMETRY", &self.GEOMETRY());
+        ds.field("RETURN_FLIGHT", &self.RETURN_FLIGHT());
+        ds.field("GROUND_PASS", &self.GROUND_PASS());
         ds.finish()
     }
 }
@@ -11334,6 +13013,8 @@ pub struct MPLT {
     pub RELATIVE: Option<alloc::boxed::Box<mplRelativeSolutionT>>,
     pub RENDEZVOUS: Option<alloc::boxed::Box<mplRendezvousSolutionT>>,
     pub GEOMETRY: Option<alloc::boxed::Box<mplGeometrySolutionT>>,
+    pub RETURN_FLIGHT: Option<alloc::boxed::Box<mplReturnSolutionT>>,
+    pub GROUND_PASS: Option<alloc::boxed::Box<mplGroundPassSolutionT>>,
 }
 
 impl Default for MPLT {
@@ -11363,6 +13044,8 @@ impl Default for MPLT {
             RELATIVE: None,
             RENDEZVOUS: None,
             GEOMETRY: None,
+            RETURN_FLIGHT: None,
+            GROUND_PASS: None,
         }
     }
 }
@@ -11430,6 +13113,12 @@ impl MPLT {
         let GEOMETRY = self.GEOMETRY.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let RETURN_FLIGHT = self.RETURN_FLIGHT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let GROUND_PASS = self.GROUND_PASS.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         MPL::create(_fbb, &MPLArgs{
             ID,
             CREATED_AT_MS,
@@ -11455,6 +13144,8 @@ impl MPLT {
             RELATIVE,
             RENDEZVOUS,
             GEOMETRY,
+            RETURN_FLIGHT,
+            GROUND_PASS,
         })
     }
 }

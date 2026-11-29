@@ -3,12 +3,14 @@ import { RFM, RFMT } from './RFM.js';
 import { mplArc, mplArcT } from './mplArc.js';
 import { mplBurn, mplBurnT } from './mplBurn.js';
 import { mplGeometrySolution, mplGeometrySolutionT } from './mplGeometrySolution.js';
+import { mplGroundPassSolution, mplGroundPassSolutionT } from './mplGroundPassSolution.js';
 import { mplOption, mplOptionT } from './mplOption.js';
 import { mplPhasingSolution, mplPhasingSolutionT } from './mplPhasingSolution.js';
 import { mplProblem } from './mplProblem.js';
 import { mplRelativeSolution, mplRelativeSolutionT } from './mplRelativeSolution.js';
 import { mplRendezvousSolution, mplRendezvousSolutionT } from './mplRendezvousSolution.js';
 import { mplRequest, mplRequestT } from './mplRequest.js';
+import { mplReturnSolution, mplReturnSolutionT } from './mplReturnSolution.js';
 import { mplSolver, mplSolverT } from './mplSolver.js';
 import { mplStatus } from './mplStatus.js';
 import { mplTrajectory, mplTrajectoryT } from './mplTrajectory.js';
@@ -104,6 +106,8 @@ export declare class MPL implements flatbuffers.IUnpackableObject<MPLT> {
     RELATIVE(obj?: mplRelativeSolution): mplRelativeSolution | null;
     RENDEZVOUS(obj?: mplRendezvousSolution): mplRendezvousSolution | null;
     GEOMETRY(obj?: mplGeometrySolution): mplGeometrySolution | null;
+    RETURN_FLIGHT(obj?: mplReturnSolution): mplReturnSolution | null;
+    GROUND_PASS(obj?: mplGroundPassSolution): mplGroundPassSolution | null;
     static startMPL(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addCreatedAtMs(builder: flatbuffers.Builder, CREATED_AT_MS: bigint): void;
@@ -135,6 +139,8 @@ export declare class MPL implements flatbuffers.IUnpackableObject<MPLT> {
     static addRelative(builder: flatbuffers.Builder, RELATIVEOffset: flatbuffers.Offset): void;
     static addRendezvous(builder: flatbuffers.Builder, RENDEZVOUSOffset: flatbuffers.Offset): void;
     static addGeometry(builder: flatbuffers.Builder, GEOMETRYOffset: flatbuffers.Offset): void;
+    static addReturnFlight(builder: flatbuffers.Builder, RETURN_FLIGHTOffset: flatbuffers.Offset): void;
+    static addGroundPass(builder: flatbuffers.Builder, GROUND_PASSOffset: flatbuffers.Offset): void;
     static endMPL(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishMPLBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedMPLBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -166,7 +172,9 @@ export declare class MPLT implements flatbuffers.IGeneratedObject {
     RELATIVE: mplRelativeSolutionT | null;
     RENDEZVOUS: mplRendezvousSolutionT | null;
     GEOMETRY: mplGeometrySolutionT | null;
-    constructor(ID?: string | Uint8Array | null, CREATED_AT_MS?: bigint, PLANNER?: string | Uint8Array | null, PROBLEM?: mplProblem, PLAN_EPOCH_MS?: bigint, OBJECT_ID?: string | Uint8Array | null, TARGET_OBJECT_ID?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, REQUEST?: mplRequestT | null, STATUS?: mplStatus, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, BURNS?: (mplBurnT)[], ARCS?: (mplArcT)[], TOTAL_DELTA_V_KM_S?: number, TOTAL_TIME_S?: number, TOTAL_DELTA_MASS_KG?: number, SOLVER?: mplSolverT | null, OPTIONS?: (mplOptionT)[], TRAJECTORY?: mplTrajectoryT | null, PHASING?: mplPhasingSolutionT | null, RELATIVE?: mplRelativeSolutionT | null, RENDEZVOUS?: mplRendezvousSolutionT | null, GEOMETRY?: mplGeometrySolutionT | null);
+    RETURN_FLIGHT: mplReturnSolutionT | null;
+    GROUND_PASS: mplGroundPassSolutionT | null;
+    constructor(ID?: string | Uint8Array | null, CREATED_AT_MS?: bigint, PLANNER?: string | Uint8Array | null, PROBLEM?: mplProblem, PLAN_EPOCH_MS?: bigint, OBJECT_ID?: string | Uint8Array | null, TARGET_OBJECT_ID?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, REQUEST?: mplRequestT | null, STATUS?: mplStatus, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, BURNS?: (mplBurnT)[], ARCS?: (mplArcT)[], TOTAL_DELTA_V_KM_S?: number, TOTAL_TIME_S?: number, TOTAL_DELTA_MASS_KG?: number, SOLVER?: mplSolverT | null, OPTIONS?: (mplOptionT)[], TRAJECTORY?: mplTrajectoryT | null, PHASING?: mplPhasingSolutionT | null, RELATIVE?: mplRelativeSolutionT | null, RENDEZVOUS?: mplRendezvousSolutionT | null, GEOMETRY?: mplGeometrySolutionT | null, RETURN_FLIGHT?: mplReturnSolutionT | null, GROUND_PASS?: mplGroundPassSolutionT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=MPL.d.ts.map

@@ -113,7 +113,8 @@
         "ANTENNA_WHIP",
         "RADAR_ANTENNA",
         "KINETIC_PROJECTILE",
-        "BEAM_EMITTER"
+        "BEAM_EMITTER",
+        "RETURN_CAPSULE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -178,6 +179,10 @@
         "BEAM_EMITTER": {
           "value": 18,
           "description": "An aperture that sends out a beam of directed energy."
+        },
+        "RETURN_CAPSULE": {
+          "value": 19,
+          "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
         }
       }
     },
@@ -709,6 +714,10 @@
             "BEAM_EMITTER": {
               "value": 18,
               "description": "An aperture that sends out a beam of directed energy."
+            },
+            "RETURN_CAPSULE": {
+              "value": 19,
+              "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"

@@ -290,6 +290,24 @@ class MPL : Table() {
             null
         }
     }
+    val returnFlight : mplReturnSolution? get() = returnFlight(mplReturnSolution())
+    fun returnFlight(obj: mplReturnSolution) : mplReturnSolution? {
+        val o = __offset(52)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    val groundPass : mplGroundPassSolution? get() = groundPass(mplGroundPassSolution())
+    fun groundPass(obj: mplGroundPassSolution) : mplGroundPassSolution? {
+        val o = __offset(54)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMPL(_bb: ByteBuffer): MPL = getRootAsMPL(_bb, MPL())
@@ -298,13 +316,15 @@ class MPL : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun MPLBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$MPL")
-        fun createMPL(builder: FlatBufferBuilder, idOffset: Int, createdAtMs: Long, plannerOffset: Int, problem: UByte, planEpochMs: Long, objectIdOffset: Int, targetObjectIdOffset: Int, referenceFrameOffset: Int, requestOffset: Int, status: UByte, errorCodeOffset: Int, errorMessageOffset: Int, burnsOffset: Int, arcsOffset: Int, totalDeltaVKmS: Double, totalTimeS: Double, totalDeltaMassKg: Double, solverOffset: Int, optionsOffset: Int, trajectoryOffset: Int, phasingOffset: Int, relativeOffset: Int, rendezvousOffset: Int, geometryOffset: Int) : Int {
-            builder.startTable(24)
+        fun createMPL(builder: FlatBufferBuilder, idOffset: Int, createdAtMs: Long, plannerOffset: Int, problem: UByte, planEpochMs: Long, objectIdOffset: Int, targetObjectIdOffset: Int, referenceFrameOffset: Int, requestOffset: Int, status: UByte, errorCodeOffset: Int, errorMessageOffset: Int, burnsOffset: Int, arcsOffset: Int, totalDeltaVKmS: Double, totalTimeS: Double, totalDeltaMassKg: Double, solverOffset: Int, optionsOffset: Int, trajectoryOffset: Int, phasingOffset: Int, relativeOffset: Int, rendezvousOffset: Int, geometryOffset: Int, returnFlightOffset: Int, groundPassOffset: Int) : Int {
+            builder.startTable(26)
             addTOTALDELTAMASSKG(builder, totalDeltaMassKg)
             addTOTALTIMES(builder, totalTimeS)
             addTOTALDELTAVKMS(builder, totalDeltaVKmS)
             addPLANEPOCHMS(builder, planEpochMs)
             addCREATEDATMS(builder, createdAtMs)
+            addGROUNDPASS(builder, groundPassOffset)
+            addRETURNFLIGHT(builder, returnFlightOffset)
             addGEOMETRY(builder, geometryOffset)
             addRENDEZVOUS(builder, rendezvousOffset)
             addRELATIVE(builder, relativeOffset)
@@ -326,7 +346,7 @@ class MPL : Table() {
             addPROBLEM(builder, problem)
             return endMPL(builder)
         }
-        fun startMPL(builder: FlatBufferBuilder) = builder.startTable(24)
+        fun startMPL(builder: FlatBufferBuilder) = builder.startTable(26)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addCREATEDATMS(builder: FlatBufferBuilder, createdAtMs: Long) = builder.addLong(1, createdAtMs, 0L)
         fun addPLANNER(builder: FlatBufferBuilder, planner: Int) = builder.addOffset(2, planner, 0)
@@ -375,6 +395,8 @@ class MPL : Table() {
         fun addRELATIVE(builder: FlatBufferBuilder, relative: Int) = builder.addOffset(21, relative, 0)
         fun addRENDEZVOUS(builder: FlatBufferBuilder, rendezvous: Int) = builder.addOffset(22, rendezvous, 0)
         fun addGEOMETRY(builder: FlatBufferBuilder, geometry: Int) = builder.addOffset(23, geometry, 0)
+        fun addRETURNFLIGHT(builder: FlatBufferBuilder, returnFlight: Int) = builder.addOffset(24, returnFlight, 0)
+        fun addGROUNDPASS(builder: FlatBufferBuilder, groundPass: Int) = builder.addOffset(25, groundPass, 0)
         fun endMPL(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -1,9 +1,11 @@
 import * as flatbuffers from 'flatbuffers';
 import { mplGeometryRequest, mplGeometryRequestT } from './mplGeometryRequest.js';
+import { mplGroundPassRequest, mplGroundPassRequestT } from './mplGroundPassRequest.js';
 import { mplLambertRequest, mplLambertRequestT } from './mplLambertRequest.js';
 import { mplPhasingRequest, mplPhasingRequestT } from './mplPhasingRequest.js';
 import { mplRelativeRequest, mplRelativeRequestT } from './mplRelativeRequest.js';
 import { mplRendezvousRequest, mplRendezvousRequestT } from './mplRendezvousRequest.js';
+import { mplReturnRequest, mplReturnRequestT } from './mplReturnRequest.js';
 import { mplTransferRequest, mplTransferRequestT } from './mplTransferRequest.js';
 /**
  * The question: which problem and its inputs. Only the sub-table matching
@@ -49,6 +51,8 @@ export declare class mplRequest implements flatbuffers.IUnpackableObject<mplRequ
      * InvalidRequest.
      */
     SPECIFIC_IMPULSE_S(): number;
+    RETURN_FLIGHT(obj?: mplReturnRequest): mplReturnRequest | null;
+    GROUND_PASS(obj?: mplGroundPassRequest): mplGroundPassRequest | null;
     static startmplRequest(builder: flatbuffers.Builder): void;
     static addMuKm3S2(builder: flatbuffers.Builder, MU_KM3_S2: number): void;
     static addTransfer(builder: flatbuffers.Builder, TRANSFEROffset: flatbuffers.Offset): void;
@@ -59,6 +63,8 @@ export declare class mplRequest implements flatbuffers.IUnpackableObject<mplRequ
     static addGeometry(builder: flatbuffers.Builder, GEOMETRYOffset: flatbuffers.Offset): void;
     static addInitialMassKg(builder: flatbuffers.Builder, INITIAL_MASS_KG: number): void;
     static addSpecificImpulseS(builder: flatbuffers.Builder, SPECIFIC_IMPULSE_S: number): void;
+    static addReturnFlight(builder: flatbuffers.Builder, RETURN_FLIGHTOffset: flatbuffers.Offset): void;
+    static addGroundPass(builder: flatbuffers.Builder, GROUND_PASSOffset: flatbuffers.Offset): void;
     static endmplRequest(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): mplRequestT;
     unpackTo(_o: mplRequestT): void;
@@ -73,7 +79,9 @@ export declare class mplRequestT implements flatbuffers.IGeneratedObject {
     GEOMETRY: mplGeometryRequestT | null;
     INITIAL_MASS_KG: number;
     SPECIFIC_IMPULSE_S: number;
-    constructor(MU_KM3_S2?: number, TRANSFER?: mplTransferRequestT | null, LAMBERT?: mplLambertRequestT | null, PHASING?: mplPhasingRequestT | null, RELATIVE?: mplRelativeRequestT | null, RENDEZVOUS?: mplRendezvousRequestT | null, GEOMETRY?: mplGeometryRequestT | null, INITIAL_MASS_KG?: number, SPECIFIC_IMPULSE_S?: number);
+    RETURN_FLIGHT: mplReturnRequestT | null;
+    GROUND_PASS: mplGroundPassRequestT | null;
+    constructor(MU_KM3_S2?: number, TRANSFER?: mplTransferRequestT | null, LAMBERT?: mplLambertRequestT | null, PHASING?: mplPhasingRequestT | null, RELATIVE?: mplRelativeRequestT | null, RENDEZVOUS?: mplRendezvousRequestT | null, GEOMETRY?: mplGeometryRequestT | null, INITIAL_MASS_KG?: number, SPECIFIC_IMPULSE_S?: number, RETURN_FLIGHT?: mplReturnRequestT | null, GROUND_PASS?: mplGroundPassRequestT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=mplRequest.d.ts.map

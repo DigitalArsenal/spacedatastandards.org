@@ -32,6 +32,9 @@ const (
 	oppSurfaceKindKINETIC_PROJECTILE oppSurfaceKind = 17
 	/// An aperture that sends out a beam of directed energy.
 	oppSurfaceKindBEAM_EMITTER       oppSurfaceKind = 18
+	/// A capsule carried in order to be released and brought back through the
+	/// atmosphere to a ground point, heat shield first.
+	oppSurfaceKindRETURN_CAPSULE     oppSurfaceKind = 19
 )
 
 var EnumNamesoppSurfaceKind = map[oppSurfaceKind]string{
@@ -54,6 +57,7 @@ var EnumNamesoppSurfaceKind = map[oppSurfaceKind]string{
 	oppSurfaceKindRADAR_ANTENNA:      "RADAR_ANTENNA",
 	oppSurfaceKindKINETIC_PROJECTILE: "KINETIC_PROJECTILE",
 	oppSurfaceKindBEAM_EMITTER:       "BEAM_EMITTER",
+	oppSurfaceKindRETURN_CAPSULE:     "RETURN_CAPSULE",
 }
 
 var EnumValuesoppSurfaceKind = map[string]oppSurfaceKind{
@@ -76,6 +80,7 @@ var EnumValuesoppSurfaceKind = map[string]oppSurfaceKind{
 	"RADAR_ANTENNA":      oppSurfaceKindRADAR_ANTENNA,
 	"KINETIC_PROJECTILE": oppSurfaceKindKINETIC_PROJECTILE,
 	"BEAM_EMITTER":       oppSurfaceKindBEAM_EMITTER,
+	"RETURN_CAPSULE":     oppSurfaceKindRETURN_CAPSULE,
 }
 
 func (v oppSurfaceKind) String() string {

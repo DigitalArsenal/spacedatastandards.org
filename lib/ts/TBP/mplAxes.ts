@@ -30,5 +30,11 @@ export enum mplAxes {
    * Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N;
    * components ordered V, N, C. Differs from RIC away from the apsides.
    */
-  VNC = 3
+  VNC = 3,
+
+  /**
+   * Earth-fixed (ITRF): positions about the Earth's centre in its rotating
+   * axes, and velocities relative to those axes.
+   */
+  EarthFixed = 4
 }

@@ -18,12 +18,16 @@ class mplAxes
     /// Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N;
     /// components ordered V, N, C. Differs from RIC away from the apsides.
     const VNC = 3;
+    /// Earth-fixed (ITRF): positions about the Earth's centre in its rotating
+    /// axes, and velocities relative to those axes.
+    const EarthFixed = 4;
 
     private static $names = array(
         mplAxes::Unspecified=>"Unspecified",
         mplAxes::Inertial=>"Inertial",
         mplAxes::RIC=>"RIC",
         mplAxes::VNC=>"VNC",
+        mplAxes::EarthFixed=>"EarthFixed",
     );
 
     public static function Name($e)

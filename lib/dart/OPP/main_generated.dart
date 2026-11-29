@@ -123,7 +123,8 @@ enum oppSurfaceKind {
   ANTENNA_WHIP(15),
   RADAR_ANTENNA(16),
   KINETIC_PROJECTILE(17),
-  BEAM_EMITTER(18);
+  BEAM_EMITTER(18),
+  RETURN_CAPSULE(19);
 
   final int value;
   const oppSurfaceKind(this.value);
@@ -149,6 +150,7 @@ enum oppSurfaceKind {
       case 16: return oppSurfaceKind.RADAR_ANTENNA;
       case 17: return oppSurfaceKind.KINETIC_PROJECTILE;
       case 18: return oppSurfaceKind.BEAM_EMITTER;
+      case 19: return oppSurfaceKind.RETURN_CAPSULE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -157,7 +159,7 @@ enum oppSurfaceKind {
       value == null ? null : oppSurfaceKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 18;
+  static const int maxValue = 19;
   static const fb.Reader<oppSurfaceKind> reader = _oppSurfaceKindReader();
 }
 

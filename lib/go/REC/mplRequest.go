@@ -243,8 +243,42 @@ func (rcv *mplRequest) MutateSpecificImpulseS(n float64) bool {
 	return rcv.MutateSPECIFIC_IMPULSE_S(n)
 }
 
+func (rcv *mplRequest) RETURN_FLIGHT(obj *mplReturnRequest) *mplReturnRequest {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(mplReturnRequest)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *mplRequest) ReturnFlight(obj *mplReturnRequest) *mplReturnRequest {
+	return rcv.RETURN_FLIGHT(obj)
+}
+
+func (rcv *mplRequest) GROUND_PASS(obj *mplGroundPassRequest) *mplGroundPassRequest {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(mplGroundPassRequest)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *mplRequest) GroundPass(obj *mplGroundPassRequest) *mplGroundPassRequest {
+	return rcv.GROUND_PASS(obj)
+}
+
 func mplRequestStart(builder *flatbuffers.Builder) {
-	builder.StartObject(9)
+	builder.StartObject(11)
 }
 func mplRequestAddMU_KM3_S2(builder *flatbuffers.Builder, MU_KM3_S2 float64) {
 	builder.PrependFloat64Slot(0, MU_KM3_S2, 0.0)
@@ -299,6 +333,18 @@ func mplRequestAddSPECIFIC_IMPULSE_S(builder *flatbuffers.Builder, SPECIFIC_IMPU
 }
 func mplRequestAddSpecificImpulseS(builder *flatbuffers.Builder, SPECIFIC_IMPULSE_S float64) {
 	mplRequestAddSPECIFIC_IMPULSE_S(builder, SPECIFIC_IMPULSE_S)
+}
+func mplRequestAddRETURN_FLIGHT(builder *flatbuffers.Builder, RETURN_FLIGHT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(RETURN_FLIGHT), 0)
+}
+func mplRequestAddReturnFlight(builder *flatbuffers.Builder, RETURN_FLIGHT flatbuffers.UOffsetT) {
+	mplRequestAddRETURN_FLIGHT(builder, RETURN_FLIGHT)
+}
+func mplRequestAddGROUND_PASS(builder *flatbuffers.Builder, GROUND_PASS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(10, flatbuffers.UOffsetT(GROUND_PASS), 0)
+}
+func mplRequestAddGroundPass(builder *flatbuffers.Builder, GROUND_PASS flatbuffers.UOffsetT) {
+	mplRequestAddGROUND_PASS(builder, GROUND_PASS)
 }
 func mplRequestEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

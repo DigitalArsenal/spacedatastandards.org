@@ -96356,7 +96356,8 @@
                         "ANTENNA_WHIP",
                         "RADAR_ANTENNA",
                         "KINETIC_PROJECTILE",
-                        "BEAM_EMITTER"
+                        "BEAM_EMITTER",
+                        "RETURN_CAPSULE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -96421,6 +96422,10 @@
                         "BEAM_EMITTER": {
                             "value": 18,
                             "description": "An aperture that sends out a beam of directed energy."
+                        },
+                        "RETURN_CAPSULE": {
+                            "value": 19,
+                            "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                         }
                     }
                 },
@@ -96952,6 +96957,10 @@
                                 "BEAM_EMITTER": {
                                     "value": 18,
                                     "description": "An aperture that sends out a beam of directed energy."
+                                },
+                                "RETURN_CAPSULE": {
+                                    "value": 19,
+                                    "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"
@@ -156885,7 +156894,8 @@
                         "ANTENNA_WHIP",
                         "RADAR_ANTENNA",
                         "KINETIC_PROJECTILE",
-                        "BEAM_EMITTER"
+                        "BEAM_EMITTER",
+                        "RETURN_CAPSULE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -156950,6 +156960,10 @@
                         "BEAM_EMITTER": {
                             "value": 18,
                             "description": "An aperture that sends out a beam of directed energy."
+                        },
+                        "RETURN_CAPSULE": {
+                            "value": 19,
+                            "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                         }
                     }
                 },
@@ -158469,6 +158483,10 @@
                                 "BEAM_EMITTER": {
                                     "value": 18,
                                     "description": "An aperture that sends out a beam of directed energy."
+                                },
+                                "RETURN_CAPSULE": {
+                                    "value": 19,
+                                    "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"
@@ -252827,7 +252845,9 @@
                         "AnomalyConversion",
                         "TimeOfFlight",
                         "OrbitSampling",
-                        "DeltaVTransform"
+                        "DeltaVTransform",
+                        "Return",
+                        "GroundPass"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "ubyte",
@@ -252907,6 +252927,14 @@
                         "DeltaVTransform": {
                             "value": 18,
                             "description": "Rotation of a delta-v between the RIC and inertial axes."
+                        },
+                        "Return": {
+                            "value": 19,
+                            "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
+                        },
+                        "GroundPass": {
+                            "value": 20,
+                            "description": "A circular orbit whose ground track passes over a ground point at a stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS)."
                         }
                     }
                 },
@@ -252916,7 +252944,8 @@
                         "Unspecified",
                         "Inertial",
                         "RIC",
-                        "VNC"
+                        "VNC",
+                        "EarthFixed"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "ubyte",
@@ -252936,6 +252965,10 @@
                         "VNC": {
                             "value": 3,
                             "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                        },
+                        "EarthFixed": {
+                            "value": 4,
+                            "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                         }
                     }
                 },
@@ -259912,6 +259945,10 @@
                                 "VNC": {
                                     "value": 3,
                                     "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                                },
+                                "EarthFixed": {
+                                    "value": 4,
+                                    "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -259985,6 +260022,10 @@
                                 "VNC": {
                                     "value": 3,
                                     "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                                },
+                                "EarthFixed": {
+                                    "value": 4,
+                                    "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -260215,6 +260256,10 @@
                                 "VNC": {
                                     "value": 3,
                                     "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                                },
+                                "EarthFixed": {
+                                    "value": 4,
+                                    "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                                 }
                             },
                             "x-flatbuffer-default": "Inertial"
@@ -261028,6 +261073,10 @@
                                 "VNC": {
                                     "value": 3,
                                     "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                                },
+                                "EarthFixed": {
+                                    "value": 4,
+                                    "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -261100,6 +261149,158 @@
                     },
                     "additionalProperties": false
                 },
+                "mplReturnRequest": {
+                    "type": "object",
+                    "description": "Return: a body released from the plan's object (a return capsule) and\nbrought down at a ground point. The release is solved as a deorbit is\nplanned: the release time and the impulse in the object's RIC axes at the\nrelease, with the impulse's in-track part held and the release time and\ncross-track part solved; the earliest release in the window within\nMAX_DELTA_V_KM_S is the plan. A flight of a release (COAST stated) starts\nits atmospheric phase where the coast first descends through\nHANDOVER_ALTITUDE_KM and ends at END_ALTITUDE_KM. Times are seconds from\nthe plan's start (PLAN_EPOCH_MS).",
+                    "properties": {
+                        "HOST": {
+                            "$ref": "#/definitions/mplTrajectory",
+                            "description": "The object's states over the search window (the earliest to the latest\nrelease), AXES = EarthFixed.",
+                            "x-flatbuffer-type": "mplTrajectory"
+                        },
+                        "COAST": {
+                            "$ref": "#/definitions/mplTrajectory",
+                            "description": "A flight: the released body's states from the release on, on the\ncaller's propagator, AXES = EarthFixed. Empty for a plan.",
+                            "x-flatbuffer-type": "mplTrajectory"
+                        },
+                        "TARGET_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "The chosen point, geodetic (WGS 84), deg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "TARGET_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "MASS_KG": {
+                            "type": "number",
+                            "description": "The body's mass, kg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "REFERENCE_AREA_M2": {
+                            "type": "number",
+                            "description": "The body's aerodynamic reference area, m^2.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "DRAG_COEFFICIENT": {
+                            "type": "number",
+                            "description": "The body's hypersonic drag coefficient on REFERENCE_AREA_M2.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "1.3"
+                        },
+                        "LIFT_TO_DRAG": {
+                            "type": "number",
+                            "description": "The body's hypersonic trim lift-to-drag ratio: 0 = ballistic; above 0 a\nlifting body whose bank is steered to the chosen point.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "NOSE_RADIUS_M": {
+                            "type": "number",
+                            "description": "The nose radius the stagnation-point heating is evaluated at, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.5"
+                        },
+                        "HANDOVER_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "The altitude the atmospheric phase starts at, km (400,000 ft, the entry\ninterface of crewed returns).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "121.92"
+                        },
+                        "END_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "The altitude the simulated phase ends at, km (a parachute deployment).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "5.486"
+                        },
+                        "DEORBIT_IN_TRACK_KM_S": {
+                            "type": "number",
+                            "description": "The impulse's in-track part, km/s, signed (a retrograde impulse is\nnegative); held while the release time and cross-track part are solved.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "-0.15"
+                        },
+                        "MAX_DELTA_V_KM_S": {
+                            "type": "number",
+                            "description": "The impulse's magnitude limit, km/s.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.3"
+                        },
+                        "PLANNING_BANK_DEG": {
+                            "type": "number",
+                            "description": "A lifting body is planned on the vertical part of its lift at this bank,\ndeg, so that its steered flight keeps margin both ways.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "60"
+                        },
+                        "SCAN_FROM_S": {
+                            "type": "number",
+                            "description": "The earliest release considered, s; read only when HAS_SCAN_FROM.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "HAS_SCAN_FROM": {
+                            "type": "boolean",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "AIM_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "A correction, read only when HAS_CORRECTION: the aim of the previous plan\nand the point the caller's flight of it ended at (geodetic, deg). The aim\nmoves by that miss, so the solution closes on the caller's propagator.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "AIM_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "END_LATITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "END_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "HAS_CORRECTION": {
+                            "type": "boolean",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "mplGroundPassRequest": {
+                    "type": "object",
+                    "description": "GroundPass: a circular orbit of a stated altitude and inclination whose\nground track passes over a ground point PASS_OFFSET_S after the plan's\nstart.",
+                    "properties": {
+                        "ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "Altitude above the WGS 84 equatorial radius, km.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "INCLINATION_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "The point, geodetic (WGS 84), deg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "PASS_OFFSET_S": {
+                            "type": "number",
+                            "description": "The pass, s after the plan's start.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "7200"
+                        },
+                        "DESCENDING": {
+                            "type": "boolean",
+                            "description": "Over the point northbound (false) or southbound (true).",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "mplRequest": {
                     "type": "object",
                     "description": "The question: which problem and its inputs. Only the sub-table matching\nPROBLEM is read.",
@@ -261142,6 +261343,14 @@
                             "type": "number",
                             "description": "Specific impulse of the engine that flies the plan's burns, s; 0 = not\nstated.\n\nWith INITIAL_MASS_KG and SPECIFIC_IMPULSE_S both stated, the planner\nfills each burn's DELTA_MASS_KG and the plan's TOTAL_DELTA_MASS_KG from\nthe ideal rocket equation: taking BURNS in plan order from INITIAL_MASS_KG,\na burn leaving mass m (kg) consumes\nm * (1 - exp(-dv / (SPECIFIC_IMPULSE_S * g0))) kg, where dv is the burn's\ndelta-v in m/s (MAGNITUDE_KM_S * 1000) and g0 = 9.80665 m/s^2 exactly,\nand the next burn starts from what is left; TOTAL_DELTA_MASS_KG is the\nsum. A burn of nonzero DURATION_S is taken the same way, with\nMAGNITUDE_KM_S as the delta-v its thrust delivers (exact for a constant\nspecific impulse). With either input not stated, DELTA_MASS_KG and\nTOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an\nInvalidRequest.",
                             "x-flatbuffer-type": "double"
+                        },
+                        "RETURN_FLIGHT": {
+                            "$ref": "#/definitions/mplReturnRequest",
+                            "x-flatbuffer-type": "mplReturnRequest"
+                        },
+                        "GROUND_PASS": {
+                            "$ref": "#/definitions/mplGroundPassRequest",
+                            "x-flatbuffer-type": "mplGroundPassRequest"
                         }
                     },
                     "additionalProperties": false
@@ -261649,6 +261858,96 @@
                     },
                     "additionalProperties": false
                 },
+                "mplReturnSolution": {
+                    "type": "object",
+                    "description": "Return detail: the release solved, or the flight of a release. The release\nitself is BURNS[0] (PURPOSE = DEORBIT, AXES = RIC); the passes weighed are\nOPTIONS (NAME the release's offset in seconds, TOTAL_DELTA_V_KM_S the\nimpulse each needs, WITHIN_BUDGET, SELECTED); a flight's atmospheric phase\nis TRAJECTORY (AXES = EarthFixed) and its entry figures a $REM.",
+                    "properties": {
+                        "AIM_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Where the plan aimed: the chosen point moved by the corrections, deg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "AIM_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "RELEASE_STATE": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The released body's state just after the impulse, AXES = EarthFixed,\n6 values (km, km/s).",
+                            "x-flatbuffer-type": "[double]"
+                        },
+                        "HANDOVER_OFFSET_S": {
+                            "type": "number",
+                            "description": "From the release to the hand-over to the atmospheric phase, s.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "HANDOVER_STATE": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The hand-over state, AXES = EarthFixed, 6 values (km, km/s).",
+                            "x-flatbuffer-type": "[double]"
+                        },
+                        "END_OFFSET_S": {
+                            "type": "number",
+                            "description": "From the release to the end of the simulated phase, s.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "END_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Where the simulated phase ends, geodetic (WGS 84), deg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "END_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "MISS_KM": {
+                            "type": "number",
+                            "description": "The end point's great-circle distance from the chosen point (a plan:\nfrom its aim), km.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "CROSS_TRACK_REACH_KM": {
+                            "type": "number",
+                            "description": "The cross-track distance from the ground track the impulse limit can\nreach, km.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "GUIDANCE": {
+                            "type": "string",
+                            "description": "The entry guidance flown: \"predictor-corrector\" or \"ballistic\".",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "BANK_REVERSALS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Bank reversals the steered flight made.",
+                            "x-flatbuffer-type": "uint32"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "mplGroundPassSolution": {
+                    "type": "object",
+                    "description": "GroundPass detail: the orbit.",
+                    "properties": {
+                        "ELEMENTS": {
+                            "$ref": "#/definitions/mplElements",
+                            "description": "Mean elements at the plan's start in TEME (the frame of SGP4's elements):\ncircular, argument of periapsis 0, MEAN_ANOMALY_DEG placing the object.",
+                            "x-flatbuffer-type": "mplElements"
+                        },
+                        "MEAN_MOTION_REV_PER_DAY": {
+                            "type": "number",
+                            "description": "Mean motion, revolutions per day.",
+                            "x-flatbuffer-type": "double"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "MPL": {
                     "type": "object",
                     "description": "Maneuver Plan - one planning request and the plan that answers it.",
@@ -261750,6 +262049,14 @@
                                 "DeltaVTransform": {
                                     "value": 18,
                                     "description": "Rotation of a delta-v between the RIC and inertial axes."
+                                },
+                                "Return": {
+                                    "value": 19,
+                                    "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
+                                },
+                                "GroundPass": {
+                                    "value": 20,
+                                    "description": "A circular orbit whose ground track passes over a ground point at a stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS)."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -261888,6 +262195,14 @@
                         "GEOMETRY": {
                             "$ref": "#/definitions/mplGeometrySolution",
                             "x-flatbuffer-type": "mplGeometrySolution"
+                        },
+                        "RETURN_FLIGHT": {
+                            "$ref": "#/definitions/mplReturnSolution",
+                            "x-flatbuffer-type": "mplReturnSolution"
+                        },
+                        "GROUND_PASS": {
+                            "$ref": "#/definitions/mplGroundPassSolution",
+                            "x-flatbuffer-type": "mplGroundPassSolution"
                         }
                     },
                     "additionalProperties": false
@@ -342372,7 +342687,9 @@
                         "AnomalyConversion",
                         "TimeOfFlight",
                         "OrbitSampling",
-                        "DeltaVTransform"
+                        "DeltaVTransform",
+                        "Return",
+                        "GroundPass"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "ubyte",
@@ -342452,6 +342769,14 @@
                         "DeltaVTransform": {
                             "value": 18,
                             "description": "Rotation of a delta-v between the RIC and inertial axes."
+                        },
+                        "Return": {
+                            "value": 19,
+                            "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
+                        },
+                        "GroundPass": {
+                            "value": 20,
+                            "description": "A circular orbit whose ground track passes over a ground point at a stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS)."
                         }
                     }
                 },
@@ -342461,7 +342786,8 @@
                         "Unspecified",
                         "Inertial",
                         "RIC",
-                        "VNC"
+                        "VNC",
+                        "EarthFixed"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "ubyte",
@@ -342481,6 +342807,10 @@
                         "VNC": {
                             "value": 3,
                             "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                        },
+                        "EarthFixed": {
+                            "value": 4,
+                            "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                         }
                     }
                 },
@@ -344094,7 +344424,8 @@
                         "ANTENNA_WHIP",
                         "RADAR_ANTENNA",
                         "KINETIC_PROJECTILE",
-                        "BEAM_EMITTER"
+                        "BEAM_EMITTER",
+                        "RETURN_CAPSULE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -344159,6 +344490,10 @@
                         "BEAM_EMITTER": {
                             "value": 18,
                             "description": "An aperture that sends out a beam of directed energy."
+                        },
+                        "RETURN_CAPSULE": {
+                            "value": 19,
+                            "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                         }
                     }
                 },
@@ -434735,6 +435070,10 @@
                                 "VNC": {
                                     "value": 3,
                                     "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                                },
+                                "EarthFixed": {
+                                    "value": 4,
+                                    "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -434808,6 +435147,10 @@
                                 "VNC": {
                                     "value": 3,
                                     "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                                },
+                                "EarthFixed": {
+                                    "value": 4,
+                                    "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -435038,6 +435381,10 @@
                                 "VNC": {
                                     "value": 3,
                                     "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                                },
+                                "EarthFixed": {
+                                    "value": 4,
+                                    "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                                 }
                             },
                             "x-flatbuffer-default": "Inertial"
@@ -435851,6 +436198,10 @@
                                 "VNC": {
                                     "value": 3,
                                     "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                                },
+                                "EarthFixed": {
+                                    "value": 4,
+                                    "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -435923,6 +436274,158 @@
                     },
                     "additionalProperties": false
                 },
+                "mplReturnRequest": {
+                    "type": "object",
+                    "description": "Return: a body released from the plan's object (a return capsule) and\nbrought down at a ground point. The release is solved as a deorbit is\nplanned: the release time and the impulse in the object's RIC axes at the\nrelease, with the impulse's in-track part held and the release time and\ncross-track part solved; the earliest release in the window within\nMAX_DELTA_V_KM_S is the plan. A flight of a release (COAST stated) starts\nits atmospheric phase where the coast first descends through\nHANDOVER_ALTITUDE_KM and ends at END_ALTITUDE_KM. Times are seconds from\nthe plan's start (PLAN_EPOCH_MS).",
+                    "properties": {
+                        "HOST": {
+                            "$ref": "#/definitions/mplTrajectory",
+                            "description": "The object's states over the search window (the earliest to the latest\nrelease), AXES = EarthFixed.",
+                            "x-flatbuffer-type": "mplTrajectory"
+                        },
+                        "COAST": {
+                            "$ref": "#/definitions/mplTrajectory",
+                            "description": "A flight: the released body's states from the release on, on the\ncaller's propagator, AXES = EarthFixed. Empty for a plan.",
+                            "x-flatbuffer-type": "mplTrajectory"
+                        },
+                        "TARGET_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "The chosen point, geodetic (WGS 84), deg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "TARGET_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "MASS_KG": {
+                            "type": "number",
+                            "description": "The body's mass, kg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "REFERENCE_AREA_M2": {
+                            "type": "number",
+                            "description": "The body's aerodynamic reference area, m^2.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "DRAG_COEFFICIENT": {
+                            "type": "number",
+                            "description": "The body's hypersonic drag coefficient on REFERENCE_AREA_M2.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "1.3"
+                        },
+                        "LIFT_TO_DRAG": {
+                            "type": "number",
+                            "description": "The body's hypersonic trim lift-to-drag ratio: 0 = ballistic; above 0 a\nlifting body whose bank is steered to the chosen point.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "NOSE_RADIUS_M": {
+                            "type": "number",
+                            "description": "The nose radius the stagnation-point heating is evaluated at, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.5"
+                        },
+                        "HANDOVER_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "The altitude the atmospheric phase starts at, km (400,000 ft, the entry\ninterface of crewed returns).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "121.92"
+                        },
+                        "END_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "The altitude the simulated phase ends at, km (a parachute deployment).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "5.486"
+                        },
+                        "DEORBIT_IN_TRACK_KM_S": {
+                            "type": "number",
+                            "description": "The impulse's in-track part, km/s, signed (a retrograde impulse is\nnegative); held while the release time and cross-track part are solved.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "-0.15"
+                        },
+                        "MAX_DELTA_V_KM_S": {
+                            "type": "number",
+                            "description": "The impulse's magnitude limit, km/s.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.3"
+                        },
+                        "PLANNING_BANK_DEG": {
+                            "type": "number",
+                            "description": "A lifting body is planned on the vertical part of its lift at this bank,\ndeg, so that its steered flight keeps margin both ways.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "60"
+                        },
+                        "SCAN_FROM_S": {
+                            "type": "number",
+                            "description": "The earliest release considered, s; read only when HAS_SCAN_FROM.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "HAS_SCAN_FROM": {
+                            "type": "boolean",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "AIM_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "A correction, read only when HAS_CORRECTION: the aim of the previous plan\nand the point the caller's flight of it ended at (geodetic, deg). The aim\nmoves by that miss, so the solution closes on the caller's propagator.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "AIM_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "END_LATITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "END_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "HAS_CORRECTION": {
+                            "type": "boolean",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "mplGroundPassRequest": {
+                    "type": "object",
+                    "description": "GroundPass: a circular orbit of a stated altitude and inclination whose\nground track passes over a ground point PASS_OFFSET_S after the plan's\nstart.",
+                    "properties": {
+                        "ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "Altitude above the WGS 84 equatorial radius, km.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "INCLINATION_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "The point, geodetic (WGS 84), deg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "PASS_OFFSET_S": {
+                            "type": "number",
+                            "description": "The pass, s after the plan's start.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "7200"
+                        },
+                        "DESCENDING": {
+                            "type": "boolean",
+                            "description": "Over the point northbound (false) or southbound (true).",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "mplRequest": {
                     "type": "object",
                     "description": "The question: which problem and its inputs. Only the sub-table matching\nPROBLEM is read.",
@@ -435965,6 +436468,14 @@
                             "type": "number",
                             "description": "Specific impulse of the engine that flies the plan's burns, s; 0 = not\nstated.\n\nWith INITIAL_MASS_KG and SPECIFIC_IMPULSE_S both stated, the planner\nfills each burn's DELTA_MASS_KG and the plan's TOTAL_DELTA_MASS_KG from\nthe ideal rocket equation: taking BURNS in plan order from INITIAL_MASS_KG,\na burn leaving mass m (kg) consumes\nm * (1 - exp(-dv / (SPECIFIC_IMPULSE_S * g0))) kg, where dv is the burn's\ndelta-v in m/s (MAGNITUDE_KM_S * 1000) and g0 = 9.80665 m/s^2 exactly,\nand the next burn starts from what is left; TOTAL_DELTA_MASS_KG is the\nsum. A burn of nonzero DURATION_S is taken the same way, with\nMAGNITUDE_KM_S as the delta-v its thrust delivers (exact for a constant\nspecific impulse). With either input not stated, DELTA_MASS_KG and\nTOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an\nInvalidRequest.",
                             "x-flatbuffer-type": "double"
+                        },
+                        "RETURN_FLIGHT": {
+                            "$ref": "#/definitions/mplReturnRequest",
+                            "x-flatbuffer-type": "mplReturnRequest"
+                        },
+                        "GROUND_PASS": {
+                            "$ref": "#/definitions/mplGroundPassRequest",
+                            "x-flatbuffer-type": "mplGroundPassRequest"
                         }
                     },
                     "additionalProperties": false
@@ -436472,6 +436983,96 @@
                     },
                     "additionalProperties": false
                 },
+                "mplReturnSolution": {
+                    "type": "object",
+                    "description": "Return detail: the release solved, or the flight of a release. The release\nitself is BURNS[0] (PURPOSE = DEORBIT, AXES = RIC); the passes weighed are\nOPTIONS (NAME the release's offset in seconds, TOTAL_DELTA_V_KM_S the\nimpulse each needs, WITHIN_BUDGET, SELECTED); a flight's atmospheric phase\nis TRAJECTORY (AXES = EarthFixed) and its entry figures a $REM.",
+                    "properties": {
+                        "AIM_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Where the plan aimed: the chosen point moved by the corrections, deg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "AIM_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "RELEASE_STATE": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The released body's state just after the impulse, AXES = EarthFixed,\n6 values (km, km/s).",
+                            "x-flatbuffer-type": "[double]"
+                        },
+                        "HANDOVER_OFFSET_S": {
+                            "type": "number",
+                            "description": "From the release to the hand-over to the atmospheric phase, s.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "HANDOVER_STATE": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The hand-over state, AXES = EarthFixed, 6 values (km, km/s).",
+                            "x-flatbuffer-type": "[double]"
+                        },
+                        "END_OFFSET_S": {
+                            "type": "number",
+                            "description": "From the release to the end of the simulated phase, s.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "END_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Where the simulated phase ends, geodetic (WGS 84), deg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "END_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "MISS_KM": {
+                            "type": "number",
+                            "description": "The end point's great-circle distance from the chosen point (a plan:\nfrom its aim), km.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "CROSS_TRACK_REACH_KM": {
+                            "type": "number",
+                            "description": "The cross-track distance from the ground track the impulse limit can\nreach, km.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "GUIDANCE": {
+                            "type": "string",
+                            "description": "The entry guidance flown: \"predictor-corrector\" or \"ballistic\".",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "BANK_REVERSALS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Bank reversals the steered flight made.",
+                            "x-flatbuffer-type": "uint32"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "mplGroundPassSolution": {
+                    "type": "object",
+                    "description": "GroundPass detail: the orbit.",
+                    "properties": {
+                        "ELEMENTS": {
+                            "$ref": "#/definitions/mplElements",
+                            "description": "Mean elements at the plan's start in TEME (the frame of SGP4's elements):\ncircular, argument of periapsis 0, MEAN_ANOMALY_DEG placing the object.",
+                            "x-flatbuffer-type": "mplElements"
+                        },
+                        "MEAN_MOTION_REV_PER_DAY": {
+                            "type": "number",
+                            "description": "Mean motion, revolutions per day.",
+                            "x-flatbuffer-type": "double"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "MPL": {
                     "type": "object",
                     "description": "Maneuver Plan - one planning request and the plan that answers it.",
@@ -436573,6 +437174,14 @@
                                 "DeltaVTransform": {
                                     "value": 18,
                                     "description": "Rotation of a delta-v between the RIC and inertial axes."
+                                },
+                                "Return": {
+                                    "value": 19,
+                                    "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
+                                },
+                                "GroundPass": {
+                                    "value": 20,
+                                    "description": "A circular orbit whose ground track passes over a ground point at a stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS)."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -436711,6 +437320,14 @@
                         "GEOMETRY": {
                             "$ref": "#/definitions/mplGeometrySolution",
                             "x-flatbuffer-type": "mplGeometrySolution"
+                        },
+                        "RETURN_FLIGHT": {
+                            "$ref": "#/definitions/mplReturnSolution",
+                            "x-flatbuffer-type": "mplReturnSolution"
+                        },
+                        "GROUND_PASS": {
+                            "$ref": "#/definitions/mplGroundPassSolution",
+                            "x-flatbuffer-type": "mplGroundPassSolution"
                         }
                     },
                     "additionalProperties": false
@@ -442222,6 +442839,10 @@
                                 "BEAM_EMITTER": {
                                     "value": 18,
                                     "description": "An aperture that sends out a beam of directed energy."
+                                },
+                                "RETURN_CAPSULE": {
+                                    "value": 19,
+                                    "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"
@@ -571176,7 +571797,9 @@
                         "AnomalyConversion",
                         "TimeOfFlight",
                         "OrbitSampling",
-                        "DeltaVTransform"
+                        "DeltaVTransform",
+                        "Return",
+                        "GroundPass"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "ubyte",
@@ -571256,6 +571879,14 @@
                         "DeltaVTransform": {
                             "value": 18,
                             "description": "Rotation of a delta-v between the RIC and inertial axes."
+                        },
+                        "Return": {
+                            "value": 19,
+                            "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
+                        },
+                        "GroundPass": {
+                            "value": 20,
+                            "description": "A circular orbit whose ground track passes over a ground point at a stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS)."
                         }
                     }
                 },
@@ -571265,7 +571896,8 @@
                         "Unspecified",
                         "Inertial",
                         "RIC",
-                        "VNC"
+                        "VNC",
+                        "EarthFixed"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "ubyte",
@@ -571285,6 +571917,10 @@
                         "VNC": {
                             "value": 3,
                             "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                        },
+                        "EarthFixed": {
+                            "value": 4,
+                            "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                         }
                     }
                 },
@@ -577893,6 +578529,10 @@
                                 "VNC": {
                                     "value": 3,
                                     "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                                },
+                                "EarthFixed": {
+                                    "value": 4,
+                                    "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -577966,6 +578606,10 @@
                                 "VNC": {
                                     "value": 3,
                                     "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                                },
+                                "EarthFixed": {
+                                    "value": 4,
+                                    "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -578196,6 +578840,10 @@
                                 "VNC": {
                                     "value": 3,
                                     "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                                },
+                                "EarthFixed": {
+                                    "value": 4,
+                                    "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                                 }
                             },
                             "x-flatbuffer-default": "Inertial"
@@ -579009,6 +579657,10 @@
                                 "VNC": {
                                     "value": 3,
                                     "description": "Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N; components ordered V, N, C. Differs from RIC away from the apsides."
+                                },
+                                "EarthFixed": {
+                                    "value": 4,
+                                    "description": "Earth-fixed (ITRF): positions about the Earth's centre in its rotating axes, and velocities relative to those axes."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -579081,6 +579733,158 @@
                     },
                     "additionalProperties": false
                 },
+                "mplReturnRequest": {
+                    "type": "object",
+                    "description": "Return: a body released from the plan's object (a return capsule) and\nbrought down at a ground point. The release is solved as a deorbit is\nplanned: the release time and the impulse in the object's RIC axes at the\nrelease, with the impulse's in-track part held and the release time and\ncross-track part solved; the earliest release in the window within\nMAX_DELTA_V_KM_S is the plan. A flight of a release (COAST stated) starts\nits atmospheric phase where the coast first descends through\nHANDOVER_ALTITUDE_KM and ends at END_ALTITUDE_KM. Times are seconds from\nthe plan's start (PLAN_EPOCH_MS).",
+                    "properties": {
+                        "HOST": {
+                            "$ref": "#/definitions/mplTrajectory",
+                            "description": "The object's states over the search window (the earliest to the latest\nrelease), AXES = EarthFixed.",
+                            "x-flatbuffer-type": "mplTrajectory"
+                        },
+                        "COAST": {
+                            "$ref": "#/definitions/mplTrajectory",
+                            "description": "A flight: the released body's states from the release on, on the\ncaller's propagator, AXES = EarthFixed. Empty for a plan.",
+                            "x-flatbuffer-type": "mplTrajectory"
+                        },
+                        "TARGET_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "The chosen point, geodetic (WGS 84), deg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "TARGET_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "MASS_KG": {
+                            "type": "number",
+                            "description": "The body's mass, kg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "REFERENCE_AREA_M2": {
+                            "type": "number",
+                            "description": "The body's aerodynamic reference area, m^2.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "DRAG_COEFFICIENT": {
+                            "type": "number",
+                            "description": "The body's hypersonic drag coefficient on REFERENCE_AREA_M2.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "1.3"
+                        },
+                        "LIFT_TO_DRAG": {
+                            "type": "number",
+                            "description": "The body's hypersonic trim lift-to-drag ratio: 0 = ballistic; above 0 a\nlifting body whose bank is steered to the chosen point.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "NOSE_RADIUS_M": {
+                            "type": "number",
+                            "description": "The nose radius the stagnation-point heating is evaluated at, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.5"
+                        },
+                        "HANDOVER_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "The altitude the atmospheric phase starts at, km (400,000 ft, the entry\ninterface of crewed returns).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "121.92"
+                        },
+                        "END_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "The altitude the simulated phase ends at, km (a parachute deployment).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "5.486"
+                        },
+                        "DEORBIT_IN_TRACK_KM_S": {
+                            "type": "number",
+                            "description": "The impulse's in-track part, km/s, signed (a retrograde impulse is\nnegative); held while the release time and cross-track part are solved.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "-0.15"
+                        },
+                        "MAX_DELTA_V_KM_S": {
+                            "type": "number",
+                            "description": "The impulse's magnitude limit, km/s.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.3"
+                        },
+                        "PLANNING_BANK_DEG": {
+                            "type": "number",
+                            "description": "A lifting body is planned on the vertical part of its lift at this bank,\ndeg, so that its steered flight keeps margin both ways.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "60"
+                        },
+                        "SCAN_FROM_S": {
+                            "type": "number",
+                            "description": "The earliest release considered, s; read only when HAS_SCAN_FROM.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "HAS_SCAN_FROM": {
+                            "type": "boolean",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "AIM_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "A correction, read only when HAS_CORRECTION: the aim of the previous plan\nand the point the caller's flight of it ended at (geodetic, deg). The aim\nmoves by that miss, so the solution closes on the caller's propagator.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "AIM_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "END_LATITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "END_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "HAS_CORRECTION": {
+                            "type": "boolean",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "mplGroundPassRequest": {
+                    "type": "object",
+                    "description": "GroundPass: a circular orbit of a stated altitude and inclination whose\nground track passes over a ground point PASS_OFFSET_S after the plan's\nstart.",
+                    "properties": {
+                        "ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "Altitude above the WGS 84 equatorial radius, km.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "INCLINATION_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "The point, geodetic (WGS 84), deg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "PASS_OFFSET_S": {
+                            "type": "number",
+                            "description": "The pass, s after the plan's start.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "7200"
+                        },
+                        "DESCENDING": {
+                            "type": "boolean",
+                            "description": "Over the point northbound (false) or southbound (true).",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "mplRequest": {
                     "type": "object",
                     "description": "The question: which problem and its inputs. Only the sub-table matching\nPROBLEM is read.",
@@ -579123,6 +579927,14 @@
                             "type": "number",
                             "description": "Specific impulse of the engine that flies the plan's burns, s; 0 = not\nstated.\n\nWith INITIAL_MASS_KG and SPECIFIC_IMPULSE_S both stated, the planner\nfills each burn's DELTA_MASS_KG and the plan's TOTAL_DELTA_MASS_KG from\nthe ideal rocket equation: taking BURNS in plan order from INITIAL_MASS_KG,\na burn leaving mass m (kg) consumes\nm * (1 - exp(-dv / (SPECIFIC_IMPULSE_S * g0))) kg, where dv is the burn's\ndelta-v in m/s (MAGNITUDE_KM_S * 1000) and g0 = 9.80665 m/s^2 exactly,\nand the next burn starts from what is left; TOTAL_DELTA_MASS_KG is the\nsum. A burn of nonzero DURATION_S is taken the same way, with\nMAGNITUDE_KM_S as the delta-v its thrust delivers (exact for a constant\nspecific impulse). With either input not stated, DELTA_MASS_KG and\nTOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an\nInvalidRequest.",
                             "x-flatbuffer-type": "double"
+                        },
+                        "RETURN_FLIGHT": {
+                            "$ref": "#/definitions/mplReturnRequest",
+                            "x-flatbuffer-type": "mplReturnRequest"
+                        },
+                        "GROUND_PASS": {
+                            "$ref": "#/definitions/mplGroundPassRequest",
+                            "x-flatbuffer-type": "mplGroundPassRequest"
                         }
                     },
                     "additionalProperties": false
@@ -579630,6 +580442,96 @@
                     },
                     "additionalProperties": false
                 },
+                "mplReturnSolution": {
+                    "type": "object",
+                    "description": "Return detail: the release solved, or the flight of a release. The release\nitself is BURNS[0] (PURPOSE = DEORBIT, AXES = RIC); the passes weighed are\nOPTIONS (NAME the release's offset in seconds, TOTAL_DELTA_V_KM_S the\nimpulse each needs, WITHIN_BUDGET, SELECTED); a flight's atmospheric phase\nis TRAJECTORY (AXES = EarthFixed) and its entry figures a $REM.",
+                    "properties": {
+                        "AIM_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Where the plan aimed: the chosen point moved by the corrections, deg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "AIM_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "RELEASE_STATE": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The released body's state just after the impulse, AXES = EarthFixed,\n6 values (km, km/s).",
+                            "x-flatbuffer-type": "[double]"
+                        },
+                        "HANDOVER_OFFSET_S": {
+                            "type": "number",
+                            "description": "From the release to the hand-over to the atmospheric phase, s.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "HANDOVER_STATE": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The hand-over state, AXES = EarthFixed, 6 values (km, km/s).",
+                            "x-flatbuffer-type": "[double]"
+                        },
+                        "END_OFFSET_S": {
+                            "type": "number",
+                            "description": "From the release to the end of the simulated phase, s.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "END_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Where the simulated phase ends, geodetic (WGS 84), deg.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "END_LONGITUDE_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "MISS_KM": {
+                            "type": "number",
+                            "description": "The end point's great-circle distance from the chosen point (a plan:\nfrom its aim), km.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "CROSS_TRACK_REACH_KM": {
+                            "type": "number",
+                            "description": "The cross-track distance from the ground track the impulse limit can\nreach, km.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "GUIDANCE": {
+                            "type": "string",
+                            "description": "The entry guidance flown: \"predictor-corrector\" or \"ballistic\".",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "BANK_REVERSALS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Bank reversals the steered flight made.",
+                            "x-flatbuffer-type": "uint32"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "mplGroundPassSolution": {
+                    "type": "object",
+                    "description": "GroundPass detail: the orbit.",
+                    "properties": {
+                        "ELEMENTS": {
+                            "$ref": "#/definitions/mplElements",
+                            "description": "Mean elements at the plan's start in TEME (the frame of SGP4's elements):\ncircular, argument of periapsis 0, MEAN_ANOMALY_DEG placing the object.",
+                            "x-flatbuffer-type": "mplElements"
+                        },
+                        "MEAN_MOTION_REV_PER_DAY": {
+                            "type": "number",
+                            "description": "Mean motion, revolutions per day.",
+                            "x-flatbuffer-type": "double"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "MPL": {
                     "type": "object",
                     "description": "Maneuver Plan - one planning request and the plan that answers it.",
@@ -579731,6 +580633,14 @@
                                 "DeltaVTransform": {
                                     "value": 18,
                                     "description": "Rotation of a delta-v between the RIC and inertial axes."
+                                },
+                                "Return": {
+                                    "value": 19,
+                                    "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
+                                },
+                                "GroundPass": {
+                                    "value": 20,
+                                    "description": "A circular orbit whose ground track passes over a ground point at a stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS)."
                                 }
                             },
                             "x-flatbuffer-default": "Unspecified"
@@ -579869,6 +580779,14 @@
                         "GEOMETRY": {
                             "$ref": "#/definitions/mplGeometrySolution",
                             "x-flatbuffer-type": "mplGeometrySolution"
+                        },
+                        "RETURN_FLIGHT": {
+                            "$ref": "#/definitions/mplReturnSolution",
+                            "x-flatbuffer-type": "mplReturnSolution"
+                        },
+                        "GROUND_PASS": {
+                            "$ref": "#/definitions/mplGroundPassSolution",
+                            "x-flatbuffer-type": "mplGroundPassSolution"
                         }
                     },
                     "additionalProperties": false
@@ -596271,7 +597189,8 @@
                         "ANTENNA_WHIP",
                         "RADAR_ANTENNA",
                         "KINETIC_PROJECTILE",
-                        "BEAM_EMITTER"
+                        "BEAM_EMITTER",
+                        "RETURN_CAPSULE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -596336,6 +597255,10 @@
                         "BEAM_EMITTER": {
                             "value": 18,
                             "description": "An aperture that sends out a beam of directed energy."
+                        },
+                        "RETURN_CAPSULE": {
+                            "value": 19,
+                            "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                         }
                     }
                 },
@@ -597943,6 +598866,10 @@
                                 "BEAM_EMITTER": {
                                     "value": 18,
                                     "description": "An aperture that sends out a beam of directed energy."
+                                },
+                                "RETURN_CAPSULE": {
+                                    "value": 19,
+                                    "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"

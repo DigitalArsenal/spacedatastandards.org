@@ -67,6 +67,9 @@ enum oppSurfaceKind:
     oppSurfaceKind_KINETIC_PROJECTILE = 17
     /// An aperture that sends out a beam of directed energy.
     oppSurfaceKind_BEAM_EMITTER = 18
+    /// A capsule carried in order to be released and brought back through the
+    /// atmosphere to a ground point, heat shield first.
+    oppSurfaceKind_RETURN_CAPSULE = 19
 
 /// The face of the object a surface is mounted on, named by where that face
 /// points in the object's nominal attitude: flying along its velocity with its

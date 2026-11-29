@@ -28,5 +28,10 @@ class mplAxes private constructor() {
          * components ordered V, N, C. Differs from RIC away from the apsides.
          */
         const val VNC: UByte = 3u
+        /**
+         * Earth-fixed (ITRF): positions about the Earth's centre in its rotating
+         * axes, and velocities relative to those axes.
+         */
+        const val EarthFixed: UByte = 4u
     }
 }

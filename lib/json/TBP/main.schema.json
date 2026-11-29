@@ -151,11 +151,11 @@
     },
     "mplProblem" : {
       "type" : "string",
-      "enum": ["Unspecified", "Hohmann", "BiElliptic", "PlaneChange", "CombinedTransfer", "Lambert", "LambertMinimumDeltaV", "Phasing", "PhasingToTarget", "RelativeStateTransition", "RelativeWaypoints", "CollisionAvoidance", "ApproachCorridor", "RendezvousSimulation", "OrbitGeometry", "AnomalyConversion", "TimeOfFlight", "OrbitSampling", "DeltaVTransform"]
+      "enum": ["Unspecified", "Hohmann", "BiElliptic", "PlaneChange", "CombinedTransfer", "Lambert", "LambertMinimumDeltaV", "Phasing", "PhasingToTarget", "RelativeStateTransition", "RelativeWaypoints", "CollisionAvoidance", "ApproachCorridor", "RendezvousSimulation", "OrbitGeometry", "AnomalyConversion", "TimeOfFlight", "OrbitSampling", "DeltaVTransform", "Return", "GroundPass"]
     },
     "mplAxes" : {
       "type" : "string",
-      "enum": ["Unspecified", "Inertial", "RIC", "VNC"]
+      "enum": ["Unspecified", "Inertial", "RIC", "VNC", "EarthFixed"]
     },
     "mplStatus" : {
       "type" : "string",
@@ -3391,6 +3391,120 @@
       },
       "additionalProperties" : false
     },
+    "mplReturnRequest" : {
+      "type" : "object",
+      "description" : "Return: a body released from the plan's object (a return capsule) and\nbrought down at a ground point. The release is solved as a deorbit is\nplanned: the release time and the impulse in the object's RIC axes at the\nrelease, with the impulse's in-track part held and the release time and\ncross-track part solved; the earliest release in the window within\nMAX_DELTA_V_KM_S is the plan. A flight of a release (COAST stated) starts\nits atmospheric phase where the coast first descends through\nHANDOVER_ALTITUDE_KM and ends at END_ALTITUDE_KM. Times are seconds from\nthe plan's start (PLAN_EPOCH_MS).",
+      "properties" : {
+        "HOST" : {
+                "$ref" : "#/definitions/mplTrajectory",
+                "description" : "The object's states over the search window (the earliest to the latest\nrelease), AXES = EarthFixed."
+              },
+        "COAST" : {
+                "$ref" : "#/definitions/mplTrajectory",
+                "description" : "A flight: the released body's states from the release on, on the\ncaller's propagator, AXES = EarthFixed. Empty for a plan."
+              },
+        "TARGET_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "The chosen point, geodetic (WGS 84), deg."
+              },
+        "TARGET_LONGITUDE_DEG" : {
+                "type" : "number"
+              },
+        "MASS_KG" : {
+                "type" : "number",
+                "description" : "The body's mass, kg."
+              },
+        "REFERENCE_AREA_M2" : {
+                "type" : "number",
+                "description" : "The body's aerodynamic reference area, m^2."
+              },
+        "DRAG_COEFFICIENT" : {
+                "type" : "number",
+                "description" : "The body's hypersonic drag coefficient on REFERENCE_AREA_M2."
+              },
+        "LIFT_TO_DRAG" : {
+                "type" : "number",
+                "description" : "The body's hypersonic trim lift-to-drag ratio: 0 = ballistic; above 0 a\nlifting body whose bank is steered to the chosen point."
+              },
+        "NOSE_RADIUS_M" : {
+                "type" : "number",
+                "description" : "The nose radius the stagnation-point heating is evaluated at, m."
+              },
+        "HANDOVER_ALTITUDE_KM" : {
+                "type" : "number",
+                "description" : "The altitude the atmospheric phase starts at, km (400,000 ft, the entry\ninterface of crewed returns)."
+              },
+        "END_ALTITUDE_KM" : {
+                "type" : "number",
+                "description" : "The altitude the simulated phase ends at, km (a parachute deployment)."
+              },
+        "DEORBIT_IN_TRACK_KM_S" : {
+                "type" : "number",
+                "description" : "The impulse's in-track part, km/s, signed (a retrograde impulse is\nnegative); held while the release time and cross-track part are solved."
+              },
+        "MAX_DELTA_V_KM_S" : {
+                "type" : "number",
+                "description" : "The impulse's magnitude limit, km/s."
+              },
+        "PLANNING_BANK_DEG" : {
+                "type" : "number",
+                "description" : "A lifting body is planned on the vertical part of its lift at this bank,\ndeg, so that its steered flight keeps margin both ways."
+              },
+        "SCAN_FROM_S" : {
+                "type" : "number",
+                "description" : "The earliest release considered, s; read only when HAS_SCAN_FROM."
+              },
+        "HAS_SCAN_FROM" : {
+                "type" : "boolean"
+              },
+        "AIM_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "A correction, read only when HAS_CORRECTION: the aim of the previous plan\nand the point the caller's flight of it ended at (geodetic, deg). The aim\nmoves by that miss, so the solution closes on the caller's propagator."
+              },
+        "AIM_LONGITUDE_DEG" : {
+                "type" : "number"
+              },
+        "END_LATITUDE_DEG" : {
+                "type" : "number"
+              },
+        "END_LONGITUDE_DEG" : {
+                "type" : "number"
+              },
+        "HAS_CORRECTION" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "mplGroundPassRequest" : {
+      "type" : "object",
+      "description" : "GroundPass: a circular orbit of a stated altitude and inclination whose\nground track passes over a ground point PASS_OFFSET_S after the plan's\nstart.",
+      "properties" : {
+        "ALTITUDE_KM" : {
+                "type" : "number",
+                "description" : "Altitude above the WGS 84 equatorial radius, km."
+              },
+        "INCLINATION_DEG" : {
+                "type" : "number"
+              },
+        "LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "The point, geodetic (WGS 84), deg."
+              },
+        "LONGITUDE_DEG" : {
+                "type" : "number"
+              },
+        "PASS_OFFSET_S" : {
+                "type" : "number",
+                "description" : "The pass, s after the plan's start."
+              },
+        "DESCENDING" : {
+                "type" : "boolean",
+                "description" : "Over the point northbound (false) or southbound (true)."
+              }
+      },
+      "additionalProperties" : false
+    },
     "mplRequest" : {
       "type" : "object",
       "description" : "The question: which problem and its inputs. Only the sub-table matching\nPROBLEM is read.",
@@ -3424,6 +3538,12 @@
         "SPECIFIC_IMPULSE_S" : {
                 "type" : "number",
                 "description" : "Specific impulse of the engine that flies the plan's burns, s; 0 = not\nstated.\n\nWith INITIAL_MASS_KG and SPECIFIC_IMPULSE_S both stated, the planner\nfills each burn's DELTA_MASS_KG and the plan's TOTAL_DELTA_MASS_KG from\nthe ideal rocket equation: taking BURNS in plan order from INITIAL_MASS_KG,\na burn leaving mass m (kg) consumes\nm * (1 - exp(-dv / (SPECIFIC_IMPULSE_S * g0))) kg, where dv is the burn's\ndelta-v in m/s (MAGNITUDE_KM_S * 1000) and g0 = 9.80665 m/s^2 exactly,\nand the next burn starts from what is left; TOTAL_DELTA_MASS_KG is the\nsum. A burn of nonzero DURATION_S is taken the same way, with\nMAGNITUDE_KM_S as the delta-v its thrust delivers (exact for a constant\nspecific impulse). With either input not stated, DELTA_MASS_KG and\nTOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an\nInvalidRequest."
+              },
+        "RETURN_FLIGHT" : {
+                "$ref" : "#/definitions/mplReturnRequest"
+              },
+        "GROUND_PASS" : {
+                "$ref" : "#/definitions/mplGroundPassRequest"
               }
       },
       "additionalProperties" : false
@@ -3728,6 +3848,74 @@
       },
       "additionalProperties" : false
     },
+    "mplReturnSolution" : {
+      "type" : "object",
+      "description" : "Return detail: the release solved, or the flight of a release. The release\nitself is BURNS[0] (PURPOSE = DEORBIT, AXES = RIC); the passes weighed are\nOPTIONS (NAME the release's offset in seconds, TOTAL_DELTA_V_KM_S the\nimpulse each needs, WITHIN_BUDGET, SELECTED); a flight's atmospheric phase\nis TRAJECTORY (AXES = EarthFixed) and its entry figures a $REM.",
+      "properties" : {
+        "AIM_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Where the plan aimed: the chosen point moved by the corrections, deg."
+              },
+        "AIM_LONGITUDE_DEG" : {
+                "type" : "number"
+              },
+        "RELEASE_STATE" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "The released body's state just after the impulse, AXES = EarthFixed,\n6 values (km, km/s)."
+              },
+        "HANDOVER_OFFSET_S" : {
+                "type" : "number",
+                "description" : "From the release to the hand-over to the atmospheric phase, s."
+              },
+        "HANDOVER_STATE" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "The hand-over state, AXES = EarthFixed, 6 values (km, km/s)."
+              },
+        "END_OFFSET_S" : {
+                "type" : "number",
+                "description" : "From the release to the end of the simulated phase, s."
+              },
+        "END_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Where the simulated phase ends, geodetic (WGS 84), deg."
+              },
+        "END_LONGITUDE_DEG" : {
+                "type" : "number"
+              },
+        "MISS_KM" : {
+                "type" : "number",
+                "description" : "The end point's great-circle distance from the chosen point (a plan:\nfrom its aim), km."
+              },
+        "CROSS_TRACK_REACH_KM" : {
+                "type" : "number",
+                "description" : "The cross-track distance from the ground track the impulse limit can\nreach, km."
+              },
+        "GUIDANCE" : {
+                "type" : "string",
+                "description" : "The entry guidance flown: \"predictor-corrector\" or \"ballistic\"."
+              },
+        "BANK_REVERSALS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Bank reversals the steered flight made."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "mplGroundPassSolution" : {
+      "type" : "object",
+      "description" : "GroundPass detail: the orbit.",
+      "properties" : {
+        "ELEMENTS" : {
+                "$ref" : "#/definitions/mplElements",
+                "description" : "Mean elements at the plan's start in TEME (the frame of SGP4's elements):\ncircular, argument of periapsis 0, MEAN_ANOMALY_DEG placing the object."
+              },
+        "MEAN_MOTION_REV_PER_DAY" : {
+                "type" : "number",
+                "description" : "Mean motion, revolutions per day."
+              }
+      },
+      "additionalProperties" : false
+    },
     "MPL" : {
       "type" : "object",
       "description" : "Maneuver Plan - one planning request and the plan that answers it.",
@@ -3818,6 +4006,12 @@
               },
         "GEOMETRY" : {
                 "$ref" : "#/definitions/mplGeometrySolution"
+              },
+        "RETURN_FLIGHT" : {
+                "$ref" : "#/definitions/mplReturnSolution"
+              },
+        "GROUND_PASS" : {
+                "$ref" : "#/definitions/mplGroundPassSolution"
               }
       },
       "additionalProperties" : false

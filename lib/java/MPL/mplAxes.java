@@ -28,8 +28,13 @@ public final class mplAxes {
    * components ordered V, N, C. Differs from RIC away from the apsides.
    */
   public static final int VNC = 3;
+  /**
+   * Earth-fixed (ITRF): positions about the Earth's centre in its rotating
+   * axes, and velocities relative to those axes.
+   */
+  public static final int EarthFixed = 4;
 
-  public static final String[] names = { "Unspecified", "Inertial", "RIC", "VNC", };
+  public static final String[] names = { "Unspecified", "Inertial", "RIC", "VNC", "EarthFixed", };
 
   public static String name(int e) { return names[e]; }
 }
