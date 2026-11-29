@@ -133,8 +133,8 @@ public final class MPL extends com.google.flatbuffers.Table {
   public mplRendezvousSolution RENDEZVOUS(mplRendezvousSolution obj) { int o = __offset(48); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public mplGeometrySolution GEOMETRY() { return GEOMETRY(new mplGeometrySolution()); }
   public mplGeometrySolution GEOMETRY(mplGeometrySolution obj) { int o = __offset(50); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public mplReturnSolution RETURN() { return RETURN(new mplReturnSolution()); }
-  public mplReturnSolution RETURN(mplReturnSolution obj) { int o = __offset(52); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public mplReturnSolution RETURN_FLIGHT() { return RETURN_FLIGHT(new mplReturnSolution()); }
+  public mplReturnSolution RETURN_FLIGHT(mplReturnSolution obj) { int o = __offset(52); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public mplGroundPassSolution GROUND_PASS() { return GROUND_PASS(new mplGroundPassSolution()); }
   public mplGroundPassSolution GROUND_PASS(mplGroundPassSolution obj) { int o = __offset(54); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
@@ -163,7 +163,7 @@ public final class MPL extends com.google.flatbuffers.Table {
       int RELATIVEOffset,
       int RENDEZVOUSOffset,
       int GEOMETRYOffset,
-      int RETURNOffset,
+      int RETURN_FLIGHTOffset,
       int GROUND_PASSOffset) {
     builder.startTable(26);
     MPL.addTotalDeltaMassKg(builder, TOTAL_DELTA_MASS_KG);
@@ -172,7 +172,7 @@ public final class MPL extends com.google.flatbuffers.Table {
     MPL.addPlanEpochMs(builder, PLAN_EPOCH_MS);
     MPL.addCreatedAtMs(builder, CREATED_AT_MS);
     MPL.addGroundPass(builder, GROUND_PASSOffset);
-    MPL.addReturn(builder, RETURNOffset);
+    MPL.addReturnFlight(builder, RETURN_FLIGHTOffset);
     MPL.addGeometry(builder, GEOMETRYOffset);
     MPL.addRendezvous(builder, RENDEZVOUSOffset);
     MPL.addRelative(builder, RELATIVEOffset);
@@ -226,7 +226,7 @@ public final class MPL extends com.google.flatbuffers.Table {
   public static void addRelative(FlatBufferBuilder builder, int RELATIVEOffset) { builder.addOffset(21, RELATIVEOffset, 0); }
   public static void addRendezvous(FlatBufferBuilder builder, int RENDEZVOUSOffset) { builder.addOffset(22, RENDEZVOUSOffset, 0); }
   public static void addGeometry(FlatBufferBuilder builder, int GEOMETRYOffset) { builder.addOffset(23, GEOMETRYOffset, 0); }
-  public static void addReturn(FlatBufferBuilder builder, int RETURNOffset) { builder.addOffset(24, RETURNOffset, 0); }
+  public static void addReturnFlight(FlatBufferBuilder builder, int RETURN_FLIGHTOffset) { builder.addOffset(24, RETURN_FLIGHTOffset, 0); }
   public static void addGroundPass(FlatBufferBuilder builder, int GROUND_PASSOffset) { builder.addOffset(25, GROUND_PASSOffset, 0); }
   public static int endMPL(FlatBufferBuilder builder) {
     int o = builder.endTable();

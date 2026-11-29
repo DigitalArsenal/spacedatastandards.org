@@ -33,9 +33,9 @@ const REQUEST = ['mplRequest', 7, '880f3e29738e7d16', ['INITIAL_MASS_KG:double='
 // POS_COEFF_HEAD_COUNT, VEL_COEFF_HEAD_COUNT; PPE REFERENCE_EPOCH, BUILD, UNSERVED_MID_SECONDS, UNSERVED_HALF_SPAN,
 // UNSERVED_STATUS; the new PPEBuild and ppeWindowStatus.
 // Refreshed for 1.304.0 after appends only (scripts/e2e/mpl-return.mjs): mplProblem Return and GroundPass, mplAxes
-// EarthFixed, MPL RETURN and GROUND_PASS, and the new mplReturnRequest, mplReturnSolution, mplGroundPassRequest and
+// EarthFixed, MPL RETURN_FLIGHT and GROUND_PASS, and the new mplReturnRequest, mplReturnSolution, mplGroundPassRequest and
 // mplGroundPassSolution.
-const OTHERS = [116, '30d4f43c19f3bfbf'];
+const OTHERS = [116, '11b89981d7753eea'];
 const MASS = 1250.5, ISP = 228.75;
 
 try {
@@ -43,7 +43,7 @@ try {
   const mpl = parseIdl(schemaRoot, 'MPL');
   const fields = mpl.tables.get(REQUEST[0]).fields;
   assert.equal(sha(tableSig({ fields: fields.slice(0, REQUEST[1]) })).slice(0, 16), REQUEST[2], 'mplRequest: the 1.283.0 fields are untouched');
-  // 1.304.0 appends RETURN and GROUND_PASS after these two (scripts/e2e/mpl-return.mjs).
+  // 1.304.0 appends RETURN_FLIGHT and GROUND_PASS after these two (scripts/e2e/mpl-return.mjs).
   assert.deepEqual(fields.slice(REQUEST[1], REQUEST[1] + 2).map(fieldSig), REQUEST[3], 'mplRequest: the additions, after the 1.283.0 fields');
   const types = new Map();
   for (const [n, x] of mpl.tables) types.set(`T${n}`, sha(tableSig(x)));

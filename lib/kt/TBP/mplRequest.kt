@@ -28,7 +28,7 @@ class mplRequest : Table() {
     }
     fun __assign(_i: Int, _bb: ByteBuffer) : mplRequest {
         __init(_i, _bb)
-        `return` this
+        return this
     }
     /**
      * Gravitational parameter of the central body, km^3/s^2; 0 = Earth
@@ -37,12 +37,12 @@ class mplRequest : Table() {
     val muKm3S2 : Double
         get() {
             val o = __offset(4)
-            `return` if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
     val transfer : mplTransferRequest? get() = transfer(mplTransferRequest())
     fun transfer(obj: mplTransferRequest) : mplTransferRequest? {
         val o = __offset(6)
-        `return` if (o != 0) {
+        return if (o != 0) {
             obj.__assign(__indirect(o + bb_pos), bb)
         } else {
             null
@@ -51,7 +51,7 @@ class mplRequest : Table() {
     val lambert : mplLambertRequest? get() = lambert(mplLambertRequest())
     fun lambert(obj: mplLambertRequest) : mplLambertRequest? {
         val o = __offset(8)
-        `return` if (o != 0) {
+        return if (o != 0) {
             obj.__assign(__indirect(o + bb_pos), bb)
         } else {
             null
@@ -60,7 +60,7 @@ class mplRequest : Table() {
     val phasing : mplPhasingRequest? get() = phasing(mplPhasingRequest())
     fun phasing(obj: mplPhasingRequest) : mplPhasingRequest? {
         val o = __offset(10)
-        `return` if (o != 0) {
+        return if (o != 0) {
             obj.__assign(__indirect(o + bb_pos), bb)
         } else {
             null
@@ -69,7 +69,7 @@ class mplRequest : Table() {
     val relative : mplRelativeRequest? get() = relative(mplRelativeRequest())
     fun relative(obj: mplRelativeRequest) : mplRelativeRequest? {
         val o = __offset(12)
-        `return` if (o != 0) {
+        return if (o != 0) {
             obj.__assign(__indirect(o + bb_pos), bb)
         } else {
             null
@@ -78,7 +78,7 @@ class mplRequest : Table() {
     val rendezvous : mplRendezvousRequest? get() = rendezvous(mplRendezvousRequest())
     fun rendezvous(obj: mplRendezvousRequest) : mplRendezvousRequest? {
         val o = __offset(14)
-        `return` if (o != 0) {
+        return if (o != 0) {
             obj.__assign(__indirect(o + bb_pos), bb)
         } else {
             null
@@ -87,7 +87,7 @@ class mplRequest : Table() {
     val geometry : mplGeometryRequest? get() = geometry(mplGeometryRequest())
     fun geometry(obj: mplGeometryRequest) : mplGeometryRequest? {
         val o = __offset(16)
-        `return` if (o != 0) {
+        return if (o != 0) {
             obj.__assign(__indirect(o + bb_pos), bb)
         } else {
             null
@@ -100,7 +100,7 @@ class mplRequest : Table() {
     val initialMassKg : Double
         get() {
             val o = __offset(18)
-            `return` if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
     /**
      * Specific impulse of the engine that flies the plan's burns, s; 0 = not
@@ -122,12 +122,12 @@ class mplRequest : Table() {
     val specificImpulseS : Double
         get() {
             val o = __offset(20)
-            `return` if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
-    val `return` : mplReturnRequest? get() = `return`(mplReturnRequest())
-    fun `return`(obj: mplReturnRequest) : mplReturnRequest? {
+    val returnFlight : mplReturnRequest? get() = returnFlight(mplReturnRequest())
+    fun returnFlight(obj: mplReturnRequest) : mplReturnRequest? {
         val o = __offset(22)
-        `return` if (o != 0) {
+        return if (o != 0) {
             obj.__assign(__indirect(o + bb_pos), bb)
         } else {
             null
@@ -136,7 +136,7 @@ class mplRequest : Table() {
     val groundPass : mplGroundPassRequest? get() = groundPass(mplGroundPassRequest())
     fun groundPass(obj: mplGroundPassRequest) : mplGroundPassRequest? {
         val o = __offset(24)
-        `return` if (o != 0) {
+        return if (o != 0) {
             obj.__assign(__indirect(o + bb_pos), bb)
         } else {
             null
@@ -147,22 +147,22 @@ class mplRequest : Table() {
         fun getRootAsmplRequest(_bb: ByteBuffer): mplRequest = getRootAsmplRequest(_bb, mplRequest())
         fun getRootAsmplRequest(_bb: ByteBuffer, obj: mplRequest): mplRequest {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
-            `return` (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
+            return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createmplRequest(builder: FlatBufferBuilder, muKm3S2: Double, transferOffset: Int, lambertOffset: Int, phasingOffset: Int, relativeOffset: Int, rendezvousOffset: Int, geometryOffset: Int, initialMassKg: Double, specificImpulseS: Double, returnOffset: Int, groundPassOffset: Int) : Int {
+        fun createmplRequest(builder: FlatBufferBuilder, muKm3S2: Double, transferOffset: Int, lambertOffset: Int, phasingOffset: Int, relativeOffset: Int, rendezvousOffset: Int, geometryOffset: Int, initialMassKg: Double, specificImpulseS: Double, returnFlightOffset: Int, groundPassOffset: Int) : Int {
             builder.startTable(11)
             addSPECIFICIMPULSES(builder, specificImpulseS)
             addINITIALMASSKG(builder, initialMassKg)
             addMUKM3S2(builder, muKm3S2)
             addGROUNDPASS(builder, groundPassOffset)
-            addRETURN(builder, returnOffset)
+            addRETURNFLIGHT(builder, returnFlightOffset)
             addGEOMETRY(builder, geometryOffset)
             addRENDEZVOUS(builder, rendezvousOffset)
             addRELATIVE(builder, relativeOffset)
             addPHASING(builder, phasingOffset)
             addLAMBERT(builder, lambertOffset)
             addTRANSFER(builder, transferOffset)
-            `return` endmplRequest(builder)
+            return endmplRequest(builder)
         }
         fun startmplRequest(builder: FlatBufferBuilder) = builder.startTable(11)
         fun addMUKM3S2(builder: FlatBufferBuilder, muKm3S2: Double) = builder.addDouble(0, muKm3S2, 0.0)
@@ -174,11 +174,11 @@ class mplRequest : Table() {
         fun addGEOMETRY(builder: FlatBufferBuilder, geometry: Int) = builder.addOffset(6, geometry, 0)
         fun addINITIALMASSKG(builder: FlatBufferBuilder, initialMassKg: Double) = builder.addDouble(7, initialMassKg, 0.0)
         fun addSPECIFICIMPULSES(builder: FlatBufferBuilder, specificImpulseS: Double) = builder.addDouble(8, specificImpulseS, 0.0)
-        fun addRETURN(builder: FlatBufferBuilder, `return`: Int) = builder.addOffset(9, `return`, 0)
+        fun addRETURNFLIGHT(builder: FlatBufferBuilder, returnFlight: Int) = builder.addOffset(9, returnFlight, 0)
         fun addGROUNDPASS(builder: FlatBufferBuilder, groundPass: Int) = builder.addOffset(10, groundPass, 0)
         fun endmplRequest(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
-            `return` o
+            return o
         }
     }
 }

@@ -130,7 +130,7 @@ class mplRequest extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
-    public function getRETURN()
+    public function getRETURN_FLIGHT()
     {
         $obj = new MplReturnRequest();
         $o = $this->__offset(22);
@@ -157,7 +157,7 @@ class mplRequest extends Table
      * @param FlatBufferBuilder $builder
      * @return mplRequest
      */
-    public static function createmplRequest(FlatBufferBuilder $builder, $MU_KM3_S2, $TRANSFER, $LAMBERT, $PHASING, $RELATIVE, $RENDEZVOUS, $GEOMETRY, $INITIAL_MASS_KG, $SPECIFIC_IMPULSE_S, $RETURN, $GROUND_PASS)
+    public static function createmplRequest(FlatBufferBuilder $builder, $MU_KM3_S2, $TRANSFER, $LAMBERT, $PHASING, $RELATIVE, $RENDEZVOUS, $GEOMETRY, $INITIAL_MASS_KG, $SPECIFIC_IMPULSE_S, $RETURN_FLIGHT, $GROUND_PASS)
     {
         $builder->startObject(11);
         self::addMU_KM3_S2($builder, $MU_KM3_S2);
@@ -169,7 +169,7 @@ class mplRequest extends Table
         self::addGEOMETRY($builder, $GEOMETRY);
         self::addINITIAL_MASS_KG($builder, $INITIAL_MASS_KG);
         self::addSPECIFIC_IMPULSE_S($builder, $SPECIFIC_IMPULSE_S);
-        self::addRETURN($builder, $RETURN);
+        self::addRETURN_FLIGHT($builder, $RETURN_FLIGHT);
         self::addGROUND_PASS($builder, $GROUND_PASS);
         $o = $builder->endObject();
         return $o;
@@ -270,9 +270,9 @@ class mplRequest extends Table
      * @param VectorOffset
      * @return void
      */
-    public static function addRETURN(FlatBufferBuilder $builder, $RETURN)
+    public static function addRETURN_FLIGHT(FlatBufferBuilder $builder, $RETURN_FLIGHT)
     {
-        $builder->addOffsetX(9, $RETURN, 0);
+        $builder->addOffsetX(9, $RETURN_FLIGHT, 0);
     }
 
     /**

@@ -303,7 +303,7 @@ class MPL(object):
         return None
 
     # MPL
-    def RETURN(self):
+    def RETURN_FLIGHT(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
         if o != 0:
             x = self._tab.Indirect(o + self._tab.Pos)
@@ -510,11 +510,11 @@ def MPLAddGEOMETRY(builder, GEOMETRY):
 def AddGEOMETRY(builder, GEOMETRY):
     MPLAddGEOMETRY(builder, GEOMETRY)
 
-def MPLAddRETURN(builder, RETURN):
-    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(RETURN), 0)
+def MPLAddRETURN_FLIGHT(builder, RETURN_FLIGHT):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(RETURN_FLIGHT), 0)
 
-def AddRETURN(builder, RETURN):
-    MPLAddRETURN(builder, RETURN)
+def AddRETURN_FLIGHT(builder, RETURN_FLIGHT):
+    MPLAddRETURN_FLIGHT(builder, RETURN_FLIGHT)
 
 def MPLAddGROUND_PASS(builder, GROUND_PASS):
     builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(GROUND_PASS), 0)
@@ -575,7 +575,7 @@ class MPLT(object):
         RELATIVE = None,
         RENDEZVOUS = None,
         GEOMETRY = None,
-        RETURN = None,
+        RETURN_FLIGHT = None,
         GROUND_PASS = None,
     ):
         self.ID = ID  # type: Optional[str]
@@ -602,7 +602,7 @@ class MPLT(object):
         self.RELATIVE = RELATIVE  # type: Optional[mplRelativeSolution.mplRelativeSolutionT]
         self.RENDEZVOUS = RENDEZVOUS  # type: Optional[mplRendezvousSolution.mplRendezvousSolutionT]
         self.GEOMETRY = GEOMETRY  # type: Optional[mplGeometrySolution.mplGeometrySolutionT]
-        self.RETURN = RETURN  # type: Optional[mplReturnSolution.mplReturnSolutionT]
+        self.RETURN_FLIGHT = RETURN_FLIGHT  # type: Optional[mplReturnSolution.mplReturnSolutionT]
         self.GROUND_PASS = GROUND_PASS  # type: Optional[mplGroundPassSolution.mplGroundPassSolutionT]
 
     @classmethod
@@ -679,8 +679,8 @@ class MPLT(object):
             self.RENDEZVOUS = mplRendezvousSolution.mplRendezvousSolutionT.InitFromObj(MPL.RENDEZVOUS())
         if MPL.GEOMETRY() is not None:
             self.GEOMETRY = mplGeometrySolution.mplGeometrySolutionT.InitFromObj(MPL.GEOMETRY())
-        if MPL.RETURN() is not None:
-            self.RETURN = mplReturnSolution.mplReturnSolutionT.InitFromObj(MPL.RETURN())
+        if MPL.RETURN_FLIGHT() is not None:
+            self.RETURN_FLIGHT = mplReturnSolution.mplReturnSolutionT.InitFromObj(MPL.RETURN_FLIGHT())
         if MPL.GROUND_PASS() is not None:
             self.GROUND_PASS = mplGroundPassSolution.mplGroundPassSolutionT.InitFromObj(MPL.GROUND_PASS())
 
@@ -738,8 +738,8 @@ class MPLT(object):
             RENDEZVOUS = self.RENDEZVOUS.Pack(builder)
         if self.GEOMETRY is not None:
             GEOMETRY = self.GEOMETRY.Pack(builder)
-        if self.RETURN is not None:
-            RETURN = self.RETURN.Pack(builder)
+        if self.RETURN_FLIGHT is not None:
+            RETURN_FLIGHT = self.RETURN_FLIGHT.Pack(builder)
         if self.GROUND_PASS is not None:
             GROUND_PASS = self.GROUND_PASS.Pack(builder)
         MPLStart(builder)
@@ -784,8 +784,8 @@ class MPLT(object):
             MPLAddRENDEZVOUS(builder, RENDEZVOUS)
         if self.GEOMETRY is not None:
             MPLAddGEOMETRY(builder, GEOMETRY)
-        if self.RETURN is not None:
-            MPLAddRETURN(builder, RETURN)
+        if self.RETURN_FLIGHT is not None:
+            MPLAddRETURN_FLIGHT(builder, RETURN_FLIGHT)
         if self.GROUND_PASS is not None:
             MPLAddGROUND_PASS(builder, GROUND_PASS)
         MPL = MPLEnd(builder)

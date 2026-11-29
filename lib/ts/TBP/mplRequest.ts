@@ -106,7 +106,7 @@ SPECIFIC_IMPULSE_S():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
-RETURN(obj?:mplReturnRequest):mplReturnRequest|null {
+RETURN_FLIGHT(obj?:mplReturnRequest):mplReturnRequest|null {
   const offset = this.bb!.__offset(this.bb_pos, 22);
   return offset ? (obj || new mplReturnRequest()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
@@ -156,8 +156,8 @@ static addSpecificImpulseS(builder:flatbuffers.Builder, SPECIFIC_IMPULSE_S:numbe
   builder.addFieldFloat64(8, SPECIFIC_IMPULSE_S, 0.0);
 }
 
-static addReturn(builder:flatbuffers.Builder, RETURNOffset:flatbuffers.Offset) {
-  builder.addFieldOffset(9, RETURNOffset, 0);
+static addReturnFlight(builder:flatbuffers.Builder, RETURN_FLIGHTOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(9, RETURN_FLIGHTOffset, 0);
 }
 
 static addGroundPass(builder:flatbuffers.Builder, GROUND_PASSOffset:flatbuffers.Offset) {
@@ -181,7 +181,7 @@ unpack(): mplRequestT {
     (this.GEOMETRY() !== null ? this.GEOMETRY()!.unpack() : null),
     this.INITIAL_MASS_KG(),
     this.SPECIFIC_IMPULSE_S(),
-    (this.RETURN() !== null ? this.RETURN()!.unpack() : null),
+    (this.RETURN_FLIGHT() !== null ? this.RETURN_FLIGHT()!.unpack() : null),
     (this.GROUND_PASS() !== null ? this.GROUND_PASS()!.unpack() : null)
   );
 }
@@ -197,7 +197,7 @@ unpackTo(_o: mplRequestT): void {
   _o.GEOMETRY = (this.GEOMETRY() !== null ? this.GEOMETRY()!.unpack() : null);
   _o.INITIAL_MASS_KG = this.INITIAL_MASS_KG();
   _o.SPECIFIC_IMPULSE_S = this.SPECIFIC_IMPULSE_S();
-  _o.RETURN = (this.RETURN() !== null ? this.RETURN()!.unpack() : null);
+  _o.RETURN_FLIGHT = (this.RETURN_FLIGHT() !== null ? this.RETURN_FLIGHT()!.unpack() : null);
   _o.GROUND_PASS = (this.GROUND_PASS() !== null ? this.GROUND_PASS()!.unpack() : null);
 }
 }
@@ -213,7 +213,7 @@ constructor(
   public GEOMETRY: mplGeometryRequestT|null = null,
   public INITIAL_MASS_KG: number = 0.0,
   public SPECIFIC_IMPULSE_S: number = 0.0,
-  public RETURN: mplReturnRequestT|null = null,
+  public RETURN_FLIGHT: mplReturnRequestT|null = null,
   public GROUND_PASS: mplGroundPassRequestT|null = null
 ){}
 
@@ -225,7 +225,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const RELATIVE = (this.RELATIVE !== null ? this.RELATIVE!.pack(builder) : 0);
   const RENDEZVOUS = (this.RENDEZVOUS !== null ? this.RENDEZVOUS!.pack(builder) : 0);
   const GEOMETRY = (this.GEOMETRY !== null ? this.GEOMETRY!.pack(builder) : 0);
-  const RETURN = (this.RETURN !== null ? this.RETURN!.pack(builder) : 0);
+  const RETURN_FLIGHT = (this.RETURN_FLIGHT !== null ? this.RETURN_FLIGHT!.pack(builder) : 0);
   const GROUND_PASS = (this.GROUND_PASS !== null ? this.GROUND_PASS!.pack(builder) : 0);
 
   mplRequest.startmplRequest(builder);
@@ -238,7 +238,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   mplRequest.addGeometry(builder, GEOMETRY);
   mplRequest.addInitialMassKg(builder, this.INITIAL_MASS_KG);
   mplRequest.addSpecificImpulseS(builder, this.SPECIFIC_IMPULSE_S);
-  mplRequest.addReturn(builder, RETURN);
+  mplRequest.addReturnFlight(builder, RETURN_FLIGHT);
   mplRequest.addGroundPass(builder, GROUND_PASS);
 
   return mplRequest.endmplRequest(builder);

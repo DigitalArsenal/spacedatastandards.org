@@ -533,7 +533,7 @@ func (rcv *MPL) Geometry(obj *mplGeometrySolution) *mplGeometrySolution {
 	return rcv.GEOMETRY(obj)
 }
 
-func (rcv *MPL) RETURN(obj *mplReturnSolution) *mplReturnSolution {
+func (rcv *MPL) RETURN_FLIGHT(obj *mplReturnSolution) *mplReturnSolution {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
 	if o != 0 {
 		x := rcv._tab.Indirect(o + rcv._tab.Pos)
@@ -546,8 +546,8 @@ func (rcv *MPL) RETURN(obj *mplReturnSolution) *mplReturnSolution {
 	return nil
 }
 
-func (rcv *MPL) Return(obj *mplReturnSolution) *mplReturnSolution {
-	return rcv.RETURN(obj)
+func (rcv *MPL) ReturnFlight(obj *mplReturnSolution) *mplReturnSolution {
+	return rcv.RETURN_FLIGHT(obj)
 }
 
 func (rcv *MPL) GROUND_PASS(obj *mplGroundPassSolution) *mplGroundPassSolution {
@@ -732,11 +732,11 @@ func MPLAddGEOMETRY(builder *flatbuffers.Builder, GEOMETRY flatbuffers.UOffsetT)
 func MPLAddGeometry(builder *flatbuffers.Builder, GEOMETRY flatbuffers.UOffsetT) {
 	MPLAddGEOMETRY(builder, GEOMETRY)
 }
-func MPLAddRETURN(builder *flatbuffers.Builder, RETURN flatbuffers.UOffsetT) {
-	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(RETURN), 0)
+func MPLAddRETURN_FLIGHT(builder *flatbuffers.Builder, RETURN_FLIGHT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(RETURN_FLIGHT), 0)
 }
-func MPLAddReturn(builder *flatbuffers.Builder, RETURN flatbuffers.UOffsetT) {
-	MPLAddRETURN(builder, RETURN)
+func MPLAddReturnFlight(builder *flatbuffers.Builder, RETURN_FLIGHT flatbuffers.UOffsetT) {
+	MPLAddRETURN_FLIGHT(builder, RETURN_FLIGHT)
 }
 func MPLAddGROUND_PASS(builder *flatbuffers.Builder, GROUND_PASS flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(GROUND_PASS), 0)

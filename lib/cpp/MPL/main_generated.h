@@ -174,7 +174,7 @@ enum mplProblem : uint8_t {
   mplProblem_DeltaVTransform = 18,
   /// A body released from the plan's object (a return capsule) brought down
   /// at a ground point: the release time and the deorbit impulse, or the
-  /// flight of a release (REQUEST.RETURN; the answer's RETURN).
+  /// flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT).
   mplProblem_Return = 19,
   /// A circular orbit whose ground track passes over a ground point at a
   /// stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).
@@ -3859,7 +3859,7 @@ struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_GEOMETRY = 16,
     VT_INITIAL_MASS_KG = 18,
     VT_SPECIFIC_IMPULSE_S = 20,
-    VT_RETURN = 22,
+    VT_RETURN_FLIGHT = 22,
     VT_GROUND_PASS = 24
   };
   /// Gravitational parameter of the central body, km^3/s^2; 0 = Earth
@@ -3908,8 +3908,8 @@ struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double SPECIFIC_IMPULSE_S() const {
     return GetField<double>(VT_SPECIFIC_IMPULSE_S, 0.0);
   }
-  const mplReturnRequest *RETURN() const {
-    return GetPointer<const mplReturnRequest *>(VT_RETURN);
+  const mplReturnRequest *RETURN_FLIGHT() const {
+    return GetPointer<const mplReturnRequest *>(VT_RETURN_FLIGHT);
   }
   const mplGroundPassRequest *GROUND_PASS() const {
     return GetPointer<const mplGroundPassRequest *>(VT_GROUND_PASS);
@@ -3932,8 +3932,8 @@ struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(GEOMETRY()) &&
            VerifyField<double>(verifier, VT_INITIAL_MASS_KG, 8) &&
            VerifyField<double>(verifier, VT_SPECIFIC_IMPULSE_S, 8) &&
-           VerifyOffset(verifier, VT_RETURN) &&
-           verifier.VerifyTable(RETURN()) &&
+           VerifyOffset(verifier, VT_RETURN_FLIGHT) &&
+           verifier.VerifyTable(RETURN_FLIGHT()) &&
            VerifyOffset(verifier, VT_GROUND_PASS) &&
            verifier.VerifyTable(GROUND_PASS()) &&
            verifier.EndTable();
@@ -3971,8 +3971,8 @@ struct mplRequestBuilder {
   void add_SPECIFIC_IMPULSE_S(double SPECIFIC_IMPULSE_S) {
     fbb_.AddElement<double>(mplRequest::VT_SPECIFIC_IMPULSE_S, SPECIFIC_IMPULSE_S, 0.0);
   }
-  void add_RETURN(::flatbuffers::Offset<mplReturnRequest> RETURN) {
-    fbb_.AddOffset(mplRequest::VT_RETURN, RETURN);
+  void add_RETURN_FLIGHT(::flatbuffers::Offset<mplReturnRequest> RETURN_FLIGHT) {
+    fbb_.AddOffset(mplRequest::VT_RETURN_FLIGHT, RETURN_FLIGHT);
   }
   void add_GROUND_PASS(::flatbuffers::Offset<mplGroundPassRequest> GROUND_PASS) {
     fbb_.AddOffset(mplRequest::VT_GROUND_PASS, GROUND_PASS);
@@ -3999,14 +3999,14 @@ inline ::flatbuffers::Offset<mplRequest> CreatemplRequest(
     ::flatbuffers::Offset<mplGeometryRequest> GEOMETRY = 0,
     double INITIAL_MASS_KG = 0.0,
     double SPECIFIC_IMPULSE_S = 0.0,
-    ::flatbuffers::Offset<mplReturnRequest> RETURN = 0,
+    ::flatbuffers::Offset<mplReturnRequest> RETURN_FLIGHT = 0,
     ::flatbuffers::Offset<mplGroundPassRequest> GROUND_PASS = 0) {
   mplRequestBuilder builder_(_fbb);
   builder_.add_SPECIFIC_IMPULSE_S(SPECIFIC_IMPULSE_S);
   builder_.add_INITIAL_MASS_KG(INITIAL_MASS_KG);
   builder_.add_MU_KM3_S2(MU_KM3_S2);
   builder_.add_GROUND_PASS(GROUND_PASS);
-  builder_.add_RETURN(RETURN);
+  builder_.add_RETURN_FLIGHT(RETURN_FLIGHT);
   builder_.add_GEOMETRY(GEOMETRY);
   builder_.add_RENDEZVOUS(RENDEZVOUS);
   builder_.add_RELATIVE(RELATIVE);
@@ -5423,7 +5423,7 @@ struct MPL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_RELATIVE = 46,
     VT_RENDEZVOUS = 48,
     VT_GEOMETRY = 50,
-    VT_RETURN = 52,
+    VT_RETURN_FLIGHT = 52,
     VT_GROUND_PASS = 54
   };
   /// Identifier of the plan; empty = not assigned.
@@ -5517,8 +5517,8 @@ struct MPL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const mplGeometrySolution *GEOMETRY() const {
     return GetPointer<const mplGeometrySolution *>(VT_GEOMETRY);
   }
-  const mplReturnSolution *RETURN() const {
-    return GetPointer<const mplReturnSolution *>(VT_RETURN);
+  const mplReturnSolution *RETURN_FLIGHT() const {
+    return GetPointer<const mplReturnSolution *>(VT_RETURN_FLIGHT);
   }
   const mplGroundPassSolution *GROUND_PASS() const {
     return GetPointer<const mplGroundPassSolution *>(VT_GROUND_PASS);
@@ -5570,8 +5570,8 @@ struct MPL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(RENDEZVOUS()) &&
            VerifyOffset(verifier, VT_GEOMETRY) &&
            verifier.VerifyTable(GEOMETRY()) &&
-           VerifyOffset(verifier, VT_RETURN) &&
-           verifier.VerifyTable(RETURN()) &&
+           VerifyOffset(verifier, VT_RETURN_FLIGHT) &&
+           verifier.VerifyTable(RETURN_FLIGHT()) &&
            VerifyOffset(verifier, VT_GROUND_PASS) &&
            verifier.VerifyTable(GROUND_PASS()) &&
            verifier.EndTable();
@@ -5654,8 +5654,8 @@ struct MPLBuilder {
   void add_GEOMETRY(::flatbuffers::Offset<mplGeometrySolution> GEOMETRY) {
     fbb_.AddOffset(MPL::VT_GEOMETRY, GEOMETRY);
   }
-  void add_RETURN(::flatbuffers::Offset<mplReturnSolution> RETURN) {
-    fbb_.AddOffset(MPL::VT_RETURN, RETURN);
+  void add_RETURN_FLIGHT(::flatbuffers::Offset<mplReturnSolution> RETURN_FLIGHT) {
+    fbb_.AddOffset(MPL::VT_RETURN_FLIGHT, RETURN_FLIGHT);
   }
   void add_GROUND_PASS(::flatbuffers::Offset<mplGroundPassSolution> GROUND_PASS) {
     fbb_.AddOffset(MPL::VT_GROUND_PASS, GROUND_PASS);
@@ -5697,7 +5697,7 @@ inline ::flatbuffers::Offset<MPL> CreateMPL(
     ::flatbuffers::Offset<mplRelativeSolution> RELATIVE = 0,
     ::flatbuffers::Offset<mplRendezvousSolution> RENDEZVOUS = 0,
     ::flatbuffers::Offset<mplGeometrySolution> GEOMETRY = 0,
-    ::flatbuffers::Offset<mplReturnSolution> RETURN = 0,
+    ::flatbuffers::Offset<mplReturnSolution> RETURN_FLIGHT = 0,
     ::flatbuffers::Offset<mplGroundPassSolution> GROUND_PASS = 0) {
   MPLBuilder builder_(_fbb);
   builder_.add_TOTAL_DELTA_MASS_KG(TOTAL_DELTA_MASS_KG);
@@ -5706,7 +5706,7 @@ inline ::flatbuffers::Offset<MPL> CreateMPL(
   builder_.add_PLAN_EPOCH_MS(PLAN_EPOCH_MS);
   builder_.add_CREATED_AT_MS(CREATED_AT_MS);
   builder_.add_GROUND_PASS(GROUND_PASS);
-  builder_.add_RETURN(RETURN);
+  builder_.add_RETURN_FLIGHT(RETURN_FLIGHT);
   builder_.add_GEOMETRY(GEOMETRY);
   builder_.add_RENDEZVOUS(RENDEZVOUS);
   builder_.add_RELATIVE(RELATIVE);
@@ -5755,7 +5755,7 @@ inline ::flatbuffers::Offset<MPL> CreateMPLDirect(
     ::flatbuffers::Offset<mplRelativeSolution> RELATIVE = 0,
     ::flatbuffers::Offset<mplRendezvousSolution> RENDEZVOUS = 0,
     ::flatbuffers::Offset<mplGeometrySolution> GEOMETRY = 0,
-    ::flatbuffers::Offset<mplReturnSolution> RETURN = 0,
+    ::flatbuffers::Offset<mplReturnSolution> RETURN_FLIGHT = 0,
     ::flatbuffers::Offset<mplGroundPassSolution> GROUND_PASS = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto PLANNER__ = PLANNER ? _fbb.CreateString(PLANNER) : 0;
@@ -5792,7 +5792,7 @@ inline ::flatbuffers::Offset<MPL> CreateMPLDirect(
       RELATIVE,
       RENDEZVOUS,
       GEOMETRY,
-      RETURN,
+      RETURN_FLIGHT,
       GROUND_PASS);
 }
 

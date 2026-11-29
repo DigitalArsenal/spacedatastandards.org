@@ -2,11 +2,12 @@
 // One E2E for a surface's mounting and size in $OPP (stack #1307: a satellite built from parts, kept as its $OPP):
 //   a. the IDL: OPPSurface keeps its 16 fields of 1.301.0 and appends MOUNT_FACE:oppMountFace = UNSPECIFIED and
 //      DIMENSIONS:OPPDimensions, last, with no NaN default; oppSurfaceKind keeps UNSPECIFIED = 0 .. OTHER = 14 and
-//      appends ANTENNA_WHIP = 15, RADAR_ANTENNA = 16, KINETIC_PROJECTILE = 17, BEAM_EMITTER = 18; the new enum
+//      appends ANTENNA_WHIP = 15, RADAR_ANTENNA = 16, KINETIC_PROJECTILE = 17, BEAM_EMITTER = 18 and (1.304.0)
+//      RETURN_CAPSULE = 19; the new enum
 //      oppMountFace is UNSPECIFIED, RAM, WAKE, ZENITH, NADIR, ORBIT_NORMAL, ANTI_NORMAL; the 11 other $OPP types are
 //      unchanged; no MIN or MAX member; the doc comments state the body axes;
 //   b. JS -> C++ -> Go -> JS, byte-equal after every leg: a built satellite (a truss bus in DIMENSIONS, a wing with its
-//      span, a rack of twelve rods on the nadir face, a beam emitter), a surface as 1.301.0 wrote it (MOUNT_FACE reads
+//      span, a rack of twelve rods on the nadir face, a beam emitter, a return capsule), a surface as 1.301.0 wrote it (MOUNT_FACE reads
 //      UNSPECIFIED and DIMENSIONS null), and every field of OPP populated; copies that drop MOUNT_FACE (C++) or
 //      DIMENSIONS (Go) are caught;
 //   c. fbjson: OPPSurface ends with the two fields and lists the appended kinds and the faces.
@@ -34,7 +35,7 @@ const enumSig = (e) => `${e.base}|${e.members.map((m) => `${m.name}=${m.value}`)
 const SURFACE_1301 = [16, '8a1f60fbe4640414'];
 const ADDED = ['MOUNT_FACE:oppMountFace=UNSPECIFIED', 'DIMENSIONS:OPPDimensions='];
 const KINDS_1301 = 'UNSPECIFIED=0;BUS_BODY=1;SOLAR_ARRAY=2;ANTENNA_DISH=3;ANTENNA_PANEL=4;RADIATOR=5;THERMAL_BLANKET=6;OPTICAL_APERTURE=7;BOOM=8;TRUSS=9;TANK=10;NOZZLE=11;SHIELD=12;DOCKING_INTERFACE=13;OTHER=14';
-const KINDS_ADDED = 'ANTENNA_WHIP=15;RADAR_ANTENNA=16;KINETIC_PROJECTILE=17;BEAM_EMITTER=18';
+const KINDS_ADDED = 'ANTENNA_WHIP=15;RADAR_ANTENNA=16;KINETIC_PROJECTILE=17;BEAM_EMITTER=18;RETURN_CAPSULE=19';
 const FACES = 'byte|UNSPECIFIED=0;RAM=1;WAKE=2;ZENITH=3;NADIR=4;ORBIT_NORMAL=5;ANTI_NORMAL=6';
 const OTHERS = [11, '0a909fa720f2a945'];
 
@@ -45,7 +46,7 @@ try {
   assert.equal(sha(tableSig({ fields: surface.slice(0, SURFACE_1301[0]) })).slice(0, 16), SURFACE_1301[1], 'OPPSurface: the 1.301.0 fields are untouched');
   assert.deepEqual(surface.slice(SURFACE_1301[0]).map(fieldSig), ADDED, 'OPPSurface: the two additions, last');
   for (const f of surface.slice(SURFACE_1301[0])) assert.ok(!/nan/i.test(String(f.def ?? '')), `${f.name}: no NaN default`);
-  assert.equal(enumSig(opp.enums.get('oppSurfaceKind')), `byte|${KINDS_1301};${KINDS_ADDED}`, 'oppSurfaceKind: four kinds appended');
+  assert.equal(enumSig(opp.enums.get('oppSurfaceKind')), `byte|${KINDS_1301};${KINDS_ADDED}`, 'oppSurfaceKind: five kinds appended');
   assert.equal(enumSig(opp.enums.get('oppMountFace')), FACES, 'oppMountFace: the six faces');
   const types = new Map();
   for (const [n, x] of opp.tables) types.set(`T${n}`, sha(tableSig(x)));
@@ -128,6 +129,7 @@ try {
       T(M.OPPSurfaceT, { ID: 'wing-left', KIND: M.oppSurfaceKind.SOLAR_ARRAY, COUNT: 1, PROVENANCE: user, MOUNT_FACE: M.oppMountFace.ORBIT_NORMAL, DIMENSIONS: size({ BODY_X: 1.6, SPAN_DEPLOYED: 6 }) }),
       T(M.OPPSurfaceT, { ID: 'rods', KIND: M.oppSurfaceKind.KINETIC_PROJECTILE, COUNT: 12, MATERIAL: 'tungsten', PROVENANCE: user, MOUNT_FACE: M.oppMountFace.NADIR, DIMENSIONS: size({ BODY_X: 6.1, DIAMETER: 0.3 }) }),
       T(M.OPPSurfaceT, { ID: 'emitter', KIND: M.oppSurfaceKind.BEAM_EMITTER, COUNT: 1, PROVENANCE: user, MOUNT_FACE: M.oppMountFace.NADIR, DIMENSIONS: size({ BODY_Z: 3.4, DIAMETER: 2.2 }) }),
+      T(M.OPPSurfaceT, { ID: 'capsule', KIND: M.oppSurfaceKind.RETURN_CAPSULE, COUNT: 1, PROVENANCE: user, MOUNT_FACE: M.oppMountFace.NADIR, DIMENSIONS: size({ BODY_Z: 1.6, DIAMETER: 2.4 }) }),
     ],
   });
   // A surface as 1.301.0 wrote it: no face, no size.
@@ -136,11 +138,12 @@ try {
   const full = populate(opp, M, 'OPP', visited);
   assert.ok(visited.has('OPPSurface') && visited.has('OPPDimensions'), 'the populated record carries a surface with its DIMENSIONS');
   const back = wire([['built', built], ['before', before], ['populated', full, true]]);
-  const [bus, wing, rods, emitter] = back.built.go.SURFACES;
+  const [bus, wing, rods, emitter, capsule] = back.built.go.SURFACES;
   assert.deepEqual([bus.KIND, bus.MOUNT_FACE, bus.DIMENSIONS.BODY_X.VALUE], [M.oppSurfaceKind.TRUSS, M.oppMountFace.UNSPECIFIED, 9], 'the bus: a truss, no face, 9 m long');
   assert.deepEqual([wing.MOUNT_FACE, wing.DIMENSIONS.SPAN_DEPLOYED.VALUE, wing.DIMENSIONS.BODY_X.VALUE], [M.oppMountFace.ORBIT_NORMAL, 6, 1.6], 'the wing: its face, span and chord');
   assert.deepEqual([rods.KIND, rods.COUNT, rods.MOUNT_FACE, rods.DIMENSIONS.BODY_X.VALUE, rods.DIMENSIONS.DIAMETER.VALUE, rods.MATERIAL], [M.oppSurfaceKind.KINETIC_PROJECTILE, 12, M.oppMountFace.NADIR, 6.1, 0.3, 'tungsten'], 'the rods: twelve on the nadir face, 6.1 m by 0.3 m');
   assert.deepEqual([emitter.KIND, emitter.DIMENSIONS.DIAMETER.VALUE], [M.oppSurfaceKind.BEAM_EMITTER, 2.2], 'the emitter');
+  assert.deepEqual([capsule.KIND, capsule.MOUNT_FACE, capsule.DIMENSIONS.BODY_Z.VALUE, capsule.DIMENSIONS.DIAMETER.VALUE], [M.oppSurfaceKind.RETURN_CAPSULE, M.oppMountFace.NADIR, 1.6, 2.4], 'the return capsule');
   const old = back.before.go.SURFACES[0];
   assert.deepEqual([old.MOUNT_FACE, old.DIMENSIONS, old.COUNT], [M.oppMountFace.UNSPECIFIED, null, 2], 'a 1.301.0 surface reads no face and no size');
   const raw = M.OPP.getRootAsOPP(new fb.ByteBuffer(new Uint8Array(encode(back.built.go)))).SURFACES(2);
@@ -156,13 +159,13 @@ try {
   // ---- c. fbjson.
   const defs = JSON.parse(fs.readFileSync(path.join(root, 'lib/fbjson/OPP/main.fb.schema.json'), 'utf8')).definitions;
   assert.deepEqual(Object.keys(defs.OPPSurface.properties).slice(SURFACE_1301[0]), ['MOUNT_FACE', 'DIMENSIONS'], 'fbjson: OPPSurface ends with the two fields');
-  assert.deepEqual(defs.oppSurfaceKind.enum.slice(-4), ['ANTENNA_WHIP', 'RADAR_ANTENNA', 'KINETIC_PROJECTILE', 'BEAM_EMITTER'], 'fbjson: the appended kinds');
+  assert.deepEqual(defs.oppSurfaceKind.enum.slice(-5), ['ANTENNA_WHIP', 'RADAR_ANTENNA', 'KINETIC_PROJECTILE', 'BEAM_EMITTER', 'RETURN_CAPSULE'], 'fbjson: the appended kinds');
   assert.deepEqual(defs.oppMountFace.enum, ['UNSPECIFIED', 'RAM', 'WAKE', 'ZENITH', 'NADIR', 'ORBIT_NORMAL', 'ANTI_NORMAL'], 'fbjson: the faces');
 
   const version = fs.readFileSync(path.join(schemaRoot, 'OPP/main.fbs'), 'utf8').match(/^\/\/ Version: (\S+)$/m)[1];
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version.split('+')[0];
   console.log(`PASS: SDS ${pkg} $OPP ${version} surface mounting: OPPSurface ${SURFACE_1301[0]} + 2 fields (MOUNT_FACE, DIMENSIONS), `
-    + `oppSurfaceKind + 4 kinds, oppMountFace 6 faces, ${OTHERS[0]} other types unchanged, no NaN defaults; `
+    + `oppSurfaceKind + 5 kinds, oppMountFace 6 faces, ${OTHERS[0]} other types unchanged, no NaN defaults; `
     + `byte-equal JS -> C++ -> Go -> JS: ${summary.join(', ')}; a 1.301.0 surface reads no face and no size; `
     + 'dropped MOUNT_FACE caught in C++, dropped DIMENSIONS caught in Go; fbjson names both fields, the kinds and the faces');
 } catch (error) {

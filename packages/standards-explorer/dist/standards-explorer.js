@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.304.0+1795991507134",
+  version: "1.304.0+1795994068324",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: 58396ab63fe33b2405c946f37774d457858d3b791a556e04cec3b67e62fb0cd8
@@ -7153,8 +7153,8 @@ file_identifier "$LCH";`,
       ]
     },
     OPP: {
-      IDL: `// Hash: 0eab50e41f8a4703303577eb332933a42e05ca5507e16531887b7bd12789c9e8
-// Version: 1.171.3
+      IDL: `// Hash: cebdeef97201ca8327614f4ac8161394308921b2ca8c93d1fb09b2f725eab83b
+// Version: 1.171.4
 // -----------------------------------END_HEADER
 /// How one physical value was determined. Append new values only; never
 /// reorder or reuse existing values.
@@ -7223,7 +7223,10 @@ enum oppSurfaceKind : byte {
   /// A body carried in order to be released, such as a kinetic rod.
   KINETIC_PROJECTILE,
   /// An aperture that sends out a beam of directed energy.
-  BEAM_EMITTER
+  BEAM_EMITTER,
+  /// A capsule carried in order to be released and brought back through the
+  /// atmosphere to a ground point, heat shield first.
+  RETURN_CAPSULE
 }
 
 /// The face of the object a surface is mounted on, named by where that face
@@ -23920,7 +23923,7 @@ file_identifier "$APR";`,
       ]
     },
     MPL: {
-      IDL: `// Hash: 1b73edb9f2e746a7d03620a89002ca685e0a0d9f4391e9277e818c60d701c36a
+      IDL: `// Hash: a07704ec755e02949b932f9f4644aad1ce1495c3ce9c041927510dedfd719e9c
 // Version: 1.248.2
 // -----------------------------------END_HEADER
 include "../OEM/main.fbs";
@@ -24010,7 +24013,7 @@ enum mplProblem : ubyte {
   DeltaVTransform,
   /// A body released from the plan's object (a return capsule) brought down
   /// at a ground point: the release time and the deorbit impulse, or the
-  /// flight of a release (REQUEST.RETURN; the answer's RETURN).
+  /// flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT).
   Return,
   /// A circular orbit whose ground track passes over a ground point at a
   /// stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).
@@ -24731,7 +24734,7 @@ table mplRequest {
   /// TOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an
   /// InvalidRequest.
   SPECIFIC_IMPULSE_S: double;
-  RETURN: mplReturnRequest;
+  RETURN_FLIGHT: mplReturnRequest;
   GROUND_PASS: mplGroundPassRequest;
 }
 
@@ -24985,7 +24988,7 @@ table MPL {
   RELATIVE: mplRelativeSolution;
   RENDEZVOUS: mplRendezvousSolution;
   GEOMETRY: mplGeometrySolution;
-  RETURN: mplReturnSolution;
+  RETURN_FLIGHT: mplReturnSolution;
   GROUND_PASS: mplGroundPassSolution;
 }
 
@@ -73770,7 +73773,8 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "ANTENNA_WHIP",
             "RADAR_ANTENNA",
             "KINETIC_PROJECTILE",
-            "BEAM_EMITTER"
+            "BEAM_EMITTER",
+            "RETURN_CAPSULE"
           ]
         },
         oppMountFace: {
@@ -97127,7 +97131,8 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
             "ANTENNA_WHIP",
             "RADAR_ANTENNA",
             "KINETIC_PROJECTILE",
-            "BEAM_EMITTER"
+            "BEAM_EMITTER",
+            "RETURN_CAPSULE"
           ]
         },
         oppMountFace: {
@@ -140828,7 +140833,7 @@ compressed). Nothing hashes the payload before the protocol hash.`
               type: "number",
               description: "Specific impulse of the engine that flies the plan's burns, s; 0 = not\nstated.\n\nWith INITIAL_MASS_KG and SPECIFIC_IMPULSE_S both stated, the planner\nfills each burn's DELTA_MASS_KG and the plan's TOTAL_DELTA_MASS_KG from\nthe ideal rocket equation: taking BURNS in plan order from INITIAL_MASS_KG,\na burn leaving mass m (kg) consumes\nm * (1 - exp(-dv / (SPECIFIC_IMPULSE_S * g0))) kg, where dv is the burn's\ndelta-v in m/s (MAGNITUDE_KM_S * 1000) and g0 = 9.80665 m/s^2 exactly,\nand the next burn starts from what is left; TOTAL_DELTA_MASS_KG is the\nsum. A burn of nonzero DURATION_S is taken the same way, with\nMAGNITUDE_KM_S as the delta-v its thrust delivers (exact for a constant\nspecific impulse). With either input not stated, DELTA_MASS_KG and\nTOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an\nInvalidRequest."
             },
-            RETURN: {
+            RETURN_FLIGHT: {
               $ref: "#/definitions/mplReturnRequest"
             },
             GROUND_PASS: {
@@ -141382,7 +141387,7 @@ compressed). Nothing hashes the payload before the protocol hash.`
             GEOMETRY: {
               $ref: "#/definitions/mplGeometrySolution"
             },
-            RETURN: {
+            RETURN_FLIGHT: {
               $ref: "#/definitions/mplReturnSolution"
             },
             GROUND_PASS: {
@@ -174316,7 +174321,8 @@ stated.`
             "ANTENNA_WHIP",
             "RADAR_ANTENNA",
             "KINETIC_PROJECTILE",
-            "BEAM_EMITTER"
+            "BEAM_EMITTER",
+            "RETURN_CAPSULE"
           ]
         },
         oppMountFace: {
@@ -226479,7 +226485,7 @@ provider's reviewed register). Never free text.`
               type: "number",
               description: "Specific impulse of the engine that flies the plan's burns, s; 0 = not\nstated.\n\nWith INITIAL_MASS_KG and SPECIFIC_IMPULSE_S both stated, the planner\nfills each burn's DELTA_MASS_KG and the plan's TOTAL_DELTA_MASS_KG from\nthe ideal rocket equation: taking BURNS in plan order from INITIAL_MASS_KG,\na burn leaving mass m (kg) consumes\nm * (1 - exp(-dv / (SPECIFIC_IMPULSE_S * g0))) kg, where dv is the burn's\ndelta-v in m/s (MAGNITUDE_KM_S * 1000) and g0 = 9.80665 m/s^2 exactly,\nand the next burn starts from what is left; TOTAL_DELTA_MASS_KG is the\nsum. A burn of nonzero DURATION_S is taken the same way, with\nMAGNITUDE_KM_S as the delta-v its thrust delivers (exact for a constant\nspecific impulse). With either input not stated, DELTA_MASS_KG and\nTOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an\nInvalidRequest."
             },
-            RETURN: {
+            RETURN_FLIGHT: {
               $ref: "#/definitions/mplReturnRequest"
             },
             GROUND_PASS: {
@@ -227033,7 +227039,7 @@ provider's reviewed register). Never free text.`
             GEOMETRY: {
               $ref: "#/definitions/mplGeometrySolution"
             },
-            RETURN: {
+            RETURN_FLIGHT: {
               $ref: "#/definitions/mplReturnSolution"
             },
             GROUND_PASS: {
@@ -294280,7 +294286,7 @@ compressed). Nothing hashes the payload before the protocol hash.`
               type: "number",
               description: "Specific impulse of the engine that flies the plan's burns, s; 0 = not\nstated.\n\nWith INITIAL_MASS_KG and SPECIFIC_IMPULSE_S both stated, the planner\nfills each burn's DELTA_MASS_KG and the plan's TOTAL_DELTA_MASS_KG from\nthe ideal rocket equation: taking BURNS in plan order from INITIAL_MASS_KG,\na burn leaving mass m (kg) consumes\nm * (1 - exp(-dv / (SPECIFIC_IMPULSE_S * g0))) kg, where dv is the burn's\ndelta-v in m/s (MAGNITUDE_KM_S * 1000) and g0 = 9.80665 m/s^2 exactly,\nand the next burn starts from what is left; TOTAL_DELTA_MASS_KG is the\nsum. A burn of nonzero DURATION_S is taken the same way, with\nMAGNITUDE_KM_S as the delta-v its thrust delivers (exact for a constant\nspecific impulse). With either input not stated, DELTA_MASS_KG and\nTOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an\nInvalidRequest."
             },
-            RETURN: {
+            RETURN_FLIGHT: {
               $ref: "#/definitions/mplReturnRequest"
             },
             GROUND_PASS: {
@@ -294834,7 +294840,7 @@ compressed). Nothing hashes the payload before the protocol hash.`
             GEOMETRY: {
               $ref: "#/definitions/mplGeometrySolution"
             },
-            RETURN: {
+            RETURN_FLIGHT: {
               $ref: "#/definitions/mplReturnSolution"
             },
             GROUND_PASS: {
@@ -304008,7 +304014,8 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "ANTENNA_WHIP",
             "RADAR_ANTENNA",
             "KINETIC_PROJECTILE",
-            "BEAM_EMITTER"
+            "BEAM_EMITTER",
+            "RETURN_CAPSULE"
           ]
         },
         oppMountFace: {
@@ -476092,7 +476099,8 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             "ANTENNA_WHIP",
             "RADAR_ANTENNA",
             "KINETIC_PROJECTILE",
-            "BEAM_EMITTER"
+            "BEAM_EMITTER",
+            "RETURN_CAPSULE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -476157,6 +476165,10 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             BEAM_EMITTER: {
               value: 18,
               description: "An aperture that sends out a beam of directed energy."
+            },
+            RETURN_CAPSULE: {
+              value: 19,
+              description: "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
             }
           }
         },
@@ -476690,6 +476702,10 @@ turned into a number.`,
                 BEAM_EMITTER: {
                   value: 18,
                   description: "An aperture that sends out a beam of directed energy."
+                },
+                RETURN_CAPSULE: {
+                  value: 19,
+                  description: "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -536652,7 +536668,8 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
             "ANTENNA_WHIP",
             "RADAR_ANTENNA",
             "KINETIC_PROJECTILE",
-            "BEAM_EMITTER"
+            "BEAM_EMITTER",
+            "RETURN_CAPSULE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -536717,6 +536734,10 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
             BEAM_EMITTER: {
               value: 18,
               description: "An aperture that sends out a beam of directed energy."
+            },
+            RETURN_CAPSULE: {
+              value: 19,
+              description: "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
             }
           }
         },
@@ -538238,6 +538259,10 @@ turned into a number.`,
                 BEAM_EMITTER: {
                   value: 18,
                   description: "An aperture that sends out a beam of directed energy."
+                },
+                RETURN_CAPSULE: {
+                  value: 19,
+                  description: "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -632776,7 +632801,7 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`,
             },
             Return: {
               value: 19,
-              description: "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN; the answer's RETURN)."
+              description: "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
             },
             GroundPass: {
               value: 20,
@@ -641215,7 +641240,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               description: "Specific impulse of the engine that flies the plan's burns, s; 0 = not\nstated.\n\nWith INITIAL_MASS_KG and SPECIFIC_IMPULSE_S both stated, the planner\nfills each burn's DELTA_MASS_KG and the plan's TOTAL_DELTA_MASS_KG from\nthe ideal rocket equation: taking BURNS in plan order from INITIAL_MASS_KG,\na burn leaving mass m (kg) consumes\nm * (1 - exp(-dv / (SPECIFIC_IMPULSE_S * g0))) kg, where dv is the burn's\ndelta-v in m/s (MAGNITUDE_KM_S * 1000) and g0 = 9.80665 m/s^2 exactly,\nand the next burn starts from what is left; TOTAL_DELTA_MASS_KG is the\nsum. A burn of nonzero DURATION_S is taken the same way, with\nMAGNITUDE_KM_S as the delta-v its thrust delivers (exact for a constant\nspecific impulse). With either input not stated, DELTA_MASS_KG and\nTOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an\nInvalidRequest.",
               "x-flatbuffer-type": "double"
             },
-            RETURN: {
+            RETURN_FLIGHT: {
               $ref: "#/definitions/mplReturnRequest",
               "x-flatbuffer-type": "mplReturnRequest"
             },
@@ -641923,7 +641948,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 },
                 Return: {
                   value: 19,
-                  description: "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN; the answer's RETURN)."
+                  description: "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
                 },
                 GroundPass: {
                   value: 20,
@@ -642067,7 +642092,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               $ref: "#/definitions/mplGeometrySolution",
               "x-flatbuffer-type": "mplGeometrySolution"
             },
-            RETURN: {
+            RETURN_FLIGHT: {
               $ref: "#/definitions/mplReturnSolution",
               "x-flatbuffer-type": "mplReturnSolution"
             },
@@ -722673,7 +722698,7 @@ stated.`,
             },
             Return: {
               value: 19,
-              description: "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN; the answer's RETURN)."
+              description: "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
             },
             GroundPass: {
               value: 20,
@@ -724325,7 +724350,8 @@ stated.`,
             "ANTENNA_WHIP",
             "RADAR_ANTENNA",
             "KINETIC_PROJECTILE",
-            "BEAM_EMITTER"
+            "BEAM_EMITTER",
+            "RETURN_CAPSULE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -724390,6 +724416,10 @@ stated.`,
             BEAM_EMITTER: {
               value: 18,
               description: "An aperture that sends out a beam of directed energy."
+            },
+            RETURN_CAPSULE: {
+              value: 19,
+              description: "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
             }
           }
         },
@@ -816433,7 +816463,7 @@ provider's reviewed register). Never free text.`,
               description: "Specific impulse of the engine that flies the plan's burns, s; 0 = not\nstated.\n\nWith INITIAL_MASS_KG and SPECIFIC_IMPULSE_S both stated, the planner\nfills each burn's DELTA_MASS_KG and the plan's TOTAL_DELTA_MASS_KG from\nthe ideal rocket equation: taking BURNS in plan order from INITIAL_MASS_KG,\na burn leaving mass m (kg) consumes\nm * (1 - exp(-dv / (SPECIFIC_IMPULSE_S * g0))) kg, where dv is the burn's\ndelta-v in m/s (MAGNITUDE_KM_S * 1000) and g0 = 9.80665 m/s^2 exactly,\nand the next burn starts from what is left; TOTAL_DELTA_MASS_KG is the\nsum. A burn of nonzero DURATION_S is taken the same way, with\nMAGNITUDE_KM_S as the delta-v its thrust delivers (exact for a constant\nspecific impulse). With either input not stated, DELTA_MASS_KG and\nTOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an\nInvalidRequest.",
               "x-flatbuffer-type": "double"
             },
-            RETURN: {
+            RETURN_FLIGHT: {
               $ref: "#/definitions/mplReturnRequest",
               "x-flatbuffer-type": "mplReturnRequest"
             },
@@ -817141,7 +817171,7 @@ provider's reviewed register). Never free text.`,
                 },
                 Return: {
                   value: 19,
-                  description: "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN; the answer's RETURN)."
+                  description: "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
                 },
                 GroundPass: {
                   value: 20,
@@ -817285,7 +817315,7 @@ provider's reviewed register). Never free text.`,
               $ref: "#/definitions/mplGeometrySolution",
               "x-flatbuffer-type": "mplGeometrySolution"
             },
-            RETURN: {
+            RETURN_FLIGHT: {
               $ref: "#/definitions/mplReturnSolution",
               "x-flatbuffer-type": "mplReturnSolution"
             },
@@ -822818,6 +822848,10 @@ turned into a number.`,
                 BEAM_EMITTER: {
                   value: 18,
                   description: "An aperture that sends out a beam of directed energy."
+                },
+                RETURN_CAPSULE: {
+                  value: 19,
+                  description: "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -951912,7 +951946,7 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             },
             Return: {
               value: 19,
-              description: "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN; the answer's RETURN)."
+              description: "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
             },
             GroundPass: {
               value: 20,
@@ -959983,7 +960017,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               description: "Specific impulse of the engine that flies the plan's burns, s; 0 = not\nstated.\n\nWith INITIAL_MASS_KG and SPECIFIC_IMPULSE_S both stated, the planner\nfills each burn's DELTA_MASS_KG and the plan's TOTAL_DELTA_MASS_KG from\nthe ideal rocket equation: taking BURNS in plan order from INITIAL_MASS_KG,\na burn leaving mass m (kg) consumes\nm * (1 - exp(-dv / (SPECIFIC_IMPULSE_S * g0))) kg, where dv is the burn's\ndelta-v in m/s (MAGNITUDE_KM_S * 1000) and g0 = 9.80665 m/s^2 exactly,\nand the next burn starts from what is left; TOTAL_DELTA_MASS_KG is the\nsum. A burn of nonzero DURATION_S is taken the same way, with\nMAGNITUDE_KM_S as the delta-v its thrust delivers (exact for a constant\nspecific impulse). With either input not stated, DELTA_MASS_KG and\nTOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an\nInvalidRequest.",
               "x-flatbuffer-type": "double"
             },
-            RETURN: {
+            RETURN_FLIGHT: {
               $ref: "#/definitions/mplReturnRequest",
               "x-flatbuffer-type": "mplReturnRequest"
             },
@@ -960691,7 +960725,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 },
                 Return: {
                   value: 19,
-                  description: "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN; the answer's RETURN)."
+                  description: "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
                 },
                 GroundPass: {
                   value: 20,
@@ -960835,7 +960869,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               $ref: "#/definitions/mplGeometrySolution",
               "x-flatbuffer-type": "mplGeometrySolution"
             },
-            RETURN: {
+            RETURN_FLIGHT: {
               $ref: "#/definitions/mplReturnSolution",
               "x-flatbuffer-type": "mplReturnSolution"
             },
@@ -977244,7 +977278,8 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             "ANTENNA_WHIP",
             "RADAR_ANTENNA",
             "KINETIC_PROJECTILE",
-            "BEAM_EMITTER"
+            "BEAM_EMITTER",
+            "RETURN_CAPSULE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -977309,6 +977344,10 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             BEAM_EMITTER: {
               value: 18,
               description: "An aperture that sends out a beam of directed energy."
+            },
+            RETURN_CAPSULE: {
+              value: 19,
+              description: "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
             }
           }
         },
@@ -978918,6 +978957,10 @@ turned into a number.`,
                 BEAM_EMITTER: {
                   value: 18,
                   description: "An aperture that sends out a beam of directed energy."
+                },
+                RETURN_CAPSULE: {
+                  value: 19,
+                  description: "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"

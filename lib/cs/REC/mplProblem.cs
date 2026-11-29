@@ -85,7 +85,7 @@ public enum mplProblem : byte
   DeltaVTransform = 18,
   /// A body released from the plan's object (a return capsule) brought down
   /// at a ground point: the release time and the deorbit impulse, or the
-  /// flight of a release (REQUEST.RETURN; the answer's RETURN).
+  /// flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT).
   Return = 19,
   /// A circular orbit whose ground track passes over a ground point at a
   /// stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).

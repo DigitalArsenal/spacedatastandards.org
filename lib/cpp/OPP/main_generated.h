@@ -182,11 +182,14 @@ enum oppSurfaceKind : int8_t {
   oppSurfaceKind_KINETIC_PROJECTILE = 17,
   /// An aperture that sends out a beam of directed energy.
   oppSurfaceKind_BEAM_EMITTER = 18,
+  /// A capsule carried in order to be released and brought back through the
+  /// atmosphere to a ground point, heat shield first.
+  oppSurfaceKind_RETURN_CAPSULE = 19,
   oppSurfaceKind_MIN = oppSurfaceKind_UNSPECIFIED,
-  oppSurfaceKind_MAX = oppSurfaceKind_BEAM_EMITTER
+  oppSurfaceKind_MAX = oppSurfaceKind_RETURN_CAPSULE
 };
 
-inline const oppSurfaceKind (&EnumValuesoppSurfaceKind())[19] {
+inline const oppSurfaceKind (&EnumValuesoppSurfaceKind())[20] {
   static const oppSurfaceKind values[] = {
     oppSurfaceKind_UNSPECIFIED,
     oppSurfaceKind_BUS_BODY,
@@ -206,13 +209,14 @@ inline const oppSurfaceKind (&EnumValuesoppSurfaceKind())[19] {
     oppSurfaceKind_ANTENNA_WHIP,
     oppSurfaceKind_RADAR_ANTENNA,
     oppSurfaceKind_KINETIC_PROJECTILE,
-    oppSurfaceKind_BEAM_EMITTER
+    oppSurfaceKind_BEAM_EMITTER,
+    oppSurfaceKind_RETURN_CAPSULE
   };
   return values;
 }
 
 inline const char * const *EnumNamesoppSurfaceKind() {
-  static const char * const names[20] = {
+  static const char * const names[21] = {
     "UNSPECIFIED",
     "BUS_BODY",
     "SOLAR_ARRAY",
@@ -232,13 +236,14 @@ inline const char * const *EnumNamesoppSurfaceKind() {
     "RADAR_ANTENNA",
     "KINETIC_PROJECTILE",
     "BEAM_EMITTER",
+    "RETURN_CAPSULE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameoppSurfaceKind(oppSurfaceKind e) {
-  if (::flatbuffers::IsOutRange(e, oppSurfaceKind_UNSPECIFIED, oppSurfaceKind_BEAM_EMITTER)) return "";
+  if (::flatbuffers::IsOutRange(e, oppSurfaceKind_UNSPECIFIED, oppSurfaceKind_RETURN_CAPSULE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesoppSurfaceKind()[index];
 }

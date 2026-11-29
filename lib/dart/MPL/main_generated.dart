@@ -4098,13 +4098,14 @@ class mplRequest {
   ///  InvalidRequest.
   double get SPECIFIC_IMPULSE_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, 0.0);
   double get specificImpulseS => SPECIFIC_IMPULSE_S;
-  mplReturnRequest? get RETURN => mplReturnRequest.reader.vTableGetNullable(_bc, _bcOffset, 22);
+  mplReturnRequest? get RETURN_FLIGHT => mplReturnRequest.reader.vTableGetNullable(_bc, _bcOffset, 22);
+  mplReturnRequest? get returnFlight => RETURN_FLIGHT;
   mplGroundPassRequest? get GROUND_PASS => mplGroundPassRequest.reader.vTableGetNullable(_bc, _bcOffset, 24);
   mplGroundPassRequest? get groundPass => GROUND_PASS;
 
   @override
   String toString() {
-    return 'mplRequest{muKm3S2: ${muKm3S2}, TRANSFER: ${TRANSFER}, LAMBERT: ${LAMBERT}, PHASING: ${PHASING}, RELATIVE: ${RELATIVE}, RENDEZVOUS: ${RENDEZVOUS}, GEOMETRY: ${GEOMETRY}, initialMassKg: ${initialMassKg}, specificImpulseS: ${specificImpulseS}, RETURN: ${RETURN}, groundPass: ${groundPass}}';
+    return 'mplRequest{muKm3S2: ${muKm3S2}, TRANSFER: ${TRANSFER}, LAMBERT: ${LAMBERT}, PHASING: ${PHASING}, RELATIVE: ${RELATIVE}, RENDEZVOUS: ${RENDEZVOUS}, GEOMETRY: ${GEOMETRY}, initialMassKg: ${initialMassKg}, specificImpulseS: ${specificImpulseS}, returnFlight: ${returnFlight}, groundPass: ${groundPass}}';
   }
 }
 
@@ -4161,7 +4162,7 @@ class mplRequestBuilder {
     fbBuilder.addFloat64(8, SPECIFIC_IMPULSE_S);
     return fbBuilder.offset;
   }
-  int addReturnOffset(int? offset) {
+  int addReturnFlightOffset(int? offset) {
     fbBuilder.addOffset(9, offset);
     return fbBuilder.offset;
   }
@@ -4185,7 +4186,7 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
   final mplGeometryRequestObjectBuilder? _GEOMETRY;
   final double? _INITIAL_MASS_KG;
   final double? _SPECIFIC_IMPULSE_S;
-  final mplReturnRequestObjectBuilder? _RETURN;
+  final mplReturnRequestObjectBuilder? _RETURN_FLIGHT;
   final mplGroundPassRequestObjectBuilder? _GROUND_PASS;
 
   mplRequestObjectBuilder({
@@ -4201,7 +4202,8 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
     double? initialMassKg,
     double? SPECIFIC_IMPULSE_S,
     double? specificImpulseS,
-    mplReturnRequestObjectBuilder? RETURN,
+    mplReturnRequestObjectBuilder? RETURN_FLIGHT,
+    mplReturnRequestObjectBuilder? returnFlight,
     mplGroundPassRequestObjectBuilder? GROUND_PASS,
     mplGroundPassRequestObjectBuilder? groundPass,
   })
@@ -4214,7 +4216,7 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
         _GEOMETRY = GEOMETRY,
         _INITIAL_MASS_KG = initialMassKg ?? INITIAL_MASS_KG,
         _SPECIFIC_IMPULSE_S = specificImpulseS ?? SPECIFIC_IMPULSE_S,
-        _RETURN = RETURN,
+        _RETURN_FLIGHT = returnFlight ?? RETURN_FLIGHT,
         _GROUND_PASS = groundPass ?? GROUND_PASS;
 
   /// Finish building, and store into the [fbBuilder].
@@ -4226,7 +4228,7 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
     final int? RELATIVEOffset = _RELATIVE?.getOrCreateOffset(fbBuilder);
     final int? RENDEZVOUSOffset = _RENDEZVOUS?.getOrCreateOffset(fbBuilder);
     final int? GEOMETRYOffset = _GEOMETRY?.getOrCreateOffset(fbBuilder);
-    final int? RETURNOffset = _RETURN?.getOrCreateOffset(fbBuilder);
+    final int? RETURN_FLIGHTOffset = _RETURN_FLIGHT?.getOrCreateOffset(fbBuilder);
     final int? GROUND_PASSOffset = _GROUND_PASS?.getOrCreateOffset(fbBuilder);
     fbBuilder.startTable(11);
     fbBuilder.addFloat64(0, _MU_KM3_S2);
@@ -4238,7 +4240,7 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(6, GEOMETRYOffset);
     fbBuilder.addFloat64(7, _INITIAL_MASS_KG);
     fbBuilder.addFloat64(8, _SPECIFIC_IMPULSE_S);
-    fbBuilder.addOffset(9, RETURNOffset);
+    fbBuilder.addOffset(9, RETURN_FLIGHTOffset);
     fbBuilder.addOffset(10, GROUND_PASSOffset);
     return fbBuilder.endTable();
   }
@@ -5804,13 +5806,14 @@ class MPL {
   mplRelativeSolution? get RELATIVE => mplRelativeSolution.reader.vTableGetNullable(_bc, _bcOffset, 46);
   mplRendezvousSolution? get RENDEZVOUS => mplRendezvousSolution.reader.vTableGetNullable(_bc, _bcOffset, 48);
   mplGeometrySolution? get GEOMETRY => mplGeometrySolution.reader.vTableGetNullable(_bc, _bcOffset, 50);
-  mplReturnSolution? get RETURN => mplReturnSolution.reader.vTableGetNullable(_bc, _bcOffset, 52);
+  mplReturnSolution? get RETURN_FLIGHT => mplReturnSolution.reader.vTableGetNullable(_bc, _bcOffset, 52);
+  mplReturnSolution? get returnFlight => RETURN_FLIGHT;
   mplGroundPassSolution? get GROUND_PASS => mplGroundPassSolution.reader.vTableGetNullable(_bc, _bcOffset, 54);
   mplGroundPassSolution? get groundPass => GROUND_PASS;
 
   @override
   String toString() {
-    return 'MPL{ID: ${ID}, createdAtMs: ${createdAtMs}, PLANNER: ${PLANNER}, PROBLEM: ${PROBLEM}, planEpochMs: ${planEpochMs}, objectId: ${objectId}, targetObjectId: ${targetObjectId}, referenceFrame: ${referenceFrame}, REQUEST: ${REQUEST}, STATUS: ${STATUS}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, BURNS: ${BURNS}, ARCS: ${ARCS}, totalDeltaVKmS: ${totalDeltaVKmS}, totalTimeS: ${totalTimeS}, totalDeltaMassKg: ${totalDeltaMassKg}, SOLVER: ${SOLVER}, OPTIONS: ${OPTIONS}, TRAJECTORY: ${TRAJECTORY}, PHASING: ${PHASING}, RELATIVE: ${RELATIVE}, RENDEZVOUS: ${RENDEZVOUS}, GEOMETRY: ${GEOMETRY}, RETURN: ${RETURN}, groundPass: ${groundPass}}';
+    return 'MPL{ID: ${ID}, createdAtMs: ${createdAtMs}, PLANNER: ${PLANNER}, PROBLEM: ${PROBLEM}, planEpochMs: ${planEpochMs}, objectId: ${objectId}, targetObjectId: ${targetObjectId}, referenceFrame: ${referenceFrame}, REQUEST: ${REQUEST}, STATUS: ${STATUS}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, BURNS: ${BURNS}, ARCS: ${ARCS}, totalDeltaVKmS: ${totalDeltaVKmS}, totalTimeS: ${totalTimeS}, totalDeltaMassKg: ${totalDeltaMassKg}, SOLVER: ${SOLVER}, OPTIONS: ${OPTIONS}, TRAJECTORY: ${TRAJECTORY}, PHASING: ${PHASING}, RELATIVE: ${RELATIVE}, RENDEZVOUS: ${RENDEZVOUS}, GEOMETRY: ${GEOMETRY}, returnFlight: ${returnFlight}, groundPass: ${groundPass}}';
   }
 }
 
@@ -5927,7 +5930,7 @@ class MPLBuilder {
     fbBuilder.addOffset(23, offset);
     return fbBuilder.offset;
   }
-  int addReturnOffset(int? offset) {
+  int addReturnFlightOffset(int? offset) {
     fbBuilder.addOffset(24, offset);
     return fbBuilder.offset;
   }
@@ -5966,7 +5969,7 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
   final mplRelativeSolutionObjectBuilder? _RELATIVE;
   final mplRendezvousSolutionObjectBuilder? _RENDEZVOUS;
   final mplGeometrySolutionObjectBuilder? _GEOMETRY;
-  final mplReturnSolutionObjectBuilder? _RETURN;
+  final mplReturnSolutionObjectBuilder? _RETURN_FLIGHT;
   final mplGroundPassSolutionObjectBuilder? _GROUND_PASS;
 
   MPLObjectBuilder({
@@ -6004,7 +6007,8 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
     mplRelativeSolutionObjectBuilder? RELATIVE,
     mplRendezvousSolutionObjectBuilder? RENDEZVOUS,
     mplGeometrySolutionObjectBuilder? GEOMETRY,
-    mplReturnSolutionObjectBuilder? RETURN,
+    mplReturnSolutionObjectBuilder? RETURN_FLIGHT,
+    mplReturnSolutionObjectBuilder? returnFlight,
     mplGroundPassSolutionObjectBuilder? GROUND_PASS,
     mplGroundPassSolutionObjectBuilder? groundPass,
   })
@@ -6032,7 +6036,7 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
         _RELATIVE = RELATIVE,
         _RENDEZVOUS = RENDEZVOUS,
         _GEOMETRY = GEOMETRY,
-        _RETURN = RETURN,
+        _RETURN_FLIGHT = returnFlight ?? RETURN_FLIGHT,
         _GROUND_PASS = groundPass ?? GROUND_PASS;
 
   /// Finish building, and store into the [fbBuilder].
@@ -6064,7 +6068,7 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
     final int? RELATIVEOffset = _RELATIVE?.getOrCreateOffset(fbBuilder);
     final int? RENDEZVOUSOffset = _RENDEZVOUS?.getOrCreateOffset(fbBuilder);
     final int? GEOMETRYOffset = _GEOMETRY?.getOrCreateOffset(fbBuilder);
-    final int? RETURNOffset = _RETURN?.getOrCreateOffset(fbBuilder);
+    final int? RETURN_FLIGHTOffset = _RETURN_FLIGHT?.getOrCreateOffset(fbBuilder);
     final int? GROUND_PASSOffset = _GROUND_PASS?.getOrCreateOffset(fbBuilder);
     fbBuilder.startTable(26);
     fbBuilder.addOffset(0, IDOffset);
@@ -6091,7 +6095,7 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(21, RELATIVEOffset);
     fbBuilder.addOffset(22, RENDEZVOUSOffset);
     fbBuilder.addOffset(23, GEOMETRYOffset);
-    fbBuilder.addOffset(24, RETURNOffset);
+    fbBuilder.addOffset(24, RETURN_FLIGHTOffset);
     fbBuilder.addOffset(25, GROUND_PASSOffset);
     return fbBuilder.endTable();
   }

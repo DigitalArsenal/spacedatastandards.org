@@ -28,6 +28,9 @@ class oppSurfaceKind
     const KINETIC_PROJECTILE = 17;
     /// An aperture that sends out a beam of directed energy.
     const BEAM_EMITTER = 18;
+    /// A capsule carried in order to be released and brought back through the
+    /// atmosphere to a ground point, heat shield first.
+    const RETURN_CAPSULE = 19;
 
     private static $names = array(
         oppSurfaceKind::UNSPECIFIED=>"UNSPECIFIED",
@@ -49,6 +52,7 @@ class oppSurfaceKind
         oppSurfaceKind::RADAR_ANTENNA=>"RADAR_ANTENNA",
         oppSurfaceKind::KINETIC_PROJECTILE=>"KINETIC_PROJECTILE",
         oppSurfaceKind::BEAM_EMITTER=>"BEAM_EMITTER",
+        oppSurfaceKind::RETURN_CAPSULE=>"RETURN_CAPSULE",
     );
 
     public static function Name($e)

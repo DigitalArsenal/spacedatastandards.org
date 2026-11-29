@@ -68,8 +68,8 @@ public final class mplRequest extends com.google.flatbuffers.Table {
    * InvalidRequest.
    */
   public double SPECIFIC_IMPULSE_S() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
-  public mplReturnRequest RETURN() { return RETURN(new mplReturnRequest()); }
-  public mplReturnRequest RETURN(mplReturnRequest obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public mplReturnRequest RETURN_FLIGHT() { return RETURN_FLIGHT(new mplReturnRequest()); }
+  public mplReturnRequest RETURN_FLIGHT(mplReturnRequest obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public mplGroundPassRequest GROUND_PASS() { return GROUND_PASS(new mplGroundPassRequest()); }
   public mplGroundPassRequest GROUND_PASS(mplGroundPassRequest obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
@@ -83,14 +83,14 @@ public final class mplRequest extends com.google.flatbuffers.Table {
       int GEOMETRYOffset,
       double INITIAL_MASS_KG,
       double SPECIFIC_IMPULSE_S,
-      int RETURNOffset,
+      int RETURN_FLIGHTOffset,
       int GROUND_PASSOffset) {
     builder.startTable(11);
     mplRequest.addSpecificImpulseS(builder, SPECIFIC_IMPULSE_S);
     mplRequest.addInitialMassKg(builder, INITIAL_MASS_KG);
     mplRequest.addMuKm3S2(builder, MU_KM3_S2);
     mplRequest.addGroundPass(builder, GROUND_PASSOffset);
-    mplRequest.addReturn(builder, RETURNOffset);
+    mplRequest.addReturnFlight(builder, RETURN_FLIGHTOffset);
     mplRequest.addGeometry(builder, GEOMETRYOffset);
     mplRequest.addRendezvous(builder, RENDEZVOUSOffset);
     mplRequest.addRelative(builder, RELATIVEOffset);
@@ -110,7 +110,7 @@ public final class mplRequest extends com.google.flatbuffers.Table {
   public static void addGeometry(FlatBufferBuilder builder, int GEOMETRYOffset) { builder.addOffset(6, GEOMETRYOffset, 0); }
   public static void addInitialMassKg(FlatBufferBuilder builder, double INITIAL_MASS_KG) { builder.addDouble(7, INITIAL_MASS_KG, 0.0); }
   public static void addSpecificImpulseS(FlatBufferBuilder builder, double SPECIFIC_IMPULSE_S) { builder.addDouble(8, SPECIFIC_IMPULSE_S, 0.0); }
-  public static void addReturn(FlatBufferBuilder builder, int RETURNOffset) { builder.addOffset(9, RETURNOffset, 0); }
+  public static void addReturnFlight(FlatBufferBuilder builder, int RETURN_FLIGHTOffset) { builder.addOffset(9, RETURN_FLIGHTOffset, 0); }
   public static void addGroundPass(FlatBufferBuilder builder, int GROUND_PASSOffset) { builder.addOffset(10, GROUND_PASSOffset, 0); }
   public static int endmplRequest(FlatBufferBuilder builder) {
     int o = builder.endTable();

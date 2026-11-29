@@ -243,7 +243,7 @@ func (rcv *mplRequest) MutateSpecificImpulseS(n float64) bool {
 	return rcv.MutateSPECIFIC_IMPULSE_S(n)
 }
 
-func (rcv *mplRequest) RETURN(obj *mplReturnRequest) *mplReturnRequest {
+func (rcv *mplRequest) RETURN_FLIGHT(obj *mplReturnRequest) *mplReturnRequest {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
 	if o != 0 {
 		x := rcv._tab.Indirect(o + rcv._tab.Pos)
@@ -256,8 +256,8 @@ func (rcv *mplRequest) RETURN(obj *mplReturnRequest) *mplReturnRequest {
 	return nil
 }
 
-func (rcv *mplRequest) Return(obj *mplReturnRequest) *mplReturnRequest {
-	return rcv.RETURN(obj)
+func (rcv *mplRequest) ReturnFlight(obj *mplReturnRequest) *mplReturnRequest {
+	return rcv.RETURN_FLIGHT(obj)
 }
 
 func (rcv *mplRequest) GROUND_PASS(obj *mplGroundPassRequest) *mplGroundPassRequest {
@@ -334,11 +334,11 @@ func mplRequestAddSPECIFIC_IMPULSE_S(builder *flatbuffers.Builder, SPECIFIC_IMPU
 func mplRequestAddSpecificImpulseS(builder *flatbuffers.Builder, SPECIFIC_IMPULSE_S float64) {
 	mplRequestAddSPECIFIC_IMPULSE_S(builder, SPECIFIC_IMPULSE_S)
 }
-func mplRequestAddRETURN(builder *flatbuffers.Builder, RETURN flatbuffers.UOffsetT) {
-	builder.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(RETURN), 0)
+func mplRequestAddRETURN_FLIGHT(builder *flatbuffers.Builder, RETURN_FLIGHT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(RETURN_FLIGHT), 0)
 }
-func mplRequestAddReturn(builder *flatbuffers.Builder, RETURN flatbuffers.UOffsetT) {
-	mplRequestAddRETURN(builder, RETURN)
+func mplRequestAddReturnFlight(builder *flatbuffers.Builder, RETURN_FLIGHT flatbuffers.UOffsetT) {
+	mplRequestAddRETURN_FLIGHT(builder, RETURN_FLIGHT)
 }
 func mplRequestAddGROUND_PASS(builder *flatbuffers.Builder, GROUND_PASS flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(10, flatbuffers.UOffsetT(GROUND_PASS), 0)

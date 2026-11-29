@@ -96356,7 +96356,8 @@
                         "ANTENNA_WHIP",
                         "RADAR_ANTENNA",
                         "KINETIC_PROJECTILE",
-                        "BEAM_EMITTER"
+                        "BEAM_EMITTER",
+                        "RETURN_CAPSULE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -96421,6 +96422,10 @@
                         "BEAM_EMITTER": {
                             "value": 18,
                             "description": "An aperture that sends out a beam of directed energy."
+                        },
+                        "RETURN_CAPSULE": {
+                            "value": 19,
+                            "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                         }
                     }
                 },
@@ -96952,6 +96957,10 @@
                                 "BEAM_EMITTER": {
                                     "value": 18,
                                     "description": "An aperture that sends out a beam of directed energy."
+                                },
+                                "RETURN_CAPSULE": {
+                                    "value": 19,
+                                    "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"
@@ -156885,7 +156894,8 @@
                         "ANTENNA_WHIP",
                         "RADAR_ANTENNA",
                         "KINETIC_PROJECTILE",
-                        "BEAM_EMITTER"
+                        "BEAM_EMITTER",
+                        "RETURN_CAPSULE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -156950,6 +156960,10 @@
                         "BEAM_EMITTER": {
                             "value": 18,
                             "description": "An aperture that sends out a beam of directed energy."
+                        },
+                        "RETURN_CAPSULE": {
+                            "value": 19,
+                            "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                         }
                     }
                 },
@@ -158469,6 +158483,10 @@
                                 "BEAM_EMITTER": {
                                     "value": 18,
                                     "description": "An aperture that sends out a beam of directed energy."
+                                },
+                                "RETURN_CAPSULE": {
+                                    "value": 19,
+                                    "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"
@@ -252912,7 +252930,7 @@
                         },
                         "Return": {
                             "value": 19,
-                            "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN; the answer's RETURN)."
+                            "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
                         },
                         "GroundPass": {
                             "value": 20,
@@ -261326,7 +261344,7 @@
                             "description": "Specific impulse of the engine that flies the plan's burns, s; 0 = not\nstated.\n\nWith INITIAL_MASS_KG and SPECIFIC_IMPULSE_S both stated, the planner\nfills each burn's DELTA_MASS_KG and the plan's TOTAL_DELTA_MASS_KG from\nthe ideal rocket equation: taking BURNS in plan order from INITIAL_MASS_KG,\na burn leaving mass m (kg) consumes\nm * (1 - exp(-dv / (SPECIFIC_IMPULSE_S * g0))) kg, where dv is the burn's\ndelta-v in m/s (MAGNITUDE_KM_S * 1000) and g0 = 9.80665 m/s^2 exactly,\nand the next burn starts from what is left; TOTAL_DELTA_MASS_KG is the\nsum. A burn of nonzero DURATION_S is taken the same way, with\nMAGNITUDE_KM_S as the delta-v its thrust delivers (exact for a constant\nspecific impulse). With either input not stated, DELTA_MASS_KG and\nTOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an\nInvalidRequest.",
                             "x-flatbuffer-type": "double"
                         },
-                        "RETURN": {
+                        "RETURN_FLIGHT": {
                             "$ref": "#/definitions/mplReturnRequest",
                             "x-flatbuffer-type": "mplReturnRequest"
                         },
@@ -262034,7 +262052,7 @@
                                 },
                                 "Return": {
                                     "value": 19,
-                                    "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN; the answer's RETURN)."
+                                    "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
                                 },
                                 "GroundPass": {
                                     "value": 20,
@@ -262178,7 +262196,7 @@
                             "$ref": "#/definitions/mplGeometrySolution",
                             "x-flatbuffer-type": "mplGeometrySolution"
                         },
-                        "RETURN": {
+                        "RETURN_FLIGHT": {
                             "$ref": "#/definitions/mplReturnSolution",
                             "x-flatbuffer-type": "mplReturnSolution"
                         },
@@ -342754,7 +342772,7 @@
                         },
                         "Return": {
                             "value": 19,
-                            "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN; the answer's RETURN)."
+                            "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
                         },
                         "GroundPass": {
                             "value": 20,
@@ -344406,7 +344424,8 @@
                         "ANTENNA_WHIP",
                         "RADAR_ANTENNA",
                         "KINETIC_PROJECTILE",
-                        "BEAM_EMITTER"
+                        "BEAM_EMITTER",
+                        "RETURN_CAPSULE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -344471,6 +344490,10 @@
                         "BEAM_EMITTER": {
                             "value": 18,
                             "description": "An aperture that sends out a beam of directed energy."
+                        },
+                        "RETURN_CAPSULE": {
+                            "value": 19,
+                            "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                         }
                     }
                 },
@@ -436446,7 +436469,7 @@
                             "description": "Specific impulse of the engine that flies the plan's burns, s; 0 = not\nstated.\n\nWith INITIAL_MASS_KG and SPECIFIC_IMPULSE_S both stated, the planner\nfills each burn's DELTA_MASS_KG and the plan's TOTAL_DELTA_MASS_KG from\nthe ideal rocket equation: taking BURNS in plan order from INITIAL_MASS_KG,\na burn leaving mass m (kg) consumes\nm * (1 - exp(-dv / (SPECIFIC_IMPULSE_S * g0))) kg, where dv is the burn's\ndelta-v in m/s (MAGNITUDE_KM_S * 1000) and g0 = 9.80665 m/s^2 exactly,\nand the next burn starts from what is left; TOTAL_DELTA_MASS_KG is the\nsum. A burn of nonzero DURATION_S is taken the same way, with\nMAGNITUDE_KM_S as the delta-v its thrust delivers (exact for a constant\nspecific impulse). With either input not stated, DELTA_MASS_KG and\nTOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an\nInvalidRequest.",
                             "x-flatbuffer-type": "double"
                         },
-                        "RETURN": {
+                        "RETURN_FLIGHT": {
                             "$ref": "#/definitions/mplReturnRequest",
                             "x-flatbuffer-type": "mplReturnRequest"
                         },
@@ -437154,7 +437177,7 @@
                                 },
                                 "Return": {
                                     "value": 19,
-                                    "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN; the answer's RETURN)."
+                                    "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
                                 },
                                 "GroundPass": {
                                     "value": 20,
@@ -437298,7 +437321,7 @@
                             "$ref": "#/definitions/mplGeometrySolution",
                             "x-flatbuffer-type": "mplGeometrySolution"
                         },
-                        "RETURN": {
+                        "RETURN_FLIGHT": {
                             "$ref": "#/definitions/mplReturnSolution",
                             "x-flatbuffer-type": "mplReturnSolution"
                         },
@@ -442816,6 +442839,10 @@
                                 "BEAM_EMITTER": {
                                     "value": 18,
                                     "description": "An aperture that sends out a beam of directed energy."
+                                },
+                                "RETURN_CAPSULE": {
+                                    "value": 19,
+                                    "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"
@@ -571855,7 +571882,7 @@
                         },
                         "Return": {
                             "value": 19,
-                            "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN; the answer's RETURN)."
+                            "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
                         },
                         "GroundPass": {
                             "value": 20,
@@ -579901,7 +579928,7 @@
                             "description": "Specific impulse of the engine that flies the plan's burns, s; 0 = not\nstated.\n\nWith INITIAL_MASS_KG and SPECIFIC_IMPULSE_S both stated, the planner\nfills each burn's DELTA_MASS_KG and the plan's TOTAL_DELTA_MASS_KG from\nthe ideal rocket equation: taking BURNS in plan order from INITIAL_MASS_KG,\na burn leaving mass m (kg) consumes\nm * (1 - exp(-dv / (SPECIFIC_IMPULSE_S * g0))) kg, where dv is the burn's\ndelta-v in m/s (MAGNITUDE_KM_S * 1000) and g0 = 9.80665 m/s^2 exactly,\nand the next burn starts from what is left; TOTAL_DELTA_MASS_KG is the\nsum. A burn of nonzero DURATION_S is taken the same way, with\nMAGNITUDE_KM_S as the delta-v its thrust delivers (exact for a constant\nspecific impulse). With either input not stated, DELTA_MASS_KG and\nTOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an\nInvalidRequest.",
                             "x-flatbuffer-type": "double"
                         },
-                        "RETURN": {
+                        "RETURN_FLIGHT": {
                             "$ref": "#/definitions/mplReturnRequest",
                             "x-flatbuffer-type": "mplReturnRequest"
                         },
@@ -580609,7 +580636,7 @@
                                 },
                                 "Return": {
                                     "value": 19,
-                                    "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN; the answer's RETURN)."
+                                    "description": "A body released from the plan's object (a return capsule) brought down at a ground point: the release time and the deorbit impulse, or the flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT)."
                                 },
                                 "GroundPass": {
                                     "value": 20,
@@ -580753,7 +580780,7 @@
                             "$ref": "#/definitions/mplGeometrySolution",
                             "x-flatbuffer-type": "mplGeometrySolution"
                         },
-                        "RETURN": {
+                        "RETURN_FLIGHT": {
                             "$ref": "#/definitions/mplReturnSolution",
                             "x-flatbuffer-type": "mplReturnSolution"
                         },
@@ -597162,7 +597189,8 @@
                         "ANTENNA_WHIP",
                         "RADAR_ANTENNA",
                         "KINETIC_PROJECTILE",
-                        "BEAM_EMITTER"
+                        "BEAM_EMITTER",
+                        "RETURN_CAPSULE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -597227,6 +597255,10 @@
                         "BEAM_EMITTER": {
                             "value": 18,
                             "description": "An aperture that sends out a beam of directed energy."
+                        },
+                        "RETURN_CAPSULE": {
+                            "value": 19,
+                            "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                         }
                     }
                 },
@@ -598834,6 +598866,10 @@
                                 "BEAM_EMITTER": {
                                     "value": 18,
                                     "description": "An aperture that sends out a beam of directed energy."
+                                },
+                                "RETURN_CAPSULE": {
+                                    "value": 19,
+                                    "description": "A capsule carried in order to be released and brought back through the atmosphere to a ground point, heat shield first."
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"

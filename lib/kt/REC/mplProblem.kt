@@ -125,7 +125,7 @@ class mplProblem private constructor() {
         /**
          * A body released from the plan's object (a return capsule) brought down
          * at a ground point: the release time and the deorbit impulse, or the
-         * flight of a release (REQUEST.RETURN; the answer's RETURN).
+         * flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT).
          */
         const val Return: UByte = 19u
         /**

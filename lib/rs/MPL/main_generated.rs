@@ -134,7 +134,7 @@ impl mplProblem {
     pub const DeltaVTransform: Self = Self(18);
     /// A body released from the plan's object (a return capsule) brought down
     /// at a ground point: the release time and the deorbit impulse, or the
-    /// flight of a release (REQUEST.RETURN; the answer's RETURN).
+    /// flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT).
     pub const Return: Self = Self(19);
     /// A circular orbit whose ground track passes over a ground point at a
     /// stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).
@@ -8753,7 +8753,7 @@ impl<'a> mplRequest<'a> {
     pub const VT_GEOMETRY: ::flatbuffers::VOffsetT = 16;
     pub const VT_INITIAL_MASS_KG: ::flatbuffers::VOffsetT = 18;
     pub const VT_SPECIFIC_IMPULSE_S: ::flatbuffers::VOffsetT = 20;
-    pub const VT_RETURN: ::flatbuffers::VOffsetT = 22;
+    pub const VT_RETURN_FLIGHT: ::flatbuffers::VOffsetT = 22;
     pub const VT_GROUND_PASS: ::flatbuffers::VOffsetT = 24;
 
     #[inline]
@@ -8771,7 +8771,7 @@ impl<'a> mplRequest<'a> {
         builder.add_INITIAL_MASS_KG(args.INITIAL_MASS_KG);
         builder.add_MU_KM3_S2(args.MU_KM3_S2);
         if let Some(x) = args.GROUND_PASS { builder.add_GROUND_PASS(x); }
-        if let Some(x) = args.RETURN { builder.add_RETURN(x); }
+        if let Some(x) = args.RETURN_FLIGHT { builder.add_RETURN_FLIGHT(x); }
         if let Some(x) = args.GEOMETRY { builder.add_GEOMETRY(x); }
         if let Some(x) = args.RENDEZVOUS { builder.add_RENDEZVOUS(x); }
         if let Some(x) = args.RELATIVE { builder.add_RELATIVE(x); }
@@ -8803,7 +8803,7 @@ impl<'a> mplRequest<'a> {
         });
         let INITIAL_MASS_KG = self.INITIAL_MASS_KG();
         let SPECIFIC_IMPULSE_S = self.SPECIFIC_IMPULSE_S();
-        let RETURN = self.RETURN().map(|x| {
+        let RETURN_FLIGHT = self.RETURN_FLIGHT().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
         let GROUND_PASS = self.GROUND_PASS().map(|x| {
@@ -8819,7 +8819,7 @@ impl<'a> mplRequest<'a> {
             GEOMETRY,
             INITIAL_MASS_KG,
             SPECIFIC_IMPULSE_S,
-            RETURN,
+            RETURN_FLIGHT,
             GROUND_PASS,
         }
     }
@@ -8916,11 +8916,11 @@ impl<'a> mplRequest<'a> {
     }
 
     #[inline]
-    pub fn RETURN(&self) -> Option<mplReturnRequest<'a>> {
+    pub fn RETURN_FLIGHT(&self) -> Option<mplReturnRequest<'a>> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplReturnRequest>>(mplRequest::VT_RETURN, None)}
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplReturnRequest>>(mplRequest::VT_RETURN_FLIGHT, None)}
     }
 
     #[inline]
@@ -8947,7 +8947,7 @@ impl ::flatbuffers::Verifiable for mplRequest<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<mplGeometryRequest>>("GEOMETRY", Self::VT_GEOMETRY, false)?
             .visit_field::<f64>("INITIAL_MASS_KG", Self::VT_INITIAL_MASS_KG, false)?
             .visit_field::<f64>("SPECIFIC_IMPULSE_S", Self::VT_SPECIFIC_IMPULSE_S, false)?
-            .visit_field::<::flatbuffers::ForwardsUOffset<mplReturnRequest>>("RETURN", Self::VT_RETURN, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplReturnRequest>>("RETURN_FLIGHT", Self::VT_RETURN_FLIGHT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<mplGroundPassRequest>>("GROUND_PASS", Self::VT_GROUND_PASS, false)?
             .finish();
         Ok(())
@@ -8964,7 +8964,7 @@ pub struct mplRequestArgs<'a> {
     pub GEOMETRY: Option<::flatbuffers::WIPOffset<mplGeometryRequest<'a>>>,
     pub INITIAL_MASS_KG: f64,
     pub SPECIFIC_IMPULSE_S: f64,
-    pub RETURN: Option<::flatbuffers::WIPOffset<mplReturnRequest<'a>>>,
+    pub RETURN_FLIGHT: Option<::flatbuffers::WIPOffset<mplReturnRequest<'a>>>,
     pub GROUND_PASS: Option<::flatbuffers::WIPOffset<mplGroundPassRequest<'a>>>,
 }
 
@@ -8981,7 +8981,7 @@ impl<'a> Default for mplRequestArgs<'a> {
             GEOMETRY: None,
             INITIAL_MASS_KG: 0.0,
             SPECIFIC_IMPULSE_S: 0.0,
-            RETURN: None,
+            RETURN_FLIGHT: None,
             GROUND_PASS: None,
         }
     }
@@ -9039,8 +9039,8 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplRequestBuilder<'a, 'b, A> 
     }
 
     #[inline]
-    pub fn add_RETURN(&mut self, RETURN: ::flatbuffers::WIPOffset<mplReturnRequest<'b >>) {
-        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplReturnRequest>>(mplRequest::VT_RETURN, RETURN);
+    pub fn add_RETURN_FLIGHT(&mut self, RETURN_FLIGHT: ::flatbuffers::WIPOffset<mplReturnRequest<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplReturnRequest>>(mplRequest::VT_RETURN_FLIGHT, RETURN_FLIGHT);
     }
 
     #[inline]
@@ -9076,7 +9076,7 @@ impl ::core::fmt::Debug for mplRequest<'_> {
         ds.field("GEOMETRY", &self.GEOMETRY());
         ds.field("INITIAL_MASS_KG", &self.INITIAL_MASS_KG());
         ds.field("SPECIFIC_IMPULSE_S", &self.SPECIFIC_IMPULSE_S());
-        ds.field("RETURN", &self.RETURN());
+        ds.field("RETURN_FLIGHT", &self.RETURN_FLIGHT());
         ds.field("GROUND_PASS", &self.GROUND_PASS());
         ds.finish()
     }
@@ -9094,7 +9094,7 @@ pub struct mplRequestT {
     pub GEOMETRY: Option<alloc::boxed::Box<mplGeometryRequestT>>,
     pub INITIAL_MASS_KG: f64,
     pub SPECIFIC_IMPULSE_S: f64,
-    pub RETURN: Option<alloc::boxed::Box<mplReturnRequestT>>,
+    pub RETURN_FLIGHT: Option<alloc::boxed::Box<mplReturnRequestT>>,
     pub GROUND_PASS: Option<alloc::boxed::Box<mplGroundPassRequestT>>,
 }
 
@@ -9110,7 +9110,7 @@ impl Default for mplRequestT {
             GEOMETRY: None,
             INITIAL_MASS_KG: 0.0,
             SPECIFIC_IMPULSE_S: 0.0,
-            RETURN: None,
+            RETURN_FLIGHT: None,
             GROUND_PASS: None,
         }
     }
@@ -9142,7 +9142,7 @@ impl mplRequestT {
         });
         let INITIAL_MASS_KG = self.INITIAL_MASS_KG;
         let SPECIFIC_IMPULSE_S = self.SPECIFIC_IMPULSE_S;
-        let RETURN = self.RETURN.as_ref().map(|x|{
+        let RETURN_FLIGHT = self.RETURN_FLIGHT.as_ref().map(|x|{
             x.pack(_fbb)
         });
         let GROUND_PASS = self.GROUND_PASS.as_ref().map(|x|{
@@ -9158,7 +9158,7 @@ impl mplRequestT {
             GEOMETRY,
             INITIAL_MASS_KG,
             SPECIFIC_IMPULSE_S,
-            RETURN,
+            RETURN_FLIGHT,
             GROUND_PASS,
         })
     }
@@ -12335,7 +12335,7 @@ impl<'a> MPL<'a> {
     pub const VT_RELATIVE: ::flatbuffers::VOffsetT = 46;
     pub const VT_RENDEZVOUS: ::flatbuffers::VOffsetT = 48;
     pub const VT_GEOMETRY: ::flatbuffers::VOffsetT = 50;
-    pub const VT_RETURN: ::flatbuffers::VOffsetT = 52;
+    pub const VT_RETURN_FLIGHT: ::flatbuffers::VOffsetT = 52;
     pub const VT_GROUND_PASS: ::flatbuffers::VOffsetT = 54;
 
     #[inline]
@@ -12355,7 +12355,7 @@ impl<'a> MPL<'a> {
         builder.add_PLAN_EPOCH_MS(args.PLAN_EPOCH_MS);
         builder.add_CREATED_AT_MS(args.CREATED_AT_MS);
         if let Some(x) = args.GROUND_PASS { builder.add_GROUND_PASS(x); }
-        if let Some(x) = args.RETURN { builder.add_RETURN(x); }
+        if let Some(x) = args.RETURN_FLIGHT { builder.add_RETURN_FLIGHT(x); }
         if let Some(x) = args.GEOMETRY { builder.add_GEOMETRY(x); }
         if let Some(x) = args.RENDEZVOUS { builder.add_RENDEZVOUS(x); }
         if let Some(x) = args.RELATIVE { builder.add_RELATIVE(x); }
@@ -12437,7 +12437,7 @@ impl<'a> MPL<'a> {
         let GEOMETRY = self.GEOMETRY().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
-        let RETURN = self.RETURN().map(|x| {
+        let RETURN_FLIGHT = self.RETURN_FLIGHT().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
         let GROUND_PASS = self.GROUND_PASS().map(|x| {
@@ -12468,7 +12468,7 @@ impl<'a> MPL<'a> {
             RELATIVE,
             RENDEZVOUS,
             GEOMETRY,
-            RETURN,
+            RETURN_FLIGHT,
             GROUND_PASS,
         }
     }
@@ -12685,11 +12685,11 @@ impl<'a> MPL<'a> {
     }
 
     #[inline]
-    pub fn RETURN(&self) -> Option<mplReturnSolution<'a>> {
+    pub fn RETURN_FLIGHT(&self) -> Option<mplReturnSolution<'a>> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplReturnSolution>>(MPL::VT_RETURN, None)}
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplReturnSolution>>(MPL::VT_RETURN_FLIGHT, None)}
     }
 
     #[inline]
@@ -12731,7 +12731,7 @@ impl ::flatbuffers::Verifiable for MPL<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<mplRelativeSolution>>("RELATIVE", Self::VT_RELATIVE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<mplRendezvousSolution>>("RENDEZVOUS", Self::VT_RENDEZVOUS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<mplGeometrySolution>>("GEOMETRY", Self::VT_GEOMETRY, false)?
-            .visit_field::<::flatbuffers::ForwardsUOffset<mplReturnSolution>>("RETURN", Self::VT_RETURN, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplReturnSolution>>("RETURN_FLIGHT", Self::VT_RETURN_FLIGHT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<mplGroundPassSolution>>("GROUND_PASS", Self::VT_GROUND_PASS, false)?
             .finish();
         Ok(())
@@ -12763,7 +12763,7 @@ pub struct MPLArgs<'a> {
     pub RELATIVE: Option<::flatbuffers::WIPOffset<mplRelativeSolution<'a>>>,
     pub RENDEZVOUS: Option<::flatbuffers::WIPOffset<mplRendezvousSolution<'a>>>,
     pub GEOMETRY: Option<::flatbuffers::WIPOffset<mplGeometrySolution<'a>>>,
-    pub RETURN: Option<::flatbuffers::WIPOffset<mplReturnSolution<'a>>>,
+    pub RETURN_FLIGHT: Option<::flatbuffers::WIPOffset<mplReturnSolution<'a>>>,
     pub GROUND_PASS: Option<::flatbuffers::WIPOffset<mplGroundPassSolution<'a>>>,
 }
 
@@ -12795,7 +12795,7 @@ impl<'a> Default for MPLArgs<'a> {
             RELATIVE: None,
             RENDEZVOUS: None,
             GEOMETRY: None,
-            RETURN: None,
+            RETURN_FLIGHT: None,
             GROUND_PASS: None,
         }
     }
@@ -12928,8 +12928,8 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MPLBuilder<'a, 'b, A> {
     }
 
     #[inline]
-    pub fn add_RETURN(&mut self, RETURN: ::flatbuffers::WIPOffset<mplReturnSolution<'b >>) {
-        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplReturnSolution>>(MPL::VT_RETURN, RETURN);
+    pub fn add_RETURN_FLIGHT(&mut self, RETURN_FLIGHT: ::flatbuffers::WIPOffset<mplReturnSolution<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplReturnSolution>>(MPL::VT_RETURN_FLIGHT, RETURN_FLIGHT);
     }
 
     #[inline]
@@ -12980,7 +12980,7 @@ impl ::core::fmt::Debug for MPL<'_> {
         ds.field("RELATIVE", &self.RELATIVE());
         ds.field("RENDEZVOUS", &self.RENDEZVOUS());
         ds.field("GEOMETRY", &self.GEOMETRY());
-        ds.field("RETURN", &self.RETURN());
+        ds.field("RETURN_FLIGHT", &self.RETURN_FLIGHT());
         ds.field("GROUND_PASS", &self.GROUND_PASS());
         ds.finish()
     }
@@ -13013,7 +13013,7 @@ pub struct MPLT {
     pub RELATIVE: Option<alloc::boxed::Box<mplRelativeSolutionT>>,
     pub RENDEZVOUS: Option<alloc::boxed::Box<mplRendezvousSolutionT>>,
     pub GEOMETRY: Option<alloc::boxed::Box<mplGeometrySolutionT>>,
-    pub RETURN: Option<alloc::boxed::Box<mplReturnSolutionT>>,
+    pub RETURN_FLIGHT: Option<alloc::boxed::Box<mplReturnSolutionT>>,
     pub GROUND_PASS: Option<alloc::boxed::Box<mplGroundPassSolutionT>>,
 }
 
@@ -13044,7 +13044,7 @@ impl Default for MPLT {
             RELATIVE: None,
             RENDEZVOUS: None,
             GEOMETRY: None,
-            RETURN: None,
+            RETURN_FLIGHT: None,
             GROUND_PASS: None,
         }
     }
@@ -13113,7 +13113,7 @@ impl MPLT {
         let GEOMETRY = self.GEOMETRY.as_ref().map(|x|{
             x.pack(_fbb)
         });
-        let RETURN = self.RETURN.as_ref().map(|x|{
+        let RETURN_FLIGHT = self.RETURN_FLIGHT.as_ref().map(|x|{
             x.pack(_fbb)
         });
         let GROUND_PASS = self.GROUND_PASS.as_ref().map(|x|{
@@ -13144,7 +13144,7 @@ impl MPLT {
             RELATIVE,
             RENDEZVOUS,
             GEOMETRY,
-            RETURN,
+            RETURN_FLIGHT,
             GROUND_PASS,
         })
     }

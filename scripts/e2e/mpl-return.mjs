@@ -2,10 +2,10 @@
 // One E2E for the return of a released body in $MPL (PROBLEM Return and GroundPass): a body released from the plan's
 // object (a return capsule) brought down at a ground point, and the circular orbit whose ground track passes over it.
 //   a. the IDL against the last release (origin/main): mplProblem appends Return and GroundPass, mplAxes appends
-//      EarthFixed, mplRequest appends RETURN and GROUND_PASS, MPL appends RETURN and GROUND_PASS, the four new tables
+//      EarthFixed, mplRequest appends RETURN_FLIGHT and GROUND_PASS, MPL appends RETURN_FLIGHT and GROUND_PASS, the four new tables
 //      have their fields in order, and every other type of the $MPL family is unchanged; no NaN defaults;
 //   b. JS -> C++ -> Go -> JS: a Return plan request (an Earth-fixed host track and the body), its answer (the release
-//      burn in RIC, the passes weighed, RETURN with the release and hand-over states, an Earth-fixed TRAJECTORY), a
+//      burn in RIC, the passes weighed, RETURN_FLIGHT with the release and hand-over states, an Earth-fixed TRAJECTORY), a
 //      GroundPass request and answer, and a populated $MPL, byte-equal after every leg; copies that drop LIFT_TO_DRAG
 //      are caught in C++ and Go;
 //   c. fbjson: mplReturnRequest names LIFT_TO_DRAG and the four new tables are defined.
@@ -42,8 +42,8 @@ const NEW_TABLES = {
   mplGroundPassSolution: ['ELEMENTS:mplElements=', 'MEAN_MOTION_REV_PER_DAY:double='],
 };
 const APPENDS = {
-  TmplRequest: ['RETURN:mplReturnRequest=', 'GROUND_PASS:mplGroundPassRequest='],
-  TMPL: ['RETURN:mplReturnSolution=', 'GROUND_PASS:mplGroundPassSolution='],
+  TmplRequest: ['RETURN_FLIGHT:mplReturnRequest=', 'GROUND_PASS:mplGroundPassRequest='],
+  TMPL: ['RETURN_FLIGHT:mplReturnSolution=', 'GROUND_PASS:mplGroundPassSolution='],
   EmplProblem: ['Return', 'GroundPass'],
   EmplAxes: ['EarthFixed'],
 };
@@ -142,15 +142,15 @@ try {
   const body = { TARGET_LATITUDE_DEG: 35, TARGET_LONGITUDE_DEG: -105, MASS_KG: 1600, REFERENCE_AREA_M2: 4.52, LIFT_TO_DRAG: 0.2, NOSE_RADIUS_M: 1.2 };
   const question = (problem, request) => T(M.MPLT, { ID: 'return-1369', PROBLEM: problem, PLAN_EPOCH_MS: 1796126400000n, OBJECT_ID: '2026-999A',
     REQUEST: T(M.mplRequestT, request) });
-  const plan = question(M.mplProblem.Return, { RETURN: T(M.mplReturnRequestT, { HOST: track([0, 60, 120]), ...body }) });
-  const answer = question(M.mplProblem.Return, { RETURN: T(M.mplReturnRequestT, { COAST: track([5000, 5010]), ...body, HAS_CORRECTION: true,
+  const plan = question(M.mplProblem.Return, { RETURN_FLIGHT: T(M.mplReturnRequestT, { HOST: track([0, 60, 120]), ...body }) });
+  const answer = question(M.mplProblem.Return, { RETURN_FLIGHT: T(M.mplReturnRequestT, { COAST: track([5000, 5010]), ...body, HAS_CORRECTION: true,
     AIM_LATITUDE_DEG: 34.9, AIM_LONGITUDE_DEG: -105.1, END_LATITUDE_DEG: 35.02, END_LONGITUDE_DEG: -104.97 }) });
   Object.assign(answer, {
     STATUS: M.mplStatus.Solved,
     BURNS: [T(M.mplBurnT, { NAME: 'release', PURPOSE: 7, OFFSET_S: 5000, AXES: M.mplAxes.RIC, DELTA_V: [0, -0.15, -0.049], MAGNITUDE_KM_S: 0.1578 })],
     OPTIONS: [T(M.mplOptionT, { NAME: '5000', SELECTED: true, BURN_DELTA_V_KM_S: [0.1578], TOTAL_DELTA_V_KM_S: 0.1578, WITHIN_BUDGET: true })],
     TRAJECTORY: track([6800, 6802, 6804]),
-    RETURN: T(M.mplReturnSolutionT, { AIM_LATITUDE_DEG: 34.9, AIM_LONGITUDE_DEG: -105.1, RELEASE_STATE: [6878.1, 0, 0, 0, 7.45, 0],
+    RETURN_FLIGHT: T(M.mplReturnSolutionT, { AIM_LATITUDE_DEG: 34.9, AIM_LONGITUDE_DEG: -105.1, RELEASE_STATE: [6878.1, 0, 0, 0, 7.45, 0],
       HANDOVER_OFFSET_S: 1797.1, HANDOVER_STATE: [6500.2, 1, 2, 0.3, 7.6, 0.1], END_OFFSET_S: 2290.8, END_LATITUDE_DEG: 35.00001,
       END_LONGITUDE_DEG: -104.99998, MISS_KM: 0.0027, CROSS_TRACK_REACH_KM: 151.6, GUIDANCE: 'predictor-corrector', BANK_REVERSALS: 5 }),
   });
@@ -161,19 +161,19 @@ try {
   const populated = populate(mpl, M, 'MPL', visited);
   assert.deepEqual([...visited].sort(), closure(mpl, 'MPL').sort(), '$MPL: every reachable table populated');
   const back = wire([['plan', plan], ['answer', answer], ['pass', pass], ['populated', populated, true]]);
-  const r = back.answer.go.REQUEST.RETURN, s = back.answer.go.RETURN;
+  const r = back.answer.go.REQUEST.RETURN_FLIGHT, s = back.answer.go.RETURN_FLIGHT;
   assert.deepEqual([r.LIFT_TO_DRAG, r.MASS_KG, r.HAS_CORRECTION, r.COAST.AXES], [0.2, 1600, true, M.mplAxes.EarthFixed], 'the request after the Go leg');
   assert.deepEqual([s.MISS_KM, s.GUIDANCE, s.BANK_REVERSALS, back.answer.go.BURNS[0].DELTA_V[2]], [0.0027, 'predictor-corrector', 5, -0.049], 'the answer after the Go leg');
   assert.equal(back.pass.cpp.GROUND_PASS.ELEMENTS.RAAN_DEG, 142.38, 'the ground pass after the C++ leg');
-  const unstated = M.MPL.getRootAsMPL(new fb.ByteBuffer(new Uint8Array(encode(question(M.mplProblem.Return, { RETURN: new M.mplReturnRequestT() }))))).REQUEST().RETURN();
+  const unstated = M.MPL.getRootAsMPL(new fb.ByteBuffer(new Uint8Array(encode(question(M.mplProblem.Return, { RETURN_FLIGHT: new M.mplReturnRequestT() }))))).REQUEST().RETURN_FLIGHT();
   assert.deepEqual([unstated.DRAG_COEFFICIENT(), unstated.HANDOVER_ALTITUDE_KM(), unstated.END_ALTITUDE_KM(), unstated.DEORBIT_IN_TRACK_KM_S(),
     unstated.MAX_DELTA_V_KM_S(), unstated.LIFT_TO_DRAG(), unstated.HAS_CORRECTION()], [1.3, 121.92, 5.486, -0.15, 0.3, 0, false], 'the defaults');
   // Controls: a copy that drops LIFT_TO_DRAG reads 0 (ballistic) and the comparison catches it.
   const cppControl = wire([['answer', answer]], { cppDrop: 'x.add_LIFT_TO_DRAG(s->LIFT_TO_DRAG());' });
-  assert.equal(cppControl.answer.cpp.REQUEST.RETURN.LIFT_TO_DRAG, 0, 'a C++ copy without the slot reads 0');
+  assert.equal(cppControl.answer.cpp.REQUEST.RETURN_FLIGHT.LIFT_TO_DRAG, 0, 'a C++ copy without the slot reads 0');
   assert.throws(() => assert.deepStrictEqual(cppControl.answer.cpp, back.answer.go), 'a C++ copy that drops LIFT_TO_DRAG must differ');
   const goControl = wire([['answer', answer]], { goDrop: 'mplReturnRequestAddLIFT_TO_DRAG(b, s.LIFT_TO_DRAG())' });
-  assert.equal(goControl.answer.go.REQUEST.RETURN.LIFT_TO_DRAG, 0, 'a Go copy without the slot reads 0');
+  assert.equal(goControl.answer.go.REQUEST.RETURN_FLIGHT.LIFT_TO_DRAG, 0, 'a Go copy without the slot reads 0');
   assert.throws(() => assert.deepStrictEqual(goControl.answer.go, back.answer.go), 'a Go copy that drops LIFT_TO_DRAG must differ');
 
   // ---- c. fbjson.

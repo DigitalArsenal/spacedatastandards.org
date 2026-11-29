@@ -96,7 +96,7 @@ enum mplProblem:
     mplProblem_DeltaVTransform = 18
     /// A body released from the plan's object (a return capsule) brought down
     /// at a ground point: the release time and the deorbit impulse, or the
-    /// flight of a release (REQUEST.RETURN; the answer's RETURN).
+    /// flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT).
     mplProblem_Return = 19
     /// A circular orbit whose ground track passes over a ground point at a
     /// stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).
@@ -1953,7 +1953,7 @@ class mplRequest : flatbuffers.handle
     /// InvalidRequest.
     def SPECIFIC_IMPULSE_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 20, 0.0)
-    def RETURN() -> mplReturnRequest?:
+    def RETURN_FLIGHT() -> mplReturnRequest?:
         let o = flatbuffers.field_table(buf_, pos_, 22)
         return if o: mplReturnRequest { buf_, o } else: nil
     def GROUND_PASS() -> mplGroundPassRequest?:
@@ -1994,8 +1994,8 @@ struct mplRequestBuilder:
     def add_SPECIFIC_IMPULSE_S(SPECIFIC_IMPULSE_S:float):
         b_.PrependFloat64Slot(8, SPECIFIC_IMPULSE_S, 0.0)
         return this
-    def add_RETURN(RETURN:flatbuffers.offset):
-        b_.PrependUOffsetTRelativeSlot(9, RETURN)
+    def add_RETURN_FLIGHT(RETURN_FLIGHT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, RETURN_FLIGHT)
         return this
     def add_GROUND_PASS(GROUND_PASS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(10, GROUND_PASS)
@@ -2896,7 +2896,7 @@ class MPL : flatbuffers.handle
     def GEOMETRY() -> mplGeometrySolution?:
         let o = flatbuffers.field_table(buf_, pos_, 50)
         return if o: mplGeometrySolution { buf_, o } else: nil
-    def RETURN() -> mplReturnSolution?:
+    def RETURN_FLIGHT() -> mplReturnSolution?:
         let o = flatbuffers.field_table(buf_, pos_, 52)
         return if o: mplReturnSolution { buf_, o } else: nil
     def GROUND_PASS() -> mplGroundPassSolution?:
@@ -2982,8 +2982,8 @@ struct MPLBuilder:
     def add_GEOMETRY(GEOMETRY:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(23, GEOMETRY)
         return this
-    def add_RETURN(RETURN:flatbuffers.offset):
-        b_.PrependUOffsetTRelativeSlot(24, RETURN)
+    def add_RETURN_FLIGHT(RETURN_FLIGHT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, RETURN_FLIGHT)
         return this
     def add_GROUND_PASS(GROUND_PASS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(25, GROUND_PASS)

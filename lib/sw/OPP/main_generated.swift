@@ -93,8 +93,11 @@ public enum oppSurfaceKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
   case kineticProjectile = 17
   ///  An aperture that sends out a beam of directed energy.
   case beamEmitter = 18
+  ///  A capsule carried in order to be released and brought back through the
+  ///  atmosphere to a ground point, heat shield first.
+  case returnCapsule = 19
 
-  public static var max: oppSurfaceKind { return .beamEmitter }
+  public static var max: oppSurfaceKind { return .returnCapsule }
   public static var min: oppSurfaceKind { return .unspecified }
 }
 

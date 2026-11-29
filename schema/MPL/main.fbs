@@ -1,4 +1,4 @@
-// Hash: 1b73edb9f2e746a7d03620a89002ca685e0a0d9f4391e9277e818c60d701c36a
+// Hash: a07704ec755e02949b932f9f4644aad1ce1495c3ce9c041927510dedfd719e9c
 // Version: 1.248.2
 // -----------------------------------END_HEADER
 include "../OEM/main.fbs";
@@ -88,7 +88,7 @@ enum mplProblem : ubyte {
   DeltaVTransform,
   /// A body released from the plan's object (a return capsule) brought down
   /// at a ground point: the release time and the deorbit impulse, or the
-  /// flight of a release (REQUEST.RETURN; the answer's RETURN).
+  /// flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT).
   Return,
   /// A circular orbit whose ground track passes over a ground point at a
   /// stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).
@@ -809,7 +809,7 @@ table mplRequest {
   /// TOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an
   /// InvalidRequest.
   SPECIFIC_IMPULSE_S: double;
-  RETURN: mplReturnRequest;
+  RETURN_FLIGHT: mplReturnRequest;
   GROUND_PASS: mplGroundPassRequest;
 }
 
@@ -1063,7 +1063,7 @@ table MPL {
   RELATIVE: mplRelativeSolution;
   RENDEZVOUS: mplRendezvousSolution;
   GEOMETRY: mplGeometrySolution;
-  RETURN: mplReturnSolution;
+  RETURN_FLIGHT: mplReturnSolution;
   GROUND_PASS: mplGroundPassSolution;
 }
 

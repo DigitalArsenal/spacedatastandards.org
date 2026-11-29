@@ -2175,7 +2175,7 @@
     },
     "oppSurfaceKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "BUS_BODY", "SOLAR_ARRAY", "ANTENNA_DISH", "ANTENNA_PANEL", "RADIATOR", "THERMAL_BLANKET", "OPTICAL_APERTURE", "BOOM", "TRUSS", "TANK", "NOZZLE", "SHIELD", "DOCKING_INTERFACE", "OTHER", "ANTENNA_WHIP", "RADAR_ANTENNA", "KINETIC_PROJECTILE", "BEAM_EMITTER"]
+      "enum": ["UNSPECIFIED", "BUS_BODY", "SOLAR_ARRAY", "ANTENNA_DISH", "ANTENNA_PANEL", "RADIATOR", "THERMAL_BLANKET", "OPTICAL_APERTURE", "BOOM", "TRUSS", "TANK", "NOZZLE", "SHIELD", "DOCKING_INTERFACE", "OTHER", "ANTENNA_WHIP", "RADAR_ANTENNA", "KINETIC_PROJECTILE", "BEAM_EMITTER", "RETURN_CAPSULE"]
     },
     "oppMountFace" : {
       "type" : "string",
@@ -44640,7 +44640,7 @@
                 "type" : "number",
                 "description" : "Specific impulse of the engine that flies the plan's burns, s; 0 = not\nstated.\n\nWith INITIAL_MASS_KG and SPECIFIC_IMPULSE_S both stated, the planner\nfills each burn's DELTA_MASS_KG and the plan's TOTAL_DELTA_MASS_KG from\nthe ideal rocket equation: taking BURNS in plan order from INITIAL_MASS_KG,\na burn leaving mass m (kg) consumes\nm * (1 - exp(-dv / (SPECIFIC_IMPULSE_S * g0))) kg, where dv is the burn's\ndelta-v in m/s (MAGNITUDE_KM_S * 1000) and g0 = 9.80665 m/s^2 exactly,\nand the next burn starts from what is left; TOTAL_DELTA_MASS_KG is the\nsum. A burn of nonzero DURATION_S is taken the same way, with\nMAGNITUDE_KM_S as the delta-v its thrust delivers (exact for a constant\nspecific impulse). With either input not stated, DELTA_MASS_KG and\nTOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an\nInvalidRequest."
               },
-        "RETURN" : {
+        "RETURN_FLIGHT" : {
                 "$ref" : "#/definitions/mplReturnRequest"
               },
         "GROUND_PASS" : {
@@ -45108,7 +45108,7 @@
         "GEOMETRY" : {
                 "$ref" : "#/definitions/mplGeometrySolution"
               },
-        "RETURN" : {
+        "RETURN_FLIGHT" : {
                 "$ref" : "#/definitions/mplReturnSolution"
               },
         "GROUND_PASS" : {

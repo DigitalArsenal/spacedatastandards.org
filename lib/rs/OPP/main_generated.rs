@@ -264,11 +264,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for oppRcsAspect {}
 pub const ENUM_MIN_OPP_SURFACE_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_OPP_SURFACE_KIND: i8 = 18;
+pub const ENUM_MAX_OPP_SURFACE_KIND: i8 = 19;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_OPP_SURFACE_KIND: [oppSurfaceKind; 19] = [
+pub const ENUM_VALUES_OPP_SURFACE_KIND: [oppSurfaceKind; 20] = [
     oppSurfaceKind::UNSPECIFIED,
     oppSurfaceKind::BUS_BODY,
     oppSurfaceKind::SOLAR_ARRAY,
@@ -288,6 +288,7 @@ pub const ENUM_VALUES_OPP_SURFACE_KIND: [oppSurfaceKind; 19] = [
     oppSurfaceKind::RADAR_ANTENNA,
     oppSurfaceKind::KINETIC_PROJECTILE,
     oppSurfaceKind::BEAM_EMITTER,
+    oppSurfaceKind::RETURN_CAPSULE,
 ];
 
 /// Functional role of one exterior surface. Append new values only; never
@@ -321,9 +322,12 @@ impl oppSurfaceKind {
     pub const KINETIC_PROJECTILE: Self = Self(17);
     /// An aperture that sends out a beam of directed energy.
     pub const BEAM_EMITTER: Self = Self(18);
+    /// A capsule carried in order to be released and brought back through the
+    /// atmosphere to a ground point, heat shield first.
+    pub const RETURN_CAPSULE: Self = Self(19);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 18;
+    pub const ENUM_MAX: i8 = 19;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::BUS_BODY,
@@ -344,6 +348,7 @@ impl oppSurfaceKind {
         Self::RADAR_ANTENNA,
         Self::KINETIC_PROJECTILE,
         Self::BEAM_EMITTER,
+        Self::RETURN_CAPSULE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -368,6 +373,7 @@ impl oppSurfaceKind {
             Self::RADAR_ANTENNA => Some("RADAR_ANTENNA"),
             Self::KINETIC_PROJECTILE => Some("KINETIC_PROJECTILE"),
             Self::BEAM_EMITTER => Some("BEAM_EMITTER"),
+            Self::RETURN_CAPSULE => Some("RETURN_CAPSULE"),
             _ => None,
         }
     }

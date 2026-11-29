@@ -272,7 +272,7 @@ class MPL extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
-    public function getRETURN()
+    public function getRETURN_FLIGHT()
     {
         $obj = new MplReturnSolution();
         $o = $this->__offset(52);
@@ -299,7 +299,7 @@ class MPL extends Table
      * @param FlatBufferBuilder $builder
      * @return MPL
      */
-    public static function createMPL(FlatBufferBuilder $builder, $ID, $CREATED_AT_MS, $PLANNER, $PROBLEM, $PLAN_EPOCH_MS, $OBJECT_ID, $TARGET_OBJECT_ID, $REFERENCE_FRAME, $REQUEST, $STATUS, $ERROR_CODE, $ERROR_MESSAGE, $BURNS, $ARCS, $TOTAL_DELTA_V_KM_S, $TOTAL_TIME_S, $TOTAL_DELTA_MASS_KG, $SOLVER, $OPTIONS, $TRAJECTORY, $PHASING, $RELATIVE, $RENDEZVOUS, $GEOMETRY, $RETURN, $GROUND_PASS)
+    public static function createMPL(FlatBufferBuilder $builder, $ID, $CREATED_AT_MS, $PLANNER, $PROBLEM, $PLAN_EPOCH_MS, $OBJECT_ID, $TARGET_OBJECT_ID, $REFERENCE_FRAME, $REQUEST, $STATUS, $ERROR_CODE, $ERROR_MESSAGE, $BURNS, $ARCS, $TOTAL_DELTA_V_KM_S, $TOTAL_TIME_S, $TOTAL_DELTA_MASS_KG, $SOLVER, $OPTIONS, $TRAJECTORY, $PHASING, $RELATIVE, $RENDEZVOUS, $GEOMETRY, $RETURN_FLIGHT, $GROUND_PASS)
     {
         $builder->startObject(26);
         self::addID($builder, $ID);
@@ -326,7 +326,7 @@ class MPL extends Table
         self::addRELATIVE($builder, $RELATIVE);
         self::addRENDEZVOUS($builder, $RENDEZVOUS);
         self::addGEOMETRY($builder, $GEOMETRY);
-        self::addRETURN($builder, $RETURN);
+        self::addRETURN_FLIGHT($builder, $RETURN_FLIGHT);
         self::addGROUND_PASS($builder, $GROUND_PASS);
         $o = $builder->endObject();
         return $o;
@@ -649,9 +649,9 @@ class MPL extends Table
      * @param VectorOffset
      * @return void
      */
-    public static function addRETURN(FlatBufferBuilder $builder, $RETURN)
+    public static function addRETURN_FLIGHT(FlatBufferBuilder $builder, $RETURN_FLIGHT)
     {
-        $builder->addOffsetX(24, $RETURN, 0);
+        $builder->addOffsetX(24, $RETURN_FLIGHT, 0);
     }
 
     /**

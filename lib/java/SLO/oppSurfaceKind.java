@@ -38,8 +38,13 @@ public final class oppSurfaceKind {
    * An aperture that sends out a beam of directed energy.
    */
   public static final byte BEAM_EMITTER = 18;
+  /**
+   * A capsule carried in order to be released and brought back through the
+   * atmosphere to a ground point, heat shield first.
+   */
+  public static final byte RETURN_CAPSULE = 19;
 
-  public static final String[] names = { "UNSPECIFIED", "BUS_BODY", "SOLAR_ARRAY", "ANTENNA_DISH", "ANTENNA_PANEL", "RADIATOR", "THERMAL_BLANKET", "OPTICAL_APERTURE", "BOOM", "TRUSS", "TANK", "NOZZLE", "SHIELD", "DOCKING_INTERFACE", "OTHER", "ANTENNA_WHIP", "RADAR_ANTENNA", "KINETIC_PROJECTILE", "BEAM_EMITTER", };
+  public static final String[] names = { "UNSPECIFIED", "BUS_BODY", "SOLAR_ARRAY", "ANTENNA_DISH", "ANTENNA_PANEL", "RADIATOR", "THERMAL_BLANKET", "OPTICAL_APERTURE", "BOOM", "TRUSS", "TANK", "NOZZLE", "SHIELD", "DOCKING_INTERFACE", "OTHER", "ANTENNA_WHIP", "RADAR_ANTENNA", "KINETIC_PROJECTILE", "BEAM_EMITTER", "RETURN_CAPSULE", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -29,4 +29,7 @@ public enum oppSurfaceKind : sbyte
   KINETIC_PROJECTILE = 17,
   /// An aperture that sends out a beam of directed energy.
   BEAM_EMITTER = 18,
+  /// A capsule carried in order to be released and brought back through the
+  /// atmosphere to a ground point, heat shield first.
+  RETURN_CAPSULE = 19,
 };

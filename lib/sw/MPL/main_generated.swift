@@ -93,7 +93,7 @@ public enum mplProblem: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable 
   case deltavtransform = 18
   ///  A body released from the plan's object (a return capsule) brought down
   ///  at a ground point: the release time and the deorbit impulse, or the
-  ///  flight of a release (REQUEST.RETURN; the answer's RETURN).
+  ///  flight of a release (REQUEST.RETURN_FLIGHT; the answer's RETURN_FLIGHT).
   case return_ = 19
   ///  A circular orbit whose ground track passes over a ground point at a
   ///  stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).
@@ -2353,7 +2353,7 @@ public struct mplRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     static let GEOMETRY: VOffset = 16
     static let INITIAL_MASS_KG: VOffset = 18
     static let SPECIFIC_IMPULSE_S: VOffset = 20
-    static let RETURN: VOffset = 22
+    static let RETURN_FLIGHT: VOffset = 22
     static let GROUND_PASS: VOffset = 24
   }
 
@@ -2385,7 +2385,7 @@ public struct mplRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   ///  TOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an
   ///  InvalidRequest.
   public var SPECIFIC_IMPULSE_S: Double { let o = _accessor.offset(VT.SPECIFIC_IMPULSE_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public var RETURN: mplReturnRequest? { let o = _accessor.offset(VT.RETURN); return o == 0 ? nil : mplReturnRequest(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var RETURN_FLIGHT: mplReturnRequest? { let o = _accessor.offset(VT.RETURN_FLIGHT); return o == 0 ? nil : mplReturnRequest(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var GROUND_PASS: mplGroundPassRequest? { let o = _accessor.offset(VT.GROUND_PASS); return o == 0 ? nil : mplGroundPassRequest(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public static func startmplRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
   public static func add(MU_KM3_S2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MU_KM3_S2, def: 0.0, at: VT.MU_KM3_S2) }
@@ -2397,7 +2397,7 @@ public struct mplRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public static func add(GEOMETRY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GEOMETRY, at: VT.GEOMETRY) }
   public static func add(INITIAL_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INITIAL_MASS_KG, def: 0.0, at: VT.INITIAL_MASS_KG) }
   public static func add(SPECIFIC_IMPULSE_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SPECIFIC_IMPULSE_S, def: 0.0, at: VT.SPECIFIC_IMPULSE_S) }
-  public static func add(RETURN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETURN, at: VT.RETURN) }
+  public static func add(RETURN_FLIGHT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETURN_FLIGHT, at: VT.RETURN_FLIGHT) }
   public static func add(GROUND_PASS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GROUND_PASS, at: VT.GROUND_PASS) }
   public static func endmplRequest(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createmplRequest(
@@ -2411,7 +2411,7 @@ public struct mplRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     GEOMETRYOffset GEOMETRY: Offset = Offset(),
     INITIAL_MASS_KG: Double = 0.0,
     SPECIFIC_IMPULSE_S: Double = 0.0,
-    RETURNOffset RETURN: Offset = Offset(),
+    RETURN_FLIGHTOffset RETURN_FLIGHT: Offset = Offset(),
     GROUND_PASSOffset GROUND_PASS: Offset = Offset()
   ) -> Offset {
     let __start = mplRequest.startmplRequest(&fbb)
@@ -2424,7 +2424,7 @@ public struct mplRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     mplRequest.add(GEOMETRY: GEOMETRY, &fbb)
     mplRequest.add(INITIAL_MASS_KG: INITIAL_MASS_KG, &fbb)
     mplRequest.add(SPECIFIC_IMPULSE_S: SPECIFIC_IMPULSE_S, &fbb)
-    mplRequest.add(RETURN: RETURN, &fbb)
+    mplRequest.add(RETURN_FLIGHT: RETURN_FLIGHT, &fbb)
     mplRequest.add(GROUND_PASS: GROUND_PASS, &fbb)
     return mplRequest.endmplRequest(&fbb, start: __start)
   }
@@ -2440,7 +2440,7 @@ public struct mplRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     try _v.visit(field: VT.GEOMETRY, fieldName: "GEOMETRY", required: false, type: ForwardOffset<mplGeometryRequest>.self)
     try _v.visit(field: VT.INITIAL_MASS_KG, fieldName: "INITIAL_MASS_KG", required: false, type: Double.self)
     try _v.visit(field: VT.SPECIFIC_IMPULSE_S, fieldName: "SPECIFIC_IMPULSE_S", required: false, type: Double.self)
-    try _v.visit(field: VT.RETURN, fieldName: "RETURN", required: false, type: ForwardOffset<mplReturnRequest>.self)
+    try _v.visit(field: VT.RETURN_FLIGHT, fieldName: "RETURN_FLIGHT", required: false, type: ForwardOffset<mplReturnRequest>.self)
     try _v.visit(field: VT.GROUND_PASS, fieldName: "GROUND_PASS", required: false, type: ForwardOffset<mplGroundPassRequest>.self)
     _v.finish()
   }
@@ -3321,7 +3321,7 @@ public struct MPL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let RELATIVE: VOffset = 46
     static let RENDEZVOUS: VOffset = 48
     static let GEOMETRY: VOffset = 50
-    static let RETURN: VOffset = 52
+    static let RETURN_FLIGHT: VOffset = 52
     static let GROUND_PASS: VOffset = 54
   }
 
@@ -3374,7 +3374,7 @@ public struct MPL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var RELATIVE: mplRelativeSolution? { let o = _accessor.offset(VT.RELATIVE); return o == 0 ? nil : mplRelativeSolution(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var RENDEZVOUS: mplRendezvousSolution? { let o = _accessor.offset(VT.RENDEZVOUS); return o == 0 ? nil : mplRendezvousSolution(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var GEOMETRY: mplGeometrySolution? { let o = _accessor.offset(VT.GEOMETRY); return o == 0 ? nil : mplGeometrySolution(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public var RETURN: mplReturnSolution? { let o = _accessor.offset(VT.RETURN); return o == 0 ? nil : mplReturnSolution(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var RETURN_FLIGHT: mplReturnSolution? { let o = _accessor.offset(VT.RETURN_FLIGHT); return o == 0 ? nil : mplReturnSolution(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var GROUND_PASS: mplGroundPassSolution? { let o = _accessor.offset(VT.GROUND_PASS); return o == 0 ? nil : mplGroundPassSolution(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public static func startMPL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 26) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
@@ -3401,7 +3401,7 @@ public struct MPL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(RELATIVE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RELATIVE, at: VT.RELATIVE) }
   public static func add(RENDEZVOUS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RENDEZVOUS, at: VT.RENDEZVOUS) }
   public static func add(GEOMETRY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GEOMETRY, at: VT.GEOMETRY) }
-  public static func add(RETURN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETURN, at: VT.RETURN) }
+  public static func add(RETURN_FLIGHT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETURN_FLIGHT, at: VT.RETURN_FLIGHT) }
   public static func add(GROUND_PASS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GROUND_PASS, at: VT.GROUND_PASS) }
   public static func endMPL(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createMPL(
@@ -3430,7 +3430,7 @@ public struct MPL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RELATIVEOffset RELATIVE: Offset = Offset(),
     RENDEZVOUSOffset RENDEZVOUS: Offset = Offset(),
     GEOMETRYOffset GEOMETRY: Offset = Offset(),
-    RETURNOffset RETURN: Offset = Offset(),
+    RETURN_FLIGHTOffset RETURN_FLIGHT: Offset = Offset(),
     GROUND_PASSOffset GROUND_PASS: Offset = Offset()
   ) -> Offset {
     let __start = MPL.startMPL(&fbb)
@@ -3458,7 +3458,7 @@ public struct MPL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MPL.add(RELATIVE: RELATIVE, &fbb)
     MPL.add(RENDEZVOUS: RENDEZVOUS, &fbb)
     MPL.add(GEOMETRY: GEOMETRY, &fbb)
-    MPL.add(RETURN: RETURN, &fbb)
+    MPL.add(RETURN_FLIGHT: RETURN_FLIGHT, &fbb)
     MPL.add(GROUND_PASS: GROUND_PASS, &fbb)
     return MPL.endMPL(&fbb, start: __start)
   }
@@ -3489,7 +3489,7 @@ public struct MPL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.RELATIVE, fieldName: "RELATIVE", required: false, type: ForwardOffset<mplRelativeSolution>.self)
     try _v.visit(field: VT.RENDEZVOUS, fieldName: "RENDEZVOUS", required: false, type: ForwardOffset<mplRendezvousSolution>.self)
     try _v.visit(field: VT.GEOMETRY, fieldName: "GEOMETRY", required: false, type: ForwardOffset<mplGeometrySolution>.self)
-    try _v.visit(field: VT.RETURN, fieldName: "RETURN", required: false, type: ForwardOffset<mplReturnSolution>.self)
+    try _v.visit(field: VT.RETURN_FLIGHT, fieldName: "RETURN_FLIGHT", required: false, type: ForwardOffset<mplReturnSolution>.self)
     try _v.visit(field: VT.GROUND_PASS, fieldName: "GROUND_PASS", required: false, type: ForwardOffset<mplGroundPassSolution>.self)
     _v.finish()
   }
