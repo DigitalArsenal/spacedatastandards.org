@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.301.0+1795783360566",
+  version: "1.302.0+1795966701978",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: 58396ab63fe33b2405c946f37774d457858d3b791a556e04cec3b67e62fb0cd8
@@ -7153,8 +7153,8 @@ file_identifier "$LCH";`,
       ]
     },
     OPP: {
-      IDL: `// Hash: 6b78b8f34837f81565c7de8b1f3fef8652e8885da02cbd826534c874fa27e402
-// Version: 1.171.2
+      IDL: `// Hash: 0eab50e41f8a4703303577eb332933a42e05ca5507e16531887b7bd12789c9e8
+// Version: 1.171.3
 // -----------------------------------END_HEADER
 /// How one physical value was determined. Append new values only; never
 /// reorder or reuse existing values.
@@ -7215,7 +7215,36 @@ enum oppSurfaceKind : byte {
   NOZZLE,
   SHIELD,
   DOCKING_INTERFACE,
-  OTHER
+  OTHER,
+  /// A wire or rod antenna.
+  ANTENNA_WHIP,
+  /// The antenna of an imaging or tracking radar.
+  RADAR_ANTENNA,
+  /// A body carried in order to be released, such as a kinetic rod.
+  KINETIC_PROJECTILE,
+  /// An aperture that sends out a beam of directed energy.
+  BEAM_EMITTER
+}
+
+/// The face of the object a surface is mounted on, named by where that face
+/// points in the object's nominal attitude: flying along its velocity with its
+/// top away from the central body. In that attitude the body axes are +X
+/// toward RAM, +Y toward ORBIT_NORMAL and +Z toward ZENITH. Append new values
+/// only; never reorder or reuse existing values.
+enum oppMountFace : byte {
+  UNSPECIFIED,
+  /// Along the velocity.
+  RAM,
+  /// Against the velocity.
+  WAKE,
+  /// Away from the central body.
+  ZENITH,
+  /// Toward the central body.
+  NADIR,
+  /// Along the orbit's angular momentum.
+  ORBIT_NORMAL,
+  /// Against the orbit's angular momentum.
+  ANTI_NORMAL
 }
 
 /// Coarse material classification for surfaces whose exact material name is
@@ -7429,6 +7458,12 @@ table OPPSurface {
   /// Negative one means no glTF material corresponds to this surface.
   GLTF_MATERIAL_INDEX:int = -1;
   NOTES:string;
+  /// The face this surface is mounted on. UNSPECIFIED when not stated.
+  MOUNT_FACE:oppMountFace = UNSPECIFIED;
+  /// Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+  /// the body axes oppMountFace defines, DIAMETER for a round surface, and
+  /// SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+  DIMENSIONS:OPPDimensions;
 }
 
 /// Binding to the exact 3D asset bytes this record accompanies.
@@ -73601,7 +73636,23 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "NOZZLE",
             "SHIELD",
             "DOCKING_INTERFACE",
-            "OTHER"
+            "OTHER",
+            "ANTENNA_WHIP",
+            "RADAR_ANTENNA",
+            "KINETIC_PROJECTILE",
+            "BEAM_EMITTER"
+          ]
+        },
+        oppMountFace: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RAM",
+            "WAKE",
+            "ZENITH",
+            "NADIR",
+            "ORBIT_NORMAL",
+            "ANTI_NORMAL"
           ]
         },
         oppMaterialClass: {
@@ -73918,6 +73969,14 @@ turned into a number.`
             },
             NOTES: {
               type: "string"
+            },
+            MOUNT_FACE: {
+              $ref: "#/definitions/oppMountFace",
+              description: "The face this surface is mounted on. UNSPECIFIED when not stated."
+            },
+            DIMENSIONS: {
+              $ref: "#/definitions/OPPDimensions",
+              description: "Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along\nthe body axes oppMountFace defines, DIAMETER for a round surface, and\nSPAN_DEPLOYED for an appendage that deploys out from its face [m]."
             }
           },
           required: [
@@ -96934,7 +96993,23 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
             "NOZZLE",
             "SHIELD",
             "DOCKING_INTERFACE",
-            "OTHER"
+            "OTHER",
+            "ANTENNA_WHIP",
+            "RADAR_ANTENNA",
+            "KINETIC_PROJECTILE",
+            "BEAM_EMITTER"
+          ]
+        },
+        oppMountFace: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RAM",
+            "WAKE",
+            "ZENITH",
+            "NADIR",
+            "ORBIT_NORMAL",
+            "ANTI_NORMAL"
           ]
         },
         oppMaterialClass: {
@@ -97565,6 +97640,14 @@ turned into a number.`
             },
             NOTES: {
               type: "string"
+            },
+            MOUNT_FACE: {
+              $ref: "#/definitions/oppMountFace",
+              description: "The face this surface is mounted on. UNSPECIFIED when not stated."
+            },
+            DIMENSIONS: {
+              $ref: "#/definitions/OPPDimensions",
+              description: "Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along\nthe body axes oppMountFace defines, DIAMETER for a round surface, and\nSPAN_DEPLOYED for an appendage that deploys out from its face [m]."
             }
           },
           required: [
@@ -173891,7 +173974,23 @@ stated.`
             "NOZZLE",
             "SHIELD",
             "DOCKING_INTERFACE",
-            "OTHER"
+            "OTHER",
+            "ANTENNA_WHIP",
+            "RADAR_ANTENNA",
+            "KINETIC_PROJECTILE",
+            "BEAM_EMITTER"
+          ]
+        },
+        oppMountFace: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RAM",
+            "WAKE",
+            "ZENITH",
+            "NADIR",
+            "ORBIT_NORMAL",
+            "ANTI_NORMAL"
           ]
         },
         oppMaterialClass: {
@@ -230258,6 +230357,14 @@ turned into a number.`
             },
             NOTES: {
               type: "string"
+            },
+            MOUNT_FACE: {
+              $ref: "#/definitions/oppMountFace",
+              description: "The face this surface is mounted on. UNSPECIFIED when not stated."
+            },
+            DIMENSIONS: {
+              $ref: "#/definitions/OPPDimensions",
+              description: "Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along\nthe body axes oppMountFace defines, DIAMETER for a round surface, and\nSPAN_DEPLOYED for an appendage that deploys out from its face [m]."
             }
           },
           required: [
@@ -303120,7 +303227,23 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "NOZZLE",
             "SHIELD",
             "DOCKING_INTERFACE",
-            "OTHER"
+            "OTHER",
+            "ANTENNA_WHIP",
+            "RADAR_ANTENNA",
+            "KINETIC_PROJECTILE",
+            "BEAM_EMITTER"
+          ]
+        },
+        oppMountFace: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RAM",
+            "WAKE",
+            "ZENITH",
+            "NADIR",
+            "ORBIT_NORMAL",
+            "ANTI_NORMAL"
           ]
         },
         oppMaterialClass: {
@@ -303775,6 +303898,14 @@ turned into a number.`
             },
             NOTES: {
               type: "string"
+            },
+            MOUNT_FACE: {
+              $ref: "#/definitions/oppMountFace",
+              description: "The face this surface is mounted on. UNSPECIFIED when not stated."
+            },
+            DIMENSIONS: {
+              $ref: "#/definitions/OPPDimensions",
+              description: "Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along\nthe body axes oppMountFace defines, DIAMETER for a round surface, and\nSPAN_DEPLOYED for an appendage that deploys out from its face [m]."
             }
           },
           required: [
@@ -475180,7 +475311,11 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             "NOZZLE",
             "SHIELD",
             "DOCKING_INTERFACE",
-            "OTHER"
+            "OTHER",
+            "ANTENNA_WHIP",
+            "RADAR_ANTENNA",
+            "KINETIC_PROJECTILE",
+            "BEAM_EMITTER"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -475229,6 +475364,65 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             OTHER: {
               value: 14
+            },
+            ANTENNA_WHIP: {
+              value: 15,
+              description: "A wire or rod antenna."
+            },
+            RADAR_ANTENNA: {
+              value: 16,
+              description: "The antenna of an imaging or tracking radar."
+            },
+            KINETIC_PROJECTILE: {
+              value: 17,
+              description: "A body carried in order to be released, such as a kinetic rod."
+            },
+            BEAM_EMITTER: {
+              value: 18,
+              description: "An aperture that sends out a beam of directed energy."
+            }
+          }
+        },
+        oppMountFace: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RAM",
+            "WAKE",
+            "ZENITH",
+            "NADIR",
+            "ORBIT_NORMAL",
+            "ANTI_NORMAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            RAM: {
+              value: 1,
+              description: "Along the velocity."
+            },
+            WAKE: {
+              value: 2,
+              description: "Against the velocity."
+            },
+            ZENITH: {
+              value: 3,
+              description: "Away from the central body."
+            },
+            NADIR: {
+              value: 4,
+              description: "Toward the central body."
+            },
+            ORBIT_NORMAL: {
+              value: 5,
+              description: "Along the orbit's angular momentum."
+            },
+            ANTI_NORMAL: {
+              value: 6,
+              description: "Against the orbit's angular momentum."
             }
           }
         },
@@ -475703,6 +475897,22 @@ turned into a number.`,
                 },
                 OTHER: {
                   value: 14
+                },
+                ANTENNA_WHIP: {
+                  value: 15,
+                  description: "A wire or rod antenna."
+                },
+                RADAR_ANTENNA: {
+                  value: 16,
+                  description: "The antenna of an imaging or tracking radar."
+                },
+                KINETIC_PROJECTILE: {
+                  value: 17,
+                  description: "A body carried in order to be released, such as a kinetic rod."
+                },
+                BEAM_EMITTER: {
+                  value: 18,
+                  description: "An aperture that sends out a beam of directed energy."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -475832,6 +476042,47 @@ turned into a number.`,
             NOTES: {
               type: "string",
               "x-flatbuffer-type": "string"
+            },
+            MOUNT_FACE: {
+              $ref: "#/definitions/oppMountFace",
+              description: "The face this surface is mounted on. UNSPECIFIED when not stated.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                RAM: {
+                  value: 1,
+                  description: "Along the velocity."
+                },
+                WAKE: {
+                  value: 2,
+                  description: "Against the velocity."
+                },
+                ZENITH: {
+                  value: 3,
+                  description: "Away from the central body."
+                },
+                NADIR: {
+                  value: 4,
+                  description: "Toward the central body."
+                },
+                ORBIT_NORMAL: {
+                  value: 5,
+                  description: "Along the orbit's angular momentum."
+                },
+                ANTI_NORMAL: {
+                  value: 6,
+                  description: "Against the orbit's angular momentum."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            DIMENSIONS: {
+              $ref: "#/definitions/OPPDimensions",
+              description: "Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along\nthe body axes oppMountFace defines, DIAMETER for a round surface, and\nSPAN_DEPLOYED for an appendage that deploys out from its face [m].",
+              "x-flatbuffer-type": "OPPDimensions"
             }
           },
           required: [
@@ -535620,7 +535871,11 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
             "NOZZLE",
             "SHIELD",
             "DOCKING_INTERFACE",
-            "OTHER"
+            "OTHER",
+            "ANTENNA_WHIP",
+            "RADAR_ANTENNA",
+            "KINETIC_PROJECTILE",
+            "BEAM_EMITTER"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -535669,6 +535924,65 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
             },
             OTHER: {
               value: 14
+            },
+            ANTENNA_WHIP: {
+              value: 15,
+              description: "A wire or rod antenna."
+            },
+            RADAR_ANTENNA: {
+              value: 16,
+              description: "The antenna of an imaging or tracking radar."
+            },
+            KINETIC_PROJECTILE: {
+              value: 17,
+              description: "A body carried in order to be released, such as a kinetic rod."
+            },
+            BEAM_EMITTER: {
+              value: 18,
+              description: "An aperture that sends out a beam of directed energy."
+            }
+          }
+        },
+        oppMountFace: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RAM",
+            "WAKE",
+            "ZENITH",
+            "NADIR",
+            "ORBIT_NORMAL",
+            "ANTI_NORMAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            RAM: {
+              value: 1,
+              description: "Along the velocity."
+            },
+            WAKE: {
+              value: 2,
+              description: "Against the velocity."
+            },
+            ZENITH: {
+              value: 3,
+              description: "Away from the central body."
+            },
+            NADIR: {
+              value: 4,
+              description: "Toward the central body."
+            },
+            ORBIT_NORMAL: {
+              value: 5,
+              description: "Along the orbit's angular momentum."
+            },
+            ANTI_NORMAL: {
+              value: 6,
+              description: "Against the orbit's angular momentum."
             }
           }
         },
@@ -537131,6 +537445,22 @@ turned into a number.`,
                 },
                 OTHER: {
                   value: 14
+                },
+                ANTENNA_WHIP: {
+                  value: 15,
+                  description: "A wire or rod antenna."
+                },
+                RADAR_ANTENNA: {
+                  value: 16,
+                  description: "The antenna of an imaging or tracking radar."
+                },
+                KINETIC_PROJECTILE: {
+                  value: 17,
+                  description: "A body carried in order to be released, such as a kinetic rod."
+                },
+                BEAM_EMITTER: {
+                  value: 18,
+                  description: "An aperture that sends out a beam of directed energy."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -537260,6 +537590,47 @@ turned into a number.`,
             NOTES: {
               type: "string",
               "x-flatbuffer-type": "string"
+            },
+            MOUNT_FACE: {
+              $ref: "#/definitions/oppMountFace",
+              description: "The face this surface is mounted on. UNSPECIFIED when not stated.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                RAM: {
+                  value: 1,
+                  description: "Along the velocity."
+                },
+                WAKE: {
+                  value: 2,
+                  description: "Against the velocity."
+                },
+                ZENITH: {
+                  value: 3,
+                  description: "Away from the central body."
+                },
+                NADIR: {
+                  value: 4,
+                  description: "Toward the central body."
+                },
+                ORBIT_NORMAL: {
+                  value: 5,
+                  description: "Along the orbit's angular momentum."
+                },
+                ANTI_NORMAL: {
+                  value: 6,
+                  description: "Against the orbit's angular momentum."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            DIMENSIONS: {
+              $ref: "#/definitions/OPPDimensions",
+              description: "Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along\nthe body axes oppMountFace defines, DIAMETER for a round surface, and\nSPAN_DEPLOYED for an appendage that deploys out from its face [m].",
+              "x-flatbuffer-type": "OPPDimensions"
             }
           },
           required: [
@@ -722861,7 +723232,11 @@ stated.`,
             "NOZZLE",
             "SHIELD",
             "DOCKING_INTERFACE",
-            "OTHER"
+            "OTHER",
+            "ANTENNA_WHIP",
+            "RADAR_ANTENNA",
+            "KINETIC_PROJECTILE",
+            "BEAM_EMITTER"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -722910,6 +723285,65 @@ stated.`,
             },
             OTHER: {
               value: 14
+            },
+            ANTENNA_WHIP: {
+              value: 15,
+              description: "A wire or rod antenna."
+            },
+            RADAR_ANTENNA: {
+              value: 16,
+              description: "The antenna of an imaging or tracking radar."
+            },
+            KINETIC_PROJECTILE: {
+              value: 17,
+              description: "A body carried in order to be released, such as a kinetic rod."
+            },
+            BEAM_EMITTER: {
+              value: 18,
+              description: "An aperture that sends out a beam of directed energy."
+            }
+          }
+        },
+        oppMountFace: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RAM",
+            "WAKE",
+            "ZENITH",
+            "NADIR",
+            "ORBIT_NORMAL",
+            "ANTI_NORMAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            RAM: {
+              value: 1,
+              description: "Along the velocity."
+            },
+            WAKE: {
+              value: 2,
+              description: "Against the velocity."
+            },
+            ZENITH: {
+              value: 3,
+              description: "Away from the central body."
+            },
+            NADIR: {
+              value: 4,
+              description: "Toward the central body."
+            },
+            ORBIT_NORMAL: {
+              value: 5,
+              description: "Along the orbit's angular momentum."
+            },
+            ANTI_NORMAL: {
+              value: 6,
+              description: "Against the orbit's angular momentum."
             }
           }
         },
@@ -820997,6 +821431,22 @@ turned into a number.`,
                 },
                 OTHER: {
                   value: 14
+                },
+                ANTENNA_WHIP: {
+                  value: 15,
+                  description: "A wire or rod antenna."
+                },
+                RADAR_ANTENNA: {
+                  value: 16,
+                  description: "The antenna of an imaging or tracking radar."
+                },
+                KINETIC_PROJECTILE: {
+                  value: 17,
+                  description: "A body carried in order to be released, such as a kinetic rod."
+                },
+                BEAM_EMITTER: {
+                  value: 18,
+                  description: "An aperture that sends out a beam of directed energy."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -821126,6 +821576,47 @@ turned into a number.`,
             NOTES: {
               type: "string",
               "x-flatbuffer-type": "string"
+            },
+            MOUNT_FACE: {
+              $ref: "#/definitions/oppMountFace",
+              description: "The face this surface is mounted on. UNSPECIFIED when not stated.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                RAM: {
+                  value: 1,
+                  description: "Along the velocity."
+                },
+                WAKE: {
+                  value: 2,
+                  description: "Against the velocity."
+                },
+                ZENITH: {
+                  value: 3,
+                  description: "Away from the central body."
+                },
+                NADIR: {
+                  value: 4,
+                  description: "Toward the central body."
+                },
+                ORBIT_NORMAL: {
+                  value: 5,
+                  description: "Along the orbit's angular momentum."
+                },
+                ANTI_NORMAL: {
+                  value: 6,
+                  description: "Against the orbit's angular momentum."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            DIMENSIONS: {
+              $ref: "#/definitions/OPPDimensions",
+              description: "Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along\nthe body axes oppMountFace defines, DIAMETER for a round surface, and\nSPAN_DEPLOYED for an appendage that deploys out from its face [m].",
+              "x-flatbuffer-type": "OPPDimensions"
             }
           },
           required: [
@@ -975039,7 +975530,11 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             "NOZZLE",
             "SHIELD",
             "DOCKING_INTERFACE",
-            "OTHER"
+            "OTHER",
+            "ANTENNA_WHIP",
+            "RADAR_ANTENNA",
+            "KINETIC_PROJECTILE",
+            "BEAM_EMITTER"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -975088,6 +975583,65 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             OTHER: {
               value: 14
+            },
+            ANTENNA_WHIP: {
+              value: 15,
+              description: "A wire or rod antenna."
+            },
+            RADAR_ANTENNA: {
+              value: 16,
+              description: "The antenna of an imaging or tracking radar."
+            },
+            KINETIC_PROJECTILE: {
+              value: 17,
+              description: "A body carried in order to be released, such as a kinetic rod."
+            },
+            BEAM_EMITTER: {
+              value: 18,
+              description: "An aperture that sends out a beam of directed energy."
+            }
+          }
+        },
+        oppMountFace: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RAM",
+            "WAKE",
+            "ZENITH",
+            "NADIR",
+            "ORBIT_NORMAL",
+            "ANTI_NORMAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            RAM: {
+              value: 1,
+              description: "Along the velocity."
+            },
+            WAKE: {
+              value: 2,
+              description: "Against the velocity."
+            },
+            ZENITH: {
+              value: 3,
+              description: "Away from the central body."
+            },
+            NADIR: {
+              value: 4,
+              description: "Toward the central body."
+            },
+            ORBIT_NORMAL: {
+              value: 5,
+              description: "Along the orbit's angular momentum."
+            },
+            ANTI_NORMAL: {
+              value: 6,
+              description: "Against the orbit's angular momentum."
             }
           }
         },
@@ -976638,6 +977192,22 @@ turned into a number.`,
                 },
                 OTHER: {
                   value: 14
+                },
+                ANTENNA_WHIP: {
+                  value: 15,
+                  description: "A wire or rod antenna."
+                },
+                RADAR_ANTENNA: {
+                  value: 16,
+                  description: "The antenna of an imaging or tracking radar."
+                },
+                KINETIC_PROJECTILE: {
+                  value: 17,
+                  description: "A body carried in order to be released, such as a kinetic rod."
+                },
+                BEAM_EMITTER: {
+                  value: 18,
+                  description: "An aperture that sends out a beam of directed energy."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -976767,6 +977337,47 @@ turned into a number.`,
             NOTES: {
               type: "string",
               "x-flatbuffer-type": "string"
+            },
+            MOUNT_FACE: {
+              $ref: "#/definitions/oppMountFace",
+              description: "The face this surface is mounted on. UNSPECIFIED when not stated.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                RAM: {
+                  value: 1,
+                  description: "Along the velocity."
+                },
+                WAKE: {
+                  value: 2,
+                  description: "Against the velocity."
+                },
+                ZENITH: {
+                  value: 3,
+                  description: "Away from the central body."
+                },
+                NADIR: {
+                  value: 4,
+                  description: "Toward the central body."
+                },
+                ORBIT_NORMAL: {
+                  value: 5,
+                  description: "Along the orbit's angular momentum."
+                },
+                ANTI_NORMAL: {
+                  value: 6,
+                  description: "Against the orbit's angular momentum."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            DIMENSIONS: {
+              $ref: "#/definitions/OPPDimensions",
+              description: "Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along\nthe body axes oppMountFace defines, DIAMETER for a round surface, and\nSPAN_DEPLOYED for an appendage that deploys out from its face [m].",
+              "x-flatbuffer-type": "OPPDimensions"
             }
           },
           required: [

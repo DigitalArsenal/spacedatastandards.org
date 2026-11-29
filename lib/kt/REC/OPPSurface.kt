@@ -221,6 +221,28 @@ class OPPSurface : Table() {
         }
     val notesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(34, 1)
     fun notesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 34, 1)
+    /**
+     * The face this surface is mounted on. UNSPECIFIED when not stated.
+     */
+    val mountFace : Byte
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+     * the body axes oppMountFace defines, DIAMETER for a round surface, and
+     * SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+     */
+    val dimensions : OPPDimensions? get() = dimensions(OPPDimensions())
+    fun dimensions(obj: OPPDimensions) : OPPDimensions? {
+        val o = __offset(38)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOPPSurface(_bb: ByteBuffer): OPPSurface = getRootAsOPPSurface(_bb, OPPSurface())
@@ -228,8 +250,9 @@ class OPPSurface : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createOPPSurface(builder: FlatBufferBuilder, idOffset: Int, kind: Byte, materialOffset: Int, materialClass: Byte, count: UInt, provenanceOffset: Int, areaOffset: Int, massOffset: Int, specularReflectivityOffset: Int, diffuseReflectivityOffset: Int, absorptivityOffset: Int, emissivityOffset: Int, panelIdOffset: Int, gltfMaterialNameOffset: Int, gltfMaterialIndex: Int, notesOffset: Int) : Int {
-            builder.startTable(16)
+        fun createOPPSurface(builder: FlatBufferBuilder, idOffset: Int, kind: Byte, materialOffset: Int, materialClass: Byte, count: UInt, provenanceOffset: Int, areaOffset: Int, massOffset: Int, specularReflectivityOffset: Int, diffuseReflectivityOffset: Int, absorptivityOffset: Int, emissivityOffset: Int, panelIdOffset: Int, gltfMaterialNameOffset: Int, gltfMaterialIndex: Int, notesOffset: Int, mountFace: Byte, dimensionsOffset: Int) : Int {
+            builder.startTable(18)
+            addDIMENSIONS(builder, dimensionsOffset)
             addNOTES(builder, notesOffset)
             addGLTFMATERIALINDEX(builder, gltfMaterialIndex)
             addGLTFMATERIALNAME(builder, gltfMaterialNameOffset)
@@ -244,11 +267,12 @@ class OPPSurface : Table() {
             addCOUNT(builder, count)
             addMATERIAL(builder, materialOffset)
             addID(builder, idOffset)
+            addMOUNTFACE(builder, mountFace)
             addMATERIALCLASS(builder, materialClass)
             addKIND(builder, kind)
             return endOPPSurface(builder)
         }
-        fun startOPPSurface(builder: FlatBufferBuilder) = builder.startTable(16)
+        fun startOPPSurface(builder: FlatBufferBuilder) = builder.startTable(18)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addKIND(builder: FlatBufferBuilder, kind: Byte) = builder.addByte(1, kind, 0)
         fun addMATERIAL(builder: FlatBufferBuilder, material: Int) = builder.addOffset(2, material, 0)
@@ -265,6 +289,8 @@ class OPPSurface : Table() {
         fun addGLTFMATERIALNAME(builder: FlatBufferBuilder, gltfMaterialName: Int) = builder.addOffset(13, gltfMaterialName, 0)
         fun addGLTFMATERIALINDEX(builder: FlatBufferBuilder, gltfMaterialIndex: Int) = builder.addInt(14, gltfMaterialIndex, -1)
         fun addNOTES(builder: FlatBufferBuilder, notes: Int) = builder.addOffset(15, notes, 0)
+        fun addMOUNTFACE(builder: FlatBufferBuilder, mountFace: Byte) = builder.addByte(16, mountFace, 0)
+        fun addDIMENSIONS(builder: FlatBufferBuilder, dimensions: Int) = builder.addOffset(17, dimensions, 0)
         fun endOPPSurface(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

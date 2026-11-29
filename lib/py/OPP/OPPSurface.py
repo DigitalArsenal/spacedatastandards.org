@@ -197,8 +197,30 @@ class OPPSurface(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # The face this surface is mounted on. UNSPECIFIED when not stated.
+    # OPPSurface
+    def MOUNT_FACE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+    # the body axes oppMountFace defines, DIAMETER for a round surface, and
+    # SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+    # OPPSurface
+    def DIMENSIONS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from OPPDimensions import OPPDimensions
+            obj = OPPDimensions()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def OPPSurfaceStart(builder):
-    builder.StartObject(16)
+    builder.StartObject(18)
 
 def Start(builder):
     OPPSurfaceStart(builder)
@@ -299,12 +321,25 @@ def OPPSurfaceAddNOTES(builder, NOTES):
 def AddNOTES(builder, NOTES):
     OPPSurfaceAddNOTES(builder, NOTES)
 
+def OPPSurfaceAddMOUNT_FACE(builder, MOUNT_FACE):
+    builder.PrependInt8Slot(16, MOUNT_FACE, 0)
+
+def AddMOUNT_FACE(builder, MOUNT_FACE):
+    OPPSurfaceAddMOUNT_FACE(builder, MOUNT_FACE)
+
+def OPPSurfaceAddDIMENSIONS(builder, DIMENSIONS):
+    builder.PrependUOffsetTRelativeSlot(17, flatbuffers.number_types.UOffsetTFlags.py_type(DIMENSIONS), 0)
+
+def AddDIMENSIONS(builder, DIMENSIONS):
+    OPPSurfaceAddDIMENSIONS(builder, DIMENSIONS)
+
 def OPPSurfaceEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return OPPSurfaceEnd(builder)
 
+import OPPDimensions
 import OPPProvenance
 import OPPQuantity
 try:
@@ -333,6 +368,8 @@ class OPPSurfaceT(object):
         GLTF_MATERIAL_NAME = None,
         GLTF_MATERIAL_INDEX = -1,
         NOTES = None,
+        MOUNT_FACE = 0,
+        DIMENSIONS = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.KIND = KIND  # type: int
@@ -350,6 +387,8 @@ class OPPSurfaceT(object):
         self.GLTF_MATERIAL_NAME = GLTF_MATERIAL_NAME  # type: Optional[str]
         self.GLTF_MATERIAL_INDEX = GLTF_MATERIAL_INDEX  # type: int
         self.NOTES = NOTES  # type: Optional[str]
+        self.MOUNT_FACE = MOUNT_FACE  # type: int
+        self.DIMENSIONS = DIMENSIONS  # type: Optional[OPPDimensions.OPPDimensionsT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -395,6 +434,9 @@ class OPPSurfaceT(object):
         self.GLTF_MATERIAL_NAME = OPPSurface.GLTF_MATERIAL_NAME()
         self.GLTF_MATERIAL_INDEX = OPPSurface.GLTF_MATERIAL_INDEX()
         self.NOTES = OPPSurface.NOTES()
+        self.MOUNT_FACE = OPPSurface.MOUNT_FACE()
+        if OPPSurface.DIMENSIONS() is not None:
+            self.DIMENSIONS = OPPDimensions.OPPDimensionsT.InitFromObj(OPPSurface.DIMENSIONS())
 
     # OPPSurfaceT
     def Pack(self, builder):
@@ -422,6 +464,8 @@ class OPPSurfaceT(object):
             GLTF_MATERIAL_NAME = builder.CreateString(self.GLTF_MATERIAL_NAME)
         if self.NOTES is not None:
             NOTES = builder.CreateString(self.NOTES)
+        if self.DIMENSIONS is not None:
+            DIMENSIONS = self.DIMENSIONS.Pack(builder)
         OPPSurfaceStart(builder)
         if self.ID is not None:
             OPPSurfaceAddID(builder, ID)
@@ -451,5 +495,8 @@ class OPPSurfaceT(object):
         OPPSurfaceAddGLTF_MATERIAL_INDEX(builder, self.GLTF_MATERIAL_INDEX)
         if self.NOTES is not None:
             OPPSurfaceAddNOTES(builder, NOTES)
+        OPPSurfaceAddMOUNT_FACE(builder, self.MOUNT_FACE)
+        if self.DIMENSIONS is not None:
+            OPPSurfaceAddDIMENSIONS(builder, DIMENSIONS)
         OPPSurface = OPPSurfaceEnd(builder)
         return OPPSurface

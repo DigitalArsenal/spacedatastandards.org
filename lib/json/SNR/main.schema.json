@@ -11,7 +11,11 @@
     },
     "oppSurfaceKind" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "BUS_BODY", "SOLAR_ARRAY", "ANTENNA_DISH", "ANTENNA_PANEL", "RADIATOR", "THERMAL_BLANKET", "OPTICAL_APERTURE", "BOOM", "TRUSS", "TANK", "NOZZLE", "SHIELD", "DOCKING_INTERFACE", "OTHER"]
+      "enum": ["UNSPECIFIED", "BUS_BODY", "SOLAR_ARRAY", "ANTENNA_DISH", "ANTENNA_PANEL", "RADIATOR", "THERMAL_BLANKET", "OPTICAL_APERTURE", "BOOM", "TRUSS", "TANK", "NOZZLE", "SHIELD", "DOCKING_INTERFACE", "OTHER", "ANTENNA_WHIP", "RADAR_ANTENNA", "KINETIC_PROJECTILE", "BEAM_EMITTER"]
+    },
+    "oppMountFace" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RAM", "WAKE", "ZENITH", "NADIR", "ORBIT_NORMAL", "ANTI_NORMAL"]
     },
     "oppMaterialClass" : {
       "type" : "string",
@@ -401,6 +405,14 @@
               },
         "NOTES" : {
                 "type" : "string"
+              },
+        "MOUNT_FACE" : {
+                "$ref" : "#/definitions/oppMountFace",
+                "description" : "The face this surface is mounted on. UNSPECIFIED when not stated."
+              },
+        "DIMENSIONS" : {
+                "$ref" : "#/definitions/OPPDimensions",
+                "description" : "Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along\nthe body axes oppMountFace defines, DIAMETER for a round surface, and\nSPAN_DEPLOYED for an appendage that deploys out from its face [m]."
               }
       },
       "required" : ["ID"],

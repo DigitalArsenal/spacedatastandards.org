@@ -350,8 +350,53 @@ func (rcv *OPPSurface) Notes() []byte {
 	return rcv.NOTES()
 }
 
+/// The face this surface is mounted on. UNSPECIFIED when not stated.
+func (rcv *OPPSurface) MOUNT_FACE() oppMountFace {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return oppMountFace(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *OPPSurface) MountFace() oppMountFace {
+	return rcv.MOUNT_FACE()
+}
+
+/// The face this surface is mounted on. UNSPECIFIED when not stated.
+func (rcv *OPPSurface) MutateMOUNT_FACE(n oppMountFace) bool {
+	return rcv._tab.MutateInt8Slot(36, int8(n))
+}
+
+func (rcv *OPPSurface) MutateMountFace(n oppMountFace) bool {
+	return rcv.MutateMOUNT_FACE(n)
+}
+
+/// Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+/// the body axes oppMountFace defines, DIAMETER for a round surface, and
+/// SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+func (rcv *OPPSurface) DIMENSIONS(obj *OPPDimensions) *OPPDimensions {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(OPPDimensions)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *OPPSurface) Dimensions(obj *OPPDimensions) *OPPDimensions {
+	return rcv.DIMENSIONS(obj)
+}
+
+/// Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+/// the body axes oppMountFace defines, DIAMETER for a round surface, and
+/// SPAN_DEPLOYED for an appendage that deploys out from its face [m].
 func OPPSurfaceStart(builder *flatbuffers.Builder) {
-	builder.StartObject(16)
+	builder.StartObject(18)
 }
 func OPPSurfaceAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -448,6 +493,18 @@ func OPPSurfaceAddNOTES(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT
 }
 func OPPSurfaceAddNotes(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 	OPPSurfaceAddNOTES(builder, NOTES)
+}
+func OPPSurfaceAddMOUNT_FACE(builder *flatbuffers.Builder, MOUNT_FACE oppMountFace) {
+	builder.PrependInt8Slot(16, int8(MOUNT_FACE), 0)
+}
+func OPPSurfaceAddMountFace(builder *flatbuffers.Builder, MOUNT_FACE oppMountFace) {
+	OPPSurfaceAddMOUNT_FACE(builder, MOUNT_FACE)
+}
+func OPPSurfaceAddDIMENSIONS(builder *flatbuffers.Builder, DIMENSIONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(17, flatbuffers.UOffsetT(DIMENSIONS), 0)
+}
+func OPPSurfaceAddDimensions(builder *flatbuffers.Builder, DIMENSIONS flatbuffers.UOffsetT) {
+	OPPSurfaceAddDIMENSIONS(builder, DIMENSIONS)
 }
 func OPPSurfaceEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

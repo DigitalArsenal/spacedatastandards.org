@@ -184,22 +184,42 @@ class OPPSurface extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// The face this surface is mounted on. UNSPECIFIED when not stated.
+    /**
+     * @return sbyte
+     */
+    public function getMOUNT_FACE()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \oppMountFace::UNSPECIFIED;
+    }
+
+    /// Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+    /// the body axes oppMountFace defines, DIAMETER for a round surface, and
+    /// SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+    public function getDIMENSIONS()
+    {
+        $obj = new OPPDimensions();
+        $o = $this->__offset(38);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOPPSurface(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(16);
+        $builder->StartObject(18);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OPPSurface
      */
-    public static function createOPPSurface(FlatBufferBuilder $builder, $ID, $KIND, $MATERIAL, $MATERIAL_CLASS, $COUNT, $PROVENANCE, $AREA, $MASS, $SPECULAR_REFLECTIVITY, $DIFFUSE_REFLECTIVITY, $ABSORPTIVITY, $EMISSIVITY, $PANEL_ID, $GLTF_MATERIAL_NAME, $GLTF_MATERIAL_INDEX, $NOTES)
+    public static function createOPPSurface(FlatBufferBuilder $builder, $ID, $KIND, $MATERIAL, $MATERIAL_CLASS, $COUNT, $PROVENANCE, $AREA, $MASS, $SPECULAR_REFLECTIVITY, $DIFFUSE_REFLECTIVITY, $ABSORPTIVITY, $EMISSIVITY, $PANEL_ID, $GLTF_MATERIAL_NAME, $GLTF_MATERIAL_INDEX, $NOTES, $MOUNT_FACE, $DIMENSIONS)
     {
-        $builder->startObject(16);
+        $builder->startObject(18);
         self::addID($builder, $ID);
         self::addKIND($builder, $KIND);
         self::addMATERIAL($builder, $MATERIAL);
@@ -216,6 +236,8 @@ class OPPSurface extends Table
         self::addGLTF_MATERIAL_NAME($builder, $GLTF_MATERIAL_NAME);
         self::addGLTF_MATERIAL_INDEX($builder, $GLTF_MATERIAL_INDEX);
         self::addNOTES($builder, $NOTES);
+        self::addMOUNT_FACE($builder, $MOUNT_FACE);
+        self::addDIMENSIONS($builder, $DIMENSIONS);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -379,6 +401,26 @@ class OPPSurface extends Table
     public static function addNOTES(FlatBufferBuilder $builder, $NOTES)
     {
         $builder->addOffsetX(15, $NOTES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addMOUNT_FACE(FlatBufferBuilder $builder, $MOUNT_FACE)
+    {
+        $builder->addSbyteX(16, $MOUNT_FACE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addDIMENSIONS(FlatBufferBuilder $builder, $DIMENSIONS)
+    {
+        $builder->addOffsetX(17, $DIMENSIONS, 0);
     }
 
     /**

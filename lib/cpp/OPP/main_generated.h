@@ -174,11 +174,19 @@ enum oppSurfaceKind : int8_t {
   oppSurfaceKind_SHIELD = 12,
   oppSurfaceKind_DOCKING_INTERFACE = 13,
   oppSurfaceKind_OTHER = 14,
+  /// A wire or rod antenna.
+  oppSurfaceKind_ANTENNA_WHIP = 15,
+  /// The antenna of an imaging or tracking radar.
+  oppSurfaceKind_RADAR_ANTENNA = 16,
+  /// A body carried in order to be released, such as a kinetic rod.
+  oppSurfaceKind_KINETIC_PROJECTILE = 17,
+  /// An aperture that sends out a beam of directed energy.
+  oppSurfaceKind_BEAM_EMITTER = 18,
   oppSurfaceKind_MIN = oppSurfaceKind_UNSPECIFIED,
-  oppSurfaceKind_MAX = oppSurfaceKind_OTHER
+  oppSurfaceKind_MAX = oppSurfaceKind_BEAM_EMITTER
 };
 
-inline const oppSurfaceKind (&EnumValuesoppSurfaceKind())[15] {
+inline const oppSurfaceKind (&EnumValuesoppSurfaceKind())[19] {
   static const oppSurfaceKind values[] = {
     oppSurfaceKind_UNSPECIFIED,
     oppSurfaceKind_BUS_BODY,
@@ -194,13 +202,17 @@ inline const oppSurfaceKind (&EnumValuesoppSurfaceKind())[15] {
     oppSurfaceKind_NOZZLE,
     oppSurfaceKind_SHIELD,
     oppSurfaceKind_DOCKING_INTERFACE,
-    oppSurfaceKind_OTHER
+    oppSurfaceKind_OTHER,
+    oppSurfaceKind_ANTENNA_WHIP,
+    oppSurfaceKind_RADAR_ANTENNA,
+    oppSurfaceKind_KINETIC_PROJECTILE,
+    oppSurfaceKind_BEAM_EMITTER
   };
   return values;
 }
 
 inline const char * const *EnumNamesoppSurfaceKind() {
-  static const char * const names[16] = {
+  static const char * const names[20] = {
     "UNSPECIFIED",
     "BUS_BODY",
     "SOLAR_ARRAY",
@@ -216,15 +228,75 @@ inline const char * const *EnumNamesoppSurfaceKind() {
     "SHIELD",
     "DOCKING_INTERFACE",
     "OTHER",
+    "ANTENNA_WHIP",
+    "RADAR_ANTENNA",
+    "KINETIC_PROJECTILE",
+    "BEAM_EMITTER",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameoppSurfaceKind(oppSurfaceKind e) {
-  if (::flatbuffers::IsOutRange(e, oppSurfaceKind_UNSPECIFIED, oppSurfaceKind_OTHER)) return "";
+  if (::flatbuffers::IsOutRange(e, oppSurfaceKind_UNSPECIFIED, oppSurfaceKind_BEAM_EMITTER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesoppSurfaceKind()[index];
+}
+
+/// The face of the object a surface is mounted on, named by where that face
+/// points in the object's nominal attitude: flying along its velocity with its
+/// top away from the central body. In that attitude the body axes are +X
+/// toward RAM, +Y toward ORBIT_NORMAL and +Z toward ZENITH. Append new values
+/// only; never reorder or reuse existing values.
+enum oppMountFace : int8_t {
+  oppMountFace_UNSPECIFIED = 0,
+  /// Along the velocity.
+  oppMountFace_RAM = 1,
+  /// Against the velocity.
+  oppMountFace_WAKE = 2,
+  /// Away from the central body.
+  oppMountFace_ZENITH = 3,
+  /// Toward the central body.
+  oppMountFace_NADIR = 4,
+  /// Along the orbit's angular momentum.
+  oppMountFace_ORBIT_NORMAL = 5,
+  /// Against the orbit's angular momentum.
+  oppMountFace_ANTI_NORMAL = 6,
+  oppMountFace_MIN = oppMountFace_UNSPECIFIED,
+  oppMountFace_MAX = oppMountFace_ANTI_NORMAL
+};
+
+inline const oppMountFace (&EnumValuesoppMountFace())[7] {
+  static const oppMountFace values[] = {
+    oppMountFace_UNSPECIFIED,
+    oppMountFace_RAM,
+    oppMountFace_WAKE,
+    oppMountFace_ZENITH,
+    oppMountFace_NADIR,
+    oppMountFace_ORBIT_NORMAL,
+    oppMountFace_ANTI_NORMAL
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesoppMountFace() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "RAM",
+    "WAKE",
+    "ZENITH",
+    "NADIR",
+    "ORBIT_NORMAL",
+    "ANTI_NORMAL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameoppMountFace(oppMountFace e) {
+  if (::flatbuffers::IsOutRange(e, oppMountFace_UNSPECIFIED, oppMountFace_ANTI_NORMAL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesoppMountFace()[index];
 }
 
 /// Coarse material classification for surfaces whose exact material name is
@@ -1200,7 +1272,9 @@ struct OPPSurface FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PANEL_ID = 28,
     VT_GLTF_MATERIAL_NAME = 30,
     VT_GLTF_MATERIAL_INDEX = 32,
-    VT_NOTES = 34
+    VT_NOTES = 34,
+    VT_MOUNT_FACE = 36,
+    VT_DIMENSIONS = 38
   };
   /// Stable identifier for this surface within the record.
   const ::flatbuffers::String *ID() const {
@@ -1271,6 +1345,16 @@ struct OPPSurface FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *NOTES() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
   }
+  /// The face this surface is mounted on. UNSPECIFIED when not stated.
+  oppMountFace MOUNT_FACE() const {
+    return static_cast<oppMountFace>(GetField<int8_t>(VT_MOUNT_FACE, 0));
+  }
+  /// Extents of one surface (one of COUNT): BODY_X, BODY_Y and BODY_Z along
+  /// the body axes oppMountFace defines, DIAMETER for a round surface, and
+  /// SPAN_DEPLOYED for an appendage that deploys out from its face [m].
+  const OPPDimensions *DIMENSIONS() const {
+    return GetPointer<const OPPDimensions *>(VT_DIMENSIONS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1302,6 +1386,9 @@ struct OPPSurface FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<int32_t>(verifier, VT_GLTF_MATERIAL_INDEX, 4) &&
            VerifyOffset(verifier, VT_NOTES) &&
            verifier.VerifyString(NOTES()) &&
+           VerifyField<int8_t>(verifier, VT_MOUNT_FACE, 1) &&
+           VerifyOffset(verifier, VT_DIMENSIONS) &&
+           verifier.VerifyTable(DIMENSIONS()) &&
            verifier.EndTable();
   }
 };
@@ -1358,6 +1445,12 @@ struct OPPSurfaceBuilder {
   void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
     fbb_.AddOffset(OPPSurface::VT_NOTES, NOTES);
   }
+  void add_MOUNT_FACE(oppMountFace MOUNT_FACE) {
+    fbb_.AddElement<int8_t>(OPPSurface::VT_MOUNT_FACE, static_cast<int8_t>(MOUNT_FACE), 0);
+  }
+  void add_DIMENSIONS(::flatbuffers::Offset<OPPDimensions> DIMENSIONS) {
+    fbb_.AddOffset(OPPSurface::VT_DIMENSIONS, DIMENSIONS);
+  }
   explicit OPPSurfaceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1387,8 +1480,11 @@ inline ::flatbuffers::Offset<OPPSurface> CreateOPPSurface(
     ::flatbuffers::Offset<::flatbuffers::String> PANEL_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> GLTF_MATERIAL_NAME = 0,
     int32_t GLTF_MATERIAL_INDEX = -1,
-    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
+    oppMountFace MOUNT_FACE = oppMountFace_UNSPECIFIED,
+    ::flatbuffers::Offset<OPPDimensions> DIMENSIONS = 0) {
   OPPSurfaceBuilder builder_(_fbb);
+  builder_.add_DIMENSIONS(DIMENSIONS);
   builder_.add_NOTES(NOTES);
   builder_.add_GLTF_MATERIAL_INDEX(GLTF_MATERIAL_INDEX);
   builder_.add_GLTF_MATERIAL_NAME(GLTF_MATERIAL_NAME);
@@ -1403,6 +1499,7 @@ inline ::flatbuffers::Offset<OPPSurface> CreateOPPSurface(
   builder_.add_COUNT(COUNT);
   builder_.add_MATERIAL(MATERIAL);
   builder_.add_ID(ID);
+  builder_.add_MOUNT_FACE(MOUNT_FACE);
   builder_.add_MATERIAL_CLASS(MATERIAL_CLASS);
   builder_.add_KIND(KIND);
   return builder_.Finish();
@@ -1425,7 +1522,9 @@ inline ::flatbuffers::Offset<OPPSurface> CreateOPPSurfaceDirect(
     const char *PANEL_ID = nullptr,
     const char *GLTF_MATERIAL_NAME = nullptr,
     int32_t GLTF_MATERIAL_INDEX = -1,
-    const char *NOTES = nullptr) {
+    const char *NOTES = nullptr,
+    oppMountFace MOUNT_FACE = oppMountFace_UNSPECIFIED,
+    ::flatbuffers::Offset<OPPDimensions> DIMENSIONS = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto MATERIAL__ = MATERIAL ? _fbb.CreateString(MATERIAL) : 0;
   auto PANEL_ID__ = PANEL_ID ? _fbb.CreateString(PANEL_ID) : 0;
@@ -1448,7 +1547,9 @@ inline ::flatbuffers::Offset<OPPSurface> CreateOPPSurfaceDirect(
       PANEL_ID__,
       GLTF_MATERIAL_NAME__,
       GLTF_MATERIAL_INDEX,
-      NOTES__);
+      NOTES__,
+      MOUNT_FACE,
+      DIMENSIONS);
 }
 
 /// Binding to the exact 3D asset bytes this record accompanies.
