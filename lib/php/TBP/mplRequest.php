@@ -130,22 +130,36 @@ class mplRequest extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
+    public function getRETURN()
+    {
+        $obj = new MplReturnRequest();
+        $o = $this->__offset(22);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    public function getGROUND_PASS()
+    {
+        $obj = new MplGroundPassRequest();
+        $o = $this->__offset(24);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startmplRequest(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(9);
+        $builder->StartObject(11);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return mplRequest
      */
-    public static function createmplRequest(FlatBufferBuilder $builder, $MU_KM3_S2, $TRANSFER, $LAMBERT, $PHASING, $RELATIVE, $RENDEZVOUS, $GEOMETRY, $INITIAL_MASS_KG, $SPECIFIC_IMPULSE_S)
+    public static function createmplRequest(FlatBufferBuilder $builder, $MU_KM3_S2, $TRANSFER, $LAMBERT, $PHASING, $RELATIVE, $RENDEZVOUS, $GEOMETRY, $INITIAL_MASS_KG, $SPECIFIC_IMPULSE_S, $RETURN, $GROUND_PASS)
     {
-        $builder->startObject(9);
+        $builder->startObject(11);
         self::addMU_KM3_S2($builder, $MU_KM3_S2);
         self::addTRANSFER($builder, $TRANSFER);
         self::addLAMBERT($builder, $LAMBERT);
@@ -155,6 +169,8 @@ class mplRequest extends Table
         self::addGEOMETRY($builder, $GEOMETRY);
         self::addINITIAL_MASS_KG($builder, $INITIAL_MASS_KG);
         self::addSPECIFIC_IMPULSE_S($builder, $SPECIFIC_IMPULSE_S);
+        self::addRETURN($builder, $RETURN);
+        self::addGROUND_PASS($builder, $GROUND_PASS);
         $o = $builder->endObject();
         return $o;
     }
@@ -247,6 +263,26 @@ class mplRequest extends Table
     public static function addSPECIFIC_IMPULSE_S(FlatBufferBuilder $builder, $SPECIFIC_IMPULSE_S)
     {
         $builder->addDoubleX(8, $SPECIFIC_IMPULSE_S, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRETURN(FlatBufferBuilder $builder, $RETURN)
+    {
+        $builder->addOffsetX(9, $RETURN, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addGROUND_PASS(FlatBufferBuilder $builder, $GROUND_PASS)
+    {
+        $builder->addOffsetX(10, $GROUND_PASS, 0);
     }
 
     /**

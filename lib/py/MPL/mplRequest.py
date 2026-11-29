@@ -136,8 +136,30 @@ class mplRequest(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
+    # mplRequest
+    def RETURN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from mplReturnRequest import mplReturnRequest
+            obj = mplReturnRequest()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # mplRequest
+    def GROUND_PASS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from mplGroundPassRequest import mplGroundPassRequest
+            obj = mplGroundPassRequest()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def mplRequestStart(builder):
-    builder.StartObject(9)
+    builder.StartObject(11)
 
 def Start(builder):
     mplRequestStart(builder)
@@ -196,6 +218,18 @@ def mplRequestAddSPECIFIC_IMPULSE_S(builder, SPECIFIC_IMPULSE_S):
 def AddSPECIFIC_IMPULSE_S(builder, SPECIFIC_IMPULSE_S):
     mplRequestAddSPECIFIC_IMPULSE_S(builder, SPECIFIC_IMPULSE_S)
 
+def mplRequestAddRETURN(builder, RETURN):
+    builder.PrependUOffsetTRelativeSlot(9, flatbuffers.number_types.UOffsetTFlags.py_type(RETURN), 0)
+
+def AddRETURN(builder, RETURN):
+    mplRequestAddRETURN(builder, RETURN)
+
+def mplRequestAddGROUND_PASS(builder, GROUND_PASS):
+    builder.PrependUOffsetTRelativeSlot(10, flatbuffers.number_types.UOffsetTFlags.py_type(GROUND_PASS), 0)
+
+def AddGROUND_PASS(builder, GROUND_PASS):
+    mplRequestAddGROUND_PASS(builder, GROUND_PASS)
+
 def mplRequestEnd(builder):
     return builder.EndObject()
 
@@ -203,10 +237,12 @@ def End(builder):
     return mplRequestEnd(builder)
 
 import mplGeometryRequest
+import mplGroundPassRequest
 import mplLambertRequest
 import mplPhasingRequest
 import mplRelativeRequest
 import mplRendezvousRequest
+import mplReturnRequest
 import mplTransferRequest
 try:
     from typing import Optional
@@ -227,6 +263,8 @@ class mplRequestT(object):
         GEOMETRY = None,
         INITIAL_MASS_KG = 0.0,
         SPECIFIC_IMPULSE_S = 0.0,
+        RETURN = None,
+        GROUND_PASS = None,
     ):
         self.MU_KM3_S2 = MU_KM3_S2  # type: float
         self.TRANSFER = TRANSFER  # type: Optional[mplTransferRequest.mplTransferRequestT]
@@ -237,6 +275,8 @@ class mplRequestT(object):
         self.GEOMETRY = GEOMETRY  # type: Optional[mplGeometryRequest.mplGeometryRequestT]
         self.INITIAL_MASS_KG = INITIAL_MASS_KG  # type: float
         self.SPECIFIC_IMPULSE_S = SPECIFIC_IMPULSE_S  # type: float
+        self.RETURN = RETURN  # type: Optional[mplReturnRequest.mplReturnRequestT]
+        self.GROUND_PASS = GROUND_PASS  # type: Optional[mplGroundPassRequest.mplGroundPassRequestT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -274,6 +314,10 @@ class mplRequestT(object):
             self.GEOMETRY = mplGeometryRequest.mplGeometryRequestT.InitFromObj(mplRequest.GEOMETRY())
         self.INITIAL_MASS_KG = mplRequest.INITIAL_MASS_KG()
         self.SPECIFIC_IMPULSE_S = mplRequest.SPECIFIC_IMPULSE_S()
+        if mplRequest.RETURN() is not None:
+            self.RETURN = mplReturnRequest.mplReturnRequestT.InitFromObj(mplRequest.RETURN())
+        if mplRequest.GROUND_PASS() is not None:
+            self.GROUND_PASS = mplGroundPassRequest.mplGroundPassRequestT.InitFromObj(mplRequest.GROUND_PASS())
 
     # mplRequestT
     def Pack(self, builder):
@@ -289,6 +333,10 @@ class mplRequestT(object):
             RENDEZVOUS = self.RENDEZVOUS.Pack(builder)
         if self.GEOMETRY is not None:
             GEOMETRY = self.GEOMETRY.Pack(builder)
+        if self.RETURN is not None:
+            RETURN = self.RETURN.Pack(builder)
+        if self.GROUND_PASS is not None:
+            GROUND_PASS = self.GROUND_PASS.Pack(builder)
         mplRequestStart(builder)
         mplRequestAddMU_KM3_S2(builder, self.MU_KM3_S2)
         if self.TRANSFER is not None:
@@ -305,5 +353,9 @@ class mplRequestT(object):
             mplRequestAddGEOMETRY(builder, GEOMETRY)
         mplRequestAddINITIAL_MASS_KG(builder, self.INITIAL_MASS_KG)
         mplRequestAddSPECIFIC_IMPULSE_S(builder, self.SPECIFIC_IMPULSE_S)
+        if self.RETURN is not None:
+            mplRequestAddRETURN(builder, RETURN)
+        if self.GROUND_PASS is not None:
+            mplRequestAddGROUND_PASS(builder, GROUND_PASS)
         mplRequest = mplRequestEnd(builder)
         return mplRequest

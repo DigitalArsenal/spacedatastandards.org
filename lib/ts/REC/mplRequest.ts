@@ -5,10 +5,12 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { mplGeometryRequest, mplGeometryRequestT } from './mplGeometryRequest.js';
+import { mplGroundPassRequest, mplGroundPassRequestT } from './mplGroundPassRequest.js';
 import { mplLambertRequest, mplLambertRequestT } from './mplLambertRequest.js';
 import { mplPhasingRequest, mplPhasingRequestT } from './mplPhasingRequest.js';
 import { mplRelativeRequest, mplRelativeRequestT } from './mplRelativeRequest.js';
 import { mplRendezvousRequest, mplRendezvousRequestT } from './mplRendezvousRequest.js';
+import { mplReturnRequest, mplReturnRequestT } from './mplReturnRequest.js';
 import { mplTransferRequest, mplTransferRequestT } from './mplTransferRequest.js';
 
 
@@ -104,8 +106,18 @@ SPECIFIC_IMPULSE_S():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+RETURN(obj?:mplReturnRequest):mplReturnRequest|null {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? (obj || new mplReturnRequest()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+GROUND_PASS(obj?:mplGroundPassRequest):mplGroundPassRequest|null {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? (obj || new mplGroundPassRequest()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startmplRequest(builder:flatbuffers.Builder) {
-  builder.startObject(9);
+  builder.startObject(11);
 }
 
 static addMuKm3S2(builder:flatbuffers.Builder, MU_KM3_S2:number) {
@@ -144,6 +156,14 @@ static addSpecificImpulseS(builder:flatbuffers.Builder, SPECIFIC_IMPULSE_S:numbe
   builder.addFieldFloat64(8, SPECIFIC_IMPULSE_S, 0.0);
 }
 
+static addReturn(builder:flatbuffers.Builder, RETURNOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(9, RETURNOffset, 0);
+}
+
+static addGroundPass(builder:flatbuffers.Builder, GROUND_PASSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(10, GROUND_PASSOffset, 0);
+}
+
 static endmplRequest(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -160,7 +180,9 @@ unpack(): mplRequestT {
     (this.RENDEZVOUS() !== null ? this.RENDEZVOUS()!.unpack() : null),
     (this.GEOMETRY() !== null ? this.GEOMETRY()!.unpack() : null),
     this.INITIAL_MASS_KG(),
-    this.SPECIFIC_IMPULSE_S()
+    this.SPECIFIC_IMPULSE_S(),
+    (this.RETURN() !== null ? this.RETURN()!.unpack() : null),
+    (this.GROUND_PASS() !== null ? this.GROUND_PASS()!.unpack() : null)
   );
 }
 
@@ -175,6 +197,8 @@ unpackTo(_o: mplRequestT): void {
   _o.GEOMETRY = (this.GEOMETRY() !== null ? this.GEOMETRY()!.unpack() : null);
   _o.INITIAL_MASS_KG = this.INITIAL_MASS_KG();
   _o.SPECIFIC_IMPULSE_S = this.SPECIFIC_IMPULSE_S();
+  _o.RETURN = (this.RETURN() !== null ? this.RETURN()!.unpack() : null);
+  _o.GROUND_PASS = (this.GROUND_PASS() !== null ? this.GROUND_PASS()!.unpack() : null);
 }
 }
 
@@ -188,7 +212,9 @@ constructor(
   public RENDEZVOUS: mplRendezvousRequestT|null = null,
   public GEOMETRY: mplGeometryRequestT|null = null,
   public INITIAL_MASS_KG: number = 0.0,
-  public SPECIFIC_IMPULSE_S: number = 0.0
+  public SPECIFIC_IMPULSE_S: number = 0.0,
+  public RETURN: mplReturnRequestT|null = null,
+  public GROUND_PASS: mplGroundPassRequestT|null = null
 ){}
 
 
@@ -199,6 +225,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const RELATIVE = (this.RELATIVE !== null ? this.RELATIVE!.pack(builder) : 0);
   const RENDEZVOUS = (this.RENDEZVOUS !== null ? this.RENDEZVOUS!.pack(builder) : 0);
   const GEOMETRY = (this.GEOMETRY !== null ? this.GEOMETRY!.pack(builder) : 0);
+  const RETURN = (this.RETURN !== null ? this.RETURN!.pack(builder) : 0);
+  const GROUND_PASS = (this.GROUND_PASS !== null ? this.GROUND_PASS!.pack(builder) : 0);
 
   mplRequest.startmplRequest(builder);
   mplRequest.addMuKm3S2(builder, this.MU_KM3_S2);
@@ -210,6 +238,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   mplRequest.addGeometry(builder, GEOMETRY);
   mplRequest.addInitialMassKg(builder, this.INITIAL_MASS_KG);
   mplRequest.addSpecificImpulseS(builder, this.SPECIFIC_IMPULSE_S);
+  mplRequest.addReturn(builder, RETURN);
+  mplRequest.addGroundPass(builder, GROUND_PASS);
 
   return mplRequest.endmplRequest(builder);
 }

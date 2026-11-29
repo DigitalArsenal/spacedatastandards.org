@@ -28,7 +28,9 @@ import '../TIM/main_generated.dart';
 ///  (from a phase angle, or from the chaser's and target's orbits),
 ///  relative-motion planning about a reference orbit (relative-orbital-element
 ///  state transition, waypoint missions, approach corridors, closed-loop
-///  rendezvous) and collision-avoidance planning, together with the
+///  rendezvous), collision-avoidance planning and the return of a released
+///  body to a ground point (and the orbit whose ground track passes over that
+///  point), together with the
 ///  orbit-geometry questions a planner asks along the way (the state and
 ///  elements at a point of an orbit, anomaly conversion, time of flight between
 ///  anomalies, sampled orbit tracks, and delta-v frame rotation).
@@ -77,7 +79,9 @@ enum mplProblem {
   AnomalyConversion(15),
   TimeOfFlight(16),
   OrbitSampling(17),
-  DeltaVTransform(18);
+  DeltaVTransform(18),
+  Return(19),
+  GroundPass(20);
 
   final int value;
   const mplProblem(this.value);
@@ -103,6 +107,8 @@ enum mplProblem {
       case 16: return mplProblem.TimeOfFlight;
       case 17: return mplProblem.OrbitSampling;
       case 18: return mplProblem.DeltaVTransform;
+      case 19: return mplProblem.Return;
+      case 20: return mplProblem.GroundPass;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -111,7 +117,7 @@ enum mplProblem {
       value == null ? null : mplProblem.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 18;
+  static const int maxValue = 20;
   static const fb.Reader<mplProblem> reader = _mplProblemReader();
 }
 
@@ -134,7 +140,8 @@ enum mplAxes {
   Unspecified(0),
   Inertial(1),
   RIC(2),
-  VNC(3);
+  VNC(3),
+  EarthFixed(4);
 
   final int value;
   const mplAxes(this.value);
@@ -145,6 +152,7 @@ enum mplAxes {
       case 1: return mplAxes.Inertial;
       case 2: return mplAxes.RIC;
       case 3: return mplAxes.VNC;
+      case 4: return mplAxes.EarthFixed;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -153,7 +161,7 @@ enum mplAxes {
       value == null ? null : mplAxes.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 3;
+  static const int maxValue = 4;
   static const fb.Reader<mplAxes> reader = _mplAxesReader();
 }
 
@@ -3589,6 +3597,462 @@ class mplGeometryRequestObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Return: a body released from the plan's object (a return capsule) and
+///  brought down at a ground point. The release is solved as a deorbit is
+///  planned: the release time and the impulse in the object's RIC axes at the
+///  release, with the impulse's in-track part held and the release time and
+///  cross-track part solved; the earliest release in the window within
+///  MAX_DELTA_V_KM_S is the plan. A flight of a release (COAST stated) starts
+///  its atmospheric phase where the coast first descends through
+///  HANDOVER_ALTITUDE_KM and ends at END_ALTITUDE_KM. Times are seconds from
+///  the plan's start (PLAN_EPOCH_MS).
+class mplReturnRequest {
+  mplReturnRequest._(this._bc, this._bcOffset);
+  factory mplReturnRequest(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<mplReturnRequest> reader = _mplReturnRequestReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The object's states over the search window (the earliest to the latest
+  ///  release), AXES = EarthFixed.
+  mplTrajectory? get HOST => mplTrajectory.reader.vTableGetNullable(_bc, _bcOffset, 4);
+  ///  A flight: the released body's states from the release on, on the
+  ///  caller's propagator, AXES = EarthFixed. Empty for a plan.
+  mplTrajectory? get COAST => mplTrajectory.reader.vTableGetNullable(_bc, _bcOffset, 6);
+  ///  The chosen point, geodetic (WGS 84), deg.
+  double get TARGET_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get targetLatitudeDeg => TARGET_LATITUDE_DEG;
+  double get TARGET_LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get targetLongitudeDeg => TARGET_LONGITUDE_DEG;
+  ///  The body's mass, kg.
+  double get MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get massKg => MASS_KG;
+  ///  The body's aerodynamic reference area, m^2.
+  double get REFERENCE_AREA_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get referenceAreaM2 => REFERENCE_AREA_M2;
+  ///  The body's hypersonic drag coefficient on REFERENCE_AREA_M2.
+  double get DRAG_COEFFICIENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 1.3);
+  double get dragCoefficient => DRAG_COEFFICIENT;
+  ///  The body's hypersonic trim lift-to-drag ratio: 0 = ballistic; above 0 a
+  ///  lifting body whose bank is steered to the chosen point.
+  double get LIFT_TO_DRAG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  double get liftToDrag => LIFT_TO_DRAG;
+  ///  The nose radius the stagnation-point heating is evaluated at, m.
+  double get NOSE_RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, 0.5);
+  double get noseRadiusM => NOSE_RADIUS_M;
+  ///  The altitude the atmospheric phase starts at, km (400,000 ft, the entry
+  ///  interface of crewed returns).
+  double get HANDOVER_ALTITUDE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, 121.92);
+  double get handoverAltitudeKm => HANDOVER_ALTITUDE_KM;
+  ///  The altitude the simulated phase ends at, km (a parachute deployment).
+  double get END_ALTITUDE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, 5.486);
+  double get endAltitudeKm => END_ALTITUDE_KM;
+  ///  The impulse's in-track part, km/s, signed (a retrograde impulse is
+  ///  negative); held while the release time and cross-track part are solved.
+  double get DEORBIT_IN_TRACK_KM_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, -0.15);
+  double get deorbitInTrackKmS => DEORBIT_IN_TRACK_KM_S;
+  ///  The impulse's magnitude limit, km/s.
+  double get MAX_DELTA_V_KM_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, 0.3);
+  double get maxDeltaVKmS => MAX_DELTA_V_KM_S;
+  ///  A lifting body is planned on the vertical part of its lift at this bank,
+  ///  deg, so that its steered flight keeps margin both ways.
+  double get PLANNING_BANK_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, 60.0);
+  double get planningBankDeg => PLANNING_BANK_DEG;
+  ///  The earliest release considered, s; read only when HAS_SCAN_FROM.
+  double get SCAN_FROM_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, 0.0);
+  double get scanFromS => SCAN_FROM_S;
+  bool get HAS_SCAN_FROM => const fb.BoolReader().vTableGet(_bc, _bcOffset, 34, false);
+  bool get hasScanFrom => HAS_SCAN_FROM;
+  ///  A correction, read only when HAS_CORRECTION: the aim of the previous plan
+  ///  and the point the caller's flight of it ended at (geodetic, deg). The aim
+  ///  moves by that miss, so the solution closes on the caller's propagator.
+  double get AIM_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, 0.0);
+  double get aimLatitudeDeg => AIM_LATITUDE_DEG;
+  double get AIM_LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 38, 0.0);
+  double get aimLongitudeDeg => AIM_LONGITUDE_DEG;
+  double get END_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 40, 0.0);
+  double get endLatitudeDeg => END_LATITUDE_DEG;
+  double get END_LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 42, 0.0);
+  double get endLongitudeDeg => END_LONGITUDE_DEG;
+  bool get HAS_CORRECTION => const fb.BoolReader().vTableGet(_bc, _bcOffset, 44, false);
+  bool get hasCorrection => HAS_CORRECTION;
+
+  @override
+  String toString() {
+    return 'mplReturnRequest{HOST: ${HOST}, COAST: ${COAST}, targetLatitudeDeg: ${targetLatitudeDeg}, targetLongitudeDeg: ${targetLongitudeDeg}, massKg: ${massKg}, referenceAreaM2: ${referenceAreaM2}, dragCoefficient: ${dragCoefficient}, liftToDrag: ${liftToDrag}, noseRadiusM: ${noseRadiusM}, handoverAltitudeKm: ${handoverAltitudeKm}, endAltitudeKm: ${endAltitudeKm}, deorbitInTrackKmS: ${deorbitInTrackKmS}, maxDeltaVKmS: ${maxDeltaVKmS}, planningBankDeg: ${planningBankDeg}, scanFromS: ${scanFromS}, hasScanFrom: ${hasScanFrom}, aimLatitudeDeg: ${aimLatitudeDeg}, aimLongitudeDeg: ${aimLongitudeDeg}, endLatitudeDeg: ${endLatitudeDeg}, endLongitudeDeg: ${endLongitudeDeg}, hasCorrection: ${hasCorrection}}';
+  }
+}
+
+class _mplReturnRequestReader extends fb.TableReader<mplReturnRequest> {
+  const _mplReturnRequestReader();
+
+  @override
+  mplReturnRequest createObject(fb.BufferContext bc, int offset) =>
+    mplReturnRequest._(bc, offset);
+}
+
+class mplReturnRequestBuilder {
+  mplReturnRequestBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(21);
+  }
+
+  int addHostOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addCoastOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addTargetLatitudeDeg(double? TARGET_LATITUDE_DEG) {
+    fbBuilder.addFloat64(2, TARGET_LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addTargetLongitudeDeg(double? TARGET_LONGITUDE_DEG) {
+    fbBuilder.addFloat64(3, TARGET_LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addMassKg(double? MASS_KG) {
+    fbBuilder.addFloat64(4, MASS_KG);
+    return fbBuilder.offset;
+  }
+  int addReferenceAreaM2(double? REFERENCE_AREA_M2) {
+    fbBuilder.addFloat64(5, REFERENCE_AREA_M2);
+    return fbBuilder.offset;
+  }
+  int addDragCoefficient(double? DRAG_COEFFICIENT) {
+    fbBuilder.addFloat64(6, DRAG_COEFFICIENT);
+    return fbBuilder.offset;
+  }
+  int addLiftToDrag(double? LIFT_TO_DRAG) {
+    fbBuilder.addFloat64(7, LIFT_TO_DRAG);
+    return fbBuilder.offset;
+  }
+  int addNoseRadiusM(double? NOSE_RADIUS_M) {
+    fbBuilder.addFloat64(8, NOSE_RADIUS_M);
+    return fbBuilder.offset;
+  }
+  int addHandoverAltitudeKm(double? HANDOVER_ALTITUDE_KM) {
+    fbBuilder.addFloat64(9, HANDOVER_ALTITUDE_KM);
+    return fbBuilder.offset;
+  }
+  int addEndAltitudeKm(double? END_ALTITUDE_KM) {
+    fbBuilder.addFloat64(10, END_ALTITUDE_KM);
+    return fbBuilder.offset;
+  }
+  int addDeorbitInTrackKmS(double? DEORBIT_IN_TRACK_KM_S) {
+    fbBuilder.addFloat64(11, DEORBIT_IN_TRACK_KM_S);
+    return fbBuilder.offset;
+  }
+  int addMaxDeltaVKmS(double? MAX_DELTA_V_KM_S) {
+    fbBuilder.addFloat64(12, MAX_DELTA_V_KM_S);
+    return fbBuilder.offset;
+  }
+  int addPlanningBankDeg(double? PLANNING_BANK_DEG) {
+    fbBuilder.addFloat64(13, PLANNING_BANK_DEG);
+    return fbBuilder.offset;
+  }
+  int addScanFromS(double? SCAN_FROM_S) {
+    fbBuilder.addFloat64(14, SCAN_FROM_S);
+    return fbBuilder.offset;
+  }
+  int addHasScanFrom(bool? HAS_SCAN_FROM) {
+    fbBuilder.addBool(15, HAS_SCAN_FROM);
+    return fbBuilder.offset;
+  }
+  int addAimLatitudeDeg(double? AIM_LATITUDE_DEG) {
+    fbBuilder.addFloat64(16, AIM_LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addAimLongitudeDeg(double? AIM_LONGITUDE_DEG) {
+    fbBuilder.addFloat64(17, AIM_LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addEndLatitudeDeg(double? END_LATITUDE_DEG) {
+    fbBuilder.addFloat64(18, END_LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addEndLongitudeDeg(double? END_LONGITUDE_DEG) {
+    fbBuilder.addFloat64(19, END_LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addHasCorrection(bool? HAS_CORRECTION) {
+    fbBuilder.addBool(20, HAS_CORRECTION);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class mplReturnRequestObjectBuilder extends fb.ObjectBuilder {
+  final mplTrajectoryObjectBuilder? _HOST;
+  final mplTrajectoryObjectBuilder? _COAST;
+  final double? _TARGET_LATITUDE_DEG;
+  final double? _TARGET_LONGITUDE_DEG;
+  final double? _MASS_KG;
+  final double? _REFERENCE_AREA_M2;
+  final double? _DRAG_COEFFICIENT;
+  final double? _LIFT_TO_DRAG;
+  final double? _NOSE_RADIUS_M;
+  final double? _HANDOVER_ALTITUDE_KM;
+  final double? _END_ALTITUDE_KM;
+  final double? _DEORBIT_IN_TRACK_KM_S;
+  final double? _MAX_DELTA_V_KM_S;
+  final double? _PLANNING_BANK_DEG;
+  final double? _SCAN_FROM_S;
+  final bool? _HAS_SCAN_FROM;
+  final double? _AIM_LATITUDE_DEG;
+  final double? _AIM_LONGITUDE_DEG;
+  final double? _END_LATITUDE_DEG;
+  final double? _END_LONGITUDE_DEG;
+  final bool? _HAS_CORRECTION;
+
+  mplReturnRequestObjectBuilder({
+    mplTrajectoryObjectBuilder? HOST,
+    mplTrajectoryObjectBuilder? COAST,
+    double? TARGET_LATITUDE_DEG,
+    double? targetLatitudeDeg,
+    double? TARGET_LONGITUDE_DEG,
+    double? targetLongitudeDeg,
+    double? MASS_KG,
+    double? massKg,
+    double? REFERENCE_AREA_M2,
+    double? referenceAreaM2,
+    double? DRAG_COEFFICIENT,
+    double? dragCoefficient,
+    double? LIFT_TO_DRAG,
+    double? liftToDrag,
+    double? NOSE_RADIUS_M,
+    double? noseRadiusM,
+    double? HANDOVER_ALTITUDE_KM,
+    double? handoverAltitudeKm,
+    double? END_ALTITUDE_KM,
+    double? endAltitudeKm,
+    double? DEORBIT_IN_TRACK_KM_S,
+    double? deorbitInTrackKmS,
+    double? MAX_DELTA_V_KM_S,
+    double? maxDeltaVKmS,
+    double? PLANNING_BANK_DEG,
+    double? planningBankDeg,
+    double? SCAN_FROM_S,
+    double? scanFromS,
+    bool? HAS_SCAN_FROM,
+    bool? hasScanFrom,
+    double? AIM_LATITUDE_DEG,
+    double? aimLatitudeDeg,
+    double? AIM_LONGITUDE_DEG,
+    double? aimLongitudeDeg,
+    double? END_LATITUDE_DEG,
+    double? endLatitudeDeg,
+    double? END_LONGITUDE_DEG,
+    double? endLongitudeDeg,
+    bool? HAS_CORRECTION,
+    bool? hasCorrection,
+  })
+      : _HOST = HOST,
+        _COAST = COAST,
+        _TARGET_LATITUDE_DEG = targetLatitudeDeg ?? TARGET_LATITUDE_DEG,
+        _TARGET_LONGITUDE_DEG = targetLongitudeDeg ?? TARGET_LONGITUDE_DEG,
+        _MASS_KG = massKg ?? MASS_KG,
+        _REFERENCE_AREA_M2 = referenceAreaM2 ?? REFERENCE_AREA_M2,
+        _DRAG_COEFFICIENT = dragCoefficient ?? DRAG_COEFFICIENT,
+        _LIFT_TO_DRAG = liftToDrag ?? LIFT_TO_DRAG,
+        _NOSE_RADIUS_M = noseRadiusM ?? NOSE_RADIUS_M,
+        _HANDOVER_ALTITUDE_KM = handoverAltitudeKm ?? HANDOVER_ALTITUDE_KM,
+        _END_ALTITUDE_KM = endAltitudeKm ?? END_ALTITUDE_KM,
+        _DEORBIT_IN_TRACK_KM_S = deorbitInTrackKmS ?? DEORBIT_IN_TRACK_KM_S,
+        _MAX_DELTA_V_KM_S = maxDeltaVKmS ?? MAX_DELTA_V_KM_S,
+        _PLANNING_BANK_DEG = planningBankDeg ?? PLANNING_BANK_DEG,
+        _SCAN_FROM_S = scanFromS ?? SCAN_FROM_S,
+        _HAS_SCAN_FROM = hasScanFrom ?? HAS_SCAN_FROM,
+        _AIM_LATITUDE_DEG = aimLatitudeDeg ?? AIM_LATITUDE_DEG,
+        _AIM_LONGITUDE_DEG = aimLongitudeDeg ?? AIM_LONGITUDE_DEG,
+        _END_LATITUDE_DEG = endLatitudeDeg ?? END_LATITUDE_DEG,
+        _END_LONGITUDE_DEG = endLongitudeDeg ?? END_LONGITUDE_DEG,
+        _HAS_CORRECTION = hasCorrection ?? HAS_CORRECTION;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? HOSTOffset = _HOST?.getOrCreateOffset(fbBuilder);
+    final int? COASTOffset = _COAST?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(21);
+    fbBuilder.addOffset(0, HOSTOffset);
+    fbBuilder.addOffset(1, COASTOffset);
+    fbBuilder.addFloat64(2, _TARGET_LATITUDE_DEG);
+    fbBuilder.addFloat64(3, _TARGET_LONGITUDE_DEG);
+    fbBuilder.addFloat64(4, _MASS_KG);
+    fbBuilder.addFloat64(5, _REFERENCE_AREA_M2);
+    fbBuilder.addFloat64(6, _DRAG_COEFFICIENT);
+    fbBuilder.addFloat64(7, _LIFT_TO_DRAG);
+    fbBuilder.addFloat64(8, _NOSE_RADIUS_M);
+    fbBuilder.addFloat64(9, _HANDOVER_ALTITUDE_KM);
+    fbBuilder.addFloat64(10, _END_ALTITUDE_KM);
+    fbBuilder.addFloat64(11, _DEORBIT_IN_TRACK_KM_S);
+    fbBuilder.addFloat64(12, _MAX_DELTA_V_KM_S);
+    fbBuilder.addFloat64(13, _PLANNING_BANK_DEG);
+    fbBuilder.addFloat64(14, _SCAN_FROM_S);
+    fbBuilder.addBool(15, _HAS_SCAN_FROM);
+    fbBuilder.addFloat64(16, _AIM_LATITUDE_DEG);
+    fbBuilder.addFloat64(17, _AIM_LONGITUDE_DEG);
+    fbBuilder.addFloat64(18, _END_LATITUDE_DEG);
+    fbBuilder.addFloat64(19, _END_LONGITUDE_DEG);
+    fbBuilder.addBool(20, _HAS_CORRECTION);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  GroundPass: a circular orbit of a stated altitude and inclination whose
+///  ground track passes over a ground point PASS_OFFSET_S after the plan's
+///  start.
+class mplGroundPassRequest {
+  mplGroundPassRequest._(this._bc, this._bcOffset);
+  factory mplGroundPassRequest(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<mplGroundPassRequest> reader = _mplGroundPassRequestReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Altitude above the WGS 84 equatorial radius, km.
+  double get ALTITUDE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get altitudeKm => ALTITUDE_KM;
+  double get INCLINATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get inclinationDeg => INCLINATION_DEG;
+  ///  The point, geodetic (WGS 84), deg.
+  double get LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get latitudeDeg => LATITUDE_DEG;
+  double get LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get longitudeDeg => LONGITUDE_DEG;
+  ///  The pass, s after the plan's start.
+  double get PASS_OFFSET_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 7200.0);
+  double get passOffsetS => PASS_OFFSET_S;
+  ///  Over the point northbound (false) or southbound (true).
+  bool get DESCENDING => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, false);
+
+  @override
+  String toString() {
+    return 'mplGroundPassRequest{altitudeKm: ${altitudeKm}, inclinationDeg: ${inclinationDeg}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, passOffsetS: ${passOffsetS}, DESCENDING: ${DESCENDING}}';
+  }
+}
+
+class _mplGroundPassRequestReader extends fb.TableReader<mplGroundPassRequest> {
+  const _mplGroundPassRequestReader();
+
+  @override
+  mplGroundPassRequest createObject(fb.BufferContext bc, int offset) =>
+    mplGroundPassRequest._(bc, offset);
+}
+
+class mplGroundPassRequestBuilder {
+  mplGroundPassRequestBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addAltitudeKm(double? ALTITUDE_KM) {
+    fbBuilder.addFloat64(0, ALTITUDE_KM);
+    return fbBuilder.offset;
+  }
+  int addInclinationDeg(double? INCLINATION_DEG) {
+    fbBuilder.addFloat64(1, INCLINATION_DEG);
+    return fbBuilder.offset;
+  }
+  int addLatitudeDeg(double? LATITUDE_DEG) {
+    fbBuilder.addFloat64(2, LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addLongitudeDeg(double? LONGITUDE_DEG) {
+    fbBuilder.addFloat64(3, LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addPassOffsetS(double? PASS_OFFSET_S) {
+    fbBuilder.addFloat64(4, PASS_OFFSET_S);
+    return fbBuilder.offset;
+  }
+  int addDescending(bool? DESCENDING) {
+    fbBuilder.addBool(5, DESCENDING);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class mplGroundPassRequestObjectBuilder extends fb.ObjectBuilder {
+  final double? _ALTITUDE_KM;
+  final double? _INCLINATION_DEG;
+  final double? _LATITUDE_DEG;
+  final double? _LONGITUDE_DEG;
+  final double? _PASS_OFFSET_S;
+  final bool? _DESCENDING;
+
+  mplGroundPassRequestObjectBuilder({
+    double? ALTITUDE_KM,
+    double? altitudeKm,
+    double? INCLINATION_DEG,
+    double? inclinationDeg,
+    double? LATITUDE_DEG,
+    double? latitudeDeg,
+    double? LONGITUDE_DEG,
+    double? longitudeDeg,
+    double? PASS_OFFSET_S,
+    double? passOffsetS,
+    bool? DESCENDING,
+  })
+      : _ALTITUDE_KM = altitudeKm ?? ALTITUDE_KM,
+        _INCLINATION_DEG = inclinationDeg ?? INCLINATION_DEG,
+        _LATITUDE_DEG = latitudeDeg ?? LATITUDE_DEG,
+        _LONGITUDE_DEG = longitudeDeg ?? LONGITUDE_DEG,
+        _PASS_OFFSET_S = passOffsetS ?? PASS_OFFSET_S,
+        _DESCENDING = DESCENDING;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(6);
+    fbBuilder.addFloat64(0, _ALTITUDE_KM);
+    fbBuilder.addFloat64(1, _INCLINATION_DEG);
+    fbBuilder.addFloat64(2, _LATITUDE_DEG);
+    fbBuilder.addFloat64(3, _LONGITUDE_DEG);
+    fbBuilder.addFloat64(4, _PASS_OFFSET_S);
+    fbBuilder.addBool(5, _DESCENDING);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  The question: which problem and its inputs. Only the sub-table matching
 ///  PROBLEM is read.
 class mplRequest {
@@ -3634,10 +4098,13 @@ class mplRequest {
   ///  InvalidRequest.
   double get SPECIFIC_IMPULSE_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, 0.0);
   double get specificImpulseS => SPECIFIC_IMPULSE_S;
+  mplReturnRequest? get RETURN => mplReturnRequest.reader.vTableGetNullable(_bc, _bcOffset, 22);
+  mplGroundPassRequest? get GROUND_PASS => mplGroundPassRequest.reader.vTableGetNullable(_bc, _bcOffset, 24);
+  mplGroundPassRequest? get groundPass => GROUND_PASS;
 
   @override
   String toString() {
-    return 'mplRequest{muKm3S2: ${muKm3S2}, TRANSFER: ${TRANSFER}, LAMBERT: ${LAMBERT}, PHASING: ${PHASING}, RELATIVE: ${RELATIVE}, RENDEZVOUS: ${RENDEZVOUS}, GEOMETRY: ${GEOMETRY}, initialMassKg: ${initialMassKg}, specificImpulseS: ${specificImpulseS}}';
+    return 'mplRequest{muKm3S2: ${muKm3S2}, TRANSFER: ${TRANSFER}, LAMBERT: ${LAMBERT}, PHASING: ${PHASING}, RELATIVE: ${RELATIVE}, RENDEZVOUS: ${RENDEZVOUS}, GEOMETRY: ${GEOMETRY}, initialMassKg: ${initialMassKg}, specificImpulseS: ${specificImpulseS}, RETURN: ${RETURN}, groundPass: ${groundPass}}';
   }
 }
 
@@ -3655,7 +4122,7 @@ class mplRequestBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(9);
+    fbBuilder.startTable(11);
   }
 
   int addMuKm3S2(double? MU_KM3_S2) {
@@ -3694,6 +4161,14 @@ class mplRequestBuilder {
     fbBuilder.addFloat64(8, SPECIFIC_IMPULSE_S);
     return fbBuilder.offset;
   }
+  int addReturnOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addGroundPassOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3710,6 +4185,8 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
   final mplGeometryRequestObjectBuilder? _GEOMETRY;
   final double? _INITIAL_MASS_KG;
   final double? _SPECIFIC_IMPULSE_S;
+  final mplReturnRequestObjectBuilder? _RETURN;
+  final mplGroundPassRequestObjectBuilder? _GROUND_PASS;
 
   mplRequestObjectBuilder({
     double? MU_KM3_S2,
@@ -3724,6 +4201,9 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
     double? initialMassKg,
     double? SPECIFIC_IMPULSE_S,
     double? specificImpulseS,
+    mplReturnRequestObjectBuilder? RETURN,
+    mplGroundPassRequestObjectBuilder? GROUND_PASS,
+    mplGroundPassRequestObjectBuilder? groundPass,
   })
       : _MU_KM3_S2 = muKm3S2 ?? MU_KM3_S2,
         _TRANSFER = TRANSFER,
@@ -3733,7 +4213,9 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
         _RENDEZVOUS = RENDEZVOUS,
         _GEOMETRY = GEOMETRY,
         _INITIAL_MASS_KG = initialMassKg ?? INITIAL_MASS_KG,
-        _SPECIFIC_IMPULSE_S = specificImpulseS ?? SPECIFIC_IMPULSE_S;
+        _SPECIFIC_IMPULSE_S = specificImpulseS ?? SPECIFIC_IMPULSE_S,
+        _RETURN = RETURN,
+        _GROUND_PASS = groundPass ?? GROUND_PASS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3744,7 +4226,9 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
     final int? RELATIVEOffset = _RELATIVE?.getOrCreateOffset(fbBuilder);
     final int? RENDEZVOUSOffset = _RENDEZVOUS?.getOrCreateOffset(fbBuilder);
     final int? GEOMETRYOffset = _GEOMETRY?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(9);
+    final int? RETURNOffset = _RETURN?.getOrCreateOffset(fbBuilder);
+    final int? GROUND_PASSOffset = _GROUND_PASS?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(11);
     fbBuilder.addFloat64(0, _MU_KM3_S2);
     fbBuilder.addOffset(1, TRANSFEROffset);
     fbBuilder.addOffset(2, LAMBERTOffset);
@@ -3754,6 +4238,8 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(6, GEOMETRYOffset);
     fbBuilder.addFloat64(7, _INITIAL_MASS_KG);
     fbBuilder.addFloat64(8, _SPECIFIC_IMPULSE_S);
+    fbBuilder.addOffset(9, RETURNOffset);
+    fbBuilder.addOffset(10, GROUND_PASSOffset);
     return fbBuilder.endTable();
   }
 
@@ -4949,6 +5435,309 @@ class mplGeometrySolutionObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Return detail: the release solved, or the flight of a release. The release
+///  itself is BURNS[0] (PURPOSE = DEORBIT, AXES = RIC); the passes weighed are
+///  OPTIONS (NAME the release's offset in seconds, TOTAL_DELTA_V_KM_S the
+///  impulse each needs, WITHIN_BUDGET, SELECTED); a flight's atmospheric phase
+///  is TRAJECTORY (AXES = EarthFixed) and its entry figures a $REM.
+class mplReturnSolution {
+  mplReturnSolution._(this._bc, this._bcOffset);
+  factory mplReturnSolution(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<mplReturnSolution> reader = _mplReturnSolutionReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Where the plan aimed: the chosen point moved by the corrections, deg.
+  double get AIM_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get aimLatitudeDeg => AIM_LATITUDE_DEG;
+  double get AIM_LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get aimLongitudeDeg => AIM_LONGITUDE_DEG;
+  ///  The released body's state just after the impulse, AXES = EarthFixed,
+  ///  6 values (km, km/s).
+  List<double>? get RELEASE_STATE => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 8);
+  List<double>? get releaseState => RELEASE_STATE;
+  ///  From the release to the hand-over to the atmospheric phase, s.
+  double get HANDOVER_OFFSET_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get handoverOffsetS => HANDOVER_OFFSET_S;
+  ///  The hand-over state, AXES = EarthFixed, 6 values (km, km/s).
+  List<double>? get HANDOVER_STATE => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 12);
+  List<double>? get handoverState => HANDOVER_STATE;
+  ///  From the release to the end of the simulated phase, s.
+  double get END_OFFSET_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get endOffsetS => END_OFFSET_S;
+  ///  Where the simulated phase ends, geodetic (WGS 84), deg.
+  double get END_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get endLatitudeDeg => END_LATITUDE_DEG;
+  double get END_LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  double get endLongitudeDeg => END_LONGITUDE_DEG;
+  ///  The end point's great-circle distance from the chosen point (a plan:
+  ///  from its aim), km.
+  double get MISS_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, 0.0);
+  double get missKm => MISS_KM;
+  ///  The cross-track distance from the ground track the impulse limit can
+  ///  reach, km.
+  double get CROSS_TRACK_REACH_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
+  double get crossTrackReachKm => CROSS_TRACK_REACH_KM;
+  ///  The entry guidance flown: "predictor-corrector" or "ballistic".
+  String? get GUIDANCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  ///  Bank reversals the steered flight made.
+  int get BANK_REVERSALS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 26, 0);
+  int get bankReversals => BANK_REVERSALS;
+
+  @override
+  String toString() {
+    return 'mplReturnSolution{aimLatitudeDeg: ${aimLatitudeDeg}, aimLongitudeDeg: ${aimLongitudeDeg}, releaseState: ${releaseState}, handoverOffsetS: ${handoverOffsetS}, handoverState: ${handoverState}, endOffsetS: ${endOffsetS}, endLatitudeDeg: ${endLatitudeDeg}, endLongitudeDeg: ${endLongitudeDeg}, missKm: ${missKm}, crossTrackReachKm: ${crossTrackReachKm}, GUIDANCE: ${GUIDANCE}, bankReversals: ${bankReversals}}';
+  }
+}
+
+class _mplReturnSolutionReader extends fb.TableReader<mplReturnSolution> {
+  const _mplReturnSolutionReader();
+
+  @override
+  mplReturnSolution createObject(fb.BufferContext bc, int offset) =>
+    mplReturnSolution._(bc, offset);
+}
+
+class mplReturnSolutionBuilder {
+  mplReturnSolutionBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(12);
+  }
+
+  int addAimLatitudeDeg(double? AIM_LATITUDE_DEG) {
+    fbBuilder.addFloat64(0, AIM_LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addAimLongitudeDeg(double? AIM_LONGITUDE_DEG) {
+    fbBuilder.addFloat64(1, AIM_LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addReleaseStateOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addHandoverOffsetS(double? HANDOVER_OFFSET_S) {
+    fbBuilder.addFloat64(3, HANDOVER_OFFSET_S);
+    return fbBuilder.offset;
+  }
+  int addHandoverStateOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addEndOffsetS(double? END_OFFSET_S) {
+    fbBuilder.addFloat64(5, END_OFFSET_S);
+    return fbBuilder.offset;
+  }
+  int addEndLatitudeDeg(double? END_LATITUDE_DEG) {
+    fbBuilder.addFloat64(6, END_LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addEndLongitudeDeg(double? END_LONGITUDE_DEG) {
+    fbBuilder.addFloat64(7, END_LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addMissKm(double? MISS_KM) {
+    fbBuilder.addFloat64(8, MISS_KM);
+    return fbBuilder.offset;
+  }
+  int addCrossTrackReachKm(double? CROSS_TRACK_REACH_KM) {
+    fbBuilder.addFloat64(9, CROSS_TRACK_REACH_KM);
+    return fbBuilder.offset;
+  }
+  int addGuidanceOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+  int addBankReversals(int? BANK_REVERSALS) {
+    fbBuilder.addUint32(11, BANK_REVERSALS);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class mplReturnSolutionObjectBuilder extends fb.ObjectBuilder {
+  final double? _AIM_LATITUDE_DEG;
+  final double? _AIM_LONGITUDE_DEG;
+  final List<double>? _RELEASE_STATE;
+  final double? _HANDOVER_OFFSET_S;
+  final List<double>? _HANDOVER_STATE;
+  final double? _END_OFFSET_S;
+  final double? _END_LATITUDE_DEG;
+  final double? _END_LONGITUDE_DEG;
+  final double? _MISS_KM;
+  final double? _CROSS_TRACK_REACH_KM;
+  final String? _GUIDANCE;
+  final int? _BANK_REVERSALS;
+
+  mplReturnSolutionObjectBuilder({
+    double? AIM_LATITUDE_DEG,
+    double? aimLatitudeDeg,
+    double? AIM_LONGITUDE_DEG,
+    double? aimLongitudeDeg,
+    List<double>? RELEASE_STATE,
+    List<double>? releaseState,
+    double? HANDOVER_OFFSET_S,
+    double? handoverOffsetS,
+    List<double>? HANDOVER_STATE,
+    List<double>? handoverState,
+    double? END_OFFSET_S,
+    double? endOffsetS,
+    double? END_LATITUDE_DEG,
+    double? endLatitudeDeg,
+    double? END_LONGITUDE_DEG,
+    double? endLongitudeDeg,
+    double? MISS_KM,
+    double? missKm,
+    double? CROSS_TRACK_REACH_KM,
+    double? crossTrackReachKm,
+    String? GUIDANCE,
+    int? BANK_REVERSALS,
+    int? bankReversals,
+  })
+      : _AIM_LATITUDE_DEG = aimLatitudeDeg ?? AIM_LATITUDE_DEG,
+        _AIM_LONGITUDE_DEG = aimLongitudeDeg ?? AIM_LONGITUDE_DEG,
+        _RELEASE_STATE = releaseState ?? RELEASE_STATE,
+        _HANDOVER_OFFSET_S = handoverOffsetS ?? HANDOVER_OFFSET_S,
+        _HANDOVER_STATE = handoverState ?? HANDOVER_STATE,
+        _END_OFFSET_S = endOffsetS ?? END_OFFSET_S,
+        _END_LATITUDE_DEG = endLatitudeDeg ?? END_LATITUDE_DEG,
+        _END_LONGITUDE_DEG = endLongitudeDeg ?? END_LONGITUDE_DEG,
+        _MISS_KM = missKm ?? MISS_KM,
+        _CROSS_TRACK_REACH_KM = crossTrackReachKm ?? CROSS_TRACK_REACH_KM,
+        _GUIDANCE = GUIDANCE,
+        _BANK_REVERSALS = bankReversals ?? BANK_REVERSALS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? RELEASE_STATEOffset = _RELEASE_STATE == null ? null
+        : fbBuilder.writeListFloat64(_RELEASE_STATE!);
+    final int? HANDOVER_STATEOffset = _HANDOVER_STATE == null ? null
+        : fbBuilder.writeListFloat64(_HANDOVER_STATE!);
+    final int? GUIDANCEOffset = _GUIDANCE == null ? null
+        : fbBuilder.writeString(_GUIDANCE!);
+    fbBuilder.startTable(12);
+    fbBuilder.addFloat64(0, _AIM_LATITUDE_DEG);
+    fbBuilder.addFloat64(1, _AIM_LONGITUDE_DEG);
+    fbBuilder.addOffset(2, RELEASE_STATEOffset);
+    fbBuilder.addFloat64(3, _HANDOVER_OFFSET_S);
+    fbBuilder.addOffset(4, HANDOVER_STATEOffset);
+    fbBuilder.addFloat64(5, _END_OFFSET_S);
+    fbBuilder.addFloat64(6, _END_LATITUDE_DEG);
+    fbBuilder.addFloat64(7, _END_LONGITUDE_DEG);
+    fbBuilder.addFloat64(8, _MISS_KM);
+    fbBuilder.addFloat64(9, _CROSS_TRACK_REACH_KM);
+    fbBuilder.addOffset(10, GUIDANCEOffset);
+    fbBuilder.addUint32(11, _BANK_REVERSALS);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  GroundPass detail: the orbit.
+class mplGroundPassSolution {
+  mplGroundPassSolution._(this._bc, this._bcOffset);
+  factory mplGroundPassSolution(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<mplGroundPassSolution> reader = _mplGroundPassSolutionReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Mean elements at the plan's start in TEME (the frame of SGP4's elements):
+  ///  circular, argument of periapsis 0, MEAN_ANOMALY_DEG placing the object.
+  mplElements? get ELEMENTS => mplElements.reader.vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Mean motion, revolutions per day.
+  double get MEAN_MOTION_REV_PER_DAY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get meanMotionRevPerDay => MEAN_MOTION_REV_PER_DAY;
+
+  @override
+  String toString() {
+    return 'mplGroundPassSolution{ELEMENTS: ${ELEMENTS}, meanMotionRevPerDay: ${meanMotionRevPerDay}}';
+  }
+}
+
+class _mplGroundPassSolutionReader extends fb.TableReader<mplGroundPassSolution> {
+  const _mplGroundPassSolutionReader();
+
+  @override
+  mplGroundPassSolution createObject(fb.BufferContext bc, int offset) =>
+    mplGroundPassSolution._(bc, offset);
+}
+
+class mplGroundPassSolutionBuilder {
+  mplGroundPassSolutionBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(2);
+  }
+
+  int addElementsOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addMeanMotionRevPerDay(double? MEAN_MOTION_REV_PER_DAY) {
+    fbBuilder.addFloat64(1, MEAN_MOTION_REV_PER_DAY);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class mplGroundPassSolutionObjectBuilder extends fb.ObjectBuilder {
+  final mplElementsObjectBuilder? _ELEMENTS;
+  final double? _MEAN_MOTION_REV_PER_DAY;
+
+  mplGroundPassSolutionObjectBuilder({
+    mplElementsObjectBuilder? ELEMENTS,
+    double? MEAN_MOTION_REV_PER_DAY,
+    double? meanMotionRevPerDay,
+  })
+      : _ELEMENTS = ELEMENTS,
+        _MEAN_MOTION_REV_PER_DAY = meanMotionRevPerDay ?? MEAN_MOTION_REV_PER_DAY;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? ELEMENTSOffset = _ELEMENTS?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(2);
+    fbBuilder.addOffset(0, ELEMENTSOffset);
+    fbBuilder.addFloat64(1, _MEAN_MOTION_REV_PER_DAY);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Maneuver Plan - one planning request and the plan that answers it.
 class MPL {
   MPL._(this._bc, this._bcOffset);
@@ -5015,10 +5804,13 @@ class MPL {
   mplRelativeSolution? get RELATIVE => mplRelativeSolution.reader.vTableGetNullable(_bc, _bcOffset, 46);
   mplRendezvousSolution? get RENDEZVOUS => mplRendezvousSolution.reader.vTableGetNullable(_bc, _bcOffset, 48);
   mplGeometrySolution? get GEOMETRY => mplGeometrySolution.reader.vTableGetNullable(_bc, _bcOffset, 50);
+  mplReturnSolution? get RETURN => mplReturnSolution.reader.vTableGetNullable(_bc, _bcOffset, 52);
+  mplGroundPassSolution? get GROUND_PASS => mplGroundPassSolution.reader.vTableGetNullable(_bc, _bcOffset, 54);
+  mplGroundPassSolution? get groundPass => GROUND_PASS;
 
   @override
   String toString() {
-    return 'MPL{ID: ${ID}, createdAtMs: ${createdAtMs}, PLANNER: ${PLANNER}, PROBLEM: ${PROBLEM}, planEpochMs: ${planEpochMs}, objectId: ${objectId}, targetObjectId: ${targetObjectId}, referenceFrame: ${referenceFrame}, REQUEST: ${REQUEST}, STATUS: ${STATUS}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, BURNS: ${BURNS}, ARCS: ${ARCS}, totalDeltaVKmS: ${totalDeltaVKmS}, totalTimeS: ${totalTimeS}, totalDeltaMassKg: ${totalDeltaMassKg}, SOLVER: ${SOLVER}, OPTIONS: ${OPTIONS}, TRAJECTORY: ${TRAJECTORY}, PHASING: ${PHASING}, RELATIVE: ${RELATIVE}, RENDEZVOUS: ${RENDEZVOUS}, GEOMETRY: ${GEOMETRY}}';
+    return 'MPL{ID: ${ID}, createdAtMs: ${createdAtMs}, PLANNER: ${PLANNER}, PROBLEM: ${PROBLEM}, planEpochMs: ${planEpochMs}, objectId: ${objectId}, targetObjectId: ${targetObjectId}, referenceFrame: ${referenceFrame}, REQUEST: ${REQUEST}, STATUS: ${STATUS}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, BURNS: ${BURNS}, ARCS: ${ARCS}, totalDeltaVKmS: ${totalDeltaVKmS}, totalTimeS: ${totalTimeS}, totalDeltaMassKg: ${totalDeltaMassKg}, SOLVER: ${SOLVER}, OPTIONS: ${OPTIONS}, TRAJECTORY: ${TRAJECTORY}, PHASING: ${PHASING}, RELATIVE: ${RELATIVE}, RENDEZVOUS: ${RENDEZVOUS}, GEOMETRY: ${GEOMETRY}, RETURN: ${RETURN}, groundPass: ${groundPass}}';
   }
 }
 
@@ -5036,7 +5828,7 @@ class MPLBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(26);
   }
 
   int addIdOffset(int? offset) {
@@ -5135,6 +5927,14 @@ class MPLBuilder {
     fbBuilder.addOffset(23, offset);
     return fbBuilder.offset;
   }
+  int addReturnOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
+  int addGroundPassOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -5166,6 +5966,8 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
   final mplRelativeSolutionObjectBuilder? _RELATIVE;
   final mplRendezvousSolutionObjectBuilder? _RENDEZVOUS;
   final mplGeometrySolutionObjectBuilder? _GEOMETRY;
+  final mplReturnSolutionObjectBuilder? _RETURN;
+  final mplGroundPassSolutionObjectBuilder? _GROUND_PASS;
 
   MPLObjectBuilder({
     String? ID,
@@ -5202,6 +6004,9 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
     mplRelativeSolutionObjectBuilder? RELATIVE,
     mplRendezvousSolutionObjectBuilder? RENDEZVOUS,
     mplGeometrySolutionObjectBuilder? GEOMETRY,
+    mplReturnSolutionObjectBuilder? RETURN,
+    mplGroundPassSolutionObjectBuilder? GROUND_PASS,
+    mplGroundPassSolutionObjectBuilder? groundPass,
   })
       : _ID = ID,
         _CREATED_AT_MS = createdAtMs ?? CREATED_AT_MS,
@@ -5226,7 +6031,9 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
         _PHASING = PHASING,
         _RELATIVE = RELATIVE,
         _RENDEZVOUS = RENDEZVOUS,
-        _GEOMETRY = GEOMETRY;
+        _GEOMETRY = GEOMETRY,
+        _RETURN = RETURN,
+        _GROUND_PASS = groundPass ?? GROUND_PASS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -5257,7 +6064,9 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
     final int? RELATIVEOffset = _RELATIVE?.getOrCreateOffset(fbBuilder);
     final int? RENDEZVOUSOffset = _RENDEZVOUS?.getOrCreateOffset(fbBuilder);
     final int? GEOMETRYOffset = _GEOMETRY?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(24);
+    final int? RETURNOffset = _RETURN?.getOrCreateOffset(fbBuilder);
+    final int? GROUND_PASSOffset = _GROUND_PASS?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(26);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addInt64(1, _CREATED_AT_MS);
     fbBuilder.addOffset(2, PLANNEROffset);
@@ -5282,6 +6091,8 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(21, RELATIVEOffset);
     fbBuilder.addOffset(22, RENDEZVOUSOffset);
     fbBuilder.addOffset(23, GEOMETRYOffset);
+    fbBuilder.addOffset(24, RETURNOffset);
+    fbBuilder.addOffset(25, GROUND_PASSOffset);
     return fbBuilder.endTable();
   }
 

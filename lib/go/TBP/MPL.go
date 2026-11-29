@@ -533,8 +533,42 @@ func (rcv *MPL) Geometry(obj *mplGeometrySolution) *mplGeometrySolution {
 	return rcv.GEOMETRY(obj)
 }
 
+func (rcv *MPL) RETURN(obj *mplReturnSolution) *mplReturnSolution {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(mplReturnSolution)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *MPL) Return(obj *mplReturnSolution) *mplReturnSolution {
+	return rcv.RETURN(obj)
+}
+
+func (rcv *MPL) GROUND_PASS(obj *mplGroundPassSolution) *mplGroundPassSolution {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(mplGroundPassSolution)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *MPL) GroundPass(obj *mplGroundPassSolution) *mplGroundPassSolution {
+	return rcv.GROUND_PASS(obj)
+}
+
 func MPLStart(builder *flatbuffers.Builder) {
-	builder.StartObject(24)
+	builder.StartObject(26)
 }
 func MPLAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -697,6 +731,18 @@ func MPLAddGEOMETRY(builder *flatbuffers.Builder, GEOMETRY flatbuffers.UOffsetT)
 }
 func MPLAddGeometry(builder *flatbuffers.Builder, GEOMETRY flatbuffers.UOffsetT) {
 	MPLAddGEOMETRY(builder, GEOMETRY)
+}
+func MPLAddRETURN(builder *flatbuffers.Builder, RETURN flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(RETURN), 0)
+}
+func MPLAddReturn(builder *flatbuffers.Builder, RETURN flatbuffers.UOffsetT) {
+	MPLAddRETURN(builder, RETURN)
+}
+func MPLAddGROUND_PASS(builder *flatbuffers.Builder, GROUND_PASS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(GROUND_PASS), 0)
+}
+func MPLAddGroundPass(builder *flatbuffers.Builder, GROUND_PASS flatbuffers.UOffsetT) {
+	MPLAddGROUND_PASS(builder, GROUND_PASS)
 }
 func MPLEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

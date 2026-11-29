@@ -1,5 +1,5 @@
-// Hash: bb448d3bb478d6138c99e518e5814dcf1ca98cb3e1d3356778e5f5a28a36802b
-// Version: 1.248.1
+// Hash: 1b73edb9f2e746a7d03620a89002ca685e0a0d9f4391e9277e818c60d701c36a
+// Version: 1.248.2
 // -----------------------------------END_HEADER
 include "../OEM/main.fbs";
 include "../MNV/main.fbs";
@@ -14,7 +14,9 @@ include "../CDM/main.fbs";
 /// (from a phase angle, or from the chaser's and target's orbits),
 /// relative-motion planning about a reference orbit (relative-orbital-element
 /// state transition, waypoint missions, approach corridors, closed-loop
-/// rendezvous) and collision-avoidance planning, together with the
+/// rendezvous), collision-avoidance planning and the return of a released
+/// body to a ground point (and the orbit whose ground track passes over that
+/// point), together with the
 /// orbit-geometry questions a planner asks along the way (the state and
 /// elements at a point of an orbit, anomaly conversion, time of flight between
 /// anomalies, sampled orbit tracks, and delta-v frame rotation).
@@ -83,7 +85,14 @@ enum mplProblem : ubyte {
   /// Positions sampled along an orbit.
   OrbitSampling,
   /// Rotation of a delta-v between the RIC and inertial axes.
-  DeltaVTransform
+  DeltaVTransform,
+  /// A body released from the plan's object (a return capsule) brought down
+  /// at a ground point: the release time and the deorbit impulse, or the
+  /// flight of a release (REQUEST.RETURN; the answer's RETURN).
+  Return,
+  /// A circular orbit whose ground track passes over a ground point at a
+  /// stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).
+  GroundPass
 }
 
 /// The axes a delta-v, relative position or relative velocity is expressed
@@ -101,7 +110,10 @@ enum mplAxes : ubyte {
   RIC,
   /// Velocity, normal, co-normal: V = v/|v|, N = (r x v)/|r x v|, C = V x N;
   /// components ordered V, N, C. Differs from RIC away from the apsides.
-  VNC
+  VNC,
+  /// Earth-fixed (ITRF): positions about the Earth's centre in its rotating
+  /// axes, and velocities relative to those axes.
+  EarthFixed
 }
 
 /// Overall outcome of a plan. Append new values only; never reorder or reuse
@@ -694,6 +706,78 @@ table mplGeometryRequest {
   SAMPLE_COUNT: uint32;
 }
 
+/// Return: a body released from the plan's object (a return capsule) and
+/// brought down at a ground point. The release is solved as a deorbit is
+/// planned: the release time and the impulse in the object's RIC axes at the
+/// release, with the impulse's in-track part held and the release time and
+/// cross-track part solved; the earliest release in the window within
+/// MAX_DELTA_V_KM_S is the plan. A flight of a release (COAST stated) starts
+/// its atmospheric phase where the coast first descends through
+/// HANDOVER_ALTITUDE_KM and ends at END_ALTITUDE_KM. Times are seconds from
+/// the plan's start (PLAN_EPOCH_MS).
+table mplReturnRequest {
+  /// The object's states over the search window (the earliest to the latest
+  /// release), AXES = EarthFixed.
+  HOST: mplTrajectory;
+  /// A flight: the released body's states from the release on, on the
+  /// caller's propagator, AXES = EarthFixed. Empty for a plan.
+  COAST: mplTrajectory;
+  /// The chosen point, geodetic (WGS 84), deg.
+  TARGET_LATITUDE_DEG: double;
+  TARGET_LONGITUDE_DEG: double;
+  /// The body's mass, kg.
+  MASS_KG: double;
+  /// The body's aerodynamic reference area, m^2.
+  REFERENCE_AREA_M2: double;
+  /// The body's hypersonic drag coefficient on REFERENCE_AREA_M2.
+  DRAG_COEFFICIENT: double = 1.3;
+  /// The body's hypersonic trim lift-to-drag ratio: 0 = ballistic; above 0 a
+  /// lifting body whose bank is steered to the chosen point.
+  LIFT_TO_DRAG: double;
+  /// The nose radius the stagnation-point heating is evaluated at, m.
+  NOSE_RADIUS_M: double = 0.5;
+  /// The altitude the atmospheric phase starts at, km (400,000 ft, the entry
+  /// interface of crewed returns).
+  HANDOVER_ALTITUDE_KM: double = 121.92;
+  /// The altitude the simulated phase ends at, km (a parachute deployment).
+  END_ALTITUDE_KM: double = 5.486;
+  /// The impulse's in-track part, km/s, signed (a retrograde impulse is
+  /// negative); held while the release time and cross-track part are solved.
+  DEORBIT_IN_TRACK_KM_S: double = -0.15;
+  /// The impulse's magnitude limit, km/s.
+  MAX_DELTA_V_KM_S: double = 0.3;
+  /// A lifting body is planned on the vertical part of its lift at this bank,
+  /// deg, so that its steered flight keeps margin both ways.
+  PLANNING_BANK_DEG: double = 60;
+  /// The earliest release considered, s; read only when HAS_SCAN_FROM.
+  SCAN_FROM_S: double;
+  HAS_SCAN_FROM: bool = false;
+  /// A correction, read only when HAS_CORRECTION: the aim of the previous plan
+  /// and the point the caller's flight of it ended at (geodetic, deg). The aim
+  /// moves by that miss, so the solution closes on the caller's propagator.
+  AIM_LATITUDE_DEG: double;
+  AIM_LONGITUDE_DEG: double;
+  END_LATITUDE_DEG: double;
+  END_LONGITUDE_DEG: double;
+  HAS_CORRECTION: bool = false;
+}
+
+/// GroundPass: a circular orbit of a stated altitude and inclination whose
+/// ground track passes over a ground point PASS_OFFSET_S after the plan's
+/// start.
+table mplGroundPassRequest {
+  /// Altitude above the WGS 84 equatorial radius, km.
+  ALTITUDE_KM: double;
+  INCLINATION_DEG: double;
+  /// The point, geodetic (WGS 84), deg.
+  LATITUDE_DEG: double;
+  LONGITUDE_DEG: double;
+  /// The pass, s after the plan's start.
+  PASS_OFFSET_S: double = 7200;
+  /// Over the point northbound (false) or southbound (true).
+  DESCENDING: bool = false;
+}
+
 /// The question: which problem and its inputs. Only the sub-table matching
 /// PROBLEM is read.
 table mplRequest {
@@ -725,6 +809,8 @@ table mplRequest {
   /// TOTAL_DELTA_MASS_KG stay 0 (not computed). A negative value is an
   /// InvalidRequest.
   SPECIFIC_IMPULSE_S: double;
+  RETURN: mplReturnRequest;
+  GROUND_PASS: mplGroundPassRequest;
 }
 
 // ---------------------------------------------------------------------------
@@ -890,6 +976,48 @@ table mplGeometrySolution {
   BURN: mplBurn;
 }
 
+/// Return detail: the release solved, or the flight of a release. The release
+/// itself is BURNS[0] (PURPOSE = DEORBIT, AXES = RIC); the passes weighed are
+/// OPTIONS (NAME the release's offset in seconds, TOTAL_DELTA_V_KM_S the
+/// impulse each needs, WITHIN_BUDGET, SELECTED); a flight's atmospheric phase
+/// is TRAJECTORY (AXES = EarthFixed) and its entry figures a $REM.
+table mplReturnSolution {
+  /// Where the plan aimed: the chosen point moved by the corrections, deg.
+  AIM_LATITUDE_DEG: double;
+  AIM_LONGITUDE_DEG: double;
+  /// The released body's state just after the impulse, AXES = EarthFixed,
+  /// 6 values (km, km/s).
+  RELEASE_STATE: [double];
+  /// From the release to the hand-over to the atmospheric phase, s.
+  HANDOVER_OFFSET_S: double;
+  /// The hand-over state, AXES = EarthFixed, 6 values (km, km/s).
+  HANDOVER_STATE: [double];
+  /// From the release to the end of the simulated phase, s.
+  END_OFFSET_S: double;
+  /// Where the simulated phase ends, geodetic (WGS 84), deg.
+  END_LATITUDE_DEG: double;
+  END_LONGITUDE_DEG: double;
+  /// The end point's great-circle distance from the chosen point (a plan:
+  /// from its aim), km.
+  MISS_KM: double;
+  /// The cross-track distance from the ground track the impulse limit can
+  /// reach, km.
+  CROSS_TRACK_REACH_KM: double;
+  /// The entry guidance flown: "predictor-corrector" or "ballistic".
+  GUIDANCE: string;
+  /// Bank reversals the steered flight made.
+  BANK_REVERSALS: uint32;
+}
+
+/// GroundPass detail: the orbit.
+table mplGroundPassSolution {
+  /// Mean elements at the plan's start in TEME (the frame of SGP4's elements):
+  /// circular, argument of periapsis 0, MEAN_ANOMALY_DEG placing the object.
+  ELEMENTS: mplElements;
+  /// Mean motion, revolutions per day.
+  MEAN_MOTION_REV_PER_DAY: double;
+}
+
 /// Maneuver Plan - one planning request and the plan that answers it.
 table MPL {
   /// Identifier of the plan; empty = not assigned.
@@ -935,6 +1063,8 @@ table MPL {
   RELATIVE: mplRelativeSolution;
   RENDEZVOUS: mplRendezvousSolution;
   GEOMETRY: mplGeometrySolution;
+  RETURN: mplReturnSolution;
+  GROUND_PASS: mplGroundPassSolution;
 }
 
 root_type MPL;
