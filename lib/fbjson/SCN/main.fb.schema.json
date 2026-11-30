@@ -9099,6 +9099,523 @@
       },
       "additionalProperties": false
     },
+    "SCNBodyDisplay": {
+      "type": "object",
+      "description": "One body's display in a scenario, by its NAIF ID. A switch left UNSET, a\nnumber left NaN and a string left null keep the application's default.",
+      "properties": {
+        "NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF ID of the body (10 the Sun, 399 the Earth, 301 the Moon).",
+          "x-flatbuffer-type": "int"
+        },
+        "SHOW": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The body is drawn (OFF hides it).",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "SHOW_ORBIT": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The body's orbit is drawn.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "SHOW_LABEL": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The body's name is drawn.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "ORBIT_HIDE_KM": {
+          "type": "number",
+          "description": "Camera altitude above the centered body's surface, km, below which the\nbody's orbit is hidden; 0 never hides it.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INERTIAL_FRAME": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The camera and the body's satellites use the body's inertial frame (ON)\nor its body-fixed frame (OFF) while it is the centered body.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "TERRAIN": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The body's terrain relief while it is the centered body.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "WATER": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The body's reflective water while it is the centered body.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "LIGHTING": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The body's Sun lighting while it is the centered body.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "GRID_SYSTEM": {
+          "type": "string",
+          "description": "The body's coordinate grid: the application's grid system id, or \"off\".",
+          "x-flatbuffer-type": "string"
+        },
+        "GRID_LABELS": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The grid's coordinate labels.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "GRID_OPACITY": {
+          "type": "number",
+          "description": "The grid lines' opacity, 0 to 1.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "GRID_LABEL_OPACITY": {
+          "type": "number",
+          "description": "The grid labels' opacity, 0 to 1.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "GRID_COLOR": {
+          "type": "string",
+          "description": "The grid lines' color, #rrggbb.",
+          "x-flatbuffer-type": "string"
+        },
+        "GRID_LABEL_COLOR": {
+          "type": "string",
+          "description": "The grid labels' color, #rrggbb.",
+          "x-flatbuffer-type": "string"
+        },
+        "GRID_COORDINATES": {
+          "type": "string",
+          "description": "The grid labels' coordinate format: the application's id (decimal degrees,\ndegrees and minutes, degrees minutes and seconds).",
+          "x-flatbuffer-type": "string"
+        },
+        "SHOW_AXES": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The body's own axes are drawn.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "AXES_FRAME": {
+          "type": "string",
+          "description": "The frame the axes are drawn in: the application's frame id.",
+          "x-flatbuffer-type": "string"
+        },
+        "AXES_LENGTH_RADII": {
+          "type": "number",
+          "description": "The axes' length, in body radii.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AXES_ARROWS": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The axes end in arrowheads.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "AXES_THICKNESS": {
+          "type": "number",
+          "description": "The axes' width, a multiple of the default.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PLANE_FRAME": {
+          "type": "string",
+          "description": "The frame the body's celestial planes are drawn in: the application's\nframe id.",
+          "x-flatbuffer-type": "string"
+        },
+        "PLANE_XY": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The XY, XZ and YZ planes of that frame are drawn.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "PLANE_XZ": {
+          "$ref": "#/definitions/scnToggle",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "PLANE_YZ": {
+          "$ref": "#/definitions/scnToggle",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "PLANE_STYLE": {
+          "type": "string",
+          "description": "How the planes are drawn: the application's style id.",
+          "x-flatbuffer-type": "string"
+        },
+        "PLANE_OPACITY": {
+          "type": "number",
+          "description": "The planes' opacity, 0 to 1.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PLANE_SIZE_RADII": {
+          "type": "number",
+          "description": "The planes' size, in body radii; infinity draws them without a bound.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SCNSceneSettings": {
+      "type": "object",
+      "description": "A scenario's display of the solar system and the globe: what the scenario\nshows while it is the open one. A switch left UNSET, a number left NaN and a\nstring left null keep the application's default.",
+      "properties": {
+        "SHOW_BODIES": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The planets, moons and Sun are drawn while not the centered body.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "SHOW_ASTEROIDS": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The largest numbered asteroids are drawn.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "SHOW_MORE_ASTEROIDS": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The rest of the numbered asteroids are drawn.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "ASTEROID_H_MAX": {
+          "type": "number",
+          "description": "The largest absolute magnitude H of the rest that is drawn.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ASTEROID_FAMILIES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The orbit-class families of the rest that are drawn: the application's\nfamily ids.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "SHOW_ORBITS": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "Every body's orbit, unless SCNBodyDisplay.SHOW_ORBIT says otherwise.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "SHOW_LABELS": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "Every body's name, unless SCNBodyDisplay.SHOW_LABEL says otherwise.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "ORBIT_HIDE_KM": {
+          "type": "number",
+          "description": "Camera altitude, km, below which every body's orbit is hidden, unless\nSCNBodyDisplay.ORBIT_HIDE_KM says otherwise; 0 never hides them.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "GRID_TYPE": {
+          "type": "string",
+          "description": "The Earth's reference grid: the application's grid type id, or \"off\".",
+          "x-flatbuffer-type": "string"
+        },
+        "GRID_RESOLUTION": {
+          "type": "number",
+          "description": "The grid's fixed detail in the grid type's own unit; NaN follows the\ncamera.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "GRID_SELECTABLE": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "A click on the globe picks a grid cell.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "MILKY_WAY": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The Milky Way is drawn.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "REFERENCES_SHOWN": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The astronomical references drawn, by the application's reference id.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "REFERENCES_HIDDEN": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The astronomical references hidden, by the application's reference id.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "CUTAWAY_LONGITUDE_DEG": {
+          "type": "number",
+          "description": "Earth-fixed longitude, degrees, of the first edge of the radiation belts'\ncutaway.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BODIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SCNBodyDisplay"
+          },
+          "description": "Each body whose display differs from these settings.",
+          "x-flatbuffer-type": "[SCNBodyDisplay]"
+        }
+      },
+      "additionalProperties": false
+    },
     "SCN": {
       "type": "object",
       "description": "Scenario - canonical scene composition and simulation state for external\nscenario controls integrations. Domain records remain in their native SDS\nschemas and are referenced or embedded here only as scenario content.\n\nA scenario that carries other records is one $REC whose first record is\nthis $SCN; the other records follow under their own standards. A stored\nrequest carries only its request arm, with derived fields left empty to be\ncomputed again.",
@@ -9233,6 +9750,11 @@
           "$ref": "#/definitions/SCNRicBox",
           "description": "Relative-motion RIC box and multi-chaser RPO view settings, when active.",
           "x-flatbuffer-type": "SCNRicBox"
+        },
+        "SCENE_SETTINGS": {
+          "$ref": "#/definitions/SCNSceneSettings",
+          "description": "The solar system's and the globe's display while this scenario is the\nopen one.",
+          "x-flatbuffer-type": "SCNSceneSettings"
         }
       },
       "additionalProperties": false

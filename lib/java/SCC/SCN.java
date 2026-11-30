@@ -159,6 +159,12 @@ public final class SCN extends com.google.flatbuffers.Table {
    */
   public SCNRicBox RIC_BOX() { return RIC_BOX(new SCNRicBox()); }
   public SCNRicBox RIC_BOX(SCNRicBox obj) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * The solar system's and the globe's display while this scenario is the
+   * open one.
+   */
+  public SCNSceneSettings SCENE_SETTINGS() { return SCENE_SETTINGS(new SCNSceneSettings()); }
+  public SCNSceneSettings SCENE_SETTINGS(SCNSceneSettings obj) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createSCN(FlatBufferBuilder builder,
       int SCENARIO_IDOffset,
@@ -181,9 +187,11 @@ public final class SCN extends com.google.flatbuffers.Table {
       int PROPAGATOR_MODULE_IDOffset,
       int PINNED_ROWSOffset,
       int SIGNATUREOffset,
-      int RIC_BOXOffset) {
-    builder.startTable(21);
+      int RIC_BOXOffset,
+      int SCENE_SETTINGSOffset) {
+    builder.startTable(22);
     SCN.addSimSpeed(builder, SIM_SPEED);
+    SCN.addSceneSettings(builder, SCENE_SETTINGSOffset);
     SCN.addRicBox(builder, RIC_BOXOffset);
     SCN.addSignature(builder, SIGNATUREOffset);
     SCN.addPinnedRows(builder, PINNED_ROWSOffset);
@@ -207,7 +215,7 @@ public final class SCN extends com.google.flatbuffers.Table {
     return SCN.endSCN(builder);
   }
 
-  public static void startSCN(FlatBufferBuilder builder) { builder.startTable(21); }
+  public static void startSCN(FlatBufferBuilder builder) { builder.startTable(22); }
   public static void addScenarioId(FlatBufferBuilder builder, int SCENARIO_IDOffset) { builder.addOffset(0, SCENARIO_IDOffset, 0); }
   public static void addReferences(FlatBufferBuilder builder, int REFERENCESOffset) { builder.addOffset(1, REFERENCESOffset, 0); }
   public static int createReferencesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
@@ -236,6 +244,7 @@ public final class SCN extends com.google.flatbuffers.Table {
   public static int createSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static void addRicBox(FlatBufferBuilder builder, int RIC_BOXOffset) { builder.addOffset(20, RIC_BOXOffset, 0); }
+  public static void addSceneSettings(FlatBufferBuilder builder, int SCENE_SETTINGSOffset) { builder.addOffset(21, SCENE_SETTINGSOffset, 0); }
   public static int endSCN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

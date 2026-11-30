@@ -10,6 +10,7 @@ import { SCNEvent, SCNEventT } from './SCNEvent.js';
 import { SCNPinnedRow, SCNPinnedRowT } from './SCNPinnedRow.js';
 import { SCNReference, SCNReferenceT } from './SCNReference.js';
 import { SCNRicBox, SCNRicBoxT } from './SCNRicBox.js';
+import { SCNSceneSettings, SCNSceneSettingsT } from './SCNSceneSettings.js';
 import { VST, VSTT } from './VST.js';
 import { scenarioActionCode } from './scenarioActionCode.js';
 
@@ -256,8 +257,17 @@ RIC_BOX(obj?:SCNRicBox):SCNRicBox|null {
   return offset ? (obj || new SCNRicBox()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * The solar system's and the globe's display while this scenario is the
+ * open one.
+ */
+SCENE_SETTINGS(obj?:SCNSceneSettings):SCNSceneSettings|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? (obj || new SCNSceneSettings()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startSCN(builder:flatbuffers.Builder) {
-  builder.startObject(21);
+  builder.startObject(22);
 }
 
 static addScenarioId(builder:flatbuffers.Builder, SCENARIO_IDOffset:flatbuffers.Offset) {
@@ -380,6 +390,10 @@ static addRicBox(builder:flatbuffers.Builder, RIC_BOXOffset:flatbuffers.Offset) 
   builder.addFieldOffset(20, RIC_BOXOffset, 0);
 }
 
+static addSceneSettings(builder:flatbuffers.Builder, SCENE_SETTINGSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, SCENE_SETTINGSOffset, 0);
+}
+
 static endSCN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -416,7 +430,8 @@ unpack(): SCNT {
     this.PROPAGATOR_MODULE_ID(),
     this.bb!.createObjList<SCNPinnedRow, SCNPinnedRowT>(this.PINNED_ROWS.bind(this), this.pinnedRowsLength()),
     this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength()),
-    (this.RIC_BOX() !== null ? this.RIC_BOX()!.unpack() : null)
+    (this.RIC_BOX() !== null ? this.RIC_BOX()!.unpack() : null),
+    (this.SCENE_SETTINGS() !== null ? this.SCENE_SETTINGS()!.unpack() : null)
   );
 }
 
@@ -443,6 +458,7 @@ unpackTo(_o: SCNT): void {
   _o.PINNED_ROWS = this.bb!.createObjList<SCNPinnedRow, SCNPinnedRowT>(this.PINNED_ROWS.bind(this), this.pinnedRowsLength());
   _o.SIGNATURE = this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength());
   _o.RIC_BOX = (this.RIC_BOX() !== null ? this.RIC_BOX()!.unpack() : null);
+  _o.SCENE_SETTINGS = (this.SCENE_SETTINGS() !== null ? this.SCENE_SETTINGS()!.unpack() : null);
 }
 }
 
@@ -468,7 +484,8 @@ constructor(
   public PROPAGATOR_MODULE_ID: string|Uint8Array|null = null,
   public PINNED_ROWS: (SCNPinnedRowT)[] = [],
   public SIGNATURE: (number)[] = [],
-  public RIC_BOX: SCNRicBoxT|null = null
+  public RIC_BOX: SCNRicBoxT|null = null,
+  public SCENE_SETTINGS: SCNSceneSettingsT|null = null
 ){}
 
 
@@ -489,6 +506,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PINNED_ROWS = SCN.createPinnedRowsVector(builder, builder.createObjectOffsetList(this.PINNED_ROWS));
   const SIGNATURE = SCN.createSignatureVector(builder, this.SIGNATURE);
   const RIC_BOX = (this.RIC_BOX !== null ? this.RIC_BOX!.pack(builder) : 0);
+  const SCENE_SETTINGS = (this.SCENE_SETTINGS !== null ? this.SCENE_SETTINGS!.pack(builder) : 0);
 
   SCN.startSCN(builder);
   SCN.addScenarioId(builder, SCENARIO_ID);
@@ -512,6 +530,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SCN.addPinnedRows(builder, PINNED_ROWS);
   SCN.addSignature(builder, SIGNATURE);
   SCN.addRicBox(builder, RIC_BOX);
+  SCN.addSceneSettings(builder, SCENE_SETTINGS);
 
   return SCN.endSCN(builder);
 }

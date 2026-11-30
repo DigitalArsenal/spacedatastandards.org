@@ -286,8 +286,21 @@ class SCN(object):
             return obj
         return None
 
+    # The solar system's and the globe's display while this scenario is the
+    # open one.
+    # SCN
+    def SCENE_SETTINGS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from SCNSceneSettings import SCNSceneSettings
+            obj = SCNSceneSettings()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def SCNStart(builder):
-    builder.StartObject(21)
+    builder.StartObject(22)
 
 def Start(builder):
     SCNStart(builder)
@@ -458,6 +471,12 @@ def SCNAddRIC_BOX(builder, RIC_BOX):
 def AddRIC_BOX(builder, RIC_BOX):
     SCNAddRIC_BOX(builder, RIC_BOX)
 
+def SCNAddSCENE_SETTINGS(builder, SCENE_SETTINGS):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(SCENE_SETTINGS), 0)
+
+def AddSCENE_SETTINGS(builder, SCENE_SETTINGS):
+    SCNAddSCENE_SETTINGS(builder, SCENE_SETTINGS)
+
 def SCNEnd(builder):
     return builder.EndObject()
 
@@ -470,6 +489,7 @@ import SCNEvent
 import SCNPinnedRow
 import SCNReference
 import SCNRicBox
+import SCNSceneSettings
 import VST
 try:
     from typing import List, Optional
@@ -502,6 +522,7 @@ class SCNT(object):
         PINNED_ROWS = None,
         SIGNATURE = None,
         RIC_BOX = None,
+        SCENE_SETTINGS = None,
     ):
         self.SCENARIO_ID = SCENARIO_ID  # type: Optional[str]
         self.REFERENCES = REFERENCES  # type: Optional[List[SCNReference.SCNReferenceT]]
@@ -524,6 +545,7 @@ class SCNT(object):
         self.PINNED_ROWS = PINNED_ROWS  # type: Optional[List[SCNPinnedRow.SCNPinnedRowT]]
         self.SIGNATURE = SIGNATURE  # type: Optional[List[int]]
         self.RIC_BOX = RIC_BOX  # type: Optional[SCNRicBox.SCNRicBoxT]
+        self.SCENE_SETTINGS = SCENE_SETTINGS  # type: Optional[SCNSceneSettings.SCNSceneSettingsT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -592,6 +614,8 @@ class SCNT(object):
                 self.SIGNATURE = SCN.SIGNATUREAsNumpy()
         if SCN.RIC_BOX() is not None:
             self.RIC_BOX = SCNRicBox.SCNRicBoxT.InitFromObj(SCN.RIC_BOX())
+        if SCN.SCENE_SETTINGS() is not None:
+            self.SCENE_SETTINGS = SCNSceneSettings.SCNSceneSettingsT.InitFromObj(SCN.SCENE_SETTINGS())
 
     # SCNT
     def Pack(self, builder):
@@ -645,6 +669,8 @@ class SCNT(object):
                 SIGNATURE = builder.EndVector()
         if self.RIC_BOX is not None:
             RIC_BOX = self.RIC_BOX.Pack(builder)
+        if self.SCENE_SETTINGS is not None:
+            SCENE_SETTINGS = self.SCENE_SETTINGS.Pack(builder)
         SCNStart(builder)
         if self.SCENARIO_ID is not None:
             SCNAddSCENARIO_ID(builder, SCENARIO_ID)
@@ -683,5 +709,7 @@ class SCNT(object):
             SCNAddSIGNATURE(builder, SIGNATURE)
         if self.RIC_BOX is not None:
             SCNAddRIC_BOX(builder, RIC_BOX)
+        if self.SCENE_SETTINGS is not None:
+            SCNAddSCENE_SETTINGS(builder, SCENE_SETTINGS)
         SCN = SCNEnd(builder)
         return SCN

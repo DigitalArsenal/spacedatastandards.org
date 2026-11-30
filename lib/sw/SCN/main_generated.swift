@@ -1220,6 +1220,391 @@ public struct SCNPinnedRow: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   }
 }
 
+///  One body's display in a scenario, by its NAIF ID. A switch left UNSET, a
+///  number left NaN and a string left null keep the application's default.
+public struct SCNBodyDisplay: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SCN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SCNBodyDisplay.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let NAIF_ID: VOffset = 4
+    static let SHOW: VOffset = 6
+    static let SHOW_ORBIT: VOffset = 8
+    static let SHOW_LABEL: VOffset = 10
+    static let ORBIT_HIDE_KM: VOffset = 12
+    static let INERTIAL_FRAME: VOffset = 14
+    static let TERRAIN: VOffset = 16
+    static let WATER: VOffset = 18
+    static let LIGHTING: VOffset = 20
+    static let GRID_SYSTEM: VOffset = 22
+    static let GRID_LABELS: VOffset = 24
+    static let GRID_OPACITY: VOffset = 26
+    static let GRID_LABEL_OPACITY: VOffset = 28
+    static let GRID_COLOR: VOffset = 30
+    static let GRID_LABEL_COLOR: VOffset = 32
+    static let GRID_COORDINATES: VOffset = 34
+    static let SHOW_AXES: VOffset = 36
+    static let AXES_FRAME: VOffset = 38
+    static let AXES_LENGTH_RADII: VOffset = 40
+    static let AXES_ARROWS: VOffset = 42
+    static let AXES_THICKNESS: VOffset = 44
+    static let PLANE_FRAME: VOffset = 46
+    static let PLANE_XY: VOffset = 48
+    static let PLANE_XZ: VOffset = 50
+    static let PLANE_YZ: VOffset = 52
+    static let PLANE_STYLE: VOffset = 54
+    static let PLANE_OPACITY: VOffset = 56
+    static let PLANE_SIZE_RADII: VOffset = 58
+  }
+
+  ///  NAIF ID of the body (10 the Sun, 399 the Earth, 301 the Moon).
+  public var NAIF_ID: Int32 { let o = _accessor.offset(VT.NAIF_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  The body is drawn (OFF hides it).
+  public var SHOW: scnToggle { let o = _accessor.offset(VT.SHOW); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  The body's orbit is drawn.
+  public var SHOW_ORBIT: scnToggle { let o = _accessor.offset(VT.SHOW_ORBIT); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  The body's name is drawn.
+  public var SHOW_LABEL: scnToggle { let o = _accessor.offset(VT.SHOW_LABEL); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  Camera altitude above the centered body's surface, km, below which the
+  ///  body's orbit is hidden; 0 never hides it.
+  public var ORBIT_HIDE_KM: Double { let o = _accessor.offset(VT.ORBIT_HIDE_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The camera and the body's satellites use the body's inertial frame (ON)
+  ///  or its body-fixed frame (OFF) while it is the centered body.
+  public var INERTIAL_FRAME: scnToggle { let o = _accessor.offset(VT.INERTIAL_FRAME); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  The body's terrain relief while it is the centered body.
+  public var TERRAIN: scnToggle { let o = _accessor.offset(VT.TERRAIN); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  The body's reflective water while it is the centered body.
+  public var WATER: scnToggle { let o = _accessor.offset(VT.WATER); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  The body's Sun lighting while it is the centered body.
+  public var LIGHTING: scnToggle { let o = _accessor.offset(VT.LIGHTING); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  The body's coordinate grid: the application's grid system id, or "off".
+  public var GRID_SYSTEM: String? { let o = _accessor.offset(VT.GRID_SYSTEM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GRID_SYSTEMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GRID_SYSTEM) }
+  ///  The grid's coordinate labels.
+  public var GRID_LABELS: scnToggle { let o = _accessor.offset(VT.GRID_LABELS); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  The grid lines' opacity, 0 to 1.
+  public var GRID_OPACITY: Double { let o = _accessor.offset(VT.GRID_OPACITY); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The grid labels' opacity, 0 to 1.
+  public var GRID_LABEL_OPACITY: Double { let o = _accessor.offset(VT.GRID_LABEL_OPACITY); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The grid lines' color, #rrggbb.
+  public var GRID_COLOR: String? { let o = _accessor.offset(VT.GRID_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GRID_COLORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GRID_COLOR) }
+  ///  The grid labels' color, #rrggbb.
+  public var GRID_LABEL_COLOR: String? { let o = _accessor.offset(VT.GRID_LABEL_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GRID_LABEL_COLORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GRID_LABEL_COLOR) }
+  ///  The grid labels' coordinate format: the application's id (decimal degrees,
+  ///  degrees and minutes, degrees minutes and seconds).
+  public var GRID_COORDINATES: String? { let o = _accessor.offset(VT.GRID_COORDINATES); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GRID_COORDINATESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GRID_COORDINATES) }
+  ///  The body's own axes are drawn.
+  public var SHOW_AXES: scnToggle { let o = _accessor.offset(VT.SHOW_AXES); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  The frame the axes are drawn in: the application's frame id.
+  public var AXES_FRAME: String? { let o = _accessor.offset(VT.AXES_FRAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var AXES_FRAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.AXES_FRAME) }
+  ///  The axes' length, in body radii.
+  public var AXES_LENGTH_RADII: Double { let o = _accessor.offset(VT.AXES_LENGTH_RADII); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The axes end in arrowheads.
+  public var AXES_ARROWS: scnToggle { let o = _accessor.offset(VT.AXES_ARROWS); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  The axes' width, a multiple of the default.
+  public var AXES_THICKNESS: Double { let o = _accessor.offset(VT.AXES_THICKNESS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The frame the body's celestial planes are drawn in: the application's
+  ///  frame id.
+  public var PLANE_FRAME: String? { let o = _accessor.offset(VT.PLANE_FRAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PLANE_FRAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PLANE_FRAME) }
+  ///  The XY, XZ and YZ planes of that frame are drawn.
+  public var PLANE_XY: scnToggle { let o = _accessor.offset(VT.PLANE_XY); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  public var PLANE_XZ: scnToggle { let o = _accessor.offset(VT.PLANE_XZ); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  public var PLANE_YZ: scnToggle { let o = _accessor.offset(VT.PLANE_YZ); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  How the planes are drawn: the application's style id.
+  public var PLANE_STYLE: String? { let o = _accessor.offset(VT.PLANE_STYLE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PLANE_STYLESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PLANE_STYLE) }
+  ///  The planes' opacity, 0 to 1.
+  public var PLANE_OPACITY: Double { let o = _accessor.offset(VT.PLANE_OPACITY); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The planes' size, in body radii; infinity draws them without a bound.
+  public var PLANE_SIZE_RADII: Double { let o = _accessor.offset(VT.PLANE_SIZE_RADII); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSCNBodyDisplay(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 28) }
+  public static func add(NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NAIF_ID, def: 0, at: VT.NAIF_ID) }
+  public static func add(SHOW: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW.rawValue, def: 0, at: VT.SHOW) }
+  public static func add(SHOW_ORBIT: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_ORBIT.rawValue, def: 0, at: VT.SHOW_ORBIT) }
+  public static func add(SHOW_LABEL: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_LABEL.rawValue, def: 0, at: VT.SHOW_LABEL) }
+  public static func add(ORBIT_HIDE_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORBIT_HIDE_KM, def: .nan, at: VT.ORBIT_HIDE_KM) }
+  public static func add(INERTIAL_FRAME: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INERTIAL_FRAME.rawValue, def: 0, at: VT.INERTIAL_FRAME) }
+  public static func add(TERRAIN: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TERRAIN.rawValue, def: 0, at: VT.TERRAIN) }
+  public static func add(WATER: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WATER.rawValue, def: 0, at: VT.WATER) }
+  public static func add(LIGHTING: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LIGHTING.rawValue, def: 0, at: VT.LIGHTING) }
+  public static func add(GRID_SYSTEM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GRID_SYSTEM, at: VT.GRID_SYSTEM) }
+  public static func add(GRID_LABELS: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRID_LABELS.rawValue, def: 0, at: VT.GRID_LABELS) }
+  public static func add(GRID_OPACITY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRID_OPACITY, def: .nan, at: VT.GRID_OPACITY) }
+  public static func add(GRID_LABEL_OPACITY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRID_LABEL_OPACITY, def: .nan, at: VT.GRID_LABEL_OPACITY) }
+  public static func add(GRID_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GRID_COLOR, at: VT.GRID_COLOR) }
+  public static func add(GRID_LABEL_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GRID_LABEL_COLOR, at: VT.GRID_LABEL_COLOR) }
+  public static func add(GRID_COORDINATES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GRID_COORDINATES, at: VT.GRID_COORDINATES) }
+  public static func add(SHOW_AXES: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_AXES.rawValue, def: 0, at: VT.SHOW_AXES) }
+  public static func add(AXES_FRAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AXES_FRAME, at: VT.AXES_FRAME) }
+  public static func add(AXES_LENGTH_RADII: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AXES_LENGTH_RADII, def: .nan, at: VT.AXES_LENGTH_RADII) }
+  public static func add(AXES_ARROWS: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AXES_ARROWS.rawValue, def: 0, at: VT.AXES_ARROWS) }
+  public static func add(AXES_THICKNESS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AXES_THICKNESS, def: .nan, at: VT.AXES_THICKNESS) }
+  public static func add(PLANE_FRAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLANE_FRAME, at: VT.PLANE_FRAME) }
+  public static func add(PLANE_XY: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLANE_XY.rawValue, def: 0, at: VT.PLANE_XY) }
+  public static func add(PLANE_XZ: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLANE_XZ.rawValue, def: 0, at: VT.PLANE_XZ) }
+  public static func add(PLANE_YZ: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLANE_YZ.rawValue, def: 0, at: VT.PLANE_YZ) }
+  public static func add(PLANE_STYLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLANE_STYLE, at: VT.PLANE_STYLE) }
+  public static func add(PLANE_OPACITY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLANE_OPACITY, def: .nan, at: VT.PLANE_OPACITY) }
+  public static func add(PLANE_SIZE_RADII: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLANE_SIZE_RADII, def: .nan, at: VT.PLANE_SIZE_RADII) }
+  public static func endSCNBodyDisplay(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSCNBodyDisplay(
+    _ fbb: inout FlatBufferBuilder,
+    NAIF_ID: Int32 = 0,
+    SHOW: scnToggle = .unset,
+    SHOW_ORBIT: scnToggle = .unset,
+    SHOW_LABEL: scnToggle = .unset,
+    ORBIT_HIDE_KM: Double = .nan,
+    INERTIAL_FRAME: scnToggle = .unset,
+    TERRAIN: scnToggle = .unset,
+    WATER: scnToggle = .unset,
+    LIGHTING: scnToggle = .unset,
+    GRID_SYSTEMOffset GRID_SYSTEM: Offset = Offset(),
+    GRID_LABELS: scnToggle = .unset,
+    GRID_OPACITY: Double = .nan,
+    GRID_LABEL_OPACITY: Double = .nan,
+    GRID_COLOROffset GRID_COLOR: Offset = Offset(),
+    GRID_LABEL_COLOROffset GRID_LABEL_COLOR: Offset = Offset(),
+    GRID_COORDINATESOffset GRID_COORDINATES: Offset = Offset(),
+    SHOW_AXES: scnToggle = .unset,
+    AXES_FRAMEOffset AXES_FRAME: Offset = Offset(),
+    AXES_LENGTH_RADII: Double = .nan,
+    AXES_ARROWS: scnToggle = .unset,
+    AXES_THICKNESS: Double = .nan,
+    PLANE_FRAMEOffset PLANE_FRAME: Offset = Offset(),
+    PLANE_XY: scnToggle = .unset,
+    PLANE_XZ: scnToggle = .unset,
+    PLANE_YZ: scnToggle = .unset,
+    PLANE_STYLEOffset PLANE_STYLE: Offset = Offset(),
+    PLANE_OPACITY: Double = .nan,
+    PLANE_SIZE_RADII: Double = .nan
+  ) -> Offset {
+    let __start = SCNBodyDisplay.startSCNBodyDisplay(&fbb)
+    SCNBodyDisplay.add(NAIF_ID: NAIF_ID, &fbb)
+    SCNBodyDisplay.add(SHOW: SHOW, &fbb)
+    SCNBodyDisplay.add(SHOW_ORBIT: SHOW_ORBIT, &fbb)
+    SCNBodyDisplay.add(SHOW_LABEL: SHOW_LABEL, &fbb)
+    SCNBodyDisplay.add(ORBIT_HIDE_KM: ORBIT_HIDE_KM, &fbb)
+    SCNBodyDisplay.add(INERTIAL_FRAME: INERTIAL_FRAME, &fbb)
+    SCNBodyDisplay.add(TERRAIN: TERRAIN, &fbb)
+    SCNBodyDisplay.add(WATER: WATER, &fbb)
+    SCNBodyDisplay.add(LIGHTING: LIGHTING, &fbb)
+    SCNBodyDisplay.add(GRID_SYSTEM: GRID_SYSTEM, &fbb)
+    SCNBodyDisplay.add(GRID_LABELS: GRID_LABELS, &fbb)
+    SCNBodyDisplay.add(GRID_OPACITY: GRID_OPACITY, &fbb)
+    SCNBodyDisplay.add(GRID_LABEL_OPACITY: GRID_LABEL_OPACITY, &fbb)
+    SCNBodyDisplay.add(GRID_COLOR: GRID_COLOR, &fbb)
+    SCNBodyDisplay.add(GRID_LABEL_COLOR: GRID_LABEL_COLOR, &fbb)
+    SCNBodyDisplay.add(GRID_COORDINATES: GRID_COORDINATES, &fbb)
+    SCNBodyDisplay.add(SHOW_AXES: SHOW_AXES, &fbb)
+    SCNBodyDisplay.add(AXES_FRAME: AXES_FRAME, &fbb)
+    SCNBodyDisplay.add(AXES_LENGTH_RADII: AXES_LENGTH_RADII, &fbb)
+    SCNBodyDisplay.add(AXES_ARROWS: AXES_ARROWS, &fbb)
+    SCNBodyDisplay.add(AXES_THICKNESS: AXES_THICKNESS, &fbb)
+    SCNBodyDisplay.add(PLANE_FRAME: PLANE_FRAME, &fbb)
+    SCNBodyDisplay.add(PLANE_XY: PLANE_XY, &fbb)
+    SCNBodyDisplay.add(PLANE_XZ: PLANE_XZ, &fbb)
+    SCNBodyDisplay.add(PLANE_YZ: PLANE_YZ, &fbb)
+    SCNBodyDisplay.add(PLANE_STYLE: PLANE_STYLE, &fbb)
+    SCNBodyDisplay.add(PLANE_OPACITY: PLANE_OPACITY, &fbb)
+    SCNBodyDisplay.add(PLANE_SIZE_RADII: PLANE_SIZE_RADII, &fbb)
+    return SCNBodyDisplay.endSCNBodyDisplay(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.NAIF_ID, fieldName: "NAIF_ID", required: false, type: Int32.self)
+    try _v.visit(field: VT.SHOW, fieldName: "SHOW", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.SHOW_ORBIT, fieldName: "SHOW_ORBIT", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.SHOW_LABEL, fieldName: "SHOW_LABEL", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.ORBIT_HIDE_KM, fieldName: "ORBIT_HIDE_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.INERTIAL_FRAME, fieldName: "INERTIAL_FRAME", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.TERRAIN, fieldName: "TERRAIN", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.WATER, fieldName: "WATER", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.LIGHTING, fieldName: "LIGHTING", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.GRID_SYSTEM, fieldName: "GRID_SYSTEM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GRID_LABELS, fieldName: "GRID_LABELS", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.GRID_OPACITY, fieldName: "GRID_OPACITY", required: false, type: Double.self)
+    try _v.visit(field: VT.GRID_LABEL_OPACITY, fieldName: "GRID_LABEL_OPACITY", required: false, type: Double.self)
+    try _v.visit(field: VT.GRID_COLOR, fieldName: "GRID_COLOR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GRID_LABEL_COLOR, fieldName: "GRID_LABEL_COLOR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GRID_COORDINATES, fieldName: "GRID_COORDINATES", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SHOW_AXES, fieldName: "SHOW_AXES", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.AXES_FRAME, fieldName: "AXES_FRAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.AXES_LENGTH_RADII, fieldName: "AXES_LENGTH_RADII", required: false, type: Double.self)
+    try _v.visit(field: VT.AXES_ARROWS, fieldName: "AXES_ARROWS", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.AXES_THICKNESS, fieldName: "AXES_THICKNESS", required: false, type: Double.self)
+    try _v.visit(field: VT.PLANE_FRAME, fieldName: "PLANE_FRAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PLANE_XY, fieldName: "PLANE_XY", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.PLANE_XZ, fieldName: "PLANE_XZ", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.PLANE_YZ, fieldName: "PLANE_YZ", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.PLANE_STYLE, fieldName: "PLANE_STYLE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PLANE_OPACITY, fieldName: "PLANE_OPACITY", required: false, type: Double.self)
+    try _v.visit(field: VT.PLANE_SIZE_RADII, fieldName: "PLANE_SIZE_RADII", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  A scenario's display of the solar system and the globe: what the scenario
+///  shows while it is the open one. A switch left UNSET, a number left NaN and a
+///  string left null keep the application's default.
+public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SCN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SCNSceneSettings.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SHOW_BODIES: VOffset = 4
+    static let SHOW_ASTEROIDS: VOffset = 6
+    static let SHOW_MORE_ASTEROIDS: VOffset = 8
+    static let ASTEROID_H_MAX: VOffset = 10
+    static let ASTEROID_FAMILIES: VOffset = 12
+    static let SHOW_ORBITS: VOffset = 14
+    static let SHOW_LABELS: VOffset = 16
+    static let ORBIT_HIDE_KM: VOffset = 18
+    static let GRID_TYPE: VOffset = 20
+    static let GRID_RESOLUTION: VOffset = 22
+    static let GRID_SELECTABLE: VOffset = 24
+    static let MILKY_WAY: VOffset = 26
+    static let REFERENCES_SHOWN: VOffset = 28
+    static let REFERENCES_HIDDEN: VOffset = 30
+    static let CUTAWAY_LONGITUDE_DEG: VOffset = 32
+    static let BODIES: VOffset = 34
+  }
+
+  ///  The planets, moons and Sun are drawn while not the centered body.
+  public var SHOW_BODIES: scnToggle { let o = _accessor.offset(VT.SHOW_BODIES); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  The largest numbered asteroids are drawn.
+  public var SHOW_ASTEROIDS: scnToggle { let o = _accessor.offset(VT.SHOW_ASTEROIDS); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  The rest of the numbered asteroids are drawn.
+  public var SHOW_MORE_ASTEROIDS: scnToggle { let o = _accessor.offset(VT.SHOW_MORE_ASTEROIDS); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  The largest absolute magnitude H of the rest that is drawn.
+  public var ASTEROID_H_MAX: Double { let o = _accessor.offset(VT.ASTEROID_H_MAX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The orbit-class families of the rest that are drawn: the application's
+  ///  family ids.
+  public var ASTEROID_FAMILIES: FlatbufferVector<String?> { return _accessor.vector(at: VT.ASTEROID_FAMILIES, byteSize: 4) }
+  ///  Every body's orbit, unless SCNBodyDisplay.SHOW_ORBIT says otherwise.
+  public var SHOW_ORBITS: scnToggle { let o = _accessor.offset(VT.SHOW_ORBITS); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  Every body's name, unless SCNBodyDisplay.SHOW_LABEL says otherwise.
+  public var SHOW_LABELS: scnToggle { let o = _accessor.offset(VT.SHOW_LABELS); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  Camera altitude, km, below which every body's orbit is hidden, unless
+  ///  SCNBodyDisplay.ORBIT_HIDE_KM says otherwise; 0 never hides them.
+  public var ORBIT_HIDE_KM: Double { let o = _accessor.offset(VT.ORBIT_HIDE_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The Earth's reference grid: the application's grid type id, or "off".
+  public var GRID_TYPE: String? { let o = _accessor.offset(VT.GRID_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GRID_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GRID_TYPE) }
+  ///  The grid's fixed detail in the grid type's own unit; NaN follows the
+  ///  camera.
+  public var GRID_RESOLUTION: Double { let o = _accessor.offset(VT.GRID_RESOLUTION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  A click on the globe picks a grid cell.
+  public var GRID_SELECTABLE: scnToggle { let o = _accessor.offset(VT.GRID_SELECTABLE); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  The Milky Way is drawn.
+  public var MILKY_WAY: scnToggle { let o = _accessor.offset(VT.MILKY_WAY); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  The astronomical references drawn, by the application's reference id.
+  public var REFERENCES_SHOWN: FlatbufferVector<String?> { return _accessor.vector(at: VT.REFERENCES_SHOWN, byteSize: 4) }
+  ///  The astronomical references hidden, by the application's reference id.
+  public var REFERENCES_HIDDEN: FlatbufferVector<String?> { return _accessor.vector(at: VT.REFERENCES_HIDDEN, byteSize: 4) }
+  ///  Earth-fixed longitude, degrees, of the first edge of the radiation belts'
+  ///  cutaway.
+  public var CUTAWAY_LONGITUDE_DEG: Double { let o = _accessor.offset(VT.CUTAWAY_LONGITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Each body whose display differs from these settings.
+  public var BODIES: FlatbufferVector<SCNBodyDisplay> { return _accessor.vector(at: VT.BODIES, byteSize: 4) }
+  public static func startSCNSceneSettings(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
+  public static func add(SHOW_BODIES: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_BODIES.rawValue, def: 0, at: VT.SHOW_BODIES) }
+  public static func add(SHOW_ASTEROIDS: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_ASTEROIDS.rawValue, def: 0, at: VT.SHOW_ASTEROIDS) }
+  public static func add(SHOW_MORE_ASTEROIDS: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_MORE_ASTEROIDS.rawValue, def: 0, at: VT.SHOW_MORE_ASTEROIDS) }
+  public static func add(ASTEROID_H_MAX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ASTEROID_H_MAX, def: .nan, at: VT.ASTEROID_H_MAX) }
+  public static func addVectorOf(ASTEROID_FAMILIES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASTEROID_FAMILIES, at: VT.ASTEROID_FAMILIES) }
+  public static func add(SHOW_ORBITS: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_ORBITS.rawValue, def: 0, at: VT.SHOW_ORBITS) }
+  public static func add(SHOW_LABELS: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_LABELS.rawValue, def: 0, at: VT.SHOW_LABELS) }
+  public static func add(ORBIT_HIDE_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORBIT_HIDE_KM, def: .nan, at: VT.ORBIT_HIDE_KM) }
+  public static func add(GRID_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GRID_TYPE, at: VT.GRID_TYPE) }
+  public static func add(GRID_RESOLUTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRID_RESOLUTION, def: .nan, at: VT.GRID_RESOLUTION) }
+  public static func add(GRID_SELECTABLE: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRID_SELECTABLE.rawValue, def: 0, at: VT.GRID_SELECTABLE) }
+  public static func add(MILKY_WAY: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MILKY_WAY.rawValue, def: 0, at: VT.MILKY_WAY) }
+  public static func addVectorOf(REFERENCES_SHOWN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCES_SHOWN, at: VT.REFERENCES_SHOWN) }
+  public static func addVectorOf(REFERENCES_HIDDEN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCES_HIDDEN, at: VT.REFERENCES_HIDDEN) }
+  public static func add(CUTAWAY_LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CUTAWAY_LONGITUDE_DEG, def: .nan, at: VT.CUTAWAY_LONGITUDE_DEG) }
+  public static func addVectorOf(BODIES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BODIES, at: VT.BODIES) }
+  public static func endSCNSceneSettings(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSCNSceneSettings(
+    _ fbb: inout FlatBufferBuilder,
+    SHOW_BODIES: scnToggle = .unset,
+    SHOW_ASTEROIDS: scnToggle = .unset,
+    SHOW_MORE_ASTEROIDS: scnToggle = .unset,
+    ASTEROID_H_MAX: Double = .nan,
+    ASTEROID_FAMILIESVectorOffset ASTEROID_FAMILIES: Offset = Offset(),
+    SHOW_ORBITS: scnToggle = .unset,
+    SHOW_LABELS: scnToggle = .unset,
+    ORBIT_HIDE_KM: Double = .nan,
+    GRID_TYPEOffset GRID_TYPE: Offset = Offset(),
+    GRID_RESOLUTION: Double = .nan,
+    GRID_SELECTABLE: scnToggle = .unset,
+    MILKY_WAY: scnToggle = .unset,
+    REFERENCES_SHOWNVectorOffset REFERENCES_SHOWN: Offset = Offset(),
+    REFERENCES_HIDDENVectorOffset REFERENCES_HIDDEN: Offset = Offset(),
+    CUTAWAY_LONGITUDE_DEG: Double = .nan,
+    BODIESVectorOffset BODIES: Offset = Offset()
+  ) -> Offset {
+    let __start = SCNSceneSettings.startSCNSceneSettings(&fbb)
+    SCNSceneSettings.add(SHOW_BODIES: SHOW_BODIES, &fbb)
+    SCNSceneSettings.add(SHOW_ASTEROIDS: SHOW_ASTEROIDS, &fbb)
+    SCNSceneSettings.add(SHOW_MORE_ASTEROIDS: SHOW_MORE_ASTEROIDS, &fbb)
+    SCNSceneSettings.add(ASTEROID_H_MAX: ASTEROID_H_MAX, &fbb)
+    SCNSceneSettings.addVectorOf(ASTEROID_FAMILIES: ASTEROID_FAMILIES, &fbb)
+    SCNSceneSettings.add(SHOW_ORBITS: SHOW_ORBITS, &fbb)
+    SCNSceneSettings.add(SHOW_LABELS: SHOW_LABELS, &fbb)
+    SCNSceneSettings.add(ORBIT_HIDE_KM: ORBIT_HIDE_KM, &fbb)
+    SCNSceneSettings.add(GRID_TYPE: GRID_TYPE, &fbb)
+    SCNSceneSettings.add(GRID_RESOLUTION: GRID_RESOLUTION, &fbb)
+    SCNSceneSettings.add(GRID_SELECTABLE: GRID_SELECTABLE, &fbb)
+    SCNSceneSettings.add(MILKY_WAY: MILKY_WAY, &fbb)
+    SCNSceneSettings.addVectorOf(REFERENCES_SHOWN: REFERENCES_SHOWN, &fbb)
+    SCNSceneSettings.addVectorOf(REFERENCES_HIDDEN: REFERENCES_HIDDEN, &fbb)
+    SCNSceneSettings.add(CUTAWAY_LONGITUDE_DEG: CUTAWAY_LONGITUDE_DEG, &fbb)
+    SCNSceneSettings.addVectorOf(BODIES: BODIES, &fbb)
+    return SCNSceneSettings.endSCNSceneSettings(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SHOW_BODIES, fieldName: "SHOW_BODIES", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.SHOW_ASTEROIDS, fieldName: "SHOW_ASTEROIDS", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.SHOW_MORE_ASTEROIDS, fieldName: "SHOW_MORE_ASTEROIDS", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.ASTEROID_H_MAX, fieldName: "ASTEROID_H_MAX", required: false, type: Double.self)
+    try _v.visit(field: VT.ASTEROID_FAMILIES, fieldName: "ASTEROID_FAMILIES", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.SHOW_ORBITS, fieldName: "SHOW_ORBITS", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.SHOW_LABELS, fieldName: "SHOW_LABELS", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.ORBIT_HIDE_KM, fieldName: "ORBIT_HIDE_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.GRID_TYPE, fieldName: "GRID_TYPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GRID_RESOLUTION, fieldName: "GRID_RESOLUTION", required: false, type: Double.self)
+    try _v.visit(field: VT.GRID_SELECTABLE, fieldName: "GRID_SELECTABLE", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.MILKY_WAY, fieldName: "MILKY_WAY", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.REFERENCES_SHOWN, fieldName: "REFERENCES_SHOWN", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.REFERENCES_HIDDEN, fieldName: "REFERENCES_HIDDEN", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.CUTAWAY_LONGITUDE_DEG, fieldName: "CUTAWAY_LONGITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.BODIES, fieldName: "BODIES", required: false, type: ForwardOffset<Vector<ForwardOffset<SCNBodyDisplay>, SCNBodyDisplay>>.self)
+    _v.finish()
+  }
+}
+
 ///  Scenario - canonical scene composition and simulation state for external
 ///  scenario controls integrations. Domain records remain in their native SDS
 ///  schemas and are referenced or embedded here only as scenario content.
@@ -1261,6 +1646,7 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PINNED_ROWS: VOffset = 40
     static let SIGNATURE: VOffset = 42
     static let RIC_BOX: VOffset = 44
+    static let SCENE_SETTINGS: VOffset = 46
   }
 
   ///  Stable id for the scenario.
@@ -1320,7 +1706,10 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public func withUnsafePointerToSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SIGNATURE, body: body) }
   ///  Relative-motion RIC box and multi-chaser RPO view settings, when active.
   public var RIC_BOX: SCNRicBox? { let o = _accessor.offset(VT.RIC_BOX); return o == 0 ? nil : SCNRicBox(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startSCN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 21) }
+  ///  The solar system's and the globe's display while this scenario is the
+  ///  open one.
+  public var SCENE_SETTINGS: SCNSceneSettings? { let o = _accessor.offset(VT.SCENE_SETTINGS); return o == 0 ? nil : SCNSceneSettings(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startSCN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
   public static func add(SCENARIO_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCENARIO_ID, at: VT.SCENARIO_ID) }
   public static func addVectorOf(REFERENCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCES, at: VT.REFERENCES) }
   public static func add(EVENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT, at: VT.EVENT) }
@@ -1344,6 +1733,7 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(PINNED_ROWS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PINNED_ROWS, at: VT.PINNED_ROWS) }
   public static func addVectorOf(SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE, at: VT.SIGNATURE) }
   public static func add(RIC_BOX: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RIC_BOX, at: VT.RIC_BOX) }
+  public static func add(SCENE_SETTINGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCENE_SETTINGS, at: VT.SCENE_SETTINGS) }
   public static func endSCN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCN(
     _ fbb: inout FlatBufferBuilder,
@@ -1367,7 +1757,8 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PROPAGATOR_MODULE_IDOffset PROPAGATOR_MODULE_ID: Offset = Offset(),
     PINNED_ROWSVectorOffset PINNED_ROWS: Offset = Offset(),
     SIGNATUREVectorOffset SIGNATURE: Offset = Offset(),
-    RIC_BOXOffset RIC_BOX: Offset = Offset()
+    RIC_BOXOffset RIC_BOX: Offset = Offset(),
+    SCENE_SETTINGSOffset SCENE_SETTINGS: Offset = Offset()
   ) -> Offset {
     let __start = SCN.startSCN(&fbb)
     SCN.add(SCENARIO_ID: SCENARIO_ID, &fbb)
@@ -1391,6 +1782,7 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SCN.addVectorOf(PINNED_ROWS: PINNED_ROWS, &fbb)
     SCN.addVectorOf(SIGNATURE: SIGNATURE, &fbb)
     SCN.add(RIC_BOX: RIC_BOX, &fbb)
+    SCN.add(SCENE_SETTINGS: SCENE_SETTINGS, &fbb)
     return SCN.endSCN(&fbb, start: __start)
   }
 
@@ -1417,6 +1809,7 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PINNED_ROWS, fieldName: "PINNED_ROWS", required: false, type: ForwardOffset<Vector<ForwardOffset<SCNPinnedRow>, SCNPinnedRow>>.self)
     try _v.visit(field: VT.SIGNATURE, fieldName: "SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     try _v.visit(field: VT.RIC_BOX, fieldName: "RIC_BOX", required: false, type: ForwardOffset<SCNRicBox>.self)
+    try _v.visit(field: VT.SCENE_SETTINGS, fieldName: "SCENE_SETTINGS", required: false, type: ForwardOffset<SCNSceneSettings>.self)
     _v.finish()
   }
 }

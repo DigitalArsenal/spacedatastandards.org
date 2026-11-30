@@ -508,8 +508,29 @@ func (rcv *SCN) RicBox(obj *SCNRicBox) *SCNRicBox {
 }
 
 /// Relative-motion RIC box and multi-chaser RPO view settings, when active.
+/// The solar system's and the globe's display while this scenario is the
+/// open one.
+func (rcv *SCN) SCENE_SETTINGS(obj *SCNSceneSettings) *SCNSceneSettings {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(SCNSceneSettings)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SCN) SceneSettings(obj *SCNSceneSettings) *SCNSceneSettings {
+	return rcv.SCENE_SETTINGS(obj)
+}
+
+/// The solar system's and the globe's display while this scenario is the
+/// open one.
 func SCNStart(builder *flatbuffers.Builder) {
-	builder.StartObject(21)
+	builder.StartObject(22)
 }
 func SCNAddSCENARIO_ID(builder *flatbuffers.Builder, SCENARIO_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SCENARIO_ID), 0)
@@ -654,6 +675,12 @@ func SCNAddRIC_BOX(builder *flatbuffers.Builder, RIC_BOX flatbuffers.UOffsetT) {
 }
 func SCNAddRicBox(builder *flatbuffers.Builder, RIC_BOX flatbuffers.UOffsetT) {
 	SCNAddRIC_BOX(builder, RIC_BOX)
+}
+func SCNAddSCENE_SETTINGS(builder *flatbuffers.Builder, SCENE_SETTINGS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(SCENE_SETTINGS), 0)
+}
+func SCNAddSceneSettings(builder *flatbuffers.Builder, SCENE_SETTINGS flatbuffers.UOffsetT) {
+	SCNAddSCENE_SETTINGS(builder, SCENE_SETTINGS)
 }
 func SCNEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
