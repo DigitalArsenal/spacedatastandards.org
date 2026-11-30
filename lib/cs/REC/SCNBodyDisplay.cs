@@ -118,6 +118,11 @@ public struct SCNBodyDisplay : IFlatbufferObject
   public double PLANE_OPACITY { get { int o = __p.__offset(56); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// The planes' size, in body radii; infinity draws them without a bound.
   public double PLANE_SIZE_RADII { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Camera distance from the centered body's center, in multiples of its
+  /// largest radius, below which the body's orbit is hidden; the orbit fades in
+  /// between 0.8 and 1.2 times that distance; 0 never hides it. Read before
+  /// ORBIT_HIDE_KM when both are set.
+  public double ORBIT_HIDE_RADII { get { int o = __p.__offset(60); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<SCNBodyDisplay> CreateSCNBodyDisplay(FlatBufferBuilder builder,
       int NAIF_ID = 0,
@@ -147,8 +152,10 @@ public struct SCNBodyDisplay : IFlatbufferObject
       scnToggle PLANE_YZ = scnToggle.UNSET,
       StringOffset PLANE_STYLEOffset = default(StringOffset),
       double PLANE_OPACITY = Double.NaN,
-      double PLANE_SIZE_RADII = Double.NaN) {
-    builder.StartTable(28);
+      double PLANE_SIZE_RADII = Double.NaN,
+      double ORBIT_HIDE_RADII = Double.NaN) {
+    builder.StartTable(29);
+    SCNBodyDisplay.AddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII);
     SCNBodyDisplay.AddPLANE_SIZE_RADII(builder, PLANE_SIZE_RADII);
     SCNBodyDisplay.AddPLANE_OPACITY(builder, PLANE_OPACITY);
     SCNBodyDisplay.AddAXES_THICKNESS(builder, AXES_THICKNESS);
@@ -180,7 +187,7 @@ public struct SCNBodyDisplay : IFlatbufferObject
     return SCNBodyDisplay.EndSCNBodyDisplay(builder);
   }
 
-  public static void StartSCNBodyDisplay(FlatBufferBuilder builder) { builder.StartTable(28); }
+  public static void StartSCNBodyDisplay(FlatBufferBuilder builder) { builder.StartTable(29); }
   public static void AddNAIF_ID(FlatBufferBuilder builder, int NAIF_ID) { builder.AddInt(0, NAIF_ID, 0); }
   public static void AddSHOW(FlatBufferBuilder builder, scnToggle SHOW) { builder.AddSbyte(1, (sbyte)SHOW, 0); }
   public static void AddSHOW_ORBIT(FlatBufferBuilder builder, scnToggle SHOW_ORBIT) { builder.AddSbyte(2, (sbyte)SHOW_ORBIT, 0); }
@@ -209,6 +216,7 @@ public struct SCNBodyDisplay : IFlatbufferObject
   public static void AddPLANE_STYLE(FlatBufferBuilder builder, StringOffset PLANE_STYLEOffset) { builder.AddOffset(25, PLANE_STYLEOffset.Value, 0); }
   public static void AddPLANE_OPACITY(FlatBufferBuilder builder, double PLANE_OPACITY) { builder.AddDouble(26, PLANE_OPACITY, Double.NaN); }
   public static void AddPLANE_SIZE_RADII(FlatBufferBuilder builder, double PLANE_SIZE_RADII) { builder.AddDouble(27, PLANE_SIZE_RADII, Double.NaN); }
+  public static void AddORBIT_HIDE_RADII(FlatBufferBuilder builder, double ORBIT_HIDE_RADII) { builder.AddDouble(28, ORBIT_HIDE_RADII, Double.NaN); }
   public static Offset<SCNBodyDisplay> EndSCNBodyDisplay(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCNBodyDisplay>(o);
@@ -247,6 +255,7 @@ public struct SCNBodyDisplay : IFlatbufferObject
     _o.PLANE_STYLE = this.PLANE_STYLE;
     _o.PLANE_OPACITY = this.PLANE_OPACITY;
     _o.PLANE_SIZE_RADII = this.PLANE_SIZE_RADII;
+    _o.ORBIT_HIDE_RADII = this.ORBIT_HIDE_RADII;
   }
   public static Offset<SCNBodyDisplay> Pack(FlatBufferBuilder builder, SCNBodyDisplayT _o) {
     if (_o == null) return default(Offset<SCNBodyDisplay>);
@@ -286,7 +295,8 @@ public struct SCNBodyDisplay : IFlatbufferObject
       _o.PLANE_YZ,
       _PLANE_STYLE,
       _o.PLANE_OPACITY,
-      _o.PLANE_SIZE_RADII);
+      _o.PLANE_SIZE_RADII,
+      _o.ORBIT_HIDE_RADII);
   }
 }
 
@@ -320,6 +330,7 @@ public class SCNBodyDisplayT
   public string PLANE_STYLE { get; set; }
   public double PLANE_OPACITY { get; set; }
   public double PLANE_SIZE_RADII { get; set; }
+  public double ORBIT_HIDE_RADII { get; set; }
 
   public SCNBodyDisplayT() {
     this.NAIF_ID = 0;
@@ -350,6 +361,7 @@ public class SCNBodyDisplayT
     this.PLANE_STYLE = null;
     this.PLANE_OPACITY = Double.NaN;
     this.PLANE_SIZE_RADII = Double.NaN;
+    this.ORBIT_HIDE_RADII = Double.NaN;
   }
 }
 
@@ -387,6 +399,7 @@ static public class SCNBodyDisplayVerify
       && verifier.VerifyString(tablePos, 54 /*PLANE_STYLE*/, false)
       && verifier.VerifyField(tablePos, 56 /*PLANE_OPACITY*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 58 /*PLANE_SIZE_RADII*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 60 /*ORBIT_HIDE_RADII*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -4975,6 +4975,7 @@ impl<'a> SCNBodyDisplay<'a> {
     pub const VT_PLANE_STYLE: ::flatbuffers::VOffsetT = 54;
     pub const VT_PLANE_OPACITY: ::flatbuffers::VOffsetT = 56;
     pub const VT_PLANE_SIZE_RADII: ::flatbuffers::VOffsetT = 58;
+    pub const VT_ORBIT_HIDE_RADII: ::flatbuffers::VOffsetT = 60;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -4987,6 +4988,7 @@ impl<'a> SCNBodyDisplay<'a> {
         args: &'args SCNBodyDisplayArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SCNBodyDisplay<'bldr>> {
         let mut builder = SCNBodyDisplayBuilder::new(_fbb);
+        builder.add_ORBIT_HIDE_RADII(args.ORBIT_HIDE_RADII);
         builder.add_PLANE_SIZE_RADII(args.PLANE_SIZE_RADII);
         builder.add_PLANE_OPACITY(args.PLANE_OPACITY);
         builder.add_AXES_THICKNESS(args.AXES_THICKNESS);
@@ -5061,6 +5063,7 @@ impl<'a> SCNBodyDisplay<'a> {
         });
         let PLANE_OPACITY = self.PLANE_OPACITY();
         let PLANE_SIZE_RADII = self.PLANE_SIZE_RADII();
+        let ORBIT_HIDE_RADII = self.ORBIT_HIDE_RADII();
         SCNBodyDisplayT {
             NAIF_ID,
             SHOW,
@@ -5090,6 +5093,7 @@ impl<'a> SCNBodyDisplay<'a> {
             PLANE_STYLE,
             PLANE_OPACITY,
             PLANE_SIZE_RADII,
+            ORBIT_HIDE_RADII,
         }
     }
 
@@ -5346,6 +5350,18 @@ impl<'a> SCNBodyDisplay<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(SCNBodyDisplay::VT_PLANE_SIZE_RADII, Some(f64::NAN)).unwrap()}
     }
+
+    /// Camera distance from the centered body's center, in multiples of its
+    /// largest radius, below which the body's orbit is hidden; the orbit fades in
+    /// between 0.8 and 1.2 times that distance; 0 never hides it. Read before
+    /// ORBIT_HIDE_KM when both are set.
+    #[inline]
+    pub fn ORBIT_HIDE_RADII(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNBodyDisplay::VT_ORBIT_HIDE_RADII, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCNBodyDisplay<'_> {
@@ -5382,6 +5398,7 @@ impl ::flatbuffers::Verifiable for SCNBodyDisplay<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PLANE_STYLE", Self::VT_PLANE_STYLE, false)?
             .visit_field::<f64>("PLANE_OPACITY", Self::VT_PLANE_OPACITY, false)?
             .visit_field::<f64>("PLANE_SIZE_RADII", Self::VT_PLANE_SIZE_RADII, false)?
+            .visit_field::<f64>("ORBIT_HIDE_RADII", Self::VT_ORBIT_HIDE_RADII, false)?
             .finish();
         Ok(())
     }
@@ -5416,6 +5433,7 @@ pub struct SCNBodyDisplayArgs<'a> {
     pub PLANE_STYLE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PLANE_OPACITY: f64,
     pub PLANE_SIZE_RADII: f64,
+    pub ORBIT_HIDE_RADII: f64,
 }
 
 impl<'a> Default for SCNBodyDisplayArgs<'a> {
@@ -5450,6 +5468,7 @@ impl<'a> Default for SCNBodyDisplayArgs<'a> {
             PLANE_STYLE: None,
             PLANE_OPACITY: f64::NAN,
             PLANE_SIZE_RADII: f64::NAN,
+            ORBIT_HIDE_RADII: f64::NAN,
         }
     }
 }
@@ -5601,6 +5620,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNBodyDisplayBuilder<'a, 'b,
     }
 
     #[inline]
+    pub fn add_ORBIT_HIDE_RADII(&mut self, ORBIT_HIDE_RADII: f64) {
+        self.fbb_.push_slot::<f64>(SCNBodyDisplay::VT_ORBIT_HIDE_RADII, ORBIT_HIDE_RADII, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNBodyDisplayBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNBodyDisplayBuilder {
@@ -5647,6 +5671,7 @@ impl ::core::fmt::Debug for SCNBodyDisplay<'_> {
         ds.field("PLANE_STYLE", &self.PLANE_STYLE());
         ds.field("PLANE_OPACITY", &self.PLANE_OPACITY());
         ds.field("PLANE_SIZE_RADII", &self.PLANE_SIZE_RADII());
+        ds.field("ORBIT_HIDE_RADII", &self.ORBIT_HIDE_RADII());
         ds.finish()
     }
 }
@@ -5682,6 +5707,7 @@ pub struct SCNBodyDisplayT {
     pub PLANE_STYLE: Option<alloc::string::String>,
     pub PLANE_OPACITY: f64,
     pub PLANE_SIZE_RADII: f64,
+    pub ORBIT_HIDE_RADII: f64,
 }
 
 impl Default for SCNBodyDisplayT {
@@ -5715,6 +5741,7 @@ impl Default for SCNBodyDisplayT {
             PLANE_STYLE: None,
             PLANE_OPACITY: f64::NAN,
             PLANE_SIZE_RADII: f64::NAN,
+            ORBIT_HIDE_RADII: f64::NAN,
         }
     }
 }
@@ -5766,6 +5793,7 @@ impl SCNBodyDisplayT {
         });
         let PLANE_OPACITY = self.PLANE_OPACITY;
         let PLANE_SIZE_RADII = self.PLANE_SIZE_RADII;
+        let ORBIT_HIDE_RADII = self.ORBIT_HIDE_RADII;
         SCNBodyDisplay::create(_fbb, &SCNBodyDisplayArgs{
             NAIF_ID,
             SHOW,
@@ -5795,6 +5823,7 @@ impl SCNBodyDisplayT {
             PLANE_STYLE,
             PLANE_OPACITY,
             PLANE_SIZE_RADII,
+            ORBIT_HIDE_RADII,
         })
     }
 }
@@ -5835,6 +5864,7 @@ impl<'a> SCNSceneSettings<'a> {
     pub const VT_REFERENCES_HIDDEN: ::flatbuffers::VOffsetT = 30;
     pub const VT_CUTAWAY_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 32;
     pub const VT_BODIES: ::flatbuffers::VOffsetT = 34;
+    pub const VT_ORBIT_HIDE_RADII: ::flatbuffers::VOffsetT = 36;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5847,6 +5877,7 @@ impl<'a> SCNSceneSettings<'a> {
         args: &'args SCNSceneSettingsArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SCNSceneSettings<'bldr>> {
         let mut builder = SCNSceneSettingsBuilder::new(_fbb);
+        builder.add_ORBIT_HIDE_RADII(args.ORBIT_HIDE_RADII);
         builder.add_CUTAWAY_LONGITUDE_DEG(args.CUTAWAY_LONGITUDE_DEG);
         builder.add_GRID_RESOLUTION(args.GRID_RESOLUTION);
         builder.add_ORBIT_HIDE_KM(args.ORBIT_HIDE_KM);
@@ -5893,6 +5924,7 @@ impl<'a> SCNSceneSettings<'a> {
         let BODIES = self.BODIES().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let ORBIT_HIDE_RADII = self.ORBIT_HIDE_RADII();
         SCNSceneSettingsT {
             SHOW_BODIES,
             SHOW_ASTEROIDS,
@@ -5910,6 +5942,7 @@ impl<'a> SCNSceneSettings<'a> {
             REFERENCES_HIDDEN,
             CUTAWAY_LONGITUDE_DEG,
             BODIES,
+            ORBIT_HIDE_RADII,
         }
     }
 
@@ -6060,6 +6093,19 @@ impl<'a> SCNSceneSettings<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCNBodyDisplay>>>>(SCNSceneSettings::VT_BODIES, None)}
     }
+
+    /// Camera distance from the centered body's center, in multiples of its
+    /// largest radius, below which every body's orbit is hidden, unless
+    /// SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+    /// 0.8 and 1.2 times that distance; 0 never hides them. Read before
+    /// ORBIT_HIDE_KM when both are set.
+    #[inline]
+    pub fn ORBIT_HIDE_RADII(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNSceneSettings::VT_ORBIT_HIDE_RADII, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCNSceneSettings<'_> {
@@ -6084,6 +6130,7 @@ impl ::flatbuffers::Verifiable for SCNSceneSettings<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("REFERENCES_HIDDEN", Self::VT_REFERENCES_HIDDEN, false)?
             .visit_field::<f64>("CUTAWAY_LONGITUDE_DEG", Self::VT_CUTAWAY_LONGITUDE_DEG, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SCNBodyDisplay>>>>("BODIES", Self::VT_BODIES, false)?
+            .visit_field::<f64>("ORBIT_HIDE_RADII", Self::VT_ORBIT_HIDE_RADII, false)?
             .finish();
         Ok(())
     }
@@ -6106,6 +6153,7 @@ pub struct SCNSceneSettingsArgs<'a> {
     pub REFERENCES_HIDDEN: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub CUTAWAY_LONGITUDE_DEG: f64,
     pub BODIES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCNBodyDisplay<'a>>>>>,
+    pub ORBIT_HIDE_RADII: f64,
 }
 
 impl<'a> Default for SCNSceneSettingsArgs<'a> {
@@ -6128,6 +6176,7 @@ impl<'a> Default for SCNSceneSettingsArgs<'a> {
             REFERENCES_HIDDEN: None,
             CUTAWAY_LONGITUDE_DEG: f64::NAN,
             BODIES: None,
+            ORBIT_HIDE_RADII: f64::NAN,
         }
     }
 }
@@ -6219,6 +6268,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNSceneSettingsBuilder<'a, '
     }
 
     #[inline]
+    pub fn add_ORBIT_HIDE_RADII(&mut self, ORBIT_HIDE_RADII: f64) {
+        self.fbb_.push_slot::<f64>(SCNSceneSettings::VT_ORBIT_HIDE_RADII, ORBIT_HIDE_RADII, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNSceneSettingsBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNSceneSettingsBuilder {
@@ -6253,6 +6307,7 @@ impl ::core::fmt::Debug for SCNSceneSettings<'_> {
         ds.field("REFERENCES_HIDDEN", &self.REFERENCES_HIDDEN());
         ds.field("CUTAWAY_LONGITUDE_DEG", &self.CUTAWAY_LONGITUDE_DEG());
         ds.field("BODIES", &self.BODIES());
+        ds.field("ORBIT_HIDE_RADII", &self.ORBIT_HIDE_RADII());
         ds.finish()
     }
 }
@@ -6276,6 +6331,7 @@ pub struct SCNSceneSettingsT {
     pub REFERENCES_HIDDEN: Option<alloc::vec::Vec<alloc::string::String>>,
     pub CUTAWAY_LONGITUDE_DEG: f64,
     pub BODIES: Option<alloc::vec::Vec<SCNBodyDisplayT>>,
+    pub ORBIT_HIDE_RADII: f64,
 }
 
 impl Default for SCNSceneSettingsT {
@@ -6297,6 +6353,7 @@ impl Default for SCNSceneSettingsT {
             REFERENCES_HIDDEN: None,
             CUTAWAY_LONGITUDE_DEG: f64::NAN,
             BODIES: None,
+            ORBIT_HIDE_RADII: f64::NAN,
         }
     }
 }
@@ -6332,6 +6389,7 @@ impl SCNSceneSettingsT {
         let BODIES = self.BODIES.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let ORBIT_HIDE_RADII = self.ORBIT_HIDE_RADII;
         SCNSceneSettings::create(_fbb, &SCNSceneSettingsArgs{
             SHOW_BODIES,
             SHOW_ASTEROIDS,
@@ -6349,6 +6407,7 @@ impl SCNSceneSettingsT {
             REFERENCES_HIDDEN,
             CUTAWAY_LONGITUDE_DEG,
             BODIES,
+            ORBIT_HIDE_RADII,
         })
     }
 }

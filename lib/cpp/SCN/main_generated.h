@@ -2310,7 +2310,8 @@ struct SCNBodyDisplay FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PLANE_YZ = 52,
     VT_PLANE_STYLE = 54,
     VT_PLANE_OPACITY = 56,
-    VT_PLANE_SIZE_RADII = 58
+    VT_PLANE_SIZE_RADII = 58,
+    VT_ORBIT_HIDE_RADII = 60
   };
   /// NAIF ID of the body (10 the Sun, 399 the Earth, 301 the Moon).
   int32_t NAIF_ID() const {
@@ -2426,6 +2427,13 @@ struct SCNBodyDisplay FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double PLANE_SIZE_RADII() const {
     return GetField<double>(VT_PLANE_SIZE_RADII, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Camera distance from the centered body's center, in multiples of its
+  /// largest radius, below which the body's orbit is hidden; the orbit fades in
+  /// between 0.8 and 1.2 times that distance; 0 never hides it. Read before
+  /// ORBIT_HIDE_KM when both are set.
+  double ORBIT_HIDE_RADII() const {
+    return GetField<double>(VT_ORBIT_HIDE_RADII, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2464,6 +2472,7 @@ struct SCNBodyDisplay FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(PLANE_STYLE()) &&
            VerifyField<double>(verifier, VT_PLANE_OPACITY, 8) &&
            VerifyField<double>(verifier, VT_PLANE_SIZE_RADII, 8) &&
+           VerifyField<double>(verifier, VT_ORBIT_HIDE_RADII, 8) &&
            verifier.EndTable();
   }
 };
@@ -2556,6 +2565,9 @@ struct SCNBodyDisplayBuilder {
   void add_PLANE_SIZE_RADII(double PLANE_SIZE_RADII) {
     fbb_.AddElement<double>(SCNBodyDisplay::VT_PLANE_SIZE_RADII, PLANE_SIZE_RADII, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_ORBIT_HIDE_RADII(double ORBIT_HIDE_RADII) {
+    fbb_.AddElement<double>(SCNBodyDisplay::VT_ORBIT_HIDE_RADII, ORBIT_HIDE_RADII, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit SCNBodyDisplayBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2596,8 +2608,10 @@ inline ::flatbuffers::Offset<SCNBodyDisplay> CreateSCNBodyDisplay(
     scnToggle PLANE_YZ = scnToggle_UNSET,
     ::flatbuffers::Offset<::flatbuffers::String> PLANE_STYLE = 0,
     double PLANE_OPACITY = std::numeric_limits<double>::quiet_NaN(),
-    double PLANE_SIZE_RADII = std::numeric_limits<double>::quiet_NaN()) {
+    double PLANE_SIZE_RADII = std::numeric_limits<double>::quiet_NaN(),
+    double ORBIT_HIDE_RADII = std::numeric_limits<double>::quiet_NaN()) {
   SCNBodyDisplayBuilder builder_(_fbb);
+  builder_.add_ORBIT_HIDE_RADII(ORBIT_HIDE_RADII);
   builder_.add_PLANE_SIZE_RADII(PLANE_SIZE_RADII);
   builder_.add_PLANE_OPACITY(PLANE_OPACITY);
   builder_.add_AXES_THICKNESS(AXES_THICKNESS);
@@ -2658,7 +2672,8 @@ inline ::flatbuffers::Offset<SCNBodyDisplay> CreateSCNBodyDisplayDirect(
     scnToggle PLANE_YZ = scnToggle_UNSET,
     const char *PLANE_STYLE = nullptr,
     double PLANE_OPACITY = std::numeric_limits<double>::quiet_NaN(),
-    double PLANE_SIZE_RADII = std::numeric_limits<double>::quiet_NaN()) {
+    double PLANE_SIZE_RADII = std::numeric_limits<double>::quiet_NaN(),
+    double ORBIT_HIDE_RADII = std::numeric_limits<double>::quiet_NaN()) {
   auto GRID_SYSTEM__ = GRID_SYSTEM ? _fbb.CreateString(GRID_SYSTEM) : 0;
   auto GRID_COLOR__ = GRID_COLOR ? _fbb.CreateString(GRID_COLOR) : 0;
   auto GRID_LABEL_COLOR__ = GRID_LABEL_COLOR ? _fbb.CreateString(GRID_LABEL_COLOR) : 0;
@@ -2695,7 +2710,8 @@ inline ::flatbuffers::Offset<SCNBodyDisplay> CreateSCNBodyDisplayDirect(
       PLANE_YZ,
       PLANE_STYLE__,
       PLANE_OPACITY,
-      PLANE_SIZE_RADII);
+      PLANE_SIZE_RADII,
+      ORBIT_HIDE_RADII);
 }
 
 /// A scenario's display of the solar system and the globe: what the scenario
@@ -2719,7 +2735,8 @@ struct SCNSceneSettings FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_REFERENCES_SHOWN = 28,
     VT_REFERENCES_HIDDEN = 30,
     VT_CUTAWAY_LONGITUDE_DEG = 32,
-    VT_BODIES = 34
+    VT_BODIES = 34,
+    VT_ORBIT_HIDE_RADII = 36
   };
   /// The planets, moons and Sun are drawn while not the centered body.
   scnToggle SHOW_BODIES() const {
@@ -2789,6 +2806,14 @@ struct SCNSceneSettings FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<SCNBodyDisplay>> *BODIES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SCNBodyDisplay>> *>(VT_BODIES);
   }
+  /// Camera distance from the centered body's center, in multiples of its
+  /// largest radius, below which every body's orbit is hidden, unless
+  /// SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+  /// 0.8 and 1.2 times that distance; 0 never hides them. Read before
+  /// ORBIT_HIDE_KM when both are set.
+  double ORBIT_HIDE_RADII() const {
+    return GetField<double>(VT_ORBIT_HIDE_RADII, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2817,6 +2842,7 @@ struct SCNSceneSettings FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_BODIES) &&
            verifier.VerifyVector(BODIES()) &&
            verifier.VerifyVectorOfTables(BODIES()) &&
+           VerifyField<double>(verifier, VT_ORBIT_HIDE_RADII, 8) &&
            verifier.EndTable();
   }
 };
@@ -2873,6 +2899,9 @@ struct SCNSceneSettingsBuilder {
   void add_BODIES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SCNBodyDisplay>>> BODIES) {
     fbb_.AddOffset(SCNSceneSettings::VT_BODIES, BODIES);
   }
+  void add_ORBIT_HIDE_RADII(double ORBIT_HIDE_RADII) {
+    fbb_.AddElement<double>(SCNSceneSettings::VT_ORBIT_HIDE_RADII, ORBIT_HIDE_RADII, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit SCNSceneSettingsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2901,8 +2930,10 @@ inline ::flatbuffers::Offset<SCNSceneSettings> CreateSCNSceneSettings(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> REFERENCES_SHOWN = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> REFERENCES_HIDDEN = 0,
     double CUTAWAY_LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SCNBodyDisplay>>> BODIES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SCNBodyDisplay>>> BODIES = 0,
+    double ORBIT_HIDE_RADII = std::numeric_limits<double>::quiet_NaN()) {
   SCNSceneSettingsBuilder builder_(_fbb);
+  builder_.add_ORBIT_HIDE_RADII(ORBIT_HIDE_RADII);
   builder_.add_CUTAWAY_LONGITUDE_DEG(CUTAWAY_LONGITUDE_DEG);
   builder_.add_GRID_RESOLUTION(GRID_RESOLUTION);
   builder_.add_ORBIT_HIDE_KM(ORBIT_HIDE_KM);
@@ -2939,7 +2970,8 @@ inline ::flatbuffers::Offset<SCNSceneSettings> CreateSCNSceneSettingsDirect(
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *REFERENCES_SHOWN = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *REFERENCES_HIDDEN = nullptr,
     double CUTAWAY_LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
-    const std::vector<::flatbuffers::Offset<SCNBodyDisplay>> *BODIES = nullptr) {
+    const std::vector<::flatbuffers::Offset<SCNBodyDisplay>> *BODIES = nullptr,
+    double ORBIT_HIDE_RADII = std::numeric_limits<double>::quiet_NaN()) {
   auto ASTEROID_FAMILIES__ = ASTEROID_FAMILIES ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*ASTEROID_FAMILIES) : 0;
   auto GRID_TYPE__ = GRID_TYPE ? _fbb.CreateString(GRID_TYPE) : 0;
   auto REFERENCES_SHOWN__ = REFERENCES_SHOWN ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*REFERENCES_SHOWN) : 0;
@@ -2962,7 +2994,8 @@ inline ::flatbuffers::Offset<SCNSceneSettings> CreateSCNSceneSettingsDirect(
       REFERENCES_SHOWN__,
       REFERENCES_HIDDEN__,
       CUTAWAY_LONGITUDE_DEG,
-      BODIES__);
+      BODIES__,
+      ORBIT_HIDE_RADII);
 }
 
 /// Scenario - canonical scene composition and simulation state for external

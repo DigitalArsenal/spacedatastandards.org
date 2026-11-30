@@ -191,8 +191,20 @@ bodiesLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Camera distance from the centered body's center, in multiples of its
+ * largest radius, below which every body's orbit is hidden, unless
+ * SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+ * 0.8 and 1.2 times that distance; 0 never hides them. Read before
+ * ORBIT_HIDE_KM when both are set.
+ */
+ORBIT_HIDE_RADII():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startSCNSceneSettings(builder:flatbuffers.Builder) {
-  builder.startObject(16);
+  builder.startObject(17);
 }
 
 static addShowBodies(builder:flatbuffers.Builder, SHOW_BODIES:scnToggle) {
@@ -307,12 +319,16 @@ static startBodiesVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addOrbitHideRadii(builder:flatbuffers.Builder, ORBIT_HIDE_RADII:number) {
+  builder.addFieldFloat64(16, ORBIT_HIDE_RADII, NaN);
+}
+
 static endSCNSceneSettings(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createSCNSceneSettings(builder:flatbuffers.Builder, SHOW_BODIES:scnToggle, SHOW_ASTEROIDS:scnToggle, SHOW_MORE_ASTEROIDS:scnToggle, ASTEROID_H_MAX:number, ASTEROID_FAMILIESOffset:flatbuffers.Offset, SHOW_ORBITS:scnToggle, SHOW_LABELS:scnToggle, ORBIT_HIDE_KM:number, GRID_TYPEOffset:flatbuffers.Offset, GRID_RESOLUTION:number, GRID_SELECTABLE:scnToggle, MILKY_WAY:scnToggle, REFERENCES_SHOWNOffset:flatbuffers.Offset, REFERENCES_HIDDENOffset:flatbuffers.Offset, CUTAWAY_LONGITUDE_DEG:number, BODIESOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createSCNSceneSettings(builder:flatbuffers.Builder, SHOW_BODIES:scnToggle, SHOW_ASTEROIDS:scnToggle, SHOW_MORE_ASTEROIDS:scnToggle, ASTEROID_H_MAX:number, ASTEROID_FAMILIESOffset:flatbuffers.Offset, SHOW_ORBITS:scnToggle, SHOW_LABELS:scnToggle, ORBIT_HIDE_KM:number, GRID_TYPEOffset:flatbuffers.Offset, GRID_RESOLUTION:number, GRID_SELECTABLE:scnToggle, MILKY_WAY:scnToggle, REFERENCES_SHOWNOffset:flatbuffers.Offset, REFERENCES_HIDDENOffset:flatbuffers.Offset, CUTAWAY_LONGITUDE_DEG:number, BODIESOffset:flatbuffers.Offset, ORBIT_HIDE_RADII:number):flatbuffers.Offset {
   SCNSceneSettings.startSCNSceneSettings(builder);
   SCNSceneSettings.addShowBodies(builder, SHOW_BODIES);
   SCNSceneSettings.addShowAsteroids(builder, SHOW_ASTEROIDS);
@@ -330,6 +346,7 @@ static createSCNSceneSettings(builder:flatbuffers.Builder, SHOW_BODIES:scnToggle
   SCNSceneSettings.addReferencesHidden(builder, REFERENCES_HIDDENOffset);
   SCNSceneSettings.addCutawayLongitudeDeg(builder, CUTAWAY_LONGITUDE_DEG);
   SCNSceneSettings.addBodies(builder, BODIESOffset);
+  SCNSceneSettings.addOrbitHideRadii(builder, ORBIT_HIDE_RADII);
   return SCNSceneSettings.endSCNSceneSettings(builder);
 }
 
@@ -350,7 +367,8 @@ unpack(): SCNSceneSettingsT {
     this.bb!.createScalarList<string>(this.REFERENCES_SHOWN.bind(this), this.referencesShownLength()),
     this.bb!.createScalarList<string>(this.REFERENCES_HIDDEN.bind(this), this.referencesHiddenLength()),
     this.CUTAWAY_LONGITUDE_DEG(),
-    this.bb!.createObjList<SCNBodyDisplay, SCNBodyDisplayT>(this.BODIES.bind(this), this.bodiesLength())
+    this.bb!.createObjList<SCNBodyDisplay, SCNBodyDisplayT>(this.BODIES.bind(this), this.bodiesLength()),
+    this.ORBIT_HIDE_RADII()
   );
 }
 
@@ -372,6 +390,7 @@ unpackTo(_o: SCNSceneSettingsT): void {
   _o.REFERENCES_HIDDEN = this.bb!.createScalarList<string>(this.REFERENCES_HIDDEN.bind(this), this.referencesHiddenLength());
   _o.CUTAWAY_LONGITUDE_DEG = this.CUTAWAY_LONGITUDE_DEG();
   _o.BODIES = this.bb!.createObjList<SCNBodyDisplay, SCNBodyDisplayT>(this.BODIES.bind(this), this.bodiesLength());
+  _o.ORBIT_HIDE_RADII = this.ORBIT_HIDE_RADII();
 }
 }
 
@@ -392,7 +411,8 @@ constructor(
   public REFERENCES_SHOWN: (string)[] = [],
   public REFERENCES_HIDDEN: (string)[] = [],
   public CUTAWAY_LONGITUDE_DEG: number = NaN,
-  public BODIES: (SCNBodyDisplayT)[] = []
+  public BODIES: (SCNBodyDisplayT)[] = [],
+  public ORBIT_HIDE_RADII: number = NaN
 ){}
 
 
@@ -419,7 +439,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     REFERENCES_SHOWN,
     REFERENCES_HIDDEN,
     this.CUTAWAY_LONGITUDE_DEG,
-    BODIES
+    BODIES,
+    this.ORBIT_HIDE_RADII
   );
 }
 }

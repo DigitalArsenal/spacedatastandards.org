@@ -152,6 +152,13 @@ public final class SCNBodyDisplay extends com.google.flatbuffers.Table {
    * The planes' size, in body radii; infinity draws them without a bound.
    */
   public double PLANE_SIZE_RADII() { int o = __offset(58); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Camera distance from the centered body's center, in multiples of its
+   * largest radius, below which the body's orbit is hidden; the orbit fades in
+   * between 0.8 and 1.2 times that distance; 0 never hides it. Read before
+   * ORBIT_HIDE_KM when both are set.
+   */
+  public double ORBIT_HIDE_RADII() { int o = __offset(60); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createSCNBodyDisplay(FlatBufferBuilder builder,
       int NAIF_ID,
@@ -181,8 +188,10 @@ public final class SCNBodyDisplay extends com.google.flatbuffers.Table {
       byte PLANE_YZ,
       int PLANE_STYLEOffset,
       double PLANE_OPACITY,
-      double PLANE_SIZE_RADII) {
-    builder.startTable(28);
+      double PLANE_SIZE_RADII,
+      double ORBIT_HIDE_RADII) {
+    builder.startTable(29);
+    SCNBodyDisplay.addOrbitHideRadii(builder, ORBIT_HIDE_RADII);
     SCNBodyDisplay.addPlaneSizeRadii(builder, PLANE_SIZE_RADII);
     SCNBodyDisplay.addPlaneOpacity(builder, PLANE_OPACITY);
     SCNBodyDisplay.addAxesThickness(builder, AXES_THICKNESS);
@@ -214,7 +223,7 @@ public final class SCNBodyDisplay extends com.google.flatbuffers.Table {
     return SCNBodyDisplay.endSCNBodyDisplay(builder);
   }
 
-  public static void startSCNBodyDisplay(FlatBufferBuilder builder) { builder.startTable(28); }
+  public static void startSCNBodyDisplay(FlatBufferBuilder builder) { builder.startTable(29); }
   public static void addNaifId(FlatBufferBuilder builder, int NAIF_ID) { builder.addInt(0, NAIF_ID, 0); }
   public static void addShow(FlatBufferBuilder builder, byte SHOW) { builder.addByte(1, SHOW, 0); }
   public static void addShowOrbit(FlatBufferBuilder builder, byte SHOW_ORBIT) { builder.addByte(2, SHOW_ORBIT, 0); }
@@ -243,6 +252,7 @@ public final class SCNBodyDisplay extends com.google.flatbuffers.Table {
   public static void addPlaneStyle(FlatBufferBuilder builder, int PLANE_STYLEOffset) { builder.addOffset(25, PLANE_STYLEOffset, 0); }
   public static void addPlaneOpacity(FlatBufferBuilder builder, double PLANE_OPACITY) { builder.addDouble(26, PLANE_OPACITY, Double.NaN); }
   public static void addPlaneSizeRadii(FlatBufferBuilder builder, double PLANE_SIZE_RADII) { builder.addDouble(27, PLANE_SIZE_RADII, Double.NaN); }
+  public static void addOrbitHideRadii(FlatBufferBuilder builder, double ORBIT_HIDE_RADII) { builder.addDouble(28, ORBIT_HIDE_RADII, Double.NaN); }
   public static int endSCNBodyDisplay(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

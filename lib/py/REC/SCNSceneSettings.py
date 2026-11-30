@@ -220,8 +220,20 @@ class SCNSceneSettings(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
         return o == 0
 
+    # Camera distance from the centered body's center, in multiples of its
+    # largest radius, below which every body's orbit is hidden, unless
+    # SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+    # 0.8 and 1.2 times that distance; 0 never hides them. Read before
+    # ORBIT_HIDE_KM when both are set.
+    # SCNSceneSettings
+    def ORBIT_HIDE_RADII(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def SCNSceneSettingsStart(builder):
-    builder.StartObject(16)
+    builder.StartObject(17)
 
 def Start(builder):
     SCNSceneSettingsStart(builder)
@@ -370,6 +382,12 @@ def SCNSceneSettingsCreateBODIESVector(builder, data):
 def CreateBODIESVector(builder, data):
     return SCNSceneSettingsCreateBODIESVector(builder, data)
 
+def SCNSceneSettingsAddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII):
+    builder.PrependFloat64Slot(16, ORBIT_HIDE_RADII, float('nan'))
+
+def AddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII):
+    SCNSceneSettingsAddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII)
+
 def SCNSceneSettingsEnd(builder):
     return builder.EndObject()
 
@@ -403,6 +421,7 @@ class SCNSceneSettingsT(object):
         REFERENCES_HIDDEN = None,
         CUTAWAY_LONGITUDE_DEG = float('nan'),
         BODIES = None,
+        ORBIT_HIDE_RADII = float('nan'),
     ):
         self.SHOW_BODIES = SHOW_BODIES  # type: int
         self.SHOW_ASTEROIDS = SHOW_ASTEROIDS  # type: int
@@ -420,6 +439,7 @@ class SCNSceneSettingsT(object):
         self.REFERENCES_HIDDEN = REFERENCES_HIDDEN  # type: Optional[List[Optional[str]]]
         self.CUTAWAY_LONGITUDE_DEG = CUTAWAY_LONGITUDE_DEG  # type: float
         self.BODIES = BODIES  # type: Optional[List[SCNBodyDisplay.SCNBodyDisplayT]]
+        self.ORBIT_HIDE_RADII = ORBIT_HIDE_RADII  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -474,6 +494,7 @@ class SCNSceneSettingsT(object):
                 else:
                     sCNBodyDisplay_ = SCNBodyDisplay.SCNBodyDisplayT.InitFromObj(SCNSceneSettings.BODIES(i))
                     self.BODIES.append(sCNBodyDisplay_)
+        self.ORBIT_HIDE_RADII = SCNSceneSettings.ORBIT_HIDE_RADII()
 
     # SCNSceneSettingsT
     def Pack(self, builder):
@@ -533,5 +554,6 @@ class SCNSceneSettingsT(object):
         SCNSceneSettingsAddCUTAWAY_LONGITUDE_DEG(builder, self.CUTAWAY_LONGITUDE_DEG)
         if self.BODIES is not None:
             SCNSceneSettingsAddBODIES(builder, BODIES)
+        SCNSceneSettingsAddORBIT_HIDE_RADII(builder, self.ORBIT_HIDE_RADII)
         SCNSceneSettings = SCNSceneSettingsEnd(builder)
         return SCNSceneSettings

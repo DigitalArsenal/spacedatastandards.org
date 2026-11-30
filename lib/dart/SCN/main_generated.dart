@@ -2391,10 +2391,16 @@ class SCNBodyDisplay {
   ///  The planes' size, in body radii; infinity draws them without a bound.
   double get PLANE_SIZE_RADII => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 58, double.nan);
   double get planeSizeRadii => PLANE_SIZE_RADII;
+  ///  Camera distance from the centered body's center, in multiples of its
+  ///  largest radius, below which the body's orbit is hidden; the orbit fades in
+  ///  between 0.8 and 1.2 times that distance; 0 never hides it. Read before
+  ///  ORBIT_HIDE_KM when both are set.
+  double get ORBIT_HIDE_RADII => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 60, double.nan);
+  double get orbitHideRadii => ORBIT_HIDE_RADII;
 
   @override
   String toString() {
-    return 'SCNBodyDisplay{naifId: ${naifId}, SHOW: ${SHOW}, showOrbit: ${showOrbit}, showLabel: ${showLabel}, orbitHideKm: ${orbitHideKm}, inertialFrame: ${inertialFrame}, TERRAIN: ${TERRAIN}, WATER: ${WATER}, LIGHTING: ${LIGHTING}, gridSystem: ${gridSystem}, gridLabels: ${gridLabels}, gridOpacity: ${gridOpacity}, gridLabelOpacity: ${gridLabelOpacity}, gridColor: ${gridColor}, gridLabelColor: ${gridLabelColor}, gridCoordinates: ${gridCoordinates}, showAxes: ${showAxes}, axesFrame: ${axesFrame}, axesLengthRadii: ${axesLengthRadii}, axesArrows: ${axesArrows}, axesThickness: ${axesThickness}, planeFrame: ${planeFrame}, planeXy: ${planeXy}, planeXz: ${planeXz}, planeYz: ${planeYz}, planeStyle: ${planeStyle}, planeOpacity: ${planeOpacity}, planeSizeRadii: ${planeSizeRadii}}';
+    return 'SCNBodyDisplay{naifId: ${naifId}, SHOW: ${SHOW}, showOrbit: ${showOrbit}, showLabel: ${showLabel}, orbitHideKm: ${orbitHideKm}, inertialFrame: ${inertialFrame}, TERRAIN: ${TERRAIN}, WATER: ${WATER}, LIGHTING: ${LIGHTING}, gridSystem: ${gridSystem}, gridLabels: ${gridLabels}, gridOpacity: ${gridOpacity}, gridLabelOpacity: ${gridLabelOpacity}, gridColor: ${gridColor}, gridLabelColor: ${gridLabelColor}, gridCoordinates: ${gridCoordinates}, showAxes: ${showAxes}, axesFrame: ${axesFrame}, axesLengthRadii: ${axesLengthRadii}, axesArrows: ${axesArrows}, axesThickness: ${axesThickness}, planeFrame: ${planeFrame}, planeXy: ${planeXy}, planeXz: ${planeXz}, planeYz: ${planeYz}, planeStyle: ${planeStyle}, planeOpacity: ${planeOpacity}, planeSizeRadii: ${planeSizeRadii}, orbitHideRadii: ${orbitHideRadii}}';
   }
 }
 
@@ -2412,7 +2418,7 @@ class SCNBodyDisplayBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(28);
+    fbBuilder.startTable(29);
   }
 
   int addNaifId(int? NAIF_ID) {
@@ -2527,6 +2533,10 @@ class SCNBodyDisplayBuilder {
     fbBuilder.addFloat64(27, PLANE_SIZE_RADII);
     return fbBuilder.offset;
   }
+  int addOrbitHideRadii(double? ORBIT_HIDE_RADII) {
+    fbBuilder.addFloat64(28, ORBIT_HIDE_RADII);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2562,6 +2572,7 @@ class SCNBodyDisplayObjectBuilder extends fb.ObjectBuilder {
   final String? _PLANE_STYLE;
   final double? _PLANE_OPACITY;
   final double? _PLANE_SIZE_RADII;
+  final double? _ORBIT_HIDE_RADII;
 
   SCNBodyDisplayObjectBuilder({
     int? NAIF_ID,
@@ -2616,6 +2627,8 @@ class SCNBodyDisplayObjectBuilder extends fb.ObjectBuilder {
     double? planeOpacity,
     double? PLANE_SIZE_RADII,
     double? planeSizeRadii,
+    double? ORBIT_HIDE_RADII,
+    double? orbitHideRadii,
   })
       : _NAIF_ID = naifId ?? NAIF_ID,
         _SHOW = SHOW,
@@ -2644,7 +2657,8 @@ class SCNBodyDisplayObjectBuilder extends fb.ObjectBuilder {
         _PLANE_YZ = planeYz ?? PLANE_YZ,
         _PLANE_STYLE = planeStyle ?? PLANE_STYLE,
         _PLANE_OPACITY = planeOpacity ?? PLANE_OPACITY,
-        _PLANE_SIZE_RADII = planeSizeRadii ?? PLANE_SIZE_RADII;
+        _PLANE_SIZE_RADII = planeSizeRadii ?? PLANE_SIZE_RADII,
+        _ORBIT_HIDE_RADII = orbitHideRadii ?? ORBIT_HIDE_RADII;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2663,7 +2677,7 @@ class SCNBodyDisplayObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_PLANE_FRAME!);
     final int? PLANE_STYLEOffset = _PLANE_STYLE == null ? null
         : fbBuilder.writeString(_PLANE_STYLE!);
-    fbBuilder.startTable(28);
+    fbBuilder.startTable(29);
     fbBuilder.addInt32(0, _NAIF_ID);
     fbBuilder.addInt8(1, _SHOW?.value);
     fbBuilder.addInt8(2, _SHOW_ORBIT?.value);
@@ -2692,6 +2706,7 @@ class SCNBodyDisplayObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(25, PLANE_STYLEOffset);
     fbBuilder.addFloat64(26, _PLANE_OPACITY);
     fbBuilder.addFloat64(27, _PLANE_SIZE_RADII);
+    fbBuilder.addFloat64(28, _ORBIT_HIDE_RADII);
     return fbBuilder.endTable();
   }
 
@@ -2769,10 +2784,17 @@ class SCNSceneSettings {
   double get cutawayLongitudeDeg => CUTAWAY_LONGITUDE_DEG;
   ///  Each body whose display differs from these settings.
   List<SCNBodyDisplay>? get BODIES => const fb.ListReader<SCNBodyDisplay>(SCNBodyDisplay.reader).vTableGetNullable(_bc, _bcOffset, 34);
+  ///  Camera distance from the centered body's center, in multiples of its
+  ///  largest radius, below which every body's orbit is hidden, unless
+  ///  SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+  ///  0.8 and 1.2 times that distance; 0 never hides them. Read before
+  ///  ORBIT_HIDE_KM when both are set.
+  double get ORBIT_HIDE_RADII => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, double.nan);
+  double get orbitHideRadii => ORBIT_HIDE_RADII;
 
   @override
   String toString() {
-    return 'SCNSceneSettings{showBodies: ${showBodies}, showAsteroids: ${showAsteroids}, showMoreAsteroids: ${showMoreAsteroids}, asteroidHMax: ${asteroidHMax}, asteroidFamilies: ${asteroidFamilies}, showOrbits: ${showOrbits}, showLabels: ${showLabels}, orbitHideKm: ${orbitHideKm}, gridType: ${gridType}, gridResolution: ${gridResolution}, gridSelectable: ${gridSelectable}, milkyWay: ${milkyWay}, referencesShown: ${referencesShown}, referencesHidden: ${referencesHidden}, cutawayLongitudeDeg: ${cutawayLongitudeDeg}, BODIES: ${BODIES}}';
+    return 'SCNSceneSettings{showBodies: ${showBodies}, showAsteroids: ${showAsteroids}, showMoreAsteroids: ${showMoreAsteroids}, asteroidHMax: ${asteroidHMax}, asteroidFamilies: ${asteroidFamilies}, showOrbits: ${showOrbits}, showLabels: ${showLabels}, orbitHideKm: ${orbitHideKm}, gridType: ${gridType}, gridResolution: ${gridResolution}, gridSelectable: ${gridSelectable}, milkyWay: ${milkyWay}, referencesShown: ${referencesShown}, referencesHidden: ${referencesHidden}, cutawayLongitudeDeg: ${cutawayLongitudeDeg}, BODIES: ${BODIES}, orbitHideRadii: ${orbitHideRadii}}';
   }
 }
 
@@ -2790,7 +2812,7 @@ class SCNSceneSettingsBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(16);
+    fbBuilder.startTable(17);
   }
 
   int addShowBodies(scnToggle? SHOW_BODIES) {
@@ -2857,6 +2879,10 @@ class SCNSceneSettingsBuilder {
     fbBuilder.addOffset(15, offset);
     return fbBuilder.offset;
   }
+  int addOrbitHideRadii(double? ORBIT_HIDE_RADII) {
+    fbBuilder.addFloat64(16, ORBIT_HIDE_RADII);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2880,6 +2906,7 @@ class SCNSceneSettingsObjectBuilder extends fb.ObjectBuilder {
   final List<String>? _REFERENCES_HIDDEN;
   final double? _CUTAWAY_LONGITUDE_DEG;
   final List<SCNBodyDisplayObjectBuilder>? _BODIES;
+  final double? _ORBIT_HIDE_RADII;
 
   SCNSceneSettingsObjectBuilder({
     scnToggle? SHOW_BODIES,
@@ -2913,6 +2940,8 @@ class SCNSceneSettingsObjectBuilder extends fb.ObjectBuilder {
     double? CUTAWAY_LONGITUDE_DEG,
     double? cutawayLongitudeDeg,
     List<SCNBodyDisplayObjectBuilder>? BODIES,
+    double? ORBIT_HIDE_RADII,
+    double? orbitHideRadii,
   })
       : _SHOW_BODIES = showBodies ?? SHOW_BODIES,
         _SHOW_ASTEROIDS = showAsteroids ?? SHOW_ASTEROIDS,
@@ -2929,7 +2958,8 @@ class SCNSceneSettingsObjectBuilder extends fb.ObjectBuilder {
         _REFERENCES_SHOWN = referencesShown ?? REFERENCES_SHOWN,
         _REFERENCES_HIDDEN = referencesHidden ?? REFERENCES_HIDDEN,
         _CUTAWAY_LONGITUDE_DEG = cutawayLongitudeDeg ?? CUTAWAY_LONGITUDE_DEG,
-        _BODIES = BODIES;
+        _BODIES = BODIES,
+        _ORBIT_HIDE_RADII = orbitHideRadii ?? ORBIT_HIDE_RADII;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2944,7 +2974,7 @@ class SCNSceneSettingsObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_REFERENCES_HIDDEN!.map(fbBuilder.writeString).toList());
     final int? BODIESOffset = _BODIES == null ? null
         : fbBuilder.writeList(_BODIES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(16);
+    fbBuilder.startTable(17);
     fbBuilder.addInt8(0, _SHOW_BODIES?.value);
     fbBuilder.addInt8(1, _SHOW_ASTEROIDS?.value);
     fbBuilder.addInt8(2, _SHOW_MORE_ASTEROIDS?.value);
@@ -2961,6 +2991,7 @@ class SCNSceneSettingsObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(13, REFERENCES_HIDDENOffset);
     fbBuilder.addFloat64(14, _CUTAWAY_LONGITUDE_DEG);
     fbBuilder.addOffset(15, BODIESOffset);
+    fbBuilder.addFloat64(16, _ORBIT_HIDE_RADII);
     return fbBuilder.endTable();
   }
 

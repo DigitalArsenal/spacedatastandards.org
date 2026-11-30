@@ -65,6 +65,12 @@ public struct SCNSceneSettings : IFlatbufferObject
   /// Each body whose display differs from these settings.
   public SCNBodyDisplay? BODIES(int j) { int o = __p.__offset(34); return o != 0 ? (SCNBodyDisplay?)(new SCNBodyDisplay()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int BODIESLength { get { int o = __p.__offset(34); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Camera distance from the centered body's center, in multiples of its
+  /// largest radius, below which every body's orbit is hidden, unless
+  /// SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+  /// 0.8 and 1.2 times that distance; 0 never hides them. Read before
+  /// ORBIT_HIDE_KM when both are set.
+  public double ORBIT_HIDE_RADII { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<SCNSceneSettings> CreateSCNSceneSettings(FlatBufferBuilder builder,
       scnToggle SHOW_BODIES = scnToggle.UNSET,
@@ -82,8 +88,10 @@ public struct SCNSceneSettings : IFlatbufferObject
       VectorOffset REFERENCES_SHOWNOffset = default(VectorOffset),
       VectorOffset REFERENCES_HIDDENOffset = default(VectorOffset),
       double CUTAWAY_LONGITUDE_DEG = Double.NaN,
-      VectorOffset BODIESOffset = default(VectorOffset)) {
-    builder.StartTable(16);
+      VectorOffset BODIESOffset = default(VectorOffset),
+      double ORBIT_HIDE_RADII = Double.NaN) {
+    builder.StartTable(17);
+    SCNSceneSettings.AddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII);
     SCNSceneSettings.AddCUTAWAY_LONGITUDE_DEG(builder, CUTAWAY_LONGITUDE_DEG);
     SCNSceneSettings.AddGRID_RESOLUTION(builder, GRID_RESOLUTION);
     SCNSceneSettings.AddORBIT_HIDE_KM(builder, ORBIT_HIDE_KM);
@@ -103,7 +111,7 @@ public struct SCNSceneSettings : IFlatbufferObject
     return SCNSceneSettings.EndSCNSceneSettings(builder);
   }
 
-  public static void StartSCNSceneSettings(FlatBufferBuilder builder) { builder.StartTable(16); }
+  public static void StartSCNSceneSettings(FlatBufferBuilder builder) { builder.StartTable(17); }
   public static void AddSHOW_BODIES(FlatBufferBuilder builder, scnToggle SHOW_BODIES) { builder.AddSbyte(0, (sbyte)SHOW_BODIES, 0); }
   public static void AddSHOW_ASTEROIDS(FlatBufferBuilder builder, scnToggle SHOW_ASTEROIDS) { builder.AddSbyte(1, (sbyte)SHOW_ASTEROIDS, 0); }
   public static void AddSHOW_MORE_ASTEROIDS(FlatBufferBuilder builder, scnToggle SHOW_MORE_ASTEROIDS) { builder.AddSbyte(2, (sbyte)SHOW_MORE_ASTEROIDS, 0); }
@@ -140,6 +148,7 @@ public struct SCNSceneSettings : IFlatbufferObject
   public static VectorOffset CreateBODIESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SCNBodyDisplay>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateBODIESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SCNBodyDisplay>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartBODIESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddORBIT_HIDE_RADII(FlatBufferBuilder builder, double ORBIT_HIDE_RADII) { builder.AddDouble(16, ORBIT_HIDE_RADII, Double.NaN); }
   public static Offset<SCNSceneSettings> EndSCNSceneSettings(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCNSceneSettings>(o);
@@ -170,6 +179,7 @@ public struct SCNSceneSettings : IFlatbufferObject
     _o.CUTAWAY_LONGITUDE_DEG = this.CUTAWAY_LONGITUDE_DEG;
     _o.BODIES = new List<SCNBodyDisplayT>();
     for (var _j = 0; _j < this.BODIESLength; ++_j) {_o.BODIES.Add(this.BODIES(_j).HasValue ? this.BODIES(_j).Value.UnPack() : null);}
+    _o.ORBIT_HIDE_RADII = this.ORBIT_HIDE_RADII;
   }
   public static Offset<SCNSceneSettings> Pack(FlatBufferBuilder builder, SCNSceneSettingsT _o) {
     if (_o == null) return default(Offset<SCNSceneSettings>);
@@ -215,7 +225,8 @@ public struct SCNSceneSettings : IFlatbufferObject
       _REFERENCES_SHOWN,
       _REFERENCES_HIDDEN,
       _o.CUTAWAY_LONGITUDE_DEG,
-      _BODIES);
+      _BODIES,
+      _o.ORBIT_HIDE_RADII);
   }
 }
 
@@ -237,6 +248,7 @@ public class SCNSceneSettingsT
   public List<string> REFERENCES_HIDDEN { get; set; }
   public double CUTAWAY_LONGITUDE_DEG { get; set; }
   public List<SCNBodyDisplayT> BODIES { get; set; }
+  public double ORBIT_HIDE_RADII { get; set; }
 
   public SCNSceneSettingsT() {
     this.SHOW_BODIES = scnToggle.UNSET;
@@ -255,6 +267,7 @@ public class SCNSceneSettingsT
     this.REFERENCES_HIDDEN = null;
     this.CUTAWAY_LONGITUDE_DEG = Double.NaN;
     this.BODIES = null;
+    this.ORBIT_HIDE_RADII = Double.NaN;
   }
 }
 
@@ -280,6 +293,7 @@ static public class SCNSceneSettingsVerify
       && verifier.VerifyVectorOfStrings(tablePos, 30 /*REFERENCES_HIDDEN*/, false)
       && verifier.VerifyField(tablePos, 32 /*CUTAWAY_LONGITUDE_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfTables(tablePos, 34 /*BODIES*/, SCNBodyDisplayVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 36 /*ORBIT_HIDE_RADII*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

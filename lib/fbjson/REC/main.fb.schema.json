@@ -132491,6 +132491,12 @@
           "description": "The planes' size, in body radii; infinity draws them without a bound.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "ORBIT_HIDE_RADII": {
+          "type": "number",
+          "description": "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false
@@ -132685,6 +132691,12 @@
           },
           "description": "Each body whose display differs from these settings.",
           "x-flatbuffer-type": "[SCNBodyDisplay]"
+        },
+        "ORBIT_HIDE_RADII": {
+          "type": "number",
+          "description": "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which every body's orbit is hidden, unless\nSCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between\n0.8 and 1.2 times that distance; 0 never hides them. Read before\nORBIT_HIDE_KM when both are set.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false

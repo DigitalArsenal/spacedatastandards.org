@@ -112,6 +112,14 @@ public final class SCNSceneSettings extends com.google.flatbuffers.Table {
   public int BODIESLength() { int o = __offset(34); return o != 0 ? __vector_len(o) : 0; }
   public SCNBodyDisplay.Vector bodiesVector() { return bodiesVector(new SCNBodyDisplay.Vector()); }
   public SCNBodyDisplay.Vector bodiesVector(SCNBodyDisplay.Vector obj) { int o = __offset(34); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Camera distance from the centered body's center, in multiples of its
+   * largest radius, below which every body's orbit is hidden, unless
+   * SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+   * 0.8 and 1.2 times that distance; 0 never hides them. Read before
+   * ORBIT_HIDE_KM when both are set.
+   */
+  public double ORBIT_HIDE_RADII() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createSCNSceneSettings(FlatBufferBuilder builder,
       byte SHOW_BODIES,
@@ -129,8 +137,10 @@ public final class SCNSceneSettings extends com.google.flatbuffers.Table {
       int REFERENCES_SHOWNOffset,
       int REFERENCES_HIDDENOffset,
       double CUTAWAY_LONGITUDE_DEG,
-      int BODIESOffset) {
-    builder.startTable(16);
+      int BODIESOffset,
+      double ORBIT_HIDE_RADII) {
+    builder.startTable(17);
+    SCNSceneSettings.addOrbitHideRadii(builder, ORBIT_HIDE_RADII);
     SCNSceneSettings.addCutawayLongitudeDeg(builder, CUTAWAY_LONGITUDE_DEG);
     SCNSceneSettings.addGridResolution(builder, GRID_RESOLUTION);
     SCNSceneSettings.addOrbitHideKm(builder, ORBIT_HIDE_KM);
@@ -150,7 +160,7 @@ public final class SCNSceneSettings extends com.google.flatbuffers.Table {
     return SCNSceneSettings.endSCNSceneSettings(builder);
   }
 
-  public static void startSCNSceneSettings(FlatBufferBuilder builder) { builder.startTable(16); }
+  public static void startSCNSceneSettings(FlatBufferBuilder builder) { builder.startTable(17); }
   public static void addShowBodies(FlatBufferBuilder builder, byte SHOW_BODIES) { builder.addByte(0, SHOW_BODIES, 0); }
   public static void addShowAsteroids(FlatBufferBuilder builder, byte SHOW_ASTEROIDS) { builder.addByte(1, SHOW_ASTEROIDS, 0); }
   public static void addShowMoreAsteroids(FlatBufferBuilder builder, byte SHOW_MORE_ASTEROIDS) { builder.addByte(2, SHOW_MORE_ASTEROIDS, 0); }
@@ -175,6 +185,7 @@ public final class SCNSceneSettings extends com.google.flatbuffers.Table {
   public static void addBodies(FlatBufferBuilder builder, int BODIESOffset) { builder.addOffset(15, BODIESOffset, 0); }
   public static int createBodiesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startBodiesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addOrbitHideRadii(FlatBufferBuilder builder, double ORBIT_HIDE_RADII) { builder.addDouble(16, ORBIT_HIDE_RADII, Double.NaN); }
   public static int endSCNSceneSettings(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

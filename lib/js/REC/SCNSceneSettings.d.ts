@@ -88,6 +88,14 @@ export declare class SCNSceneSettings implements flatbuffers.IUnpackableObject<S
      */
     BODIES(index: number, obj?: SCNBodyDisplay): SCNBodyDisplay | null;
     bodiesLength(): number;
+    /**
+     * Camera distance from the centered body's center, in multiples of its
+     * largest radius, below which every body's orbit is hidden, unless
+     * SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+     * 0.8 and 1.2 times that distance; 0 never hides them. Read before
+     * ORBIT_HIDE_KM when both are set.
+     */
+    ORBIT_HIDE_RADII(): number;
     static startSCNSceneSettings(builder: flatbuffers.Builder): void;
     static addShowBodies(builder: flatbuffers.Builder, SHOW_BODIES: scnToggle): void;
     static addShowAsteroids(builder: flatbuffers.Builder, SHOW_ASTEROIDS: scnToggle): void;
@@ -113,8 +121,9 @@ export declare class SCNSceneSettings implements flatbuffers.IUnpackableObject<S
     static addBodies(builder: flatbuffers.Builder, BODIESOffset: flatbuffers.Offset): void;
     static createBodiesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startBodiesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addOrbitHideRadii(builder: flatbuffers.Builder, ORBIT_HIDE_RADII: number): void;
     static endSCNSceneSettings(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createSCNSceneSettings(builder: flatbuffers.Builder, SHOW_BODIES: scnToggle, SHOW_ASTEROIDS: scnToggle, SHOW_MORE_ASTEROIDS: scnToggle, ASTEROID_H_MAX: number, ASTEROID_FAMILIESOffset: flatbuffers.Offset, SHOW_ORBITS: scnToggle, SHOW_LABELS: scnToggle, ORBIT_HIDE_KM: number, GRID_TYPEOffset: flatbuffers.Offset, GRID_RESOLUTION: number, GRID_SELECTABLE: scnToggle, MILKY_WAY: scnToggle, REFERENCES_SHOWNOffset: flatbuffers.Offset, REFERENCES_HIDDENOffset: flatbuffers.Offset, CUTAWAY_LONGITUDE_DEG: number, BODIESOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createSCNSceneSettings(builder: flatbuffers.Builder, SHOW_BODIES: scnToggle, SHOW_ASTEROIDS: scnToggle, SHOW_MORE_ASTEROIDS: scnToggle, ASTEROID_H_MAX: number, ASTEROID_FAMILIESOffset: flatbuffers.Offset, SHOW_ORBITS: scnToggle, SHOW_LABELS: scnToggle, ORBIT_HIDE_KM: number, GRID_TYPEOffset: flatbuffers.Offset, GRID_RESOLUTION: number, GRID_SELECTABLE: scnToggle, MILKY_WAY: scnToggle, REFERENCES_SHOWNOffset: flatbuffers.Offset, REFERENCES_HIDDENOffset: flatbuffers.Offset, CUTAWAY_LONGITUDE_DEG: number, BODIESOffset: flatbuffers.Offset, ORBIT_HIDE_RADII: number): flatbuffers.Offset;
     unpack(): SCNSceneSettingsT;
     unpackTo(_o: SCNSceneSettingsT): void;
 }
@@ -135,7 +144,8 @@ export declare class SCNSceneSettingsT implements flatbuffers.IGeneratedObject {
     REFERENCES_HIDDEN: (string)[];
     CUTAWAY_LONGITUDE_DEG: number;
     BODIES: (SCNBodyDisplayT)[];
-    constructor(SHOW_BODIES?: scnToggle, SHOW_ASTEROIDS?: scnToggle, SHOW_MORE_ASTEROIDS?: scnToggle, ASTEROID_H_MAX?: number, ASTEROID_FAMILIES?: (string)[], SHOW_ORBITS?: scnToggle, SHOW_LABELS?: scnToggle, ORBIT_HIDE_KM?: number, GRID_TYPE?: string | Uint8Array | null, GRID_RESOLUTION?: number, GRID_SELECTABLE?: scnToggle, MILKY_WAY?: scnToggle, REFERENCES_SHOWN?: (string)[], REFERENCES_HIDDEN?: (string)[], CUTAWAY_LONGITUDE_DEG?: number, BODIES?: (SCNBodyDisplayT)[]);
+    ORBIT_HIDE_RADII: number;
+    constructor(SHOW_BODIES?: scnToggle, SHOW_ASTEROIDS?: scnToggle, SHOW_MORE_ASTEROIDS?: scnToggle, ASTEROID_H_MAX?: number, ASTEROID_FAMILIES?: (string)[], SHOW_ORBITS?: scnToggle, SHOW_LABELS?: scnToggle, ORBIT_HIDE_KM?: number, GRID_TYPE?: string | Uint8Array | null, GRID_RESOLUTION?: number, GRID_SELECTABLE?: scnToggle, MILKY_WAY?: scnToggle, REFERENCES_SHOWN?: (string)[], REFERENCES_HIDDEN?: (string)[], CUTAWAY_LONGITUDE_DEG?: number, BODIES?: (SCNBodyDisplayT)[], ORBIT_HIDE_RADII?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SCNSceneSettings.d.ts.map
