@@ -35,7 +35,9 @@ const REQUEST = ['mplRequest', 7, '880f3e29738e7d16', ['INITIAL_MASS_KG:double='
 // Refreshed for 1.304.0 after appends only (scripts/e2e/mpl-return.mjs): mplProblem Return and GroundPass, mplAxes
 // EarthFixed, MPL RETURN_FLIGHT and GROUND_PASS, and the new mplReturnRequest, mplReturnSolution, mplGroundPassRequest and
 // mplGroundPassSolution.
-const OTHERS = [116, '11b89981d7753eea'];
+// Refreshed for 1.307.0 after appends only (scripts/e2e/mpl-deorbit.mjs): mplProblem Deorbit, MPL DEORBIT, the new
+// mplDeorbitRequest and mplDeorbitSolution, and $SPW's four types through MPL's new include.
+const OTHERS = [122, 'c6e456c341be427d'];
 const MASS = 1250.5, ISP = 228.75;
 
 try {

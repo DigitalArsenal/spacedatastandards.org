@@ -13,6 +13,7 @@ import PNM.main_generated
 import PPE.main_generated
 import PVN.main_generated
 import RFM.main_generated
+import SPW.main_generated
 import TIM.main_generated
 
 /// Three-Body Problem (TBP)

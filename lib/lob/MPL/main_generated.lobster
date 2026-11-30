@@ -12,6 +12,7 @@ import PNM.main_generated
 import PPE.main_generated
 import PVN.main_generated
 import RFM.main_generated
+import SPW.main_generated
 import TIM.main_generated
 
 /// Maneuver Plan (MPL)
@@ -25,7 +26,8 @@ import TIM.main_generated
 /// state transition, waypoint missions, approach corridors, closed-loop
 /// rendezvous), collision-avoidance planning and the return of a released
 /// body to a ground point (and the orbit whose ground track passes over that
-/// point), together with the
+/// point) and the deorbit of an object by its own burn to a ground point,
+/// together with the
 /// orbit-geometry questions a planner asks along the way (the state and
 /// elements at a point of an orbit, anomaly conversion, time of flight between
 /// anomalies, sampled orbit tracks, and delta-v frame rotation).
@@ -101,6 +103,10 @@ enum mplProblem:
     /// A circular orbit whose ground track passes over a ground point at a
     /// stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).
     mplProblem_GroundPass = 20
+    /// The plan's object brought down at a ground point by its own burn: the
+    /// burn's epoch and impulse, or the flight of one burn (REQUEST.DEORBIT;
+    /// the answer's DEORBIT).
+    mplProblem_Deorbit = 21
 
 /// The axes a delta-v, relative position or relative velocity is expressed
 /// in. The orbital axes are built from the inertial state of the orbit they
@@ -272,6 +278,8 @@ class mplReturnRequest
 
 class mplGroundPassRequest
 
+class mplDeorbitRequest
+
 class mplRequest
 
 class mplPhasingSolution
@@ -285,6 +293,8 @@ class mplGeometrySolution
 class mplReturnSolution
 
 class mplGroundPassSolution
+
+class mplDeorbitSolution
 
 class MPL
 
@@ -1907,6 +1917,157 @@ struct mplGroundPassRequestBuilder:
     def end():
         return b_.EndObject()
 
+/// Deorbit: the plan's object brought down at a ground point by its own
+/// burn. The burn's epoch and the cross-track part of its impulse (in the
+/// object's RIC axes at the burn) are solved with the in-track part held, by
+/// a corrector that flies every candidate: the coast from INITIAL through the
+/// burn down to HANDOVER_ALTITUDE_KM on the caller's propagator (the full
+/// force model: drag and solar radiation pressure on the stated vehicle,
+/// SPACE_WEATHER), then the atmospheric phase to END_ALTITUDE_KM. A request
+/// with COAST stated is the flight of one burn (BURNS[0], the burn flown); the
+/// atmospheric phase flies NRLMSISE-00 driven by SPACE_WEATHER above 86 km and
+/// the US Standard Atmosphere 1976 below. Every vehicle number is stated
+/// (none has a default) and VEHICLE_SOURCE says where they come from. Times
+/// are seconds from the plan's start (PLAN_EPOCH_MS).
+class mplDeorbitRequest : flatbuffers.handle
+    /// The object's state at the plan's start, inertial in the plan's
+    /// REFERENCE_FRAME (km, km/s).
+    def INITIAL() -> mplOrbit?:
+        let o = flatbuffers.field_table(buf_, pos_, 4)
+        return if o: mplOrbit { buf_, o } else: nil
+    /// A flight: the object's states from the burn on, on the caller's
+    /// propagator, AXES = EarthFixed; they descend through
+    /// HANDOVER_ALTITUDE_KM. Empty for a plan.
+    def COAST() -> mplTrajectory?:
+        let o = flatbuffers.field_table(buf_, pos_, 6)
+        return if o: mplTrajectory { buf_, o } else: nil
+    /// The chosen point, geodetic (WGS 84), deg.
+    def TARGET_LATITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    def TARGET_LONGITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    /// The vehicle's mass after the burn, kg.
+    def MASS_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    /// The aerodynamic and radiation-pressure reference area, m^2.
+    def REFERENCE_AREA_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    /// The drag coefficient on REFERENCE_AREA_M2, for the coast and the
+    /// atmospheric phase.
+    def DRAG_COEFFICIENT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+    /// The trim lift-to-drag ratio: 0 = ballistic; above 0 a lifting body whose
+    /// bank is steered to the chosen point.
+    def LIFT_TO_DRAG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, 0.0)
+    /// The nose radius the stagnation-point heating is evaluated at, m.
+    def NOSE_RADIUS_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, 0.0)
+    /// The radiation-pressure coefficient of the coast's cannonball, on
+    /// REFERENCE_AREA_M2.
+    def REFLECTIVITY_COEFFICIENT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, 0.0)
+    /// Where the vehicle numbers come from (a document, a record, the
+    /// operator); a planner refuses an empty one.
+    def VEHICLE_SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+    /// The altitude the atmospheric phase starts at, km (400,000 ft, the entry
+    /// interface of crewed returns).
+    def HANDOVER_ALTITUDE_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 26, 121.92)
+    /// The altitude the simulated phase ends at, km; 0 = the WGS 84 ellipsoid.
+    def END_ALTITUDE_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, 0.0)
+    /// The impulse's in-track part, km/s, signed (a retrograde burn is
+    /// negative); held while the burn's epoch and cross-track part are solved.
+    def DEORBIT_IN_TRACK_KM_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 30, 0.0)
+    /// The impulse's magnitude limit, km/s; 0 = not limited.
+    def MAX_DELTA_V_KM_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 32, 0.0)
+    /// The earliest and the latest burn considered, s.
+    def EARLIEST_BURN_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 34, 0.0)
+    def LATEST_BURN_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, 0.0)
+    /// Daily space weather, observed then forecast, from the day before the
+    /// burn to the day of the end.
+    def SPACE_WEATHER(i:int) -> SPW:
+        return SPW { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 38) + i * 4) }
+    def SPACE_WEATHER_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 38)
+
+def GetRootAsmplDeorbitRequest(buf:string): return mplDeorbitRequest { buf, flatbuffers.indirect(buf, 0) }
+
+struct mplDeorbitRequestBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(18)
+        return this
+    def add_INITIAL(INITIAL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, INITIAL)
+        return this
+    def add_COAST(COAST:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, COAST)
+        return this
+    def add_TARGET_LATITUDE_DEG(TARGET_LATITUDE_DEG:float):
+        b_.PrependFloat64Slot(2, TARGET_LATITUDE_DEG, 0.0)
+        return this
+    def add_TARGET_LONGITUDE_DEG(TARGET_LONGITUDE_DEG:float):
+        b_.PrependFloat64Slot(3, TARGET_LONGITUDE_DEG, 0.0)
+        return this
+    def add_MASS_KG(MASS_KG:float):
+        b_.PrependFloat64Slot(4, MASS_KG, 0.0)
+        return this
+    def add_REFERENCE_AREA_M2(REFERENCE_AREA_M2:float):
+        b_.PrependFloat64Slot(5, REFERENCE_AREA_M2, 0.0)
+        return this
+    def add_DRAG_COEFFICIENT(DRAG_COEFFICIENT:float):
+        b_.PrependFloat64Slot(6, DRAG_COEFFICIENT, 0.0)
+        return this
+    def add_LIFT_TO_DRAG(LIFT_TO_DRAG:float):
+        b_.PrependFloat64Slot(7, LIFT_TO_DRAG, 0.0)
+        return this
+    def add_NOSE_RADIUS_M(NOSE_RADIUS_M:float):
+        b_.PrependFloat64Slot(8, NOSE_RADIUS_M, 0.0)
+        return this
+    def add_REFLECTIVITY_COEFFICIENT(REFLECTIVITY_COEFFICIENT:float):
+        b_.PrependFloat64Slot(9, REFLECTIVITY_COEFFICIENT, 0.0)
+        return this
+    def add_VEHICLE_SOURCE(VEHICLE_SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, VEHICLE_SOURCE)
+        return this
+    def add_HANDOVER_ALTITUDE_KM(HANDOVER_ALTITUDE_KM:float):
+        b_.PrependFloat64Slot(11, HANDOVER_ALTITUDE_KM, 121.92)
+        return this
+    def add_END_ALTITUDE_KM(END_ALTITUDE_KM:float):
+        b_.PrependFloat64Slot(12, END_ALTITUDE_KM, 0.0)
+        return this
+    def add_DEORBIT_IN_TRACK_KM_S(DEORBIT_IN_TRACK_KM_S:float):
+        b_.PrependFloat64Slot(13, DEORBIT_IN_TRACK_KM_S, 0.0)
+        return this
+    def add_MAX_DELTA_V_KM_S(MAX_DELTA_V_KM_S:float):
+        b_.PrependFloat64Slot(14, MAX_DELTA_V_KM_S, 0.0)
+        return this
+    def add_EARLIEST_BURN_S(EARLIEST_BURN_S:float):
+        b_.PrependFloat64Slot(15, EARLIEST_BURN_S, 0.0)
+        return this
+    def add_LATEST_BURN_S(LATEST_BURN_S:float):
+        b_.PrependFloat64Slot(16, LATEST_BURN_S, 0.0)
+        return this
+    def add_SPACE_WEATHER(SPACE_WEATHER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, SPACE_WEATHER)
+        return this
+    def end():
+        return b_.EndObject()
+
+def mplDeorbitRequestStartSPACEWEATHERVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def mplDeorbitRequestCreateSPACEWEATHERVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// The question: which problem and its inputs. Only the sub-table matching
 /// PROBLEM is read.
 class mplRequest : flatbuffers.handle
@@ -1959,13 +2120,16 @@ class mplRequest : flatbuffers.handle
     def GROUND_PASS() -> mplGroundPassRequest?:
         let o = flatbuffers.field_table(buf_, pos_, 24)
         return if o: mplGroundPassRequest { buf_, o } else: nil
+    def DEORBIT() -> mplDeorbitRequest?:
+        let o = flatbuffers.field_table(buf_, pos_, 26)
+        return if o: mplDeorbitRequest { buf_, o } else: nil
 
 def GetRootAsmplRequest(buf:string): return mplRequest { buf, flatbuffers.indirect(buf, 0) }
 
 struct mplRequestBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(11)
+        b_.StartObject(12)
         return this
     def add_MU_KM3_S2(MU_KM3_S2:float):
         b_.PrependFloat64Slot(0, MU_KM3_S2, 0.0)
@@ -1999,6 +2163,9 @@ struct mplRequestBuilder:
         return this
     def add_GROUND_PASS(GROUND_PASS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(10, GROUND_PASS)
+        return this
+    def add_DEORBIT(DEORBIT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, DEORBIT)
         return this
     def end():
         return b_.EndObject()
@@ -2813,6 +2980,110 @@ struct mplGroundPassSolutionBuilder:
     def end():
         return b_.EndObject()
 
+/// Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]
+/// (PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the
+/// atmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a
+/// $REM.
+class mplDeorbitSolution : flatbuffers.handle
+    /// From the plan's start to the hand-over to the atmospheric phase, s.
+    def HANDOVER_OFFSET_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    /// The hand-over state, AXES = EarthFixed, 6 values (km, km/s).
+    def HANDOVER_STATE(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 6) + i * 8)
+    def HANDOVER_STATE_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 6)
+    /// The Earth-relative flight-path angle (deg, negative descending) and
+    /// speed (km/s) at the hand-over.
+    def HANDOVER_FLIGHT_PATH_ANGLE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    def HANDOVER_SPEED_KM_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    /// From the plan's start to the end of the simulated phase, s.
+    def END_OFFSET_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    /// Where the simulated phase ends, geodetic (WGS 84), deg.
+    def END_LATITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    def END_LONGITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+    /// The end point's great-circle distance from the chosen point, km.
+    def MISS_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, 0.0)
+    /// The end point less the chosen point in the local axes of the chosen
+    /// point, along the flight's ground heading at the end (positive = beyond
+    /// the point) and across it (positive = right of the heading), km: the
+    /// corrector's goals.
+    def DOWNRANGE_MISS_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, 0.0)
+    def CROSSRANGE_MISS_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, 0.0)
+    /// The entry guidance flown: "predictor-corrector" or "ballistic".
+    def GUIDANCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+    /// Bank reversals the steered flight made.
+    def BANK_REVERSALS() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 26, 0)
+    /// The atmosphere the atmospheric phase flew, with its drivers.
+    def ATMOSPHERE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 28)
+
+def GetRootAsmplDeorbitSolution(buf:string): return mplDeorbitSolution { buf, flatbuffers.indirect(buf, 0) }
+
+struct mplDeorbitSolutionBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(13)
+        return this
+    def add_HANDOVER_OFFSET_S(HANDOVER_OFFSET_S:float):
+        b_.PrependFloat64Slot(0, HANDOVER_OFFSET_S, 0.0)
+        return this
+    def add_HANDOVER_STATE(HANDOVER_STATE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, HANDOVER_STATE)
+        return this
+    def add_HANDOVER_FLIGHT_PATH_ANGLE_DEG(HANDOVER_FLIGHT_PATH_ANGLE_DEG:float):
+        b_.PrependFloat64Slot(2, HANDOVER_FLIGHT_PATH_ANGLE_DEG, 0.0)
+        return this
+    def add_HANDOVER_SPEED_KM_S(HANDOVER_SPEED_KM_S:float):
+        b_.PrependFloat64Slot(3, HANDOVER_SPEED_KM_S, 0.0)
+        return this
+    def add_END_OFFSET_S(END_OFFSET_S:float):
+        b_.PrependFloat64Slot(4, END_OFFSET_S, 0.0)
+        return this
+    def add_END_LATITUDE_DEG(END_LATITUDE_DEG:float):
+        b_.PrependFloat64Slot(5, END_LATITUDE_DEG, 0.0)
+        return this
+    def add_END_LONGITUDE_DEG(END_LONGITUDE_DEG:float):
+        b_.PrependFloat64Slot(6, END_LONGITUDE_DEG, 0.0)
+        return this
+    def add_MISS_KM(MISS_KM:float):
+        b_.PrependFloat64Slot(7, MISS_KM, 0.0)
+        return this
+    def add_DOWNRANGE_MISS_KM(DOWNRANGE_MISS_KM:float):
+        b_.PrependFloat64Slot(8, DOWNRANGE_MISS_KM, 0.0)
+        return this
+    def add_CROSSRANGE_MISS_KM(CROSSRANGE_MISS_KM:float):
+        b_.PrependFloat64Slot(9, CROSSRANGE_MISS_KM, 0.0)
+        return this
+    def add_GUIDANCE(GUIDANCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, GUIDANCE)
+        return this
+    def add_BANK_REVERSALS(BANK_REVERSALS:int):
+        b_.PrependUint32Slot(11, BANK_REVERSALS, 0)
+        return this
+    def add_ATMOSPHERE(ATMOSPHERE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, ATMOSPHERE)
+        return this
+    def end():
+        return b_.EndObject()
+
+def mplDeorbitSolutionStartHANDOVERSTATEVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def mplDeorbitSolutionCreateHANDOVERSTATEVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
 /// Maneuver Plan - one planning request and the plan that answers it.
 class MPL : flatbuffers.handle
     /// Identifier of the plan; empty = not assigned.
@@ -2902,13 +3173,16 @@ class MPL : flatbuffers.handle
     def GROUND_PASS() -> mplGroundPassSolution?:
         let o = flatbuffers.field_table(buf_, pos_, 54)
         return if o: mplGroundPassSolution { buf_, o } else: nil
+    def DEORBIT() -> mplDeorbitSolution?:
+        let o = flatbuffers.field_table(buf_, pos_, 56)
+        return if o: mplDeorbitSolution { buf_, o } else: nil
 
 def GetRootAsMPL(buf:string): return MPL { buf, flatbuffers.indirect(buf, 0) }
 
 struct MPLBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(26)
+        b_.StartObject(27)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -2987,6 +3261,9 @@ struct MPLBuilder:
         return this
     def add_GROUND_PASS(GROUND_PASS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(25, GROUND_PASS)
+        return this
+    def add_DEORBIT(DEORBIT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, DEORBIT)
         return this
     def end():
         return b_.EndObject()

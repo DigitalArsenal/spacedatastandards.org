@@ -324,8 +324,19 @@ class MPL(object):
             return obj
         return None
 
+    # MPL
+    def DEORBIT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from mplDeorbitSolution import mplDeorbitSolution
+            obj = mplDeorbitSolution()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def MPLStart(builder):
-    builder.StartObject(26)
+    builder.StartObject(27)
 
 def Start(builder):
     MPLStart(builder)
@@ -522,6 +533,12 @@ def MPLAddGROUND_PASS(builder, GROUND_PASS):
 def AddGROUND_PASS(builder, GROUND_PASS):
     MPLAddGROUND_PASS(builder, GROUND_PASS)
 
+def MPLAddDEORBIT(builder, DEORBIT):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(DEORBIT), 0)
+
+def AddDEORBIT(builder, DEORBIT):
+    MPLAddDEORBIT(builder, DEORBIT)
+
 def MPLEnd(builder):
     return builder.EndObject()
 
@@ -531,6 +548,7 @@ def End(builder):
 import RFM
 import mplArc
 import mplBurn
+import mplDeorbitSolution
 import mplGeometrySolution
 import mplGroundPassSolution
 import mplOption
@@ -577,6 +595,7 @@ class MPLT(object):
         GEOMETRY = None,
         RETURN_FLIGHT = None,
         GROUND_PASS = None,
+        DEORBIT = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.CREATED_AT_MS = CREATED_AT_MS  # type: int
@@ -604,6 +623,7 @@ class MPLT(object):
         self.GEOMETRY = GEOMETRY  # type: Optional[mplGeometrySolution.mplGeometrySolutionT]
         self.RETURN_FLIGHT = RETURN_FLIGHT  # type: Optional[mplReturnSolution.mplReturnSolutionT]
         self.GROUND_PASS = GROUND_PASS  # type: Optional[mplGroundPassSolution.mplGroundPassSolutionT]
+        self.DEORBIT = DEORBIT  # type: Optional[mplDeorbitSolution.mplDeorbitSolutionT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -683,6 +703,8 @@ class MPLT(object):
             self.RETURN_FLIGHT = mplReturnSolution.mplReturnSolutionT.InitFromObj(MPL.RETURN_FLIGHT())
         if MPL.GROUND_PASS() is not None:
             self.GROUND_PASS = mplGroundPassSolution.mplGroundPassSolutionT.InitFromObj(MPL.GROUND_PASS())
+        if MPL.DEORBIT() is not None:
+            self.DEORBIT = mplDeorbitSolution.mplDeorbitSolutionT.InitFromObj(MPL.DEORBIT())
 
     # MPLT
     def Pack(self, builder):
@@ -742,6 +764,8 @@ class MPLT(object):
             RETURN_FLIGHT = self.RETURN_FLIGHT.Pack(builder)
         if self.GROUND_PASS is not None:
             GROUND_PASS = self.GROUND_PASS.Pack(builder)
+        if self.DEORBIT is not None:
+            DEORBIT = self.DEORBIT.Pack(builder)
         MPLStart(builder)
         if self.ID is not None:
             MPLAddID(builder, ID)
@@ -788,5 +812,7 @@ class MPLT(object):
             MPLAddRETURN_FLIGHT(builder, RETURN_FLIGHT)
         if self.GROUND_PASS is not None:
             MPLAddGROUND_PASS(builder, GROUND_PASS)
+        if self.DEORBIT is not None:
+            MPLAddDEORBIT(builder, DEORBIT)
         MPL = MPLEnd(builder)
         return MPL

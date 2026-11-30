@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { mplDeorbitRequest, mplDeorbitRequestT } from './mplDeorbitRequest.js';
 import { mplGeometryRequest, mplGeometryRequestT } from './mplGeometryRequest.js';
 import { mplGroundPassRequest, mplGroundPassRequestT } from './mplGroundPassRequest.js';
 import { mplLambertRequest, mplLambertRequestT } from './mplLambertRequest.js';
@@ -53,6 +54,7 @@ export declare class mplRequest implements flatbuffers.IUnpackableObject<mplRequ
     SPECIFIC_IMPULSE_S(): number;
     RETURN_FLIGHT(obj?: mplReturnRequest): mplReturnRequest | null;
     GROUND_PASS(obj?: mplGroundPassRequest): mplGroundPassRequest | null;
+    DEORBIT(obj?: mplDeorbitRequest): mplDeorbitRequest | null;
     static startmplRequest(builder: flatbuffers.Builder): void;
     static addMuKm3S2(builder: flatbuffers.Builder, MU_KM3_S2: number): void;
     static addTransfer(builder: flatbuffers.Builder, TRANSFEROffset: flatbuffers.Offset): void;
@@ -65,6 +67,7 @@ export declare class mplRequest implements flatbuffers.IUnpackableObject<mplRequ
     static addSpecificImpulseS(builder: flatbuffers.Builder, SPECIFIC_IMPULSE_S: number): void;
     static addReturnFlight(builder: flatbuffers.Builder, RETURN_FLIGHTOffset: flatbuffers.Offset): void;
     static addGroundPass(builder: flatbuffers.Builder, GROUND_PASSOffset: flatbuffers.Offset): void;
+    static addDeorbit(builder: flatbuffers.Builder, DEORBITOffset: flatbuffers.Offset): void;
     static endmplRequest(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): mplRequestT;
     unpackTo(_o: mplRequestT): void;
@@ -81,7 +84,8 @@ export declare class mplRequestT implements flatbuffers.IGeneratedObject {
     SPECIFIC_IMPULSE_S: number;
     RETURN_FLIGHT: mplReturnRequestT | null;
     GROUND_PASS: mplGroundPassRequestT | null;
-    constructor(MU_KM3_S2?: number, TRANSFER?: mplTransferRequestT | null, LAMBERT?: mplLambertRequestT | null, PHASING?: mplPhasingRequestT | null, RELATIVE?: mplRelativeRequestT | null, RENDEZVOUS?: mplRendezvousRequestT | null, GEOMETRY?: mplGeometryRequestT | null, INITIAL_MASS_KG?: number, SPECIFIC_IMPULSE_S?: number, RETURN_FLIGHT?: mplReturnRequestT | null, GROUND_PASS?: mplGroundPassRequestT | null);
+    DEORBIT: mplDeorbitRequestT | null;
+    constructor(MU_KM3_S2?: number, TRANSFER?: mplTransferRequestT | null, LAMBERT?: mplLambertRequestT | null, PHASING?: mplPhasingRequestT | null, RELATIVE?: mplRelativeRequestT | null, RENDEZVOUS?: mplRendezvousRequestT | null, GEOMETRY?: mplGeometryRequestT | null, INITIAL_MASS_KG?: number, SPECIFIC_IMPULSE_S?: number, RETURN_FLIGHT?: mplReturnRequestT | null, GROUND_PASS?: mplGroundPassRequestT | null, DEORBIT?: mplDeorbitRequestT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=mplRequest.d.ts.map

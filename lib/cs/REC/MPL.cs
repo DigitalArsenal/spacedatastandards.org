@@ -103,6 +103,7 @@ public struct MPL : IFlatbufferObject
   public mplGeometrySolution? GEOMETRY { get { int o = __p.__offset(50); return o != 0 ? (mplGeometrySolution?)(new mplGeometrySolution()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   public mplReturnSolution? RETURN_FLIGHT { get { int o = __p.__offset(52); return o != 0 ? (mplReturnSolution?)(new mplReturnSolution()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   public mplGroundPassSolution? GROUND_PASS { get { int o = __p.__offset(54); return o != 0 ? (mplGroundPassSolution?)(new mplGroundPassSolution()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  public mplDeorbitSolution? DEORBIT { get { int o = __p.__offset(56); return o != 0 ? (mplDeorbitSolution?)(new mplDeorbitSolution()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<MPL> CreateMPL(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -130,13 +131,15 @@ public struct MPL : IFlatbufferObject
       Offset<mplRendezvousSolution> RENDEZVOUSOffset = default(Offset<mplRendezvousSolution>),
       Offset<mplGeometrySolution> GEOMETRYOffset = default(Offset<mplGeometrySolution>),
       Offset<mplReturnSolution> RETURN_FLIGHTOffset = default(Offset<mplReturnSolution>),
-      Offset<mplGroundPassSolution> GROUND_PASSOffset = default(Offset<mplGroundPassSolution>)) {
-    builder.StartTable(26);
+      Offset<mplGroundPassSolution> GROUND_PASSOffset = default(Offset<mplGroundPassSolution>),
+      Offset<mplDeorbitSolution> DEORBITOffset = default(Offset<mplDeorbitSolution>)) {
+    builder.StartTable(27);
     MPL.AddTOTAL_DELTA_MASS_KG(builder, TOTAL_DELTA_MASS_KG);
     MPL.AddTOTAL_TIME_S(builder, TOTAL_TIME_S);
     MPL.AddTOTAL_DELTA_V_KM_S(builder, TOTAL_DELTA_V_KM_S);
     MPL.AddPLAN_EPOCH_MS(builder, PLAN_EPOCH_MS);
     MPL.AddCREATED_AT_MS(builder, CREATED_AT_MS);
+    MPL.AddDEORBIT(builder, DEORBITOffset);
     MPL.AddGROUND_PASS(builder, GROUND_PASSOffset);
     MPL.AddRETURN_FLIGHT(builder, RETURN_FLIGHTOffset);
     MPL.AddGEOMETRY(builder, GEOMETRYOffset);
@@ -161,7 +164,7 @@ public struct MPL : IFlatbufferObject
     return MPL.EndMPL(builder);
   }
 
-  public static void StartMPL(FlatBufferBuilder builder) { builder.StartTable(26); }
+  public static void StartMPL(FlatBufferBuilder builder) { builder.StartTable(27); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddCREATED_AT_MS(FlatBufferBuilder builder, long CREATED_AT_MS) { builder.AddLong(1, CREATED_AT_MS, 0); }
   public static void AddPLANNER(FlatBufferBuilder builder, StringOffset PLANNEROffset) { builder.AddOffset(2, PLANNEROffset.Value, 0); }
@@ -203,6 +206,7 @@ public struct MPL : IFlatbufferObject
   public static void AddGEOMETRY(FlatBufferBuilder builder, Offset<mplGeometrySolution> GEOMETRYOffset) { builder.AddOffset(23, GEOMETRYOffset.Value, 0); }
   public static void AddRETURN_FLIGHT(FlatBufferBuilder builder, Offset<mplReturnSolution> RETURN_FLIGHTOffset) { builder.AddOffset(24, RETURN_FLIGHTOffset.Value, 0); }
   public static void AddGROUND_PASS(FlatBufferBuilder builder, Offset<mplGroundPassSolution> GROUND_PASSOffset) { builder.AddOffset(25, GROUND_PASSOffset.Value, 0); }
+  public static void AddDEORBIT(FlatBufferBuilder builder, Offset<mplDeorbitSolution> DEORBITOffset) { builder.AddOffset(26, DEORBITOffset.Value, 0); }
   public static Offset<MPL> EndMPL(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<MPL>(o);
@@ -244,6 +248,7 @@ public struct MPL : IFlatbufferObject
     _o.GEOMETRY = this.GEOMETRY.HasValue ? this.GEOMETRY.Value.UnPack() : null;
     _o.RETURN_FLIGHT = this.RETURN_FLIGHT.HasValue ? this.RETURN_FLIGHT.Value.UnPack() : null;
     _o.GROUND_PASS = this.GROUND_PASS.HasValue ? this.GROUND_PASS.Value.UnPack() : null;
+    _o.DEORBIT = this.DEORBIT.HasValue ? this.DEORBIT.Value.UnPack() : null;
   }
   public static Offset<MPL> Pack(FlatBufferBuilder builder, MPLT _o) {
     if (_o == null) return default(Offset<MPL>);
@@ -281,6 +286,7 @@ public struct MPL : IFlatbufferObject
     var _GEOMETRY = _o.GEOMETRY == null ? default(Offset<mplGeometrySolution>) : mplGeometrySolution.Pack(builder, _o.GEOMETRY);
     var _RETURN_FLIGHT = _o.RETURN_FLIGHT == null ? default(Offset<mplReturnSolution>) : mplReturnSolution.Pack(builder, _o.RETURN_FLIGHT);
     var _GROUND_PASS = _o.GROUND_PASS == null ? default(Offset<mplGroundPassSolution>) : mplGroundPassSolution.Pack(builder, _o.GROUND_PASS);
+    var _DEORBIT = _o.DEORBIT == null ? default(Offset<mplDeorbitSolution>) : mplDeorbitSolution.Pack(builder, _o.DEORBIT);
     return CreateMPL(
       builder,
       _ID,
@@ -308,7 +314,8 @@ public struct MPL : IFlatbufferObject
       _RENDEZVOUS,
       _GEOMETRY,
       _RETURN_FLIGHT,
-      _GROUND_PASS);
+      _GROUND_PASS,
+      _DEORBIT);
   }
 }
 
@@ -340,6 +347,7 @@ public class MPLT
   public mplGeometrySolutionT GEOMETRY { get; set; }
   public mplReturnSolutionT RETURN_FLIGHT { get; set; }
   public mplGroundPassSolutionT GROUND_PASS { get; set; }
+  public mplDeorbitSolutionT DEORBIT { get; set; }
 
   public MPLT() {
     this.ID = null;
@@ -368,6 +376,7 @@ public class MPLT
     this.GEOMETRY = null;
     this.RETURN_FLIGHT = null;
     this.GROUND_PASS = null;
+    this.DEORBIT = null;
   }
   public static MPLT DeserializeFromBinary(byte[] fbBuffer) {
     return MPL.GetRootAsMPL(new ByteBuffer(fbBuffer)).UnPack();
@@ -411,6 +420,7 @@ static public class MPLVerify
       && verifier.VerifyTable(tablePos, 50 /*GEOMETRY*/, mplGeometrySolutionVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 52 /*RETURN_FLIGHT*/, mplReturnSolutionVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 54 /*GROUND_PASS*/, mplGroundPassSolutionVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 56 /*DEORBIT*/, mplDeorbitSolutionVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

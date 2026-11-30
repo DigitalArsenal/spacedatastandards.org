@@ -100275,6 +100275,25 @@
                         "NOT_APPLICABLE"
                     ]
                 },
+                "FluxQualifier": {
+                    "type": "string",
+                    "enum": [
+                        "OBSERVED",
+                        "BURST_ADJUSTED",
+                        "INTERPOLATED_EXTRAPOLATED",
+                        "NO_OBSERVATION",
+                        "PROVIDER_INTERPOLATED"
+                    ]
+                },
+                "F107DataType": {
+                    "type": "string",
+                    "enum": [
+                        "OBS",
+                        "INT",
+                        "PRD",
+                        "PRM"
+                    ]
+                },
                 "mplProblem": {
                     "type": "string",
                     "enum": [
@@ -100298,7 +100317,8 @@
                         "OrbitSampling",
                         "DeltaVTransform",
                         "Return",
-                        "GroundPass"
+                        "GroundPass",
+                        "Deorbit"
                     ]
                 },
                 "mplAxes": {
@@ -103172,6 +103192,197 @@
                     },
                     "additionalProperties": false
                 },
+                "SPW": {
+                    "type": "object",
+                    "description": "Space Weather Data Record",
+                    "properties": {
+                        "DATE": {
+                            "type": "string",
+                            "description": "Date in ISO 8601 format"
+                        },
+                        "BSRN": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Bartels Solar Rotation Number"
+                        },
+                        "ND": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Day within Bartels cycle (1-27)"
+                        },
+                        "KP1": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 0000-0300 UT, multiplied by 10"
+                        },
+                        "KP2": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 0300-0600 UT, multiplied by 10"
+                        },
+                        "KP3": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 0600-0900 UT, multiplied by 10"
+                        },
+                        "KP4": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 0900-1200 UT, multiplied by 10"
+                        },
+                        "KP5": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 1200-1500 UT, multiplied by 10"
+                        },
+                        "KP6": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 1500-1800 UT, multiplied by 10"
+                        },
+                        "KP7": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 1800-2100 UT, multiplied by 10"
+                        },
+                        "KP8": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 2100-0000 UT, multiplied by 10"
+                        },
+                        "KP_SUM": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Sum of the 8 Kp indices for the day"
+                        },
+                        "AP1": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 0000-0300 UT"
+                        },
+                        "AP2": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 0300-0600 UT"
+                        },
+                        "AP3": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 0600-0900 UT"
+                        },
+                        "AP4": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 0900-1200 UT"
+                        },
+                        "AP5": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 1200-1500 UT"
+                        },
+                        "AP6": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 1500-1800 UT"
+                        },
+                        "AP7": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 1800-2100 UT"
+                        },
+                        "AP8": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 2100-0000 UT"
+                        },
+                        "AP_AVG": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Arithmetic average of the 8 Ap indices for the day"
+                        },
+                        "CP": {
+                            "type": "number",
+                            "description": "Planetary Daily Character Figure (0.0 to 2.5)"
+                        },
+                        "C9": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "C9 index (0-9)"
+                        },
+                        "ISN": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "International Sunspot Number"
+                        },
+                        "F107_OBS": {
+                            "type": "number",
+                            "description": "Observed 10.7cm Solar Radio Flux"
+                        },
+                        "F107_ADJ": {
+                            "type": "number",
+                            "description": "Adjusted 10.7cm Solar Radio Flux (to 1 AU)"
+                        },
+                        "F107_DATA_TYPE": {
+                            "$ref": "#/definitions/F107DataType",
+                            "description": "F10.7 Data Type"
+                        },
+                        "F107_OBS_CENTER81": {
+                            "type": "number",
+                            "description": "81-day centered average of observed F10.7"
+                        },
+                        "F107_OBS_LAST81": {
+                            "type": "number",
+                            "description": "81-day trailing average of observed F10.7"
+                        },
+                        "F107_ADJ_CENTER81": {
+                            "type": "number",
+                            "description": "81-day centered average of adjusted F10.7"
+                        },
+                        "F107_ADJ_LAST81": {
+                            "type": "number",
+                            "description": "81-day trailing average of adjusted F10.7"
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Per-record source, provider, software, license terms and lineage."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPWCOLLECTION": {
+                    "type": "object",
+                    "properties": {
+                        "RECORDS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SPW"
+                            }
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "mplElements": {
                     "type": "object",
                     "description": "Classical (osculating) orbital elements of one orbit. In a request the\nfirst fields describe the orbit; in an answer the derived fields are\nfilled too.",
@@ -104119,6 +104330,86 @@
                     },
                     "additionalProperties": false
                 },
+                "mplDeorbitRequest": {
+                    "type": "object",
+                    "description": "Deorbit: the plan's object brought down at a ground point by its own\nburn. The burn's epoch and the cross-track part of its impulse (in the\nobject's RIC axes at the burn) are solved with the in-track part held, by\na corrector that flies every candidate: the coast from INITIAL through the\nburn down to HANDOVER_ALTITUDE_KM on the caller's propagator (the full\nforce model: drag and solar radiation pressure on the stated vehicle,\nSPACE_WEATHER), then the atmospheric phase to END_ALTITUDE_KM. A request\nwith COAST stated is the flight of one burn (BURNS[0], the burn flown); the\natmospheric phase flies NRLMSISE-00 driven by SPACE_WEATHER above 86 km and\nthe US Standard Atmosphere 1976 below. Every vehicle number is stated\n(none has a default) and VEHICLE_SOURCE says where they come from. Times\nare seconds from the plan's start (PLAN_EPOCH_MS).",
+                    "properties": {
+                        "INITIAL": {
+                            "$ref": "#/definitions/mplOrbit",
+                            "description": "The object's state at the plan's start, inertial in the plan's\nREFERENCE_FRAME (km, km/s)."
+                        },
+                        "COAST": {
+                            "$ref": "#/definitions/mplTrajectory",
+                            "description": "A flight: the object's states from the burn on, on the caller's\npropagator, AXES = EarthFixed; they descend through\nHANDOVER_ALTITUDE_KM. Empty for a plan."
+                        },
+                        "TARGET_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "The chosen point, geodetic (WGS 84), deg."
+                        },
+                        "TARGET_LONGITUDE_DEG": {
+                            "type": "number"
+                        },
+                        "MASS_KG": {
+                            "type": "number",
+                            "description": "The vehicle's mass after the burn, kg."
+                        },
+                        "REFERENCE_AREA_M2": {
+                            "type": "number",
+                            "description": "The aerodynamic and radiation-pressure reference area, m^2."
+                        },
+                        "DRAG_COEFFICIENT": {
+                            "type": "number",
+                            "description": "The drag coefficient on REFERENCE_AREA_M2, for the coast and the\natmospheric phase."
+                        },
+                        "LIFT_TO_DRAG": {
+                            "type": "number",
+                            "description": "The trim lift-to-drag ratio: 0 = ballistic; above 0 a lifting body whose\nbank is steered to the chosen point."
+                        },
+                        "NOSE_RADIUS_M": {
+                            "type": "number",
+                            "description": "The nose radius the stagnation-point heating is evaluated at, m."
+                        },
+                        "REFLECTIVITY_COEFFICIENT": {
+                            "type": "number",
+                            "description": "The radiation-pressure coefficient of the coast's cannonball, on\nREFERENCE_AREA_M2."
+                        },
+                        "VEHICLE_SOURCE": {
+                            "type": "string",
+                            "description": "Where the vehicle numbers come from (a document, a record, the\noperator); a planner refuses an empty one."
+                        },
+                        "HANDOVER_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "The altitude the atmospheric phase starts at, km (400,000 ft, the entry\ninterface of crewed returns)."
+                        },
+                        "END_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "The altitude the simulated phase ends at, km; 0 = the WGS 84 ellipsoid."
+                        },
+                        "DEORBIT_IN_TRACK_KM_S": {
+                            "type": "number",
+                            "description": "The impulse's in-track part, km/s, signed (a retrograde burn is\nnegative); held while the burn's epoch and cross-track part are solved."
+                        },
+                        "MAX_DELTA_V_KM_S": {
+                            "type": "number",
+                            "description": "The impulse's magnitude limit, km/s; 0 = not limited."
+                        },
+                        "EARLIEST_BURN_S": {
+                            "type": "number",
+                            "description": "The earliest and the latest burn considered, s."
+                        },
+                        "LATEST_BURN_S": {
+                            "type": "number"
+                        },
+                        "SPACE_WEATHER": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SPW"
+                            },
+                            "description": "Daily space weather, observed then forecast, from the day before the\nburn to the day of the end."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "mplRequest": {
                     "type": "object",
                     "description": "The question: which problem and its inputs. Only the sub-table matching\nPROBLEM is read.",
@@ -104158,6 +104449,9 @@
                         },
                         "GROUND_PASS": {
                             "$ref": "#/definitions/mplGroundPassRequest"
+                        },
+                        "DEORBIT": {
+                            "$ref": "#/definitions/mplDeorbitRequest"
                         }
                     },
                     "additionalProperties": false
@@ -104603,6 +104897,67 @@
                     },
                     "additionalProperties": false
                 },
+                "mplDeorbitSolution": {
+                    "type": "object",
+                    "description": "Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]\n(PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the\natmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a\n$REM.",
+                    "properties": {
+                        "HANDOVER_OFFSET_S": {
+                            "type": "number",
+                            "description": "From the plan's start to the hand-over to the atmospheric phase, s."
+                        },
+                        "HANDOVER_STATE": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The hand-over state, AXES = EarthFixed, 6 values (km, km/s)."
+                        },
+                        "HANDOVER_FLIGHT_PATH_ANGLE_DEG": {
+                            "type": "number",
+                            "description": "The Earth-relative flight-path angle (deg, negative descending) and\nspeed (km/s) at the hand-over."
+                        },
+                        "HANDOVER_SPEED_KM_S": {
+                            "type": "number"
+                        },
+                        "END_OFFSET_S": {
+                            "type": "number",
+                            "description": "From the plan's start to the end of the simulated phase, s."
+                        },
+                        "END_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Where the simulated phase ends, geodetic (WGS 84), deg."
+                        },
+                        "END_LONGITUDE_DEG": {
+                            "type": "number"
+                        },
+                        "MISS_KM": {
+                            "type": "number",
+                            "description": "The end point's great-circle distance from the chosen point, km."
+                        },
+                        "DOWNRANGE_MISS_KM": {
+                            "type": "number",
+                            "description": "The end point less the chosen point in the local axes of the chosen\npoint, along the flight's ground heading at the end (positive = beyond\nthe point) and across it (positive = right of the heading), km: the\ncorrector's goals."
+                        },
+                        "CROSSRANGE_MISS_KM": {
+                            "type": "number"
+                        },
+                        "GUIDANCE": {
+                            "type": "string",
+                            "description": "The entry guidance flown: \"predictor-corrector\" or \"ballistic\"."
+                        },
+                        "BANK_REVERSALS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Bank reversals the steered flight made."
+                        },
+                        "ATMOSPHERE": {
+                            "type": "string",
+                            "description": "The atmosphere the atmospheric phase flew, with its drivers."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "MPL": {
                     "type": "object",
                     "description": "Maneuver Plan - one planning request and the plan that answers it.",
@@ -104712,6 +105067,9 @@
                         },
                         "GROUND_PASS": {
                             "$ref": "#/definitions/mplGroundPassSolution"
+                        },
+                        "DEORBIT": {
+                            "$ref": "#/definitions/mplDeorbitSolution"
                         }
                     },
                     "additionalProperties": false
@@ -137083,7 +137441,8 @@
                         "OrbitSampling",
                         "DeltaVTransform",
                         "Return",
-                        "GroundPass"
+                        "GroundPass",
+                        "Deorbit"
                     ]
                 },
                 "mplAxes": {
@@ -189673,6 +190032,86 @@
                     },
                     "additionalProperties": false
                 },
+                "mplDeorbitRequest": {
+                    "type": "object",
+                    "description": "Deorbit: the plan's object brought down at a ground point by its own\nburn. The burn's epoch and the cross-track part of its impulse (in the\nobject's RIC axes at the burn) are solved with the in-track part held, by\na corrector that flies every candidate: the coast from INITIAL through the\nburn down to HANDOVER_ALTITUDE_KM on the caller's propagator (the full\nforce model: drag and solar radiation pressure on the stated vehicle,\nSPACE_WEATHER), then the atmospheric phase to END_ALTITUDE_KM. A request\nwith COAST stated is the flight of one burn (BURNS[0], the burn flown); the\natmospheric phase flies NRLMSISE-00 driven by SPACE_WEATHER above 86 km and\nthe US Standard Atmosphere 1976 below. Every vehicle number is stated\n(none has a default) and VEHICLE_SOURCE says where they come from. Times\nare seconds from the plan's start (PLAN_EPOCH_MS).",
+                    "properties": {
+                        "INITIAL": {
+                            "$ref": "#/definitions/mplOrbit",
+                            "description": "The object's state at the plan's start, inertial in the plan's\nREFERENCE_FRAME (km, km/s)."
+                        },
+                        "COAST": {
+                            "$ref": "#/definitions/mplTrajectory",
+                            "description": "A flight: the object's states from the burn on, on the caller's\npropagator, AXES = EarthFixed; they descend through\nHANDOVER_ALTITUDE_KM. Empty for a plan."
+                        },
+                        "TARGET_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "The chosen point, geodetic (WGS 84), deg."
+                        },
+                        "TARGET_LONGITUDE_DEG": {
+                            "type": "number"
+                        },
+                        "MASS_KG": {
+                            "type": "number",
+                            "description": "The vehicle's mass after the burn, kg."
+                        },
+                        "REFERENCE_AREA_M2": {
+                            "type": "number",
+                            "description": "The aerodynamic and radiation-pressure reference area, m^2."
+                        },
+                        "DRAG_COEFFICIENT": {
+                            "type": "number",
+                            "description": "The drag coefficient on REFERENCE_AREA_M2, for the coast and the\natmospheric phase."
+                        },
+                        "LIFT_TO_DRAG": {
+                            "type": "number",
+                            "description": "The trim lift-to-drag ratio: 0 = ballistic; above 0 a lifting body whose\nbank is steered to the chosen point."
+                        },
+                        "NOSE_RADIUS_M": {
+                            "type": "number",
+                            "description": "The nose radius the stagnation-point heating is evaluated at, m."
+                        },
+                        "REFLECTIVITY_COEFFICIENT": {
+                            "type": "number",
+                            "description": "The radiation-pressure coefficient of the coast's cannonball, on\nREFERENCE_AREA_M2."
+                        },
+                        "VEHICLE_SOURCE": {
+                            "type": "string",
+                            "description": "Where the vehicle numbers come from (a document, a record, the\noperator); a planner refuses an empty one."
+                        },
+                        "HANDOVER_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "The altitude the atmospheric phase starts at, km (400,000 ft, the entry\ninterface of crewed returns)."
+                        },
+                        "END_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "The altitude the simulated phase ends at, km; 0 = the WGS 84 ellipsoid."
+                        },
+                        "DEORBIT_IN_TRACK_KM_S": {
+                            "type": "number",
+                            "description": "The impulse's in-track part, km/s, signed (a retrograde burn is\nnegative); held while the burn's epoch and cross-track part are solved."
+                        },
+                        "MAX_DELTA_V_KM_S": {
+                            "type": "number",
+                            "description": "The impulse's magnitude limit, km/s; 0 = not limited."
+                        },
+                        "EARLIEST_BURN_S": {
+                            "type": "number",
+                            "description": "The earliest and the latest burn considered, s."
+                        },
+                        "LATEST_BURN_S": {
+                            "type": "number"
+                        },
+                        "SPACE_WEATHER": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SPW"
+                            },
+                            "description": "Daily space weather, observed then forecast, from the day before the\nburn to the day of the end."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "mplRequest": {
                     "type": "object",
                     "description": "The question: which problem and its inputs. Only the sub-table matching\nPROBLEM is read.",
@@ -189712,6 +190151,9 @@
                         },
                         "GROUND_PASS": {
                             "$ref": "#/definitions/mplGroundPassRequest"
+                        },
+                        "DEORBIT": {
+                            "$ref": "#/definitions/mplDeorbitRequest"
                         }
                     },
                     "additionalProperties": false
@@ -190157,6 +190599,67 @@
                     },
                     "additionalProperties": false
                 },
+                "mplDeorbitSolution": {
+                    "type": "object",
+                    "description": "Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]\n(PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the\natmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a\n$REM.",
+                    "properties": {
+                        "HANDOVER_OFFSET_S": {
+                            "type": "number",
+                            "description": "From the plan's start to the hand-over to the atmospheric phase, s."
+                        },
+                        "HANDOVER_STATE": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The hand-over state, AXES = EarthFixed, 6 values (km, km/s)."
+                        },
+                        "HANDOVER_FLIGHT_PATH_ANGLE_DEG": {
+                            "type": "number",
+                            "description": "The Earth-relative flight-path angle (deg, negative descending) and\nspeed (km/s) at the hand-over."
+                        },
+                        "HANDOVER_SPEED_KM_S": {
+                            "type": "number"
+                        },
+                        "END_OFFSET_S": {
+                            "type": "number",
+                            "description": "From the plan's start to the end of the simulated phase, s."
+                        },
+                        "END_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Where the simulated phase ends, geodetic (WGS 84), deg."
+                        },
+                        "END_LONGITUDE_DEG": {
+                            "type": "number"
+                        },
+                        "MISS_KM": {
+                            "type": "number",
+                            "description": "The end point's great-circle distance from the chosen point, km."
+                        },
+                        "DOWNRANGE_MISS_KM": {
+                            "type": "number",
+                            "description": "The end point less the chosen point in the local axes of the chosen\npoint, along the flight's ground heading at the end (positive = beyond\nthe point) and across it (positive = right of the heading), km: the\ncorrector's goals."
+                        },
+                        "CROSSRANGE_MISS_KM": {
+                            "type": "number"
+                        },
+                        "GUIDANCE": {
+                            "type": "string",
+                            "description": "The entry guidance flown: \"predictor-corrector\" or \"ballistic\"."
+                        },
+                        "BANK_REVERSALS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Bank reversals the steered flight made."
+                        },
+                        "ATMOSPHERE": {
+                            "type": "string",
+                            "description": "The atmosphere the atmospheric phase flew, with its drivers."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "MPL": {
                     "type": "object",
                     "description": "Maneuver Plan - one planning request and the plan that answers it.",
@@ -190266,6 +190769,9 @@
                         },
                         "GROUND_PASS": {
                             "$ref": "#/definitions/mplGroundPassSolution"
+                        },
+                        "DEORBIT": {
+                            "$ref": "#/definitions/mplDeorbitSolution"
                         }
                     },
                     "additionalProperties": false
@@ -253848,6 +254354,25 @@
                         "NOT_APPLICABLE"
                     ]
                 },
+                "FluxQualifier": {
+                    "type": "string",
+                    "enum": [
+                        "OBSERVED",
+                        "BURST_ADJUSTED",
+                        "INTERPOLATED_EXTRAPOLATED",
+                        "NO_OBSERVATION",
+                        "PROVIDER_INTERPOLATED"
+                    ]
+                },
+                "F107DataType": {
+                    "type": "string",
+                    "enum": [
+                        "OBS",
+                        "INT",
+                        "PRD",
+                        "PRM"
+                    ]
+                },
                 "mplProblem": {
                     "type": "string",
                     "enum": [
@@ -253871,7 +254396,8 @@
                         "OrbitSampling",
                         "DeltaVTransform",
                         "Return",
-                        "GroundPass"
+                        "GroundPass",
+                        "Deorbit"
                     ]
                 },
                 "mplAxes": {
@@ -256646,6 +257172,197 @@
                     },
                     "additionalProperties": false
                 },
+                "SPW": {
+                    "type": "object",
+                    "description": "Space Weather Data Record",
+                    "properties": {
+                        "DATE": {
+                            "type": "string",
+                            "description": "Date in ISO 8601 format"
+                        },
+                        "BSRN": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Bartels Solar Rotation Number"
+                        },
+                        "ND": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Day within Bartels cycle (1-27)"
+                        },
+                        "KP1": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 0000-0300 UT, multiplied by 10"
+                        },
+                        "KP2": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 0300-0600 UT, multiplied by 10"
+                        },
+                        "KP3": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 0600-0900 UT, multiplied by 10"
+                        },
+                        "KP4": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 0900-1200 UT, multiplied by 10"
+                        },
+                        "KP5": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 1200-1500 UT, multiplied by 10"
+                        },
+                        "KP6": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 1500-1800 UT, multiplied by 10"
+                        },
+                        "KP7": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 1800-2100 UT, multiplied by 10"
+                        },
+                        "KP8": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary 3-hour Range Index (Kp) for 2100-0000 UT, multiplied by 10"
+                        },
+                        "KP_SUM": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Sum of the 8 Kp indices for the day"
+                        },
+                        "AP1": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 0000-0300 UT"
+                        },
+                        "AP2": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 0300-0600 UT"
+                        },
+                        "AP3": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 0600-0900 UT"
+                        },
+                        "AP4": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 0900-1200 UT"
+                        },
+                        "AP5": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 1200-1500 UT"
+                        },
+                        "AP6": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 1500-1800 UT"
+                        },
+                        "AP7": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 1800-2100 UT"
+                        },
+                        "AP8": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Planetary Equivalent Amplitude (Ap) for 2100-0000 UT"
+                        },
+                        "AP_AVG": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Arithmetic average of the 8 Ap indices for the day"
+                        },
+                        "CP": {
+                            "type": "number",
+                            "description": "Planetary Daily Character Figure (0.0 to 2.5)"
+                        },
+                        "C9": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "C9 index (0-9)"
+                        },
+                        "ISN": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "International Sunspot Number"
+                        },
+                        "F107_OBS": {
+                            "type": "number",
+                            "description": "Observed 10.7cm Solar Radio Flux"
+                        },
+                        "F107_ADJ": {
+                            "type": "number",
+                            "description": "Adjusted 10.7cm Solar Radio Flux (to 1 AU)"
+                        },
+                        "F107_DATA_TYPE": {
+                            "$ref": "#/definitions/F107DataType",
+                            "description": "F10.7 Data Type"
+                        },
+                        "F107_OBS_CENTER81": {
+                            "type": "number",
+                            "description": "81-day centered average of observed F10.7"
+                        },
+                        "F107_OBS_LAST81": {
+                            "type": "number",
+                            "description": "81-day trailing average of observed F10.7"
+                        },
+                        "F107_ADJ_CENTER81": {
+                            "type": "number",
+                            "description": "81-day centered average of adjusted F10.7"
+                        },
+                        "F107_ADJ_LAST81": {
+                            "type": "number",
+                            "description": "81-day trailing average of adjusted F10.7"
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Per-record source, provider, software, license terms and lineage."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SPWCOLLECTION": {
+                    "type": "object",
+                    "properties": {
+                        "RECORDS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SPW"
+                            }
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "mplElements": {
                     "type": "object",
                     "description": "Classical (osculating) orbital elements of one orbit. In a request the\nfirst fields describe the orbit; in an answer the derived fields are\nfilled too.",
@@ -257593,6 +258310,86 @@
                     },
                     "additionalProperties": false
                 },
+                "mplDeorbitRequest": {
+                    "type": "object",
+                    "description": "Deorbit: the plan's object brought down at a ground point by its own\nburn. The burn's epoch and the cross-track part of its impulse (in the\nobject's RIC axes at the burn) are solved with the in-track part held, by\na corrector that flies every candidate: the coast from INITIAL through the\nburn down to HANDOVER_ALTITUDE_KM on the caller's propagator (the full\nforce model: drag and solar radiation pressure on the stated vehicle,\nSPACE_WEATHER), then the atmospheric phase to END_ALTITUDE_KM. A request\nwith COAST stated is the flight of one burn (BURNS[0], the burn flown); the\natmospheric phase flies NRLMSISE-00 driven by SPACE_WEATHER above 86 km and\nthe US Standard Atmosphere 1976 below. Every vehicle number is stated\n(none has a default) and VEHICLE_SOURCE says where they come from. Times\nare seconds from the plan's start (PLAN_EPOCH_MS).",
+                    "properties": {
+                        "INITIAL": {
+                            "$ref": "#/definitions/mplOrbit",
+                            "description": "The object's state at the plan's start, inertial in the plan's\nREFERENCE_FRAME (km, km/s)."
+                        },
+                        "COAST": {
+                            "$ref": "#/definitions/mplTrajectory",
+                            "description": "A flight: the object's states from the burn on, on the caller's\npropagator, AXES = EarthFixed; they descend through\nHANDOVER_ALTITUDE_KM. Empty for a plan."
+                        },
+                        "TARGET_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "The chosen point, geodetic (WGS 84), deg."
+                        },
+                        "TARGET_LONGITUDE_DEG": {
+                            "type": "number"
+                        },
+                        "MASS_KG": {
+                            "type": "number",
+                            "description": "The vehicle's mass after the burn, kg."
+                        },
+                        "REFERENCE_AREA_M2": {
+                            "type": "number",
+                            "description": "The aerodynamic and radiation-pressure reference area, m^2."
+                        },
+                        "DRAG_COEFFICIENT": {
+                            "type": "number",
+                            "description": "The drag coefficient on REFERENCE_AREA_M2, for the coast and the\natmospheric phase."
+                        },
+                        "LIFT_TO_DRAG": {
+                            "type": "number",
+                            "description": "The trim lift-to-drag ratio: 0 = ballistic; above 0 a lifting body whose\nbank is steered to the chosen point."
+                        },
+                        "NOSE_RADIUS_M": {
+                            "type": "number",
+                            "description": "The nose radius the stagnation-point heating is evaluated at, m."
+                        },
+                        "REFLECTIVITY_COEFFICIENT": {
+                            "type": "number",
+                            "description": "The radiation-pressure coefficient of the coast's cannonball, on\nREFERENCE_AREA_M2."
+                        },
+                        "VEHICLE_SOURCE": {
+                            "type": "string",
+                            "description": "Where the vehicle numbers come from (a document, a record, the\noperator); a planner refuses an empty one."
+                        },
+                        "HANDOVER_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "The altitude the atmospheric phase starts at, km (400,000 ft, the entry\ninterface of crewed returns)."
+                        },
+                        "END_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "The altitude the simulated phase ends at, km; 0 = the WGS 84 ellipsoid."
+                        },
+                        "DEORBIT_IN_TRACK_KM_S": {
+                            "type": "number",
+                            "description": "The impulse's in-track part, km/s, signed (a retrograde burn is\nnegative); held while the burn's epoch and cross-track part are solved."
+                        },
+                        "MAX_DELTA_V_KM_S": {
+                            "type": "number",
+                            "description": "The impulse's magnitude limit, km/s; 0 = not limited."
+                        },
+                        "EARLIEST_BURN_S": {
+                            "type": "number",
+                            "description": "The earliest and the latest burn considered, s."
+                        },
+                        "LATEST_BURN_S": {
+                            "type": "number"
+                        },
+                        "SPACE_WEATHER": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SPW"
+                            },
+                            "description": "Daily space weather, observed then forecast, from the day before the\nburn to the day of the end."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "mplRequest": {
                     "type": "object",
                     "description": "The question: which problem and its inputs. Only the sub-table matching\nPROBLEM is read.",
@@ -257632,6 +258429,9 @@
                         },
                         "GROUND_PASS": {
                             "$ref": "#/definitions/mplGroundPassRequest"
+                        },
+                        "DEORBIT": {
+                            "$ref": "#/definitions/mplDeorbitRequest"
                         }
                     },
                     "additionalProperties": false
@@ -258077,6 +258877,67 @@
                     },
                     "additionalProperties": false
                 },
+                "mplDeorbitSolution": {
+                    "type": "object",
+                    "description": "Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]\n(PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the\natmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a\n$REM.",
+                    "properties": {
+                        "HANDOVER_OFFSET_S": {
+                            "type": "number",
+                            "description": "From the plan's start to the hand-over to the atmospheric phase, s."
+                        },
+                        "HANDOVER_STATE": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The hand-over state, AXES = EarthFixed, 6 values (km, km/s)."
+                        },
+                        "HANDOVER_FLIGHT_PATH_ANGLE_DEG": {
+                            "type": "number",
+                            "description": "The Earth-relative flight-path angle (deg, negative descending) and\nspeed (km/s) at the hand-over."
+                        },
+                        "HANDOVER_SPEED_KM_S": {
+                            "type": "number"
+                        },
+                        "END_OFFSET_S": {
+                            "type": "number",
+                            "description": "From the plan's start to the end of the simulated phase, s."
+                        },
+                        "END_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Where the simulated phase ends, geodetic (WGS 84), deg."
+                        },
+                        "END_LONGITUDE_DEG": {
+                            "type": "number"
+                        },
+                        "MISS_KM": {
+                            "type": "number",
+                            "description": "The end point's great-circle distance from the chosen point, km."
+                        },
+                        "DOWNRANGE_MISS_KM": {
+                            "type": "number",
+                            "description": "The end point less the chosen point in the local axes of the chosen\npoint, along the flight's ground heading at the end (positive = beyond\nthe point) and across it (positive = right of the heading), km: the\ncorrector's goals."
+                        },
+                        "CROSSRANGE_MISS_KM": {
+                            "type": "number"
+                        },
+                        "GUIDANCE": {
+                            "type": "string",
+                            "description": "The entry guidance flown: \"predictor-corrector\" or \"ballistic\"."
+                        },
+                        "BANK_REVERSALS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Bank reversals the steered flight made."
+                        },
+                        "ATMOSPHERE": {
+                            "type": "string",
+                            "description": "The atmosphere the atmospheric phase flew, with its drivers."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "MPL": {
                     "type": "object",
                     "description": "Maneuver Plan - one planning request and the plan that answers it.",
@@ -258186,6 +259047,9 @@
                         },
                         "GROUND_PASS": {
                             "$ref": "#/definitions/mplGroundPassSolution"
+                        },
+                        "DEORBIT": {
+                            "$ref": "#/definitions/mplDeorbitSolution"
                         }
                     },
                     "additionalProperties": false

@@ -144,22 +144,29 @@ class mplRequest extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    public function getDEORBIT()
+    {
+        $obj = new MplDeorbitRequest();
+        $o = $this->__offset(26);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startmplRequest(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(11);
+        $builder->StartObject(12);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return mplRequest
      */
-    public static function createmplRequest(FlatBufferBuilder $builder, $MU_KM3_S2, $TRANSFER, $LAMBERT, $PHASING, $RELATIVE, $RENDEZVOUS, $GEOMETRY, $INITIAL_MASS_KG, $SPECIFIC_IMPULSE_S, $RETURN_FLIGHT, $GROUND_PASS)
+    public static function createmplRequest(FlatBufferBuilder $builder, $MU_KM3_S2, $TRANSFER, $LAMBERT, $PHASING, $RELATIVE, $RENDEZVOUS, $GEOMETRY, $INITIAL_MASS_KG, $SPECIFIC_IMPULSE_S, $RETURN_FLIGHT, $GROUND_PASS, $DEORBIT)
     {
-        $builder->startObject(11);
+        $builder->startObject(12);
         self::addMU_KM3_S2($builder, $MU_KM3_S2);
         self::addTRANSFER($builder, $TRANSFER);
         self::addLAMBERT($builder, $LAMBERT);
@@ -171,6 +178,7 @@ class mplRequest extends Table
         self::addSPECIFIC_IMPULSE_S($builder, $SPECIFIC_IMPULSE_S);
         self::addRETURN_FLIGHT($builder, $RETURN_FLIGHT);
         self::addGROUND_PASS($builder, $GROUND_PASS);
+        self::addDEORBIT($builder, $DEORBIT);
         $o = $builder->endObject();
         return $o;
     }
@@ -283,6 +291,16 @@ class mplRequest extends Table
     public static function addGROUND_PASS(FlatBufferBuilder $builder, $GROUND_PASS)
     {
         $builder->addOffsetX(10, $GROUND_PASS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addDEORBIT(FlatBufferBuilder $builder, $DEORBIT)
+    {
+        $builder->addOffsetX(11, $DEORBIT, 0);
     }
 
     /**

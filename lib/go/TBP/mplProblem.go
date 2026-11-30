@@ -15,7 +15,8 @@ import "strconv"
 /// state transition, waypoint missions, approach corridors, closed-loop
 /// rendezvous), collision-avoidance planning and the return of a released
 /// body to a ground point (and the orbit whose ground track passes over that
-/// point), together with the
+/// point) and the deorbit of an object by its own burn to a ground point,
+/// together with the
 /// orbit-geometry questions a planner asks along the way (the state and
 /// elements at a point of an orbit, anomaly conversion, time of flight between
 /// anomalies, sampled orbit tracks, and delta-v frame rotation).
@@ -93,6 +94,10 @@ const (
 	/// A circular orbit whose ground track passes over a ground point at a
 	/// stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).
 	mplProblemGroundPass              mplProblem = 20
+	/// The plan's object brought down at a ground point by its own burn: the
+	/// burn's epoch and impulse, or the flight of one burn (REQUEST.DEORBIT;
+	/// the answer's DEORBIT).
+	mplProblemDeorbit                 mplProblem = 21
 )
 
 var EnumNamesmplProblem = map[mplProblem]string{
@@ -117,6 +122,7 @@ var EnumNamesmplProblem = map[mplProblem]string{
 	mplProblemDeltaVTransform:         "DeltaVTransform",
 	mplProblemReturn:                  "Return",
 	mplProblemGroundPass:              "GroundPass",
+	mplProblemDeorbit:                 "Deorbit",
 }
 
 var EnumValuesmplProblem = map[string]mplProblem{
@@ -141,6 +147,7 @@ var EnumValuesmplProblem = map[string]mplProblem{
 	"DeltaVTransform":         mplProblemDeltaVTransform,
 	"Return":                  mplProblemReturn,
 	"GroundPass":              mplProblemGroundPass,
+	"Deorbit":                 mplProblemDeorbit,
 }
 
 func (v mplProblem) String() string {

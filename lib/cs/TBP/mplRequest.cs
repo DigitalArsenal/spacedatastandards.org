@@ -48,6 +48,7 @@ public struct mplRequest : IFlatbufferObject
   public double SPECIFIC_IMPULSE_S { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   public mplReturnRequest? RETURN_FLIGHT { get { int o = __p.__offset(22); return o != 0 ? (mplReturnRequest?)(new mplReturnRequest()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   public mplGroundPassRequest? GROUND_PASS { get { int o = __p.__offset(24); return o != 0 ? (mplGroundPassRequest?)(new mplGroundPassRequest()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  public mplDeorbitRequest? DEORBIT { get { int o = __p.__offset(26); return o != 0 ? (mplDeorbitRequest?)(new mplDeorbitRequest()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<mplRequest> CreatemplRequest(FlatBufferBuilder builder,
       double MU_KM3_S2 = 0.0,
@@ -60,11 +61,13 @@ public struct mplRequest : IFlatbufferObject
       double INITIAL_MASS_KG = 0.0,
       double SPECIFIC_IMPULSE_S = 0.0,
       Offset<mplReturnRequest> RETURN_FLIGHTOffset = default(Offset<mplReturnRequest>),
-      Offset<mplGroundPassRequest> GROUND_PASSOffset = default(Offset<mplGroundPassRequest>)) {
-    builder.StartTable(11);
+      Offset<mplGroundPassRequest> GROUND_PASSOffset = default(Offset<mplGroundPassRequest>),
+      Offset<mplDeorbitRequest> DEORBITOffset = default(Offset<mplDeorbitRequest>)) {
+    builder.StartTable(12);
     mplRequest.AddSPECIFIC_IMPULSE_S(builder, SPECIFIC_IMPULSE_S);
     mplRequest.AddINITIAL_MASS_KG(builder, INITIAL_MASS_KG);
     mplRequest.AddMU_KM3_S2(builder, MU_KM3_S2);
+    mplRequest.AddDEORBIT(builder, DEORBITOffset);
     mplRequest.AddGROUND_PASS(builder, GROUND_PASSOffset);
     mplRequest.AddRETURN_FLIGHT(builder, RETURN_FLIGHTOffset);
     mplRequest.AddGEOMETRY(builder, GEOMETRYOffset);
@@ -76,7 +79,7 @@ public struct mplRequest : IFlatbufferObject
     return mplRequest.EndmplRequest(builder);
   }
 
-  public static void StartmplRequest(FlatBufferBuilder builder) { builder.StartTable(11); }
+  public static void StartmplRequest(FlatBufferBuilder builder) { builder.StartTable(12); }
   public static void AddMU_KM3_S2(FlatBufferBuilder builder, double MU_KM3_S2) { builder.AddDouble(0, MU_KM3_S2, 0.0); }
   public static void AddTRANSFER(FlatBufferBuilder builder, Offset<mplTransferRequest> TRANSFEROffset) { builder.AddOffset(1, TRANSFEROffset.Value, 0); }
   public static void AddLAMBERT(FlatBufferBuilder builder, Offset<mplLambertRequest> LAMBERTOffset) { builder.AddOffset(2, LAMBERTOffset.Value, 0); }
@@ -88,6 +91,7 @@ public struct mplRequest : IFlatbufferObject
   public static void AddSPECIFIC_IMPULSE_S(FlatBufferBuilder builder, double SPECIFIC_IMPULSE_S) { builder.AddDouble(8, SPECIFIC_IMPULSE_S, 0.0); }
   public static void AddRETURN_FLIGHT(FlatBufferBuilder builder, Offset<mplReturnRequest> RETURN_FLIGHTOffset) { builder.AddOffset(9, RETURN_FLIGHTOffset.Value, 0); }
   public static void AddGROUND_PASS(FlatBufferBuilder builder, Offset<mplGroundPassRequest> GROUND_PASSOffset) { builder.AddOffset(10, GROUND_PASSOffset.Value, 0); }
+  public static void AddDEORBIT(FlatBufferBuilder builder, Offset<mplDeorbitRequest> DEORBITOffset) { builder.AddOffset(11, DEORBITOffset.Value, 0); }
   public static Offset<mplRequest> EndmplRequest(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<mplRequest>(o);
@@ -109,6 +113,7 @@ public struct mplRequest : IFlatbufferObject
     _o.SPECIFIC_IMPULSE_S = this.SPECIFIC_IMPULSE_S;
     _o.RETURN_FLIGHT = this.RETURN_FLIGHT.HasValue ? this.RETURN_FLIGHT.Value.UnPack() : null;
     _o.GROUND_PASS = this.GROUND_PASS.HasValue ? this.GROUND_PASS.Value.UnPack() : null;
+    _o.DEORBIT = this.DEORBIT.HasValue ? this.DEORBIT.Value.UnPack() : null;
   }
   public static Offset<mplRequest> Pack(FlatBufferBuilder builder, mplRequestT _o) {
     if (_o == null) return default(Offset<mplRequest>);
@@ -120,6 +125,7 @@ public struct mplRequest : IFlatbufferObject
     var _GEOMETRY = _o.GEOMETRY == null ? default(Offset<mplGeometryRequest>) : mplGeometryRequest.Pack(builder, _o.GEOMETRY);
     var _RETURN_FLIGHT = _o.RETURN_FLIGHT == null ? default(Offset<mplReturnRequest>) : mplReturnRequest.Pack(builder, _o.RETURN_FLIGHT);
     var _GROUND_PASS = _o.GROUND_PASS == null ? default(Offset<mplGroundPassRequest>) : mplGroundPassRequest.Pack(builder, _o.GROUND_PASS);
+    var _DEORBIT = _o.DEORBIT == null ? default(Offset<mplDeorbitRequest>) : mplDeorbitRequest.Pack(builder, _o.DEORBIT);
     return CreatemplRequest(
       builder,
       _o.MU_KM3_S2,
@@ -132,7 +138,8 @@ public struct mplRequest : IFlatbufferObject
       _o.INITIAL_MASS_KG,
       _o.SPECIFIC_IMPULSE_S,
       _RETURN_FLIGHT,
-      _GROUND_PASS);
+      _GROUND_PASS,
+      _DEORBIT);
   }
 }
 
@@ -149,6 +156,7 @@ public class mplRequestT
   public double SPECIFIC_IMPULSE_S { get; set; }
   public mplReturnRequestT RETURN_FLIGHT { get; set; }
   public mplGroundPassRequestT GROUND_PASS { get; set; }
+  public mplDeorbitRequestT DEORBIT { get; set; }
 
   public mplRequestT() {
     this.MU_KM3_S2 = 0.0;
@@ -162,6 +170,7 @@ public class mplRequestT
     this.SPECIFIC_IMPULSE_S = 0.0;
     this.RETURN_FLIGHT = null;
     this.GROUND_PASS = null;
+    this.DEORBIT = null;
   }
 }
 
@@ -182,6 +191,7 @@ static public class mplRequestVerify
       && verifier.VerifyField(tablePos, 20 /*SPECIFIC_IMPULSE_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyTable(tablePos, 22 /*RETURN_FLIGHT*/, mplReturnRequestVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 24 /*GROUND_PASS*/, mplGroundPassRequestVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 26 /*DEORBIT*/, mplDeorbitRequestVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

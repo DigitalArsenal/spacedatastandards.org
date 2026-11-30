@@ -13,7 +13,8 @@
 /// state transition, waypoint missions, approach corridors, closed-loop
 /// rendezvous), collision-avoidance planning and the return of a released
 /// body to a ground point (and the orbit whose ground track passes over that
-/// point), together with the
+/// point) and the deorbit of an object by its own burn to a ground point,
+/// together with the
 /// orbit-geometry questions a planner asks along the way (the state and
 /// elements at a point of an orbit, anomaly conversion, time of flight between
 /// anomalies, sampled orbit tracks, and delta-v frame rotation).
@@ -90,4 +91,8 @@ public enum mplProblem : byte
   /// A circular orbit whose ground track passes over a ground point at a
   /// stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).
   GroundPass = 20,
+  /// The plan's object brought down at a ground point by its own burn: the
+  /// burn's epoch and impulse, or the flight of one burn (REQUEST.DEORBIT;
+  /// the answer's DEORBIT).
+  Deorbit = 21,
 };

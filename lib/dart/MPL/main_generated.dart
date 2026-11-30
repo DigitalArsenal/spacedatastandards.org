@@ -17,6 +17,7 @@ import '../PNM/main_generated.dart';
 import '../PPE/main_generated.dart';
 import '../PVN/main_generated.dart';
 import '../RFM/main_generated.dart';
+import '../SPW/main_generated.dart';
 import '../TIM/main_generated.dart';
 
 ///  Maneuver Plan (MPL)
@@ -30,7 +31,8 @@ import '../TIM/main_generated.dart';
 ///  state transition, waypoint missions, approach corridors, closed-loop
 ///  rendezvous), collision-avoidance planning and the return of a released
 ///  body to a ground point (and the orbit whose ground track passes over that
-///  point), together with the
+///  point) and the deorbit of an object by its own burn to a ground point,
+///  together with the
 ///  orbit-geometry questions a planner asks along the way (the state and
 ///  elements at a point of an orbit, anomaly conversion, time of flight between
 ///  anomalies, sampled orbit tracks, and delta-v frame rotation).
@@ -81,7 +83,8 @@ enum mplProblem {
   OrbitSampling(17),
   DeltaVTransform(18),
   Return(19),
-  GroundPass(20);
+  GroundPass(20),
+  Deorbit(21);
 
   final int value;
   const mplProblem(this.value);
@@ -109,6 +112,7 @@ enum mplProblem {
       case 18: return mplProblem.DeltaVTransform;
       case 19: return mplProblem.Return;
       case 20: return mplProblem.GroundPass;
+      case 21: return mplProblem.Deorbit;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -117,7 +121,7 @@ enum mplProblem {
       value == null ? null : mplProblem.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 20;
+  static const int maxValue = 21;
   static const fb.Reader<mplProblem> reader = _mplProblemReader();
 }
 
@@ -4053,6 +4057,306 @@ class mplGroundPassRequestObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Deorbit: the plan's object brought down at a ground point by its own
+///  burn. The burn's epoch and the cross-track part of its impulse (in the
+///  object's RIC axes at the burn) are solved with the in-track part held, by
+///  a corrector that flies every candidate: the coast from INITIAL through the
+///  burn down to HANDOVER_ALTITUDE_KM on the caller's propagator (the full
+///  force model: drag and solar radiation pressure on the stated vehicle,
+///  SPACE_WEATHER), then the atmospheric phase to END_ALTITUDE_KM. A request
+///  with COAST stated is the flight of one burn (BURNS[0], the burn flown); the
+///  atmospheric phase flies NRLMSISE-00 driven by SPACE_WEATHER above 86 km and
+///  the US Standard Atmosphere 1976 below. Every vehicle number is stated
+///  (none has a default) and VEHICLE_SOURCE says where they come from. Times
+///  are seconds from the plan's start (PLAN_EPOCH_MS).
+class mplDeorbitRequest {
+  mplDeorbitRequest._(this._bc, this._bcOffset);
+  factory mplDeorbitRequest(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<mplDeorbitRequest> reader = _mplDeorbitRequestReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The object's state at the plan's start, inertial in the plan's
+  ///  REFERENCE_FRAME (km, km/s).
+  mplOrbit? get INITIAL => mplOrbit.reader.vTableGetNullable(_bc, _bcOffset, 4);
+  ///  A flight: the object's states from the burn on, on the caller's
+  ///  propagator, AXES = EarthFixed; they descend through
+  ///  HANDOVER_ALTITUDE_KM. Empty for a plan.
+  mplTrajectory? get COAST => mplTrajectory.reader.vTableGetNullable(_bc, _bcOffset, 6);
+  ///  The chosen point, geodetic (WGS 84), deg.
+  double get TARGET_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get targetLatitudeDeg => TARGET_LATITUDE_DEG;
+  double get TARGET_LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get targetLongitudeDeg => TARGET_LONGITUDE_DEG;
+  ///  The vehicle's mass after the burn, kg.
+  double get MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get massKg => MASS_KG;
+  ///  The aerodynamic and radiation-pressure reference area, m^2.
+  double get REFERENCE_AREA_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get referenceAreaM2 => REFERENCE_AREA_M2;
+  ///  The drag coefficient on REFERENCE_AREA_M2, for the coast and the
+  ///  atmospheric phase.
+  double get DRAG_COEFFICIENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get dragCoefficient => DRAG_COEFFICIENT;
+  ///  The trim lift-to-drag ratio: 0 = ballistic; above 0 a lifting body whose
+  ///  bank is steered to the chosen point.
+  double get LIFT_TO_DRAG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  double get liftToDrag => LIFT_TO_DRAG;
+  ///  The nose radius the stagnation-point heating is evaluated at, m.
+  double get NOSE_RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, 0.0);
+  double get noseRadiusM => NOSE_RADIUS_M;
+  ///  The radiation-pressure coefficient of the coast's cannonball, on
+  ///  REFERENCE_AREA_M2.
+  double get REFLECTIVITY_COEFFICIENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
+  double get reflectivityCoefficient => REFLECTIVITY_COEFFICIENT;
+  ///  Where the vehicle numbers come from (a document, a record, the
+  ///  operator); a planner refuses an empty one.
+  String? get VEHICLE_SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  String? get vehicleSource => VEHICLE_SOURCE;
+  ///  The altitude the atmospheric phase starts at, km (400,000 ft, the entry
+  ///  interface of crewed returns).
+  double get HANDOVER_ALTITUDE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, 121.92);
+  double get handoverAltitudeKm => HANDOVER_ALTITUDE_KM;
+  ///  The altitude the simulated phase ends at, km; 0 = the WGS 84 ellipsoid.
+  double get END_ALTITUDE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, 0.0);
+  double get endAltitudeKm => END_ALTITUDE_KM;
+  ///  The impulse's in-track part, km/s, signed (a retrograde burn is
+  ///  negative); held while the burn's epoch and cross-track part are solved.
+  double get DEORBIT_IN_TRACK_KM_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, 0.0);
+  double get deorbitInTrackKmS => DEORBIT_IN_TRACK_KM_S;
+  ///  The impulse's magnitude limit, km/s; 0 = not limited.
+  double get MAX_DELTA_V_KM_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, 0.0);
+  double get maxDeltaVKmS => MAX_DELTA_V_KM_S;
+  ///  The earliest and the latest burn considered, s.
+  double get EARLIEST_BURN_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, 0.0);
+  double get earliestBurnS => EARLIEST_BURN_S;
+  double get LATEST_BURN_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, 0.0);
+  double get latestBurnS => LATEST_BURN_S;
+  ///  Daily space weather, observed then forecast, from the day before the
+  ///  burn to the day of the end.
+  List<SPW>? get SPACE_WEATHER => const fb.ListReader<SPW>(SPW.reader).vTableGetNullable(_bc, _bcOffset, 38);
+  List<SPW>? get spaceWeather => SPACE_WEATHER;
+
+  @override
+  String toString() {
+    return 'mplDeorbitRequest{INITIAL: ${INITIAL}, COAST: ${COAST}, targetLatitudeDeg: ${targetLatitudeDeg}, targetLongitudeDeg: ${targetLongitudeDeg}, massKg: ${massKg}, referenceAreaM2: ${referenceAreaM2}, dragCoefficient: ${dragCoefficient}, liftToDrag: ${liftToDrag}, noseRadiusM: ${noseRadiusM}, reflectivityCoefficient: ${reflectivityCoefficient}, vehicleSource: ${vehicleSource}, handoverAltitudeKm: ${handoverAltitudeKm}, endAltitudeKm: ${endAltitudeKm}, deorbitInTrackKmS: ${deorbitInTrackKmS}, maxDeltaVKmS: ${maxDeltaVKmS}, earliestBurnS: ${earliestBurnS}, latestBurnS: ${latestBurnS}, spaceWeather: ${spaceWeather}}';
+  }
+}
+
+class _mplDeorbitRequestReader extends fb.TableReader<mplDeorbitRequest> {
+  const _mplDeorbitRequestReader();
+
+  @override
+  mplDeorbitRequest createObject(fb.BufferContext bc, int offset) =>
+    mplDeorbitRequest._(bc, offset);
+}
+
+class mplDeorbitRequestBuilder {
+  mplDeorbitRequestBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(18);
+  }
+
+  int addInitialOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addCoastOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addTargetLatitudeDeg(double? TARGET_LATITUDE_DEG) {
+    fbBuilder.addFloat64(2, TARGET_LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addTargetLongitudeDeg(double? TARGET_LONGITUDE_DEG) {
+    fbBuilder.addFloat64(3, TARGET_LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addMassKg(double? MASS_KG) {
+    fbBuilder.addFloat64(4, MASS_KG);
+    return fbBuilder.offset;
+  }
+  int addReferenceAreaM2(double? REFERENCE_AREA_M2) {
+    fbBuilder.addFloat64(5, REFERENCE_AREA_M2);
+    return fbBuilder.offset;
+  }
+  int addDragCoefficient(double? DRAG_COEFFICIENT) {
+    fbBuilder.addFloat64(6, DRAG_COEFFICIENT);
+    return fbBuilder.offset;
+  }
+  int addLiftToDrag(double? LIFT_TO_DRAG) {
+    fbBuilder.addFloat64(7, LIFT_TO_DRAG);
+    return fbBuilder.offset;
+  }
+  int addNoseRadiusM(double? NOSE_RADIUS_M) {
+    fbBuilder.addFloat64(8, NOSE_RADIUS_M);
+    return fbBuilder.offset;
+  }
+  int addReflectivityCoefficient(double? REFLECTIVITY_COEFFICIENT) {
+    fbBuilder.addFloat64(9, REFLECTIVITY_COEFFICIENT);
+    return fbBuilder.offset;
+  }
+  int addVehicleSourceOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+  int addHandoverAltitudeKm(double? HANDOVER_ALTITUDE_KM) {
+    fbBuilder.addFloat64(11, HANDOVER_ALTITUDE_KM);
+    return fbBuilder.offset;
+  }
+  int addEndAltitudeKm(double? END_ALTITUDE_KM) {
+    fbBuilder.addFloat64(12, END_ALTITUDE_KM);
+    return fbBuilder.offset;
+  }
+  int addDeorbitInTrackKmS(double? DEORBIT_IN_TRACK_KM_S) {
+    fbBuilder.addFloat64(13, DEORBIT_IN_TRACK_KM_S);
+    return fbBuilder.offset;
+  }
+  int addMaxDeltaVKmS(double? MAX_DELTA_V_KM_S) {
+    fbBuilder.addFloat64(14, MAX_DELTA_V_KM_S);
+    return fbBuilder.offset;
+  }
+  int addEarliestBurnS(double? EARLIEST_BURN_S) {
+    fbBuilder.addFloat64(15, EARLIEST_BURN_S);
+    return fbBuilder.offset;
+  }
+  int addLatestBurnS(double? LATEST_BURN_S) {
+    fbBuilder.addFloat64(16, LATEST_BURN_S);
+    return fbBuilder.offset;
+  }
+  int addSpaceWeatherOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
+  final mplOrbitObjectBuilder? _INITIAL;
+  final mplTrajectoryObjectBuilder? _COAST;
+  final double? _TARGET_LATITUDE_DEG;
+  final double? _TARGET_LONGITUDE_DEG;
+  final double? _MASS_KG;
+  final double? _REFERENCE_AREA_M2;
+  final double? _DRAG_COEFFICIENT;
+  final double? _LIFT_TO_DRAG;
+  final double? _NOSE_RADIUS_M;
+  final double? _REFLECTIVITY_COEFFICIENT;
+  final String? _VEHICLE_SOURCE;
+  final double? _HANDOVER_ALTITUDE_KM;
+  final double? _END_ALTITUDE_KM;
+  final double? _DEORBIT_IN_TRACK_KM_S;
+  final double? _MAX_DELTA_V_KM_S;
+  final double? _EARLIEST_BURN_S;
+  final double? _LATEST_BURN_S;
+  final List<SPWObjectBuilder>? _SPACE_WEATHER;
+
+  mplDeorbitRequestObjectBuilder({
+    mplOrbitObjectBuilder? INITIAL,
+    mplTrajectoryObjectBuilder? COAST,
+    double? TARGET_LATITUDE_DEG,
+    double? targetLatitudeDeg,
+    double? TARGET_LONGITUDE_DEG,
+    double? targetLongitudeDeg,
+    double? MASS_KG,
+    double? massKg,
+    double? REFERENCE_AREA_M2,
+    double? referenceAreaM2,
+    double? DRAG_COEFFICIENT,
+    double? dragCoefficient,
+    double? LIFT_TO_DRAG,
+    double? liftToDrag,
+    double? NOSE_RADIUS_M,
+    double? noseRadiusM,
+    double? REFLECTIVITY_COEFFICIENT,
+    double? reflectivityCoefficient,
+    String? VEHICLE_SOURCE,
+    String? vehicleSource,
+    double? HANDOVER_ALTITUDE_KM,
+    double? handoverAltitudeKm,
+    double? END_ALTITUDE_KM,
+    double? endAltitudeKm,
+    double? DEORBIT_IN_TRACK_KM_S,
+    double? deorbitInTrackKmS,
+    double? MAX_DELTA_V_KM_S,
+    double? maxDeltaVKmS,
+    double? EARLIEST_BURN_S,
+    double? earliestBurnS,
+    double? LATEST_BURN_S,
+    double? latestBurnS,
+    List<SPWObjectBuilder>? SPACE_WEATHER,
+    List<SPWObjectBuilder>? spaceWeather,
+  })
+      : _INITIAL = INITIAL,
+        _COAST = COAST,
+        _TARGET_LATITUDE_DEG = targetLatitudeDeg ?? TARGET_LATITUDE_DEG,
+        _TARGET_LONGITUDE_DEG = targetLongitudeDeg ?? TARGET_LONGITUDE_DEG,
+        _MASS_KG = massKg ?? MASS_KG,
+        _REFERENCE_AREA_M2 = referenceAreaM2 ?? REFERENCE_AREA_M2,
+        _DRAG_COEFFICIENT = dragCoefficient ?? DRAG_COEFFICIENT,
+        _LIFT_TO_DRAG = liftToDrag ?? LIFT_TO_DRAG,
+        _NOSE_RADIUS_M = noseRadiusM ?? NOSE_RADIUS_M,
+        _REFLECTIVITY_COEFFICIENT = reflectivityCoefficient ?? REFLECTIVITY_COEFFICIENT,
+        _VEHICLE_SOURCE = vehicleSource ?? VEHICLE_SOURCE,
+        _HANDOVER_ALTITUDE_KM = handoverAltitudeKm ?? HANDOVER_ALTITUDE_KM,
+        _END_ALTITUDE_KM = endAltitudeKm ?? END_ALTITUDE_KM,
+        _DEORBIT_IN_TRACK_KM_S = deorbitInTrackKmS ?? DEORBIT_IN_TRACK_KM_S,
+        _MAX_DELTA_V_KM_S = maxDeltaVKmS ?? MAX_DELTA_V_KM_S,
+        _EARLIEST_BURN_S = earliestBurnS ?? EARLIEST_BURN_S,
+        _LATEST_BURN_S = latestBurnS ?? LATEST_BURN_S,
+        _SPACE_WEATHER = spaceWeather ?? SPACE_WEATHER;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? INITIALOffset = _INITIAL?.getOrCreateOffset(fbBuilder);
+    final int? COASTOffset = _COAST?.getOrCreateOffset(fbBuilder);
+    final int? VEHICLE_SOURCEOffset = _VEHICLE_SOURCE == null ? null
+        : fbBuilder.writeString(_VEHICLE_SOURCE!);
+    final int? SPACE_WEATHEROffset = _SPACE_WEATHER == null ? null
+        : fbBuilder.writeList(_SPACE_WEATHER!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(18);
+    fbBuilder.addOffset(0, INITIALOffset);
+    fbBuilder.addOffset(1, COASTOffset);
+    fbBuilder.addFloat64(2, _TARGET_LATITUDE_DEG);
+    fbBuilder.addFloat64(3, _TARGET_LONGITUDE_DEG);
+    fbBuilder.addFloat64(4, _MASS_KG);
+    fbBuilder.addFloat64(5, _REFERENCE_AREA_M2);
+    fbBuilder.addFloat64(6, _DRAG_COEFFICIENT);
+    fbBuilder.addFloat64(7, _LIFT_TO_DRAG);
+    fbBuilder.addFloat64(8, _NOSE_RADIUS_M);
+    fbBuilder.addFloat64(9, _REFLECTIVITY_COEFFICIENT);
+    fbBuilder.addOffset(10, VEHICLE_SOURCEOffset);
+    fbBuilder.addFloat64(11, _HANDOVER_ALTITUDE_KM);
+    fbBuilder.addFloat64(12, _END_ALTITUDE_KM);
+    fbBuilder.addFloat64(13, _DEORBIT_IN_TRACK_KM_S);
+    fbBuilder.addFloat64(14, _MAX_DELTA_V_KM_S);
+    fbBuilder.addFloat64(15, _EARLIEST_BURN_S);
+    fbBuilder.addFloat64(16, _LATEST_BURN_S);
+    fbBuilder.addOffset(17, SPACE_WEATHEROffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  The question: which problem and its inputs. Only the sub-table matching
 ///  PROBLEM is read.
 class mplRequest {
@@ -4102,10 +4406,11 @@ class mplRequest {
   mplReturnRequest? get returnFlight => RETURN_FLIGHT;
   mplGroundPassRequest? get GROUND_PASS => mplGroundPassRequest.reader.vTableGetNullable(_bc, _bcOffset, 24);
   mplGroundPassRequest? get groundPass => GROUND_PASS;
+  mplDeorbitRequest? get DEORBIT => mplDeorbitRequest.reader.vTableGetNullable(_bc, _bcOffset, 26);
 
   @override
   String toString() {
-    return 'mplRequest{muKm3S2: ${muKm3S2}, TRANSFER: ${TRANSFER}, LAMBERT: ${LAMBERT}, PHASING: ${PHASING}, RELATIVE: ${RELATIVE}, RENDEZVOUS: ${RENDEZVOUS}, GEOMETRY: ${GEOMETRY}, initialMassKg: ${initialMassKg}, specificImpulseS: ${specificImpulseS}, returnFlight: ${returnFlight}, groundPass: ${groundPass}}';
+    return 'mplRequest{muKm3S2: ${muKm3S2}, TRANSFER: ${TRANSFER}, LAMBERT: ${LAMBERT}, PHASING: ${PHASING}, RELATIVE: ${RELATIVE}, RENDEZVOUS: ${RENDEZVOUS}, GEOMETRY: ${GEOMETRY}, initialMassKg: ${initialMassKg}, specificImpulseS: ${specificImpulseS}, returnFlight: ${returnFlight}, groundPass: ${groundPass}, DEORBIT: ${DEORBIT}}';
   }
 }
 
@@ -4123,7 +4428,7 @@ class mplRequestBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(11);
+    fbBuilder.startTable(12);
   }
 
   int addMuKm3S2(double? MU_KM3_S2) {
@@ -4170,6 +4475,10 @@ class mplRequestBuilder {
     fbBuilder.addOffset(10, offset);
     return fbBuilder.offset;
   }
+  int addDeorbitOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -4188,6 +4497,7 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
   final double? _SPECIFIC_IMPULSE_S;
   final mplReturnRequestObjectBuilder? _RETURN_FLIGHT;
   final mplGroundPassRequestObjectBuilder? _GROUND_PASS;
+  final mplDeorbitRequestObjectBuilder? _DEORBIT;
 
   mplRequestObjectBuilder({
     double? MU_KM3_S2,
@@ -4206,6 +4516,7 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
     mplReturnRequestObjectBuilder? returnFlight,
     mplGroundPassRequestObjectBuilder? GROUND_PASS,
     mplGroundPassRequestObjectBuilder? groundPass,
+    mplDeorbitRequestObjectBuilder? DEORBIT,
   })
       : _MU_KM3_S2 = muKm3S2 ?? MU_KM3_S2,
         _TRANSFER = TRANSFER,
@@ -4217,7 +4528,8 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
         _INITIAL_MASS_KG = initialMassKg ?? INITIAL_MASS_KG,
         _SPECIFIC_IMPULSE_S = specificImpulseS ?? SPECIFIC_IMPULSE_S,
         _RETURN_FLIGHT = returnFlight ?? RETURN_FLIGHT,
-        _GROUND_PASS = groundPass ?? GROUND_PASS;
+        _GROUND_PASS = groundPass ?? GROUND_PASS,
+        _DEORBIT = DEORBIT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -4230,7 +4542,8 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
     final int? GEOMETRYOffset = _GEOMETRY?.getOrCreateOffset(fbBuilder);
     final int? RETURN_FLIGHTOffset = _RETURN_FLIGHT?.getOrCreateOffset(fbBuilder);
     final int? GROUND_PASSOffset = _GROUND_PASS?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(11);
+    final int? DEORBITOffset = _DEORBIT?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(12);
     fbBuilder.addFloat64(0, _MU_KM3_S2);
     fbBuilder.addOffset(1, TRANSFEROffset);
     fbBuilder.addOffset(2, LAMBERTOffset);
@@ -4242,6 +4555,7 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(8, _SPECIFIC_IMPULSE_S);
     fbBuilder.addOffset(9, RETURN_FLIGHTOffset);
     fbBuilder.addOffset(10, GROUND_PASSOffset);
+    fbBuilder.addOffset(11, DEORBITOffset);
     return fbBuilder.endTable();
   }
 
@@ -5740,6 +6054,231 @@ class mplGroundPassSolutionObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]
+///  (PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the
+///  atmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a
+///  $REM.
+class mplDeorbitSolution {
+  mplDeorbitSolution._(this._bc, this._bcOffset);
+  factory mplDeorbitSolution(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<mplDeorbitSolution> reader = _mplDeorbitSolutionReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  From the plan's start to the hand-over to the atmospheric phase, s.
+  double get HANDOVER_OFFSET_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get handoverOffsetS => HANDOVER_OFFSET_S;
+  ///  The hand-over state, AXES = EarthFixed, 6 values (km, km/s).
+  List<double>? get HANDOVER_STATE => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 6);
+  List<double>? get handoverState => HANDOVER_STATE;
+  ///  The Earth-relative flight-path angle (deg, negative descending) and
+  ///  speed (km/s) at the hand-over.
+  double get HANDOVER_FLIGHT_PATH_ANGLE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get handoverFlightPathAngleDeg => HANDOVER_FLIGHT_PATH_ANGLE_DEG;
+  double get HANDOVER_SPEED_KM_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get handoverSpeedKmS => HANDOVER_SPEED_KM_S;
+  ///  From the plan's start to the end of the simulated phase, s.
+  double get END_OFFSET_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get endOffsetS => END_OFFSET_S;
+  ///  Where the simulated phase ends, geodetic (WGS 84), deg.
+  double get END_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get endLatitudeDeg => END_LATITUDE_DEG;
+  double get END_LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get endLongitudeDeg => END_LONGITUDE_DEG;
+  ///  The end point's great-circle distance from the chosen point, km.
+  double get MISS_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  double get missKm => MISS_KM;
+  ///  The end point less the chosen point in the local axes of the chosen
+  ///  point, along the flight's ground heading at the end (positive = beyond
+  ///  the point) and across it (positive = right of the heading), km: the
+  ///  corrector's goals.
+  double get DOWNRANGE_MISS_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, 0.0);
+  double get downrangeMissKm => DOWNRANGE_MISS_KM;
+  double get CROSSRANGE_MISS_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
+  double get crossrangeMissKm => CROSSRANGE_MISS_KM;
+  ///  The entry guidance flown: "predictor-corrector" or "ballistic".
+  String? get GUIDANCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  ///  Bank reversals the steered flight made.
+  int get BANK_REVERSALS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 26, 0);
+  int get bankReversals => BANK_REVERSALS;
+  ///  The atmosphere the atmospheric phase flew, with its drivers.
+  String? get ATMOSPHERE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+
+  @override
+  String toString() {
+    return 'mplDeorbitSolution{handoverOffsetS: ${handoverOffsetS}, handoverState: ${handoverState}, handoverFlightPathAngleDeg: ${handoverFlightPathAngleDeg}, handoverSpeedKmS: ${handoverSpeedKmS}, endOffsetS: ${endOffsetS}, endLatitudeDeg: ${endLatitudeDeg}, endLongitudeDeg: ${endLongitudeDeg}, missKm: ${missKm}, downrangeMissKm: ${downrangeMissKm}, crossrangeMissKm: ${crossrangeMissKm}, GUIDANCE: ${GUIDANCE}, bankReversals: ${bankReversals}, ATMOSPHERE: ${ATMOSPHERE}}';
+  }
+}
+
+class _mplDeorbitSolutionReader extends fb.TableReader<mplDeorbitSolution> {
+  const _mplDeorbitSolutionReader();
+
+  @override
+  mplDeorbitSolution createObject(fb.BufferContext bc, int offset) =>
+    mplDeorbitSolution._(bc, offset);
+}
+
+class mplDeorbitSolutionBuilder {
+  mplDeorbitSolutionBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(13);
+  }
+
+  int addHandoverOffsetS(double? HANDOVER_OFFSET_S) {
+    fbBuilder.addFloat64(0, HANDOVER_OFFSET_S);
+    return fbBuilder.offset;
+  }
+  int addHandoverStateOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addHandoverFlightPathAngleDeg(double? HANDOVER_FLIGHT_PATH_ANGLE_DEG) {
+    fbBuilder.addFloat64(2, HANDOVER_FLIGHT_PATH_ANGLE_DEG);
+    return fbBuilder.offset;
+  }
+  int addHandoverSpeedKmS(double? HANDOVER_SPEED_KM_S) {
+    fbBuilder.addFloat64(3, HANDOVER_SPEED_KM_S);
+    return fbBuilder.offset;
+  }
+  int addEndOffsetS(double? END_OFFSET_S) {
+    fbBuilder.addFloat64(4, END_OFFSET_S);
+    return fbBuilder.offset;
+  }
+  int addEndLatitudeDeg(double? END_LATITUDE_DEG) {
+    fbBuilder.addFloat64(5, END_LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addEndLongitudeDeg(double? END_LONGITUDE_DEG) {
+    fbBuilder.addFloat64(6, END_LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addMissKm(double? MISS_KM) {
+    fbBuilder.addFloat64(7, MISS_KM);
+    return fbBuilder.offset;
+  }
+  int addDownrangeMissKm(double? DOWNRANGE_MISS_KM) {
+    fbBuilder.addFloat64(8, DOWNRANGE_MISS_KM);
+    return fbBuilder.offset;
+  }
+  int addCrossrangeMissKm(double? CROSSRANGE_MISS_KM) {
+    fbBuilder.addFloat64(9, CROSSRANGE_MISS_KM);
+    return fbBuilder.offset;
+  }
+  int addGuidanceOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+  int addBankReversals(int? BANK_REVERSALS) {
+    fbBuilder.addUint32(11, BANK_REVERSALS);
+    return fbBuilder.offset;
+  }
+  int addAtmosphereOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class mplDeorbitSolutionObjectBuilder extends fb.ObjectBuilder {
+  final double? _HANDOVER_OFFSET_S;
+  final List<double>? _HANDOVER_STATE;
+  final double? _HANDOVER_FLIGHT_PATH_ANGLE_DEG;
+  final double? _HANDOVER_SPEED_KM_S;
+  final double? _END_OFFSET_S;
+  final double? _END_LATITUDE_DEG;
+  final double? _END_LONGITUDE_DEG;
+  final double? _MISS_KM;
+  final double? _DOWNRANGE_MISS_KM;
+  final double? _CROSSRANGE_MISS_KM;
+  final String? _GUIDANCE;
+  final int? _BANK_REVERSALS;
+  final String? _ATMOSPHERE;
+
+  mplDeorbitSolutionObjectBuilder({
+    double? HANDOVER_OFFSET_S,
+    double? handoverOffsetS,
+    List<double>? HANDOVER_STATE,
+    List<double>? handoverState,
+    double? HANDOVER_FLIGHT_PATH_ANGLE_DEG,
+    double? handoverFlightPathAngleDeg,
+    double? HANDOVER_SPEED_KM_S,
+    double? handoverSpeedKmS,
+    double? END_OFFSET_S,
+    double? endOffsetS,
+    double? END_LATITUDE_DEG,
+    double? endLatitudeDeg,
+    double? END_LONGITUDE_DEG,
+    double? endLongitudeDeg,
+    double? MISS_KM,
+    double? missKm,
+    double? DOWNRANGE_MISS_KM,
+    double? downrangeMissKm,
+    double? CROSSRANGE_MISS_KM,
+    double? crossrangeMissKm,
+    String? GUIDANCE,
+    int? BANK_REVERSALS,
+    int? bankReversals,
+    String? ATMOSPHERE,
+  })
+      : _HANDOVER_OFFSET_S = handoverOffsetS ?? HANDOVER_OFFSET_S,
+        _HANDOVER_STATE = handoverState ?? HANDOVER_STATE,
+        _HANDOVER_FLIGHT_PATH_ANGLE_DEG = handoverFlightPathAngleDeg ?? HANDOVER_FLIGHT_PATH_ANGLE_DEG,
+        _HANDOVER_SPEED_KM_S = handoverSpeedKmS ?? HANDOVER_SPEED_KM_S,
+        _END_OFFSET_S = endOffsetS ?? END_OFFSET_S,
+        _END_LATITUDE_DEG = endLatitudeDeg ?? END_LATITUDE_DEG,
+        _END_LONGITUDE_DEG = endLongitudeDeg ?? END_LONGITUDE_DEG,
+        _MISS_KM = missKm ?? MISS_KM,
+        _DOWNRANGE_MISS_KM = downrangeMissKm ?? DOWNRANGE_MISS_KM,
+        _CROSSRANGE_MISS_KM = crossrangeMissKm ?? CROSSRANGE_MISS_KM,
+        _GUIDANCE = GUIDANCE,
+        _BANK_REVERSALS = bankReversals ?? BANK_REVERSALS,
+        _ATMOSPHERE = ATMOSPHERE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? HANDOVER_STATEOffset = _HANDOVER_STATE == null ? null
+        : fbBuilder.writeListFloat64(_HANDOVER_STATE!);
+    final int? GUIDANCEOffset = _GUIDANCE == null ? null
+        : fbBuilder.writeString(_GUIDANCE!);
+    final int? ATMOSPHEREOffset = _ATMOSPHERE == null ? null
+        : fbBuilder.writeString(_ATMOSPHERE!);
+    fbBuilder.startTable(13);
+    fbBuilder.addFloat64(0, _HANDOVER_OFFSET_S);
+    fbBuilder.addOffset(1, HANDOVER_STATEOffset);
+    fbBuilder.addFloat64(2, _HANDOVER_FLIGHT_PATH_ANGLE_DEG);
+    fbBuilder.addFloat64(3, _HANDOVER_SPEED_KM_S);
+    fbBuilder.addFloat64(4, _END_OFFSET_S);
+    fbBuilder.addFloat64(5, _END_LATITUDE_DEG);
+    fbBuilder.addFloat64(6, _END_LONGITUDE_DEG);
+    fbBuilder.addFloat64(7, _MISS_KM);
+    fbBuilder.addFloat64(8, _DOWNRANGE_MISS_KM);
+    fbBuilder.addFloat64(9, _CROSSRANGE_MISS_KM);
+    fbBuilder.addOffset(10, GUIDANCEOffset);
+    fbBuilder.addUint32(11, _BANK_REVERSALS);
+    fbBuilder.addOffset(12, ATMOSPHEREOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Maneuver Plan - one planning request and the plan that answers it.
 class MPL {
   MPL._(this._bc, this._bcOffset);
@@ -5810,10 +6349,11 @@ class MPL {
   mplReturnSolution? get returnFlight => RETURN_FLIGHT;
   mplGroundPassSolution? get GROUND_PASS => mplGroundPassSolution.reader.vTableGetNullable(_bc, _bcOffset, 54);
   mplGroundPassSolution? get groundPass => GROUND_PASS;
+  mplDeorbitSolution? get DEORBIT => mplDeorbitSolution.reader.vTableGetNullable(_bc, _bcOffset, 56);
 
   @override
   String toString() {
-    return 'MPL{ID: ${ID}, createdAtMs: ${createdAtMs}, PLANNER: ${PLANNER}, PROBLEM: ${PROBLEM}, planEpochMs: ${planEpochMs}, objectId: ${objectId}, targetObjectId: ${targetObjectId}, referenceFrame: ${referenceFrame}, REQUEST: ${REQUEST}, STATUS: ${STATUS}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, BURNS: ${BURNS}, ARCS: ${ARCS}, totalDeltaVKmS: ${totalDeltaVKmS}, totalTimeS: ${totalTimeS}, totalDeltaMassKg: ${totalDeltaMassKg}, SOLVER: ${SOLVER}, OPTIONS: ${OPTIONS}, TRAJECTORY: ${TRAJECTORY}, PHASING: ${PHASING}, RELATIVE: ${RELATIVE}, RENDEZVOUS: ${RENDEZVOUS}, GEOMETRY: ${GEOMETRY}, returnFlight: ${returnFlight}, groundPass: ${groundPass}}';
+    return 'MPL{ID: ${ID}, createdAtMs: ${createdAtMs}, PLANNER: ${PLANNER}, PROBLEM: ${PROBLEM}, planEpochMs: ${planEpochMs}, objectId: ${objectId}, targetObjectId: ${targetObjectId}, referenceFrame: ${referenceFrame}, REQUEST: ${REQUEST}, STATUS: ${STATUS}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, BURNS: ${BURNS}, ARCS: ${ARCS}, totalDeltaVKmS: ${totalDeltaVKmS}, totalTimeS: ${totalTimeS}, totalDeltaMassKg: ${totalDeltaMassKg}, SOLVER: ${SOLVER}, OPTIONS: ${OPTIONS}, TRAJECTORY: ${TRAJECTORY}, PHASING: ${PHASING}, RELATIVE: ${RELATIVE}, RENDEZVOUS: ${RENDEZVOUS}, GEOMETRY: ${GEOMETRY}, returnFlight: ${returnFlight}, groundPass: ${groundPass}, DEORBIT: ${DEORBIT}}';
   }
 }
 
@@ -5831,7 +6371,7 @@ class MPLBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(26);
+    fbBuilder.startTable(27);
   }
 
   int addIdOffset(int? offset) {
@@ -5938,6 +6478,10 @@ class MPLBuilder {
     fbBuilder.addOffset(25, offset);
     return fbBuilder.offset;
   }
+  int addDeorbitOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -5971,6 +6515,7 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
   final mplGeometrySolutionObjectBuilder? _GEOMETRY;
   final mplReturnSolutionObjectBuilder? _RETURN_FLIGHT;
   final mplGroundPassSolutionObjectBuilder? _GROUND_PASS;
+  final mplDeorbitSolutionObjectBuilder? _DEORBIT;
 
   MPLObjectBuilder({
     String? ID,
@@ -6011,6 +6556,7 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
     mplReturnSolutionObjectBuilder? returnFlight,
     mplGroundPassSolutionObjectBuilder? GROUND_PASS,
     mplGroundPassSolutionObjectBuilder? groundPass,
+    mplDeorbitSolutionObjectBuilder? DEORBIT,
   })
       : _ID = ID,
         _CREATED_AT_MS = createdAtMs ?? CREATED_AT_MS,
@@ -6037,7 +6583,8 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
         _RENDEZVOUS = RENDEZVOUS,
         _GEOMETRY = GEOMETRY,
         _RETURN_FLIGHT = returnFlight ?? RETURN_FLIGHT,
-        _GROUND_PASS = groundPass ?? GROUND_PASS;
+        _GROUND_PASS = groundPass ?? GROUND_PASS,
+        _DEORBIT = DEORBIT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -6070,7 +6617,8 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
     final int? GEOMETRYOffset = _GEOMETRY?.getOrCreateOffset(fbBuilder);
     final int? RETURN_FLIGHTOffset = _RETURN_FLIGHT?.getOrCreateOffset(fbBuilder);
     final int? GROUND_PASSOffset = _GROUND_PASS?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(26);
+    final int? DEORBITOffset = _DEORBIT?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(27);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addInt64(1, _CREATED_AT_MS);
     fbBuilder.addOffset(2, PLANNEROffset);
@@ -6097,6 +6645,7 @@ class MPLObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(23, GEOMETRYOffset);
     fbBuilder.addOffset(24, RETURN_FLIGHTOffset);
     fbBuilder.addOffset(25, GROUND_PASSOffset);
+    fbBuilder.addOffset(26, DEORBITOffset);
     return fbBuilder.endTable();
   }
 

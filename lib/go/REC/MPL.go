@@ -567,8 +567,25 @@ func (rcv *MPL) GroundPass(obj *mplGroundPassSolution) *mplGroundPassSolution {
 	return rcv.GROUND_PASS(obj)
 }
 
+func (rcv *MPL) DEORBIT(obj *mplDeorbitSolution) *mplDeorbitSolution {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(mplDeorbitSolution)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *MPL) Deorbit(obj *mplDeorbitSolution) *mplDeorbitSolution {
+	return rcv.DEORBIT(obj)
+}
+
 func MPLStart(builder *flatbuffers.Builder) {
-	builder.StartObject(26)
+	builder.StartObject(27)
 }
 func MPLAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -743,6 +760,12 @@ func MPLAddGROUND_PASS(builder *flatbuffers.Builder, GROUND_PASS flatbuffers.UOf
 }
 func MPLAddGroundPass(builder *flatbuffers.Builder, GROUND_PASS flatbuffers.UOffsetT) {
 	MPLAddGROUND_PASS(builder, GROUND_PASS)
+}
+func MPLAddDEORBIT(builder *flatbuffers.Builder, DEORBIT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(DEORBIT), 0)
+}
+func MPLAddDeorbit(builder *flatbuffers.Builder, DEORBIT flatbuffers.UOffsetT) {
+	MPLAddDEORBIT(builder, DEORBIT)
 }
 func MPLEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
