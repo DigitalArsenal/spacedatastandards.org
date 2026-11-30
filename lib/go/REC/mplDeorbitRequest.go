@@ -462,8 +462,60 @@ func (rcv *mplDeorbitRequest) SpaceWeatherLength() int {
 
 /// Daily space weather, observed then forecast, from the day before the
 /// burn to the day of the end.
+/// The bank a lifting body's burn is planned at, deg (0 to 90); read only
+/// when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+/// lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+/// so the burn planned on it leaves the steered flight margin both ways,
+/// as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+/// lifting body's bank is steered to the chosen point.
+func (rcv *mplDeorbitRequest) PLANNING_BANK_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *mplDeorbitRequest) PlanningBankDeg() float64 {
+	return rcv.PLANNING_BANK_DEG()
+}
+
+/// The bank a lifting body's burn is planned at, deg (0 to 90); read only
+/// when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+/// lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+/// so the burn planned on it leaves the steered flight margin both ways,
+/// as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+/// lifting body's bank is steered to the chosen point.
+func (rcv *mplDeorbitRequest) MutatePLANNING_BANK_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(40, n)
+}
+
+func (rcv *mplDeorbitRequest) MutatePlanningBankDeg(n float64) bool {
+	return rcv.MutatePLANNING_BANK_DEG(n)
+}
+
+func (rcv *mplDeorbitRequest) HAS_PLANNING_BANK() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *mplDeorbitRequest) HasPlanningBank() bool {
+	return rcv.HAS_PLANNING_BANK()
+}
+
+func (rcv *mplDeorbitRequest) MutateHAS_PLANNING_BANK(n bool) bool {
+	return rcv._tab.MutateBoolSlot(42, n)
+}
+
+func (rcv *mplDeorbitRequest) MutateHasPlanningBank(n bool) bool {
+	return rcv.MutateHAS_PLANNING_BANK(n)
+}
+
 func mplDeorbitRequestStart(builder *flatbuffers.Builder) {
-	builder.StartObject(18)
+	builder.StartObject(20)
 }
 func mplDeorbitRequestAddINITIAL(builder *flatbuffers.Builder, INITIAL flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(INITIAL), 0)
@@ -578,6 +630,18 @@ func mplDeorbitRequestStartSPACE_WEATHERVector(builder *flatbuffers.Builder, num
 }
 func mplDeorbitRequestStartSpaceWeatherVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return mplDeorbitRequestStartSPACE_WEATHERVector(builder, numElems)
+}
+func mplDeorbitRequestAddPLANNING_BANK_DEG(builder *flatbuffers.Builder, PLANNING_BANK_DEG float64) {
+	builder.PrependFloat64Slot(18, PLANNING_BANK_DEG, 0.0)
+}
+func mplDeorbitRequestAddPlanningBankDeg(builder *flatbuffers.Builder, PLANNING_BANK_DEG float64) {
+	mplDeorbitRequestAddPLANNING_BANK_DEG(builder, PLANNING_BANK_DEG)
+}
+func mplDeorbitRequestAddHAS_PLANNING_BANK(builder *flatbuffers.Builder, HAS_PLANNING_BANK bool) {
+	builder.PrependBoolSlot(19, HAS_PLANNING_BANK, false)
+}
+func mplDeorbitRequestAddHasPlanningBank(builder *flatbuffers.Builder, HAS_PLANNING_BANK bool) {
+	mplDeorbitRequestAddHAS_PLANNING_BANK(builder, HAS_PLANNING_BANK)
 }
 func mplDeorbitRequestEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -79,6 +79,14 @@ public struct mplDeorbitRequest : IFlatbufferObject
   /// burn to the day of the end.
   public SPW? SPACE_WEATHER(int j) { int o = __p.__offset(38); return o != 0 ? (SPW?)(new SPW()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int SPACE_WEATHERLength { get { int o = __p.__offset(38); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// The bank a lifting body's burn is planned at, deg (0 to 90); read only
+  /// when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+  /// lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+  /// so the burn planned on it leaves the steered flight margin both ways,
+  /// as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+  /// lifting body's bank is steered to the chosen point.
+  public double PLANNING_BANK_DEG { get { int o = __p.__offset(40); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  public bool HAS_PLANNING_BANK { get { int o = __p.__offset(42); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<mplDeorbitRequest> CreatemplDeorbitRequest(FlatBufferBuilder builder,
       Offset<mplOrbit> INITIALOffset = default(Offset<mplOrbit>),
@@ -98,8 +106,11 @@ public struct mplDeorbitRequest : IFlatbufferObject
       double MAX_DELTA_V_KM_S = 0.0,
       double EARLIEST_BURN_S = 0.0,
       double LATEST_BURN_S = 0.0,
-      VectorOffset SPACE_WEATHEROffset = default(VectorOffset)) {
-    builder.StartTable(18);
+      VectorOffset SPACE_WEATHEROffset = default(VectorOffset),
+      double PLANNING_BANK_DEG = 0.0,
+      bool HAS_PLANNING_BANK = false) {
+    builder.StartTable(20);
+    mplDeorbitRequest.AddPLANNING_BANK_DEG(builder, PLANNING_BANK_DEG);
     mplDeorbitRequest.AddLATEST_BURN_S(builder, LATEST_BURN_S);
     mplDeorbitRequest.AddEARLIEST_BURN_S(builder, EARLIEST_BURN_S);
     mplDeorbitRequest.AddMAX_DELTA_V_KM_S(builder, MAX_DELTA_V_KM_S);
@@ -118,10 +129,11 @@ public struct mplDeorbitRequest : IFlatbufferObject
     mplDeorbitRequest.AddVEHICLE_SOURCE(builder, VEHICLE_SOURCEOffset);
     mplDeorbitRequest.AddCOAST(builder, COASTOffset);
     mplDeorbitRequest.AddINITIAL(builder, INITIALOffset);
+    mplDeorbitRequest.AddHAS_PLANNING_BANK(builder, HAS_PLANNING_BANK);
     return mplDeorbitRequest.EndmplDeorbitRequest(builder);
   }
 
-  public static void StartmplDeorbitRequest(FlatBufferBuilder builder) { builder.StartTable(18); }
+  public static void StartmplDeorbitRequest(FlatBufferBuilder builder) { builder.StartTable(20); }
   public static void AddINITIAL(FlatBufferBuilder builder, Offset<mplOrbit> INITIALOffset) { builder.AddOffset(0, INITIALOffset.Value, 0); }
   public static void AddCOAST(FlatBufferBuilder builder, Offset<mplTrajectory> COASTOffset) { builder.AddOffset(1, COASTOffset.Value, 0); }
   public static void AddTARGET_LATITUDE_DEG(FlatBufferBuilder builder, double TARGET_LATITUDE_DEG) { builder.AddDouble(2, TARGET_LATITUDE_DEG, 0.0); }
@@ -145,6 +157,8 @@ public struct mplDeorbitRequest : IFlatbufferObject
   public static VectorOffset CreateSPACE_WEATHERVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SPW>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateSPACE_WEATHERVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SPW>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSPACE_WEATHERVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddPLANNING_BANK_DEG(FlatBufferBuilder builder, double PLANNING_BANK_DEG) { builder.AddDouble(18, PLANNING_BANK_DEG, 0.0); }
+  public static void AddHAS_PLANNING_BANK(FlatBufferBuilder builder, bool HAS_PLANNING_BANK) { builder.AddBool(19, HAS_PLANNING_BANK, false); }
   public static Offset<mplDeorbitRequest> EndmplDeorbitRequest(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<mplDeorbitRequest>(o);
@@ -174,6 +188,8 @@ public struct mplDeorbitRequest : IFlatbufferObject
     _o.LATEST_BURN_S = this.LATEST_BURN_S;
     _o.SPACE_WEATHER = new List<SPWT>();
     for (var _j = 0; _j < this.SPACE_WEATHERLength; ++_j) {_o.SPACE_WEATHER.Add(this.SPACE_WEATHER(_j).HasValue ? this.SPACE_WEATHER(_j).Value.UnPack() : null);}
+    _o.PLANNING_BANK_DEG = this.PLANNING_BANK_DEG;
+    _o.HAS_PLANNING_BANK = this.HAS_PLANNING_BANK;
   }
   public static Offset<mplDeorbitRequest> Pack(FlatBufferBuilder builder, mplDeorbitRequestT _o) {
     if (_o == null) return default(Offset<mplDeorbitRequest>);
@@ -205,7 +221,9 @@ public struct mplDeorbitRequest : IFlatbufferObject
       _o.MAX_DELTA_V_KM_S,
       _o.EARLIEST_BURN_S,
       _o.LATEST_BURN_S,
-      _SPACE_WEATHER);
+      _SPACE_WEATHER,
+      _o.PLANNING_BANK_DEG,
+      _o.HAS_PLANNING_BANK);
   }
 }
 
@@ -229,6 +247,8 @@ public class mplDeorbitRequestT
   public double EARLIEST_BURN_S { get; set; }
   public double LATEST_BURN_S { get; set; }
   public List<SPWT> SPACE_WEATHER { get; set; }
+  public double PLANNING_BANK_DEG { get; set; }
+  public bool HAS_PLANNING_BANK { get; set; }
 
   public mplDeorbitRequestT() {
     this.INITIAL = null;
@@ -249,6 +269,8 @@ public class mplDeorbitRequestT
     this.EARLIEST_BURN_S = 0.0;
     this.LATEST_BURN_S = 0.0;
     this.SPACE_WEATHER = null;
+    this.PLANNING_BANK_DEG = 0.0;
+    this.HAS_PLANNING_BANK = false;
   }
 }
 
@@ -276,6 +298,8 @@ static public class mplDeorbitRequestVerify
       && verifier.VerifyField(tablePos, 34 /*EARLIEST_BURN_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 36 /*LATEST_BURN_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfTables(tablePos, 38 /*SPACE_WEATHER*/, SPWVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 40 /*PLANNING_BANK_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 42 /*HAS_PLANNING_BANK*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

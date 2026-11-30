@@ -100,6 +100,16 @@ export declare class mplDeorbitRequest implements flatbuffers.IUnpackableObject<
      */
     SPACE_WEATHER(index: number, obj?: SPW): SPW | null;
     spaceWeatherLength(): number;
+    /**
+     * The bank a lifting body's burn is planned at, deg (0 to 90); read only
+     * when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+     * lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+     * so the burn planned on it leaves the steered flight margin both ways,
+     * as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+     * lifting body's bank is steered to the chosen point.
+     */
+    PLANNING_BANK_DEG(): number;
+    HAS_PLANNING_BANK(): boolean;
     static startmplDeorbitRequest(builder: flatbuffers.Builder): void;
     static addInitial(builder: flatbuffers.Builder, INITIALOffset: flatbuffers.Offset): void;
     static addCoast(builder: flatbuffers.Builder, COASTOffset: flatbuffers.Offset): void;
@@ -121,6 +131,8 @@ export declare class mplDeorbitRequest implements flatbuffers.IUnpackableObject<
     static addSpaceWeather(builder: flatbuffers.Builder, SPACE_WEATHEROffset: flatbuffers.Offset): void;
     static createSpaceWeatherVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startSpaceWeatherVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addPlanningBankDeg(builder: flatbuffers.Builder, PLANNING_BANK_DEG: number): void;
+    static addHasPlanningBank(builder: flatbuffers.Builder, HAS_PLANNING_BANK: boolean): void;
     static endmplDeorbitRequest(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): mplDeorbitRequestT;
     unpackTo(_o: mplDeorbitRequestT): void;
@@ -144,7 +156,9 @@ export declare class mplDeorbitRequestT implements flatbuffers.IGeneratedObject 
     EARLIEST_BURN_S: number;
     LATEST_BURN_S: number;
     SPACE_WEATHER: (SPWT)[];
-    constructor(INITIAL?: mplOrbitT | null, COAST?: mplTrajectoryT | null, TARGET_LATITUDE_DEG?: number, TARGET_LONGITUDE_DEG?: number, MASS_KG?: number, REFERENCE_AREA_M2?: number, DRAG_COEFFICIENT?: number, LIFT_TO_DRAG?: number, NOSE_RADIUS_M?: number, REFLECTIVITY_COEFFICIENT?: number, VEHICLE_SOURCE?: string | Uint8Array | null, HANDOVER_ALTITUDE_KM?: number, END_ALTITUDE_KM?: number, DEORBIT_IN_TRACK_KM_S?: number, MAX_DELTA_V_KM_S?: number, EARLIEST_BURN_S?: number, LATEST_BURN_S?: number, SPACE_WEATHER?: (SPWT)[]);
+    PLANNING_BANK_DEG: number;
+    HAS_PLANNING_BANK: boolean;
+    constructor(INITIAL?: mplOrbitT | null, COAST?: mplTrajectoryT | null, TARGET_LATITUDE_DEG?: number, TARGET_LONGITUDE_DEG?: number, MASS_KG?: number, REFERENCE_AREA_M2?: number, DRAG_COEFFICIENT?: number, LIFT_TO_DRAG?: number, NOSE_RADIUS_M?: number, REFLECTIVITY_COEFFICIENT?: number, VEHICLE_SOURCE?: string | Uint8Array | null, HANDOVER_ALTITUDE_KM?: number, END_ALTITUDE_KM?: number, DEORBIT_IN_TRACK_KM_S?: number, MAX_DELTA_V_KM_S?: number, EARLIEST_BURN_S?: number, LATEST_BURN_S?: number, SPACE_WEATHER?: (SPWT)[], PLANNING_BANK_DEG?: number, HAS_PLANNING_BANK?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=mplDeorbitRequest.d.ts.map

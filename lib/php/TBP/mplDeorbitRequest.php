@@ -243,22 +243,46 @@ class mplDeorbitRequest extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// The bank a lifting body's burn is planned at, deg (0 to 90); read only
+    /// when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+    /// lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+    /// so the burn planned on it leaves the steered flight margin both ways,
+    /// as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+    /// lifting body's bank is steered to the chosen point.
+    /**
+     * @return double
+     */
+    public function getPLANNING_BANK_DEG()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /**
+     * @return bool
+     */
+    public function getHAS_PLANNING_BANK()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startmplDeorbitRequest(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(18);
+        $builder->StartObject(20);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return mplDeorbitRequest
      */
-    public static function createmplDeorbitRequest(FlatBufferBuilder $builder, $INITIAL, $COAST, $TARGET_LATITUDE_DEG, $TARGET_LONGITUDE_DEG, $MASS_KG, $REFERENCE_AREA_M2, $DRAG_COEFFICIENT, $LIFT_TO_DRAG, $NOSE_RADIUS_M, $REFLECTIVITY_COEFFICIENT, $VEHICLE_SOURCE, $HANDOVER_ALTITUDE_KM, $END_ALTITUDE_KM, $DEORBIT_IN_TRACK_KM_S, $MAX_DELTA_V_KM_S, $EARLIEST_BURN_S, $LATEST_BURN_S, $SPACE_WEATHER)
+    public static function createmplDeorbitRequest(FlatBufferBuilder $builder, $INITIAL, $COAST, $TARGET_LATITUDE_DEG, $TARGET_LONGITUDE_DEG, $MASS_KG, $REFERENCE_AREA_M2, $DRAG_COEFFICIENT, $LIFT_TO_DRAG, $NOSE_RADIUS_M, $REFLECTIVITY_COEFFICIENT, $VEHICLE_SOURCE, $HANDOVER_ALTITUDE_KM, $END_ALTITUDE_KM, $DEORBIT_IN_TRACK_KM_S, $MAX_DELTA_V_KM_S, $EARLIEST_BURN_S, $LATEST_BURN_S, $SPACE_WEATHER, $PLANNING_BANK_DEG, $HAS_PLANNING_BANK)
     {
-        $builder->startObject(18);
+        $builder->startObject(20);
         self::addINITIAL($builder, $INITIAL);
         self::addCOAST($builder, $COAST);
         self::addTARGET_LATITUDE_DEG($builder, $TARGET_LATITUDE_DEG);
@@ -277,6 +301,8 @@ class mplDeorbitRequest extends Table
         self::addEARLIEST_BURN_S($builder, $EARLIEST_BURN_S);
         self::addLATEST_BURN_S($builder, $LATEST_BURN_S);
         self::addSPACE_WEATHER($builder, $SPACE_WEATHER);
+        self::addPLANNING_BANK_DEG($builder, $PLANNING_BANK_DEG);
+        self::addHAS_PLANNING_BANK($builder, $HAS_PLANNING_BANK);
         $o = $builder->endObject();
         return $o;
     }
@@ -483,6 +509,26 @@ class mplDeorbitRequest extends Table
     public static function startSPACE_WEATHERVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPLANNING_BANK_DEG(FlatBufferBuilder $builder, $PLANNING_BANK_DEG)
+    {
+        $builder->addDoubleX(18, $PLANNING_BANK_DEG, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addHAS_PLANNING_BANK(FlatBufferBuilder $builder, $HAS_PLANNING_BANK)
+    {
+        $builder->addBoolX(19, $HAS_PLANNING_BANK, false);
     }
 
     /**

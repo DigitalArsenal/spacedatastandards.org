@@ -122,6 +122,16 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
   public int SPACE_WEATHERLength() { int o = __offset(38); return o != 0 ? __vector_len(o) : 0; }
   public SPW.Vector spaceWeatherVector() { return spaceWeatherVector(new SPW.Vector()); }
   public SPW.Vector spaceWeatherVector(SPW.Vector obj) { int o = __offset(38); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * The bank a lifting body's burn is planned at, deg (0 to 90); read only
+   * when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+   * lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+   * so the burn planned on it leaves the steered flight margin both ways,
+   * as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+   * lifting body's bank is steered to the chosen point.
+   */
+  public double PLANNING_BANK_DEG() { int o = __offset(40); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public boolean HAS_PLANNING_BANK() { int o = __offset(42); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createmplDeorbitRequest(FlatBufferBuilder builder,
       int INITIALOffset,
@@ -141,8 +151,11 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
       double MAX_DELTA_V_KM_S,
       double EARLIEST_BURN_S,
       double LATEST_BURN_S,
-      int SPACE_WEATHEROffset) {
-    builder.startTable(18);
+      int SPACE_WEATHEROffset,
+      double PLANNING_BANK_DEG,
+      boolean HAS_PLANNING_BANK) {
+    builder.startTable(20);
+    mplDeorbitRequest.addPlanningBankDeg(builder, PLANNING_BANK_DEG);
     mplDeorbitRequest.addLatestBurnS(builder, LATEST_BURN_S);
     mplDeorbitRequest.addEarliestBurnS(builder, EARLIEST_BURN_S);
     mplDeorbitRequest.addMaxDeltaVKmS(builder, MAX_DELTA_V_KM_S);
@@ -161,10 +174,11 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
     mplDeorbitRequest.addVehicleSource(builder, VEHICLE_SOURCEOffset);
     mplDeorbitRequest.addCoast(builder, COASTOffset);
     mplDeorbitRequest.addInitial(builder, INITIALOffset);
+    mplDeorbitRequest.addHasPlanningBank(builder, HAS_PLANNING_BANK);
     return mplDeorbitRequest.endmplDeorbitRequest(builder);
   }
 
-  public static void startmplDeorbitRequest(FlatBufferBuilder builder) { builder.startTable(18); }
+  public static void startmplDeorbitRequest(FlatBufferBuilder builder) { builder.startTable(20); }
   public static void addInitial(FlatBufferBuilder builder, int INITIALOffset) { builder.addOffset(0, INITIALOffset, 0); }
   public static void addCoast(FlatBufferBuilder builder, int COASTOffset) { builder.addOffset(1, COASTOffset, 0); }
   public static void addTargetLatitudeDeg(FlatBufferBuilder builder, double TARGET_LATITUDE_DEG) { builder.addDouble(2, TARGET_LATITUDE_DEG, 0.0); }
@@ -185,6 +199,8 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
   public static void addSpaceWeather(FlatBufferBuilder builder, int SPACE_WEATHEROffset) { builder.addOffset(17, SPACE_WEATHEROffset, 0); }
   public static int createSpaceWeatherVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSpaceWeatherVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addPlanningBankDeg(FlatBufferBuilder builder, double PLANNING_BANK_DEG) { builder.addDouble(18, PLANNING_BANK_DEG, 0.0); }
+  public static void addHasPlanningBank(FlatBufferBuilder builder, boolean HAS_PLANNING_BANK) { builder.addBoolean(19, HAS_PLANNING_BANK, false); }
   public static int endmplDeorbitRequest(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

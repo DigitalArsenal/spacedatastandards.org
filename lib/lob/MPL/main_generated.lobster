@@ -1996,13 +1996,23 @@ class mplDeorbitRequest : flatbuffers.handle
         return SPW { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 38) + i * 4) }
     def SPACE_WEATHER_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 38)
+    /// The bank a lifting body's burn is planned at, deg (0 to 90); read only
+    /// when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+    /// lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+    /// so the burn planned on it leaves the steered flight margin both ways,
+    /// as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+    /// lifting body's bank is steered to the chosen point.
+    def PLANNING_BANK_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 40, 0.0)
+    def HAS_PLANNING_BANK() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 42, 0))
 
 def GetRootAsmplDeorbitRequest(buf:string): return mplDeorbitRequest { buf, flatbuffers.indirect(buf, 0) }
 
 struct mplDeorbitRequestBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(18)
+        b_.StartObject(20)
         return this
     def add_INITIAL(INITIAL:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, INITIAL)
@@ -2057,6 +2067,12 @@ struct mplDeorbitRequestBuilder:
         return this
     def add_SPACE_WEATHER(SPACE_WEATHER:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(17, SPACE_WEATHER)
+        return this
+    def add_PLANNING_BANK_DEG(PLANNING_BANK_DEG:float):
+        b_.PrependFloat64Slot(18, PLANNING_BANK_DEG, 0.0)
+        return this
+    def add_HAS_PLANNING_BANK(HAS_PLANNING_BANK:bool):
+        b_.PrependBoolSlot(19, HAS_PLANNING_BANK, 0)
         return this
     def end():
         return b_.EndObject()
