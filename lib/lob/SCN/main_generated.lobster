@@ -1178,13 +1178,19 @@ class SCNBodyDisplay : flatbuffers.handle
     /// The planes' size, in body radii; infinity draws them without a bound.
     def PLANE_SIZE_RADII() -> float:
         return flatbuffers.field_float64(buf_, pos_, 58, nan)
+    /// Camera distance from the centered body's center, in multiples of its
+    /// largest radius, below which the body's orbit is hidden; the orbit fades in
+    /// between 0.8 and 1.2 times that distance; 0 never hides it. Read before
+    /// ORBIT_HIDE_KM when both are set.
+    def ORBIT_HIDE_RADII() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 60, nan)
 
 def GetRootAsSCNBodyDisplay(buf:string): return SCNBodyDisplay { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNBodyDisplayBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(28)
+        b_.StartObject(29)
         return this
     def add_NAIF_ID(NAIF_ID:int):
         b_.PrependInt32Slot(0, NAIF_ID, 0)
@@ -1270,6 +1276,9 @@ struct SCNBodyDisplayBuilder:
     def add_PLANE_SIZE_RADII(PLANE_SIZE_RADII:float):
         b_.PrependFloat64Slot(27, PLANE_SIZE_RADII, nan)
         return this
+    def add_ORBIT_HIDE_RADII(ORBIT_HIDE_RADII:float):
+        b_.PrependFloat64Slot(28, ORBIT_HIDE_RADII, nan)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1337,13 +1346,20 @@ class SCNSceneSettings : flatbuffers.handle
         return SCNBodyDisplay { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 34) + i * 4) }
     def BODIES_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 34)
+    /// Camera distance from the centered body's center, in multiples of its
+    /// largest radius, below which every body's orbit is hidden, unless
+    /// SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+    /// 0.8 and 1.2 times that distance; 0 never hides them. Read before
+    /// ORBIT_HIDE_KM when both are set.
+    def ORBIT_HIDE_RADII() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, nan)
 
 def GetRootAsSCNSceneSettings(buf:string): return SCNSceneSettings { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNSceneSettingsBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(16)
+        b_.StartObject(17)
         return this
     def add_SHOW_BODIES(SHOW_BODIES:scnToggle):
         b_.PrependInt8Slot(0, SHOW_BODIES, 0)
@@ -1392,6 +1408,9 @@ struct SCNSceneSettingsBuilder:
         return this
     def add_BODIES(BODIES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(15, BODIES)
+        return this
+    def add_ORBIT_HIDE_RADII(ORBIT_HIDE_RADII:float):
+        b_.PrependFloat64Slot(16, ORBIT_HIDE_RADII, nan)
         return this
     def end():
         return b_.EndObject()

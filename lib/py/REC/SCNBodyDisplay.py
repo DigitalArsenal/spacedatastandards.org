@@ -256,8 +256,19 @@ class SCNBodyDisplay(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Camera distance from the centered body's center, in multiples of its
+    # largest radius, below which the body's orbit is hidden; the orbit fades in
+    # between 0.8 and 1.2 times that distance; 0 never hides it. Read before
+    # ORBIT_HIDE_KM when both are set.
+    # SCNBodyDisplay
+    def ORBIT_HIDE_RADII(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def SCNBodyDisplayStart(builder):
-    builder.StartObject(28)
+    builder.StartObject(29)
 
 def Start(builder):
     SCNBodyDisplayStart(builder)
@@ -430,6 +441,12 @@ def SCNBodyDisplayAddPLANE_SIZE_RADII(builder, PLANE_SIZE_RADII):
 def AddPLANE_SIZE_RADII(builder, PLANE_SIZE_RADII):
     SCNBodyDisplayAddPLANE_SIZE_RADII(builder, PLANE_SIZE_RADII)
 
+def SCNBodyDisplayAddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII):
+    builder.PrependFloat64Slot(28, ORBIT_HIDE_RADII, float('nan'))
+
+def AddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII):
+    SCNBodyDisplayAddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII)
+
 def SCNBodyDisplayEnd(builder):
     return builder.EndObject()
 
@@ -470,6 +487,7 @@ class SCNBodyDisplayT(object):
         PLANE_STYLE = None,
         PLANE_OPACITY = float('nan'),
         PLANE_SIZE_RADII = float('nan'),
+        ORBIT_HIDE_RADII = float('nan'),
     ):
         self.NAIF_ID = NAIF_ID  # type: int
         self.SHOW = SHOW  # type: int
@@ -499,6 +517,7 @@ class SCNBodyDisplayT(object):
         self.PLANE_STYLE = PLANE_STYLE  # type: Optional[str]
         self.PLANE_OPACITY = PLANE_OPACITY  # type: float
         self.PLANE_SIZE_RADII = PLANE_SIZE_RADII  # type: float
+        self.ORBIT_HIDE_RADII = ORBIT_HIDE_RADII  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -549,6 +568,7 @@ class SCNBodyDisplayT(object):
         self.PLANE_STYLE = SCNBodyDisplay.PLANE_STYLE()
         self.PLANE_OPACITY = SCNBodyDisplay.PLANE_OPACITY()
         self.PLANE_SIZE_RADII = SCNBodyDisplay.PLANE_SIZE_RADII()
+        self.ORBIT_HIDE_RADII = SCNBodyDisplay.ORBIT_HIDE_RADII()
 
     # SCNBodyDisplayT
     def Pack(self, builder):
@@ -602,5 +622,6 @@ class SCNBodyDisplayT(object):
             SCNBodyDisplayAddPLANE_STYLE(builder, PLANE_STYLE)
         SCNBodyDisplayAddPLANE_OPACITY(builder, self.PLANE_OPACITY)
         SCNBodyDisplayAddPLANE_SIZE_RADII(builder, self.PLANE_SIZE_RADII)
+        SCNBodyDisplayAddORBIT_HIDE_RADII(builder, self.ORBIT_HIDE_RADII)
         SCNBodyDisplay = SCNBodyDisplayEnd(builder)
         return SCNBodyDisplay

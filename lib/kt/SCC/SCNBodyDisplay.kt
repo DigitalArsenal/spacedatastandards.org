@@ -294,6 +294,17 @@ class SCNBodyDisplay : Table() {
             val o = __offset(58)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Camera distance from the centered body's center, in multiples of its
+     * largest radius, below which the body's orbit is hidden; the orbit fades in
+     * between 0.8 and 1.2 times that distance; 0 never hides it. Read before
+     * ORBIT_HIDE_KM when both are set.
+     */
+    val orbitHideRadii : Double
+        get() {
+            val o = __offset(60)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCNBodyDisplay(_bb: ByteBuffer): SCNBodyDisplay = getRootAsSCNBodyDisplay(_bb, SCNBodyDisplay())
@@ -301,8 +312,9 @@ class SCNBodyDisplay : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSCNBodyDisplay(builder: FlatBufferBuilder, naifId: Int, show: Byte, showOrbit: Byte, showLabel: Byte, orbitHideKm: Double, inertialFrame: Byte, terrain: Byte, water: Byte, lighting: Byte, gridSystemOffset: Int, gridLabels: Byte, gridOpacity: Double, gridLabelOpacity: Double, gridColorOffset: Int, gridLabelColorOffset: Int, gridCoordinatesOffset: Int, showAxes: Byte, axesFrameOffset: Int, axesLengthRadii: Double, axesArrows: Byte, axesThickness: Double, planeFrameOffset: Int, planeXy: Byte, planeXz: Byte, planeYz: Byte, planeStyleOffset: Int, planeOpacity: Double, planeSizeRadii: Double) : Int {
-            builder.startTable(28)
+        fun createSCNBodyDisplay(builder: FlatBufferBuilder, naifId: Int, show: Byte, showOrbit: Byte, showLabel: Byte, orbitHideKm: Double, inertialFrame: Byte, terrain: Byte, water: Byte, lighting: Byte, gridSystemOffset: Int, gridLabels: Byte, gridOpacity: Double, gridLabelOpacity: Double, gridColorOffset: Int, gridLabelColorOffset: Int, gridCoordinatesOffset: Int, showAxes: Byte, axesFrameOffset: Int, axesLengthRadii: Double, axesArrows: Byte, axesThickness: Double, planeFrameOffset: Int, planeXy: Byte, planeXz: Byte, planeYz: Byte, planeStyleOffset: Int, planeOpacity: Double, planeSizeRadii: Double, orbitHideRadii: Double) : Int {
+            builder.startTable(29)
+            addORBITHIDERADII(builder, orbitHideRadii)
             addPLANESIZERADII(builder, planeSizeRadii)
             addPLANEOPACITY(builder, planeOpacity)
             addAXESTHICKNESS(builder, axesThickness)
@@ -333,7 +345,7 @@ class SCNBodyDisplay : Table() {
             addSHOW(builder, show)
             return endSCNBodyDisplay(builder)
         }
-        fun startSCNBodyDisplay(builder: FlatBufferBuilder) = builder.startTable(28)
+        fun startSCNBodyDisplay(builder: FlatBufferBuilder) = builder.startTable(29)
         fun addNAIFID(builder: FlatBufferBuilder, naifId: Int) = builder.addInt(0, naifId, 0)
         fun addSHOW(builder: FlatBufferBuilder, show: Byte) = builder.addByte(1, show, 0)
         fun addSHOWORBIT(builder: FlatBufferBuilder, showOrbit: Byte) = builder.addByte(2, showOrbit, 0)
@@ -362,6 +374,7 @@ class SCNBodyDisplay : Table() {
         fun addPLANESTYLE(builder: FlatBufferBuilder, planeStyle: Int) = builder.addOffset(25, planeStyle, 0)
         fun addPLANEOPACITY(builder: FlatBufferBuilder, planeOpacity: Double) = builder.addDouble(26, planeOpacity, Double.NaN)
         fun addPLANESIZERADII(builder: FlatBufferBuilder, planeSizeRadii: Double) = builder.addDouble(27, planeSizeRadii, Double.NaN)
+        fun addORBITHIDERADII(builder: FlatBufferBuilder, orbitHideRadii: Double) = builder.addDouble(28, orbitHideRadii, Double.NaN)
         fun endSCNBodyDisplay(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -423,8 +423,38 @@ func (rcv *SCNSceneSettings) BodiesLength() int {
 }
 
 /// Each body whose display differs from these settings.
+/// Camera distance from the centered body's center, in multiples of its
+/// largest radius, below which every body's orbit is hidden, unless
+/// SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+/// 0.8 and 1.2 times that distance; 0 never hides them. Read before
+/// ORBIT_HIDE_KM when both are set.
+func (rcv *SCNSceneSettings) ORBIT_HIDE_RADII() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SCNSceneSettings) OrbitHideRadii() float64 {
+	return rcv.ORBIT_HIDE_RADII()
+}
+
+/// Camera distance from the centered body's center, in multiples of its
+/// largest radius, below which every body's orbit is hidden, unless
+/// SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+/// 0.8 and 1.2 times that distance; 0 never hides them. Read before
+/// ORBIT_HIDE_KM when both are set.
+func (rcv *SCNSceneSettings) MutateORBIT_HIDE_RADII(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(36, n)
+}
+
+func (rcv *SCNSceneSettings) MutateOrbitHideRadii(n float64) bool {
+	return rcv.MutateORBIT_HIDE_RADII(n)
+}
+
 func SCNSceneSettingsStart(builder *flatbuffers.Builder) {
-	builder.StartObject(16)
+	builder.StartObject(17)
 }
 func SCNSceneSettingsAddSHOW_BODIES(builder *flatbuffers.Builder, SHOW_BODIES scnToggle) {
 	builder.PrependInt8Slot(0, int8(SHOW_BODIES), 0)
@@ -545,6 +575,12 @@ func SCNSceneSettingsStartBODIESVector(builder *flatbuffers.Builder, numElems in
 }
 func SCNSceneSettingsStartBodiesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return SCNSceneSettingsStartBODIESVector(builder, numElems)
+}
+func SCNSceneSettingsAddORBIT_HIDE_RADII(builder *flatbuffers.Builder, ORBIT_HIDE_RADII float64) {
+	builder.PrependFloat64Slot(16, ORBIT_HIDE_RADII, float64(math.NaN()))
+}
+func SCNSceneSettingsAddOrbitHideRadii(builder *flatbuffers.Builder, ORBIT_HIDE_RADII float64) {
+	SCNSceneSettingsAddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII)
 }
 func SCNSceneSettingsEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

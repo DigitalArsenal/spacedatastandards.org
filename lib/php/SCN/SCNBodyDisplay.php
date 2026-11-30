@@ -303,22 +303,35 @@ class SCNBodyDisplay extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Camera distance from the centered body's center, in multiples of its
+    /// largest radius, below which the body's orbit is hidden; the orbit fades in
+    /// between 0.8 and 1.2 times that distance; 0 never hides it. Read before
+    /// ORBIT_HIDE_KM when both are set.
+    /**
+     * @return double
+     */
+    public function getORBIT_HIDE_RADII()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCNBodyDisplay(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(28);
+        $builder->StartObject(29);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCNBodyDisplay
      */
-    public static function createSCNBodyDisplay(FlatBufferBuilder $builder, $NAIF_ID, $SHOW, $SHOW_ORBIT, $SHOW_LABEL, $ORBIT_HIDE_KM, $INERTIAL_FRAME, $TERRAIN, $WATER, $LIGHTING, $GRID_SYSTEM, $GRID_LABELS, $GRID_OPACITY, $GRID_LABEL_OPACITY, $GRID_COLOR, $GRID_LABEL_COLOR, $GRID_COORDINATES, $SHOW_AXES, $AXES_FRAME, $AXES_LENGTH_RADII, $AXES_ARROWS, $AXES_THICKNESS, $PLANE_FRAME, $PLANE_XY, $PLANE_XZ, $PLANE_YZ, $PLANE_STYLE, $PLANE_OPACITY, $PLANE_SIZE_RADII)
+    public static function createSCNBodyDisplay(FlatBufferBuilder $builder, $NAIF_ID, $SHOW, $SHOW_ORBIT, $SHOW_LABEL, $ORBIT_HIDE_KM, $INERTIAL_FRAME, $TERRAIN, $WATER, $LIGHTING, $GRID_SYSTEM, $GRID_LABELS, $GRID_OPACITY, $GRID_LABEL_OPACITY, $GRID_COLOR, $GRID_LABEL_COLOR, $GRID_COORDINATES, $SHOW_AXES, $AXES_FRAME, $AXES_LENGTH_RADII, $AXES_ARROWS, $AXES_THICKNESS, $PLANE_FRAME, $PLANE_XY, $PLANE_XZ, $PLANE_YZ, $PLANE_STYLE, $PLANE_OPACITY, $PLANE_SIZE_RADII, $ORBIT_HIDE_RADII)
     {
-        $builder->startObject(28);
+        $builder->startObject(29);
         self::addNAIF_ID($builder, $NAIF_ID);
         self::addSHOW($builder, $SHOW);
         self::addSHOW_ORBIT($builder, $SHOW_ORBIT);
@@ -347,6 +360,7 @@ class SCNBodyDisplay extends Table
         self::addPLANE_STYLE($builder, $PLANE_STYLE);
         self::addPLANE_OPACITY($builder, $PLANE_OPACITY);
         self::addPLANE_SIZE_RADII($builder, $PLANE_SIZE_RADII);
+        self::addORBIT_HIDE_RADII($builder, $ORBIT_HIDE_RADII);
         $o = $builder->endObject();
         return $o;
     }
@@ -629,6 +643,16 @@ class SCNBodyDisplay extends Table
     public static function addPLANE_SIZE_RADII(FlatBufferBuilder $builder, $PLANE_SIZE_RADII)
     {
         $builder->addDoubleX(27, $PLANE_SIZE_RADII, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addORBIT_HIDE_RADII(FlatBufferBuilder $builder, $ORBIT_HIDE_RADII)
+    {
+        $builder->addDoubleX(28, $ORBIT_HIDE_RADII, NAN);
     }
 
     /**

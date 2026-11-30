@@ -1262,6 +1262,7 @@ public struct SCNBodyDisplay: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     static let PLANE_STYLE: VOffset = 54
     static let PLANE_OPACITY: VOffset = 56
     static let PLANE_SIZE_RADII: VOffset = 58
+    static let ORBIT_HIDE_RADII: VOffset = 60
   }
 
   ///  NAIF ID of the body (10 the Sun, 399 the Earth, 301 the Moon).
@@ -1329,7 +1330,12 @@ public struct SCNBodyDisplay: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   public var PLANE_OPACITY: Double { let o = _accessor.offset(VT.PLANE_OPACITY); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  The planes' size, in body radii; infinity draws them without a bound.
   public var PLANE_SIZE_RADII: Double { let o = _accessor.offset(VT.PLANE_SIZE_RADII); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startSCNBodyDisplay(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 28) }
+  ///  Camera distance from the centered body's center, in multiples of its
+  ///  largest radius, below which the body's orbit is hidden; the orbit fades in
+  ///  between 0.8 and 1.2 times that distance; 0 never hides it. Read before
+  ///  ORBIT_HIDE_KM when both are set.
+  public var ORBIT_HIDE_RADII: Double { let o = _accessor.offset(VT.ORBIT_HIDE_RADII); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSCNBodyDisplay(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 29) }
   public static func add(NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NAIF_ID, def: 0, at: VT.NAIF_ID) }
   public static func add(SHOW: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW.rawValue, def: 0, at: VT.SHOW) }
   public static func add(SHOW_ORBIT: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_ORBIT.rawValue, def: 0, at: VT.SHOW_ORBIT) }
@@ -1358,6 +1364,7 @@ public struct SCNBodyDisplay: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   public static func add(PLANE_STYLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLANE_STYLE, at: VT.PLANE_STYLE) }
   public static func add(PLANE_OPACITY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLANE_OPACITY, def: .nan, at: VT.PLANE_OPACITY) }
   public static func add(PLANE_SIZE_RADII: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLANE_SIZE_RADII, def: .nan, at: VT.PLANE_SIZE_RADII) }
+  public static func add(ORBIT_HIDE_RADII: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORBIT_HIDE_RADII, def: .nan, at: VT.ORBIT_HIDE_RADII) }
   public static func endSCNBodyDisplay(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCNBodyDisplay(
     _ fbb: inout FlatBufferBuilder,
@@ -1388,7 +1395,8 @@ public struct SCNBodyDisplay: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     PLANE_YZ: scnToggle = .unset,
     PLANE_STYLEOffset PLANE_STYLE: Offset = Offset(),
     PLANE_OPACITY: Double = .nan,
-    PLANE_SIZE_RADII: Double = .nan
+    PLANE_SIZE_RADII: Double = .nan,
+    ORBIT_HIDE_RADII: Double = .nan
   ) -> Offset {
     let __start = SCNBodyDisplay.startSCNBodyDisplay(&fbb)
     SCNBodyDisplay.add(NAIF_ID: NAIF_ID, &fbb)
@@ -1419,6 +1427,7 @@ public struct SCNBodyDisplay: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     SCNBodyDisplay.add(PLANE_STYLE: PLANE_STYLE, &fbb)
     SCNBodyDisplay.add(PLANE_OPACITY: PLANE_OPACITY, &fbb)
     SCNBodyDisplay.add(PLANE_SIZE_RADII: PLANE_SIZE_RADII, &fbb)
+    SCNBodyDisplay.add(ORBIT_HIDE_RADII: ORBIT_HIDE_RADII, &fbb)
     return SCNBodyDisplay.endSCNBodyDisplay(&fbb, start: __start)
   }
 
@@ -1452,6 +1461,7 @@ public struct SCNBodyDisplay: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     try _v.visit(field: VT.PLANE_STYLE, fieldName: "PLANE_STYLE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PLANE_OPACITY, fieldName: "PLANE_OPACITY", required: false, type: Double.self)
     try _v.visit(field: VT.PLANE_SIZE_RADII, fieldName: "PLANE_SIZE_RADII", required: false, type: Double.self)
+    try _v.visit(field: VT.ORBIT_HIDE_RADII, fieldName: "ORBIT_HIDE_RADII", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -1487,6 +1497,7 @@ public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInit
     static let REFERENCES_HIDDEN: VOffset = 30
     static let CUTAWAY_LONGITUDE_DEG: VOffset = 32
     static let BODIES: VOffset = 34
+    static let ORBIT_HIDE_RADII: VOffset = 36
   }
 
   ///  The planets, moons and Sun are drawn while not the centered body.
@@ -1526,7 +1537,13 @@ public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInit
   public var CUTAWAY_LONGITUDE_DEG: Double { let o = _accessor.offset(VT.CUTAWAY_LONGITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Each body whose display differs from these settings.
   public var BODIES: FlatbufferVector<SCNBodyDisplay> { return _accessor.vector(at: VT.BODIES, byteSize: 4) }
-  public static func startSCNSceneSettings(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
+  ///  Camera distance from the centered body's center, in multiples of its
+  ///  largest radius, below which every body's orbit is hidden, unless
+  ///  SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+  ///  0.8 and 1.2 times that distance; 0 never hides them. Read before
+  ///  ORBIT_HIDE_KM when both are set.
+  public var ORBIT_HIDE_RADII: Double { let o = _accessor.offset(VT.ORBIT_HIDE_RADII); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSCNSceneSettings(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
   public static func add(SHOW_BODIES: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_BODIES.rawValue, def: 0, at: VT.SHOW_BODIES) }
   public static func add(SHOW_ASTEROIDS: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_ASTEROIDS.rawValue, def: 0, at: VT.SHOW_ASTEROIDS) }
   public static func add(SHOW_MORE_ASTEROIDS: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_MORE_ASTEROIDS.rawValue, def: 0, at: VT.SHOW_MORE_ASTEROIDS) }
@@ -1543,6 +1560,7 @@ public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInit
   public static func addVectorOf(REFERENCES_HIDDEN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCES_HIDDEN, at: VT.REFERENCES_HIDDEN) }
   public static func add(CUTAWAY_LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CUTAWAY_LONGITUDE_DEG, def: .nan, at: VT.CUTAWAY_LONGITUDE_DEG) }
   public static func addVectorOf(BODIES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BODIES, at: VT.BODIES) }
+  public static func add(ORBIT_HIDE_RADII: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORBIT_HIDE_RADII, def: .nan, at: VT.ORBIT_HIDE_RADII) }
   public static func endSCNSceneSettings(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCNSceneSettings(
     _ fbb: inout FlatBufferBuilder,
@@ -1561,7 +1579,8 @@ public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInit
     REFERENCES_SHOWNVectorOffset REFERENCES_SHOWN: Offset = Offset(),
     REFERENCES_HIDDENVectorOffset REFERENCES_HIDDEN: Offset = Offset(),
     CUTAWAY_LONGITUDE_DEG: Double = .nan,
-    BODIESVectorOffset BODIES: Offset = Offset()
+    BODIESVectorOffset BODIES: Offset = Offset(),
+    ORBIT_HIDE_RADII: Double = .nan
   ) -> Offset {
     let __start = SCNSceneSettings.startSCNSceneSettings(&fbb)
     SCNSceneSettings.add(SHOW_BODIES: SHOW_BODIES, &fbb)
@@ -1580,6 +1599,7 @@ public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInit
     SCNSceneSettings.addVectorOf(REFERENCES_HIDDEN: REFERENCES_HIDDEN, &fbb)
     SCNSceneSettings.add(CUTAWAY_LONGITUDE_DEG: CUTAWAY_LONGITUDE_DEG, &fbb)
     SCNSceneSettings.addVectorOf(BODIES: BODIES, &fbb)
+    SCNSceneSettings.add(ORBIT_HIDE_RADII: ORBIT_HIDE_RADII, &fbb)
     return SCNSceneSettings.endSCNSceneSettings(&fbb, start: __start)
   }
 
@@ -1601,6 +1621,7 @@ public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInit
     try _v.visit(field: VT.REFERENCES_HIDDEN, fieldName: "REFERENCES_HIDDEN", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.CUTAWAY_LONGITUDE_DEG, fieldName: "CUTAWAY_LONGITUDE_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.BODIES, fieldName: "BODIES", required: false, type: ForwardOffset<Vector<ForwardOffset<SCNBodyDisplay>, SCNBodyDisplay>>.self)
+    try _v.visit(field: VT.ORBIT_HIDE_RADII, fieldName: "ORBIT_HIDE_RADII", required: false, type: Double.self)
     _v.finish()
   }
 }

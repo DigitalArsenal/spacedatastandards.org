@@ -198,6 +198,18 @@ class SCNSceneSettings : Table() {
         get() {
             val o = __offset(34); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Camera distance from the centered body's center, in multiples of its
+     * largest radius, below which every body's orbit is hidden, unless
+     * SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+     * 0.8 and 1.2 times that distance; 0 never hides them. Read before
+     * ORBIT_HIDE_KM when both are set.
+     */
+    val orbitHideRadii : Double
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCNSceneSettings(_bb: ByteBuffer): SCNSceneSettings = getRootAsSCNSceneSettings(_bb, SCNSceneSettings())
@@ -205,8 +217,9 @@ class SCNSceneSettings : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSCNSceneSettings(builder: FlatBufferBuilder, showBodies: Byte, showAsteroids: Byte, showMoreAsteroids: Byte, asteroidHMax: Double, asteroidFamiliesOffset: Int, showOrbits: Byte, showLabels: Byte, orbitHideKm: Double, gridTypeOffset: Int, gridResolution: Double, gridSelectable: Byte, milkyWay: Byte, referencesShownOffset: Int, referencesHiddenOffset: Int, cutawayLongitudeDeg: Double, bodiesOffset: Int) : Int {
-            builder.startTable(16)
+        fun createSCNSceneSettings(builder: FlatBufferBuilder, showBodies: Byte, showAsteroids: Byte, showMoreAsteroids: Byte, asteroidHMax: Double, asteroidFamiliesOffset: Int, showOrbits: Byte, showLabels: Byte, orbitHideKm: Double, gridTypeOffset: Int, gridResolution: Double, gridSelectable: Byte, milkyWay: Byte, referencesShownOffset: Int, referencesHiddenOffset: Int, cutawayLongitudeDeg: Double, bodiesOffset: Int, orbitHideRadii: Double) : Int {
+            builder.startTable(17)
+            addORBITHIDERADII(builder, orbitHideRadii)
             addCUTAWAYLONGITUDEDEG(builder, cutawayLongitudeDeg)
             addGRIDRESOLUTION(builder, gridResolution)
             addORBITHIDEKM(builder, orbitHideKm)
@@ -225,7 +238,7 @@ class SCNSceneSettings : Table() {
             addSHOWBODIES(builder, showBodies)
             return endSCNSceneSettings(builder)
         }
-        fun startSCNSceneSettings(builder: FlatBufferBuilder) = builder.startTable(16)
+        fun startSCNSceneSettings(builder: FlatBufferBuilder) = builder.startTable(17)
         fun addSHOWBODIES(builder: FlatBufferBuilder, showBodies: Byte) = builder.addByte(0, showBodies, 0)
         fun addSHOWASTEROIDS(builder: FlatBufferBuilder, showAsteroids: Byte) = builder.addByte(1, showAsteroids, 0)
         fun addSHOWMOREASTEROIDS(builder: FlatBufferBuilder, showMoreAsteroids: Byte) = builder.addByte(2, showMoreAsteroids, 0)
@@ -274,6 +287,7 @@ class SCNSceneSettings : Table() {
             return builder.endVector()
         }
         fun startBodiesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addORBITHIDERADII(builder: FlatBufferBuilder, orbitHideRadii: Double) = builder.addDouble(16, orbitHideRadii, Double.NaN)
         fun endSCNSceneSettings(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

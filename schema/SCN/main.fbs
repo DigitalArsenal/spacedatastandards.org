@@ -1,5 +1,5 @@
-// Hash: 22515845d5d43104bfb38db8f8c82dc4cbb2657f6d2c44ff388308f85e7e355e
-// Version: 1.136.9
+// Hash: 323687db22513d5b57a47c3be40eec8d35e91bc510fb14dbab2ee456ea878bc4
+// Version: 1.136.10
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -371,6 +371,11 @@ table SCNBodyDisplay {
   PLANE_OPACITY:double = nan;
   /// The planes' size, in body radii; infinity draws them without a bound.
   PLANE_SIZE_RADII:double = nan;
+  /// Camera distance from the centered body's center, in multiples of its
+  /// largest radius, below which the body's orbit is hidden; the orbit fades in
+  /// between 0.8 and 1.2 times that distance; 0 never hides it. Read before
+  /// ORBIT_HIDE_KM when both are set.
+  ORBIT_HIDE_RADII:double = nan;
 }
 
 /// A scenario's display of the solar system and the globe: what the scenario
@@ -413,6 +418,12 @@ table SCNSceneSettings {
   CUTAWAY_LONGITUDE_DEG:double = nan;
   /// Each body whose display differs from these settings.
   BODIES:[SCNBodyDisplay];
+  /// Camera distance from the centered body's center, in multiples of its
+  /// largest radius, below which every body's orbit is hidden, unless
+  /// SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+  /// 0.8 and 1.2 times that distance; 0 never hides them. Read before
+  /// ORBIT_HIDE_KM when both are set.
+  ORBIT_HIDE_RADII:double = nan;
 }
 
 /// Scenario - canonical scene composition and simulation state for external

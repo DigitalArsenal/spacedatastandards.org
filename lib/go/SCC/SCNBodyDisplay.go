@@ -608,8 +608,36 @@ func (rcv *SCNBodyDisplay) MutatePlaneSizeRadii(n float64) bool {
 	return rcv.MutatePLANE_SIZE_RADII(n)
 }
 
+/// Camera distance from the centered body's center, in multiples of its
+/// largest radius, below which the body's orbit is hidden; the orbit fades in
+/// between 0.8 and 1.2 times that distance; 0 never hides it. Read before
+/// ORBIT_HIDE_KM when both are set.
+func (rcv *SCNBodyDisplay) ORBIT_HIDE_RADII() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SCNBodyDisplay) OrbitHideRadii() float64 {
+	return rcv.ORBIT_HIDE_RADII()
+}
+
+/// Camera distance from the centered body's center, in multiples of its
+/// largest radius, below which the body's orbit is hidden; the orbit fades in
+/// between 0.8 and 1.2 times that distance; 0 never hides it. Read before
+/// ORBIT_HIDE_KM when both are set.
+func (rcv *SCNBodyDisplay) MutateORBIT_HIDE_RADII(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(60, n)
+}
+
+func (rcv *SCNBodyDisplay) MutateOrbitHideRadii(n float64) bool {
+	return rcv.MutateORBIT_HIDE_RADII(n)
+}
+
 func SCNBodyDisplayStart(builder *flatbuffers.Builder) {
-	builder.StartObject(28)
+	builder.StartObject(29)
 }
 func SCNBodyDisplayAddNAIF_ID(builder *flatbuffers.Builder, NAIF_ID int32) {
 	builder.PrependInt32Slot(0, NAIF_ID, 0)
@@ -778,6 +806,12 @@ func SCNBodyDisplayAddPLANE_SIZE_RADII(builder *flatbuffers.Builder, PLANE_SIZE_
 }
 func SCNBodyDisplayAddPlaneSizeRadii(builder *flatbuffers.Builder, PLANE_SIZE_RADII float64) {
 	SCNBodyDisplayAddPLANE_SIZE_RADII(builder, PLANE_SIZE_RADII)
+}
+func SCNBodyDisplayAddORBIT_HIDE_RADII(builder *flatbuffers.Builder, ORBIT_HIDE_RADII float64) {
+	builder.PrependFloat64Slot(28, ORBIT_HIDE_RADII, float64(math.NaN()))
+}
+func SCNBodyDisplayAddOrbitHideRadii(builder *flatbuffers.Builder, ORBIT_HIDE_RADII float64) {
+	SCNBodyDisplayAddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII)
 }
 func SCNBodyDisplayEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -244,22 +244,36 @@ class SCNSceneSettings extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Camera distance from the centered body's center, in multiples of its
+    /// largest radius, below which every body's orbit is hidden, unless
+    /// SCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between
+    /// 0.8 and 1.2 times that distance; 0 never hides them. Read before
+    /// ORBIT_HIDE_KM when both are set.
+    /**
+     * @return double
+     */
+    public function getORBIT_HIDE_RADII()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCNSceneSettings(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(16);
+        $builder->StartObject(17);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCNSceneSettings
      */
-    public static function createSCNSceneSettings(FlatBufferBuilder $builder, $SHOW_BODIES, $SHOW_ASTEROIDS, $SHOW_MORE_ASTEROIDS, $ASTEROID_H_MAX, $ASTEROID_FAMILIES, $SHOW_ORBITS, $SHOW_LABELS, $ORBIT_HIDE_KM, $GRID_TYPE, $GRID_RESOLUTION, $GRID_SELECTABLE, $MILKY_WAY, $REFERENCES_SHOWN, $REFERENCES_HIDDEN, $CUTAWAY_LONGITUDE_DEG, $BODIES)
+    public static function createSCNSceneSettings(FlatBufferBuilder $builder, $SHOW_BODIES, $SHOW_ASTEROIDS, $SHOW_MORE_ASTEROIDS, $ASTEROID_H_MAX, $ASTEROID_FAMILIES, $SHOW_ORBITS, $SHOW_LABELS, $ORBIT_HIDE_KM, $GRID_TYPE, $GRID_RESOLUTION, $GRID_SELECTABLE, $MILKY_WAY, $REFERENCES_SHOWN, $REFERENCES_HIDDEN, $CUTAWAY_LONGITUDE_DEG, $BODIES, $ORBIT_HIDE_RADII)
     {
-        $builder->startObject(16);
+        $builder->startObject(17);
         self::addSHOW_BODIES($builder, $SHOW_BODIES);
         self::addSHOW_ASTEROIDS($builder, $SHOW_ASTEROIDS);
         self::addSHOW_MORE_ASTEROIDS($builder, $SHOW_MORE_ASTEROIDS);
@@ -276,6 +290,7 @@ class SCNSceneSettings extends Table
         self::addREFERENCES_HIDDEN($builder, $REFERENCES_HIDDEN);
         self::addCUTAWAY_LONGITUDE_DEG($builder, $CUTAWAY_LONGITUDE_DEG);
         self::addBODIES($builder, $BODIES);
+        self::addORBIT_HIDE_RADII($builder, $ORBIT_HIDE_RADII);
         $o = $builder->endObject();
         return $o;
     }
@@ -534,6 +549,16 @@ class SCNSceneSettings extends Table
     public static function startBODIESVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addORBIT_HIDE_RADII(FlatBufferBuilder $builder, $ORBIT_HIDE_RADII)
+    {
+        $builder->addDoubleX(16, $ORBIT_HIDE_RADII, NAN);
     }
 
     /**
