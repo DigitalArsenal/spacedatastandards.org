@@ -94,6 +94,9 @@ public struct mplDeorbitSolution : IFlatbufferObject
   public ArraySegment<byte>? GetWINDSBytes() { return __p.__vector_as_arraysegment(50); }
 #endif
   public byte[] GetWINDSArray() { return __p.__vector_as_array<byte>(50); }
+  /// A footprint's flights and ellipses; the fields above are then the
+  /// nominal flight's (no errors).
+  public mplFootprint? FOOTPRINT { get { int o = __p.__offset(52); return o != 0 ? (mplFootprint?)(new mplFootprint()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<mplDeorbitSolution> CreatemplDeorbitSolution(FlatBufferBuilder builder,
       double HANDOVER_OFFSET_S = 0.0,
@@ -119,8 +122,9 @@ public struct mplDeorbitSolution : IFlatbufferObject
       double PREDICTED_DRIFT_EAST_KM = 0.0,
       double PREDICTED_DRIFT_NORTH_KM = 0.0,
       double LANDING_VERTICAL_SPEED_M_S = 0.0,
-      StringOffset WINDSOffset = default(StringOffset)) {
-    builder.StartTable(24);
+      StringOffset WINDSOffset = default(StringOffset),
+      Offset<mplFootprint> FOOTPRINTOffset = default(Offset<mplFootprint>)) {
+    builder.StartTable(25);
     mplDeorbitSolution.AddLANDING_VERTICAL_SPEED_M_S(builder, LANDING_VERTICAL_SPEED_M_S);
     mplDeorbitSolution.AddPREDICTED_DRIFT_NORTH_KM(builder, PREDICTED_DRIFT_NORTH_KM);
     mplDeorbitSolution.AddPREDICTED_DRIFT_EAST_KM(builder, PREDICTED_DRIFT_EAST_KM);
@@ -140,6 +144,7 @@ public struct mplDeorbitSolution : IFlatbufferObject
     mplDeorbitSolution.AddHANDOVER_SPEED_KM_S(builder, HANDOVER_SPEED_KM_S);
     mplDeorbitSolution.AddHANDOVER_FLIGHT_PATH_ANGLE_DEG(builder, HANDOVER_FLIGHT_PATH_ANGLE_DEG);
     mplDeorbitSolution.AddHANDOVER_OFFSET_S(builder, HANDOVER_OFFSET_S);
+    mplDeorbitSolution.AddFOOTPRINT(builder, FOOTPRINTOffset);
     mplDeorbitSolution.AddWINDS(builder, WINDSOffset);
     mplDeorbitSolution.AddATMOSPHERE(builder, ATMOSPHEREOffset);
     mplDeorbitSolution.AddBANK_REVERSALS(builder, BANK_REVERSALS);
@@ -148,7 +153,7 @@ public struct mplDeorbitSolution : IFlatbufferObject
     return mplDeorbitSolution.EndmplDeorbitSolution(builder);
   }
 
-  public static void StartmplDeorbitSolution(FlatBufferBuilder builder) { builder.StartTable(24); }
+  public static void StartmplDeorbitSolution(FlatBufferBuilder builder) { builder.StartTable(25); }
   public static void AddHANDOVER_OFFSET_S(FlatBufferBuilder builder, double HANDOVER_OFFSET_S) { builder.AddDouble(0, HANDOVER_OFFSET_S, 0.0); }
   public static void AddHANDOVER_STATE(FlatBufferBuilder builder, VectorOffset HANDOVER_STATEOffset) { builder.AddOffset(1, HANDOVER_STATEOffset.Value, 0); }
   public static VectorOffset CreateHANDOVER_STATEVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
@@ -178,6 +183,7 @@ public struct mplDeorbitSolution : IFlatbufferObject
   public static void AddPREDICTED_DRIFT_NORTH_KM(FlatBufferBuilder builder, double PREDICTED_DRIFT_NORTH_KM) { builder.AddDouble(21, PREDICTED_DRIFT_NORTH_KM, 0.0); }
   public static void AddLANDING_VERTICAL_SPEED_M_S(FlatBufferBuilder builder, double LANDING_VERTICAL_SPEED_M_S) { builder.AddDouble(22, LANDING_VERTICAL_SPEED_M_S, 0.0); }
   public static void AddWINDS(FlatBufferBuilder builder, StringOffset WINDSOffset) { builder.AddOffset(23, WINDSOffset.Value, 0); }
+  public static void AddFOOTPRINT(FlatBufferBuilder builder, Offset<mplFootprint> FOOTPRINTOffset) { builder.AddOffset(24, FOOTPRINTOffset.Value, 0); }
   public static Offset<mplDeorbitSolution> EndmplDeorbitSolution(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<mplDeorbitSolution>(o);
@@ -213,6 +219,7 @@ public struct mplDeorbitSolution : IFlatbufferObject
     _o.PREDICTED_DRIFT_NORTH_KM = this.PREDICTED_DRIFT_NORTH_KM;
     _o.LANDING_VERTICAL_SPEED_M_S = this.LANDING_VERTICAL_SPEED_M_S;
     _o.WINDS = this.WINDS;
+    _o.FOOTPRINT = this.FOOTPRINT.HasValue ? this.FOOTPRINT.Value.UnPack() : null;
   }
   public static Offset<mplDeorbitSolution> Pack(FlatBufferBuilder builder, mplDeorbitSolutionT _o) {
     if (_o == null) return default(Offset<mplDeorbitSolution>);
@@ -224,6 +231,7 @@ public struct mplDeorbitSolution : IFlatbufferObject
     var _GUIDANCE = _o.GUIDANCE == null ? default(StringOffset) : builder.CreateString(_o.GUIDANCE);
     var _ATMOSPHERE = _o.ATMOSPHERE == null ? default(StringOffset) : builder.CreateString(_o.ATMOSPHERE);
     var _WINDS = _o.WINDS == null ? default(StringOffset) : builder.CreateString(_o.WINDS);
+    var _FOOTPRINT = _o.FOOTPRINT == null ? default(Offset<mplFootprint>) : mplFootprint.Pack(builder, _o.FOOTPRINT);
     return CreatemplDeorbitSolution(
       builder,
       _o.HANDOVER_OFFSET_S,
@@ -249,7 +257,8 @@ public struct mplDeorbitSolution : IFlatbufferObject
       _o.PREDICTED_DRIFT_EAST_KM,
       _o.PREDICTED_DRIFT_NORTH_KM,
       _o.LANDING_VERTICAL_SPEED_M_S,
-      _WINDS);
+      _WINDS,
+      _FOOTPRINT);
   }
 }
 
@@ -279,6 +288,7 @@ public class mplDeorbitSolutionT
   public double PREDICTED_DRIFT_NORTH_KM { get; set; }
   public double LANDING_VERTICAL_SPEED_M_S { get; set; }
   public string WINDS { get; set; }
+  public mplFootprintT FOOTPRINT { get; set; }
 
   public mplDeorbitSolutionT() {
     this.HANDOVER_OFFSET_S = 0.0;
@@ -305,6 +315,7 @@ public class mplDeorbitSolutionT
     this.PREDICTED_DRIFT_NORTH_KM = 0.0;
     this.LANDING_VERTICAL_SPEED_M_S = 0.0;
     this.WINDS = null;
+    this.FOOTPRINT = null;
   }
 }
 
@@ -338,6 +349,7 @@ static public class mplDeorbitSolutionVerify
       && verifier.VerifyField(tablePos, 46 /*PREDICTED_DRIFT_NORTH_KM*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 48 /*LANDING_VERTICAL_SPEED_M_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 50 /*WINDS*/, false)
+      && verifier.VerifyTable(tablePos, 52 /*FOOTPRINT*/, mplFootprintVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

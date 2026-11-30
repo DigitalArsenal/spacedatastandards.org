@@ -351,6 +351,19 @@ class mplDeorbitRequest : Table() {
             val o = __offset(58)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * A footprint: the flight flown again with errors drawn from these
+     * distributions (see mplDispersion). Read by a footprint only.
+     */
+    val dispersion : mplDispersion? get() = dispersion(mplDispersion())
+    fun dispersion(obj: mplDispersion) : mplDispersion? {
+        val o = __offset(60)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsmplDeorbitRequest(_bb: ByteBuffer): mplDeorbitRequest = getRootAsmplDeorbitRequest(_bb, mplDeorbitRequest())
@@ -358,8 +371,8 @@ class mplDeorbitRequest : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createmplDeorbitRequest(builder: FlatBufferBuilder, initialOffset: Int, coastOffset: Int, targetLatitudeDeg: Double, targetLongitudeDeg: Double, massKg: Double, referenceAreaM2: Double, dragCoefficient: Double, liftToDrag: Double, noseRadiusM: Double, reflectivityCoefficient: Double, vehicleSourceOffset: Int, handoverAltitudeKm: Double, endAltitudeKm: Double, deorbitInTrackKmS: Double, maxDeltaVKmS: Double, earliestBurnS: Double, latestBurnS: Double, spaceWeatherOffset: Int, planningBankDeg: Double, hasPlanningBank: Boolean, flownDensityScale: Double, flownLiftToDragScale: Double, parachutesOffset: Int, parachuteSourceOffset: Int, endAltitudeSourceOffset: Int, windsOffset: Int, flownWindsOffset: Int, upperWindsHwm14: Boolean) : Int {
-            builder.startTable(28)
+        fun createmplDeorbitRequest(builder: FlatBufferBuilder, initialOffset: Int, coastOffset: Int, targetLatitudeDeg: Double, targetLongitudeDeg: Double, massKg: Double, referenceAreaM2: Double, dragCoefficient: Double, liftToDrag: Double, noseRadiusM: Double, reflectivityCoefficient: Double, vehicleSourceOffset: Int, handoverAltitudeKm: Double, endAltitudeKm: Double, deorbitInTrackKmS: Double, maxDeltaVKmS: Double, earliestBurnS: Double, latestBurnS: Double, spaceWeatherOffset: Int, planningBankDeg: Double, hasPlanningBank: Boolean, flownDensityScale: Double, flownLiftToDragScale: Double, parachutesOffset: Int, parachuteSourceOffset: Int, endAltitudeSourceOffset: Int, windsOffset: Int, flownWindsOffset: Int, upperWindsHwm14: Boolean, dispersionOffset: Int) : Int {
+            builder.startTable(29)
             addFLOWNLIFTTODRAGSCALE(builder, flownLiftToDragScale)
             addFLOWNDENSITYSCALE(builder, flownDensityScale)
             addPLANNINGBANKDEG(builder, planningBankDeg)
@@ -377,6 +390,7 @@ class mplDeorbitRequest : Table() {
             addMASSKG(builder, massKg)
             addTARGETLONGITUDEDEG(builder, targetLongitudeDeg)
             addTARGETLATITUDEDEG(builder, targetLatitudeDeg)
+            addDISPERSION(builder, dispersionOffset)
             addFLOWNWINDS(builder, flownWindsOffset)
             addWINDS(builder, windsOffset)
             addENDALTITUDESOURCE(builder, endAltitudeSourceOffset)
@@ -390,7 +404,7 @@ class mplDeorbitRequest : Table() {
             addHASPLANNINGBANK(builder, hasPlanningBank)
             return endmplDeorbitRequest(builder)
         }
-        fun startmplDeorbitRequest(builder: FlatBufferBuilder) = builder.startTable(28)
+        fun startmplDeorbitRequest(builder: FlatBufferBuilder) = builder.startTable(29)
         fun addINITIAL(builder: FlatBufferBuilder, initial: Int) = builder.addOffset(0, initial, 0)
         fun addCOAST(builder: FlatBufferBuilder, coast: Int) = builder.addOffset(1, coast, 0)
         fun addTARGETLATITUDEDEG(builder: FlatBufferBuilder, targetLatitudeDeg: Double) = builder.addDouble(2, targetLatitudeDeg, 0.0)
@@ -451,6 +465,7 @@ class mplDeorbitRequest : Table() {
         }
         fun startFlownWindsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addUPPERWINDSHWM14(builder: FlatBufferBuilder, upperWindsHwm14: Boolean) = builder.addBoolean(27, upperWindsHwm14, false)
+        fun addDISPERSION(builder: FlatBufferBuilder, dispersion: Int) = builder.addOffset(28, dispersion, 0)
         fun endmplDeorbitRequest(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

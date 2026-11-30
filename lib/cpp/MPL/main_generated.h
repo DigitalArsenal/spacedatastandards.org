@@ -76,6 +76,9 @@ struct mplReefStageBuilder;
 struct mplParachute;
 struct mplParachuteBuilder;
 
+struct mplDispersion;
+struct mplDispersionBuilder;
+
 struct mplDeorbitRequest;
 struct mplDeorbitRequestBuilder;
 
@@ -99,6 +102,15 @@ struct mplReturnSolutionBuilder;
 
 struct mplGroundPassSolution;
 struct mplGroundPassSolutionBuilder;
+
+struct mplFootprintEllipse;
+struct mplFootprintEllipseBuilder;
+
+struct mplFootprintSample;
+struct mplFootprintSampleBuilder;
+
+struct mplFootprint;
+struct mplFootprintBuilder;
 
 struct mplDeorbitSolution;
 struct mplDeorbitSolutionBuilder;
@@ -4078,6 +4090,395 @@ inline ::flatbuffers::Offset<mplParachute> CreatemplParachuteDirect(
       RELEASED_AT_NEXT);
 }
 
+/// A deorbit flight's dispersion: the errors a footprint draws for each of
+/// its flights. The footprint flies the request's flight (COAST and the last
+/// of BURNS, the burn flown) again SAMPLES times, each from the burn to the
+/// ground with its own errors; the steering is told the stated vehicle,
+/// atmosphere and WINDS, as in a single flight. Every sigma is a 1-sigma
+/// stated with its source (a sigma above 0 needs it); 0 turns that error off.
+/// A multiplicative error is log-normal with median 1: the natural log of
+/// the flown-to-stated ratio is normal with the stated sigma (about a
+/// fraction for small sigmas). Flight k draws from its own random streams,
+/// one per error source, seeded from SEED and k: the first N flights of a
+/// larger run are a run of N, and turning one source off leaves the other
+/// sources' draws unchanged.
+struct mplDispersion FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef mplDispersionBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SAMPLES = 4,
+    VT_SEED = 6,
+    VT_CONFIDENCE_PERCENT = 8,
+    VT_BURN_MAGNITUDE_FIXED_SIGMA_M_S = 10,
+    VT_BURN_MAGNITUDE_PROPORTIONAL_SIGMA = 12,
+    VT_BURN_POINTING_FIXED_SIGMA_M_S = 14,
+    VT_BURN_POINTING_PROPORTIONAL_SIGMA_RAD = 16,
+    VT_BURN_ERROR_SOURCE = 18,
+    VT_STATE_COVARIANCE_RIC = 20,
+    VT_STATE_COVARIANCE_SOURCE = 22,
+    VT_DENSITY_SCALE_SIGMA = 24,
+    VT_DENSITY_PROFILE_SIGMA = 26,
+    VT_DENSITY_PROFILE_CORRELATION_KM = 28,
+    VT_DENSITY_ERROR_SOURCE = 30,
+    VT_F107_SIGMA = 32,
+    VT_AP_SIGMA = 34,
+    VT_SPACE_WEATHER_ERROR_SOURCE = 36,
+    VT_BALLISTIC_COEFFICIENT_SIGMA = 38,
+    VT_LIFT_TO_DRAG_SIGMA = 40,
+    VT_BANK_SIGMA_DEG = 42,
+    VT_VEHICLE_ERROR_SOURCE = 44,
+    VT_WIND_SIGMA_M_S = 46,
+    VT_WIND_CORRELATION_KM = 48,
+    VT_WIND_ERROR_SOURCE = 50
+  };
+  /// Flights flown besides the nominal one (no errors). A 99.7 % ellipse
+  /// rests on the few flights outside it: about 3 of 1,000.
+  uint32_t SAMPLES() const {
+    return GetField<uint32_t>(VT_SAMPLES, 1000);
+  }
+  /// The random streams' seed: the same request and seed fly the same
+  /// flights on every runtime.
+  uint64_t SEED() const {
+    return GetField<uint64_t>(VT_SEED, 0);
+  }
+  /// The ellipses' confidence levels, percent (above 0, below 100); empty:
+  /// 50, 95 and 99.7.
+  const ::flatbuffers::Vector<double> *CONFIDENCE_PERCENT() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_CONFIDENCE_PERCENT);
+  }
+  /// The last burn's execution error, Gates' four-term model (C. R. Gates,
+  /// "A Simplified Model of Midcourse Maneuver Execution Errors", JPL
+  /// Technical Report 32-504, 1963): along the burn, a fixed part (m/s) and
+  /// a part proportional to its delta-v (a fraction); across it, on each of
+  /// two perpendicular axes, a fixed part (m/s) and a part proportional to
+  /// the delta-v (rad). Applied as an impulse at the burn's middle
+  /// (OFFSET_S + DURATION_S / 2).
+  double BURN_MAGNITUDE_FIXED_SIGMA_M_S() const {
+    return GetField<double>(VT_BURN_MAGNITUDE_FIXED_SIGMA_M_S, 0.0);
+  }
+  double BURN_MAGNITUDE_PROPORTIONAL_SIGMA() const {
+    return GetField<double>(VT_BURN_MAGNITUDE_PROPORTIONAL_SIGMA, 0.0);
+  }
+  double BURN_POINTING_FIXED_SIGMA_M_S() const {
+    return GetField<double>(VT_BURN_POINTING_FIXED_SIGMA_M_S, 0.0);
+  }
+  double BURN_POINTING_PROPORTIONAL_SIGMA_RAD() const {
+    return GetField<double>(VT_BURN_POINTING_PROPORTIONAL_SIGMA_RAD, 0.0);
+  }
+  const ::flatbuffers::String *BURN_ERROR_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BURN_ERROR_SOURCE);
+  }
+  /// The object's state uncertainty at the burn's middle: the 6x6
+  /// covariance in its RIC axes (radial, in-track, cross-track; inertial
+  /// velocity), the lower triangle by rows in a CDM's order (CR_R, CT_R,
+  /// CT_T, CN_R, CN_T, CN_N, CRDOT_R, ..., CNDOT_NDOT), 21 values, m^2,
+  /// m^2/s and m^2/s^2. Empty: no state error.
+  const ::flatbuffers::Vector<double> *STATE_COVARIANCE_RIC() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_STATE_COVARIANCE_RIC);
+  }
+  const ::flatbuffers::String *STATE_COVARIANCE_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STATE_COVARIANCE_SOURCE);
+  }
+  /// The density flown against the stated atmosphere, from the burn to the
+  /// ground: a scale for the whole flight, and an error that varies with
+  /// altitude (a first-order Gauss-Markov process in altitude with the
+  /// stated correlation length, km), the sigma of each one's log.
+  double DENSITY_SCALE_SIGMA() const {
+    return GetField<double>(VT_DENSITY_SCALE_SIGMA, 0.0);
+  }
+  double DENSITY_PROFILE_SIGMA() const {
+    return GetField<double>(VT_DENSITY_PROFILE_SIGMA, 0.0);
+  }
+  double DENSITY_PROFILE_CORRELATION_KM() const {
+    return GetField<double>(VT_DENSITY_PROFILE_CORRELATION_KM, 0.0);
+  }
+  const ::flatbuffers::String *DENSITY_ERROR_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DENSITY_ERROR_SOURCE);
+  }
+  /// The space-weather forecast's error, one log-normal factor per flight
+  /// (the sigma of its log) on every day of SPACE_WEATHER: on the F10.7 flux
+  /// (F107_OBS) and on the daily Ap (AP_AVG), as NRLMSISE-00 reads them in
+  /// the coast and above 86 km.
+  double F107_SIGMA() const {
+    return GetField<double>(VT_F107_SIGMA, 0.0);
+  }
+  double AP_SIGMA() const {
+    return GetField<double>(VT_AP_SIGMA, 0.0);
+  }
+  const ::flatbuffers::String *SPACE_WEATHER_ERROR_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SPACE_WEATHER_ERROR_SOURCE);
+  }
+  /// The vehicle flown against the stated one, the sigma of each log: its
+  /// ballistic coefficient (drag coefficient times area over mass) in the
+  /// coast and the entry (the lift follows at the same L/D), and its L/D.
+  double BALLISTIC_COEFFICIENT_SIGMA() const {
+    return GetField<double>(VT_BALLISTIC_COEFFICIENT_SIGMA, 0.0);
+  }
+  double LIFT_TO_DRAG_SIGMA() const {
+    return GetField<double>(VT_LIFT_TO_DRAG_SIGMA, 0.0);
+  }
+  /// The bank flown against the bank commanded: a bias of its magnitude for
+  /// the whole flight, deg (positive: steeper, less of the lift up).
+  double BANK_SIGMA_DEG() const {
+    return GetField<double>(VT_BANK_SIGMA_DEG, 0.0);
+  }
+  const ::flatbuffers::String *VEHICLE_ERROR_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VEHICLE_ERROR_SOURCE);
+  }
+  /// The winds flown against FLOWN_WINDS (WINDS when empty; still air when
+  /// both are): an eastward and a northward error added at every height from
+  /// the ground to the hand-over, each a first-order Gauss-Markov process in
+  /// altitude (m/s, correlation length km).
+  double WIND_SIGMA_M_S() const {
+    return GetField<double>(VT_WIND_SIGMA_M_S, 0.0);
+  }
+  double WIND_CORRELATION_KM() const {
+    return GetField<double>(VT_WIND_CORRELATION_KM, 0.0);
+  }
+  const ::flatbuffers::String *WIND_ERROR_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WIND_ERROR_SOURCE);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint32_t>(verifier, VT_SAMPLES, 4) &&
+           VerifyField<uint64_t>(verifier, VT_SEED, 8) &&
+           VerifyOffset(verifier, VT_CONFIDENCE_PERCENT) &&
+           verifier.VerifyVector(CONFIDENCE_PERCENT()) &&
+           VerifyField<double>(verifier, VT_BURN_MAGNITUDE_FIXED_SIGMA_M_S, 8) &&
+           VerifyField<double>(verifier, VT_BURN_MAGNITUDE_PROPORTIONAL_SIGMA, 8) &&
+           VerifyField<double>(verifier, VT_BURN_POINTING_FIXED_SIGMA_M_S, 8) &&
+           VerifyField<double>(verifier, VT_BURN_POINTING_PROPORTIONAL_SIGMA_RAD, 8) &&
+           VerifyOffset(verifier, VT_BURN_ERROR_SOURCE) &&
+           verifier.VerifyString(BURN_ERROR_SOURCE()) &&
+           VerifyOffset(verifier, VT_STATE_COVARIANCE_RIC) &&
+           verifier.VerifyVector(STATE_COVARIANCE_RIC()) &&
+           VerifyOffset(verifier, VT_STATE_COVARIANCE_SOURCE) &&
+           verifier.VerifyString(STATE_COVARIANCE_SOURCE()) &&
+           VerifyField<double>(verifier, VT_DENSITY_SCALE_SIGMA, 8) &&
+           VerifyField<double>(verifier, VT_DENSITY_PROFILE_SIGMA, 8) &&
+           VerifyField<double>(verifier, VT_DENSITY_PROFILE_CORRELATION_KM, 8) &&
+           VerifyOffset(verifier, VT_DENSITY_ERROR_SOURCE) &&
+           verifier.VerifyString(DENSITY_ERROR_SOURCE()) &&
+           VerifyField<double>(verifier, VT_F107_SIGMA, 8) &&
+           VerifyField<double>(verifier, VT_AP_SIGMA, 8) &&
+           VerifyOffset(verifier, VT_SPACE_WEATHER_ERROR_SOURCE) &&
+           verifier.VerifyString(SPACE_WEATHER_ERROR_SOURCE()) &&
+           VerifyField<double>(verifier, VT_BALLISTIC_COEFFICIENT_SIGMA, 8) &&
+           VerifyField<double>(verifier, VT_LIFT_TO_DRAG_SIGMA, 8) &&
+           VerifyField<double>(verifier, VT_BANK_SIGMA_DEG, 8) &&
+           VerifyOffset(verifier, VT_VEHICLE_ERROR_SOURCE) &&
+           verifier.VerifyString(VEHICLE_ERROR_SOURCE()) &&
+           VerifyField<double>(verifier, VT_WIND_SIGMA_M_S, 8) &&
+           VerifyField<double>(verifier, VT_WIND_CORRELATION_KM, 8) &&
+           VerifyOffset(verifier, VT_WIND_ERROR_SOURCE) &&
+           verifier.VerifyString(WIND_ERROR_SOURCE()) &&
+           verifier.EndTable();
+  }
+};
+
+struct mplDispersionBuilder {
+  typedef mplDispersion Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SAMPLES(uint32_t SAMPLES) {
+    fbb_.AddElement<uint32_t>(mplDispersion::VT_SAMPLES, SAMPLES, 1000);
+  }
+  void add_SEED(uint64_t SEED) {
+    fbb_.AddElement<uint64_t>(mplDispersion::VT_SEED, SEED, 0);
+  }
+  void add_CONFIDENCE_PERCENT(::flatbuffers::Offset<::flatbuffers::Vector<double>> CONFIDENCE_PERCENT) {
+    fbb_.AddOffset(mplDispersion::VT_CONFIDENCE_PERCENT, CONFIDENCE_PERCENT);
+  }
+  void add_BURN_MAGNITUDE_FIXED_SIGMA_M_S(double BURN_MAGNITUDE_FIXED_SIGMA_M_S) {
+    fbb_.AddElement<double>(mplDispersion::VT_BURN_MAGNITUDE_FIXED_SIGMA_M_S, BURN_MAGNITUDE_FIXED_SIGMA_M_S, 0.0);
+  }
+  void add_BURN_MAGNITUDE_PROPORTIONAL_SIGMA(double BURN_MAGNITUDE_PROPORTIONAL_SIGMA) {
+    fbb_.AddElement<double>(mplDispersion::VT_BURN_MAGNITUDE_PROPORTIONAL_SIGMA, BURN_MAGNITUDE_PROPORTIONAL_SIGMA, 0.0);
+  }
+  void add_BURN_POINTING_FIXED_SIGMA_M_S(double BURN_POINTING_FIXED_SIGMA_M_S) {
+    fbb_.AddElement<double>(mplDispersion::VT_BURN_POINTING_FIXED_SIGMA_M_S, BURN_POINTING_FIXED_SIGMA_M_S, 0.0);
+  }
+  void add_BURN_POINTING_PROPORTIONAL_SIGMA_RAD(double BURN_POINTING_PROPORTIONAL_SIGMA_RAD) {
+    fbb_.AddElement<double>(mplDispersion::VT_BURN_POINTING_PROPORTIONAL_SIGMA_RAD, BURN_POINTING_PROPORTIONAL_SIGMA_RAD, 0.0);
+  }
+  void add_BURN_ERROR_SOURCE(::flatbuffers::Offset<::flatbuffers::String> BURN_ERROR_SOURCE) {
+    fbb_.AddOffset(mplDispersion::VT_BURN_ERROR_SOURCE, BURN_ERROR_SOURCE);
+  }
+  void add_STATE_COVARIANCE_RIC(::flatbuffers::Offset<::flatbuffers::Vector<double>> STATE_COVARIANCE_RIC) {
+    fbb_.AddOffset(mplDispersion::VT_STATE_COVARIANCE_RIC, STATE_COVARIANCE_RIC);
+  }
+  void add_STATE_COVARIANCE_SOURCE(::flatbuffers::Offset<::flatbuffers::String> STATE_COVARIANCE_SOURCE) {
+    fbb_.AddOffset(mplDispersion::VT_STATE_COVARIANCE_SOURCE, STATE_COVARIANCE_SOURCE);
+  }
+  void add_DENSITY_SCALE_SIGMA(double DENSITY_SCALE_SIGMA) {
+    fbb_.AddElement<double>(mplDispersion::VT_DENSITY_SCALE_SIGMA, DENSITY_SCALE_SIGMA, 0.0);
+  }
+  void add_DENSITY_PROFILE_SIGMA(double DENSITY_PROFILE_SIGMA) {
+    fbb_.AddElement<double>(mplDispersion::VT_DENSITY_PROFILE_SIGMA, DENSITY_PROFILE_SIGMA, 0.0);
+  }
+  void add_DENSITY_PROFILE_CORRELATION_KM(double DENSITY_PROFILE_CORRELATION_KM) {
+    fbb_.AddElement<double>(mplDispersion::VT_DENSITY_PROFILE_CORRELATION_KM, DENSITY_PROFILE_CORRELATION_KM, 0.0);
+  }
+  void add_DENSITY_ERROR_SOURCE(::flatbuffers::Offset<::flatbuffers::String> DENSITY_ERROR_SOURCE) {
+    fbb_.AddOffset(mplDispersion::VT_DENSITY_ERROR_SOURCE, DENSITY_ERROR_SOURCE);
+  }
+  void add_F107_SIGMA(double F107_SIGMA) {
+    fbb_.AddElement<double>(mplDispersion::VT_F107_SIGMA, F107_SIGMA, 0.0);
+  }
+  void add_AP_SIGMA(double AP_SIGMA) {
+    fbb_.AddElement<double>(mplDispersion::VT_AP_SIGMA, AP_SIGMA, 0.0);
+  }
+  void add_SPACE_WEATHER_ERROR_SOURCE(::flatbuffers::Offset<::flatbuffers::String> SPACE_WEATHER_ERROR_SOURCE) {
+    fbb_.AddOffset(mplDispersion::VT_SPACE_WEATHER_ERROR_SOURCE, SPACE_WEATHER_ERROR_SOURCE);
+  }
+  void add_BALLISTIC_COEFFICIENT_SIGMA(double BALLISTIC_COEFFICIENT_SIGMA) {
+    fbb_.AddElement<double>(mplDispersion::VT_BALLISTIC_COEFFICIENT_SIGMA, BALLISTIC_COEFFICIENT_SIGMA, 0.0);
+  }
+  void add_LIFT_TO_DRAG_SIGMA(double LIFT_TO_DRAG_SIGMA) {
+    fbb_.AddElement<double>(mplDispersion::VT_LIFT_TO_DRAG_SIGMA, LIFT_TO_DRAG_SIGMA, 0.0);
+  }
+  void add_BANK_SIGMA_DEG(double BANK_SIGMA_DEG) {
+    fbb_.AddElement<double>(mplDispersion::VT_BANK_SIGMA_DEG, BANK_SIGMA_DEG, 0.0);
+  }
+  void add_VEHICLE_ERROR_SOURCE(::flatbuffers::Offset<::flatbuffers::String> VEHICLE_ERROR_SOURCE) {
+    fbb_.AddOffset(mplDispersion::VT_VEHICLE_ERROR_SOURCE, VEHICLE_ERROR_SOURCE);
+  }
+  void add_WIND_SIGMA_M_S(double WIND_SIGMA_M_S) {
+    fbb_.AddElement<double>(mplDispersion::VT_WIND_SIGMA_M_S, WIND_SIGMA_M_S, 0.0);
+  }
+  void add_WIND_CORRELATION_KM(double WIND_CORRELATION_KM) {
+    fbb_.AddElement<double>(mplDispersion::VT_WIND_CORRELATION_KM, WIND_CORRELATION_KM, 0.0);
+  }
+  void add_WIND_ERROR_SOURCE(::flatbuffers::Offset<::flatbuffers::String> WIND_ERROR_SOURCE) {
+    fbb_.AddOffset(mplDispersion::VT_WIND_ERROR_SOURCE, WIND_ERROR_SOURCE);
+  }
+  explicit mplDispersionBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<mplDispersion> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<mplDispersion>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<mplDispersion> CreatemplDispersion(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t SAMPLES = 1000,
+    uint64_t SEED = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> CONFIDENCE_PERCENT = 0,
+    double BURN_MAGNITUDE_FIXED_SIGMA_M_S = 0.0,
+    double BURN_MAGNITUDE_PROPORTIONAL_SIGMA = 0.0,
+    double BURN_POINTING_FIXED_SIGMA_M_S = 0.0,
+    double BURN_POINTING_PROPORTIONAL_SIGMA_RAD = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> BURN_ERROR_SOURCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> STATE_COVARIANCE_RIC = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> STATE_COVARIANCE_SOURCE = 0,
+    double DENSITY_SCALE_SIGMA = 0.0,
+    double DENSITY_PROFILE_SIGMA = 0.0,
+    double DENSITY_PROFILE_CORRELATION_KM = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> DENSITY_ERROR_SOURCE = 0,
+    double F107_SIGMA = 0.0,
+    double AP_SIGMA = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> SPACE_WEATHER_ERROR_SOURCE = 0,
+    double BALLISTIC_COEFFICIENT_SIGMA = 0.0,
+    double LIFT_TO_DRAG_SIGMA = 0.0,
+    double BANK_SIGMA_DEG = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> VEHICLE_ERROR_SOURCE = 0,
+    double WIND_SIGMA_M_S = 0.0,
+    double WIND_CORRELATION_KM = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> WIND_ERROR_SOURCE = 0) {
+  mplDispersionBuilder builder_(_fbb);
+  builder_.add_WIND_CORRELATION_KM(WIND_CORRELATION_KM);
+  builder_.add_WIND_SIGMA_M_S(WIND_SIGMA_M_S);
+  builder_.add_BANK_SIGMA_DEG(BANK_SIGMA_DEG);
+  builder_.add_LIFT_TO_DRAG_SIGMA(LIFT_TO_DRAG_SIGMA);
+  builder_.add_BALLISTIC_COEFFICIENT_SIGMA(BALLISTIC_COEFFICIENT_SIGMA);
+  builder_.add_AP_SIGMA(AP_SIGMA);
+  builder_.add_F107_SIGMA(F107_SIGMA);
+  builder_.add_DENSITY_PROFILE_CORRELATION_KM(DENSITY_PROFILE_CORRELATION_KM);
+  builder_.add_DENSITY_PROFILE_SIGMA(DENSITY_PROFILE_SIGMA);
+  builder_.add_DENSITY_SCALE_SIGMA(DENSITY_SCALE_SIGMA);
+  builder_.add_BURN_POINTING_PROPORTIONAL_SIGMA_RAD(BURN_POINTING_PROPORTIONAL_SIGMA_RAD);
+  builder_.add_BURN_POINTING_FIXED_SIGMA_M_S(BURN_POINTING_FIXED_SIGMA_M_S);
+  builder_.add_BURN_MAGNITUDE_PROPORTIONAL_SIGMA(BURN_MAGNITUDE_PROPORTIONAL_SIGMA);
+  builder_.add_BURN_MAGNITUDE_FIXED_SIGMA_M_S(BURN_MAGNITUDE_FIXED_SIGMA_M_S);
+  builder_.add_SEED(SEED);
+  builder_.add_WIND_ERROR_SOURCE(WIND_ERROR_SOURCE);
+  builder_.add_VEHICLE_ERROR_SOURCE(VEHICLE_ERROR_SOURCE);
+  builder_.add_SPACE_WEATHER_ERROR_SOURCE(SPACE_WEATHER_ERROR_SOURCE);
+  builder_.add_DENSITY_ERROR_SOURCE(DENSITY_ERROR_SOURCE);
+  builder_.add_STATE_COVARIANCE_SOURCE(STATE_COVARIANCE_SOURCE);
+  builder_.add_STATE_COVARIANCE_RIC(STATE_COVARIANCE_RIC);
+  builder_.add_BURN_ERROR_SOURCE(BURN_ERROR_SOURCE);
+  builder_.add_CONFIDENCE_PERCENT(CONFIDENCE_PERCENT);
+  builder_.add_SAMPLES(SAMPLES);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<mplDispersion> CreatemplDispersionDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t SAMPLES = 1000,
+    uint64_t SEED = 0,
+    const std::vector<double> *CONFIDENCE_PERCENT = nullptr,
+    double BURN_MAGNITUDE_FIXED_SIGMA_M_S = 0.0,
+    double BURN_MAGNITUDE_PROPORTIONAL_SIGMA = 0.0,
+    double BURN_POINTING_FIXED_SIGMA_M_S = 0.0,
+    double BURN_POINTING_PROPORTIONAL_SIGMA_RAD = 0.0,
+    const char *BURN_ERROR_SOURCE = nullptr,
+    const std::vector<double> *STATE_COVARIANCE_RIC = nullptr,
+    const char *STATE_COVARIANCE_SOURCE = nullptr,
+    double DENSITY_SCALE_SIGMA = 0.0,
+    double DENSITY_PROFILE_SIGMA = 0.0,
+    double DENSITY_PROFILE_CORRELATION_KM = 0.0,
+    const char *DENSITY_ERROR_SOURCE = nullptr,
+    double F107_SIGMA = 0.0,
+    double AP_SIGMA = 0.0,
+    const char *SPACE_WEATHER_ERROR_SOURCE = nullptr,
+    double BALLISTIC_COEFFICIENT_SIGMA = 0.0,
+    double LIFT_TO_DRAG_SIGMA = 0.0,
+    double BANK_SIGMA_DEG = 0.0,
+    const char *VEHICLE_ERROR_SOURCE = nullptr,
+    double WIND_SIGMA_M_S = 0.0,
+    double WIND_CORRELATION_KM = 0.0,
+    const char *WIND_ERROR_SOURCE = nullptr) {
+  auto CONFIDENCE_PERCENT__ = CONFIDENCE_PERCENT ? _fbb.CreateVector<double>(*CONFIDENCE_PERCENT) : 0;
+  auto BURN_ERROR_SOURCE__ = BURN_ERROR_SOURCE ? _fbb.CreateString(BURN_ERROR_SOURCE) : 0;
+  auto STATE_COVARIANCE_RIC__ = STATE_COVARIANCE_RIC ? _fbb.CreateVector<double>(*STATE_COVARIANCE_RIC) : 0;
+  auto STATE_COVARIANCE_SOURCE__ = STATE_COVARIANCE_SOURCE ? _fbb.CreateString(STATE_COVARIANCE_SOURCE) : 0;
+  auto DENSITY_ERROR_SOURCE__ = DENSITY_ERROR_SOURCE ? _fbb.CreateString(DENSITY_ERROR_SOURCE) : 0;
+  auto SPACE_WEATHER_ERROR_SOURCE__ = SPACE_WEATHER_ERROR_SOURCE ? _fbb.CreateString(SPACE_WEATHER_ERROR_SOURCE) : 0;
+  auto VEHICLE_ERROR_SOURCE__ = VEHICLE_ERROR_SOURCE ? _fbb.CreateString(VEHICLE_ERROR_SOURCE) : 0;
+  auto WIND_ERROR_SOURCE__ = WIND_ERROR_SOURCE ? _fbb.CreateString(WIND_ERROR_SOURCE) : 0;
+  return CreatemplDispersion(
+      _fbb,
+      SAMPLES,
+      SEED,
+      CONFIDENCE_PERCENT__,
+      BURN_MAGNITUDE_FIXED_SIGMA_M_S,
+      BURN_MAGNITUDE_PROPORTIONAL_SIGMA,
+      BURN_POINTING_FIXED_SIGMA_M_S,
+      BURN_POINTING_PROPORTIONAL_SIGMA_RAD,
+      BURN_ERROR_SOURCE__,
+      STATE_COVARIANCE_RIC__,
+      STATE_COVARIANCE_SOURCE__,
+      DENSITY_SCALE_SIGMA,
+      DENSITY_PROFILE_SIGMA,
+      DENSITY_PROFILE_CORRELATION_KM,
+      DENSITY_ERROR_SOURCE__,
+      F107_SIGMA,
+      AP_SIGMA,
+      SPACE_WEATHER_ERROR_SOURCE__,
+      BALLISTIC_COEFFICIENT_SIGMA,
+      LIFT_TO_DRAG_SIGMA,
+      BANK_SIGMA_DEG,
+      VEHICLE_ERROR_SOURCE__,
+      WIND_SIGMA_M_S,
+      WIND_CORRELATION_KM,
+      WIND_ERROR_SOURCE__);
+}
+
 /// Deorbit: the plan's object brought down at a ground point by its own
 /// burn. The burn's epoch and the cross-track part of its impulse (in the
 /// object's RIC axes at the burn) are solved with the in-track part held, by
@@ -4120,7 +4521,8 @@ struct mplDeorbitRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
     VT_END_ALTITUDE_SOURCE = 52,
     VT_WINDS = 54,
     VT_FLOWN_WINDS = 56,
-    VT_UPPER_WINDS_HWM14 = 58
+    VT_UPPER_WINDS_HWM14 = 58,
+    VT_DISPERSION = 60
   };
   /// The object's state at the plan's start, inertial in the plan's
   /// REFERENCE_FRAME (km, km/s).
@@ -4269,6 +4671,11 @@ struct mplDeorbitRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
   bool UPPER_WINDS_HWM14() const {
     return GetField<uint8_t>(VT_UPPER_WINDS_HWM14, 0) != 0;
   }
+  /// A footprint: the flight flown again with errors drawn from these
+  /// distributions (see mplDispersion). Read by a footprint only.
+  const mplDispersion *DISPERSION() const {
+    return GetPointer<const mplDispersion *>(VT_DISPERSION);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -4313,6 +4720,8 @@ struct mplDeorbitRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
            verifier.VerifyVector(FLOWN_WINDS()) &&
            verifier.VerifyVectorOfTables(FLOWN_WINDS()) &&
            VerifyField<uint8_t>(verifier, VT_UPPER_WINDS_HWM14, 1) &&
+           VerifyOffset(verifier, VT_DISPERSION) &&
+           verifier.VerifyTable(DISPERSION()) &&
            verifier.EndTable();
   }
 };
@@ -4405,6 +4814,9 @@ struct mplDeorbitRequestBuilder {
   void add_UPPER_WINDS_HWM14(bool UPPER_WINDS_HWM14) {
     fbb_.AddElement<uint8_t>(mplDeorbitRequest::VT_UPPER_WINDS_HWM14, static_cast<uint8_t>(UPPER_WINDS_HWM14), 0);
   }
+  void add_DISPERSION(::flatbuffers::Offset<mplDispersion> DISPERSION) {
+    fbb_.AddOffset(mplDeorbitRequest::VT_DISPERSION, DISPERSION);
+  }
   explicit mplDeorbitRequestBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -4445,7 +4857,8 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequest(
     ::flatbuffers::Offset<::flatbuffers::String> END_ALTITUDE_SOURCE = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<WXF>>> WINDS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<WXF>>> FLOWN_WINDS = 0,
-    bool UPPER_WINDS_HWM14 = false) {
+    bool UPPER_WINDS_HWM14 = false,
+    ::flatbuffers::Offset<mplDispersion> DISPERSION = 0) {
   mplDeorbitRequestBuilder builder_(_fbb);
   builder_.add_FLOWN_LIFT_TO_DRAG_SCALE(FLOWN_LIFT_TO_DRAG_SCALE);
   builder_.add_FLOWN_DENSITY_SCALE(FLOWN_DENSITY_SCALE);
@@ -4464,6 +4877,7 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequest(
   builder_.add_MASS_KG(MASS_KG);
   builder_.add_TARGET_LONGITUDE_DEG(TARGET_LONGITUDE_DEG);
   builder_.add_TARGET_LATITUDE_DEG(TARGET_LATITUDE_DEG);
+  builder_.add_DISPERSION(DISPERSION);
   builder_.add_FLOWN_WINDS(FLOWN_WINDS);
   builder_.add_WINDS(WINDS);
   builder_.add_END_ALTITUDE_SOURCE(END_ALTITUDE_SOURCE);
@@ -4507,7 +4921,8 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequestDirect(
     const char *END_ALTITUDE_SOURCE = nullptr,
     const std::vector<::flatbuffers::Offset<WXF>> *WINDS = nullptr,
     const std::vector<::flatbuffers::Offset<WXF>> *FLOWN_WINDS = nullptr,
-    bool UPPER_WINDS_HWM14 = false) {
+    bool UPPER_WINDS_HWM14 = false,
+    ::flatbuffers::Offset<mplDispersion> DISPERSION = 0) {
   auto VEHICLE_SOURCE__ = VEHICLE_SOURCE ? _fbb.CreateString(VEHICLE_SOURCE) : 0;
   auto SPACE_WEATHER__ = SPACE_WEATHER ? _fbb.CreateVector<::flatbuffers::Offset<SPW>>(*SPACE_WEATHER) : 0;
   auto PARACHUTES__ = PARACHUTES ? _fbb.CreateVector<::flatbuffers::Offset<mplParachute>>(*PARACHUTES) : 0;
@@ -4544,7 +4959,8 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequestDirect(
       END_ALTITUDE_SOURCE__,
       WINDS__,
       FLOWN_WINDS__,
-      UPPER_WINDS_HWM14);
+      UPPER_WINDS_HWM14,
+      DISPERSION);
 }
 
 /// The question: which problem and its inputs. Only the sub-table matching
@@ -6108,6 +6524,593 @@ inline ::flatbuffers::Offset<mplGroundPassSolution> CreatemplGroundPassSolution(
   return builder_.Finish();
 }
 
+/// One confidence ellipse of a footprint on the ground: centered on the
+/// landed flights' mean point, shaped by their covariance (east and north of
+/// the chosen point, in its local axes), and sized to hold the stated share
+/// of the landed flights.
+struct mplFootprintEllipse FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef mplFootprintEllipseBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_CONFIDENCE_PERCENT = 4,
+    VT_CENTER_LATITUDE_DEG = 6,
+    VT_CENTER_LONGITUDE_DEG = 8,
+    VT_SEMI_MAJOR_KM = 10,
+    VT_SEMI_MINOR_KM = 12,
+    VT_MAJOR_AXIS_AZIMUTH_DEG = 14,
+    VT_INSIDE = 16
+  };
+  /// The share of the landed flights inside it, percent.
+  double CONFIDENCE_PERCENT() const {
+    return GetField<double>(VT_CONFIDENCE_PERCENT, 0.0);
+  }
+  /// Its center, geodetic (WGS 84), deg.
+  double CENTER_LATITUDE_DEG() const {
+    return GetField<double>(VT_CENTER_LATITUDE_DEG, 0.0);
+  }
+  double CENTER_LONGITUDE_DEG() const {
+    return GetField<double>(VT_CENTER_LONGITUDE_DEG, 0.0);
+  }
+  /// Its semi-axes on the ground, km.
+  double SEMI_MAJOR_KM() const {
+    return GetField<double>(VT_SEMI_MAJOR_KM, 0.0);
+  }
+  double SEMI_MINOR_KM() const {
+    return GetField<double>(VT_SEMI_MINOR_KM, 0.0);
+  }
+  /// The major axis's direction, deg clockwise from north (0 to 180).
+  double MAJOR_AXIS_AZIMUTH_DEG() const {
+    return GetField<double>(VT_MAJOR_AXIS_AZIMUTH_DEG, 0.0);
+  }
+  /// Landed flights inside it or on its edge.
+  uint32_t INSIDE() const {
+    return GetField<uint32_t>(VT_INSIDE, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_CONFIDENCE_PERCENT, 8) &&
+           VerifyField<double>(verifier, VT_CENTER_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_CENTER_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_SEMI_MAJOR_KM, 8) &&
+           VerifyField<double>(verifier, VT_SEMI_MINOR_KM, 8) &&
+           VerifyField<double>(verifier, VT_MAJOR_AXIS_AZIMUTH_DEG, 8) &&
+           VerifyField<uint32_t>(verifier, VT_INSIDE, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct mplFootprintEllipseBuilder {
+  typedef mplFootprintEllipse Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_CONFIDENCE_PERCENT(double CONFIDENCE_PERCENT) {
+    fbb_.AddElement<double>(mplFootprintEllipse::VT_CONFIDENCE_PERCENT, CONFIDENCE_PERCENT, 0.0);
+  }
+  void add_CENTER_LATITUDE_DEG(double CENTER_LATITUDE_DEG) {
+    fbb_.AddElement<double>(mplFootprintEllipse::VT_CENTER_LATITUDE_DEG, CENTER_LATITUDE_DEG, 0.0);
+  }
+  void add_CENTER_LONGITUDE_DEG(double CENTER_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(mplFootprintEllipse::VT_CENTER_LONGITUDE_DEG, CENTER_LONGITUDE_DEG, 0.0);
+  }
+  void add_SEMI_MAJOR_KM(double SEMI_MAJOR_KM) {
+    fbb_.AddElement<double>(mplFootprintEllipse::VT_SEMI_MAJOR_KM, SEMI_MAJOR_KM, 0.0);
+  }
+  void add_SEMI_MINOR_KM(double SEMI_MINOR_KM) {
+    fbb_.AddElement<double>(mplFootprintEllipse::VT_SEMI_MINOR_KM, SEMI_MINOR_KM, 0.0);
+  }
+  void add_MAJOR_AXIS_AZIMUTH_DEG(double MAJOR_AXIS_AZIMUTH_DEG) {
+    fbb_.AddElement<double>(mplFootprintEllipse::VT_MAJOR_AXIS_AZIMUTH_DEG, MAJOR_AXIS_AZIMUTH_DEG, 0.0);
+  }
+  void add_INSIDE(uint32_t INSIDE) {
+    fbb_.AddElement<uint32_t>(mplFootprintEllipse::VT_INSIDE, INSIDE, 0);
+  }
+  explicit mplFootprintEllipseBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<mplFootprintEllipse> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<mplFootprintEllipse>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<mplFootprintEllipse> CreatemplFootprintEllipse(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double CONFIDENCE_PERCENT = 0.0,
+    double CENTER_LATITUDE_DEG = 0.0,
+    double CENTER_LONGITUDE_DEG = 0.0,
+    double SEMI_MAJOR_KM = 0.0,
+    double SEMI_MINOR_KM = 0.0,
+    double MAJOR_AXIS_AZIMUTH_DEG = 0.0,
+    uint32_t INSIDE = 0) {
+  mplFootprintEllipseBuilder builder_(_fbb);
+  builder_.add_MAJOR_AXIS_AZIMUTH_DEG(MAJOR_AXIS_AZIMUTH_DEG);
+  builder_.add_SEMI_MINOR_KM(SEMI_MINOR_KM);
+  builder_.add_SEMI_MAJOR_KM(SEMI_MAJOR_KM);
+  builder_.add_CENTER_LONGITUDE_DEG(CENTER_LONGITUDE_DEG);
+  builder_.add_CENTER_LATITUDE_DEG(CENTER_LATITUDE_DEG);
+  builder_.add_CONFIDENCE_PERCENT(CONFIDENCE_PERCENT);
+  builder_.add_INSIDE(INSIDE);
+  return builder_.Finish();
+}
+
+/// One flight of a footprint: its draws and where it ended.
+struct mplFootprintSample FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef mplFootprintSampleBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_INDEX = 4,
+    VT_LANDED = 6,
+    VT_ERROR_CODE = 8,
+    VT_END_LATITUDE_DEG = 10,
+    VT_END_LONGITUDE_DEG = 12,
+    VT_END_OFFSET_S = 14,
+    VT_MISS_KM = 16,
+    VT_DOWNRANGE_MISS_KM = 18,
+    VT_CROSSRANGE_MISS_KM = 20,
+    VT_BURN_ERROR_RIC_M_S = 22,
+    VT_STATE_ERROR_RIC = 24,
+    VT_DENSITY_SCALE = 26,
+    VT_F107_SCALE = 28,
+    VT_AP_SCALE = 30,
+    VT_BALLISTIC_COEFFICIENT_SCALE = 32,
+    VT_LIFT_TO_DRAG_SCALE = 34,
+    VT_BANK_ERROR_DEG = 36
+  };
+  /// The flight's index, 0 first: its draws depend only on SEED and it.
+  uint32_t INDEX() const {
+    return GetField<uint32_t>(VT_INDEX, 0);
+  }
+  /// True when it came down to END_ALTITUDE_KM; otherwise ERROR_CODE says
+  /// why not ("skip-out", "no-end").
+  bool LANDED() const {
+    return GetField<uint8_t>(VT_LANDED, 0) != 0;
+  }
+  const ::flatbuffers::String *ERROR_CODE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ERROR_CODE);
+  }
+  /// Where it ended, geodetic (WGS 84), deg, and when, s from the plan's
+  /// start.
+  double END_LATITUDE_DEG() const {
+    return GetField<double>(VT_END_LATITUDE_DEG, 0.0);
+  }
+  double END_LONGITUDE_DEG() const {
+    return GetField<double>(VT_END_LONGITUDE_DEG, 0.0);
+  }
+  double END_OFFSET_S() const {
+    return GetField<double>(VT_END_OFFSET_S, 0.0);
+  }
+  /// Its end less the chosen point: the great-circle distance, and along
+  /// and across the great circle from the nominal flight's hand-over point
+  /// through the chosen point (positive: beyond the point, right of it), km.
+  double MISS_KM() const {
+    return GetField<double>(VT_MISS_KM, 0.0);
+  }
+  double DOWNRANGE_MISS_KM() const {
+    return GetField<double>(VT_DOWNRANGE_MISS_KM, 0.0);
+  }
+  double CROSSRANGE_MISS_KM() const {
+    return GetField<double>(VT_CROSSRANGE_MISS_KM, 0.0);
+  }
+  /// The draws: the burn's error (RIC at the burn's middle, m/s); the state's
+  /// error (RIC, m and m/s, 6 values); the density scale; the F10.7 and Ap
+  /// factors; the ballistic coefficient's and the L/D's factors; the bank's
+  /// bias, deg. The altitude profiles of the density and wind errors are
+  /// drawn from the same streams and not listed.
+  const ::flatbuffers::Vector<double> *BURN_ERROR_RIC_M_S() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_BURN_ERROR_RIC_M_S);
+  }
+  const ::flatbuffers::Vector<double> *STATE_ERROR_RIC() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_STATE_ERROR_RIC);
+  }
+  double DENSITY_SCALE() const {
+    return GetField<double>(VT_DENSITY_SCALE, 0.0);
+  }
+  double F107_SCALE() const {
+    return GetField<double>(VT_F107_SCALE, 0.0);
+  }
+  double AP_SCALE() const {
+    return GetField<double>(VT_AP_SCALE, 0.0);
+  }
+  double BALLISTIC_COEFFICIENT_SCALE() const {
+    return GetField<double>(VT_BALLISTIC_COEFFICIENT_SCALE, 0.0);
+  }
+  double LIFT_TO_DRAG_SCALE() const {
+    return GetField<double>(VT_LIFT_TO_DRAG_SCALE, 0.0);
+  }
+  double BANK_ERROR_DEG() const {
+    return GetField<double>(VT_BANK_ERROR_DEG, 0.0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint32_t>(verifier, VT_INDEX, 4) &&
+           VerifyField<uint8_t>(verifier, VT_LANDED, 1) &&
+           VerifyOffset(verifier, VT_ERROR_CODE) &&
+           verifier.VerifyString(ERROR_CODE()) &&
+           VerifyField<double>(verifier, VT_END_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_END_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_END_OFFSET_S, 8) &&
+           VerifyField<double>(verifier, VT_MISS_KM, 8) &&
+           VerifyField<double>(verifier, VT_DOWNRANGE_MISS_KM, 8) &&
+           VerifyField<double>(verifier, VT_CROSSRANGE_MISS_KM, 8) &&
+           VerifyOffset(verifier, VT_BURN_ERROR_RIC_M_S) &&
+           verifier.VerifyVector(BURN_ERROR_RIC_M_S()) &&
+           VerifyOffset(verifier, VT_STATE_ERROR_RIC) &&
+           verifier.VerifyVector(STATE_ERROR_RIC()) &&
+           VerifyField<double>(verifier, VT_DENSITY_SCALE, 8) &&
+           VerifyField<double>(verifier, VT_F107_SCALE, 8) &&
+           VerifyField<double>(verifier, VT_AP_SCALE, 8) &&
+           VerifyField<double>(verifier, VT_BALLISTIC_COEFFICIENT_SCALE, 8) &&
+           VerifyField<double>(verifier, VT_LIFT_TO_DRAG_SCALE, 8) &&
+           VerifyField<double>(verifier, VT_BANK_ERROR_DEG, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct mplFootprintSampleBuilder {
+  typedef mplFootprintSample Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_INDEX(uint32_t INDEX) {
+    fbb_.AddElement<uint32_t>(mplFootprintSample::VT_INDEX, INDEX, 0);
+  }
+  void add_LANDED(bool LANDED) {
+    fbb_.AddElement<uint8_t>(mplFootprintSample::VT_LANDED, static_cast<uint8_t>(LANDED), 0);
+  }
+  void add_ERROR_CODE(::flatbuffers::Offset<::flatbuffers::String> ERROR_CODE) {
+    fbb_.AddOffset(mplFootprintSample::VT_ERROR_CODE, ERROR_CODE);
+  }
+  void add_END_LATITUDE_DEG(double END_LATITUDE_DEG) {
+    fbb_.AddElement<double>(mplFootprintSample::VT_END_LATITUDE_DEG, END_LATITUDE_DEG, 0.0);
+  }
+  void add_END_LONGITUDE_DEG(double END_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(mplFootprintSample::VT_END_LONGITUDE_DEG, END_LONGITUDE_DEG, 0.0);
+  }
+  void add_END_OFFSET_S(double END_OFFSET_S) {
+    fbb_.AddElement<double>(mplFootprintSample::VT_END_OFFSET_S, END_OFFSET_S, 0.0);
+  }
+  void add_MISS_KM(double MISS_KM) {
+    fbb_.AddElement<double>(mplFootprintSample::VT_MISS_KM, MISS_KM, 0.0);
+  }
+  void add_DOWNRANGE_MISS_KM(double DOWNRANGE_MISS_KM) {
+    fbb_.AddElement<double>(mplFootprintSample::VT_DOWNRANGE_MISS_KM, DOWNRANGE_MISS_KM, 0.0);
+  }
+  void add_CROSSRANGE_MISS_KM(double CROSSRANGE_MISS_KM) {
+    fbb_.AddElement<double>(mplFootprintSample::VT_CROSSRANGE_MISS_KM, CROSSRANGE_MISS_KM, 0.0);
+  }
+  void add_BURN_ERROR_RIC_M_S(::flatbuffers::Offset<::flatbuffers::Vector<double>> BURN_ERROR_RIC_M_S) {
+    fbb_.AddOffset(mplFootprintSample::VT_BURN_ERROR_RIC_M_S, BURN_ERROR_RIC_M_S);
+  }
+  void add_STATE_ERROR_RIC(::flatbuffers::Offset<::flatbuffers::Vector<double>> STATE_ERROR_RIC) {
+    fbb_.AddOffset(mplFootprintSample::VT_STATE_ERROR_RIC, STATE_ERROR_RIC);
+  }
+  void add_DENSITY_SCALE(double DENSITY_SCALE) {
+    fbb_.AddElement<double>(mplFootprintSample::VT_DENSITY_SCALE, DENSITY_SCALE, 0.0);
+  }
+  void add_F107_SCALE(double F107_SCALE) {
+    fbb_.AddElement<double>(mplFootprintSample::VT_F107_SCALE, F107_SCALE, 0.0);
+  }
+  void add_AP_SCALE(double AP_SCALE) {
+    fbb_.AddElement<double>(mplFootprintSample::VT_AP_SCALE, AP_SCALE, 0.0);
+  }
+  void add_BALLISTIC_COEFFICIENT_SCALE(double BALLISTIC_COEFFICIENT_SCALE) {
+    fbb_.AddElement<double>(mplFootprintSample::VT_BALLISTIC_COEFFICIENT_SCALE, BALLISTIC_COEFFICIENT_SCALE, 0.0);
+  }
+  void add_LIFT_TO_DRAG_SCALE(double LIFT_TO_DRAG_SCALE) {
+    fbb_.AddElement<double>(mplFootprintSample::VT_LIFT_TO_DRAG_SCALE, LIFT_TO_DRAG_SCALE, 0.0);
+  }
+  void add_BANK_ERROR_DEG(double BANK_ERROR_DEG) {
+    fbb_.AddElement<double>(mplFootprintSample::VT_BANK_ERROR_DEG, BANK_ERROR_DEG, 0.0);
+  }
+  explicit mplFootprintSampleBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<mplFootprintSample> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<mplFootprintSample>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<mplFootprintSample> CreatemplFootprintSample(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t INDEX = 0,
+    bool LANDED = false,
+    ::flatbuffers::Offset<::flatbuffers::String> ERROR_CODE = 0,
+    double END_LATITUDE_DEG = 0.0,
+    double END_LONGITUDE_DEG = 0.0,
+    double END_OFFSET_S = 0.0,
+    double MISS_KM = 0.0,
+    double DOWNRANGE_MISS_KM = 0.0,
+    double CROSSRANGE_MISS_KM = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> BURN_ERROR_RIC_M_S = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> STATE_ERROR_RIC = 0,
+    double DENSITY_SCALE = 0.0,
+    double F107_SCALE = 0.0,
+    double AP_SCALE = 0.0,
+    double BALLISTIC_COEFFICIENT_SCALE = 0.0,
+    double LIFT_TO_DRAG_SCALE = 0.0,
+    double BANK_ERROR_DEG = 0.0) {
+  mplFootprintSampleBuilder builder_(_fbb);
+  builder_.add_BANK_ERROR_DEG(BANK_ERROR_DEG);
+  builder_.add_LIFT_TO_DRAG_SCALE(LIFT_TO_DRAG_SCALE);
+  builder_.add_BALLISTIC_COEFFICIENT_SCALE(BALLISTIC_COEFFICIENT_SCALE);
+  builder_.add_AP_SCALE(AP_SCALE);
+  builder_.add_F107_SCALE(F107_SCALE);
+  builder_.add_DENSITY_SCALE(DENSITY_SCALE);
+  builder_.add_CROSSRANGE_MISS_KM(CROSSRANGE_MISS_KM);
+  builder_.add_DOWNRANGE_MISS_KM(DOWNRANGE_MISS_KM);
+  builder_.add_MISS_KM(MISS_KM);
+  builder_.add_END_OFFSET_S(END_OFFSET_S);
+  builder_.add_END_LONGITUDE_DEG(END_LONGITUDE_DEG);
+  builder_.add_END_LATITUDE_DEG(END_LATITUDE_DEG);
+  builder_.add_STATE_ERROR_RIC(STATE_ERROR_RIC);
+  builder_.add_BURN_ERROR_RIC_M_S(BURN_ERROR_RIC_M_S);
+  builder_.add_ERROR_CODE(ERROR_CODE);
+  builder_.add_INDEX(INDEX);
+  builder_.add_LANDED(LANDED);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<mplFootprintSample> CreatemplFootprintSampleDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t INDEX = 0,
+    bool LANDED = false,
+    const char *ERROR_CODE = nullptr,
+    double END_LATITUDE_DEG = 0.0,
+    double END_LONGITUDE_DEG = 0.0,
+    double END_OFFSET_S = 0.0,
+    double MISS_KM = 0.0,
+    double DOWNRANGE_MISS_KM = 0.0,
+    double CROSSRANGE_MISS_KM = 0.0,
+    const std::vector<double> *BURN_ERROR_RIC_M_S = nullptr,
+    const std::vector<double> *STATE_ERROR_RIC = nullptr,
+    double DENSITY_SCALE = 0.0,
+    double F107_SCALE = 0.0,
+    double AP_SCALE = 0.0,
+    double BALLISTIC_COEFFICIENT_SCALE = 0.0,
+    double LIFT_TO_DRAG_SCALE = 0.0,
+    double BANK_ERROR_DEG = 0.0) {
+  auto ERROR_CODE__ = ERROR_CODE ? _fbb.CreateString(ERROR_CODE) : 0;
+  auto BURN_ERROR_RIC_M_S__ = BURN_ERROR_RIC_M_S ? _fbb.CreateVector<double>(*BURN_ERROR_RIC_M_S) : 0;
+  auto STATE_ERROR_RIC__ = STATE_ERROR_RIC ? _fbb.CreateVector<double>(*STATE_ERROR_RIC) : 0;
+  return CreatemplFootprintSample(
+      _fbb,
+      INDEX,
+      LANDED,
+      ERROR_CODE__,
+      END_LATITUDE_DEG,
+      END_LONGITUDE_DEG,
+      END_OFFSET_S,
+      MISS_KM,
+      DOWNRANGE_MISS_KM,
+      CROSSRANGE_MISS_KM,
+      BURN_ERROR_RIC_M_S__,
+      STATE_ERROR_RIC__,
+      DENSITY_SCALE,
+      F107_SCALE,
+      AP_SCALE,
+      BALLISTIC_COEFFICIENT_SCALE,
+      LIFT_TO_DRAG_SCALE,
+      BANK_ERROR_DEG);
+}
+
+/// A deorbit flight's footprint by dispersion (mplDispersion): every flight
+/// and the ellipses of the ones that landed.
+struct mplFootprint FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef mplFootprintBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SAMPLES = 4,
+    VT_LANDED = 6,
+    VT_SEED = 8,
+    VT_MEAN_EAST_KM = 10,
+    VT_MEAN_NORTH_KM = 12,
+    VT_EAST_EAST_KM2 = 14,
+    VT_EAST_NORTH_KM2 = 16,
+    VT_NORTH_NORTH_KM2 = 18,
+    VT_DOWNRANGE_SIGMA_KM = 20,
+    VT_CROSSRANGE_SIGMA_KM = 22,
+    VT_ELLIPSES = 24,
+    VT_FLIGHTS = 26,
+    VT_METHOD = 28
+  };
+  /// Flights flown (besides the nominal one) and how many came down to
+  /// END_ALTITUDE_KM.
+  uint32_t SAMPLES() const {
+    return GetField<uint32_t>(VT_SAMPLES, 0);
+  }
+  uint32_t LANDED() const {
+    return GetField<uint32_t>(VT_LANDED, 0);
+  }
+  /// The seed the flights were drawn from.
+  uint64_t SEED() const {
+    return GetField<uint64_t>(VT_SEED, 0);
+  }
+  /// The landed flights' mean point and covariance, east and north of the
+  /// chosen point in its local axes (azimuthal equidistant), km and km^2.
+  double MEAN_EAST_KM() const {
+    return GetField<double>(VT_MEAN_EAST_KM, 0.0);
+  }
+  double MEAN_NORTH_KM() const {
+    return GetField<double>(VT_MEAN_NORTH_KM, 0.0);
+  }
+  double EAST_EAST_KM2() const {
+    return GetField<double>(VT_EAST_EAST_KM2, 0.0);
+  }
+  double EAST_NORTH_KM2() const {
+    return GetField<double>(VT_EAST_NORTH_KM2, 0.0);
+  }
+  double NORTH_NORTH_KM2() const {
+    return GetField<double>(VT_NORTH_NORTH_KM2, 0.0);
+  }
+  /// The landed flights' 1-sigma spread along and across that great circle
+  /// (mplFootprintSample), km.
+  double DOWNRANGE_SIGMA_KM() const {
+    return GetField<double>(VT_DOWNRANGE_SIGMA_KM, 0.0);
+  }
+  double CROSSRANGE_SIGMA_KM() const {
+    return GetField<double>(VT_CROSSRANGE_SIGMA_KM, 0.0);
+  }
+  /// One ellipse per confidence level, in the request's order.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<mplFootprintEllipse>> *ELLIPSES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<mplFootprintEllipse>> *>(VT_ELLIPSES);
+  }
+  /// Every flight, in index order.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<mplFootprintSample>> *FLIGHTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<mplFootprintSample>> *>(VT_FLIGHTS);
+  }
+  /// How the flights were flown and the ellipses drawn.
+  const ::flatbuffers::String *METHOD() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_METHOD);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint32_t>(verifier, VT_SAMPLES, 4) &&
+           VerifyField<uint32_t>(verifier, VT_LANDED, 4) &&
+           VerifyField<uint64_t>(verifier, VT_SEED, 8) &&
+           VerifyField<double>(verifier, VT_MEAN_EAST_KM, 8) &&
+           VerifyField<double>(verifier, VT_MEAN_NORTH_KM, 8) &&
+           VerifyField<double>(verifier, VT_EAST_EAST_KM2, 8) &&
+           VerifyField<double>(verifier, VT_EAST_NORTH_KM2, 8) &&
+           VerifyField<double>(verifier, VT_NORTH_NORTH_KM2, 8) &&
+           VerifyField<double>(verifier, VT_DOWNRANGE_SIGMA_KM, 8) &&
+           VerifyField<double>(verifier, VT_CROSSRANGE_SIGMA_KM, 8) &&
+           VerifyOffset(verifier, VT_ELLIPSES) &&
+           verifier.VerifyVector(ELLIPSES()) &&
+           verifier.VerifyVectorOfTables(ELLIPSES()) &&
+           VerifyOffset(verifier, VT_FLIGHTS) &&
+           verifier.VerifyVector(FLIGHTS()) &&
+           verifier.VerifyVectorOfTables(FLIGHTS()) &&
+           VerifyOffset(verifier, VT_METHOD) &&
+           verifier.VerifyString(METHOD()) &&
+           verifier.EndTable();
+  }
+};
+
+struct mplFootprintBuilder {
+  typedef mplFootprint Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SAMPLES(uint32_t SAMPLES) {
+    fbb_.AddElement<uint32_t>(mplFootprint::VT_SAMPLES, SAMPLES, 0);
+  }
+  void add_LANDED(uint32_t LANDED) {
+    fbb_.AddElement<uint32_t>(mplFootprint::VT_LANDED, LANDED, 0);
+  }
+  void add_SEED(uint64_t SEED) {
+    fbb_.AddElement<uint64_t>(mplFootprint::VT_SEED, SEED, 0);
+  }
+  void add_MEAN_EAST_KM(double MEAN_EAST_KM) {
+    fbb_.AddElement<double>(mplFootprint::VT_MEAN_EAST_KM, MEAN_EAST_KM, 0.0);
+  }
+  void add_MEAN_NORTH_KM(double MEAN_NORTH_KM) {
+    fbb_.AddElement<double>(mplFootprint::VT_MEAN_NORTH_KM, MEAN_NORTH_KM, 0.0);
+  }
+  void add_EAST_EAST_KM2(double EAST_EAST_KM2) {
+    fbb_.AddElement<double>(mplFootprint::VT_EAST_EAST_KM2, EAST_EAST_KM2, 0.0);
+  }
+  void add_EAST_NORTH_KM2(double EAST_NORTH_KM2) {
+    fbb_.AddElement<double>(mplFootprint::VT_EAST_NORTH_KM2, EAST_NORTH_KM2, 0.0);
+  }
+  void add_NORTH_NORTH_KM2(double NORTH_NORTH_KM2) {
+    fbb_.AddElement<double>(mplFootprint::VT_NORTH_NORTH_KM2, NORTH_NORTH_KM2, 0.0);
+  }
+  void add_DOWNRANGE_SIGMA_KM(double DOWNRANGE_SIGMA_KM) {
+    fbb_.AddElement<double>(mplFootprint::VT_DOWNRANGE_SIGMA_KM, DOWNRANGE_SIGMA_KM, 0.0);
+  }
+  void add_CROSSRANGE_SIGMA_KM(double CROSSRANGE_SIGMA_KM) {
+    fbb_.AddElement<double>(mplFootprint::VT_CROSSRANGE_SIGMA_KM, CROSSRANGE_SIGMA_KM, 0.0);
+  }
+  void add_ELLIPSES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<mplFootprintEllipse>>> ELLIPSES) {
+    fbb_.AddOffset(mplFootprint::VT_ELLIPSES, ELLIPSES);
+  }
+  void add_FLIGHTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<mplFootprintSample>>> FLIGHTS) {
+    fbb_.AddOffset(mplFootprint::VT_FLIGHTS, FLIGHTS);
+  }
+  void add_METHOD(::flatbuffers::Offset<::flatbuffers::String> METHOD) {
+    fbb_.AddOffset(mplFootprint::VT_METHOD, METHOD);
+  }
+  explicit mplFootprintBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<mplFootprint> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<mplFootprint>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<mplFootprint> CreatemplFootprint(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t SAMPLES = 0,
+    uint32_t LANDED = 0,
+    uint64_t SEED = 0,
+    double MEAN_EAST_KM = 0.0,
+    double MEAN_NORTH_KM = 0.0,
+    double EAST_EAST_KM2 = 0.0,
+    double EAST_NORTH_KM2 = 0.0,
+    double NORTH_NORTH_KM2 = 0.0,
+    double DOWNRANGE_SIGMA_KM = 0.0,
+    double CROSSRANGE_SIGMA_KM = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<mplFootprintEllipse>>> ELLIPSES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<mplFootprintSample>>> FLIGHTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> METHOD = 0) {
+  mplFootprintBuilder builder_(_fbb);
+  builder_.add_CROSSRANGE_SIGMA_KM(CROSSRANGE_SIGMA_KM);
+  builder_.add_DOWNRANGE_SIGMA_KM(DOWNRANGE_SIGMA_KM);
+  builder_.add_NORTH_NORTH_KM2(NORTH_NORTH_KM2);
+  builder_.add_EAST_NORTH_KM2(EAST_NORTH_KM2);
+  builder_.add_EAST_EAST_KM2(EAST_EAST_KM2);
+  builder_.add_MEAN_NORTH_KM(MEAN_NORTH_KM);
+  builder_.add_MEAN_EAST_KM(MEAN_EAST_KM);
+  builder_.add_SEED(SEED);
+  builder_.add_METHOD(METHOD);
+  builder_.add_FLIGHTS(FLIGHTS);
+  builder_.add_ELLIPSES(ELLIPSES);
+  builder_.add_LANDED(LANDED);
+  builder_.add_SAMPLES(SAMPLES);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<mplFootprint> CreatemplFootprintDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t SAMPLES = 0,
+    uint32_t LANDED = 0,
+    uint64_t SEED = 0,
+    double MEAN_EAST_KM = 0.0,
+    double MEAN_NORTH_KM = 0.0,
+    double EAST_EAST_KM2 = 0.0,
+    double EAST_NORTH_KM2 = 0.0,
+    double NORTH_NORTH_KM2 = 0.0,
+    double DOWNRANGE_SIGMA_KM = 0.0,
+    double CROSSRANGE_SIGMA_KM = 0.0,
+    const std::vector<::flatbuffers::Offset<mplFootprintEllipse>> *ELLIPSES = nullptr,
+    const std::vector<::flatbuffers::Offset<mplFootprintSample>> *FLIGHTS = nullptr,
+    const char *METHOD = nullptr) {
+  auto ELLIPSES__ = ELLIPSES ? _fbb.CreateVector<::flatbuffers::Offset<mplFootprintEllipse>>(*ELLIPSES) : 0;
+  auto FLIGHTS__ = FLIGHTS ? _fbb.CreateVector<::flatbuffers::Offset<mplFootprintSample>>(*FLIGHTS) : 0;
+  auto METHOD__ = METHOD ? _fbb.CreateString(METHOD) : 0;
+  return CreatemplFootprint(
+      _fbb,
+      SAMPLES,
+      LANDED,
+      SEED,
+      MEAN_EAST_KM,
+      MEAN_NORTH_KM,
+      EAST_EAST_KM2,
+      EAST_NORTH_KM2,
+      NORTH_NORTH_KM2,
+      DOWNRANGE_SIGMA_KM,
+      CROSSRANGE_SIGMA_KM,
+      ELLIPSES__,
+      FLIGHTS__,
+      METHOD__);
+}
+
 /// Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]
 /// (PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the
 /// atmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a
@@ -6138,7 +7141,8 @@ struct mplDeorbitSolution FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
     VT_PREDICTED_DRIFT_EAST_KM = 44,
     VT_PREDICTED_DRIFT_NORTH_KM = 46,
     VT_LANDING_VERTICAL_SPEED_M_S = 48,
-    VT_WINDS = 50
+    VT_WINDS = 50,
+    VT_FOOTPRINT = 52
   };
   /// From the plan's start to the hand-over to the atmospheric phase, s.
   double HANDOVER_OFFSET_S() const {
@@ -6237,6 +7241,11 @@ struct mplDeorbitSolution FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
   const ::flatbuffers::String *WINDS() const {
     return GetPointer<const ::flatbuffers::String *>(VT_WINDS);
   }
+  /// A footprint's flights and ellipses; the fields above are then the
+  /// nominal flight's (no errors).
+  const mplFootprint *FOOTPRINT() const {
+    return GetPointer<const mplFootprint *>(VT_FOOTPRINT);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -6268,6 +7277,8 @@ struct mplDeorbitSolution FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
            VerifyField<double>(verifier, VT_LANDING_VERTICAL_SPEED_M_S, 8) &&
            VerifyOffset(verifier, VT_WINDS) &&
            verifier.VerifyString(WINDS()) &&
+           VerifyOffset(verifier, VT_FOOTPRINT) &&
+           verifier.VerifyTable(FOOTPRINT()) &&
            verifier.EndTable();
   }
 };
@@ -6348,6 +7359,9 @@ struct mplDeorbitSolutionBuilder {
   void add_WINDS(::flatbuffers::Offset<::flatbuffers::String> WINDS) {
     fbb_.AddOffset(mplDeorbitSolution::VT_WINDS, WINDS);
   }
+  void add_FOOTPRINT(::flatbuffers::Offset<mplFootprint> FOOTPRINT) {
+    fbb_.AddOffset(mplDeorbitSolution::VT_FOOTPRINT, FOOTPRINT);
+  }
   explicit mplDeorbitSolutionBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -6384,7 +7398,8 @@ inline ::flatbuffers::Offset<mplDeorbitSolution> CreatemplDeorbitSolution(
     double PREDICTED_DRIFT_EAST_KM = 0.0,
     double PREDICTED_DRIFT_NORTH_KM = 0.0,
     double LANDING_VERTICAL_SPEED_M_S = 0.0,
-    ::flatbuffers::Offset<::flatbuffers::String> WINDS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> WINDS = 0,
+    ::flatbuffers::Offset<mplFootprint> FOOTPRINT = 0) {
   mplDeorbitSolutionBuilder builder_(_fbb);
   builder_.add_LANDING_VERTICAL_SPEED_M_S(LANDING_VERTICAL_SPEED_M_S);
   builder_.add_PREDICTED_DRIFT_NORTH_KM(PREDICTED_DRIFT_NORTH_KM);
@@ -6405,6 +7420,7 @@ inline ::flatbuffers::Offset<mplDeorbitSolution> CreatemplDeorbitSolution(
   builder_.add_HANDOVER_SPEED_KM_S(HANDOVER_SPEED_KM_S);
   builder_.add_HANDOVER_FLIGHT_PATH_ANGLE_DEG(HANDOVER_FLIGHT_PATH_ANGLE_DEG);
   builder_.add_HANDOVER_OFFSET_S(HANDOVER_OFFSET_S);
+  builder_.add_FOOTPRINT(FOOTPRINT);
   builder_.add_WINDS(WINDS);
   builder_.add_ATMOSPHERE(ATMOSPHERE);
   builder_.add_BANK_REVERSALS(BANK_REVERSALS);
@@ -6438,7 +7454,8 @@ inline ::flatbuffers::Offset<mplDeorbitSolution> CreatemplDeorbitSolutionDirect(
     double PREDICTED_DRIFT_EAST_KM = 0.0,
     double PREDICTED_DRIFT_NORTH_KM = 0.0,
     double LANDING_VERTICAL_SPEED_M_S = 0.0,
-    const char *WINDS = nullptr) {
+    const char *WINDS = nullptr,
+    ::flatbuffers::Offset<mplFootprint> FOOTPRINT = 0) {
   auto HANDOVER_STATE__ = HANDOVER_STATE ? _fbb.CreateVector<double>(*HANDOVER_STATE) : 0;
   auto GUIDANCE__ = GUIDANCE ? _fbb.CreateString(GUIDANCE) : 0;
   auto ATMOSPHERE__ = ATMOSPHERE ? _fbb.CreateString(ATMOSPHERE) : 0;
@@ -6468,7 +7485,8 @@ inline ::flatbuffers::Offset<mplDeorbitSolution> CreatemplDeorbitSolutionDirect(
       PREDICTED_DRIFT_EAST_KM,
       PREDICTED_DRIFT_NORTH_KM,
       LANDING_VERTICAL_SPEED_M_S,
-      WINDS__);
+      WINDS__,
+      FOOTPRINT);
 }
 
 /// Maneuver Plan - one planning request and the plan that answers it.

@@ -394,22 +394,31 @@ class mplDeorbitRequest extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// A footprint: the flight flown again with errors drawn from these
+    /// distributions (see mplDispersion). Read by a footprint only.
+    public function getDISPERSION()
+    {
+        $obj = new MplDispersion();
+        $o = $this->__offset(60);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startmplDeorbitRequest(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(28);
+        $builder->StartObject(29);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return mplDeorbitRequest
      */
-    public static function createmplDeorbitRequest(FlatBufferBuilder $builder, $INITIAL, $COAST, $TARGET_LATITUDE_DEG, $TARGET_LONGITUDE_DEG, $MASS_KG, $REFERENCE_AREA_M2, $DRAG_COEFFICIENT, $LIFT_TO_DRAG, $NOSE_RADIUS_M, $REFLECTIVITY_COEFFICIENT, $VEHICLE_SOURCE, $HANDOVER_ALTITUDE_KM, $END_ALTITUDE_KM, $DEORBIT_IN_TRACK_KM_S, $MAX_DELTA_V_KM_S, $EARLIEST_BURN_S, $LATEST_BURN_S, $SPACE_WEATHER, $PLANNING_BANK_DEG, $HAS_PLANNING_BANK, $FLOWN_DENSITY_SCALE, $FLOWN_LIFT_TO_DRAG_SCALE, $PARACHUTES, $PARACHUTE_SOURCE, $END_ALTITUDE_SOURCE, $WINDS, $FLOWN_WINDS, $UPPER_WINDS_HWM14)
+    public static function createmplDeorbitRequest(FlatBufferBuilder $builder, $INITIAL, $COAST, $TARGET_LATITUDE_DEG, $TARGET_LONGITUDE_DEG, $MASS_KG, $REFERENCE_AREA_M2, $DRAG_COEFFICIENT, $LIFT_TO_DRAG, $NOSE_RADIUS_M, $REFLECTIVITY_COEFFICIENT, $VEHICLE_SOURCE, $HANDOVER_ALTITUDE_KM, $END_ALTITUDE_KM, $DEORBIT_IN_TRACK_KM_S, $MAX_DELTA_V_KM_S, $EARLIEST_BURN_S, $LATEST_BURN_S, $SPACE_WEATHER, $PLANNING_BANK_DEG, $HAS_PLANNING_BANK, $FLOWN_DENSITY_SCALE, $FLOWN_LIFT_TO_DRAG_SCALE, $PARACHUTES, $PARACHUTE_SOURCE, $END_ALTITUDE_SOURCE, $WINDS, $FLOWN_WINDS, $UPPER_WINDS_HWM14, $DISPERSION)
     {
-        $builder->startObject(28);
+        $builder->startObject(29);
         self::addINITIAL($builder, $INITIAL);
         self::addCOAST($builder, $COAST);
         self::addTARGET_LATITUDE_DEG($builder, $TARGET_LATITUDE_DEG);
@@ -438,6 +447,7 @@ class mplDeorbitRequest extends Table
         self::addWINDS($builder, $WINDS);
         self::addFLOWN_WINDS($builder, $FLOWN_WINDS);
         self::addUPPER_WINDS_HWM14($builder, $UPPER_WINDS_HWM14);
+        self::addDISPERSION($builder, $DISPERSION);
         $o = $builder->endObject();
         return $o;
     }
@@ -816,6 +826,16 @@ class mplDeorbitRequest extends Table
     public static function addUPPER_WINDS_HWM14(FlatBufferBuilder $builder, $UPPER_WINDS_HWM14)
     {
         $builder->addBoolX(27, $UPPER_WINDS_HWM14, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addDISPERSION(FlatBufferBuilder $builder, $DISPERSION)
+    {
+        $builder->addOffsetX(28, $DISPERSION, 0);
     }
 
     /**

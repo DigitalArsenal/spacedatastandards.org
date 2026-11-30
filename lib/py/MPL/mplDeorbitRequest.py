@@ -379,8 +379,21 @@ class mplDeorbitRequest(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # A footprint: the flight flown again with errors drawn from these
+    # distributions (see mplDispersion). Read by a footprint only.
+    # mplDeorbitRequest
+    def DISPERSION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from mplDispersion import mplDispersion
+            obj = mplDispersion()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def mplDeorbitRequestStart(builder):
-    builder.StartObject(28)
+    builder.StartObject(29)
 
 def Start(builder):
     mplDeorbitRequestStart(builder)
@@ -601,6 +614,12 @@ def mplDeorbitRequestAddUPPER_WINDS_HWM14(builder, UPPER_WINDS_HWM14):
 def AddUPPER_WINDS_HWM14(builder, UPPER_WINDS_HWM14):
     mplDeorbitRequestAddUPPER_WINDS_HWM14(builder, UPPER_WINDS_HWM14)
 
+def mplDeorbitRequestAddDISPERSION(builder, DISPERSION):
+    builder.PrependUOffsetTRelativeSlot(28, flatbuffers.number_types.UOffsetTFlags.py_type(DISPERSION), 0)
+
+def AddDISPERSION(builder, DISPERSION):
+    mplDeorbitRequestAddDISPERSION(builder, DISPERSION)
+
 def mplDeorbitRequestEnd(builder):
     return builder.EndObject()
 
@@ -609,6 +628,7 @@ def End(builder):
 
 import SPW
 import WXF
+import mplDispersion
 import mplOrbit
 import mplParachute
 import mplTrajectory
@@ -650,6 +670,7 @@ class mplDeorbitRequestT(object):
         WINDS = None,
         FLOWN_WINDS = None,
         UPPER_WINDS_HWM14 = False,
+        DISPERSION = None,
     ):
         self.INITIAL = INITIAL  # type: Optional[mplOrbit.mplOrbitT]
         self.COAST = COAST  # type: Optional[mplTrajectory.mplTrajectoryT]
@@ -679,6 +700,7 @@ class mplDeorbitRequestT(object):
         self.WINDS = WINDS  # type: Optional[List[WXF.WXFT]]
         self.FLOWN_WINDS = FLOWN_WINDS  # type: Optional[List[WXF.WXFT]]
         self.UPPER_WINDS_HWM14 = UPPER_WINDS_HWM14  # type: bool
+        self.DISPERSION = DISPERSION  # type: Optional[mplDispersion.mplDispersionT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -759,6 +781,8 @@ class mplDeorbitRequestT(object):
                     wXF_ = WXF.WXFT.InitFromObj(mplDeorbitRequest.FLOWN_WINDS(i))
                     self.FLOWN_WINDS.append(wXF_)
         self.UPPER_WINDS_HWM14 = mplDeorbitRequest.UPPER_WINDS_HWM14()
+        if mplDeorbitRequest.DISPERSION() is not None:
+            self.DISPERSION = mplDispersion.mplDispersionT.InitFromObj(mplDeorbitRequest.DISPERSION())
 
     # mplDeorbitRequestT
     def Pack(self, builder):
@@ -804,6 +828,8 @@ class mplDeorbitRequestT(object):
             for i in reversed(range(len(self.FLOWN_WINDS))):
                 builder.PrependUOffsetTRelative(FLOWN_WINDSlist[i])
             FLOWN_WINDS = builder.EndVector()
+        if self.DISPERSION is not None:
+            DISPERSION = self.DISPERSION.Pack(builder)
         mplDeorbitRequestStart(builder)
         if self.INITIAL is not None:
             mplDeorbitRequestAddINITIAL(builder, INITIAL)
@@ -842,5 +868,7 @@ class mplDeorbitRequestT(object):
         if self.FLOWN_WINDS is not None:
             mplDeorbitRequestAddFLOWN_WINDS(builder, FLOWN_WINDS)
         mplDeorbitRequestAddUPPER_WINDS_HWM14(builder, self.UPPER_WINDS_HWM14)
+        if self.DISPERSION is not None:
+            mplDeorbitRequestAddDISPERSION(builder, DISPERSION)
         mplDeorbitRequest = mplDeorbitRequestEnd(builder)
         return mplDeorbitRequest

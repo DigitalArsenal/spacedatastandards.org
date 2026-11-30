@@ -203,6 +203,12 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
    * of SPACE_WEATHER.
    */
   public boolean UPPER_WINDS_HWM14() { int o = __offset(58); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * A footprint: the flight flown again with errors drawn from these
+   * distributions (see mplDispersion). Read by a footprint only.
+   */
+  public mplDispersion DISPERSION() { return DISPERSION(new mplDispersion()); }
+  public mplDispersion DISPERSION(mplDispersion obj) { int o = __offset(60); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createmplDeorbitRequest(FlatBufferBuilder builder,
       int INITIALOffset,
@@ -232,8 +238,9 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
       int END_ALTITUDE_SOURCEOffset,
       int WINDSOffset,
       int FLOWN_WINDSOffset,
-      boolean UPPER_WINDS_HWM14) {
-    builder.startTable(28);
+      boolean UPPER_WINDS_HWM14,
+      int DISPERSIONOffset) {
+    builder.startTable(29);
     mplDeorbitRequest.addFlownLiftToDragScale(builder, FLOWN_LIFT_TO_DRAG_SCALE);
     mplDeorbitRequest.addFlownDensityScale(builder, FLOWN_DENSITY_SCALE);
     mplDeorbitRequest.addPlanningBankDeg(builder, PLANNING_BANK_DEG);
@@ -251,6 +258,7 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
     mplDeorbitRequest.addMassKg(builder, MASS_KG);
     mplDeorbitRequest.addTargetLongitudeDeg(builder, TARGET_LONGITUDE_DEG);
     mplDeorbitRequest.addTargetLatitudeDeg(builder, TARGET_LATITUDE_DEG);
+    mplDeorbitRequest.addDispersion(builder, DISPERSIONOffset);
     mplDeorbitRequest.addFlownWinds(builder, FLOWN_WINDSOffset);
     mplDeorbitRequest.addWinds(builder, WINDSOffset);
     mplDeorbitRequest.addEndAltitudeSource(builder, END_ALTITUDE_SOURCEOffset);
@@ -265,7 +273,7 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
     return mplDeorbitRequest.endmplDeorbitRequest(builder);
   }
 
-  public static void startmplDeorbitRequest(FlatBufferBuilder builder) { builder.startTable(28); }
+  public static void startmplDeorbitRequest(FlatBufferBuilder builder) { builder.startTable(29); }
   public static void addInitial(FlatBufferBuilder builder, int INITIALOffset) { builder.addOffset(0, INITIALOffset, 0); }
   public static void addCoast(FlatBufferBuilder builder, int COASTOffset) { builder.addOffset(1, COASTOffset, 0); }
   public static void addTargetLatitudeDeg(FlatBufferBuilder builder, double TARGET_LATITUDE_DEG) { builder.addDouble(2, TARGET_LATITUDE_DEG, 0.0); }
@@ -302,6 +310,7 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
   public static int createFlownWindsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFlownWindsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addUpperWindsHwm14(FlatBufferBuilder builder, boolean UPPER_WINDS_HWM14) { builder.addBoolean(27, UPPER_WINDS_HWM14, false); }
+  public static void addDispersion(FlatBufferBuilder builder, int DISPERSIONOffset) { builder.addOffset(28, DISPERSIONOffset, 0); }
   public static int endmplDeorbitRequest(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -569,8 +569,29 @@ func (rcv *mplDeorbitSolution) Winds() []byte {
 }
 
 /// The winds the flight flew through, with their sources.
+/// A footprint's flights and ellipses; the fields above are then the
+/// nominal flight's (no errors).
+func (rcv *mplDeorbitSolution) FOOTPRINT(obj *mplFootprint) *mplFootprint {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(mplFootprint)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *mplDeorbitSolution) Footprint(obj *mplFootprint) *mplFootprint {
+	return rcv.FOOTPRINT(obj)
+}
+
+/// A footprint's flights and ellipses; the fields above are then the
+/// nominal flight's (no errors).
 func mplDeorbitSolutionStart(builder *flatbuffers.Builder) {
-	builder.StartObject(24)
+	builder.StartObject(25)
 }
 func mplDeorbitSolutionAddHANDOVER_OFFSET_S(builder *flatbuffers.Builder, HANDOVER_OFFSET_S float64) {
 	builder.PrependFloat64Slot(0, HANDOVER_OFFSET_S, 0.0)
@@ -721,6 +742,12 @@ func mplDeorbitSolutionAddWINDS(builder *flatbuffers.Builder, WINDS flatbuffers.
 }
 func mplDeorbitSolutionAddWinds(builder *flatbuffers.Builder, WINDS flatbuffers.UOffsetT) {
 	mplDeorbitSolutionAddWINDS(builder, WINDS)
+}
+func mplDeorbitSolutionAddFOOTPRINT(builder *flatbuffers.Builder, FOOTPRINT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(FOOTPRINT), 0)
+}
+func mplDeorbitSolutionAddFootprint(builder *flatbuffers.Builder, FOOTPRINT flatbuffers.UOffsetT) {
+	mplDeorbitSolutionAddFOOTPRINT(builder, FOOTPRINT)
 }
 func mplDeorbitSolutionEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -245,8 +245,21 @@ class mplDeorbitSolution(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # A footprint's flights and ellipses; the fields above are then the
+    # nominal flight's (no errors).
+    # mplDeorbitSolution
+    def FOOTPRINT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from mplFootprint import mplFootprint
+            obj = mplFootprint()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def mplDeorbitSolutionStart(builder):
-    builder.StartObject(24)
+    builder.StartObject(25)
 
 def Start(builder):
     mplDeorbitSolutionStart(builder)
@@ -411,14 +424,21 @@ def mplDeorbitSolutionAddWINDS(builder, WINDS):
 def AddWINDS(builder, WINDS):
     mplDeorbitSolutionAddWINDS(builder, WINDS)
 
+def mplDeorbitSolutionAddFOOTPRINT(builder, FOOTPRINT):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(FOOTPRINT), 0)
+
+def AddFOOTPRINT(builder, FOOTPRINT):
+    mplDeorbitSolutionAddFOOTPRINT(builder, FOOTPRINT)
+
 def mplDeorbitSolutionEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return mplDeorbitSolutionEnd(builder)
 
+import mplFootprint
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -451,6 +471,7 @@ class mplDeorbitSolutionT(object):
         PREDICTED_DRIFT_NORTH_KM = 0.0,
         LANDING_VERTICAL_SPEED_M_S = 0.0,
         WINDS = None,
+        FOOTPRINT = None,
     ):
         self.HANDOVER_OFFSET_S = HANDOVER_OFFSET_S  # type: float
         self.HANDOVER_STATE = HANDOVER_STATE  # type: Optional[List[float]]
@@ -476,6 +497,7 @@ class mplDeorbitSolutionT(object):
         self.PREDICTED_DRIFT_NORTH_KM = PREDICTED_DRIFT_NORTH_KM  # type: float
         self.LANDING_VERTICAL_SPEED_M_S = LANDING_VERTICAL_SPEED_M_S  # type: float
         self.WINDS = WINDS  # type: Optional[str]
+        self.FOOTPRINT = FOOTPRINT  # type: Optional[mplFootprint.mplFootprintT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -528,6 +550,8 @@ class mplDeorbitSolutionT(object):
         self.PREDICTED_DRIFT_NORTH_KM = mplDeorbitSolution.PREDICTED_DRIFT_NORTH_KM()
         self.LANDING_VERTICAL_SPEED_M_S = mplDeorbitSolution.LANDING_VERTICAL_SPEED_M_S()
         self.WINDS = mplDeorbitSolution.WINDS()
+        if mplDeorbitSolution.FOOTPRINT() is not None:
+            self.FOOTPRINT = mplFootprint.mplFootprintT.InitFromObj(mplDeorbitSolution.FOOTPRINT())
 
     # mplDeorbitSolutionT
     def Pack(self, builder):
@@ -545,6 +569,8 @@ class mplDeorbitSolutionT(object):
             ATMOSPHERE = builder.CreateString(self.ATMOSPHERE)
         if self.WINDS is not None:
             WINDS = builder.CreateString(self.WINDS)
+        if self.FOOTPRINT is not None:
+            FOOTPRINT = self.FOOTPRINT.Pack(builder)
         mplDeorbitSolutionStart(builder)
         mplDeorbitSolutionAddHANDOVER_OFFSET_S(builder, self.HANDOVER_OFFSET_S)
         if self.HANDOVER_STATE is not None:
@@ -574,5 +600,7 @@ class mplDeorbitSolutionT(object):
         mplDeorbitSolutionAddLANDING_VERTICAL_SPEED_M_S(builder, self.LANDING_VERTICAL_SPEED_M_S)
         if self.WINDS is not None:
             mplDeorbitSolutionAddWINDS(builder, WINDS)
+        if self.FOOTPRINT is not None:
+            mplDeorbitSolutionAddFOOTPRINT(builder, FOOTPRINT)
         mplDeorbitSolution = mplDeorbitSolutionEnd(builder)
         return mplDeorbitSolution

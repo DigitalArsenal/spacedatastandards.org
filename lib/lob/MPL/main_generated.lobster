@@ -283,6 +283,8 @@ class mplReefStage
 
 class mplParachute
 
+class mplDispersion
+
 class mplDeorbitRequest
 
 class mplRequest
@@ -298,6 +300,12 @@ class mplGeometrySolution
 class mplReturnSolution
 
 class mplGroundPassSolution
+
+class mplFootprintEllipse
+
+class mplFootprintSample
+
+class mplFootprint
 
 class mplDeorbitSolution
 
@@ -2026,6 +2034,203 @@ def mplParachuteCreateREEFINGVector(b_:flatbuffers.builder, v_:[flatbuffers.offs
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
+/// A deorbit flight's dispersion: the errors a footprint draws for each of
+/// its flights. The footprint flies the request's flight (COAST and the last
+/// of BURNS, the burn flown) again SAMPLES times, each from the burn to the
+/// ground with its own errors; the steering is told the stated vehicle,
+/// atmosphere and WINDS, as in a single flight. Every sigma is a 1-sigma
+/// stated with its source (a sigma above 0 needs it); 0 turns that error off.
+/// A multiplicative error is log-normal with median 1: the natural log of
+/// the flown-to-stated ratio is normal with the stated sigma (about a
+/// fraction for small sigmas). Flight k draws from its own random streams,
+/// one per error source, seeded from SEED and k: the first N flights of a
+/// larger run are a run of N, and turning one source off leaves the other
+/// sources' draws unchanged.
+class mplDispersion : flatbuffers.handle
+    /// Flights flown besides the nominal one (no errors). A 99.7 % ellipse
+    /// rests on the few flights outside it: about 3 of 1,000.
+    def SAMPLES() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 4, 1000)
+    /// The random streams' seed: the same request and seed fly the same
+    /// flights on every runtime.
+    def SEED() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 6, 0)
+    /// The ellipses' confidence levels, percent (above 0, below 100); empty:
+    /// 50, 95 and 99.7.
+    def CONFIDENCE_PERCENT(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 8) + i * 8)
+    def CONFIDENCE_PERCENT_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 8)
+    /// The last burn's execution error, Gates' four-term model (C. R. Gates,
+    /// "A Simplified Model of Midcourse Maneuver Execution Errors", JPL
+    /// Technical Report 32-504, 1963): along the burn, a fixed part (m/s) and
+    /// a part proportional to its delta-v (a fraction); across it, on each of
+    /// two perpendicular axes, a fixed part (m/s) and a part proportional to
+    /// the delta-v (rad). Applied as an impulse at the burn's middle
+    /// (OFFSET_S + DURATION_S / 2).
+    def BURN_MAGNITUDE_FIXED_SIGMA_M_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    def BURN_MAGNITUDE_PROPORTIONAL_SIGMA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    def BURN_POINTING_FIXED_SIGMA_M_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    def BURN_POINTING_PROPORTIONAL_SIGMA_RAD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+    def BURN_ERROR_SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+    /// The object's state uncertainty at the burn's middle: the 6x6
+    /// covariance in its RIC axes (radial, in-track, cross-track; inertial
+    /// velocity), the lower triangle by rows in a CDM's order (CR_R, CT_R,
+    /// CT_T, CN_R, CN_T, CN_N, CRDOT_R, ..., CNDOT_NDOT), 21 values, m^2,
+    /// m^2/s and m^2/s^2. Empty: no state error.
+    def STATE_COVARIANCE_RIC(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 20) + i * 8)
+    def STATE_COVARIANCE_RIC_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 20)
+    def STATE_COVARIANCE_SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+    /// The density flown against the stated atmosphere, from the burn to the
+    /// ground: a scale for the whole flight, and an error that varies with
+    /// altitude (a first-order Gauss-Markov process in altitude with the
+    /// stated correlation length, km), the sigma of each one's log.
+    def DENSITY_SCALE_SIGMA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, 0.0)
+    def DENSITY_PROFILE_SIGMA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 26, 0.0)
+    def DENSITY_PROFILE_CORRELATION_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, 0.0)
+    def DENSITY_ERROR_SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 30)
+    /// The space-weather forecast's error, one log-normal factor per flight
+    /// (the sigma of its log) on every day of SPACE_WEATHER: on the F10.7 flux
+    /// (F107_OBS) and on the daily Ap (AP_AVG), as NRLMSISE-00 reads them in
+    /// the coast and above 86 km.
+    def F107_SIGMA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 32, 0.0)
+    def AP_SIGMA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 34, 0.0)
+    def SPACE_WEATHER_ERROR_SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 36)
+    /// The vehicle flown against the stated one, the sigma of each log: its
+    /// ballistic coefficient (drag coefficient times area over mass) in the
+    /// coast and the entry (the lift follows at the same L/D), and its L/D.
+    def BALLISTIC_COEFFICIENT_SIGMA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 38, 0.0)
+    def LIFT_TO_DRAG_SIGMA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 40, 0.0)
+    /// The bank flown against the bank commanded: a bias of its magnitude for
+    /// the whole flight, deg (positive: steeper, less of the lift up).
+    def BANK_SIGMA_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 42, 0.0)
+    def VEHICLE_ERROR_SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 44)
+    /// The winds flown against FLOWN_WINDS (WINDS when empty; still air when
+    /// both are): an eastward and a northward error added at every height from
+    /// the ground to the hand-over, each a first-order Gauss-Markov process in
+    /// altitude (m/s, correlation length km).
+    def WIND_SIGMA_M_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 46, 0.0)
+    def WIND_CORRELATION_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 48, 0.0)
+    def WIND_ERROR_SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 50)
+
+def GetRootAsmplDispersion(buf:string): return mplDispersion { buf, flatbuffers.indirect(buf, 0) }
+
+struct mplDispersionBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(24)
+        return this
+    def add_SAMPLES(SAMPLES:int):
+        b_.PrependUint32Slot(0, SAMPLES, 1000)
+        return this
+    def add_SEED(SEED:int):
+        b_.PrependUint64Slot(1, SEED, 0)
+        return this
+    def add_CONFIDENCE_PERCENT(CONFIDENCE_PERCENT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, CONFIDENCE_PERCENT)
+        return this
+    def add_BURN_MAGNITUDE_FIXED_SIGMA_M_S(BURN_MAGNITUDE_FIXED_SIGMA_M_S:float):
+        b_.PrependFloat64Slot(3, BURN_MAGNITUDE_FIXED_SIGMA_M_S, 0.0)
+        return this
+    def add_BURN_MAGNITUDE_PROPORTIONAL_SIGMA(BURN_MAGNITUDE_PROPORTIONAL_SIGMA:float):
+        b_.PrependFloat64Slot(4, BURN_MAGNITUDE_PROPORTIONAL_SIGMA, 0.0)
+        return this
+    def add_BURN_POINTING_FIXED_SIGMA_M_S(BURN_POINTING_FIXED_SIGMA_M_S:float):
+        b_.PrependFloat64Slot(5, BURN_POINTING_FIXED_SIGMA_M_S, 0.0)
+        return this
+    def add_BURN_POINTING_PROPORTIONAL_SIGMA_RAD(BURN_POINTING_PROPORTIONAL_SIGMA_RAD:float):
+        b_.PrependFloat64Slot(6, BURN_POINTING_PROPORTIONAL_SIGMA_RAD, 0.0)
+        return this
+    def add_BURN_ERROR_SOURCE(BURN_ERROR_SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, BURN_ERROR_SOURCE)
+        return this
+    def add_STATE_COVARIANCE_RIC(STATE_COVARIANCE_RIC:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, STATE_COVARIANCE_RIC)
+        return this
+    def add_STATE_COVARIANCE_SOURCE(STATE_COVARIANCE_SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, STATE_COVARIANCE_SOURCE)
+        return this
+    def add_DENSITY_SCALE_SIGMA(DENSITY_SCALE_SIGMA:float):
+        b_.PrependFloat64Slot(10, DENSITY_SCALE_SIGMA, 0.0)
+        return this
+    def add_DENSITY_PROFILE_SIGMA(DENSITY_PROFILE_SIGMA:float):
+        b_.PrependFloat64Slot(11, DENSITY_PROFILE_SIGMA, 0.0)
+        return this
+    def add_DENSITY_PROFILE_CORRELATION_KM(DENSITY_PROFILE_CORRELATION_KM:float):
+        b_.PrependFloat64Slot(12, DENSITY_PROFILE_CORRELATION_KM, 0.0)
+        return this
+    def add_DENSITY_ERROR_SOURCE(DENSITY_ERROR_SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, DENSITY_ERROR_SOURCE)
+        return this
+    def add_F107_SIGMA(F107_SIGMA:float):
+        b_.PrependFloat64Slot(14, F107_SIGMA, 0.0)
+        return this
+    def add_AP_SIGMA(AP_SIGMA:float):
+        b_.PrependFloat64Slot(15, AP_SIGMA, 0.0)
+        return this
+    def add_SPACE_WEATHER_ERROR_SOURCE(SPACE_WEATHER_ERROR_SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(16, SPACE_WEATHER_ERROR_SOURCE)
+        return this
+    def add_BALLISTIC_COEFFICIENT_SIGMA(BALLISTIC_COEFFICIENT_SIGMA:float):
+        b_.PrependFloat64Slot(17, BALLISTIC_COEFFICIENT_SIGMA, 0.0)
+        return this
+    def add_LIFT_TO_DRAG_SIGMA(LIFT_TO_DRAG_SIGMA:float):
+        b_.PrependFloat64Slot(18, LIFT_TO_DRAG_SIGMA, 0.0)
+        return this
+    def add_BANK_SIGMA_DEG(BANK_SIGMA_DEG:float):
+        b_.PrependFloat64Slot(19, BANK_SIGMA_DEG, 0.0)
+        return this
+    def add_VEHICLE_ERROR_SOURCE(VEHICLE_ERROR_SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(20, VEHICLE_ERROR_SOURCE)
+        return this
+    def add_WIND_SIGMA_M_S(WIND_SIGMA_M_S:float):
+        b_.PrependFloat64Slot(21, WIND_SIGMA_M_S, 0.0)
+        return this
+    def add_WIND_CORRELATION_KM(WIND_CORRELATION_KM:float):
+        b_.PrependFloat64Slot(22, WIND_CORRELATION_KM, 0.0)
+        return this
+    def add_WIND_ERROR_SOURCE(WIND_ERROR_SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, WIND_ERROR_SOURCE)
+        return this
+    def end():
+        return b_.EndObject()
+
+def mplDispersionStartCONFIDENCEPERCENTVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def mplDispersionCreateCONFIDENCEPERCENTVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def mplDispersionStartSTATECOVARIANCERICVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def mplDispersionCreateSTATECOVARIANCERICVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
 /// Deorbit: the plan's object brought down at a ground point by its own
 /// burn. The burn's epoch and the cross-track part of its impulse (in the
 /// object's RIC axes at the burn) are solved with the in-track part held, by
@@ -2168,13 +2373,18 @@ class mplDeorbitRequest : flatbuffers.handle
     /// of SPACE_WEATHER.
     def UPPER_WINDS_HWM14() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 58, 0))
+    /// A footprint: the flight flown again with errors drawn from these
+    /// distributions (see mplDispersion). Read by a footprint only.
+    def DISPERSION() -> mplDispersion?:
+        let o = flatbuffers.field_table(buf_, pos_, 60)
+        return if o: mplDispersion { buf_, o } else: nil
 
 def GetRootAsmplDeorbitRequest(buf:string): return mplDeorbitRequest { buf, flatbuffers.indirect(buf, 0) }
 
 struct mplDeorbitRequestBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(28)
+        b_.StartObject(29)
         return this
     def add_INITIAL(INITIAL:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, INITIAL)
@@ -2259,6 +2469,9 @@ struct mplDeorbitRequestBuilder:
         return this
     def add_UPPER_WINDS_HWM14(UPPER_WINDS_HWM14:bool):
         b_.PrependBoolSlot(27, UPPER_WINDS_HWM14, 0)
+        return this
+    def add_DISPERSION(DISPERSION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(28, DISPERSION)
         return this
     def end():
         return b_.EndObject()
@@ -3203,6 +3416,298 @@ struct mplGroundPassSolutionBuilder:
     def end():
         return b_.EndObject()
 
+/// One confidence ellipse of a footprint on the ground: centered on the
+/// landed flights' mean point, shaped by their covariance (east and north of
+/// the chosen point, in its local axes), and sized to hold the stated share
+/// of the landed flights.
+class mplFootprintEllipse : flatbuffers.handle
+    /// The share of the landed flights inside it, percent.
+    def CONFIDENCE_PERCENT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    /// Its center, geodetic (WGS 84), deg.
+    def CENTER_LATITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+    def CENTER_LONGITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    /// Its semi-axes on the ground, km.
+    def SEMI_MAJOR_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    def SEMI_MINOR_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    /// The major axis's direction, deg clockwise from north (0 to 180).
+    def MAJOR_AXIS_AZIMUTH_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    /// Landed flights inside it or on its edge.
+    def INSIDE() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 16, 0)
+
+def GetRootAsmplFootprintEllipse(buf:string): return mplFootprintEllipse { buf, flatbuffers.indirect(buf, 0) }
+
+struct mplFootprintEllipseBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_CONFIDENCE_PERCENT(CONFIDENCE_PERCENT:float):
+        b_.PrependFloat64Slot(0, CONFIDENCE_PERCENT, 0.0)
+        return this
+    def add_CENTER_LATITUDE_DEG(CENTER_LATITUDE_DEG:float):
+        b_.PrependFloat64Slot(1, CENTER_LATITUDE_DEG, 0.0)
+        return this
+    def add_CENTER_LONGITUDE_DEG(CENTER_LONGITUDE_DEG:float):
+        b_.PrependFloat64Slot(2, CENTER_LONGITUDE_DEG, 0.0)
+        return this
+    def add_SEMI_MAJOR_KM(SEMI_MAJOR_KM:float):
+        b_.PrependFloat64Slot(3, SEMI_MAJOR_KM, 0.0)
+        return this
+    def add_SEMI_MINOR_KM(SEMI_MINOR_KM:float):
+        b_.PrependFloat64Slot(4, SEMI_MINOR_KM, 0.0)
+        return this
+    def add_MAJOR_AXIS_AZIMUTH_DEG(MAJOR_AXIS_AZIMUTH_DEG:float):
+        b_.PrependFloat64Slot(5, MAJOR_AXIS_AZIMUTH_DEG, 0.0)
+        return this
+    def add_INSIDE(INSIDE:int):
+        b_.PrependUint32Slot(6, INSIDE, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One flight of a footprint: its draws and where it ended.
+class mplFootprintSample : flatbuffers.handle
+    /// The flight's index, 0 first: its draws depend only on SEED and it.
+    def INDEX() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 4, 0)
+    /// True when it came down to END_ALTITUDE_KM; otherwise ERROR_CODE says
+    /// why not ("skip-out", "no-end").
+    def LANDED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    def ERROR_CODE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Where it ended, geodetic (WGS 84), deg, and when, s from the plan's
+    /// start.
+    def END_LATITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    def END_LONGITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    def END_OFFSET_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    /// Its end less the chosen point: the great-circle distance, and along
+    /// and across the great circle from the nominal flight's hand-over point
+    /// through the chosen point (positive: beyond the point, right of it), km.
+    def MISS_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+    def DOWNRANGE_MISS_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, 0.0)
+    def CROSSRANGE_MISS_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, 0.0)
+    /// The draws: the burn's error (RIC at the burn's middle, m/s); the state's
+    /// error (RIC, m and m/s, 6 values); the density scale; the F10.7 and Ap
+    /// factors; the ballistic coefficient's and the L/D's factors; the bank's
+    /// bias, deg. The altitude profiles of the density and wind errors are
+    /// drawn from the same streams and not listed.
+    def BURN_ERROR_RIC_M_S(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 22) + i * 8)
+    def BURN_ERROR_RIC_M_S_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 22)
+    def STATE_ERROR_RIC(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 24) + i * 8)
+    def STATE_ERROR_RIC_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 24)
+    def DENSITY_SCALE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 26, 0.0)
+    def F107_SCALE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, 0.0)
+    def AP_SCALE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 30, 0.0)
+    def BALLISTIC_COEFFICIENT_SCALE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 32, 0.0)
+    def LIFT_TO_DRAG_SCALE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 34, 0.0)
+    def BANK_ERROR_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, 0.0)
+
+def GetRootAsmplFootprintSample(buf:string): return mplFootprintSample { buf, flatbuffers.indirect(buf, 0) }
+
+struct mplFootprintSampleBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(17)
+        return this
+    def add_INDEX(INDEX:int):
+        b_.PrependUint32Slot(0, INDEX, 0)
+        return this
+    def add_LANDED(LANDED:bool):
+        b_.PrependBoolSlot(1, LANDED, 0)
+        return this
+    def add_ERROR_CODE(ERROR_CODE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, ERROR_CODE)
+        return this
+    def add_END_LATITUDE_DEG(END_LATITUDE_DEG:float):
+        b_.PrependFloat64Slot(3, END_LATITUDE_DEG, 0.0)
+        return this
+    def add_END_LONGITUDE_DEG(END_LONGITUDE_DEG:float):
+        b_.PrependFloat64Slot(4, END_LONGITUDE_DEG, 0.0)
+        return this
+    def add_END_OFFSET_S(END_OFFSET_S:float):
+        b_.PrependFloat64Slot(5, END_OFFSET_S, 0.0)
+        return this
+    def add_MISS_KM(MISS_KM:float):
+        b_.PrependFloat64Slot(6, MISS_KM, 0.0)
+        return this
+    def add_DOWNRANGE_MISS_KM(DOWNRANGE_MISS_KM:float):
+        b_.PrependFloat64Slot(7, DOWNRANGE_MISS_KM, 0.0)
+        return this
+    def add_CROSSRANGE_MISS_KM(CROSSRANGE_MISS_KM:float):
+        b_.PrependFloat64Slot(8, CROSSRANGE_MISS_KM, 0.0)
+        return this
+    def add_BURN_ERROR_RIC_M_S(BURN_ERROR_RIC_M_S:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, BURN_ERROR_RIC_M_S)
+        return this
+    def add_STATE_ERROR_RIC(STATE_ERROR_RIC:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, STATE_ERROR_RIC)
+        return this
+    def add_DENSITY_SCALE(DENSITY_SCALE:float):
+        b_.PrependFloat64Slot(11, DENSITY_SCALE, 0.0)
+        return this
+    def add_F107_SCALE(F107_SCALE:float):
+        b_.PrependFloat64Slot(12, F107_SCALE, 0.0)
+        return this
+    def add_AP_SCALE(AP_SCALE:float):
+        b_.PrependFloat64Slot(13, AP_SCALE, 0.0)
+        return this
+    def add_BALLISTIC_COEFFICIENT_SCALE(BALLISTIC_COEFFICIENT_SCALE:float):
+        b_.PrependFloat64Slot(14, BALLISTIC_COEFFICIENT_SCALE, 0.0)
+        return this
+    def add_LIFT_TO_DRAG_SCALE(LIFT_TO_DRAG_SCALE:float):
+        b_.PrependFloat64Slot(15, LIFT_TO_DRAG_SCALE, 0.0)
+        return this
+    def add_BANK_ERROR_DEG(BANK_ERROR_DEG:float):
+        b_.PrependFloat64Slot(16, BANK_ERROR_DEG, 0.0)
+        return this
+    def end():
+        return b_.EndObject()
+
+def mplFootprintSampleStartBURNERRORRICMSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def mplFootprintSampleCreateBURNERRORRICMSVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def mplFootprintSampleStartSTATEERRORRICVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def mplFootprintSampleCreateSTATEERRORRICVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+/// A deorbit flight's footprint by dispersion (mplDispersion): every flight
+/// and the ellipses of the ones that landed.
+class mplFootprint : flatbuffers.handle
+    /// Flights flown (besides the nominal one) and how many came down to
+    /// END_ALTITUDE_KM.
+    def SAMPLES() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 4, 0)
+    def LANDED() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 6, 0)
+    /// The seed the flights were drawn from.
+    def SEED() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 8, 0)
+    /// The landed flights' mean point and covariance, east and north of the
+    /// chosen point in its local axes (azimuthal equidistant), km and km^2.
+    def MEAN_EAST_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    def MEAN_NORTH_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    def EAST_EAST_KM2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    def EAST_NORTH_KM2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+    def NORTH_NORTH_KM2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, 0.0)
+    /// The landed flights' 1-sigma spread along and across that great circle
+    /// (mplFootprintSample), km.
+    def DOWNRANGE_SIGMA_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, 0.0)
+    def CROSSRANGE_SIGMA_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, 0.0)
+    /// One ellipse per confidence level, in the request's order.
+    def ELLIPSES(i:int) -> mplFootprintEllipse:
+        return mplFootprintEllipse { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 24) + i * 4) }
+    def ELLIPSES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 24)
+    /// Every flight, in index order.
+    def FLIGHTS(i:int) -> mplFootprintSample:
+        return mplFootprintSample { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 26) + i * 4) }
+    def FLIGHTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 26)
+    /// How the flights were flown and the ellipses drawn.
+    def METHOD() -> string:
+        return flatbuffers.field_string(buf_, pos_, 28)
+
+def GetRootAsmplFootprint(buf:string): return mplFootprint { buf, flatbuffers.indirect(buf, 0) }
+
+struct mplFootprintBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(13)
+        return this
+    def add_SAMPLES(SAMPLES:int):
+        b_.PrependUint32Slot(0, SAMPLES, 0)
+        return this
+    def add_LANDED(LANDED:int):
+        b_.PrependUint32Slot(1, LANDED, 0)
+        return this
+    def add_SEED(SEED:int):
+        b_.PrependUint64Slot(2, SEED, 0)
+        return this
+    def add_MEAN_EAST_KM(MEAN_EAST_KM:float):
+        b_.PrependFloat64Slot(3, MEAN_EAST_KM, 0.0)
+        return this
+    def add_MEAN_NORTH_KM(MEAN_NORTH_KM:float):
+        b_.PrependFloat64Slot(4, MEAN_NORTH_KM, 0.0)
+        return this
+    def add_EAST_EAST_KM2(EAST_EAST_KM2:float):
+        b_.PrependFloat64Slot(5, EAST_EAST_KM2, 0.0)
+        return this
+    def add_EAST_NORTH_KM2(EAST_NORTH_KM2:float):
+        b_.PrependFloat64Slot(6, EAST_NORTH_KM2, 0.0)
+        return this
+    def add_NORTH_NORTH_KM2(NORTH_NORTH_KM2:float):
+        b_.PrependFloat64Slot(7, NORTH_NORTH_KM2, 0.0)
+        return this
+    def add_DOWNRANGE_SIGMA_KM(DOWNRANGE_SIGMA_KM:float):
+        b_.PrependFloat64Slot(8, DOWNRANGE_SIGMA_KM, 0.0)
+        return this
+    def add_CROSSRANGE_SIGMA_KM(CROSSRANGE_SIGMA_KM:float):
+        b_.PrependFloat64Slot(9, CROSSRANGE_SIGMA_KM, 0.0)
+        return this
+    def add_ELLIPSES(ELLIPSES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, ELLIPSES)
+        return this
+    def add_FLIGHTS(FLIGHTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, FLIGHTS)
+        return this
+    def add_METHOD(METHOD:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, METHOD)
+        return this
+    def end():
+        return b_.EndObject()
+
+def mplFootprintStartELLIPSESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def mplFootprintCreateELLIPSESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def mplFootprintStartFLIGHTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def mplFootprintCreateFLIGHTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]
 /// (PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the
 /// atmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a
@@ -3283,13 +3788,18 @@ class mplDeorbitSolution : flatbuffers.handle
     /// The winds the flight flew through, with their sources.
     def WINDS() -> string:
         return flatbuffers.field_string(buf_, pos_, 50)
+    /// A footprint's flights and ellipses; the fields above are then the
+    /// nominal flight's (no errors).
+    def FOOTPRINT() -> mplFootprint?:
+        let o = flatbuffers.field_table(buf_, pos_, 52)
+        return if o: mplFootprint { buf_, o } else: nil
 
 def GetRootAsmplDeorbitSolution(buf:string): return mplDeorbitSolution { buf, flatbuffers.indirect(buf, 0) }
 
 struct mplDeorbitSolutionBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(24)
+        b_.StartObject(25)
         return this
     def add_HANDOVER_OFFSET_S(HANDOVER_OFFSET_S:float):
         b_.PrependFloat64Slot(0, HANDOVER_OFFSET_S, 0.0)
@@ -3362,6 +3872,9 @@ struct mplDeorbitSolutionBuilder:
         return this
     def add_WINDS(WINDS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(23, WINDS)
+        return this
+    def add_FOOTPRINT(FOOTPRINT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, FOOTPRINT)
         return this
     def end():
         return b_.EndObject()

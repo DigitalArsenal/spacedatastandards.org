@@ -45,7 +45,9 @@ const REQUEST = ['mplRequest', 7, '880f3e29738e7d16', ['INITIAL_MASS_KG:double='
 // PARACHUTE_SOURCE, END_ALTITUDE_SOURCE, WINDS, FLOWN_WINDS, UPPER_WINDS_HWM14; mplDeorbitSolution's deploy, aim,
 // drift, landing speed and WINDS; the new mplReefStage and mplParachute; and $WXF's eleven types through MPL's new
 // include.
-const OTHERS = [135, 'c2cc250a5b4383f5'];
+// Refreshed for 1.311.0 after appends only (scripts/e2e/mpl-deorbit-footprint.mjs): mplDeorbitRequest DISPERSION,
+// mplDeorbitSolution FOOTPRINT, and the new mplDispersion, mplFootprintEllipse, mplFootprintSample and mplFootprint.
+const OTHERS = [139, '80a9018676d72fe5'];
 const MASS = 1250.5, ISP = 228.75;
 
 try {
