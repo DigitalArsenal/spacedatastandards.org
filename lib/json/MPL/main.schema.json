@@ -3702,6 +3702,13 @@
         "SPACE_WEATHER" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/SPW"},
                 "description" : "Daily space weather, observed then forecast, from the day before the\nburn to the day of the end."
+              },
+        "PLANNING_BANK_DEG" : {
+                "type" : "number",
+                "description" : "The bank a lifting body's burn is planned at, deg (0 to 90); read only\nwhen HAS_PLANNING_BANK. A planning flight flies the vertical part of the\nlift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,\nso the burn planned on it leaves the steered flight margin both ways,\nas RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a\nlifting body's bank is steered to the chosen point."
+              },
+        "HAS_PLANNING_BANK" : {
+                "type" : "boolean"
               }
       },
       "additionalProperties" : false

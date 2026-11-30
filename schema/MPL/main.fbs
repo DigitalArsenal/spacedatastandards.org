@@ -1,5 +1,5 @@
-// Hash: f0a325ec085fd9b7317f131a6d5115002b71ea08d64cb1a8f7bfa51189dc1cc6
-// Version: 1.248.3
+// Hash: eb9e9eb52e2c212cc8848e6937627ad498ff65d0abad7320b71a80f2e65dedfc
+// Version: 1.248.4
 // -----------------------------------END_HEADER
 include "../OEM/main.fbs";
 include "../MNV/main.fbs";
@@ -841,6 +841,14 @@ table mplDeorbitRequest {
   /// Daily space weather, observed then forecast, from the day before the
   /// burn to the day of the end.
   SPACE_WEATHER: [SPW];
+  /// The bank a lifting body's burn is planned at, deg (0 to 90); read only
+  /// when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+  /// lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+  /// so the burn planned on it leaves the steered flight margin both ways,
+  /// as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+  /// lifting body's bank is steered to the chosen point.
+  PLANNING_BANK_DEG: double;
+  HAS_PLANNING_BANK: bool = false;
 }
 
 /// The question: which problem and its inputs. Only the sub-table matching

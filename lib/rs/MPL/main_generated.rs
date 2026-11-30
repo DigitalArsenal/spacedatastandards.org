@@ -8781,6 +8781,8 @@ impl<'a> mplDeorbitRequest<'a> {
     pub const VT_EARLIEST_BURN_S: ::flatbuffers::VOffsetT = 34;
     pub const VT_LATEST_BURN_S: ::flatbuffers::VOffsetT = 36;
     pub const VT_SPACE_WEATHER: ::flatbuffers::VOffsetT = 38;
+    pub const VT_PLANNING_BANK_DEG: ::flatbuffers::VOffsetT = 40;
+    pub const VT_HAS_PLANNING_BANK: ::flatbuffers::VOffsetT = 42;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -8793,6 +8795,7 @@ impl<'a> mplDeorbitRequest<'a> {
         args: &'args mplDeorbitRequestArgs<'args>
     ) -> ::flatbuffers::WIPOffset<mplDeorbitRequest<'bldr>> {
         let mut builder = mplDeorbitRequestBuilder::new(_fbb);
+        builder.add_PLANNING_BANK_DEG(args.PLANNING_BANK_DEG);
         builder.add_LATEST_BURN_S(args.LATEST_BURN_S);
         builder.add_EARLIEST_BURN_S(args.EARLIEST_BURN_S);
         builder.add_MAX_DELTA_V_KM_S(args.MAX_DELTA_V_KM_S);
@@ -8811,6 +8814,7 @@ impl<'a> mplDeorbitRequest<'a> {
         if let Some(x) = args.VEHICLE_SOURCE { builder.add_VEHICLE_SOURCE(x); }
         if let Some(x) = args.COAST { builder.add_COAST(x); }
         if let Some(x) = args.INITIAL { builder.add_INITIAL(x); }
+        builder.add_HAS_PLANNING_BANK(args.HAS_PLANNING_BANK);
         builder.finish()
     }
 
@@ -8841,6 +8845,8 @@ impl<'a> mplDeorbitRequest<'a> {
         let SPACE_WEATHER = self.SPACE_WEATHER().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let PLANNING_BANK_DEG = self.PLANNING_BANK_DEG();
+        let HAS_PLANNING_BANK = self.HAS_PLANNING_BANK();
         mplDeorbitRequestT {
             INITIAL,
             COAST,
@@ -8860,6 +8866,8 @@ impl<'a> mplDeorbitRequest<'a> {
             EARLIEST_BURN_S,
             LATEST_BURN_S,
             SPACE_WEATHER,
+            PLANNING_BANK_DEG,
+            HAS_PLANNING_BANK,
         }
     }
 
@@ -9032,6 +9040,28 @@ impl<'a> mplDeorbitRequest<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPW>>>>(mplDeorbitRequest::VT_SPACE_WEATHER, None)}
     }
+
+    /// The bank a lifting body's burn is planned at, deg (0 to 90); read only
+    /// when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+    /// lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+    /// so the burn planned on it leaves the steered flight margin both ways,
+    /// as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+    /// lifting body's bank is steered to the chosen point.
+    #[inline]
+    pub fn PLANNING_BANK_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_PLANNING_BANK_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn HAS_PLANNING_BANK(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(mplDeorbitRequest::VT_HAS_PLANNING_BANK, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for mplDeorbitRequest<'_> {
@@ -9058,6 +9088,8 @@ impl ::flatbuffers::Verifiable for mplDeorbitRequest<'_> {
             .visit_field::<f64>("EARLIEST_BURN_S", Self::VT_EARLIEST_BURN_S, false)?
             .visit_field::<f64>("LATEST_BURN_S", Self::VT_LATEST_BURN_S, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SPW>>>>("SPACE_WEATHER", Self::VT_SPACE_WEATHER, false)?
+            .visit_field::<f64>("PLANNING_BANK_DEG", Self::VT_PLANNING_BANK_DEG, false)?
+            .visit_field::<bool>("HAS_PLANNING_BANK", Self::VT_HAS_PLANNING_BANK, false)?
             .finish();
         Ok(())
     }
@@ -9082,6 +9114,8 @@ pub struct mplDeorbitRequestArgs<'a> {
     pub EARLIEST_BURN_S: f64,
     pub LATEST_BURN_S: f64,
     pub SPACE_WEATHER: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPW<'a>>>>>,
+    pub PLANNING_BANK_DEG: f64,
+    pub HAS_PLANNING_BANK: bool,
 }
 
 impl<'a> Default for mplDeorbitRequestArgs<'a> {
@@ -9106,6 +9140,8 @@ impl<'a> Default for mplDeorbitRequestArgs<'a> {
             EARLIEST_BURN_S: 0.0,
             LATEST_BURN_S: 0.0,
             SPACE_WEATHER: None,
+            PLANNING_BANK_DEG: 0.0,
+            HAS_PLANNING_BANK: false,
         }
     }
 }
@@ -9207,6 +9243,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplDeorbitRequestBuilder<'a, 
     }
 
     #[inline]
+    pub fn add_PLANNING_BANK_DEG(&mut self, PLANNING_BANK_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_PLANNING_BANK_DEG, PLANNING_BANK_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HAS_PLANNING_BANK(&mut self, HAS_PLANNING_BANK: bool) {
+        self.fbb_.push_slot::<bool>(mplDeorbitRequest::VT_HAS_PLANNING_BANK, HAS_PLANNING_BANK, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplDeorbitRequestBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         mplDeorbitRequestBuilder {
@@ -9243,6 +9289,8 @@ impl ::core::fmt::Debug for mplDeorbitRequest<'_> {
         ds.field("EARLIEST_BURN_S", &self.EARLIEST_BURN_S());
         ds.field("LATEST_BURN_S", &self.LATEST_BURN_S());
         ds.field("SPACE_WEATHER", &self.SPACE_WEATHER());
+        ds.field("PLANNING_BANK_DEG", &self.PLANNING_BANK_DEG());
+        ds.field("HAS_PLANNING_BANK", &self.HAS_PLANNING_BANK());
         ds.finish()
     }
 }
@@ -9268,6 +9316,8 @@ pub struct mplDeorbitRequestT {
     pub EARLIEST_BURN_S: f64,
     pub LATEST_BURN_S: f64,
     pub SPACE_WEATHER: Option<alloc::vec::Vec<SPWT>>,
+    pub PLANNING_BANK_DEG: f64,
+    pub HAS_PLANNING_BANK: bool,
 }
 
 impl Default for mplDeorbitRequestT {
@@ -9291,6 +9341,8 @@ impl Default for mplDeorbitRequestT {
             EARLIEST_BURN_S: 0.0,
             LATEST_BURN_S: 0.0,
             SPACE_WEATHER: None,
+            PLANNING_BANK_DEG: 0.0,
+            HAS_PLANNING_BANK: false,
         }
     }
 }
@@ -9326,6 +9378,8 @@ impl mplDeorbitRequestT {
         let SPACE_WEATHER = self.SPACE_WEATHER.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let PLANNING_BANK_DEG = self.PLANNING_BANK_DEG;
+        let HAS_PLANNING_BANK = self.HAS_PLANNING_BANK;
         mplDeorbitRequest::create(_fbb, &mplDeorbitRequestArgs{
             INITIAL,
             COAST,
@@ -9345,6 +9399,8 @@ impl mplDeorbitRequestT {
             EARLIEST_BURN_S,
             LATEST_BURN_S,
             SPACE_WEATHER,
+            PLANNING_BANK_DEG,
+            HAS_PLANNING_BANK,
         })
     }
 }

@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.307.0+1796044664543",
+  version: "1.308.0+1796051915448",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: 58396ab63fe33b2405c946f37774d457858d3b791a556e04cec3b67e62fb0cd8
@@ -24042,8 +24042,8 @@ file_identifier "$APR";`,
       ]
     },
     MPL: {
-      IDL: `// Hash: f0a325ec085fd9b7317f131a6d5115002b71ea08d64cb1a8f7bfa51189dc1cc6
-// Version: 1.248.3
+      IDL: `// Hash: eb9e9eb52e2c212cc8848e6937627ad498ff65d0abad7320b71a80f2e65dedfc
+// Version: 1.248.4
 // -----------------------------------END_HEADER
 include "../OEM/main.fbs";
 include "../MNV/main.fbs";
@@ -24885,6 +24885,14 @@ table mplDeorbitRequest {
   /// Daily space weather, observed then forecast, from the day before the
   /// burn to the day of the end.
   SPACE_WEATHER: [SPW];
+  /// The bank a lifting body's burn is planned at, deg (0 to 90); read only
+  /// when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+  /// lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+  /// so the burn planned on it leaves the steered flight margin both ways,
+  /// as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+  /// lifting body's bank is steered to the chosen point.
+  PLANNING_BANK_DEG: double;
+  HAS_PLANNING_BANK: bool = false;
 }
 
 /// The question: which problem and its inputs. Only the sub-table matching
@@ -141520,6 +141528,13 @@ compressed). Nothing hashes the payload before the protocol hash.`
                 $ref: "#/definitions/SPW"
               },
               description: "Daily space weather, observed then forecast, from the day before the\nburn to the day of the end."
+            },
+            PLANNING_BANK_DEG: {
+              type: "number",
+              description: "The bank a lifting body's burn is planned at, deg (0 to 90); read only\nwhen HAS_PLANNING_BANK. A planning flight flies the vertical part of the\nlift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,\nso the burn planned on it leaves the steered flight margin both ways,\nas RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a\nlifting body's bank is steered to the chosen point."
+            },
+            HAS_PLANNING_BANK: {
+              type: "boolean"
             }
           },
           additionalProperties: false
@@ -227320,6 +227335,13 @@ provider's reviewed register). Never free text.`
                 $ref: "#/definitions/SPW"
               },
               description: "Daily space weather, observed then forecast, from the day before the\nburn to the day of the end."
+            },
+            PLANNING_BANK_DEG: {
+              type: "number",
+              description: "The bank a lifting body's burn is planned at, deg (0 to 90); read only\nwhen HAS_PLANNING_BANK. A planning flight flies the vertical part of the\nlift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,\nso the burn planned on it leaves the steered flight margin both ways,\nas RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a\nlifting body's bank is steered to the chosen point."
+            },
+            HAS_PLANNING_BANK: {
+              type: "boolean"
             }
           },
           additionalProperties: false
@@ -295693,6 +295715,13 @@ compressed). Nothing hashes the payload before the protocol hash.`
                 $ref: "#/definitions/SPW"
               },
               description: "Daily space weather, observed then forecast, from the day before the\nburn to the day of the end."
+            },
+            PLANNING_BANK_DEG: {
+              type: "number",
+              description: "The bank a lifting body's burn is planned at, deg (0 to 90); read only\nwhen HAS_PLANNING_BANK. A planning flight flies the vertical part of the\nlift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,\nso the burn planned on it leaves the steered flight margin both ways,\nas RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a\nlifting body's bank is steered to the chosen point."
+            },
+            HAS_PLANNING_BANK: {
+              type: "boolean"
             }
           },
           additionalProperties: false
@@ -643851,6 +643880,16 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               },
               description: "Daily space weather, observed then forecast, from the day before the\nburn to the day of the end.",
               "x-flatbuffer-type": "[SPW]"
+            },
+            PLANNING_BANK_DEG: {
+              type: "number",
+              description: "The bank a lifting body's burn is planned at, deg (0 to 90); read only\nwhen HAS_PLANNING_BANK. A planning flight flies the vertical part of the\nlift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,\nso the burn planned on it leaves the steered flight margin both ways,\nas RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a\nlifting body's bank is steered to the chosen point.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_PLANNING_BANK: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           additionalProperties: false
@@ -819264,6 +819303,16 @@ provider's reviewed register). Never free text.`,
               },
               description: "Daily space weather, observed then forecast, from the day before the\nburn to the day of the end.",
               "x-flatbuffer-type": "[SPW]"
+            },
+            PLANNING_BANK_DEG: {
+              type: "number",
+              description: "The bank a lifting body's burn is planned at, deg (0 to 90); read only\nwhen HAS_PLANNING_BANK. A planning flight flies the vertical part of the\nlift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,\nso the burn planned on it leaves the steered flight margin both ways,\nas RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a\nlifting body's bank is steered to the chosen point.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_PLANNING_BANK: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           additionalProperties: false
@@ -963836,6 +963885,16 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               },
               description: "Daily space weather, observed then forecast, from the day before the\nburn to the day of the end.",
               "x-flatbuffer-type": "[SPW]"
+            },
+            PLANNING_BANK_DEG: {
+              type: "number",
+              description: "The bank a lifting body's burn is planned at, deg (0 to 90); read only\nwhen HAS_PLANNING_BANK. A planning flight flies the vertical part of the\nlift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,\nso the burn planned on it leaves the steered flight margin both ways,\nas RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a\nlifting body's bank is steered to the chosen point.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_PLANNING_BANK: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           additionalProperties: false

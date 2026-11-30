@@ -218,8 +218,28 @@ class mplDeorbitRequest(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
         return o == 0
 
+    # The bank a lifting body's burn is planned at, deg (0 to 90); read only
+    # when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+    # lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+    # so the burn planned on it leaves the steered flight margin both ways,
+    # as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+    # lifting body's bank is steered to the chosen point.
+    # mplDeorbitRequest
+    def PLANNING_BANK_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # mplDeorbitRequest
+    def HAS_PLANNING_BANK(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def mplDeorbitRequestStart(builder):
-    builder.StartObject(18)
+    builder.StartObject(20)
 
 def Start(builder):
     mplDeorbitRequestStart(builder)
@@ -344,6 +364,18 @@ def mplDeorbitRequestCreateSPACE_WEATHERVector(builder, data):
 def CreateSPACE_WEATHERVector(builder, data):
     return mplDeorbitRequestCreateSPACE_WEATHERVector(builder, data)
 
+def mplDeorbitRequestAddPLANNING_BANK_DEG(builder, PLANNING_BANK_DEG):
+    builder.PrependFloat64Slot(18, PLANNING_BANK_DEG, 0.0)
+
+def AddPLANNING_BANK_DEG(builder, PLANNING_BANK_DEG):
+    mplDeorbitRequestAddPLANNING_BANK_DEG(builder, PLANNING_BANK_DEG)
+
+def mplDeorbitRequestAddHAS_PLANNING_BANK(builder, HAS_PLANNING_BANK):
+    builder.PrependBoolSlot(19, HAS_PLANNING_BANK, 0)
+
+def AddHAS_PLANNING_BANK(builder, HAS_PLANNING_BANK):
+    mplDeorbitRequestAddHAS_PLANNING_BANK(builder, HAS_PLANNING_BANK)
+
 def mplDeorbitRequestEnd(builder):
     return builder.EndObject()
 
@@ -381,6 +413,8 @@ class mplDeorbitRequestT(object):
         EARLIEST_BURN_S = 0.0,
         LATEST_BURN_S = 0.0,
         SPACE_WEATHER = None,
+        PLANNING_BANK_DEG = 0.0,
+        HAS_PLANNING_BANK = False,
     ):
         self.INITIAL = INITIAL  # type: Optional[mplOrbit.mplOrbitT]
         self.COAST = COAST  # type: Optional[mplTrajectory.mplTrajectoryT]
@@ -400,6 +434,8 @@ class mplDeorbitRequestT(object):
         self.EARLIEST_BURN_S = EARLIEST_BURN_S  # type: float
         self.LATEST_BURN_S = LATEST_BURN_S  # type: float
         self.SPACE_WEATHER = SPACE_WEATHER  # type: Optional[List[SPW.SPWT]]
+        self.PLANNING_BANK_DEG = PLANNING_BANK_DEG  # type: float
+        self.HAS_PLANNING_BANK = HAS_PLANNING_BANK  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -449,6 +485,8 @@ class mplDeorbitRequestT(object):
                 else:
                     sPW_ = SPW.SPWT.InitFromObj(mplDeorbitRequest.SPACE_WEATHER(i))
                     self.SPACE_WEATHER.append(sPW_)
+        self.PLANNING_BANK_DEG = mplDeorbitRequest.PLANNING_BANK_DEG()
+        self.HAS_PLANNING_BANK = mplDeorbitRequest.HAS_PLANNING_BANK()
 
     # mplDeorbitRequestT
     def Pack(self, builder):
@@ -489,5 +527,7 @@ class mplDeorbitRequestT(object):
         mplDeorbitRequestAddLATEST_BURN_S(builder, self.LATEST_BURN_S)
         if self.SPACE_WEATHER is not None:
             mplDeorbitRequestAddSPACE_WEATHER(builder, SPACE_WEATHER)
+        mplDeorbitRequestAddPLANNING_BANK_DEG(builder, self.PLANNING_BANK_DEG)
+        mplDeorbitRequestAddHAS_PLANNING_BANK(builder, self.HAS_PLANNING_BANK)
         mplDeorbitRequest = mplDeorbitRequestEnd(builder)
         return mplDeorbitRequest

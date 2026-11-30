@@ -210,6 +210,24 @@ class mplDeorbitRequest : Table() {
         get() {
             val o = __offset(38); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * The bank a lifting body's burn is planned at, deg (0 to 90); read only
+     * when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+     * lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+     * so the burn planned on it leaves the steered flight margin both ways,
+     * as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+     * lifting body's bank is steered to the chosen point.
+     */
+    val planningBankDeg : Double
+        get() {
+            val o = __offset(40)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    val hasPlanningBank : Boolean
+        get() {
+            val o = __offset(42)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsmplDeorbitRequest(_bb: ByteBuffer): mplDeorbitRequest = getRootAsmplDeorbitRequest(_bb, mplDeorbitRequest())
@@ -217,8 +235,9 @@ class mplDeorbitRequest : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createmplDeorbitRequest(builder: FlatBufferBuilder, initialOffset: Int, coastOffset: Int, targetLatitudeDeg: Double, targetLongitudeDeg: Double, massKg: Double, referenceAreaM2: Double, dragCoefficient: Double, liftToDrag: Double, noseRadiusM: Double, reflectivityCoefficient: Double, vehicleSourceOffset: Int, handoverAltitudeKm: Double, endAltitudeKm: Double, deorbitInTrackKmS: Double, maxDeltaVKmS: Double, earliestBurnS: Double, latestBurnS: Double, spaceWeatherOffset: Int) : Int {
-            builder.startTable(18)
+        fun createmplDeorbitRequest(builder: FlatBufferBuilder, initialOffset: Int, coastOffset: Int, targetLatitudeDeg: Double, targetLongitudeDeg: Double, massKg: Double, referenceAreaM2: Double, dragCoefficient: Double, liftToDrag: Double, noseRadiusM: Double, reflectivityCoefficient: Double, vehicleSourceOffset: Int, handoverAltitudeKm: Double, endAltitudeKm: Double, deorbitInTrackKmS: Double, maxDeltaVKmS: Double, earliestBurnS: Double, latestBurnS: Double, spaceWeatherOffset: Int, planningBankDeg: Double, hasPlanningBank: Boolean) : Int {
+            builder.startTable(20)
+            addPLANNINGBANKDEG(builder, planningBankDeg)
             addLATESTBURNS(builder, latestBurnS)
             addEARLIESTBURNS(builder, earliestBurnS)
             addMAXDELTAVKMS(builder, maxDeltaVKmS)
@@ -237,9 +256,10 @@ class mplDeorbitRequest : Table() {
             addVEHICLESOURCE(builder, vehicleSourceOffset)
             addCOAST(builder, coastOffset)
             addINITIAL(builder, initialOffset)
+            addHASPLANNINGBANK(builder, hasPlanningBank)
             return endmplDeorbitRequest(builder)
         }
-        fun startmplDeorbitRequest(builder: FlatBufferBuilder) = builder.startTable(18)
+        fun startmplDeorbitRequest(builder: FlatBufferBuilder) = builder.startTable(20)
         fun addINITIAL(builder: FlatBufferBuilder, initial: Int) = builder.addOffset(0, initial, 0)
         fun addCOAST(builder: FlatBufferBuilder, coast: Int) = builder.addOffset(1, coast, 0)
         fun addTARGETLATITUDEDEG(builder: FlatBufferBuilder, targetLatitudeDeg: Double) = builder.addDouble(2, targetLatitudeDeg, 0.0)
@@ -266,6 +286,8 @@ class mplDeorbitRequest : Table() {
             return builder.endVector()
         }
         fun startSpaceWeatherVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addPLANNINGBANKDEG(builder: FlatBufferBuilder, planningBankDeg: Double) = builder.addDouble(18, planningBankDeg, 0.0)
+        fun addHASPLANNINGBANK(builder: FlatBufferBuilder, hasPlanningBank: Boolean) = builder.addBoolean(19, hasPlanningBank, false)
         fun endmplDeorbitRequest(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -4141,10 +4141,20 @@ class mplDeorbitRequest {
   ///  burn to the day of the end.
   List<SPW>? get SPACE_WEATHER => const fb.ListReader<SPW>(SPW.reader).vTableGetNullable(_bc, _bcOffset, 38);
   List<SPW>? get spaceWeather => SPACE_WEATHER;
+  ///  The bank a lifting body's burn is planned at, deg (0 to 90); read only
+  ///  when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+  ///  lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+  ///  so the burn planned on it leaves the steered flight margin both ways,
+  ///  as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+  ///  lifting body's bank is steered to the chosen point.
+  double get PLANNING_BANK_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 40, 0.0);
+  double get planningBankDeg => PLANNING_BANK_DEG;
+  bool get HAS_PLANNING_BANK => const fb.BoolReader().vTableGet(_bc, _bcOffset, 42, false);
+  bool get hasPlanningBank => HAS_PLANNING_BANK;
 
   @override
   String toString() {
-    return 'mplDeorbitRequest{INITIAL: ${INITIAL}, COAST: ${COAST}, targetLatitudeDeg: ${targetLatitudeDeg}, targetLongitudeDeg: ${targetLongitudeDeg}, massKg: ${massKg}, referenceAreaM2: ${referenceAreaM2}, dragCoefficient: ${dragCoefficient}, liftToDrag: ${liftToDrag}, noseRadiusM: ${noseRadiusM}, reflectivityCoefficient: ${reflectivityCoefficient}, vehicleSource: ${vehicleSource}, handoverAltitudeKm: ${handoverAltitudeKm}, endAltitudeKm: ${endAltitudeKm}, deorbitInTrackKmS: ${deorbitInTrackKmS}, maxDeltaVKmS: ${maxDeltaVKmS}, earliestBurnS: ${earliestBurnS}, latestBurnS: ${latestBurnS}, spaceWeather: ${spaceWeather}}';
+    return 'mplDeorbitRequest{INITIAL: ${INITIAL}, COAST: ${COAST}, targetLatitudeDeg: ${targetLatitudeDeg}, targetLongitudeDeg: ${targetLongitudeDeg}, massKg: ${massKg}, referenceAreaM2: ${referenceAreaM2}, dragCoefficient: ${dragCoefficient}, liftToDrag: ${liftToDrag}, noseRadiusM: ${noseRadiusM}, reflectivityCoefficient: ${reflectivityCoefficient}, vehicleSource: ${vehicleSource}, handoverAltitudeKm: ${handoverAltitudeKm}, endAltitudeKm: ${endAltitudeKm}, deorbitInTrackKmS: ${deorbitInTrackKmS}, maxDeltaVKmS: ${maxDeltaVKmS}, earliestBurnS: ${earliestBurnS}, latestBurnS: ${latestBurnS}, spaceWeather: ${spaceWeather}, planningBankDeg: ${planningBankDeg}, hasPlanningBank: ${hasPlanningBank}}';
   }
 }
 
@@ -4162,7 +4172,7 @@ class mplDeorbitRequestBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(18);
+    fbBuilder.startTable(20);
   }
 
   int addInitialOffset(int? offset) {
@@ -4237,6 +4247,14 @@ class mplDeorbitRequestBuilder {
     fbBuilder.addOffset(17, offset);
     return fbBuilder.offset;
   }
+  int addPlanningBankDeg(double? PLANNING_BANK_DEG) {
+    fbBuilder.addFloat64(18, PLANNING_BANK_DEG);
+    return fbBuilder.offset;
+  }
+  int addHasPlanningBank(bool? HAS_PLANNING_BANK) {
+    fbBuilder.addBool(19, HAS_PLANNING_BANK);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -4262,6 +4280,8 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
   final double? _EARLIEST_BURN_S;
   final double? _LATEST_BURN_S;
   final List<SPWObjectBuilder>? _SPACE_WEATHER;
+  final double? _PLANNING_BANK_DEG;
+  final bool? _HAS_PLANNING_BANK;
 
   mplDeorbitRequestObjectBuilder({
     mplOrbitObjectBuilder? INITIAL,
@@ -4298,6 +4318,10 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
     double? latestBurnS,
     List<SPWObjectBuilder>? SPACE_WEATHER,
     List<SPWObjectBuilder>? spaceWeather,
+    double? PLANNING_BANK_DEG,
+    double? planningBankDeg,
+    bool? HAS_PLANNING_BANK,
+    bool? hasPlanningBank,
   })
       : _INITIAL = INITIAL,
         _COAST = COAST,
@@ -4316,7 +4340,9 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
         _MAX_DELTA_V_KM_S = maxDeltaVKmS ?? MAX_DELTA_V_KM_S,
         _EARLIEST_BURN_S = earliestBurnS ?? EARLIEST_BURN_S,
         _LATEST_BURN_S = latestBurnS ?? LATEST_BURN_S,
-        _SPACE_WEATHER = spaceWeather ?? SPACE_WEATHER;
+        _SPACE_WEATHER = spaceWeather ?? SPACE_WEATHER,
+        _PLANNING_BANK_DEG = planningBankDeg ?? PLANNING_BANK_DEG,
+        _HAS_PLANNING_BANK = hasPlanningBank ?? HAS_PLANNING_BANK;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -4327,7 +4353,7 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_VEHICLE_SOURCE!);
     final int? SPACE_WEATHEROffset = _SPACE_WEATHER == null ? null
         : fbBuilder.writeList(_SPACE_WEATHER!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(18);
+    fbBuilder.startTable(20);
     fbBuilder.addOffset(0, INITIALOffset);
     fbBuilder.addOffset(1, COASTOffset);
     fbBuilder.addFloat64(2, _TARGET_LATITUDE_DEG);
@@ -4346,6 +4372,8 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(15, _EARLIEST_BURN_S);
     fbBuilder.addFloat64(16, _LATEST_BURN_S);
     fbBuilder.addOffset(17, SPACE_WEATHEROffset);
+    fbBuilder.addFloat64(18, _PLANNING_BANK_DEG);
+    fbBuilder.addBool(19, _HAS_PLANNING_BANK);
     return fbBuilder.endTable();
   }
 

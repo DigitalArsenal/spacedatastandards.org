@@ -196,8 +196,26 @@ spaceWeatherLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * The bank a lifting body's burn is planned at, deg (0 to 90); read only
+ * when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+ * lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+ * so the burn planned on it leaves the steered flight margin both ways,
+ * as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+ * lifting body's bank is steered to the chosen point.
+ */
+PLANNING_BANK_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+HAS_PLANNING_BANK():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startmplDeorbitRequest(builder:flatbuffers.Builder) {
-  builder.startObject(18);
+  builder.startObject(20);
 }
 
 static addInitial(builder:flatbuffers.Builder, INITIALOffset:flatbuffers.Offset) {
@@ -284,6 +302,14 @@ static startSpaceWeatherVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addPlanningBankDeg(builder:flatbuffers.Builder, PLANNING_BANK_DEG:number) {
+  builder.addFieldFloat64(18, PLANNING_BANK_DEG, 0.0);
+}
+
+static addHasPlanningBank(builder:flatbuffers.Builder, HAS_PLANNING_BANK:boolean) {
+  builder.addFieldInt8(19, +HAS_PLANNING_BANK, +false);
+}
+
 static endmplDeorbitRequest(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -309,7 +335,9 @@ unpack(): mplDeorbitRequestT {
     this.MAX_DELTA_V_KM_S(),
     this.EARLIEST_BURN_S(),
     this.LATEST_BURN_S(),
-    this.bb!.createObjList<SPW, SPWT>(this.SPACE_WEATHER.bind(this), this.spaceWeatherLength())
+    this.bb!.createObjList<SPW, SPWT>(this.SPACE_WEATHER.bind(this), this.spaceWeatherLength()),
+    this.PLANNING_BANK_DEG(),
+    this.HAS_PLANNING_BANK()
   );
 }
 
@@ -333,6 +361,8 @@ unpackTo(_o: mplDeorbitRequestT): void {
   _o.EARLIEST_BURN_S = this.EARLIEST_BURN_S();
   _o.LATEST_BURN_S = this.LATEST_BURN_S();
   _o.SPACE_WEATHER = this.bb!.createObjList<SPW, SPWT>(this.SPACE_WEATHER.bind(this), this.spaceWeatherLength());
+  _o.PLANNING_BANK_DEG = this.PLANNING_BANK_DEG();
+  _o.HAS_PLANNING_BANK = this.HAS_PLANNING_BANK();
 }
 }
 
@@ -355,7 +385,9 @@ constructor(
   public MAX_DELTA_V_KM_S: number = 0.0,
   public EARLIEST_BURN_S: number = 0.0,
   public LATEST_BURN_S: number = 0.0,
-  public SPACE_WEATHER: (SPWT)[] = []
+  public SPACE_WEATHER: (SPWT)[] = [],
+  public PLANNING_BANK_DEG: number = 0.0,
+  public HAS_PLANNING_BANK: boolean = false
 ){}
 
 
@@ -384,6 +416,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   mplDeorbitRequest.addEarliestBurnS(builder, this.EARLIEST_BURN_S);
   mplDeorbitRequest.addLatestBurnS(builder, this.LATEST_BURN_S);
   mplDeorbitRequest.addSpaceWeather(builder, SPACE_WEATHER);
+  mplDeorbitRequest.addPlanningBankDeg(builder, this.PLANNING_BANK_DEG);
+  mplDeorbitRequest.addHasPlanningBank(builder, this.HAS_PLANNING_BANK);
 
   return mplDeorbitRequest.endmplDeorbitRequest(builder);
 }

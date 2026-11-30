@@ -3891,7 +3891,9 @@ struct mplDeorbitRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
     VT_MAX_DELTA_V_KM_S = 32,
     VT_EARLIEST_BURN_S = 34,
     VT_LATEST_BURN_S = 36,
-    VT_SPACE_WEATHER = 38
+    VT_SPACE_WEATHER = 38,
+    VT_PLANNING_BANK_DEG = 40,
+    VT_HAS_PLANNING_BANK = 42
   };
   /// The object's state at the plan's start, inertial in the plan's
   /// REFERENCE_FRAME (km, km/s).
@@ -3973,6 +3975,18 @@ struct mplDeorbitRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
   const ::flatbuffers::Vector<::flatbuffers::Offset<SPW>> *SPACE_WEATHER() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SPW>> *>(VT_SPACE_WEATHER);
   }
+  /// The bank a lifting body's burn is planned at, deg (0 to 90); read only
+  /// when HAS_PLANNING_BANK. A planning flight flies the vertical part of the
+  /// lift at this bank (LIFT_TO_DRAG cos(bank), no side force), unsteered,
+  /// so the burn planned on it leaves the steered flight margin both ways,
+  /// as RETURN_FLIGHT.PLANNING_BANK_DEG does for a return. Without it a
+  /// lifting body's bank is steered to the chosen point.
+  double PLANNING_BANK_DEG() const {
+    return GetField<double>(VT_PLANNING_BANK_DEG, 0.0);
+  }
+  bool HAS_PLANNING_BANK() const {
+    return GetField<uint8_t>(VT_HAS_PLANNING_BANK, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3999,6 +4013,8 @@ struct mplDeorbitRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
            VerifyOffset(verifier, VT_SPACE_WEATHER) &&
            verifier.VerifyVector(SPACE_WEATHER()) &&
            verifier.VerifyVectorOfTables(SPACE_WEATHER()) &&
+           VerifyField<double>(verifier, VT_PLANNING_BANK_DEG, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_PLANNING_BANK, 1) &&
            verifier.EndTable();
   }
 };
@@ -4061,6 +4077,12 @@ struct mplDeorbitRequestBuilder {
   void add_SPACE_WEATHER(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SPW>>> SPACE_WEATHER) {
     fbb_.AddOffset(mplDeorbitRequest::VT_SPACE_WEATHER, SPACE_WEATHER);
   }
+  void add_PLANNING_BANK_DEG(double PLANNING_BANK_DEG) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_PLANNING_BANK_DEG, PLANNING_BANK_DEG, 0.0);
+  }
+  void add_HAS_PLANNING_BANK(bool HAS_PLANNING_BANK) {
+    fbb_.AddElement<uint8_t>(mplDeorbitRequest::VT_HAS_PLANNING_BANK, static_cast<uint8_t>(HAS_PLANNING_BANK), 0);
+  }
   explicit mplDeorbitRequestBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -4091,8 +4113,11 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequest(
     double MAX_DELTA_V_KM_S = 0.0,
     double EARLIEST_BURN_S = 0.0,
     double LATEST_BURN_S = 0.0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SPW>>> SPACE_WEATHER = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SPW>>> SPACE_WEATHER = 0,
+    double PLANNING_BANK_DEG = 0.0,
+    bool HAS_PLANNING_BANK = false) {
   mplDeorbitRequestBuilder builder_(_fbb);
+  builder_.add_PLANNING_BANK_DEG(PLANNING_BANK_DEG);
   builder_.add_LATEST_BURN_S(LATEST_BURN_S);
   builder_.add_EARLIEST_BURN_S(EARLIEST_BURN_S);
   builder_.add_MAX_DELTA_V_KM_S(MAX_DELTA_V_KM_S);
@@ -4111,6 +4136,7 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequest(
   builder_.add_VEHICLE_SOURCE(VEHICLE_SOURCE);
   builder_.add_COAST(COAST);
   builder_.add_INITIAL(INITIAL);
+  builder_.add_HAS_PLANNING_BANK(HAS_PLANNING_BANK);
   return builder_.Finish();
 }
 
@@ -4133,7 +4159,9 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequestDirect(
     double MAX_DELTA_V_KM_S = 0.0,
     double EARLIEST_BURN_S = 0.0,
     double LATEST_BURN_S = 0.0,
-    const std::vector<::flatbuffers::Offset<SPW>> *SPACE_WEATHER = nullptr) {
+    const std::vector<::flatbuffers::Offset<SPW>> *SPACE_WEATHER = nullptr,
+    double PLANNING_BANK_DEG = 0.0,
+    bool HAS_PLANNING_BANK = false) {
   auto VEHICLE_SOURCE__ = VEHICLE_SOURCE ? _fbb.CreateString(VEHICLE_SOURCE) : 0;
   auto SPACE_WEATHER__ = SPACE_WEATHER ? _fbb.CreateVector<::flatbuffers::Offset<SPW>>(*SPACE_WEATHER) : 0;
   return CreatemplDeorbitRequest(
@@ -4155,7 +4183,9 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequestDirect(
       MAX_DELTA_V_KM_S,
       EARLIEST_BURN_S,
       LATEST_BURN_S,
-      SPACE_WEATHER__);
+      SPACE_WEATHER__,
+      PLANNING_BANK_DEG,
+      HAS_PLANNING_BANK);
 }
 
 /// The question: which problem and its inputs. Only the sub-table matching
