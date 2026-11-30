@@ -7,6 +7,7 @@ import * as flatbuffers from 'flatbuffers';
 import { RFM, RFMT } from './RFM.js';
 import { mplArc, mplArcT } from './mplArc.js';
 import { mplBurn, mplBurnT } from './mplBurn.js';
+import { mplDeorbitSolution, mplDeorbitSolutionT } from './mplDeorbitSolution.js';
 import { mplGeometrySolution, mplGeometrySolutionT } from './mplGeometrySolution.js';
 import { mplGroundPassSolution, mplGroundPassSolutionT } from './mplGroundPassSolution.js';
 import { mplOption, mplOptionT } from './mplOption.js';
@@ -252,8 +253,13 @@ GROUND_PASS(obj?:mplGroundPassSolution):mplGroundPassSolution|null {
   return offset ? (obj || new mplGroundPassSolution()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+DEORBIT(obj?:mplDeorbitSolution):mplDeorbitSolution|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? (obj || new mplDeorbitSolution()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startMPL(builder:flatbuffers.Builder) {
-  builder.startObject(26);
+  builder.startObject(27);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -396,6 +402,10 @@ static addGroundPass(builder:flatbuffers.Builder, GROUND_PASSOffset:flatbuffers.
   builder.addFieldOffset(25, GROUND_PASSOffset, 0);
 }
 
+static addDeorbit(builder:flatbuffers.Builder, DEORBITOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, DEORBITOffset, 0);
+}
+
 static endMPL(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -437,7 +447,8 @@ unpack(): MPLT {
     (this.RENDEZVOUS() !== null ? this.RENDEZVOUS()!.unpack() : null),
     (this.GEOMETRY() !== null ? this.GEOMETRY()!.unpack() : null),
     (this.RETURN_FLIGHT() !== null ? this.RETURN_FLIGHT()!.unpack() : null),
-    (this.GROUND_PASS() !== null ? this.GROUND_PASS()!.unpack() : null)
+    (this.GROUND_PASS() !== null ? this.GROUND_PASS()!.unpack() : null),
+    (this.DEORBIT() !== null ? this.DEORBIT()!.unpack() : null)
   );
 }
 
@@ -469,6 +480,7 @@ unpackTo(_o: MPLT): void {
   _o.GEOMETRY = (this.GEOMETRY() !== null ? this.GEOMETRY()!.unpack() : null);
   _o.RETURN_FLIGHT = (this.RETURN_FLIGHT() !== null ? this.RETURN_FLIGHT()!.unpack() : null);
   _o.GROUND_PASS = (this.GROUND_PASS() !== null ? this.GROUND_PASS()!.unpack() : null);
+  _o.DEORBIT = (this.DEORBIT() !== null ? this.DEORBIT()!.unpack() : null);
 }
 }
 
@@ -499,7 +511,8 @@ constructor(
   public RENDEZVOUS: mplRendezvousSolutionT|null = null,
   public GEOMETRY: mplGeometrySolutionT|null = null,
   public RETURN_FLIGHT: mplReturnSolutionT|null = null,
-  public GROUND_PASS: mplGroundPassSolutionT|null = null
+  public GROUND_PASS: mplGroundPassSolutionT|null = null,
+  public DEORBIT: mplDeorbitSolutionT|null = null
 ){}
 
 
@@ -523,6 +536,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const GEOMETRY = (this.GEOMETRY !== null ? this.GEOMETRY!.pack(builder) : 0);
   const RETURN_FLIGHT = (this.RETURN_FLIGHT !== null ? this.RETURN_FLIGHT!.pack(builder) : 0);
   const GROUND_PASS = (this.GROUND_PASS !== null ? this.GROUND_PASS!.pack(builder) : 0);
+  const DEORBIT = (this.DEORBIT !== null ? this.DEORBIT!.pack(builder) : 0);
 
   MPL.startMPL(builder);
   MPL.addId(builder, ID);
@@ -551,6 +565,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   MPL.addGeometry(builder, GEOMETRY);
   MPL.addReturnFlight(builder, RETURN_FLIGHT);
   MPL.addGroundPass(builder, GROUND_PASS);
+  MPL.addDeorbit(builder, DEORBIT);
 
   return MPL.endMPL(builder);
 }

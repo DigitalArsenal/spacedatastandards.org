@@ -16,6 +16,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../CDM/main_generated.h"
 #include "../MNV/main_generated.h"
 #include "../OEM/main_generated.h"
+#include "../SPW/main_generated.h"
 
 struct mplElements;
 struct mplElementsBuilder;
@@ -68,6 +69,9 @@ struct mplReturnRequestBuilder;
 struct mplGroundPassRequest;
 struct mplGroundPassRequestBuilder;
 
+struct mplDeorbitRequest;
+struct mplDeorbitRequestBuilder;
+
 struct mplRequest;
 struct mplRequestBuilder;
 
@@ -89,6 +93,9 @@ struct mplReturnSolutionBuilder;
 struct mplGroundPassSolution;
 struct mplGroundPassSolutionBuilder;
 
+struct mplDeorbitSolution;
+struct mplDeorbitSolutionBuilder;
+
 struct MPL;
 struct MPLBuilder;
 
@@ -103,7 +110,8 @@ struct MPLBuilder;
 /// state transition, waypoint missions, approach corridors, closed-loop
 /// rendezvous), collision-avoidance planning and the return of a released
 /// body to a ground point (and the orbit whose ground track passes over that
-/// point), together with the
+/// point) and the deorbit of an object by its own burn to a ground point,
+/// together with the
 /// orbit-geometry questions a planner asks along the way (the state and
 /// elements at a point of an orbit, anomaly conversion, time of flight between
 /// anomalies, sampled orbit tracks, and delta-v frame rotation).
@@ -179,11 +187,15 @@ enum mplProblem : uint8_t {
   /// A circular orbit whose ground track passes over a ground point at a
   /// stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).
   mplProblem_GroundPass = 20,
+  /// The plan's object brought down at a ground point by its own burn: the
+  /// burn's epoch and impulse, or the flight of one burn (REQUEST.DEORBIT;
+  /// the answer's DEORBIT).
+  mplProblem_Deorbit = 21,
   mplProblem_MIN = mplProblem_Unspecified,
-  mplProblem_MAX = mplProblem_GroundPass
+  mplProblem_MAX = mplProblem_Deorbit
 };
 
-inline const mplProblem (&EnumValuesmplProblem())[21] {
+inline const mplProblem (&EnumValuesmplProblem())[22] {
   static const mplProblem values[] = {
     mplProblem_Unspecified,
     mplProblem_Hohmann,
@@ -205,13 +217,14 @@ inline const mplProblem (&EnumValuesmplProblem())[21] {
     mplProblem_OrbitSampling,
     mplProblem_DeltaVTransform,
     mplProblem_Return,
-    mplProblem_GroundPass
+    mplProblem_GroundPass,
+    mplProblem_Deorbit
   };
   return values;
 }
 
 inline const char * const *EnumNamesmplProblem() {
-  static const char * const names[22] = {
+  static const char * const names[23] = {
     "Unspecified",
     "Hohmann",
     "BiElliptic",
@@ -233,13 +246,14 @@ inline const char * const *EnumNamesmplProblem() {
     "DeltaVTransform",
     "Return",
     "GroundPass",
+    "Deorbit",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamemplProblem(mplProblem e) {
-  if (::flatbuffers::IsOutRange(e, mplProblem_Unspecified, mplProblem_GroundPass)) return "";
+  if (::flatbuffers::IsOutRange(e, mplProblem_Unspecified, mplProblem_Deorbit)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesmplProblem()[index];
 }
@@ -3845,6 +3859,305 @@ inline ::flatbuffers::Offset<mplGroundPassRequest> CreatemplGroundPassRequest(
   return builder_.Finish();
 }
 
+/// Deorbit: the plan's object brought down at a ground point by its own
+/// burn. The burn's epoch and the cross-track part of its impulse (in the
+/// object's RIC axes at the burn) are solved with the in-track part held, by
+/// a corrector that flies every candidate: the coast from INITIAL through the
+/// burn down to HANDOVER_ALTITUDE_KM on the caller's propagator (the full
+/// force model: drag and solar radiation pressure on the stated vehicle,
+/// SPACE_WEATHER), then the atmospheric phase to END_ALTITUDE_KM. A request
+/// with COAST stated is the flight of one burn (BURNS[0], the burn flown); the
+/// atmospheric phase flies NRLMSISE-00 driven by SPACE_WEATHER above 86 km and
+/// the US Standard Atmosphere 1976 below. Every vehicle number is stated
+/// (none has a default) and VEHICLE_SOURCE says where they come from. Times
+/// are seconds from the plan's start (PLAN_EPOCH_MS).
+struct mplDeorbitRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef mplDeorbitRequestBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_INITIAL = 4,
+    VT_COAST = 6,
+    VT_TARGET_LATITUDE_DEG = 8,
+    VT_TARGET_LONGITUDE_DEG = 10,
+    VT_MASS_KG = 12,
+    VT_REFERENCE_AREA_M2 = 14,
+    VT_DRAG_COEFFICIENT = 16,
+    VT_LIFT_TO_DRAG = 18,
+    VT_NOSE_RADIUS_M = 20,
+    VT_REFLECTIVITY_COEFFICIENT = 22,
+    VT_VEHICLE_SOURCE = 24,
+    VT_HANDOVER_ALTITUDE_KM = 26,
+    VT_END_ALTITUDE_KM = 28,
+    VT_DEORBIT_IN_TRACK_KM_S = 30,
+    VT_MAX_DELTA_V_KM_S = 32,
+    VT_EARLIEST_BURN_S = 34,
+    VT_LATEST_BURN_S = 36,
+    VT_SPACE_WEATHER = 38
+  };
+  /// The object's state at the plan's start, inertial in the plan's
+  /// REFERENCE_FRAME (km, km/s).
+  const mplOrbit *INITIAL() const {
+    return GetPointer<const mplOrbit *>(VT_INITIAL);
+  }
+  /// A flight: the object's states from the burn on, on the caller's
+  /// propagator, AXES = EarthFixed; they descend through
+  /// HANDOVER_ALTITUDE_KM. Empty for a plan.
+  const mplTrajectory *COAST() const {
+    return GetPointer<const mplTrajectory *>(VT_COAST);
+  }
+  /// The chosen point, geodetic (WGS 84), deg.
+  double TARGET_LATITUDE_DEG() const {
+    return GetField<double>(VT_TARGET_LATITUDE_DEG, 0.0);
+  }
+  double TARGET_LONGITUDE_DEG() const {
+    return GetField<double>(VT_TARGET_LONGITUDE_DEG, 0.0);
+  }
+  /// The vehicle's mass after the burn, kg.
+  double MASS_KG() const {
+    return GetField<double>(VT_MASS_KG, 0.0);
+  }
+  /// The aerodynamic and radiation-pressure reference area, m^2.
+  double REFERENCE_AREA_M2() const {
+    return GetField<double>(VT_REFERENCE_AREA_M2, 0.0);
+  }
+  /// The drag coefficient on REFERENCE_AREA_M2, for the coast and the
+  /// atmospheric phase.
+  double DRAG_COEFFICIENT() const {
+    return GetField<double>(VT_DRAG_COEFFICIENT, 0.0);
+  }
+  /// The trim lift-to-drag ratio: 0 = ballistic; above 0 a lifting body whose
+  /// bank is steered to the chosen point.
+  double LIFT_TO_DRAG() const {
+    return GetField<double>(VT_LIFT_TO_DRAG, 0.0);
+  }
+  /// The nose radius the stagnation-point heating is evaluated at, m.
+  double NOSE_RADIUS_M() const {
+    return GetField<double>(VT_NOSE_RADIUS_M, 0.0);
+  }
+  /// The radiation-pressure coefficient of the coast's cannonball, on
+  /// REFERENCE_AREA_M2.
+  double REFLECTIVITY_COEFFICIENT() const {
+    return GetField<double>(VT_REFLECTIVITY_COEFFICIENT, 0.0);
+  }
+  /// Where the vehicle numbers come from (a document, a record, the
+  /// operator); a planner refuses an empty one.
+  const ::flatbuffers::String *VEHICLE_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VEHICLE_SOURCE);
+  }
+  /// The altitude the atmospheric phase starts at, km (400,000 ft, the entry
+  /// interface of crewed returns).
+  double HANDOVER_ALTITUDE_KM() const {
+    return GetField<double>(VT_HANDOVER_ALTITUDE_KM, 121.92);
+  }
+  /// The altitude the simulated phase ends at, km; 0 = the WGS 84 ellipsoid.
+  double END_ALTITUDE_KM() const {
+    return GetField<double>(VT_END_ALTITUDE_KM, 0.0);
+  }
+  /// The impulse's in-track part, km/s, signed (a retrograde burn is
+  /// negative); held while the burn's epoch and cross-track part are solved.
+  double DEORBIT_IN_TRACK_KM_S() const {
+    return GetField<double>(VT_DEORBIT_IN_TRACK_KM_S, 0.0);
+  }
+  /// The impulse's magnitude limit, km/s; 0 = not limited.
+  double MAX_DELTA_V_KM_S() const {
+    return GetField<double>(VT_MAX_DELTA_V_KM_S, 0.0);
+  }
+  /// The earliest and the latest burn considered, s.
+  double EARLIEST_BURN_S() const {
+    return GetField<double>(VT_EARLIEST_BURN_S, 0.0);
+  }
+  double LATEST_BURN_S() const {
+    return GetField<double>(VT_LATEST_BURN_S, 0.0);
+  }
+  /// Daily space weather, observed then forecast, from the day before the
+  /// burn to the day of the end.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SPW>> *SPACE_WEATHER() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SPW>> *>(VT_SPACE_WEATHER);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_INITIAL) &&
+           verifier.VerifyTable(INITIAL()) &&
+           VerifyOffset(verifier, VT_COAST) &&
+           verifier.VerifyTable(COAST()) &&
+           VerifyField<double>(verifier, VT_TARGET_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_TARGET_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_MASS_KG, 8) &&
+           VerifyField<double>(verifier, VT_REFERENCE_AREA_M2, 8) &&
+           VerifyField<double>(verifier, VT_DRAG_COEFFICIENT, 8) &&
+           VerifyField<double>(verifier, VT_LIFT_TO_DRAG, 8) &&
+           VerifyField<double>(verifier, VT_NOSE_RADIUS_M, 8) &&
+           VerifyField<double>(verifier, VT_REFLECTIVITY_COEFFICIENT, 8) &&
+           VerifyOffset(verifier, VT_VEHICLE_SOURCE) &&
+           verifier.VerifyString(VEHICLE_SOURCE()) &&
+           VerifyField<double>(verifier, VT_HANDOVER_ALTITUDE_KM, 8) &&
+           VerifyField<double>(verifier, VT_END_ALTITUDE_KM, 8) &&
+           VerifyField<double>(verifier, VT_DEORBIT_IN_TRACK_KM_S, 8) &&
+           VerifyField<double>(verifier, VT_MAX_DELTA_V_KM_S, 8) &&
+           VerifyField<double>(verifier, VT_EARLIEST_BURN_S, 8) &&
+           VerifyField<double>(verifier, VT_LATEST_BURN_S, 8) &&
+           VerifyOffset(verifier, VT_SPACE_WEATHER) &&
+           verifier.VerifyVector(SPACE_WEATHER()) &&
+           verifier.VerifyVectorOfTables(SPACE_WEATHER()) &&
+           verifier.EndTable();
+  }
+};
+
+struct mplDeorbitRequestBuilder {
+  typedef mplDeorbitRequest Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_INITIAL(::flatbuffers::Offset<mplOrbit> INITIAL) {
+    fbb_.AddOffset(mplDeorbitRequest::VT_INITIAL, INITIAL);
+  }
+  void add_COAST(::flatbuffers::Offset<mplTrajectory> COAST) {
+    fbb_.AddOffset(mplDeorbitRequest::VT_COAST, COAST);
+  }
+  void add_TARGET_LATITUDE_DEG(double TARGET_LATITUDE_DEG) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_TARGET_LATITUDE_DEG, TARGET_LATITUDE_DEG, 0.0);
+  }
+  void add_TARGET_LONGITUDE_DEG(double TARGET_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_TARGET_LONGITUDE_DEG, TARGET_LONGITUDE_DEG, 0.0);
+  }
+  void add_MASS_KG(double MASS_KG) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_MASS_KG, MASS_KG, 0.0);
+  }
+  void add_REFERENCE_AREA_M2(double REFERENCE_AREA_M2) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_REFERENCE_AREA_M2, REFERENCE_AREA_M2, 0.0);
+  }
+  void add_DRAG_COEFFICIENT(double DRAG_COEFFICIENT) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_DRAG_COEFFICIENT, DRAG_COEFFICIENT, 0.0);
+  }
+  void add_LIFT_TO_DRAG(double LIFT_TO_DRAG) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_LIFT_TO_DRAG, LIFT_TO_DRAG, 0.0);
+  }
+  void add_NOSE_RADIUS_M(double NOSE_RADIUS_M) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_NOSE_RADIUS_M, NOSE_RADIUS_M, 0.0);
+  }
+  void add_REFLECTIVITY_COEFFICIENT(double REFLECTIVITY_COEFFICIENT) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_REFLECTIVITY_COEFFICIENT, REFLECTIVITY_COEFFICIENT, 0.0);
+  }
+  void add_VEHICLE_SOURCE(::flatbuffers::Offset<::flatbuffers::String> VEHICLE_SOURCE) {
+    fbb_.AddOffset(mplDeorbitRequest::VT_VEHICLE_SOURCE, VEHICLE_SOURCE);
+  }
+  void add_HANDOVER_ALTITUDE_KM(double HANDOVER_ALTITUDE_KM) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_HANDOVER_ALTITUDE_KM, HANDOVER_ALTITUDE_KM, 121.92);
+  }
+  void add_END_ALTITUDE_KM(double END_ALTITUDE_KM) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_END_ALTITUDE_KM, END_ALTITUDE_KM, 0.0);
+  }
+  void add_DEORBIT_IN_TRACK_KM_S(double DEORBIT_IN_TRACK_KM_S) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_DEORBIT_IN_TRACK_KM_S, DEORBIT_IN_TRACK_KM_S, 0.0);
+  }
+  void add_MAX_DELTA_V_KM_S(double MAX_DELTA_V_KM_S) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_MAX_DELTA_V_KM_S, MAX_DELTA_V_KM_S, 0.0);
+  }
+  void add_EARLIEST_BURN_S(double EARLIEST_BURN_S) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_EARLIEST_BURN_S, EARLIEST_BURN_S, 0.0);
+  }
+  void add_LATEST_BURN_S(double LATEST_BURN_S) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_LATEST_BURN_S, LATEST_BURN_S, 0.0);
+  }
+  void add_SPACE_WEATHER(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SPW>>> SPACE_WEATHER) {
+    fbb_.AddOffset(mplDeorbitRequest::VT_SPACE_WEATHER, SPACE_WEATHER);
+  }
+  explicit mplDeorbitRequestBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<mplDeorbitRequest> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<mplDeorbitRequest>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequest(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<mplOrbit> INITIAL = 0,
+    ::flatbuffers::Offset<mplTrajectory> COAST = 0,
+    double TARGET_LATITUDE_DEG = 0.0,
+    double TARGET_LONGITUDE_DEG = 0.0,
+    double MASS_KG = 0.0,
+    double REFERENCE_AREA_M2 = 0.0,
+    double DRAG_COEFFICIENT = 0.0,
+    double LIFT_TO_DRAG = 0.0,
+    double NOSE_RADIUS_M = 0.0,
+    double REFLECTIVITY_COEFFICIENT = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> VEHICLE_SOURCE = 0,
+    double HANDOVER_ALTITUDE_KM = 121.92,
+    double END_ALTITUDE_KM = 0.0,
+    double DEORBIT_IN_TRACK_KM_S = 0.0,
+    double MAX_DELTA_V_KM_S = 0.0,
+    double EARLIEST_BURN_S = 0.0,
+    double LATEST_BURN_S = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SPW>>> SPACE_WEATHER = 0) {
+  mplDeorbitRequestBuilder builder_(_fbb);
+  builder_.add_LATEST_BURN_S(LATEST_BURN_S);
+  builder_.add_EARLIEST_BURN_S(EARLIEST_BURN_S);
+  builder_.add_MAX_DELTA_V_KM_S(MAX_DELTA_V_KM_S);
+  builder_.add_DEORBIT_IN_TRACK_KM_S(DEORBIT_IN_TRACK_KM_S);
+  builder_.add_END_ALTITUDE_KM(END_ALTITUDE_KM);
+  builder_.add_HANDOVER_ALTITUDE_KM(HANDOVER_ALTITUDE_KM);
+  builder_.add_REFLECTIVITY_COEFFICIENT(REFLECTIVITY_COEFFICIENT);
+  builder_.add_NOSE_RADIUS_M(NOSE_RADIUS_M);
+  builder_.add_LIFT_TO_DRAG(LIFT_TO_DRAG);
+  builder_.add_DRAG_COEFFICIENT(DRAG_COEFFICIENT);
+  builder_.add_REFERENCE_AREA_M2(REFERENCE_AREA_M2);
+  builder_.add_MASS_KG(MASS_KG);
+  builder_.add_TARGET_LONGITUDE_DEG(TARGET_LONGITUDE_DEG);
+  builder_.add_TARGET_LATITUDE_DEG(TARGET_LATITUDE_DEG);
+  builder_.add_SPACE_WEATHER(SPACE_WEATHER);
+  builder_.add_VEHICLE_SOURCE(VEHICLE_SOURCE);
+  builder_.add_COAST(COAST);
+  builder_.add_INITIAL(INITIAL);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequestDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<mplOrbit> INITIAL = 0,
+    ::flatbuffers::Offset<mplTrajectory> COAST = 0,
+    double TARGET_LATITUDE_DEG = 0.0,
+    double TARGET_LONGITUDE_DEG = 0.0,
+    double MASS_KG = 0.0,
+    double REFERENCE_AREA_M2 = 0.0,
+    double DRAG_COEFFICIENT = 0.0,
+    double LIFT_TO_DRAG = 0.0,
+    double NOSE_RADIUS_M = 0.0,
+    double REFLECTIVITY_COEFFICIENT = 0.0,
+    const char *VEHICLE_SOURCE = nullptr,
+    double HANDOVER_ALTITUDE_KM = 121.92,
+    double END_ALTITUDE_KM = 0.0,
+    double DEORBIT_IN_TRACK_KM_S = 0.0,
+    double MAX_DELTA_V_KM_S = 0.0,
+    double EARLIEST_BURN_S = 0.0,
+    double LATEST_BURN_S = 0.0,
+    const std::vector<::flatbuffers::Offset<SPW>> *SPACE_WEATHER = nullptr) {
+  auto VEHICLE_SOURCE__ = VEHICLE_SOURCE ? _fbb.CreateString(VEHICLE_SOURCE) : 0;
+  auto SPACE_WEATHER__ = SPACE_WEATHER ? _fbb.CreateVector<::flatbuffers::Offset<SPW>>(*SPACE_WEATHER) : 0;
+  return CreatemplDeorbitRequest(
+      _fbb,
+      INITIAL,
+      COAST,
+      TARGET_LATITUDE_DEG,
+      TARGET_LONGITUDE_DEG,
+      MASS_KG,
+      REFERENCE_AREA_M2,
+      DRAG_COEFFICIENT,
+      LIFT_TO_DRAG,
+      NOSE_RADIUS_M,
+      REFLECTIVITY_COEFFICIENT,
+      VEHICLE_SOURCE__,
+      HANDOVER_ALTITUDE_KM,
+      END_ALTITUDE_KM,
+      DEORBIT_IN_TRACK_KM_S,
+      MAX_DELTA_V_KM_S,
+      EARLIEST_BURN_S,
+      LATEST_BURN_S,
+      SPACE_WEATHER__);
+}
+
 /// The question: which problem and its inputs. Only the sub-table matching
 /// PROBLEM is read.
 struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
@@ -3860,7 +4173,8 @@ struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_INITIAL_MASS_KG = 18,
     VT_SPECIFIC_IMPULSE_S = 20,
     VT_RETURN_FLIGHT = 22,
-    VT_GROUND_PASS = 24
+    VT_GROUND_PASS = 24,
+    VT_DEORBIT = 26
   };
   /// Gravitational parameter of the central body, km^3/s^2; 0 = Earth
   /// (398600.4418).
@@ -3914,6 +4228,9 @@ struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const mplGroundPassRequest *GROUND_PASS() const {
     return GetPointer<const mplGroundPassRequest *>(VT_GROUND_PASS);
   }
+  const mplDeorbitRequest *DEORBIT() const {
+    return GetPointer<const mplDeorbitRequest *>(VT_DEORBIT);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3936,6 +4253,8 @@ struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(RETURN_FLIGHT()) &&
            VerifyOffset(verifier, VT_GROUND_PASS) &&
            verifier.VerifyTable(GROUND_PASS()) &&
+           VerifyOffset(verifier, VT_DEORBIT) &&
+           verifier.VerifyTable(DEORBIT()) &&
            verifier.EndTable();
   }
 };
@@ -3977,6 +4296,9 @@ struct mplRequestBuilder {
   void add_GROUND_PASS(::flatbuffers::Offset<mplGroundPassRequest> GROUND_PASS) {
     fbb_.AddOffset(mplRequest::VT_GROUND_PASS, GROUND_PASS);
   }
+  void add_DEORBIT(::flatbuffers::Offset<mplDeorbitRequest> DEORBIT) {
+    fbb_.AddOffset(mplRequest::VT_DEORBIT, DEORBIT);
+  }
   explicit mplRequestBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -4000,11 +4322,13 @@ inline ::flatbuffers::Offset<mplRequest> CreatemplRequest(
     double INITIAL_MASS_KG = 0.0,
     double SPECIFIC_IMPULSE_S = 0.0,
     ::flatbuffers::Offset<mplReturnRequest> RETURN_FLIGHT = 0,
-    ::flatbuffers::Offset<mplGroundPassRequest> GROUND_PASS = 0) {
+    ::flatbuffers::Offset<mplGroundPassRequest> GROUND_PASS = 0,
+    ::flatbuffers::Offset<mplDeorbitRequest> DEORBIT = 0) {
   mplRequestBuilder builder_(_fbb);
   builder_.add_SPECIFIC_IMPULSE_S(SPECIFIC_IMPULSE_S);
   builder_.add_INITIAL_MASS_KG(INITIAL_MASS_KG);
   builder_.add_MU_KM3_S2(MU_KM3_S2);
+  builder_.add_DEORBIT(DEORBIT);
   builder_.add_GROUND_PASS(GROUND_PASS);
   builder_.add_RETURN_FLIGHT(RETURN_FLIGHT);
   builder_.add_GEOMETRY(GEOMETRY);
@@ -5395,6 +5719,224 @@ inline ::flatbuffers::Offset<mplGroundPassSolution> CreatemplGroundPassSolution(
   return builder_.Finish();
 }
 
+/// Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]
+/// (PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the
+/// atmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a
+/// $REM.
+struct mplDeorbitSolution FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef mplDeorbitSolutionBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_HANDOVER_OFFSET_S = 4,
+    VT_HANDOVER_STATE = 6,
+    VT_HANDOVER_FLIGHT_PATH_ANGLE_DEG = 8,
+    VT_HANDOVER_SPEED_KM_S = 10,
+    VT_END_OFFSET_S = 12,
+    VT_END_LATITUDE_DEG = 14,
+    VT_END_LONGITUDE_DEG = 16,
+    VT_MISS_KM = 18,
+    VT_DOWNRANGE_MISS_KM = 20,
+    VT_CROSSRANGE_MISS_KM = 22,
+    VT_GUIDANCE = 24,
+    VT_BANK_REVERSALS = 26,
+    VT_ATMOSPHERE = 28
+  };
+  /// From the plan's start to the hand-over to the atmospheric phase, s.
+  double HANDOVER_OFFSET_S() const {
+    return GetField<double>(VT_HANDOVER_OFFSET_S, 0.0);
+  }
+  /// The hand-over state, AXES = EarthFixed, 6 values (km, km/s).
+  const ::flatbuffers::Vector<double> *HANDOVER_STATE() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_HANDOVER_STATE);
+  }
+  /// The Earth-relative flight-path angle (deg, negative descending) and
+  /// speed (km/s) at the hand-over.
+  double HANDOVER_FLIGHT_PATH_ANGLE_DEG() const {
+    return GetField<double>(VT_HANDOVER_FLIGHT_PATH_ANGLE_DEG, 0.0);
+  }
+  double HANDOVER_SPEED_KM_S() const {
+    return GetField<double>(VT_HANDOVER_SPEED_KM_S, 0.0);
+  }
+  /// From the plan's start to the end of the simulated phase, s.
+  double END_OFFSET_S() const {
+    return GetField<double>(VT_END_OFFSET_S, 0.0);
+  }
+  /// Where the simulated phase ends, geodetic (WGS 84), deg.
+  double END_LATITUDE_DEG() const {
+    return GetField<double>(VT_END_LATITUDE_DEG, 0.0);
+  }
+  double END_LONGITUDE_DEG() const {
+    return GetField<double>(VT_END_LONGITUDE_DEG, 0.0);
+  }
+  /// The end point's great-circle distance from the chosen point, km.
+  double MISS_KM() const {
+    return GetField<double>(VT_MISS_KM, 0.0);
+  }
+  /// The end point less the chosen point in the local axes of the chosen
+  /// point, along the flight's ground heading at the end (positive = beyond
+  /// the point) and across it (positive = right of the heading), km: the
+  /// corrector's goals.
+  double DOWNRANGE_MISS_KM() const {
+    return GetField<double>(VT_DOWNRANGE_MISS_KM, 0.0);
+  }
+  double CROSSRANGE_MISS_KM() const {
+    return GetField<double>(VT_CROSSRANGE_MISS_KM, 0.0);
+  }
+  /// The entry guidance flown: "predictor-corrector" or "ballistic".
+  const ::flatbuffers::String *GUIDANCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GUIDANCE);
+  }
+  /// Bank reversals the steered flight made.
+  uint32_t BANK_REVERSALS() const {
+    return GetField<uint32_t>(VT_BANK_REVERSALS, 0);
+  }
+  /// The atmosphere the atmospheric phase flew, with its drivers.
+  const ::flatbuffers::String *ATMOSPHERE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ATMOSPHERE);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_HANDOVER_OFFSET_S, 8) &&
+           VerifyOffset(verifier, VT_HANDOVER_STATE) &&
+           verifier.VerifyVector(HANDOVER_STATE()) &&
+           VerifyField<double>(verifier, VT_HANDOVER_FLIGHT_PATH_ANGLE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_HANDOVER_SPEED_KM_S, 8) &&
+           VerifyField<double>(verifier, VT_END_OFFSET_S, 8) &&
+           VerifyField<double>(verifier, VT_END_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_END_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_MISS_KM, 8) &&
+           VerifyField<double>(verifier, VT_DOWNRANGE_MISS_KM, 8) &&
+           VerifyField<double>(verifier, VT_CROSSRANGE_MISS_KM, 8) &&
+           VerifyOffset(verifier, VT_GUIDANCE) &&
+           verifier.VerifyString(GUIDANCE()) &&
+           VerifyField<uint32_t>(verifier, VT_BANK_REVERSALS, 4) &&
+           VerifyOffset(verifier, VT_ATMOSPHERE) &&
+           verifier.VerifyString(ATMOSPHERE()) &&
+           verifier.EndTable();
+  }
+};
+
+struct mplDeorbitSolutionBuilder {
+  typedef mplDeorbitSolution Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_HANDOVER_OFFSET_S(double HANDOVER_OFFSET_S) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_HANDOVER_OFFSET_S, HANDOVER_OFFSET_S, 0.0);
+  }
+  void add_HANDOVER_STATE(::flatbuffers::Offset<::flatbuffers::Vector<double>> HANDOVER_STATE) {
+    fbb_.AddOffset(mplDeorbitSolution::VT_HANDOVER_STATE, HANDOVER_STATE);
+  }
+  void add_HANDOVER_FLIGHT_PATH_ANGLE_DEG(double HANDOVER_FLIGHT_PATH_ANGLE_DEG) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_HANDOVER_FLIGHT_PATH_ANGLE_DEG, HANDOVER_FLIGHT_PATH_ANGLE_DEG, 0.0);
+  }
+  void add_HANDOVER_SPEED_KM_S(double HANDOVER_SPEED_KM_S) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_HANDOVER_SPEED_KM_S, HANDOVER_SPEED_KM_S, 0.0);
+  }
+  void add_END_OFFSET_S(double END_OFFSET_S) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_END_OFFSET_S, END_OFFSET_S, 0.0);
+  }
+  void add_END_LATITUDE_DEG(double END_LATITUDE_DEG) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_END_LATITUDE_DEG, END_LATITUDE_DEG, 0.0);
+  }
+  void add_END_LONGITUDE_DEG(double END_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_END_LONGITUDE_DEG, END_LONGITUDE_DEG, 0.0);
+  }
+  void add_MISS_KM(double MISS_KM) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_MISS_KM, MISS_KM, 0.0);
+  }
+  void add_DOWNRANGE_MISS_KM(double DOWNRANGE_MISS_KM) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_DOWNRANGE_MISS_KM, DOWNRANGE_MISS_KM, 0.0);
+  }
+  void add_CROSSRANGE_MISS_KM(double CROSSRANGE_MISS_KM) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_CROSSRANGE_MISS_KM, CROSSRANGE_MISS_KM, 0.0);
+  }
+  void add_GUIDANCE(::flatbuffers::Offset<::flatbuffers::String> GUIDANCE) {
+    fbb_.AddOffset(mplDeorbitSolution::VT_GUIDANCE, GUIDANCE);
+  }
+  void add_BANK_REVERSALS(uint32_t BANK_REVERSALS) {
+    fbb_.AddElement<uint32_t>(mplDeorbitSolution::VT_BANK_REVERSALS, BANK_REVERSALS, 0);
+  }
+  void add_ATMOSPHERE(::flatbuffers::Offset<::flatbuffers::String> ATMOSPHERE) {
+    fbb_.AddOffset(mplDeorbitSolution::VT_ATMOSPHERE, ATMOSPHERE);
+  }
+  explicit mplDeorbitSolutionBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<mplDeorbitSolution> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<mplDeorbitSolution>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<mplDeorbitSolution> CreatemplDeorbitSolution(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double HANDOVER_OFFSET_S = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> HANDOVER_STATE = 0,
+    double HANDOVER_FLIGHT_PATH_ANGLE_DEG = 0.0,
+    double HANDOVER_SPEED_KM_S = 0.0,
+    double END_OFFSET_S = 0.0,
+    double END_LATITUDE_DEG = 0.0,
+    double END_LONGITUDE_DEG = 0.0,
+    double MISS_KM = 0.0,
+    double DOWNRANGE_MISS_KM = 0.0,
+    double CROSSRANGE_MISS_KM = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> GUIDANCE = 0,
+    uint32_t BANK_REVERSALS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ATMOSPHERE = 0) {
+  mplDeorbitSolutionBuilder builder_(_fbb);
+  builder_.add_CROSSRANGE_MISS_KM(CROSSRANGE_MISS_KM);
+  builder_.add_DOWNRANGE_MISS_KM(DOWNRANGE_MISS_KM);
+  builder_.add_MISS_KM(MISS_KM);
+  builder_.add_END_LONGITUDE_DEG(END_LONGITUDE_DEG);
+  builder_.add_END_LATITUDE_DEG(END_LATITUDE_DEG);
+  builder_.add_END_OFFSET_S(END_OFFSET_S);
+  builder_.add_HANDOVER_SPEED_KM_S(HANDOVER_SPEED_KM_S);
+  builder_.add_HANDOVER_FLIGHT_PATH_ANGLE_DEG(HANDOVER_FLIGHT_PATH_ANGLE_DEG);
+  builder_.add_HANDOVER_OFFSET_S(HANDOVER_OFFSET_S);
+  builder_.add_ATMOSPHERE(ATMOSPHERE);
+  builder_.add_BANK_REVERSALS(BANK_REVERSALS);
+  builder_.add_GUIDANCE(GUIDANCE);
+  builder_.add_HANDOVER_STATE(HANDOVER_STATE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<mplDeorbitSolution> CreatemplDeorbitSolutionDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double HANDOVER_OFFSET_S = 0.0,
+    const std::vector<double> *HANDOVER_STATE = nullptr,
+    double HANDOVER_FLIGHT_PATH_ANGLE_DEG = 0.0,
+    double HANDOVER_SPEED_KM_S = 0.0,
+    double END_OFFSET_S = 0.0,
+    double END_LATITUDE_DEG = 0.0,
+    double END_LONGITUDE_DEG = 0.0,
+    double MISS_KM = 0.0,
+    double DOWNRANGE_MISS_KM = 0.0,
+    double CROSSRANGE_MISS_KM = 0.0,
+    const char *GUIDANCE = nullptr,
+    uint32_t BANK_REVERSALS = 0,
+    const char *ATMOSPHERE = nullptr) {
+  auto HANDOVER_STATE__ = HANDOVER_STATE ? _fbb.CreateVector<double>(*HANDOVER_STATE) : 0;
+  auto GUIDANCE__ = GUIDANCE ? _fbb.CreateString(GUIDANCE) : 0;
+  auto ATMOSPHERE__ = ATMOSPHERE ? _fbb.CreateString(ATMOSPHERE) : 0;
+  return CreatemplDeorbitSolution(
+      _fbb,
+      HANDOVER_OFFSET_S,
+      HANDOVER_STATE__,
+      HANDOVER_FLIGHT_PATH_ANGLE_DEG,
+      HANDOVER_SPEED_KM_S,
+      END_OFFSET_S,
+      END_LATITUDE_DEG,
+      END_LONGITUDE_DEG,
+      MISS_KM,
+      DOWNRANGE_MISS_KM,
+      CROSSRANGE_MISS_KM,
+      GUIDANCE__,
+      BANK_REVERSALS,
+      ATMOSPHERE__);
+}
+
 /// Maneuver Plan - one planning request and the plan that answers it.
 struct MPL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef MPLBuilder Builder;
@@ -5424,7 +5966,8 @@ struct MPL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_RENDEZVOUS = 48,
     VT_GEOMETRY = 50,
     VT_RETURN_FLIGHT = 52,
-    VT_GROUND_PASS = 54
+    VT_GROUND_PASS = 54,
+    VT_DEORBIT = 56
   };
   /// Identifier of the plan; empty = not assigned.
   const ::flatbuffers::String *ID() const {
@@ -5523,6 +6066,9 @@ struct MPL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const mplGroundPassSolution *GROUND_PASS() const {
     return GetPointer<const mplGroundPassSolution *>(VT_GROUND_PASS);
   }
+  const mplDeorbitSolution *DEORBIT() const {
+    return GetPointer<const mplDeorbitSolution *>(VT_DEORBIT);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -5574,6 +6120,8 @@ struct MPL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(RETURN_FLIGHT()) &&
            VerifyOffset(verifier, VT_GROUND_PASS) &&
            verifier.VerifyTable(GROUND_PASS()) &&
+           VerifyOffset(verifier, VT_DEORBIT) &&
+           verifier.VerifyTable(DEORBIT()) &&
            verifier.EndTable();
   }
 };
@@ -5660,6 +6208,9 @@ struct MPLBuilder {
   void add_GROUND_PASS(::flatbuffers::Offset<mplGroundPassSolution> GROUND_PASS) {
     fbb_.AddOffset(MPL::VT_GROUND_PASS, GROUND_PASS);
   }
+  void add_DEORBIT(::flatbuffers::Offset<mplDeorbitSolution> DEORBIT) {
+    fbb_.AddOffset(MPL::VT_DEORBIT, DEORBIT);
+  }
   explicit MPLBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -5698,13 +6249,15 @@ inline ::flatbuffers::Offset<MPL> CreateMPL(
     ::flatbuffers::Offset<mplRendezvousSolution> RENDEZVOUS = 0,
     ::flatbuffers::Offset<mplGeometrySolution> GEOMETRY = 0,
     ::flatbuffers::Offset<mplReturnSolution> RETURN_FLIGHT = 0,
-    ::flatbuffers::Offset<mplGroundPassSolution> GROUND_PASS = 0) {
+    ::flatbuffers::Offset<mplGroundPassSolution> GROUND_PASS = 0,
+    ::flatbuffers::Offset<mplDeorbitSolution> DEORBIT = 0) {
   MPLBuilder builder_(_fbb);
   builder_.add_TOTAL_DELTA_MASS_KG(TOTAL_DELTA_MASS_KG);
   builder_.add_TOTAL_TIME_S(TOTAL_TIME_S);
   builder_.add_TOTAL_DELTA_V_KM_S(TOTAL_DELTA_V_KM_S);
   builder_.add_PLAN_EPOCH_MS(PLAN_EPOCH_MS);
   builder_.add_CREATED_AT_MS(CREATED_AT_MS);
+  builder_.add_DEORBIT(DEORBIT);
   builder_.add_GROUND_PASS(GROUND_PASS);
   builder_.add_RETURN_FLIGHT(RETURN_FLIGHT);
   builder_.add_GEOMETRY(GEOMETRY);
@@ -5756,7 +6309,8 @@ inline ::flatbuffers::Offset<MPL> CreateMPLDirect(
     ::flatbuffers::Offset<mplRendezvousSolution> RENDEZVOUS = 0,
     ::flatbuffers::Offset<mplGeometrySolution> GEOMETRY = 0,
     ::flatbuffers::Offset<mplReturnSolution> RETURN_FLIGHT = 0,
-    ::flatbuffers::Offset<mplGroundPassSolution> GROUND_PASS = 0) {
+    ::flatbuffers::Offset<mplGroundPassSolution> GROUND_PASS = 0,
+    ::flatbuffers::Offset<mplDeorbitSolution> DEORBIT = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto PLANNER__ = PLANNER ? _fbb.CreateString(PLANNER) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
@@ -5793,7 +6347,8 @@ inline ::flatbuffers::Offset<MPL> CreateMPLDirect(
       RENDEZVOUS,
       GEOMETRY,
       RETURN_FLIGHT,
-      GROUND_PASS);
+      GROUND_PASS,
+      DEORBIT);
 }
 
 inline const MPL *GetMPL(const void *buf) {

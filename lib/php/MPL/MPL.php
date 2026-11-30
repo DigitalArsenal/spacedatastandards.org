@@ -286,22 +286,29 @@ class MPL extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    public function getDEORBIT()
+    {
+        $obj = new MplDeorbitSolution();
+        $o = $this->__offset(56);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMPL(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(26);
+        $builder->StartObject(27);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MPL
      */
-    public static function createMPL(FlatBufferBuilder $builder, $ID, $CREATED_AT_MS, $PLANNER, $PROBLEM, $PLAN_EPOCH_MS, $OBJECT_ID, $TARGET_OBJECT_ID, $REFERENCE_FRAME, $REQUEST, $STATUS, $ERROR_CODE, $ERROR_MESSAGE, $BURNS, $ARCS, $TOTAL_DELTA_V_KM_S, $TOTAL_TIME_S, $TOTAL_DELTA_MASS_KG, $SOLVER, $OPTIONS, $TRAJECTORY, $PHASING, $RELATIVE, $RENDEZVOUS, $GEOMETRY, $RETURN_FLIGHT, $GROUND_PASS)
+    public static function createMPL(FlatBufferBuilder $builder, $ID, $CREATED_AT_MS, $PLANNER, $PROBLEM, $PLAN_EPOCH_MS, $OBJECT_ID, $TARGET_OBJECT_ID, $REFERENCE_FRAME, $REQUEST, $STATUS, $ERROR_CODE, $ERROR_MESSAGE, $BURNS, $ARCS, $TOTAL_DELTA_V_KM_S, $TOTAL_TIME_S, $TOTAL_DELTA_MASS_KG, $SOLVER, $OPTIONS, $TRAJECTORY, $PHASING, $RELATIVE, $RENDEZVOUS, $GEOMETRY, $RETURN_FLIGHT, $GROUND_PASS, $DEORBIT)
     {
-        $builder->startObject(26);
+        $builder->startObject(27);
         self::addID($builder, $ID);
         self::addCREATED_AT_MS($builder, $CREATED_AT_MS);
         self::addPLANNER($builder, $PLANNER);
@@ -328,6 +335,7 @@ class MPL extends Table
         self::addGEOMETRY($builder, $GEOMETRY);
         self::addRETURN_FLIGHT($builder, $RETURN_FLIGHT);
         self::addGROUND_PASS($builder, $GROUND_PASS);
+        self::addDEORBIT($builder, $DEORBIT);
         $o = $builder->endObject();
         return $o;
     }
@@ -662,6 +670,16 @@ class MPL extends Table
     public static function addGROUND_PASS(FlatBufferBuilder $builder, $GROUND_PASS)
     {
         $builder->addOffsetX(25, $GROUND_PASS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addDEORBIT(FlatBufferBuilder $builder, $DEORBIT)
+    {
+        $builder->addOffsetX(26, $DEORBIT, 0);
     }
 
     /**

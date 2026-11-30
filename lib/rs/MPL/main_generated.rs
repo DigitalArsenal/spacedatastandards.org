@@ -13,17 +13,18 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_MPL_PROBLEM: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MPL_PROBLEM: u8 = 20;
+pub const ENUM_MAX_MPL_PROBLEM: u8 = 21;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MPL_PROBLEM: [mplProblem; 21] = [
+pub const ENUM_VALUES_MPL_PROBLEM: [mplProblem; 22] = [
     mplProblem::Unspecified,
     mplProblem::Hohmann,
     mplProblem::BiElliptic,
@@ -45,6 +46,7 @@ pub const ENUM_VALUES_MPL_PROBLEM: [mplProblem; 21] = [
     mplProblem::DeltaVTransform,
     mplProblem::Return,
     mplProblem::GroundPass,
+    mplProblem::Deorbit,
 ];
 
 /// Maneuver Plan (MPL)
@@ -58,7 +60,8 @@ pub const ENUM_VALUES_MPL_PROBLEM: [mplProblem; 21] = [
 /// state transition, waypoint missions, approach corridors, closed-loop
 /// rendezvous), collision-avoidance planning and the return of a released
 /// body to a ground point (and the orbit whose ground track passes over that
-/// point), together with the
+/// point) and the deorbit of an object by its own burn to a ground point,
+/// together with the
 /// orbit-geometry questions a planner asks along the way (the state and
 /// elements at a point of an orbit, anomaly conversion, time of flight between
 /// anomalies, sampled orbit tracks, and delta-v frame rotation).
@@ -139,9 +142,13 @@ impl mplProblem {
     /// A circular orbit whose ground track passes over a ground point at a
     /// stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS).
     pub const GroundPass: Self = Self(20);
+    /// The plan's object brought down at a ground point by its own burn: the
+    /// burn's epoch and impulse, or the flight of one burn (REQUEST.DEORBIT;
+    /// the answer's DEORBIT).
+    pub const Deorbit: Self = Self(21);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 20;
+    pub const ENUM_MAX: u8 = 21;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unspecified,
         Self::Hohmann,
@@ -164,6 +171,7 @@ impl mplProblem {
         Self::DeltaVTransform,
         Self::Return,
         Self::GroundPass,
+        Self::Deorbit,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -190,6 +198,7 @@ impl mplProblem {
             Self::DeltaVTransform => Some("DeltaVTransform"),
             Self::Return => Some("Return"),
             Self::GroundPass => Some("GroundPass"),
+            Self::Deorbit => Some("Deorbit"),
             _ => None,
         }
     }
@@ -8725,6 +8734,621 @@ impl mplGroundPassRequestT {
     }
 }
 
+pub enum mplDeorbitRequestOffset {}
+
+/// Deorbit: the plan's object brought down at a ground point by its own
+/// burn. The burn's epoch and the cross-track part of its impulse (in the
+/// object's RIC axes at the burn) are solved with the in-track part held, by
+/// a corrector that flies every candidate: the coast from INITIAL through the
+/// burn down to HANDOVER_ALTITUDE_KM on the caller's propagator (the full
+/// force model: drag and solar radiation pressure on the stated vehicle,
+/// SPACE_WEATHER), then the atmospheric phase to END_ALTITUDE_KM. A request
+/// with COAST stated is the flight of one burn (BURNS[0], the burn flown); the
+/// atmospheric phase flies NRLMSISE-00 driven by SPACE_WEATHER above 86 km and
+/// the US Standard Atmosphere 1976 below. Every vehicle number is stated
+/// (none has a default) and VEHICLE_SOURCE says where they come from. Times
+/// are seconds from the plan's start (PLAN_EPOCH_MS).
+#[derive(Copy, Clone, PartialEq)]
+pub struct mplDeorbitRequest<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mplDeorbitRequest<'a> {
+    type Inner = mplDeorbitRequest<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> mplDeorbitRequest<'a> {
+    pub const VT_INITIAL: ::flatbuffers::VOffsetT = 4;
+    pub const VT_COAST: ::flatbuffers::VOffsetT = 6;
+    pub const VT_TARGET_LATITUDE_DEG: ::flatbuffers::VOffsetT = 8;
+    pub const VT_TARGET_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MASS_KG: ::flatbuffers::VOffsetT = 12;
+    pub const VT_REFERENCE_AREA_M2: ::flatbuffers::VOffsetT = 14;
+    pub const VT_DRAG_COEFFICIENT: ::flatbuffers::VOffsetT = 16;
+    pub const VT_LIFT_TO_DRAG: ::flatbuffers::VOffsetT = 18;
+    pub const VT_NOSE_RADIUS_M: ::flatbuffers::VOffsetT = 20;
+    pub const VT_REFLECTIVITY_COEFFICIENT: ::flatbuffers::VOffsetT = 22;
+    pub const VT_VEHICLE_SOURCE: ::flatbuffers::VOffsetT = 24;
+    pub const VT_HANDOVER_ALTITUDE_KM: ::flatbuffers::VOffsetT = 26;
+    pub const VT_END_ALTITUDE_KM: ::flatbuffers::VOffsetT = 28;
+    pub const VT_DEORBIT_IN_TRACK_KM_S: ::flatbuffers::VOffsetT = 30;
+    pub const VT_MAX_DELTA_V_KM_S: ::flatbuffers::VOffsetT = 32;
+    pub const VT_EARLIEST_BURN_S: ::flatbuffers::VOffsetT = 34;
+    pub const VT_LATEST_BURN_S: ::flatbuffers::VOffsetT = 36;
+    pub const VT_SPACE_WEATHER: ::flatbuffers::VOffsetT = 38;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        mplDeorbitRequest { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args mplDeorbitRequestArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<mplDeorbitRequest<'bldr>> {
+        let mut builder = mplDeorbitRequestBuilder::new(_fbb);
+        builder.add_LATEST_BURN_S(args.LATEST_BURN_S);
+        builder.add_EARLIEST_BURN_S(args.EARLIEST_BURN_S);
+        builder.add_MAX_DELTA_V_KM_S(args.MAX_DELTA_V_KM_S);
+        builder.add_DEORBIT_IN_TRACK_KM_S(args.DEORBIT_IN_TRACK_KM_S);
+        builder.add_END_ALTITUDE_KM(args.END_ALTITUDE_KM);
+        builder.add_HANDOVER_ALTITUDE_KM(args.HANDOVER_ALTITUDE_KM);
+        builder.add_REFLECTIVITY_COEFFICIENT(args.REFLECTIVITY_COEFFICIENT);
+        builder.add_NOSE_RADIUS_M(args.NOSE_RADIUS_M);
+        builder.add_LIFT_TO_DRAG(args.LIFT_TO_DRAG);
+        builder.add_DRAG_COEFFICIENT(args.DRAG_COEFFICIENT);
+        builder.add_REFERENCE_AREA_M2(args.REFERENCE_AREA_M2);
+        builder.add_MASS_KG(args.MASS_KG);
+        builder.add_TARGET_LONGITUDE_DEG(args.TARGET_LONGITUDE_DEG);
+        builder.add_TARGET_LATITUDE_DEG(args.TARGET_LATITUDE_DEG);
+        if let Some(x) = args.SPACE_WEATHER { builder.add_SPACE_WEATHER(x); }
+        if let Some(x) = args.VEHICLE_SOURCE { builder.add_VEHICLE_SOURCE(x); }
+        if let Some(x) = args.COAST { builder.add_COAST(x); }
+        if let Some(x) = args.INITIAL { builder.add_INITIAL(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> mplDeorbitRequestT {
+        let INITIAL = self.INITIAL().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let COAST = self.COAST().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let TARGET_LATITUDE_DEG = self.TARGET_LATITUDE_DEG();
+        let TARGET_LONGITUDE_DEG = self.TARGET_LONGITUDE_DEG();
+        let MASS_KG = self.MASS_KG();
+        let REFERENCE_AREA_M2 = self.REFERENCE_AREA_M2();
+        let DRAG_COEFFICIENT = self.DRAG_COEFFICIENT();
+        let LIFT_TO_DRAG = self.LIFT_TO_DRAG();
+        let NOSE_RADIUS_M = self.NOSE_RADIUS_M();
+        let REFLECTIVITY_COEFFICIENT = self.REFLECTIVITY_COEFFICIENT();
+        let VEHICLE_SOURCE = self.VEHICLE_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let HANDOVER_ALTITUDE_KM = self.HANDOVER_ALTITUDE_KM();
+        let END_ALTITUDE_KM = self.END_ALTITUDE_KM();
+        let DEORBIT_IN_TRACK_KM_S = self.DEORBIT_IN_TRACK_KM_S();
+        let MAX_DELTA_V_KM_S = self.MAX_DELTA_V_KM_S();
+        let EARLIEST_BURN_S = self.EARLIEST_BURN_S();
+        let LATEST_BURN_S = self.LATEST_BURN_S();
+        let SPACE_WEATHER = self.SPACE_WEATHER().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        mplDeorbitRequestT {
+            INITIAL,
+            COAST,
+            TARGET_LATITUDE_DEG,
+            TARGET_LONGITUDE_DEG,
+            MASS_KG,
+            REFERENCE_AREA_M2,
+            DRAG_COEFFICIENT,
+            LIFT_TO_DRAG,
+            NOSE_RADIUS_M,
+            REFLECTIVITY_COEFFICIENT,
+            VEHICLE_SOURCE,
+            HANDOVER_ALTITUDE_KM,
+            END_ALTITUDE_KM,
+            DEORBIT_IN_TRACK_KM_S,
+            MAX_DELTA_V_KM_S,
+            EARLIEST_BURN_S,
+            LATEST_BURN_S,
+            SPACE_WEATHER,
+        }
+    }
+
+    /// The object's state at the plan's start, inertial in the plan's
+    /// REFERENCE_FRAME (km, km/s).
+    #[inline]
+    pub fn INITIAL(&self) -> Option<mplOrbit<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplOrbit>>(mplDeorbitRequest::VT_INITIAL, None)}
+    }
+
+    /// A flight: the object's states from the burn on, on the caller's
+    /// propagator, AXES = EarthFixed; they descend through
+    /// HANDOVER_ALTITUDE_KM. Empty for a plan.
+    #[inline]
+    pub fn COAST(&self) -> Option<mplTrajectory<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplTrajectory>>(mplDeorbitRequest::VT_COAST, None)}
+    }
+
+    /// The chosen point, geodetic (WGS 84), deg.
+    #[inline]
+    pub fn TARGET_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_TARGET_LATITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn TARGET_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_TARGET_LONGITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// The vehicle's mass after the burn, kg.
+    #[inline]
+    pub fn MASS_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_MASS_KG, Some(0.0)).unwrap()}
+    }
+
+    /// The aerodynamic and radiation-pressure reference area, m^2.
+    #[inline]
+    pub fn REFERENCE_AREA_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_REFERENCE_AREA_M2, Some(0.0)).unwrap()}
+    }
+
+    /// The drag coefficient on REFERENCE_AREA_M2, for the coast and the
+    /// atmospheric phase.
+    #[inline]
+    pub fn DRAG_COEFFICIENT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_DRAG_COEFFICIENT, Some(0.0)).unwrap()}
+    }
+
+    /// The trim lift-to-drag ratio: 0 = ballistic; above 0 a lifting body whose
+    /// bank is steered to the chosen point.
+    #[inline]
+    pub fn LIFT_TO_DRAG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_LIFT_TO_DRAG, Some(0.0)).unwrap()}
+    }
+
+    /// The nose radius the stagnation-point heating is evaluated at, m.
+    #[inline]
+    pub fn NOSE_RADIUS_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_NOSE_RADIUS_M, Some(0.0)).unwrap()}
+    }
+
+    /// The radiation-pressure coefficient of the coast's cannonball, on
+    /// REFERENCE_AREA_M2.
+    #[inline]
+    pub fn REFLECTIVITY_COEFFICIENT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_REFLECTIVITY_COEFFICIENT, Some(0.0)).unwrap()}
+    }
+
+    /// Where the vehicle numbers come from (a document, a record, the
+    /// operator); a planner refuses an empty one.
+    #[inline]
+    pub fn VEHICLE_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDeorbitRequest::VT_VEHICLE_SOURCE, None)}
+    }
+
+    /// The altitude the atmospheric phase starts at, km (400,000 ft, the entry
+    /// interface of crewed returns).
+    #[inline]
+    pub fn HANDOVER_ALTITUDE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_HANDOVER_ALTITUDE_KM, Some(121.92)).unwrap()}
+    }
+
+    /// The altitude the simulated phase ends at, km; 0 = the WGS 84 ellipsoid.
+    #[inline]
+    pub fn END_ALTITUDE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_END_ALTITUDE_KM, Some(0.0)).unwrap()}
+    }
+
+    /// The impulse's in-track part, km/s, signed (a retrograde burn is
+    /// negative); held while the burn's epoch and cross-track part are solved.
+    #[inline]
+    pub fn DEORBIT_IN_TRACK_KM_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_DEORBIT_IN_TRACK_KM_S, Some(0.0)).unwrap()}
+    }
+
+    /// The impulse's magnitude limit, km/s; 0 = not limited.
+    #[inline]
+    pub fn MAX_DELTA_V_KM_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_MAX_DELTA_V_KM_S, Some(0.0)).unwrap()}
+    }
+
+    /// The earliest and the latest burn considered, s.
+    #[inline]
+    pub fn EARLIEST_BURN_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_EARLIEST_BURN_S, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LATEST_BURN_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_LATEST_BURN_S, Some(0.0)).unwrap()}
+    }
+
+    /// Daily space weather, observed then forecast, from the day before the
+    /// burn to the day of the end.
+    #[inline]
+    pub fn SPACE_WEATHER(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPW<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPW>>>>(mplDeorbitRequest::VT_SPACE_WEATHER, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for mplDeorbitRequest<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplOrbit>>("INITIAL", Self::VT_INITIAL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplTrajectory>>("COAST", Self::VT_COAST, false)?
+            .visit_field::<f64>("TARGET_LATITUDE_DEG", Self::VT_TARGET_LATITUDE_DEG, false)?
+            .visit_field::<f64>("TARGET_LONGITUDE_DEG", Self::VT_TARGET_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("MASS_KG", Self::VT_MASS_KG, false)?
+            .visit_field::<f64>("REFERENCE_AREA_M2", Self::VT_REFERENCE_AREA_M2, false)?
+            .visit_field::<f64>("DRAG_COEFFICIENT", Self::VT_DRAG_COEFFICIENT, false)?
+            .visit_field::<f64>("LIFT_TO_DRAG", Self::VT_LIFT_TO_DRAG, false)?
+            .visit_field::<f64>("NOSE_RADIUS_M", Self::VT_NOSE_RADIUS_M, false)?
+            .visit_field::<f64>("REFLECTIVITY_COEFFICIENT", Self::VT_REFLECTIVITY_COEFFICIENT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VEHICLE_SOURCE", Self::VT_VEHICLE_SOURCE, false)?
+            .visit_field::<f64>("HANDOVER_ALTITUDE_KM", Self::VT_HANDOVER_ALTITUDE_KM, false)?
+            .visit_field::<f64>("END_ALTITUDE_KM", Self::VT_END_ALTITUDE_KM, false)?
+            .visit_field::<f64>("DEORBIT_IN_TRACK_KM_S", Self::VT_DEORBIT_IN_TRACK_KM_S, false)?
+            .visit_field::<f64>("MAX_DELTA_V_KM_S", Self::VT_MAX_DELTA_V_KM_S, false)?
+            .visit_field::<f64>("EARLIEST_BURN_S", Self::VT_EARLIEST_BURN_S, false)?
+            .visit_field::<f64>("LATEST_BURN_S", Self::VT_LATEST_BURN_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SPW>>>>("SPACE_WEATHER", Self::VT_SPACE_WEATHER, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct mplDeorbitRequestArgs<'a> {
+    pub INITIAL: Option<::flatbuffers::WIPOffset<mplOrbit<'a>>>,
+    pub COAST: Option<::flatbuffers::WIPOffset<mplTrajectory<'a>>>,
+    pub TARGET_LATITUDE_DEG: f64,
+    pub TARGET_LONGITUDE_DEG: f64,
+    pub MASS_KG: f64,
+    pub REFERENCE_AREA_M2: f64,
+    pub DRAG_COEFFICIENT: f64,
+    pub LIFT_TO_DRAG: f64,
+    pub NOSE_RADIUS_M: f64,
+    pub REFLECTIVITY_COEFFICIENT: f64,
+    pub VEHICLE_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub HANDOVER_ALTITUDE_KM: f64,
+    pub END_ALTITUDE_KM: f64,
+    pub DEORBIT_IN_TRACK_KM_S: f64,
+    pub MAX_DELTA_V_KM_S: f64,
+    pub EARLIEST_BURN_S: f64,
+    pub LATEST_BURN_S: f64,
+    pub SPACE_WEATHER: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPW<'a>>>>>,
+}
+
+impl<'a> Default for mplDeorbitRequestArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        mplDeorbitRequestArgs {
+            INITIAL: None,
+            COAST: None,
+            TARGET_LATITUDE_DEG: 0.0,
+            TARGET_LONGITUDE_DEG: 0.0,
+            MASS_KG: 0.0,
+            REFERENCE_AREA_M2: 0.0,
+            DRAG_COEFFICIENT: 0.0,
+            LIFT_TO_DRAG: 0.0,
+            NOSE_RADIUS_M: 0.0,
+            REFLECTIVITY_COEFFICIENT: 0.0,
+            VEHICLE_SOURCE: None,
+            HANDOVER_ALTITUDE_KM: 121.92,
+            END_ALTITUDE_KM: 0.0,
+            DEORBIT_IN_TRACK_KM_S: 0.0,
+            MAX_DELTA_V_KM_S: 0.0,
+            EARLIEST_BURN_S: 0.0,
+            LATEST_BURN_S: 0.0,
+            SPACE_WEATHER: None,
+        }
+    }
+}
+
+pub struct mplDeorbitRequestBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplDeorbitRequestBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_INITIAL(&mut self, INITIAL: ::flatbuffers::WIPOffset<mplOrbit<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplOrbit>>(mplDeorbitRequest::VT_INITIAL, INITIAL);
+    }
+
+    #[inline]
+    pub fn add_COAST(&mut self, COAST: ::flatbuffers::WIPOffset<mplTrajectory<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplTrajectory>>(mplDeorbitRequest::VT_COAST, COAST);
+    }
+
+    #[inline]
+    pub fn add_TARGET_LATITUDE_DEG(&mut self, TARGET_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_TARGET_LATITUDE_DEG, TARGET_LATITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_TARGET_LONGITUDE_DEG(&mut self, TARGET_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_TARGET_LONGITUDE_DEG, TARGET_LONGITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MASS_KG(&mut self, MASS_KG: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_MASS_KG, MASS_KG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_AREA_M2(&mut self, REFERENCE_AREA_M2: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_REFERENCE_AREA_M2, REFERENCE_AREA_M2, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DRAG_COEFFICIENT(&mut self, DRAG_COEFFICIENT: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_DRAG_COEFFICIENT, DRAG_COEFFICIENT, 0.0);
+    }
+
+    #[inline]
+    pub fn add_LIFT_TO_DRAG(&mut self, LIFT_TO_DRAG: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_LIFT_TO_DRAG, LIFT_TO_DRAG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_NOSE_RADIUS_M(&mut self, NOSE_RADIUS_M: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_NOSE_RADIUS_M, NOSE_RADIUS_M, 0.0);
+    }
+
+    #[inline]
+    pub fn add_REFLECTIVITY_COEFFICIENT(&mut self, REFLECTIVITY_COEFFICIENT: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_REFLECTIVITY_COEFFICIENT, REFLECTIVITY_COEFFICIENT, 0.0);
+    }
+
+    #[inline]
+    pub fn add_VEHICLE_SOURCE(&mut self, VEHICLE_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDeorbitRequest::VT_VEHICLE_SOURCE, VEHICLE_SOURCE);
+    }
+
+    #[inline]
+    pub fn add_HANDOVER_ALTITUDE_KM(&mut self, HANDOVER_ALTITUDE_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_HANDOVER_ALTITUDE_KM, HANDOVER_ALTITUDE_KM, 121.92);
+    }
+
+    #[inline]
+    pub fn add_END_ALTITUDE_KM(&mut self, END_ALTITUDE_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_END_ALTITUDE_KM, END_ALTITUDE_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DEORBIT_IN_TRACK_KM_S(&mut self, DEORBIT_IN_TRACK_KM_S: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_DEORBIT_IN_TRACK_KM_S, DEORBIT_IN_TRACK_KM_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MAX_DELTA_V_KM_S(&mut self, MAX_DELTA_V_KM_S: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_MAX_DELTA_V_KM_S, MAX_DELTA_V_KM_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_EARLIEST_BURN_S(&mut self, EARLIEST_BURN_S: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_EARLIEST_BURN_S, EARLIEST_BURN_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_LATEST_BURN_S(&mut self, LATEST_BURN_S: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_LATEST_BURN_S, LATEST_BURN_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_SPACE_WEATHER(&mut self, SPACE_WEATHER: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SPW<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDeorbitRequest::VT_SPACE_WEATHER, SPACE_WEATHER);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplDeorbitRequestBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        mplDeorbitRequestBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<mplDeorbitRequest<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for mplDeorbitRequest<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("mplDeorbitRequest");
+        ds.field("INITIAL", &self.INITIAL());
+        ds.field("COAST", &self.COAST());
+        ds.field("TARGET_LATITUDE_DEG", &self.TARGET_LATITUDE_DEG());
+        ds.field("TARGET_LONGITUDE_DEG", &self.TARGET_LONGITUDE_DEG());
+        ds.field("MASS_KG", &self.MASS_KG());
+        ds.field("REFERENCE_AREA_M2", &self.REFERENCE_AREA_M2());
+        ds.field("DRAG_COEFFICIENT", &self.DRAG_COEFFICIENT());
+        ds.field("LIFT_TO_DRAG", &self.LIFT_TO_DRAG());
+        ds.field("NOSE_RADIUS_M", &self.NOSE_RADIUS_M());
+        ds.field("REFLECTIVITY_COEFFICIENT", &self.REFLECTIVITY_COEFFICIENT());
+        ds.field("VEHICLE_SOURCE", &self.VEHICLE_SOURCE());
+        ds.field("HANDOVER_ALTITUDE_KM", &self.HANDOVER_ALTITUDE_KM());
+        ds.field("END_ALTITUDE_KM", &self.END_ALTITUDE_KM());
+        ds.field("DEORBIT_IN_TRACK_KM_S", &self.DEORBIT_IN_TRACK_KM_S());
+        ds.field("MAX_DELTA_V_KM_S", &self.MAX_DELTA_V_KM_S());
+        ds.field("EARLIEST_BURN_S", &self.EARLIEST_BURN_S());
+        ds.field("LATEST_BURN_S", &self.LATEST_BURN_S());
+        ds.field("SPACE_WEATHER", &self.SPACE_WEATHER());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct mplDeorbitRequestT {
+    pub INITIAL: Option<alloc::boxed::Box<mplOrbitT>>,
+    pub COAST: Option<alloc::boxed::Box<mplTrajectoryT>>,
+    pub TARGET_LATITUDE_DEG: f64,
+    pub TARGET_LONGITUDE_DEG: f64,
+    pub MASS_KG: f64,
+    pub REFERENCE_AREA_M2: f64,
+    pub DRAG_COEFFICIENT: f64,
+    pub LIFT_TO_DRAG: f64,
+    pub NOSE_RADIUS_M: f64,
+    pub REFLECTIVITY_COEFFICIENT: f64,
+    pub VEHICLE_SOURCE: Option<alloc::string::String>,
+    pub HANDOVER_ALTITUDE_KM: f64,
+    pub END_ALTITUDE_KM: f64,
+    pub DEORBIT_IN_TRACK_KM_S: f64,
+    pub MAX_DELTA_V_KM_S: f64,
+    pub EARLIEST_BURN_S: f64,
+    pub LATEST_BURN_S: f64,
+    pub SPACE_WEATHER: Option<alloc::vec::Vec<SPWT>>,
+}
+
+impl Default for mplDeorbitRequestT {
+    fn default() -> Self {
+        Self {
+            INITIAL: None,
+            COAST: None,
+            TARGET_LATITUDE_DEG: 0.0,
+            TARGET_LONGITUDE_DEG: 0.0,
+            MASS_KG: 0.0,
+            REFERENCE_AREA_M2: 0.0,
+            DRAG_COEFFICIENT: 0.0,
+            LIFT_TO_DRAG: 0.0,
+            NOSE_RADIUS_M: 0.0,
+            REFLECTIVITY_COEFFICIENT: 0.0,
+            VEHICLE_SOURCE: None,
+            HANDOVER_ALTITUDE_KM: 121.92,
+            END_ALTITUDE_KM: 0.0,
+            DEORBIT_IN_TRACK_KM_S: 0.0,
+            MAX_DELTA_V_KM_S: 0.0,
+            EARLIEST_BURN_S: 0.0,
+            LATEST_BURN_S: 0.0,
+            SPACE_WEATHER: None,
+        }
+    }
+}
+
+impl mplDeorbitRequestT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<mplDeorbitRequest<'b>> {
+        let INITIAL = self.INITIAL.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let COAST = self.COAST.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let TARGET_LATITUDE_DEG = self.TARGET_LATITUDE_DEG;
+        let TARGET_LONGITUDE_DEG = self.TARGET_LONGITUDE_DEG;
+        let MASS_KG = self.MASS_KG;
+        let REFERENCE_AREA_M2 = self.REFERENCE_AREA_M2;
+        let DRAG_COEFFICIENT = self.DRAG_COEFFICIENT;
+        let LIFT_TO_DRAG = self.LIFT_TO_DRAG;
+        let NOSE_RADIUS_M = self.NOSE_RADIUS_M;
+        let REFLECTIVITY_COEFFICIENT = self.REFLECTIVITY_COEFFICIENT;
+        let VEHICLE_SOURCE = self.VEHICLE_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let HANDOVER_ALTITUDE_KM = self.HANDOVER_ALTITUDE_KM;
+        let END_ALTITUDE_KM = self.END_ALTITUDE_KM;
+        let DEORBIT_IN_TRACK_KM_S = self.DEORBIT_IN_TRACK_KM_S;
+        let MAX_DELTA_V_KM_S = self.MAX_DELTA_V_KM_S;
+        let EARLIEST_BURN_S = self.EARLIEST_BURN_S;
+        let LATEST_BURN_S = self.LATEST_BURN_S;
+        let SPACE_WEATHER = self.SPACE_WEATHER.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        mplDeorbitRequest::create(_fbb, &mplDeorbitRequestArgs{
+            INITIAL,
+            COAST,
+            TARGET_LATITUDE_DEG,
+            TARGET_LONGITUDE_DEG,
+            MASS_KG,
+            REFERENCE_AREA_M2,
+            DRAG_COEFFICIENT,
+            LIFT_TO_DRAG,
+            NOSE_RADIUS_M,
+            REFLECTIVITY_COEFFICIENT,
+            VEHICLE_SOURCE,
+            HANDOVER_ALTITUDE_KM,
+            END_ALTITUDE_KM,
+            DEORBIT_IN_TRACK_KM_S,
+            MAX_DELTA_V_KM_S,
+            EARLIEST_BURN_S,
+            LATEST_BURN_S,
+            SPACE_WEATHER,
+        })
+    }
+}
+
 pub enum mplRequestOffset {}
 
 /// The question: which problem and its inputs. Only the sub-table matching
@@ -8755,6 +9379,7 @@ impl<'a> mplRequest<'a> {
     pub const VT_SPECIFIC_IMPULSE_S: ::flatbuffers::VOffsetT = 20;
     pub const VT_RETURN_FLIGHT: ::flatbuffers::VOffsetT = 22;
     pub const VT_GROUND_PASS: ::flatbuffers::VOffsetT = 24;
+    pub const VT_DEORBIT: ::flatbuffers::VOffsetT = 26;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -8770,6 +9395,7 @@ impl<'a> mplRequest<'a> {
         builder.add_SPECIFIC_IMPULSE_S(args.SPECIFIC_IMPULSE_S);
         builder.add_INITIAL_MASS_KG(args.INITIAL_MASS_KG);
         builder.add_MU_KM3_S2(args.MU_KM3_S2);
+        if let Some(x) = args.DEORBIT { builder.add_DEORBIT(x); }
         if let Some(x) = args.GROUND_PASS { builder.add_GROUND_PASS(x); }
         if let Some(x) = args.RETURN_FLIGHT { builder.add_RETURN_FLIGHT(x); }
         if let Some(x) = args.GEOMETRY { builder.add_GEOMETRY(x); }
@@ -8809,6 +9435,9 @@ impl<'a> mplRequest<'a> {
         let GROUND_PASS = self.GROUND_PASS().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let DEORBIT = self.DEORBIT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         mplRequestT {
             MU_KM3_S2,
             TRANSFER,
@@ -8821,6 +9450,7 @@ impl<'a> mplRequest<'a> {
             SPECIFIC_IMPULSE_S,
             RETURN_FLIGHT,
             GROUND_PASS,
+            DEORBIT,
         }
     }
 
@@ -8930,6 +9560,14 @@ impl<'a> mplRequest<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplGroundPassRequest>>(mplRequest::VT_GROUND_PASS, None)}
     }
+
+    #[inline]
+    pub fn DEORBIT(&self) -> Option<mplDeorbitRequest<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplDeorbitRequest>>(mplRequest::VT_DEORBIT, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for mplRequest<'_> {
@@ -8949,6 +9587,7 @@ impl ::flatbuffers::Verifiable for mplRequest<'_> {
             .visit_field::<f64>("SPECIFIC_IMPULSE_S", Self::VT_SPECIFIC_IMPULSE_S, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<mplReturnRequest>>("RETURN_FLIGHT", Self::VT_RETURN_FLIGHT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<mplGroundPassRequest>>("GROUND_PASS", Self::VT_GROUND_PASS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplDeorbitRequest>>("DEORBIT", Self::VT_DEORBIT, false)?
             .finish();
         Ok(())
     }
@@ -8966,6 +9605,7 @@ pub struct mplRequestArgs<'a> {
     pub SPECIFIC_IMPULSE_S: f64,
     pub RETURN_FLIGHT: Option<::flatbuffers::WIPOffset<mplReturnRequest<'a>>>,
     pub GROUND_PASS: Option<::flatbuffers::WIPOffset<mplGroundPassRequest<'a>>>,
+    pub DEORBIT: Option<::flatbuffers::WIPOffset<mplDeorbitRequest<'a>>>,
 }
 
 impl<'a> Default for mplRequestArgs<'a> {
@@ -8983,6 +9623,7 @@ impl<'a> Default for mplRequestArgs<'a> {
             SPECIFIC_IMPULSE_S: 0.0,
             RETURN_FLIGHT: None,
             GROUND_PASS: None,
+            DEORBIT: None,
         }
     }
 }
@@ -9049,6 +9690,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplRequestBuilder<'a, 'b, A> 
     }
 
     #[inline]
+    pub fn add_DEORBIT(&mut self, DEORBIT: ::flatbuffers::WIPOffset<mplDeorbitRequest<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplDeorbitRequest>>(mplRequest::VT_DEORBIT, DEORBIT);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplRequestBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         mplRequestBuilder {
@@ -9078,6 +9724,7 @@ impl ::core::fmt::Debug for mplRequest<'_> {
         ds.field("SPECIFIC_IMPULSE_S", &self.SPECIFIC_IMPULSE_S());
         ds.field("RETURN_FLIGHT", &self.RETURN_FLIGHT());
         ds.field("GROUND_PASS", &self.GROUND_PASS());
+        ds.field("DEORBIT", &self.DEORBIT());
         ds.finish()
     }
 }
@@ -9096,6 +9743,7 @@ pub struct mplRequestT {
     pub SPECIFIC_IMPULSE_S: f64,
     pub RETURN_FLIGHT: Option<alloc::boxed::Box<mplReturnRequestT>>,
     pub GROUND_PASS: Option<alloc::boxed::Box<mplGroundPassRequestT>>,
+    pub DEORBIT: Option<alloc::boxed::Box<mplDeorbitRequestT>>,
 }
 
 impl Default for mplRequestT {
@@ -9112,6 +9760,7 @@ impl Default for mplRequestT {
             SPECIFIC_IMPULSE_S: 0.0,
             RETURN_FLIGHT: None,
             GROUND_PASS: None,
+            DEORBIT: None,
         }
     }
 }
@@ -9148,6 +9797,9 @@ impl mplRequestT {
         let GROUND_PASS = self.GROUND_PASS.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let DEORBIT = self.DEORBIT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         mplRequest::create(_fbb, &mplRequestArgs{
             MU_KM3_S2,
             TRANSFER,
@@ -9160,6 +9812,7 @@ impl mplRequestT {
             SPECIFIC_IMPULSE_S,
             RETURN_FLIGHT,
             GROUND_PASS,
+            DEORBIT,
         })
     }
 }
@@ -12293,6 +12946,472 @@ impl mplGroundPassSolutionT {
     }
 }
 
+pub enum mplDeorbitSolutionOffset {}
+
+/// Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]
+/// (PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the
+/// atmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a
+/// $REM.
+#[derive(Copy, Clone, PartialEq)]
+pub struct mplDeorbitSolution<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mplDeorbitSolution<'a> {
+    type Inner = mplDeorbitSolution<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> mplDeorbitSolution<'a> {
+    pub const VT_HANDOVER_OFFSET_S: ::flatbuffers::VOffsetT = 4;
+    pub const VT_HANDOVER_STATE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_HANDOVER_FLIGHT_PATH_ANGLE_DEG: ::flatbuffers::VOffsetT = 8;
+    pub const VT_HANDOVER_SPEED_KM_S: ::flatbuffers::VOffsetT = 10;
+    pub const VT_END_OFFSET_S: ::flatbuffers::VOffsetT = 12;
+    pub const VT_END_LATITUDE_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_END_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 16;
+    pub const VT_MISS_KM: ::flatbuffers::VOffsetT = 18;
+    pub const VT_DOWNRANGE_MISS_KM: ::flatbuffers::VOffsetT = 20;
+    pub const VT_CROSSRANGE_MISS_KM: ::flatbuffers::VOffsetT = 22;
+    pub const VT_GUIDANCE: ::flatbuffers::VOffsetT = 24;
+    pub const VT_BANK_REVERSALS: ::flatbuffers::VOffsetT = 26;
+    pub const VT_ATMOSPHERE: ::flatbuffers::VOffsetT = 28;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        mplDeorbitSolution { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args mplDeorbitSolutionArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<mplDeorbitSolution<'bldr>> {
+        let mut builder = mplDeorbitSolutionBuilder::new(_fbb);
+        builder.add_CROSSRANGE_MISS_KM(args.CROSSRANGE_MISS_KM);
+        builder.add_DOWNRANGE_MISS_KM(args.DOWNRANGE_MISS_KM);
+        builder.add_MISS_KM(args.MISS_KM);
+        builder.add_END_LONGITUDE_DEG(args.END_LONGITUDE_DEG);
+        builder.add_END_LATITUDE_DEG(args.END_LATITUDE_DEG);
+        builder.add_END_OFFSET_S(args.END_OFFSET_S);
+        builder.add_HANDOVER_SPEED_KM_S(args.HANDOVER_SPEED_KM_S);
+        builder.add_HANDOVER_FLIGHT_PATH_ANGLE_DEG(args.HANDOVER_FLIGHT_PATH_ANGLE_DEG);
+        builder.add_HANDOVER_OFFSET_S(args.HANDOVER_OFFSET_S);
+        if let Some(x) = args.ATMOSPHERE { builder.add_ATMOSPHERE(x); }
+        builder.add_BANK_REVERSALS(args.BANK_REVERSALS);
+        if let Some(x) = args.GUIDANCE { builder.add_GUIDANCE(x); }
+        if let Some(x) = args.HANDOVER_STATE { builder.add_HANDOVER_STATE(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> mplDeorbitSolutionT {
+        let HANDOVER_OFFSET_S = self.HANDOVER_OFFSET_S();
+        let HANDOVER_STATE = self.HANDOVER_STATE().map(|x| {
+            x.into_iter().collect()
+        });
+        let HANDOVER_FLIGHT_PATH_ANGLE_DEG = self.HANDOVER_FLIGHT_PATH_ANGLE_DEG();
+        let HANDOVER_SPEED_KM_S = self.HANDOVER_SPEED_KM_S();
+        let END_OFFSET_S = self.END_OFFSET_S();
+        let END_LATITUDE_DEG = self.END_LATITUDE_DEG();
+        let END_LONGITUDE_DEG = self.END_LONGITUDE_DEG();
+        let MISS_KM = self.MISS_KM();
+        let DOWNRANGE_MISS_KM = self.DOWNRANGE_MISS_KM();
+        let CROSSRANGE_MISS_KM = self.CROSSRANGE_MISS_KM();
+        let GUIDANCE = self.GUIDANCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BANK_REVERSALS = self.BANK_REVERSALS();
+        let ATMOSPHERE = self.ATMOSPHERE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        mplDeorbitSolutionT {
+            HANDOVER_OFFSET_S,
+            HANDOVER_STATE,
+            HANDOVER_FLIGHT_PATH_ANGLE_DEG,
+            HANDOVER_SPEED_KM_S,
+            END_OFFSET_S,
+            END_LATITUDE_DEG,
+            END_LONGITUDE_DEG,
+            MISS_KM,
+            DOWNRANGE_MISS_KM,
+            CROSSRANGE_MISS_KM,
+            GUIDANCE,
+            BANK_REVERSALS,
+            ATMOSPHERE,
+        }
+    }
+
+    /// From the plan's start to the hand-over to the atmospheric phase, s.
+    #[inline]
+    pub fn HANDOVER_OFFSET_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_HANDOVER_OFFSET_S, Some(0.0)).unwrap()}
+    }
+
+    /// The hand-over state, AXES = EarthFixed, 6 values (km, km/s).
+    #[inline]
+    pub fn HANDOVER_STATE(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(mplDeorbitSolution::VT_HANDOVER_STATE, None)}
+    }
+
+    /// The Earth-relative flight-path angle (deg, negative descending) and
+    /// speed (km/s) at the hand-over.
+    #[inline]
+    pub fn HANDOVER_FLIGHT_PATH_ANGLE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_HANDOVER_FLIGHT_PATH_ANGLE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn HANDOVER_SPEED_KM_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_HANDOVER_SPEED_KM_S, Some(0.0)).unwrap()}
+    }
+
+    /// From the plan's start to the end of the simulated phase, s.
+    #[inline]
+    pub fn END_OFFSET_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_END_OFFSET_S, Some(0.0)).unwrap()}
+    }
+
+    /// Where the simulated phase ends, geodetic (WGS 84), deg.
+    #[inline]
+    pub fn END_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_END_LATITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn END_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_END_LONGITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// The end point's great-circle distance from the chosen point, km.
+    #[inline]
+    pub fn MISS_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_MISS_KM, Some(0.0)).unwrap()}
+    }
+
+    /// The end point less the chosen point in the local axes of the chosen
+    /// point, along the flight's ground heading at the end (positive = beyond
+    /// the point) and across it (positive = right of the heading), km: the
+    /// corrector's goals.
+    #[inline]
+    pub fn DOWNRANGE_MISS_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_DOWNRANGE_MISS_KM, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn CROSSRANGE_MISS_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_CROSSRANGE_MISS_KM, Some(0.0)).unwrap()}
+    }
+
+    /// The entry guidance flown: "predictor-corrector" or "ballistic".
+    #[inline]
+    pub fn GUIDANCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDeorbitSolution::VT_GUIDANCE, None)}
+    }
+
+    /// Bank reversals the steered flight made.
+    #[inline]
+    pub fn BANK_REVERSALS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(mplDeorbitSolution::VT_BANK_REVERSALS, Some(0)).unwrap()}
+    }
+
+    /// The atmosphere the atmospheric phase flew, with its drivers.
+    #[inline]
+    pub fn ATMOSPHERE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDeorbitSolution::VT_ATMOSPHERE, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for mplDeorbitSolution<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("HANDOVER_OFFSET_S", Self::VT_HANDOVER_OFFSET_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("HANDOVER_STATE", Self::VT_HANDOVER_STATE, false)?
+            .visit_field::<f64>("HANDOVER_FLIGHT_PATH_ANGLE_DEG", Self::VT_HANDOVER_FLIGHT_PATH_ANGLE_DEG, false)?
+            .visit_field::<f64>("HANDOVER_SPEED_KM_S", Self::VT_HANDOVER_SPEED_KM_S, false)?
+            .visit_field::<f64>("END_OFFSET_S", Self::VT_END_OFFSET_S, false)?
+            .visit_field::<f64>("END_LATITUDE_DEG", Self::VT_END_LATITUDE_DEG, false)?
+            .visit_field::<f64>("END_LONGITUDE_DEG", Self::VT_END_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("MISS_KM", Self::VT_MISS_KM, false)?
+            .visit_field::<f64>("DOWNRANGE_MISS_KM", Self::VT_DOWNRANGE_MISS_KM, false)?
+            .visit_field::<f64>("CROSSRANGE_MISS_KM", Self::VT_CROSSRANGE_MISS_KM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GUIDANCE", Self::VT_GUIDANCE, false)?
+            .visit_field::<u32>("BANK_REVERSALS", Self::VT_BANK_REVERSALS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ATMOSPHERE", Self::VT_ATMOSPHERE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct mplDeorbitSolutionArgs<'a> {
+    pub HANDOVER_OFFSET_S: f64,
+    pub HANDOVER_STATE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub HANDOVER_FLIGHT_PATH_ANGLE_DEG: f64,
+    pub HANDOVER_SPEED_KM_S: f64,
+    pub END_OFFSET_S: f64,
+    pub END_LATITUDE_DEG: f64,
+    pub END_LONGITUDE_DEG: f64,
+    pub MISS_KM: f64,
+    pub DOWNRANGE_MISS_KM: f64,
+    pub CROSSRANGE_MISS_KM: f64,
+    pub GUIDANCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BANK_REVERSALS: u32,
+    pub ATMOSPHERE: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for mplDeorbitSolutionArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        mplDeorbitSolutionArgs {
+            HANDOVER_OFFSET_S: 0.0,
+            HANDOVER_STATE: None,
+            HANDOVER_FLIGHT_PATH_ANGLE_DEG: 0.0,
+            HANDOVER_SPEED_KM_S: 0.0,
+            END_OFFSET_S: 0.0,
+            END_LATITUDE_DEG: 0.0,
+            END_LONGITUDE_DEG: 0.0,
+            MISS_KM: 0.0,
+            DOWNRANGE_MISS_KM: 0.0,
+            CROSSRANGE_MISS_KM: 0.0,
+            GUIDANCE: None,
+            BANK_REVERSALS: 0,
+            ATMOSPHERE: None,
+        }
+    }
+}
+
+pub struct mplDeorbitSolutionBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplDeorbitSolutionBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_HANDOVER_OFFSET_S(&mut self, HANDOVER_OFFSET_S: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_HANDOVER_OFFSET_S, HANDOVER_OFFSET_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HANDOVER_STATE(&mut self, HANDOVER_STATE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDeorbitSolution::VT_HANDOVER_STATE, HANDOVER_STATE);
+    }
+
+    #[inline]
+    pub fn add_HANDOVER_FLIGHT_PATH_ANGLE_DEG(&mut self, HANDOVER_FLIGHT_PATH_ANGLE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_HANDOVER_FLIGHT_PATH_ANGLE_DEG, HANDOVER_FLIGHT_PATH_ANGLE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HANDOVER_SPEED_KM_S(&mut self, HANDOVER_SPEED_KM_S: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_HANDOVER_SPEED_KM_S, HANDOVER_SPEED_KM_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_END_OFFSET_S(&mut self, END_OFFSET_S: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_END_OFFSET_S, END_OFFSET_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_END_LATITUDE_DEG(&mut self, END_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_END_LATITUDE_DEG, END_LATITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_END_LONGITUDE_DEG(&mut self, END_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_END_LONGITUDE_DEG, END_LONGITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MISS_KM(&mut self, MISS_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_MISS_KM, MISS_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DOWNRANGE_MISS_KM(&mut self, DOWNRANGE_MISS_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_DOWNRANGE_MISS_KM, DOWNRANGE_MISS_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_CROSSRANGE_MISS_KM(&mut self, CROSSRANGE_MISS_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_CROSSRANGE_MISS_KM, CROSSRANGE_MISS_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_GUIDANCE(&mut self, GUIDANCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDeorbitSolution::VT_GUIDANCE, GUIDANCE);
+    }
+
+    #[inline]
+    pub fn add_BANK_REVERSALS(&mut self, BANK_REVERSALS: u32) {
+        self.fbb_.push_slot::<u32>(mplDeorbitSolution::VT_BANK_REVERSALS, BANK_REVERSALS, 0);
+    }
+
+    #[inline]
+    pub fn add_ATMOSPHERE(&mut self, ATMOSPHERE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDeorbitSolution::VT_ATMOSPHERE, ATMOSPHERE);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplDeorbitSolutionBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        mplDeorbitSolutionBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<mplDeorbitSolution<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for mplDeorbitSolution<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("mplDeorbitSolution");
+        ds.field("HANDOVER_OFFSET_S", &self.HANDOVER_OFFSET_S());
+        ds.field("HANDOVER_STATE", &self.HANDOVER_STATE());
+        ds.field("HANDOVER_FLIGHT_PATH_ANGLE_DEG", &self.HANDOVER_FLIGHT_PATH_ANGLE_DEG());
+        ds.field("HANDOVER_SPEED_KM_S", &self.HANDOVER_SPEED_KM_S());
+        ds.field("END_OFFSET_S", &self.END_OFFSET_S());
+        ds.field("END_LATITUDE_DEG", &self.END_LATITUDE_DEG());
+        ds.field("END_LONGITUDE_DEG", &self.END_LONGITUDE_DEG());
+        ds.field("MISS_KM", &self.MISS_KM());
+        ds.field("DOWNRANGE_MISS_KM", &self.DOWNRANGE_MISS_KM());
+        ds.field("CROSSRANGE_MISS_KM", &self.CROSSRANGE_MISS_KM());
+        ds.field("GUIDANCE", &self.GUIDANCE());
+        ds.field("BANK_REVERSALS", &self.BANK_REVERSALS());
+        ds.field("ATMOSPHERE", &self.ATMOSPHERE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct mplDeorbitSolutionT {
+    pub HANDOVER_OFFSET_S: f64,
+    pub HANDOVER_STATE: Option<alloc::vec::Vec<f64>>,
+    pub HANDOVER_FLIGHT_PATH_ANGLE_DEG: f64,
+    pub HANDOVER_SPEED_KM_S: f64,
+    pub END_OFFSET_S: f64,
+    pub END_LATITUDE_DEG: f64,
+    pub END_LONGITUDE_DEG: f64,
+    pub MISS_KM: f64,
+    pub DOWNRANGE_MISS_KM: f64,
+    pub CROSSRANGE_MISS_KM: f64,
+    pub GUIDANCE: Option<alloc::string::String>,
+    pub BANK_REVERSALS: u32,
+    pub ATMOSPHERE: Option<alloc::string::String>,
+}
+
+impl Default for mplDeorbitSolutionT {
+    fn default() -> Self {
+        Self {
+            HANDOVER_OFFSET_S: 0.0,
+            HANDOVER_STATE: None,
+            HANDOVER_FLIGHT_PATH_ANGLE_DEG: 0.0,
+            HANDOVER_SPEED_KM_S: 0.0,
+            END_OFFSET_S: 0.0,
+            END_LATITUDE_DEG: 0.0,
+            END_LONGITUDE_DEG: 0.0,
+            MISS_KM: 0.0,
+            DOWNRANGE_MISS_KM: 0.0,
+            CROSSRANGE_MISS_KM: 0.0,
+            GUIDANCE: None,
+            BANK_REVERSALS: 0,
+            ATMOSPHERE: None,
+        }
+    }
+}
+
+impl mplDeorbitSolutionT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<mplDeorbitSolution<'b>> {
+        let HANDOVER_OFFSET_S = self.HANDOVER_OFFSET_S;
+        let HANDOVER_STATE = self.HANDOVER_STATE.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let HANDOVER_FLIGHT_PATH_ANGLE_DEG = self.HANDOVER_FLIGHT_PATH_ANGLE_DEG;
+        let HANDOVER_SPEED_KM_S = self.HANDOVER_SPEED_KM_S;
+        let END_OFFSET_S = self.END_OFFSET_S;
+        let END_LATITUDE_DEG = self.END_LATITUDE_DEG;
+        let END_LONGITUDE_DEG = self.END_LONGITUDE_DEG;
+        let MISS_KM = self.MISS_KM;
+        let DOWNRANGE_MISS_KM = self.DOWNRANGE_MISS_KM;
+        let CROSSRANGE_MISS_KM = self.CROSSRANGE_MISS_KM;
+        let GUIDANCE = self.GUIDANCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BANK_REVERSALS = self.BANK_REVERSALS;
+        let ATMOSPHERE = self.ATMOSPHERE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        mplDeorbitSolution::create(_fbb, &mplDeorbitSolutionArgs{
+            HANDOVER_OFFSET_S,
+            HANDOVER_STATE,
+            HANDOVER_FLIGHT_PATH_ANGLE_DEG,
+            HANDOVER_SPEED_KM_S,
+            END_OFFSET_S,
+            END_LATITUDE_DEG,
+            END_LONGITUDE_DEG,
+            MISS_KM,
+            DOWNRANGE_MISS_KM,
+            CROSSRANGE_MISS_KM,
+            GUIDANCE,
+            BANK_REVERSALS,
+            ATMOSPHERE,
+        })
+    }
+}
+
 pub enum MPLOffset {}
 
 /// Maneuver Plan - one planning request and the plan that answers it.
@@ -12337,6 +13456,7 @@ impl<'a> MPL<'a> {
     pub const VT_GEOMETRY: ::flatbuffers::VOffsetT = 50;
     pub const VT_RETURN_FLIGHT: ::flatbuffers::VOffsetT = 52;
     pub const VT_GROUND_PASS: ::flatbuffers::VOffsetT = 54;
+    pub const VT_DEORBIT: ::flatbuffers::VOffsetT = 56;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -12354,6 +13474,7 @@ impl<'a> MPL<'a> {
         builder.add_TOTAL_DELTA_V_KM_S(args.TOTAL_DELTA_V_KM_S);
         builder.add_PLAN_EPOCH_MS(args.PLAN_EPOCH_MS);
         builder.add_CREATED_AT_MS(args.CREATED_AT_MS);
+        if let Some(x) = args.DEORBIT { builder.add_DEORBIT(x); }
         if let Some(x) = args.GROUND_PASS { builder.add_GROUND_PASS(x); }
         if let Some(x) = args.RETURN_FLIGHT { builder.add_RETURN_FLIGHT(x); }
         if let Some(x) = args.GEOMETRY { builder.add_GEOMETRY(x); }
@@ -12443,6 +13564,9 @@ impl<'a> MPL<'a> {
         let GROUND_PASS = self.GROUND_PASS().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let DEORBIT = self.DEORBIT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         MPLT {
             ID,
             CREATED_AT_MS,
@@ -12470,6 +13594,7 @@ impl<'a> MPL<'a> {
             GEOMETRY,
             RETURN_FLIGHT,
             GROUND_PASS,
+            DEORBIT,
         }
     }
 
@@ -12699,6 +13824,14 @@ impl<'a> MPL<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplGroundPassSolution>>(MPL::VT_GROUND_PASS, None)}
     }
+
+    #[inline]
+    pub fn DEORBIT(&self) -> Option<mplDeorbitSolution<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplDeorbitSolution>>(MPL::VT_DEORBIT, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MPL<'_> {
@@ -12733,6 +13866,7 @@ impl ::flatbuffers::Verifiable for MPL<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<mplGeometrySolution>>("GEOMETRY", Self::VT_GEOMETRY, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<mplReturnSolution>>("RETURN_FLIGHT", Self::VT_RETURN_FLIGHT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<mplGroundPassSolution>>("GROUND_PASS", Self::VT_GROUND_PASS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplDeorbitSolution>>("DEORBIT", Self::VT_DEORBIT, false)?
             .finish();
         Ok(())
     }
@@ -12765,6 +13899,7 @@ pub struct MPLArgs<'a> {
     pub GEOMETRY: Option<::flatbuffers::WIPOffset<mplGeometrySolution<'a>>>,
     pub RETURN_FLIGHT: Option<::flatbuffers::WIPOffset<mplReturnSolution<'a>>>,
     pub GROUND_PASS: Option<::flatbuffers::WIPOffset<mplGroundPassSolution<'a>>>,
+    pub DEORBIT: Option<::flatbuffers::WIPOffset<mplDeorbitSolution<'a>>>,
 }
 
 impl<'a> Default for MPLArgs<'a> {
@@ -12797,6 +13932,7 @@ impl<'a> Default for MPLArgs<'a> {
             GEOMETRY: None,
             RETURN_FLIGHT: None,
             GROUND_PASS: None,
+            DEORBIT: None,
         }
     }
 }
@@ -12938,6 +14074,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MPLBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DEORBIT(&mut self, DEORBIT: ::flatbuffers::WIPOffset<mplDeorbitSolution<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplDeorbitSolution>>(MPL::VT_DEORBIT, DEORBIT);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MPLBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MPLBuilder {
@@ -12982,6 +14123,7 @@ impl ::core::fmt::Debug for MPL<'_> {
         ds.field("GEOMETRY", &self.GEOMETRY());
         ds.field("RETURN_FLIGHT", &self.RETURN_FLIGHT());
         ds.field("GROUND_PASS", &self.GROUND_PASS());
+        ds.field("DEORBIT", &self.DEORBIT());
         ds.finish()
     }
 }
@@ -13015,6 +14157,7 @@ pub struct MPLT {
     pub GEOMETRY: Option<alloc::boxed::Box<mplGeometrySolutionT>>,
     pub RETURN_FLIGHT: Option<alloc::boxed::Box<mplReturnSolutionT>>,
     pub GROUND_PASS: Option<alloc::boxed::Box<mplGroundPassSolutionT>>,
+    pub DEORBIT: Option<alloc::boxed::Box<mplDeorbitSolutionT>>,
 }
 
 impl Default for MPLT {
@@ -13046,6 +14189,7 @@ impl Default for MPLT {
             GEOMETRY: None,
             RETURN_FLIGHT: None,
             GROUND_PASS: None,
+            DEORBIT: None,
         }
     }
 }
@@ -13119,6 +14263,9 @@ impl MPLT {
         let GROUND_PASS = self.GROUND_PASS.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let DEORBIT = self.DEORBIT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         MPL::create(_fbb, &MPLArgs{
             ID,
             CREATED_AT_MS,
@@ -13146,6 +14293,7 @@ impl MPLT {
             GEOMETRY,
             RETURN_FLIGHT,
             GROUND_PASS,
+            DEORBIT,
         })
     }
 }

@@ -20208,7 +20208,8 @@
         "OrbitSampling",
         "DeltaVTransform",
         "Return",
-        "GroundPass"
+        "GroundPass",
+        "Deorbit"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -20296,6 +20297,10 @@
         "GroundPass": {
           "value": 20,
           "description": "A circular orbit whose ground track passes over a ground point at a stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS)."
+        },
+        "Deorbit": {
+          "value": 21,
+          "description": "The plan's object brought down at a ground point by its own burn: the burn's epoch and impulse, or the flight of one burn (REQUEST.DEORBIT; the answer's DEORBIT)."
         }
       }
     },
@@ -113945,6 +113950,105 @@
       },
       "additionalProperties": false
     },
+    "mplDeorbitRequest": {
+      "type": "object",
+      "description": "Deorbit: the plan's object brought down at a ground point by its own\nburn. The burn's epoch and the cross-track part of its impulse (in the\nobject's RIC axes at the burn) are solved with the in-track part held, by\na corrector that flies every candidate: the coast from INITIAL through the\nburn down to HANDOVER_ALTITUDE_KM on the caller's propagator (the full\nforce model: drag and solar radiation pressure on the stated vehicle,\nSPACE_WEATHER), then the atmospheric phase to END_ALTITUDE_KM. A request\nwith COAST stated is the flight of one burn (BURNS[0], the burn flown); the\natmospheric phase flies NRLMSISE-00 driven by SPACE_WEATHER above 86 km and\nthe US Standard Atmosphere 1976 below. Every vehicle number is stated\n(none has a default) and VEHICLE_SOURCE says where they come from. Times\nare seconds from the plan's start (PLAN_EPOCH_MS).",
+      "properties": {
+        "INITIAL": {
+          "$ref": "#/definitions/mplOrbit",
+          "description": "The object's state at the plan's start, inertial in the plan's\nREFERENCE_FRAME (km, km/s).",
+          "x-flatbuffer-type": "mplOrbit"
+        },
+        "COAST": {
+          "$ref": "#/definitions/mplTrajectory",
+          "description": "A flight: the object's states from the burn on, on the caller's\npropagator, AXES = EarthFixed; they descend through\nHANDOVER_ALTITUDE_KM. Empty for a plan.",
+          "x-flatbuffer-type": "mplTrajectory"
+        },
+        "TARGET_LATITUDE_DEG": {
+          "type": "number",
+          "description": "The chosen point, geodetic (WGS 84), deg.",
+          "x-flatbuffer-type": "double"
+        },
+        "TARGET_LONGITUDE_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "MASS_KG": {
+          "type": "number",
+          "description": "The vehicle's mass after the burn, kg.",
+          "x-flatbuffer-type": "double"
+        },
+        "REFERENCE_AREA_M2": {
+          "type": "number",
+          "description": "The aerodynamic and radiation-pressure reference area, m^2.",
+          "x-flatbuffer-type": "double"
+        },
+        "DRAG_COEFFICIENT": {
+          "type": "number",
+          "description": "The drag coefficient on REFERENCE_AREA_M2, for the coast and the\natmospheric phase.",
+          "x-flatbuffer-type": "double"
+        },
+        "LIFT_TO_DRAG": {
+          "type": "number",
+          "description": "The trim lift-to-drag ratio: 0 = ballistic; above 0 a lifting body whose\nbank is steered to the chosen point.",
+          "x-flatbuffer-type": "double"
+        },
+        "NOSE_RADIUS_M": {
+          "type": "number",
+          "description": "The nose radius the stagnation-point heating is evaluated at, m.",
+          "x-flatbuffer-type": "double"
+        },
+        "REFLECTIVITY_COEFFICIENT": {
+          "type": "number",
+          "description": "The radiation-pressure coefficient of the coast's cannonball, on\nREFERENCE_AREA_M2.",
+          "x-flatbuffer-type": "double"
+        },
+        "VEHICLE_SOURCE": {
+          "type": "string",
+          "description": "Where the vehicle numbers come from (a document, a record, the\noperator); a planner refuses an empty one.",
+          "x-flatbuffer-type": "string"
+        },
+        "HANDOVER_ALTITUDE_KM": {
+          "type": "number",
+          "description": "The altitude the atmospheric phase starts at, km (400,000 ft, the entry\ninterface of crewed returns).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "121.92"
+        },
+        "END_ALTITUDE_KM": {
+          "type": "number",
+          "description": "The altitude the simulated phase ends at, km; 0 = the WGS 84 ellipsoid.",
+          "x-flatbuffer-type": "double"
+        },
+        "DEORBIT_IN_TRACK_KM_S": {
+          "type": "number",
+          "description": "The impulse's in-track part, km/s, signed (a retrograde burn is\nnegative); held while the burn's epoch and cross-track part are solved.",
+          "x-flatbuffer-type": "double"
+        },
+        "MAX_DELTA_V_KM_S": {
+          "type": "number",
+          "description": "The impulse's magnitude limit, km/s; 0 = not limited.",
+          "x-flatbuffer-type": "double"
+        },
+        "EARLIEST_BURN_S": {
+          "type": "number",
+          "description": "The earliest and the latest burn considered, s.",
+          "x-flatbuffer-type": "double"
+        },
+        "LATEST_BURN_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "SPACE_WEATHER": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SPW"
+          },
+          "description": "Daily space weather, observed then forecast, from the day before the\nburn to the day of the end.",
+          "x-flatbuffer-type": "[SPW]"
+        }
+      },
+      "additionalProperties": false
+    },
     "mplRequest": {
       "type": "object",
       "description": "The question: which problem and its inputs. Only the sub-table matching\nPROBLEM is read.",
@@ -113995,6 +114099,10 @@
         "GROUND_PASS": {
           "$ref": "#/definitions/mplGroundPassRequest",
           "x-flatbuffer-type": "mplGroundPassRequest"
+        },
+        "DEORBIT": {
+          "$ref": "#/definitions/mplDeorbitRequest",
+          "x-flatbuffer-type": "mplDeorbitRequest"
         }
       },
       "additionalProperties": false
@@ -114592,6 +114700,80 @@
       },
       "additionalProperties": false
     },
+    "mplDeorbitSolution": {
+      "type": "object",
+      "description": "Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]\n(PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the\natmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a\n$REM.",
+      "properties": {
+        "HANDOVER_OFFSET_S": {
+          "type": "number",
+          "description": "From the plan's start to the hand-over to the atmospheric phase, s.",
+          "x-flatbuffer-type": "double"
+        },
+        "HANDOVER_STATE": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "The hand-over state, AXES = EarthFixed, 6 values (km, km/s).",
+          "x-flatbuffer-type": "[double]"
+        },
+        "HANDOVER_FLIGHT_PATH_ANGLE_DEG": {
+          "type": "number",
+          "description": "The Earth-relative flight-path angle (deg, negative descending) and\nspeed (km/s) at the hand-over.",
+          "x-flatbuffer-type": "double"
+        },
+        "HANDOVER_SPEED_KM_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "END_OFFSET_S": {
+          "type": "number",
+          "description": "From the plan's start to the end of the simulated phase, s.",
+          "x-flatbuffer-type": "double"
+        },
+        "END_LATITUDE_DEG": {
+          "type": "number",
+          "description": "Where the simulated phase ends, geodetic (WGS 84), deg.",
+          "x-flatbuffer-type": "double"
+        },
+        "END_LONGITUDE_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "MISS_KM": {
+          "type": "number",
+          "description": "The end point's great-circle distance from the chosen point, km.",
+          "x-flatbuffer-type": "double"
+        },
+        "DOWNRANGE_MISS_KM": {
+          "type": "number",
+          "description": "The end point less the chosen point in the local axes of the chosen\npoint, along the flight's ground heading at the end (positive = beyond\nthe point) and across it (positive = right of the heading), km: the\ncorrector's goals.",
+          "x-flatbuffer-type": "double"
+        },
+        "CROSSRANGE_MISS_KM": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "GUIDANCE": {
+          "type": "string",
+          "description": "The entry guidance flown: \"predictor-corrector\" or \"ballistic\".",
+          "x-flatbuffer-type": "string"
+        },
+        "BANK_REVERSALS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Bank reversals the steered flight made.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "ATMOSPHERE": {
+          "type": "string",
+          "description": "The atmosphere the atmospheric phase flew, with its drivers.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "MPL": {
       "type": "object",
       "description": "Maneuver Plan - one planning request and the plan that answers it.",
@@ -114701,6 +114883,10 @@
             "GroundPass": {
               "value": 20,
               "description": "A circular orbit whose ground track passes over a ground point at a stated time (REQUEST.GROUND_PASS; the answer's GROUND_PASS)."
+            },
+            "Deorbit": {
+              "value": 21,
+              "description": "The plan's object brought down at a ground point by its own burn: the burn's epoch and impulse, or the flight of one burn (REQUEST.DEORBIT; the answer's DEORBIT)."
             }
           },
           "x-flatbuffer-default": "Unspecified"
@@ -114847,6 +115033,10 @@
         "GROUND_PASS": {
           "$ref": "#/definitions/mplGroundPassSolution",
           "x-flatbuffer-type": "mplGroundPassSolution"
+        },
+        "DEORBIT": {
+          "$ref": "#/definitions/mplDeorbitSolution",
+          "x-flatbuffer-type": "mplDeorbitSolution"
         }
       },
       "additionalProperties": false
