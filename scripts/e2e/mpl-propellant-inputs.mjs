@@ -39,7 +39,9 @@ const REQUEST = ['mplRequest', 7, '880f3e29738e7d16', ['INITIAL_MASS_KG:double='
 // mplDeorbitRequest and mplDeorbitSolution, and $SPW's four types through MPL's new include.
 // Refreshed for 1.308.0 after appends only (scripts/e2e/mpl-deorbit-planning-bank.mjs): mplDeorbitRequest
 // PLANNING_BANK_DEG and HAS_PLANNING_BANK.
-const OTHERS = [122, '5ebe42e9aa77bd1d'];
+// Refreshed for 1.309.0 after appends only (scripts/e2e/mpl-deorbit-dispersion.mjs): mplDeorbitRequest
+// FLOWN_DENSITY_SCALE and FLOWN_LIFT_TO_DRAG_SCALE.
+const OTHERS = [122, 'b733b7880079fffb'];
 const MASS = 1250.5, ISP = 228.75;
 
 try {

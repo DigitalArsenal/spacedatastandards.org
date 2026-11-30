@@ -44686,6 +44686,14 @@
               },
         "HAS_PLANNING_BANK" : {
                 "type" : "boolean"
+              },
+        "FLOWN_DENSITY_SCALE" : {
+                "type" : "number",
+                "description" : "A flight's dispersion from the stated atmosphere: the density flown\nthrough, as a multiple of the model's (NRLMSISE-00 driven by\nSPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).\nThe steering is not told it: it predicts on the model and learns the\nratio from the drag it senses. 1 flies the model; above 0."
+              },
+        "FLOWN_LIFT_TO_DRAG_SCALE" : {
+                "type" : "number",
+                "description" : "A flight's dispersion from the stated vehicle: its L/D as flown, as a\nmultiple of LIFT_TO_DRAG (the L/D the steering is told, which it\ncorrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0."
               }
       },
       "additionalProperties" : false

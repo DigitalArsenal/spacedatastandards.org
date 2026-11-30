@@ -214,8 +214,30 @@ HAS_PLANNING_BANK():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * A flight's dispersion from the stated atmosphere: the density flown
+ * through, as a multiple of the model's (NRLMSISE-00 driven by
+ * SPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).
+ * The steering is not told it: it predicts on the model and learns the
+ * ratio from the drag it senses. 1 flies the model; above 0.
+ */
+FLOWN_DENSITY_SCALE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 1.0;
+}
+
+/**
+ * A flight's dispersion from the stated vehicle: its L/D as flown, as a
+ * multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
+ * corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
+ */
+FLOWN_LIFT_TO_DRAG_SCALE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 1.0;
+}
+
 static startmplDeorbitRequest(builder:flatbuffers.Builder) {
-  builder.startObject(20);
+  builder.startObject(22);
 }
 
 static addInitial(builder:flatbuffers.Builder, INITIALOffset:flatbuffers.Offset) {
@@ -310,6 +332,14 @@ static addHasPlanningBank(builder:flatbuffers.Builder, HAS_PLANNING_BANK:boolean
   builder.addFieldInt8(19, +HAS_PLANNING_BANK, +false);
 }
 
+static addFlownDensityScale(builder:flatbuffers.Builder, FLOWN_DENSITY_SCALE:number) {
+  builder.addFieldFloat64(20, FLOWN_DENSITY_SCALE, 1.0);
+}
+
+static addFlownLiftToDragScale(builder:flatbuffers.Builder, FLOWN_LIFT_TO_DRAG_SCALE:number) {
+  builder.addFieldFloat64(21, FLOWN_LIFT_TO_DRAG_SCALE, 1.0);
+}
+
 static endmplDeorbitRequest(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -337,7 +367,9 @@ unpack(): mplDeorbitRequestT {
     this.LATEST_BURN_S(),
     this.bb!.createObjList<SPW, SPWT>(this.SPACE_WEATHER.bind(this), this.spaceWeatherLength()),
     this.PLANNING_BANK_DEG(),
-    this.HAS_PLANNING_BANK()
+    this.HAS_PLANNING_BANK(),
+    this.FLOWN_DENSITY_SCALE(),
+    this.FLOWN_LIFT_TO_DRAG_SCALE()
   );
 }
 
@@ -363,6 +395,8 @@ unpackTo(_o: mplDeorbitRequestT): void {
   _o.SPACE_WEATHER = this.bb!.createObjList<SPW, SPWT>(this.SPACE_WEATHER.bind(this), this.spaceWeatherLength());
   _o.PLANNING_BANK_DEG = this.PLANNING_BANK_DEG();
   _o.HAS_PLANNING_BANK = this.HAS_PLANNING_BANK();
+  _o.FLOWN_DENSITY_SCALE = this.FLOWN_DENSITY_SCALE();
+  _o.FLOWN_LIFT_TO_DRAG_SCALE = this.FLOWN_LIFT_TO_DRAG_SCALE();
 }
 }
 
@@ -387,7 +421,9 @@ constructor(
   public LATEST_BURN_S: number = 0.0,
   public SPACE_WEATHER: (SPWT)[] = [],
   public PLANNING_BANK_DEG: number = 0.0,
-  public HAS_PLANNING_BANK: boolean = false
+  public HAS_PLANNING_BANK: boolean = false,
+  public FLOWN_DENSITY_SCALE: number = 1.0,
+  public FLOWN_LIFT_TO_DRAG_SCALE: number = 1.0
 ){}
 
 
@@ -418,6 +454,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   mplDeorbitRequest.addSpaceWeather(builder, SPACE_WEATHER);
   mplDeorbitRequest.addPlanningBankDeg(builder, this.PLANNING_BANK_DEG);
   mplDeorbitRequest.addHasPlanningBank(builder, this.HAS_PLANNING_BANK);
+  mplDeorbitRequest.addFlownDensityScale(builder, this.FLOWN_DENSITY_SCALE);
+  mplDeorbitRequest.addFlownLiftToDragScale(builder, this.FLOWN_LIFT_TO_DRAG_SCALE);
 
   return mplDeorbitRequest.endmplDeorbitRequest(builder);
 }

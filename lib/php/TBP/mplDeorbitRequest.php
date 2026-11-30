@@ -267,22 +267,48 @@ class mplDeorbitRequest extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// A flight's dispersion from the stated atmosphere: the density flown
+    /// through, as a multiple of the model's (NRLMSISE-00 driven by
+    /// SPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).
+    /// The steering is not told it: it predicts on the model and learns the
+    /// ratio from the drag it senses. 1 flies the model; above 0.
+    /**
+     * @return double
+     */
+    public function getFLOWN_DENSITY_SCALE()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 1.0;
+    }
+
+    /// A flight's dispersion from the stated vehicle: its L/D as flown, as a
+    /// multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
+    /// corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
+    /**
+     * @return double
+     */
+    public function getFLOWN_LIFT_TO_DRAG_SCALE()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 1.0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startmplDeorbitRequest(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(20);
+        $builder->StartObject(22);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return mplDeorbitRequest
      */
-    public static function createmplDeorbitRequest(FlatBufferBuilder $builder, $INITIAL, $COAST, $TARGET_LATITUDE_DEG, $TARGET_LONGITUDE_DEG, $MASS_KG, $REFERENCE_AREA_M2, $DRAG_COEFFICIENT, $LIFT_TO_DRAG, $NOSE_RADIUS_M, $REFLECTIVITY_COEFFICIENT, $VEHICLE_SOURCE, $HANDOVER_ALTITUDE_KM, $END_ALTITUDE_KM, $DEORBIT_IN_TRACK_KM_S, $MAX_DELTA_V_KM_S, $EARLIEST_BURN_S, $LATEST_BURN_S, $SPACE_WEATHER, $PLANNING_BANK_DEG, $HAS_PLANNING_BANK)
+    public static function createmplDeorbitRequest(FlatBufferBuilder $builder, $INITIAL, $COAST, $TARGET_LATITUDE_DEG, $TARGET_LONGITUDE_DEG, $MASS_KG, $REFERENCE_AREA_M2, $DRAG_COEFFICIENT, $LIFT_TO_DRAG, $NOSE_RADIUS_M, $REFLECTIVITY_COEFFICIENT, $VEHICLE_SOURCE, $HANDOVER_ALTITUDE_KM, $END_ALTITUDE_KM, $DEORBIT_IN_TRACK_KM_S, $MAX_DELTA_V_KM_S, $EARLIEST_BURN_S, $LATEST_BURN_S, $SPACE_WEATHER, $PLANNING_BANK_DEG, $HAS_PLANNING_BANK, $FLOWN_DENSITY_SCALE, $FLOWN_LIFT_TO_DRAG_SCALE)
     {
-        $builder->startObject(20);
+        $builder->startObject(22);
         self::addINITIAL($builder, $INITIAL);
         self::addCOAST($builder, $COAST);
         self::addTARGET_LATITUDE_DEG($builder, $TARGET_LATITUDE_DEG);
@@ -303,6 +329,8 @@ class mplDeorbitRequest extends Table
         self::addSPACE_WEATHER($builder, $SPACE_WEATHER);
         self::addPLANNING_BANK_DEG($builder, $PLANNING_BANK_DEG);
         self::addHAS_PLANNING_BANK($builder, $HAS_PLANNING_BANK);
+        self::addFLOWN_DENSITY_SCALE($builder, $FLOWN_DENSITY_SCALE);
+        self::addFLOWN_LIFT_TO_DRAG_SCALE($builder, $FLOWN_LIFT_TO_DRAG_SCALE);
         $o = $builder->endObject();
         return $o;
     }
@@ -529,6 +557,26 @@ class mplDeorbitRequest extends Table
     public static function addHAS_PLANNING_BANK(FlatBufferBuilder $builder, $HAS_PLANNING_BANK)
     {
         $builder->addBoolX(19, $HAS_PLANNING_BANK, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFLOWN_DENSITY_SCALE(FlatBufferBuilder $builder, $FLOWN_DENSITY_SCALE)
+    {
+        $builder->addDoubleX(20, $FLOWN_DENSITY_SCALE, 1.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFLOWN_LIFT_TO_DRAG_SCALE(FlatBufferBuilder $builder, $FLOWN_LIFT_TO_DRAG_SCALE)
+    {
+        $builder->addDoubleX(21, $FLOWN_LIFT_TO_DRAG_SCALE, 1.0);
     }
 
     /**

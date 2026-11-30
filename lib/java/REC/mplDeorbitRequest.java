@@ -132,6 +132,20 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
    */
   public double PLANNING_BANK_DEG() { int o = __offset(40); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   public boolean HAS_PLANNING_BANK() { int o = __offset(42); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * A flight's dispersion from the stated atmosphere: the density flown
+   * through, as a multiple of the model's (NRLMSISE-00 driven by
+   * SPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).
+   * The steering is not told it: it predicts on the model and learns the
+   * ratio from the drag it senses. 1 flies the model; above 0.
+   */
+  public double FLOWN_DENSITY_SCALE() { int o = __offset(44); return o != 0 ? bb.getDouble(o + bb_pos) : 1.0; }
+  /**
+   * A flight's dispersion from the stated vehicle: its L/D as flown, as a
+   * multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
+   * corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
+   */
+  public double FLOWN_LIFT_TO_DRAG_SCALE() { int o = __offset(46); return o != 0 ? bb.getDouble(o + bb_pos) : 1.0; }
 
   public static int createmplDeorbitRequest(FlatBufferBuilder builder,
       int INITIALOffset,
@@ -153,8 +167,12 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
       double LATEST_BURN_S,
       int SPACE_WEATHEROffset,
       double PLANNING_BANK_DEG,
-      boolean HAS_PLANNING_BANK) {
-    builder.startTable(20);
+      boolean HAS_PLANNING_BANK,
+      double FLOWN_DENSITY_SCALE,
+      double FLOWN_LIFT_TO_DRAG_SCALE) {
+    builder.startTable(22);
+    mplDeorbitRequest.addFlownLiftToDragScale(builder, FLOWN_LIFT_TO_DRAG_SCALE);
+    mplDeorbitRequest.addFlownDensityScale(builder, FLOWN_DENSITY_SCALE);
     mplDeorbitRequest.addPlanningBankDeg(builder, PLANNING_BANK_DEG);
     mplDeorbitRequest.addLatestBurnS(builder, LATEST_BURN_S);
     mplDeorbitRequest.addEarliestBurnS(builder, EARLIEST_BURN_S);
@@ -178,7 +196,7 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
     return mplDeorbitRequest.endmplDeorbitRequest(builder);
   }
 
-  public static void startmplDeorbitRequest(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startmplDeorbitRequest(FlatBufferBuilder builder) { builder.startTable(22); }
   public static void addInitial(FlatBufferBuilder builder, int INITIALOffset) { builder.addOffset(0, INITIALOffset, 0); }
   public static void addCoast(FlatBufferBuilder builder, int COASTOffset) { builder.addOffset(1, COASTOffset, 0); }
   public static void addTargetLatitudeDeg(FlatBufferBuilder builder, double TARGET_LATITUDE_DEG) { builder.addDouble(2, TARGET_LATITUDE_DEG, 0.0); }
@@ -201,6 +219,8 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
   public static void startSpaceWeatherVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addPlanningBankDeg(FlatBufferBuilder builder, double PLANNING_BANK_DEG) { builder.addDouble(18, PLANNING_BANK_DEG, 0.0); }
   public static void addHasPlanningBank(FlatBufferBuilder builder, boolean HAS_PLANNING_BANK) { builder.addBoolean(19, HAS_PLANNING_BANK, false); }
+  public static void addFlownDensityScale(FlatBufferBuilder builder, double FLOWN_DENSITY_SCALE) { builder.addDouble(20, FLOWN_DENSITY_SCALE, 1.0); }
+  public static void addFlownLiftToDragScale(FlatBufferBuilder builder, double FLOWN_LIFT_TO_DRAG_SCALE) { builder.addDouble(21, FLOWN_LIFT_TO_DRAG_SCALE, 1.0); }
   public static int endmplDeorbitRequest(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

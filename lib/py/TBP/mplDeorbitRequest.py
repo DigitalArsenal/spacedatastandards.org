@@ -238,8 +238,30 @@ class mplDeorbitRequest(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # A flight's dispersion from the stated atmosphere: the density flown
+    # through, as a multiple of the model's (NRLMSISE-00 driven by
+    # SPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).
+    # The steering is not told it: it predicts on the model and learns the
+    # ratio from the drag it senses. 1 flies the model; above 0.
+    # mplDeorbitRequest
+    def FLOWN_DENSITY_SCALE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 1.0
+
+    # A flight's dispersion from the stated vehicle: its L/D as flown, as a
+    # multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
+    # corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
+    # mplDeorbitRequest
+    def FLOWN_LIFT_TO_DRAG_SCALE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 1.0
+
 def mplDeorbitRequestStart(builder):
-    builder.StartObject(20)
+    builder.StartObject(22)
 
 def Start(builder):
     mplDeorbitRequestStart(builder)
@@ -376,6 +398,18 @@ def mplDeorbitRequestAddHAS_PLANNING_BANK(builder, HAS_PLANNING_BANK):
 def AddHAS_PLANNING_BANK(builder, HAS_PLANNING_BANK):
     mplDeorbitRequestAddHAS_PLANNING_BANK(builder, HAS_PLANNING_BANK)
 
+def mplDeorbitRequestAddFLOWN_DENSITY_SCALE(builder, FLOWN_DENSITY_SCALE):
+    builder.PrependFloat64Slot(20, FLOWN_DENSITY_SCALE, 1.0)
+
+def AddFLOWN_DENSITY_SCALE(builder, FLOWN_DENSITY_SCALE):
+    mplDeorbitRequestAddFLOWN_DENSITY_SCALE(builder, FLOWN_DENSITY_SCALE)
+
+def mplDeorbitRequestAddFLOWN_LIFT_TO_DRAG_SCALE(builder, FLOWN_LIFT_TO_DRAG_SCALE):
+    builder.PrependFloat64Slot(21, FLOWN_LIFT_TO_DRAG_SCALE, 1.0)
+
+def AddFLOWN_LIFT_TO_DRAG_SCALE(builder, FLOWN_LIFT_TO_DRAG_SCALE):
+    mplDeorbitRequestAddFLOWN_LIFT_TO_DRAG_SCALE(builder, FLOWN_LIFT_TO_DRAG_SCALE)
+
 def mplDeorbitRequestEnd(builder):
     return builder.EndObject()
 
@@ -415,6 +449,8 @@ class mplDeorbitRequestT(object):
         SPACE_WEATHER = None,
         PLANNING_BANK_DEG = 0.0,
         HAS_PLANNING_BANK = False,
+        FLOWN_DENSITY_SCALE = 1.0,
+        FLOWN_LIFT_TO_DRAG_SCALE = 1.0,
     ):
         self.INITIAL = INITIAL  # type: Optional[mplOrbit.mplOrbitT]
         self.COAST = COAST  # type: Optional[mplTrajectory.mplTrajectoryT]
@@ -436,6 +472,8 @@ class mplDeorbitRequestT(object):
         self.SPACE_WEATHER = SPACE_WEATHER  # type: Optional[List[SPW.SPWT]]
         self.PLANNING_BANK_DEG = PLANNING_BANK_DEG  # type: float
         self.HAS_PLANNING_BANK = HAS_PLANNING_BANK  # type: bool
+        self.FLOWN_DENSITY_SCALE = FLOWN_DENSITY_SCALE  # type: float
+        self.FLOWN_LIFT_TO_DRAG_SCALE = FLOWN_LIFT_TO_DRAG_SCALE  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -487,6 +525,8 @@ class mplDeorbitRequestT(object):
                     self.SPACE_WEATHER.append(sPW_)
         self.PLANNING_BANK_DEG = mplDeorbitRequest.PLANNING_BANK_DEG()
         self.HAS_PLANNING_BANK = mplDeorbitRequest.HAS_PLANNING_BANK()
+        self.FLOWN_DENSITY_SCALE = mplDeorbitRequest.FLOWN_DENSITY_SCALE()
+        self.FLOWN_LIFT_TO_DRAG_SCALE = mplDeorbitRequest.FLOWN_LIFT_TO_DRAG_SCALE()
 
     # mplDeorbitRequestT
     def Pack(self, builder):
@@ -529,5 +569,7 @@ class mplDeorbitRequestT(object):
             mplDeorbitRequestAddSPACE_WEATHER(builder, SPACE_WEATHER)
         mplDeorbitRequestAddPLANNING_BANK_DEG(builder, self.PLANNING_BANK_DEG)
         mplDeorbitRequestAddHAS_PLANNING_BANK(builder, self.HAS_PLANNING_BANK)
+        mplDeorbitRequestAddFLOWN_DENSITY_SCALE(builder, self.FLOWN_DENSITY_SCALE)
+        mplDeorbitRequestAddFLOWN_LIFT_TO_DRAG_SCALE(builder, self.FLOWN_LIFT_TO_DRAG_SCALE)
         mplDeorbitRequest = mplDeorbitRequestEnd(builder)
         return mplDeorbitRequest

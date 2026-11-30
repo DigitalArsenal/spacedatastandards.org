@@ -3893,7 +3893,9 @@ struct mplDeorbitRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
     VT_LATEST_BURN_S = 36,
     VT_SPACE_WEATHER = 38,
     VT_PLANNING_BANK_DEG = 40,
-    VT_HAS_PLANNING_BANK = 42
+    VT_HAS_PLANNING_BANK = 42,
+    VT_FLOWN_DENSITY_SCALE = 44,
+    VT_FLOWN_LIFT_TO_DRAG_SCALE = 46
   };
   /// The object's state at the plan's start, inertial in the plan's
   /// REFERENCE_FRAME (km, km/s).
@@ -3987,6 +3989,20 @@ struct mplDeorbitRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
   bool HAS_PLANNING_BANK() const {
     return GetField<uint8_t>(VT_HAS_PLANNING_BANK, 0) != 0;
   }
+  /// A flight's dispersion from the stated atmosphere: the density flown
+  /// through, as a multiple of the model's (NRLMSISE-00 driven by
+  /// SPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).
+  /// The steering is not told it: it predicts on the model and learns the
+  /// ratio from the drag it senses. 1 flies the model; above 0.
+  double FLOWN_DENSITY_SCALE() const {
+    return GetField<double>(VT_FLOWN_DENSITY_SCALE, 1.0);
+  }
+  /// A flight's dispersion from the stated vehicle: its L/D as flown, as a
+  /// multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
+  /// corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
+  double FLOWN_LIFT_TO_DRAG_SCALE() const {
+    return GetField<double>(VT_FLOWN_LIFT_TO_DRAG_SCALE, 1.0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -4015,6 +4031,8 @@ struct mplDeorbitRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
            verifier.VerifyVectorOfTables(SPACE_WEATHER()) &&
            VerifyField<double>(verifier, VT_PLANNING_BANK_DEG, 8) &&
            VerifyField<uint8_t>(verifier, VT_HAS_PLANNING_BANK, 1) &&
+           VerifyField<double>(verifier, VT_FLOWN_DENSITY_SCALE, 8) &&
+           VerifyField<double>(verifier, VT_FLOWN_LIFT_TO_DRAG_SCALE, 8) &&
            verifier.EndTable();
   }
 };
@@ -4083,6 +4101,12 @@ struct mplDeorbitRequestBuilder {
   void add_HAS_PLANNING_BANK(bool HAS_PLANNING_BANK) {
     fbb_.AddElement<uint8_t>(mplDeorbitRequest::VT_HAS_PLANNING_BANK, static_cast<uint8_t>(HAS_PLANNING_BANK), 0);
   }
+  void add_FLOWN_DENSITY_SCALE(double FLOWN_DENSITY_SCALE) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_FLOWN_DENSITY_SCALE, FLOWN_DENSITY_SCALE, 1.0);
+  }
+  void add_FLOWN_LIFT_TO_DRAG_SCALE(double FLOWN_LIFT_TO_DRAG_SCALE) {
+    fbb_.AddElement<double>(mplDeorbitRequest::VT_FLOWN_LIFT_TO_DRAG_SCALE, FLOWN_LIFT_TO_DRAG_SCALE, 1.0);
+  }
   explicit mplDeorbitRequestBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -4115,8 +4139,12 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequest(
     double LATEST_BURN_S = 0.0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SPW>>> SPACE_WEATHER = 0,
     double PLANNING_BANK_DEG = 0.0,
-    bool HAS_PLANNING_BANK = false) {
+    bool HAS_PLANNING_BANK = false,
+    double FLOWN_DENSITY_SCALE = 1.0,
+    double FLOWN_LIFT_TO_DRAG_SCALE = 1.0) {
   mplDeorbitRequestBuilder builder_(_fbb);
+  builder_.add_FLOWN_LIFT_TO_DRAG_SCALE(FLOWN_LIFT_TO_DRAG_SCALE);
+  builder_.add_FLOWN_DENSITY_SCALE(FLOWN_DENSITY_SCALE);
   builder_.add_PLANNING_BANK_DEG(PLANNING_BANK_DEG);
   builder_.add_LATEST_BURN_S(LATEST_BURN_S);
   builder_.add_EARLIEST_BURN_S(EARLIEST_BURN_S);
@@ -4161,7 +4189,9 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequestDirect(
     double LATEST_BURN_S = 0.0,
     const std::vector<::flatbuffers::Offset<SPW>> *SPACE_WEATHER = nullptr,
     double PLANNING_BANK_DEG = 0.0,
-    bool HAS_PLANNING_BANK = false) {
+    bool HAS_PLANNING_BANK = false,
+    double FLOWN_DENSITY_SCALE = 1.0,
+    double FLOWN_LIFT_TO_DRAG_SCALE = 1.0) {
   auto VEHICLE_SOURCE__ = VEHICLE_SOURCE ? _fbb.CreateString(VEHICLE_SOURCE) : 0;
   auto SPACE_WEATHER__ = SPACE_WEATHER ? _fbb.CreateVector<::flatbuffers::Offset<SPW>>(*SPACE_WEATHER) : 0;
   return CreatemplDeorbitRequest(
@@ -4185,7 +4215,9 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequestDirect(
       LATEST_BURN_S,
       SPACE_WEATHER__,
       PLANNING_BANK_DEG,
-      HAS_PLANNING_BANK);
+      HAS_PLANNING_BANK,
+      FLOWN_DENSITY_SCALE,
+      FLOWN_LIFT_TO_DRAG_SCALE);
 }
 
 /// The question: which problem and its inputs. Only the sub-table matching

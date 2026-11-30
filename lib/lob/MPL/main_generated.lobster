@@ -2006,13 +2006,25 @@ class mplDeorbitRequest : flatbuffers.handle
         return flatbuffers.field_float64(buf_, pos_, 40, 0.0)
     def HAS_PLANNING_BANK() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 42, 0))
+    /// A flight's dispersion from the stated atmosphere: the density flown
+    /// through, as a multiple of the model's (NRLMSISE-00 driven by
+    /// SPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).
+    /// The steering is not told it: it predicts on the model and learns the
+    /// ratio from the drag it senses. 1 flies the model; above 0.
+    def FLOWN_DENSITY_SCALE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 44, 1.0)
+    /// A flight's dispersion from the stated vehicle: its L/D as flown, as a
+    /// multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
+    /// corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
+    def FLOWN_LIFT_TO_DRAG_SCALE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 46, 1.0)
 
 def GetRootAsmplDeorbitRequest(buf:string): return mplDeorbitRequest { buf, flatbuffers.indirect(buf, 0) }
 
 struct mplDeorbitRequestBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(20)
+        b_.StartObject(22)
         return this
     def add_INITIAL(INITIAL:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, INITIAL)
@@ -2073,6 +2085,12 @@ struct mplDeorbitRequestBuilder:
         return this
     def add_HAS_PLANNING_BANK(HAS_PLANNING_BANK:bool):
         b_.PrependBoolSlot(19, HAS_PLANNING_BANK, 0)
+        return this
+    def add_FLOWN_DENSITY_SCALE(FLOWN_DENSITY_SCALE:float):
+        b_.PrependFloat64Slot(20, FLOWN_DENSITY_SCALE, 1.0)
+        return this
+    def add_FLOWN_LIFT_TO_DRAG_SCALE(FLOWN_LIFT_TO_DRAG_SCALE:float):
+        b_.PrependFloat64Slot(21, FLOWN_LIFT_TO_DRAG_SCALE, 1.0)
         return this
     def end():
         return b_.EndObject()

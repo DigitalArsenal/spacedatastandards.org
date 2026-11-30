@@ -4151,10 +4151,22 @@ class mplDeorbitRequest {
   double get planningBankDeg => PLANNING_BANK_DEG;
   bool get HAS_PLANNING_BANK => const fb.BoolReader().vTableGet(_bc, _bcOffset, 42, false);
   bool get hasPlanningBank => HAS_PLANNING_BANK;
+  ///  A flight's dispersion from the stated atmosphere: the density flown
+  ///  through, as a multiple of the model's (NRLMSISE-00 driven by
+  ///  SPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).
+  ///  The steering is not told it: it predicts on the model and learns the
+  ///  ratio from the drag it senses. 1 flies the model; above 0.
+  double get FLOWN_DENSITY_SCALE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 44, 1.0);
+  double get flownDensityScale => FLOWN_DENSITY_SCALE;
+  ///  A flight's dispersion from the stated vehicle: its L/D as flown, as a
+  ///  multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
+  ///  corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
+  double get FLOWN_LIFT_TO_DRAG_SCALE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 46, 1.0);
+  double get flownLiftToDragScale => FLOWN_LIFT_TO_DRAG_SCALE;
 
   @override
   String toString() {
-    return 'mplDeorbitRequest{INITIAL: ${INITIAL}, COAST: ${COAST}, targetLatitudeDeg: ${targetLatitudeDeg}, targetLongitudeDeg: ${targetLongitudeDeg}, massKg: ${massKg}, referenceAreaM2: ${referenceAreaM2}, dragCoefficient: ${dragCoefficient}, liftToDrag: ${liftToDrag}, noseRadiusM: ${noseRadiusM}, reflectivityCoefficient: ${reflectivityCoefficient}, vehicleSource: ${vehicleSource}, handoverAltitudeKm: ${handoverAltitudeKm}, endAltitudeKm: ${endAltitudeKm}, deorbitInTrackKmS: ${deorbitInTrackKmS}, maxDeltaVKmS: ${maxDeltaVKmS}, earliestBurnS: ${earliestBurnS}, latestBurnS: ${latestBurnS}, spaceWeather: ${spaceWeather}, planningBankDeg: ${planningBankDeg}, hasPlanningBank: ${hasPlanningBank}}';
+    return 'mplDeorbitRequest{INITIAL: ${INITIAL}, COAST: ${COAST}, targetLatitudeDeg: ${targetLatitudeDeg}, targetLongitudeDeg: ${targetLongitudeDeg}, massKg: ${massKg}, referenceAreaM2: ${referenceAreaM2}, dragCoefficient: ${dragCoefficient}, liftToDrag: ${liftToDrag}, noseRadiusM: ${noseRadiusM}, reflectivityCoefficient: ${reflectivityCoefficient}, vehicleSource: ${vehicleSource}, handoverAltitudeKm: ${handoverAltitudeKm}, endAltitudeKm: ${endAltitudeKm}, deorbitInTrackKmS: ${deorbitInTrackKmS}, maxDeltaVKmS: ${maxDeltaVKmS}, earliestBurnS: ${earliestBurnS}, latestBurnS: ${latestBurnS}, spaceWeather: ${spaceWeather}, planningBankDeg: ${planningBankDeg}, hasPlanningBank: ${hasPlanningBank}, flownDensityScale: ${flownDensityScale}, flownLiftToDragScale: ${flownLiftToDragScale}}';
   }
 }
 
@@ -4172,7 +4184,7 @@ class mplDeorbitRequestBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(20);
+    fbBuilder.startTable(22);
   }
 
   int addInitialOffset(int? offset) {
@@ -4255,6 +4267,14 @@ class mplDeorbitRequestBuilder {
     fbBuilder.addBool(19, HAS_PLANNING_BANK);
     return fbBuilder.offset;
   }
+  int addFlownDensityScale(double? FLOWN_DENSITY_SCALE) {
+    fbBuilder.addFloat64(20, FLOWN_DENSITY_SCALE);
+    return fbBuilder.offset;
+  }
+  int addFlownLiftToDragScale(double? FLOWN_LIFT_TO_DRAG_SCALE) {
+    fbBuilder.addFloat64(21, FLOWN_LIFT_TO_DRAG_SCALE);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -4282,6 +4302,8 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
   final List<SPWObjectBuilder>? _SPACE_WEATHER;
   final double? _PLANNING_BANK_DEG;
   final bool? _HAS_PLANNING_BANK;
+  final double? _FLOWN_DENSITY_SCALE;
+  final double? _FLOWN_LIFT_TO_DRAG_SCALE;
 
   mplDeorbitRequestObjectBuilder({
     mplOrbitObjectBuilder? INITIAL,
@@ -4322,6 +4344,10 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
     double? planningBankDeg,
     bool? HAS_PLANNING_BANK,
     bool? hasPlanningBank,
+    double? FLOWN_DENSITY_SCALE,
+    double? flownDensityScale,
+    double? FLOWN_LIFT_TO_DRAG_SCALE,
+    double? flownLiftToDragScale,
   })
       : _INITIAL = INITIAL,
         _COAST = COAST,
@@ -4342,7 +4368,9 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
         _LATEST_BURN_S = latestBurnS ?? LATEST_BURN_S,
         _SPACE_WEATHER = spaceWeather ?? SPACE_WEATHER,
         _PLANNING_BANK_DEG = planningBankDeg ?? PLANNING_BANK_DEG,
-        _HAS_PLANNING_BANK = hasPlanningBank ?? HAS_PLANNING_BANK;
+        _HAS_PLANNING_BANK = hasPlanningBank ?? HAS_PLANNING_BANK,
+        _FLOWN_DENSITY_SCALE = flownDensityScale ?? FLOWN_DENSITY_SCALE,
+        _FLOWN_LIFT_TO_DRAG_SCALE = flownLiftToDragScale ?? FLOWN_LIFT_TO_DRAG_SCALE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -4353,7 +4381,7 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_VEHICLE_SOURCE!);
     final int? SPACE_WEATHEROffset = _SPACE_WEATHER == null ? null
         : fbBuilder.writeList(_SPACE_WEATHER!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(20);
+    fbBuilder.startTable(22);
     fbBuilder.addOffset(0, INITIALOffset);
     fbBuilder.addOffset(1, COASTOffset);
     fbBuilder.addFloat64(2, _TARGET_LATITUDE_DEG);
@@ -4374,6 +4402,8 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(17, SPACE_WEATHEROffset);
     fbBuilder.addFloat64(18, _PLANNING_BANK_DEG);
     fbBuilder.addBool(19, _HAS_PLANNING_BANK);
+    fbBuilder.addFloat64(20, _FLOWN_DENSITY_SCALE);
+    fbBuilder.addFloat64(21, _FLOWN_LIFT_TO_DRAG_SCALE);
     return fbBuilder.endTable();
   }
 
