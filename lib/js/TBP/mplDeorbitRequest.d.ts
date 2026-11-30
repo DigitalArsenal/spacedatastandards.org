@@ -1,6 +1,8 @@
 import * as flatbuffers from 'flatbuffers';
 import { SPW, SPWT } from './SPW.js';
+import { WXF, WXFT } from './WXF.js';
 import { mplOrbit, mplOrbitT } from './mplOrbit.js';
+import { mplParachute, mplParachuteT } from './mplParachute.js';
 import { mplTrajectory, mplTrajectoryT } from './mplTrajectory.js';
 /**
  * Deorbit: the plan's object brought down at a ground point by its own
@@ -124,6 +126,52 @@ export declare class mplDeorbitRequest implements flatbuffers.IUnpackableObject<
      * corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
      */
     FLOWN_LIFT_TO_DRAG_SCALE(): number;
+    /**
+     * The descent under parachutes, stages in deploy order. With them the
+     * steered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M
+     * above END_ALTITUDE_KM), the stages fly the vehicle down to
+     * END_ALTITUDE_KM (then the landing ground's height above the WGS 84
+     * ellipsoid: sea level is the geoid's height there), and the steering
+     * aims the deploy point so the drift under the canopies in WINDS ends on
+     * the chosen point. Empty: no parachutes.
+     */
+    PARACHUTES(index: number, obj?: mplParachute): mplParachute | null;
+    parachutesLength(): number;
+    /**
+     * Where the parachute numbers come from; required with PARACHUTES.
+     */
+    PARACHUTE_SOURCE(): string | null;
+    PARACHUTE_SOURCE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Where END_ALTITUDE_KM comes from (the terrain model at the point, or
+     * sea level as the geoid's height there); required with PARACHUTES.
+     */
+    END_ALTITUDE_SOURCE(): string | null;
+    END_ALTITUDE_SOURCE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * The winds the planning and the steering know (a forecast), as $WXF
+     * fields on regular latitude-longitude grids at one or more valid times:
+     * the eastward and northward wind and the geopotential height on pressure
+     * levels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and
+     * the 10 m winds (WindU10m, WindV10m). The air moves with them below the
+     * top level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.
+     * Empty: still air turning with the Earth.
+     */
+    WINDS(index: number, obj?: WXF): WXF | null;
+    windsLength(): number;
+    /**
+     * The winds the flight flies through, when they differ from what the
+     * planning and the steering know (the analysis against the forecast);
+     * the same fields as WINDS. Empty: WINDS.
+     */
+    FLOWN_WINDS(index: number, obj?: WXF): WXF | null;
+    flownWindsLength(): number;
+    /**
+     * Above the top level of WINDS (and FLOWN_WINDS), the air moves with the
+     * Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
+     * of SPACE_WEATHER.
+     */
+    UPPER_WINDS_HWM14(): boolean;
     static startmplDeorbitRequest(builder: flatbuffers.Builder): void;
     static addInitial(builder: flatbuffers.Builder, INITIALOffset: flatbuffers.Offset): void;
     static addCoast(builder: flatbuffers.Builder, COASTOffset: flatbuffers.Offset): void;
@@ -149,6 +197,18 @@ export declare class mplDeorbitRequest implements flatbuffers.IUnpackableObject<
     static addHasPlanningBank(builder: flatbuffers.Builder, HAS_PLANNING_BANK: boolean): void;
     static addFlownDensityScale(builder: flatbuffers.Builder, FLOWN_DENSITY_SCALE: number): void;
     static addFlownLiftToDragScale(builder: flatbuffers.Builder, FLOWN_LIFT_TO_DRAG_SCALE: number): void;
+    static addParachutes(builder: flatbuffers.Builder, PARACHUTESOffset: flatbuffers.Offset): void;
+    static createParachutesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startParachutesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addParachuteSource(builder: flatbuffers.Builder, PARACHUTE_SOURCEOffset: flatbuffers.Offset): void;
+    static addEndAltitudeSource(builder: flatbuffers.Builder, END_ALTITUDE_SOURCEOffset: flatbuffers.Offset): void;
+    static addWinds(builder: flatbuffers.Builder, WINDSOffset: flatbuffers.Offset): void;
+    static createWindsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startWindsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addFlownWinds(builder: flatbuffers.Builder, FLOWN_WINDSOffset: flatbuffers.Offset): void;
+    static createFlownWindsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startFlownWindsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addUpperWindsHwm14(builder: flatbuffers.Builder, UPPER_WINDS_HWM14: boolean): void;
     static endmplDeorbitRequest(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): mplDeorbitRequestT;
     unpackTo(_o: mplDeorbitRequestT): void;
@@ -176,7 +236,13 @@ export declare class mplDeorbitRequestT implements flatbuffers.IGeneratedObject 
     HAS_PLANNING_BANK: boolean;
     FLOWN_DENSITY_SCALE: number;
     FLOWN_LIFT_TO_DRAG_SCALE: number;
-    constructor(INITIAL?: mplOrbitT | null, COAST?: mplTrajectoryT | null, TARGET_LATITUDE_DEG?: number, TARGET_LONGITUDE_DEG?: number, MASS_KG?: number, REFERENCE_AREA_M2?: number, DRAG_COEFFICIENT?: number, LIFT_TO_DRAG?: number, NOSE_RADIUS_M?: number, REFLECTIVITY_COEFFICIENT?: number, VEHICLE_SOURCE?: string | Uint8Array | null, HANDOVER_ALTITUDE_KM?: number, END_ALTITUDE_KM?: number, DEORBIT_IN_TRACK_KM_S?: number, MAX_DELTA_V_KM_S?: number, EARLIEST_BURN_S?: number, LATEST_BURN_S?: number, SPACE_WEATHER?: (SPWT)[], PLANNING_BANK_DEG?: number, HAS_PLANNING_BANK?: boolean, FLOWN_DENSITY_SCALE?: number, FLOWN_LIFT_TO_DRAG_SCALE?: number);
+    PARACHUTES: (mplParachuteT)[];
+    PARACHUTE_SOURCE: string | Uint8Array | null;
+    END_ALTITUDE_SOURCE: string | Uint8Array | null;
+    WINDS: (WXFT)[];
+    FLOWN_WINDS: (WXFT)[];
+    UPPER_WINDS_HWM14: boolean;
+    constructor(INITIAL?: mplOrbitT | null, COAST?: mplTrajectoryT | null, TARGET_LATITUDE_DEG?: number, TARGET_LONGITUDE_DEG?: number, MASS_KG?: number, REFERENCE_AREA_M2?: number, DRAG_COEFFICIENT?: number, LIFT_TO_DRAG?: number, NOSE_RADIUS_M?: number, REFLECTIVITY_COEFFICIENT?: number, VEHICLE_SOURCE?: string | Uint8Array | null, HANDOVER_ALTITUDE_KM?: number, END_ALTITUDE_KM?: number, DEORBIT_IN_TRACK_KM_S?: number, MAX_DELTA_V_KM_S?: number, EARLIEST_BURN_S?: number, LATEST_BURN_S?: number, SPACE_WEATHER?: (SPWT)[], PLANNING_BANK_DEG?: number, HAS_PLANNING_BANK?: boolean, FLOWN_DENSITY_SCALE?: number, FLOWN_LIFT_TO_DRAG_SCALE?: number, PARACHUTES?: (mplParachuteT)[], PARACHUTE_SOURCE?: string | Uint8Array | null, END_ALTITUDE_SOURCE?: string | Uint8Array | null, WINDS?: (WXFT)[], FLOWN_WINDS?: (WXFT)[], UPPER_WINDS_HWM14?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=mplDeorbitRequest.d.ts.map

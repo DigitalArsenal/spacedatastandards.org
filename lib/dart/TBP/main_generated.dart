@@ -20,6 +20,7 @@ import '../PVN/main_generated.dart';
 import '../RFM/main_generated.dart';
 import '../SPW/main_generated.dart';
 import '../TIM/main_generated.dart';
+import '../WXF/main_generated.dart';
 
 ///  Three-Body Problem (TBP)
 ///  Description

@@ -335,8 +335,242 @@ func (rcv *mplDeorbitSolution) Atmosphere() []byte {
 }
 
 /// The atmosphere the atmospheric phase flew, with its drivers.
+/// With PARACHUTES: from the plan's start to the first stage's deploy, s,
+/// and where it deployed, geodetic (WGS 84), deg. The end above is then
+/// the landing.
+func (rcv *mplDeorbitSolution) DEPLOY_OFFSET_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *mplDeorbitSolution) DeployOffsetS() float64 {
+	return rcv.DEPLOY_OFFSET_S()
+}
+
+/// With PARACHUTES: from the plan's start to the first stage's deploy, s,
+/// and where it deployed, geodetic (WGS 84), deg. The end above is then
+/// the landing.
+func (rcv *mplDeorbitSolution) MutateDEPLOY_OFFSET_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(30, n)
+}
+
+func (rcv *mplDeorbitSolution) MutateDeployOffsetS(n float64) bool {
+	return rcv.MutateDEPLOY_OFFSET_S(n)
+}
+
+func (rcv *mplDeorbitSolution) DEPLOY_LATITUDE_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *mplDeorbitSolution) DeployLatitudeDeg() float64 {
+	return rcv.DEPLOY_LATITUDE_DEG()
+}
+
+func (rcv *mplDeorbitSolution) MutateDEPLOY_LATITUDE_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(32, n)
+}
+
+func (rcv *mplDeorbitSolution) MutateDeployLatitudeDeg(n float64) bool {
+	return rcv.MutateDEPLOY_LATITUDE_DEG(n)
+}
+
+func (rcv *mplDeorbitSolution) DEPLOY_LONGITUDE_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *mplDeorbitSolution) DeployLongitudeDeg() float64 {
+	return rcv.DEPLOY_LONGITUDE_DEG()
+}
+
+func (rcv *mplDeorbitSolution) MutateDEPLOY_LONGITUDE_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(34, n)
+}
+
+func (rcv *mplDeorbitSolution) MutateDeployLongitudeDeg(n float64) bool {
+	return rcv.MutateDEPLOY_LONGITUDE_DEG(n)
+}
+
+/// Where the steering aimed the deploy point at its last cycle (the chosen
+/// point less the drift it predicted under the canopies in WINDS),
+/// geodetic (WGS 84), deg.
+func (rcv *mplDeorbitSolution) AIM_LATITUDE_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *mplDeorbitSolution) AimLatitudeDeg() float64 {
+	return rcv.AIM_LATITUDE_DEG()
+}
+
+/// Where the steering aimed the deploy point at its last cycle (the chosen
+/// point less the drift it predicted under the canopies in WINDS),
+/// geodetic (WGS 84), deg.
+func (rcv *mplDeorbitSolution) MutateAIM_LATITUDE_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(36, n)
+}
+
+func (rcv *mplDeorbitSolution) MutateAimLatitudeDeg(n float64) bool {
+	return rcv.MutateAIM_LATITUDE_DEG(n)
+}
+
+func (rcv *mplDeorbitSolution) AIM_LONGITUDE_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *mplDeorbitSolution) AimLongitudeDeg() float64 {
+	return rcv.AIM_LONGITUDE_DEG()
+}
+
+func (rcv *mplDeorbitSolution) MutateAIM_LONGITUDE_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(38, n)
+}
+
+func (rcv *mplDeorbitSolution) MutateAimLongitudeDeg(n float64) bool {
+	return rcv.MutateAIM_LONGITUDE_DEG(n)
+}
+
+/// The drift under the canopies, the landing less the deploy point, east
+/// and north in the local axes of the deploy point, km: as flown, and as
+/// the steering predicted it at its last cycle.
+func (rcv *mplDeorbitSolution) DRIFT_EAST_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *mplDeorbitSolution) DriftEastKm() float64 {
+	return rcv.DRIFT_EAST_KM()
+}
+
+/// The drift under the canopies, the landing less the deploy point, east
+/// and north in the local axes of the deploy point, km: as flown, and as
+/// the steering predicted it at its last cycle.
+func (rcv *mplDeorbitSolution) MutateDRIFT_EAST_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(40, n)
+}
+
+func (rcv *mplDeorbitSolution) MutateDriftEastKm(n float64) bool {
+	return rcv.MutateDRIFT_EAST_KM(n)
+}
+
+func (rcv *mplDeorbitSolution) DRIFT_NORTH_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *mplDeorbitSolution) DriftNorthKm() float64 {
+	return rcv.DRIFT_NORTH_KM()
+}
+
+func (rcv *mplDeorbitSolution) MutateDRIFT_NORTH_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(42, n)
+}
+
+func (rcv *mplDeorbitSolution) MutateDriftNorthKm(n float64) bool {
+	return rcv.MutateDRIFT_NORTH_KM(n)
+}
+
+func (rcv *mplDeorbitSolution) PREDICTED_DRIFT_EAST_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *mplDeorbitSolution) PredictedDriftEastKm() float64 {
+	return rcv.PREDICTED_DRIFT_EAST_KM()
+}
+
+func (rcv *mplDeorbitSolution) MutatePREDICTED_DRIFT_EAST_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(44, n)
+}
+
+func (rcv *mplDeorbitSolution) MutatePredictedDriftEastKm(n float64) bool {
+	return rcv.MutatePREDICTED_DRIFT_EAST_KM(n)
+}
+
+func (rcv *mplDeorbitSolution) PREDICTED_DRIFT_NORTH_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *mplDeorbitSolution) PredictedDriftNorthKm() float64 {
+	return rcv.PREDICTED_DRIFT_NORTH_KM()
+}
+
+func (rcv *mplDeorbitSolution) MutatePREDICTED_DRIFT_NORTH_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(46, n)
+}
+
+func (rcv *mplDeorbitSolution) MutatePredictedDriftNorthKm(n float64) bool {
+	return rcv.MutatePREDICTED_DRIFT_NORTH_KM(n)
+}
+
+/// The vertical speed at the landing, m/s (positive down).
+func (rcv *mplDeorbitSolution) LANDING_VERTICAL_SPEED_M_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *mplDeorbitSolution) LandingVerticalSpeedMS() float64 {
+	return rcv.LANDING_VERTICAL_SPEED_M_S()
+}
+
+/// The vertical speed at the landing, m/s (positive down).
+func (rcv *mplDeorbitSolution) MutateLANDING_VERTICAL_SPEED_M_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(48, n)
+}
+
+func (rcv *mplDeorbitSolution) MutateLandingVerticalSpeedMS(n float64) bool {
+	return rcv.MutateLANDING_VERTICAL_SPEED_M_S(n)
+}
+
+/// The winds the flight flew through, with their sources.
+func (rcv *mplDeorbitSolution) WINDS() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *mplDeorbitSolution) Winds() []byte {
+	return rcv.WINDS()
+}
+
+/// The winds the flight flew through, with their sources.
 func mplDeorbitSolutionStart(builder *flatbuffers.Builder) {
-	builder.StartObject(13)
+	builder.StartObject(24)
 }
 func mplDeorbitSolutionAddHANDOVER_OFFSET_S(builder *flatbuffers.Builder, HANDOVER_OFFSET_S float64) {
 	builder.PrependFloat64Slot(0, HANDOVER_OFFSET_S, 0.0)
@@ -421,6 +655,72 @@ func mplDeorbitSolutionAddATMOSPHERE(builder *flatbuffers.Builder, ATMOSPHERE fl
 }
 func mplDeorbitSolutionAddAtmosphere(builder *flatbuffers.Builder, ATMOSPHERE flatbuffers.UOffsetT) {
 	mplDeorbitSolutionAddATMOSPHERE(builder, ATMOSPHERE)
+}
+func mplDeorbitSolutionAddDEPLOY_OFFSET_S(builder *flatbuffers.Builder, DEPLOY_OFFSET_S float64) {
+	builder.PrependFloat64Slot(13, DEPLOY_OFFSET_S, 0.0)
+}
+func mplDeorbitSolutionAddDeployOffsetS(builder *flatbuffers.Builder, DEPLOY_OFFSET_S float64) {
+	mplDeorbitSolutionAddDEPLOY_OFFSET_S(builder, DEPLOY_OFFSET_S)
+}
+func mplDeorbitSolutionAddDEPLOY_LATITUDE_DEG(builder *flatbuffers.Builder, DEPLOY_LATITUDE_DEG float64) {
+	builder.PrependFloat64Slot(14, DEPLOY_LATITUDE_DEG, 0.0)
+}
+func mplDeorbitSolutionAddDeployLatitudeDeg(builder *flatbuffers.Builder, DEPLOY_LATITUDE_DEG float64) {
+	mplDeorbitSolutionAddDEPLOY_LATITUDE_DEG(builder, DEPLOY_LATITUDE_DEG)
+}
+func mplDeorbitSolutionAddDEPLOY_LONGITUDE_DEG(builder *flatbuffers.Builder, DEPLOY_LONGITUDE_DEG float64) {
+	builder.PrependFloat64Slot(15, DEPLOY_LONGITUDE_DEG, 0.0)
+}
+func mplDeorbitSolutionAddDeployLongitudeDeg(builder *flatbuffers.Builder, DEPLOY_LONGITUDE_DEG float64) {
+	mplDeorbitSolutionAddDEPLOY_LONGITUDE_DEG(builder, DEPLOY_LONGITUDE_DEG)
+}
+func mplDeorbitSolutionAddAIM_LATITUDE_DEG(builder *flatbuffers.Builder, AIM_LATITUDE_DEG float64) {
+	builder.PrependFloat64Slot(16, AIM_LATITUDE_DEG, 0.0)
+}
+func mplDeorbitSolutionAddAimLatitudeDeg(builder *flatbuffers.Builder, AIM_LATITUDE_DEG float64) {
+	mplDeorbitSolutionAddAIM_LATITUDE_DEG(builder, AIM_LATITUDE_DEG)
+}
+func mplDeorbitSolutionAddAIM_LONGITUDE_DEG(builder *flatbuffers.Builder, AIM_LONGITUDE_DEG float64) {
+	builder.PrependFloat64Slot(17, AIM_LONGITUDE_DEG, 0.0)
+}
+func mplDeorbitSolutionAddAimLongitudeDeg(builder *flatbuffers.Builder, AIM_LONGITUDE_DEG float64) {
+	mplDeorbitSolutionAddAIM_LONGITUDE_DEG(builder, AIM_LONGITUDE_DEG)
+}
+func mplDeorbitSolutionAddDRIFT_EAST_KM(builder *flatbuffers.Builder, DRIFT_EAST_KM float64) {
+	builder.PrependFloat64Slot(18, DRIFT_EAST_KM, 0.0)
+}
+func mplDeorbitSolutionAddDriftEastKm(builder *flatbuffers.Builder, DRIFT_EAST_KM float64) {
+	mplDeorbitSolutionAddDRIFT_EAST_KM(builder, DRIFT_EAST_KM)
+}
+func mplDeorbitSolutionAddDRIFT_NORTH_KM(builder *flatbuffers.Builder, DRIFT_NORTH_KM float64) {
+	builder.PrependFloat64Slot(19, DRIFT_NORTH_KM, 0.0)
+}
+func mplDeorbitSolutionAddDriftNorthKm(builder *flatbuffers.Builder, DRIFT_NORTH_KM float64) {
+	mplDeorbitSolutionAddDRIFT_NORTH_KM(builder, DRIFT_NORTH_KM)
+}
+func mplDeorbitSolutionAddPREDICTED_DRIFT_EAST_KM(builder *flatbuffers.Builder, PREDICTED_DRIFT_EAST_KM float64) {
+	builder.PrependFloat64Slot(20, PREDICTED_DRIFT_EAST_KM, 0.0)
+}
+func mplDeorbitSolutionAddPredictedDriftEastKm(builder *flatbuffers.Builder, PREDICTED_DRIFT_EAST_KM float64) {
+	mplDeorbitSolutionAddPREDICTED_DRIFT_EAST_KM(builder, PREDICTED_DRIFT_EAST_KM)
+}
+func mplDeorbitSolutionAddPREDICTED_DRIFT_NORTH_KM(builder *flatbuffers.Builder, PREDICTED_DRIFT_NORTH_KM float64) {
+	builder.PrependFloat64Slot(21, PREDICTED_DRIFT_NORTH_KM, 0.0)
+}
+func mplDeorbitSolutionAddPredictedDriftNorthKm(builder *flatbuffers.Builder, PREDICTED_DRIFT_NORTH_KM float64) {
+	mplDeorbitSolutionAddPREDICTED_DRIFT_NORTH_KM(builder, PREDICTED_DRIFT_NORTH_KM)
+}
+func mplDeorbitSolutionAddLANDING_VERTICAL_SPEED_M_S(builder *flatbuffers.Builder, LANDING_VERTICAL_SPEED_M_S float64) {
+	builder.PrependFloat64Slot(22, LANDING_VERTICAL_SPEED_M_S, 0.0)
+}
+func mplDeorbitSolutionAddLandingVerticalSpeedMS(builder *flatbuffers.Builder, LANDING_VERTICAL_SPEED_M_S float64) {
+	mplDeorbitSolutionAddLANDING_VERTICAL_SPEED_M_S(builder, LANDING_VERTICAL_SPEED_M_S)
+}
+func mplDeorbitSolutionAddWINDS(builder *flatbuffers.Builder, WINDS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(WINDS), 0)
+}
+func mplDeorbitSolutionAddWinds(builder *flatbuffers.Builder, WINDS flatbuffers.UOffsetT) {
+	mplDeorbitSolutionAddWINDS(builder, WINDS)
 }
 func mplDeorbitSolutionEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -179,22 +179,129 @@ class mplDeorbitSolution extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// With PARACHUTES: from the plan's start to the first stage's deploy, s,
+    /// and where it deployed, geodetic (WGS 84), deg. The end above is then
+    /// the landing.
+    /**
+     * @return double
+     */
+    public function getDEPLOY_OFFSET_S()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /**
+     * @return double
+     */
+    public function getDEPLOY_LATITUDE_DEG()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /**
+     * @return double
+     */
+    public function getDEPLOY_LONGITUDE_DEG()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Where the steering aimed the deploy point at its last cycle (the chosen
+    /// point less the drift it predicted under the canopies in WINDS),
+    /// geodetic (WGS 84), deg.
+    /**
+     * @return double
+     */
+    public function getAIM_LATITUDE_DEG()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /**
+     * @return double
+     */
+    public function getAIM_LONGITUDE_DEG()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// The drift under the canopies, the landing less the deploy point, east
+    /// and north in the local axes of the deploy point, km: as flown, and as
+    /// the steering predicted it at its last cycle.
+    /**
+     * @return double
+     */
+    public function getDRIFT_EAST_KM()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /**
+     * @return double
+     */
+    public function getDRIFT_NORTH_KM()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /**
+     * @return double
+     */
+    public function getPREDICTED_DRIFT_EAST_KM()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /**
+     * @return double
+     */
+    public function getPREDICTED_DRIFT_NORTH_KM()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// The vertical speed at the landing, m/s (positive down).
+    /**
+     * @return double
+     */
+    public function getLANDING_VERTICAL_SPEED_M_S()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// The winds the flight flew through, with their sources.
+    public function getWINDS()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startmplDeorbitSolution(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(13);
+        $builder->StartObject(24);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return mplDeorbitSolution
      */
-    public static function createmplDeorbitSolution(FlatBufferBuilder $builder, $HANDOVER_OFFSET_S, $HANDOVER_STATE, $HANDOVER_FLIGHT_PATH_ANGLE_DEG, $HANDOVER_SPEED_KM_S, $END_OFFSET_S, $END_LATITUDE_DEG, $END_LONGITUDE_DEG, $MISS_KM, $DOWNRANGE_MISS_KM, $CROSSRANGE_MISS_KM, $GUIDANCE, $BANK_REVERSALS, $ATMOSPHERE)
+    public static function createmplDeorbitSolution(FlatBufferBuilder $builder, $HANDOVER_OFFSET_S, $HANDOVER_STATE, $HANDOVER_FLIGHT_PATH_ANGLE_DEG, $HANDOVER_SPEED_KM_S, $END_OFFSET_S, $END_LATITUDE_DEG, $END_LONGITUDE_DEG, $MISS_KM, $DOWNRANGE_MISS_KM, $CROSSRANGE_MISS_KM, $GUIDANCE, $BANK_REVERSALS, $ATMOSPHERE, $DEPLOY_OFFSET_S, $DEPLOY_LATITUDE_DEG, $DEPLOY_LONGITUDE_DEG, $AIM_LATITUDE_DEG, $AIM_LONGITUDE_DEG, $DRIFT_EAST_KM, $DRIFT_NORTH_KM, $PREDICTED_DRIFT_EAST_KM, $PREDICTED_DRIFT_NORTH_KM, $LANDING_VERTICAL_SPEED_M_S, $WINDS)
     {
-        $builder->startObject(13);
+        $builder->startObject(24);
         self::addHANDOVER_OFFSET_S($builder, $HANDOVER_OFFSET_S);
         self::addHANDOVER_STATE($builder, $HANDOVER_STATE);
         self::addHANDOVER_FLIGHT_PATH_ANGLE_DEG($builder, $HANDOVER_FLIGHT_PATH_ANGLE_DEG);
@@ -208,6 +315,17 @@ class mplDeorbitSolution extends Table
         self::addGUIDANCE($builder, $GUIDANCE);
         self::addBANK_REVERSALS($builder, $BANK_REVERSALS);
         self::addATMOSPHERE($builder, $ATMOSPHERE);
+        self::addDEPLOY_OFFSET_S($builder, $DEPLOY_OFFSET_S);
+        self::addDEPLOY_LATITUDE_DEG($builder, $DEPLOY_LATITUDE_DEG);
+        self::addDEPLOY_LONGITUDE_DEG($builder, $DEPLOY_LONGITUDE_DEG);
+        self::addAIM_LATITUDE_DEG($builder, $AIM_LATITUDE_DEG);
+        self::addAIM_LONGITUDE_DEG($builder, $AIM_LONGITUDE_DEG);
+        self::addDRIFT_EAST_KM($builder, $DRIFT_EAST_KM);
+        self::addDRIFT_NORTH_KM($builder, $DRIFT_NORTH_KM);
+        self::addPREDICTED_DRIFT_EAST_KM($builder, $PREDICTED_DRIFT_EAST_KM);
+        self::addPREDICTED_DRIFT_NORTH_KM($builder, $PREDICTED_DRIFT_NORTH_KM);
+        self::addLANDING_VERTICAL_SPEED_M_S($builder, $LANDING_VERTICAL_SPEED_M_S);
+        self::addWINDS($builder, $WINDS);
         $o = $builder->endObject();
         return $o;
     }
@@ -364,6 +482,116 @@ class mplDeorbitSolution extends Table
     public static function addATMOSPHERE(FlatBufferBuilder $builder, $ATMOSPHERE)
     {
         $builder->addOffsetX(12, $ATMOSPHERE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDEPLOY_OFFSET_S(FlatBufferBuilder $builder, $DEPLOY_OFFSET_S)
+    {
+        $builder->addDoubleX(13, $DEPLOY_OFFSET_S, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDEPLOY_LATITUDE_DEG(FlatBufferBuilder $builder, $DEPLOY_LATITUDE_DEG)
+    {
+        $builder->addDoubleX(14, $DEPLOY_LATITUDE_DEG, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDEPLOY_LONGITUDE_DEG(FlatBufferBuilder $builder, $DEPLOY_LONGITUDE_DEG)
+    {
+        $builder->addDoubleX(15, $DEPLOY_LONGITUDE_DEG, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addAIM_LATITUDE_DEG(FlatBufferBuilder $builder, $AIM_LATITUDE_DEG)
+    {
+        $builder->addDoubleX(16, $AIM_LATITUDE_DEG, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addAIM_LONGITUDE_DEG(FlatBufferBuilder $builder, $AIM_LONGITUDE_DEG)
+    {
+        $builder->addDoubleX(17, $AIM_LONGITUDE_DEG, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDRIFT_EAST_KM(FlatBufferBuilder $builder, $DRIFT_EAST_KM)
+    {
+        $builder->addDoubleX(18, $DRIFT_EAST_KM, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDRIFT_NORTH_KM(FlatBufferBuilder $builder, $DRIFT_NORTH_KM)
+    {
+        $builder->addDoubleX(19, $DRIFT_NORTH_KM, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPREDICTED_DRIFT_EAST_KM(FlatBufferBuilder $builder, $PREDICTED_DRIFT_EAST_KM)
+    {
+        $builder->addDoubleX(20, $PREDICTED_DRIFT_EAST_KM, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPREDICTED_DRIFT_NORTH_KM(FlatBufferBuilder $builder, $PREDICTED_DRIFT_NORTH_KM)
+    {
+        $builder->addDoubleX(21, $PREDICTED_DRIFT_NORTH_KM, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLANDING_VERTICAL_SPEED_M_S(FlatBufferBuilder $builder, $LANDING_VERTICAL_SPEED_M_S)
+    {
+        $builder->addDoubleX(22, $LANDING_VERTICAL_SPEED_M_S, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addWINDS(FlatBufferBuilder $builder, $WINDS)
+    {
+        $builder->addOffsetX(23, $WINDS, 0);
     }
 
     /**

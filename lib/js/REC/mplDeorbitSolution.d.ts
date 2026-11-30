@@ -62,6 +62,39 @@ export declare class mplDeorbitSolution implements flatbuffers.IUnpackableObject
      */
     ATMOSPHERE(): string | null;
     ATMOSPHERE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * With PARACHUTES: from the plan's start to the first stage's deploy, s,
+     * and where it deployed, geodetic (WGS 84), deg. The end above is then
+     * the landing.
+     */
+    DEPLOY_OFFSET_S(): number;
+    DEPLOY_LATITUDE_DEG(): number;
+    DEPLOY_LONGITUDE_DEG(): number;
+    /**
+     * Where the steering aimed the deploy point at its last cycle (the chosen
+     * point less the drift it predicted under the canopies in WINDS),
+     * geodetic (WGS 84), deg.
+     */
+    AIM_LATITUDE_DEG(): number;
+    AIM_LONGITUDE_DEG(): number;
+    /**
+     * The drift under the canopies, the landing less the deploy point, east
+     * and north in the local axes of the deploy point, km: as flown, and as
+     * the steering predicted it at its last cycle.
+     */
+    DRIFT_EAST_KM(): number;
+    DRIFT_NORTH_KM(): number;
+    PREDICTED_DRIFT_EAST_KM(): number;
+    PREDICTED_DRIFT_NORTH_KM(): number;
+    /**
+     * The vertical speed at the landing, m/s (positive down).
+     */
+    LANDING_VERTICAL_SPEED_M_S(): number;
+    /**
+     * The winds the flight flew through, with their sources.
+     */
+    WINDS(): string | null;
+    WINDS(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startmplDeorbitSolution(builder: flatbuffers.Builder): void;
     static addHandoverOffsetS(builder: flatbuffers.Builder, HANDOVER_OFFSET_S: number): void;
     static addHandoverState(builder: flatbuffers.Builder, HANDOVER_STATEOffset: flatbuffers.Offset): void;
@@ -82,8 +115,19 @@ export declare class mplDeorbitSolution implements flatbuffers.IUnpackableObject
     static addGuidance(builder: flatbuffers.Builder, GUIDANCEOffset: flatbuffers.Offset): void;
     static addBankReversals(builder: flatbuffers.Builder, BANK_REVERSALS: number): void;
     static addAtmosphere(builder: flatbuffers.Builder, ATMOSPHEREOffset: flatbuffers.Offset): void;
+    static addDeployOffsetS(builder: flatbuffers.Builder, DEPLOY_OFFSET_S: number): void;
+    static addDeployLatitudeDeg(builder: flatbuffers.Builder, DEPLOY_LATITUDE_DEG: number): void;
+    static addDeployLongitudeDeg(builder: flatbuffers.Builder, DEPLOY_LONGITUDE_DEG: number): void;
+    static addAimLatitudeDeg(builder: flatbuffers.Builder, AIM_LATITUDE_DEG: number): void;
+    static addAimLongitudeDeg(builder: flatbuffers.Builder, AIM_LONGITUDE_DEG: number): void;
+    static addDriftEastKm(builder: flatbuffers.Builder, DRIFT_EAST_KM: number): void;
+    static addDriftNorthKm(builder: flatbuffers.Builder, DRIFT_NORTH_KM: number): void;
+    static addPredictedDriftEastKm(builder: flatbuffers.Builder, PREDICTED_DRIFT_EAST_KM: number): void;
+    static addPredictedDriftNorthKm(builder: flatbuffers.Builder, PREDICTED_DRIFT_NORTH_KM: number): void;
+    static addLandingVerticalSpeedMS(builder: flatbuffers.Builder, LANDING_VERTICAL_SPEED_M_S: number): void;
+    static addWinds(builder: flatbuffers.Builder, WINDSOffset: flatbuffers.Offset): void;
     static endmplDeorbitSolution(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createmplDeorbitSolution(builder: flatbuffers.Builder, HANDOVER_OFFSET_S: number, HANDOVER_STATEOffset: flatbuffers.Offset, HANDOVER_FLIGHT_PATH_ANGLE_DEG: number, HANDOVER_SPEED_KM_S: number, END_OFFSET_S: number, END_LATITUDE_DEG: number, END_LONGITUDE_DEG: number, MISS_KM: number, DOWNRANGE_MISS_KM: number, CROSSRANGE_MISS_KM: number, GUIDANCEOffset: flatbuffers.Offset, BANK_REVERSALS: number, ATMOSPHEREOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createmplDeorbitSolution(builder: flatbuffers.Builder, HANDOVER_OFFSET_S: number, HANDOVER_STATEOffset: flatbuffers.Offset, HANDOVER_FLIGHT_PATH_ANGLE_DEG: number, HANDOVER_SPEED_KM_S: number, END_OFFSET_S: number, END_LATITUDE_DEG: number, END_LONGITUDE_DEG: number, MISS_KM: number, DOWNRANGE_MISS_KM: number, CROSSRANGE_MISS_KM: number, GUIDANCEOffset: flatbuffers.Offset, BANK_REVERSALS: number, ATMOSPHEREOffset: flatbuffers.Offset, DEPLOY_OFFSET_S: number, DEPLOY_LATITUDE_DEG: number, DEPLOY_LONGITUDE_DEG: number, AIM_LATITUDE_DEG: number, AIM_LONGITUDE_DEG: number, DRIFT_EAST_KM: number, DRIFT_NORTH_KM: number, PREDICTED_DRIFT_EAST_KM: number, PREDICTED_DRIFT_NORTH_KM: number, LANDING_VERTICAL_SPEED_M_S: number, WINDSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): mplDeorbitSolutionT;
     unpackTo(_o: mplDeorbitSolutionT): void;
 }
@@ -101,7 +145,18 @@ export declare class mplDeorbitSolutionT implements flatbuffers.IGeneratedObject
     GUIDANCE: string | Uint8Array | null;
     BANK_REVERSALS: number;
     ATMOSPHERE: string | Uint8Array | null;
-    constructor(HANDOVER_OFFSET_S?: number, HANDOVER_STATE?: (number)[], HANDOVER_FLIGHT_PATH_ANGLE_DEG?: number, HANDOVER_SPEED_KM_S?: number, END_OFFSET_S?: number, END_LATITUDE_DEG?: number, END_LONGITUDE_DEG?: number, MISS_KM?: number, DOWNRANGE_MISS_KM?: number, CROSSRANGE_MISS_KM?: number, GUIDANCE?: string | Uint8Array | null, BANK_REVERSALS?: number, ATMOSPHERE?: string | Uint8Array | null);
+    DEPLOY_OFFSET_S: number;
+    DEPLOY_LATITUDE_DEG: number;
+    DEPLOY_LONGITUDE_DEG: number;
+    AIM_LATITUDE_DEG: number;
+    AIM_LONGITUDE_DEG: number;
+    DRIFT_EAST_KM: number;
+    DRIFT_NORTH_KM: number;
+    PREDICTED_DRIFT_EAST_KM: number;
+    PREDICTED_DRIFT_NORTH_KM: number;
+    LANDING_VERTICAL_SPEED_M_S: number;
+    WINDS: string | Uint8Array | null;
+    constructor(HANDOVER_OFFSET_S?: number, HANDOVER_STATE?: (number)[], HANDOVER_FLIGHT_PATH_ANGLE_DEG?: number, HANDOVER_SPEED_KM_S?: number, END_OFFSET_S?: number, END_LATITUDE_DEG?: number, END_LONGITUDE_DEG?: number, MISS_KM?: number, DOWNRANGE_MISS_KM?: number, CROSSRANGE_MISS_KM?: number, GUIDANCE?: string | Uint8Array | null, BANK_REVERSALS?: number, ATMOSPHERE?: string | Uint8Array | null, DEPLOY_OFFSET_S?: number, DEPLOY_LATITUDE_DEG?: number, DEPLOY_LONGITUDE_DEG?: number, AIM_LATITUDE_DEG?: number, AIM_LONGITUDE_DEG?: number, DRIFT_EAST_KM?: number, DRIFT_NORTH_KM?: number, PREDICTED_DRIFT_EAST_KM?: number, PREDICTED_DRIFT_NORTH_KM?: number, LANDING_VERTICAL_SPEED_M_S?: number, WINDS?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=mplDeorbitSolution.d.ts.map

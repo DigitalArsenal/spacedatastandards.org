@@ -157,8 +157,96 @@ class mplDeorbitSolution(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # With PARACHUTES: from the plan's start to the first stage's deploy, s,
+    # and where it deployed, geodetic (WGS 84), deg. The end above is then
+    # the landing.
+    # mplDeorbitSolution
+    def DEPLOY_OFFSET_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # mplDeorbitSolution
+    def DEPLOY_LATITUDE_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # mplDeorbitSolution
+    def DEPLOY_LONGITUDE_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Where the steering aimed the deploy point at its last cycle (the chosen
+    # point less the drift it predicted under the canopies in WINDS),
+    # geodetic (WGS 84), deg.
+    # mplDeorbitSolution
+    def AIM_LATITUDE_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # mplDeorbitSolution
+    def AIM_LONGITUDE_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # The drift under the canopies, the landing less the deploy point, east
+    # and north in the local axes of the deploy point, km: as flown, and as
+    # the steering predicted it at its last cycle.
+    # mplDeorbitSolution
+    def DRIFT_EAST_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # mplDeorbitSolution
+    def DRIFT_NORTH_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # mplDeorbitSolution
+    def PREDICTED_DRIFT_EAST_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # mplDeorbitSolution
+    def PREDICTED_DRIFT_NORTH_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # The vertical speed at the landing, m/s (positive down).
+    # mplDeorbitSolution
+    def LANDING_VERTICAL_SPEED_M_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # The winds the flight flew through, with their sources.
+    # mplDeorbitSolution
+    def WINDS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def mplDeorbitSolutionStart(builder):
-    builder.StartObject(13)
+    builder.StartObject(24)
 
 def Start(builder):
     mplDeorbitSolutionStart(builder)
@@ -257,6 +345,72 @@ def mplDeorbitSolutionAddATMOSPHERE(builder, ATMOSPHERE):
 def AddATMOSPHERE(builder, ATMOSPHERE):
     mplDeorbitSolutionAddATMOSPHERE(builder, ATMOSPHERE)
 
+def mplDeorbitSolutionAddDEPLOY_OFFSET_S(builder, DEPLOY_OFFSET_S):
+    builder.PrependFloat64Slot(13, DEPLOY_OFFSET_S, 0.0)
+
+def AddDEPLOY_OFFSET_S(builder, DEPLOY_OFFSET_S):
+    mplDeorbitSolutionAddDEPLOY_OFFSET_S(builder, DEPLOY_OFFSET_S)
+
+def mplDeorbitSolutionAddDEPLOY_LATITUDE_DEG(builder, DEPLOY_LATITUDE_DEG):
+    builder.PrependFloat64Slot(14, DEPLOY_LATITUDE_DEG, 0.0)
+
+def AddDEPLOY_LATITUDE_DEG(builder, DEPLOY_LATITUDE_DEG):
+    mplDeorbitSolutionAddDEPLOY_LATITUDE_DEG(builder, DEPLOY_LATITUDE_DEG)
+
+def mplDeorbitSolutionAddDEPLOY_LONGITUDE_DEG(builder, DEPLOY_LONGITUDE_DEG):
+    builder.PrependFloat64Slot(15, DEPLOY_LONGITUDE_DEG, 0.0)
+
+def AddDEPLOY_LONGITUDE_DEG(builder, DEPLOY_LONGITUDE_DEG):
+    mplDeorbitSolutionAddDEPLOY_LONGITUDE_DEG(builder, DEPLOY_LONGITUDE_DEG)
+
+def mplDeorbitSolutionAddAIM_LATITUDE_DEG(builder, AIM_LATITUDE_DEG):
+    builder.PrependFloat64Slot(16, AIM_LATITUDE_DEG, 0.0)
+
+def AddAIM_LATITUDE_DEG(builder, AIM_LATITUDE_DEG):
+    mplDeorbitSolutionAddAIM_LATITUDE_DEG(builder, AIM_LATITUDE_DEG)
+
+def mplDeorbitSolutionAddAIM_LONGITUDE_DEG(builder, AIM_LONGITUDE_DEG):
+    builder.PrependFloat64Slot(17, AIM_LONGITUDE_DEG, 0.0)
+
+def AddAIM_LONGITUDE_DEG(builder, AIM_LONGITUDE_DEG):
+    mplDeorbitSolutionAddAIM_LONGITUDE_DEG(builder, AIM_LONGITUDE_DEG)
+
+def mplDeorbitSolutionAddDRIFT_EAST_KM(builder, DRIFT_EAST_KM):
+    builder.PrependFloat64Slot(18, DRIFT_EAST_KM, 0.0)
+
+def AddDRIFT_EAST_KM(builder, DRIFT_EAST_KM):
+    mplDeorbitSolutionAddDRIFT_EAST_KM(builder, DRIFT_EAST_KM)
+
+def mplDeorbitSolutionAddDRIFT_NORTH_KM(builder, DRIFT_NORTH_KM):
+    builder.PrependFloat64Slot(19, DRIFT_NORTH_KM, 0.0)
+
+def AddDRIFT_NORTH_KM(builder, DRIFT_NORTH_KM):
+    mplDeorbitSolutionAddDRIFT_NORTH_KM(builder, DRIFT_NORTH_KM)
+
+def mplDeorbitSolutionAddPREDICTED_DRIFT_EAST_KM(builder, PREDICTED_DRIFT_EAST_KM):
+    builder.PrependFloat64Slot(20, PREDICTED_DRIFT_EAST_KM, 0.0)
+
+def AddPREDICTED_DRIFT_EAST_KM(builder, PREDICTED_DRIFT_EAST_KM):
+    mplDeorbitSolutionAddPREDICTED_DRIFT_EAST_KM(builder, PREDICTED_DRIFT_EAST_KM)
+
+def mplDeorbitSolutionAddPREDICTED_DRIFT_NORTH_KM(builder, PREDICTED_DRIFT_NORTH_KM):
+    builder.PrependFloat64Slot(21, PREDICTED_DRIFT_NORTH_KM, 0.0)
+
+def AddPREDICTED_DRIFT_NORTH_KM(builder, PREDICTED_DRIFT_NORTH_KM):
+    mplDeorbitSolutionAddPREDICTED_DRIFT_NORTH_KM(builder, PREDICTED_DRIFT_NORTH_KM)
+
+def mplDeorbitSolutionAddLANDING_VERTICAL_SPEED_M_S(builder, LANDING_VERTICAL_SPEED_M_S):
+    builder.PrependFloat64Slot(22, LANDING_VERTICAL_SPEED_M_S, 0.0)
+
+def AddLANDING_VERTICAL_SPEED_M_S(builder, LANDING_VERTICAL_SPEED_M_S):
+    mplDeorbitSolutionAddLANDING_VERTICAL_SPEED_M_S(builder, LANDING_VERTICAL_SPEED_M_S)
+
+def mplDeorbitSolutionAddWINDS(builder, WINDS):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(WINDS), 0)
+
+def AddWINDS(builder, WINDS):
+    mplDeorbitSolutionAddWINDS(builder, WINDS)
+
 def mplDeorbitSolutionEnd(builder):
     return builder.EndObject()
 
@@ -286,6 +440,17 @@ class mplDeorbitSolutionT(object):
         GUIDANCE = None,
         BANK_REVERSALS = 0,
         ATMOSPHERE = None,
+        DEPLOY_OFFSET_S = 0.0,
+        DEPLOY_LATITUDE_DEG = 0.0,
+        DEPLOY_LONGITUDE_DEG = 0.0,
+        AIM_LATITUDE_DEG = 0.0,
+        AIM_LONGITUDE_DEG = 0.0,
+        DRIFT_EAST_KM = 0.0,
+        DRIFT_NORTH_KM = 0.0,
+        PREDICTED_DRIFT_EAST_KM = 0.0,
+        PREDICTED_DRIFT_NORTH_KM = 0.0,
+        LANDING_VERTICAL_SPEED_M_S = 0.0,
+        WINDS = None,
     ):
         self.HANDOVER_OFFSET_S = HANDOVER_OFFSET_S  # type: float
         self.HANDOVER_STATE = HANDOVER_STATE  # type: Optional[List[float]]
@@ -300,6 +465,17 @@ class mplDeorbitSolutionT(object):
         self.GUIDANCE = GUIDANCE  # type: Optional[str]
         self.BANK_REVERSALS = BANK_REVERSALS  # type: int
         self.ATMOSPHERE = ATMOSPHERE  # type: Optional[str]
+        self.DEPLOY_OFFSET_S = DEPLOY_OFFSET_S  # type: float
+        self.DEPLOY_LATITUDE_DEG = DEPLOY_LATITUDE_DEG  # type: float
+        self.DEPLOY_LONGITUDE_DEG = DEPLOY_LONGITUDE_DEG  # type: float
+        self.AIM_LATITUDE_DEG = AIM_LATITUDE_DEG  # type: float
+        self.AIM_LONGITUDE_DEG = AIM_LONGITUDE_DEG  # type: float
+        self.DRIFT_EAST_KM = DRIFT_EAST_KM  # type: float
+        self.DRIFT_NORTH_KM = DRIFT_NORTH_KM  # type: float
+        self.PREDICTED_DRIFT_EAST_KM = PREDICTED_DRIFT_EAST_KM  # type: float
+        self.PREDICTED_DRIFT_NORTH_KM = PREDICTED_DRIFT_NORTH_KM  # type: float
+        self.LANDING_VERTICAL_SPEED_M_S = LANDING_VERTICAL_SPEED_M_S  # type: float
+        self.WINDS = WINDS  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -341,6 +517,17 @@ class mplDeorbitSolutionT(object):
         self.GUIDANCE = mplDeorbitSolution.GUIDANCE()
         self.BANK_REVERSALS = mplDeorbitSolution.BANK_REVERSALS()
         self.ATMOSPHERE = mplDeorbitSolution.ATMOSPHERE()
+        self.DEPLOY_OFFSET_S = mplDeorbitSolution.DEPLOY_OFFSET_S()
+        self.DEPLOY_LATITUDE_DEG = mplDeorbitSolution.DEPLOY_LATITUDE_DEG()
+        self.DEPLOY_LONGITUDE_DEG = mplDeorbitSolution.DEPLOY_LONGITUDE_DEG()
+        self.AIM_LATITUDE_DEG = mplDeorbitSolution.AIM_LATITUDE_DEG()
+        self.AIM_LONGITUDE_DEG = mplDeorbitSolution.AIM_LONGITUDE_DEG()
+        self.DRIFT_EAST_KM = mplDeorbitSolution.DRIFT_EAST_KM()
+        self.DRIFT_NORTH_KM = mplDeorbitSolution.DRIFT_NORTH_KM()
+        self.PREDICTED_DRIFT_EAST_KM = mplDeorbitSolution.PREDICTED_DRIFT_EAST_KM()
+        self.PREDICTED_DRIFT_NORTH_KM = mplDeorbitSolution.PREDICTED_DRIFT_NORTH_KM()
+        self.LANDING_VERTICAL_SPEED_M_S = mplDeorbitSolution.LANDING_VERTICAL_SPEED_M_S()
+        self.WINDS = mplDeorbitSolution.WINDS()
 
     # mplDeorbitSolutionT
     def Pack(self, builder):
@@ -356,6 +543,8 @@ class mplDeorbitSolutionT(object):
             GUIDANCE = builder.CreateString(self.GUIDANCE)
         if self.ATMOSPHERE is not None:
             ATMOSPHERE = builder.CreateString(self.ATMOSPHERE)
+        if self.WINDS is not None:
+            WINDS = builder.CreateString(self.WINDS)
         mplDeorbitSolutionStart(builder)
         mplDeorbitSolutionAddHANDOVER_OFFSET_S(builder, self.HANDOVER_OFFSET_S)
         if self.HANDOVER_STATE is not None:
@@ -373,5 +562,17 @@ class mplDeorbitSolutionT(object):
         mplDeorbitSolutionAddBANK_REVERSALS(builder, self.BANK_REVERSALS)
         if self.ATMOSPHERE is not None:
             mplDeorbitSolutionAddATMOSPHERE(builder, ATMOSPHERE)
+        mplDeorbitSolutionAddDEPLOY_OFFSET_S(builder, self.DEPLOY_OFFSET_S)
+        mplDeorbitSolutionAddDEPLOY_LATITUDE_DEG(builder, self.DEPLOY_LATITUDE_DEG)
+        mplDeorbitSolutionAddDEPLOY_LONGITUDE_DEG(builder, self.DEPLOY_LONGITUDE_DEG)
+        mplDeorbitSolutionAddAIM_LATITUDE_DEG(builder, self.AIM_LATITUDE_DEG)
+        mplDeorbitSolutionAddAIM_LONGITUDE_DEG(builder, self.AIM_LONGITUDE_DEG)
+        mplDeorbitSolutionAddDRIFT_EAST_KM(builder, self.DRIFT_EAST_KM)
+        mplDeorbitSolutionAddDRIFT_NORTH_KM(builder, self.DRIFT_NORTH_KM)
+        mplDeorbitSolutionAddPREDICTED_DRIFT_EAST_KM(builder, self.PREDICTED_DRIFT_EAST_KM)
+        mplDeorbitSolutionAddPREDICTED_DRIFT_NORTH_KM(builder, self.PREDICTED_DRIFT_NORTH_KM)
+        mplDeorbitSolutionAddLANDING_VERTICAL_SPEED_M_S(builder, self.LANDING_VERTICAL_SPEED_M_S)
+        if self.WINDS is not None:
+            mplDeorbitSolutionAddWINDS(builder, WINDS)
         mplDeorbitSolution = mplDeorbitSolutionEnd(builder)
         return mplDeorbitSolution

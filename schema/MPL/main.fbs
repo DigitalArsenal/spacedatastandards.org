@@ -1,10 +1,11 @@
-// Hash: 494b470ce6cf1219cca2724217e3b0c0f6e84d7a373eb298df144c2095dd52e9
-// Version: 1.248.5
+// Hash: ea1fc191e1d939644650f4146690dff32dcc60cfc68ee98eb449b98e2294f20e
+// Version: 1.248.6
 // -----------------------------------END_HEADER
 include "../OEM/main.fbs";
 include "../MNV/main.fbs";
 include "../CDM/main.fbs";
 include "../SPW/main.fbs";
+include "../WXF/main.fbs";
 
 /// Maneuver Plan (MPL)
 /// Description
@@ -784,6 +785,43 @@ table mplGroundPassRequest {
   DESCENDING: bool = false;
 }
 
+/// One reefed step of a parachute: the canopy flies this fraction of its
+/// full drag area for DURATION_S from the moment it reaches it, then opens
+/// to the next step (or fully).
+table mplReefStage {
+  /// The drag area flown, as a fraction of the fully open canopy's (0 to 1).
+  DRAG_AREA_FRACTION: double;
+  /// How long the step is held, s.
+  DURATION_S: double;
+}
+
+/// One parachute stage of a descent (a drogue, the mains): COUNT identical
+/// canopies deployed together. Every number is stated (none has a default
+/// but RELEASED_AT_NEXT); the request's PARACHUTE_SOURCE says where they
+/// come from.
+table mplParachute {
+  /// The stage's name (drogue, main).
+  NAME: string;
+  /// Canopies in the stage.
+  COUNT: uint32;
+  /// One canopy's nominal diameter D0, m: its nominal area is pi D0^2 / 4.
+  NOMINAL_DIAMETER_M: double;
+  /// One fully open canopy's drag coefficient on its nominal area (CD0).
+  DRAG_COEFFICIENT: double;
+  /// The stage deploys as the vehicle descends through this height above
+  /// the landing ground (the request's END_ALTITUDE_KM), m.
+  DEPLOY_HEIGHT_M: double;
+  /// From deploy to the canopy open (to its first reefed step, or fully),
+  /// and from one reefed step to the next, s: the drag area grows linearly
+  /// over it. 0 opens at once.
+  INFLATION_S: double;
+  /// The reefed steps after deploy, in order; empty: the canopy opens fully.
+  REEFING: [mplReefStage];
+  /// Cut away when the next stage deploys (a drogue released as the mains
+  /// deploy); false: it stays on to the ground.
+  RELEASED_AT_NEXT: bool = true;
+}
+
 /// Deorbit: the plan's object brought down at a ground point by its own
 /// burn. The burn's epoch and the cross-track part of its impulse (in the
 /// object's RIC axes at the burn) are solved with the in-track part held, by
@@ -859,6 +897,35 @@ table mplDeorbitRequest {
   /// multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
   /// corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
   FLOWN_LIFT_TO_DRAG_SCALE: double = 1.0;
+  /// The descent under parachutes, stages in deploy order. With them the
+  /// steered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M
+  /// above END_ALTITUDE_KM), the stages fly the vehicle down to
+  /// END_ALTITUDE_KM (then the landing ground's height above the WGS 84
+  /// ellipsoid: sea level is the geoid's height there), and the steering
+  /// aims the deploy point so the drift under the canopies in WINDS ends on
+  /// the chosen point. Empty: no parachutes.
+  PARACHUTES: [mplParachute];
+  /// Where the parachute numbers come from; required with PARACHUTES.
+  PARACHUTE_SOURCE: string;
+  /// Where END_ALTITUDE_KM comes from (the terrain model at the point, or
+  /// sea level as the geoid's height there); required with PARACHUTES.
+  END_ALTITUDE_SOURCE: string;
+  /// The winds the planning and the steering know (a forecast), as $WXF
+  /// fields on regular latitude-longitude grids at one or more valid times:
+  /// the eastward and northward wind and the geopotential height on pressure
+  /// levels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and
+  /// the 10 m winds (WindU10m, WindV10m). The air moves with them below the
+  /// top level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.
+  /// Empty: still air turning with the Earth.
+  WINDS: [WXF];
+  /// The winds the flight flies through, when they differ from what the
+  /// planning and the steering know (the analysis against the forecast);
+  /// the same fields as WINDS. Empty: WINDS.
+  FLOWN_WINDS: [WXF];
+  /// Above the top level of WINDS (and FLOWN_WINDS), the air moves with the
+  /// Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
+  /// of SPACE_WEATHER.
+  UPPER_WINDS_HWM14: bool = false;
 }
 
 /// The question: which problem and its inputs. Only the sub-table matching
@@ -1134,6 +1201,28 @@ table mplDeorbitSolution {
   BANK_REVERSALS: uint32;
   /// The atmosphere the atmospheric phase flew, with its drivers.
   ATMOSPHERE: string;
+  /// With PARACHUTES: from the plan's start to the first stage's deploy, s,
+  /// and where it deployed, geodetic (WGS 84), deg. The end above is then
+  /// the landing.
+  DEPLOY_OFFSET_S: double;
+  DEPLOY_LATITUDE_DEG: double;
+  DEPLOY_LONGITUDE_DEG: double;
+  /// Where the steering aimed the deploy point at its last cycle (the chosen
+  /// point less the drift it predicted under the canopies in WINDS),
+  /// geodetic (WGS 84), deg.
+  AIM_LATITUDE_DEG: double;
+  AIM_LONGITUDE_DEG: double;
+  /// The drift under the canopies, the landing less the deploy point, east
+  /// and north in the local axes of the deploy point, km: as flown, and as
+  /// the steering predicted it at its last cycle.
+  DRIFT_EAST_KM: double;
+  DRIFT_NORTH_KM: double;
+  PREDICTED_DRIFT_EAST_KM: double;
+  PREDICTED_DRIFT_NORTH_KM: double;
+  /// The vertical speed at the landing, m/s (positive down).
+  LANDING_VERTICAL_SPEED_M_S: double;
+  /// The winds the flight flew through, with their sources.
+  WINDS: string;
 }
 
 /// Maneuver Plan - one planning request and the plan that answers it.

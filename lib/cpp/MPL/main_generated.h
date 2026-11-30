@@ -17,6 +17,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../MNV/main_generated.h"
 #include "../OEM/main_generated.h"
 #include "../SPW/main_generated.h"
+#include "../WXF/main_generated.h"
 
 struct mplElements;
 struct mplElementsBuilder;
@@ -68,6 +69,12 @@ struct mplReturnRequestBuilder;
 
 struct mplGroundPassRequest;
 struct mplGroundPassRequestBuilder;
+
+struct mplReefStage;
+struct mplReefStageBuilder;
+
+struct mplParachute;
+struct mplParachuteBuilder;
 
 struct mplDeorbitRequest;
 struct mplDeorbitRequestBuilder;
@@ -3859,6 +3866,218 @@ inline ::flatbuffers::Offset<mplGroundPassRequest> CreatemplGroundPassRequest(
   return builder_.Finish();
 }
 
+/// One reefed step of a parachute: the canopy flies this fraction of its
+/// full drag area for DURATION_S from the moment it reaches it, then opens
+/// to the next step (or fully).
+struct mplReefStage FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef mplReefStageBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_DRAG_AREA_FRACTION = 4,
+    VT_DURATION_S = 6
+  };
+  /// The drag area flown, as a fraction of the fully open canopy's (0 to 1).
+  double DRAG_AREA_FRACTION() const {
+    return GetField<double>(VT_DRAG_AREA_FRACTION, 0.0);
+  }
+  /// How long the step is held, s.
+  double DURATION_S() const {
+    return GetField<double>(VT_DURATION_S, 0.0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_DRAG_AREA_FRACTION, 8) &&
+           VerifyField<double>(verifier, VT_DURATION_S, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct mplReefStageBuilder {
+  typedef mplReefStage Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_DRAG_AREA_FRACTION(double DRAG_AREA_FRACTION) {
+    fbb_.AddElement<double>(mplReefStage::VT_DRAG_AREA_FRACTION, DRAG_AREA_FRACTION, 0.0);
+  }
+  void add_DURATION_S(double DURATION_S) {
+    fbb_.AddElement<double>(mplReefStage::VT_DURATION_S, DURATION_S, 0.0);
+  }
+  explicit mplReefStageBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<mplReefStage> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<mplReefStage>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<mplReefStage> CreatemplReefStage(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double DRAG_AREA_FRACTION = 0.0,
+    double DURATION_S = 0.0) {
+  mplReefStageBuilder builder_(_fbb);
+  builder_.add_DURATION_S(DURATION_S);
+  builder_.add_DRAG_AREA_FRACTION(DRAG_AREA_FRACTION);
+  return builder_.Finish();
+}
+
+/// One parachute stage of a descent (a drogue, the mains): COUNT identical
+/// canopies deployed together. Every number is stated (none has a default
+/// but RELEASED_AT_NEXT); the request's PARACHUTE_SOURCE says where they
+/// come from.
+struct mplParachute FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef mplParachuteBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_NAME = 4,
+    VT_COUNT = 6,
+    VT_NOMINAL_DIAMETER_M = 8,
+    VT_DRAG_COEFFICIENT = 10,
+    VT_DEPLOY_HEIGHT_M = 12,
+    VT_INFLATION_S = 14,
+    VT_REEFING = 16,
+    VT_RELEASED_AT_NEXT = 18
+  };
+  /// The stage's name (drogue, main).
+  const ::flatbuffers::String *NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NAME);
+  }
+  /// Canopies in the stage.
+  uint32_t COUNT() const {
+    return GetField<uint32_t>(VT_COUNT, 0);
+  }
+  /// One canopy's nominal diameter D0, m: its nominal area is pi D0^2 / 4.
+  double NOMINAL_DIAMETER_M() const {
+    return GetField<double>(VT_NOMINAL_DIAMETER_M, 0.0);
+  }
+  /// One fully open canopy's drag coefficient on its nominal area (CD0).
+  double DRAG_COEFFICIENT() const {
+    return GetField<double>(VT_DRAG_COEFFICIENT, 0.0);
+  }
+  /// The stage deploys as the vehicle descends through this height above
+  /// the landing ground (the request's END_ALTITUDE_KM), m.
+  double DEPLOY_HEIGHT_M() const {
+    return GetField<double>(VT_DEPLOY_HEIGHT_M, 0.0);
+  }
+  /// From deploy to the canopy open (to its first reefed step, or fully),
+  /// and from one reefed step to the next, s: the drag area grows linearly
+  /// over it. 0 opens at once.
+  double INFLATION_S() const {
+    return GetField<double>(VT_INFLATION_S, 0.0);
+  }
+  /// The reefed steps after deploy, in order; empty: the canopy opens fully.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<mplReefStage>> *REEFING() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<mplReefStage>> *>(VT_REEFING);
+  }
+  /// Cut away when the next stage deploys (a drogue released as the mains
+  /// deploy); false: it stays on to the ground.
+  bool RELEASED_AT_NEXT() const {
+    return GetField<uint8_t>(VT_RELEASED_AT_NEXT, 1) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_NAME) &&
+           verifier.VerifyString(NAME()) &&
+           VerifyField<uint32_t>(verifier, VT_COUNT, 4) &&
+           VerifyField<double>(verifier, VT_NOMINAL_DIAMETER_M, 8) &&
+           VerifyField<double>(verifier, VT_DRAG_COEFFICIENT, 8) &&
+           VerifyField<double>(verifier, VT_DEPLOY_HEIGHT_M, 8) &&
+           VerifyField<double>(verifier, VT_INFLATION_S, 8) &&
+           VerifyOffset(verifier, VT_REEFING) &&
+           verifier.VerifyVector(REEFING()) &&
+           verifier.VerifyVectorOfTables(REEFING()) &&
+           VerifyField<uint8_t>(verifier, VT_RELEASED_AT_NEXT, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct mplParachuteBuilder {
+  typedef mplParachute Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_NAME(::flatbuffers::Offset<::flatbuffers::String> NAME) {
+    fbb_.AddOffset(mplParachute::VT_NAME, NAME);
+  }
+  void add_COUNT(uint32_t COUNT) {
+    fbb_.AddElement<uint32_t>(mplParachute::VT_COUNT, COUNT, 0);
+  }
+  void add_NOMINAL_DIAMETER_M(double NOMINAL_DIAMETER_M) {
+    fbb_.AddElement<double>(mplParachute::VT_NOMINAL_DIAMETER_M, NOMINAL_DIAMETER_M, 0.0);
+  }
+  void add_DRAG_COEFFICIENT(double DRAG_COEFFICIENT) {
+    fbb_.AddElement<double>(mplParachute::VT_DRAG_COEFFICIENT, DRAG_COEFFICIENT, 0.0);
+  }
+  void add_DEPLOY_HEIGHT_M(double DEPLOY_HEIGHT_M) {
+    fbb_.AddElement<double>(mplParachute::VT_DEPLOY_HEIGHT_M, DEPLOY_HEIGHT_M, 0.0);
+  }
+  void add_INFLATION_S(double INFLATION_S) {
+    fbb_.AddElement<double>(mplParachute::VT_INFLATION_S, INFLATION_S, 0.0);
+  }
+  void add_REEFING(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<mplReefStage>>> REEFING) {
+    fbb_.AddOffset(mplParachute::VT_REEFING, REEFING);
+  }
+  void add_RELEASED_AT_NEXT(bool RELEASED_AT_NEXT) {
+    fbb_.AddElement<uint8_t>(mplParachute::VT_RELEASED_AT_NEXT, static_cast<uint8_t>(RELEASED_AT_NEXT), 1);
+  }
+  explicit mplParachuteBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<mplParachute> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<mplParachute>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<mplParachute> CreatemplParachute(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
+    uint32_t COUNT = 0,
+    double NOMINAL_DIAMETER_M = 0.0,
+    double DRAG_COEFFICIENT = 0.0,
+    double DEPLOY_HEIGHT_M = 0.0,
+    double INFLATION_S = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<mplReefStage>>> REEFING = 0,
+    bool RELEASED_AT_NEXT = true) {
+  mplParachuteBuilder builder_(_fbb);
+  builder_.add_INFLATION_S(INFLATION_S);
+  builder_.add_DEPLOY_HEIGHT_M(DEPLOY_HEIGHT_M);
+  builder_.add_DRAG_COEFFICIENT(DRAG_COEFFICIENT);
+  builder_.add_NOMINAL_DIAMETER_M(NOMINAL_DIAMETER_M);
+  builder_.add_REEFING(REEFING);
+  builder_.add_COUNT(COUNT);
+  builder_.add_NAME(NAME);
+  builder_.add_RELEASED_AT_NEXT(RELEASED_AT_NEXT);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<mplParachute> CreatemplParachuteDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *NAME = nullptr,
+    uint32_t COUNT = 0,
+    double NOMINAL_DIAMETER_M = 0.0,
+    double DRAG_COEFFICIENT = 0.0,
+    double DEPLOY_HEIGHT_M = 0.0,
+    double INFLATION_S = 0.0,
+    const std::vector<::flatbuffers::Offset<mplReefStage>> *REEFING = nullptr,
+    bool RELEASED_AT_NEXT = true) {
+  auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
+  auto REEFING__ = REEFING ? _fbb.CreateVector<::flatbuffers::Offset<mplReefStage>>(*REEFING) : 0;
+  return CreatemplParachute(
+      _fbb,
+      NAME__,
+      COUNT,
+      NOMINAL_DIAMETER_M,
+      DRAG_COEFFICIENT,
+      DEPLOY_HEIGHT_M,
+      INFLATION_S,
+      REEFING__,
+      RELEASED_AT_NEXT);
+}
+
 /// Deorbit: the plan's object brought down at a ground point by its own
 /// burn. The burn's epoch and the cross-track part of its impulse (in the
 /// object's RIC axes at the burn) are solved with the in-track part held, by
@@ -3895,7 +4114,13 @@ struct mplDeorbitRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
     VT_PLANNING_BANK_DEG = 40,
     VT_HAS_PLANNING_BANK = 42,
     VT_FLOWN_DENSITY_SCALE = 44,
-    VT_FLOWN_LIFT_TO_DRAG_SCALE = 46
+    VT_FLOWN_LIFT_TO_DRAG_SCALE = 46,
+    VT_PARACHUTES = 48,
+    VT_PARACHUTE_SOURCE = 50,
+    VT_END_ALTITUDE_SOURCE = 52,
+    VT_WINDS = 54,
+    VT_FLOWN_WINDS = 56,
+    VT_UPPER_WINDS_HWM14 = 58
   };
   /// The object's state at the plan's start, inertial in the plan's
   /// REFERENCE_FRAME (km, km/s).
@@ -4003,6 +4228,47 @@ struct mplDeorbitRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
   double FLOWN_LIFT_TO_DRAG_SCALE() const {
     return GetField<double>(VT_FLOWN_LIFT_TO_DRAG_SCALE, 1.0);
   }
+  /// The descent under parachutes, stages in deploy order. With them the
+  /// steered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M
+  /// above END_ALTITUDE_KM), the stages fly the vehicle down to
+  /// END_ALTITUDE_KM (then the landing ground's height above the WGS 84
+  /// ellipsoid: sea level is the geoid's height there), and the steering
+  /// aims the deploy point so the drift under the canopies in WINDS ends on
+  /// the chosen point. Empty: no parachutes.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<mplParachute>> *PARACHUTES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<mplParachute>> *>(VT_PARACHUTES);
+  }
+  /// Where the parachute numbers come from; required with PARACHUTES.
+  const ::flatbuffers::String *PARACHUTE_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PARACHUTE_SOURCE);
+  }
+  /// Where END_ALTITUDE_KM comes from (the terrain model at the point, or
+  /// sea level as the geoid's height there); required with PARACHUTES.
+  const ::flatbuffers::String *END_ALTITUDE_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_END_ALTITUDE_SOURCE);
+  }
+  /// The winds the planning and the steering know (a forecast), as $WXF
+  /// fields on regular latitude-longitude grids at one or more valid times:
+  /// the eastward and northward wind and the geopotential height on pressure
+  /// levels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and
+  /// the 10 m winds (WindU10m, WindV10m). The air moves with them below the
+  /// top level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.
+  /// Empty: still air turning with the Earth.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<WXF>> *WINDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<WXF>> *>(VT_WINDS);
+  }
+  /// The winds the flight flies through, when they differ from what the
+  /// planning and the steering know (the analysis against the forecast);
+  /// the same fields as WINDS. Empty: WINDS.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<WXF>> *FLOWN_WINDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<WXF>> *>(VT_FLOWN_WINDS);
+  }
+  /// Above the top level of WINDS (and FLOWN_WINDS), the air moves with the
+  /// Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
+  /// of SPACE_WEATHER.
+  bool UPPER_WINDS_HWM14() const {
+    return GetField<uint8_t>(VT_UPPER_WINDS_HWM14, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -4033,6 +4299,20 @@ struct mplDeorbitRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
            VerifyField<uint8_t>(verifier, VT_HAS_PLANNING_BANK, 1) &&
            VerifyField<double>(verifier, VT_FLOWN_DENSITY_SCALE, 8) &&
            VerifyField<double>(verifier, VT_FLOWN_LIFT_TO_DRAG_SCALE, 8) &&
+           VerifyOffset(verifier, VT_PARACHUTES) &&
+           verifier.VerifyVector(PARACHUTES()) &&
+           verifier.VerifyVectorOfTables(PARACHUTES()) &&
+           VerifyOffset(verifier, VT_PARACHUTE_SOURCE) &&
+           verifier.VerifyString(PARACHUTE_SOURCE()) &&
+           VerifyOffset(verifier, VT_END_ALTITUDE_SOURCE) &&
+           verifier.VerifyString(END_ALTITUDE_SOURCE()) &&
+           VerifyOffset(verifier, VT_WINDS) &&
+           verifier.VerifyVector(WINDS()) &&
+           verifier.VerifyVectorOfTables(WINDS()) &&
+           VerifyOffset(verifier, VT_FLOWN_WINDS) &&
+           verifier.VerifyVector(FLOWN_WINDS()) &&
+           verifier.VerifyVectorOfTables(FLOWN_WINDS()) &&
+           VerifyField<uint8_t>(verifier, VT_UPPER_WINDS_HWM14, 1) &&
            verifier.EndTable();
   }
 };
@@ -4107,6 +4387,24 @@ struct mplDeorbitRequestBuilder {
   void add_FLOWN_LIFT_TO_DRAG_SCALE(double FLOWN_LIFT_TO_DRAG_SCALE) {
     fbb_.AddElement<double>(mplDeorbitRequest::VT_FLOWN_LIFT_TO_DRAG_SCALE, FLOWN_LIFT_TO_DRAG_SCALE, 1.0);
   }
+  void add_PARACHUTES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<mplParachute>>> PARACHUTES) {
+    fbb_.AddOffset(mplDeorbitRequest::VT_PARACHUTES, PARACHUTES);
+  }
+  void add_PARACHUTE_SOURCE(::flatbuffers::Offset<::flatbuffers::String> PARACHUTE_SOURCE) {
+    fbb_.AddOffset(mplDeorbitRequest::VT_PARACHUTE_SOURCE, PARACHUTE_SOURCE);
+  }
+  void add_END_ALTITUDE_SOURCE(::flatbuffers::Offset<::flatbuffers::String> END_ALTITUDE_SOURCE) {
+    fbb_.AddOffset(mplDeorbitRequest::VT_END_ALTITUDE_SOURCE, END_ALTITUDE_SOURCE);
+  }
+  void add_WINDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<WXF>>> WINDS) {
+    fbb_.AddOffset(mplDeorbitRequest::VT_WINDS, WINDS);
+  }
+  void add_FLOWN_WINDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<WXF>>> FLOWN_WINDS) {
+    fbb_.AddOffset(mplDeorbitRequest::VT_FLOWN_WINDS, FLOWN_WINDS);
+  }
+  void add_UPPER_WINDS_HWM14(bool UPPER_WINDS_HWM14) {
+    fbb_.AddElement<uint8_t>(mplDeorbitRequest::VT_UPPER_WINDS_HWM14, static_cast<uint8_t>(UPPER_WINDS_HWM14), 0);
+  }
   explicit mplDeorbitRequestBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -4141,7 +4439,13 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequest(
     double PLANNING_BANK_DEG = 0.0,
     bool HAS_PLANNING_BANK = false,
     double FLOWN_DENSITY_SCALE = 1.0,
-    double FLOWN_LIFT_TO_DRAG_SCALE = 1.0) {
+    double FLOWN_LIFT_TO_DRAG_SCALE = 1.0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<mplParachute>>> PARACHUTES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PARACHUTE_SOURCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> END_ALTITUDE_SOURCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<WXF>>> WINDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<WXF>>> FLOWN_WINDS = 0,
+    bool UPPER_WINDS_HWM14 = false) {
   mplDeorbitRequestBuilder builder_(_fbb);
   builder_.add_FLOWN_LIFT_TO_DRAG_SCALE(FLOWN_LIFT_TO_DRAG_SCALE);
   builder_.add_FLOWN_DENSITY_SCALE(FLOWN_DENSITY_SCALE);
@@ -4160,10 +4464,16 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequest(
   builder_.add_MASS_KG(MASS_KG);
   builder_.add_TARGET_LONGITUDE_DEG(TARGET_LONGITUDE_DEG);
   builder_.add_TARGET_LATITUDE_DEG(TARGET_LATITUDE_DEG);
+  builder_.add_FLOWN_WINDS(FLOWN_WINDS);
+  builder_.add_WINDS(WINDS);
+  builder_.add_END_ALTITUDE_SOURCE(END_ALTITUDE_SOURCE);
+  builder_.add_PARACHUTE_SOURCE(PARACHUTE_SOURCE);
+  builder_.add_PARACHUTES(PARACHUTES);
   builder_.add_SPACE_WEATHER(SPACE_WEATHER);
   builder_.add_VEHICLE_SOURCE(VEHICLE_SOURCE);
   builder_.add_COAST(COAST);
   builder_.add_INITIAL(INITIAL);
+  builder_.add_UPPER_WINDS_HWM14(UPPER_WINDS_HWM14);
   builder_.add_HAS_PLANNING_BANK(HAS_PLANNING_BANK);
   return builder_.Finish();
 }
@@ -4191,9 +4501,20 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequestDirect(
     double PLANNING_BANK_DEG = 0.0,
     bool HAS_PLANNING_BANK = false,
     double FLOWN_DENSITY_SCALE = 1.0,
-    double FLOWN_LIFT_TO_DRAG_SCALE = 1.0) {
+    double FLOWN_LIFT_TO_DRAG_SCALE = 1.0,
+    const std::vector<::flatbuffers::Offset<mplParachute>> *PARACHUTES = nullptr,
+    const char *PARACHUTE_SOURCE = nullptr,
+    const char *END_ALTITUDE_SOURCE = nullptr,
+    const std::vector<::flatbuffers::Offset<WXF>> *WINDS = nullptr,
+    const std::vector<::flatbuffers::Offset<WXF>> *FLOWN_WINDS = nullptr,
+    bool UPPER_WINDS_HWM14 = false) {
   auto VEHICLE_SOURCE__ = VEHICLE_SOURCE ? _fbb.CreateString(VEHICLE_SOURCE) : 0;
   auto SPACE_WEATHER__ = SPACE_WEATHER ? _fbb.CreateVector<::flatbuffers::Offset<SPW>>(*SPACE_WEATHER) : 0;
+  auto PARACHUTES__ = PARACHUTES ? _fbb.CreateVector<::flatbuffers::Offset<mplParachute>>(*PARACHUTES) : 0;
+  auto PARACHUTE_SOURCE__ = PARACHUTE_SOURCE ? _fbb.CreateString(PARACHUTE_SOURCE) : 0;
+  auto END_ALTITUDE_SOURCE__ = END_ALTITUDE_SOURCE ? _fbb.CreateString(END_ALTITUDE_SOURCE) : 0;
+  auto WINDS__ = WINDS ? _fbb.CreateVector<::flatbuffers::Offset<WXF>>(*WINDS) : 0;
+  auto FLOWN_WINDS__ = FLOWN_WINDS ? _fbb.CreateVector<::flatbuffers::Offset<WXF>>(*FLOWN_WINDS) : 0;
   return CreatemplDeorbitRequest(
       _fbb,
       INITIAL,
@@ -4217,7 +4538,13 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequestDirect(
       PLANNING_BANK_DEG,
       HAS_PLANNING_BANK,
       FLOWN_DENSITY_SCALE,
-      FLOWN_LIFT_TO_DRAG_SCALE);
+      FLOWN_LIFT_TO_DRAG_SCALE,
+      PARACHUTES__,
+      PARACHUTE_SOURCE__,
+      END_ALTITUDE_SOURCE__,
+      WINDS__,
+      FLOWN_WINDS__,
+      UPPER_WINDS_HWM14);
 }
 
 /// The question: which problem and its inputs. Only the sub-table matching
@@ -5800,7 +6127,18 @@ struct mplDeorbitSolution FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
     VT_CROSSRANGE_MISS_KM = 22,
     VT_GUIDANCE = 24,
     VT_BANK_REVERSALS = 26,
-    VT_ATMOSPHERE = 28
+    VT_ATMOSPHERE = 28,
+    VT_DEPLOY_OFFSET_S = 30,
+    VT_DEPLOY_LATITUDE_DEG = 32,
+    VT_DEPLOY_LONGITUDE_DEG = 34,
+    VT_AIM_LATITUDE_DEG = 36,
+    VT_AIM_LONGITUDE_DEG = 38,
+    VT_DRIFT_EAST_KM = 40,
+    VT_DRIFT_NORTH_KM = 42,
+    VT_PREDICTED_DRIFT_EAST_KM = 44,
+    VT_PREDICTED_DRIFT_NORTH_KM = 46,
+    VT_LANDING_VERTICAL_SPEED_M_S = 48,
+    VT_WINDS = 50
   };
   /// From the plan's start to the hand-over to the atmospheric phase, s.
   double HANDOVER_OFFSET_S() const {
@@ -5855,6 +6193,50 @@ struct mplDeorbitSolution FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
   const ::flatbuffers::String *ATMOSPHERE() const {
     return GetPointer<const ::flatbuffers::String *>(VT_ATMOSPHERE);
   }
+  /// With PARACHUTES: from the plan's start to the first stage's deploy, s,
+  /// and where it deployed, geodetic (WGS 84), deg. The end above is then
+  /// the landing.
+  double DEPLOY_OFFSET_S() const {
+    return GetField<double>(VT_DEPLOY_OFFSET_S, 0.0);
+  }
+  double DEPLOY_LATITUDE_DEG() const {
+    return GetField<double>(VT_DEPLOY_LATITUDE_DEG, 0.0);
+  }
+  double DEPLOY_LONGITUDE_DEG() const {
+    return GetField<double>(VT_DEPLOY_LONGITUDE_DEG, 0.0);
+  }
+  /// Where the steering aimed the deploy point at its last cycle (the chosen
+  /// point less the drift it predicted under the canopies in WINDS),
+  /// geodetic (WGS 84), deg.
+  double AIM_LATITUDE_DEG() const {
+    return GetField<double>(VT_AIM_LATITUDE_DEG, 0.0);
+  }
+  double AIM_LONGITUDE_DEG() const {
+    return GetField<double>(VT_AIM_LONGITUDE_DEG, 0.0);
+  }
+  /// The drift under the canopies, the landing less the deploy point, east
+  /// and north in the local axes of the deploy point, km: as flown, and as
+  /// the steering predicted it at its last cycle.
+  double DRIFT_EAST_KM() const {
+    return GetField<double>(VT_DRIFT_EAST_KM, 0.0);
+  }
+  double DRIFT_NORTH_KM() const {
+    return GetField<double>(VT_DRIFT_NORTH_KM, 0.0);
+  }
+  double PREDICTED_DRIFT_EAST_KM() const {
+    return GetField<double>(VT_PREDICTED_DRIFT_EAST_KM, 0.0);
+  }
+  double PREDICTED_DRIFT_NORTH_KM() const {
+    return GetField<double>(VT_PREDICTED_DRIFT_NORTH_KM, 0.0);
+  }
+  /// The vertical speed at the landing, m/s (positive down).
+  double LANDING_VERTICAL_SPEED_M_S() const {
+    return GetField<double>(VT_LANDING_VERTICAL_SPEED_M_S, 0.0);
+  }
+  /// The winds the flight flew through, with their sources.
+  const ::flatbuffers::String *WINDS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WINDS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -5874,6 +6256,18 @@ struct mplDeorbitSolution FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
            VerifyField<uint32_t>(verifier, VT_BANK_REVERSALS, 4) &&
            VerifyOffset(verifier, VT_ATMOSPHERE) &&
            verifier.VerifyString(ATMOSPHERE()) &&
+           VerifyField<double>(verifier, VT_DEPLOY_OFFSET_S, 8) &&
+           VerifyField<double>(verifier, VT_DEPLOY_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_DEPLOY_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_AIM_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_AIM_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_DRIFT_EAST_KM, 8) &&
+           VerifyField<double>(verifier, VT_DRIFT_NORTH_KM, 8) &&
+           VerifyField<double>(verifier, VT_PREDICTED_DRIFT_EAST_KM, 8) &&
+           VerifyField<double>(verifier, VT_PREDICTED_DRIFT_NORTH_KM, 8) &&
+           VerifyField<double>(verifier, VT_LANDING_VERTICAL_SPEED_M_S, 8) &&
+           VerifyOffset(verifier, VT_WINDS) &&
+           verifier.VerifyString(WINDS()) &&
            verifier.EndTable();
   }
 };
@@ -5921,6 +6315,39 @@ struct mplDeorbitSolutionBuilder {
   void add_ATMOSPHERE(::flatbuffers::Offset<::flatbuffers::String> ATMOSPHERE) {
     fbb_.AddOffset(mplDeorbitSolution::VT_ATMOSPHERE, ATMOSPHERE);
   }
+  void add_DEPLOY_OFFSET_S(double DEPLOY_OFFSET_S) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_DEPLOY_OFFSET_S, DEPLOY_OFFSET_S, 0.0);
+  }
+  void add_DEPLOY_LATITUDE_DEG(double DEPLOY_LATITUDE_DEG) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_DEPLOY_LATITUDE_DEG, DEPLOY_LATITUDE_DEG, 0.0);
+  }
+  void add_DEPLOY_LONGITUDE_DEG(double DEPLOY_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_DEPLOY_LONGITUDE_DEG, DEPLOY_LONGITUDE_DEG, 0.0);
+  }
+  void add_AIM_LATITUDE_DEG(double AIM_LATITUDE_DEG) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_AIM_LATITUDE_DEG, AIM_LATITUDE_DEG, 0.0);
+  }
+  void add_AIM_LONGITUDE_DEG(double AIM_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_AIM_LONGITUDE_DEG, AIM_LONGITUDE_DEG, 0.0);
+  }
+  void add_DRIFT_EAST_KM(double DRIFT_EAST_KM) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_DRIFT_EAST_KM, DRIFT_EAST_KM, 0.0);
+  }
+  void add_DRIFT_NORTH_KM(double DRIFT_NORTH_KM) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_DRIFT_NORTH_KM, DRIFT_NORTH_KM, 0.0);
+  }
+  void add_PREDICTED_DRIFT_EAST_KM(double PREDICTED_DRIFT_EAST_KM) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_PREDICTED_DRIFT_EAST_KM, PREDICTED_DRIFT_EAST_KM, 0.0);
+  }
+  void add_PREDICTED_DRIFT_NORTH_KM(double PREDICTED_DRIFT_NORTH_KM) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_PREDICTED_DRIFT_NORTH_KM, PREDICTED_DRIFT_NORTH_KM, 0.0);
+  }
+  void add_LANDING_VERTICAL_SPEED_M_S(double LANDING_VERTICAL_SPEED_M_S) {
+    fbb_.AddElement<double>(mplDeorbitSolution::VT_LANDING_VERTICAL_SPEED_M_S, LANDING_VERTICAL_SPEED_M_S, 0.0);
+  }
+  void add_WINDS(::flatbuffers::Offset<::flatbuffers::String> WINDS) {
+    fbb_.AddOffset(mplDeorbitSolution::VT_WINDS, WINDS);
+  }
   explicit mplDeorbitSolutionBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -5946,8 +6373,29 @@ inline ::flatbuffers::Offset<mplDeorbitSolution> CreatemplDeorbitSolution(
     double CROSSRANGE_MISS_KM = 0.0,
     ::flatbuffers::Offset<::flatbuffers::String> GUIDANCE = 0,
     uint32_t BANK_REVERSALS = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> ATMOSPHERE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> ATMOSPHERE = 0,
+    double DEPLOY_OFFSET_S = 0.0,
+    double DEPLOY_LATITUDE_DEG = 0.0,
+    double DEPLOY_LONGITUDE_DEG = 0.0,
+    double AIM_LATITUDE_DEG = 0.0,
+    double AIM_LONGITUDE_DEG = 0.0,
+    double DRIFT_EAST_KM = 0.0,
+    double DRIFT_NORTH_KM = 0.0,
+    double PREDICTED_DRIFT_EAST_KM = 0.0,
+    double PREDICTED_DRIFT_NORTH_KM = 0.0,
+    double LANDING_VERTICAL_SPEED_M_S = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> WINDS = 0) {
   mplDeorbitSolutionBuilder builder_(_fbb);
+  builder_.add_LANDING_VERTICAL_SPEED_M_S(LANDING_VERTICAL_SPEED_M_S);
+  builder_.add_PREDICTED_DRIFT_NORTH_KM(PREDICTED_DRIFT_NORTH_KM);
+  builder_.add_PREDICTED_DRIFT_EAST_KM(PREDICTED_DRIFT_EAST_KM);
+  builder_.add_DRIFT_NORTH_KM(DRIFT_NORTH_KM);
+  builder_.add_DRIFT_EAST_KM(DRIFT_EAST_KM);
+  builder_.add_AIM_LONGITUDE_DEG(AIM_LONGITUDE_DEG);
+  builder_.add_AIM_LATITUDE_DEG(AIM_LATITUDE_DEG);
+  builder_.add_DEPLOY_LONGITUDE_DEG(DEPLOY_LONGITUDE_DEG);
+  builder_.add_DEPLOY_LATITUDE_DEG(DEPLOY_LATITUDE_DEG);
+  builder_.add_DEPLOY_OFFSET_S(DEPLOY_OFFSET_S);
   builder_.add_CROSSRANGE_MISS_KM(CROSSRANGE_MISS_KM);
   builder_.add_DOWNRANGE_MISS_KM(DOWNRANGE_MISS_KM);
   builder_.add_MISS_KM(MISS_KM);
@@ -5957,6 +6405,7 @@ inline ::flatbuffers::Offset<mplDeorbitSolution> CreatemplDeorbitSolution(
   builder_.add_HANDOVER_SPEED_KM_S(HANDOVER_SPEED_KM_S);
   builder_.add_HANDOVER_FLIGHT_PATH_ANGLE_DEG(HANDOVER_FLIGHT_PATH_ANGLE_DEG);
   builder_.add_HANDOVER_OFFSET_S(HANDOVER_OFFSET_S);
+  builder_.add_WINDS(WINDS);
   builder_.add_ATMOSPHERE(ATMOSPHERE);
   builder_.add_BANK_REVERSALS(BANK_REVERSALS);
   builder_.add_GUIDANCE(GUIDANCE);
@@ -5978,10 +6427,22 @@ inline ::flatbuffers::Offset<mplDeorbitSolution> CreatemplDeorbitSolutionDirect(
     double CROSSRANGE_MISS_KM = 0.0,
     const char *GUIDANCE = nullptr,
     uint32_t BANK_REVERSALS = 0,
-    const char *ATMOSPHERE = nullptr) {
+    const char *ATMOSPHERE = nullptr,
+    double DEPLOY_OFFSET_S = 0.0,
+    double DEPLOY_LATITUDE_DEG = 0.0,
+    double DEPLOY_LONGITUDE_DEG = 0.0,
+    double AIM_LATITUDE_DEG = 0.0,
+    double AIM_LONGITUDE_DEG = 0.0,
+    double DRIFT_EAST_KM = 0.0,
+    double DRIFT_NORTH_KM = 0.0,
+    double PREDICTED_DRIFT_EAST_KM = 0.0,
+    double PREDICTED_DRIFT_NORTH_KM = 0.0,
+    double LANDING_VERTICAL_SPEED_M_S = 0.0,
+    const char *WINDS = nullptr) {
   auto HANDOVER_STATE__ = HANDOVER_STATE ? _fbb.CreateVector<double>(*HANDOVER_STATE) : 0;
   auto GUIDANCE__ = GUIDANCE ? _fbb.CreateString(GUIDANCE) : 0;
   auto ATMOSPHERE__ = ATMOSPHERE ? _fbb.CreateString(ATMOSPHERE) : 0;
+  auto WINDS__ = WINDS ? _fbb.CreateString(WINDS) : 0;
   return CreatemplDeorbitSolution(
       _fbb,
       HANDOVER_OFFSET_S,
@@ -5996,7 +6457,18 @@ inline ::flatbuffers::Offset<mplDeorbitSolution> CreatemplDeorbitSolutionDirect(
       CROSSRANGE_MISS_KM,
       GUIDANCE__,
       BANK_REVERSALS,
-      ATMOSPHERE__);
+      ATMOSPHERE__,
+      DEPLOY_OFFSET_S,
+      DEPLOY_LATITUDE_DEG,
+      DEPLOY_LONGITUDE_DEG,
+      AIM_LATITUDE_DEG,
+      AIM_LONGITUDE_DEG,
+      DRIFT_EAST_KM,
+      DRIFT_NORTH_KM,
+      PREDICTED_DRIFT_EAST_KM,
+      PREDICTED_DRIFT_NORTH_KM,
+      LANDING_VERTICAL_SPEED_M_S,
+      WINDS__);
 }
 
 /// Maneuver Plan - one planning request and the plan that answers it.

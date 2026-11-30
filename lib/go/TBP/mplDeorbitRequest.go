@@ -570,8 +570,191 @@ func (rcv *mplDeorbitRequest) MutateFlownLiftToDragScale(n float64) bool {
 	return rcv.MutateFLOWN_LIFT_TO_DRAG_SCALE(n)
 }
 
+/// The descent under parachutes, stages in deploy order. With them the
+/// steered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M
+/// above END_ALTITUDE_KM), the stages fly the vehicle down to
+/// END_ALTITUDE_KM (then the landing ground's height above the WGS 84
+/// ellipsoid: sea level is the geoid's height there), and the steering
+/// aims the deploy point so the drift under the canopies in WINDS ends on
+/// the chosen point. Empty: no parachutes.
+func (rcv *mplDeorbitRequest) PARACHUTES(obj *mplParachute, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(mplParachute)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *mplDeorbitRequest) Parachutes(obj *mplParachute, j int) bool {
+	return rcv.PARACHUTES(obj, j)
+}
+
+func (rcv *mplDeorbitRequest) PARACHUTESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *mplDeorbitRequest) ParachutesLength() int {
+	return rcv.PARACHUTESLength()
+}
+
+/// The descent under parachutes, stages in deploy order. With them the
+/// steered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M
+/// above END_ALTITUDE_KM), the stages fly the vehicle down to
+/// END_ALTITUDE_KM (then the landing ground's height above the WGS 84
+/// ellipsoid: sea level is the geoid's height there), and the steering
+/// aims the deploy point so the drift under the canopies in WINDS ends on
+/// the chosen point. Empty: no parachutes.
+/// Where the parachute numbers come from; required with PARACHUTES.
+func (rcv *mplDeorbitRequest) PARACHUTE_SOURCE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *mplDeorbitRequest) ParachuteSource() []byte {
+	return rcv.PARACHUTE_SOURCE()
+}
+
+/// Where the parachute numbers come from; required with PARACHUTES.
+/// Where END_ALTITUDE_KM comes from (the terrain model at the point, or
+/// sea level as the geoid's height there); required with PARACHUTES.
+func (rcv *mplDeorbitRequest) END_ALTITUDE_SOURCE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *mplDeorbitRequest) EndAltitudeSource() []byte {
+	return rcv.END_ALTITUDE_SOURCE()
+}
+
+/// Where END_ALTITUDE_KM comes from (the terrain model at the point, or
+/// sea level as the geoid's height there); required with PARACHUTES.
+/// The winds the planning and the steering know (a forecast), as $WXF
+/// fields on regular latitude-longitude grids at one or more valid times:
+/// the eastward and northward wind and the geopotential height on pressure
+/// levels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and
+/// the 10 m winds (WindU10m, WindV10m). The air moves with them below the
+/// top level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.
+/// Empty: still air turning with the Earth.
+func (rcv *mplDeorbitRequest) WINDS(obj *WXF, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(WXF)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *mplDeorbitRequest) Winds(obj *WXF, j int) bool {
+	return rcv.WINDS(obj, j)
+}
+
+func (rcv *mplDeorbitRequest) WINDSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *mplDeorbitRequest) WindsLength() int {
+	return rcv.WINDSLength()
+}
+
+/// The winds the planning and the steering know (a forecast), as $WXF
+/// fields on regular latitude-longitude grids at one or more valid times:
+/// the eastward and northward wind and the geopotential height on pressure
+/// levels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and
+/// the 10 m winds (WindU10m, WindV10m). The air moves with them below the
+/// top level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.
+/// Empty: still air turning with the Earth.
+/// The winds the flight flies through, when they differ from what the
+/// planning and the steering know (the analysis against the forecast);
+/// the same fields as WINDS. Empty: WINDS.
+func (rcv *mplDeorbitRequest) FLOWN_WINDS(obj *WXF, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(WXF)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *mplDeorbitRequest) FlownWinds(obj *WXF, j int) bool {
+	return rcv.FLOWN_WINDS(obj, j)
+}
+
+func (rcv *mplDeorbitRequest) FLOWN_WINDSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *mplDeorbitRequest) FlownWindsLength() int {
+	return rcv.FLOWN_WINDSLength()
+}
+
+/// The winds the flight flies through, when they differ from what the
+/// planning and the steering know (the analysis against the forecast);
+/// the same fields as WINDS. Empty: WINDS.
+/// Above the top level of WINDS (and FLOWN_WINDS), the air moves with the
+/// Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
+/// of SPACE_WEATHER.
+func (rcv *mplDeorbitRequest) UPPER_WINDS_HWM14() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *mplDeorbitRequest) UpperWindsHwm14() bool {
+	return rcv.UPPER_WINDS_HWM14()
+}
+
+/// Above the top level of WINDS (and FLOWN_WINDS), the air moves with the
+/// Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
+/// of SPACE_WEATHER.
+func (rcv *mplDeorbitRequest) MutateUPPER_WINDS_HWM14(n bool) bool {
+	return rcv._tab.MutateBoolSlot(58, n)
+}
+
+func (rcv *mplDeorbitRequest) MutateUpperWindsHwm14(n bool) bool {
+	return rcv.MutateUPPER_WINDS_HWM14(n)
+}
+
 func mplDeorbitRequestStart(builder *flatbuffers.Builder) {
-	builder.StartObject(22)
+	builder.StartObject(28)
 }
 func mplDeorbitRequestAddINITIAL(builder *flatbuffers.Builder, INITIAL flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(INITIAL), 0)
@@ -710,6 +893,60 @@ func mplDeorbitRequestAddFLOWN_LIFT_TO_DRAG_SCALE(builder *flatbuffers.Builder, 
 }
 func mplDeorbitRequestAddFlownLiftToDragScale(builder *flatbuffers.Builder, FLOWN_LIFT_TO_DRAG_SCALE float64) {
 	mplDeorbitRequestAddFLOWN_LIFT_TO_DRAG_SCALE(builder, FLOWN_LIFT_TO_DRAG_SCALE)
+}
+func mplDeorbitRequestAddPARACHUTES(builder *flatbuffers.Builder, PARACHUTES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(PARACHUTES), 0)
+}
+func mplDeorbitRequestAddParachutes(builder *flatbuffers.Builder, PARACHUTES flatbuffers.UOffsetT) {
+	mplDeorbitRequestAddPARACHUTES(builder, PARACHUTES)
+}
+func mplDeorbitRequestStartPARACHUTESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func mplDeorbitRequestStartParachutesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return mplDeorbitRequestStartPARACHUTESVector(builder, numElems)
+}
+func mplDeorbitRequestAddPARACHUTE_SOURCE(builder *flatbuffers.Builder, PARACHUTE_SOURCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(PARACHUTE_SOURCE), 0)
+}
+func mplDeorbitRequestAddParachuteSource(builder *flatbuffers.Builder, PARACHUTE_SOURCE flatbuffers.UOffsetT) {
+	mplDeorbitRequestAddPARACHUTE_SOURCE(builder, PARACHUTE_SOURCE)
+}
+func mplDeorbitRequestAddEND_ALTITUDE_SOURCE(builder *flatbuffers.Builder, END_ALTITUDE_SOURCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(END_ALTITUDE_SOURCE), 0)
+}
+func mplDeorbitRequestAddEndAltitudeSource(builder *flatbuffers.Builder, END_ALTITUDE_SOURCE flatbuffers.UOffsetT) {
+	mplDeorbitRequestAddEND_ALTITUDE_SOURCE(builder, END_ALTITUDE_SOURCE)
+}
+func mplDeorbitRequestAddWINDS(builder *flatbuffers.Builder, WINDS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(WINDS), 0)
+}
+func mplDeorbitRequestAddWinds(builder *flatbuffers.Builder, WINDS flatbuffers.UOffsetT) {
+	mplDeorbitRequestAddWINDS(builder, WINDS)
+}
+func mplDeorbitRequestStartWINDSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func mplDeorbitRequestStartWindsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return mplDeorbitRequestStartWINDSVector(builder, numElems)
+}
+func mplDeorbitRequestAddFLOWN_WINDS(builder *flatbuffers.Builder, FLOWN_WINDS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(FLOWN_WINDS), 0)
+}
+func mplDeorbitRequestAddFlownWinds(builder *flatbuffers.Builder, FLOWN_WINDS flatbuffers.UOffsetT) {
+	mplDeorbitRequestAddFLOWN_WINDS(builder, FLOWN_WINDS)
+}
+func mplDeorbitRequestStartFLOWN_WINDSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func mplDeorbitRequestStartFlownWindsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return mplDeorbitRequestStartFLOWN_WINDSVector(builder, numElems)
+}
+func mplDeorbitRequestAddUPPER_WINDS_HWM14(builder *flatbuffers.Builder, UPPER_WINDS_HWM14 bool) {
+	builder.PrependBoolSlot(27, UPPER_WINDS_HWM14, false)
+}
+func mplDeorbitRequestAddUpperWindsHwm14(builder *flatbuffers.Builder, UPPER_WINDS_HWM14 bool) {
+	mplDeorbitRequestAddUPPER_WINDS_HWM14(builder, UPPER_WINDS_HWM14)
 }
 func mplDeorbitRequestEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

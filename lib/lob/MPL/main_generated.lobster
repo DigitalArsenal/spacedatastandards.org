@@ -14,6 +14,7 @@ import PVN.main_generated
 import RFM.main_generated
 import SPW.main_generated
 import TIM.main_generated
+import WXF.main_generated
 
 /// Maneuver Plan (MPL)
 /// Description
@@ -277,6 +278,10 @@ class mplGeometryRequest
 class mplReturnRequest
 
 class mplGroundPassRequest
+
+class mplReefStage
+
+class mplParachute
 
 class mplDeorbitRequest
 
@@ -1917,6 +1922,110 @@ struct mplGroundPassRequestBuilder:
     def end():
         return b_.EndObject()
 
+/// One reefed step of a parachute: the canopy flies this fraction of its
+/// full drag area for DURATION_S from the moment it reaches it, then opens
+/// to the next step (or fully).
+class mplReefStage : flatbuffers.handle
+    /// The drag area flown, as a fraction of the fully open canopy's (0 to 1).
+    def DRAG_AREA_FRACTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    /// How long the step is held, s.
+    def DURATION_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+
+def GetRootAsmplReefStage(buf:string): return mplReefStage { buf, flatbuffers.indirect(buf, 0) }
+
+struct mplReefStageBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(2)
+        return this
+    def add_DRAG_AREA_FRACTION(DRAG_AREA_FRACTION:float):
+        b_.PrependFloat64Slot(0, DRAG_AREA_FRACTION, 0.0)
+        return this
+    def add_DURATION_S(DURATION_S:float):
+        b_.PrependFloat64Slot(1, DURATION_S, 0.0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One parachute stage of a descent (a drogue, the mains): COUNT identical
+/// canopies deployed together. Every number is stated (none has a default
+/// but RELEASED_AT_NEXT); the request's PARACHUTE_SOURCE says where they
+/// come from.
+class mplParachute : flatbuffers.handle
+    /// The stage's name (drogue, main).
+    def NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Canopies in the stage.
+    def COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 6, 0)
+    /// One canopy's nominal diameter D0, m: its nominal area is pi D0^2 / 4.
+    def NOMINAL_DIAMETER_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    /// One fully open canopy's drag coefficient on its nominal area (CD0).
+    def DRAG_COEFFICIENT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    /// The stage deploys as the vehicle descends through this height above
+    /// the landing ground (the request's END_ALTITUDE_KM), m.
+    def DEPLOY_HEIGHT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    /// From deploy to the canopy open (to its first reefed step, or fully),
+    /// and from one reefed step to the next, s: the drag area grows linearly
+    /// over it. 0 opens at once.
+    def INFLATION_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    /// The reefed steps after deploy, in order; empty: the canopy opens fully.
+    def REEFING(i:int) -> mplReefStage:
+        return mplReefStage { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 16) + i * 4) }
+    def REEFING_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 16)
+    /// Cut away when the next stage deploys (a drogue released as the mains
+    /// deploy); false: it stays on to the ground.
+    def RELEASED_AT_NEXT() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 18, 1))
+
+def GetRootAsmplParachute(buf:string): return mplParachute { buf, flatbuffers.indirect(buf, 0) }
+
+struct mplParachuteBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_NAME(NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, NAME)
+        return this
+    def add_COUNT(COUNT:int):
+        b_.PrependUint32Slot(1, COUNT, 0)
+        return this
+    def add_NOMINAL_DIAMETER_M(NOMINAL_DIAMETER_M:float):
+        b_.PrependFloat64Slot(2, NOMINAL_DIAMETER_M, 0.0)
+        return this
+    def add_DRAG_COEFFICIENT(DRAG_COEFFICIENT:float):
+        b_.PrependFloat64Slot(3, DRAG_COEFFICIENT, 0.0)
+        return this
+    def add_DEPLOY_HEIGHT_M(DEPLOY_HEIGHT_M:float):
+        b_.PrependFloat64Slot(4, DEPLOY_HEIGHT_M, 0.0)
+        return this
+    def add_INFLATION_S(INFLATION_S:float):
+        b_.PrependFloat64Slot(5, INFLATION_S, 0.0)
+        return this
+    def add_REEFING(REEFING:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, REEFING)
+        return this
+    def add_RELEASED_AT_NEXT(RELEASED_AT_NEXT:bool):
+        b_.PrependBoolSlot(7, RELEASED_AT_NEXT, 1)
+        return this
+    def end():
+        return b_.EndObject()
+
+def mplParachuteStartREEFINGVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def mplParachuteCreateREEFINGVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// Deorbit: the plan's object brought down at a ground point by its own
 /// burn. The burn's epoch and the cross-track part of its impulse (in the
 /// object's RIC axes at the burn) are solved with the in-track part held, by
@@ -2018,13 +2127,54 @@ class mplDeorbitRequest : flatbuffers.handle
     /// corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
     def FLOWN_LIFT_TO_DRAG_SCALE() -> float:
         return flatbuffers.field_float64(buf_, pos_, 46, 1.0)
+    /// The descent under parachutes, stages in deploy order. With them the
+    /// steered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M
+    /// above END_ALTITUDE_KM), the stages fly the vehicle down to
+    /// END_ALTITUDE_KM (then the landing ground's height above the WGS 84
+    /// ellipsoid: sea level is the geoid's height there), and the steering
+    /// aims the deploy point so the drift under the canopies in WINDS ends on
+    /// the chosen point. Empty: no parachutes.
+    def PARACHUTES(i:int) -> mplParachute:
+        return mplParachute { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 48) + i * 4) }
+    def PARACHUTES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 48)
+    /// Where the parachute numbers come from; required with PARACHUTES.
+    def PARACHUTE_SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 50)
+    /// Where END_ALTITUDE_KM comes from (the terrain model at the point, or
+    /// sea level as the geoid's height there); required with PARACHUTES.
+    def END_ALTITUDE_SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 52)
+    /// The winds the planning and the steering know (a forecast), as $WXF
+    /// fields on regular latitude-longitude grids at one or more valid times:
+    /// the eastward and northward wind and the geopotential height on pressure
+    /// levels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and
+    /// the 10 m winds (WindU10m, WindV10m). The air moves with them below the
+    /// top level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.
+    /// Empty: still air turning with the Earth.
+    def WINDS(i:int) -> WXF:
+        return WXF { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 54) + i * 4) }
+    def WINDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 54)
+    /// The winds the flight flies through, when they differ from what the
+    /// planning and the steering know (the analysis against the forecast);
+    /// the same fields as WINDS. Empty: WINDS.
+    def FLOWN_WINDS(i:int) -> WXF:
+        return WXF { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 56) + i * 4) }
+    def FLOWN_WINDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 56)
+    /// Above the top level of WINDS (and FLOWN_WINDS), the air moves with the
+    /// Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
+    /// of SPACE_WEATHER.
+    def UPPER_WINDS_HWM14() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 58, 0))
 
 def GetRootAsmplDeorbitRequest(buf:string): return mplDeorbitRequest { buf, flatbuffers.indirect(buf, 0) }
 
 struct mplDeorbitRequestBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(22)
+        b_.StartObject(28)
         return this
     def add_INITIAL(INITIAL:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, INITIAL)
@@ -2092,12 +2242,51 @@ struct mplDeorbitRequestBuilder:
     def add_FLOWN_LIFT_TO_DRAG_SCALE(FLOWN_LIFT_TO_DRAG_SCALE:float):
         b_.PrependFloat64Slot(21, FLOWN_LIFT_TO_DRAG_SCALE, 1.0)
         return this
+    def add_PARACHUTES(PARACHUTES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, PARACHUTES)
+        return this
+    def add_PARACHUTE_SOURCE(PARACHUTE_SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, PARACHUTE_SOURCE)
+        return this
+    def add_END_ALTITUDE_SOURCE(END_ALTITUDE_SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, END_ALTITUDE_SOURCE)
+        return this
+    def add_WINDS(WINDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, WINDS)
+        return this
+    def add_FLOWN_WINDS(FLOWN_WINDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, FLOWN_WINDS)
+        return this
+    def add_UPPER_WINDS_HWM14(UPPER_WINDS_HWM14:bool):
+        b_.PrependBoolSlot(27, UPPER_WINDS_HWM14, 0)
+        return this
     def end():
         return b_.EndObject()
 
 def mplDeorbitRequestStartSPACEWEATHERVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def mplDeorbitRequestCreateSPACEWEATHERVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def mplDeorbitRequestStartPARACHUTESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def mplDeorbitRequestCreatePARACHUTESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def mplDeorbitRequestStartWINDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def mplDeorbitRequestCreateWINDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def mplDeorbitRequestStartFLOWNWINDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def mplDeorbitRequestCreateFLOWNWINDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
@@ -3061,13 +3250,46 @@ class mplDeorbitSolution : flatbuffers.handle
     /// The atmosphere the atmospheric phase flew, with its drivers.
     def ATMOSPHERE() -> string:
         return flatbuffers.field_string(buf_, pos_, 28)
+    /// With PARACHUTES: from the plan's start to the first stage's deploy, s,
+    /// and where it deployed, geodetic (WGS 84), deg. The end above is then
+    /// the landing.
+    def DEPLOY_OFFSET_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 30, 0.0)
+    def DEPLOY_LATITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 32, 0.0)
+    def DEPLOY_LONGITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 34, 0.0)
+    /// Where the steering aimed the deploy point at its last cycle (the chosen
+    /// point less the drift it predicted under the canopies in WINDS),
+    /// geodetic (WGS 84), deg.
+    def AIM_LATITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, 0.0)
+    def AIM_LONGITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 38, 0.0)
+    /// The drift under the canopies, the landing less the deploy point, east
+    /// and north in the local axes of the deploy point, km: as flown, and as
+    /// the steering predicted it at its last cycle.
+    def DRIFT_EAST_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 40, 0.0)
+    def DRIFT_NORTH_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 42, 0.0)
+    def PREDICTED_DRIFT_EAST_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 44, 0.0)
+    def PREDICTED_DRIFT_NORTH_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 46, 0.0)
+    /// The vertical speed at the landing, m/s (positive down).
+    def LANDING_VERTICAL_SPEED_M_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 48, 0.0)
+    /// The winds the flight flew through, with their sources.
+    def WINDS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 50)
 
 def GetRootAsmplDeorbitSolution(buf:string): return mplDeorbitSolution { buf, flatbuffers.indirect(buf, 0) }
 
 struct mplDeorbitSolutionBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(13)
+        b_.StartObject(24)
         return this
     def add_HANDOVER_OFFSET_S(HANDOVER_OFFSET_S:float):
         b_.PrependFloat64Slot(0, HANDOVER_OFFSET_S, 0.0)
@@ -3107,6 +3329,39 @@ struct mplDeorbitSolutionBuilder:
         return this
     def add_ATMOSPHERE(ATMOSPHERE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(12, ATMOSPHERE)
+        return this
+    def add_DEPLOY_OFFSET_S(DEPLOY_OFFSET_S:float):
+        b_.PrependFloat64Slot(13, DEPLOY_OFFSET_S, 0.0)
+        return this
+    def add_DEPLOY_LATITUDE_DEG(DEPLOY_LATITUDE_DEG:float):
+        b_.PrependFloat64Slot(14, DEPLOY_LATITUDE_DEG, 0.0)
+        return this
+    def add_DEPLOY_LONGITUDE_DEG(DEPLOY_LONGITUDE_DEG:float):
+        b_.PrependFloat64Slot(15, DEPLOY_LONGITUDE_DEG, 0.0)
+        return this
+    def add_AIM_LATITUDE_DEG(AIM_LATITUDE_DEG:float):
+        b_.PrependFloat64Slot(16, AIM_LATITUDE_DEG, 0.0)
+        return this
+    def add_AIM_LONGITUDE_DEG(AIM_LONGITUDE_DEG:float):
+        b_.PrependFloat64Slot(17, AIM_LONGITUDE_DEG, 0.0)
+        return this
+    def add_DRIFT_EAST_KM(DRIFT_EAST_KM:float):
+        b_.PrependFloat64Slot(18, DRIFT_EAST_KM, 0.0)
+        return this
+    def add_DRIFT_NORTH_KM(DRIFT_NORTH_KM:float):
+        b_.PrependFloat64Slot(19, DRIFT_NORTH_KM, 0.0)
+        return this
+    def add_PREDICTED_DRIFT_EAST_KM(PREDICTED_DRIFT_EAST_KM:float):
+        b_.PrependFloat64Slot(20, PREDICTED_DRIFT_EAST_KM, 0.0)
+        return this
+    def add_PREDICTED_DRIFT_NORTH_KM(PREDICTED_DRIFT_NORTH_KM:float):
+        b_.PrependFloat64Slot(21, PREDICTED_DRIFT_NORTH_KM, 0.0)
+        return this
+    def add_LANDING_VERTICAL_SPEED_M_S(LANDING_VERTICAL_SPEED_M_S:float):
+        b_.PrependFloat64Slot(22, LANDING_VERTICAL_SPEED_M_S, 0.0)
+        return this
+    def add_WINDS(WINDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, WINDS)
         return this
     def end():
         return b_.EndObject()

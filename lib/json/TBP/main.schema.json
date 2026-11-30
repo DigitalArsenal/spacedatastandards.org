@@ -157,6 +157,42 @@
       "type" : "string",
       "enum": ["OBS", "INT", "PRD", "PRM"]
     },
+    "wxfModelClass" : {
+      "type" : "string",
+      "enum": ["Unspecified", "MachineLearnedGlobalEnsemble", "NumericalGlobalEnsemble", "NumericalGlobalDeterministic", "NumericalRegional", "Reanalysis", "Analysis", "Other", "EmpiricalClimatology"]
+    },
+    "wxfMemberKind" : {
+      "type" : "string",
+      "enum": ["Member", "Control", "Deterministic", "Mean", "Median", "StandardDeviation", "Minimum", "Maximum", "Percentile", "ProbabilityAboveThreshold", "ProbabilityBelowThreshold", "Unspecified"]
+    },
+    "wxfVariable" : {
+      "type" : "string",
+      "enum": ["Unspecified", "Temperature2m", "DewpointTemperature2m", "WindU10m", "WindV10m", "WindSpeed10m", "WindU100m", "WindV100m", "WindSpeed100m", "MeanSeaLevelPressure", "SeaSurfaceTemperature", "TotalCloudCover", "HighCloudCover", "MediumCloudCover", "LowCloudCover", "SurfaceSolarRadiationDownwards", "TotalSkyDirectSolarRadiationAtSurface", "TotalPrecipitation", "TotalPrecipitationSatelliteBlended", "TotalPrecipitationExperimental", "Geopotential", "Temperature", "SpecificHumidity", "WindU", "WindV", "VerticalVelocity", "PrecipitationRate", "RelativeHumidity", "TotalColumnWaterVapour", "SurfacePressure", "GeopotentialHeight", "BrightnessTemperature", "Reflectance", "CloudMask", "CloudPhase", "CloudOpticalDepth", "CloudEffectiveRadius", "CloudEmissivity", "AuroraProbability", "CloudWaterMixingRatio", "CloudIceMixingRatio", "RainMixingRatio", "SnowMixingRatio", "GraupelMixingRatio", "RadarReflectivity", "LightningFlashDensity", "UpdraftHelicity", "MaximumHailDiameter", "StormRelativeHelicity"]
+    },
+    "wxfLevelKind" : {
+      "type" : "string",
+      "enum": ["Surface", "HeightAboveGround", "PressureLevel", "MeanSeaLevel", "EntireAtmosphere", "TopOfAtmosphere", "Tropopause", "HeightAboveEllipsoid", "CloudTop"]
+    },
+    "wxfTemporalKind" : {
+      "type" : "string",
+      "enum": ["Instantaneous", "Accumulated", "Averaged", "Maximum", "Minimum"]
+    },
+    "wxfGridKind" : {
+      "type" : "string",
+      "enum": ["RegularLatLon"]
+    },
+    "wxfValuesEncoding" : {
+      "type" : "string",
+      "enum": ["InlineFloat32", "ContentAddressedChunk", "InlineQuantizedUint16", "InlineQuantizedUint8", "InlineEncodedChunk"]
+    },
+    "wxfLicenseClass" : {
+      "type" : "string",
+      "enum": ["RealTimeExperimental", "Historical", "OpenAttribution"]
+    },
+    "wxfTimeBasis" : {
+      "type" : "string",
+      "enum": ["Initialization", "ValidTimeOnly"]
+    },
     "mplProblem" : {
       "type" : "string",
       "enum": ["Unspecified", "Hohmann", "BiElliptic", "PlaneChange", "CombinedTransfer", "Lambert", "LambertMinimumDeltaV", "Phasing", "PhasingToTarget", "RelativeStateTransition", "RelativeWaypoints", "CollisionAvoidance", "ApproachCorridor", "RendezvousSimulation", "OrbitGeometry", "AnomalyConversion", "TimeOfFlight", "OrbitSampling", "DeltaVTransform", "Return", "GroundPass", "Deorbit"]
@@ -2780,6 +2816,257 @@
       },
       "additionalProperties" : false
     },
+    "WXFGrid" : {
+      "type" : "object",
+      "description" : "Regular grid the samples are laid out on. Samples are row-major with\nlatitude as the outer index: cell (i, j) for 0 <= i < NLAT, 0 <= j < NLON\nsits at VALUES[i * NLON + j] and is centred at\n(LAT0 + i * DLAT, LON0 + j * DLON). DLAT is negative when rows run north\nto south. Longitudes are in [-180, 180) or [0, 360) exactly as the\nproducer publishes them; a consumer normalises.",
+      "properties" : {
+        "KIND" : {
+                "$ref" : "#/definitions/wxfGridKind",
+                "description" : "Grid geometry."
+              },
+        "LAT0" : {
+                "type" : "number",
+                "description" : "Latitude of the first row's cell centre, degrees north."
+              },
+        "LON0" : {
+                "type" : "number",
+                "description" : "Longitude of the first column's cell centre, degrees east."
+              },
+        "DLAT" : {
+                "type" : "number",
+                "description" : "Latitude step between rows, degrees (signed)."
+              },
+        "DLON" : {
+                "type" : "number",
+                "description" : "Longitude step between columns, degrees (signed)."
+              },
+        "NLAT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of rows (latitudes)."
+              },
+        "NLON" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of columns (longitudes)."
+              },
+        "PERIODIC_LON" : {
+                "type" : "boolean",
+                "description" : "Whether the last column wraps to the first (global grid)."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "WXF" : {
+      "type" : "object",
+      "description" : "Weather Forecast Field - One variable, level, member and valid time on a\nregular grid.",
+      "properties" : {
+        "FIELD_ID" : {
+                "type" : "string",
+                "description" : "Stable identifier of the whole field this record belongs to; equal\nacross all tiles of one (producer, init, member, variable, level, lead)."
+              },
+        "MODEL_CLASS" : {
+                "$ref" : "#/definitions/wxfModelClass",
+                "description" : "Class of the producing model."
+              },
+        "MODEL_ID" : {
+                "type" : "string",
+                "description" : "Producer-defined model identifier."
+              },
+        "MODEL_VERSION" : {
+                "type" : "string",
+                "description" : "Producer-defined model version."
+              },
+        "INIT_TIME_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Initialisation (analysis) time of the run, Unix milliseconds UTC.\nPresent only for TIME_BASIS Initialization."
+              },
+        "LEAD_HOURS" : {
+                "type" : "number",
+                "description" : "Forecast lead from INIT_TIME_MS, hours. Present only for TIME_BASIS\nInitialization."
+              },
+        "VALID_TIME_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Time the field is valid at, Unix milliseconds UTC\n(INIT_TIME_MS + LEAD_HOURS * 3.6e6 when TIME_BASIS is Initialization)."
+              },
+        "HORIZON_HOURS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Maximum lead the run was integrated to, hours (e.g. 360 for a synoptic\ncycle, 48 for an interim cycle). Omitted for ValidTimeOnly."
+              },
+        "MEMBER_KIND" : {
+                "$ref" : "#/definitions/wxfMemberKind",
+                "description" : "Ensemble realisation or statistic the field represents."
+              },
+        "MEMBER_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Zero-based member index when MEMBER_KIND is Member."
+              },
+        "ENSEMBLE_SIZE" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Number of members in the ensemble the run produced."
+              },
+        "PERCENTILE" : {
+                "type" : "number",
+                "description" : "Percentile rank in [0, 100] when MEMBER_KIND is Percentile."
+              },
+        "THRESHOLD_VALUE" : {
+                "type" : "number",
+                "description" : "Threshold in UNITS when MEMBER_KIND is a probability kind."
+              },
+        "VARIABLE" : {
+                "$ref" : "#/definitions/wxfVariable",
+                "description" : "Variable carried by the field."
+              },
+        "VARIABLE_NAME" : {
+                "type" : "string",
+                "description" : "Producer's native variable name (always set; authoritative when\nVARIABLE is Unspecified)."
+              },
+        "UNITS" : {
+                "type" : "string",
+                "description" : "Units of every cell value, UCUM or CF style (e.g. \"K\", \"m s-1\", \"Pa\",\n\"1\")."
+              },
+        "LEVEL_KIND" : {
+                "$ref" : "#/definitions/wxfLevelKind",
+                "description" : "Vertical coordinate kind."
+              },
+        "LEVEL_VALUE" : {
+                "type" : "number",
+                "description" : "Vertical coordinate value in the unit fixed by LEVEL_KIND."
+              },
+        "TEMPORAL_KIND" : {
+                "$ref" : "#/definitions/wxfTemporalKind",
+                "description" : "Temporal character of each cell value."
+              },
+        "ACCUMULATION_HOURS" : {
+                "type" : "number",
+                "description" : "Accumulation or averaging window ending at VALID_TIME_MS, hours; 0 for\nInstantaneous."
+              },
+        "GRID" : {
+                "$ref" : "#/definitions/WXFGrid",
+                "description" : "Grid geometry of this record's samples (of this tile when tiled)."
+              },
+        "TILE_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Zero-based tile index within FIELD_ID; 0 for an untiled field."
+              },
+        "TILE_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of tiles FIELD_ID was split into; 1 for an untiled field."
+              },
+        "VALUES_ENCODING" : {
+                "$ref" : "#/definitions/wxfValuesEncoding",
+                "description" : "Where the samples live."
+              },
+        "VALUES" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Inline samples, GRID.NLAT * GRID.NLON float32 cells in row-major order;\nNaN marks a missing cell. Present only when VALUES_ENCODING is\nInlineFloat32 and the cell count is at most 1,048,576."
+              },
+        "CHUNK_CID" : {
+                "type" : "string",
+                "description" : "Content identifier of the sample chunk when VALUES_ENCODING is\nContentAddressedChunk."
+              },
+        "CHUNK_DTYPE" : {
+                "type" : "string",
+                "description" : "Element type of the chunk (e.g. \"float32\", \"float16\"; \"uint16\" or \"uint8\"\nfor InlineEncodedChunk)."
+              },
+        "CHUNK_CODECS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Codec chain applied to the chunk, outermost last (e.g. \"bytes\",\n\"zstd\"). For InlineEncodedChunk, applied in order to the codes in the\norder of VALUES (little-endian elements):\n\"delta\"   each element less the one before it, the first kept,\nwrapping in the element type;\n\"zigzag\"  each element read as signed in its type and mapped to\nunsigned, n >= 0 to 2n and n < 0 to -2n - 1;\n\"shuffle\" the elements' bytes grouped by significance, every\nelement's least significant byte first.\nDecoding applies the inverses from the last back."
+              },
+        "CHUNK_BYTE_LENGTH" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Encoded chunk length in bytes."
+              },
+        "VALUE_MIN" : {
+                "type" : "number",
+                "description" : "Minimum sample over the field (after decoding); statistics for display\nscaling without touching the chunk."
+              },
+        "VALUE_MAX" : {
+                "type" : "number",
+                "description" : "Maximum sample over the field (after decoding)."
+              },
+        "MISSING_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of cells with a missing value."
+              },
+        "ORIGIN_ID" : {
+                "type" : "string",
+                "description" : "Upstream publisher the field was retrieved from, as a host name or\nstable identifier."
+              },
+        "DATASET_ID" : {
+                "type" : "string",
+                "description" : "Stable dataset identifier within the origin (e.g. a bucket, collection\nor table name)."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Upstream URL or object path the field was retrieved from."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix milliseconds UTC when the field was retrieved from the origin."
+              },
+        "LICENSE_CLASS" : {
+                "$ref" : "#/definitions/wxfLicenseClass",
+                "description" : "Licence class applicable at RETRIEVED_AT."
+              },
+        "LICENSE_URL" : {
+                "type" : "string",
+                "description" : "URL of the licence or terms the field is offered under."
+              },
+        "CITATION" : {
+                "type" : "string",
+                "description" : "Citation the upstream publisher asks for."
+              },
+        "PRODUCER_PEER_ID" : {
+                "type" : "string",
+                "description" : "Peer identifier of the node that ingested and published this record."
+              },
+        "TIME_BASIS" : {
+                "$ref" : "#/definitions/wxfTimeBasis",
+                "description" : "Times published by the source; governs whether initialization, lead\nand horizon are meaningful. The default preserves existing records."
+              },
+        "QUANTIZED_U16" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" : 65535},
+                "description" : "Inline 16-bit codes when VALUES_ENCODING is InlineQuantizedUint16,\nGRID.NLAT * GRID.NLON in the order of VALUES."
+              },
+        "QUANTIZED_U8" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Inline 8-bit codes when VALUES_ENCODING is InlineQuantizedUint8; the\nencoded chunk when it is InlineEncodedChunk."
+              },
+        "SCALE_FACTOR" : {
+                "type" : "number",
+                "description" : "Scale applied to a quantized code, in UNITS per code step."
+              },
+        "ADD_OFFSET" : {
+                "type" : "number",
+                "description" : "Offset added after scaling a quantized code, in UNITS."
+              },
+        "SENSOR_ID" : {
+                "type" : "string",
+                "description" : "Instrument that observed the field: the platform and instrument\ndesignation its operator publishes. Absent for model output."
+              },
+        "CHANNEL_WAVELENGTH_UM" : {
+                "type" : "number",
+                "description" : "Central wavelength of the channel the field was measured or retrieved\nat, micrometres; 0 when not a single channel."
+              },
+        "PLATFORM_LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Geodetic longitude of the observing platform, degrees east (the\nsub-satellite point of a geostationary imager), for viewing-geometry\nand parallax corrections. NaN when unstated."
+              },
+        "PLATFORM_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Geodetic latitude of the observing platform, degrees north. NaN when\nunstated."
+              },
+        "PLATFORM_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Height of the observing platform above the WGS84 ellipsoid, metres.\nNaN when unstated."
+              },
+        "SCAN_END_TIME_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "End of the observation's scan, Unix milliseconds UTC, when the samples\nwere taken over an interval; VALID_TIME_MS is then the scan start.\n0 when unstated."
+              }
+      },
+      "required" : ["FIELD_ID", "GRID"],
+      "additionalProperties" : false
+    },
     "mplElements" : {
       "type" : "object",
       "description" : "Classical (osculating) orbital elements of one orbit. In a request the\nfirst fields describe the orbit; in an answer the derived fields are\nfilled too.",
@@ -3657,6 +3944,60 @@
       },
       "additionalProperties" : false
     },
+    "mplReefStage" : {
+      "type" : "object",
+      "description" : "One reefed step of a parachute: the canopy flies this fraction of its\nfull drag area for DURATION_S from the moment it reaches it, then opens\nto the next step (or fully).",
+      "properties" : {
+        "DRAG_AREA_FRACTION" : {
+                "type" : "number",
+                "description" : "The drag area flown, as a fraction of the fully open canopy's (0 to 1)."
+              },
+        "DURATION_S" : {
+                "type" : "number",
+                "description" : "How long the step is held, s."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "mplParachute" : {
+      "type" : "object",
+      "description" : "One parachute stage of a descent (a drogue, the mains): COUNT identical\ncanopies deployed together. Every number is stated (none has a default\nbut RELEASED_AT_NEXT); the request's PARACHUTE_SOURCE says where they\ncome from.",
+      "properties" : {
+        "NAME" : {
+                "type" : "string",
+                "description" : "The stage's name (drogue, main)."
+              },
+        "COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Canopies in the stage."
+              },
+        "NOMINAL_DIAMETER_M" : {
+                "type" : "number",
+                "description" : "One canopy's nominal diameter D0, m: its nominal area is pi D0^2 / 4."
+              },
+        "DRAG_COEFFICIENT" : {
+                "type" : "number",
+                "description" : "One fully open canopy's drag coefficient on its nominal area (CD0)."
+              },
+        "DEPLOY_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "The stage deploys as the vehicle descends through this height above\nthe landing ground (the request's END_ALTITUDE_KM), m."
+              },
+        "INFLATION_S" : {
+                "type" : "number",
+                "description" : "From deploy to the canopy open (to its first reefed step, or fully),\nand from one reefed step to the next, s: the drag area grows linearly\nover it. 0 opens at once."
+              },
+        "REEFING" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/mplReefStage"},
+                "description" : "The reefed steps after deploy, in order; empty: the canopy opens fully."
+              },
+        "RELEASED_AT_NEXT" : {
+                "type" : "boolean",
+                "description" : "Cut away when the next stage deploys (a drogue released as the mains\ndeploy); false: it stays on to the ground."
+              }
+      },
+      "additionalProperties" : false
+    },
     "mplDeorbitRequest" : {
       "type" : "object",
       "description" : "Deorbit: the plan's object brought down at a ground point by its own\nburn. The burn's epoch and the cross-track part of its impulse (in the\nobject's RIC axes at the burn) are solved with the in-track part held, by\na corrector that flies every candidate: the coast from INITIAL through the\nburn down to HANDOVER_ALTITUDE_KM on the caller's propagator (the full\nforce model: drag and solar radiation pressure on the stated vehicle,\nSPACE_WEATHER), then the atmospheric phase to END_ALTITUDE_KM. A request\nwith COAST stated is the flight of one burn (BURNS[0], the burn flown); the\natmospheric phase flies NRLMSISE-00 driven by SPACE_WEATHER above 86 km and\nthe US Standard Atmosphere 1976 below. Every vehicle number is stated\n(none has a default) and VEHICLE_SOURCE says where they come from. Times\nare seconds from the plan's start (PLAN_EPOCH_MS).",
@@ -3745,6 +4086,30 @@
         "FLOWN_LIFT_TO_DRAG_SCALE" : {
                 "type" : "number",
                 "description" : "A flight's dispersion from the stated vehicle: its L/D as flown, as a\nmultiple of LIFT_TO_DRAG (the L/D the steering is told, which it\ncorrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0."
+              },
+        "PARACHUTES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/mplParachute"},
+                "description" : "The descent under parachutes, stages in deploy order. With them the\nsteered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M\nabove END_ALTITUDE_KM), the stages fly the vehicle down to\nEND_ALTITUDE_KM (then the landing ground's height above the WGS 84\nellipsoid: sea level is the geoid's height there), and the steering\naims the deploy point so the drift under the canopies in WINDS ends on\nthe chosen point. Empty: no parachutes."
+              },
+        "PARACHUTE_SOURCE" : {
+                "type" : "string",
+                "description" : "Where the parachute numbers come from; required with PARACHUTES."
+              },
+        "END_ALTITUDE_SOURCE" : {
+                "type" : "string",
+                "description" : "Where END_ALTITUDE_KM comes from (the terrain model at the point, or\nsea level as the geoid's height there); required with PARACHUTES."
+              },
+        "WINDS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/WXF"},
+                "description" : "The winds the planning and the steering know (a forecast), as $WXF\nfields on regular latitude-longitude grids at one or more valid times:\nthe eastward and northward wind and the geopotential height on pressure\nlevels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and\nthe 10 m winds (WindU10m, WindV10m). The air moves with them below the\ntop level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.\nEmpty: still air turning with the Earth."
+              },
+        "FLOWN_WINDS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/WXF"},
+                "description" : "The winds the flight flies through, when they differ from what the\nplanning and the steering know (the analysis against the forecast);\nthe same fields as WINDS. Empty: WINDS."
+              },
+        "UPPER_WINDS_HWM14" : {
+                "type" : "boolean",
+                "description" : "Above the top level of WINDS (and FLOWN_WINDS), the air moves with the\nHorizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap\nof SPACE_WEATHER."
               }
       },
       "additionalProperties" : false
@@ -4215,6 +4580,44 @@
         "ATMOSPHERE" : {
                 "type" : "string",
                 "description" : "The atmosphere the atmospheric phase flew, with its drivers."
+              },
+        "DEPLOY_OFFSET_S" : {
+                "type" : "number",
+                "description" : "With PARACHUTES: from the plan's start to the first stage's deploy, s,\nand where it deployed, geodetic (WGS 84), deg. The end above is then\nthe landing."
+              },
+        "DEPLOY_LATITUDE_DEG" : {
+                "type" : "number"
+              },
+        "DEPLOY_LONGITUDE_DEG" : {
+                "type" : "number"
+              },
+        "AIM_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Where the steering aimed the deploy point at its last cycle (the chosen\npoint less the drift it predicted under the canopies in WINDS),\ngeodetic (WGS 84), deg."
+              },
+        "AIM_LONGITUDE_DEG" : {
+                "type" : "number"
+              },
+        "DRIFT_EAST_KM" : {
+                "type" : "number",
+                "description" : "The drift under the canopies, the landing less the deploy point, east\nand north in the local axes of the deploy point, km: as flown, and as\nthe steering predicted it at its last cycle."
+              },
+        "DRIFT_NORTH_KM" : {
+                "type" : "number"
+              },
+        "PREDICTED_DRIFT_EAST_KM" : {
+                "type" : "number"
+              },
+        "PREDICTED_DRIFT_NORTH_KM" : {
+                "type" : "number"
+              },
+        "LANDING_VERTICAL_SPEED_M_S" : {
+                "type" : "number",
+                "description" : "The vertical speed at the landing, m/s (positive down)."
+              },
+        "WINDS" : {
+                "type" : "string",
+                "description" : "The winds the flight flew through, with their sources."
               }
       },
       "additionalProperties" : false

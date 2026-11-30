@@ -5,7 +5,9 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { SPW, SPWT } from './SPW.js';
+import { WXF, WXFT } from './WXF.js';
 import { mplOrbit, mplOrbitT } from './mplOrbit.js';
+import { mplParachute, mplParachuteT } from './mplParachute.js';
 import { mplTrajectory, mplTrajectoryT } from './mplTrajectory.js';
 
 
@@ -236,8 +238,92 @@ FLOWN_LIFT_TO_DRAG_SCALE():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 1.0;
 }
 
+/**
+ * The descent under parachutes, stages in deploy order. With them the
+ * steered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M
+ * above END_ALTITUDE_KM), the stages fly the vehicle down to
+ * END_ALTITUDE_KM (then the landing ground's height above the WGS 84
+ * ellipsoid: sea level is the geoid's height there), and the steering
+ * aims the deploy point so the drift under the canopies in WINDS ends on
+ * the chosen point. Empty: no parachutes.
+ */
+PARACHUTES(index: number, obj?:mplParachute):mplParachute|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? (obj || new mplParachute()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+parachutesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Where the parachute numbers come from; required with PARACHUTES.
+ */
+PARACHUTE_SOURCE():string|null
+PARACHUTE_SOURCE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PARACHUTE_SOURCE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Where END_ALTITUDE_KM comes from (the terrain model at the point, or
+ * sea level as the geoid's height there); required with PARACHUTES.
+ */
+END_ALTITUDE_SOURCE():string|null
+END_ALTITUDE_SOURCE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+END_ALTITUDE_SOURCE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * The winds the planning and the steering know (a forecast), as $WXF
+ * fields on regular latitude-longitude grids at one or more valid times:
+ * the eastward and northward wind and the geopotential height on pressure
+ * levels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and
+ * the 10 m winds (WindU10m, WindV10m). The air moves with them below the
+ * top level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.
+ * Empty: still air turning with the Earth.
+ */
+WINDS(index: number, obj?:WXF):WXF|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? (obj || new WXF()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+windsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * The winds the flight flies through, when they differ from what the
+ * planning and the steering know (the analysis against the forecast);
+ * the same fields as WINDS. Empty: WINDS.
+ */
+FLOWN_WINDS(index: number, obj?:WXF):WXF|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? (obj || new WXF()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+flownWindsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Above the top level of WINDS (and FLOWN_WINDS), the air moves with the
+ * Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
+ * of SPACE_WEATHER.
+ */
+UPPER_WINDS_HWM14():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startmplDeorbitRequest(builder:flatbuffers.Builder) {
-  builder.startObject(22);
+  builder.startObject(28);
 }
 
 static addInitial(builder:flatbuffers.Builder, INITIALOffset:flatbuffers.Offset) {
@@ -340,6 +426,66 @@ static addFlownLiftToDragScale(builder:flatbuffers.Builder, FLOWN_LIFT_TO_DRAG_S
   builder.addFieldFloat64(21, FLOWN_LIFT_TO_DRAG_SCALE, 1.0);
 }
 
+static addParachutes(builder:flatbuffers.Builder, PARACHUTESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, PARACHUTESOffset, 0);
+}
+
+static createParachutesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startParachutesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addParachuteSource(builder:flatbuffers.Builder, PARACHUTE_SOURCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, PARACHUTE_SOURCEOffset, 0);
+}
+
+static addEndAltitudeSource(builder:flatbuffers.Builder, END_ALTITUDE_SOURCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, END_ALTITUDE_SOURCEOffset, 0);
+}
+
+static addWinds(builder:flatbuffers.Builder, WINDSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, WINDSOffset, 0);
+}
+
+static createWindsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startWindsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addFlownWinds(builder:flatbuffers.Builder, FLOWN_WINDSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, FLOWN_WINDSOffset, 0);
+}
+
+static createFlownWindsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startFlownWindsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addUpperWindsHwm14(builder:flatbuffers.Builder, UPPER_WINDS_HWM14:boolean) {
+  builder.addFieldInt8(27, +UPPER_WINDS_HWM14, +false);
+}
+
 static endmplDeorbitRequest(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -369,7 +515,13 @@ unpack(): mplDeorbitRequestT {
     this.PLANNING_BANK_DEG(),
     this.HAS_PLANNING_BANK(),
     this.FLOWN_DENSITY_SCALE(),
-    this.FLOWN_LIFT_TO_DRAG_SCALE()
+    this.FLOWN_LIFT_TO_DRAG_SCALE(),
+    this.bb!.createObjList<mplParachute, mplParachuteT>(this.PARACHUTES.bind(this), this.parachutesLength()),
+    this.PARACHUTE_SOURCE(),
+    this.END_ALTITUDE_SOURCE(),
+    this.bb!.createObjList<WXF, WXFT>(this.WINDS.bind(this), this.windsLength()),
+    this.bb!.createObjList<WXF, WXFT>(this.FLOWN_WINDS.bind(this), this.flownWindsLength()),
+    this.UPPER_WINDS_HWM14()
   );
 }
 
@@ -397,6 +549,12 @@ unpackTo(_o: mplDeorbitRequestT): void {
   _o.HAS_PLANNING_BANK = this.HAS_PLANNING_BANK();
   _o.FLOWN_DENSITY_SCALE = this.FLOWN_DENSITY_SCALE();
   _o.FLOWN_LIFT_TO_DRAG_SCALE = this.FLOWN_LIFT_TO_DRAG_SCALE();
+  _o.PARACHUTES = this.bb!.createObjList<mplParachute, mplParachuteT>(this.PARACHUTES.bind(this), this.parachutesLength());
+  _o.PARACHUTE_SOURCE = this.PARACHUTE_SOURCE();
+  _o.END_ALTITUDE_SOURCE = this.END_ALTITUDE_SOURCE();
+  _o.WINDS = this.bb!.createObjList<WXF, WXFT>(this.WINDS.bind(this), this.windsLength());
+  _o.FLOWN_WINDS = this.bb!.createObjList<WXF, WXFT>(this.FLOWN_WINDS.bind(this), this.flownWindsLength());
+  _o.UPPER_WINDS_HWM14 = this.UPPER_WINDS_HWM14();
 }
 }
 
@@ -423,7 +581,13 @@ constructor(
   public PLANNING_BANK_DEG: number = 0.0,
   public HAS_PLANNING_BANK: boolean = false,
   public FLOWN_DENSITY_SCALE: number = 1.0,
-  public FLOWN_LIFT_TO_DRAG_SCALE: number = 1.0
+  public FLOWN_LIFT_TO_DRAG_SCALE: number = 1.0,
+  public PARACHUTES: (mplParachuteT)[] = [],
+  public PARACHUTE_SOURCE: string|Uint8Array|null = null,
+  public END_ALTITUDE_SOURCE: string|Uint8Array|null = null,
+  public WINDS: (WXFT)[] = [],
+  public FLOWN_WINDS: (WXFT)[] = [],
+  public UPPER_WINDS_HWM14: boolean = false
 ){}
 
 
@@ -432,6 +596,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const COAST = (this.COAST !== null ? this.COAST!.pack(builder) : 0);
   const VEHICLE_SOURCE = (this.VEHICLE_SOURCE !== null ? builder.createString(this.VEHICLE_SOURCE!) : 0);
   const SPACE_WEATHER = mplDeorbitRequest.createSpaceWeatherVector(builder, builder.createObjectOffsetList(this.SPACE_WEATHER));
+  const PARACHUTES = mplDeorbitRequest.createParachutesVector(builder, builder.createObjectOffsetList(this.PARACHUTES));
+  const PARACHUTE_SOURCE = (this.PARACHUTE_SOURCE !== null ? builder.createString(this.PARACHUTE_SOURCE!) : 0);
+  const END_ALTITUDE_SOURCE = (this.END_ALTITUDE_SOURCE !== null ? builder.createString(this.END_ALTITUDE_SOURCE!) : 0);
+  const WINDS = mplDeorbitRequest.createWindsVector(builder, builder.createObjectOffsetList(this.WINDS));
+  const FLOWN_WINDS = mplDeorbitRequest.createFlownWindsVector(builder, builder.createObjectOffsetList(this.FLOWN_WINDS));
 
   mplDeorbitRequest.startmplDeorbitRequest(builder);
   mplDeorbitRequest.addInitial(builder, INITIAL);
@@ -456,6 +625,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   mplDeorbitRequest.addHasPlanningBank(builder, this.HAS_PLANNING_BANK);
   mplDeorbitRequest.addFlownDensityScale(builder, this.FLOWN_DENSITY_SCALE);
   mplDeorbitRequest.addFlownLiftToDragScale(builder, this.FLOWN_LIFT_TO_DRAG_SCALE);
+  mplDeorbitRequest.addParachutes(builder, PARACHUTES);
+  mplDeorbitRequest.addParachuteSource(builder, PARACHUTE_SOURCE);
+  mplDeorbitRequest.addEndAltitudeSource(builder, END_ALTITUDE_SOURCE);
+  mplDeorbitRequest.addWinds(builder, WINDS);
+  mplDeorbitRequest.addFlownWinds(builder, FLOWN_WINDS);
+  mplDeorbitRequest.addUpperWindsHwm14(builder, this.UPPER_WINDS_HWM14);
 
   return mplDeorbitRequest.endmplDeorbitRequest(builder);
 }
