@@ -293,22 +293,123 @@ class mplDeorbitRequest extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 1.0;
     }
 
+    /// The descent under parachutes, stages in deploy order. With them the
+    /// steered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M
+    /// above END_ALTITUDE_KM), the stages fly the vehicle down to
+    /// END_ALTITUDE_KM (then the landing ground's height above the WGS 84
+    /// ellipsoid: sea level is the geoid's height there), and the steering
+    /// aims the deploy point so the drift under the canopies in WINDS ends on
+    /// the chosen point. Empty: no parachutes.
+    /**
+     * @returnVectorOffset
+     */
+    public function getPARACHUTES($j)
+    {
+        $o = $this->__offset(48);
+        $obj = new MplParachute();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPARACHUTESLength()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Where the parachute numbers come from; required with PARACHUTES.
+    public function getPARACHUTE_SOURCE()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Where END_ALTITUDE_KM comes from (the terrain model at the point, or
+    /// sea level as the geoid's height there); required with PARACHUTES.
+    public function getEND_ALTITUDE_SOURCE()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// The winds the planning and the steering know (a forecast), as $WXF
+    /// fields on regular latitude-longitude grids at one or more valid times:
+    /// the eastward and northward wind and the geopotential height on pressure
+    /// levels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and
+    /// the 10 m winds (WindU10m, WindV10m). The air moves with them below the
+    /// top level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.
+    /// Empty: still air turning with the Earth.
+    /**
+     * @returnVectorOffset
+     */
+    public function getWINDS($j)
+    {
+        $o = $this->__offset(54);
+        $obj = new WXF();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getWINDSLength()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// The winds the flight flies through, when they differ from what the
+    /// planning and the steering know (the analysis against the forecast);
+    /// the same fields as WINDS. Empty: WINDS.
+    /**
+     * @returnVectorOffset
+     */
+    public function getFLOWN_WINDS($j)
+    {
+        $o = $this->__offset(56);
+        $obj = new WXF();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getFLOWN_WINDSLength()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Above the top level of WINDS (and FLOWN_WINDS), the air moves with the
+    /// Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
+    /// of SPACE_WEATHER.
+    /**
+     * @return bool
+     */
+    public function getUPPER_WINDS_HWM14()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startmplDeorbitRequest(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(22);
+        $builder->StartObject(28);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return mplDeorbitRequest
      */
-    public static function createmplDeorbitRequest(FlatBufferBuilder $builder, $INITIAL, $COAST, $TARGET_LATITUDE_DEG, $TARGET_LONGITUDE_DEG, $MASS_KG, $REFERENCE_AREA_M2, $DRAG_COEFFICIENT, $LIFT_TO_DRAG, $NOSE_RADIUS_M, $REFLECTIVITY_COEFFICIENT, $VEHICLE_SOURCE, $HANDOVER_ALTITUDE_KM, $END_ALTITUDE_KM, $DEORBIT_IN_TRACK_KM_S, $MAX_DELTA_V_KM_S, $EARLIEST_BURN_S, $LATEST_BURN_S, $SPACE_WEATHER, $PLANNING_BANK_DEG, $HAS_PLANNING_BANK, $FLOWN_DENSITY_SCALE, $FLOWN_LIFT_TO_DRAG_SCALE)
+    public static function createmplDeorbitRequest(FlatBufferBuilder $builder, $INITIAL, $COAST, $TARGET_LATITUDE_DEG, $TARGET_LONGITUDE_DEG, $MASS_KG, $REFERENCE_AREA_M2, $DRAG_COEFFICIENT, $LIFT_TO_DRAG, $NOSE_RADIUS_M, $REFLECTIVITY_COEFFICIENT, $VEHICLE_SOURCE, $HANDOVER_ALTITUDE_KM, $END_ALTITUDE_KM, $DEORBIT_IN_TRACK_KM_S, $MAX_DELTA_V_KM_S, $EARLIEST_BURN_S, $LATEST_BURN_S, $SPACE_WEATHER, $PLANNING_BANK_DEG, $HAS_PLANNING_BANK, $FLOWN_DENSITY_SCALE, $FLOWN_LIFT_TO_DRAG_SCALE, $PARACHUTES, $PARACHUTE_SOURCE, $END_ALTITUDE_SOURCE, $WINDS, $FLOWN_WINDS, $UPPER_WINDS_HWM14)
     {
-        $builder->startObject(22);
+        $builder->startObject(28);
         self::addINITIAL($builder, $INITIAL);
         self::addCOAST($builder, $COAST);
         self::addTARGET_LATITUDE_DEG($builder, $TARGET_LATITUDE_DEG);
@@ -331,6 +432,12 @@ class mplDeorbitRequest extends Table
         self::addHAS_PLANNING_BANK($builder, $HAS_PLANNING_BANK);
         self::addFLOWN_DENSITY_SCALE($builder, $FLOWN_DENSITY_SCALE);
         self::addFLOWN_LIFT_TO_DRAG_SCALE($builder, $FLOWN_LIFT_TO_DRAG_SCALE);
+        self::addPARACHUTES($builder, $PARACHUTES);
+        self::addPARACHUTE_SOURCE($builder, $PARACHUTE_SOURCE);
+        self::addEND_ALTITUDE_SOURCE($builder, $END_ALTITUDE_SOURCE);
+        self::addWINDS($builder, $WINDS);
+        self::addFLOWN_WINDS($builder, $FLOWN_WINDS);
+        self::addUPPER_WINDS_HWM14($builder, $UPPER_WINDS_HWM14);
         $o = $builder->endObject();
         return $o;
     }
@@ -577,6 +684,138 @@ class mplDeorbitRequest extends Table
     public static function addFLOWN_LIFT_TO_DRAG_SCALE(FlatBufferBuilder $builder, $FLOWN_LIFT_TO_DRAG_SCALE)
     {
         $builder->addDoubleX(21, $FLOWN_LIFT_TO_DRAG_SCALE, 1.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPARACHUTES(FlatBufferBuilder $builder, $PARACHUTES)
+    {
+        $builder->addOffsetX(22, $PARACHUTES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPARACHUTESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPARACHUTESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPARACHUTE_SOURCE(FlatBufferBuilder $builder, $PARACHUTE_SOURCE)
+    {
+        $builder->addOffsetX(23, $PARACHUTE_SOURCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addEND_ALTITUDE_SOURCE(FlatBufferBuilder $builder, $END_ALTITUDE_SOURCE)
+    {
+        $builder->addOffsetX(24, $END_ALTITUDE_SOURCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addWINDS(FlatBufferBuilder $builder, $WINDS)
+    {
+        $builder->addOffsetX(25, $WINDS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createWINDSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startWINDSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addFLOWN_WINDS(FlatBufferBuilder $builder, $FLOWN_WINDS)
+    {
+        $builder->addOffsetX(26, $FLOWN_WINDS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createFLOWN_WINDSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startFLOWN_WINDSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addUPPER_WINDS_HWM14(FlatBufferBuilder $builder, $UPPER_WINDS_HWM14)
+    {
+        $builder->addBoolX(27, $UPPER_WINDS_HWM14, false);
     }
 
     /**

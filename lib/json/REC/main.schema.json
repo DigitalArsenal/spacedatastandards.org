@@ -44606,6 +44606,60 @@
       },
       "additionalProperties" : false
     },
+    "mplReefStage" : {
+      "type" : "object",
+      "description" : "One reefed step of a parachute: the canopy flies this fraction of its\nfull drag area for DURATION_S from the moment it reaches it, then opens\nto the next step (or fully).",
+      "properties" : {
+        "DRAG_AREA_FRACTION" : {
+                "type" : "number",
+                "description" : "The drag area flown, as a fraction of the fully open canopy's (0 to 1)."
+              },
+        "DURATION_S" : {
+                "type" : "number",
+                "description" : "How long the step is held, s."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "mplParachute" : {
+      "type" : "object",
+      "description" : "One parachute stage of a descent (a drogue, the mains): COUNT identical\ncanopies deployed together. Every number is stated (none has a default\nbut RELEASED_AT_NEXT); the request's PARACHUTE_SOURCE says where they\ncome from.",
+      "properties" : {
+        "NAME" : {
+                "type" : "string",
+                "description" : "The stage's name (drogue, main)."
+              },
+        "COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Canopies in the stage."
+              },
+        "NOMINAL_DIAMETER_M" : {
+                "type" : "number",
+                "description" : "One canopy's nominal diameter D0, m: its nominal area is pi D0^2 / 4."
+              },
+        "DRAG_COEFFICIENT" : {
+                "type" : "number",
+                "description" : "One fully open canopy's drag coefficient on its nominal area (CD0)."
+              },
+        "DEPLOY_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "The stage deploys as the vehicle descends through this height above\nthe landing ground (the request's END_ALTITUDE_KM), m."
+              },
+        "INFLATION_S" : {
+                "type" : "number",
+                "description" : "From deploy to the canopy open (to its first reefed step, or fully),\nand from one reefed step to the next, s: the drag area grows linearly\nover it. 0 opens at once."
+              },
+        "REEFING" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/mplReefStage"},
+                "description" : "The reefed steps after deploy, in order; empty: the canopy opens fully."
+              },
+        "RELEASED_AT_NEXT" : {
+                "type" : "boolean",
+                "description" : "Cut away when the next stage deploys (a drogue released as the mains\ndeploy); false: it stays on to the ground."
+              }
+      },
+      "additionalProperties" : false
+    },
     "mplDeorbitRequest" : {
       "type" : "object",
       "description" : "Deorbit: the plan's object brought down at a ground point by its own\nburn. The burn's epoch and the cross-track part of its impulse (in the\nobject's RIC axes at the burn) are solved with the in-track part held, by\na corrector that flies every candidate: the coast from INITIAL through the\nburn down to HANDOVER_ALTITUDE_KM on the caller's propagator (the full\nforce model: drag and solar radiation pressure on the stated vehicle,\nSPACE_WEATHER), then the atmospheric phase to END_ALTITUDE_KM. A request\nwith COAST stated is the flight of one burn (BURNS[0], the burn flown); the\natmospheric phase flies NRLMSISE-00 driven by SPACE_WEATHER above 86 km and\nthe US Standard Atmosphere 1976 below. Every vehicle number is stated\n(none has a default) and VEHICLE_SOURCE says where they come from. Times\nare seconds from the plan's start (PLAN_EPOCH_MS).",
@@ -44694,6 +44748,30 @@
         "FLOWN_LIFT_TO_DRAG_SCALE" : {
                 "type" : "number",
                 "description" : "A flight's dispersion from the stated vehicle: its L/D as flown, as a\nmultiple of LIFT_TO_DRAG (the L/D the steering is told, which it\ncorrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0."
+              },
+        "PARACHUTES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/mplParachute"},
+                "description" : "The descent under parachutes, stages in deploy order. With them the\nsteered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M\nabove END_ALTITUDE_KM), the stages fly the vehicle down to\nEND_ALTITUDE_KM (then the landing ground's height above the WGS 84\nellipsoid: sea level is the geoid's height there), and the steering\naims the deploy point so the drift under the canopies in WINDS ends on\nthe chosen point. Empty: no parachutes."
+              },
+        "PARACHUTE_SOURCE" : {
+                "type" : "string",
+                "description" : "Where the parachute numbers come from; required with PARACHUTES."
+              },
+        "END_ALTITUDE_SOURCE" : {
+                "type" : "string",
+                "description" : "Where END_ALTITUDE_KM comes from (the terrain model at the point, or\nsea level as the geoid's height there); required with PARACHUTES."
+              },
+        "WINDS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/WXF"},
+                "description" : "The winds the planning and the steering know (a forecast), as $WXF\nfields on regular latitude-longitude grids at one or more valid times:\nthe eastward and northward wind and the geopotential height on pressure\nlevels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and\nthe 10 m winds (WindU10m, WindV10m). The air moves with them below the\ntop level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.\nEmpty: still air turning with the Earth."
+              },
+        "FLOWN_WINDS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/WXF"},
+                "description" : "The winds the flight flies through, when they differ from what the\nplanning and the steering know (the analysis against the forecast);\nthe same fields as WINDS. Empty: WINDS."
+              },
+        "UPPER_WINDS_HWM14" : {
+                "type" : "boolean",
+                "description" : "Above the top level of WINDS (and FLOWN_WINDS), the air moves with the\nHorizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap\nof SPACE_WEATHER."
               }
       },
       "additionalProperties" : false
@@ -45164,6 +45242,44 @@
         "ATMOSPHERE" : {
                 "type" : "string",
                 "description" : "The atmosphere the atmospheric phase flew, with its drivers."
+              },
+        "DEPLOY_OFFSET_S" : {
+                "type" : "number",
+                "description" : "With PARACHUTES: from the plan's start to the first stage's deploy, s,\nand where it deployed, geodetic (WGS 84), deg. The end above is then\nthe landing."
+              },
+        "DEPLOY_LATITUDE_DEG" : {
+                "type" : "number"
+              },
+        "DEPLOY_LONGITUDE_DEG" : {
+                "type" : "number"
+              },
+        "AIM_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Where the steering aimed the deploy point at its last cycle (the chosen\npoint less the drift it predicted under the canopies in WINDS),\ngeodetic (WGS 84), deg."
+              },
+        "AIM_LONGITUDE_DEG" : {
+                "type" : "number"
+              },
+        "DRIFT_EAST_KM" : {
+                "type" : "number",
+                "description" : "The drift under the canopies, the landing less the deploy point, east\nand north in the local axes of the deploy point, km: as flown, and as\nthe steering predicted it at its last cycle."
+              },
+        "DRIFT_NORTH_KM" : {
+                "type" : "number"
+              },
+        "PREDICTED_DRIFT_EAST_KM" : {
+                "type" : "number"
+              },
+        "PREDICTED_DRIFT_NORTH_KM" : {
+                "type" : "number"
+              },
+        "LANDING_VERTICAL_SPEED_M_S" : {
+                "type" : "number",
+                "description" : "The vertical speed at the landing, m/s (positive down)."
+              },
+        "WINDS" : {
+                "type" : "string",
+                "description" : "The winds the flight flew through, with their sources."
               }
       },
       "additionalProperties" : false

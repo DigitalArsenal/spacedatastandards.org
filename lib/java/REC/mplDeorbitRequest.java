@@ -146,6 +146,63 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
    * corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
    */
   public double FLOWN_LIFT_TO_DRAG_SCALE() { int o = __offset(46); return o != 0 ? bb.getDouble(o + bb_pos) : 1.0; }
+  /**
+   * The descent under parachutes, stages in deploy order. With them the
+   * steered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M
+   * above END_ALTITUDE_KM), the stages fly the vehicle down to
+   * END_ALTITUDE_KM (then the landing ground's height above the WGS 84
+   * ellipsoid: sea level is the geoid's height there), and the steering
+   * aims the deploy point so the drift under the canopies in WINDS ends on
+   * the chosen point. Empty: no parachutes.
+   */
+  public mplParachute PARACHUTES(int j) { return PARACHUTES(new mplParachute(), j); }
+  public mplParachute PARACHUTES(mplParachute obj, int j) { int o = __offset(48); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int PARACHUTESLength() { int o = __offset(48); return o != 0 ? __vector_len(o) : 0; }
+  public mplParachute.Vector parachutesVector() { return parachutesVector(new mplParachute.Vector()); }
+  public mplParachute.Vector parachutesVector(mplParachute.Vector obj) { int o = __offset(48); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Where the parachute numbers come from; required with PARACHUTES.
+   */
+  public String PARACHUTE_SOURCE() { int o = __offset(50); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PARACHUTE_SOURCEAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
+  public ByteBuffer PARACHUTE_SOURCEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
+  /**
+   * Where END_ALTITUDE_KM comes from (the terrain model at the point, or
+   * sea level as the geoid's height there); required with PARACHUTES.
+   */
+  public String END_ALTITUDE_SOURCE() { int o = __offset(52); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer END_ALTITUDE_SOURCEAsByteBuffer() { return __vector_as_bytebuffer(52, 1); }
+  public ByteBuffer END_ALTITUDE_SOURCEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 52, 1); }
+  /**
+   * The winds the planning and the steering know (a forecast), as $WXF
+   * fields on regular latitude-longitude grids at one or more valid times:
+   * the eastward and northward wind and the geopotential height on pressure
+   * levels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and
+   * the 10 m winds (WindU10m, WindV10m). The air moves with them below the
+   * top level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.
+   * Empty: still air turning with the Earth.
+   */
+  public WXF WINDS(int j) { return WINDS(new WXF(), j); }
+  public WXF WINDS(WXF obj, int j) { int o = __offset(54); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int WINDSLength() { int o = __offset(54); return o != 0 ? __vector_len(o) : 0; }
+  public WXF.Vector windsVector() { return windsVector(new WXF.Vector()); }
+  public WXF.Vector windsVector(WXF.Vector obj) { int o = __offset(54); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * The winds the flight flies through, when they differ from what the
+   * planning and the steering know (the analysis against the forecast);
+   * the same fields as WINDS. Empty: WINDS.
+   */
+  public WXF FLOWN_WINDS(int j) { return FLOWN_WINDS(new WXF(), j); }
+  public WXF FLOWN_WINDS(WXF obj, int j) { int o = __offset(56); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int FLOWN_WINDSLength() { int o = __offset(56); return o != 0 ? __vector_len(o) : 0; }
+  public WXF.Vector flownWindsVector() { return flownWindsVector(new WXF.Vector()); }
+  public WXF.Vector flownWindsVector(WXF.Vector obj) { int o = __offset(56); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Above the top level of WINDS (and FLOWN_WINDS), the air moves with the
+   * Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
+   * of SPACE_WEATHER.
+   */
+  public boolean UPPER_WINDS_HWM14() { int o = __offset(58); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createmplDeorbitRequest(FlatBufferBuilder builder,
       int INITIALOffset,
@@ -169,8 +226,14 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
       double PLANNING_BANK_DEG,
       boolean HAS_PLANNING_BANK,
       double FLOWN_DENSITY_SCALE,
-      double FLOWN_LIFT_TO_DRAG_SCALE) {
-    builder.startTable(22);
+      double FLOWN_LIFT_TO_DRAG_SCALE,
+      int PARACHUTESOffset,
+      int PARACHUTE_SOURCEOffset,
+      int END_ALTITUDE_SOURCEOffset,
+      int WINDSOffset,
+      int FLOWN_WINDSOffset,
+      boolean UPPER_WINDS_HWM14) {
+    builder.startTable(28);
     mplDeorbitRequest.addFlownLiftToDragScale(builder, FLOWN_LIFT_TO_DRAG_SCALE);
     mplDeorbitRequest.addFlownDensityScale(builder, FLOWN_DENSITY_SCALE);
     mplDeorbitRequest.addPlanningBankDeg(builder, PLANNING_BANK_DEG);
@@ -188,15 +251,21 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
     mplDeorbitRequest.addMassKg(builder, MASS_KG);
     mplDeorbitRequest.addTargetLongitudeDeg(builder, TARGET_LONGITUDE_DEG);
     mplDeorbitRequest.addTargetLatitudeDeg(builder, TARGET_LATITUDE_DEG);
+    mplDeorbitRequest.addFlownWinds(builder, FLOWN_WINDSOffset);
+    mplDeorbitRequest.addWinds(builder, WINDSOffset);
+    mplDeorbitRequest.addEndAltitudeSource(builder, END_ALTITUDE_SOURCEOffset);
+    mplDeorbitRequest.addParachuteSource(builder, PARACHUTE_SOURCEOffset);
+    mplDeorbitRequest.addParachutes(builder, PARACHUTESOffset);
     mplDeorbitRequest.addSpaceWeather(builder, SPACE_WEATHEROffset);
     mplDeorbitRequest.addVehicleSource(builder, VEHICLE_SOURCEOffset);
     mplDeorbitRequest.addCoast(builder, COASTOffset);
     mplDeorbitRequest.addInitial(builder, INITIALOffset);
+    mplDeorbitRequest.addUpperWindsHwm14(builder, UPPER_WINDS_HWM14);
     mplDeorbitRequest.addHasPlanningBank(builder, HAS_PLANNING_BANK);
     return mplDeorbitRequest.endmplDeorbitRequest(builder);
   }
 
-  public static void startmplDeorbitRequest(FlatBufferBuilder builder) { builder.startTable(22); }
+  public static void startmplDeorbitRequest(FlatBufferBuilder builder) { builder.startTable(28); }
   public static void addInitial(FlatBufferBuilder builder, int INITIALOffset) { builder.addOffset(0, INITIALOffset, 0); }
   public static void addCoast(FlatBufferBuilder builder, int COASTOffset) { builder.addOffset(1, COASTOffset, 0); }
   public static void addTargetLatitudeDeg(FlatBufferBuilder builder, double TARGET_LATITUDE_DEG) { builder.addDouble(2, TARGET_LATITUDE_DEG, 0.0); }
@@ -221,6 +290,18 @@ public final class mplDeorbitRequest extends com.google.flatbuffers.Table {
   public static void addHasPlanningBank(FlatBufferBuilder builder, boolean HAS_PLANNING_BANK) { builder.addBoolean(19, HAS_PLANNING_BANK, false); }
   public static void addFlownDensityScale(FlatBufferBuilder builder, double FLOWN_DENSITY_SCALE) { builder.addDouble(20, FLOWN_DENSITY_SCALE, 1.0); }
   public static void addFlownLiftToDragScale(FlatBufferBuilder builder, double FLOWN_LIFT_TO_DRAG_SCALE) { builder.addDouble(21, FLOWN_LIFT_TO_DRAG_SCALE, 1.0); }
+  public static void addParachutes(FlatBufferBuilder builder, int PARACHUTESOffset) { builder.addOffset(22, PARACHUTESOffset, 0); }
+  public static int createParachutesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startParachutesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addParachuteSource(FlatBufferBuilder builder, int PARACHUTE_SOURCEOffset) { builder.addOffset(23, PARACHUTE_SOURCEOffset, 0); }
+  public static void addEndAltitudeSource(FlatBufferBuilder builder, int END_ALTITUDE_SOURCEOffset) { builder.addOffset(24, END_ALTITUDE_SOURCEOffset, 0); }
+  public static void addWinds(FlatBufferBuilder builder, int WINDSOffset) { builder.addOffset(25, WINDSOffset, 0); }
+  public static int createWindsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startWindsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addFlownWinds(FlatBufferBuilder builder, int FLOWN_WINDSOffset) { builder.addOffset(26, FLOWN_WINDSOffset, 0); }
+  public static int createFlownWindsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startFlownWindsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addUpperWindsHwm14(FlatBufferBuilder builder, boolean UPPER_WINDS_HWM14) { builder.addBoolean(27, UPPER_WINDS_HWM14, false); }
   public static int endmplDeorbitRequest(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

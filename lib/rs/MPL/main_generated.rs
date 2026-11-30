@@ -14,6 +14,7 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -8734,6 +8735,507 @@ impl mplGroundPassRequestT {
     }
 }
 
+pub enum mplReefStageOffset {}
+
+/// One reefed step of a parachute: the canopy flies this fraction of its
+/// full drag area for DURATION_S from the moment it reaches it, then opens
+/// to the next step (or fully).
+#[derive(Copy, Clone, PartialEq)]
+pub struct mplReefStage<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mplReefStage<'a> {
+    type Inner = mplReefStage<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> mplReefStage<'a> {
+    pub const VT_DRAG_AREA_FRACTION: ::flatbuffers::VOffsetT = 4;
+    pub const VT_DURATION_S: ::flatbuffers::VOffsetT = 6;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        mplReefStage { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args mplReefStageArgs
+    ) -> ::flatbuffers::WIPOffset<mplReefStage<'bldr>> {
+        let mut builder = mplReefStageBuilder::new(_fbb);
+        builder.add_DURATION_S(args.DURATION_S);
+        builder.add_DRAG_AREA_FRACTION(args.DRAG_AREA_FRACTION);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> mplReefStageT {
+        let DRAG_AREA_FRACTION = self.DRAG_AREA_FRACTION();
+        let DURATION_S = self.DURATION_S();
+        mplReefStageT {
+            DRAG_AREA_FRACTION,
+            DURATION_S,
+        }
+    }
+
+    /// The drag area flown, as a fraction of the fully open canopy's (0 to 1).
+    #[inline]
+    pub fn DRAG_AREA_FRACTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReefStage::VT_DRAG_AREA_FRACTION, Some(0.0)).unwrap()}
+    }
+
+    /// How long the step is held, s.
+    #[inline]
+    pub fn DURATION_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplReefStage::VT_DURATION_S, Some(0.0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for mplReefStage<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("DRAG_AREA_FRACTION", Self::VT_DRAG_AREA_FRACTION, false)?
+            .visit_field::<f64>("DURATION_S", Self::VT_DURATION_S, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct mplReefStageArgs {
+    pub DRAG_AREA_FRACTION: f64,
+    pub DURATION_S: f64,
+}
+
+impl<'a> Default for mplReefStageArgs {
+    #[inline]
+    fn default() -> Self {
+        mplReefStageArgs {
+            DRAG_AREA_FRACTION: 0.0,
+            DURATION_S: 0.0,
+        }
+    }
+}
+
+pub struct mplReefStageBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplReefStageBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_DRAG_AREA_FRACTION(&mut self, DRAG_AREA_FRACTION: f64) {
+        self.fbb_.push_slot::<f64>(mplReefStage::VT_DRAG_AREA_FRACTION, DRAG_AREA_FRACTION, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DURATION_S(&mut self, DURATION_S: f64) {
+        self.fbb_.push_slot::<f64>(mplReefStage::VT_DURATION_S, DURATION_S, 0.0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplReefStageBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        mplReefStageBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<mplReefStage<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for mplReefStage<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("mplReefStage");
+        ds.field("DRAG_AREA_FRACTION", &self.DRAG_AREA_FRACTION());
+        ds.field("DURATION_S", &self.DURATION_S());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct mplReefStageT {
+    pub DRAG_AREA_FRACTION: f64,
+    pub DURATION_S: f64,
+}
+
+impl Default for mplReefStageT {
+    fn default() -> Self {
+        Self {
+            DRAG_AREA_FRACTION: 0.0,
+            DURATION_S: 0.0,
+        }
+    }
+}
+
+impl mplReefStageT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<mplReefStage<'b>> {
+        let DRAG_AREA_FRACTION = self.DRAG_AREA_FRACTION;
+        let DURATION_S = self.DURATION_S;
+        mplReefStage::create(_fbb, &mplReefStageArgs{
+            DRAG_AREA_FRACTION,
+            DURATION_S,
+        })
+    }
+}
+
+pub enum mplParachuteOffset {}
+
+/// One parachute stage of a descent (a drogue, the mains): COUNT identical
+/// canopies deployed together. Every number is stated (none has a default
+/// but RELEASED_AT_NEXT); the request's PARACHUTE_SOURCE says where they
+/// come from.
+#[derive(Copy, Clone, PartialEq)]
+pub struct mplParachute<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mplParachute<'a> {
+    type Inner = mplParachute<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> mplParachute<'a> {
+    pub const VT_NAME: ::flatbuffers::VOffsetT = 4;
+    pub const VT_COUNT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_NOMINAL_DIAMETER_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_DRAG_COEFFICIENT: ::flatbuffers::VOffsetT = 10;
+    pub const VT_DEPLOY_HEIGHT_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_INFLATION_S: ::flatbuffers::VOffsetT = 14;
+    pub const VT_REEFING: ::flatbuffers::VOffsetT = 16;
+    pub const VT_RELEASED_AT_NEXT: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        mplParachute { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args mplParachuteArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<mplParachute<'bldr>> {
+        let mut builder = mplParachuteBuilder::new(_fbb);
+        builder.add_INFLATION_S(args.INFLATION_S);
+        builder.add_DEPLOY_HEIGHT_M(args.DEPLOY_HEIGHT_M);
+        builder.add_DRAG_COEFFICIENT(args.DRAG_COEFFICIENT);
+        builder.add_NOMINAL_DIAMETER_M(args.NOMINAL_DIAMETER_M);
+        if let Some(x) = args.REEFING { builder.add_REEFING(x); }
+        builder.add_COUNT(args.COUNT);
+        if let Some(x) = args.NAME { builder.add_NAME(x); }
+        builder.add_RELEASED_AT_NEXT(args.RELEASED_AT_NEXT);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> mplParachuteT {
+        let NAME = self.NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let COUNT = self.COUNT();
+        let NOMINAL_DIAMETER_M = self.NOMINAL_DIAMETER_M();
+        let DRAG_COEFFICIENT = self.DRAG_COEFFICIENT();
+        let DEPLOY_HEIGHT_M = self.DEPLOY_HEIGHT_M();
+        let INFLATION_S = self.INFLATION_S();
+        let REEFING = self.REEFING().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let RELEASED_AT_NEXT = self.RELEASED_AT_NEXT();
+        mplParachuteT {
+            NAME,
+            COUNT,
+            NOMINAL_DIAMETER_M,
+            DRAG_COEFFICIENT,
+            DEPLOY_HEIGHT_M,
+            INFLATION_S,
+            REEFING,
+            RELEASED_AT_NEXT,
+        }
+    }
+
+    /// The stage's name (drogue, main).
+    #[inline]
+    pub fn NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplParachute::VT_NAME, None)}
+    }
+
+    /// Canopies in the stage.
+    #[inline]
+    pub fn COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(mplParachute::VT_COUNT, Some(0)).unwrap()}
+    }
+
+    /// One canopy's nominal diameter D0, m: its nominal area is pi D0^2 / 4.
+    #[inline]
+    pub fn NOMINAL_DIAMETER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplParachute::VT_NOMINAL_DIAMETER_M, Some(0.0)).unwrap()}
+    }
+
+    /// One fully open canopy's drag coefficient on its nominal area (CD0).
+    #[inline]
+    pub fn DRAG_COEFFICIENT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplParachute::VT_DRAG_COEFFICIENT, Some(0.0)).unwrap()}
+    }
+
+    /// The stage deploys as the vehicle descends through this height above
+    /// the landing ground (the request's END_ALTITUDE_KM), m.
+    #[inline]
+    pub fn DEPLOY_HEIGHT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplParachute::VT_DEPLOY_HEIGHT_M, Some(0.0)).unwrap()}
+    }
+
+    /// From deploy to the canopy open (to its first reefed step, or fully),
+    /// and from one reefed step to the next, s: the drag area grows linearly
+    /// over it. 0 opens at once.
+    #[inline]
+    pub fn INFLATION_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplParachute::VT_INFLATION_S, Some(0.0)).unwrap()}
+    }
+
+    /// The reefed steps after deploy, in order; empty: the canopy opens fully.
+    #[inline]
+    pub fn REEFING(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<mplReefStage<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<mplReefStage>>>>(mplParachute::VT_REEFING, None)}
+    }
+
+    /// Cut away when the next stage deploys (a drogue released as the mains
+    /// deploy); false: it stays on to the ground.
+    #[inline]
+    pub fn RELEASED_AT_NEXT(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(mplParachute::VT_RELEASED_AT_NEXT, Some(true)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for mplParachute<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAME", Self::VT_NAME, false)?
+            .visit_field::<u32>("COUNT", Self::VT_COUNT, false)?
+            .visit_field::<f64>("NOMINAL_DIAMETER_M", Self::VT_NOMINAL_DIAMETER_M, false)?
+            .visit_field::<f64>("DRAG_COEFFICIENT", Self::VT_DRAG_COEFFICIENT, false)?
+            .visit_field::<f64>("DEPLOY_HEIGHT_M", Self::VT_DEPLOY_HEIGHT_M, false)?
+            .visit_field::<f64>("INFLATION_S", Self::VT_INFLATION_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<mplReefStage>>>>("REEFING", Self::VT_REEFING, false)?
+            .visit_field::<bool>("RELEASED_AT_NEXT", Self::VT_RELEASED_AT_NEXT, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct mplParachuteArgs<'a> {
+    pub NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub COUNT: u32,
+    pub NOMINAL_DIAMETER_M: f64,
+    pub DRAG_COEFFICIENT: f64,
+    pub DEPLOY_HEIGHT_M: f64,
+    pub INFLATION_S: f64,
+    pub REEFING: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<mplReefStage<'a>>>>>,
+    pub RELEASED_AT_NEXT: bool,
+}
+
+impl<'a> Default for mplParachuteArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        mplParachuteArgs {
+            NAME: None,
+            COUNT: 0,
+            NOMINAL_DIAMETER_M: 0.0,
+            DRAG_COEFFICIENT: 0.0,
+            DEPLOY_HEIGHT_M: 0.0,
+            INFLATION_S: 0.0,
+            REEFING: None,
+            RELEASED_AT_NEXT: true,
+        }
+    }
+}
+
+pub struct mplParachuteBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplParachuteBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_NAME(&mut self, NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplParachute::VT_NAME, NAME);
+    }
+
+    #[inline]
+    pub fn add_COUNT(&mut self, COUNT: u32) {
+        self.fbb_.push_slot::<u32>(mplParachute::VT_COUNT, COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_NOMINAL_DIAMETER_M(&mut self, NOMINAL_DIAMETER_M: f64) {
+        self.fbb_.push_slot::<f64>(mplParachute::VT_NOMINAL_DIAMETER_M, NOMINAL_DIAMETER_M, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DRAG_COEFFICIENT(&mut self, DRAG_COEFFICIENT: f64) {
+        self.fbb_.push_slot::<f64>(mplParachute::VT_DRAG_COEFFICIENT, DRAG_COEFFICIENT, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DEPLOY_HEIGHT_M(&mut self, DEPLOY_HEIGHT_M: f64) {
+        self.fbb_.push_slot::<f64>(mplParachute::VT_DEPLOY_HEIGHT_M, DEPLOY_HEIGHT_M, 0.0);
+    }
+
+    #[inline]
+    pub fn add_INFLATION_S(&mut self, INFLATION_S: f64) {
+        self.fbb_.push_slot::<f64>(mplParachute::VT_INFLATION_S, INFLATION_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_REEFING(&mut self, REEFING: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<mplReefStage<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplParachute::VT_REEFING, REEFING);
+    }
+
+    #[inline]
+    pub fn add_RELEASED_AT_NEXT(&mut self, RELEASED_AT_NEXT: bool) {
+        self.fbb_.push_slot::<bool>(mplParachute::VT_RELEASED_AT_NEXT, RELEASED_AT_NEXT, true);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplParachuteBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        mplParachuteBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<mplParachute<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for mplParachute<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("mplParachute");
+        ds.field("NAME", &self.NAME());
+        ds.field("COUNT", &self.COUNT());
+        ds.field("NOMINAL_DIAMETER_M", &self.NOMINAL_DIAMETER_M());
+        ds.field("DRAG_COEFFICIENT", &self.DRAG_COEFFICIENT());
+        ds.field("DEPLOY_HEIGHT_M", &self.DEPLOY_HEIGHT_M());
+        ds.field("INFLATION_S", &self.INFLATION_S());
+        ds.field("REEFING", &self.REEFING());
+        ds.field("RELEASED_AT_NEXT", &self.RELEASED_AT_NEXT());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct mplParachuteT {
+    pub NAME: Option<alloc::string::String>,
+    pub COUNT: u32,
+    pub NOMINAL_DIAMETER_M: f64,
+    pub DRAG_COEFFICIENT: f64,
+    pub DEPLOY_HEIGHT_M: f64,
+    pub INFLATION_S: f64,
+    pub REEFING: Option<alloc::vec::Vec<mplReefStageT>>,
+    pub RELEASED_AT_NEXT: bool,
+}
+
+impl Default for mplParachuteT {
+    fn default() -> Self {
+        Self {
+            NAME: None,
+            COUNT: 0,
+            NOMINAL_DIAMETER_M: 0.0,
+            DRAG_COEFFICIENT: 0.0,
+            DEPLOY_HEIGHT_M: 0.0,
+            INFLATION_S: 0.0,
+            REEFING: None,
+            RELEASED_AT_NEXT: true,
+        }
+    }
+}
+
+impl mplParachuteT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<mplParachute<'b>> {
+        let NAME = self.NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let COUNT = self.COUNT;
+        let NOMINAL_DIAMETER_M = self.NOMINAL_DIAMETER_M;
+        let DRAG_COEFFICIENT = self.DRAG_COEFFICIENT;
+        let DEPLOY_HEIGHT_M = self.DEPLOY_HEIGHT_M;
+        let INFLATION_S = self.INFLATION_S;
+        let REEFING = self.REEFING.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let RELEASED_AT_NEXT = self.RELEASED_AT_NEXT;
+        mplParachute::create(_fbb, &mplParachuteArgs{
+            NAME,
+            COUNT,
+            NOMINAL_DIAMETER_M,
+            DRAG_COEFFICIENT,
+            DEPLOY_HEIGHT_M,
+            INFLATION_S,
+            REEFING,
+            RELEASED_AT_NEXT,
+        })
+    }
+}
+
 pub enum mplDeorbitRequestOffset {}
 
 /// Deorbit: the plan's object brought down at a ground point by its own
@@ -8785,6 +9287,12 @@ impl<'a> mplDeorbitRequest<'a> {
     pub const VT_HAS_PLANNING_BANK: ::flatbuffers::VOffsetT = 42;
     pub const VT_FLOWN_DENSITY_SCALE: ::flatbuffers::VOffsetT = 44;
     pub const VT_FLOWN_LIFT_TO_DRAG_SCALE: ::flatbuffers::VOffsetT = 46;
+    pub const VT_PARACHUTES: ::flatbuffers::VOffsetT = 48;
+    pub const VT_PARACHUTE_SOURCE: ::flatbuffers::VOffsetT = 50;
+    pub const VT_END_ALTITUDE_SOURCE: ::flatbuffers::VOffsetT = 52;
+    pub const VT_WINDS: ::flatbuffers::VOffsetT = 54;
+    pub const VT_FLOWN_WINDS: ::flatbuffers::VOffsetT = 56;
+    pub const VT_UPPER_WINDS_HWM14: ::flatbuffers::VOffsetT = 58;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -8814,10 +9322,16 @@ impl<'a> mplDeorbitRequest<'a> {
         builder.add_MASS_KG(args.MASS_KG);
         builder.add_TARGET_LONGITUDE_DEG(args.TARGET_LONGITUDE_DEG);
         builder.add_TARGET_LATITUDE_DEG(args.TARGET_LATITUDE_DEG);
+        if let Some(x) = args.FLOWN_WINDS { builder.add_FLOWN_WINDS(x); }
+        if let Some(x) = args.WINDS { builder.add_WINDS(x); }
+        if let Some(x) = args.END_ALTITUDE_SOURCE { builder.add_END_ALTITUDE_SOURCE(x); }
+        if let Some(x) = args.PARACHUTE_SOURCE { builder.add_PARACHUTE_SOURCE(x); }
+        if let Some(x) = args.PARACHUTES { builder.add_PARACHUTES(x); }
         if let Some(x) = args.SPACE_WEATHER { builder.add_SPACE_WEATHER(x); }
         if let Some(x) = args.VEHICLE_SOURCE { builder.add_VEHICLE_SOURCE(x); }
         if let Some(x) = args.COAST { builder.add_COAST(x); }
         if let Some(x) = args.INITIAL { builder.add_INITIAL(x); }
+        builder.add_UPPER_WINDS_HWM14(args.UPPER_WINDS_HWM14);
         builder.add_HAS_PLANNING_BANK(args.HAS_PLANNING_BANK);
         builder.finish()
     }
@@ -8853,6 +9367,22 @@ impl<'a> mplDeorbitRequest<'a> {
         let HAS_PLANNING_BANK = self.HAS_PLANNING_BANK();
         let FLOWN_DENSITY_SCALE = self.FLOWN_DENSITY_SCALE();
         let FLOWN_LIFT_TO_DRAG_SCALE = self.FLOWN_LIFT_TO_DRAG_SCALE();
+        let PARACHUTES = self.PARACHUTES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let PARACHUTE_SOURCE = self.PARACHUTE_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let END_ALTITUDE_SOURCE = self.END_ALTITUDE_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let WINDS = self.WINDS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let FLOWN_WINDS = self.FLOWN_WINDS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let UPPER_WINDS_HWM14 = self.UPPER_WINDS_HWM14();
         mplDeorbitRequestT {
             INITIAL,
             COAST,
@@ -8876,6 +9406,12 @@ impl<'a> mplDeorbitRequest<'a> {
             HAS_PLANNING_BANK,
             FLOWN_DENSITY_SCALE,
             FLOWN_LIFT_TO_DRAG_SCALE,
+            PARACHUTES,
+            PARACHUTE_SOURCE,
+            END_ALTITUDE_SOURCE,
+            WINDS,
+            FLOWN_WINDS,
+            UPPER_WINDS_HWM14,
         }
     }
 
@@ -9094,6 +9630,77 @@ impl<'a> mplDeorbitRequest<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_FLOWN_LIFT_TO_DRAG_SCALE, Some(1.0)).unwrap()}
     }
+
+    /// The descent under parachutes, stages in deploy order. With them the
+    /// steered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M
+    /// above END_ALTITUDE_KM), the stages fly the vehicle down to
+    /// END_ALTITUDE_KM (then the landing ground's height above the WGS 84
+    /// ellipsoid: sea level is the geoid's height there), and the steering
+    /// aims the deploy point so the drift under the canopies in WINDS ends on
+    /// the chosen point. Empty: no parachutes.
+    #[inline]
+    pub fn PARACHUTES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<mplParachute<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<mplParachute>>>>(mplDeorbitRequest::VT_PARACHUTES, None)}
+    }
+
+    /// Where the parachute numbers come from; required with PARACHUTES.
+    #[inline]
+    pub fn PARACHUTE_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDeorbitRequest::VT_PARACHUTE_SOURCE, None)}
+    }
+
+    /// Where END_ALTITUDE_KM comes from (the terrain model at the point, or
+    /// sea level as the geoid's height there); required with PARACHUTES.
+    #[inline]
+    pub fn END_ALTITUDE_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDeorbitRequest::VT_END_ALTITUDE_SOURCE, None)}
+    }
+
+    /// The winds the planning and the steering know (a forecast), as $WXF
+    /// fields on regular latitude-longitude grids at one or more valid times:
+    /// the eastward and northward wind and the geopotential height on pressure
+    /// levels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and
+    /// the 10 m winds (WindU10m, WindV10m). The air moves with them below the
+    /// top level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.
+    /// Empty: still air turning with the Earth.
+    #[inline]
+    pub fn WINDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<WXF<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<WXF>>>>(mplDeorbitRequest::VT_WINDS, None)}
+    }
+
+    /// The winds the flight flies through, when they differ from what the
+    /// planning and the steering know (the analysis against the forecast);
+    /// the same fields as WINDS. Empty: WINDS.
+    #[inline]
+    pub fn FLOWN_WINDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<WXF<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<WXF>>>>(mplDeorbitRequest::VT_FLOWN_WINDS, None)}
+    }
+
+    /// Above the top level of WINDS (and FLOWN_WINDS), the air moves with the
+    /// Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
+    /// of SPACE_WEATHER.
+    #[inline]
+    pub fn UPPER_WINDS_HWM14(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(mplDeorbitRequest::VT_UPPER_WINDS_HWM14, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for mplDeorbitRequest<'_> {
@@ -9124,6 +9731,12 @@ impl ::flatbuffers::Verifiable for mplDeorbitRequest<'_> {
             .visit_field::<bool>("HAS_PLANNING_BANK", Self::VT_HAS_PLANNING_BANK, false)?
             .visit_field::<f64>("FLOWN_DENSITY_SCALE", Self::VT_FLOWN_DENSITY_SCALE, false)?
             .visit_field::<f64>("FLOWN_LIFT_TO_DRAG_SCALE", Self::VT_FLOWN_LIFT_TO_DRAG_SCALE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<mplParachute>>>>("PARACHUTES", Self::VT_PARACHUTES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PARACHUTE_SOURCE", Self::VT_PARACHUTE_SOURCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("END_ALTITUDE_SOURCE", Self::VT_END_ALTITUDE_SOURCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<WXF>>>>("WINDS", Self::VT_WINDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<WXF>>>>("FLOWN_WINDS", Self::VT_FLOWN_WINDS, false)?
+            .visit_field::<bool>("UPPER_WINDS_HWM14", Self::VT_UPPER_WINDS_HWM14, false)?
             .finish();
         Ok(())
     }
@@ -9152,6 +9765,12 @@ pub struct mplDeorbitRequestArgs<'a> {
     pub HAS_PLANNING_BANK: bool,
     pub FLOWN_DENSITY_SCALE: f64,
     pub FLOWN_LIFT_TO_DRAG_SCALE: f64,
+    pub PARACHUTES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<mplParachute<'a>>>>>,
+    pub PARACHUTE_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub END_ALTITUDE_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WINDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<WXF<'a>>>>>,
+    pub FLOWN_WINDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<WXF<'a>>>>>,
+    pub UPPER_WINDS_HWM14: bool,
 }
 
 impl<'a> Default for mplDeorbitRequestArgs<'a> {
@@ -9180,6 +9799,12 @@ impl<'a> Default for mplDeorbitRequestArgs<'a> {
             HAS_PLANNING_BANK: false,
             FLOWN_DENSITY_SCALE: 1.0,
             FLOWN_LIFT_TO_DRAG_SCALE: 1.0,
+            PARACHUTES: None,
+            PARACHUTE_SOURCE: None,
+            END_ALTITUDE_SOURCE: None,
+            WINDS: None,
+            FLOWN_WINDS: None,
+            UPPER_WINDS_HWM14: false,
         }
     }
 }
@@ -9301,6 +9926,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplDeorbitRequestBuilder<'a, 
     }
 
     #[inline]
+    pub fn add_PARACHUTES(&mut self, PARACHUTES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<mplParachute<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDeorbitRequest::VT_PARACHUTES, PARACHUTES);
+    }
+
+    #[inline]
+    pub fn add_PARACHUTE_SOURCE(&mut self, PARACHUTE_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDeorbitRequest::VT_PARACHUTE_SOURCE, PARACHUTE_SOURCE);
+    }
+
+    #[inline]
+    pub fn add_END_ALTITUDE_SOURCE(&mut self, END_ALTITUDE_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDeorbitRequest::VT_END_ALTITUDE_SOURCE, END_ALTITUDE_SOURCE);
+    }
+
+    #[inline]
+    pub fn add_WINDS(&mut self, WINDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<WXF<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDeorbitRequest::VT_WINDS, WINDS);
+    }
+
+    #[inline]
+    pub fn add_FLOWN_WINDS(&mut self, FLOWN_WINDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<WXF<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDeorbitRequest::VT_FLOWN_WINDS, FLOWN_WINDS);
+    }
+
+    #[inline]
+    pub fn add_UPPER_WINDS_HWM14(&mut self, UPPER_WINDS_HWM14: bool) {
+        self.fbb_.push_slot::<bool>(mplDeorbitRequest::VT_UPPER_WINDS_HWM14, UPPER_WINDS_HWM14, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplDeorbitRequestBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         mplDeorbitRequestBuilder {
@@ -9341,6 +9996,12 @@ impl ::core::fmt::Debug for mplDeorbitRequest<'_> {
         ds.field("HAS_PLANNING_BANK", &self.HAS_PLANNING_BANK());
         ds.field("FLOWN_DENSITY_SCALE", &self.FLOWN_DENSITY_SCALE());
         ds.field("FLOWN_LIFT_TO_DRAG_SCALE", &self.FLOWN_LIFT_TO_DRAG_SCALE());
+        ds.field("PARACHUTES", &self.PARACHUTES());
+        ds.field("PARACHUTE_SOURCE", &self.PARACHUTE_SOURCE());
+        ds.field("END_ALTITUDE_SOURCE", &self.END_ALTITUDE_SOURCE());
+        ds.field("WINDS", &self.WINDS());
+        ds.field("FLOWN_WINDS", &self.FLOWN_WINDS());
+        ds.field("UPPER_WINDS_HWM14", &self.UPPER_WINDS_HWM14());
         ds.finish()
     }
 }
@@ -9370,6 +10031,12 @@ pub struct mplDeorbitRequestT {
     pub HAS_PLANNING_BANK: bool,
     pub FLOWN_DENSITY_SCALE: f64,
     pub FLOWN_LIFT_TO_DRAG_SCALE: f64,
+    pub PARACHUTES: Option<alloc::vec::Vec<mplParachuteT>>,
+    pub PARACHUTE_SOURCE: Option<alloc::string::String>,
+    pub END_ALTITUDE_SOURCE: Option<alloc::string::String>,
+    pub WINDS: Option<alloc::vec::Vec<WXFT>>,
+    pub FLOWN_WINDS: Option<alloc::vec::Vec<WXFT>>,
+    pub UPPER_WINDS_HWM14: bool,
 }
 
 impl Default for mplDeorbitRequestT {
@@ -9397,6 +10064,12 @@ impl Default for mplDeorbitRequestT {
             HAS_PLANNING_BANK: false,
             FLOWN_DENSITY_SCALE: 1.0,
             FLOWN_LIFT_TO_DRAG_SCALE: 1.0,
+            PARACHUTES: None,
+            PARACHUTE_SOURCE: None,
+            END_ALTITUDE_SOURCE: None,
+            WINDS: None,
+            FLOWN_WINDS: None,
+            UPPER_WINDS_HWM14: false,
         }
     }
 }
@@ -9436,6 +10109,22 @@ impl mplDeorbitRequestT {
         let HAS_PLANNING_BANK = self.HAS_PLANNING_BANK;
         let FLOWN_DENSITY_SCALE = self.FLOWN_DENSITY_SCALE;
         let FLOWN_LIFT_TO_DRAG_SCALE = self.FLOWN_LIFT_TO_DRAG_SCALE;
+        let PARACHUTES = self.PARACHUTES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let PARACHUTE_SOURCE = self.PARACHUTE_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let END_ALTITUDE_SOURCE = self.END_ALTITUDE_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let WINDS = self.WINDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let FLOWN_WINDS = self.FLOWN_WINDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let UPPER_WINDS_HWM14 = self.UPPER_WINDS_HWM14;
         mplDeorbitRequest::create(_fbb, &mplDeorbitRequestArgs{
             INITIAL,
             COAST,
@@ -9459,6 +10148,12 @@ impl mplDeorbitRequestT {
             HAS_PLANNING_BANK,
             FLOWN_DENSITY_SCALE,
             FLOWN_LIFT_TO_DRAG_SCALE,
+            PARACHUTES,
+            PARACHUTE_SOURCE,
+            END_ALTITUDE_SOURCE,
+            WINDS,
+            FLOWN_WINDS,
+            UPPER_WINDS_HWM14,
         })
     }
 }
@@ -13094,6 +13789,17 @@ impl<'a> mplDeorbitSolution<'a> {
     pub const VT_GUIDANCE: ::flatbuffers::VOffsetT = 24;
     pub const VT_BANK_REVERSALS: ::flatbuffers::VOffsetT = 26;
     pub const VT_ATMOSPHERE: ::flatbuffers::VOffsetT = 28;
+    pub const VT_DEPLOY_OFFSET_S: ::flatbuffers::VOffsetT = 30;
+    pub const VT_DEPLOY_LATITUDE_DEG: ::flatbuffers::VOffsetT = 32;
+    pub const VT_DEPLOY_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 34;
+    pub const VT_AIM_LATITUDE_DEG: ::flatbuffers::VOffsetT = 36;
+    pub const VT_AIM_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 38;
+    pub const VT_DRIFT_EAST_KM: ::flatbuffers::VOffsetT = 40;
+    pub const VT_DRIFT_NORTH_KM: ::flatbuffers::VOffsetT = 42;
+    pub const VT_PREDICTED_DRIFT_EAST_KM: ::flatbuffers::VOffsetT = 44;
+    pub const VT_PREDICTED_DRIFT_NORTH_KM: ::flatbuffers::VOffsetT = 46;
+    pub const VT_LANDING_VERTICAL_SPEED_M_S: ::flatbuffers::VOffsetT = 48;
+    pub const VT_WINDS: ::flatbuffers::VOffsetT = 50;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -13106,6 +13812,16 @@ impl<'a> mplDeorbitSolution<'a> {
         args: &'args mplDeorbitSolutionArgs<'args>
     ) -> ::flatbuffers::WIPOffset<mplDeorbitSolution<'bldr>> {
         let mut builder = mplDeorbitSolutionBuilder::new(_fbb);
+        builder.add_LANDING_VERTICAL_SPEED_M_S(args.LANDING_VERTICAL_SPEED_M_S);
+        builder.add_PREDICTED_DRIFT_NORTH_KM(args.PREDICTED_DRIFT_NORTH_KM);
+        builder.add_PREDICTED_DRIFT_EAST_KM(args.PREDICTED_DRIFT_EAST_KM);
+        builder.add_DRIFT_NORTH_KM(args.DRIFT_NORTH_KM);
+        builder.add_DRIFT_EAST_KM(args.DRIFT_EAST_KM);
+        builder.add_AIM_LONGITUDE_DEG(args.AIM_LONGITUDE_DEG);
+        builder.add_AIM_LATITUDE_DEG(args.AIM_LATITUDE_DEG);
+        builder.add_DEPLOY_LONGITUDE_DEG(args.DEPLOY_LONGITUDE_DEG);
+        builder.add_DEPLOY_LATITUDE_DEG(args.DEPLOY_LATITUDE_DEG);
+        builder.add_DEPLOY_OFFSET_S(args.DEPLOY_OFFSET_S);
         builder.add_CROSSRANGE_MISS_KM(args.CROSSRANGE_MISS_KM);
         builder.add_DOWNRANGE_MISS_KM(args.DOWNRANGE_MISS_KM);
         builder.add_MISS_KM(args.MISS_KM);
@@ -13115,6 +13831,7 @@ impl<'a> mplDeorbitSolution<'a> {
         builder.add_HANDOVER_SPEED_KM_S(args.HANDOVER_SPEED_KM_S);
         builder.add_HANDOVER_FLIGHT_PATH_ANGLE_DEG(args.HANDOVER_FLIGHT_PATH_ANGLE_DEG);
         builder.add_HANDOVER_OFFSET_S(args.HANDOVER_OFFSET_S);
+        if let Some(x) = args.WINDS { builder.add_WINDS(x); }
         if let Some(x) = args.ATMOSPHERE { builder.add_ATMOSPHERE(x); }
         builder.add_BANK_REVERSALS(args.BANK_REVERSALS);
         if let Some(x) = args.GUIDANCE { builder.add_GUIDANCE(x); }
@@ -13142,6 +13859,19 @@ impl<'a> mplDeorbitSolution<'a> {
         let ATMOSPHERE = self.ATMOSPHERE().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let DEPLOY_OFFSET_S = self.DEPLOY_OFFSET_S();
+        let DEPLOY_LATITUDE_DEG = self.DEPLOY_LATITUDE_DEG();
+        let DEPLOY_LONGITUDE_DEG = self.DEPLOY_LONGITUDE_DEG();
+        let AIM_LATITUDE_DEG = self.AIM_LATITUDE_DEG();
+        let AIM_LONGITUDE_DEG = self.AIM_LONGITUDE_DEG();
+        let DRIFT_EAST_KM = self.DRIFT_EAST_KM();
+        let DRIFT_NORTH_KM = self.DRIFT_NORTH_KM();
+        let PREDICTED_DRIFT_EAST_KM = self.PREDICTED_DRIFT_EAST_KM();
+        let PREDICTED_DRIFT_NORTH_KM = self.PREDICTED_DRIFT_NORTH_KM();
+        let LANDING_VERTICAL_SPEED_M_S = self.LANDING_VERTICAL_SPEED_M_S();
+        let WINDS = self.WINDS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         mplDeorbitSolutionT {
             HANDOVER_OFFSET_S,
             HANDOVER_STATE,
@@ -13156,6 +13886,17 @@ impl<'a> mplDeorbitSolution<'a> {
             GUIDANCE,
             BANK_REVERSALS,
             ATMOSPHERE,
+            DEPLOY_OFFSET_S,
+            DEPLOY_LATITUDE_DEG,
+            DEPLOY_LONGITUDE_DEG,
+            AIM_LATITUDE_DEG,
+            AIM_LONGITUDE_DEG,
+            DRIFT_EAST_KM,
+            DRIFT_NORTH_KM,
+            PREDICTED_DRIFT_EAST_KM,
+            PREDICTED_DRIFT_NORTH_KM,
+            LANDING_VERTICAL_SPEED_M_S,
+            WINDS,
         }
     }
 
@@ -13276,6 +14017,105 @@ impl<'a> mplDeorbitSolution<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDeorbitSolution::VT_ATMOSPHERE, None)}
     }
+
+    /// With PARACHUTES: from the plan's start to the first stage's deploy, s,
+    /// and where it deployed, geodetic (WGS 84), deg. The end above is then
+    /// the landing.
+    #[inline]
+    pub fn DEPLOY_OFFSET_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_DEPLOY_OFFSET_S, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DEPLOY_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_DEPLOY_LATITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DEPLOY_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_DEPLOY_LONGITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Where the steering aimed the deploy point at its last cycle (the chosen
+    /// point less the drift it predicted under the canopies in WINDS),
+    /// geodetic (WGS 84), deg.
+    #[inline]
+    pub fn AIM_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_AIM_LATITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn AIM_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_AIM_LONGITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// The drift under the canopies, the landing less the deploy point, east
+    /// and north in the local axes of the deploy point, km: as flown, and as
+    /// the steering predicted it at its last cycle.
+    #[inline]
+    pub fn DRIFT_EAST_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_DRIFT_EAST_KM, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DRIFT_NORTH_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_DRIFT_NORTH_KM, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PREDICTED_DRIFT_EAST_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_PREDICTED_DRIFT_EAST_KM, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PREDICTED_DRIFT_NORTH_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_PREDICTED_DRIFT_NORTH_KM, Some(0.0)).unwrap()}
+    }
+
+    /// The vertical speed at the landing, m/s (positive down).
+    #[inline]
+    pub fn LANDING_VERTICAL_SPEED_M_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitSolution::VT_LANDING_VERTICAL_SPEED_M_S, Some(0.0)).unwrap()}
+    }
+
+    /// The winds the flight flew through, with their sources.
+    #[inline]
+    pub fn WINDS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDeorbitSolution::VT_WINDS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for mplDeorbitSolution<'_> {
@@ -13297,6 +14137,17 @@ impl ::flatbuffers::Verifiable for mplDeorbitSolution<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GUIDANCE", Self::VT_GUIDANCE, false)?
             .visit_field::<u32>("BANK_REVERSALS", Self::VT_BANK_REVERSALS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ATMOSPHERE", Self::VT_ATMOSPHERE, false)?
+            .visit_field::<f64>("DEPLOY_OFFSET_S", Self::VT_DEPLOY_OFFSET_S, false)?
+            .visit_field::<f64>("DEPLOY_LATITUDE_DEG", Self::VT_DEPLOY_LATITUDE_DEG, false)?
+            .visit_field::<f64>("DEPLOY_LONGITUDE_DEG", Self::VT_DEPLOY_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("AIM_LATITUDE_DEG", Self::VT_AIM_LATITUDE_DEG, false)?
+            .visit_field::<f64>("AIM_LONGITUDE_DEG", Self::VT_AIM_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("DRIFT_EAST_KM", Self::VT_DRIFT_EAST_KM, false)?
+            .visit_field::<f64>("DRIFT_NORTH_KM", Self::VT_DRIFT_NORTH_KM, false)?
+            .visit_field::<f64>("PREDICTED_DRIFT_EAST_KM", Self::VT_PREDICTED_DRIFT_EAST_KM, false)?
+            .visit_field::<f64>("PREDICTED_DRIFT_NORTH_KM", Self::VT_PREDICTED_DRIFT_NORTH_KM, false)?
+            .visit_field::<f64>("LANDING_VERTICAL_SPEED_M_S", Self::VT_LANDING_VERTICAL_SPEED_M_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WINDS", Self::VT_WINDS, false)?
             .finish();
         Ok(())
     }
@@ -13316,6 +14167,17 @@ pub struct mplDeorbitSolutionArgs<'a> {
     pub GUIDANCE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub BANK_REVERSALS: u32,
     pub ATMOSPHERE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DEPLOY_OFFSET_S: f64,
+    pub DEPLOY_LATITUDE_DEG: f64,
+    pub DEPLOY_LONGITUDE_DEG: f64,
+    pub AIM_LATITUDE_DEG: f64,
+    pub AIM_LONGITUDE_DEG: f64,
+    pub DRIFT_EAST_KM: f64,
+    pub DRIFT_NORTH_KM: f64,
+    pub PREDICTED_DRIFT_EAST_KM: f64,
+    pub PREDICTED_DRIFT_NORTH_KM: f64,
+    pub LANDING_VERTICAL_SPEED_M_S: f64,
+    pub WINDS: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for mplDeorbitSolutionArgs<'a> {
@@ -13335,6 +14197,17 @@ impl<'a> Default for mplDeorbitSolutionArgs<'a> {
             GUIDANCE: None,
             BANK_REVERSALS: 0,
             ATMOSPHERE: None,
+            DEPLOY_OFFSET_S: 0.0,
+            DEPLOY_LATITUDE_DEG: 0.0,
+            DEPLOY_LONGITUDE_DEG: 0.0,
+            AIM_LATITUDE_DEG: 0.0,
+            AIM_LONGITUDE_DEG: 0.0,
+            DRIFT_EAST_KM: 0.0,
+            DRIFT_NORTH_KM: 0.0,
+            PREDICTED_DRIFT_EAST_KM: 0.0,
+            PREDICTED_DRIFT_NORTH_KM: 0.0,
+            LANDING_VERTICAL_SPEED_M_S: 0.0,
+            WINDS: None,
         }
     }
 }
@@ -13411,6 +14284,61 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplDeorbitSolutionBuilder<'a,
     }
 
     #[inline]
+    pub fn add_DEPLOY_OFFSET_S(&mut self, DEPLOY_OFFSET_S: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_DEPLOY_OFFSET_S, DEPLOY_OFFSET_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DEPLOY_LATITUDE_DEG(&mut self, DEPLOY_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_DEPLOY_LATITUDE_DEG, DEPLOY_LATITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DEPLOY_LONGITUDE_DEG(&mut self, DEPLOY_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_DEPLOY_LONGITUDE_DEG, DEPLOY_LONGITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_AIM_LATITUDE_DEG(&mut self, AIM_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_AIM_LATITUDE_DEG, AIM_LATITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_AIM_LONGITUDE_DEG(&mut self, AIM_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_AIM_LONGITUDE_DEG, AIM_LONGITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DRIFT_EAST_KM(&mut self, DRIFT_EAST_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_DRIFT_EAST_KM, DRIFT_EAST_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DRIFT_NORTH_KM(&mut self, DRIFT_NORTH_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_DRIFT_NORTH_KM, DRIFT_NORTH_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_PREDICTED_DRIFT_EAST_KM(&mut self, PREDICTED_DRIFT_EAST_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_PREDICTED_DRIFT_EAST_KM, PREDICTED_DRIFT_EAST_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_PREDICTED_DRIFT_NORTH_KM(&mut self, PREDICTED_DRIFT_NORTH_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_PREDICTED_DRIFT_NORTH_KM, PREDICTED_DRIFT_NORTH_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_LANDING_VERTICAL_SPEED_M_S(&mut self, LANDING_VERTICAL_SPEED_M_S: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitSolution::VT_LANDING_VERTICAL_SPEED_M_S, LANDING_VERTICAL_SPEED_M_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_WINDS(&mut self, WINDS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDeorbitSolution::VT_WINDS, WINDS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplDeorbitSolutionBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         mplDeorbitSolutionBuilder {
@@ -13442,6 +14370,17 @@ impl ::core::fmt::Debug for mplDeorbitSolution<'_> {
         ds.field("GUIDANCE", &self.GUIDANCE());
         ds.field("BANK_REVERSALS", &self.BANK_REVERSALS());
         ds.field("ATMOSPHERE", &self.ATMOSPHERE());
+        ds.field("DEPLOY_OFFSET_S", &self.DEPLOY_OFFSET_S());
+        ds.field("DEPLOY_LATITUDE_DEG", &self.DEPLOY_LATITUDE_DEG());
+        ds.field("DEPLOY_LONGITUDE_DEG", &self.DEPLOY_LONGITUDE_DEG());
+        ds.field("AIM_LATITUDE_DEG", &self.AIM_LATITUDE_DEG());
+        ds.field("AIM_LONGITUDE_DEG", &self.AIM_LONGITUDE_DEG());
+        ds.field("DRIFT_EAST_KM", &self.DRIFT_EAST_KM());
+        ds.field("DRIFT_NORTH_KM", &self.DRIFT_NORTH_KM());
+        ds.field("PREDICTED_DRIFT_EAST_KM", &self.PREDICTED_DRIFT_EAST_KM());
+        ds.field("PREDICTED_DRIFT_NORTH_KM", &self.PREDICTED_DRIFT_NORTH_KM());
+        ds.field("LANDING_VERTICAL_SPEED_M_S", &self.LANDING_VERTICAL_SPEED_M_S());
+        ds.field("WINDS", &self.WINDS());
         ds.finish()
     }
 }
@@ -13462,6 +14401,17 @@ pub struct mplDeorbitSolutionT {
     pub GUIDANCE: Option<alloc::string::String>,
     pub BANK_REVERSALS: u32,
     pub ATMOSPHERE: Option<alloc::string::String>,
+    pub DEPLOY_OFFSET_S: f64,
+    pub DEPLOY_LATITUDE_DEG: f64,
+    pub DEPLOY_LONGITUDE_DEG: f64,
+    pub AIM_LATITUDE_DEG: f64,
+    pub AIM_LONGITUDE_DEG: f64,
+    pub DRIFT_EAST_KM: f64,
+    pub DRIFT_NORTH_KM: f64,
+    pub PREDICTED_DRIFT_EAST_KM: f64,
+    pub PREDICTED_DRIFT_NORTH_KM: f64,
+    pub LANDING_VERTICAL_SPEED_M_S: f64,
+    pub WINDS: Option<alloc::string::String>,
 }
 
 impl Default for mplDeorbitSolutionT {
@@ -13480,6 +14430,17 @@ impl Default for mplDeorbitSolutionT {
             GUIDANCE: None,
             BANK_REVERSALS: 0,
             ATMOSPHERE: None,
+            DEPLOY_OFFSET_S: 0.0,
+            DEPLOY_LATITUDE_DEG: 0.0,
+            DEPLOY_LONGITUDE_DEG: 0.0,
+            AIM_LATITUDE_DEG: 0.0,
+            AIM_LONGITUDE_DEG: 0.0,
+            DRIFT_EAST_KM: 0.0,
+            DRIFT_NORTH_KM: 0.0,
+            PREDICTED_DRIFT_EAST_KM: 0.0,
+            PREDICTED_DRIFT_NORTH_KM: 0.0,
+            LANDING_VERTICAL_SPEED_M_S: 0.0,
+            WINDS: None,
         }
     }
 }
@@ -13508,6 +14469,19 @@ impl mplDeorbitSolutionT {
         let ATMOSPHERE = self.ATMOSPHERE.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let DEPLOY_OFFSET_S = self.DEPLOY_OFFSET_S;
+        let DEPLOY_LATITUDE_DEG = self.DEPLOY_LATITUDE_DEG;
+        let DEPLOY_LONGITUDE_DEG = self.DEPLOY_LONGITUDE_DEG;
+        let AIM_LATITUDE_DEG = self.AIM_LATITUDE_DEG;
+        let AIM_LONGITUDE_DEG = self.AIM_LONGITUDE_DEG;
+        let DRIFT_EAST_KM = self.DRIFT_EAST_KM;
+        let DRIFT_NORTH_KM = self.DRIFT_NORTH_KM;
+        let PREDICTED_DRIFT_EAST_KM = self.PREDICTED_DRIFT_EAST_KM;
+        let PREDICTED_DRIFT_NORTH_KM = self.PREDICTED_DRIFT_NORTH_KM;
+        let LANDING_VERTICAL_SPEED_M_S = self.LANDING_VERTICAL_SPEED_M_S;
+        let WINDS = self.WINDS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         mplDeorbitSolution::create(_fbb, &mplDeorbitSolutionArgs{
             HANDOVER_OFFSET_S,
             HANDOVER_STATE,
@@ -13522,6 +14496,17 @@ impl mplDeorbitSolutionT {
             GUIDANCE,
             BANK_REVERSALS,
             ATMOSPHERE,
+            DEPLOY_OFFSET_S,
+            DEPLOY_LATITUDE_DEG,
+            DEPLOY_LONGITUDE_DEG,
+            AIM_LATITUDE_DEG,
+            AIM_LONGITUDE_DEG,
+            DRIFT_EAST_KM,
+            DRIFT_NORTH_KM,
+            PREDICTED_DRIFT_EAST_KM,
+            PREDICTED_DRIFT_NORTH_KM,
+            LANDING_VERTICAL_SPEED_M_S,
+            WINDS,
         })
     }
 }

@@ -260,8 +260,127 @@ class mplDeorbitRequest(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 1.0
 
+    # The descent under parachutes, stages in deploy order. With them the
+    # steered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M
+    # above END_ALTITUDE_KM), the stages fly the vehicle down to
+    # END_ALTITUDE_KM (then the landing ground's height above the WGS 84
+    # ellipsoid: sea level is the geoid's height there), and the steering
+    # aims the deploy point so the drift under the canopies in WINDS ends on
+    # the chosen point. Empty: no parachutes.
+    # mplDeorbitRequest
+    def PARACHUTES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from mplParachute import mplParachute
+            obj = mplParachute()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # mplDeorbitRequest
+    def PARACHUTESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # mplDeorbitRequest
+    def PARACHUTESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        return o == 0
+
+    # Where the parachute numbers come from; required with PARACHUTES.
+    # mplDeorbitRequest
+    def PARACHUTE_SOURCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Where END_ALTITUDE_KM comes from (the terrain model at the point, or
+    # sea level as the geoid's height there); required with PARACHUTES.
+    # mplDeorbitRequest
+    def END_ALTITUDE_SOURCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # The winds the planning and the steering know (a forecast), as $WXF
+    # fields on regular latitude-longitude grids at one or more valid times:
+    # the eastward and northward wind and the geopotential height on pressure
+    # levels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and
+    # the 10 m winds (WindU10m, WindV10m). The air moves with them below the
+    # top level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.
+    # Empty: still air turning with the Earth.
+    # mplDeorbitRequest
+    def WINDS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from WXF import WXF
+            obj = WXF()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # mplDeorbitRequest
+    def WINDSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # mplDeorbitRequest
+    def WINDSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        return o == 0
+
+    # The winds the flight flies through, when they differ from what the
+    # planning and the steering know (the analysis against the forecast);
+    # the same fields as WINDS. Empty: WINDS.
+    # mplDeorbitRequest
+    def FLOWN_WINDS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from WXF import WXF
+            obj = WXF()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # mplDeorbitRequest
+    def FLOWN_WINDSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # mplDeorbitRequest
+    def FLOWN_WINDSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        return o == 0
+
+    # Above the top level of WINDS (and FLOWN_WINDS), the air moves with the
+    # Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
+    # of SPACE_WEATHER.
+    # mplDeorbitRequest
+    def UPPER_WINDS_HWM14(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def mplDeorbitRequestStart(builder):
-    builder.StartObject(22)
+    builder.StartObject(28)
 
 def Start(builder):
     mplDeorbitRequestStart(builder)
@@ -410,6 +529,78 @@ def mplDeorbitRequestAddFLOWN_LIFT_TO_DRAG_SCALE(builder, FLOWN_LIFT_TO_DRAG_SCA
 def AddFLOWN_LIFT_TO_DRAG_SCALE(builder, FLOWN_LIFT_TO_DRAG_SCALE):
     mplDeorbitRequestAddFLOWN_LIFT_TO_DRAG_SCALE(builder, FLOWN_LIFT_TO_DRAG_SCALE)
 
+def mplDeorbitRequestAddPARACHUTES(builder, PARACHUTES):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(PARACHUTES), 0)
+
+def AddPARACHUTES(builder, PARACHUTES):
+    mplDeorbitRequestAddPARACHUTES(builder, PARACHUTES)
+
+def mplDeorbitRequestStartPARACHUTESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartPARACHUTESVector(builder, numElems):
+    return mplDeorbitRequestStartPARACHUTESVector(builder, numElems)
+
+def mplDeorbitRequestCreatePARACHUTESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePARACHUTESVector(builder, data):
+    return mplDeorbitRequestCreatePARACHUTESVector(builder, data)
+
+def mplDeorbitRequestAddPARACHUTE_SOURCE(builder, PARACHUTE_SOURCE):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(PARACHUTE_SOURCE), 0)
+
+def AddPARACHUTE_SOURCE(builder, PARACHUTE_SOURCE):
+    mplDeorbitRequestAddPARACHUTE_SOURCE(builder, PARACHUTE_SOURCE)
+
+def mplDeorbitRequestAddEND_ALTITUDE_SOURCE(builder, END_ALTITUDE_SOURCE):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(END_ALTITUDE_SOURCE), 0)
+
+def AddEND_ALTITUDE_SOURCE(builder, END_ALTITUDE_SOURCE):
+    mplDeorbitRequestAddEND_ALTITUDE_SOURCE(builder, END_ALTITUDE_SOURCE)
+
+def mplDeorbitRequestAddWINDS(builder, WINDS):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(WINDS), 0)
+
+def AddWINDS(builder, WINDS):
+    mplDeorbitRequestAddWINDS(builder, WINDS)
+
+def mplDeorbitRequestStartWINDSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartWINDSVector(builder, numElems):
+    return mplDeorbitRequestStartWINDSVector(builder, numElems)
+
+def mplDeorbitRequestCreateWINDSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateWINDSVector(builder, data):
+    return mplDeorbitRequestCreateWINDSVector(builder, data)
+
+def mplDeorbitRequestAddFLOWN_WINDS(builder, FLOWN_WINDS):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(FLOWN_WINDS), 0)
+
+def AddFLOWN_WINDS(builder, FLOWN_WINDS):
+    mplDeorbitRequestAddFLOWN_WINDS(builder, FLOWN_WINDS)
+
+def mplDeorbitRequestStartFLOWN_WINDSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartFLOWN_WINDSVector(builder, numElems):
+    return mplDeorbitRequestStartFLOWN_WINDSVector(builder, numElems)
+
+def mplDeorbitRequestCreateFLOWN_WINDSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateFLOWN_WINDSVector(builder, data):
+    return mplDeorbitRequestCreateFLOWN_WINDSVector(builder, data)
+
+def mplDeorbitRequestAddUPPER_WINDS_HWM14(builder, UPPER_WINDS_HWM14):
+    builder.PrependBoolSlot(27, UPPER_WINDS_HWM14, 0)
+
+def AddUPPER_WINDS_HWM14(builder, UPPER_WINDS_HWM14):
+    mplDeorbitRequestAddUPPER_WINDS_HWM14(builder, UPPER_WINDS_HWM14)
+
 def mplDeorbitRequestEnd(builder):
     return builder.EndObject()
 
@@ -417,7 +608,9 @@ def End(builder):
     return mplDeorbitRequestEnd(builder)
 
 import SPW
+import WXF
 import mplOrbit
+import mplParachute
 import mplTrajectory
 try:
     from typing import List, Optional
@@ -451,6 +644,12 @@ class mplDeorbitRequestT(object):
         HAS_PLANNING_BANK = False,
         FLOWN_DENSITY_SCALE = 1.0,
         FLOWN_LIFT_TO_DRAG_SCALE = 1.0,
+        PARACHUTES = None,
+        PARACHUTE_SOURCE = None,
+        END_ALTITUDE_SOURCE = None,
+        WINDS = None,
+        FLOWN_WINDS = None,
+        UPPER_WINDS_HWM14 = False,
     ):
         self.INITIAL = INITIAL  # type: Optional[mplOrbit.mplOrbitT]
         self.COAST = COAST  # type: Optional[mplTrajectory.mplTrajectoryT]
@@ -474,6 +673,12 @@ class mplDeorbitRequestT(object):
         self.HAS_PLANNING_BANK = HAS_PLANNING_BANK  # type: bool
         self.FLOWN_DENSITY_SCALE = FLOWN_DENSITY_SCALE  # type: float
         self.FLOWN_LIFT_TO_DRAG_SCALE = FLOWN_LIFT_TO_DRAG_SCALE  # type: float
+        self.PARACHUTES = PARACHUTES  # type: Optional[List[mplParachute.mplParachuteT]]
+        self.PARACHUTE_SOURCE = PARACHUTE_SOURCE  # type: Optional[str]
+        self.END_ALTITUDE_SOURCE = END_ALTITUDE_SOURCE  # type: Optional[str]
+        self.WINDS = WINDS  # type: Optional[List[WXF.WXFT]]
+        self.FLOWN_WINDS = FLOWN_WINDS  # type: Optional[List[WXF.WXFT]]
+        self.UPPER_WINDS_HWM14 = UPPER_WINDS_HWM14  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -527,6 +732,33 @@ class mplDeorbitRequestT(object):
         self.HAS_PLANNING_BANK = mplDeorbitRequest.HAS_PLANNING_BANK()
         self.FLOWN_DENSITY_SCALE = mplDeorbitRequest.FLOWN_DENSITY_SCALE()
         self.FLOWN_LIFT_TO_DRAG_SCALE = mplDeorbitRequest.FLOWN_LIFT_TO_DRAG_SCALE()
+        if not mplDeorbitRequest.PARACHUTESIsNone():
+            self.PARACHUTES = []
+            for i in range(mplDeorbitRequest.PARACHUTESLength()):
+                if mplDeorbitRequest.PARACHUTES(i) is None:
+                    self.PARACHUTES.append(None)
+                else:
+                    mplParachute_ = mplParachute.mplParachuteT.InitFromObj(mplDeorbitRequest.PARACHUTES(i))
+                    self.PARACHUTES.append(mplParachute_)
+        self.PARACHUTE_SOURCE = mplDeorbitRequest.PARACHUTE_SOURCE()
+        self.END_ALTITUDE_SOURCE = mplDeorbitRequest.END_ALTITUDE_SOURCE()
+        if not mplDeorbitRequest.WINDSIsNone():
+            self.WINDS = []
+            for i in range(mplDeorbitRequest.WINDSLength()):
+                if mplDeorbitRequest.WINDS(i) is None:
+                    self.WINDS.append(None)
+                else:
+                    wXF_ = WXF.WXFT.InitFromObj(mplDeorbitRequest.WINDS(i))
+                    self.WINDS.append(wXF_)
+        if not mplDeorbitRequest.FLOWN_WINDSIsNone():
+            self.FLOWN_WINDS = []
+            for i in range(mplDeorbitRequest.FLOWN_WINDSLength()):
+                if mplDeorbitRequest.FLOWN_WINDS(i) is None:
+                    self.FLOWN_WINDS.append(None)
+                else:
+                    wXF_ = WXF.WXFT.InitFromObj(mplDeorbitRequest.FLOWN_WINDS(i))
+                    self.FLOWN_WINDS.append(wXF_)
+        self.UPPER_WINDS_HWM14 = mplDeorbitRequest.UPPER_WINDS_HWM14()
 
     # mplDeorbitRequestT
     def Pack(self, builder):
@@ -544,6 +776,34 @@ class mplDeorbitRequestT(object):
             for i in reversed(range(len(self.SPACE_WEATHER))):
                 builder.PrependUOffsetTRelative(SPACE_WEATHERlist[i])
             SPACE_WEATHER = builder.EndVector()
+        if self.PARACHUTES is not None:
+            PARACHUTESlist = []
+            for i in range(len(self.PARACHUTES)):
+                PARACHUTESlist.append(self.PARACHUTES[i].Pack(builder))
+            mplDeorbitRequestStartPARACHUTESVector(builder, len(self.PARACHUTES))
+            for i in reversed(range(len(self.PARACHUTES))):
+                builder.PrependUOffsetTRelative(PARACHUTESlist[i])
+            PARACHUTES = builder.EndVector()
+        if self.PARACHUTE_SOURCE is not None:
+            PARACHUTE_SOURCE = builder.CreateString(self.PARACHUTE_SOURCE)
+        if self.END_ALTITUDE_SOURCE is not None:
+            END_ALTITUDE_SOURCE = builder.CreateString(self.END_ALTITUDE_SOURCE)
+        if self.WINDS is not None:
+            WINDSlist = []
+            for i in range(len(self.WINDS)):
+                WINDSlist.append(self.WINDS[i].Pack(builder))
+            mplDeorbitRequestStartWINDSVector(builder, len(self.WINDS))
+            for i in reversed(range(len(self.WINDS))):
+                builder.PrependUOffsetTRelative(WINDSlist[i])
+            WINDS = builder.EndVector()
+        if self.FLOWN_WINDS is not None:
+            FLOWN_WINDSlist = []
+            for i in range(len(self.FLOWN_WINDS)):
+                FLOWN_WINDSlist.append(self.FLOWN_WINDS[i].Pack(builder))
+            mplDeorbitRequestStartFLOWN_WINDSVector(builder, len(self.FLOWN_WINDS))
+            for i in reversed(range(len(self.FLOWN_WINDS))):
+                builder.PrependUOffsetTRelative(FLOWN_WINDSlist[i])
+            FLOWN_WINDS = builder.EndVector()
         mplDeorbitRequestStart(builder)
         if self.INITIAL is not None:
             mplDeorbitRequestAddINITIAL(builder, INITIAL)
@@ -571,5 +831,16 @@ class mplDeorbitRequestT(object):
         mplDeorbitRequestAddHAS_PLANNING_BANK(builder, self.HAS_PLANNING_BANK)
         mplDeorbitRequestAddFLOWN_DENSITY_SCALE(builder, self.FLOWN_DENSITY_SCALE)
         mplDeorbitRequestAddFLOWN_LIFT_TO_DRAG_SCALE(builder, self.FLOWN_LIFT_TO_DRAG_SCALE)
+        if self.PARACHUTES is not None:
+            mplDeorbitRequestAddPARACHUTES(builder, PARACHUTES)
+        if self.PARACHUTE_SOURCE is not None:
+            mplDeorbitRequestAddPARACHUTE_SOURCE(builder, PARACHUTE_SOURCE)
+        if self.END_ALTITUDE_SOURCE is not None:
+            mplDeorbitRequestAddEND_ALTITUDE_SOURCE(builder, END_ALTITUDE_SOURCE)
+        if self.WINDS is not None:
+            mplDeorbitRequestAddWINDS(builder, WINDS)
+        if self.FLOWN_WINDS is not None:
+            mplDeorbitRequestAddFLOWN_WINDS(builder, FLOWN_WINDS)
+        mplDeorbitRequestAddUPPER_WINDS_HWM14(builder, self.UPPER_WINDS_HWM14)
         mplDeorbitRequest = mplDeorbitRequestEnd(builder)
         return mplDeorbitRequest

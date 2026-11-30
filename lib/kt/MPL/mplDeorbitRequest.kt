@@ -250,6 +250,107 @@ class mplDeorbitRequest : Table() {
             val o = __offset(46)
             return if(o != 0) bb.getDouble(o + bb_pos) else 1.0
         }
+    /**
+     * The descent under parachutes, stages in deploy order. With them the
+     * steered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M
+     * above END_ALTITUDE_KM), the stages fly the vehicle down to
+     * END_ALTITUDE_KM (then the landing ground's height above the WGS 84
+     * ellipsoid: sea level is the geoid's height there), and the steering
+     * aims the deploy point so the drift under the canopies in WINDS ends on
+     * the chosen point. Empty: no parachutes.
+     */
+    fun parachutes(j: Int) : mplParachute? = parachutes(mplParachute(), j)
+    fun parachutes(obj: mplParachute, j: Int) : mplParachute? {
+        val o = __offset(48)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val parachutesLength : Int
+        get() {
+            val o = __offset(48); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Where the parachute numbers come from; required with PARACHUTES.
+     */
+    val parachuteSource : String?
+        get() {
+            val o = __offset(50)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val parachuteSourceAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(50, 1)
+    fun parachuteSourceInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 50, 1)
+    /**
+     * Where END_ALTITUDE_KM comes from (the terrain model at the point, or
+     * sea level as the geoid's height there); required with PARACHUTES.
+     */
+    val endAltitudeSource : String?
+        get() {
+            val o = __offset(52)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val endAltitudeSourceAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(52, 1)
+    fun endAltitudeSourceInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 52, 1)
+    /**
+     * The winds the planning and the steering know (a forecast), as $WXF
+     * fields on regular latitude-longitude grids at one or more valid times:
+     * the eastward and northward wind and the geopotential height on pressure
+     * levels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and
+     * the 10 m winds (WindU10m, WindV10m). The air moves with them below the
+     * top level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.
+     * Empty: still air turning with the Earth.
+     */
+    fun winds(j: Int) : WXF? = winds(WXF(), j)
+    fun winds(obj: WXF, j: Int) : WXF? {
+        val o = __offset(54)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val windsLength : Int
+        get() {
+            val o = __offset(54); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * The winds the flight flies through, when they differ from what the
+     * planning and the steering know (the analysis against the forecast);
+     * the same fields as WINDS. Empty: WINDS.
+     */
+    fun flownWinds(j: Int) : WXF? = flownWinds(WXF(), j)
+    fun flownWinds(obj: WXF, j: Int) : WXF? {
+        val o = __offset(56)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val flownWindsLength : Int
+        get() {
+            val o = __offset(56); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Above the top level of WINDS (and FLOWN_WINDS), the air moves with the
+     * Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
+     * of SPACE_WEATHER.
+     */
+    val upperWindsHwm14 : Boolean
+        get() {
+            val o = __offset(58)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsmplDeorbitRequest(_bb: ByteBuffer): mplDeorbitRequest = getRootAsmplDeorbitRequest(_bb, mplDeorbitRequest())
@@ -257,8 +358,8 @@ class mplDeorbitRequest : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createmplDeorbitRequest(builder: FlatBufferBuilder, initialOffset: Int, coastOffset: Int, targetLatitudeDeg: Double, targetLongitudeDeg: Double, massKg: Double, referenceAreaM2: Double, dragCoefficient: Double, liftToDrag: Double, noseRadiusM: Double, reflectivityCoefficient: Double, vehicleSourceOffset: Int, handoverAltitudeKm: Double, endAltitudeKm: Double, deorbitInTrackKmS: Double, maxDeltaVKmS: Double, earliestBurnS: Double, latestBurnS: Double, spaceWeatherOffset: Int, planningBankDeg: Double, hasPlanningBank: Boolean, flownDensityScale: Double, flownLiftToDragScale: Double) : Int {
-            builder.startTable(22)
+        fun createmplDeorbitRequest(builder: FlatBufferBuilder, initialOffset: Int, coastOffset: Int, targetLatitudeDeg: Double, targetLongitudeDeg: Double, massKg: Double, referenceAreaM2: Double, dragCoefficient: Double, liftToDrag: Double, noseRadiusM: Double, reflectivityCoefficient: Double, vehicleSourceOffset: Int, handoverAltitudeKm: Double, endAltitudeKm: Double, deorbitInTrackKmS: Double, maxDeltaVKmS: Double, earliestBurnS: Double, latestBurnS: Double, spaceWeatherOffset: Int, planningBankDeg: Double, hasPlanningBank: Boolean, flownDensityScale: Double, flownLiftToDragScale: Double, parachutesOffset: Int, parachuteSourceOffset: Int, endAltitudeSourceOffset: Int, windsOffset: Int, flownWindsOffset: Int, upperWindsHwm14: Boolean) : Int {
+            builder.startTable(28)
             addFLOWNLIFTTODRAGSCALE(builder, flownLiftToDragScale)
             addFLOWNDENSITYSCALE(builder, flownDensityScale)
             addPLANNINGBANKDEG(builder, planningBankDeg)
@@ -276,14 +377,20 @@ class mplDeorbitRequest : Table() {
             addMASSKG(builder, massKg)
             addTARGETLONGITUDEDEG(builder, targetLongitudeDeg)
             addTARGETLATITUDEDEG(builder, targetLatitudeDeg)
+            addFLOWNWINDS(builder, flownWindsOffset)
+            addWINDS(builder, windsOffset)
+            addENDALTITUDESOURCE(builder, endAltitudeSourceOffset)
+            addPARACHUTESOURCE(builder, parachuteSourceOffset)
+            addPARACHUTES(builder, parachutesOffset)
             addSPACEWEATHER(builder, spaceWeatherOffset)
             addVEHICLESOURCE(builder, vehicleSourceOffset)
             addCOAST(builder, coastOffset)
             addINITIAL(builder, initialOffset)
+            addUPPERWINDSHWM14(builder, upperWindsHwm14)
             addHASPLANNINGBANK(builder, hasPlanningBank)
             return endmplDeorbitRequest(builder)
         }
-        fun startmplDeorbitRequest(builder: FlatBufferBuilder) = builder.startTable(22)
+        fun startmplDeorbitRequest(builder: FlatBufferBuilder) = builder.startTable(28)
         fun addINITIAL(builder: FlatBufferBuilder, initial: Int) = builder.addOffset(0, initial, 0)
         fun addCOAST(builder: FlatBufferBuilder, coast: Int) = builder.addOffset(1, coast, 0)
         fun addTARGETLATITUDEDEG(builder: FlatBufferBuilder, targetLatitudeDeg: Double) = builder.addDouble(2, targetLatitudeDeg, 0.0)
@@ -314,6 +421,36 @@ class mplDeorbitRequest : Table() {
         fun addHASPLANNINGBANK(builder: FlatBufferBuilder, hasPlanningBank: Boolean) = builder.addBoolean(19, hasPlanningBank, false)
         fun addFLOWNDENSITYSCALE(builder: FlatBufferBuilder, flownDensityScale: Double) = builder.addDouble(20, flownDensityScale, 1.0)
         fun addFLOWNLIFTTODRAGSCALE(builder: FlatBufferBuilder, flownLiftToDragScale: Double) = builder.addDouble(21, flownLiftToDragScale, 1.0)
+        fun addPARACHUTES(builder: FlatBufferBuilder, parachutes: Int) = builder.addOffset(22, parachutes, 0)
+        fun createParachutesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startParachutesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addPARACHUTESOURCE(builder: FlatBufferBuilder, parachuteSource: Int) = builder.addOffset(23, parachuteSource, 0)
+        fun addENDALTITUDESOURCE(builder: FlatBufferBuilder, endAltitudeSource: Int) = builder.addOffset(24, endAltitudeSource, 0)
+        fun addWINDS(builder: FlatBufferBuilder, winds: Int) = builder.addOffset(25, winds, 0)
+        fun createWindsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startWindsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addFLOWNWINDS(builder: FlatBufferBuilder, flownWinds: Int) = builder.addOffset(26, flownWinds, 0)
+        fun createFlownWindsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startFlownWindsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addUPPERWINDSHWM14(builder: FlatBufferBuilder, upperWindsHwm14: Boolean) = builder.addBoolean(27, upperWindsHwm14, false)
         fun endmplDeorbitRequest(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -2335,6 +2335,147 @@ public struct mplGroundPassRequest: FlatBufferVerifiableTable, FlatbuffersVector
   }
 }
 
+///  One reefed step of a parachute: the canopy flies this fraction of its
+///  full drag area for DURATION_S from the moment it reaches it, then opens
+///  to the next step (or fully).
+public struct mplReefStage: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MPL" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: mplReefStage.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let DRAG_AREA_FRACTION: VOffset = 4
+    static let DURATION_S: VOffset = 6
+  }
+
+  ///  The drag area flown, as a fraction of the fully open canopy's (0 to 1).
+  public var DRAG_AREA_FRACTION: Double { let o = _accessor.offset(VT.DRAG_AREA_FRACTION); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  How long the step is held, s.
+  public var DURATION_S: Double { let o = _accessor.offset(VT.DURATION_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startmplReefStage(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 2) }
+  public static func add(DRAG_AREA_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRAG_AREA_FRACTION, def: 0.0, at: VT.DRAG_AREA_FRACTION) }
+  public static func add(DURATION_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DURATION_S, def: 0.0, at: VT.DURATION_S) }
+  public static func endmplReefStage(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createmplReefStage(
+    _ fbb: inout FlatBufferBuilder,
+    DRAG_AREA_FRACTION: Double = 0.0,
+    DURATION_S: Double = 0.0
+  ) -> Offset {
+    let __start = mplReefStage.startmplReefStage(&fbb)
+    mplReefStage.add(DRAG_AREA_FRACTION: DRAG_AREA_FRACTION, &fbb)
+    mplReefStage.add(DURATION_S: DURATION_S, &fbb)
+    return mplReefStage.endmplReefStage(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.DRAG_AREA_FRACTION, fieldName: "DRAG_AREA_FRACTION", required: false, type: Double.self)
+    try _v.visit(field: VT.DURATION_S, fieldName: "DURATION_S", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  One parachute stage of a descent (a drogue, the mains): COUNT identical
+///  canopies deployed together. Every number is stated (none has a default
+///  but RELEASED_AT_NEXT); the request's PARACHUTE_SOURCE says where they
+///  come from.
+public struct mplParachute: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MPL" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: mplParachute.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let NAME: VOffset = 4
+    static let COUNT: VOffset = 6
+    static let NOMINAL_DIAMETER_M: VOffset = 8
+    static let DRAG_COEFFICIENT: VOffset = 10
+    static let DEPLOY_HEIGHT_M: VOffset = 12
+    static let INFLATION_S: VOffset = 14
+    static let REEFING: VOffset = 16
+    static let RELEASED_AT_NEXT: VOffset = 18
+  }
+
+  ///  The stage's name (drogue, main).
+  public var NAME: String? { let o = _accessor.offset(VT.NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NAME) }
+  ///  Canopies in the stage.
+  public var COUNT: UInt32 { let o = _accessor.offset(VT.COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  One canopy's nominal diameter D0, m: its nominal area is pi D0^2 / 4.
+  public var NOMINAL_DIAMETER_M: Double { let o = _accessor.offset(VT.NOMINAL_DIAMETER_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  One fully open canopy's drag coefficient on its nominal area (CD0).
+  public var DRAG_COEFFICIENT: Double { let o = _accessor.offset(VT.DRAG_COEFFICIENT); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The stage deploys as the vehicle descends through this height above
+  ///  the landing ground (the request's END_ALTITUDE_KM), m.
+  public var DEPLOY_HEIGHT_M: Double { let o = _accessor.offset(VT.DEPLOY_HEIGHT_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  From deploy to the canopy open (to its first reefed step, or fully),
+  ///  and from one reefed step to the next, s: the drag area grows linearly
+  ///  over it. 0 opens at once.
+  public var INFLATION_S: Double { let o = _accessor.offset(VT.INFLATION_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The reefed steps after deploy, in order; empty: the canopy opens fully.
+  public var REEFING: FlatbufferVector<mplReefStage> { return _accessor.vector(at: VT.REEFING, byteSize: 4) }
+  ///  Cut away when the next stage deploys (a drogue released as the mains
+  ///  deploy); false: it stays on to the ground.
+  public var RELEASED_AT_NEXT: Bool { let o = _accessor.offset(VT.RELEASED_AT_NEXT); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startmplParachute(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
+  public static func add(COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COUNT, def: 0, at: VT.COUNT) }
+  public static func add(NOMINAL_DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NOMINAL_DIAMETER_M, def: 0.0, at: VT.NOMINAL_DIAMETER_M) }
+  public static func add(DRAG_COEFFICIENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRAG_COEFFICIENT, def: 0.0, at: VT.DRAG_COEFFICIENT) }
+  public static func add(DEPLOY_HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOY_HEIGHT_M, def: 0.0, at: VT.DEPLOY_HEIGHT_M) }
+  public static func add(INFLATION_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INFLATION_S, def: 0.0, at: VT.INFLATION_S) }
+  public static func addVectorOf(REEFING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REEFING, at: VT.REEFING) }
+  public static func add(RELEASED_AT_NEXT: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RELEASED_AT_NEXT, def: true,
+   at: VT.RELEASED_AT_NEXT) }
+  public static func endmplParachute(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createmplParachute(
+    _ fbb: inout FlatBufferBuilder,
+    NAMEOffset NAME: Offset = Offset(),
+    COUNT: UInt32 = 0,
+    NOMINAL_DIAMETER_M: Double = 0.0,
+    DRAG_COEFFICIENT: Double = 0.0,
+    DEPLOY_HEIGHT_M: Double = 0.0,
+    INFLATION_S: Double = 0.0,
+    REEFINGVectorOffset REEFING: Offset = Offset(),
+    RELEASED_AT_NEXT: Bool = true
+  ) -> Offset {
+    let __start = mplParachute.startmplParachute(&fbb)
+    mplParachute.add(NAME: NAME, &fbb)
+    mplParachute.add(COUNT: COUNT, &fbb)
+    mplParachute.add(NOMINAL_DIAMETER_M: NOMINAL_DIAMETER_M, &fbb)
+    mplParachute.add(DRAG_COEFFICIENT: DRAG_COEFFICIENT, &fbb)
+    mplParachute.add(DEPLOY_HEIGHT_M: DEPLOY_HEIGHT_M, &fbb)
+    mplParachute.add(INFLATION_S: INFLATION_S, &fbb)
+    mplParachute.addVectorOf(REEFING: REEFING, &fbb)
+    mplParachute.add(RELEASED_AT_NEXT: RELEASED_AT_NEXT, &fbb)
+    return mplParachute.endmplParachute(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.NAME, fieldName: "NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.COUNT, fieldName: "COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.NOMINAL_DIAMETER_M, fieldName: "NOMINAL_DIAMETER_M", required: false, type: Double.self)
+    try _v.visit(field: VT.DRAG_COEFFICIENT, fieldName: "DRAG_COEFFICIENT", required: false, type: Double.self)
+    try _v.visit(field: VT.DEPLOY_HEIGHT_M, fieldName: "DEPLOY_HEIGHT_M", required: false, type: Double.self)
+    try _v.visit(field: VT.INFLATION_S, fieldName: "INFLATION_S", required: false, type: Double.self)
+    try _v.visit(field: VT.REEFING, fieldName: "REEFING", required: false, type: ForwardOffset<Vector<ForwardOffset<mplReefStage>, mplReefStage>>.self)
+    try _v.visit(field: VT.RELEASED_AT_NEXT, fieldName: "RELEASED_AT_NEXT", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
 ///  Deorbit: the plan's object brought down at a ground point by its own
 ///  burn. The burn's epoch and the cross-track part of its impulse (in the
 ///  object's RIC axes at the burn) are solved with the in-track part held, by
@@ -2381,6 +2522,12 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
     static let HAS_PLANNING_BANK: VOffset = 42
     static let FLOWN_DENSITY_SCALE: VOffset = 44
     static let FLOWN_LIFT_TO_DRAG_SCALE: VOffset = 46
+    static let PARACHUTES: VOffset = 48
+    static let PARACHUTE_SOURCE: VOffset = 50
+    static let END_ALTITUDE_SOURCE: VOffset = 52
+    static let WINDS: VOffset = 54
+    static let FLOWN_WINDS: VOffset = 56
+    static let UPPER_WINDS_HWM14: VOffset = 58
   }
 
   ///  The object's state at the plan's start, inertial in the plan's
@@ -2446,7 +2593,38 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
   ///  multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
   ///  corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
   public var FLOWN_LIFT_TO_DRAG_SCALE: Double { let o = _accessor.offset(VT.FLOWN_LIFT_TO_DRAG_SCALE); return o == 0 ? 1.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startmplDeorbitRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
+  ///  The descent under parachutes, stages in deploy order. With them the
+  ///  steered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M
+  ///  above END_ALTITUDE_KM), the stages fly the vehicle down to
+  ///  END_ALTITUDE_KM (then the landing ground's height above the WGS 84
+  ///  ellipsoid: sea level is the geoid's height there), and the steering
+  ///  aims the deploy point so the drift under the canopies in WINDS ends on
+  ///  the chosen point. Empty: no parachutes.
+  public var PARACHUTES: FlatbufferVector<mplParachute> { return _accessor.vector(at: VT.PARACHUTES, byteSize: 4) }
+  ///  Where the parachute numbers come from; required with PARACHUTES.
+  public var PARACHUTE_SOURCE: String? { let o = _accessor.offset(VT.PARACHUTE_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PARACHUTE_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PARACHUTE_SOURCE) }
+  ///  Where END_ALTITUDE_KM comes from (the terrain model at the point, or
+  ///  sea level as the geoid's height there); required with PARACHUTES.
+  public var END_ALTITUDE_SOURCE: String? { let o = _accessor.offset(VT.END_ALTITUDE_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var END_ALTITUDE_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.END_ALTITUDE_SOURCE) }
+  ///  The winds the planning and the steering know (a forecast), as $WXF
+  ///  fields on regular latitude-longitude grids at one or more valid times:
+  ///  the eastward and northward wind and the geopotential height on pressure
+  ///  levels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and
+  ///  the 10 m winds (WindU10m, WindV10m). The air moves with them below the
+  ///  top level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.
+  ///  Empty: still air turning with the Earth.
+  public var WINDS: FlatbufferVector<WXF> { return _accessor.vector(at: VT.WINDS, byteSize: 4) }
+  ///  The winds the flight flies through, when they differ from what the
+  ///  planning and the steering know (the analysis against the forecast);
+  ///  the same fields as WINDS. Empty: WINDS.
+  public var FLOWN_WINDS: FlatbufferVector<WXF> { return _accessor.vector(at: VT.FLOWN_WINDS, byteSize: 4) }
+  ///  Above the top level of WINDS (and FLOWN_WINDS), the air moves with the
+  ///  Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
+  ///  of SPACE_WEATHER.
+  public var UPPER_WINDS_HWM14: Bool { let o = _accessor.offset(VT.UPPER_WINDS_HWM14); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startmplDeorbitRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 28) }
   public static func add(INITIAL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INITIAL, at: VT.INITIAL) }
   public static func add(COAST: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COAST, at: VT.COAST) }
   public static func add(TARGET_LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_LATITUDE_DEG, def: 0.0, at: VT.TARGET_LATITUDE_DEG) }
@@ -2470,6 +2648,13 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
    at: VT.HAS_PLANNING_BANK) }
   public static func add(FLOWN_DENSITY_SCALE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FLOWN_DENSITY_SCALE, def: 1.0, at: VT.FLOWN_DENSITY_SCALE) }
   public static func add(FLOWN_LIFT_TO_DRAG_SCALE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FLOWN_LIFT_TO_DRAG_SCALE, def: 1.0, at: VT.FLOWN_LIFT_TO_DRAG_SCALE) }
+  public static func addVectorOf(PARACHUTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARACHUTES, at: VT.PARACHUTES) }
+  public static func add(PARACHUTE_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARACHUTE_SOURCE, at: VT.PARACHUTE_SOURCE) }
+  public static func add(END_ALTITUDE_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: END_ALTITUDE_SOURCE, at: VT.END_ALTITUDE_SOURCE) }
+  public static func addVectorOf(WINDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WINDS, at: VT.WINDS) }
+  public static func addVectorOf(FLOWN_WINDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FLOWN_WINDS, at: VT.FLOWN_WINDS) }
+  public static func add(UPPER_WINDS_HWM14: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UPPER_WINDS_HWM14, def: false,
+   at: VT.UPPER_WINDS_HWM14) }
   public static func endmplDeorbitRequest(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createmplDeorbitRequest(
     _ fbb: inout FlatBufferBuilder,
@@ -2494,7 +2679,13 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
     PLANNING_BANK_DEG: Double = 0.0,
     HAS_PLANNING_BANK: Bool = false,
     FLOWN_DENSITY_SCALE: Double = 1.0,
-    FLOWN_LIFT_TO_DRAG_SCALE: Double = 1.0
+    FLOWN_LIFT_TO_DRAG_SCALE: Double = 1.0,
+    PARACHUTESVectorOffset PARACHUTES: Offset = Offset(),
+    PARACHUTE_SOURCEOffset PARACHUTE_SOURCE: Offset = Offset(),
+    END_ALTITUDE_SOURCEOffset END_ALTITUDE_SOURCE: Offset = Offset(),
+    WINDSVectorOffset WINDS: Offset = Offset(),
+    FLOWN_WINDSVectorOffset FLOWN_WINDS: Offset = Offset(),
+    UPPER_WINDS_HWM14: Bool = false
   ) -> Offset {
     let __start = mplDeorbitRequest.startmplDeorbitRequest(&fbb)
     mplDeorbitRequest.add(INITIAL: INITIAL, &fbb)
@@ -2519,6 +2710,12 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
     mplDeorbitRequest.add(HAS_PLANNING_BANK: HAS_PLANNING_BANK, &fbb)
     mplDeorbitRequest.add(FLOWN_DENSITY_SCALE: FLOWN_DENSITY_SCALE, &fbb)
     mplDeorbitRequest.add(FLOWN_LIFT_TO_DRAG_SCALE: FLOWN_LIFT_TO_DRAG_SCALE, &fbb)
+    mplDeorbitRequest.addVectorOf(PARACHUTES: PARACHUTES, &fbb)
+    mplDeorbitRequest.add(PARACHUTE_SOURCE: PARACHUTE_SOURCE, &fbb)
+    mplDeorbitRequest.add(END_ALTITUDE_SOURCE: END_ALTITUDE_SOURCE, &fbb)
+    mplDeorbitRequest.addVectorOf(WINDS: WINDS, &fbb)
+    mplDeorbitRequest.addVectorOf(FLOWN_WINDS: FLOWN_WINDS, &fbb)
+    mplDeorbitRequest.add(UPPER_WINDS_HWM14: UPPER_WINDS_HWM14, &fbb)
     return mplDeorbitRequest.endmplDeorbitRequest(&fbb, start: __start)
   }
 
@@ -2546,6 +2743,12 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
     try _v.visit(field: VT.HAS_PLANNING_BANK, fieldName: "HAS_PLANNING_BANK", required: false, type: Bool.self)
     try _v.visit(field: VT.FLOWN_DENSITY_SCALE, fieldName: "FLOWN_DENSITY_SCALE", required: false, type: Double.self)
     try _v.visit(field: VT.FLOWN_LIFT_TO_DRAG_SCALE, fieldName: "FLOWN_LIFT_TO_DRAG_SCALE", required: false, type: Double.self)
+    try _v.visit(field: VT.PARACHUTES, fieldName: "PARACHUTES", required: false, type: ForwardOffset<Vector<ForwardOffset<mplParachute>, mplParachute>>.self)
+    try _v.visit(field: VT.PARACHUTE_SOURCE, fieldName: "PARACHUTE_SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.END_ALTITUDE_SOURCE, fieldName: "END_ALTITUDE_SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WINDS, fieldName: "WINDS", required: false, type: ForwardOffset<Vector<ForwardOffset<WXF>, WXF>>.self)
+    try _v.visit(field: VT.FLOWN_WINDS, fieldName: "FLOWN_WINDS", required: false, type: ForwardOffset<Vector<ForwardOffset<WXF>, WXF>>.self)
+    try _v.visit(field: VT.UPPER_WINDS_HWM14, fieldName: "UPPER_WINDS_HWM14", required: false, type: Bool.self)
     _v.finish()
   }
 }
@@ -3539,6 +3742,17 @@ public struct mplDeorbitSolution: FlatBufferVerifiableTable, FlatbuffersVectorIn
     static let GUIDANCE: VOffset = 24
     static let BANK_REVERSALS: VOffset = 26
     static let ATMOSPHERE: VOffset = 28
+    static let DEPLOY_OFFSET_S: VOffset = 30
+    static let DEPLOY_LATITUDE_DEG: VOffset = 32
+    static let DEPLOY_LONGITUDE_DEG: VOffset = 34
+    static let AIM_LATITUDE_DEG: VOffset = 36
+    static let AIM_LONGITUDE_DEG: VOffset = 38
+    static let DRIFT_EAST_KM: VOffset = 40
+    static let DRIFT_NORTH_KM: VOffset = 42
+    static let PREDICTED_DRIFT_EAST_KM: VOffset = 44
+    static let PREDICTED_DRIFT_NORTH_KM: VOffset = 46
+    static let LANDING_VERTICAL_SPEED_M_S: VOffset = 48
+    static let WINDS: VOffset = 50
   }
 
   ///  From the plan's start to the hand-over to the atmospheric phase, s.
@@ -3571,7 +3785,30 @@ public struct mplDeorbitSolution: FlatBufferVerifiableTable, FlatbuffersVectorIn
   ///  The atmosphere the atmospheric phase flew, with its drivers.
   public var ATMOSPHERE: String? { let o = _accessor.offset(VT.ATMOSPHERE); return o == 0 ? nil : _accessor.string(at: o) }
   public var ATMOSPHERESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ATMOSPHERE) }
-  public static func startmplDeorbitSolution(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
+  ///  With PARACHUTES: from the plan's start to the first stage's deploy, s,
+  ///  and where it deployed, geodetic (WGS 84), deg. The end above is then
+  ///  the landing.
+  public var DEPLOY_OFFSET_S: Double { let o = _accessor.offset(VT.DEPLOY_OFFSET_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var DEPLOY_LATITUDE_DEG: Double { let o = _accessor.offset(VT.DEPLOY_LATITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var DEPLOY_LONGITUDE_DEG: Double { let o = _accessor.offset(VT.DEPLOY_LONGITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Where the steering aimed the deploy point at its last cycle (the chosen
+  ///  point less the drift it predicted under the canopies in WINDS),
+  ///  geodetic (WGS 84), deg.
+  public var AIM_LATITUDE_DEG: Double { let o = _accessor.offset(VT.AIM_LATITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var AIM_LONGITUDE_DEG: Double { let o = _accessor.offset(VT.AIM_LONGITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The drift under the canopies, the landing less the deploy point, east
+  ///  and north in the local axes of the deploy point, km: as flown, and as
+  ///  the steering predicted it at its last cycle.
+  public var DRIFT_EAST_KM: Double { let o = _accessor.offset(VT.DRIFT_EAST_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var DRIFT_NORTH_KM: Double { let o = _accessor.offset(VT.DRIFT_NORTH_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var PREDICTED_DRIFT_EAST_KM: Double { let o = _accessor.offset(VT.PREDICTED_DRIFT_EAST_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var PREDICTED_DRIFT_NORTH_KM: Double { let o = _accessor.offset(VT.PREDICTED_DRIFT_NORTH_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The vertical speed at the landing, m/s (positive down).
+  public var LANDING_VERTICAL_SPEED_M_S: Double { let o = _accessor.offset(VT.LANDING_VERTICAL_SPEED_M_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The winds the flight flew through, with their sources.
+  public var WINDS: String? { let o = _accessor.offset(VT.WINDS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WINDSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WINDS) }
+  public static func startmplDeorbitSolution(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
   public static func add(HANDOVER_OFFSET_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HANDOVER_OFFSET_S, def: 0.0, at: VT.HANDOVER_OFFSET_S) }
   public static func addVectorOf(HANDOVER_STATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HANDOVER_STATE, at: VT.HANDOVER_STATE) }
   public static func add(HANDOVER_FLIGHT_PATH_ANGLE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HANDOVER_FLIGHT_PATH_ANGLE_DEG, def: 0.0, at: VT.HANDOVER_FLIGHT_PATH_ANGLE_DEG) }
@@ -3585,6 +3822,17 @@ public struct mplDeorbitSolution: FlatBufferVerifiableTable, FlatbuffersVectorIn
   public static func add(GUIDANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GUIDANCE, at: VT.GUIDANCE) }
   public static func add(BANK_REVERSALS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BANK_REVERSALS, def: 0, at: VT.BANK_REVERSALS) }
   public static func add(ATMOSPHERE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATMOSPHERE, at: VT.ATMOSPHERE) }
+  public static func add(DEPLOY_OFFSET_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOY_OFFSET_S, def: 0.0, at: VT.DEPLOY_OFFSET_S) }
+  public static func add(DEPLOY_LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOY_LATITUDE_DEG, def: 0.0, at: VT.DEPLOY_LATITUDE_DEG) }
+  public static func add(DEPLOY_LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOY_LONGITUDE_DEG, def: 0.0, at: VT.DEPLOY_LONGITUDE_DEG) }
+  public static func add(AIM_LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AIM_LATITUDE_DEG, def: 0.0, at: VT.AIM_LATITUDE_DEG) }
+  public static func add(AIM_LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AIM_LONGITUDE_DEG, def: 0.0, at: VT.AIM_LONGITUDE_DEG) }
+  public static func add(DRIFT_EAST_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRIFT_EAST_KM, def: 0.0, at: VT.DRIFT_EAST_KM) }
+  public static func add(DRIFT_NORTH_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRIFT_NORTH_KM, def: 0.0, at: VT.DRIFT_NORTH_KM) }
+  public static func add(PREDICTED_DRIFT_EAST_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PREDICTED_DRIFT_EAST_KM, def: 0.0, at: VT.PREDICTED_DRIFT_EAST_KM) }
+  public static func add(PREDICTED_DRIFT_NORTH_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PREDICTED_DRIFT_NORTH_KM, def: 0.0, at: VT.PREDICTED_DRIFT_NORTH_KM) }
+  public static func add(LANDING_VERTICAL_SPEED_M_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LANDING_VERTICAL_SPEED_M_S, def: 0.0, at: VT.LANDING_VERTICAL_SPEED_M_S) }
+  public static func add(WINDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WINDS, at: VT.WINDS) }
   public static func endmplDeorbitSolution(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createmplDeorbitSolution(
     _ fbb: inout FlatBufferBuilder,
@@ -3600,7 +3848,18 @@ public struct mplDeorbitSolution: FlatBufferVerifiableTable, FlatbuffersVectorIn
     CROSSRANGE_MISS_KM: Double = 0.0,
     GUIDANCEOffset GUIDANCE: Offset = Offset(),
     BANK_REVERSALS: UInt32 = 0,
-    ATMOSPHEREOffset ATMOSPHERE: Offset = Offset()
+    ATMOSPHEREOffset ATMOSPHERE: Offset = Offset(),
+    DEPLOY_OFFSET_S: Double = 0.0,
+    DEPLOY_LATITUDE_DEG: Double = 0.0,
+    DEPLOY_LONGITUDE_DEG: Double = 0.0,
+    AIM_LATITUDE_DEG: Double = 0.0,
+    AIM_LONGITUDE_DEG: Double = 0.0,
+    DRIFT_EAST_KM: Double = 0.0,
+    DRIFT_NORTH_KM: Double = 0.0,
+    PREDICTED_DRIFT_EAST_KM: Double = 0.0,
+    PREDICTED_DRIFT_NORTH_KM: Double = 0.0,
+    LANDING_VERTICAL_SPEED_M_S: Double = 0.0,
+    WINDSOffset WINDS: Offset = Offset()
   ) -> Offset {
     let __start = mplDeorbitSolution.startmplDeorbitSolution(&fbb)
     mplDeorbitSolution.add(HANDOVER_OFFSET_S: HANDOVER_OFFSET_S, &fbb)
@@ -3616,6 +3875,17 @@ public struct mplDeorbitSolution: FlatBufferVerifiableTable, FlatbuffersVectorIn
     mplDeorbitSolution.add(GUIDANCE: GUIDANCE, &fbb)
     mplDeorbitSolution.add(BANK_REVERSALS: BANK_REVERSALS, &fbb)
     mplDeorbitSolution.add(ATMOSPHERE: ATMOSPHERE, &fbb)
+    mplDeorbitSolution.add(DEPLOY_OFFSET_S: DEPLOY_OFFSET_S, &fbb)
+    mplDeorbitSolution.add(DEPLOY_LATITUDE_DEG: DEPLOY_LATITUDE_DEG, &fbb)
+    mplDeorbitSolution.add(DEPLOY_LONGITUDE_DEG: DEPLOY_LONGITUDE_DEG, &fbb)
+    mplDeorbitSolution.add(AIM_LATITUDE_DEG: AIM_LATITUDE_DEG, &fbb)
+    mplDeorbitSolution.add(AIM_LONGITUDE_DEG: AIM_LONGITUDE_DEG, &fbb)
+    mplDeorbitSolution.add(DRIFT_EAST_KM: DRIFT_EAST_KM, &fbb)
+    mplDeorbitSolution.add(DRIFT_NORTH_KM: DRIFT_NORTH_KM, &fbb)
+    mplDeorbitSolution.add(PREDICTED_DRIFT_EAST_KM: PREDICTED_DRIFT_EAST_KM, &fbb)
+    mplDeorbitSolution.add(PREDICTED_DRIFT_NORTH_KM: PREDICTED_DRIFT_NORTH_KM, &fbb)
+    mplDeorbitSolution.add(LANDING_VERTICAL_SPEED_M_S: LANDING_VERTICAL_SPEED_M_S, &fbb)
+    mplDeorbitSolution.add(WINDS: WINDS, &fbb)
     return mplDeorbitSolution.endmplDeorbitSolution(&fbb, start: __start)
   }
 
@@ -3634,6 +3904,17 @@ public struct mplDeorbitSolution: FlatBufferVerifiableTable, FlatbuffersVectorIn
     try _v.visit(field: VT.GUIDANCE, fieldName: "GUIDANCE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.BANK_REVERSALS, fieldName: "BANK_REVERSALS", required: false, type: UInt32.self)
     try _v.visit(field: VT.ATMOSPHERE, fieldName: "ATMOSPHERE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DEPLOY_OFFSET_S, fieldName: "DEPLOY_OFFSET_S", required: false, type: Double.self)
+    try _v.visit(field: VT.DEPLOY_LATITUDE_DEG, fieldName: "DEPLOY_LATITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.DEPLOY_LONGITUDE_DEG, fieldName: "DEPLOY_LONGITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.AIM_LATITUDE_DEG, fieldName: "AIM_LATITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.AIM_LONGITUDE_DEG, fieldName: "AIM_LONGITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.DRIFT_EAST_KM, fieldName: "DRIFT_EAST_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.DRIFT_NORTH_KM, fieldName: "DRIFT_NORTH_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.PREDICTED_DRIFT_EAST_KM, fieldName: "PREDICTED_DRIFT_EAST_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.PREDICTED_DRIFT_NORTH_KM, fieldName: "PREDICTED_DRIFT_NORTH_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.LANDING_VERTICAL_SPEED_M_S, fieldName: "LANDING_VERTICAL_SPEED_M_S", required: false, type: Double.self)
+    try _v.visit(field: VT.WINDS, fieldName: "WINDS", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

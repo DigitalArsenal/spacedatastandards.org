@@ -97,6 +97,50 @@ public struct mplDeorbitRequest : IFlatbufferObject
   /// multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
   /// corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
   public double FLOWN_LIFT_TO_DRAG_SCALE { get { int o = __p.__offset(46); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)1.0; } }
+  /// The descent under parachutes, stages in deploy order. With them the
+  /// steered entry ends where the first stage deploys (its DEPLOY_HEIGHT_M
+  /// above END_ALTITUDE_KM), the stages fly the vehicle down to
+  /// END_ALTITUDE_KM (then the landing ground's height above the WGS 84
+  /// ellipsoid: sea level is the geoid's height there), and the steering
+  /// aims the deploy point so the drift under the canopies in WINDS ends on
+  /// the chosen point. Empty: no parachutes.
+  public mplParachute? PARACHUTES(int j) { int o = __p.__offset(48); return o != 0 ? (mplParachute?)(new mplParachute()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int PARACHUTESLength { get { int o = __p.__offset(48); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Where the parachute numbers come from; required with PARACHUTES.
+  public string PARACHUTE_SOURCE { get { int o = __p.__offset(50); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPARACHUTE_SOURCEBytes() { return __p.__vector_as_span<byte>(50, 1); }
+#else
+  public ArraySegment<byte>? GetPARACHUTE_SOURCEBytes() { return __p.__vector_as_arraysegment(50); }
+#endif
+  public byte[] GetPARACHUTE_SOURCEArray() { return __p.__vector_as_array<byte>(50); }
+  /// Where END_ALTITUDE_KM comes from (the terrain model at the point, or
+  /// sea level as the geoid's height there); required with PARACHUTES.
+  public string END_ALTITUDE_SOURCE { get { int o = __p.__offset(52); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetEND_ALTITUDE_SOURCEBytes() { return __p.__vector_as_span<byte>(52, 1); }
+#else
+  public ArraySegment<byte>? GetEND_ALTITUDE_SOURCEBytes() { return __p.__vector_as_arraysegment(52); }
+#endif
+  public byte[] GetEND_ALTITUDE_SOURCEArray() { return __p.__vector_as_array<byte>(52); }
+  /// The winds the planning and the steering know (a forecast), as $WXF
+  /// fields on regular latitude-longitude grids at one or more valid times:
+  /// the eastward and northward wind and the geopotential height on pressure
+  /// levels (WindU, WindV, GeopotentialHeight; LEVEL_KIND PressureLevel) and
+  /// the 10 m winds (WindU10m, WindV10m). The air moves with them below the
+  /// top level; above it, HWM14 when UPPER_WINDS_HWM14, else still air.
+  /// Empty: still air turning with the Earth.
+  public WXF? WINDS(int j) { int o = __p.__offset(54); return o != 0 ? (WXF?)(new WXF()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int WINDSLength { get { int o = __p.__offset(54); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// The winds the flight flies through, when they differ from what the
+  /// planning and the steering know (the analysis against the forecast);
+  /// the same fields as WINDS. Empty: WINDS.
+  public WXF? FLOWN_WINDS(int j) { int o = __p.__offset(56); return o != 0 ? (WXF?)(new WXF()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int FLOWN_WINDSLength { get { int o = __p.__offset(56); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Above the top level of WINDS (and FLOWN_WINDS), the air moves with the
+  /// Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
+  /// of SPACE_WEATHER.
+  public bool UPPER_WINDS_HWM14 { get { int o = __p.__offset(58); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<mplDeorbitRequest> CreatemplDeorbitRequest(FlatBufferBuilder builder,
       Offset<mplOrbit> INITIALOffset = default(Offset<mplOrbit>),
@@ -120,8 +164,14 @@ public struct mplDeorbitRequest : IFlatbufferObject
       double PLANNING_BANK_DEG = 0.0,
       bool HAS_PLANNING_BANK = false,
       double FLOWN_DENSITY_SCALE = 1.0,
-      double FLOWN_LIFT_TO_DRAG_SCALE = 1.0) {
-    builder.StartTable(22);
+      double FLOWN_LIFT_TO_DRAG_SCALE = 1.0,
+      VectorOffset PARACHUTESOffset = default(VectorOffset),
+      StringOffset PARACHUTE_SOURCEOffset = default(StringOffset),
+      StringOffset END_ALTITUDE_SOURCEOffset = default(StringOffset),
+      VectorOffset WINDSOffset = default(VectorOffset),
+      VectorOffset FLOWN_WINDSOffset = default(VectorOffset),
+      bool UPPER_WINDS_HWM14 = false) {
+    builder.StartTable(28);
     mplDeorbitRequest.AddFLOWN_LIFT_TO_DRAG_SCALE(builder, FLOWN_LIFT_TO_DRAG_SCALE);
     mplDeorbitRequest.AddFLOWN_DENSITY_SCALE(builder, FLOWN_DENSITY_SCALE);
     mplDeorbitRequest.AddPLANNING_BANK_DEG(builder, PLANNING_BANK_DEG);
@@ -139,15 +189,21 @@ public struct mplDeorbitRequest : IFlatbufferObject
     mplDeorbitRequest.AddMASS_KG(builder, MASS_KG);
     mplDeorbitRequest.AddTARGET_LONGITUDE_DEG(builder, TARGET_LONGITUDE_DEG);
     mplDeorbitRequest.AddTARGET_LATITUDE_DEG(builder, TARGET_LATITUDE_DEG);
+    mplDeorbitRequest.AddFLOWN_WINDS(builder, FLOWN_WINDSOffset);
+    mplDeorbitRequest.AddWINDS(builder, WINDSOffset);
+    mplDeorbitRequest.AddEND_ALTITUDE_SOURCE(builder, END_ALTITUDE_SOURCEOffset);
+    mplDeorbitRequest.AddPARACHUTE_SOURCE(builder, PARACHUTE_SOURCEOffset);
+    mplDeorbitRequest.AddPARACHUTES(builder, PARACHUTESOffset);
     mplDeorbitRequest.AddSPACE_WEATHER(builder, SPACE_WEATHEROffset);
     mplDeorbitRequest.AddVEHICLE_SOURCE(builder, VEHICLE_SOURCEOffset);
     mplDeorbitRequest.AddCOAST(builder, COASTOffset);
     mplDeorbitRequest.AddINITIAL(builder, INITIALOffset);
+    mplDeorbitRequest.AddUPPER_WINDS_HWM14(builder, UPPER_WINDS_HWM14);
     mplDeorbitRequest.AddHAS_PLANNING_BANK(builder, HAS_PLANNING_BANK);
     return mplDeorbitRequest.EndmplDeorbitRequest(builder);
   }
 
-  public static void StartmplDeorbitRequest(FlatBufferBuilder builder) { builder.StartTable(22); }
+  public static void StartmplDeorbitRequest(FlatBufferBuilder builder) { builder.StartTable(28); }
   public static void AddINITIAL(FlatBufferBuilder builder, Offset<mplOrbit> INITIALOffset) { builder.AddOffset(0, INITIALOffset.Value, 0); }
   public static void AddCOAST(FlatBufferBuilder builder, Offset<mplTrajectory> COASTOffset) { builder.AddOffset(1, COASTOffset.Value, 0); }
   public static void AddTARGET_LATITUDE_DEG(FlatBufferBuilder builder, double TARGET_LATITUDE_DEG) { builder.AddDouble(2, TARGET_LATITUDE_DEG, 0.0); }
@@ -175,6 +231,27 @@ public struct mplDeorbitRequest : IFlatbufferObject
   public static void AddHAS_PLANNING_BANK(FlatBufferBuilder builder, bool HAS_PLANNING_BANK) { builder.AddBool(19, HAS_PLANNING_BANK, false); }
   public static void AddFLOWN_DENSITY_SCALE(FlatBufferBuilder builder, double FLOWN_DENSITY_SCALE) { builder.AddDouble(20, FLOWN_DENSITY_SCALE, 1.0); }
   public static void AddFLOWN_LIFT_TO_DRAG_SCALE(FlatBufferBuilder builder, double FLOWN_LIFT_TO_DRAG_SCALE) { builder.AddDouble(21, FLOWN_LIFT_TO_DRAG_SCALE, 1.0); }
+  public static void AddPARACHUTES(FlatBufferBuilder builder, VectorOffset PARACHUTESOffset) { builder.AddOffset(22, PARACHUTESOffset.Value, 0); }
+  public static VectorOffset CreatePARACHUTESVector(FlatBufferBuilder builder, Offset<mplParachute>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreatePARACHUTESVectorBlock(FlatBufferBuilder builder, Offset<mplParachute>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePARACHUTESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<mplParachute>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePARACHUTESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<mplParachute>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPARACHUTESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddPARACHUTE_SOURCE(FlatBufferBuilder builder, StringOffset PARACHUTE_SOURCEOffset) { builder.AddOffset(23, PARACHUTE_SOURCEOffset.Value, 0); }
+  public static void AddEND_ALTITUDE_SOURCE(FlatBufferBuilder builder, StringOffset END_ALTITUDE_SOURCEOffset) { builder.AddOffset(24, END_ALTITUDE_SOURCEOffset.Value, 0); }
+  public static void AddWINDS(FlatBufferBuilder builder, VectorOffset WINDSOffset) { builder.AddOffset(25, WINDSOffset.Value, 0); }
+  public static VectorOffset CreateWINDSVector(FlatBufferBuilder builder, Offset<WXF>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateWINDSVectorBlock(FlatBufferBuilder builder, Offset<WXF>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWINDSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<WXF>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWINDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<WXF>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartWINDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddFLOWN_WINDS(FlatBufferBuilder builder, VectorOffset FLOWN_WINDSOffset) { builder.AddOffset(26, FLOWN_WINDSOffset.Value, 0); }
+  public static VectorOffset CreateFLOWN_WINDSVector(FlatBufferBuilder builder, Offset<WXF>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateFLOWN_WINDSVectorBlock(FlatBufferBuilder builder, Offset<WXF>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateFLOWN_WINDSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<WXF>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateFLOWN_WINDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<WXF>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartFLOWN_WINDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddUPPER_WINDS_HWM14(FlatBufferBuilder builder, bool UPPER_WINDS_HWM14) { builder.AddBool(27, UPPER_WINDS_HWM14, false); }
   public static Offset<mplDeorbitRequest> EndmplDeorbitRequest(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<mplDeorbitRequest>(o);
@@ -208,6 +285,15 @@ public struct mplDeorbitRequest : IFlatbufferObject
     _o.HAS_PLANNING_BANK = this.HAS_PLANNING_BANK;
     _o.FLOWN_DENSITY_SCALE = this.FLOWN_DENSITY_SCALE;
     _o.FLOWN_LIFT_TO_DRAG_SCALE = this.FLOWN_LIFT_TO_DRAG_SCALE;
+    _o.PARACHUTES = new List<mplParachuteT>();
+    for (var _j = 0; _j < this.PARACHUTESLength; ++_j) {_o.PARACHUTES.Add(this.PARACHUTES(_j).HasValue ? this.PARACHUTES(_j).Value.UnPack() : null);}
+    _o.PARACHUTE_SOURCE = this.PARACHUTE_SOURCE;
+    _o.END_ALTITUDE_SOURCE = this.END_ALTITUDE_SOURCE;
+    _o.WINDS = new List<WXFT>();
+    for (var _j = 0; _j < this.WINDSLength; ++_j) {_o.WINDS.Add(this.WINDS(_j).HasValue ? this.WINDS(_j).Value.UnPack() : null);}
+    _o.FLOWN_WINDS = new List<WXFT>();
+    for (var _j = 0; _j < this.FLOWN_WINDSLength; ++_j) {_o.FLOWN_WINDS.Add(this.FLOWN_WINDS(_j).HasValue ? this.FLOWN_WINDS(_j).Value.UnPack() : null);}
+    _o.UPPER_WINDS_HWM14 = this.UPPER_WINDS_HWM14;
   }
   public static Offset<mplDeorbitRequest> Pack(FlatBufferBuilder builder, mplDeorbitRequestT _o) {
     if (_o == null) return default(Offset<mplDeorbitRequest>);
@@ -219,6 +305,26 @@ public struct mplDeorbitRequest : IFlatbufferObject
       var __SPACE_WEATHER = new Offset<SPW>[_o.SPACE_WEATHER.Count];
       for (var _j = 0; _j < __SPACE_WEATHER.Length; ++_j) { __SPACE_WEATHER[_j] = SPW.Pack(builder, _o.SPACE_WEATHER[_j]); }
       _SPACE_WEATHER = CreateSPACE_WEATHERVector(builder, __SPACE_WEATHER);
+    }
+    var _PARACHUTES = default(VectorOffset);
+    if (_o.PARACHUTES != null) {
+      var __PARACHUTES = new Offset<mplParachute>[_o.PARACHUTES.Count];
+      for (var _j = 0; _j < __PARACHUTES.Length; ++_j) { __PARACHUTES[_j] = mplParachute.Pack(builder, _o.PARACHUTES[_j]); }
+      _PARACHUTES = CreatePARACHUTESVector(builder, __PARACHUTES);
+    }
+    var _PARACHUTE_SOURCE = _o.PARACHUTE_SOURCE == null ? default(StringOffset) : builder.CreateString(_o.PARACHUTE_SOURCE);
+    var _END_ALTITUDE_SOURCE = _o.END_ALTITUDE_SOURCE == null ? default(StringOffset) : builder.CreateString(_o.END_ALTITUDE_SOURCE);
+    var _WINDS = default(VectorOffset);
+    if (_o.WINDS != null) {
+      var __WINDS = new Offset<WXF>[_o.WINDS.Count];
+      for (var _j = 0; _j < __WINDS.Length; ++_j) { __WINDS[_j] = WXF.Pack(builder, _o.WINDS[_j]); }
+      _WINDS = CreateWINDSVector(builder, __WINDS);
+    }
+    var _FLOWN_WINDS = default(VectorOffset);
+    if (_o.FLOWN_WINDS != null) {
+      var __FLOWN_WINDS = new Offset<WXF>[_o.FLOWN_WINDS.Count];
+      for (var _j = 0; _j < __FLOWN_WINDS.Length; ++_j) { __FLOWN_WINDS[_j] = WXF.Pack(builder, _o.FLOWN_WINDS[_j]); }
+      _FLOWN_WINDS = CreateFLOWN_WINDSVector(builder, __FLOWN_WINDS);
     }
     return CreatemplDeorbitRequest(
       builder,
@@ -243,7 +349,13 @@ public struct mplDeorbitRequest : IFlatbufferObject
       _o.PLANNING_BANK_DEG,
       _o.HAS_PLANNING_BANK,
       _o.FLOWN_DENSITY_SCALE,
-      _o.FLOWN_LIFT_TO_DRAG_SCALE);
+      _o.FLOWN_LIFT_TO_DRAG_SCALE,
+      _PARACHUTES,
+      _PARACHUTE_SOURCE,
+      _END_ALTITUDE_SOURCE,
+      _WINDS,
+      _FLOWN_WINDS,
+      _o.UPPER_WINDS_HWM14);
   }
 }
 
@@ -271,6 +383,12 @@ public class mplDeorbitRequestT
   public bool HAS_PLANNING_BANK { get; set; }
   public double FLOWN_DENSITY_SCALE { get; set; }
   public double FLOWN_LIFT_TO_DRAG_SCALE { get; set; }
+  public List<mplParachuteT> PARACHUTES { get; set; }
+  public string PARACHUTE_SOURCE { get; set; }
+  public string END_ALTITUDE_SOURCE { get; set; }
+  public List<WXFT> WINDS { get; set; }
+  public List<WXFT> FLOWN_WINDS { get; set; }
+  public bool UPPER_WINDS_HWM14 { get; set; }
 
   public mplDeorbitRequestT() {
     this.INITIAL = null;
@@ -295,6 +413,12 @@ public class mplDeorbitRequestT
     this.HAS_PLANNING_BANK = false;
     this.FLOWN_DENSITY_SCALE = 1.0;
     this.FLOWN_LIFT_TO_DRAG_SCALE = 1.0;
+    this.PARACHUTES = null;
+    this.PARACHUTE_SOURCE = null;
+    this.END_ALTITUDE_SOURCE = null;
+    this.WINDS = null;
+    this.FLOWN_WINDS = null;
+    this.UPPER_WINDS_HWM14 = false;
   }
 }
 
@@ -326,6 +450,12 @@ static public class mplDeorbitRequestVerify
       && verifier.VerifyField(tablePos, 42 /*HAS_PLANNING_BANK*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 44 /*FLOWN_DENSITY_SCALE*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 46 /*FLOWN_LIFT_TO_DRAG_SCALE*/, 8 /*double*/, 8, false)
+      && verifier.VerifyVectorOfTables(tablePos, 48 /*PARACHUTES*/, mplParachuteVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 50 /*PARACHUTE_SOURCE*/, false)
+      && verifier.VerifyString(tablePos, 52 /*END_ALTITUDE_SOURCE*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 54 /*WINDS*/, WXFVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 56 /*FLOWN_WINDS*/, WXFVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 58 /*UPPER_WINDS_HWM14*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

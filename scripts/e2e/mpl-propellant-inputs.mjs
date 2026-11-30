@@ -41,7 +41,11 @@ const REQUEST = ['mplRequest', 7, '880f3e29738e7d16', ['INITIAL_MASS_KG:double='
 // PLANNING_BANK_DEG and HAS_PLANNING_BANK.
 // Refreshed for 1.309.0 after appends only (scripts/e2e/mpl-deorbit-dispersion.mjs): mplDeorbitRequest
 // FLOWN_DENSITY_SCALE and FLOWN_LIFT_TO_DRAG_SCALE.
-const OTHERS = [122, 'b733b7880079fffb'];
+// Refreshed for 1.310.0 after appends only (scripts/e2e/mpl-deorbit-parachutes-winds.mjs): mplDeorbitRequest PARACHUTES,
+// PARACHUTE_SOURCE, END_ALTITUDE_SOURCE, WINDS, FLOWN_WINDS, UPPER_WINDS_HWM14; mplDeorbitSolution's deploy, aim,
+// drift, landing speed and WINDS; the new mplReefStage and mplParachute; and $WXF's eleven types through MPL's new
+// include.
+const OTHERS = [135, 'c2cc250a5b4383f5'];
 const MASS = 1250.5, ISP = 228.75;
 
 try {

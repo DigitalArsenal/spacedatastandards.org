@@ -86,6 +86,40 @@ public final class mplDeorbitSolution extends com.google.flatbuffers.Table {
   public String ATMOSPHERE() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer ATMOSPHEREAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
   public ByteBuffer ATMOSPHEREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  /**
+   * With PARACHUTES: from the plan's start to the first stage's deploy, s,
+   * and where it deployed, geodetic (WGS 84), deg. The end above is then
+   * the landing.
+   */
+  public double DEPLOY_OFFSET_S() { int o = __offset(30); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double DEPLOY_LATITUDE_DEG() { int o = __offset(32); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double DEPLOY_LONGITUDE_DEG() { int o = __offset(34); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Where the steering aimed the deploy point at its last cycle (the chosen
+   * point less the drift it predicted under the canopies in WINDS),
+   * geodetic (WGS 84), deg.
+   */
+  public double AIM_LATITUDE_DEG() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double AIM_LONGITUDE_DEG() { int o = __offset(38); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * The drift under the canopies, the landing less the deploy point, east
+   * and north in the local axes of the deploy point, km: as flown, and as
+   * the steering predicted it at its last cycle.
+   */
+  public double DRIFT_EAST_KM() { int o = __offset(40); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double DRIFT_NORTH_KM() { int o = __offset(42); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double PREDICTED_DRIFT_EAST_KM() { int o = __offset(44); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double PREDICTED_DRIFT_NORTH_KM() { int o = __offset(46); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * The vertical speed at the landing, m/s (positive down).
+   */
+  public double LANDING_VERTICAL_SPEED_M_S() { int o = __offset(48); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * The winds the flight flew through, with their sources.
+   */
+  public String WINDS() { int o = __offset(50); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer WINDSAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
+  public ByteBuffer WINDSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
 
   public static int createmplDeorbitSolution(FlatBufferBuilder builder,
       double HANDOVER_OFFSET_S,
@@ -100,8 +134,29 @@ public final class mplDeorbitSolution extends com.google.flatbuffers.Table {
       double CROSSRANGE_MISS_KM,
       int GUIDANCEOffset,
       long BANK_REVERSALS,
-      int ATMOSPHEREOffset) {
-    builder.startTable(13);
+      int ATMOSPHEREOffset,
+      double DEPLOY_OFFSET_S,
+      double DEPLOY_LATITUDE_DEG,
+      double DEPLOY_LONGITUDE_DEG,
+      double AIM_LATITUDE_DEG,
+      double AIM_LONGITUDE_DEG,
+      double DRIFT_EAST_KM,
+      double DRIFT_NORTH_KM,
+      double PREDICTED_DRIFT_EAST_KM,
+      double PREDICTED_DRIFT_NORTH_KM,
+      double LANDING_VERTICAL_SPEED_M_S,
+      int WINDSOffset) {
+    builder.startTable(24);
+    mplDeorbitSolution.addLandingVerticalSpeedMS(builder, LANDING_VERTICAL_SPEED_M_S);
+    mplDeorbitSolution.addPredictedDriftNorthKm(builder, PREDICTED_DRIFT_NORTH_KM);
+    mplDeorbitSolution.addPredictedDriftEastKm(builder, PREDICTED_DRIFT_EAST_KM);
+    mplDeorbitSolution.addDriftNorthKm(builder, DRIFT_NORTH_KM);
+    mplDeorbitSolution.addDriftEastKm(builder, DRIFT_EAST_KM);
+    mplDeorbitSolution.addAimLongitudeDeg(builder, AIM_LONGITUDE_DEG);
+    mplDeorbitSolution.addAimLatitudeDeg(builder, AIM_LATITUDE_DEG);
+    mplDeorbitSolution.addDeployLongitudeDeg(builder, DEPLOY_LONGITUDE_DEG);
+    mplDeorbitSolution.addDeployLatitudeDeg(builder, DEPLOY_LATITUDE_DEG);
+    mplDeorbitSolution.addDeployOffsetS(builder, DEPLOY_OFFSET_S);
     mplDeorbitSolution.addCrossrangeMissKm(builder, CROSSRANGE_MISS_KM);
     mplDeorbitSolution.addDownrangeMissKm(builder, DOWNRANGE_MISS_KM);
     mplDeorbitSolution.addMissKm(builder, MISS_KM);
@@ -111,6 +166,7 @@ public final class mplDeorbitSolution extends com.google.flatbuffers.Table {
     mplDeorbitSolution.addHandoverSpeedKmS(builder, HANDOVER_SPEED_KM_S);
     mplDeorbitSolution.addHandoverFlightPathAngleDeg(builder, HANDOVER_FLIGHT_PATH_ANGLE_DEG);
     mplDeorbitSolution.addHandoverOffsetS(builder, HANDOVER_OFFSET_S);
+    mplDeorbitSolution.addWinds(builder, WINDSOffset);
     mplDeorbitSolution.addAtmosphere(builder, ATMOSPHEREOffset);
     mplDeorbitSolution.addBankReversals(builder, BANK_REVERSALS);
     mplDeorbitSolution.addGuidance(builder, GUIDANCEOffset);
@@ -118,7 +174,7 @@ public final class mplDeorbitSolution extends com.google.flatbuffers.Table {
     return mplDeorbitSolution.endmplDeorbitSolution(builder);
   }
 
-  public static void startmplDeorbitSolution(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startmplDeorbitSolution(FlatBufferBuilder builder) { builder.startTable(24); }
   public static void addHandoverOffsetS(FlatBufferBuilder builder, double HANDOVER_OFFSET_S) { builder.addDouble(0, HANDOVER_OFFSET_S, 0.0); }
   public static void addHandoverState(FlatBufferBuilder builder, int HANDOVER_STATEOffset) { builder.addOffset(1, HANDOVER_STATEOffset, 0); }
   public static int createHandoverStateVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
@@ -134,6 +190,17 @@ public final class mplDeorbitSolution extends com.google.flatbuffers.Table {
   public static void addGuidance(FlatBufferBuilder builder, int GUIDANCEOffset) { builder.addOffset(10, GUIDANCEOffset, 0); }
   public static void addBankReversals(FlatBufferBuilder builder, long BANK_REVERSALS) { builder.addInt(11, (int) BANK_REVERSALS, (int) 0L); }
   public static void addAtmosphere(FlatBufferBuilder builder, int ATMOSPHEREOffset) { builder.addOffset(12, ATMOSPHEREOffset, 0); }
+  public static void addDeployOffsetS(FlatBufferBuilder builder, double DEPLOY_OFFSET_S) { builder.addDouble(13, DEPLOY_OFFSET_S, 0.0); }
+  public static void addDeployLatitudeDeg(FlatBufferBuilder builder, double DEPLOY_LATITUDE_DEG) { builder.addDouble(14, DEPLOY_LATITUDE_DEG, 0.0); }
+  public static void addDeployLongitudeDeg(FlatBufferBuilder builder, double DEPLOY_LONGITUDE_DEG) { builder.addDouble(15, DEPLOY_LONGITUDE_DEG, 0.0); }
+  public static void addAimLatitudeDeg(FlatBufferBuilder builder, double AIM_LATITUDE_DEG) { builder.addDouble(16, AIM_LATITUDE_DEG, 0.0); }
+  public static void addAimLongitudeDeg(FlatBufferBuilder builder, double AIM_LONGITUDE_DEG) { builder.addDouble(17, AIM_LONGITUDE_DEG, 0.0); }
+  public static void addDriftEastKm(FlatBufferBuilder builder, double DRIFT_EAST_KM) { builder.addDouble(18, DRIFT_EAST_KM, 0.0); }
+  public static void addDriftNorthKm(FlatBufferBuilder builder, double DRIFT_NORTH_KM) { builder.addDouble(19, DRIFT_NORTH_KM, 0.0); }
+  public static void addPredictedDriftEastKm(FlatBufferBuilder builder, double PREDICTED_DRIFT_EAST_KM) { builder.addDouble(20, PREDICTED_DRIFT_EAST_KM, 0.0); }
+  public static void addPredictedDriftNorthKm(FlatBufferBuilder builder, double PREDICTED_DRIFT_NORTH_KM) { builder.addDouble(21, PREDICTED_DRIFT_NORTH_KM, 0.0); }
+  public static void addLandingVerticalSpeedMS(FlatBufferBuilder builder, double LANDING_VERTICAL_SPEED_M_S) { builder.addDouble(22, LANDING_VERTICAL_SPEED_M_S, 0.0); }
+  public static void addWinds(FlatBufferBuilder builder, int WINDSOffset) { builder.addOffset(23, WINDSOffset, 0); }
   public static int endmplDeorbitSolution(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;
