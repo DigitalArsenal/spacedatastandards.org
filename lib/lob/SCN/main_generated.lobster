@@ -84,6 +84,10 @@ class SCNAssetsChanged
 
 class SCNPinnedRow
 
+class SCNBodyDisplay
+
+class SCNSceneSettings
+
 class SCN
 
 /// Typed display customization for a scenario reference (object, group, or
@@ -1085,6 +1089,341 @@ def SCNPinnedRowCreateREFERENCEIDSVector(b_:flatbuffers.builder, v_:[flatbuffers
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
+/// One body's display in a scenario, by its NAIF ID. A switch left UNSET, a
+/// number left NaN and a string left null keep the application's default.
+class SCNBodyDisplay : flatbuffers.handle
+    /// NAIF ID of the body (10 the Sun, 399 the Earth, 301 the Moon).
+    def NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 4, 0)
+    /// The body is drawn (OFF hides it).
+    def SHOW() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// The body's orbit is drawn.
+    def SHOW_ORBIT() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// The body's name is drawn.
+    def SHOW_LABEL() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 10, 0))
+    /// Camera altitude above the centered body's surface, km, below which the
+    /// body's orbit is hidden; 0 never hides it.
+    def ORBIT_HIDE_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// The camera and the body's satellites use the body's inertial frame (ON)
+    /// or its body-fixed frame (OFF) while it is the centered body.
+    def INERTIAL_FRAME() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 14, 0))
+    /// The body's terrain relief while it is the centered body.
+    def TERRAIN() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 16, 0))
+    /// The body's reflective water while it is the centered body.
+    def WATER() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 18, 0))
+    /// The body's Sun lighting while it is the centered body.
+    def LIGHTING() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 20, 0))
+    /// The body's coordinate grid: the application's grid system id, or "off".
+    def GRID_SYSTEM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+    /// The grid's coordinate labels.
+    def GRID_LABELS() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 24, 0))
+    /// The grid lines' opacity, 0 to 1.
+    def GRID_OPACITY() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 26, nan)
+    /// The grid labels' opacity, 0 to 1.
+    def GRID_LABEL_OPACITY() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, nan)
+    /// The grid lines' color, #rrggbb.
+    def GRID_COLOR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 30)
+    /// The grid labels' color, #rrggbb.
+    def GRID_LABEL_COLOR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 32)
+    /// The grid labels' coordinate format: the application's id (decimal degrees,
+    /// degrees and minutes, degrees minutes and seconds).
+    def GRID_COORDINATES() -> string:
+        return flatbuffers.field_string(buf_, pos_, 34)
+    /// The body's own axes are drawn.
+    def SHOW_AXES() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 36, 0))
+    /// The frame the axes are drawn in: the application's frame id.
+    def AXES_FRAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 38)
+    /// The axes' length, in body radii.
+    def AXES_LENGTH_RADII() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 40, nan)
+    /// The axes end in arrowheads.
+    def AXES_ARROWS() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 42, 0))
+    /// The axes' width, a multiple of the default.
+    def AXES_THICKNESS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 44, nan)
+    /// The frame the body's celestial planes are drawn in: the application's
+    /// frame id.
+    def PLANE_FRAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 46)
+    /// The XY, XZ and YZ planes of that frame are drawn.
+    def PLANE_XY() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 48, 0))
+    def PLANE_XZ() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 50, 0))
+    def PLANE_YZ() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 52, 0))
+    /// How the planes are drawn: the application's style id.
+    def PLANE_STYLE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 54)
+    /// The planes' opacity, 0 to 1.
+    def PLANE_OPACITY() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 56, nan)
+    /// The planes' size, in body radii; infinity draws them without a bound.
+    def PLANE_SIZE_RADII() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 58, nan)
+
+def GetRootAsSCNBodyDisplay(buf:string): return SCNBodyDisplay { buf, flatbuffers.indirect(buf, 0) }
+
+struct SCNBodyDisplayBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(28)
+        return this
+    def add_NAIF_ID(NAIF_ID:int):
+        b_.PrependInt32Slot(0, NAIF_ID, 0)
+        return this
+    def add_SHOW(SHOW:scnToggle):
+        b_.PrependInt8Slot(1, SHOW, 0)
+        return this
+    def add_SHOW_ORBIT(SHOW_ORBIT:scnToggle):
+        b_.PrependInt8Slot(2, SHOW_ORBIT, 0)
+        return this
+    def add_SHOW_LABEL(SHOW_LABEL:scnToggle):
+        b_.PrependInt8Slot(3, SHOW_LABEL, 0)
+        return this
+    def add_ORBIT_HIDE_KM(ORBIT_HIDE_KM:float):
+        b_.PrependFloat64Slot(4, ORBIT_HIDE_KM, nan)
+        return this
+    def add_INERTIAL_FRAME(INERTIAL_FRAME:scnToggle):
+        b_.PrependInt8Slot(5, INERTIAL_FRAME, 0)
+        return this
+    def add_TERRAIN(TERRAIN:scnToggle):
+        b_.PrependInt8Slot(6, TERRAIN, 0)
+        return this
+    def add_WATER(WATER:scnToggle):
+        b_.PrependInt8Slot(7, WATER, 0)
+        return this
+    def add_LIGHTING(LIGHTING:scnToggle):
+        b_.PrependInt8Slot(8, LIGHTING, 0)
+        return this
+    def add_GRID_SYSTEM(GRID_SYSTEM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, GRID_SYSTEM)
+        return this
+    def add_GRID_LABELS(GRID_LABELS:scnToggle):
+        b_.PrependInt8Slot(10, GRID_LABELS, 0)
+        return this
+    def add_GRID_OPACITY(GRID_OPACITY:float):
+        b_.PrependFloat64Slot(11, GRID_OPACITY, nan)
+        return this
+    def add_GRID_LABEL_OPACITY(GRID_LABEL_OPACITY:float):
+        b_.PrependFloat64Slot(12, GRID_LABEL_OPACITY, nan)
+        return this
+    def add_GRID_COLOR(GRID_COLOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, GRID_COLOR)
+        return this
+    def add_GRID_LABEL_COLOR(GRID_LABEL_COLOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, GRID_LABEL_COLOR)
+        return this
+    def add_GRID_COORDINATES(GRID_COORDINATES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(15, GRID_COORDINATES)
+        return this
+    def add_SHOW_AXES(SHOW_AXES:scnToggle):
+        b_.PrependInt8Slot(16, SHOW_AXES, 0)
+        return this
+    def add_AXES_FRAME(AXES_FRAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, AXES_FRAME)
+        return this
+    def add_AXES_LENGTH_RADII(AXES_LENGTH_RADII:float):
+        b_.PrependFloat64Slot(18, AXES_LENGTH_RADII, nan)
+        return this
+    def add_AXES_ARROWS(AXES_ARROWS:scnToggle):
+        b_.PrependInt8Slot(19, AXES_ARROWS, 0)
+        return this
+    def add_AXES_THICKNESS(AXES_THICKNESS:float):
+        b_.PrependFloat64Slot(20, AXES_THICKNESS, nan)
+        return this
+    def add_PLANE_FRAME(PLANE_FRAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, PLANE_FRAME)
+        return this
+    def add_PLANE_XY(PLANE_XY:scnToggle):
+        b_.PrependInt8Slot(22, PLANE_XY, 0)
+        return this
+    def add_PLANE_XZ(PLANE_XZ:scnToggle):
+        b_.PrependInt8Slot(23, PLANE_XZ, 0)
+        return this
+    def add_PLANE_YZ(PLANE_YZ:scnToggle):
+        b_.PrependInt8Slot(24, PLANE_YZ, 0)
+        return this
+    def add_PLANE_STYLE(PLANE_STYLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, PLANE_STYLE)
+        return this
+    def add_PLANE_OPACITY(PLANE_OPACITY:float):
+        b_.PrependFloat64Slot(26, PLANE_OPACITY, nan)
+        return this
+    def add_PLANE_SIZE_RADII(PLANE_SIZE_RADII:float):
+        b_.PrependFloat64Slot(27, PLANE_SIZE_RADII, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// A scenario's display of the solar system and the globe: what the scenario
+/// shows while it is the open one. A switch left UNSET, a number left NaN and a
+/// string left null keep the application's default.
+class SCNSceneSettings : flatbuffers.handle
+    /// The planets, moons and Sun are drawn while not the centered body.
+    def SHOW_BODIES() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// The largest numbered asteroids are drawn.
+    def SHOW_ASTEROIDS() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// The rest of the numbered asteroids are drawn.
+    def SHOW_MORE_ASTEROIDS() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// The largest absolute magnitude H of the rest that is drawn.
+    def ASTEROID_H_MAX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// The orbit-class families of the rest that are drawn: the application's
+    /// family ids.
+    def ASTEROID_FAMILIES(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 12) + i * 4)
+    def ASTEROID_FAMILIES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 12)
+    /// Every body's orbit, unless SCNBodyDisplay.SHOW_ORBIT says otherwise.
+    def SHOW_ORBITS() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 14, 0))
+    /// Every body's name, unless SCNBodyDisplay.SHOW_LABEL says otherwise.
+    def SHOW_LABELS() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 16, 0))
+    /// Camera altitude, km, below which every body's orbit is hidden, unless
+    /// SCNBodyDisplay.ORBIT_HIDE_KM says otherwise; 0 never hides them.
+    def ORBIT_HIDE_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// The Earth's reference grid: the application's grid type id, or "off".
+    def GRID_TYPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 20)
+    /// The grid's fixed detail in the grid type's own unit; NaN follows the
+    /// camera.
+    def GRID_RESOLUTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// A click on the globe picks a grid cell.
+    def GRID_SELECTABLE() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 24, 0))
+    /// The Milky Way is drawn.
+    def MILKY_WAY() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 26, 0))
+    /// The astronomical references drawn, by the application's reference id.
+    def REFERENCES_SHOWN(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 28) + i * 4)
+    def REFERENCES_SHOWN_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 28)
+    /// The astronomical references hidden, by the application's reference id.
+    def REFERENCES_HIDDEN(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 30) + i * 4)
+    def REFERENCES_HIDDEN_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 30)
+    /// Earth-fixed longitude, degrees, of the first edge of the radiation belts'
+    /// cutaway.
+    def CUTAWAY_LONGITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 32, nan)
+    /// Each body whose display differs from these settings.
+    def BODIES(i:int) -> SCNBodyDisplay:
+        return SCNBodyDisplay { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 34) + i * 4) }
+    def BODIES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 34)
+
+def GetRootAsSCNSceneSettings(buf:string): return SCNSceneSettings { buf, flatbuffers.indirect(buf, 0) }
+
+struct SCNSceneSettingsBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(16)
+        return this
+    def add_SHOW_BODIES(SHOW_BODIES:scnToggle):
+        b_.PrependInt8Slot(0, SHOW_BODIES, 0)
+        return this
+    def add_SHOW_ASTEROIDS(SHOW_ASTEROIDS:scnToggle):
+        b_.PrependInt8Slot(1, SHOW_ASTEROIDS, 0)
+        return this
+    def add_SHOW_MORE_ASTEROIDS(SHOW_MORE_ASTEROIDS:scnToggle):
+        b_.PrependInt8Slot(2, SHOW_MORE_ASTEROIDS, 0)
+        return this
+    def add_ASTEROID_H_MAX(ASTEROID_H_MAX:float):
+        b_.PrependFloat64Slot(3, ASTEROID_H_MAX, nan)
+        return this
+    def add_ASTEROID_FAMILIES(ASTEROID_FAMILIES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, ASTEROID_FAMILIES)
+        return this
+    def add_SHOW_ORBITS(SHOW_ORBITS:scnToggle):
+        b_.PrependInt8Slot(5, SHOW_ORBITS, 0)
+        return this
+    def add_SHOW_LABELS(SHOW_LABELS:scnToggle):
+        b_.PrependInt8Slot(6, SHOW_LABELS, 0)
+        return this
+    def add_ORBIT_HIDE_KM(ORBIT_HIDE_KM:float):
+        b_.PrependFloat64Slot(7, ORBIT_HIDE_KM, nan)
+        return this
+    def add_GRID_TYPE(GRID_TYPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, GRID_TYPE)
+        return this
+    def add_GRID_RESOLUTION(GRID_RESOLUTION:float):
+        b_.PrependFloat64Slot(9, GRID_RESOLUTION, nan)
+        return this
+    def add_GRID_SELECTABLE(GRID_SELECTABLE:scnToggle):
+        b_.PrependInt8Slot(10, GRID_SELECTABLE, 0)
+        return this
+    def add_MILKY_WAY(MILKY_WAY:scnToggle):
+        b_.PrependInt8Slot(11, MILKY_WAY, 0)
+        return this
+    def add_REFERENCES_SHOWN(REFERENCES_SHOWN:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, REFERENCES_SHOWN)
+        return this
+    def add_REFERENCES_HIDDEN(REFERENCES_HIDDEN:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, REFERENCES_HIDDEN)
+        return this
+    def add_CUTAWAY_LONGITUDE_DEG(CUTAWAY_LONGITUDE_DEG:float):
+        b_.PrependFloat64Slot(14, CUTAWAY_LONGITUDE_DEG, nan)
+        return this
+    def add_BODIES(BODIES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(15, BODIES)
+        return this
+    def end():
+        return b_.EndObject()
+
+def SCNSceneSettingsStartASTEROIDFAMILIESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SCNSceneSettingsCreateASTEROIDFAMILIESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def SCNSceneSettingsStartREFERENCESSHOWNVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SCNSceneSettingsCreateREFERENCESSHOWNVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def SCNSceneSettingsStartREFERENCESHIDDENVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SCNSceneSettingsCreateREFERENCESHIDDENVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def SCNSceneSettingsStartBODIESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SCNSceneSettingsCreateBODIESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// Scenario - canonical scene composition and simulation state for external
 /// scenario controls integrations. Domain records remain in their native SDS
 /// schemas and are referenced or embedded here only as scenario content.
@@ -1174,13 +1513,18 @@ class SCN : flatbuffers.handle
     def RIC_BOX() -> SCNRicBox?:
         let o = flatbuffers.field_table(buf_, pos_, 44)
         return if o: SCNRicBox { buf_, o } else: nil
+    /// The solar system's and the globe's display while this scenario is the
+    /// open one.
+    def SCENE_SETTINGS() -> SCNSceneSettings?:
+        let o = flatbuffers.field_table(buf_, pos_, 46)
+        return if o: SCNSceneSettings { buf_, o } else: nil
 
 def GetRootAsSCN(buf:string): return SCN { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(21)
+        b_.StartObject(22)
         return this
     def add_SCENARIO_ID(SCENARIO_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SCENARIO_ID)
@@ -1244,6 +1588,9 @@ struct SCNBuilder:
         return this
     def add_RIC_BOX(RIC_BOX:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(20, RIC_BOX)
+        return this
+    def add_SCENE_SETTINGS(SCENE_SETTINGS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, SCENE_SETTINGS)
         return this
     def end():
         return b_.EndObject()

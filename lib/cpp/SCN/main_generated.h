@@ -54,6 +54,12 @@ struct SCNAssetsChangedBuilder;
 struct SCNPinnedRow;
 struct SCNPinnedRowBuilder;
 
+struct SCNBodyDisplay;
+struct SCNBodyDisplayBuilder;
+
+struct SCNSceneSettings;
+struct SCNSceneSettingsBuilder;
+
 struct SCN;
 struct SCNBuilder;
 
@@ -2272,6 +2278,693 @@ inline ::flatbuffers::Offset<SCNPinnedRow> CreateSCNPinnedRowDirect(
       RECORD_CID__);
 }
 
+/// One body's display in a scenario, by its NAIF ID. A switch left UNSET, a
+/// number left NaN and a string left null keep the application's default.
+struct SCNBodyDisplay FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SCNBodyDisplayBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_NAIF_ID = 4,
+    VT_SHOW = 6,
+    VT_SHOW_ORBIT = 8,
+    VT_SHOW_LABEL = 10,
+    VT_ORBIT_HIDE_KM = 12,
+    VT_INERTIAL_FRAME = 14,
+    VT_TERRAIN = 16,
+    VT_WATER = 18,
+    VT_LIGHTING = 20,
+    VT_GRID_SYSTEM = 22,
+    VT_GRID_LABELS = 24,
+    VT_GRID_OPACITY = 26,
+    VT_GRID_LABEL_OPACITY = 28,
+    VT_GRID_COLOR = 30,
+    VT_GRID_LABEL_COLOR = 32,
+    VT_GRID_COORDINATES = 34,
+    VT_SHOW_AXES = 36,
+    VT_AXES_FRAME = 38,
+    VT_AXES_LENGTH_RADII = 40,
+    VT_AXES_ARROWS = 42,
+    VT_AXES_THICKNESS = 44,
+    VT_PLANE_FRAME = 46,
+    VT_PLANE_XY = 48,
+    VT_PLANE_XZ = 50,
+    VT_PLANE_YZ = 52,
+    VT_PLANE_STYLE = 54,
+    VT_PLANE_OPACITY = 56,
+    VT_PLANE_SIZE_RADII = 58
+  };
+  /// NAIF ID of the body (10 the Sun, 399 the Earth, 301 the Moon).
+  int32_t NAIF_ID() const {
+    return GetField<int32_t>(VT_NAIF_ID, 0);
+  }
+  /// The body is drawn (OFF hides it).
+  scnToggle SHOW() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_SHOW, 0));
+  }
+  /// The body's orbit is drawn.
+  scnToggle SHOW_ORBIT() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_SHOW_ORBIT, 0));
+  }
+  /// The body's name is drawn.
+  scnToggle SHOW_LABEL() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_SHOW_LABEL, 0));
+  }
+  /// Camera altitude above the centered body's surface, km, below which the
+  /// body's orbit is hidden; 0 never hides it.
+  double ORBIT_HIDE_KM() const {
+    return GetField<double>(VT_ORBIT_HIDE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The camera and the body's satellites use the body's inertial frame (ON)
+  /// or its body-fixed frame (OFF) while it is the centered body.
+  scnToggle INERTIAL_FRAME() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_INERTIAL_FRAME, 0));
+  }
+  /// The body's terrain relief while it is the centered body.
+  scnToggle TERRAIN() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_TERRAIN, 0));
+  }
+  /// The body's reflective water while it is the centered body.
+  scnToggle WATER() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_WATER, 0));
+  }
+  /// The body's Sun lighting while it is the centered body.
+  scnToggle LIGHTING() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_LIGHTING, 0));
+  }
+  /// The body's coordinate grid: the application's grid system id, or "off".
+  const ::flatbuffers::String *GRID_SYSTEM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GRID_SYSTEM);
+  }
+  /// The grid's coordinate labels.
+  scnToggle GRID_LABELS() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_GRID_LABELS, 0));
+  }
+  /// The grid lines' opacity, 0 to 1.
+  double GRID_OPACITY() const {
+    return GetField<double>(VT_GRID_OPACITY, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The grid labels' opacity, 0 to 1.
+  double GRID_LABEL_OPACITY() const {
+    return GetField<double>(VT_GRID_LABEL_OPACITY, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The grid lines' color, #rrggbb.
+  const ::flatbuffers::String *GRID_COLOR() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GRID_COLOR);
+  }
+  /// The grid labels' color, #rrggbb.
+  const ::flatbuffers::String *GRID_LABEL_COLOR() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GRID_LABEL_COLOR);
+  }
+  /// The grid labels' coordinate format: the application's id (decimal degrees,
+  /// degrees and minutes, degrees minutes and seconds).
+  const ::flatbuffers::String *GRID_COORDINATES() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GRID_COORDINATES);
+  }
+  /// The body's own axes are drawn.
+  scnToggle SHOW_AXES() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_SHOW_AXES, 0));
+  }
+  /// The frame the axes are drawn in: the application's frame id.
+  const ::flatbuffers::String *AXES_FRAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AXES_FRAME);
+  }
+  /// The axes' length, in body radii.
+  double AXES_LENGTH_RADII() const {
+    return GetField<double>(VT_AXES_LENGTH_RADII, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The axes end in arrowheads.
+  scnToggle AXES_ARROWS() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_AXES_ARROWS, 0));
+  }
+  /// The axes' width, a multiple of the default.
+  double AXES_THICKNESS() const {
+    return GetField<double>(VT_AXES_THICKNESS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The frame the body's celestial planes are drawn in: the application's
+  /// frame id.
+  const ::flatbuffers::String *PLANE_FRAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PLANE_FRAME);
+  }
+  /// The XY, XZ and YZ planes of that frame are drawn.
+  scnToggle PLANE_XY() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_PLANE_XY, 0));
+  }
+  scnToggle PLANE_XZ() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_PLANE_XZ, 0));
+  }
+  scnToggle PLANE_YZ() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_PLANE_YZ, 0));
+  }
+  /// How the planes are drawn: the application's style id.
+  const ::flatbuffers::String *PLANE_STYLE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PLANE_STYLE);
+  }
+  /// The planes' opacity, 0 to 1.
+  double PLANE_OPACITY() const {
+    return GetField<double>(VT_PLANE_OPACITY, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The planes' size, in body radii; infinity draws them without a bound.
+  double PLANE_SIZE_RADII() const {
+    return GetField<double>(VT_PLANE_SIZE_RADII, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int32_t>(verifier, VT_NAIF_ID, 4) &&
+           VerifyField<int8_t>(verifier, VT_SHOW, 1) &&
+           VerifyField<int8_t>(verifier, VT_SHOW_ORBIT, 1) &&
+           VerifyField<int8_t>(verifier, VT_SHOW_LABEL, 1) &&
+           VerifyField<double>(verifier, VT_ORBIT_HIDE_KM, 8) &&
+           VerifyField<int8_t>(verifier, VT_INERTIAL_FRAME, 1) &&
+           VerifyField<int8_t>(verifier, VT_TERRAIN, 1) &&
+           VerifyField<int8_t>(verifier, VT_WATER, 1) &&
+           VerifyField<int8_t>(verifier, VT_LIGHTING, 1) &&
+           VerifyOffset(verifier, VT_GRID_SYSTEM) &&
+           verifier.VerifyString(GRID_SYSTEM()) &&
+           VerifyField<int8_t>(verifier, VT_GRID_LABELS, 1) &&
+           VerifyField<double>(verifier, VT_GRID_OPACITY, 8) &&
+           VerifyField<double>(verifier, VT_GRID_LABEL_OPACITY, 8) &&
+           VerifyOffset(verifier, VT_GRID_COLOR) &&
+           verifier.VerifyString(GRID_COLOR()) &&
+           VerifyOffset(verifier, VT_GRID_LABEL_COLOR) &&
+           verifier.VerifyString(GRID_LABEL_COLOR()) &&
+           VerifyOffset(verifier, VT_GRID_COORDINATES) &&
+           verifier.VerifyString(GRID_COORDINATES()) &&
+           VerifyField<int8_t>(verifier, VT_SHOW_AXES, 1) &&
+           VerifyOffset(verifier, VT_AXES_FRAME) &&
+           verifier.VerifyString(AXES_FRAME()) &&
+           VerifyField<double>(verifier, VT_AXES_LENGTH_RADII, 8) &&
+           VerifyField<int8_t>(verifier, VT_AXES_ARROWS, 1) &&
+           VerifyField<double>(verifier, VT_AXES_THICKNESS, 8) &&
+           VerifyOffset(verifier, VT_PLANE_FRAME) &&
+           verifier.VerifyString(PLANE_FRAME()) &&
+           VerifyField<int8_t>(verifier, VT_PLANE_XY, 1) &&
+           VerifyField<int8_t>(verifier, VT_PLANE_XZ, 1) &&
+           VerifyField<int8_t>(verifier, VT_PLANE_YZ, 1) &&
+           VerifyOffset(verifier, VT_PLANE_STYLE) &&
+           verifier.VerifyString(PLANE_STYLE()) &&
+           VerifyField<double>(verifier, VT_PLANE_OPACITY, 8) &&
+           VerifyField<double>(verifier, VT_PLANE_SIZE_RADII, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct SCNBodyDisplayBuilder {
+  typedef SCNBodyDisplay Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_NAIF_ID(int32_t NAIF_ID) {
+    fbb_.AddElement<int32_t>(SCNBodyDisplay::VT_NAIF_ID, NAIF_ID, 0);
+  }
+  void add_SHOW(scnToggle SHOW) {
+    fbb_.AddElement<int8_t>(SCNBodyDisplay::VT_SHOW, static_cast<int8_t>(SHOW), 0);
+  }
+  void add_SHOW_ORBIT(scnToggle SHOW_ORBIT) {
+    fbb_.AddElement<int8_t>(SCNBodyDisplay::VT_SHOW_ORBIT, static_cast<int8_t>(SHOW_ORBIT), 0);
+  }
+  void add_SHOW_LABEL(scnToggle SHOW_LABEL) {
+    fbb_.AddElement<int8_t>(SCNBodyDisplay::VT_SHOW_LABEL, static_cast<int8_t>(SHOW_LABEL), 0);
+  }
+  void add_ORBIT_HIDE_KM(double ORBIT_HIDE_KM) {
+    fbb_.AddElement<double>(SCNBodyDisplay::VT_ORBIT_HIDE_KM, ORBIT_HIDE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_INERTIAL_FRAME(scnToggle INERTIAL_FRAME) {
+    fbb_.AddElement<int8_t>(SCNBodyDisplay::VT_INERTIAL_FRAME, static_cast<int8_t>(INERTIAL_FRAME), 0);
+  }
+  void add_TERRAIN(scnToggle TERRAIN) {
+    fbb_.AddElement<int8_t>(SCNBodyDisplay::VT_TERRAIN, static_cast<int8_t>(TERRAIN), 0);
+  }
+  void add_WATER(scnToggle WATER) {
+    fbb_.AddElement<int8_t>(SCNBodyDisplay::VT_WATER, static_cast<int8_t>(WATER), 0);
+  }
+  void add_LIGHTING(scnToggle LIGHTING) {
+    fbb_.AddElement<int8_t>(SCNBodyDisplay::VT_LIGHTING, static_cast<int8_t>(LIGHTING), 0);
+  }
+  void add_GRID_SYSTEM(::flatbuffers::Offset<::flatbuffers::String> GRID_SYSTEM) {
+    fbb_.AddOffset(SCNBodyDisplay::VT_GRID_SYSTEM, GRID_SYSTEM);
+  }
+  void add_GRID_LABELS(scnToggle GRID_LABELS) {
+    fbb_.AddElement<int8_t>(SCNBodyDisplay::VT_GRID_LABELS, static_cast<int8_t>(GRID_LABELS), 0);
+  }
+  void add_GRID_OPACITY(double GRID_OPACITY) {
+    fbb_.AddElement<double>(SCNBodyDisplay::VT_GRID_OPACITY, GRID_OPACITY, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_GRID_LABEL_OPACITY(double GRID_LABEL_OPACITY) {
+    fbb_.AddElement<double>(SCNBodyDisplay::VT_GRID_LABEL_OPACITY, GRID_LABEL_OPACITY, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_GRID_COLOR(::flatbuffers::Offset<::flatbuffers::String> GRID_COLOR) {
+    fbb_.AddOffset(SCNBodyDisplay::VT_GRID_COLOR, GRID_COLOR);
+  }
+  void add_GRID_LABEL_COLOR(::flatbuffers::Offset<::flatbuffers::String> GRID_LABEL_COLOR) {
+    fbb_.AddOffset(SCNBodyDisplay::VT_GRID_LABEL_COLOR, GRID_LABEL_COLOR);
+  }
+  void add_GRID_COORDINATES(::flatbuffers::Offset<::flatbuffers::String> GRID_COORDINATES) {
+    fbb_.AddOffset(SCNBodyDisplay::VT_GRID_COORDINATES, GRID_COORDINATES);
+  }
+  void add_SHOW_AXES(scnToggle SHOW_AXES) {
+    fbb_.AddElement<int8_t>(SCNBodyDisplay::VT_SHOW_AXES, static_cast<int8_t>(SHOW_AXES), 0);
+  }
+  void add_AXES_FRAME(::flatbuffers::Offset<::flatbuffers::String> AXES_FRAME) {
+    fbb_.AddOffset(SCNBodyDisplay::VT_AXES_FRAME, AXES_FRAME);
+  }
+  void add_AXES_LENGTH_RADII(double AXES_LENGTH_RADII) {
+    fbb_.AddElement<double>(SCNBodyDisplay::VT_AXES_LENGTH_RADII, AXES_LENGTH_RADII, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AXES_ARROWS(scnToggle AXES_ARROWS) {
+    fbb_.AddElement<int8_t>(SCNBodyDisplay::VT_AXES_ARROWS, static_cast<int8_t>(AXES_ARROWS), 0);
+  }
+  void add_AXES_THICKNESS(double AXES_THICKNESS) {
+    fbb_.AddElement<double>(SCNBodyDisplay::VT_AXES_THICKNESS, AXES_THICKNESS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PLANE_FRAME(::flatbuffers::Offset<::flatbuffers::String> PLANE_FRAME) {
+    fbb_.AddOffset(SCNBodyDisplay::VT_PLANE_FRAME, PLANE_FRAME);
+  }
+  void add_PLANE_XY(scnToggle PLANE_XY) {
+    fbb_.AddElement<int8_t>(SCNBodyDisplay::VT_PLANE_XY, static_cast<int8_t>(PLANE_XY), 0);
+  }
+  void add_PLANE_XZ(scnToggle PLANE_XZ) {
+    fbb_.AddElement<int8_t>(SCNBodyDisplay::VT_PLANE_XZ, static_cast<int8_t>(PLANE_XZ), 0);
+  }
+  void add_PLANE_YZ(scnToggle PLANE_YZ) {
+    fbb_.AddElement<int8_t>(SCNBodyDisplay::VT_PLANE_YZ, static_cast<int8_t>(PLANE_YZ), 0);
+  }
+  void add_PLANE_STYLE(::flatbuffers::Offset<::flatbuffers::String> PLANE_STYLE) {
+    fbb_.AddOffset(SCNBodyDisplay::VT_PLANE_STYLE, PLANE_STYLE);
+  }
+  void add_PLANE_OPACITY(double PLANE_OPACITY) {
+    fbb_.AddElement<double>(SCNBodyDisplay::VT_PLANE_OPACITY, PLANE_OPACITY, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PLANE_SIZE_RADII(double PLANE_SIZE_RADII) {
+    fbb_.AddElement<double>(SCNBodyDisplay::VT_PLANE_SIZE_RADII, PLANE_SIZE_RADII, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit SCNBodyDisplayBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SCNBodyDisplay> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SCNBodyDisplay>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SCNBodyDisplay> CreateSCNBodyDisplay(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    int32_t NAIF_ID = 0,
+    scnToggle SHOW = scnToggle_UNSET,
+    scnToggle SHOW_ORBIT = scnToggle_UNSET,
+    scnToggle SHOW_LABEL = scnToggle_UNSET,
+    double ORBIT_HIDE_KM = std::numeric_limits<double>::quiet_NaN(),
+    scnToggle INERTIAL_FRAME = scnToggle_UNSET,
+    scnToggle TERRAIN = scnToggle_UNSET,
+    scnToggle WATER = scnToggle_UNSET,
+    scnToggle LIGHTING = scnToggle_UNSET,
+    ::flatbuffers::Offset<::flatbuffers::String> GRID_SYSTEM = 0,
+    scnToggle GRID_LABELS = scnToggle_UNSET,
+    double GRID_OPACITY = std::numeric_limits<double>::quiet_NaN(),
+    double GRID_LABEL_OPACITY = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> GRID_COLOR = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> GRID_LABEL_COLOR = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> GRID_COORDINATES = 0,
+    scnToggle SHOW_AXES = scnToggle_UNSET,
+    ::flatbuffers::Offset<::flatbuffers::String> AXES_FRAME = 0,
+    double AXES_LENGTH_RADII = std::numeric_limits<double>::quiet_NaN(),
+    scnToggle AXES_ARROWS = scnToggle_UNSET,
+    double AXES_THICKNESS = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> PLANE_FRAME = 0,
+    scnToggle PLANE_XY = scnToggle_UNSET,
+    scnToggle PLANE_XZ = scnToggle_UNSET,
+    scnToggle PLANE_YZ = scnToggle_UNSET,
+    ::flatbuffers::Offset<::flatbuffers::String> PLANE_STYLE = 0,
+    double PLANE_OPACITY = std::numeric_limits<double>::quiet_NaN(),
+    double PLANE_SIZE_RADII = std::numeric_limits<double>::quiet_NaN()) {
+  SCNBodyDisplayBuilder builder_(_fbb);
+  builder_.add_PLANE_SIZE_RADII(PLANE_SIZE_RADII);
+  builder_.add_PLANE_OPACITY(PLANE_OPACITY);
+  builder_.add_AXES_THICKNESS(AXES_THICKNESS);
+  builder_.add_AXES_LENGTH_RADII(AXES_LENGTH_RADII);
+  builder_.add_GRID_LABEL_OPACITY(GRID_LABEL_OPACITY);
+  builder_.add_GRID_OPACITY(GRID_OPACITY);
+  builder_.add_ORBIT_HIDE_KM(ORBIT_HIDE_KM);
+  builder_.add_PLANE_STYLE(PLANE_STYLE);
+  builder_.add_PLANE_FRAME(PLANE_FRAME);
+  builder_.add_AXES_FRAME(AXES_FRAME);
+  builder_.add_GRID_COORDINATES(GRID_COORDINATES);
+  builder_.add_GRID_LABEL_COLOR(GRID_LABEL_COLOR);
+  builder_.add_GRID_COLOR(GRID_COLOR);
+  builder_.add_GRID_SYSTEM(GRID_SYSTEM);
+  builder_.add_NAIF_ID(NAIF_ID);
+  builder_.add_PLANE_YZ(PLANE_YZ);
+  builder_.add_PLANE_XZ(PLANE_XZ);
+  builder_.add_PLANE_XY(PLANE_XY);
+  builder_.add_AXES_ARROWS(AXES_ARROWS);
+  builder_.add_SHOW_AXES(SHOW_AXES);
+  builder_.add_GRID_LABELS(GRID_LABELS);
+  builder_.add_LIGHTING(LIGHTING);
+  builder_.add_WATER(WATER);
+  builder_.add_TERRAIN(TERRAIN);
+  builder_.add_INERTIAL_FRAME(INERTIAL_FRAME);
+  builder_.add_SHOW_LABEL(SHOW_LABEL);
+  builder_.add_SHOW_ORBIT(SHOW_ORBIT);
+  builder_.add_SHOW(SHOW);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SCNBodyDisplay> CreateSCNBodyDisplayDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    int32_t NAIF_ID = 0,
+    scnToggle SHOW = scnToggle_UNSET,
+    scnToggle SHOW_ORBIT = scnToggle_UNSET,
+    scnToggle SHOW_LABEL = scnToggle_UNSET,
+    double ORBIT_HIDE_KM = std::numeric_limits<double>::quiet_NaN(),
+    scnToggle INERTIAL_FRAME = scnToggle_UNSET,
+    scnToggle TERRAIN = scnToggle_UNSET,
+    scnToggle WATER = scnToggle_UNSET,
+    scnToggle LIGHTING = scnToggle_UNSET,
+    const char *GRID_SYSTEM = nullptr,
+    scnToggle GRID_LABELS = scnToggle_UNSET,
+    double GRID_OPACITY = std::numeric_limits<double>::quiet_NaN(),
+    double GRID_LABEL_OPACITY = std::numeric_limits<double>::quiet_NaN(),
+    const char *GRID_COLOR = nullptr,
+    const char *GRID_LABEL_COLOR = nullptr,
+    const char *GRID_COORDINATES = nullptr,
+    scnToggle SHOW_AXES = scnToggle_UNSET,
+    const char *AXES_FRAME = nullptr,
+    double AXES_LENGTH_RADII = std::numeric_limits<double>::quiet_NaN(),
+    scnToggle AXES_ARROWS = scnToggle_UNSET,
+    double AXES_THICKNESS = std::numeric_limits<double>::quiet_NaN(),
+    const char *PLANE_FRAME = nullptr,
+    scnToggle PLANE_XY = scnToggle_UNSET,
+    scnToggle PLANE_XZ = scnToggle_UNSET,
+    scnToggle PLANE_YZ = scnToggle_UNSET,
+    const char *PLANE_STYLE = nullptr,
+    double PLANE_OPACITY = std::numeric_limits<double>::quiet_NaN(),
+    double PLANE_SIZE_RADII = std::numeric_limits<double>::quiet_NaN()) {
+  auto GRID_SYSTEM__ = GRID_SYSTEM ? _fbb.CreateString(GRID_SYSTEM) : 0;
+  auto GRID_COLOR__ = GRID_COLOR ? _fbb.CreateString(GRID_COLOR) : 0;
+  auto GRID_LABEL_COLOR__ = GRID_LABEL_COLOR ? _fbb.CreateString(GRID_LABEL_COLOR) : 0;
+  auto GRID_COORDINATES__ = GRID_COORDINATES ? _fbb.CreateString(GRID_COORDINATES) : 0;
+  auto AXES_FRAME__ = AXES_FRAME ? _fbb.CreateString(AXES_FRAME) : 0;
+  auto PLANE_FRAME__ = PLANE_FRAME ? _fbb.CreateString(PLANE_FRAME) : 0;
+  auto PLANE_STYLE__ = PLANE_STYLE ? _fbb.CreateString(PLANE_STYLE) : 0;
+  return CreateSCNBodyDisplay(
+      _fbb,
+      NAIF_ID,
+      SHOW,
+      SHOW_ORBIT,
+      SHOW_LABEL,
+      ORBIT_HIDE_KM,
+      INERTIAL_FRAME,
+      TERRAIN,
+      WATER,
+      LIGHTING,
+      GRID_SYSTEM__,
+      GRID_LABELS,
+      GRID_OPACITY,
+      GRID_LABEL_OPACITY,
+      GRID_COLOR__,
+      GRID_LABEL_COLOR__,
+      GRID_COORDINATES__,
+      SHOW_AXES,
+      AXES_FRAME__,
+      AXES_LENGTH_RADII,
+      AXES_ARROWS,
+      AXES_THICKNESS,
+      PLANE_FRAME__,
+      PLANE_XY,
+      PLANE_XZ,
+      PLANE_YZ,
+      PLANE_STYLE__,
+      PLANE_OPACITY,
+      PLANE_SIZE_RADII);
+}
+
+/// A scenario's display of the solar system and the globe: what the scenario
+/// shows while it is the open one. A switch left UNSET, a number left NaN and a
+/// string left null keep the application's default.
+struct SCNSceneSettings FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SCNSceneSettingsBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SHOW_BODIES = 4,
+    VT_SHOW_ASTEROIDS = 6,
+    VT_SHOW_MORE_ASTEROIDS = 8,
+    VT_ASTEROID_H_MAX = 10,
+    VT_ASTEROID_FAMILIES = 12,
+    VT_SHOW_ORBITS = 14,
+    VT_SHOW_LABELS = 16,
+    VT_ORBIT_HIDE_KM = 18,
+    VT_GRID_TYPE = 20,
+    VT_GRID_RESOLUTION = 22,
+    VT_GRID_SELECTABLE = 24,
+    VT_MILKY_WAY = 26,
+    VT_REFERENCES_SHOWN = 28,
+    VT_REFERENCES_HIDDEN = 30,
+    VT_CUTAWAY_LONGITUDE_DEG = 32,
+    VT_BODIES = 34
+  };
+  /// The planets, moons and Sun are drawn while not the centered body.
+  scnToggle SHOW_BODIES() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_SHOW_BODIES, 0));
+  }
+  /// The largest numbered asteroids are drawn.
+  scnToggle SHOW_ASTEROIDS() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_SHOW_ASTEROIDS, 0));
+  }
+  /// The rest of the numbered asteroids are drawn.
+  scnToggle SHOW_MORE_ASTEROIDS() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_SHOW_MORE_ASTEROIDS, 0));
+  }
+  /// The largest absolute magnitude H of the rest that is drawn.
+  double ASTEROID_H_MAX() const {
+    return GetField<double>(VT_ASTEROID_H_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The orbit-class families of the rest that are drawn: the application's
+  /// family ids.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *ASTEROID_FAMILIES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_ASTEROID_FAMILIES);
+  }
+  /// Every body's orbit, unless SCNBodyDisplay.SHOW_ORBIT says otherwise.
+  scnToggle SHOW_ORBITS() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_SHOW_ORBITS, 0));
+  }
+  /// Every body's name, unless SCNBodyDisplay.SHOW_LABEL says otherwise.
+  scnToggle SHOW_LABELS() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_SHOW_LABELS, 0));
+  }
+  /// Camera altitude, km, below which every body's orbit is hidden, unless
+  /// SCNBodyDisplay.ORBIT_HIDE_KM says otherwise; 0 never hides them.
+  double ORBIT_HIDE_KM() const {
+    return GetField<double>(VT_ORBIT_HIDE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The Earth's reference grid: the application's grid type id, or "off".
+  const ::flatbuffers::String *GRID_TYPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GRID_TYPE);
+  }
+  /// The grid's fixed detail in the grid type's own unit; NaN follows the
+  /// camera.
+  double GRID_RESOLUTION() const {
+    return GetField<double>(VT_GRID_RESOLUTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// A click on the globe picks a grid cell.
+  scnToggle GRID_SELECTABLE() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_GRID_SELECTABLE, 0));
+  }
+  /// The Milky Way is drawn.
+  scnToggle MILKY_WAY() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_MILKY_WAY, 0));
+  }
+  /// The astronomical references drawn, by the application's reference id.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *REFERENCES_SHOWN() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_REFERENCES_SHOWN);
+  }
+  /// The astronomical references hidden, by the application's reference id.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *REFERENCES_HIDDEN() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_REFERENCES_HIDDEN);
+  }
+  /// Earth-fixed longitude, degrees, of the first edge of the radiation belts'
+  /// cutaway.
+  double CUTAWAY_LONGITUDE_DEG() const {
+    return GetField<double>(VT_CUTAWAY_LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Each body whose display differs from these settings.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SCNBodyDisplay>> *BODIES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SCNBodyDisplay>> *>(VT_BODIES);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_SHOW_BODIES, 1) &&
+           VerifyField<int8_t>(verifier, VT_SHOW_ASTEROIDS, 1) &&
+           VerifyField<int8_t>(verifier, VT_SHOW_MORE_ASTEROIDS, 1) &&
+           VerifyField<double>(verifier, VT_ASTEROID_H_MAX, 8) &&
+           VerifyOffset(verifier, VT_ASTEROID_FAMILIES) &&
+           verifier.VerifyVector(ASTEROID_FAMILIES()) &&
+           verifier.VerifyVectorOfStrings(ASTEROID_FAMILIES()) &&
+           VerifyField<int8_t>(verifier, VT_SHOW_ORBITS, 1) &&
+           VerifyField<int8_t>(verifier, VT_SHOW_LABELS, 1) &&
+           VerifyField<double>(verifier, VT_ORBIT_HIDE_KM, 8) &&
+           VerifyOffset(verifier, VT_GRID_TYPE) &&
+           verifier.VerifyString(GRID_TYPE()) &&
+           VerifyField<double>(verifier, VT_GRID_RESOLUTION, 8) &&
+           VerifyField<int8_t>(verifier, VT_GRID_SELECTABLE, 1) &&
+           VerifyField<int8_t>(verifier, VT_MILKY_WAY, 1) &&
+           VerifyOffset(verifier, VT_REFERENCES_SHOWN) &&
+           verifier.VerifyVector(REFERENCES_SHOWN()) &&
+           verifier.VerifyVectorOfStrings(REFERENCES_SHOWN()) &&
+           VerifyOffset(verifier, VT_REFERENCES_HIDDEN) &&
+           verifier.VerifyVector(REFERENCES_HIDDEN()) &&
+           verifier.VerifyVectorOfStrings(REFERENCES_HIDDEN()) &&
+           VerifyField<double>(verifier, VT_CUTAWAY_LONGITUDE_DEG, 8) &&
+           VerifyOffset(verifier, VT_BODIES) &&
+           verifier.VerifyVector(BODIES()) &&
+           verifier.VerifyVectorOfTables(BODIES()) &&
+           verifier.EndTable();
+  }
+};
+
+struct SCNSceneSettingsBuilder {
+  typedef SCNSceneSettings Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SHOW_BODIES(scnToggle SHOW_BODIES) {
+    fbb_.AddElement<int8_t>(SCNSceneSettings::VT_SHOW_BODIES, static_cast<int8_t>(SHOW_BODIES), 0);
+  }
+  void add_SHOW_ASTEROIDS(scnToggle SHOW_ASTEROIDS) {
+    fbb_.AddElement<int8_t>(SCNSceneSettings::VT_SHOW_ASTEROIDS, static_cast<int8_t>(SHOW_ASTEROIDS), 0);
+  }
+  void add_SHOW_MORE_ASTEROIDS(scnToggle SHOW_MORE_ASTEROIDS) {
+    fbb_.AddElement<int8_t>(SCNSceneSettings::VT_SHOW_MORE_ASTEROIDS, static_cast<int8_t>(SHOW_MORE_ASTEROIDS), 0);
+  }
+  void add_ASTEROID_H_MAX(double ASTEROID_H_MAX) {
+    fbb_.AddElement<double>(SCNSceneSettings::VT_ASTEROID_H_MAX, ASTEROID_H_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ASTEROID_FAMILIES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> ASTEROID_FAMILIES) {
+    fbb_.AddOffset(SCNSceneSettings::VT_ASTEROID_FAMILIES, ASTEROID_FAMILIES);
+  }
+  void add_SHOW_ORBITS(scnToggle SHOW_ORBITS) {
+    fbb_.AddElement<int8_t>(SCNSceneSettings::VT_SHOW_ORBITS, static_cast<int8_t>(SHOW_ORBITS), 0);
+  }
+  void add_SHOW_LABELS(scnToggle SHOW_LABELS) {
+    fbb_.AddElement<int8_t>(SCNSceneSettings::VT_SHOW_LABELS, static_cast<int8_t>(SHOW_LABELS), 0);
+  }
+  void add_ORBIT_HIDE_KM(double ORBIT_HIDE_KM) {
+    fbb_.AddElement<double>(SCNSceneSettings::VT_ORBIT_HIDE_KM, ORBIT_HIDE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_GRID_TYPE(::flatbuffers::Offset<::flatbuffers::String> GRID_TYPE) {
+    fbb_.AddOffset(SCNSceneSettings::VT_GRID_TYPE, GRID_TYPE);
+  }
+  void add_GRID_RESOLUTION(double GRID_RESOLUTION) {
+    fbb_.AddElement<double>(SCNSceneSettings::VT_GRID_RESOLUTION, GRID_RESOLUTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_GRID_SELECTABLE(scnToggle GRID_SELECTABLE) {
+    fbb_.AddElement<int8_t>(SCNSceneSettings::VT_GRID_SELECTABLE, static_cast<int8_t>(GRID_SELECTABLE), 0);
+  }
+  void add_MILKY_WAY(scnToggle MILKY_WAY) {
+    fbb_.AddElement<int8_t>(SCNSceneSettings::VT_MILKY_WAY, static_cast<int8_t>(MILKY_WAY), 0);
+  }
+  void add_REFERENCES_SHOWN(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> REFERENCES_SHOWN) {
+    fbb_.AddOffset(SCNSceneSettings::VT_REFERENCES_SHOWN, REFERENCES_SHOWN);
+  }
+  void add_REFERENCES_HIDDEN(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> REFERENCES_HIDDEN) {
+    fbb_.AddOffset(SCNSceneSettings::VT_REFERENCES_HIDDEN, REFERENCES_HIDDEN);
+  }
+  void add_CUTAWAY_LONGITUDE_DEG(double CUTAWAY_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(SCNSceneSettings::VT_CUTAWAY_LONGITUDE_DEG, CUTAWAY_LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BODIES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SCNBodyDisplay>>> BODIES) {
+    fbb_.AddOffset(SCNSceneSettings::VT_BODIES, BODIES);
+  }
+  explicit SCNSceneSettingsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SCNSceneSettings> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SCNSceneSettings>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SCNSceneSettings> CreateSCNSceneSettings(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    scnToggle SHOW_BODIES = scnToggle_UNSET,
+    scnToggle SHOW_ASTEROIDS = scnToggle_UNSET,
+    scnToggle SHOW_MORE_ASTEROIDS = scnToggle_UNSET,
+    double ASTEROID_H_MAX = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> ASTEROID_FAMILIES = 0,
+    scnToggle SHOW_ORBITS = scnToggle_UNSET,
+    scnToggle SHOW_LABELS = scnToggle_UNSET,
+    double ORBIT_HIDE_KM = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> GRID_TYPE = 0,
+    double GRID_RESOLUTION = std::numeric_limits<double>::quiet_NaN(),
+    scnToggle GRID_SELECTABLE = scnToggle_UNSET,
+    scnToggle MILKY_WAY = scnToggle_UNSET,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> REFERENCES_SHOWN = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> REFERENCES_HIDDEN = 0,
+    double CUTAWAY_LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SCNBodyDisplay>>> BODIES = 0) {
+  SCNSceneSettingsBuilder builder_(_fbb);
+  builder_.add_CUTAWAY_LONGITUDE_DEG(CUTAWAY_LONGITUDE_DEG);
+  builder_.add_GRID_RESOLUTION(GRID_RESOLUTION);
+  builder_.add_ORBIT_HIDE_KM(ORBIT_HIDE_KM);
+  builder_.add_ASTEROID_H_MAX(ASTEROID_H_MAX);
+  builder_.add_BODIES(BODIES);
+  builder_.add_REFERENCES_HIDDEN(REFERENCES_HIDDEN);
+  builder_.add_REFERENCES_SHOWN(REFERENCES_SHOWN);
+  builder_.add_GRID_TYPE(GRID_TYPE);
+  builder_.add_ASTEROID_FAMILIES(ASTEROID_FAMILIES);
+  builder_.add_MILKY_WAY(MILKY_WAY);
+  builder_.add_GRID_SELECTABLE(GRID_SELECTABLE);
+  builder_.add_SHOW_LABELS(SHOW_LABELS);
+  builder_.add_SHOW_ORBITS(SHOW_ORBITS);
+  builder_.add_SHOW_MORE_ASTEROIDS(SHOW_MORE_ASTEROIDS);
+  builder_.add_SHOW_ASTEROIDS(SHOW_ASTEROIDS);
+  builder_.add_SHOW_BODIES(SHOW_BODIES);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SCNSceneSettings> CreateSCNSceneSettingsDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    scnToggle SHOW_BODIES = scnToggle_UNSET,
+    scnToggle SHOW_ASTEROIDS = scnToggle_UNSET,
+    scnToggle SHOW_MORE_ASTEROIDS = scnToggle_UNSET,
+    double ASTEROID_H_MAX = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *ASTEROID_FAMILIES = nullptr,
+    scnToggle SHOW_ORBITS = scnToggle_UNSET,
+    scnToggle SHOW_LABELS = scnToggle_UNSET,
+    double ORBIT_HIDE_KM = std::numeric_limits<double>::quiet_NaN(),
+    const char *GRID_TYPE = nullptr,
+    double GRID_RESOLUTION = std::numeric_limits<double>::quiet_NaN(),
+    scnToggle GRID_SELECTABLE = scnToggle_UNSET,
+    scnToggle MILKY_WAY = scnToggle_UNSET,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *REFERENCES_SHOWN = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *REFERENCES_HIDDEN = nullptr,
+    double CUTAWAY_LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<SCNBodyDisplay>> *BODIES = nullptr) {
+  auto ASTEROID_FAMILIES__ = ASTEROID_FAMILIES ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*ASTEROID_FAMILIES) : 0;
+  auto GRID_TYPE__ = GRID_TYPE ? _fbb.CreateString(GRID_TYPE) : 0;
+  auto REFERENCES_SHOWN__ = REFERENCES_SHOWN ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*REFERENCES_SHOWN) : 0;
+  auto REFERENCES_HIDDEN__ = REFERENCES_HIDDEN ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*REFERENCES_HIDDEN) : 0;
+  auto BODIES__ = BODIES ? _fbb.CreateVector<::flatbuffers::Offset<SCNBodyDisplay>>(*BODIES) : 0;
+  return CreateSCNSceneSettings(
+      _fbb,
+      SHOW_BODIES,
+      SHOW_ASTEROIDS,
+      SHOW_MORE_ASTEROIDS,
+      ASTEROID_H_MAX,
+      ASTEROID_FAMILIES__,
+      SHOW_ORBITS,
+      SHOW_LABELS,
+      ORBIT_HIDE_KM,
+      GRID_TYPE__,
+      GRID_RESOLUTION,
+      GRID_SELECTABLE,
+      MILKY_WAY,
+      REFERENCES_SHOWN__,
+      REFERENCES_HIDDEN__,
+      CUTAWAY_LONGITUDE_DEG,
+      BODIES__);
+}
+
 /// Scenario - canonical scene composition and simulation state for external
 /// scenario controls integrations. Domain records remain in their native SDS
 /// schemas and are referenced or embedded here only as scenario content.
@@ -2303,7 +2996,8 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PROPAGATOR_MODULE_ID = 38,
     VT_PINNED_ROWS = 40,
     VT_SIGNATURE = 42,
-    VT_RIC_BOX = 44
+    VT_RIC_BOX = 44,
+    VT_SCENE_SETTINGS = 46
   };
   /// Stable id for the scenario.
   const ::flatbuffers::String *SCENARIO_ID() const {
@@ -2395,6 +3089,11 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const SCNRicBox *RIC_BOX() const {
     return GetPointer<const SCNRicBox *>(VT_RIC_BOX);
   }
+  /// The solar system's and the globe's display while this scenario is the
+  /// open one.
+  const SCNSceneSettings *SCENE_SETTINGS() const {
+    return GetPointer<const SCNSceneSettings *>(VT_SCENE_SETTINGS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2437,6 +3136,8 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(SIGNATURE()) &&
            VerifyOffset(verifier, VT_RIC_BOX) &&
            verifier.VerifyTable(RIC_BOX()) &&
+           VerifyOffset(verifier, VT_SCENE_SETTINGS) &&
+           verifier.VerifyTable(SCENE_SETTINGS()) &&
            verifier.EndTable();
   }
 };
@@ -2508,6 +3209,9 @@ struct SCNBuilder {
   void add_RIC_BOX(::flatbuffers::Offset<SCNRicBox> RIC_BOX) {
     fbb_.AddOffset(SCN::VT_RIC_BOX, RIC_BOX);
   }
+  void add_SCENE_SETTINGS(::flatbuffers::Offset<SCNSceneSettings> SCENE_SETTINGS) {
+    fbb_.AddOffset(SCN::VT_SCENE_SETTINGS, SCENE_SETTINGS);
+  }
   explicit SCNBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2541,9 +3245,11 @@ inline ::flatbuffers::Offset<SCN> CreateSCN(
     ::flatbuffers::Offset<::flatbuffers::String> PROPAGATOR_MODULE_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SCNPinnedRow>>> PINNED_ROWS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE = 0,
-    ::flatbuffers::Offset<SCNRicBox> RIC_BOX = 0) {
+    ::flatbuffers::Offset<SCNRicBox> RIC_BOX = 0,
+    ::flatbuffers::Offset<SCNSceneSettings> SCENE_SETTINGS = 0) {
   SCNBuilder builder_(_fbb);
   builder_.add_SIM_SPEED(SIM_SPEED);
+  builder_.add_SCENE_SETTINGS(SCENE_SETTINGS);
   builder_.add_RIC_BOX(RIC_BOX);
   builder_.add_SIGNATURE(SIGNATURE);
   builder_.add_PINNED_ROWS(PINNED_ROWS);
@@ -2589,7 +3295,8 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
     const char *PROPAGATOR_MODULE_ID = nullptr,
     const std::vector<::flatbuffers::Offset<SCNPinnedRow>> *PINNED_ROWS = nullptr,
     const std::vector<uint8_t> *SIGNATURE = nullptr,
-    ::flatbuffers::Offset<SCNRicBox> RIC_BOX = 0) {
+    ::flatbuffers::Offset<SCNRicBox> RIC_BOX = 0,
+    ::flatbuffers::Offset<SCNSceneSettings> SCENE_SETTINGS = 0) {
   auto SCENARIO_ID__ = SCENARIO_ID ? _fbb.CreateString(SCENARIO_ID) : 0;
   auto REFERENCES__ = REFERENCES ? _fbb.CreateVector<::flatbuffers::Offset<SCNReference>>(*REFERENCES) : 0;
   auto FOCUSED_REFERENCE_ID__ = FOCUSED_REFERENCE_ID ? _fbb.CreateString(FOCUSED_REFERENCE_ID) : 0;
@@ -2623,7 +3330,8 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
       PROPAGATOR_MODULE_ID__,
       PINNED_ROWS__,
       SIGNATURE__,
-      RIC_BOX);
+      RIC_BOX,
+      SCENE_SETTINGS);
 }
 
 inline const SCN *GetSCN(const void *buf) {

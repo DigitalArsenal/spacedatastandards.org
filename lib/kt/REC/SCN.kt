@@ -303,6 +303,19 @@ class SCN : Table() {
             null
         }
     }
+    /**
+     * The solar system's and the globe's display while this scenario is the
+     * open one.
+     */
+    val sceneSettings : SCNSceneSettings? get() = sceneSettings(SCNSceneSettings())
+    fun sceneSettings(obj: SCNSceneSettings) : SCNSceneSettings? {
+        val o = __offset(46)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCN(_bb: ByteBuffer): SCN = getRootAsSCN(_bb, SCN())
@@ -311,9 +324,10 @@ class SCN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SCNBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SCN")
-        fun createSCN(builder: FlatBufferBuilder, scenarioIdOffset: Int, referencesOffset: Int, eventOffset: Int, focusedReferenceIndex: Int, focusedReferenceIdOffset: Int, epochOffset: Int, simSpeed: Double, useBodyFixedFrame: Boolean, referenceFrameOffset: Int, action: Byte, viewStateOffset: Int, assetsChangedOffset: Int, startEpochOffset: Int, stopEpochOffset: Int, animating: Boolean, windowStartOffset: Int, windowStopOffset: Int, propagatorModuleIdOffset: Int, pinnedRowsOffset: Int, signatureOffset: Int, ricBoxOffset: Int) : Int {
-            builder.startTable(21)
+        fun createSCN(builder: FlatBufferBuilder, scenarioIdOffset: Int, referencesOffset: Int, eventOffset: Int, focusedReferenceIndex: Int, focusedReferenceIdOffset: Int, epochOffset: Int, simSpeed: Double, useBodyFixedFrame: Boolean, referenceFrameOffset: Int, action: Byte, viewStateOffset: Int, assetsChangedOffset: Int, startEpochOffset: Int, stopEpochOffset: Int, animating: Boolean, windowStartOffset: Int, windowStopOffset: Int, propagatorModuleIdOffset: Int, pinnedRowsOffset: Int, signatureOffset: Int, ricBoxOffset: Int, sceneSettingsOffset: Int) : Int {
+            builder.startTable(22)
             addSIMSPEED(builder, simSpeed)
+            addSCENESETTINGS(builder, sceneSettingsOffset)
             addRICBOX(builder, ricBoxOffset)
             addSIGNATURE(builder, signatureOffset)
             addPINNEDROWS(builder, pinnedRowsOffset)
@@ -336,7 +350,7 @@ class SCN : Table() {
             addUSEBODYFIXEDFRAME(builder, useBodyFixedFrame)
             return endSCN(builder)
         }
-        fun startSCN(builder: FlatBufferBuilder) = builder.startTable(21)
+        fun startSCN(builder: FlatBufferBuilder) = builder.startTable(22)
         fun addSCENARIOID(builder: FlatBufferBuilder, scenarioId: Int) = builder.addOffset(0, scenarioId, 0)
         fun addREFERENCES(builder: FlatBufferBuilder, references: Int) = builder.addOffset(1, references, 0)
         fun createReferencesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
@@ -383,6 +397,7 @@ class SCN : Table() {
         }
         fun startSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun addRICBOX(builder: FlatBufferBuilder, ricBox: Int) = builder.addOffset(20, ricBox, 0)
+        fun addSCENESETTINGS(builder: FlatBufferBuilder, sceneSettings: Int) = builder.addOffset(21, sceneSettings, 0)
         fun endSCN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

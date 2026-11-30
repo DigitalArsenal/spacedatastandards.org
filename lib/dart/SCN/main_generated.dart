@@ -2295,6 +2295,683 @@ class SCNPinnedRowObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One body's display in a scenario, by its NAIF ID. A switch left UNSET, a
+///  number left NaN and a string left null keep the application's default.
+class SCNBodyDisplay {
+  SCNBodyDisplay._(this._bc, this._bcOffset);
+  factory SCNBodyDisplay(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SCNBodyDisplay> reader = _SCNBodyDisplayReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  NAIF ID of the body (10 the Sun, 399 the Earth, 301 the Moon).
+  int get NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get naifId => NAIF_ID;
+  ///  The body is drawn (OFF hides it).
+  scnToggle get SHOW => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ///  The body's orbit is drawn.
+  scnToggle get SHOW_ORBIT => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 8, 0));
+  scnToggle get showOrbit => SHOW_ORBIT;
+  ///  The body's name is drawn.
+  scnToggle get SHOW_LABEL => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 10, 0));
+  scnToggle get showLabel => SHOW_LABEL;
+  ///  Camera altitude above the centered body's surface, km, below which the
+  ///  body's orbit is hidden; 0 never hides it.
+  double get ORBIT_HIDE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get orbitHideKm => ORBIT_HIDE_KM;
+  ///  The camera and the body's satellites use the body's inertial frame (ON)
+  ///  or its body-fixed frame (OFF) while it is the centered body.
+  scnToggle get INERTIAL_FRAME => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 14, 0));
+  scnToggle get inertialFrame => INERTIAL_FRAME;
+  ///  The body's terrain relief while it is the centered body.
+  scnToggle get TERRAIN => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 16, 0));
+  ///  The body's reflective water while it is the centered body.
+  scnToggle get WATER => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 18, 0));
+  ///  The body's Sun lighting while it is the centered body.
+  scnToggle get LIGHTING => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 20, 0));
+  ///  The body's coordinate grid: the application's grid system id, or "off".
+  String? get GRID_SYSTEM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get gridSystem => GRID_SYSTEM;
+  ///  The grid's coordinate labels.
+  scnToggle get GRID_LABELS => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 24, 0));
+  scnToggle get gridLabels => GRID_LABELS;
+  ///  The grid lines' opacity, 0 to 1.
+  double get GRID_OPACITY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
+  double get gridOpacity => GRID_OPACITY;
+  ///  The grid labels' opacity, 0 to 1.
+  double get GRID_LABEL_OPACITY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, double.nan);
+  double get gridLabelOpacity => GRID_LABEL_OPACITY;
+  ///  The grid lines' color, #rrggbb.
+  String? get GRID_COLOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
+  String? get gridColor => GRID_COLOR;
+  ///  The grid labels' color, #rrggbb.
+  String? get GRID_LABEL_COLOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 32);
+  String? get gridLabelColor => GRID_LABEL_COLOR;
+  ///  The grid labels' coordinate format: the application's id (decimal degrees,
+  ///  degrees and minutes, degrees minutes and seconds).
+  String? get GRID_COORDINATES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 34);
+  String? get gridCoordinates => GRID_COORDINATES;
+  ///  The body's own axes are drawn.
+  scnToggle get SHOW_AXES => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 36, 0));
+  scnToggle get showAxes => SHOW_AXES;
+  ///  The frame the axes are drawn in: the application's frame id.
+  String? get AXES_FRAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 38);
+  String? get axesFrame => AXES_FRAME;
+  ///  The axes' length, in body radii.
+  double get AXES_LENGTH_RADII => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 40, double.nan);
+  double get axesLengthRadii => AXES_LENGTH_RADII;
+  ///  The axes end in arrowheads.
+  scnToggle get AXES_ARROWS => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 42, 0));
+  scnToggle get axesArrows => AXES_ARROWS;
+  ///  The axes' width, a multiple of the default.
+  double get AXES_THICKNESS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 44, double.nan);
+  double get axesThickness => AXES_THICKNESS;
+  ///  The frame the body's celestial planes are drawn in: the application's
+  ///  frame id.
+  String? get PLANE_FRAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  String? get planeFrame => PLANE_FRAME;
+  ///  The XY, XZ and YZ planes of that frame are drawn.
+  scnToggle get PLANE_XY => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 48, 0));
+  scnToggle get planeXy => PLANE_XY;
+  scnToggle get PLANE_XZ => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 50, 0));
+  scnToggle get planeXz => PLANE_XZ;
+  scnToggle get PLANE_YZ => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 52, 0));
+  scnToggle get planeYz => PLANE_YZ;
+  ///  How the planes are drawn: the application's style id.
+  String? get PLANE_STYLE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 54);
+  String? get planeStyle => PLANE_STYLE;
+  ///  The planes' opacity, 0 to 1.
+  double get PLANE_OPACITY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 56, double.nan);
+  double get planeOpacity => PLANE_OPACITY;
+  ///  The planes' size, in body radii; infinity draws them without a bound.
+  double get PLANE_SIZE_RADII => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 58, double.nan);
+  double get planeSizeRadii => PLANE_SIZE_RADII;
+
+  @override
+  String toString() {
+    return 'SCNBodyDisplay{naifId: ${naifId}, SHOW: ${SHOW}, showOrbit: ${showOrbit}, showLabel: ${showLabel}, orbitHideKm: ${orbitHideKm}, inertialFrame: ${inertialFrame}, TERRAIN: ${TERRAIN}, WATER: ${WATER}, LIGHTING: ${LIGHTING}, gridSystem: ${gridSystem}, gridLabels: ${gridLabels}, gridOpacity: ${gridOpacity}, gridLabelOpacity: ${gridLabelOpacity}, gridColor: ${gridColor}, gridLabelColor: ${gridLabelColor}, gridCoordinates: ${gridCoordinates}, showAxes: ${showAxes}, axesFrame: ${axesFrame}, axesLengthRadii: ${axesLengthRadii}, axesArrows: ${axesArrows}, axesThickness: ${axesThickness}, planeFrame: ${planeFrame}, planeXy: ${planeXy}, planeXz: ${planeXz}, planeYz: ${planeYz}, planeStyle: ${planeStyle}, planeOpacity: ${planeOpacity}, planeSizeRadii: ${planeSizeRadii}}';
+  }
+}
+
+class _SCNBodyDisplayReader extends fb.TableReader<SCNBodyDisplay> {
+  const _SCNBodyDisplayReader();
+
+  @override
+  SCNBodyDisplay createObject(fb.BufferContext bc, int offset) =>
+    SCNBodyDisplay._(bc, offset);
+}
+
+class SCNBodyDisplayBuilder {
+  SCNBodyDisplayBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(28);
+  }
+
+  int addNaifId(int? NAIF_ID) {
+    fbBuilder.addInt32(0, NAIF_ID);
+    return fbBuilder.offset;
+  }
+  int addShow(scnToggle? SHOW) {
+    fbBuilder.addInt8(1, SHOW?.value);
+    return fbBuilder.offset;
+  }
+  int addShowOrbit(scnToggle? SHOW_ORBIT) {
+    fbBuilder.addInt8(2, SHOW_ORBIT?.value);
+    return fbBuilder.offset;
+  }
+  int addShowLabel(scnToggle? SHOW_LABEL) {
+    fbBuilder.addInt8(3, SHOW_LABEL?.value);
+    return fbBuilder.offset;
+  }
+  int addOrbitHideKm(double? ORBIT_HIDE_KM) {
+    fbBuilder.addFloat64(4, ORBIT_HIDE_KM);
+    return fbBuilder.offset;
+  }
+  int addInertialFrame(scnToggle? INERTIAL_FRAME) {
+    fbBuilder.addInt8(5, INERTIAL_FRAME?.value);
+    return fbBuilder.offset;
+  }
+  int addTerrain(scnToggle? TERRAIN) {
+    fbBuilder.addInt8(6, TERRAIN?.value);
+    return fbBuilder.offset;
+  }
+  int addWater(scnToggle? WATER) {
+    fbBuilder.addInt8(7, WATER?.value);
+    return fbBuilder.offset;
+  }
+  int addLighting(scnToggle? LIGHTING) {
+    fbBuilder.addInt8(8, LIGHTING?.value);
+    return fbBuilder.offset;
+  }
+  int addGridSystemOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addGridLabels(scnToggle? GRID_LABELS) {
+    fbBuilder.addInt8(10, GRID_LABELS?.value);
+    return fbBuilder.offset;
+  }
+  int addGridOpacity(double? GRID_OPACITY) {
+    fbBuilder.addFloat64(11, GRID_OPACITY);
+    return fbBuilder.offset;
+  }
+  int addGridLabelOpacity(double? GRID_LABEL_OPACITY) {
+    fbBuilder.addFloat64(12, GRID_LABEL_OPACITY);
+    return fbBuilder.offset;
+  }
+  int addGridColorOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addGridLabelColorOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+  int addGridCoordinatesOffset(int? offset) {
+    fbBuilder.addOffset(15, offset);
+    return fbBuilder.offset;
+  }
+  int addShowAxes(scnToggle? SHOW_AXES) {
+    fbBuilder.addInt8(16, SHOW_AXES?.value);
+    return fbBuilder.offset;
+  }
+  int addAxesFrameOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
+  int addAxesLengthRadii(double? AXES_LENGTH_RADII) {
+    fbBuilder.addFloat64(18, AXES_LENGTH_RADII);
+    return fbBuilder.offset;
+  }
+  int addAxesArrows(scnToggle? AXES_ARROWS) {
+    fbBuilder.addInt8(19, AXES_ARROWS?.value);
+    return fbBuilder.offset;
+  }
+  int addAxesThickness(double? AXES_THICKNESS) {
+    fbBuilder.addFloat64(20, AXES_THICKNESS);
+    return fbBuilder.offset;
+  }
+  int addPlaneFrameOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addPlaneXy(scnToggle? PLANE_XY) {
+    fbBuilder.addInt8(22, PLANE_XY?.value);
+    return fbBuilder.offset;
+  }
+  int addPlaneXz(scnToggle? PLANE_XZ) {
+    fbBuilder.addInt8(23, PLANE_XZ?.value);
+    return fbBuilder.offset;
+  }
+  int addPlaneYz(scnToggle? PLANE_YZ) {
+    fbBuilder.addInt8(24, PLANE_YZ?.value);
+    return fbBuilder.offset;
+  }
+  int addPlaneStyleOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
+  int addPlaneOpacity(double? PLANE_OPACITY) {
+    fbBuilder.addFloat64(26, PLANE_OPACITY);
+    return fbBuilder.offset;
+  }
+  int addPlaneSizeRadii(double? PLANE_SIZE_RADII) {
+    fbBuilder.addFloat64(27, PLANE_SIZE_RADII);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SCNBodyDisplayObjectBuilder extends fb.ObjectBuilder {
+  final int? _NAIF_ID;
+  final scnToggle? _SHOW;
+  final scnToggle? _SHOW_ORBIT;
+  final scnToggle? _SHOW_LABEL;
+  final double? _ORBIT_HIDE_KM;
+  final scnToggle? _INERTIAL_FRAME;
+  final scnToggle? _TERRAIN;
+  final scnToggle? _WATER;
+  final scnToggle? _LIGHTING;
+  final String? _GRID_SYSTEM;
+  final scnToggle? _GRID_LABELS;
+  final double? _GRID_OPACITY;
+  final double? _GRID_LABEL_OPACITY;
+  final String? _GRID_COLOR;
+  final String? _GRID_LABEL_COLOR;
+  final String? _GRID_COORDINATES;
+  final scnToggle? _SHOW_AXES;
+  final String? _AXES_FRAME;
+  final double? _AXES_LENGTH_RADII;
+  final scnToggle? _AXES_ARROWS;
+  final double? _AXES_THICKNESS;
+  final String? _PLANE_FRAME;
+  final scnToggle? _PLANE_XY;
+  final scnToggle? _PLANE_XZ;
+  final scnToggle? _PLANE_YZ;
+  final String? _PLANE_STYLE;
+  final double? _PLANE_OPACITY;
+  final double? _PLANE_SIZE_RADII;
+
+  SCNBodyDisplayObjectBuilder({
+    int? NAIF_ID,
+    int? naifId,
+    scnToggle? SHOW,
+    scnToggle? SHOW_ORBIT,
+    scnToggle? showOrbit,
+    scnToggle? SHOW_LABEL,
+    scnToggle? showLabel,
+    double? ORBIT_HIDE_KM,
+    double? orbitHideKm,
+    scnToggle? INERTIAL_FRAME,
+    scnToggle? inertialFrame,
+    scnToggle? TERRAIN,
+    scnToggle? WATER,
+    scnToggle? LIGHTING,
+    String? GRID_SYSTEM,
+    String? gridSystem,
+    scnToggle? GRID_LABELS,
+    scnToggle? gridLabels,
+    double? GRID_OPACITY,
+    double? gridOpacity,
+    double? GRID_LABEL_OPACITY,
+    double? gridLabelOpacity,
+    String? GRID_COLOR,
+    String? gridColor,
+    String? GRID_LABEL_COLOR,
+    String? gridLabelColor,
+    String? GRID_COORDINATES,
+    String? gridCoordinates,
+    scnToggle? SHOW_AXES,
+    scnToggle? showAxes,
+    String? AXES_FRAME,
+    String? axesFrame,
+    double? AXES_LENGTH_RADII,
+    double? axesLengthRadii,
+    scnToggle? AXES_ARROWS,
+    scnToggle? axesArrows,
+    double? AXES_THICKNESS,
+    double? axesThickness,
+    String? PLANE_FRAME,
+    String? planeFrame,
+    scnToggle? PLANE_XY,
+    scnToggle? planeXy,
+    scnToggle? PLANE_XZ,
+    scnToggle? planeXz,
+    scnToggle? PLANE_YZ,
+    scnToggle? planeYz,
+    String? PLANE_STYLE,
+    String? planeStyle,
+    double? PLANE_OPACITY,
+    double? planeOpacity,
+    double? PLANE_SIZE_RADII,
+    double? planeSizeRadii,
+  })
+      : _NAIF_ID = naifId ?? NAIF_ID,
+        _SHOW = SHOW,
+        _SHOW_ORBIT = showOrbit ?? SHOW_ORBIT,
+        _SHOW_LABEL = showLabel ?? SHOW_LABEL,
+        _ORBIT_HIDE_KM = orbitHideKm ?? ORBIT_HIDE_KM,
+        _INERTIAL_FRAME = inertialFrame ?? INERTIAL_FRAME,
+        _TERRAIN = TERRAIN,
+        _WATER = WATER,
+        _LIGHTING = LIGHTING,
+        _GRID_SYSTEM = gridSystem ?? GRID_SYSTEM,
+        _GRID_LABELS = gridLabels ?? GRID_LABELS,
+        _GRID_OPACITY = gridOpacity ?? GRID_OPACITY,
+        _GRID_LABEL_OPACITY = gridLabelOpacity ?? GRID_LABEL_OPACITY,
+        _GRID_COLOR = gridColor ?? GRID_COLOR,
+        _GRID_LABEL_COLOR = gridLabelColor ?? GRID_LABEL_COLOR,
+        _GRID_COORDINATES = gridCoordinates ?? GRID_COORDINATES,
+        _SHOW_AXES = showAxes ?? SHOW_AXES,
+        _AXES_FRAME = axesFrame ?? AXES_FRAME,
+        _AXES_LENGTH_RADII = axesLengthRadii ?? AXES_LENGTH_RADII,
+        _AXES_ARROWS = axesArrows ?? AXES_ARROWS,
+        _AXES_THICKNESS = axesThickness ?? AXES_THICKNESS,
+        _PLANE_FRAME = planeFrame ?? PLANE_FRAME,
+        _PLANE_XY = planeXy ?? PLANE_XY,
+        _PLANE_XZ = planeXz ?? PLANE_XZ,
+        _PLANE_YZ = planeYz ?? PLANE_YZ,
+        _PLANE_STYLE = planeStyle ?? PLANE_STYLE,
+        _PLANE_OPACITY = planeOpacity ?? PLANE_OPACITY,
+        _PLANE_SIZE_RADII = planeSizeRadii ?? PLANE_SIZE_RADII;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? GRID_SYSTEMOffset = _GRID_SYSTEM == null ? null
+        : fbBuilder.writeString(_GRID_SYSTEM!);
+    final int? GRID_COLOROffset = _GRID_COLOR == null ? null
+        : fbBuilder.writeString(_GRID_COLOR!);
+    final int? GRID_LABEL_COLOROffset = _GRID_LABEL_COLOR == null ? null
+        : fbBuilder.writeString(_GRID_LABEL_COLOR!);
+    final int? GRID_COORDINATESOffset = _GRID_COORDINATES == null ? null
+        : fbBuilder.writeString(_GRID_COORDINATES!);
+    final int? AXES_FRAMEOffset = _AXES_FRAME == null ? null
+        : fbBuilder.writeString(_AXES_FRAME!);
+    final int? PLANE_FRAMEOffset = _PLANE_FRAME == null ? null
+        : fbBuilder.writeString(_PLANE_FRAME!);
+    final int? PLANE_STYLEOffset = _PLANE_STYLE == null ? null
+        : fbBuilder.writeString(_PLANE_STYLE!);
+    fbBuilder.startTable(28);
+    fbBuilder.addInt32(0, _NAIF_ID);
+    fbBuilder.addInt8(1, _SHOW?.value);
+    fbBuilder.addInt8(2, _SHOW_ORBIT?.value);
+    fbBuilder.addInt8(3, _SHOW_LABEL?.value);
+    fbBuilder.addFloat64(4, _ORBIT_HIDE_KM);
+    fbBuilder.addInt8(5, _INERTIAL_FRAME?.value);
+    fbBuilder.addInt8(6, _TERRAIN?.value);
+    fbBuilder.addInt8(7, _WATER?.value);
+    fbBuilder.addInt8(8, _LIGHTING?.value);
+    fbBuilder.addOffset(9, GRID_SYSTEMOffset);
+    fbBuilder.addInt8(10, _GRID_LABELS?.value);
+    fbBuilder.addFloat64(11, _GRID_OPACITY);
+    fbBuilder.addFloat64(12, _GRID_LABEL_OPACITY);
+    fbBuilder.addOffset(13, GRID_COLOROffset);
+    fbBuilder.addOffset(14, GRID_LABEL_COLOROffset);
+    fbBuilder.addOffset(15, GRID_COORDINATESOffset);
+    fbBuilder.addInt8(16, _SHOW_AXES?.value);
+    fbBuilder.addOffset(17, AXES_FRAMEOffset);
+    fbBuilder.addFloat64(18, _AXES_LENGTH_RADII);
+    fbBuilder.addInt8(19, _AXES_ARROWS?.value);
+    fbBuilder.addFloat64(20, _AXES_THICKNESS);
+    fbBuilder.addOffset(21, PLANE_FRAMEOffset);
+    fbBuilder.addInt8(22, _PLANE_XY?.value);
+    fbBuilder.addInt8(23, _PLANE_XZ?.value);
+    fbBuilder.addInt8(24, _PLANE_YZ?.value);
+    fbBuilder.addOffset(25, PLANE_STYLEOffset);
+    fbBuilder.addFloat64(26, _PLANE_OPACITY);
+    fbBuilder.addFloat64(27, _PLANE_SIZE_RADII);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  A scenario's display of the solar system and the globe: what the scenario
+///  shows while it is the open one. A switch left UNSET, a number left NaN and a
+///  string left null keep the application's default.
+class SCNSceneSettings {
+  SCNSceneSettings._(this._bc, this._bcOffset);
+  factory SCNSceneSettings(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SCNSceneSettings> reader = _SCNSceneSettingsReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The planets, moons and Sun are drawn while not the centered body.
+  scnToggle get SHOW_BODIES => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  scnToggle get showBodies => SHOW_BODIES;
+  ///  The largest numbered asteroids are drawn.
+  scnToggle get SHOW_ASTEROIDS => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  scnToggle get showAsteroids => SHOW_ASTEROIDS;
+  ///  The rest of the numbered asteroids are drawn.
+  scnToggle get SHOW_MORE_ASTEROIDS => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 8, 0));
+  scnToggle get showMoreAsteroids => SHOW_MORE_ASTEROIDS;
+  ///  The largest absolute magnitude H of the rest that is drawn.
+  double get ASTEROID_H_MAX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get asteroidHMax => ASTEROID_H_MAX;
+  ///  The orbit-class families of the rest that are drawn: the application's
+  ///  family ids.
+  List<String>? get ASTEROID_FAMILIES => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 12);
+  List<String>? get asteroidFamilies => ASTEROID_FAMILIES;
+  ///  Every body's orbit, unless SCNBodyDisplay.SHOW_ORBIT says otherwise.
+  scnToggle get SHOW_ORBITS => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 14, 0));
+  scnToggle get showOrbits => SHOW_ORBITS;
+  ///  Every body's name, unless SCNBodyDisplay.SHOW_LABEL says otherwise.
+  scnToggle get SHOW_LABELS => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 16, 0));
+  scnToggle get showLabels => SHOW_LABELS;
+  ///  Camera altitude, km, below which every body's orbit is hidden, unless
+  ///  SCNBodyDisplay.ORBIT_HIDE_KM says otherwise; 0 never hides them.
+  double get ORBIT_HIDE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get orbitHideKm => ORBIT_HIDE_KM;
+  ///  The Earth's reference grid: the application's grid type id, or "off".
+  String? get GRID_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  String? get gridType => GRID_TYPE;
+  ///  The grid's fixed detail in the grid type's own unit; NaN follows the
+  ///  camera.
+  double get GRID_RESOLUTION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get gridResolution => GRID_RESOLUTION;
+  ///  A click on the globe picks a grid cell.
+  scnToggle get GRID_SELECTABLE => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 24, 0));
+  scnToggle get gridSelectable => GRID_SELECTABLE;
+  ///  The Milky Way is drawn.
+  scnToggle get MILKY_WAY => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 26, 0));
+  scnToggle get milkyWay => MILKY_WAY;
+  ///  The astronomical references drawn, by the application's reference id.
+  List<String>? get REFERENCES_SHOWN => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 28);
+  List<String>? get referencesShown => REFERENCES_SHOWN;
+  ///  The astronomical references hidden, by the application's reference id.
+  List<String>? get REFERENCES_HIDDEN => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 30);
+  List<String>? get referencesHidden => REFERENCES_HIDDEN;
+  ///  Earth-fixed longitude, degrees, of the first edge of the radiation belts'
+  ///  cutaway.
+  double get CUTAWAY_LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, double.nan);
+  double get cutawayLongitudeDeg => CUTAWAY_LONGITUDE_DEG;
+  ///  Each body whose display differs from these settings.
+  List<SCNBodyDisplay>? get BODIES => const fb.ListReader<SCNBodyDisplay>(SCNBodyDisplay.reader).vTableGetNullable(_bc, _bcOffset, 34);
+
+  @override
+  String toString() {
+    return 'SCNSceneSettings{showBodies: ${showBodies}, showAsteroids: ${showAsteroids}, showMoreAsteroids: ${showMoreAsteroids}, asteroidHMax: ${asteroidHMax}, asteroidFamilies: ${asteroidFamilies}, showOrbits: ${showOrbits}, showLabels: ${showLabels}, orbitHideKm: ${orbitHideKm}, gridType: ${gridType}, gridResolution: ${gridResolution}, gridSelectable: ${gridSelectable}, milkyWay: ${milkyWay}, referencesShown: ${referencesShown}, referencesHidden: ${referencesHidden}, cutawayLongitudeDeg: ${cutawayLongitudeDeg}, BODIES: ${BODIES}}';
+  }
+}
+
+class _SCNSceneSettingsReader extends fb.TableReader<SCNSceneSettings> {
+  const _SCNSceneSettingsReader();
+
+  @override
+  SCNSceneSettings createObject(fb.BufferContext bc, int offset) =>
+    SCNSceneSettings._(bc, offset);
+}
+
+class SCNSceneSettingsBuilder {
+  SCNSceneSettingsBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(16);
+  }
+
+  int addShowBodies(scnToggle? SHOW_BODIES) {
+    fbBuilder.addInt8(0, SHOW_BODIES?.value);
+    return fbBuilder.offset;
+  }
+  int addShowAsteroids(scnToggle? SHOW_ASTEROIDS) {
+    fbBuilder.addInt8(1, SHOW_ASTEROIDS?.value);
+    return fbBuilder.offset;
+  }
+  int addShowMoreAsteroids(scnToggle? SHOW_MORE_ASTEROIDS) {
+    fbBuilder.addInt8(2, SHOW_MORE_ASTEROIDS?.value);
+    return fbBuilder.offset;
+  }
+  int addAsteroidHMax(double? ASTEROID_H_MAX) {
+    fbBuilder.addFloat64(3, ASTEROID_H_MAX);
+    return fbBuilder.offset;
+  }
+  int addAsteroidFamiliesOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addShowOrbits(scnToggle? SHOW_ORBITS) {
+    fbBuilder.addInt8(5, SHOW_ORBITS?.value);
+    return fbBuilder.offset;
+  }
+  int addShowLabels(scnToggle? SHOW_LABELS) {
+    fbBuilder.addInt8(6, SHOW_LABELS?.value);
+    return fbBuilder.offset;
+  }
+  int addOrbitHideKm(double? ORBIT_HIDE_KM) {
+    fbBuilder.addFloat64(7, ORBIT_HIDE_KM);
+    return fbBuilder.offset;
+  }
+  int addGridTypeOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addGridResolution(double? GRID_RESOLUTION) {
+    fbBuilder.addFloat64(9, GRID_RESOLUTION);
+    return fbBuilder.offset;
+  }
+  int addGridSelectable(scnToggle? GRID_SELECTABLE) {
+    fbBuilder.addInt8(10, GRID_SELECTABLE?.value);
+    return fbBuilder.offset;
+  }
+  int addMilkyWay(scnToggle? MILKY_WAY) {
+    fbBuilder.addInt8(11, MILKY_WAY?.value);
+    return fbBuilder.offset;
+  }
+  int addReferencesShownOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addReferencesHiddenOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addCutawayLongitudeDeg(double? CUTAWAY_LONGITUDE_DEG) {
+    fbBuilder.addFloat64(14, CUTAWAY_LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addBodiesOffset(int? offset) {
+    fbBuilder.addOffset(15, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SCNSceneSettingsObjectBuilder extends fb.ObjectBuilder {
+  final scnToggle? _SHOW_BODIES;
+  final scnToggle? _SHOW_ASTEROIDS;
+  final scnToggle? _SHOW_MORE_ASTEROIDS;
+  final double? _ASTEROID_H_MAX;
+  final List<String>? _ASTEROID_FAMILIES;
+  final scnToggle? _SHOW_ORBITS;
+  final scnToggle? _SHOW_LABELS;
+  final double? _ORBIT_HIDE_KM;
+  final String? _GRID_TYPE;
+  final double? _GRID_RESOLUTION;
+  final scnToggle? _GRID_SELECTABLE;
+  final scnToggle? _MILKY_WAY;
+  final List<String>? _REFERENCES_SHOWN;
+  final List<String>? _REFERENCES_HIDDEN;
+  final double? _CUTAWAY_LONGITUDE_DEG;
+  final List<SCNBodyDisplayObjectBuilder>? _BODIES;
+
+  SCNSceneSettingsObjectBuilder({
+    scnToggle? SHOW_BODIES,
+    scnToggle? showBodies,
+    scnToggle? SHOW_ASTEROIDS,
+    scnToggle? showAsteroids,
+    scnToggle? SHOW_MORE_ASTEROIDS,
+    scnToggle? showMoreAsteroids,
+    double? ASTEROID_H_MAX,
+    double? asteroidHMax,
+    List<String>? ASTEROID_FAMILIES,
+    List<String>? asteroidFamilies,
+    scnToggle? SHOW_ORBITS,
+    scnToggle? showOrbits,
+    scnToggle? SHOW_LABELS,
+    scnToggle? showLabels,
+    double? ORBIT_HIDE_KM,
+    double? orbitHideKm,
+    String? GRID_TYPE,
+    String? gridType,
+    double? GRID_RESOLUTION,
+    double? gridResolution,
+    scnToggle? GRID_SELECTABLE,
+    scnToggle? gridSelectable,
+    scnToggle? MILKY_WAY,
+    scnToggle? milkyWay,
+    List<String>? REFERENCES_SHOWN,
+    List<String>? referencesShown,
+    List<String>? REFERENCES_HIDDEN,
+    List<String>? referencesHidden,
+    double? CUTAWAY_LONGITUDE_DEG,
+    double? cutawayLongitudeDeg,
+    List<SCNBodyDisplayObjectBuilder>? BODIES,
+  })
+      : _SHOW_BODIES = showBodies ?? SHOW_BODIES,
+        _SHOW_ASTEROIDS = showAsteroids ?? SHOW_ASTEROIDS,
+        _SHOW_MORE_ASTEROIDS = showMoreAsteroids ?? SHOW_MORE_ASTEROIDS,
+        _ASTEROID_H_MAX = asteroidHMax ?? ASTEROID_H_MAX,
+        _ASTEROID_FAMILIES = asteroidFamilies ?? ASTEROID_FAMILIES,
+        _SHOW_ORBITS = showOrbits ?? SHOW_ORBITS,
+        _SHOW_LABELS = showLabels ?? SHOW_LABELS,
+        _ORBIT_HIDE_KM = orbitHideKm ?? ORBIT_HIDE_KM,
+        _GRID_TYPE = gridType ?? GRID_TYPE,
+        _GRID_RESOLUTION = gridResolution ?? GRID_RESOLUTION,
+        _GRID_SELECTABLE = gridSelectable ?? GRID_SELECTABLE,
+        _MILKY_WAY = milkyWay ?? MILKY_WAY,
+        _REFERENCES_SHOWN = referencesShown ?? REFERENCES_SHOWN,
+        _REFERENCES_HIDDEN = referencesHidden ?? REFERENCES_HIDDEN,
+        _CUTAWAY_LONGITUDE_DEG = cutawayLongitudeDeg ?? CUTAWAY_LONGITUDE_DEG,
+        _BODIES = BODIES;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? ASTEROID_FAMILIESOffset = _ASTEROID_FAMILIES == null ? null
+        : fbBuilder.writeList(_ASTEROID_FAMILIES!.map(fbBuilder.writeString).toList());
+    final int? GRID_TYPEOffset = _GRID_TYPE == null ? null
+        : fbBuilder.writeString(_GRID_TYPE!);
+    final int? REFERENCES_SHOWNOffset = _REFERENCES_SHOWN == null ? null
+        : fbBuilder.writeList(_REFERENCES_SHOWN!.map(fbBuilder.writeString).toList());
+    final int? REFERENCES_HIDDENOffset = _REFERENCES_HIDDEN == null ? null
+        : fbBuilder.writeList(_REFERENCES_HIDDEN!.map(fbBuilder.writeString).toList());
+    final int? BODIESOffset = _BODIES == null ? null
+        : fbBuilder.writeList(_BODIES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(16);
+    fbBuilder.addInt8(0, _SHOW_BODIES?.value);
+    fbBuilder.addInt8(1, _SHOW_ASTEROIDS?.value);
+    fbBuilder.addInt8(2, _SHOW_MORE_ASTEROIDS?.value);
+    fbBuilder.addFloat64(3, _ASTEROID_H_MAX);
+    fbBuilder.addOffset(4, ASTEROID_FAMILIESOffset);
+    fbBuilder.addInt8(5, _SHOW_ORBITS?.value);
+    fbBuilder.addInt8(6, _SHOW_LABELS?.value);
+    fbBuilder.addFloat64(7, _ORBIT_HIDE_KM);
+    fbBuilder.addOffset(8, GRID_TYPEOffset);
+    fbBuilder.addFloat64(9, _GRID_RESOLUTION);
+    fbBuilder.addInt8(10, _GRID_SELECTABLE?.value);
+    fbBuilder.addInt8(11, _MILKY_WAY?.value);
+    fbBuilder.addOffset(12, REFERENCES_SHOWNOffset);
+    fbBuilder.addOffset(13, REFERENCES_HIDDENOffset);
+    fbBuilder.addFloat64(14, _CUTAWAY_LONGITUDE_DEG);
+    fbBuilder.addOffset(15, BODIESOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Scenario - canonical scene composition and simulation state for external
 ///  scenario controls integrations. Domain records remain in their native SDS
 ///  schemas and are referenced or embedded here only as scenario content.
@@ -2378,10 +3055,14 @@ class SCN {
   ///  Relative-motion RIC box and multi-chaser RPO view settings, when active.
   SCNRicBox? get RIC_BOX => SCNRicBox.reader.vTableGetNullable(_bc, _bcOffset, 44);
   SCNRicBox? get ricBox => RIC_BOX;
+  ///  The solar system's and the globe's display while this scenario is the
+  ///  open one.
+  SCNSceneSettings? get SCENE_SETTINGS => SCNSceneSettings.reader.vTableGetNullable(_bc, _bcOffset, 46);
+  SCNSceneSettings? get sceneSettings => SCENE_SETTINGS;
 
   @override
   String toString() {
-    return 'SCN{scenarioId: ${scenarioId}, REFERENCES: ${REFERENCES}, EVENT: ${EVENT}, focusedReferenceIndex: ${focusedReferenceIndex}, focusedReferenceId: ${focusedReferenceId}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, useBodyFixedFrame: ${useBodyFixedFrame}, referenceFrame: ${referenceFrame}, ACTION: ${ACTION}, viewState: ${viewState}, assetsChanged: ${assetsChanged}, startEpoch: ${startEpoch}, stopEpoch: ${stopEpoch}, ANIMATING: ${ANIMATING}, windowStart: ${windowStart}, windowStop: ${windowStop}, propagatorModuleId: ${propagatorModuleId}, pinnedRows: ${pinnedRows}, SIGNATURE: ${SIGNATURE}, ricBox: ${ricBox}}';
+    return 'SCN{scenarioId: ${scenarioId}, REFERENCES: ${REFERENCES}, EVENT: ${EVENT}, focusedReferenceIndex: ${focusedReferenceIndex}, focusedReferenceId: ${focusedReferenceId}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, useBodyFixedFrame: ${useBodyFixedFrame}, referenceFrame: ${referenceFrame}, ACTION: ${ACTION}, viewState: ${viewState}, assetsChanged: ${assetsChanged}, startEpoch: ${startEpoch}, stopEpoch: ${stopEpoch}, ANIMATING: ${ANIMATING}, windowStart: ${windowStart}, windowStop: ${windowStop}, propagatorModuleId: ${propagatorModuleId}, pinnedRows: ${pinnedRows}, SIGNATURE: ${SIGNATURE}, ricBox: ${ricBox}, sceneSettings: ${sceneSettings}}';
   }
 }
 
@@ -2399,7 +3080,7 @@ class SCNBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(21);
+    fbBuilder.startTable(22);
   }
 
   int addScenarioIdOffset(int? offset) {
@@ -2486,6 +3167,10 @@ class SCNBuilder {
     fbBuilder.addOffset(20, offset);
     return fbBuilder.offset;
   }
+  int addSceneSettingsOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2514,6 +3199,7 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
   final List<SCNPinnedRowObjectBuilder>? _PINNED_ROWS;
   final List<int>? _SIGNATURE;
   final SCNRicBoxObjectBuilder? _RIC_BOX;
+  final SCNSceneSettingsObjectBuilder? _SCENE_SETTINGS;
 
   SCNObjectBuilder({
     String? SCENARIO_ID,
@@ -2552,6 +3238,8 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
     List<int>? SIGNATURE,
     SCNRicBoxObjectBuilder? RIC_BOX,
     SCNRicBoxObjectBuilder? ricBox,
+    SCNSceneSettingsObjectBuilder? SCENE_SETTINGS,
+    SCNSceneSettingsObjectBuilder? sceneSettings,
   })
       : _SCENARIO_ID = scenarioId ?? SCENARIO_ID,
         _REFERENCES = REFERENCES,
@@ -2573,7 +3261,8 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
         _PROPAGATOR_MODULE_ID = propagatorModuleId ?? PROPAGATOR_MODULE_ID,
         _PINNED_ROWS = pinnedRows ?? PINNED_ROWS,
         _SIGNATURE = SIGNATURE,
-        _RIC_BOX = ricBox ?? RIC_BOX;
+        _RIC_BOX = ricBox ?? RIC_BOX,
+        _SCENE_SETTINGS = sceneSettings ?? SCENE_SETTINGS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2605,7 +3294,8 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
     final int? SIGNATUREOffset = _SIGNATURE == null ? null
         : fbBuilder.writeListUint8(_SIGNATURE!);
     final int? RIC_BOXOffset = _RIC_BOX?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(21);
+    final int? SCENE_SETTINGSOffset = _SCENE_SETTINGS?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(22);
     fbBuilder.addOffset(0, SCENARIO_IDOffset);
     fbBuilder.addOffset(1, REFERENCESOffset);
     fbBuilder.addOffset(2, EVENTOffset);
@@ -2627,6 +3317,7 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(18, PINNED_ROWSOffset);
     fbBuilder.addOffset(19, SIGNATUREOffset);
     fbBuilder.addOffset(20, RIC_BOXOffset);
+    fbBuilder.addOffset(21, SCENE_SETTINGSOffset);
     return fbBuilder.endTable();
   }
 

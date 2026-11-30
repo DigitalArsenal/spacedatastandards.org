@@ -268,22 +268,31 @@ class SCN extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// The solar system's and the globe's display while this scenario is the
+    /// open one.
+    public function getSCENE_SETTINGS()
+    {
+        $obj = new SCNSceneSettings();
+        $o = $this->__offset(46);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(21);
+        $builder->StartObject(22);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCN
      */
-    public static function createSCN(FlatBufferBuilder $builder, $SCENARIO_ID, $REFERENCES, $EVENT, $FOCUSED_REFERENCE_INDEX, $FOCUSED_REFERENCE_ID, $EPOCH, $SIM_SPEED, $USE_BODY_FIXED_FRAME, $REFERENCE_FRAME, $ACTION, $VIEW_STATE, $ASSETS_CHANGED, $START_EPOCH, $STOP_EPOCH, $ANIMATING, $WINDOW_START, $WINDOW_STOP, $PROPAGATOR_MODULE_ID, $PINNED_ROWS, $SIGNATURE, $RIC_BOX)
+    public static function createSCN(FlatBufferBuilder $builder, $SCENARIO_ID, $REFERENCES, $EVENT, $FOCUSED_REFERENCE_INDEX, $FOCUSED_REFERENCE_ID, $EPOCH, $SIM_SPEED, $USE_BODY_FIXED_FRAME, $REFERENCE_FRAME, $ACTION, $VIEW_STATE, $ASSETS_CHANGED, $START_EPOCH, $STOP_EPOCH, $ANIMATING, $WINDOW_START, $WINDOW_STOP, $PROPAGATOR_MODULE_ID, $PINNED_ROWS, $SIGNATURE, $RIC_BOX, $SCENE_SETTINGS)
     {
-        $builder->startObject(21);
+        $builder->startObject(22);
         self::addSCENARIO_ID($builder, $SCENARIO_ID);
         self::addREFERENCES($builder, $REFERENCES);
         self::addEVENT($builder, $EVENT);
@@ -305,6 +314,7 @@ class SCN extends Table
         self::addPINNED_ROWS($builder, $PINNED_ROWS);
         self::addSIGNATURE($builder, $SIGNATURE);
         self::addRIC_BOX($builder, $RIC_BOX);
+        self::addSCENE_SETTINGS($builder, $SCENE_SETTINGS);
         $o = $builder->endObject();
         return $o;
     }
@@ -589,6 +599,16 @@ class SCN extends Table
     public static function addRIC_BOX(FlatBufferBuilder $builder, $RIC_BOX)
     {
         $builder->addOffsetX(20, $RIC_BOX, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSCENE_SETTINGS(FlatBufferBuilder $builder, $SCENE_SETTINGS)
+    {
+        $builder->addOffsetX(21, $SCENE_SETTINGS, 0);
     }
 
     /**

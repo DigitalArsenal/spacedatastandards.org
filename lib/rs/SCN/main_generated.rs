@@ -4928,6 +4928,1431 @@ impl SCNPinnedRowT {
     }
 }
 
+pub enum SCNBodyDisplayOffset {}
+
+/// One body's display in a scenario, by its NAIF ID. A switch left UNSET, a
+/// number left NaN and a string left null keep the application's default.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SCNBodyDisplay<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SCNBodyDisplay<'a> {
+    type Inner = SCNBodyDisplay<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SCNBodyDisplay<'a> {
+    pub const VT_NAIF_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SHOW: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SHOW_ORBIT: ::flatbuffers::VOffsetT = 8;
+    pub const VT_SHOW_LABEL: ::flatbuffers::VOffsetT = 10;
+    pub const VT_ORBIT_HIDE_KM: ::flatbuffers::VOffsetT = 12;
+    pub const VT_INERTIAL_FRAME: ::flatbuffers::VOffsetT = 14;
+    pub const VT_TERRAIN: ::flatbuffers::VOffsetT = 16;
+    pub const VT_WATER: ::flatbuffers::VOffsetT = 18;
+    pub const VT_LIGHTING: ::flatbuffers::VOffsetT = 20;
+    pub const VT_GRID_SYSTEM: ::flatbuffers::VOffsetT = 22;
+    pub const VT_GRID_LABELS: ::flatbuffers::VOffsetT = 24;
+    pub const VT_GRID_OPACITY: ::flatbuffers::VOffsetT = 26;
+    pub const VT_GRID_LABEL_OPACITY: ::flatbuffers::VOffsetT = 28;
+    pub const VT_GRID_COLOR: ::flatbuffers::VOffsetT = 30;
+    pub const VT_GRID_LABEL_COLOR: ::flatbuffers::VOffsetT = 32;
+    pub const VT_GRID_COORDINATES: ::flatbuffers::VOffsetT = 34;
+    pub const VT_SHOW_AXES: ::flatbuffers::VOffsetT = 36;
+    pub const VT_AXES_FRAME: ::flatbuffers::VOffsetT = 38;
+    pub const VT_AXES_LENGTH_RADII: ::flatbuffers::VOffsetT = 40;
+    pub const VT_AXES_ARROWS: ::flatbuffers::VOffsetT = 42;
+    pub const VT_AXES_THICKNESS: ::flatbuffers::VOffsetT = 44;
+    pub const VT_PLANE_FRAME: ::flatbuffers::VOffsetT = 46;
+    pub const VT_PLANE_XY: ::flatbuffers::VOffsetT = 48;
+    pub const VT_PLANE_XZ: ::flatbuffers::VOffsetT = 50;
+    pub const VT_PLANE_YZ: ::flatbuffers::VOffsetT = 52;
+    pub const VT_PLANE_STYLE: ::flatbuffers::VOffsetT = 54;
+    pub const VT_PLANE_OPACITY: ::flatbuffers::VOffsetT = 56;
+    pub const VT_PLANE_SIZE_RADII: ::flatbuffers::VOffsetT = 58;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SCNBodyDisplay { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SCNBodyDisplayArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SCNBodyDisplay<'bldr>> {
+        let mut builder = SCNBodyDisplayBuilder::new(_fbb);
+        builder.add_PLANE_SIZE_RADII(args.PLANE_SIZE_RADII);
+        builder.add_PLANE_OPACITY(args.PLANE_OPACITY);
+        builder.add_AXES_THICKNESS(args.AXES_THICKNESS);
+        builder.add_AXES_LENGTH_RADII(args.AXES_LENGTH_RADII);
+        builder.add_GRID_LABEL_OPACITY(args.GRID_LABEL_OPACITY);
+        builder.add_GRID_OPACITY(args.GRID_OPACITY);
+        builder.add_ORBIT_HIDE_KM(args.ORBIT_HIDE_KM);
+        if let Some(x) = args.PLANE_STYLE { builder.add_PLANE_STYLE(x); }
+        if let Some(x) = args.PLANE_FRAME { builder.add_PLANE_FRAME(x); }
+        if let Some(x) = args.AXES_FRAME { builder.add_AXES_FRAME(x); }
+        if let Some(x) = args.GRID_COORDINATES { builder.add_GRID_COORDINATES(x); }
+        if let Some(x) = args.GRID_LABEL_COLOR { builder.add_GRID_LABEL_COLOR(x); }
+        if let Some(x) = args.GRID_COLOR { builder.add_GRID_COLOR(x); }
+        if let Some(x) = args.GRID_SYSTEM { builder.add_GRID_SYSTEM(x); }
+        builder.add_NAIF_ID(args.NAIF_ID);
+        builder.add_PLANE_YZ(args.PLANE_YZ);
+        builder.add_PLANE_XZ(args.PLANE_XZ);
+        builder.add_PLANE_XY(args.PLANE_XY);
+        builder.add_AXES_ARROWS(args.AXES_ARROWS);
+        builder.add_SHOW_AXES(args.SHOW_AXES);
+        builder.add_GRID_LABELS(args.GRID_LABELS);
+        builder.add_LIGHTING(args.LIGHTING);
+        builder.add_WATER(args.WATER);
+        builder.add_TERRAIN(args.TERRAIN);
+        builder.add_INERTIAL_FRAME(args.INERTIAL_FRAME);
+        builder.add_SHOW_LABEL(args.SHOW_LABEL);
+        builder.add_SHOW_ORBIT(args.SHOW_ORBIT);
+        builder.add_SHOW(args.SHOW);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SCNBodyDisplayT {
+        let NAIF_ID = self.NAIF_ID();
+        let SHOW = self.SHOW();
+        let SHOW_ORBIT = self.SHOW_ORBIT();
+        let SHOW_LABEL = self.SHOW_LABEL();
+        let ORBIT_HIDE_KM = self.ORBIT_HIDE_KM();
+        let INERTIAL_FRAME = self.INERTIAL_FRAME();
+        let TERRAIN = self.TERRAIN();
+        let WATER = self.WATER();
+        let LIGHTING = self.LIGHTING();
+        let GRID_SYSTEM = self.GRID_SYSTEM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let GRID_LABELS = self.GRID_LABELS();
+        let GRID_OPACITY = self.GRID_OPACITY();
+        let GRID_LABEL_OPACITY = self.GRID_LABEL_OPACITY();
+        let GRID_COLOR = self.GRID_COLOR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let GRID_LABEL_COLOR = self.GRID_LABEL_COLOR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let GRID_COORDINATES = self.GRID_COORDINATES().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SHOW_AXES = self.SHOW_AXES();
+        let AXES_FRAME = self.AXES_FRAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let AXES_LENGTH_RADII = self.AXES_LENGTH_RADII();
+        let AXES_ARROWS = self.AXES_ARROWS();
+        let AXES_THICKNESS = self.AXES_THICKNESS();
+        let PLANE_FRAME = self.PLANE_FRAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PLANE_XY = self.PLANE_XY();
+        let PLANE_XZ = self.PLANE_XZ();
+        let PLANE_YZ = self.PLANE_YZ();
+        let PLANE_STYLE = self.PLANE_STYLE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PLANE_OPACITY = self.PLANE_OPACITY();
+        let PLANE_SIZE_RADII = self.PLANE_SIZE_RADII();
+        SCNBodyDisplayT {
+            NAIF_ID,
+            SHOW,
+            SHOW_ORBIT,
+            SHOW_LABEL,
+            ORBIT_HIDE_KM,
+            INERTIAL_FRAME,
+            TERRAIN,
+            WATER,
+            LIGHTING,
+            GRID_SYSTEM,
+            GRID_LABELS,
+            GRID_OPACITY,
+            GRID_LABEL_OPACITY,
+            GRID_COLOR,
+            GRID_LABEL_COLOR,
+            GRID_COORDINATES,
+            SHOW_AXES,
+            AXES_FRAME,
+            AXES_LENGTH_RADII,
+            AXES_ARROWS,
+            AXES_THICKNESS,
+            PLANE_FRAME,
+            PLANE_XY,
+            PLANE_XZ,
+            PLANE_YZ,
+            PLANE_STYLE,
+            PLANE_OPACITY,
+            PLANE_SIZE_RADII,
+        }
+    }
+
+    /// NAIF ID of the body (10 the Sun, 399 the Earth, 301 the Moon).
+    #[inline]
+    pub fn NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(SCNBodyDisplay::VT_NAIF_ID, Some(0)).unwrap()}
+    }
+
+    /// The body is drawn (OFF hides it).
+    #[inline]
+    pub fn SHOW(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNBodyDisplay::VT_SHOW, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// The body's orbit is drawn.
+    #[inline]
+    pub fn SHOW_ORBIT(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNBodyDisplay::VT_SHOW_ORBIT, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// The body's name is drawn.
+    #[inline]
+    pub fn SHOW_LABEL(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNBodyDisplay::VT_SHOW_LABEL, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// Camera altitude above the centered body's surface, km, below which the
+    /// body's orbit is hidden; 0 never hides it.
+    #[inline]
+    pub fn ORBIT_HIDE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNBodyDisplay::VT_ORBIT_HIDE_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The camera and the body's satellites use the body's inertial frame (ON)
+    /// or its body-fixed frame (OFF) while it is the centered body.
+    #[inline]
+    pub fn INERTIAL_FRAME(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNBodyDisplay::VT_INERTIAL_FRAME, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// The body's terrain relief while it is the centered body.
+    #[inline]
+    pub fn TERRAIN(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNBodyDisplay::VT_TERRAIN, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// The body's reflective water while it is the centered body.
+    #[inline]
+    pub fn WATER(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNBodyDisplay::VT_WATER, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// The body's Sun lighting while it is the centered body.
+    #[inline]
+    pub fn LIGHTING(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNBodyDisplay::VT_LIGHTING, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// The body's coordinate grid: the application's grid system id, or "off".
+    #[inline]
+    pub fn GRID_SYSTEM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNBodyDisplay::VT_GRID_SYSTEM, None)}
+    }
+
+    /// The grid's coordinate labels.
+    #[inline]
+    pub fn GRID_LABELS(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNBodyDisplay::VT_GRID_LABELS, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// The grid lines' opacity, 0 to 1.
+    #[inline]
+    pub fn GRID_OPACITY(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNBodyDisplay::VT_GRID_OPACITY, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The grid labels' opacity, 0 to 1.
+    #[inline]
+    pub fn GRID_LABEL_OPACITY(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNBodyDisplay::VT_GRID_LABEL_OPACITY, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The grid lines' color, #rrggbb.
+    #[inline]
+    pub fn GRID_COLOR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNBodyDisplay::VT_GRID_COLOR, None)}
+    }
+
+    /// The grid labels' color, #rrggbb.
+    #[inline]
+    pub fn GRID_LABEL_COLOR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNBodyDisplay::VT_GRID_LABEL_COLOR, None)}
+    }
+
+    /// The grid labels' coordinate format: the application's id (decimal degrees,
+    /// degrees and minutes, degrees minutes and seconds).
+    #[inline]
+    pub fn GRID_COORDINATES(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNBodyDisplay::VT_GRID_COORDINATES, None)}
+    }
+
+    /// The body's own axes are drawn.
+    #[inline]
+    pub fn SHOW_AXES(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNBodyDisplay::VT_SHOW_AXES, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// The frame the axes are drawn in: the application's frame id.
+    #[inline]
+    pub fn AXES_FRAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNBodyDisplay::VT_AXES_FRAME, None)}
+    }
+
+    /// The axes' length, in body radii.
+    #[inline]
+    pub fn AXES_LENGTH_RADII(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNBodyDisplay::VT_AXES_LENGTH_RADII, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The axes end in arrowheads.
+    #[inline]
+    pub fn AXES_ARROWS(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNBodyDisplay::VT_AXES_ARROWS, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// The axes' width, a multiple of the default.
+    #[inline]
+    pub fn AXES_THICKNESS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNBodyDisplay::VT_AXES_THICKNESS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The frame the body's celestial planes are drawn in: the application's
+    /// frame id.
+    #[inline]
+    pub fn PLANE_FRAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNBodyDisplay::VT_PLANE_FRAME, None)}
+    }
+
+    /// The XY, XZ and YZ planes of that frame are drawn.
+    #[inline]
+    pub fn PLANE_XY(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNBodyDisplay::VT_PLANE_XY, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PLANE_XZ(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNBodyDisplay::VT_PLANE_XZ, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PLANE_YZ(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNBodyDisplay::VT_PLANE_YZ, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// How the planes are drawn: the application's style id.
+    #[inline]
+    pub fn PLANE_STYLE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNBodyDisplay::VT_PLANE_STYLE, None)}
+    }
+
+    /// The planes' opacity, 0 to 1.
+    #[inline]
+    pub fn PLANE_OPACITY(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNBodyDisplay::VT_PLANE_OPACITY, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The planes' size, in body radii; infinity draws them without a bound.
+    #[inline]
+    pub fn PLANE_SIZE_RADII(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNBodyDisplay::VT_PLANE_SIZE_RADII, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SCNBodyDisplay<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<i32>("NAIF_ID", Self::VT_NAIF_ID, false)?
+            .visit_field::<scnToggle>("SHOW", Self::VT_SHOW, false)?
+            .visit_field::<scnToggle>("SHOW_ORBIT", Self::VT_SHOW_ORBIT, false)?
+            .visit_field::<scnToggle>("SHOW_LABEL", Self::VT_SHOW_LABEL, false)?
+            .visit_field::<f64>("ORBIT_HIDE_KM", Self::VT_ORBIT_HIDE_KM, false)?
+            .visit_field::<scnToggle>("INERTIAL_FRAME", Self::VT_INERTIAL_FRAME, false)?
+            .visit_field::<scnToggle>("TERRAIN", Self::VT_TERRAIN, false)?
+            .visit_field::<scnToggle>("WATER", Self::VT_WATER, false)?
+            .visit_field::<scnToggle>("LIGHTING", Self::VT_LIGHTING, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GRID_SYSTEM", Self::VT_GRID_SYSTEM, false)?
+            .visit_field::<scnToggle>("GRID_LABELS", Self::VT_GRID_LABELS, false)?
+            .visit_field::<f64>("GRID_OPACITY", Self::VT_GRID_OPACITY, false)?
+            .visit_field::<f64>("GRID_LABEL_OPACITY", Self::VT_GRID_LABEL_OPACITY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GRID_COLOR", Self::VT_GRID_COLOR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GRID_LABEL_COLOR", Self::VT_GRID_LABEL_COLOR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GRID_COORDINATES", Self::VT_GRID_COORDINATES, false)?
+            .visit_field::<scnToggle>("SHOW_AXES", Self::VT_SHOW_AXES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("AXES_FRAME", Self::VT_AXES_FRAME, false)?
+            .visit_field::<f64>("AXES_LENGTH_RADII", Self::VT_AXES_LENGTH_RADII, false)?
+            .visit_field::<scnToggle>("AXES_ARROWS", Self::VT_AXES_ARROWS, false)?
+            .visit_field::<f64>("AXES_THICKNESS", Self::VT_AXES_THICKNESS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PLANE_FRAME", Self::VT_PLANE_FRAME, false)?
+            .visit_field::<scnToggle>("PLANE_XY", Self::VT_PLANE_XY, false)?
+            .visit_field::<scnToggle>("PLANE_XZ", Self::VT_PLANE_XZ, false)?
+            .visit_field::<scnToggle>("PLANE_YZ", Self::VT_PLANE_YZ, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PLANE_STYLE", Self::VT_PLANE_STYLE, false)?
+            .visit_field::<f64>("PLANE_OPACITY", Self::VT_PLANE_OPACITY, false)?
+            .visit_field::<f64>("PLANE_SIZE_RADII", Self::VT_PLANE_SIZE_RADII, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SCNBodyDisplayArgs<'a> {
+    pub NAIF_ID: i32,
+    pub SHOW: scnToggle,
+    pub SHOW_ORBIT: scnToggle,
+    pub SHOW_LABEL: scnToggle,
+    pub ORBIT_HIDE_KM: f64,
+    pub INERTIAL_FRAME: scnToggle,
+    pub TERRAIN: scnToggle,
+    pub WATER: scnToggle,
+    pub LIGHTING: scnToggle,
+    pub GRID_SYSTEM: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub GRID_LABELS: scnToggle,
+    pub GRID_OPACITY: f64,
+    pub GRID_LABEL_OPACITY: f64,
+    pub GRID_COLOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub GRID_LABEL_COLOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub GRID_COORDINATES: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SHOW_AXES: scnToggle,
+    pub AXES_FRAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub AXES_LENGTH_RADII: f64,
+    pub AXES_ARROWS: scnToggle,
+    pub AXES_THICKNESS: f64,
+    pub PLANE_FRAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PLANE_XY: scnToggle,
+    pub PLANE_XZ: scnToggle,
+    pub PLANE_YZ: scnToggle,
+    pub PLANE_STYLE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PLANE_OPACITY: f64,
+    pub PLANE_SIZE_RADII: f64,
+}
+
+impl<'a> Default for SCNBodyDisplayArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SCNBodyDisplayArgs {
+            NAIF_ID: 0,
+            SHOW: scnToggle::UNSET,
+            SHOW_ORBIT: scnToggle::UNSET,
+            SHOW_LABEL: scnToggle::UNSET,
+            ORBIT_HIDE_KM: f64::NAN,
+            INERTIAL_FRAME: scnToggle::UNSET,
+            TERRAIN: scnToggle::UNSET,
+            WATER: scnToggle::UNSET,
+            LIGHTING: scnToggle::UNSET,
+            GRID_SYSTEM: None,
+            GRID_LABELS: scnToggle::UNSET,
+            GRID_OPACITY: f64::NAN,
+            GRID_LABEL_OPACITY: f64::NAN,
+            GRID_COLOR: None,
+            GRID_LABEL_COLOR: None,
+            GRID_COORDINATES: None,
+            SHOW_AXES: scnToggle::UNSET,
+            AXES_FRAME: None,
+            AXES_LENGTH_RADII: f64::NAN,
+            AXES_ARROWS: scnToggle::UNSET,
+            AXES_THICKNESS: f64::NAN,
+            PLANE_FRAME: None,
+            PLANE_XY: scnToggle::UNSET,
+            PLANE_XZ: scnToggle::UNSET,
+            PLANE_YZ: scnToggle::UNSET,
+            PLANE_STYLE: None,
+            PLANE_OPACITY: f64::NAN,
+            PLANE_SIZE_RADII: f64::NAN,
+        }
+    }
+}
+
+pub struct SCNBodyDisplayBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNBodyDisplayBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_NAIF_ID(&mut self, NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(SCNBodyDisplay::VT_NAIF_ID, NAIF_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_SHOW(&mut self, SHOW: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNBodyDisplay::VT_SHOW, SHOW, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_SHOW_ORBIT(&mut self, SHOW_ORBIT: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNBodyDisplay::VT_SHOW_ORBIT, SHOW_ORBIT, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_SHOW_LABEL(&mut self, SHOW_LABEL: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNBodyDisplay::VT_SHOW_LABEL, SHOW_LABEL, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_ORBIT_HIDE_KM(&mut self, ORBIT_HIDE_KM: f64) {
+        self.fbb_.push_slot::<f64>(SCNBodyDisplay::VT_ORBIT_HIDE_KM, ORBIT_HIDE_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_INERTIAL_FRAME(&mut self, INERTIAL_FRAME: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNBodyDisplay::VT_INERTIAL_FRAME, INERTIAL_FRAME, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_TERRAIN(&mut self, TERRAIN: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNBodyDisplay::VT_TERRAIN, TERRAIN, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_WATER(&mut self, WATER: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNBodyDisplay::VT_WATER, WATER, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_LIGHTING(&mut self, LIGHTING: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNBodyDisplay::VT_LIGHTING, LIGHTING, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_GRID_SYSTEM(&mut self, GRID_SYSTEM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNBodyDisplay::VT_GRID_SYSTEM, GRID_SYSTEM);
+    }
+
+    #[inline]
+    pub fn add_GRID_LABELS(&mut self, GRID_LABELS: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNBodyDisplay::VT_GRID_LABELS, GRID_LABELS, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_GRID_OPACITY(&mut self, GRID_OPACITY: f64) {
+        self.fbb_.push_slot::<f64>(SCNBodyDisplay::VT_GRID_OPACITY, GRID_OPACITY, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_GRID_LABEL_OPACITY(&mut self, GRID_LABEL_OPACITY: f64) {
+        self.fbb_.push_slot::<f64>(SCNBodyDisplay::VT_GRID_LABEL_OPACITY, GRID_LABEL_OPACITY, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_GRID_COLOR(&mut self, GRID_COLOR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNBodyDisplay::VT_GRID_COLOR, GRID_COLOR);
+    }
+
+    #[inline]
+    pub fn add_GRID_LABEL_COLOR(&mut self, GRID_LABEL_COLOR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNBodyDisplay::VT_GRID_LABEL_COLOR, GRID_LABEL_COLOR);
+    }
+
+    #[inline]
+    pub fn add_GRID_COORDINATES(&mut self, GRID_COORDINATES: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNBodyDisplay::VT_GRID_COORDINATES, GRID_COORDINATES);
+    }
+
+    #[inline]
+    pub fn add_SHOW_AXES(&mut self, SHOW_AXES: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNBodyDisplay::VT_SHOW_AXES, SHOW_AXES, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_AXES_FRAME(&mut self, AXES_FRAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNBodyDisplay::VT_AXES_FRAME, AXES_FRAME);
+    }
+
+    #[inline]
+    pub fn add_AXES_LENGTH_RADII(&mut self, AXES_LENGTH_RADII: f64) {
+        self.fbb_.push_slot::<f64>(SCNBodyDisplay::VT_AXES_LENGTH_RADII, AXES_LENGTH_RADII, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AXES_ARROWS(&mut self, AXES_ARROWS: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNBodyDisplay::VT_AXES_ARROWS, AXES_ARROWS, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_AXES_THICKNESS(&mut self, AXES_THICKNESS: f64) {
+        self.fbb_.push_slot::<f64>(SCNBodyDisplay::VT_AXES_THICKNESS, AXES_THICKNESS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PLANE_FRAME(&mut self, PLANE_FRAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNBodyDisplay::VT_PLANE_FRAME, PLANE_FRAME);
+    }
+
+    #[inline]
+    pub fn add_PLANE_XY(&mut self, PLANE_XY: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNBodyDisplay::VT_PLANE_XY, PLANE_XY, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_PLANE_XZ(&mut self, PLANE_XZ: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNBodyDisplay::VT_PLANE_XZ, PLANE_XZ, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_PLANE_YZ(&mut self, PLANE_YZ: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNBodyDisplay::VT_PLANE_YZ, PLANE_YZ, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_PLANE_STYLE(&mut self, PLANE_STYLE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNBodyDisplay::VT_PLANE_STYLE, PLANE_STYLE);
+    }
+
+    #[inline]
+    pub fn add_PLANE_OPACITY(&mut self, PLANE_OPACITY: f64) {
+        self.fbb_.push_slot::<f64>(SCNBodyDisplay::VT_PLANE_OPACITY, PLANE_OPACITY, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PLANE_SIZE_RADII(&mut self, PLANE_SIZE_RADII: f64) {
+        self.fbb_.push_slot::<f64>(SCNBodyDisplay::VT_PLANE_SIZE_RADII, PLANE_SIZE_RADII, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNBodyDisplayBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SCNBodyDisplayBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SCNBodyDisplay<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SCNBodyDisplay<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SCNBodyDisplay");
+        ds.field("NAIF_ID", &self.NAIF_ID());
+        ds.field("SHOW", &self.SHOW());
+        ds.field("SHOW_ORBIT", &self.SHOW_ORBIT());
+        ds.field("SHOW_LABEL", &self.SHOW_LABEL());
+        ds.field("ORBIT_HIDE_KM", &self.ORBIT_HIDE_KM());
+        ds.field("INERTIAL_FRAME", &self.INERTIAL_FRAME());
+        ds.field("TERRAIN", &self.TERRAIN());
+        ds.field("WATER", &self.WATER());
+        ds.field("LIGHTING", &self.LIGHTING());
+        ds.field("GRID_SYSTEM", &self.GRID_SYSTEM());
+        ds.field("GRID_LABELS", &self.GRID_LABELS());
+        ds.field("GRID_OPACITY", &self.GRID_OPACITY());
+        ds.field("GRID_LABEL_OPACITY", &self.GRID_LABEL_OPACITY());
+        ds.field("GRID_COLOR", &self.GRID_COLOR());
+        ds.field("GRID_LABEL_COLOR", &self.GRID_LABEL_COLOR());
+        ds.field("GRID_COORDINATES", &self.GRID_COORDINATES());
+        ds.field("SHOW_AXES", &self.SHOW_AXES());
+        ds.field("AXES_FRAME", &self.AXES_FRAME());
+        ds.field("AXES_LENGTH_RADII", &self.AXES_LENGTH_RADII());
+        ds.field("AXES_ARROWS", &self.AXES_ARROWS());
+        ds.field("AXES_THICKNESS", &self.AXES_THICKNESS());
+        ds.field("PLANE_FRAME", &self.PLANE_FRAME());
+        ds.field("PLANE_XY", &self.PLANE_XY());
+        ds.field("PLANE_XZ", &self.PLANE_XZ());
+        ds.field("PLANE_YZ", &self.PLANE_YZ());
+        ds.field("PLANE_STYLE", &self.PLANE_STYLE());
+        ds.field("PLANE_OPACITY", &self.PLANE_OPACITY());
+        ds.field("PLANE_SIZE_RADII", &self.PLANE_SIZE_RADII());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SCNBodyDisplayT {
+    pub NAIF_ID: i32,
+    pub SHOW: scnToggle,
+    pub SHOW_ORBIT: scnToggle,
+    pub SHOW_LABEL: scnToggle,
+    pub ORBIT_HIDE_KM: f64,
+    pub INERTIAL_FRAME: scnToggle,
+    pub TERRAIN: scnToggle,
+    pub WATER: scnToggle,
+    pub LIGHTING: scnToggle,
+    pub GRID_SYSTEM: Option<alloc::string::String>,
+    pub GRID_LABELS: scnToggle,
+    pub GRID_OPACITY: f64,
+    pub GRID_LABEL_OPACITY: f64,
+    pub GRID_COLOR: Option<alloc::string::String>,
+    pub GRID_LABEL_COLOR: Option<alloc::string::String>,
+    pub GRID_COORDINATES: Option<alloc::string::String>,
+    pub SHOW_AXES: scnToggle,
+    pub AXES_FRAME: Option<alloc::string::String>,
+    pub AXES_LENGTH_RADII: f64,
+    pub AXES_ARROWS: scnToggle,
+    pub AXES_THICKNESS: f64,
+    pub PLANE_FRAME: Option<alloc::string::String>,
+    pub PLANE_XY: scnToggle,
+    pub PLANE_XZ: scnToggle,
+    pub PLANE_YZ: scnToggle,
+    pub PLANE_STYLE: Option<alloc::string::String>,
+    pub PLANE_OPACITY: f64,
+    pub PLANE_SIZE_RADII: f64,
+}
+
+impl Default for SCNBodyDisplayT {
+    fn default() -> Self {
+        Self {
+            NAIF_ID: 0,
+            SHOW: scnToggle::UNSET,
+            SHOW_ORBIT: scnToggle::UNSET,
+            SHOW_LABEL: scnToggle::UNSET,
+            ORBIT_HIDE_KM: f64::NAN,
+            INERTIAL_FRAME: scnToggle::UNSET,
+            TERRAIN: scnToggle::UNSET,
+            WATER: scnToggle::UNSET,
+            LIGHTING: scnToggle::UNSET,
+            GRID_SYSTEM: None,
+            GRID_LABELS: scnToggle::UNSET,
+            GRID_OPACITY: f64::NAN,
+            GRID_LABEL_OPACITY: f64::NAN,
+            GRID_COLOR: None,
+            GRID_LABEL_COLOR: None,
+            GRID_COORDINATES: None,
+            SHOW_AXES: scnToggle::UNSET,
+            AXES_FRAME: None,
+            AXES_LENGTH_RADII: f64::NAN,
+            AXES_ARROWS: scnToggle::UNSET,
+            AXES_THICKNESS: f64::NAN,
+            PLANE_FRAME: None,
+            PLANE_XY: scnToggle::UNSET,
+            PLANE_XZ: scnToggle::UNSET,
+            PLANE_YZ: scnToggle::UNSET,
+            PLANE_STYLE: None,
+            PLANE_OPACITY: f64::NAN,
+            PLANE_SIZE_RADII: f64::NAN,
+        }
+    }
+}
+
+impl SCNBodyDisplayT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SCNBodyDisplay<'b>> {
+        let NAIF_ID = self.NAIF_ID;
+        let SHOW = self.SHOW;
+        let SHOW_ORBIT = self.SHOW_ORBIT;
+        let SHOW_LABEL = self.SHOW_LABEL;
+        let ORBIT_HIDE_KM = self.ORBIT_HIDE_KM;
+        let INERTIAL_FRAME = self.INERTIAL_FRAME;
+        let TERRAIN = self.TERRAIN;
+        let WATER = self.WATER;
+        let LIGHTING = self.LIGHTING;
+        let GRID_SYSTEM = self.GRID_SYSTEM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let GRID_LABELS = self.GRID_LABELS;
+        let GRID_OPACITY = self.GRID_OPACITY;
+        let GRID_LABEL_OPACITY = self.GRID_LABEL_OPACITY;
+        let GRID_COLOR = self.GRID_COLOR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let GRID_LABEL_COLOR = self.GRID_LABEL_COLOR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let GRID_COORDINATES = self.GRID_COORDINATES.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SHOW_AXES = self.SHOW_AXES;
+        let AXES_FRAME = self.AXES_FRAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let AXES_LENGTH_RADII = self.AXES_LENGTH_RADII;
+        let AXES_ARROWS = self.AXES_ARROWS;
+        let AXES_THICKNESS = self.AXES_THICKNESS;
+        let PLANE_FRAME = self.PLANE_FRAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PLANE_XY = self.PLANE_XY;
+        let PLANE_XZ = self.PLANE_XZ;
+        let PLANE_YZ = self.PLANE_YZ;
+        let PLANE_STYLE = self.PLANE_STYLE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PLANE_OPACITY = self.PLANE_OPACITY;
+        let PLANE_SIZE_RADII = self.PLANE_SIZE_RADII;
+        SCNBodyDisplay::create(_fbb, &SCNBodyDisplayArgs{
+            NAIF_ID,
+            SHOW,
+            SHOW_ORBIT,
+            SHOW_LABEL,
+            ORBIT_HIDE_KM,
+            INERTIAL_FRAME,
+            TERRAIN,
+            WATER,
+            LIGHTING,
+            GRID_SYSTEM,
+            GRID_LABELS,
+            GRID_OPACITY,
+            GRID_LABEL_OPACITY,
+            GRID_COLOR,
+            GRID_LABEL_COLOR,
+            GRID_COORDINATES,
+            SHOW_AXES,
+            AXES_FRAME,
+            AXES_LENGTH_RADII,
+            AXES_ARROWS,
+            AXES_THICKNESS,
+            PLANE_FRAME,
+            PLANE_XY,
+            PLANE_XZ,
+            PLANE_YZ,
+            PLANE_STYLE,
+            PLANE_OPACITY,
+            PLANE_SIZE_RADII,
+        })
+    }
+}
+
+pub enum SCNSceneSettingsOffset {}
+
+/// A scenario's display of the solar system and the globe: what the scenario
+/// shows while it is the open one. A switch left UNSET, a number left NaN and a
+/// string left null keep the application's default.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SCNSceneSettings<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SCNSceneSettings<'a> {
+    type Inner = SCNSceneSettings<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SCNSceneSettings<'a> {
+    pub const VT_SHOW_BODIES: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SHOW_ASTEROIDS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SHOW_MORE_ASTEROIDS: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ASTEROID_H_MAX: ::flatbuffers::VOffsetT = 10;
+    pub const VT_ASTEROID_FAMILIES: ::flatbuffers::VOffsetT = 12;
+    pub const VT_SHOW_ORBITS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_SHOW_LABELS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_ORBIT_HIDE_KM: ::flatbuffers::VOffsetT = 18;
+    pub const VT_GRID_TYPE: ::flatbuffers::VOffsetT = 20;
+    pub const VT_GRID_RESOLUTION: ::flatbuffers::VOffsetT = 22;
+    pub const VT_GRID_SELECTABLE: ::flatbuffers::VOffsetT = 24;
+    pub const VT_MILKY_WAY: ::flatbuffers::VOffsetT = 26;
+    pub const VT_REFERENCES_SHOWN: ::flatbuffers::VOffsetT = 28;
+    pub const VT_REFERENCES_HIDDEN: ::flatbuffers::VOffsetT = 30;
+    pub const VT_CUTAWAY_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 32;
+    pub const VT_BODIES: ::flatbuffers::VOffsetT = 34;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SCNSceneSettings { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SCNSceneSettingsArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SCNSceneSettings<'bldr>> {
+        let mut builder = SCNSceneSettingsBuilder::new(_fbb);
+        builder.add_CUTAWAY_LONGITUDE_DEG(args.CUTAWAY_LONGITUDE_DEG);
+        builder.add_GRID_RESOLUTION(args.GRID_RESOLUTION);
+        builder.add_ORBIT_HIDE_KM(args.ORBIT_HIDE_KM);
+        builder.add_ASTEROID_H_MAX(args.ASTEROID_H_MAX);
+        if let Some(x) = args.BODIES { builder.add_BODIES(x); }
+        if let Some(x) = args.REFERENCES_HIDDEN { builder.add_REFERENCES_HIDDEN(x); }
+        if let Some(x) = args.REFERENCES_SHOWN { builder.add_REFERENCES_SHOWN(x); }
+        if let Some(x) = args.GRID_TYPE { builder.add_GRID_TYPE(x); }
+        if let Some(x) = args.ASTEROID_FAMILIES { builder.add_ASTEROID_FAMILIES(x); }
+        builder.add_MILKY_WAY(args.MILKY_WAY);
+        builder.add_GRID_SELECTABLE(args.GRID_SELECTABLE);
+        builder.add_SHOW_LABELS(args.SHOW_LABELS);
+        builder.add_SHOW_ORBITS(args.SHOW_ORBITS);
+        builder.add_SHOW_MORE_ASTEROIDS(args.SHOW_MORE_ASTEROIDS);
+        builder.add_SHOW_ASTEROIDS(args.SHOW_ASTEROIDS);
+        builder.add_SHOW_BODIES(args.SHOW_BODIES);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SCNSceneSettingsT {
+        let SHOW_BODIES = self.SHOW_BODIES();
+        let SHOW_ASTEROIDS = self.SHOW_ASTEROIDS();
+        let SHOW_MORE_ASTEROIDS = self.SHOW_MORE_ASTEROIDS();
+        let ASTEROID_H_MAX = self.ASTEROID_H_MAX();
+        let ASTEROID_FAMILIES = self.ASTEROID_FAMILIES().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let SHOW_ORBITS = self.SHOW_ORBITS();
+        let SHOW_LABELS = self.SHOW_LABELS();
+        let ORBIT_HIDE_KM = self.ORBIT_HIDE_KM();
+        let GRID_TYPE = self.GRID_TYPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let GRID_RESOLUTION = self.GRID_RESOLUTION();
+        let GRID_SELECTABLE = self.GRID_SELECTABLE();
+        let MILKY_WAY = self.MILKY_WAY();
+        let REFERENCES_SHOWN = self.REFERENCES_SHOWN().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let REFERENCES_HIDDEN = self.REFERENCES_HIDDEN().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let CUTAWAY_LONGITUDE_DEG = self.CUTAWAY_LONGITUDE_DEG();
+        let BODIES = self.BODIES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        SCNSceneSettingsT {
+            SHOW_BODIES,
+            SHOW_ASTEROIDS,
+            SHOW_MORE_ASTEROIDS,
+            ASTEROID_H_MAX,
+            ASTEROID_FAMILIES,
+            SHOW_ORBITS,
+            SHOW_LABELS,
+            ORBIT_HIDE_KM,
+            GRID_TYPE,
+            GRID_RESOLUTION,
+            GRID_SELECTABLE,
+            MILKY_WAY,
+            REFERENCES_SHOWN,
+            REFERENCES_HIDDEN,
+            CUTAWAY_LONGITUDE_DEG,
+            BODIES,
+        }
+    }
+
+    /// The planets, moons and Sun are drawn while not the centered body.
+    #[inline]
+    pub fn SHOW_BODIES(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNSceneSettings::VT_SHOW_BODIES, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// The largest numbered asteroids are drawn.
+    #[inline]
+    pub fn SHOW_ASTEROIDS(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNSceneSettings::VT_SHOW_ASTEROIDS, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// The rest of the numbered asteroids are drawn.
+    #[inline]
+    pub fn SHOW_MORE_ASTEROIDS(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNSceneSettings::VT_SHOW_MORE_ASTEROIDS, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// The largest absolute magnitude H of the rest that is drawn.
+    #[inline]
+    pub fn ASTEROID_H_MAX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNSceneSettings::VT_ASTEROID_H_MAX, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The orbit-class families of the rest that are drawn: the application's
+    /// family ids.
+    #[inline]
+    pub fn ASTEROID_FAMILIES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(SCNSceneSettings::VT_ASTEROID_FAMILIES, None)}
+    }
+
+    /// Every body's orbit, unless SCNBodyDisplay.SHOW_ORBIT says otherwise.
+    #[inline]
+    pub fn SHOW_ORBITS(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNSceneSettings::VT_SHOW_ORBITS, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// Every body's name, unless SCNBodyDisplay.SHOW_LABEL says otherwise.
+    #[inline]
+    pub fn SHOW_LABELS(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNSceneSettings::VT_SHOW_LABELS, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// Camera altitude, km, below which every body's orbit is hidden, unless
+    /// SCNBodyDisplay.ORBIT_HIDE_KM says otherwise; 0 never hides them.
+    #[inline]
+    pub fn ORBIT_HIDE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNSceneSettings::VT_ORBIT_HIDE_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The Earth's reference grid: the application's grid type id, or "off".
+    #[inline]
+    pub fn GRID_TYPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNSceneSettings::VT_GRID_TYPE, None)}
+    }
+
+    /// The grid's fixed detail in the grid type's own unit; NaN follows the
+    /// camera.
+    #[inline]
+    pub fn GRID_RESOLUTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNSceneSettings::VT_GRID_RESOLUTION, Some(f64::NAN)).unwrap()}
+    }
+
+    /// A click on the globe picks a grid cell.
+    #[inline]
+    pub fn GRID_SELECTABLE(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNSceneSettings::VT_GRID_SELECTABLE, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// The Milky Way is drawn.
+    #[inline]
+    pub fn MILKY_WAY(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNSceneSettings::VT_MILKY_WAY, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// The astronomical references drawn, by the application's reference id.
+    #[inline]
+    pub fn REFERENCES_SHOWN(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(SCNSceneSettings::VT_REFERENCES_SHOWN, None)}
+    }
+
+    /// The astronomical references hidden, by the application's reference id.
+    #[inline]
+    pub fn REFERENCES_HIDDEN(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(SCNSceneSettings::VT_REFERENCES_HIDDEN, None)}
+    }
+
+    /// Earth-fixed longitude, degrees, of the first edge of the radiation belts'
+    /// cutaway.
+    #[inline]
+    pub fn CUTAWAY_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNSceneSettings::VT_CUTAWAY_LONGITUDE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Each body whose display differs from these settings.
+    #[inline]
+    pub fn BODIES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCNBodyDisplay<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCNBodyDisplay>>>>(SCNSceneSettings::VT_BODIES, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SCNSceneSettings<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<scnToggle>("SHOW_BODIES", Self::VT_SHOW_BODIES, false)?
+            .visit_field::<scnToggle>("SHOW_ASTEROIDS", Self::VT_SHOW_ASTEROIDS, false)?
+            .visit_field::<scnToggle>("SHOW_MORE_ASTEROIDS", Self::VT_SHOW_MORE_ASTEROIDS, false)?
+            .visit_field::<f64>("ASTEROID_H_MAX", Self::VT_ASTEROID_H_MAX, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("ASTEROID_FAMILIES", Self::VT_ASTEROID_FAMILIES, false)?
+            .visit_field::<scnToggle>("SHOW_ORBITS", Self::VT_SHOW_ORBITS, false)?
+            .visit_field::<scnToggle>("SHOW_LABELS", Self::VT_SHOW_LABELS, false)?
+            .visit_field::<f64>("ORBIT_HIDE_KM", Self::VT_ORBIT_HIDE_KM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GRID_TYPE", Self::VT_GRID_TYPE, false)?
+            .visit_field::<f64>("GRID_RESOLUTION", Self::VT_GRID_RESOLUTION, false)?
+            .visit_field::<scnToggle>("GRID_SELECTABLE", Self::VT_GRID_SELECTABLE, false)?
+            .visit_field::<scnToggle>("MILKY_WAY", Self::VT_MILKY_WAY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("REFERENCES_SHOWN", Self::VT_REFERENCES_SHOWN, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("REFERENCES_HIDDEN", Self::VT_REFERENCES_HIDDEN, false)?
+            .visit_field::<f64>("CUTAWAY_LONGITUDE_DEG", Self::VT_CUTAWAY_LONGITUDE_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SCNBodyDisplay>>>>("BODIES", Self::VT_BODIES, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SCNSceneSettingsArgs<'a> {
+    pub SHOW_BODIES: scnToggle,
+    pub SHOW_ASTEROIDS: scnToggle,
+    pub SHOW_MORE_ASTEROIDS: scnToggle,
+    pub ASTEROID_H_MAX: f64,
+    pub ASTEROID_FAMILIES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub SHOW_ORBITS: scnToggle,
+    pub SHOW_LABELS: scnToggle,
+    pub ORBIT_HIDE_KM: f64,
+    pub GRID_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub GRID_RESOLUTION: f64,
+    pub GRID_SELECTABLE: scnToggle,
+    pub MILKY_WAY: scnToggle,
+    pub REFERENCES_SHOWN: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub REFERENCES_HIDDEN: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub CUTAWAY_LONGITUDE_DEG: f64,
+    pub BODIES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCNBodyDisplay<'a>>>>>,
+}
+
+impl<'a> Default for SCNSceneSettingsArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SCNSceneSettingsArgs {
+            SHOW_BODIES: scnToggle::UNSET,
+            SHOW_ASTEROIDS: scnToggle::UNSET,
+            SHOW_MORE_ASTEROIDS: scnToggle::UNSET,
+            ASTEROID_H_MAX: f64::NAN,
+            ASTEROID_FAMILIES: None,
+            SHOW_ORBITS: scnToggle::UNSET,
+            SHOW_LABELS: scnToggle::UNSET,
+            ORBIT_HIDE_KM: f64::NAN,
+            GRID_TYPE: None,
+            GRID_RESOLUTION: f64::NAN,
+            GRID_SELECTABLE: scnToggle::UNSET,
+            MILKY_WAY: scnToggle::UNSET,
+            REFERENCES_SHOWN: None,
+            REFERENCES_HIDDEN: None,
+            CUTAWAY_LONGITUDE_DEG: f64::NAN,
+            BODIES: None,
+        }
+    }
+}
+
+pub struct SCNSceneSettingsBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNSceneSettingsBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SHOW_BODIES(&mut self, SHOW_BODIES: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNSceneSettings::VT_SHOW_BODIES, SHOW_BODIES, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_SHOW_ASTEROIDS(&mut self, SHOW_ASTEROIDS: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNSceneSettings::VT_SHOW_ASTEROIDS, SHOW_ASTEROIDS, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_SHOW_MORE_ASTEROIDS(&mut self, SHOW_MORE_ASTEROIDS: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNSceneSettings::VT_SHOW_MORE_ASTEROIDS, SHOW_MORE_ASTEROIDS, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_ASTEROID_H_MAX(&mut self, ASTEROID_H_MAX: f64) {
+        self.fbb_.push_slot::<f64>(SCNSceneSettings::VT_ASTEROID_H_MAX, ASTEROID_H_MAX, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ASTEROID_FAMILIES(&mut self, ASTEROID_FAMILIES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNSceneSettings::VT_ASTEROID_FAMILIES, ASTEROID_FAMILIES);
+    }
+
+    #[inline]
+    pub fn add_SHOW_ORBITS(&mut self, SHOW_ORBITS: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNSceneSettings::VT_SHOW_ORBITS, SHOW_ORBITS, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_SHOW_LABELS(&mut self, SHOW_LABELS: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNSceneSettings::VT_SHOW_LABELS, SHOW_LABELS, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_ORBIT_HIDE_KM(&mut self, ORBIT_HIDE_KM: f64) {
+        self.fbb_.push_slot::<f64>(SCNSceneSettings::VT_ORBIT_HIDE_KM, ORBIT_HIDE_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_GRID_TYPE(&mut self, GRID_TYPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNSceneSettings::VT_GRID_TYPE, GRID_TYPE);
+    }
+
+    #[inline]
+    pub fn add_GRID_RESOLUTION(&mut self, GRID_RESOLUTION: f64) {
+        self.fbb_.push_slot::<f64>(SCNSceneSettings::VT_GRID_RESOLUTION, GRID_RESOLUTION, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_GRID_SELECTABLE(&mut self, GRID_SELECTABLE: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNSceneSettings::VT_GRID_SELECTABLE, GRID_SELECTABLE, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_MILKY_WAY(&mut self, MILKY_WAY: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNSceneSettings::VT_MILKY_WAY, MILKY_WAY, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_REFERENCES_SHOWN(&mut self, REFERENCES_SHOWN: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNSceneSettings::VT_REFERENCES_SHOWN, REFERENCES_SHOWN);
+    }
+
+    #[inline]
+    pub fn add_REFERENCES_HIDDEN(&mut self, REFERENCES_HIDDEN: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNSceneSettings::VT_REFERENCES_HIDDEN, REFERENCES_HIDDEN);
+    }
+
+    #[inline]
+    pub fn add_CUTAWAY_LONGITUDE_DEG(&mut self, CUTAWAY_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SCNSceneSettings::VT_CUTAWAY_LONGITUDE_DEG, CUTAWAY_LONGITUDE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BODIES(&mut self, BODIES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SCNBodyDisplay<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNSceneSettings::VT_BODIES, BODIES);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNSceneSettingsBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SCNSceneSettingsBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SCNSceneSettings<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SCNSceneSettings<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SCNSceneSettings");
+        ds.field("SHOW_BODIES", &self.SHOW_BODIES());
+        ds.field("SHOW_ASTEROIDS", &self.SHOW_ASTEROIDS());
+        ds.field("SHOW_MORE_ASTEROIDS", &self.SHOW_MORE_ASTEROIDS());
+        ds.field("ASTEROID_H_MAX", &self.ASTEROID_H_MAX());
+        ds.field("ASTEROID_FAMILIES", &self.ASTEROID_FAMILIES());
+        ds.field("SHOW_ORBITS", &self.SHOW_ORBITS());
+        ds.field("SHOW_LABELS", &self.SHOW_LABELS());
+        ds.field("ORBIT_HIDE_KM", &self.ORBIT_HIDE_KM());
+        ds.field("GRID_TYPE", &self.GRID_TYPE());
+        ds.field("GRID_RESOLUTION", &self.GRID_RESOLUTION());
+        ds.field("GRID_SELECTABLE", &self.GRID_SELECTABLE());
+        ds.field("MILKY_WAY", &self.MILKY_WAY());
+        ds.field("REFERENCES_SHOWN", &self.REFERENCES_SHOWN());
+        ds.field("REFERENCES_HIDDEN", &self.REFERENCES_HIDDEN());
+        ds.field("CUTAWAY_LONGITUDE_DEG", &self.CUTAWAY_LONGITUDE_DEG());
+        ds.field("BODIES", &self.BODIES());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SCNSceneSettingsT {
+    pub SHOW_BODIES: scnToggle,
+    pub SHOW_ASTEROIDS: scnToggle,
+    pub SHOW_MORE_ASTEROIDS: scnToggle,
+    pub ASTEROID_H_MAX: f64,
+    pub ASTEROID_FAMILIES: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub SHOW_ORBITS: scnToggle,
+    pub SHOW_LABELS: scnToggle,
+    pub ORBIT_HIDE_KM: f64,
+    pub GRID_TYPE: Option<alloc::string::String>,
+    pub GRID_RESOLUTION: f64,
+    pub GRID_SELECTABLE: scnToggle,
+    pub MILKY_WAY: scnToggle,
+    pub REFERENCES_SHOWN: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub REFERENCES_HIDDEN: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub CUTAWAY_LONGITUDE_DEG: f64,
+    pub BODIES: Option<alloc::vec::Vec<SCNBodyDisplayT>>,
+}
+
+impl Default for SCNSceneSettingsT {
+    fn default() -> Self {
+        Self {
+            SHOW_BODIES: scnToggle::UNSET,
+            SHOW_ASTEROIDS: scnToggle::UNSET,
+            SHOW_MORE_ASTEROIDS: scnToggle::UNSET,
+            ASTEROID_H_MAX: f64::NAN,
+            ASTEROID_FAMILIES: None,
+            SHOW_ORBITS: scnToggle::UNSET,
+            SHOW_LABELS: scnToggle::UNSET,
+            ORBIT_HIDE_KM: f64::NAN,
+            GRID_TYPE: None,
+            GRID_RESOLUTION: f64::NAN,
+            GRID_SELECTABLE: scnToggle::UNSET,
+            MILKY_WAY: scnToggle::UNSET,
+            REFERENCES_SHOWN: None,
+            REFERENCES_HIDDEN: None,
+            CUTAWAY_LONGITUDE_DEG: f64::NAN,
+            BODIES: None,
+        }
+    }
+}
+
+impl SCNSceneSettingsT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SCNSceneSettings<'b>> {
+        let SHOW_BODIES = self.SHOW_BODIES;
+        let SHOW_ASTEROIDS = self.SHOW_ASTEROIDS;
+        let SHOW_MORE_ASTEROIDS = self.SHOW_MORE_ASTEROIDS;
+        let ASTEROID_H_MAX = self.ASTEROID_H_MAX;
+        let ASTEROID_FAMILIES = self.ASTEROID_FAMILIES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let SHOW_ORBITS = self.SHOW_ORBITS;
+        let SHOW_LABELS = self.SHOW_LABELS;
+        let ORBIT_HIDE_KM = self.ORBIT_HIDE_KM;
+        let GRID_TYPE = self.GRID_TYPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let GRID_RESOLUTION = self.GRID_RESOLUTION;
+        let GRID_SELECTABLE = self.GRID_SELECTABLE;
+        let MILKY_WAY = self.MILKY_WAY;
+        let REFERENCES_SHOWN = self.REFERENCES_SHOWN.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let REFERENCES_HIDDEN = self.REFERENCES_HIDDEN.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let CUTAWAY_LONGITUDE_DEG = self.CUTAWAY_LONGITUDE_DEG;
+        let BODIES = self.BODIES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        SCNSceneSettings::create(_fbb, &SCNSceneSettingsArgs{
+            SHOW_BODIES,
+            SHOW_ASTEROIDS,
+            SHOW_MORE_ASTEROIDS,
+            ASTEROID_H_MAX,
+            ASTEROID_FAMILIES,
+            SHOW_ORBITS,
+            SHOW_LABELS,
+            ORBIT_HIDE_KM,
+            GRID_TYPE,
+            GRID_RESOLUTION,
+            GRID_SELECTABLE,
+            MILKY_WAY,
+            REFERENCES_SHOWN,
+            REFERENCES_HIDDEN,
+            CUTAWAY_LONGITUDE_DEG,
+            BODIES,
+        })
+    }
+}
+
 pub enum SCNOffset {}
 
 /// Scenario - canonical scene composition and simulation state for external
@@ -4974,6 +6399,7 @@ impl<'a> SCN<'a> {
     pub const VT_PINNED_ROWS: ::flatbuffers::VOffsetT = 40;
     pub const VT_SIGNATURE: ::flatbuffers::VOffsetT = 42;
     pub const VT_RIC_BOX: ::flatbuffers::VOffsetT = 44;
+    pub const VT_SCENE_SETTINGS: ::flatbuffers::VOffsetT = 46;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -4987,6 +6413,7 @@ impl<'a> SCN<'a> {
     ) -> ::flatbuffers::WIPOffset<SCN<'bldr>> {
         let mut builder = SCNBuilder::new(_fbb);
         builder.add_SIM_SPEED(args.SIM_SPEED);
+        if let Some(x) = args.SCENE_SETTINGS { builder.add_SCENE_SETTINGS(x); }
         if let Some(x) = args.RIC_BOX { builder.add_RIC_BOX(x); }
         if let Some(x) = args.SIGNATURE { builder.add_SIGNATURE(x); }
         if let Some(x) = args.PINNED_ROWS { builder.add_PINNED_ROWS(x); }
@@ -5064,6 +6491,9 @@ impl<'a> SCN<'a> {
         let RIC_BOX = self.RIC_BOX().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let SCENE_SETTINGS = self.SCENE_SETTINGS().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         SCNT {
             SCENARIO_ID,
             REFERENCES,
@@ -5086,6 +6516,7 @@ impl<'a> SCN<'a> {
             PINNED_ROWS,
             SIGNATURE,
             RIC_BOX,
+            SCENE_SETTINGS,
         }
     }
 
@@ -5283,6 +6714,16 @@ impl<'a> SCN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SCNRicBox>>(SCN::VT_RIC_BOX, None)}
     }
+
+    /// The solar system's and the globe's display while this scenario is the
+    /// open one.
+    #[inline]
+    pub fn SCENE_SETTINGS(&self) -> Option<SCNSceneSettings<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SCNSceneSettings>>(SCN::VT_SCENE_SETTINGS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCN<'_> {
@@ -5312,6 +6753,7 @@ impl ::flatbuffers::Verifiable for SCN<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SCNPinnedRow>>>>("PINNED_ROWS", Self::VT_PINNED_ROWS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("SIGNATURE", Self::VT_SIGNATURE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<SCNRicBox>>("RIC_BOX", Self::VT_RIC_BOX, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<SCNSceneSettings>>("SCENE_SETTINGS", Self::VT_SCENE_SETTINGS, false)?
             .finish();
         Ok(())
     }
@@ -5339,6 +6781,7 @@ pub struct SCNArgs<'a> {
     pub PINNED_ROWS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCNPinnedRow<'a>>>>>,
     pub SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
     pub RIC_BOX: Option<::flatbuffers::WIPOffset<SCNRicBox<'a>>>,
+    pub SCENE_SETTINGS: Option<::flatbuffers::WIPOffset<SCNSceneSettings<'a>>>,
 }
 
 impl<'a> Default for SCNArgs<'a> {
@@ -5366,6 +6809,7 @@ impl<'a> Default for SCNArgs<'a> {
             PINNED_ROWS: None,
             SIGNATURE: None,
             RIC_BOX: None,
+            SCENE_SETTINGS: None,
         }
     }
 }
@@ -5482,6 +6926,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SCENE_SETTINGS(&mut self, SCENE_SETTINGS: ::flatbuffers::WIPOffset<SCNSceneSettings<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<SCNSceneSettings>>(SCN::VT_SCENE_SETTINGS, SCENE_SETTINGS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNBuilder {
@@ -5521,6 +6970,7 @@ impl ::core::fmt::Debug for SCN<'_> {
         ds.field("PINNED_ROWS", &self.PINNED_ROWS());
         ds.field("SIGNATURE", &self.SIGNATURE());
         ds.field("RIC_BOX", &self.RIC_BOX());
+        ds.field("SCENE_SETTINGS", &self.SCENE_SETTINGS());
         ds.finish()
     }
 }
@@ -5549,6 +6999,7 @@ pub struct SCNT {
     pub PINNED_ROWS: Option<alloc::vec::Vec<SCNPinnedRowT>>,
     pub SIGNATURE: Option<alloc::vec::Vec<u8>>,
     pub RIC_BOX: Option<alloc::boxed::Box<SCNRicBoxT>>,
+    pub SCENE_SETTINGS: Option<alloc::boxed::Box<SCNSceneSettingsT>>,
 }
 
 impl Default for SCNT {
@@ -5575,6 +7026,7 @@ impl Default for SCNT {
             PINNED_ROWS: None,
             SIGNATURE: None,
             RIC_BOX: None,
+            SCENE_SETTINGS: None,
         }
     }
 }
@@ -5637,6 +7089,9 @@ impl SCNT {
         let RIC_BOX = self.RIC_BOX.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let SCENE_SETTINGS = self.SCENE_SETTINGS.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         SCN::create(_fbb, &SCNArgs{
             SCENARIO_ID,
             REFERENCES,
@@ -5659,6 +7114,7 @@ impl SCNT {
             PINNED_ROWS,
             SIGNATURE,
             RIC_BOX,
+            SCENE_SETTINGS,
         })
     }
 }

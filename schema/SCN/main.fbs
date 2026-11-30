@@ -1,5 +1,5 @@
-// Hash: 153b86e726fadefa87deffdbfbaa4fd0238efdcfba4fac8c5b6f1e3330d4ee38
-// Version: 1.136.8
+// Hash: 22515845d5d43104bfb38db8f8c82dc4cbb2657f6d2c44ff388308f85e7e355e
+// Version: 1.136.9
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -310,6 +310,111 @@ table SCNPinnedRow {
   RECORD_CID:string;
 }
 
+/// One body's display in a scenario, by its NAIF ID. A switch left UNSET, a
+/// number left NaN and a string left null keep the application's default.
+table SCNBodyDisplay {
+  /// NAIF ID of the body (10 the Sun, 399 the Earth, 301 the Moon).
+  NAIF_ID:int;
+  /// The body is drawn (OFF hides it).
+  SHOW:scnToggle = UNSET;
+  /// The body's orbit is drawn.
+  SHOW_ORBIT:scnToggle = UNSET;
+  /// The body's name is drawn.
+  SHOW_LABEL:scnToggle = UNSET;
+  /// Camera altitude above the centered body's surface, km, below which the
+  /// body's orbit is hidden; 0 never hides it.
+  ORBIT_HIDE_KM:double = nan;
+  /// The camera and the body's satellites use the body's inertial frame (ON)
+  /// or its body-fixed frame (OFF) while it is the centered body.
+  INERTIAL_FRAME:scnToggle = UNSET;
+  /// The body's terrain relief while it is the centered body.
+  TERRAIN:scnToggle = UNSET;
+  /// The body's reflective water while it is the centered body.
+  WATER:scnToggle = UNSET;
+  /// The body's Sun lighting while it is the centered body.
+  LIGHTING:scnToggle = UNSET;
+  /// The body's coordinate grid: the application's grid system id, or "off".
+  GRID_SYSTEM:string;
+  /// The grid's coordinate labels.
+  GRID_LABELS:scnToggle = UNSET;
+  /// The grid lines' opacity, 0 to 1.
+  GRID_OPACITY:double = nan;
+  /// The grid labels' opacity, 0 to 1.
+  GRID_LABEL_OPACITY:double = nan;
+  /// The grid lines' color, #rrggbb.
+  GRID_COLOR:string;
+  /// The grid labels' color, #rrggbb.
+  GRID_LABEL_COLOR:string;
+  /// The grid labels' coordinate format: the application's id (decimal degrees,
+  /// degrees and minutes, degrees minutes and seconds).
+  GRID_COORDINATES:string;
+  /// The body's own axes are drawn.
+  SHOW_AXES:scnToggle = UNSET;
+  /// The frame the axes are drawn in: the application's frame id.
+  AXES_FRAME:string;
+  /// The axes' length, in body radii.
+  AXES_LENGTH_RADII:double = nan;
+  /// The axes end in arrowheads.
+  AXES_ARROWS:scnToggle = UNSET;
+  /// The axes' width, a multiple of the default.
+  AXES_THICKNESS:double = nan;
+  /// The frame the body's celestial planes are drawn in: the application's
+  /// frame id.
+  PLANE_FRAME:string;
+  /// The XY, XZ and YZ planes of that frame are drawn.
+  PLANE_XY:scnToggle = UNSET;
+  PLANE_XZ:scnToggle = UNSET;
+  PLANE_YZ:scnToggle = UNSET;
+  /// How the planes are drawn: the application's style id.
+  PLANE_STYLE:string;
+  /// The planes' opacity, 0 to 1.
+  PLANE_OPACITY:double = nan;
+  /// The planes' size, in body radii; infinity draws them without a bound.
+  PLANE_SIZE_RADII:double = nan;
+}
+
+/// A scenario's display of the solar system and the globe: what the scenario
+/// shows while it is the open one. A switch left UNSET, a number left NaN and a
+/// string left null keep the application's default.
+table SCNSceneSettings {
+  /// The planets, moons and Sun are drawn while not the centered body.
+  SHOW_BODIES:scnToggle = UNSET;
+  /// The largest numbered asteroids are drawn.
+  SHOW_ASTEROIDS:scnToggle = UNSET;
+  /// The rest of the numbered asteroids are drawn.
+  SHOW_MORE_ASTEROIDS:scnToggle = UNSET;
+  /// The largest absolute magnitude H of the rest that is drawn.
+  ASTEROID_H_MAX:double = nan;
+  /// The orbit-class families of the rest that are drawn: the application's
+  /// family ids.
+  ASTEROID_FAMILIES:[string];
+  /// Every body's orbit, unless SCNBodyDisplay.SHOW_ORBIT says otherwise.
+  SHOW_ORBITS:scnToggle = UNSET;
+  /// Every body's name, unless SCNBodyDisplay.SHOW_LABEL says otherwise.
+  SHOW_LABELS:scnToggle = UNSET;
+  /// Camera altitude, km, below which every body's orbit is hidden, unless
+  /// SCNBodyDisplay.ORBIT_HIDE_KM says otherwise; 0 never hides them.
+  ORBIT_HIDE_KM:double = nan;
+  /// The Earth's reference grid: the application's grid type id, or "off".
+  GRID_TYPE:string;
+  /// The grid's fixed detail in the grid type's own unit; NaN follows the
+  /// camera.
+  GRID_RESOLUTION:double = nan;
+  /// A click on the globe picks a grid cell.
+  GRID_SELECTABLE:scnToggle = UNSET;
+  /// The Milky Way is drawn.
+  MILKY_WAY:scnToggle = UNSET;
+  /// The astronomical references drawn, by the application's reference id.
+  REFERENCES_SHOWN:[string];
+  /// The astronomical references hidden, by the application's reference id.
+  REFERENCES_HIDDEN:[string];
+  /// Earth-fixed longitude, degrees, of the first edge of the radiation belts'
+  /// cutaway.
+  CUTAWAY_LONGITUDE_DEG:double = nan;
+  /// Each body whose display differs from these settings.
+  BODIES:[SCNBodyDisplay];
+}
+
 /// Scenario - canonical scene composition and simulation state for external
 /// scenario controls integrations. Domain records remain in their native SDS
 /// schemas and are referenced or embedded here only as scenario content.
@@ -367,6 +472,9 @@ table SCN {
   SIGNATURE:[ubyte];
   /// Relative-motion RIC box and multi-chaser RPO view settings, when active.
   RIC_BOX:SCNRicBox;
+  /// The solar system's and the globe's display while this scenario is the
+  /// open one.
+  SCENE_SETTINGS:SCNSceneSettings;
 }
 
 root_type SCN;
