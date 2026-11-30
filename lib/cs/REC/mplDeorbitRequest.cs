@@ -87,6 +87,16 @@ public struct mplDeorbitRequest : IFlatbufferObject
   /// lifting body's bank is steered to the chosen point.
   public double PLANNING_BANK_DEG { get { int o = __p.__offset(40); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   public bool HAS_PLANNING_BANK { get { int o = __p.__offset(42); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// A flight's dispersion from the stated atmosphere: the density flown
+  /// through, as a multiple of the model's (NRLMSISE-00 driven by
+  /// SPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).
+  /// The steering is not told it: it predicts on the model and learns the
+  /// ratio from the drag it senses. 1 flies the model; above 0.
+  public double FLOWN_DENSITY_SCALE { get { int o = __p.__offset(44); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)1.0; } }
+  /// A flight's dispersion from the stated vehicle: its L/D as flown, as a
+  /// multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
+  /// corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
+  public double FLOWN_LIFT_TO_DRAG_SCALE { get { int o = __p.__offset(46); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)1.0; } }
 
   public static Offset<mplDeorbitRequest> CreatemplDeorbitRequest(FlatBufferBuilder builder,
       Offset<mplOrbit> INITIALOffset = default(Offset<mplOrbit>),
@@ -108,8 +118,12 @@ public struct mplDeorbitRequest : IFlatbufferObject
       double LATEST_BURN_S = 0.0,
       VectorOffset SPACE_WEATHEROffset = default(VectorOffset),
       double PLANNING_BANK_DEG = 0.0,
-      bool HAS_PLANNING_BANK = false) {
-    builder.StartTable(20);
+      bool HAS_PLANNING_BANK = false,
+      double FLOWN_DENSITY_SCALE = 1.0,
+      double FLOWN_LIFT_TO_DRAG_SCALE = 1.0) {
+    builder.StartTable(22);
+    mplDeorbitRequest.AddFLOWN_LIFT_TO_DRAG_SCALE(builder, FLOWN_LIFT_TO_DRAG_SCALE);
+    mplDeorbitRequest.AddFLOWN_DENSITY_SCALE(builder, FLOWN_DENSITY_SCALE);
     mplDeorbitRequest.AddPLANNING_BANK_DEG(builder, PLANNING_BANK_DEG);
     mplDeorbitRequest.AddLATEST_BURN_S(builder, LATEST_BURN_S);
     mplDeorbitRequest.AddEARLIEST_BURN_S(builder, EARLIEST_BURN_S);
@@ -133,7 +147,7 @@ public struct mplDeorbitRequest : IFlatbufferObject
     return mplDeorbitRequest.EndmplDeorbitRequest(builder);
   }
 
-  public static void StartmplDeorbitRequest(FlatBufferBuilder builder) { builder.StartTable(20); }
+  public static void StartmplDeorbitRequest(FlatBufferBuilder builder) { builder.StartTable(22); }
   public static void AddINITIAL(FlatBufferBuilder builder, Offset<mplOrbit> INITIALOffset) { builder.AddOffset(0, INITIALOffset.Value, 0); }
   public static void AddCOAST(FlatBufferBuilder builder, Offset<mplTrajectory> COASTOffset) { builder.AddOffset(1, COASTOffset.Value, 0); }
   public static void AddTARGET_LATITUDE_DEG(FlatBufferBuilder builder, double TARGET_LATITUDE_DEG) { builder.AddDouble(2, TARGET_LATITUDE_DEG, 0.0); }
@@ -159,6 +173,8 @@ public struct mplDeorbitRequest : IFlatbufferObject
   public static void StartSPACE_WEATHERVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddPLANNING_BANK_DEG(FlatBufferBuilder builder, double PLANNING_BANK_DEG) { builder.AddDouble(18, PLANNING_BANK_DEG, 0.0); }
   public static void AddHAS_PLANNING_BANK(FlatBufferBuilder builder, bool HAS_PLANNING_BANK) { builder.AddBool(19, HAS_PLANNING_BANK, false); }
+  public static void AddFLOWN_DENSITY_SCALE(FlatBufferBuilder builder, double FLOWN_DENSITY_SCALE) { builder.AddDouble(20, FLOWN_DENSITY_SCALE, 1.0); }
+  public static void AddFLOWN_LIFT_TO_DRAG_SCALE(FlatBufferBuilder builder, double FLOWN_LIFT_TO_DRAG_SCALE) { builder.AddDouble(21, FLOWN_LIFT_TO_DRAG_SCALE, 1.0); }
   public static Offset<mplDeorbitRequest> EndmplDeorbitRequest(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<mplDeorbitRequest>(o);
@@ -190,6 +206,8 @@ public struct mplDeorbitRequest : IFlatbufferObject
     for (var _j = 0; _j < this.SPACE_WEATHERLength; ++_j) {_o.SPACE_WEATHER.Add(this.SPACE_WEATHER(_j).HasValue ? this.SPACE_WEATHER(_j).Value.UnPack() : null);}
     _o.PLANNING_BANK_DEG = this.PLANNING_BANK_DEG;
     _o.HAS_PLANNING_BANK = this.HAS_PLANNING_BANK;
+    _o.FLOWN_DENSITY_SCALE = this.FLOWN_DENSITY_SCALE;
+    _o.FLOWN_LIFT_TO_DRAG_SCALE = this.FLOWN_LIFT_TO_DRAG_SCALE;
   }
   public static Offset<mplDeorbitRequest> Pack(FlatBufferBuilder builder, mplDeorbitRequestT _o) {
     if (_o == null) return default(Offset<mplDeorbitRequest>);
@@ -223,7 +241,9 @@ public struct mplDeorbitRequest : IFlatbufferObject
       _o.LATEST_BURN_S,
       _SPACE_WEATHER,
       _o.PLANNING_BANK_DEG,
-      _o.HAS_PLANNING_BANK);
+      _o.HAS_PLANNING_BANK,
+      _o.FLOWN_DENSITY_SCALE,
+      _o.FLOWN_LIFT_TO_DRAG_SCALE);
   }
 }
 
@@ -249,6 +269,8 @@ public class mplDeorbitRequestT
   public List<SPWT> SPACE_WEATHER { get; set; }
   public double PLANNING_BANK_DEG { get; set; }
   public bool HAS_PLANNING_BANK { get; set; }
+  public double FLOWN_DENSITY_SCALE { get; set; }
+  public double FLOWN_LIFT_TO_DRAG_SCALE { get; set; }
 
   public mplDeorbitRequestT() {
     this.INITIAL = null;
@@ -271,6 +293,8 @@ public class mplDeorbitRequestT
     this.SPACE_WEATHER = null;
     this.PLANNING_BANK_DEG = 0.0;
     this.HAS_PLANNING_BANK = false;
+    this.FLOWN_DENSITY_SCALE = 1.0;
+    this.FLOWN_LIFT_TO_DRAG_SCALE = 1.0;
   }
 }
 
@@ -300,6 +324,8 @@ static public class mplDeorbitRequestVerify
       && verifier.VerifyVectorOfTables(tablePos, 38 /*SPACE_WEATHER*/, SPWVerify.Verify, false)
       && verifier.VerifyField(tablePos, 40 /*PLANNING_BANK_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 42 /*HAS_PLANNING_BANK*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 44 /*FLOWN_DENSITY_SCALE*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 46 /*FLOWN_LIFT_TO_DRAG_SCALE*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

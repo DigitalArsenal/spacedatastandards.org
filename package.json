@@ -1,6 +1,6 @@
 {
     "name": "spacedatastandards.org",
-    "version": "1.308.0+1796051915448",
+    "version": "1.309.0+1796059476136",
     "type": "module",
     "description": "space data standards framework based on ccsds standards and google flatbuffers",
     "main": "index.js",

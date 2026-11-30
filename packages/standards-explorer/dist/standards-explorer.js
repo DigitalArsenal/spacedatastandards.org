@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.308.0+1796051915448",
+  version: "1.309.0+1796059476136",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: 58396ab63fe33b2405c946f37774d457858d3b791a556e04cec3b67e62fb0cd8
@@ -24042,8 +24042,8 @@ file_identifier "$APR";`,
       ]
     },
     MPL: {
-      IDL: `// Hash: eb9e9eb52e2c212cc8848e6937627ad498ff65d0abad7320b71a80f2e65dedfc
-// Version: 1.248.4
+      IDL: `// Hash: 494b470ce6cf1219cca2724217e3b0c0f6e84d7a373eb298df144c2095dd52e9
+// Version: 1.248.5
 // -----------------------------------END_HEADER
 include "../OEM/main.fbs";
 include "../MNV/main.fbs";
@@ -24893,6 +24893,16 @@ table mplDeorbitRequest {
   /// lifting body's bank is steered to the chosen point.
   PLANNING_BANK_DEG: double;
   HAS_PLANNING_BANK: bool = false;
+  /// A flight's dispersion from the stated atmosphere: the density flown
+  /// through, as a multiple of the model's (NRLMSISE-00 driven by
+  /// SPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).
+  /// The steering is not told it: it predicts on the model and learns the
+  /// ratio from the drag it senses. 1 flies the model; above 0.
+  FLOWN_DENSITY_SCALE: double = 1.0;
+  /// A flight's dispersion from the stated vehicle: its L/D as flown, as a
+  /// multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
+  /// corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
+  FLOWN_LIFT_TO_DRAG_SCALE: double = 1.0;
 }
 
 /// The question: which problem and its inputs. Only the sub-table matching
@@ -141535,6 +141545,14 @@ compressed). Nothing hashes the payload before the protocol hash.`
             },
             HAS_PLANNING_BANK: {
               type: "boolean"
+            },
+            FLOWN_DENSITY_SCALE: {
+              type: "number",
+              description: "A flight's dispersion from the stated atmosphere: the density flown\nthrough, as a multiple of the model's (NRLMSISE-00 driven by\nSPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).\nThe steering is not told it: it predicts on the model and learns the\nratio from the drag it senses. 1 flies the model; above 0."
+            },
+            FLOWN_LIFT_TO_DRAG_SCALE: {
+              type: "number",
+              description: "A flight's dispersion from the stated vehicle: its L/D as flown, as a\nmultiple of LIFT_TO_DRAG (the L/D the steering is told, which it\ncorrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0."
             }
           },
           additionalProperties: false
@@ -227342,6 +227360,14 @@ provider's reviewed register). Never free text.`
             },
             HAS_PLANNING_BANK: {
               type: "boolean"
+            },
+            FLOWN_DENSITY_SCALE: {
+              type: "number",
+              description: "A flight's dispersion from the stated atmosphere: the density flown\nthrough, as a multiple of the model's (NRLMSISE-00 driven by\nSPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).\nThe steering is not told it: it predicts on the model and learns the\nratio from the drag it senses. 1 flies the model; above 0."
+            },
+            FLOWN_LIFT_TO_DRAG_SCALE: {
+              type: "number",
+              description: "A flight's dispersion from the stated vehicle: its L/D as flown, as a\nmultiple of LIFT_TO_DRAG (the L/D the steering is told, which it\ncorrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0."
             }
           },
           additionalProperties: false
@@ -295722,6 +295748,14 @@ compressed). Nothing hashes the payload before the protocol hash.`
             },
             HAS_PLANNING_BANK: {
               type: "boolean"
+            },
+            FLOWN_DENSITY_SCALE: {
+              type: "number",
+              description: "A flight's dispersion from the stated atmosphere: the density flown\nthrough, as a multiple of the model's (NRLMSISE-00 driven by\nSPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).\nThe steering is not told it: it predicts on the model and learns the\nratio from the drag it senses. 1 flies the model; above 0."
+            },
+            FLOWN_LIFT_TO_DRAG_SCALE: {
+              type: "number",
+              description: "A flight's dispersion from the stated vehicle: its L/D as flown, as a\nmultiple of LIFT_TO_DRAG (the L/D the steering is told, which it\ncorrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0."
             }
           },
           additionalProperties: false
@@ -643890,6 +643924,18 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "boolean",
               "x-flatbuffer-type": "bool",
               "x-flatbuffer-default": "false"
+            },
+            FLOWN_DENSITY_SCALE: {
+              type: "number",
+              description: "A flight's dispersion from the stated atmosphere: the density flown\nthrough, as a multiple of the model's (NRLMSISE-00 driven by\nSPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).\nThe steering is not told it: it predicts on the model and learns the\nratio from the drag it senses. 1 flies the model; above 0.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1.0"
+            },
+            FLOWN_LIFT_TO_DRAG_SCALE: {
+              type: "number",
+              description: "A flight's dispersion from the stated vehicle: its L/D as flown, as a\nmultiple of LIFT_TO_DRAG (the L/D the steering is told, which it\ncorrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1.0"
             }
           },
           additionalProperties: false
@@ -819313,6 +819359,18 @@ provider's reviewed register). Never free text.`,
               type: "boolean",
               "x-flatbuffer-type": "bool",
               "x-flatbuffer-default": "false"
+            },
+            FLOWN_DENSITY_SCALE: {
+              type: "number",
+              description: "A flight's dispersion from the stated atmosphere: the density flown\nthrough, as a multiple of the model's (NRLMSISE-00 driven by\nSPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).\nThe steering is not told it: it predicts on the model and learns the\nratio from the drag it senses. 1 flies the model; above 0.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1.0"
+            },
+            FLOWN_LIFT_TO_DRAG_SCALE: {
+              type: "number",
+              description: "A flight's dispersion from the stated vehicle: its L/D as flown, as a\nmultiple of LIFT_TO_DRAG (the L/D the steering is told, which it\ncorrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1.0"
             }
           },
           additionalProperties: false
@@ -963895,6 +963953,18 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "boolean",
               "x-flatbuffer-type": "bool",
               "x-flatbuffer-default": "false"
+            },
+            FLOWN_DENSITY_SCALE: {
+              type: "number",
+              description: "A flight's dispersion from the stated atmosphere: the density flown\nthrough, as a multiple of the model's (NRLMSISE-00 driven by\nSPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).\nThe steering is not told it: it predicts on the model and learns the\nratio from the drag it senses. 1 flies the model; above 0.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1.0"
+            },
+            FLOWN_LIFT_TO_DRAG_SCALE: {
+              type: "number",
+              description: "A flight's dispersion from the stated vehicle: its L/D as flown, as a\nmultiple of LIFT_TO_DRAG (the L/D the steering is told, which it\ncorrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1.0"
             }
           },
           additionalProperties: false

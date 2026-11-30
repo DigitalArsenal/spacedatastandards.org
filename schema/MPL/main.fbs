@@ -1,5 +1,5 @@
-// Hash: eb9e9eb52e2c212cc8848e6937627ad498ff65d0abad7320b71a80f2e65dedfc
-// Version: 1.248.4
+// Hash: 494b470ce6cf1219cca2724217e3b0c0f6e84d7a373eb298df144c2095dd52e9
+// Version: 1.248.5
 // -----------------------------------END_HEADER
 include "../OEM/main.fbs";
 include "../MNV/main.fbs";
@@ -849,6 +849,16 @@ table mplDeorbitRequest {
   /// lifting body's bank is steered to the chosen point.
   PLANNING_BANK_DEG: double;
   HAS_PLANNING_BANK: bool = false;
+  /// A flight's dispersion from the stated atmosphere: the density flown
+  /// through, as a multiple of the model's (NRLMSISE-00 driven by
+  /// SPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).
+  /// The steering is not told it: it predicts on the model and learns the
+  /// ratio from the drag it senses. 1 flies the model; above 0.
+  FLOWN_DENSITY_SCALE: double = 1.0;
+  /// A flight's dispersion from the stated vehicle: its L/D as flown, as a
+  /// multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
+  /// corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
+  FLOWN_LIFT_TO_DRAG_SCALE: double = 1.0;
 }
 
 /// The question: which problem and its inputs. Only the sub-table matching

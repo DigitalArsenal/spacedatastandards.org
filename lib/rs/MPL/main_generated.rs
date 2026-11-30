@@ -8783,6 +8783,8 @@ impl<'a> mplDeorbitRequest<'a> {
     pub const VT_SPACE_WEATHER: ::flatbuffers::VOffsetT = 38;
     pub const VT_PLANNING_BANK_DEG: ::flatbuffers::VOffsetT = 40;
     pub const VT_HAS_PLANNING_BANK: ::flatbuffers::VOffsetT = 42;
+    pub const VT_FLOWN_DENSITY_SCALE: ::flatbuffers::VOffsetT = 44;
+    pub const VT_FLOWN_LIFT_TO_DRAG_SCALE: ::flatbuffers::VOffsetT = 46;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -8795,6 +8797,8 @@ impl<'a> mplDeorbitRequest<'a> {
         args: &'args mplDeorbitRequestArgs<'args>
     ) -> ::flatbuffers::WIPOffset<mplDeorbitRequest<'bldr>> {
         let mut builder = mplDeorbitRequestBuilder::new(_fbb);
+        builder.add_FLOWN_LIFT_TO_DRAG_SCALE(args.FLOWN_LIFT_TO_DRAG_SCALE);
+        builder.add_FLOWN_DENSITY_SCALE(args.FLOWN_DENSITY_SCALE);
         builder.add_PLANNING_BANK_DEG(args.PLANNING_BANK_DEG);
         builder.add_LATEST_BURN_S(args.LATEST_BURN_S);
         builder.add_EARLIEST_BURN_S(args.EARLIEST_BURN_S);
@@ -8847,6 +8851,8 @@ impl<'a> mplDeorbitRequest<'a> {
         });
         let PLANNING_BANK_DEG = self.PLANNING_BANK_DEG();
         let HAS_PLANNING_BANK = self.HAS_PLANNING_BANK();
+        let FLOWN_DENSITY_SCALE = self.FLOWN_DENSITY_SCALE();
+        let FLOWN_LIFT_TO_DRAG_SCALE = self.FLOWN_LIFT_TO_DRAG_SCALE();
         mplDeorbitRequestT {
             INITIAL,
             COAST,
@@ -8868,6 +8874,8 @@ impl<'a> mplDeorbitRequest<'a> {
             SPACE_WEATHER,
             PLANNING_BANK_DEG,
             HAS_PLANNING_BANK,
+            FLOWN_DENSITY_SCALE,
+            FLOWN_LIFT_TO_DRAG_SCALE,
         }
     }
 
@@ -9062,6 +9070,30 @@ impl<'a> mplDeorbitRequest<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(mplDeorbitRequest::VT_HAS_PLANNING_BANK, Some(false)).unwrap()}
     }
+
+    /// A flight's dispersion from the stated atmosphere: the density flown
+    /// through, as a multiple of the model's (NRLMSISE-00 driven by
+    /// SPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).
+    /// The steering is not told it: it predicts on the model and learns the
+    /// ratio from the drag it senses. 1 flies the model; above 0.
+    #[inline]
+    pub fn FLOWN_DENSITY_SCALE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_FLOWN_DENSITY_SCALE, Some(1.0)).unwrap()}
+    }
+
+    /// A flight's dispersion from the stated vehicle: its L/D as flown, as a
+    /// multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
+    /// corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
+    #[inline]
+    pub fn FLOWN_LIFT_TO_DRAG_SCALE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDeorbitRequest::VT_FLOWN_LIFT_TO_DRAG_SCALE, Some(1.0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for mplDeorbitRequest<'_> {
@@ -9090,6 +9122,8 @@ impl ::flatbuffers::Verifiable for mplDeorbitRequest<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SPW>>>>("SPACE_WEATHER", Self::VT_SPACE_WEATHER, false)?
             .visit_field::<f64>("PLANNING_BANK_DEG", Self::VT_PLANNING_BANK_DEG, false)?
             .visit_field::<bool>("HAS_PLANNING_BANK", Self::VT_HAS_PLANNING_BANK, false)?
+            .visit_field::<f64>("FLOWN_DENSITY_SCALE", Self::VT_FLOWN_DENSITY_SCALE, false)?
+            .visit_field::<f64>("FLOWN_LIFT_TO_DRAG_SCALE", Self::VT_FLOWN_LIFT_TO_DRAG_SCALE, false)?
             .finish();
         Ok(())
     }
@@ -9116,6 +9150,8 @@ pub struct mplDeorbitRequestArgs<'a> {
     pub SPACE_WEATHER: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPW<'a>>>>>,
     pub PLANNING_BANK_DEG: f64,
     pub HAS_PLANNING_BANK: bool,
+    pub FLOWN_DENSITY_SCALE: f64,
+    pub FLOWN_LIFT_TO_DRAG_SCALE: f64,
 }
 
 impl<'a> Default for mplDeorbitRequestArgs<'a> {
@@ -9142,6 +9178,8 @@ impl<'a> Default for mplDeorbitRequestArgs<'a> {
             SPACE_WEATHER: None,
             PLANNING_BANK_DEG: 0.0,
             HAS_PLANNING_BANK: false,
+            FLOWN_DENSITY_SCALE: 1.0,
+            FLOWN_LIFT_TO_DRAG_SCALE: 1.0,
         }
     }
 }
@@ -9253,6 +9291,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplDeorbitRequestBuilder<'a, 
     }
 
     #[inline]
+    pub fn add_FLOWN_DENSITY_SCALE(&mut self, FLOWN_DENSITY_SCALE: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_FLOWN_DENSITY_SCALE, FLOWN_DENSITY_SCALE, 1.0);
+    }
+
+    #[inline]
+    pub fn add_FLOWN_LIFT_TO_DRAG_SCALE(&mut self, FLOWN_LIFT_TO_DRAG_SCALE: f64) {
+        self.fbb_.push_slot::<f64>(mplDeorbitRequest::VT_FLOWN_LIFT_TO_DRAG_SCALE, FLOWN_LIFT_TO_DRAG_SCALE, 1.0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplDeorbitRequestBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         mplDeorbitRequestBuilder {
@@ -9291,6 +9339,8 @@ impl ::core::fmt::Debug for mplDeorbitRequest<'_> {
         ds.field("SPACE_WEATHER", &self.SPACE_WEATHER());
         ds.field("PLANNING_BANK_DEG", &self.PLANNING_BANK_DEG());
         ds.field("HAS_PLANNING_BANK", &self.HAS_PLANNING_BANK());
+        ds.field("FLOWN_DENSITY_SCALE", &self.FLOWN_DENSITY_SCALE());
+        ds.field("FLOWN_LIFT_TO_DRAG_SCALE", &self.FLOWN_LIFT_TO_DRAG_SCALE());
         ds.finish()
     }
 }
@@ -9318,6 +9368,8 @@ pub struct mplDeorbitRequestT {
     pub SPACE_WEATHER: Option<alloc::vec::Vec<SPWT>>,
     pub PLANNING_BANK_DEG: f64,
     pub HAS_PLANNING_BANK: bool,
+    pub FLOWN_DENSITY_SCALE: f64,
+    pub FLOWN_LIFT_TO_DRAG_SCALE: f64,
 }
 
 impl Default for mplDeorbitRequestT {
@@ -9343,6 +9395,8 @@ impl Default for mplDeorbitRequestT {
             SPACE_WEATHER: None,
             PLANNING_BANK_DEG: 0.0,
             HAS_PLANNING_BANK: false,
+            FLOWN_DENSITY_SCALE: 1.0,
+            FLOWN_LIFT_TO_DRAG_SCALE: 1.0,
         }
     }
 }
@@ -9380,6 +9434,8 @@ impl mplDeorbitRequestT {
         });
         let PLANNING_BANK_DEG = self.PLANNING_BANK_DEG;
         let HAS_PLANNING_BANK = self.HAS_PLANNING_BANK;
+        let FLOWN_DENSITY_SCALE = self.FLOWN_DENSITY_SCALE;
+        let FLOWN_LIFT_TO_DRAG_SCALE = self.FLOWN_LIFT_TO_DRAG_SCALE;
         mplDeorbitRequest::create(_fbb, &mplDeorbitRequestArgs{
             INITIAL,
             COAST,
@@ -9401,6 +9457,8 @@ impl mplDeorbitRequestT {
             SPACE_WEATHER,
             PLANNING_BANK_DEG,
             HAS_PLANNING_BANK,
+            FLOWN_DENSITY_SCALE,
+            FLOWN_LIFT_TO_DRAG_SCALE,
         })
     }
 }

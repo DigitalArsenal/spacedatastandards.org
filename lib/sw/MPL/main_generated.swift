@@ -2379,6 +2379,8 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
     static let SPACE_WEATHER: VOffset = 38
     static let PLANNING_BANK_DEG: VOffset = 40
     static let HAS_PLANNING_BANK: VOffset = 42
+    static let FLOWN_DENSITY_SCALE: VOffset = 44
+    static let FLOWN_LIFT_TO_DRAG_SCALE: VOffset = 46
   }
 
   ///  The object's state at the plan's start, inertial in the plan's
@@ -2434,7 +2436,17 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
   ///  lifting body's bank is steered to the chosen point.
   public var PLANNING_BANK_DEG: Double { let o = _accessor.offset(VT.PLANNING_BANK_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   public var HAS_PLANNING_BANK: Bool { let o = _accessor.offset(VT.HAS_PLANNING_BANK); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startmplDeorbitRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 20) }
+  ///  A flight's dispersion from the stated atmosphere: the density flown
+  ///  through, as a multiple of the model's (NRLMSISE-00 driven by
+  ///  SPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).
+  ///  The steering is not told it: it predicts on the model and learns the
+  ///  ratio from the drag it senses. 1 flies the model; above 0.
+  public var FLOWN_DENSITY_SCALE: Double { let o = _accessor.offset(VT.FLOWN_DENSITY_SCALE); return o == 0 ? 1.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  A flight's dispersion from the stated vehicle: its L/D as flown, as a
+  ///  multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
+  ///  corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
+  public var FLOWN_LIFT_TO_DRAG_SCALE: Double { let o = _accessor.offset(VT.FLOWN_LIFT_TO_DRAG_SCALE); return o == 0 ? 1.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startmplDeorbitRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
   public static func add(INITIAL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INITIAL, at: VT.INITIAL) }
   public static func add(COAST: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COAST, at: VT.COAST) }
   public static func add(TARGET_LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_LATITUDE_DEG, def: 0.0, at: VT.TARGET_LATITUDE_DEG) }
@@ -2456,6 +2468,8 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
   public static func add(PLANNING_BANK_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLANNING_BANK_DEG, def: 0.0, at: VT.PLANNING_BANK_DEG) }
   public static func add(HAS_PLANNING_BANK: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_PLANNING_BANK, def: false,
    at: VT.HAS_PLANNING_BANK) }
+  public static func add(FLOWN_DENSITY_SCALE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FLOWN_DENSITY_SCALE, def: 1.0, at: VT.FLOWN_DENSITY_SCALE) }
+  public static func add(FLOWN_LIFT_TO_DRAG_SCALE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FLOWN_LIFT_TO_DRAG_SCALE, def: 1.0, at: VT.FLOWN_LIFT_TO_DRAG_SCALE) }
   public static func endmplDeorbitRequest(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createmplDeorbitRequest(
     _ fbb: inout FlatBufferBuilder,
@@ -2478,7 +2492,9 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
     LATEST_BURN_S: Double = 0.0,
     SPACE_WEATHERVectorOffset SPACE_WEATHER: Offset = Offset(),
     PLANNING_BANK_DEG: Double = 0.0,
-    HAS_PLANNING_BANK: Bool = false
+    HAS_PLANNING_BANK: Bool = false,
+    FLOWN_DENSITY_SCALE: Double = 1.0,
+    FLOWN_LIFT_TO_DRAG_SCALE: Double = 1.0
   ) -> Offset {
     let __start = mplDeorbitRequest.startmplDeorbitRequest(&fbb)
     mplDeorbitRequest.add(INITIAL: INITIAL, &fbb)
@@ -2501,6 +2517,8 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
     mplDeorbitRequest.addVectorOf(SPACE_WEATHER: SPACE_WEATHER, &fbb)
     mplDeorbitRequest.add(PLANNING_BANK_DEG: PLANNING_BANK_DEG, &fbb)
     mplDeorbitRequest.add(HAS_PLANNING_BANK: HAS_PLANNING_BANK, &fbb)
+    mplDeorbitRequest.add(FLOWN_DENSITY_SCALE: FLOWN_DENSITY_SCALE, &fbb)
+    mplDeorbitRequest.add(FLOWN_LIFT_TO_DRAG_SCALE: FLOWN_LIFT_TO_DRAG_SCALE, &fbb)
     return mplDeorbitRequest.endmplDeorbitRequest(&fbb, start: __start)
   }
 
@@ -2526,6 +2544,8 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
     try _v.visit(field: VT.SPACE_WEATHER, fieldName: "SPACE_WEATHER", required: false, type: ForwardOffset<Vector<ForwardOffset<SPW>, SPW>>.self)
     try _v.visit(field: VT.PLANNING_BANK_DEG, fieldName: "PLANNING_BANK_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.HAS_PLANNING_BANK, fieldName: "HAS_PLANNING_BANK", required: false, type: Bool.self)
+    try _v.visit(field: VT.FLOWN_DENSITY_SCALE, fieldName: "FLOWN_DENSITY_SCALE", required: false, type: Double.self)
+    try _v.visit(field: VT.FLOWN_LIFT_TO_DRAG_SCALE, fieldName: "FLOWN_LIFT_TO_DRAG_SCALE", required: false, type: Double.self)
     _v.finish()
   }
 }

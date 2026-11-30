@@ -514,8 +514,64 @@ func (rcv *mplDeorbitRequest) MutateHasPlanningBank(n bool) bool {
 	return rcv.MutateHAS_PLANNING_BANK(n)
 }
 
+/// A flight's dispersion from the stated atmosphere: the density flown
+/// through, as a multiple of the model's (NRLMSISE-00 driven by
+/// SPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).
+/// The steering is not told it: it predicts on the model and learns the
+/// ratio from the drag it senses. 1 flies the model; above 0.
+func (rcv *mplDeorbitRequest) FLOWN_DENSITY_SCALE() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 1.0
+}
+
+func (rcv *mplDeorbitRequest) FlownDensityScale() float64 {
+	return rcv.FLOWN_DENSITY_SCALE()
+}
+
+/// A flight's dispersion from the stated atmosphere: the density flown
+/// through, as a multiple of the model's (NRLMSISE-00 driven by
+/// SPACE_WEATHER above 86 km, the US Standard Atmosphere 1976 below).
+/// The steering is not told it: it predicts on the model and learns the
+/// ratio from the drag it senses. 1 flies the model; above 0.
+func (rcv *mplDeorbitRequest) MutateFLOWN_DENSITY_SCALE(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(44, n)
+}
+
+func (rcv *mplDeorbitRequest) MutateFlownDensityScale(n float64) bool {
+	return rcv.MutateFLOWN_DENSITY_SCALE(n)
+}
+
+/// A flight's dispersion from the stated vehicle: its L/D as flown, as a
+/// multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
+/// corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
+func (rcv *mplDeorbitRequest) FLOWN_LIFT_TO_DRAG_SCALE() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 1.0
+}
+
+func (rcv *mplDeorbitRequest) FlownLiftToDragScale() float64 {
+	return rcv.FLOWN_LIFT_TO_DRAG_SCALE()
+}
+
+/// A flight's dispersion from the stated vehicle: its L/D as flown, as a
+/// multiple of LIFT_TO_DRAG (the L/D the steering is told, which it
+/// corrects from the lift it senses). 1 flies LIFT_TO_DRAG; above 0.
+func (rcv *mplDeorbitRequest) MutateFLOWN_LIFT_TO_DRAG_SCALE(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(46, n)
+}
+
+func (rcv *mplDeorbitRequest) MutateFlownLiftToDragScale(n float64) bool {
+	return rcv.MutateFLOWN_LIFT_TO_DRAG_SCALE(n)
+}
+
 func mplDeorbitRequestStart(builder *flatbuffers.Builder) {
-	builder.StartObject(20)
+	builder.StartObject(22)
 }
 func mplDeorbitRequestAddINITIAL(builder *flatbuffers.Builder, INITIAL flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(INITIAL), 0)
@@ -642,6 +698,18 @@ func mplDeorbitRequestAddHAS_PLANNING_BANK(builder *flatbuffers.Builder, HAS_PLA
 }
 func mplDeorbitRequestAddHasPlanningBank(builder *flatbuffers.Builder, HAS_PLANNING_BANK bool) {
 	mplDeorbitRequestAddHAS_PLANNING_BANK(builder, HAS_PLANNING_BANK)
+}
+func mplDeorbitRequestAddFLOWN_DENSITY_SCALE(builder *flatbuffers.Builder, FLOWN_DENSITY_SCALE float64) {
+	builder.PrependFloat64Slot(20, FLOWN_DENSITY_SCALE, 1.0)
+}
+func mplDeorbitRequestAddFlownDensityScale(builder *flatbuffers.Builder, FLOWN_DENSITY_SCALE float64) {
+	mplDeorbitRequestAddFLOWN_DENSITY_SCALE(builder, FLOWN_DENSITY_SCALE)
+}
+func mplDeorbitRequestAddFLOWN_LIFT_TO_DRAG_SCALE(builder *flatbuffers.Builder, FLOWN_LIFT_TO_DRAG_SCALE float64) {
+	builder.PrependFloat64Slot(21, FLOWN_LIFT_TO_DRAG_SCALE, 1.0)
+}
+func mplDeorbitRequestAddFlownLiftToDragScale(builder *flatbuffers.Builder, FLOWN_LIFT_TO_DRAG_SCALE float64) {
+	mplDeorbitRequestAddFLOWN_LIFT_TO_DRAG_SCALE(builder, FLOWN_LIFT_TO_DRAG_SCALE)
 }
 func mplDeorbitRequestEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
