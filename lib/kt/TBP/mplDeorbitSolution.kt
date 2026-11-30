@@ -234,6 +234,19 @@ class mplDeorbitSolution : Table() {
         }
     val windsAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(50, 1)
     fun windsInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 50, 1)
+    /**
+     * A footprint's flights and ellipses; the fields above are then the
+     * nominal flight's (no errors).
+     */
+    val footprint : mplFootprint? get() = footprint(mplFootprint())
+    fun footprint(obj: mplFootprint) : mplFootprint? {
+        val o = __offset(52)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsmplDeorbitSolution(_bb: ByteBuffer): mplDeorbitSolution = getRootAsmplDeorbitSolution(_bb, mplDeorbitSolution())
@@ -241,8 +254,8 @@ class mplDeorbitSolution : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createmplDeorbitSolution(builder: FlatBufferBuilder, handoverOffsetS: Double, handoverStateOffset: Int, handoverFlightPathAngleDeg: Double, handoverSpeedKmS: Double, endOffsetS: Double, endLatitudeDeg: Double, endLongitudeDeg: Double, missKm: Double, downrangeMissKm: Double, crossrangeMissKm: Double, guidanceOffset: Int, bankReversals: UInt, atmosphereOffset: Int, deployOffsetS: Double, deployLatitudeDeg: Double, deployLongitudeDeg: Double, aimLatitudeDeg: Double, aimLongitudeDeg: Double, driftEastKm: Double, driftNorthKm: Double, predictedDriftEastKm: Double, predictedDriftNorthKm: Double, landingVerticalSpeedMS: Double, windsOffset: Int) : Int {
-            builder.startTable(24)
+        fun createmplDeorbitSolution(builder: FlatBufferBuilder, handoverOffsetS: Double, handoverStateOffset: Int, handoverFlightPathAngleDeg: Double, handoverSpeedKmS: Double, endOffsetS: Double, endLatitudeDeg: Double, endLongitudeDeg: Double, missKm: Double, downrangeMissKm: Double, crossrangeMissKm: Double, guidanceOffset: Int, bankReversals: UInt, atmosphereOffset: Int, deployOffsetS: Double, deployLatitudeDeg: Double, deployLongitudeDeg: Double, aimLatitudeDeg: Double, aimLongitudeDeg: Double, driftEastKm: Double, driftNorthKm: Double, predictedDriftEastKm: Double, predictedDriftNorthKm: Double, landingVerticalSpeedMS: Double, windsOffset: Int, footprintOffset: Int) : Int {
+            builder.startTable(25)
             addLANDINGVERTICALSPEEDMS(builder, landingVerticalSpeedMS)
             addPREDICTEDDRIFTNORTHKM(builder, predictedDriftNorthKm)
             addPREDICTEDDRIFTEASTKM(builder, predictedDriftEastKm)
@@ -262,6 +275,7 @@ class mplDeorbitSolution : Table() {
             addHANDOVERSPEEDKMS(builder, handoverSpeedKmS)
             addHANDOVERFLIGHTPATHANGLEDEG(builder, handoverFlightPathAngleDeg)
             addHANDOVEROFFSETS(builder, handoverOffsetS)
+            addFOOTPRINT(builder, footprintOffset)
             addWINDS(builder, windsOffset)
             addATMOSPHERE(builder, atmosphereOffset)
             addBANKREVERSALS(builder, bankReversals)
@@ -269,7 +283,7 @@ class mplDeorbitSolution : Table() {
             addHANDOVERSTATE(builder, handoverStateOffset)
             return endmplDeorbitSolution(builder)
         }
-        fun startmplDeorbitSolution(builder: FlatBufferBuilder) = builder.startTable(24)
+        fun startmplDeorbitSolution(builder: FlatBufferBuilder) = builder.startTable(25)
         fun addHANDOVEROFFSETS(builder: FlatBufferBuilder, handoverOffsetS: Double) = builder.addDouble(0, handoverOffsetS, 0.0)
         fun addHANDOVERSTATE(builder: FlatBufferBuilder, handoverState: Int) = builder.addOffset(1, handoverState, 0)
         fun createHandoverStateVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
@@ -302,6 +316,7 @@ class mplDeorbitSolution : Table() {
         fun addPREDICTEDDRIFTNORTHKM(builder: FlatBufferBuilder, predictedDriftNorthKm: Double) = builder.addDouble(21, predictedDriftNorthKm, 0.0)
         fun addLANDINGVERTICALSPEEDMS(builder: FlatBufferBuilder, landingVerticalSpeedMS: Double) = builder.addDouble(22, landingVerticalSpeedMS, 0.0)
         fun addWINDS(builder: FlatBufferBuilder, winds: Int) = builder.addOffset(23, winds, 0)
+        fun addFOOTPRINT(builder: FlatBufferBuilder, footprint: Int) = builder.addOffset(24, footprint, 0)
         fun endmplDeorbitSolution(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

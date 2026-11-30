@@ -120,6 +120,12 @@ public final class mplDeorbitSolution extends com.google.flatbuffers.Table {
   public String WINDS() { int o = __offset(50); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer WINDSAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
   public ByteBuffer WINDSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
+  /**
+   * A footprint's flights and ellipses; the fields above are then the
+   * nominal flight's (no errors).
+   */
+  public mplFootprint FOOTPRINT() { return FOOTPRINT(new mplFootprint()); }
+  public mplFootprint FOOTPRINT(mplFootprint obj) { int o = __offset(52); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createmplDeorbitSolution(FlatBufferBuilder builder,
       double HANDOVER_OFFSET_S,
@@ -145,8 +151,9 @@ public final class mplDeorbitSolution extends com.google.flatbuffers.Table {
       double PREDICTED_DRIFT_EAST_KM,
       double PREDICTED_DRIFT_NORTH_KM,
       double LANDING_VERTICAL_SPEED_M_S,
-      int WINDSOffset) {
-    builder.startTable(24);
+      int WINDSOffset,
+      int FOOTPRINTOffset) {
+    builder.startTable(25);
     mplDeorbitSolution.addLandingVerticalSpeedMS(builder, LANDING_VERTICAL_SPEED_M_S);
     mplDeorbitSolution.addPredictedDriftNorthKm(builder, PREDICTED_DRIFT_NORTH_KM);
     mplDeorbitSolution.addPredictedDriftEastKm(builder, PREDICTED_DRIFT_EAST_KM);
@@ -166,6 +173,7 @@ public final class mplDeorbitSolution extends com.google.flatbuffers.Table {
     mplDeorbitSolution.addHandoverSpeedKmS(builder, HANDOVER_SPEED_KM_S);
     mplDeorbitSolution.addHandoverFlightPathAngleDeg(builder, HANDOVER_FLIGHT_PATH_ANGLE_DEG);
     mplDeorbitSolution.addHandoverOffsetS(builder, HANDOVER_OFFSET_S);
+    mplDeorbitSolution.addFootprint(builder, FOOTPRINTOffset);
     mplDeorbitSolution.addWinds(builder, WINDSOffset);
     mplDeorbitSolution.addAtmosphere(builder, ATMOSPHEREOffset);
     mplDeorbitSolution.addBankReversals(builder, BANK_REVERSALS);
@@ -174,7 +182,7 @@ public final class mplDeorbitSolution extends com.google.flatbuffers.Table {
     return mplDeorbitSolution.endmplDeorbitSolution(builder);
   }
 
-  public static void startmplDeorbitSolution(FlatBufferBuilder builder) { builder.startTable(24); }
+  public static void startmplDeorbitSolution(FlatBufferBuilder builder) { builder.startTable(25); }
   public static void addHandoverOffsetS(FlatBufferBuilder builder, double HANDOVER_OFFSET_S) { builder.addDouble(0, HANDOVER_OFFSET_S, 0.0); }
   public static void addHandoverState(FlatBufferBuilder builder, int HANDOVER_STATEOffset) { builder.addOffset(1, HANDOVER_STATEOffset, 0); }
   public static int createHandoverStateVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
@@ -201,6 +209,7 @@ public final class mplDeorbitSolution extends com.google.flatbuffers.Table {
   public static void addPredictedDriftNorthKm(FlatBufferBuilder builder, double PREDICTED_DRIFT_NORTH_KM) { builder.addDouble(21, PREDICTED_DRIFT_NORTH_KM, 0.0); }
   public static void addLandingVerticalSpeedMS(FlatBufferBuilder builder, double LANDING_VERTICAL_SPEED_M_S) { builder.addDouble(22, LANDING_VERTICAL_SPEED_M_S, 0.0); }
   public static void addWinds(FlatBufferBuilder builder, int WINDSOffset) { builder.addOffset(23, WINDSOffset, 0); }
+  public static void addFootprint(FlatBufferBuilder builder, int FOOTPRINTOffset) { builder.addOffset(24, FOOTPRINTOffset, 0); }
   public static int endmplDeorbitSolution(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

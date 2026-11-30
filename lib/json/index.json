@@ -104825,6 +104825,105 @@
                     },
                     "additionalProperties": false
                 },
+                "mplDispersion": {
+                    "type": "object",
+                    "description": "A deorbit flight's dispersion: the errors a footprint draws for each of\nits flights. The footprint flies the request's flight (COAST and the last\nof BURNS, the burn flown) again SAMPLES times, each from the burn to the\nground with its own errors; the steering is told the stated vehicle,\natmosphere and WINDS, as in a single flight. Every sigma is a 1-sigma\nstated with its source (a sigma above 0 needs it); 0 turns that error off.\nA multiplicative error is log-normal with median 1: the natural log of\nthe flown-to-stated ratio is normal with the stated sigma (about a\nfraction for small sigmas). Flight k draws from its own random streams,\none per error source, seeded from SEED and k: the first N flights of a\nlarger run are a run of N, and turning one source off leaves the other\nsources' draws unchanged.",
+                    "properties": {
+                        "SAMPLES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Flights flown besides the nominal one (no errors). A 99.7 % ellipse\nrests on the few flights outside it: about 3 of 1,000."
+                        },
+                        "SEED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "The random streams' seed: the same request and seed fly the same\nflights on every runtime."
+                        },
+                        "CONFIDENCE_PERCENT": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The ellipses' confidence levels, percent (above 0, below 100); empty:\n50, 95 and 99.7."
+                        },
+                        "BURN_MAGNITUDE_FIXED_SIGMA_M_S": {
+                            "type": "number",
+                            "description": "The last burn's execution error, Gates' four-term model (C. R. Gates,\n\"A Simplified Model of Midcourse Maneuver Execution Errors\", JPL\nTechnical Report 32-504, 1963): along the burn, a fixed part (m/s) and\na part proportional to its delta-v (a fraction); across it, on each of\ntwo perpendicular axes, a fixed part (m/s) and a part proportional to\nthe delta-v (rad). Applied as an impulse at the burn's middle\n(OFFSET_S + DURATION_S / 2)."
+                        },
+                        "BURN_MAGNITUDE_PROPORTIONAL_SIGMA": {
+                            "type": "number"
+                        },
+                        "BURN_POINTING_FIXED_SIGMA_M_S": {
+                            "type": "number"
+                        },
+                        "BURN_POINTING_PROPORTIONAL_SIGMA_RAD": {
+                            "type": "number"
+                        },
+                        "BURN_ERROR_SOURCE": {
+                            "type": "string"
+                        },
+                        "STATE_COVARIANCE_RIC": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The object's state uncertainty at the burn's middle: the 6x6\ncovariance in its RIC axes (radial, in-track, cross-track; inertial\nvelocity), the lower triangle by rows in a CDM's order (CR_R, CT_R,\nCT_T, CN_R, CN_T, CN_N, CRDOT_R, ..., CNDOT_NDOT), 21 values, m^2,\nm^2/s and m^2/s^2. Empty: no state error."
+                        },
+                        "STATE_COVARIANCE_SOURCE": {
+                            "type": "string"
+                        },
+                        "DENSITY_SCALE_SIGMA": {
+                            "type": "number",
+                            "description": "The density flown against the stated atmosphere, from the burn to the\nground: a scale for the whole flight, and an error that varies with\naltitude (a first-order Gauss-Markov process in altitude with the\nstated correlation length, km), the sigma of each one's log."
+                        },
+                        "DENSITY_PROFILE_SIGMA": {
+                            "type": "number"
+                        },
+                        "DENSITY_PROFILE_CORRELATION_KM": {
+                            "type": "number"
+                        },
+                        "DENSITY_ERROR_SOURCE": {
+                            "type": "string"
+                        },
+                        "F107_SIGMA": {
+                            "type": "number",
+                            "description": "The space-weather forecast's error, one log-normal factor per flight\n(the sigma of its log) on every day of SPACE_WEATHER: on the F10.7 flux\n(F107_OBS) and on the daily Ap (AP_AVG), as NRLMSISE-00 reads them in\nthe coast and above 86 km."
+                        },
+                        "AP_SIGMA": {
+                            "type": "number"
+                        },
+                        "SPACE_WEATHER_ERROR_SOURCE": {
+                            "type": "string"
+                        },
+                        "BALLISTIC_COEFFICIENT_SIGMA": {
+                            "type": "number",
+                            "description": "The vehicle flown against the stated one, the sigma of each log: its\nballistic coefficient (drag coefficient times area over mass) in the\ncoast and the entry (the lift follows at the same L/D), and its L/D."
+                        },
+                        "LIFT_TO_DRAG_SIGMA": {
+                            "type": "number"
+                        },
+                        "BANK_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "The bank flown against the bank commanded: a bias of its magnitude for\nthe whole flight, deg (positive: steeper, less of the lift up)."
+                        },
+                        "VEHICLE_ERROR_SOURCE": {
+                            "type": "string"
+                        },
+                        "WIND_SIGMA_M_S": {
+                            "type": "number",
+                            "description": "The winds flown against FLOWN_WINDS (WINDS when empty; still air when\nboth are): an eastward and a northward error added at every height from\nthe ground to the hand-over, each a first-order Gauss-Markov process in\naltitude (m/s, correlation length km)."
+                        },
+                        "WIND_CORRELATION_KM": {
+                            "type": "number"
+                        },
+                        "WIND_ERROR_SOURCE": {
+                            "type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "mplDeorbitRequest": {
                     "type": "object",
                     "description": "Deorbit: the plan's object brought down at a ground point by its own\nburn. The burn's epoch and the cross-track part of its impulse (in the\nobject's RIC axes at the burn) are solved with the in-track part held, by\na corrector that flies every candidate: the coast from INITIAL through the\nburn down to HANDOVER_ALTITUDE_KM on the caller's propagator (the full\nforce model: drag and solar radiation pressure on the stated vehicle,\nSPACE_WEATHER), then the atmospheric phase to END_ALTITUDE_KM. A request\nwith COAST stated is the flight of one burn (BURNS[0], the burn flown); the\natmospheric phase flies NRLMSISE-00 driven by SPACE_WEATHER above 86 km and\nthe US Standard Atmosphere 1976 below. Every vehicle number is stated\n(none has a default) and VEHICLE_SOURCE says where they come from. Times\nare seconds from the plan's start (PLAN_EPOCH_MS).",
@@ -104949,6 +105048,10 @@
                         "UPPER_WINDS_HWM14": {
                             "type": "boolean",
                             "description": "Above the top level of WINDS (and FLOWN_WINDS), the air moves with the\nHorizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap\nof SPACE_WEATHER."
+                        },
+                        "DISPERSION": {
+                            "$ref": "#/definitions/mplDispersion",
+                            "description": "A footprint: the flight flown again with errors drawn from these\ndistributions (see mplDispersion). Read by a footprint only."
                         }
                     },
                     "additionalProperties": false
@@ -105440,6 +105543,177 @@
                     },
                     "additionalProperties": false
                 },
+                "mplFootprintEllipse": {
+                    "type": "object",
+                    "description": "One confidence ellipse of a footprint on the ground: centered on the\nlanded flights' mean point, shaped by their covariance (east and north of\nthe chosen point, in its local axes), and sized to hold the stated share\nof the landed flights.",
+                    "properties": {
+                        "CONFIDENCE_PERCENT": {
+                            "type": "number",
+                            "description": "The share of the landed flights inside it, percent."
+                        },
+                        "CENTER_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Its center, geodetic (WGS 84), deg."
+                        },
+                        "CENTER_LONGITUDE_DEG": {
+                            "type": "number"
+                        },
+                        "SEMI_MAJOR_KM": {
+                            "type": "number",
+                            "description": "Its semi-axes on the ground, km."
+                        },
+                        "SEMI_MINOR_KM": {
+                            "type": "number"
+                        },
+                        "MAJOR_AXIS_AZIMUTH_DEG": {
+                            "type": "number",
+                            "description": "The major axis's direction, deg clockwise from north (0 to 180)."
+                        },
+                        "INSIDE": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Landed flights inside it or on its edge."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "mplFootprintSample": {
+                    "type": "object",
+                    "description": "One flight of a footprint: its draws and where it ended.",
+                    "properties": {
+                        "INDEX": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "The flight's index, 0 first: its draws depend only on SEED and it."
+                        },
+                        "LANDED": {
+                            "type": "boolean",
+                            "description": "True when it came down to END_ALTITUDE_KM; otherwise ERROR_CODE says\nwhy not (\"skip-out\", \"no-end\")."
+                        },
+                        "ERROR_CODE": {
+                            "type": "string"
+                        },
+                        "END_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Where it ended, geodetic (WGS 84), deg, and when, s from the plan's\nstart."
+                        },
+                        "END_LONGITUDE_DEG": {
+                            "type": "number"
+                        },
+                        "END_OFFSET_S": {
+                            "type": "number"
+                        },
+                        "MISS_KM": {
+                            "type": "number",
+                            "description": "Its end less the chosen point: the great-circle distance, and along\nand across the great circle from the nominal flight's hand-over point\nthrough the chosen point (positive: beyond the point, right of it), km."
+                        },
+                        "DOWNRANGE_MISS_KM": {
+                            "type": "number"
+                        },
+                        "CROSSRANGE_MISS_KM": {
+                            "type": "number"
+                        },
+                        "BURN_ERROR_RIC_M_S": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The draws: the burn's error (RIC at the burn's middle, m/s); the state's\nerror (RIC, m and m/s, 6 values); the density scale; the F10.7 and Ap\nfactors; the ballistic coefficient's and the L/D's factors; the bank's\nbias, deg. The altitude profiles of the density and wind errors are\ndrawn from the same streams and not listed."
+                        },
+                        "STATE_ERROR_RIC": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            }
+                        },
+                        "DENSITY_SCALE": {
+                            "type": "number"
+                        },
+                        "F107_SCALE": {
+                            "type": "number"
+                        },
+                        "AP_SCALE": {
+                            "type": "number"
+                        },
+                        "BALLISTIC_COEFFICIENT_SCALE": {
+                            "type": "number"
+                        },
+                        "LIFT_TO_DRAG_SCALE": {
+                            "type": "number"
+                        },
+                        "BANK_ERROR_DEG": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "mplFootprint": {
+                    "type": "object",
+                    "description": "A deorbit flight's footprint by dispersion (mplDispersion): every flight\nand the ellipses of the ones that landed.",
+                    "properties": {
+                        "SAMPLES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Flights flown (besides the nominal one) and how many came down to\nEND_ALTITUDE_KM."
+                        },
+                        "LANDED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295
+                        },
+                        "SEED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "The seed the flights were drawn from."
+                        },
+                        "MEAN_EAST_KM": {
+                            "type": "number",
+                            "description": "The landed flights' mean point and covariance, east and north of the\nchosen point in its local axes (azimuthal equidistant), km and km^2."
+                        },
+                        "MEAN_NORTH_KM": {
+                            "type": "number"
+                        },
+                        "EAST_EAST_KM2": {
+                            "type": "number"
+                        },
+                        "EAST_NORTH_KM2": {
+                            "type": "number"
+                        },
+                        "NORTH_NORTH_KM2": {
+                            "type": "number"
+                        },
+                        "DOWNRANGE_SIGMA_KM": {
+                            "type": "number",
+                            "description": "The landed flights' 1-sigma spread along and across that great circle\n(mplFootprintSample), km."
+                        },
+                        "CROSSRANGE_SIGMA_KM": {
+                            "type": "number"
+                        },
+                        "ELLIPSES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/mplFootprintEllipse"
+                            },
+                            "description": "One ellipse per confidence level, in the request's order."
+                        },
+                        "FLIGHTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/mplFootprintSample"
+                            },
+                            "description": "Every flight, in index order."
+                        },
+                        "METHOD": {
+                            "type": "string",
+                            "description": "How the flights were flown and the ellipses drawn."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "mplDeorbitSolution": {
                     "type": "object",
                     "description": "Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]\n(PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the\natmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a\n$REM.",
@@ -105535,6 +105809,10 @@
                         "WINDS": {
                             "type": "string",
                             "description": "The winds the flight flew through, with their sources."
+                        },
+                        "FOOTPRINT": {
+                            "$ref": "#/definitions/mplFootprint",
+                            "description": "A footprint's flights and ellipses; the fields above are then the\nnominal flight's (no errors)."
                         }
                     },
                     "additionalProperties": false
@@ -190672,6 +190950,105 @@
                     },
                     "additionalProperties": false
                 },
+                "mplDispersion": {
+                    "type": "object",
+                    "description": "A deorbit flight's dispersion: the errors a footprint draws for each of\nits flights. The footprint flies the request's flight (COAST and the last\nof BURNS, the burn flown) again SAMPLES times, each from the burn to the\nground with its own errors; the steering is told the stated vehicle,\natmosphere and WINDS, as in a single flight. Every sigma is a 1-sigma\nstated with its source (a sigma above 0 needs it); 0 turns that error off.\nA multiplicative error is log-normal with median 1: the natural log of\nthe flown-to-stated ratio is normal with the stated sigma (about a\nfraction for small sigmas). Flight k draws from its own random streams,\none per error source, seeded from SEED and k: the first N flights of a\nlarger run are a run of N, and turning one source off leaves the other\nsources' draws unchanged.",
+                    "properties": {
+                        "SAMPLES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Flights flown besides the nominal one (no errors). A 99.7 % ellipse\nrests on the few flights outside it: about 3 of 1,000."
+                        },
+                        "SEED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "The random streams' seed: the same request and seed fly the same\nflights on every runtime."
+                        },
+                        "CONFIDENCE_PERCENT": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The ellipses' confidence levels, percent (above 0, below 100); empty:\n50, 95 and 99.7."
+                        },
+                        "BURN_MAGNITUDE_FIXED_SIGMA_M_S": {
+                            "type": "number",
+                            "description": "The last burn's execution error, Gates' four-term model (C. R. Gates,\n\"A Simplified Model of Midcourse Maneuver Execution Errors\", JPL\nTechnical Report 32-504, 1963): along the burn, a fixed part (m/s) and\na part proportional to its delta-v (a fraction); across it, on each of\ntwo perpendicular axes, a fixed part (m/s) and a part proportional to\nthe delta-v (rad). Applied as an impulse at the burn's middle\n(OFFSET_S + DURATION_S / 2)."
+                        },
+                        "BURN_MAGNITUDE_PROPORTIONAL_SIGMA": {
+                            "type": "number"
+                        },
+                        "BURN_POINTING_FIXED_SIGMA_M_S": {
+                            "type": "number"
+                        },
+                        "BURN_POINTING_PROPORTIONAL_SIGMA_RAD": {
+                            "type": "number"
+                        },
+                        "BURN_ERROR_SOURCE": {
+                            "type": "string"
+                        },
+                        "STATE_COVARIANCE_RIC": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The object's state uncertainty at the burn's middle: the 6x6\ncovariance in its RIC axes (radial, in-track, cross-track; inertial\nvelocity), the lower triangle by rows in a CDM's order (CR_R, CT_R,\nCT_T, CN_R, CN_T, CN_N, CRDOT_R, ..., CNDOT_NDOT), 21 values, m^2,\nm^2/s and m^2/s^2. Empty: no state error."
+                        },
+                        "STATE_COVARIANCE_SOURCE": {
+                            "type": "string"
+                        },
+                        "DENSITY_SCALE_SIGMA": {
+                            "type": "number",
+                            "description": "The density flown against the stated atmosphere, from the burn to the\nground: a scale for the whole flight, and an error that varies with\naltitude (a first-order Gauss-Markov process in altitude with the\nstated correlation length, km), the sigma of each one's log."
+                        },
+                        "DENSITY_PROFILE_SIGMA": {
+                            "type": "number"
+                        },
+                        "DENSITY_PROFILE_CORRELATION_KM": {
+                            "type": "number"
+                        },
+                        "DENSITY_ERROR_SOURCE": {
+                            "type": "string"
+                        },
+                        "F107_SIGMA": {
+                            "type": "number",
+                            "description": "The space-weather forecast's error, one log-normal factor per flight\n(the sigma of its log) on every day of SPACE_WEATHER: on the F10.7 flux\n(F107_OBS) and on the daily Ap (AP_AVG), as NRLMSISE-00 reads them in\nthe coast and above 86 km."
+                        },
+                        "AP_SIGMA": {
+                            "type": "number"
+                        },
+                        "SPACE_WEATHER_ERROR_SOURCE": {
+                            "type": "string"
+                        },
+                        "BALLISTIC_COEFFICIENT_SIGMA": {
+                            "type": "number",
+                            "description": "The vehicle flown against the stated one, the sigma of each log: its\nballistic coefficient (drag coefficient times area over mass) in the\ncoast and the entry (the lift follows at the same L/D), and its L/D."
+                        },
+                        "LIFT_TO_DRAG_SIGMA": {
+                            "type": "number"
+                        },
+                        "BANK_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "The bank flown against the bank commanded: a bias of its magnitude for\nthe whole flight, deg (positive: steeper, less of the lift up)."
+                        },
+                        "VEHICLE_ERROR_SOURCE": {
+                            "type": "string"
+                        },
+                        "WIND_SIGMA_M_S": {
+                            "type": "number",
+                            "description": "The winds flown against FLOWN_WINDS (WINDS when empty; still air when\nboth are): an eastward and a northward error added at every height from\nthe ground to the hand-over, each a first-order Gauss-Markov process in\naltitude (m/s, correlation length km)."
+                        },
+                        "WIND_CORRELATION_KM": {
+                            "type": "number"
+                        },
+                        "WIND_ERROR_SOURCE": {
+                            "type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "mplDeorbitRequest": {
                     "type": "object",
                     "description": "Deorbit: the plan's object brought down at a ground point by its own\nburn. The burn's epoch and the cross-track part of its impulse (in the\nobject's RIC axes at the burn) are solved with the in-track part held, by\na corrector that flies every candidate: the coast from INITIAL through the\nburn down to HANDOVER_ALTITUDE_KM on the caller's propagator (the full\nforce model: drag and solar radiation pressure on the stated vehicle,\nSPACE_WEATHER), then the atmospheric phase to END_ALTITUDE_KM. A request\nwith COAST stated is the flight of one burn (BURNS[0], the burn flown); the\natmospheric phase flies NRLMSISE-00 driven by SPACE_WEATHER above 86 km and\nthe US Standard Atmosphere 1976 below. Every vehicle number is stated\n(none has a default) and VEHICLE_SOURCE says where they come from. Times\nare seconds from the plan's start (PLAN_EPOCH_MS).",
@@ -190796,6 +191173,10 @@
                         "UPPER_WINDS_HWM14": {
                             "type": "boolean",
                             "description": "Above the top level of WINDS (and FLOWN_WINDS), the air moves with the\nHorizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap\nof SPACE_WEATHER."
+                        },
+                        "DISPERSION": {
+                            "$ref": "#/definitions/mplDispersion",
+                            "description": "A footprint: the flight flown again with errors drawn from these\ndistributions (see mplDispersion). Read by a footprint only."
                         }
                     },
                     "additionalProperties": false
@@ -191287,6 +191668,177 @@
                     },
                     "additionalProperties": false
                 },
+                "mplFootprintEllipse": {
+                    "type": "object",
+                    "description": "One confidence ellipse of a footprint on the ground: centered on the\nlanded flights' mean point, shaped by their covariance (east and north of\nthe chosen point, in its local axes), and sized to hold the stated share\nof the landed flights.",
+                    "properties": {
+                        "CONFIDENCE_PERCENT": {
+                            "type": "number",
+                            "description": "The share of the landed flights inside it, percent."
+                        },
+                        "CENTER_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Its center, geodetic (WGS 84), deg."
+                        },
+                        "CENTER_LONGITUDE_DEG": {
+                            "type": "number"
+                        },
+                        "SEMI_MAJOR_KM": {
+                            "type": "number",
+                            "description": "Its semi-axes on the ground, km."
+                        },
+                        "SEMI_MINOR_KM": {
+                            "type": "number"
+                        },
+                        "MAJOR_AXIS_AZIMUTH_DEG": {
+                            "type": "number",
+                            "description": "The major axis's direction, deg clockwise from north (0 to 180)."
+                        },
+                        "INSIDE": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Landed flights inside it or on its edge."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "mplFootprintSample": {
+                    "type": "object",
+                    "description": "One flight of a footprint: its draws and where it ended.",
+                    "properties": {
+                        "INDEX": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "The flight's index, 0 first: its draws depend only on SEED and it."
+                        },
+                        "LANDED": {
+                            "type": "boolean",
+                            "description": "True when it came down to END_ALTITUDE_KM; otherwise ERROR_CODE says\nwhy not (\"skip-out\", \"no-end\")."
+                        },
+                        "ERROR_CODE": {
+                            "type": "string"
+                        },
+                        "END_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Where it ended, geodetic (WGS 84), deg, and when, s from the plan's\nstart."
+                        },
+                        "END_LONGITUDE_DEG": {
+                            "type": "number"
+                        },
+                        "END_OFFSET_S": {
+                            "type": "number"
+                        },
+                        "MISS_KM": {
+                            "type": "number",
+                            "description": "Its end less the chosen point: the great-circle distance, and along\nand across the great circle from the nominal flight's hand-over point\nthrough the chosen point (positive: beyond the point, right of it), km."
+                        },
+                        "DOWNRANGE_MISS_KM": {
+                            "type": "number"
+                        },
+                        "CROSSRANGE_MISS_KM": {
+                            "type": "number"
+                        },
+                        "BURN_ERROR_RIC_M_S": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The draws: the burn's error (RIC at the burn's middle, m/s); the state's\nerror (RIC, m and m/s, 6 values); the density scale; the F10.7 and Ap\nfactors; the ballistic coefficient's and the L/D's factors; the bank's\nbias, deg. The altitude profiles of the density and wind errors are\ndrawn from the same streams and not listed."
+                        },
+                        "STATE_ERROR_RIC": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            }
+                        },
+                        "DENSITY_SCALE": {
+                            "type": "number"
+                        },
+                        "F107_SCALE": {
+                            "type": "number"
+                        },
+                        "AP_SCALE": {
+                            "type": "number"
+                        },
+                        "BALLISTIC_COEFFICIENT_SCALE": {
+                            "type": "number"
+                        },
+                        "LIFT_TO_DRAG_SCALE": {
+                            "type": "number"
+                        },
+                        "BANK_ERROR_DEG": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "mplFootprint": {
+                    "type": "object",
+                    "description": "A deorbit flight's footprint by dispersion (mplDispersion): every flight\nand the ellipses of the ones that landed.",
+                    "properties": {
+                        "SAMPLES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Flights flown (besides the nominal one) and how many came down to\nEND_ALTITUDE_KM."
+                        },
+                        "LANDED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295
+                        },
+                        "SEED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "The seed the flights were drawn from."
+                        },
+                        "MEAN_EAST_KM": {
+                            "type": "number",
+                            "description": "The landed flights' mean point and covariance, east and north of the\nchosen point in its local axes (azimuthal equidistant), km and km^2."
+                        },
+                        "MEAN_NORTH_KM": {
+                            "type": "number"
+                        },
+                        "EAST_EAST_KM2": {
+                            "type": "number"
+                        },
+                        "EAST_NORTH_KM2": {
+                            "type": "number"
+                        },
+                        "NORTH_NORTH_KM2": {
+                            "type": "number"
+                        },
+                        "DOWNRANGE_SIGMA_KM": {
+                            "type": "number",
+                            "description": "The landed flights' 1-sigma spread along and across that great circle\n(mplFootprintSample), km."
+                        },
+                        "CROSSRANGE_SIGMA_KM": {
+                            "type": "number"
+                        },
+                        "ELLIPSES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/mplFootprintEllipse"
+                            },
+                            "description": "One ellipse per confidence level, in the request's order."
+                        },
+                        "FLIGHTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/mplFootprintSample"
+                            },
+                            "description": "Every flight, in index order."
+                        },
+                        "METHOD": {
+                            "type": "string",
+                            "description": "How the flights were flown and the ellipses drawn."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "mplDeorbitSolution": {
                     "type": "object",
                     "description": "Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]\n(PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the\natmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a\n$REM.",
@@ -191382,6 +191934,10 @@
                         "WINDS": {
                             "type": "string",
                             "description": "The winds the flight flew through, with their sources."
+                        },
+                        "FOOTPRINT": {
+                            "$ref": "#/definitions/mplFootprint",
+                            "description": "A footprint's flights and ellipses; the fields above are then the\nnominal flight's (no errors)."
                         }
                     },
                     "additionalProperties": false
@@ -259531,6 +260087,105 @@
                     },
                     "additionalProperties": false
                 },
+                "mplDispersion": {
+                    "type": "object",
+                    "description": "A deorbit flight's dispersion: the errors a footprint draws for each of\nits flights. The footprint flies the request's flight (COAST and the last\nof BURNS, the burn flown) again SAMPLES times, each from the burn to the\nground with its own errors; the steering is told the stated vehicle,\natmosphere and WINDS, as in a single flight. Every sigma is a 1-sigma\nstated with its source (a sigma above 0 needs it); 0 turns that error off.\nA multiplicative error is log-normal with median 1: the natural log of\nthe flown-to-stated ratio is normal with the stated sigma (about a\nfraction for small sigmas). Flight k draws from its own random streams,\none per error source, seeded from SEED and k: the first N flights of a\nlarger run are a run of N, and turning one source off leaves the other\nsources' draws unchanged.",
+                    "properties": {
+                        "SAMPLES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Flights flown besides the nominal one (no errors). A 99.7 % ellipse\nrests on the few flights outside it: about 3 of 1,000."
+                        },
+                        "SEED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "The random streams' seed: the same request and seed fly the same\nflights on every runtime."
+                        },
+                        "CONFIDENCE_PERCENT": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The ellipses' confidence levels, percent (above 0, below 100); empty:\n50, 95 and 99.7."
+                        },
+                        "BURN_MAGNITUDE_FIXED_SIGMA_M_S": {
+                            "type": "number",
+                            "description": "The last burn's execution error, Gates' four-term model (C. R. Gates,\n\"A Simplified Model of Midcourse Maneuver Execution Errors\", JPL\nTechnical Report 32-504, 1963): along the burn, a fixed part (m/s) and\na part proportional to its delta-v (a fraction); across it, on each of\ntwo perpendicular axes, a fixed part (m/s) and a part proportional to\nthe delta-v (rad). Applied as an impulse at the burn's middle\n(OFFSET_S + DURATION_S / 2)."
+                        },
+                        "BURN_MAGNITUDE_PROPORTIONAL_SIGMA": {
+                            "type": "number"
+                        },
+                        "BURN_POINTING_FIXED_SIGMA_M_S": {
+                            "type": "number"
+                        },
+                        "BURN_POINTING_PROPORTIONAL_SIGMA_RAD": {
+                            "type": "number"
+                        },
+                        "BURN_ERROR_SOURCE": {
+                            "type": "string"
+                        },
+                        "STATE_COVARIANCE_RIC": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The object's state uncertainty at the burn's middle: the 6x6\ncovariance in its RIC axes (radial, in-track, cross-track; inertial\nvelocity), the lower triangle by rows in a CDM's order (CR_R, CT_R,\nCT_T, CN_R, CN_T, CN_N, CRDOT_R, ..., CNDOT_NDOT), 21 values, m^2,\nm^2/s and m^2/s^2. Empty: no state error."
+                        },
+                        "STATE_COVARIANCE_SOURCE": {
+                            "type": "string"
+                        },
+                        "DENSITY_SCALE_SIGMA": {
+                            "type": "number",
+                            "description": "The density flown against the stated atmosphere, from the burn to the\nground: a scale for the whole flight, and an error that varies with\naltitude (a first-order Gauss-Markov process in altitude with the\nstated correlation length, km), the sigma of each one's log."
+                        },
+                        "DENSITY_PROFILE_SIGMA": {
+                            "type": "number"
+                        },
+                        "DENSITY_PROFILE_CORRELATION_KM": {
+                            "type": "number"
+                        },
+                        "DENSITY_ERROR_SOURCE": {
+                            "type": "string"
+                        },
+                        "F107_SIGMA": {
+                            "type": "number",
+                            "description": "The space-weather forecast's error, one log-normal factor per flight\n(the sigma of its log) on every day of SPACE_WEATHER: on the F10.7 flux\n(F107_OBS) and on the daily Ap (AP_AVG), as NRLMSISE-00 reads them in\nthe coast and above 86 km."
+                        },
+                        "AP_SIGMA": {
+                            "type": "number"
+                        },
+                        "SPACE_WEATHER_ERROR_SOURCE": {
+                            "type": "string"
+                        },
+                        "BALLISTIC_COEFFICIENT_SIGMA": {
+                            "type": "number",
+                            "description": "The vehicle flown against the stated one, the sigma of each log: its\nballistic coefficient (drag coefficient times area over mass) in the\ncoast and the entry (the lift follows at the same L/D), and its L/D."
+                        },
+                        "LIFT_TO_DRAG_SIGMA": {
+                            "type": "number"
+                        },
+                        "BANK_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "The bank flown against the bank commanded: a bias of its magnitude for\nthe whole flight, deg (positive: steeper, less of the lift up)."
+                        },
+                        "VEHICLE_ERROR_SOURCE": {
+                            "type": "string"
+                        },
+                        "WIND_SIGMA_M_S": {
+                            "type": "number",
+                            "description": "The winds flown against FLOWN_WINDS (WINDS when empty; still air when\nboth are): an eastward and a northward error added at every height from\nthe ground to the hand-over, each a first-order Gauss-Markov process in\naltitude (m/s, correlation length km)."
+                        },
+                        "WIND_CORRELATION_KM": {
+                            "type": "number"
+                        },
+                        "WIND_ERROR_SOURCE": {
+                            "type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "mplDeorbitRequest": {
                     "type": "object",
                     "description": "Deorbit: the plan's object brought down at a ground point by its own\nburn. The burn's epoch and the cross-track part of its impulse (in the\nobject's RIC axes at the burn) are solved with the in-track part held, by\na corrector that flies every candidate: the coast from INITIAL through the\nburn down to HANDOVER_ALTITUDE_KM on the caller's propagator (the full\nforce model: drag and solar radiation pressure on the stated vehicle,\nSPACE_WEATHER), then the atmospheric phase to END_ALTITUDE_KM. A request\nwith COAST stated is the flight of one burn (BURNS[0], the burn flown); the\natmospheric phase flies NRLMSISE-00 driven by SPACE_WEATHER above 86 km and\nthe US Standard Atmosphere 1976 below. Every vehicle number is stated\n(none has a default) and VEHICLE_SOURCE says where they come from. Times\nare seconds from the plan's start (PLAN_EPOCH_MS).",
@@ -259655,6 +260310,10 @@
                         "UPPER_WINDS_HWM14": {
                             "type": "boolean",
                             "description": "Above the top level of WINDS (and FLOWN_WINDS), the air moves with the\nHorizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap\nof SPACE_WEATHER."
+                        },
+                        "DISPERSION": {
+                            "$ref": "#/definitions/mplDispersion",
+                            "description": "A footprint: the flight flown again with errors drawn from these\ndistributions (see mplDispersion). Read by a footprint only."
                         }
                     },
                     "additionalProperties": false
@@ -260146,6 +260805,177 @@
                     },
                     "additionalProperties": false
                 },
+                "mplFootprintEllipse": {
+                    "type": "object",
+                    "description": "One confidence ellipse of a footprint on the ground: centered on the\nlanded flights' mean point, shaped by their covariance (east and north of\nthe chosen point, in its local axes), and sized to hold the stated share\nof the landed flights.",
+                    "properties": {
+                        "CONFIDENCE_PERCENT": {
+                            "type": "number",
+                            "description": "The share of the landed flights inside it, percent."
+                        },
+                        "CENTER_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Its center, geodetic (WGS 84), deg."
+                        },
+                        "CENTER_LONGITUDE_DEG": {
+                            "type": "number"
+                        },
+                        "SEMI_MAJOR_KM": {
+                            "type": "number",
+                            "description": "Its semi-axes on the ground, km."
+                        },
+                        "SEMI_MINOR_KM": {
+                            "type": "number"
+                        },
+                        "MAJOR_AXIS_AZIMUTH_DEG": {
+                            "type": "number",
+                            "description": "The major axis's direction, deg clockwise from north (0 to 180)."
+                        },
+                        "INSIDE": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Landed flights inside it or on its edge."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "mplFootprintSample": {
+                    "type": "object",
+                    "description": "One flight of a footprint: its draws and where it ended.",
+                    "properties": {
+                        "INDEX": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "The flight's index, 0 first: its draws depend only on SEED and it."
+                        },
+                        "LANDED": {
+                            "type": "boolean",
+                            "description": "True when it came down to END_ALTITUDE_KM; otherwise ERROR_CODE says\nwhy not (\"skip-out\", \"no-end\")."
+                        },
+                        "ERROR_CODE": {
+                            "type": "string"
+                        },
+                        "END_LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Where it ended, geodetic (WGS 84), deg, and when, s from the plan's\nstart."
+                        },
+                        "END_LONGITUDE_DEG": {
+                            "type": "number"
+                        },
+                        "END_OFFSET_S": {
+                            "type": "number"
+                        },
+                        "MISS_KM": {
+                            "type": "number",
+                            "description": "Its end less the chosen point: the great-circle distance, and along\nand across the great circle from the nominal flight's hand-over point\nthrough the chosen point (positive: beyond the point, right of it), km."
+                        },
+                        "DOWNRANGE_MISS_KM": {
+                            "type": "number"
+                        },
+                        "CROSSRANGE_MISS_KM": {
+                            "type": "number"
+                        },
+                        "BURN_ERROR_RIC_M_S": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The draws: the burn's error (RIC at the burn's middle, m/s); the state's\nerror (RIC, m and m/s, 6 values); the density scale; the F10.7 and Ap\nfactors; the ballistic coefficient's and the L/D's factors; the bank's\nbias, deg. The altitude profiles of the density and wind errors are\ndrawn from the same streams and not listed."
+                        },
+                        "STATE_ERROR_RIC": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            }
+                        },
+                        "DENSITY_SCALE": {
+                            "type": "number"
+                        },
+                        "F107_SCALE": {
+                            "type": "number"
+                        },
+                        "AP_SCALE": {
+                            "type": "number"
+                        },
+                        "BALLISTIC_COEFFICIENT_SCALE": {
+                            "type": "number"
+                        },
+                        "LIFT_TO_DRAG_SCALE": {
+                            "type": "number"
+                        },
+                        "BANK_ERROR_DEG": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "mplFootprint": {
+                    "type": "object",
+                    "description": "A deorbit flight's footprint by dispersion (mplDispersion): every flight\nand the ellipses of the ones that landed.",
+                    "properties": {
+                        "SAMPLES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Flights flown (besides the nominal one) and how many came down to\nEND_ALTITUDE_KM."
+                        },
+                        "LANDED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295
+                        },
+                        "SEED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "The seed the flights were drawn from."
+                        },
+                        "MEAN_EAST_KM": {
+                            "type": "number",
+                            "description": "The landed flights' mean point and covariance, east and north of the\nchosen point in its local axes (azimuthal equidistant), km and km^2."
+                        },
+                        "MEAN_NORTH_KM": {
+                            "type": "number"
+                        },
+                        "EAST_EAST_KM2": {
+                            "type": "number"
+                        },
+                        "EAST_NORTH_KM2": {
+                            "type": "number"
+                        },
+                        "NORTH_NORTH_KM2": {
+                            "type": "number"
+                        },
+                        "DOWNRANGE_SIGMA_KM": {
+                            "type": "number",
+                            "description": "The landed flights' 1-sigma spread along and across that great circle\n(mplFootprintSample), km."
+                        },
+                        "CROSSRANGE_SIGMA_KM": {
+                            "type": "number"
+                        },
+                        "ELLIPSES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/mplFootprintEllipse"
+                            },
+                            "description": "One ellipse per confidence level, in the request's order."
+                        },
+                        "FLIGHTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/mplFootprintSample"
+                            },
+                            "description": "Every flight, in index order."
+                        },
+                        "METHOD": {
+                            "type": "string",
+                            "description": "How the flights were flown and the ellipses drawn."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "mplDeorbitSolution": {
                     "type": "object",
                     "description": "Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]\n(PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the\natmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a\n$REM.",
@@ -260241,6 +261071,10 @@
                         "WINDS": {
                             "type": "string",
                             "description": "The winds the flight flew through, with their sources."
+                        },
+                        "FOOTPRINT": {
+                            "$ref": "#/definitions/mplFootprint",
+                            "description": "A footprint's flights and ellipses; the fields above are then the\nnominal flight's (no errors)."
                         }
                     },
                     "additionalProperties": false

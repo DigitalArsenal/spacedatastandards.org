@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { mplFootprint, mplFootprintT } from './mplFootprint.js';
 
 
 /**
@@ -221,8 +222,17 @@ WINDS(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * A footprint's flights and ellipses; the fields above are then the
+ * nominal flight's (no errors).
+ */
+FOOTPRINT(obj?:mplFootprint):mplFootprint|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? (obj || new mplFootprint()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startmplDeorbitSolution(builder:flatbuffers.Builder) {
-  builder.startObject(24);
+  builder.startObject(25);
 }
 
 static addHandoverOffsetS(builder:flatbuffers.Builder, HANDOVER_OFFSET_S:number) {
@@ -338,39 +348,15 @@ static addWinds(builder:flatbuffers.Builder, WINDSOffset:flatbuffers.Offset) {
   builder.addFieldOffset(23, WINDSOffset, 0);
 }
 
+static addFootprint(builder:flatbuffers.Builder, FOOTPRINTOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, FOOTPRINTOffset, 0);
+}
+
 static endmplDeorbitSolution(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createmplDeorbitSolution(builder:flatbuffers.Builder, HANDOVER_OFFSET_S:number, HANDOVER_STATEOffset:flatbuffers.Offset, HANDOVER_FLIGHT_PATH_ANGLE_DEG:number, HANDOVER_SPEED_KM_S:number, END_OFFSET_S:number, END_LATITUDE_DEG:number, END_LONGITUDE_DEG:number, MISS_KM:number, DOWNRANGE_MISS_KM:number, CROSSRANGE_MISS_KM:number, GUIDANCEOffset:flatbuffers.Offset, BANK_REVERSALS:number, ATMOSPHEREOffset:flatbuffers.Offset, DEPLOY_OFFSET_S:number, DEPLOY_LATITUDE_DEG:number, DEPLOY_LONGITUDE_DEG:number, AIM_LATITUDE_DEG:number, AIM_LONGITUDE_DEG:number, DRIFT_EAST_KM:number, DRIFT_NORTH_KM:number, PREDICTED_DRIFT_EAST_KM:number, PREDICTED_DRIFT_NORTH_KM:number, LANDING_VERTICAL_SPEED_M_S:number, WINDSOffset:flatbuffers.Offset):flatbuffers.Offset {
-  mplDeorbitSolution.startmplDeorbitSolution(builder);
-  mplDeorbitSolution.addHandoverOffsetS(builder, HANDOVER_OFFSET_S);
-  mplDeorbitSolution.addHandoverState(builder, HANDOVER_STATEOffset);
-  mplDeorbitSolution.addHandoverFlightPathAngleDeg(builder, HANDOVER_FLIGHT_PATH_ANGLE_DEG);
-  mplDeorbitSolution.addHandoverSpeedKmS(builder, HANDOVER_SPEED_KM_S);
-  mplDeorbitSolution.addEndOffsetS(builder, END_OFFSET_S);
-  mplDeorbitSolution.addEndLatitudeDeg(builder, END_LATITUDE_DEG);
-  mplDeorbitSolution.addEndLongitudeDeg(builder, END_LONGITUDE_DEG);
-  mplDeorbitSolution.addMissKm(builder, MISS_KM);
-  mplDeorbitSolution.addDownrangeMissKm(builder, DOWNRANGE_MISS_KM);
-  mplDeorbitSolution.addCrossrangeMissKm(builder, CROSSRANGE_MISS_KM);
-  mplDeorbitSolution.addGuidance(builder, GUIDANCEOffset);
-  mplDeorbitSolution.addBankReversals(builder, BANK_REVERSALS);
-  mplDeorbitSolution.addAtmosphere(builder, ATMOSPHEREOffset);
-  mplDeorbitSolution.addDeployOffsetS(builder, DEPLOY_OFFSET_S);
-  mplDeorbitSolution.addDeployLatitudeDeg(builder, DEPLOY_LATITUDE_DEG);
-  mplDeorbitSolution.addDeployLongitudeDeg(builder, DEPLOY_LONGITUDE_DEG);
-  mplDeorbitSolution.addAimLatitudeDeg(builder, AIM_LATITUDE_DEG);
-  mplDeorbitSolution.addAimLongitudeDeg(builder, AIM_LONGITUDE_DEG);
-  mplDeorbitSolution.addDriftEastKm(builder, DRIFT_EAST_KM);
-  mplDeorbitSolution.addDriftNorthKm(builder, DRIFT_NORTH_KM);
-  mplDeorbitSolution.addPredictedDriftEastKm(builder, PREDICTED_DRIFT_EAST_KM);
-  mplDeorbitSolution.addPredictedDriftNorthKm(builder, PREDICTED_DRIFT_NORTH_KM);
-  mplDeorbitSolution.addLandingVerticalSpeedMS(builder, LANDING_VERTICAL_SPEED_M_S);
-  mplDeorbitSolution.addWinds(builder, WINDSOffset);
-  return mplDeorbitSolution.endmplDeorbitSolution(builder);
-}
 
 unpack(): mplDeorbitSolutionT {
   return new mplDeorbitSolutionT(
@@ -397,7 +383,8 @@ unpack(): mplDeorbitSolutionT {
     this.PREDICTED_DRIFT_EAST_KM(),
     this.PREDICTED_DRIFT_NORTH_KM(),
     this.LANDING_VERTICAL_SPEED_M_S(),
-    this.WINDS()
+    this.WINDS(),
+    (this.FOOTPRINT() !== null ? this.FOOTPRINT()!.unpack() : null)
   );
 }
 
@@ -427,6 +414,7 @@ unpackTo(_o: mplDeorbitSolutionT): void {
   _o.PREDICTED_DRIFT_NORTH_KM = this.PREDICTED_DRIFT_NORTH_KM();
   _o.LANDING_VERTICAL_SPEED_M_S = this.LANDING_VERTICAL_SPEED_M_S();
   _o.WINDS = this.WINDS();
+  _o.FOOTPRINT = (this.FOOTPRINT() !== null ? this.FOOTPRINT()!.unpack() : null);
 }
 }
 
@@ -455,7 +443,8 @@ constructor(
   public PREDICTED_DRIFT_EAST_KM: number = 0.0,
   public PREDICTED_DRIFT_NORTH_KM: number = 0.0,
   public LANDING_VERTICAL_SPEED_M_S: number = 0.0,
-  public WINDS: string|Uint8Array|null = null
+  public WINDS: string|Uint8Array|null = null,
+  public FOOTPRINT: mplFootprintT|null = null
 ){}
 
 
@@ -464,32 +453,35 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const GUIDANCE = (this.GUIDANCE !== null ? builder.createString(this.GUIDANCE!) : 0);
   const ATMOSPHERE = (this.ATMOSPHERE !== null ? builder.createString(this.ATMOSPHERE!) : 0);
   const WINDS = (this.WINDS !== null ? builder.createString(this.WINDS!) : 0);
+  const FOOTPRINT = (this.FOOTPRINT !== null ? this.FOOTPRINT!.pack(builder) : 0);
 
-  return mplDeorbitSolution.createmplDeorbitSolution(builder,
-    this.HANDOVER_OFFSET_S,
-    HANDOVER_STATE,
-    this.HANDOVER_FLIGHT_PATH_ANGLE_DEG,
-    this.HANDOVER_SPEED_KM_S,
-    this.END_OFFSET_S,
-    this.END_LATITUDE_DEG,
-    this.END_LONGITUDE_DEG,
-    this.MISS_KM,
-    this.DOWNRANGE_MISS_KM,
-    this.CROSSRANGE_MISS_KM,
-    GUIDANCE,
-    this.BANK_REVERSALS,
-    ATMOSPHERE,
-    this.DEPLOY_OFFSET_S,
-    this.DEPLOY_LATITUDE_DEG,
-    this.DEPLOY_LONGITUDE_DEG,
-    this.AIM_LATITUDE_DEG,
-    this.AIM_LONGITUDE_DEG,
-    this.DRIFT_EAST_KM,
-    this.DRIFT_NORTH_KM,
-    this.PREDICTED_DRIFT_EAST_KM,
-    this.PREDICTED_DRIFT_NORTH_KM,
-    this.LANDING_VERTICAL_SPEED_M_S,
-    WINDS
-  );
+  mplDeorbitSolution.startmplDeorbitSolution(builder);
+  mplDeorbitSolution.addHandoverOffsetS(builder, this.HANDOVER_OFFSET_S);
+  mplDeorbitSolution.addHandoverState(builder, HANDOVER_STATE);
+  mplDeorbitSolution.addHandoverFlightPathAngleDeg(builder, this.HANDOVER_FLIGHT_PATH_ANGLE_DEG);
+  mplDeorbitSolution.addHandoverSpeedKmS(builder, this.HANDOVER_SPEED_KM_S);
+  mplDeorbitSolution.addEndOffsetS(builder, this.END_OFFSET_S);
+  mplDeorbitSolution.addEndLatitudeDeg(builder, this.END_LATITUDE_DEG);
+  mplDeorbitSolution.addEndLongitudeDeg(builder, this.END_LONGITUDE_DEG);
+  mplDeorbitSolution.addMissKm(builder, this.MISS_KM);
+  mplDeorbitSolution.addDownrangeMissKm(builder, this.DOWNRANGE_MISS_KM);
+  mplDeorbitSolution.addCrossrangeMissKm(builder, this.CROSSRANGE_MISS_KM);
+  mplDeorbitSolution.addGuidance(builder, GUIDANCE);
+  mplDeorbitSolution.addBankReversals(builder, this.BANK_REVERSALS);
+  mplDeorbitSolution.addAtmosphere(builder, ATMOSPHERE);
+  mplDeorbitSolution.addDeployOffsetS(builder, this.DEPLOY_OFFSET_S);
+  mplDeorbitSolution.addDeployLatitudeDeg(builder, this.DEPLOY_LATITUDE_DEG);
+  mplDeorbitSolution.addDeployLongitudeDeg(builder, this.DEPLOY_LONGITUDE_DEG);
+  mplDeorbitSolution.addAimLatitudeDeg(builder, this.AIM_LATITUDE_DEG);
+  mplDeorbitSolution.addAimLongitudeDeg(builder, this.AIM_LONGITUDE_DEG);
+  mplDeorbitSolution.addDriftEastKm(builder, this.DRIFT_EAST_KM);
+  mplDeorbitSolution.addDriftNorthKm(builder, this.DRIFT_NORTH_KM);
+  mplDeorbitSolution.addPredictedDriftEastKm(builder, this.PREDICTED_DRIFT_EAST_KM);
+  mplDeorbitSolution.addPredictedDriftNorthKm(builder, this.PREDICTED_DRIFT_NORTH_KM);
+  mplDeorbitSolution.addLandingVerticalSpeedMS(builder, this.LANDING_VERTICAL_SPEED_M_S);
+  mplDeorbitSolution.addWinds(builder, WINDS);
+  mplDeorbitSolution.addFootprint(builder, FOOTPRINT);
+
+  return mplDeorbitSolution.endmplDeorbitSolution(builder);
 }
 }

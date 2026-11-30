@@ -9236,6 +9236,796 @@ impl mplParachuteT {
     }
 }
 
+pub enum mplDispersionOffset {}
+
+/// A deorbit flight's dispersion: the errors a footprint draws for each of
+/// its flights. The footprint flies the request's flight (COAST and the last
+/// of BURNS, the burn flown) again SAMPLES times, each from the burn to the
+/// ground with its own errors; the steering is told the stated vehicle,
+/// atmosphere and WINDS, as in a single flight. Every sigma is a 1-sigma
+/// stated with its source (a sigma above 0 needs it); 0 turns that error off.
+/// A multiplicative error is log-normal with median 1: the natural log of
+/// the flown-to-stated ratio is normal with the stated sigma (about a
+/// fraction for small sigmas). Flight k draws from its own random streams,
+/// one per error source, seeded from SEED and k: the first N flights of a
+/// larger run are a run of N, and turning one source off leaves the other
+/// sources' draws unchanged.
+#[derive(Copy, Clone, PartialEq)]
+pub struct mplDispersion<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mplDispersion<'a> {
+    type Inner = mplDispersion<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> mplDispersion<'a> {
+    pub const VT_SAMPLES: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SEED: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CONFIDENCE_PERCENT: ::flatbuffers::VOffsetT = 8;
+    pub const VT_BURN_MAGNITUDE_FIXED_SIGMA_M_S: ::flatbuffers::VOffsetT = 10;
+    pub const VT_BURN_MAGNITUDE_PROPORTIONAL_SIGMA: ::flatbuffers::VOffsetT = 12;
+    pub const VT_BURN_POINTING_FIXED_SIGMA_M_S: ::flatbuffers::VOffsetT = 14;
+    pub const VT_BURN_POINTING_PROPORTIONAL_SIGMA_RAD: ::flatbuffers::VOffsetT = 16;
+    pub const VT_BURN_ERROR_SOURCE: ::flatbuffers::VOffsetT = 18;
+    pub const VT_STATE_COVARIANCE_RIC: ::flatbuffers::VOffsetT = 20;
+    pub const VT_STATE_COVARIANCE_SOURCE: ::flatbuffers::VOffsetT = 22;
+    pub const VT_DENSITY_SCALE_SIGMA: ::flatbuffers::VOffsetT = 24;
+    pub const VT_DENSITY_PROFILE_SIGMA: ::flatbuffers::VOffsetT = 26;
+    pub const VT_DENSITY_PROFILE_CORRELATION_KM: ::flatbuffers::VOffsetT = 28;
+    pub const VT_DENSITY_ERROR_SOURCE: ::flatbuffers::VOffsetT = 30;
+    pub const VT_F107_SIGMA: ::flatbuffers::VOffsetT = 32;
+    pub const VT_AP_SIGMA: ::flatbuffers::VOffsetT = 34;
+    pub const VT_SPACE_WEATHER_ERROR_SOURCE: ::flatbuffers::VOffsetT = 36;
+    pub const VT_BALLISTIC_COEFFICIENT_SIGMA: ::flatbuffers::VOffsetT = 38;
+    pub const VT_LIFT_TO_DRAG_SIGMA: ::flatbuffers::VOffsetT = 40;
+    pub const VT_BANK_SIGMA_DEG: ::flatbuffers::VOffsetT = 42;
+    pub const VT_VEHICLE_ERROR_SOURCE: ::flatbuffers::VOffsetT = 44;
+    pub const VT_WIND_SIGMA_M_S: ::flatbuffers::VOffsetT = 46;
+    pub const VT_WIND_CORRELATION_KM: ::flatbuffers::VOffsetT = 48;
+    pub const VT_WIND_ERROR_SOURCE: ::flatbuffers::VOffsetT = 50;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        mplDispersion { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args mplDispersionArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<mplDispersion<'bldr>> {
+        let mut builder = mplDispersionBuilder::new(_fbb);
+        builder.add_WIND_CORRELATION_KM(args.WIND_CORRELATION_KM);
+        builder.add_WIND_SIGMA_M_S(args.WIND_SIGMA_M_S);
+        builder.add_BANK_SIGMA_DEG(args.BANK_SIGMA_DEG);
+        builder.add_LIFT_TO_DRAG_SIGMA(args.LIFT_TO_DRAG_SIGMA);
+        builder.add_BALLISTIC_COEFFICIENT_SIGMA(args.BALLISTIC_COEFFICIENT_SIGMA);
+        builder.add_AP_SIGMA(args.AP_SIGMA);
+        builder.add_F107_SIGMA(args.F107_SIGMA);
+        builder.add_DENSITY_PROFILE_CORRELATION_KM(args.DENSITY_PROFILE_CORRELATION_KM);
+        builder.add_DENSITY_PROFILE_SIGMA(args.DENSITY_PROFILE_SIGMA);
+        builder.add_DENSITY_SCALE_SIGMA(args.DENSITY_SCALE_SIGMA);
+        builder.add_BURN_POINTING_PROPORTIONAL_SIGMA_RAD(args.BURN_POINTING_PROPORTIONAL_SIGMA_RAD);
+        builder.add_BURN_POINTING_FIXED_SIGMA_M_S(args.BURN_POINTING_FIXED_SIGMA_M_S);
+        builder.add_BURN_MAGNITUDE_PROPORTIONAL_SIGMA(args.BURN_MAGNITUDE_PROPORTIONAL_SIGMA);
+        builder.add_BURN_MAGNITUDE_FIXED_SIGMA_M_S(args.BURN_MAGNITUDE_FIXED_SIGMA_M_S);
+        builder.add_SEED(args.SEED);
+        if let Some(x) = args.WIND_ERROR_SOURCE { builder.add_WIND_ERROR_SOURCE(x); }
+        if let Some(x) = args.VEHICLE_ERROR_SOURCE { builder.add_VEHICLE_ERROR_SOURCE(x); }
+        if let Some(x) = args.SPACE_WEATHER_ERROR_SOURCE { builder.add_SPACE_WEATHER_ERROR_SOURCE(x); }
+        if let Some(x) = args.DENSITY_ERROR_SOURCE { builder.add_DENSITY_ERROR_SOURCE(x); }
+        if let Some(x) = args.STATE_COVARIANCE_SOURCE { builder.add_STATE_COVARIANCE_SOURCE(x); }
+        if let Some(x) = args.STATE_COVARIANCE_RIC { builder.add_STATE_COVARIANCE_RIC(x); }
+        if let Some(x) = args.BURN_ERROR_SOURCE { builder.add_BURN_ERROR_SOURCE(x); }
+        if let Some(x) = args.CONFIDENCE_PERCENT { builder.add_CONFIDENCE_PERCENT(x); }
+        builder.add_SAMPLES(args.SAMPLES);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> mplDispersionT {
+        let SAMPLES = self.SAMPLES();
+        let SEED = self.SEED();
+        let CONFIDENCE_PERCENT = self.CONFIDENCE_PERCENT().map(|x| {
+            x.into_iter().collect()
+        });
+        let BURN_MAGNITUDE_FIXED_SIGMA_M_S = self.BURN_MAGNITUDE_FIXED_SIGMA_M_S();
+        let BURN_MAGNITUDE_PROPORTIONAL_SIGMA = self.BURN_MAGNITUDE_PROPORTIONAL_SIGMA();
+        let BURN_POINTING_FIXED_SIGMA_M_S = self.BURN_POINTING_FIXED_SIGMA_M_S();
+        let BURN_POINTING_PROPORTIONAL_SIGMA_RAD = self.BURN_POINTING_PROPORTIONAL_SIGMA_RAD();
+        let BURN_ERROR_SOURCE = self.BURN_ERROR_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STATE_COVARIANCE_RIC = self.STATE_COVARIANCE_RIC().map(|x| {
+            x.into_iter().collect()
+        });
+        let STATE_COVARIANCE_SOURCE = self.STATE_COVARIANCE_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DENSITY_SCALE_SIGMA = self.DENSITY_SCALE_SIGMA();
+        let DENSITY_PROFILE_SIGMA = self.DENSITY_PROFILE_SIGMA();
+        let DENSITY_PROFILE_CORRELATION_KM = self.DENSITY_PROFILE_CORRELATION_KM();
+        let DENSITY_ERROR_SOURCE = self.DENSITY_ERROR_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let F107_SIGMA = self.F107_SIGMA();
+        let AP_SIGMA = self.AP_SIGMA();
+        let SPACE_WEATHER_ERROR_SOURCE = self.SPACE_WEATHER_ERROR_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BALLISTIC_COEFFICIENT_SIGMA = self.BALLISTIC_COEFFICIENT_SIGMA();
+        let LIFT_TO_DRAG_SIGMA = self.LIFT_TO_DRAG_SIGMA();
+        let BANK_SIGMA_DEG = self.BANK_SIGMA_DEG();
+        let VEHICLE_ERROR_SOURCE = self.VEHICLE_ERROR_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let WIND_SIGMA_M_S = self.WIND_SIGMA_M_S();
+        let WIND_CORRELATION_KM = self.WIND_CORRELATION_KM();
+        let WIND_ERROR_SOURCE = self.WIND_ERROR_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        mplDispersionT {
+            SAMPLES,
+            SEED,
+            CONFIDENCE_PERCENT,
+            BURN_MAGNITUDE_FIXED_SIGMA_M_S,
+            BURN_MAGNITUDE_PROPORTIONAL_SIGMA,
+            BURN_POINTING_FIXED_SIGMA_M_S,
+            BURN_POINTING_PROPORTIONAL_SIGMA_RAD,
+            BURN_ERROR_SOURCE,
+            STATE_COVARIANCE_RIC,
+            STATE_COVARIANCE_SOURCE,
+            DENSITY_SCALE_SIGMA,
+            DENSITY_PROFILE_SIGMA,
+            DENSITY_PROFILE_CORRELATION_KM,
+            DENSITY_ERROR_SOURCE,
+            F107_SIGMA,
+            AP_SIGMA,
+            SPACE_WEATHER_ERROR_SOURCE,
+            BALLISTIC_COEFFICIENT_SIGMA,
+            LIFT_TO_DRAG_SIGMA,
+            BANK_SIGMA_DEG,
+            VEHICLE_ERROR_SOURCE,
+            WIND_SIGMA_M_S,
+            WIND_CORRELATION_KM,
+            WIND_ERROR_SOURCE,
+        }
+    }
+
+    /// Flights flown besides the nominal one (no errors). A 99.7 % ellipse
+    /// rests on the few flights outside it: about 3 of 1,000.
+    #[inline]
+    pub fn SAMPLES(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(mplDispersion::VT_SAMPLES, Some(1000)).unwrap()}
+    }
+
+    /// The random streams' seed: the same request and seed fly the same
+    /// flights on every runtime.
+    #[inline]
+    pub fn SEED(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(mplDispersion::VT_SEED, Some(0)).unwrap()}
+    }
+
+    /// The ellipses' confidence levels, percent (above 0, below 100); empty:
+    /// 50, 95 and 99.7.
+    #[inline]
+    pub fn CONFIDENCE_PERCENT(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(mplDispersion::VT_CONFIDENCE_PERCENT, None)}
+    }
+
+    /// The last burn's execution error, Gates' four-term model (C. R. Gates,
+    /// "A Simplified Model of Midcourse Maneuver Execution Errors", JPL
+    /// Technical Report 32-504, 1963): along the burn, a fixed part (m/s) and
+    /// a part proportional to its delta-v (a fraction); across it, on each of
+    /// two perpendicular axes, a fixed part (m/s) and a part proportional to
+    /// the delta-v (rad). Applied as an impulse at the burn's middle
+    /// (OFFSET_S + DURATION_S / 2).
+    #[inline]
+    pub fn BURN_MAGNITUDE_FIXED_SIGMA_M_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDispersion::VT_BURN_MAGNITUDE_FIXED_SIGMA_M_S, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn BURN_MAGNITUDE_PROPORTIONAL_SIGMA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDispersion::VT_BURN_MAGNITUDE_PROPORTIONAL_SIGMA, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn BURN_POINTING_FIXED_SIGMA_M_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDispersion::VT_BURN_POINTING_FIXED_SIGMA_M_S, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn BURN_POINTING_PROPORTIONAL_SIGMA_RAD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDispersion::VT_BURN_POINTING_PROPORTIONAL_SIGMA_RAD, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn BURN_ERROR_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDispersion::VT_BURN_ERROR_SOURCE, None)}
+    }
+
+    /// The object's state uncertainty at the burn's middle: the 6x6
+    /// covariance in its RIC axes (radial, in-track, cross-track; inertial
+    /// velocity), the lower triangle by rows in a CDM's order (CR_R, CT_R,
+    /// CT_T, CN_R, CN_T, CN_N, CRDOT_R, ..., CNDOT_NDOT), 21 values, m^2,
+    /// m^2/s and m^2/s^2. Empty: no state error.
+    #[inline]
+    pub fn STATE_COVARIANCE_RIC(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(mplDispersion::VT_STATE_COVARIANCE_RIC, None)}
+    }
+
+    #[inline]
+    pub fn STATE_COVARIANCE_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDispersion::VT_STATE_COVARIANCE_SOURCE, None)}
+    }
+
+    /// The density flown against the stated atmosphere, from the burn to the
+    /// ground: a scale for the whole flight, and an error that varies with
+    /// altitude (a first-order Gauss-Markov process in altitude with the
+    /// stated correlation length, km), the sigma of each one's log.
+    #[inline]
+    pub fn DENSITY_SCALE_SIGMA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDispersion::VT_DENSITY_SCALE_SIGMA, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DENSITY_PROFILE_SIGMA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDispersion::VT_DENSITY_PROFILE_SIGMA, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DENSITY_PROFILE_CORRELATION_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDispersion::VT_DENSITY_PROFILE_CORRELATION_KM, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DENSITY_ERROR_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDispersion::VT_DENSITY_ERROR_SOURCE, None)}
+    }
+
+    /// The space-weather forecast's error, one log-normal factor per flight
+    /// (the sigma of its log) on every day of SPACE_WEATHER: on the F10.7 flux
+    /// (F107_OBS) and on the daily Ap (AP_AVG), as NRLMSISE-00 reads them in
+    /// the coast and above 86 km.
+    #[inline]
+    pub fn F107_SIGMA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDispersion::VT_F107_SIGMA, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn AP_SIGMA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDispersion::VT_AP_SIGMA, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SPACE_WEATHER_ERROR_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDispersion::VT_SPACE_WEATHER_ERROR_SOURCE, None)}
+    }
+
+    /// The vehicle flown against the stated one, the sigma of each log: its
+    /// ballistic coefficient (drag coefficient times area over mass) in the
+    /// coast and the entry (the lift follows at the same L/D), and its L/D.
+    #[inline]
+    pub fn BALLISTIC_COEFFICIENT_SIGMA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDispersion::VT_BALLISTIC_COEFFICIENT_SIGMA, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LIFT_TO_DRAG_SIGMA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDispersion::VT_LIFT_TO_DRAG_SIGMA, Some(0.0)).unwrap()}
+    }
+
+    /// The bank flown against the bank commanded: a bias of its magnitude for
+    /// the whole flight, deg (positive: steeper, less of the lift up).
+    #[inline]
+    pub fn BANK_SIGMA_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDispersion::VT_BANK_SIGMA_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn VEHICLE_ERROR_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDispersion::VT_VEHICLE_ERROR_SOURCE, None)}
+    }
+
+    /// The winds flown against FLOWN_WINDS (WINDS when empty; still air when
+    /// both are): an eastward and a northward error added at every height from
+    /// the ground to the hand-over, each a first-order Gauss-Markov process in
+    /// altitude (m/s, correlation length km).
+    #[inline]
+    pub fn WIND_SIGMA_M_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDispersion::VT_WIND_SIGMA_M_S, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn WIND_CORRELATION_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDispersion::VT_WIND_CORRELATION_KM, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn WIND_ERROR_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDispersion::VT_WIND_ERROR_SOURCE, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for mplDispersion<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u32>("SAMPLES", Self::VT_SAMPLES, false)?
+            .visit_field::<u64>("SEED", Self::VT_SEED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("CONFIDENCE_PERCENT", Self::VT_CONFIDENCE_PERCENT, false)?
+            .visit_field::<f64>("BURN_MAGNITUDE_FIXED_SIGMA_M_S", Self::VT_BURN_MAGNITUDE_FIXED_SIGMA_M_S, false)?
+            .visit_field::<f64>("BURN_MAGNITUDE_PROPORTIONAL_SIGMA", Self::VT_BURN_MAGNITUDE_PROPORTIONAL_SIGMA, false)?
+            .visit_field::<f64>("BURN_POINTING_FIXED_SIGMA_M_S", Self::VT_BURN_POINTING_FIXED_SIGMA_M_S, false)?
+            .visit_field::<f64>("BURN_POINTING_PROPORTIONAL_SIGMA_RAD", Self::VT_BURN_POINTING_PROPORTIONAL_SIGMA_RAD, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BURN_ERROR_SOURCE", Self::VT_BURN_ERROR_SOURCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("STATE_COVARIANCE_RIC", Self::VT_STATE_COVARIANCE_RIC, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STATE_COVARIANCE_SOURCE", Self::VT_STATE_COVARIANCE_SOURCE, false)?
+            .visit_field::<f64>("DENSITY_SCALE_SIGMA", Self::VT_DENSITY_SCALE_SIGMA, false)?
+            .visit_field::<f64>("DENSITY_PROFILE_SIGMA", Self::VT_DENSITY_PROFILE_SIGMA, false)?
+            .visit_field::<f64>("DENSITY_PROFILE_CORRELATION_KM", Self::VT_DENSITY_PROFILE_CORRELATION_KM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DENSITY_ERROR_SOURCE", Self::VT_DENSITY_ERROR_SOURCE, false)?
+            .visit_field::<f64>("F107_SIGMA", Self::VT_F107_SIGMA, false)?
+            .visit_field::<f64>("AP_SIGMA", Self::VT_AP_SIGMA, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SPACE_WEATHER_ERROR_SOURCE", Self::VT_SPACE_WEATHER_ERROR_SOURCE, false)?
+            .visit_field::<f64>("BALLISTIC_COEFFICIENT_SIGMA", Self::VT_BALLISTIC_COEFFICIENT_SIGMA, false)?
+            .visit_field::<f64>("LIFT_TO_DRAG_SIGMA", Self::VT_LIFT_TO_DRAG_SIGMA, false)?
+            .visit_field::<f64>("BANK_SIGMA_DEG", Self::VT_BANK_SIGMA_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VEHICLE_ERROR_SOURCE", Self::VT_VEHICLE_ERROR_SOURCE, false)?
+            .visit_field::<f64>("WIND_SIGMA_M_S", Self::VT_WIND_SIGMA_M_S, false)?
+            .visit_field::<f64>("WIND_CORRELATION_KM", Self::VT_WIND_CORRELATION_KM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WIND_ERROR_SOURCE", Self::VT_WIND_ERROR_SOURCE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct mplDispersionArgs<'a> {
+    pub SAMPLES: u32,
+    pub SEED: u64,
+    pub CONFIDENCE_PERCENT: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub BURN_MAGNITUDE_FIXED_SIGMA_M_S: f64,
+    pub BURN_MAGNITUDE_PROPORTIONAL_SIGMA: f64,
+    pub BURN_POINTING_FIXED_SIGMA_M_S: f64,
+    pub BURN_POINTING_PROPORTIONAL_SIGMA_RAD: f64,
+    pub BURN_ERROR_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STATE_COVARIANCE_RIC: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub STATE_COVARIANCE_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DENSITY_SCALE_SIGMA: f64,
+    pub DENSITY_PROFILE_SIGMA: f64,
+    pub DENSITY_PROFILE_CORRELATION_KM: f64,
+    pub DENSITY_ERROR_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub F107_SIGMA: f64,
+    pub AP_SIGMA: f64,
+    pub SPACE_WEATHER_ERROR_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BALLISTIC_COEFFICIENT_SIGMA: f64,
+    pub LIFT_TO_DRAG_SIGMA: f64,
+    pub BANK_SIGMA_DEG: f64,
+    pub VEHICLE_ERROR_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WIND_SIGMA_M_S: f64,
+    pub WIND_CORRELATION_KM: f64,
+    pub WIND_ERROR_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for mplDispersionArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        mplDispersionArgs {
+            SAMPLES: 1000,
+            SEED: 0,
+            CONFIDENCE_PERCENT: None,
+            BURN_MAGNITUDE_FIXED_SIGMA_M_S: 0.0,
+            BURN_MAGNITUDE_PROPORTIONAL_SIGMA: 0.0,
+            BURN_POINTING_FIXED_SIGMA_M_S: 0.0,
+            BURN_POINTING_PROPORTIONAL_SIGMA_RAD: 0.0,
+            BURN_ERROR_SOURCE: None,
+            STATE_COVARIANCE_RIC: None,
+            STATE_COVARIANCE_SOURCE: None,
+            DENSITY_SCALE_SIGMA: 0.0,
+            DENSITY_PROFILE_SIGMA: 0.0,
+            DENSITY_PROFILE_CORRELATION_KM: 0.0,
+            DENSITY_ERROR_SOURCE: None,
+            F107_SIGMA: 0.0,
+            AP_SIGMA: 0.0,
+            SPACE_WEATHER_ERROR_SOURCE: None,
+            BALLISTIC_COEFFICIENT_SIGMA: 0.0,
+            LIFT_TO_DRAG_SIGMA: 0.0,
+            BANK_SIGMA_DEG: 0.0,
+            VEHICLE_ERROR_SOURCE: None,
+            WIND_SIGMA_M_S: 0.0,
+            WIND_CORRELATION_KM: 0.0,
+            WIND_ERROR_SOURCE: None,
+        }
+    }
+}
+
+pub struct mplDispersionBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplDispersionBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SAMPLES(&mut self, SAMPLES: u32) {
+        self.fbb_.push_slot::<u32>(mplDispersion::VT_SAMPLES, SAMPLES, 1000);
+    }
+
+    #[inline]
+    pub fn add_SEED(&mut self, SEED: u64) {
+        self.fbb_.push_slot::<u64>(mplDispersion::VT_SEED, SEED, 0);
+    }
+
+    #[inline]
+    pub fn add_CONFIDENCE_PERCENT(&mut self, CONFIDENCE_PERCENT: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDispersion::VT_CONFIDENCE_PERCENT, CONFIDENCE_PERCENT);
+    }
+
+    #[inline]
+    pub fn add_BURN_MAGNITUDE_FIXED_SIGMA_M_S(&mut self, BURN_MAGNITUDE_FIXED_SIGMA_M_S: f64) {
+        self.fbb_.push_slot::<f64>(mplDispersion::VT_BURN_MAGNITUDE_FIXED_SIGMA_M_S, BURN_MAGNITUDE_FIXED_SIGMA_M_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_BURN_MAGNITUDE_PROPORTIONAL_SIGMA(&mut self, BURN_MAGNITUDE_PROPORTIONAL_SIGMA: f64) {
+        self.fbb_.push_slot::<f64>(mplDispersion::VT_BURN_MAGNITUDE_PROPORTIONAL_SIGMA, BURN_MAGNITUDE_PROPORTIONAL_SIGMA, 0.0);
+    }
+
+    #[inline]
+    pub fn add_BURN_POINTING_FIXED_SIGMA_M_S(&mut self, BURN_POINTING_FIXED_SIGMA_M_S: f64) {
+        self.fbb_.push_slot::<f64>(mplDispersion::VT_BURN_POINTING_FIXED_SIGMA_M_S, BURN_POINTING_FIXED_SIGMA_M_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_BURN_POINTING_PROPORTIONAL_SIGMA_RAD(&mut self, BURN_POINTING_PROPORTIONAL_SIGMA_RAD: f64) {
+        self.fbb_.push_slot::<f64>(mplDispersion::VT_BURN_POINTING_PROPORTIONAL_SIGMA_RAD, BURN_POINTING_PROPORTIONAL_SIGMA_RAD, 0.0);
+    }
+
+    #[inline]
+    pub fn add_BURN_ERROR_SOURCE(&mut self, BURN_ERROR_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDispersion::VT_BURN_ERROR_SOURCE, BURN_ERROR_SOURCE);
+    }
+
+    #[inline]
+    pub fn add_STATE_COVARIANCE_RIC(&mut self, STATE_COVARIANCE_RIC: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDispersion::VT_STATE_COVARIANCE_RIC, STATE_COVARIANCE_RIC);
+    }
+
+    #[inline]
+    pub fn add_STATE_COVARIANCE_SOURCE(&mut self, STATE_COVARIANCE_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDispersion::VT_STATE_COVARIANCE_SOURCE, STATE_COVARIANCE_SOURCE);
+    }
+
+    #[inline]
+    pub fn add_DENSITY_SCALE_SIGMA(&mut self, DENSITY_SCALE_SIGMA: f64) {
+        self.fbb_.push_slot::<f64>(mplDispersion::VT_DENSITY_SCALE_SIGMA, DENSITY_SCALE_SIGMA, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DENSITY_PROFILE_SIGMA(&mut self, DENSITY_PROFILE_SIGMA: f64) {
+        self.fbb_.push_slot::<f64>(mplDispersion::VT_DENSITY_PROFILE_SIGMA, DENSITY_PROFILE_SIGMA, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DENSITY_PROFILE_CORRELATION_KM(&mut self, DENSITY_PROFILE_CORRELATION_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplDispersion::VT_DENSITY_PROFILE_CORRELATION_KM, DENSITY_PROFILE_CORRELATION_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DENSITY_ERROR_SOURCE(&mut self, DENSITY_ERROR_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDispersion::VT_DENSITY_ERROR_SOURCE, DENSITY_ERROR_SOURCE);
+    }
+
+    #[inline]
+    pub fn add_F107_SIGMA(&mut self, F107_SIGMA: f64) {
+        self.fbb_.push_slot::<f64>(mplDispersion::VT_F107_SIGMA, F107_SIGMA, 0.0);
+    }
+
+    #[inline]
+    pub fn add_AP_SIGMA(&mut self, AP_SIGMA: f64) {
+        self.fbb_.push_slot::<f64>(mplDispersion::VT_AP_SIGMA, AP_SIGMA, 0.0);
+    }
+
+    #[inline]
+    pub fn add_SPACE_WEATHER_ERROR_SOURCE(&mut self, SPACE_WEATHER_ERROR_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDispersion::VT_SPACE_WEATHER_ERROR_SOURCE, SPACE_WEATHER_ERROR_SOURCE);
+    }
+
+    #[inline]
+    pub fn add_BALLISTIC_COEFFICIENT_SIGMA(&mut self, BALLISTIC_COEFFICIENT_SIGMA: f64) {
+        self.fbb_.push_slot::<f64>(mplDispersion::VT_BALLISTIC_COEFFICIENT_SIGMA, BALLISTIC_COEFFICIENT_SIGMA, 0.0);
+    }
+
+    #[inline]
+    pub fn add_LIFT_TO_DRAG_SIGMA(&mut self, LIFT_TO_DRAG_SIGMA: f64) {
+        self.fbb_.push_slot::<f64>(mplDispersion::VT_LIFT_TO_DRAG_SIGMA, LIFT_TO_DRAG_SIGMA, 0.0);
+    }
+
+    #[inline]
+    pub fn add_BANK_SIGMA_DEG(&mut self, BANK_SIGMA_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplDispersion::VT_BANK_SIGMA_DEG, BANK_SIGMA_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_VEHICLE_ERROR_SOURCE(&mut self, VEHICLE_ERROR_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDispersion::VT_VEHICLE_ERROR_SOURCE, VEHICLE_ERROR_SOURCE);
+    }
+
+    #[inline]
+    pub fn add_WIND_SIGMA_M_S(&mut self, WIND_SIGMA_M_S: f64) {
+        self.fbb_.push_slot::<f64>(mplDispersion::VT_WIND_SIGMA_M_S, WIND_SIGMA_M_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_WIND_CORRELATION_KM(&mut self, WIND_CORRELATION_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplDispersion::VT_WIND_CORRELATION_KM, WIND_CORRELATION_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_WIND_ERROR_SOURCE(&mut self, WIND_ERROR_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDispersion::VT_WIND_ERROR_SOURCE, WIND_ERROR_SOURCE);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplDispersionBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        mplDispersionBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<mplDispersion<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for mplDispersion<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("mplDispersion");
+        ds.field("SAMPLES", &self.SAMPLES());
+        ds.field("SEED", &self.SEED());
+        ds.field("CONFIDENCE_PERCENT", &self.CONFIDENCE_PERCENT());
+        ds.field("BURN_MAGNITUDE_FIXED_SIGMA_M_S", &self.BURN_MAGNITUDE_FIXED_SIGMA_M_S());
+        ds.field("BURN_MAGNITUDE_PROPORTIONAL_SIGMA", &self.BURN_MAGNITUDE_PROPORTIONAL_SIGMA());
+        ds.field("BURN_POINTING_FIXED_SIGMA_M_S", &self.BURN_POINTING_FIXED_SIGMA_M_S());
+        ds.field("BURN_POINTING_PROPORTIONAL_SIGMA_RAD", &self.BURN_POINTING_PROPORTIONAL_SIGMA_RAD());
+        ds.field("BURN_ERROR_SOURCE", &self.BURN_ERROR_SOURCE());
+        ds.field("STATE_COVARIANCE_RIC", &self.STATE_COVARIANCE_RIC());
+        ds.field("STATE_COVARIANCE_SOURCE", &self.STATE_COVARIANCE_SOURCE());
+        ds.field("DENSITY_SCALE_SIGMA", &self.DENSITY_SCALE_SIGMA());
+        ds.field("DENSITY_PROFILE_SIGMA", &self.DENSITY_PROFILE_SIGMA());
+        ds.field("DENSITY_PROFILE_CORRELATION_KM", &self.DENSITY_PROFILE_CORRELATION_KM());
+        ds.field("DENSITY_ERROR_SOURCE", &self.DENSITY_ERROR_SOURCE());
+        ds.field("F107_SIGMA", &self.F107_SIGMA());
+        ds.field("AP_SIGMA", &self.AP_SIGMA());
+        ds.field("SPACE_WEATHER_ERROR_SOURCE", &self.SPACE_WEATHER_ERROR_SOURCE());
+        ds.field("BALLISTIC_COEFFICIENT_SIGMA", &self.BALLISTIC_COEFFICIENT_SIGMA());
+        ds.field("LIFT_TO_DRAG_SIGMA", &self.LIFT_TO_DRAG_SIGMA());
+        ds.field("BANK_SIGMA_DEG", &self.BANK_SIGMA_DEG());
+        ds.field("VEHICLE_ERROR_SOURCE", &self.VEHICLE_ERROR_SOURCE());
+        ds.field("WIND_SIGMA_M_S", &self.WIND_SIGMA_M_S());
+        ds.field("WIND_CORRELATION_KM", &self.WIND_CORRELATION_KM());
+        ds.field("WIND_ERROR_SOURCE", &self.WIND_ERROR_SOURCE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct mplDispersionT {
+    pub SAMPLES: u32,
+    pub SEED: u64,
+    pub CONFIDENCE_PERCENT: Option<alloc::vec::Vec<f64>>,
+    pub BURN_MAGNITUDE_FIXED_SIGMA_M_S: f64,
+    pub BURN_MAGNITUDE_PROPORTIONAL_SIGMA: f64,
+    pub BURN_POINTING_FIXED_SIGMA_M_S: f64,
+    pub BURN_POINTING_PROPORTIONAL_SIGMA_RAD: f64,
+    pub BURN_ERROR_SOURCE: Option<alloc::string::String>,
+    pub STATE_COVARIANCE_RIC: Option<alloc::vec::Vec<f64>>,
+    pub STATE_COVARIANCE_SOURCE: Option<alloc::string::String>,
+    pub DENSITY_SCALE_SIGMA: f64,
+    pub DENSITY_PROFILE_SIGMA: f64,
+    pub DENSITY_PROFILE_CORRELATION_KM: f64,
+    pub DENSITY_ERROR_SOURCE: Option<alloc::string::String>,
+    pub F107_SIGMA: f64,
+    pub AP_SIGMA: f64,
+    pub SPACE_WEATHER_ERROR_SOURCE: Option<alloc::string::String>,
+    pub BALLISTIC_COEFFICIENT_SIGMA: f64,
+    pub LIFT_TO_DRAG_SIGMA: f64,
+    pub BANK_SIGMA_DEG: f64,
+    pub VEHICLE_ERROR_SOURCE: Option<alloc::string::String>,
+    pub WIND_SIGMA_M_S: f64,
+    pub WIND_CORRELATION_KM: f64,
+    pub WIND_ERROR_SOURCE: Option<alloc::string::String>,
+}
+
+impl Default for mplDispersionT {
+    fn default() -> Self {
+        Self {
+            SAMPLES: 1000,
+            SEED: 0,
+            CONFIDENCE_PERCENT: None,
+            BURN_MAGNITUDE_FIXED_SIGMA_M_S: 0.0,
+            BURN_MAGNITUDE_PROPORTIONAL_SIGMA: 0.0,
+            BURN_POINTING_FIXED_SIGMA_M_S: 0.0,
+            BURN_POINTING_PROPORTIONAL_SIGMA_RAD: 0.0,
+            BURN_ERROR_SOURCE: None,
+            STATE_COVARIANCE_RIC: None,
+            STATE_COVARIANCE_SOURCE: None,
+            DENSITY_SCALE_SIGMA: 0.0,
+            DENSITY_PROFILE_SIGMA: 0.0,
+            DENSITY_PROFILE_CORRELATION_KM: 0.0,
+            DENSITY_ERROR_SOURCE: None,
+            F107_SIGMA: 0.0,
+            AP_SIGMA: 0.0,
+            SPACE_WEATHER_ERROR_SOURCE: None,
+            BALLISTIC_COEFFICIENT_SIGMA: 0.0,
+            LIFT_TO_DRAG_SIGMA: 0.0,
+            BANK_SIGMA_DEG: 0.0,
+            VEHICLE_ERROR_SOURCE: None,
+            WIND_SIGMA_M_S: 0.0,
+            WIND_CORRELATION_KM: 0.0,
+            WIND_ERROR_SOURCE: None,
+        }
+    }
+}
+
+impl mplDispersionT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<mplDispersion<'b>> {
+        let SAMPLES = self.SAMPLES;
+        let SEED = self.SEED;
+        let CONFIDENCE_PERCENT = self.CONFIDENCE_PERCENT.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let BURN_MAGNITUDE_FIXED_SIGMA_M_S = self.BURN_MAGNITUDE_FIXED_SIGMA_M_S;
+        let BURN_MAGNITUDE_PROPORTIONAL_SIGMA = self.BURN_MAGNITUDE_PROPORTIONAL_SIGMA;
+        let BURN_POINTING_FIXED_SIGMA_M_S = self.BURN_POINTING_FIXED_SIGMA_M_S;
+        let BURN_POINTING_PROPORTIONAL_SIGMA_RAD = self.BURN_POINTING_PROPORTIONAL_SIGMA_RAD;
+        let BURN_ERROR_SOURCE = self.BURN_ERROR_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STATE_COVARIANCE_RIC = self.STATE_COVARIANCE_RIC.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let STATE_COVARIANCE_SOURCE = self.STATE_COVARIANCE_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DENSITY_SCALE_SIGMA = self.DENSITY_SCALE_SIGMA;
+        let DENSITY_PROFILE_SIGMA = self.DENSITY_PROFILE_SIGMA;
+        let DENSITY_PROFILE_CORRELATION_KM = self.DENSITY_PROFILE_CORRELATION_KM;
+        let DENSITY_ERROR_SOURCE = self.DENSITY_ERROR_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let F107_SIGMA = self.F107_SIGMA;
+        let AP_SIGMA = self.AP_SIGMA;
+        let SPACE_WEATHER_ERROR_SOURCE = self.SPACE_WEATHER_ERROR_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BALLISTIC_COEFFICIENT_SIGMA = self.BALLISTIC_COEFFICIENT_SIGMA;
+        let LIFT_TO_DRAG_SIGMA = self.LIFT_TO_DRAG_SIGMA;
+        let BANK_SIGMA_DEG = self.BANK_SIGMA_DEG;
+        let VEHICLE_ERROR_SOURCE = self.VEHICLE_ERROR_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let WIND_SIGMA_M_S = self.WIND_SIGMA_M_S;
+        let WIND_CORRELATION_KM = self.WIND_CORRELATION_KM;
+        let WIND_ERROR_SOURCE = self.WIND_ERROR_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        mplDispersion::create(_fbb, &mplDispersionArgs{
+            SAMPLES,
+            SEED,
+            CONFIDENCE_PERCENT,
+            BURN_MAGNITUDE_FIXED_SIGMA_M_S,
+            BURN_MAGNITUDE_PROPORTIONAL_SIGMA,
+            BURN_POINTING_FIXED_SIGMA_M_S,
+            BURN_POINTING_PROPORTIONAL_SIGMA_RAD,
+            BURN_ERROR_SOURCE,
+            STATE_COVARIANCE_RIC,
+            STATE_COVARIANCE_SOURCE,
+            DENSITY_SCALE_SIGMA,
+            DENSITY_PROFILE_SIGMA,
+            DENSITY_PROFILE_CORRELATION_KM,
+            DENSITY_ERROR_SOURCE,
+            F107_SIGMA,
+            AP_SIGMA,
+            SPACE_WEATHER_ERROR_SOURCE,
+            BALLISTIC_COEFFICIENT_SIGMA,
+            LIFT_TO_DRAG_SIGMA,
+            BANK_SIGMA_DEG,
+            VEHICLE_ERROR_SOURCE,
+            WIND_SIGMA_M_S,
+            WIND_CORRELATION_KM,
+            WIND_ERROR_SOURCE,
+        })
+    }
+}
+
 pub enum mplDeorbitRequestOffset {}
 
 /// Deorbit: the plan's object brought down at a ground point by its own
@@ -9293,6 +10083,7 @@ impl<'a> mplDeorbitRequest<'a> {
     pub const VT_WINDS: ::flatbuffers::VOffsetT = 54;
     pub const VT_FLOWN_WINDS: ::flatbuffers::VOffsetT = 56;
     pub const VT_UPPER_WINDS_HWM14: ::flatbuffers::VOffsetT = 58;
+    pub const VT_DISPERSION: ::flatbuffers::VOffsetT = 60;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -9322,6 +10113,7 @@ impl<'a> mplDeorbitRequest<'a> {
         builder.add_MASS_KG(args.MASS_KG);
         builder.add_TARGET_LONGITUDE_DEG(args.TARGET_LONGITUDE_DEG);
         builder.add_TARGET_LATITUDE_DEG(args.TARGET_LATITUDE_DEG);
+        if let Some(x) = args.DISPERSION { builder.add_DISPERSION(x); }
         if let Some(x) = args.FLOWN_WINDS { builder.add_FLOWN_WINDS(x); }
         if let Some(x) = args.WINDS { builder.add_WINDS(x); }
         if let Some(x) = args.END_ALTITUDE_SOURCE { builder.add_END_ALTITUDE_SOURCE(x); }
@@ -9383,6 +10175,9 @@ impl<'a> mplDeorbitRequest<'a> {
             x.iter().map(|t| t.unpack()).collect()
         });
         let UPPER_WINDS_HWM14 = self.UPPER_WINDS_HWM14();
+        let DISPERSION = self.DISPERSION().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         mplDeorbitRequestT {
             INITIAL,
             COAST,
@@ -9412,6 +10207,7 @@ impl<'a> mplDeorbitRequest<'a> {
             WINDS,
             FLOWN_WINDS,
             UPPER_WINDS_HWM14,
+            DISPERSION,
         }
     }
 
@@ -9701,6 +10497,16 @@ impl<'a> mplDeorbitRequest<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(mplDeorbitRequest::VT_UPPER_WINDS_HWM14, Some(false)).unwrap()}
     }
+
+    /// A footprint: the flight flown again with errors drawn from these
+    /// distributions (see mplDispersion). Read by a footprint only.
+    #[inline]
+    pub fn DISPERSION(&self) -> Option<mplDispersion<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplDispersion>>(mplDeorbitRequest::VT_DISPERSION, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for mplDeorbitRequest<'_> {
@@ -9737,6 +10543,7 @@ impl ::flatbuffers::Verifiable for mplDeorbitRequest<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<WXF>>>>("WINDS", Self::VT_WINDS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<WXF>>>>("FLOWN_WINDS", Self::VT_FLOWN_WINDS, false)?
             .visit_field::<bool>("UPPER_WINDS_HWM14", Self::VT_UPPER_WINDS_HWM14, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplDispersion>>("DISPERSION", Self::VT_DISPERSION, false)?
             .finish();
         Ok(())
     }
@@ -9771,6 +10578,7 @@ pub struct mplDeorbitRequestArgs<'a> {
     pub WINDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<WXF<'a>>>>>,
     pub FLOWN_WINDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<WXF<'a>>>>>,
     pub UPPER_WINDS_HWM14: bool,
+    pub DISPERSION: Option<::flatbuffers::WIPOffset<mplDispersion<'a>>>,
 }
 
 impl<'a> Default for mplDeorbitRequestArgs<'a> {
@@ -9805,6 +10613,7 @@ impl<'a> Default for mplDeorbitRequestArgs<'a> {
             WINDS: None,
             FLOWN_WINDS: None,
             UPPER_WINDS_HWM14: false,
+            DISPERSION: None,
         }
     }
 }
@@ -9956,6 +10765,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplDeorbitRequestBuilder<'a, 
     }
 
     #[inline]
+    pub fn add_DISPERSION(&mut self, DISPERSION: ::flatbuffers::WIPOffset<mplDispersion<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplDispersion>>(mplDeorbitRequest::VT_DISPERSION, DISPERSION);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplDeorbitRequestBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         mplDeorbitRequestBuilder {
@@ -10002,6 +10816,7 @@ impl ::core::fmt::Debug for mplDeorbitRequest<'_> {
         ds.field("WINDS", &self.WINDS());
         ds.field("FLOWN_WINDS", &self.FLOWN_WINDS());
         ds.field("UPPER_WINDS_HWM14", &self.UPPER_WINDS_HWM14());
+        ds.field("DISPERSION", &self.DISPERSION());
         ds.finish()
     }
 }
@@ -10037,6 +10852,7 @@ pub struct mplDeorbitRequestT {
     pub WINDS: Option<alloc::vec::Vec<WXFT>>,
     pub FLOWN_WINDS: Option<alloc::vec::Vec<WXFT>>,
     pub UPPER_WINDS_HWM14: bool,
+    pub DISPERSION: Option<alloc::boxed::Box<mplDispersionT>>,
 }
 
 impl Default for mplDeorbitRequestT {
@@ -10070,6 +10886,7 @@ impl Default for mplDeorbitRequestT {
             WINDS: None,
             FLOWN_WINDS: None,
             UPPER_WINDS_HWM14: false,
+            DISPERSION: None,
         }
     }
 }
@@ -10125,6 +10942,9 @@ impl mplDeorbitRequestT {
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
         let UPPER_WINDS_HWM14 = self.UPPER_WINDS_HWM14;
+        let DISPERSION = self.DISPERSION.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         mplDeorbitRequest::create(_fbb, &mplDeorbitRequestArgs{
             INITIAL,
             COAST,
@@ -10154,6 +10974,7 @@ impl mplDeorbitRequestT {
             WINDS,
             FLOWN_WINDS,
             UPPER_WINDS_HWM14,
+            DISPERSION,
         })
     }
 }
@@ -13755,6 +14576,1323 @@ impl mplGroundPassSolutionT {
     }
 }
 
+pub enum mplFootprintEllipseOffset {}
+
+/// One confidence ellipse of a footprint on the ground: centered on the
+/// landed flights' mean point, shaped by their covariance (east and north of
+/// the chosen point, in its local axes), and sized to hold the stated share
+/// of the landed flights.
+#[derive(Copy, Clone, PartialEq)]
+pub struct mplFootprintEllipse<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mplFootprintEllipse<'a> {
+    type Inner = mplFootprintEllipse<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> mplFootprintEllipse<'a> {
+    pub const VT_CONFIDENCE_PERCENT: ::flatbuffers::VOffsetT = 4;
+    pub const VT_CENTER_LATITUDE_DEG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CENTER_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 8;
+    pub const VT_SEMI_MAJOR_KM: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SEMI_MINOR_KM: ::flatbuffers::VOffsetT = 12;
+    pub const VT_MAJOR_AXIS_AZIMUTH_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_INSIDE: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        mplFootprintEllipse { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args mplFootprintEllipseArgs
+    ) -> ::flatbuffers::WIPOffset<mplFootprintEllipse<'bldr>> {
+        let mut builder = mplFootprintEllipseBuilder::new(_fbb);
+        builder.add_MAJOR_AXIS_AZIMUTH_DEG(args.MAJOR_AXIS_AZIMUTH_DEG);
+        builder.add_SEMI_MINOR_KM(args.SEMI_MINOR_KM);
+        builder.add_SEMI_MAJOR_KM(args.SEMI_MAJOR_KM);
+        builder.add_CENTER_LONGITUDE_DEG(args.CENTER_LONGITUDE_DEG);
+        builder.add_CENTER_LATITUDE_DEG(args.CENTER_LATITUDE_DEG);
+        builder.add_CONFIDENCE_PERCENT(args.CONFIDENCE_PERCENT);
+        builder.add_INSIDE(args.INSIDE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> mplFootprintEllipseT {
+        let CONFIDENCE_PERCENT = self.CONFIDENCE_PERCENT();
+        let CENTER_LATITUDE_DEG = self.CENTER_LATITUDE_DEG();
+        let CENTER_LONGITUDE_DEG = self.CENTER_LONGITUDE_DEG();
+        let SEMI_MAJOR_KM = self.SEMI_MAJOR_KM();
+        let SEMI_MINOR_KM = self.SEMI_MINOR_KM();
+        let MAJOR_AXIS_AZIMUTH_DEG = self.MAJOR_AXIS_AZIMUTH_DEG();
+        let INSIDE = self.INSIDE();
+        mplFootprintEllipseT {
+            CONFIDENCE_PERCENT,
+            CENTER_LATITUDE_DEG,
+            CENTER_LONGITUDE_DEG,
+            SEMI_MAJOR_KM,
+            SEMI_MINOR_KM,
+            MAJOR_AXIS_AZIMUTH_DEG,
+            INSIDE,
+        }
+    }
+
+    /// The share of the landed flights inside it, percent.
+    #[inline]
+    pub fn CONFIDENCE_PERCENT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintEllipse::VT_CONFIDENCE_PERCENT, Some(0.0)).unwrap()}
+    }
+
+    /// Its center, geodetic (WGS 84), deg.
+    #[inline]
+    pub fn CENTER_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintEllipse::VT_CENTER_LATITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn CENTER_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintEllipse::VT_CENTER_LONGITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Its semi-axes on the ground, km.
+    #[inline]
+    pub fn SEMI_MAJOR_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintEllipse::VT_SEMI_MAJOR_KM, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SEMI_MINOR_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintEllipse::VT_SEMI_MINOR_KM, Some(0.0)).unwrap()}
+    }
+
+    /// The major axis's direction, deg clockwise from north (0 to 180).
+    #[inline]
+    pub fn MAJOR_AXIS_AZIMUTH_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintEllipse::VT_MAJOR_AXIS_AZIMUTH_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Landed flights inside it or on its edge.
+    #[inline]
+    pub fn INSIDE(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(mplFootprintEllipse::VT_INSIDE, Some(0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for mplFootprintEllipse<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("CONFIDENCE_PERCENT", Self::VT_CONFIDENCE_PERCENT, false)?
+            .visit_field::<f64>("CENTER_LATITUDE_DEG", Self::VT_CENTER_LATITUDE_DEG, false)?
+            .visit_field::<f64>("CENTER_LONGITUDE_DEG", Self::VT_CENTER_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("SEMI_MAJOR_KM", Self::VT_SEMI_MAJOR_KM, false)?
+            .visit_field::<f64>("SEMI_MINOR_KM", Self::VT_SEMI_MINOR_KM, false)?
+            .visit_field::<f64>("MAJOR_AXIS_AZIMUTH_DEG", Self::VT_MAJOR_AXIS_AZIMUTH_DEG, false)?
+            .visit_field::<u32>("INSIDE", Self::VT_INSIDE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct mplFootprintEllipseArgs {
+    pub CONFIDENCE_PERCENT: f64,
+    pub CENTER_LATITUDE_DEG: f64,
+    pub CENTER_LONGITUDE_DEG: f64,
+    pub SEMI_MAJOR_KM: f64,
+    pub SEMI_MINOR_KM: f64,
+    pub MAJOR_AXIS_AZIMUTH_DEG: f64,
+    pub INSIDE: u32,
+}
+
+impl<'a> Default for mplFootprintEllipseArgs {
+    #[inline]
+    fn default() -> Self {
+        mplFootprintEllipseArgs {
+            CONFIDENCE_PERCENT: 0.0,
+            CENTER_LATITUDE_DEG: 0.0,
+            CENTER_LONGITUDE_DEG: 0.0,
+            SEMI_MAJOR_KM: 0.0,
+            SEMI_MINOR_KM: 0.0,
+            MAJOR_AXIS_AZIMUTH_DEG: 0.0,
+            INSIDE: 0,
+        }
+    }
+}
+
+pub struct mplFootprintEllipseBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplFootprintEllipseBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_CONFIDENCE_PERCENT(&mut self, CONFIDENCE_PERCENT: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintEllipse::VT_CONFIDENCE_PERCENT, CONFIDENCE_PERCENT, 0.0);
+    }
+
+    #[inline]
+    pub fn add_CENTER_LATITUDE_DEG(&mut self, CENTER_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintEllipse::VT_CENTER_LATITUDE_DEG, CENTER_LATITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_CENTER_LONGITUDE_DEG(&mut self, CENTER_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintEllipse::VT_CENTER_LONGITUDE_DEG, CENTER_LONGITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_SEMI_MAJOR_KM(&mut self, SEMI_MAJOR_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintEllipse::VT_SEMI_MAJOR_KM, SEMI_MAJOR_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_SEMI_MINOR_KM(&mut self, SEMI_MINOR_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintEllipse::VT_SEMI_MINOR_KM, SEMI_MINOR_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MAJOR_AXIS_AZIMUTH_DEG(&mut self, MAJOR_AXIS_AZIMUTH_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintEllipse::VT_MAJOR_AXIS_AZIMUTH_DEG, MAJOR_AXIS_AZIMUTH_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_INSIDE(&mut self, INSIDE: u32) {
+        self.fbb_.push_slot::<u32>(mplFootprintEllipse::VT_INSIDE, INSIDE, 0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplFootprintEllipseBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        mplFootprintEllipseBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<mplFootprintEllipse<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for mplFootprintEllipse<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("mplFootprintEllipse");
+        ds.field("CONFIDENCE_PERCENT", &self.CONFIDENCE_PERCENT());
+        ds.field("CENTER_LATITUDE_DEG", &self.CENTER_LATITUDE_DEG());
+        ds.field("CENTER_LONGITUDE_DEG", &self.CENTER_LONGITUDE_DEG());
+        ds.field("SEMI_MAJOR_KM", &self.SEMI_MAJOR_KM());
+        ds.field("SEMI_MINOR_KM", &self.SEMI_MINOR_KM());
+        ds.field("MAJOR_AXIS_AZIMUTH_DEG", &self.MAJOR_AXIS_AZIMUTH_DEG());
+        ds.field("INSIDE", &self.INSIDE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct mplFootprintEllipseT {
+    pub CONFIDENCE_PERCENT: f64,
+    pub CENTER_LATITUDE_DEG: f64,
+    pub CENTER_LONGITUDE_DEG: f64,
+    pub SEMI_MAJOR_KM: f64,
+    pub SEMI_MINOR_KM: f64,
+    pub MAJOR_AXIS_AZIMUTH_DEG: f64,
+    pub INSIDE: u32,
+}
+
+impl Default for mplFootprintEllipseT {
+    fn default() -> Self {
+        Self {
+            CONFIDENCE_PERCENT: 0.0,
+            CENTER_LATITUDE_DEG: 0.0,
+            CENTER_LONGITUDE_DEG: 0.0,
+            SEMI_MAJOR_KM: 0.0,
+            SEMI_MINOR_KM: 0.0,
+            MAJOR_AXIS_AZIMUTH_DEG: 0.0,
+            INSIDE: 0,
+        }
+    }
+}
+
+impl mplFootprintEllipseT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<mplFootprintEllipse<'b>> {
+        let CONFIDENCE_PERCENT = self.CONFIDENCE_PERCENT;
+        let CENTER_LATITUDE_DEG = self.CENTER_LATITUDE_DEG;
+        let CENTER_LONGITUDE_DEG = self.CENTER_LONGITUDE_DEG;
+        let SEMI_MAJOR_KM = self.SEMI_MAJOR_KM;
+        let SEMI_MINOR_KM = self.SEMI_MINOR_KM;
+        let MAJOR_AXIS_AZIMUTH_DEG = self.MAJOR_AXIS_AZIMUTH_DEG;
+        let INSIDE = self.INSIDE;
+        mplFootprintEllipse::create(_fbb, &mplFootprintEllipseArgs{
+            CONFIDENCE_PERCENT,
+            CENTER_LATITUDE_DEG,
+            CENTER_LONGITUDE_DEG,
+            SEMI_MAJOR_KM,
+            SEMI_MINOR_KM,
+            MAJOR_AXIS_AZIMUTH_DEG,
+            INSIDE,
+        })
+    }
+}
+
+pub enum mplFootprintSampleOffset {}
+
+/// One flight of a footprint: its draws and where it ended.
+#[derive(Copy, Clone, PartialEq)]
+pub struct mplFootprintSample<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mplFootprintSample<'a> {
+    type Inner = mplFootprintSample<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> mplFootprintSample<'a> {
+    pub const VT_INDEX: ::flatbuffers::VOffsetT = 4;
+    pub const VT_LANDED: ::flatbuffers::VOffsetT = 6;
+    pub const VT_ERROR_CODE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_END_LATITUDE_DEG: ::flatbuffers::VOffsetT = 10;
+    pub const VT_END_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 12;
+    pub const VT_END_OFFSET_S: ::flatbuffers::VOffsetT = 14;
+    pub const VT_MISS_KM: ::flatbuffers::VOffsetT = 16;
+    pub const VT_DOWNRANGE_MISS_KM: ::flatbuffers::VOffsetT = 18;
+    pub const VT_CROSSRANGE_MISS_KM: ::flatbuffers::VOffsetT = 20;
+    pub const VT_BURN_ERROR_RIC_M_S: ::flatbuffers::VOffsetT = 22;
+    pub const VT_STATE_ERROR_RIC: ::flatbuffers::VOffsetT = 24;
+    pub const VT_DENSITY_SCALE: ::flatbuffers::VOffsetT = 26;
+    pub const VT_F107_SCALE: ::flatbuffers::VOffsetT = 28;
+    pub const VT_AP_SCALE: ::flatbuffers::VOffsetT = 30;
+    pub const VT_BALLISTIC_COEFFICIENT_SCALE: ::flatbuffers::VOffsetT = 32;
+    pub const VT_LIFT_TO_DRAG_SCALE: ::flatbuffers::VOffsetT = 34;
+    pub const VT_BANK_ERROR_DEG: ::flatbuffers::VOffsetT = 36;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        mplFootprintSample { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args mplFootprintSampleArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<mplFootprintSample<'bldr>> {
+        let mut builder = mplFootprintSampleBuilder::new(_fbb);
+        builder.add_BANK_ERROR_DEG(args.BANK_ERROR_DEG);
+        builder.add_LIFT_TO_DRAG_SCALE(args.LIFT_TO_DRAG_SCALE);
+        builder.add_BALLISTIC_COEFFICIENT_SCALE(args.BALLISTIC_COEFFICIENT_SCALE);
+        builder.add_AP_SCALE(args.AP_SCALE);
+        builder.add_F107_SCALE(args.F107_SCALE);
+        builder.add_DENSITY_SCALE(args.DENSITY_SCALE);
+        builder.add_CROSSRANGE_MISS_KM(args.CROSSRANGE_MISS_KM);
+        builder.add_DOWNRANGE_MISS_KM(args.DOWNRANGE_MISS_KM);
+        builder.add_MISS_KM(args.MISS_KM);
+        builder.add_END_OFFSET_S(args.END_OFFSET_S);
+        builder.add_END_LONGITUDE_DEG(args.END_LONGITUDE_DEG);
+        builder.add_END_LATITUDE_DEG(args.END_LATITUDE_DEG);
+        if let Some(x) = args.STATE_ERROR_RIC { builder.add_STATE_ERROR_RIC(x); }
+        if let Some(x) = args.BURN_ERROR_RIC_M_S { builder.add_BURN_ERROR_RIC_M_S(x); }
+        if let Some(x) = args.ERROR_CODE { builder.add_ERROR_CODE(x); }
+        builder.add_INDEX(args.INDEX);
+        builder.add_LANDED(args.LANDED);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> mplFootprintSampleT {
+        let INDEX = self.INDEX();
+        let LANDED = self.LANDED();
+        let ERROR_CODE = self.ERROR_CODE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let END_LATITUDE_DEG = self.END_LATITUDE_DEG();
+        let END_LONGITUDE_DEG = self.END_LONGITUDE_DEG();
+        let END_OFFSET_S = self.END_OFFSET_S();
+        let MISS_KM = self.MISS_KM();
+        let DOWNRANGE_MISS_KM = self.DOWNRANGE_MISS_KM();
+        let CROSSRANGE_MISS_KM = self.CROSSRANGE_MISS_KM();
+        let BURN_ERROR_RIC_M_S = self.BURN_ERROR_RIC_M_S().map(|x| {
+            x.into_iter().collect()
+        });
+        let STATE_ERROR_RIC = self.STATE_ERROR_RIC().map(|x| {
+            x.into_iter().collect()
+        });
+        let DENSITY_SCALE = self.DENSITY_SCALE();
+        let F107_SCALE = self.F107_SCALE();
+        let AP_SCALE = self.AP_SCALE();
+        let BALLISTIC_COEFFICIENT_SCALE = self.BALLISTIC_COEFFICIENT_SCALE();
+        let LIFT_TO_DRAG_SCALE = self.LIFT_TO_DRAG_SCALE();
+        let BANK_ERROR_DEG = self.BANK_ERROR_DEG();
+        mplFootprintSampleT {
+            INDEX,
+            LANDED,
+            ERROR_CODE,
+            END_LATITUDE_DEG,
+            END_LONGITUDE_DEG,
+            END_OFFSET_S,
+            MISS_KM,
+            DOWNRANGE_MISS_KM,
+            CROSSRANGE_MISS_KM,
+            BURN_ERROR_RIC_M_S,
+            STATE_ERROR_RIC,
+            DENSITY_SCALE,
+            F107_SCALE,
+            AP_SCALE,
+            BALLISTIC_COEFFICIENT_SCALE,
+            LIFT_TO_DRAG_SCALE,
+            BANK_ERROR_DEG,
+        }
+    }
+
+    /// The flight's index, 0 first: its draws depend only on SEED and it.
+    #[inline]
+    pub fn INDEX(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(mplFootprintSample::VT_INDEX, Some(0)).unwrap()}
+    }
+
+    /// True when it came down to END_ALTITUDE_KM; otherwise ERROR_CODE says
+    /// why not ("skip-out", "no-end").
+    #[inline]
+    pub fn LANDED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(mplFootprintSample::VT_LANDED, Some(false)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ERROR_CODE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplFootprintSample::VT_ERROR_CODE, None)}
+    }
+
+    /// Where it ended, geodetic (WGS 84), deg, and when, s from the plan's
+    /// start.
+    #[inline]
+    pub fn END_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintSample::VT_END_LATITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn END_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintSample::VT_END_LONGITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn END_OFFSET_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintSample::VT_END_OFFSET_S, Some(0.0)).unwrap()}
+    }
+
+    /// Its end less the chosen point: the great-circle distance, and along
+    /// and across the great circle from the nominal flight's hand-over point
+    /// through the chosen point (positive: beyond the point, right of it), km.
+    #[inline]
+    pub fn MISS_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintSample::VT_MISS_KM, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DOWNRANGE_MISS_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintSample::VT_DOWNRANGE_MISS_KM, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn CROSSRANGE_MISS_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintSample::VT_CROSSRANGE_MISS_KM, Some(0.0)).unwrap()}
+    }
+
+    /// The draws: the burn's error (RIC at the burn's middle, m/s); the state's
+    /// error (RIC, m and m/s, 6 values); the density scale; the F10.7 and Ap
+    /// factors; the ballistic coefficient's and the L/D's factors; the bank's
+    /// bias, deg. The altitude profiles of the density and wind errors are
+    /// drawn from the same streams and not listed.
+    #[inline]
+    pub fn BURN_ERROR_RIC_M_S(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(mplFootprintSample::VT_BURN_ERROR_RIC_M_S, None)}
+    }
+
+    #[inline]
+    pub fn STATE_ERROR_RIC(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(mplFootprintSample::VT_STATE_ERROR_RIC, None)}
+    }
+
+    #[inline]
+    pub fn DENSITY_SCALE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintSample::VT_DENSITY_SCALE, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn F107_SCALE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintSample::VT_F107_SCALE, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn AP_SCALE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintSample::VT_AP_SCALE, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn BALLISTIC_COEFFICIENT_SCALE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintSample::VT_BALLISTIC_COEFFICIENT_SCALE, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LIFT_TO_DRAG_SCALE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintSample::VT_LIFT_TO_DRAG_SCALE, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn BANK_ERROR_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprintSample::VT_BANK_ERROR_DEG, Some(0.0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for mplFootprintSample<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u32>("INDEX", Self::VT_INDEX, false)?
+            .visit_field::<bool>("LANDED", Self::VT_LANDED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ERROR_CODE", Self::VT_ERROR_CODE, false)?
+            .visit_field::<f64>("END_LATITUDE_DEG", Self::VT_END_LATITUDE_DEG, false)?
+            .visit_field::<f64>("END_LONGITUDE_DEG", Self::VT_END_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("END_OFFSET_S", Self::VT_END_OFFSET_S, false)?
+            .visit_field::<f64>("MISS_KM", Self::VT_MISS_KM, false)?
+            .visit_field::<f64>("DOWNRANGE_MISS_KM", Self::VT_DOWNRANGE_MISS_KM, false)?
+            .visit_field::<f64>("CROSSRANGE_MISS_KM", Self::VT_CROSSRANGE_MISS_KM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("BURN_ERROR_RIC_M_S", Self::VT_BURN_ERROR_RIC_M_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("STATE_ERROR_RIC", Self::VT_STATE_ERROR_RIC, false)?
+            .visit_field::<f64>("DENSITY_SCALE", Self::VT_DENSITY_SCALE, false)?
+            .visit_field::<f64>("F107_SCALE", Self::VT_F107_SCALE, false)?
+            .visit_field::<f64>("AP_SCALE", Self::VT_AP_SCALE, false)?
+            .visit_field::<f64>("BALLISTIC_COEFFICIENT_SCALE", Self::VT_BALLISTIC_COEFFICIENT_SCALE, false)?
+            .visit_field::<f64>("LIFT_TO_DRAG_SCALE", Self::VT_LIFT_TO_DRAG_SCALE, false)?
+            .visit_field::<f64>("BANK_ERROR_DEG", Self::VT_BANK_ERROR_DEG, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct mplFootprintSampleArgs<'a> {
+    pub INDEX: u32,
+    pub LANDED: bool,
+    pub ERROR_CODE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub END_LATITUDE_DEG: f64,
+    pub END_LONGITUDE_DEG: f64,
+    pub END_OFFSET_S: f64,
+    pub MISS_KM: f64,
+    pub DOWNRANGE_MISS_KM: f64,
+    pub CROSSRANGE_MISS_KM: f64,
+    pub BURN_ERROR_RIC_M_S: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub STATE_ERROR_RIC: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub DENSITY_SCALE: f64,
+    pub F107_SCALE: f64,
+    pub AP_SCALE: f64,
+    pub BALLISTIC_COEFFICIENT_SCALE: f64,
+    pub LIFT_TO_DRAG_SCALE: f64,
+    pub BANK_ERROR_DEG: f64,
+}
+
+impl<'a> Default for mplFootprintSampleArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        mplFootprintSampleArgs {
+            INDEX: 0,
+            LANDED: false,
+            ERROR_CODE: None,
+            END_LATITUDE_DEG: 0.0,
+            END_LONGITUDE_DEG: 0.0,
+            END_OFFSET_S: 0.0,
+            MISS_KM: 0.0,
+            DOWNRANGE_MISS_KM: 0.0,
+            CROSSRANGE_MISS_KM: 0.0,
+            BURN_ERROR_RIC_M_S: None,
+            STATE_ERROR_RIC: None,
+            DENSITY_SCALE: 0.0,
+            F107_SCALE: 0.0,
+            AP_SCALE: 0.0,
+            BALLISTIC_COEFFICIENT_SCALE: 0.0,
+            LIFT_TO_DRAG_SCALE: 0.0,
+            BANK_ERROR_DEG: 0.0,
+        }
+    }
+}
+
+pub struct mplFootprintSampleBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplFootprintSampleBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_INDEX(&mut self, INDEX: u32) {
+        self.fbb_.push_slot::<u32>(mplFootprintSample::VT_INDEX, INDEX, 0);
+    }
+
+    #[inline]
+    pub fn add_LANDED(&mut self, LANDED: bool) {
+        self.fbb_.push_slot::<bool>(mplFootprintSample::VT_LANDED, LANDED, false);
+    }
+
+    #[inline]
+    pub fn add_ERROR_CODE(&mut self, ERROR_CODE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplFootprintSample::VT_ERROR_CODE, ERROR_CODE);
+    }
+
+    #[inline]
+    pub fn add_END_LATITUDE_DEG(&mut self, END_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintSample::VT_END_LATITUDE_DEG, END_LATITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_END_LONGITUDE_DEG(&mut self, END_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintSample::VT_END_LONGITUDE_DEG, END_LONGITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_END_OFFSET_S(&mut self, END_OFFSET_S: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintSample::VT_END_OFFSET_S, END_OFFSET_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MISS_KM(&mut self, MISS_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintSample::VT_MISS_KM, MISS_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DOWNRANGE_MISS_KM(&mut self, DOWNRANGE_MISS_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintSample::VT_DOWNRANGE_MISS_KM, DOWNRANGE_MISS_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_CROSSRANGE_MISS_KM(&mut self, CROSSRANGE_MISS_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintSample::VT_CROSSRANGE_MISS_KM, CROSSRANGE_MISS_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_BURN_ERROR_RIC_M_S(&mut self, BURN_ERROR_RIC_M_S: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplFootprintSample::VT_BURN_ERROR_RIC_M_S, BURN_ERROR_RIC_M_S);
+    }
+
+    #[inline]
+    pub fn add_STATE_ERROR_RIC(&mut self, STATE_ERROR_RIC: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplFootprintSample::VT_STATE_ERROR_RIC, STATE_ERROR_RIC);
+    }
+
+    #[inline]
+    pub fn add_DENSITY_SCALE(&mut self, DENSITY_SCALE: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintSample::VT_DENSITY_SCALE, DENSITY_SCALE, 0.0);
+    }
+
+    #[inline]
+    pub fn add_F107_SCALE(&mut self, F107_SCALE: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintSample::VT_F107_SCALE, F107_SCALE, 0.0);
+    }
+
+    #[inline]
+    pub fn add_AP_SCALE(&mut self, AP_SCALE: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintSample::VT_AP_SCALE, AP_SCALE, 0.0);
+    }
+
+    #[inline]
+    pub fn add_BALLISTIC_COEFFICIENT_SCALE(&mut self, BALLISTIC_COEFFICIENT_SCALE: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintSample::VT_BALLISTIC_COEFFICIENT_SCALE, BALLISTIC_COEFFICIENT_SCALE, 0.0);
+    }
+
+    #[inline]
+    pub fn add_LIFT_TO_DRAG_SCALE(&mut self, LIFT_TO_DRAG_SCALE: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintSample::VT_LIFT_TO_DRAG_SCALE, LIFT_TO_DRAG_SCALE, 0.0);
+    }
+
+    #[inline]
+    pub fn add_BANK_ERROR_DEG(&mut self, BANK_ERROR_DEG: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprintSample::VT_BANK_ERROR_DEG, BANK_ERROR_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplFootprintSampleBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        mplFootprintSampleBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<mplFootprintSample<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for mplFootprintSample<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("mplFootprintSample");
+        ds.field("INDEX", &self.INDEX());
+        ds.field("LANDED", &self.LANDED());
+        ds.field("ERROR_CODE", &self.ERROR_CODE());
+        ds.field("END_LATITUDE_DEG", &self.END_LATITUDE_DEG());
+        ds.field("END_LONGITUDE_DEG", &self.END_LONGITUDE_DEG());
+        ds.field("END_OFFSET_S", &self.END_OFFSET_S());
+        ds.field("MISS_KM", &self.MISS_KM());
+        ds.field("DOWNRANGE_MISS_KM", &self.DOWNRANGE_MISS_KM());
+        ds.field("CROSSRANGE_MISS_KM", &self.CROSSRANGE_MISS_KM());
+        ds.field("BURN_ERROR_RIC_M_S", &self.BURN_ERROR_RIC_M_S());
+        ds.field("STATE_ERROR_RIC", &self.STATE_ERROR_RIC());
+        ds.field("DENSITY_SCALE", &self.DENSITY_SCALE());
+        ds.field("F107_SCALE", &self.F107_SCALE());
+        ds.field("AP_SCALE", &self.AP_SCALE());
+        ds.field("BALLISTIC_COEFFICIENT_SCALE", &self.BALLISTIC_COEFFICIENT_SCALE());
+        ds.field("LIFT_TO_DRAG_SCALE", &self.LIFT_TO_DRAG_SCALE());
+        ds.field("BANK_ERROR_DEG", &self.BANK_ERROR_DEG());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct mplFootprintSampleT {
+    pub INDEX: u32,
+    pub LANDED: bool,
+    pub ERROR_CODE: Option<alloc::string::String>,
+    pub END_LATITUDE_DEG: f64,
+    pub END_LONGITUDE_DEG: f64,
+    pub END_OFFSET_S: f64,
+    pub MISS_KM: f64,
+    pub DOWNRANGE_MISS_KM: f64,
+    pub CROSSRANGE_MISS_KM: f64,
+    pub BURN_ERROR_RIC_M_S: Option<alloc::vec::Vec<f64>>,
+    pub STATE_ERROR_RIC: Option<alloc::vec::Vec<f64>>,
+    pub DENSITY_SCALE: f64,
+    pub F107_SCALE: f64,
+    pub AP_SCALE: f64,
+    pub BALLISTIC_COEFFICIENT_SCALE: f64,
+    pub LIFT_TO_DRAG_SCALE: f64,
+    pub BANK_ERROR_DEG: f64,
+}
+
+impl Default for mplFootprintSampleT {
+    fn default() -> Self {
+        Self {
+            INDEX: 0,
+            LANDED: false,
+            ERROR_CODE: None,
+            END_LATITUDE_DEG: 0.0,
+            END_LONGITUDE_DEG: 0.0,
+            END_OFFSET_S: 0.0,
+            MISS_KM: 0.0,
+            DOWNRANGE_MISS_KM: 0.0,
+            CROSSRANGE_MISS_KM: 0.0,
+            BURN_ERROR_RIC_M_S: None,
+            STATE_ERROR_RIC: None,
+            DENSITY_SCALE: 0.0,
+            F107_SCALE: 0.0,
+            AP_SCALE: 0.0,
+            BALLISTIC_COEFFICIENT_SCALE: 0.0,
+            LIFT_TO_DRAG_SCALE: 0.0,
+            BANK_ERROR_DEG: 0.0,
+        }
+    }
+}
+
+impl mplFootprintSampleT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<mplFootprintSample<'b>> {
+        let INDEX = self.INDEX;
+        let LANDED = self.LANDED;
+        let ERROR_CODE = self.ERROR_CODE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let END_LATITUDE_DEG = self.END_LATITUDE_DEG;
+        let END_LONGITUDE_DEG = self.END_LONGITUDE_DEG;
+        let END_OFFSET_S = self.END_OFFSET_S;
+        let MISS_KM = self.MISS_KM;
+        let DOWNRANGE_MISS_KM = self.DOWNRANGE_MISS_KM;
+        let CROSSRANGE_MISS_KM = self.CROSSRANGE_MISS_KM;
+        let BURN_ERROR_RIC_M_S = self.BURN_ERROR_RIC_M_S.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let STATE_ERROR_RIC = self.STATE_ERROR_RIC.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let DENSITY_SCALE = self.DENSITY_SCALE;
+        let F107_SCALE = self.F107_SCALE;
+        let AP_SCALE = self.AP_SCALE;
+        let BALLISTIC_COEFFICIENT_SCALE = self.BALLISTIC_COEFFICIENT_SCALE;
+        let LIFT_TO_DRAG_SCALE = self.LIFT_TO_DRAG_SCALE;
+        let BANK_ERROR_DEG = self.BANK_ERROR_DEG;
+        mplFootprintSample::create(_fbb, &mplFootprintSampleArgs{
+            INDEX,
+            LANDED,
+            ERROR_CODE,
+            END_LATITUDE_DEG,
+            END_LONGITUDE_DEG,
+            END_OFFSET_S,
+            MISS_KM,
+            DOWNRANGE_MISS_KM,
+            CROSSRANGE_MISS_KM,
+            BURN_ERROR_RIC_M_S,
+            STATE_ERROR_RIC,
+            DENSITY_SCALE,
+            F107_SCALE,
+            AP_SCALE,
+            BALLISTIC_COEFFICIENT_SCALE,
+            LIFT_TO_DRAG_SCALE,
+            BANK_ERROR_DEG,
+        })
+    }
+}
+
+pub enum mplFootprintOffset {}
+
+/// A deorbit flight's footprint by dispersion (mplDispersion): every flight
+/// and the ellipses of the ones that landed.
+#[derive(Copy, Clone, PartialEq)]
+pub struct mplFootprint<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mplFootprint<'a> {
+    type Inner = mplFootprint<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> mplFootprint<'a> {
+    pub const VT_SAMPLES: ::flatbuffers::VOffsetT = 4;
+    pub const VT_LANDED: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SEED: ::flatbuffers::VOffsetT = 8;
+    pub const VT_MEAN_EAST_KM: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MEAN_NORTH_KM: ::flatbuffers::VOffsetT = 12;
+    pub const VT_EAST_EAST_KM2: ::flatbuffers::VOffsetT = 14;
+    pub const VT_EAST_NORTH_KM2: ::flatbuffers::VOffsetT = 16;
+    pub const VT_NORTH_NORTH_KM2: ::flatbuffers::VOffsetT = 18;
+    pub const VT_DOWNRANGE_SIGMA_KM: ::flatbuffers::VOffsetT = 20;
+    pub const VT_CROSSRANGE_SIGMA_KM: ::flatbuffers::VOffsetT = 22;
+    pub const VT_ELLIPSES: ::flatbuffers::VOffsetT = 24;
+    pub const VT_FLIGHTS: ::flatbuffers::VOffsetT = 26;
+    pub const VT_METHOD: ::flatbuffers::VOffsetT = 28;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        mplFootprint { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args mplFootprintArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<mplFootprint<'bldr>> {
+        let mut builder = mplFootprintBuilder::new(_fbb);
+        builder.add_CROSSRANGE_SIGMA_KM(args.CROSSRANGE_SIGMA_KM);
+        builder.add_DOWNRANGE_SIGMA_KM(args.DOWNRANGE_SIGMA_KM);
+        builder.add_NORTH_NORTH_KM2(args.NORTH_NORTH_KM2);
+        builder.add_EAST_NORTH_KM2(args.EAST_NORTH_KM2);
+        builder.add_EAST_EAST_KM2(args.EAST_EAST_KM2);
+        builder.add_MEAN_NORTH_KM(args.MEAN_NORTH_KM);
+        builder.add_MEAN_EAST_KM(args.MEAN_EAST_KM);
+        builder.add_SEED(args.SEED);
+        if let Some(x) = args.METHOD { builder.add_METHOD(x); }
+        if let Some(x) = args.FLIGHTS { builder.add_FLIGHTS(x); }
+        if let Some(x) = args.ELLIPSES { builder.add_ELLIPSES(x); }
+        builder.add_LANDED(args.LANDED);
+        builder.add_SAMPLES(args.SAMPLES);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> mplFootprintT {
+        let SAMPLES = self.SAMPLES();
+        let LANDED = self.LANDED();
+        let SEED = self.SEED();
+        let MEAN_EAST_KM = self.MEAN_EAST_KM();
+        let MEAN_NORTH_KM = self.MEAN_NORTH_KM();
+        let EAST_EAST_KM2 = self.EAST_EAST_KM2();
+        let EAST_NORTH_KM2 = self.EAST_NORTH_KM2();
+        let NORTH_NORTH_KM2 = self.NORTH_NORTH_KM2();
+        let DOWNRANGE_SIGMA_KM = self.DOWNRANGE_SIGMA_KM();
+        let CROSSRANGE_SIGMA_KM = self.CROSSRANGE_SIGMA_KM();
+        let ELLIPSES = self.ELLIPSES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let FLIGHTS = self.FLIGHTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let METHOD = self.METHOD().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        mplFootprintT {
+            SAMPLES,
+            LANDED,
+            SEED,
+            MEAN_EAST_KM,
+            MEAN_NORTH_KM,
+            EAST_EAST_KM2,
+            EAST_NORTH_KM2,
+            NORTH_NORTH_KM2,
+            DOWNRANGE_SIGMA_KM,
+            CROSSRANGE_SIGMA_KM,
+            ELLIPSES,
+            FLIGHTS,
+            METHOD,
+        }
+    }
+
+    /// Flights flown (besides the nominal one) and how many came down to
+    /// END_ALTITUDE_KM.
+    #[inline]
+    pub fn SAMPLES(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(mplFootprint::VT_SAMPLES, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LANDED(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(mplFootprint::VT_LANDED, Some(0)).unwrap()}
+    }
+
+    /// The seed the flights were drawn from.
+    #[inline]
+    pub fn SEED(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(mplFootprint::VT_SEED, Some(0)).unwrap()}
+    }
+
+    /// The landed flights' mean point and covariance, east and north of the
+    /// chosen point in its local axes (azimuthal equidistant), km and km^2.
+    #[inline]
+    pub fn MEAN_EAST_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprint::VT_MEAN_EAST_KM, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn MEAN_NORTH_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprint::VT_MEAN_NORTH_KM, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn EAST_EAST_KM2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprint::VT_EAST_EAST_KM2, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn EAST_NORTH_KM2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprint::VT_EAST_NORTH_KM2, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn NORTH_NORTH_KM2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprint::VT_NORTH_NORTH_KM2, Some(0.0)).unwrap()}
+    }
+
+    /// The landed flights' 1-sigma spread along and across that great circle
+    /// (mplFootprintSample), km.
+    #[inline]
+    pub fn DOWNRANGE_SIGMA_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprint::VT_DOWNRANGE_SIGMA_KM, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn CROSSRANGE_SIGMA_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplFootprint::VT_CROSSRANGE_SIGMA_KM, Some(0.0)).unwrap()}
+    }
+
+    /// One ellipse per confidence level, in the request's order.
+    #[inline]
+    pub fn ELLIPSES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<mplFootprintEllipse<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<mplFootprintEllipse>>>>(mplFootprint::VT_ELLIPSES, None)}
+    }
+
+    /// Every flight, in index order.
+    #[inline]
+    pub fn FLIGHTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<mplFootprintSample<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<mplFootprintSample>>>>(mplFootprint::VT_FLIGHTS, None)}
+    }
+
+    /// How the flights were flown and the ellipses drawn.
+    #[inline]
+    pub fn METHOD(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplFootprint::VT_METHOD, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for mplFootprint<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u32>("SAMPLES", Self::VT_SAMPLES, false)?
+            .visit_field::<u32>("LANDED", Self::VT_LANDED, false)?
+            .visit_field::<u64>("SEED", Self::VT_SEED, false)?
+            .visit_field::<f64>("MEAN_EAST_KM", Self::VT_MEAN_EAST_KM, false)?
+            .visit_field::<f64>("MEAN_NORTH_KM", Self::VT_MEAN_NORTH_KM, false)?
+            .visit_field::<f64>("EAST_EAST_KM2", Self::VT_EAST_EAST_KM2, false)?
+            .visit_field::<f64>("EAST_NORTH_KM2", Self::VT_EAST_NORTH_KM2, false)?
+            .visit_field::<f64>("NORTH_NORTH_KM2", Self::VT_NORTH_NORTH_KM2, false)?
+            .visit_field::<f64>("DOWNRANGE_SIGMA_KM", Self::VT_DOWNRANGE_SIGMA_KM, false)?
+            .visit_field::<f64>("CROSSRANGE_SIGMA_KM", Self::VT_CROSSRANGE_SIGMA_KM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<mplFootprintEllipse>>>>("ELLIPSES", Self::VT_ELLIPSES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<mplFootprintSample>>>>("FLIGHTS", Self::VT_FLIGHTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("METHOD", Self::VT_METHOD, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct mplFootprintArgs<'a> {
+    pub SAMPLES: u32,
+    pub LANDED: u32,
+    pub SEED: u64,
+    pub MEAN_EAST_KM: f64,
+    pub MEAN_NORTH_KM: f64,
+    pub EAST_EAST_KM2: f64,
+    pub EAST_NORTH_KM2: f64,
+    pub NORTH_NORTH_KM2: f64,
+    pub DOWNRANGE_SIGMA_KM: f64,
+    pub CROSSRANGE_SIGMA_KM: f64,
+    pub ELLIPSES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<mplFootprintEllipse<'a>>>>>,
+    pub FLIGHTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<mplFootprintSample<'a>>>>>,
+    pub METHOD: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for mplFootprintArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        mplFootprintArgs {
+            SAMPLES: 0,
+            LANDED: 0,
+            SEED: 0,
+            MEAN_EAST_KM: 0.0,
+            MEAN_NORTH_KM: 0.0,
+            EAST_EAST_KM2: 0.0,
+            EAST_NORTH_KM2: 0.0,
+            NORTH_NORTH_KM2: 0.0,
+            DOWNRANGE_SIGMA_KM: 0.0,
+            CROSSRANGE_SIGMA_KM: 0.0,
+            ELLIPSES: None,
+            FLIGHTS: None,
+            METHOD: None,
+        }
+    }
+}
+
+pub struct mplFootprintBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplFootprintBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SAMPLES(&mut self, SAMPLES: u32) {
+        self.fbb_.push_slot::<u32>(mplFootprint::VT_SAMPLES, SAMPLES, 0);
+    }
+
+    #[inline]
+    pub fn add_LANDED(&mut self, LANDED: u32) {
+        self.fbb_.push_slot::<u32>(mplFootprint::VT_LANDED, LANDED, 0);
+    }
+
+    #[inline]
+    pub fn add_SEED(&mut self, SEED: u64) {
+        self.fbb_.push_slot::<u64>(mplFootprint::VT_SEED, SEED, 0);
+    }
+
+    #[inline]
+    pub fn add_MEAN_EAST_KM(&mut self, MEAN_EAST_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprint::VT_MEAN_EAST_KM, MEAN_EAST_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MEAN_NORTH_KM(&mut self, MEAN_NORTH_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprint::VT_MEAN_NORTH_KM, MEAN_NORTH_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_EAST_EAST_KM2(&mut self, EAST_EAST_KM2: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprint::VT_EAST_EAST_KM2, EAST_EAST_KM2, 0.0);
+    }
+
+    #[inline]
+    pub fn add_EAST_NORTH_KM2(&mut self, EAST_NORTH_KM2: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprint::VT_EAST_NORTH_KM2, EAST_NORTH_KM2, 0.0);
+    }
+
+    #[inline]
+    pub fn add_NORTH_NORTH_KM2(&mut self, NORTH_NORTH_KM2: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprint::VT_NORTH_NORTH_KM2, NORTH_NORTH_KM2, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DOWNRANGE_SIGMA_KM(&mut self, DOWNRANGE_SIGMA_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprint::VT_DOWNRANGE_SIGMA_KM, DOWNRANGE_SIGMA_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_CROSSRANGE_SIGMA_KM(&mut self, CROSSRANGE_SIGMA_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplFootprint::VT_CROSSRANGE_SIGMA_KM, CROSSRANGE_SIGMA_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_ELLIPSES(&mut self, ELLIPSES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<mplFootprintEllipse<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplFootprint::VT_ELLIPSES, ELLIPSES);
+    }
+
+    #[inline]
+    pub fn add_FLIGHTS(&mut self, FLIGHTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<mplFootprintSample<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplFootprint::VT_FLIGHTS, FLIGHTS);
+    }
+
+    #[inline]
+    pub fn add_METHOD(&mut self, METHOD: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplFootprint::VT_METHOD, METHOD);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplFootprintBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        mplFootprintBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<mplFootprint<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for mplFootprint<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("mplFootprint");
+        ds.field("SAMPLES", &self.SAMPLES());
+        ds.field("LANDED", &self.LANDED());
+        ds.field("SEED", &self.SEED());
+        ds.field("MEAN_EAST_KM", &self.MEAN_EAST_KM());
+        ds.field("MEAN_NORTH_KM", &self.MEAN_NORTH_KM());
+        ds.field("EAST_EAST_KM2", &self.EAST_EAST_KM2());
+        ds.field("EAST_NORTH_KM2", &self.EAST_NORTH_KM2());
+        ds.field("NORTH_NORTH_KM2", &self.NORTH_NORTH_KM2());
+        ds.field("DOWNRANGE_SIGMA_KM", &self.DOWNRANGE_SIGMA_KM());
+        ds.field("CROSSRANGE_SIGMA_KM", &self.CROSSRANGE_SIGMA_KM());
+        ds.field("ELLIPSES", &self.ELLIPSES());
+        ds.field("FLIGHTS", &self.FLIGHTS());
+        ds.field("METHOD", &self.METHOD());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct mplFootprintT {
+    pub SAMPLES: u32,
+    pub LANDED: u32,
+    pub SEED: u64,
+    pub MEAN_EAST_KM: f64,
+    pub MEAN_NORTH_KM: f64,
+    pub EAST_EAST_KM2: f64,
+    pub EAST_NORTH_KM2: f64,
+    pub NORTH_NORTH_KM2: f64,
+    pub DOWNRANGE_SIGMA_KM: f64,
+    pub CROSSRANGE_SIGMA_KM: f64,
+    pub ELLIPSES: Option<alloc::vec::Vec<mplFootprintEllipseT>>,
+    pub FLIGHTS: Option<alloc::vec::Vec<mplFootprintSampleT>>,
+    pub METHOD: Option<alloc::string::String>,
+}
+
+impl Default for mplFootprintT {
+    fn default() -> Self {
+        Self {
+            SAMPLES: 0,
+            LANDED: 0,
+            SEED: 0,
+            MEAN_EAST_KM: 0.0,
+            MEAN_NORTH_KM: 0.0,
+            EAST_EAST_KM2: 0.0,
+            EAST_NORTH_KM2: 0.0,
+            NORTH_NORTH_KM2: 0.0,
+            DOWNRANGE_SIGMA_KM: 0.0,
+            CROSSRANGE_SIGMA_KM: 0.0,
+            ELLIPSES: None,
+            FLIGHTS: None,
+            METHOD: None,
+        }
+    }
+}
+
+impl mplFootprintT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<mplFootprint<'b>> {
+        let SAMPLES = self.SAMPLES;
+        let LANDED = self.LANDED;
+        let SEED = self.SEED;
+        let MEAN_EAST_KM = self.MEAN_EAST_KM;
+        let MEAN_NORTH_KM = self.MEAN_NORTH_KM;
+        let EAST_EAST_KM2 = self.EAST_EAST_KM2;
+        let EAST_NORTH_KM2 = self.EAST_NORTH_KM2;
+        let NORTH_NORTH_KM2 = self.NORTH_NORTH_KM2;
+        let DOWNRANGE_SIGMA_KM = self.DOWNRANGE_SIGMA_KM;
+        let CROSSRANGE_SIGMA_KM = self.CROSSRANGE_SIGMA_KM;
+        let ELLIPSES = self.ELLIPSES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let FLIGHTS = self.FLIGHTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let METHOD = self.METHOD.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        mplFootprint::create(_fbb, &mplFootprintArgs{
+            SAMPLES,
+            LANDED,
+            SEED,
+            MEAN_EAST_KM,
+            MEAN_NORTH_KM,
+            EAST_EAST_KM2,
+            EAST_NORTH_KM2,
+            NORTH_NORTH_KM2,
+            DOWNRANGE_SIGMA_KM,
+            CROSSRANGE_SIGMA_KM,
+            ELLIPSES,
+            FLIGHTS,
+            METHOD,
+        })
+    }
+}
+
 pub enum mplDeorbitSolutionOffset {}
 
 /// Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]
@@ -13800,6 +15938,7 @@ impl<'a> mplDeorbitSolution<'a> {
     pub const VT_PREDICTED_DRIFT_NORTH_KM: ::flatbuffers::VOffsetT = 46;
     pub const VT_LANDING_VERTICAL_SPEED_M_S: ::flatbuffers::VOffsetT = 48;
     pub const VT_WINDS: ::flatbuffers::VOffsetT = 50;
+    pub const VT_FOOTPRINT: ::flatbuffers::VOffsetT = 52;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -13831,6 +15970,7 @@ impl<'a> mplDeorbitSolution<'a> {
         builder.add_HANDOVER_SPEED_KM_S(args.HANDOVER_SPEED_KM_S);
         builder.add_HANDOVER_FLIGHT_PATH_ANGLE_DEG(args.HANDOVER_FLIGHT_PATH_ANGLE_DEG);
         builder.add_HANDOVER_OFFSET_S(args.HANDOVER_OFFSET_S);
+        if let Some(x) = args.FOOTPRINT { builder.add_FOOTPRINT(x); }
         if let Some(x) = args.WINDS { builder.add_WINDS(x); }
         if let Some(x) = args.ATMOSPHERE { builder.add_ATMOSPHERE(x); }
         builder.add_BANK_REVERSALS(args.BANK_REVERSALS);
@@ -13872,6 +16012,9 @@ impl<'a> mplDeorbitSolution<'a> {
         let WINDS = self.WINDS().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let FOOTPRINT = self.FOOTPRINT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         mplDeorbitSolutionT {
             HANDOVER_OFFSET_S,
             HANDOVER_STATE,
@@ -13897,6 +16040,7 @@ impl<'a> mplDeorbitSolution<'a> {
             PREDICTED_DRIFT_NORTH_KM,
             LANDING_VERTICAL_SPEED_M_S,
             WINDS,
+            FOOTPRINT,
         }
     }
 
@@ -14116,6 +16260,16 @@ impl<'a> mplDeorbitSolution<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDeorbitSolution::VT_WINDS, None)}
     }
+
+    /// A footprint's flights and ellipses; the fields above are then the
+    /// nominal flight's (no errors).
+    #[inline]
+    pub fn FOOTPRINT(&self) -> Option<mplFootprint<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplFootprint>>(mplDeorbitSolution::VT_FOOTPRINT, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for mplDeorbitSolution<'_> {
@@ -14148,6 +16302,7 @@ impl ::flatbuffers::Verifiable for mplDeorbitSolution<'_> {
             .visit_field::<f64>("PREDICTED_DRIFT_NORTH_KM", Self::VT_PREDICTED_DRIFT_NORTH_KM, false)?
             .visit_field::<f64>("LANDING_VERTICAL_SPEED_M_S", Self::VT_LANDING_VERTICAL_SPEED_M_S, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WINDS", Self::VT_WINDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplFootprint>>("FOOTPRINT", Self::VT_FOOTPRINT, false)?
             .finish();
         Ok(())
     }
@@ -14178,6 +16333,7 @@ pub struct mplDeorbitSolutionArgs<'a> {
     pub PREDICTED_DRIFT_NORTH_KM: f64,
     pub LANDING_VERTICAL_SPEED_M_S: f64,
     pub WINDS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FOOTPRINT: Option<::flatbuffers::WIPOffset<mplFootprint<'a>>>,
 }
 
 impl<'a> Default for mplDeorbitSolutionArgs<'a> {
@@ -14208,6 +16364,7 @@ impl<'a> Default for mplDeorbitSolutionArgs<'a> {
             PREDICTED_DRIFT_NORTH_KM: 0.0,
             LANDING_VERTICAL_SPEED_M_S: 0.0,
             WINDS: None,
+            FOOTPRINT: None,
         }
     }
 }
@@ -14339,6 +16496,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplDeorbitSolutionBuilder<'a,
     }
 
     #[inline]
+    pub fn add_FOOTPRINT(&mut self, FOOTPRINT: ::flatbuffers::WIPOffset<mplFootprint<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplFootprint>>(mplDeorbitSolution::VT_FOOTPRINT, FOOTPRINT);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplDeorbitSolutionBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         mplDeorbitSolutionBuilder {
@@ -14381,6 +16543,7 @@ impl ::core::fmt::Debug for mplDeorbitSolution<'_> {
         ds.field("PREDICTED_DRIFT_NORTH_KM", &self.PREDICTED_DRIFT_NORTH_KM());
         ds.field("LANDING_VERTICAL_SPEED_M_S", &self.LANDING_VERTICAL_SPEED_M_S());
         ds.field("WINDS", &self.WINDS());
+        ds.field("FOOTPRINT", &self.FOOTPRINT());
         ds.finish()
     }
 }
@@ -14412,6 +16575,7 @@ pub struct mplDeorbitSolutionT {
     pub PREDICTED_DRIFT_NORTH_KM: f64,
     pub LANDING_VERTICAL_SPEED_M_S: f64,
     pub WINDS: Option<alloc::string::String>,
+    pub FOOTPRINT: Option<alloc::boxed::Box<mplFootprintT>>,
 }
 
 impl Default for mplDeorbitSolutionT {
@@ -14441,6 +16605,7 @@ impl Default for mplDeorbitSolutionT {
             PREDICTED_DRIFT_NORTH_KM: 0.0,
             LANDING_VERTICAL_SPEED_M_S: 0.0,
             WINDS: None,
+            FOOTPRINT: None,
         }
     }
 }
@@ -14482,6 +16647,9 @@ impl mplDeorbitSolutionT {
         let WINDS = self.WINDS.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let FOOTPRINT = self.FOOTPRINT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         mplDeorbitSolution::create(_fbb, &mplDeorbitSolutionArgs{
             HANDOVER_OFFSET_S,
             HANDOVER_STATE,
@@ -14507,6 +16675,7 @@ impl mplDeorbitSolutionT {
             PREDICTED_DRIFT_NORTH_KM,
             LANDING_VERTICAL_SPEED_M_S,
             WINDS,
+            FOOTPRINT,
         })
     }
 }

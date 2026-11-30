@@ -286,22 +286,31 @@ class mplDeorbitSolution extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// A footprint's flights and ellipses; the fields above are then the
+    /// nominal flight's (no errors).
+    public function getFOOTPRINT()
+    {
+        $obj = new MplFootprint();
+        $o = $this->__offset(52);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startmplDeorbitSolution(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(24);
+        $builder->StartObject(25);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return mplDeorbitSolution
      */
-    public static function createmplDeorbitSolution(FlatBufferBuilder $builder, $HANDOVER_OFFSET_S, $HANDOVER_STATE, $HANDOVER_FLIGHT_PATH_ANGLE_DEG, $HANDOVER_SPEED_KM_S, $END_OFFSET_S, $END_LATITUDE_DEG, $END_LONGITUDE_DEG, $MISS_KM, $DOWNRANGE_MISS_KM, $CROSSRANGE_MISS_KM, $GUIDANCE, $BANK_REVERSALS, $ATMOSPHERE, $DEPLOY_OFFSET_S, $DEPLOY_LATITUDE_DEG, $DEPLOY_LONGITUDE_DEG, $AIM_LATITUDE_DEG, $AIM_LONGITUDE_DEG, $DRIFT_EAST_KM, $DRIFT_NORTH_KM, $PREDICTED_DRIFT_EAST_KM, $PREDICTED_DRIFT_NORTH_KM, $LANDING_VERTICAL_SPEED_M_S, $WINDS)
+    public static function createmplDeorbitSolution(FlatBufferBuilder $builder, $HANDOVER_OFFSET_S, $HANDOVER_STATE, $HANDOVER_FLIGHT_PATH_ANGLE_DEG, $HANDOVER_SPEED_KM_S, $END_OFFSET_S, $END_LATITUDE_DEG, $END_LONGITUDE_DEG, $MISS_KM, $DOWNRANGE_MISS_KM, $CROSSRANGE_MISS_KM, $GUIDANCE, $BANK_REVERSALS, $ATMOSPHERE, $DEPLOY_OFFSET_S, $DEPLOY_LATITUDE_DEG, $DEPLOY_LONGITUDE_DEG, $AIM_LATITUDE_DEG, $AIM_LONGITUDE_DEG, $DRIFT_EAST_KM, $DRIFT_NORTH_KM, $PREDICTED_DRIFT_EAST_KM, $PREDICTED_DRIFT_NORTH_KM, $LANDING_VERTICAL_SPEED_M_S, $WINDS, $FOOTPRINT)
     {
-        $builder->startObject(24);
+        $builder->startObject(25);
         self::addHANDOVER_OFFSET_S($builder, $HANDOVER_OFFSET_S);
         self::addHANDOVER_STATE($builder, $HANDOVER_STATE);
         self::addHANDOVER_FLIGHT_PATH_ANGLE_DEG($builder, $HANDOVER_FLIGHT_PATH_ANGLE_DEG);
@@ -326,6 +335,7 @@ class mplDeorbitSolution extends Table
         self::addPREDICTED_DRIFT_NORTH_KM($builder, $PREDICTED_DRIFT_NORTH_KM);
         self::addLANDING_VERTICAL_SPEED_M_S($builder, $LANDING_VERTICAL_SPEED_M_S);
         self::addWINDS($builder, $WINDS);
+        self::addFOOTPRINT($builder, $FOOTPRINT);
         $o = $builder->endObject();
         return $o;
     }
@@ -592,6 +602,16 @@ class mplDeorbitSolution extends Table
     public static function addWINDS(FlatBufferBuilder $builder, $WINDS)
     {
         $builder->addOffsetX(23, $WINDS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addFOOTPRINT(FlatBufferBuilder $builder, $FOOTPRINT)
+    {
+        $builder->addOffsetX(24, $FOOTPRINT, 0);
     }
 
     /**

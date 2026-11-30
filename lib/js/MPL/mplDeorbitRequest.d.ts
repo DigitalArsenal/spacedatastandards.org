@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { SPW, SPWT } from './SPW.js';
 import { WXF, WXFT } from './WXF.js';
+import { mplDispersion, mplDispersionT } from './mplDispersion.js';
 import { mplOrbit, mplOrbitT } from './mplOrbit.js';
 import { mplParachute, mplParachuteT } from './mplParachute.js';
 import { mplTrajectory, mplTrajectoryT } from './mplTrajectory.js';
@@ -172,6 +173,11 @@ export declare class mplDeorbitRequest implements flatbuffers.IUnpackableObject<
      * of SPACE_WEATHER.
      */
     UPPER_WINDS_HWM14(): boolean;
+    /**
+     * A footprint: the flight flown again with errors drawn from these
+     * distributions (see mplDispersion). Read by a footprint only.
+     */
+    DISPERSION(obj?: mplDispersion): mplDispersion | null;
     static startmplDeorbitRequest(builder: flatbuffers.Builder): void;
     static addInitial(builder: flatbuffers.Builder, INITIALOffset: flatbuffers.Offset): void;
     static addCoast(builder: flatbuffers.Builder, COASTOffset: flatbuffers.Offset): void;
@@ -209,6 +215,7 @@ export declare class mplDeorbitRequest implements flatbuffers.IUnpackableObject<
     static createFlownWindsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startFlownWindsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addUpperWindsHwm14(builder: flatbuffers.Builder, UPPER_WINDS_HWM14: boolean): void;
+    static addDispersion(builder: flatbuffers.Builder, DISPERSIONOffset: flatbuffers.Offset): void;
     static endmplDeorbitRequest(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): mplDeorbitRequestT;
     unpackTo(_o: mplDeorbitRequestT): void;
@@ -242,7 +249,8 @@ export declare class mplDeorbitRequestT implements flatbuffers.IGeneratedObject 
     WINDS: (WXFT)[];
     FLOWN_WINDS: (WXFT)[];
     UPPER_WINDS_HWM14: boolean;
-    constructor(INITIAL?: mplOrbitT | null, COAST?: mplTrajectoryT | null, TARGET_LATITUDE_DEG?: number, TARGET_LONGITUDE_DEG?: number, MASS_KG?: number, REFERENCE_AREA_M2?: number, DRAG_COEFFICIENT?: number, LIFT_TO_DRAG?: number, NOSE_RADIUS_M?: number, REFLECTIVITY_COEFFICIENT?: number, VEHICLE_SOURCE?: string | Uint8Array | null, HANDOVER_ALTITUDE_KM?: number, END_ALTITUDE_KM?: number, DEORBIT_IN_TRACK_KM_S?: number, MAX_DELTA_V_KM_S?: number, EARLIEST_BURN_S?: number, LATEST_BURN_S?: number, SPACE_WEATHER?: (SPWT)[], PLANNING_BANK_DEG?: number, HAS_PLANNING_BANK?: boolean, FLOWN_DENSITY_SCALE?: number, FLOWN_LIFT_TO_DRAG_SCALE?: number, PARACHUTES?: (mplParachuteT)[], PARACHUTE_SOURCE?: string | Uint8Array | null, END_ALTITUDE_SOURCE?: string | Uint8Array | null, WINDS?: (WXFT)[], FLOWN_WINDS?: (WXFT)[], UPPER_WINDS_HWM14?: boolean);
+    DISPERSION: mplDispersionT | null;
+    constructor(INITIAL?: mplOrbitT | null, COAST?: mplTrajectoryT | null, TARGET_LATITUDE_DEG?: number, TARGET_LONGITUDE_DEG?: number, MASS_KG?: number, REFERENCE_AREA_M2?: number, DRAG_COEFFICIENT?: number, LIFT_TO_DRAG?: number, NOSE_RADIUS_M?: number, REFLECTIVITY_COEFFICIENT?: number, VEHICLE_SOURCE?: string | Uint8Array | null, HANDOVER_ALTITUDE_KM?: number, END_ALTITUDE_KM?: number, DEORBIT_IN_TRACK_KM_S?: number, MAX_DELTA_V_KM_S?: number, EARLIEST_BURN_S?: number, LATEST_BURN_S?: number, SPACE_WEATHER?: (SPWT)[], PLANNING_BANK_DEG?: number, HAS_PLANNING_BANK?: boolean, FLOWN_DENSITY_SCALE?: number, FLOWN_LIFT_TO_DRAG_SCALE?: number, PARACHUTES?: (mplParachuteT)[], PARACHUTE_SOURCE?: string | Uint8Array | null, END_ALTITUDE_SOURCE?: string | Uint8Array | null, WINDS?: (WXFT)[], FLOWN_WINDS?: (WXFT)[], UPPER_WINDS_HWM14?: boolean, DISPERSION?: mplDispersionT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=mplDeorbitRequest.d.ts.map

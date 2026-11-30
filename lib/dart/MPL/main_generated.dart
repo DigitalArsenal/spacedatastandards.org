@@ -4311,6 +4311,391 @@ class mplParachuteObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  A deorbit flight's dispersion: the errors a footprint draws for each of
+///  its flights. The footprint flies the request's flight (COAST and the last
+///  of BURNS, the burn flown) again SAMPLES times, each from the burn to the
+///  ground with its own errors; the steering is told the stated vehicle,
+///  atmosphere and WINDS, as in a single flight. Every sigma is a 1-sigma
+///  stated with its source (a sigma above 0 needs it); 0 turns that error off.
+///  A multiplicative error is log-normal with median 1: the natural log of
+///  the flown-to-stated ratio is normal with the stated sigma (about a
+///  fraction for small sigmas). Flight k draws from its own random streams,
+///  one per error source, seeded from SEED and k: the first N flights of a
+///  larger run are a run of N, and turning one source off leaves the other
+///  sources' draws unchanged.
+class mplDispersion {
+  mplDispersion._(this._bc, this._bcOffset);
+  factory mplDispersion(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<mplDispersion> reader = _mplDispersionReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Flights flown besides the nominal one (no errors). A 99.7 % ellipse
+  ///  rests on the few flights outside it: about 3 of 1,000.
+  int get SAMPLES => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 1000);
+  ///  The random streams' seed: the same request and seed fly the same
+  ///  flights on every runtime.
+  int get SEED => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  ///  The ellipses' confidence levels, percent (above 0, below 100); empty:
+  ///  50, 95 and 99.7.
+  List<double>? get CONFIDENCE_PERCENT => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 8);
+  List<double>? get confidencePercent => CONFIDENCE_PERCENT;
+  ///  The last burn's execution error, Gates' four-term model (C. R. Gates,
+  ///  "A Simplified Model of Midcourse Maneuver Execution Errors", JPL
+  ///  Technical Report 32-504, 1963): along the burn, a fixed part (m/s) and
+  ///  a part proportional to its delta-v (a fraction); across it, on each of
+  ///  two perpendicular axes, a fixed part (m/s) and a part proportional to
+  ///  the delta-v (rad). Applied as an impulse at the burn's middle
+  ///  (OFFSET_S + DURATION_S / 2).
+  double get BURN_MAGNITUDE_FIXED_SIGMA_M_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get burnMagnitudeFixedSigmaMS => BURN_MAGNITUDE_FIXED_SIGMA_M_S;
+  double get BURN_MAGNITUDE_PROPORTIONAL_SIGMA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get burnMagnitudeProportionalSigma => BURN_MAGNITUDE_PROPORTIONAL_SIGMA;
+  double get BURN_POINTING_FIXED_SIGMA_M_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get burnPointingFixedSigmaMS => BURN_POINTING_FIXED_SIGMA_M_S;
+  double get BURN_POINTING_PROPORTIONAL_SIGMA_RAD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get burnPointingProportionalSigmaRad => BURN_POINTING_PROPORTIONAL_SIGMA_RAD;
+  String? get BURN_ERROR_SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  String? get burnErrorSource => BURN_ERROR_SOURCE;
+  ///  The object's state uncertainty at the burn's middle: the 6x6
+  ///  covariance in its RIC axes (radial, in-track, cross-track; inertial
+  ///  velocity), the lower triangle by rows in a CDM's order (CR_R, CT_R,
+  ///  CT_T, CN_R, CN_T, CN_N, CRDOT_R, ..., CNDOT_NDOT), 21 values, m^2,
+  ///  m^2/s and m^2/s^2. Empty: no state error.
+  List<double>? get STATE_COVARIANCE_RIC => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 20);
+  List<double>? get stateCovarianceRic => STATE_COVARIANCE_RIC;
+  String? get STATE_COVARIANCE_SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get stateCovarianceSource => STATE_COVARIANCE_SOURCE;
+  ///  The density flown against the stated atmosphere, from the burn to the
+  ///  ground: a scale for the whole flight, and an error that varies with
+  ///  altitude (a first-order Gauss-Markov process in altitude with the
+  ///  stated correlation length, km), the sigma of each one's log.
+  double get DENSITY_SCALE_SIGMA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, 0.0);
+  double get densityScaleSigma => DENSITY_SCALE_SIGMA;
+  double get DENSITY_PROFILE_SIGMA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, 0.0);
+  double get densityProfileSigma => DENSITY_PROFILE_SIGMA;
+  double get DENSITY_PROFILE_CORRELATION_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, 0.0);
+  double get densityProfileCorrelationKm => DENSITY_PROFILE_CORRELATION_KM;
+  String? get DENSITY_ERROR_SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
+  String? get densityErrorSource => DENSITY_ERROR_SOURCE;
+  ///  The space-weather forecast's error, one log-normal factor per flight
+  ///  (the sigma of its log) on every day of SPACE_WEATHER: on the F10.7 flux
+  ///  (F107_OBS) and on the daily Ap (AP_AVG), as NRLMSISE-00 reads them in
+  ///  the coast and above 86 km.
+  double get F107_SIGMA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, 0.0);
+  double get f107Sigma => F107_SIGMA;
+  double get AP_SIGMA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, 0.0);
+  double get apSigma => AP_SIGMA;
+  String? get SPACE_WEATHER_ERROR_SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 36);
+  String? get spaceWeatherErrorSource => SPACE_WEATHER_ERROR_SOURCE;
+  ///  The vehicle flown against the stated one, the sigma of each log: its
+  ///  ballistic coefficient (drag coefficient times area over mass) in the
+  ///  coast and the entry (the lift follows at the same L/D), and its L/D.
+  double get BALLISTIC_COEFFICIENT_SIGMA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 38, 0.0);
+  double get ballisticCoefficientSigma => BALLISTIC_COEFFICIENT_SIGMA;
+  double get LIFT_TO_DRAG_SIGMA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 40, 0.0);
+  double get liftToDragSigma => LIFT_TO_DRAG_SIGMA;
+  ///  The bank flown against the bank commanded: a bias of its magnitude for
+  ///  the whole flight, deg (positive: steeper, less of the lift up).
+  double get BANK_SIGMA_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 42, 0.0);
+  double get bankSigmaDeg => BANK_SIGMA_DEG;
+  String? get VEHICLE_ERROR_SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 44);
+  String? get vehicleErrorSource => VEHICLE_ERROR_SOURCE;
+  ///  The winds flown against FLOWN_WINDS (WINDS when empty; still air when
+  ///  both are): an eastward and a northward error added at every height from
+  ///  the ground to the hand-over, each a first-order Gauss-Markov process in
+  ///  altitude (m/s, correlation length km).
+  double get WIND_SIGMA_M_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 46, 0.0);
+  double get windSigmaMS => WIND_SIGMA_M_S;
+  double get WIND_CORRELATION_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 48, 0.0);
+  double get windCorrelationKm => WIND_CORRELATION_KM;
+  String? get WIND_ERROR_SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 50);
+  String? get windErrorSource => WIND_ERROR_SOURCE;
+
+  @override
+  String toString() {
+    return 'mplDispersion{SAMPLES: ${SAMPLES}, SEED: ${SEED}, confidencePercent: ${confidencePercent}, burnMagnitudeFixedSigmaMS: ${burnMagnitudeFixedSigmaMS}, burnMagnitudeProportionalSigma: ${burnMagnitudeProportionalSigma}, burnPointingFixedSigmaMS: ${burnPointingFixedSigmaMS}, burnPointingProportionalSigmaRad: ${burnPointingProportionalSigmaRad}, burnErrorSource: ${burnErrorSource}, stateCovarianceRic: ${stateCovarianceRic}, stateCovarianceSource: ${stateCovarianceSource}, densityScaleSigma: ${densityScaleSigma}, densityProfileSigma: ${densityProfileSigma}, densityProfileCorrelationKm: ${densityProfileCorrelationKm}, densityErrorSource: ${densityErrorSource}, f107Sigma: ${f107Sigma}, apSigma: ${apSigma}, spaceWeatherErrorSource: ${spaceWeatherErrorSource}, ballisticCoefficientSigma: ${ballisticCoefficientSigma}, liftToDragSigma: ${liftToDragSigma}, bankSigmaDeg: ${bankSigmaDeg}, vehicleErrorSource: ${vehicleErrorSource}, windSigmaMS: ${windSigmaMS}, windCorrelationKm: ${windCorrelationKm}, windErrorSource: ${windErrorSource}}';
+  }
+}
+
+class _mplDispersionReader extends fb.TableReader<mplDispersion> {
+  const _mplDispersionReader();
+
+  @override
+  mplDispersion createObject(fb.BufferContext bc, int offset) =>
+    mplDispersion._(bc, offset);
+}
+
+class mplDispersionBuilder {
+  mplDispersionBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(24);
+  }
+
+  int addSamples(int? SAMPLES) {
+    fbBuilder.addUint32(0, SAMPLES);
+    return fbBuilder.offset;
+  }
+  int addSeed(int? SEED) {
+    fbBuilder.addUint64(1, SEED);
+    return fbBuilder.offset;
+  }
+  int addConfidencePercentOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addBurnMagnitudeFixedSigmaMS(double? BURN_MAGNITUDE_FIXED_SIGMA_M_S) {
+    fbBuilder.addFloat64(3, BURN_MAGNITUDE_FIXED_SIGMA_M_S);
+    return fbBuilder.offset;
+  }
+  int addBurnMagnitudeProportionalSigma(double? BURN_MAGNITUDE_PROPORTIONAL_SIGMA) {
+    fbBuilder.addFloat64(4, BURN_MAGNITUDE_PROPORTIONAL_SIGMA);
+    return fbBuilder.offset;
+  }
+  int addBurnPointingFixedSigmaMS(double? BURN_POINTING_FIXED_SIGMA_M_S) {
+    fbBuilder.addFloat64(5, BURN_POINTING_FIXED_SIGMA_M_S);
+    return fbBuilder.offset;
+  }
+  int addBurnPointingProportionalSigmaRad(double? BURN_POINTING_PROPORTIONAL_SIGMA_RAD) {
+    fbBuilder.addFloat64(6, BURN_POINTING_PROPORTIONAL_SIGMA_RAD);
+    return fbBuilder.offset;
+  }
+  int addBurnErrorSourceOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addStateCovarianceRicOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addStateCovarianceSourceOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addDensityScaleSigma(double? DENSITY_SCALE_SIGMA) {
+    fbBuilder.addFloat64(10, DENSITY_SCALE_SIGMA);
+    return fbBuilder.offset;
+  }
+  int addDensityProfileSigma(double? DENSITY_PROFILE_SIGMA) {
+    fbBuilder.addFloat64(11, DENSITY_PROFILE_SIGMA);
+    return fbBuilder.offset;
+  }
+  int addDensityProfileCorrelationKm(double? DENSITY_PROFILE_CORRELATION_KM) {
+    fbBuilder.addFloat64(12, DENSITY_PROFILE_CORRELATION_KM);
+    return fbBuilder.offset;
+  }
+  int addDensityErrorSourceOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addF107Sigma(double? F107_SIGMA) {
+    fbBuilder.addFloat64(14, F107_SIGMA);
+    return fbBuilder.offset;
+  }
+  int addApSigma(double? AP_SIGMA) {
+    fbBuilder.addFloat64(15, AP_SIGMA);
+    return fbBuilder.offset;
+  }
+  int addSpaceWeatherErrorSourceOffset(int? offset) {
+    fbBuilder.addOffset(16, offset);
+    return fbBuilder.offset;
+  }
+  int addBallisticCoefficientSigma(double? BALLISTIC_COEFFICIENT_SIGMA) {
+    fbBuilder.addFloat64(17, BALLISTIC_COEFFICIENT_SIGMA);
+    return fbBuilder.offset;
+  }
+  int addLiftToDragSigma(double? LIFT_TO_DRAG_SIGMA) {
+    fbBuilder.addFloat64(18, LIFT_TO_DRAG_SIGMA);
+    return fbBuilder.offset;
+  }
+  int addBankSigmaDeg(double? BANK_SIGMA_DEG) {
+    fbBuilder.addFloat64(19, BANK_SIGMA_DEG);
+    return fbBuilder.offset;
+  }
+  int addVehicleErrorSourceOffset(int? offset) {
+    fbBuilder.addOffset(20, offset);
+    return fbBuilder.offset;
+  }
+  int addWindSigmaMS(double? WIND_SIGMA_M_S) {
+    fbBuilder.addFloat64(21, WIND_SIGMA_M_S);
+    return fbBuilder.offset;
+  }
+  int addWindCorrelationKm(double? WIND_CORRELATION_KM) {
+    fbBuilder.addFloat64(22, WIND_CORRELATION_KM);
+    return fbBuilder.offset;
+  }
+  int addWindErrorSourceOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class mplDispersionObjectBuilder extends fb.ObjectBuilder {
+  final int? _SAMPLES;
+  final int? _SEED;
+  final List<double>? _CONFIDENCE_PERCENT;
+  final double? _BURN_MAGNITUDE_FIXED_SIGMA_M_S;
+  final double? _BURN_MAGNITUDE_PROPORTIONAL_SIGMA;
+  final double? _BURN_POINTING_FIXED_SIGMA_M_S;
+  final double? _BURN_POINTING_PROPORTIONAL_SIGMA_RAD;
+  final String? _BURN_ERROR_SOURCE;
+  final List<double>? _STATE_COVARIANCE_RIC;
+  final String? _STATE_COVARIANCE_SOURCE;
+  final double? _DENSITY_SCALE_SIGMA;
+  final double? _DENSITY_PROFILE_SIGMA;
+  final double? _DENSITY_PROFILE_CORRELATION_KM;
+  final String? _DENSITY_ERROR_SOURCE;
+  final double? _F107_SIGMA;
+  final double? _AP_SIGMA;
+  final String? _SPACE_WEATHER_ERROR_SOURCE;
+  final double? _BALLISTIC_COEFFICIENT_SIGMA;
+  final double? _LIFT_TO_DRAG_SIGMA;
+  final double? _BANK_SIGMA_DEG;
+  final String? _VEHICLE_ERROR_SOURCE;
+  final double? _WIND_SIGMA_M_S;
+  final double? _WIND_CORRELATION_KM;
+  final String? _WIND_ERROR_SOURCE;
+
+  mplDispersionObjectBuilder({
+    int? SAMPLES,
+    int? SEED,
+    List<double>? CONFIDENCE_PERCENT,
+    List<double>? confidencePercent,
+    double? BURN_MAGNITUDE_FIXED_SIGMA_M_S,
+    double? burnMagnitudeFixedSigmaMS,
+    double? BURN_MAGNITUDE_PROPORTIONAL_SIGMA,
+    double? burnMagnitudeProportionalSigma,
+    double? BURN_POINTING_FIXED_SIGMA_M_S,
+    double? burnPointingFixedSigmaMS,
+    double? BURN_POINTING_PROPORTIONAL_SIGMA_RAD,
+    double? burnPointingProportionalSigmaRad,
+    String? BURN_ERROR_SOURCE,
+    String? burnErrorSource,
+    List<double>? STATE_COVARIANCE_RIC,
+    List<double>? stateCovarianceRic,
+    String? STATE_COVARIANCE_SOURCE,
+    String? stateCovarianceSource,
+    double? DENSITY_SCALE_SIGMA,
+    double? densityScaleSigma,
+    double? DENSITY_PROFILE_SIGMA,
+    double? densityProfileSigma,
+    double? DENSITY_PROFILE_CORRELATION_KM,
+    double? densityProfileCorrelationKm,
+    String? DENSITY_ERROR_SOURCE,
+    String? densityErrorSource,
+    double? F107_SIGMA,
+    double? f107Sigma,
+    double? AP_SIGMA,
+    double? apSigma,
+    String? SPACE_WEATHER_ERROR_SOURCE,
+    String? spaceWeatherErrorSource,
+    double? BALLISTIC_COEFFICIENT_SIGMA,
+    double? ballisticCoefficientSigma,
+    double? LIFT_TO_DRAG_SIGMA,
+    double? liftToDragSigma,
+    double? BANK_SIGMA_DEG,
+    double? bankSigmaDeg,
+    String? VEHICLE_ERROR_SOURCE,
+    String? vehicleErrorSource,
+    double? WIND_SIGMA_M_S,
+    double? windSigmaMS,
+    double? WIND_CORRELATION_KM,
+    double? windCorrelationKm,
+    String? WIND_ERROR_SOURCE,
+    String? windErrorSource,
+  })
+      : _SAMPLES = SAMPLES,
+        _SEED = SEED,
+        _CONFIDENCE_PERCENT = confidencePercent ?? CONFIDENCE_PERCENT,
+        _BURN_MAGNITUDE_FIXED_SIGMA_M_S = burnMagnitudeFixedSigmaMS ?? BURN_MAGNITUDE_FIXED_SIGMA_M_S,
+        _BURN_MAGNITUDE_PROPORTIONAL_SIGMA = burnMagnitudeProportionalSigma ?? BURN_MAGNITUDE_PROPORTIONAL_SIGMA,
+        _BURN_POINTING_FIXED_SIGMA_M_S = burnPointingFixedSigmaMS ?? BURN_POINTING_FIXED_SIGMA_M_S,
+        _BURN_POINTING_PROPORTIONAL_SIGMA_RAD = burnPointingProportionalSigmaRad ?? BURN_POINTING_PROPORTIONAL_SIGMA_RAD,
+        _BURN_ERROR_SOURCE = burnErrorSource ?? BURN_ERROR_SOURCE,
+        _STATE_COVARIANCE_RIC = stateCovarianceRic ?? STATE_COVARIANCE_RIC,
+        _STATE_COVARIANCE_SOURCE = stateCovarianceSource ?? STATE_COVARIANCE_SOURCE,
+        _DENSITY_SCALE_SIGMA = densityScaleSigma ?? DENSITY_SCALE_SIGMA,
+        _DENSITY_PROFILE_SIGMA = densityProfileSigma ?? DENSITY_PROFILE_SIGMA,
+        _DENSITY_PROFILE_CORRELATION_KM = densityProfileCorrelationKm ?? DENSITY_PROFILE_CORRELATION_KM,
+        _DENSITY_ERROR_SOURCE = densityErrorSource ?? DENSITY_ERROR_SOURCE,
+        _F107_SIGMA = f107Sigma ?? F107_SIGMA,
+        _AP_SIGMA = apSigma ?? AP_SIGMA,
+        _SPACE_WEATHER_ERROR_SOURCE = spaceWeatherErrorSource ?? SPACE_WEATHER_ERROR_SOURCE,
+        _BALLISTIC_COEFFICIENT_SIGMA = ballisticCoefficientSigma ?? BALLISTIC_COEFFICIENT_SIGMA,
+        _LIFT_TO_DRAG_SIGMA = liftToDragSigma ?? LIFT_TO_DRAG_SIGMA,
+        _BANK_SIGMA_DEG = bankSigmaDeg ?? BANK_SIGMA_DEG,
+        _VEHICLE_ERROR_SOURCE = vehicleErrorSource ?? VEHICLE_ERROR_SOURCE,
+        _WIND_SIGMA_M_S = windSigmaMS ?? WIND_SIGMA_M_S,
+        _WIND_CORRELATION_KM = windCorrelationKm ?? WIND_CORRELATION_KM,
+        _WIND_ERROR_SOURCE = windErrorSource ?? WIND_ERROR_SOURCE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? CONFIDENCE_PERCENTOffset = _CONFIDENCE_PERCENT == null ? null
+        : fbBuilder.writeListFloat64(_CONFIDENCE_PERCENT!);
+    final int? BURN_ERROR_SOURCEOffset = _BURN_ERROR_SOURCE == null ? null
+        : fbBuilder.writeString(_BURN_ERROR_SOURCE!);
+    final int? STATE_COVARIANCE_RICOffset = _STATE_COVARIANCE_RIC == null ? null
+        : fbBuilder.writeListFloat64(_STATE_COVARIANCE_RIC!);
+    final int? STATE_COVARIANCE_SOURCEOffset = _STATE_COVARIANCE_SOURCE == null ? null
+        : fbBuilder.writeString(_STATE_COVARIANCE_SOURCE!);
+    final int? DENSITY_ERROR_SOURCEOffset = _DENSITY_ERROR_SOURCE == null ? null
+        : fbBuilder.writeString(_DENSITY_ERROR_SOURCE!);
+    final int? SPACE_WEATHER_ERROR_SOURCEOffset = _SPACE_WEATHER_ERROR_SOURCE == null ? null
+        : fbBuilder.writeString(_SPACE_WEATHER_ERROR_SOURCE!);
+    final int? VEHICLE_ERROR_SOURCEOffset = _VEHICLE_ERROR_SOURCE == null ? null
+        : fbBuilder.writeString(_VEHICLE_ERROR_SOURCE!);
+    final int? WIND_ERROR_SOURCEOffset = _WIND_ERROR_SOURCE == null ? null
+        : fbBuilder.writeString(_WIND_ERROR_SOURCE!);
+    fbBuilder.startTable(24);
+    fbBuilder.addUint32(0, _SAMPLES);
+    fbBuilder.addUint64(1, _SEED);
+    fbBuilder.addOffset(2, CONFIDENCE_PERCENTOffset);
+    fbBuilder.addFloat64(3, _BURN_MAGNITUDE_FIXED_SIGMA_M_S);
+    fbBuilder.addFloat64(4, _BURN_MAGNITUDE_PROPORTIONAL_SIGMA);
+    fbBuilder.addFloat64(5, _BURN_POINTING_FIXED_SIGMA_M_S);
+    fbBuilder.addFloat64(6, _BURN_POINTING_PROPORTIONAL_SIGMA_RAD);
+    fbBuilder.addOffset(7, BURN_ERROR_SOURCEOffset);
+    fbBuilder.addOffset(8, STATE_COVARIANCE_RICOffset);
+    fbBuilder.addOffset(9, STATE_COVARIANCE_SOURCEOffset);
+    fbBuilder.addFloat64(10, _DENSITY_SCALE_SIGMA);
+    fbBuilder.addFloat64(11, _DENSITY_PROFILE_SIGMA);
+    fbBuilder.addFloat64(12, _DENSITY_PROFILE_CORRELATION_KM);
+    fbBuilder.addOffset(13, DENSITY_ERROR_SOURCEOffset);
+    fbBuilder.addFloat64(14, _F107_SIGMA);
+    fbBuilder.addFloat64(15, _AP_SIGMA);
+    fbBuilder.addOffset(16, SPACE_WEATHER_ERROR_SOURCEOffset);
+    fbBuilder.addFloat64(17, _BALLISTIC_COEFFICIENT_SIGMA);
+    fbBuilder.addFloat64(18, _LIFT_TO_DRAG_SIGMA);
+    fbBuilder.addFloat64(19, _BANK_SIGMA_DEG);
+    fbBuilder.addOffset(20, VEHICLE_ERROR_SOURCEOffset);
+    fbBuilder.addFloat64(21, _WIND_SIGMA_M_S);
+    fbBuilder.addFloat64(22, _WIND_CORRELATION_KM);
+    fbBuilder.addOffset(23, WIND_ERROR_SOURCEOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Deorbit: the plan's object brought down at a ground point by its own
 ///  burn. The burn's epoch and the cross-track part of its impulse (in the
 ///  object's RIC axes at the burn) are solved with the in-track part held, by
@@ -4450,10 +4835,13 @@ class mplDeorbitRequest {
   ///  of SPACE_WEATHER.
   bool get UPPER_WINDS_HWM14 => const fb.BoolReader().vTableGet(_bc, _bcOffset, 58, false);
   bool get upperWindsHwm14 => UPPER_WINDS_HWM14;
+  ///  A footprint: the flight flown again with errors drawn from these
+  ///  distributions (see mplDispersion). Read by a footprint only.
+  mplDispersion? get DISPERSION => mplDispersion.reader.vTableGetNullable(_bc, _bcOffset, 60);
 
   @override
   String toString() {
-    return 'mplDeorbitRequest{INITIAL: ${INITIAL}, COAST: ${COAST}, targetLatitudeDeg: ${targetLatitudeDeg}, targetLongitudeDeg: ${targetLongitudeDeg}, massKg: ${massKg}, referenceAreaM2: ${referenceAreaM2}, dragCoefficient: ${dragCoefficient}, liftToDrag: ${liftToDrag}, noseRadiusM: ${noseRadiusM}, reflectivityCoefficient: ${reflectivityCoefficient}, vehicleSource: ${vehicleSource}, handoverAltitudeKm: ${handoverAltitudeKm}, endAltitudeKm: ${endAltitudeKm}, deorbitInTrackKmS: ${deorbitInTrackKmS}, maxDeltaVKmS: ${maxDeltaVKmS}, earliestBurnS: ${earliestBurnS}, latestBurnS: ${latestBurnS}, spaceWeather: ${spaceWeather}, planningBankDeg: ${planningBankDeg}, hasPlanningBank: ${hasPlanningBank}, flownDensityScale: ${flownDensityScale}, flownLiftToDragScale: ${flownLiftToDragScale}, PARACHUTES: ${PARACHUTES}, parachuteSource: ${parachuteSource}, endAltitudeSource: ${endAltitudeSource}, WINDS: ${WINDS}, flownWinds: ${flownWinds}, upperWindsHwm14: ${upperWindsHwm14}}';
+    return 'mplDeorbitRequest{INITIAL: ${INITIAL}, COAST: ${COAST}, targetLatitudeDeg: ${targetLatitudeDeg}, targetLongitudeDeg: ${targetLongitudeDeg}, massKg: ${massKg}, referenceAreaM2: ${referenceAreaM2}, dragCoefficient: ${dragCoefficient}, liftToDrag: ${liftToDrag}, noseRadiusM: ${noseRadiusM}, reflectivityCoefficient: ${reflectivityCoefficient}, vehicleSource: ${vehicleSource}, handoverAltitudeKm: ${handoverAltitudeKm}, endAltitudeKm: ${endAltitudeKm}, deorbitInTrackKmS: ${deorbitInTrackKmS}, maxDeltaVKmS: ${maxDeltaVKmS}, earliestBurnS: ${earliestBurnS}, latestBurnS: ${latestBurnS}, spaceWeather: ${spaceWeather}, planningBankDeg: ${planningBankDeg}, hasPlanningBank: ${hasPlanningBank}, flownDensityScale: ${flownDensityScale}, flownLiftToDragScale: ${flownLiftToDragScale}, PARACHUTES: ${PARACHUTES}, parachuteSource: ${parachuteSource}, endAltitudeSource: ${endAltitudeSource}, WINDS: ${WINDS}, flownWinds: ${flownWinds}, upperWindsHwm14: ${upperWindsHwm14}, DISPERSION: ${DISPERSION}}';
   }
 }
 
@@ -4471,7 +4859,7 @@ class mplDeorbitRequestBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(28);
+    fbBuilder.startTable(29);
   }
 
   int addInitialOffset(int? offset) {
@@ -4586,6 +4974,10 @@ class mplDeorbitRequestBuilder {
     fbBuilder.addBool(27, UPPER_WINDS_HWM14);
     return fbBuilder.offset;
   }
+  int addDispersionOffset(int? offset) {
+    fbBuilder.addOffset(28, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -4621,6 +5013,7 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
   final List<WXFObjectBuilder>? _WINDS;
   final List<WXFObjectBuilder>? _FLOWN_WINDS;
   final bool? _UPPER_WINDS_HWM14;
+  final mplDispersionObjectBuilder? _DISPERSION;
 
   mplDeorbitRequestObjectBuilder({
     mplOrbitObjectBuilder? INITIAL,
@@ -4675,6 +5068,7 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
     List<WXFObjectBuilder>? flownWinds,
     bool? UPPER_WINDS_HWM14,
     bool? upperWindsHwm14,
+    mplDispersionObjectBuilder? DISPERSION,
   })
       : _INITIAL = INITIAL,
         _COAST = COAST,
@@ -4703,7 +5097,8 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
         _END_ALTITUDE_SOURCE = endAltitudeSource ?? END_ALTITUDE_SOURCE,
         _WINDS = WINDS,
         _FLOWN_WINDS = flownWinds ?? FLOWN_WINDS,
-        _UPPER_WINDS_HWM14 = upperWindsHwm14 ?? UPPER_WINDS_HWM14;
+        _UPPER_WINDS_HWM14 = upperWindsHwm14 ?? UPPER_WINDS_HWM14,
+        _DISPERSION = DISPERSION;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -4724,7 +5119,8 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_WINDS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? FLOWN_WINDSOffset = _FLOWN_WINDS == null ? null
         : fbBuilder.writeList(_FLOWN_WINDS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(28);
+    final int? DISPERSIONOffset = _DISPERSION?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(29);
     fbBuilder.addOffset(0, INITIALOffset);
     fbBuilder.addOffset(1, COASTOffset);
     fbBuilder.addFloat64(2, _TARGET_LATITUDE_DEG);
@@ -4753,6 +5149,7 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(25, WINDSOffset);
     fbBuilder.addOffset(26, FLOWN_WINDSOffset);
     fbBuilder.addBool(27, _UPPER_WINDS_HWM14);
+    fbBuilder.addOffset(28, DISPERSIONOffset);
     return fbBuilder.endTable();
   }
 
@@ -6461,6 +6858,628 @@ class mplGroundPassSolutionObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One confidence ellipse of a footprint on the ground: centered on the
+///  landed flights' mean point, shaped by their covariance (east and north of
+///  the chosen point, in its local axes), and sized to hold the stated share
+///  of the landed flights.
+class mplFootprintEllipse {
+  mplFootprintEllipse._(this._bc, this._bcOffset);
+  factory mplFootprintEllipse(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<mplFootprintEllipse> reader = _mplFootprintEllipseReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The share of the landed flights inside it, percent.
+  double get CONFIDENCE_PERCENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get confidencePercent => CONFIDENCE_PERCENT;
+  ///  Its center, geodetic (WGS 84), deg.
+  double get CENTER_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get centerLatitudeDeg => CENTER_LATITUDE_DEG;
+  double get CENTER_LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get centerLongitudeDeg => CENTER_LONGITUDE_DEG;
+  ///  Its semi-axes on the ground, km.
+  double get SEMI_MAJOR_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get semiMajorKm => SEMI_MAJOR_KM;
+  double get SEMI_MINOR_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get semiMinorKm => SEMI_MINOR_KM;
+  ///  The major axis's direction, deg clockwise from north (0 to 180).
+  double get MAJOR_AXIS_AZIMUTH_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get majorAxisAzimuthDeg => MAJOR_AXIS_AZIMUTH_DEG;
+  ///  Landed flights inside it or on its edge.
+  int get INSIDE => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 16, 0);
+
+  @override
+  String toString() {
+    return 'mplFootprintEllipse{confidencePercent: ${confidencePercent}, centerLatitudeDeg: ${centerLatitudeDeg}, centerLongitudeDeg: ${centerLongitudeDeg}, semiMajorKm: ${semiMajorKm}, semiMinorKm: ${semiMinorKm}, majorAxisAzimuthDeg: ${majorAxisAzimuthDeg}, INSIDE: ${INSIDE}}';
+  }
+}
+
+class _mplFootprintEllipseReader extends fb.TableReader<mplFootprintEllipse> {
+  const _mplFootprintEllipseReader();
+
+  @override
+  mplFootprintEllipse createObject(fb.BufferContext bc, int offset) =>
+    mplFootprintEllipse._(bc, offset);
+}
+
+class mplFootprintEllipseBuilder {
+  mplFootprintEllipseBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addConfidencePercent(double? CONFIDENCE_PERCENT) {
+    fbBuilder.addFloat64(0, CONFIDENCE_PERCENT);
+    return fbBuilder.offset;
+  }
+  int addCenterLatitudeDeg(double? CENTER_LATITUDE_DEG) {
+    fbBuilder.addFloat64(1, CENTER_LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addCenterLongitudeDeg(double? CENTER_LONGITUDE_DEG) {
+    fbBuilder.addFloat64(2, CENTER_LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addSemiMajorKm(double? SEMI_MAJOR_KM) {
+    fbBuilder.addFloat64(3, SEMI_MAJOR_KM);
+    return fbBuilder.offset;
+  }
+  int addSemiMinorKm(double? SEMI_MINOR_KM) {
+    fbBuilder.addFloat64(4, SEMI_MINOR_KM);
+    return fbBuilder.offset;
+  }
+  int addMajorAxisAzimuthDeg(double? MAJOR_AXIS_AZIMUTH_DEG) {
+    fbBuilder.addFloat64(5, MAJOR_AXIS_AZIMUTH_DEG);
+    return fbBuilder.offset;
+  }
+  int addInside(int? INSIDE) {
+    fbBuilder.addUint32(6, INSIDE);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class mplFootprintEllipseObjectBuilder extends fb.ObjectBuilder {
+  final double? _CONFIDENCE_PERCENT;
+  final double? _CENTER_LATITUDE_DEG;
+  final double? _CENTER_LONGITUDE_DEG;
+  final double? _SEMI_MAJOR_KM;
+  final double? _SEMI_MINOR_KM;
+  final double? _MAJOR_AXIS_AZIMUTH_DEG;
+  final int? _INSIDE;
+
+  mplFootprintEllipseObjectBuilder({
+    double? CONFIDENCE_PERCENT,
+    double? confidencePercent,
+    double? CENTER_LATITUDE_DEG,
+    double? centerLatitudeDeg,
+    double? CENTER_LONGITUDE_DEG,
+    double? centerLongitudeDeg,
+    double? SEMI_MAJOR_KM,
+    double? semiMajorKm,
+    double? SEMI_MINOR_KM,
+    double? semiMinorKm,
+    double? MAJOR_AXIS_AZIMUTH_DEG,
+    double? majorAxisAzimuthDeg,
+    int? INSIDE,
+  })
+      : _CONFIDENCE_PERCENT = confidencePercent ?? CONFIDENCE_PERCENT,
+        _CENTER_LATITUDE_DEG = centerLatitudeDeg ?? CENTER_LATITUDE_DEG,
+        _CENTER_LONGITUDE_DEG = centerLongitudeDeg ?? CENTER_LONGITUDE_DEG,
+        _SEMI_MAJOR_KM = semiMajorKm ?? SEMI_MAJOR_KM,
+        _SEMI_MINOR_KM = semiMinorKm ?? SEMI_MINOR_KM,
+        _MAJOR_AXIS_AZIMUTH_DEG = majorAxisAzimuthDeg ?? MAJOR_AXIS_AZIMUTH_DEG,
+        _INSIDE = INSIDE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(7);
+    fbBuilder.addFloat64(0, _CONFIDENCE_PERCENT);
+    fbBuilder.addFloat64(1, _CENTER_LATITUDE_DEG);
+    fbBuilder.addFloat64(2, _CENTER_LONGITUDE_DEG);
+    fbBuilder.addFloat64(3, _SEMI_MAJOR_KM);
+    fbBuilder.addFloat64(4, _SEMI_MINOR_KM);
+    fbBuilder.addFloat64(5, _MAJOR_AXIS_AZIMUTH_DEG);
+    fbBuilder.addUint32(6, _INSIDE);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One flight of a footprint: its draws and where it ended.
+class mplFootprintSample {
+  mplFootprintSample._(this._bc, this._bcOffset);
+  factory mplFootprintSample(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<mplFootprintSample> reader = _mplFootprintSampleReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The flight's index, 0 first: its draws depend only on SEED and it.
+  int get INDEX => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  ///  True when it came down to END_ALTITUDE_KM; otherwise ERROR_CODE says
+  ///  why not ("skip-out", "no-end").
+  bool get LANDED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 6, false);
+  String? get ERROR_CODE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get errorCode => ERROR_CODE;
+  ///  Where it ended, geodetic (WGS 84), deg, and when, s from the plan's
+  ///  start.
+  double get END_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get endLatitudeDeg => END_LATITUDE_DEG;
+  double get END_LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get endLongitudeDeg => END_LONGITUDE_DEG;
+  double get END_OFFSET_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get endOffsetS => END_OFFSET_S;
+  ///  Its end less the chosen point: the great-circle distance, and along
+  ///  and across the great circle from the nominal flight's hand-over point
+  ///  through the chosen point (positive: beyond the point, right of it), km.
+  double get MISS_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get missKm => MISS_KM;
+  double get DOWNRANGE_MISS_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  double get downrangeMissKm => DOWNRANGE_MISS_KM;
+  double get CROSSRANGE_MISS_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, 0.0);
+  double get crossrangeMissKm => CROSSRANGE_MISS_KM;
+  ///  The draws: the burn's error (RIC at the burn's middle, m/s); the state's
+  ///  error (RIC, m and m/s, 6 values); the density scale; the F10.7 and Ap
+  ///  factors; the ballistic coefficient's and the L/D's factors; the bank's
+  ///  bias, deg. The altitude profiles of the density and wind errors are
+  ///  drawn from the same streams and not listed.
+  List<double>? get BURN_ERROR_RIC_M_S => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 22);
+  List<double>? get burnErrorRicMS => BURN_ERROR_RIC_M_S;
+  List<double>? get STATE_ERROR_RIC => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 24);
+  List<double>? get stateErrorRic => STATE_ERROR_RIC;
+  double get DENSITY_SCALE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, 0.0);
+  double get densityScale => DENSITY_SCALE;
+  double get F107_SCALE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, 0.0);
+  double get f107Scale => F107_SCALE;
+  double get AP_SCALE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, 0.0);
+  double get apScale => AP_SCALE;
+  double get BALLISTIC_COEFFICIENT_SCALE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, 0.0);
+  double get ballisticCoefficientScale => BALLISTIC_COEFFICIENT_SCALE;
+  double get LIFT_TO_DRAG_SCALE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, 0.0);
+  double get liftToDragScale => LIFT_TO_DRAG_SCALE;
+  double get BANK_ERROR_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, 0.0);
+  double get bankErrorDeg => BANK_ERROR_DEG;
+
+  @override
+  String toString() {
+    return 'mplFootprintSample{INDEX: ${INDEX}, LANDED: ${LANDED}, errorCode: ${errorCode}, endLatitudeDeg: ${endLatitudeDeg}, endLongitudeDeg: ${endLongitudeDeg}, endOffsetS: ${endOffsetS}, missKm: ${missKm}, downrangeMissKm: ${downrangeMissKm}, crossrangeMissKm: ${crossrangeMissKm}, burnErrorRicMS: ${burnErrorRicMS}, stateErrorRic: ${stateErrorRic}, densityScale: ${densityScale}, f107Scale: ${f107Scale}, apScale: ${apScale}, ballisticCoefficientScale: ${ballisticCoefficientScale}, liftToDragScale: ${liftToDragScale}, bankErrorDeg: ${bankErrorDeg}}';
+  }
+}
+
+class _mplFootprintSampleReader extends fb.TableReader<mplFootprintSample> {
+  const _mplFootprintSampleReader();
+
+  @override
+  mplFootprintSample createObject(fb.BufferContext bc, int offset) =>
+    mplFootprintSample._(bc, offset);
+}
+
+class mplFootprintSampleBuilder {
+  mplFootprintSampleBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(17);
+  }
+
+  int addIndex(int? INDEX) {
+    fbBuilder.addUint32(0, INDEX);
+    return fbBuilder.offset;
+  }
+  int addLanded(bool? LANDED) {
+    fbBuilder.addBool(1, LANDED);
+    return fbBuilder.offset;
+  }
+  int addErrorCodeOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addEndLatitudeDeg(double? END_LATITUDE_DEG) {
+    fbBuilder.addFloat64(3, END_LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addEndLongitudeDeg(double? END_LONGITUDE_DEG) {
+    fbBuilder.addFloat64(4, END_LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addEndOffsetS(double? END_OFFSET_S) {
+    fbBuilder.addFloat64(5, END_OFFSET_S);
+    return fbBuilder.offset;
+  }
+  int addMissKm(double? MISS_KM) {
+    fbBuilder.addFloat64(6, MISS_KM);
+    return fbBuilder.offset;
+  }
+  int addDownrangeMissKm(double? DOWNRANGE_MISS_KM) {
+    fbBuilder.addFloat64(7, DOWNRANGE_MISS_KM);
+    return fbBuilder.offset;
+  }
+  int addCrossrangeMissKm(double? CROSSRANGE_MISS_KM) {
+    fbBuilder.addFloat64(8, CROSSRANGE_MISS_KM);
+    return fbBuilder.offset;
+  }
+  int addBurnErrorRicMSOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addStateErrorRicOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+  int addDensityScale(double? DENSITY_SCALE) {
+    fbBuilder.addFloat64(11, DENSITY_SCALE);
+    return fbBuilder.offset;
+  }
+  int addF107Scale(double? F107_SCALE) {
+    fbBuilder.addFloat64(12, F107_SCALE);
+    return fbBuilder.offset;
+  }
+  int addApScale(double? AP_SCALE) {
+    fbBuilder.addFloat64(13, AP_SCALE);
+    return fbBuilder.offset;
+  }
+  int addBallisticCoefficientScale(double? BALLISTIC_COEFFICIENT_SCALE) {
+    fbBuilder.addFloat64(14, BALLISTIC_COEFFICIENT_SCALE);
+    return fbBuilder.offset;
+  }
+  int addLiftToDragScale(double? LIFT_TO_DRAG_SCALE) {
+    fbBuilder.addFloat64(15, LIFT_TO_DRAG_SCALE);
+    return fbBuilder.offset;
+  }
+  int addBankErrorDeg(double? BANK_ERROR_DEG) {
+    fbBuilder.addFloat64(16, BANK_ERROR_DEG);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class mplFootprintSampleObjectBuilder extends fb.ObjectBuilder {
+  final int? _INDEX;
+  final bool? _LANDED;
+  final String? _ERROR_CODE;
+  final double? _END_LATITUDE_DEG;
+  final double? _END_LONGITUDE_DEG;
+  final double? _END_OFFSET_S;
+  final double? _MISS_KM;
+  final double? _DOWNRANGE_MISS_KM;
+  final double? _CROSSRANGE_MISS_KM;
+  final List<double>? _BURN_ERROR_RIC_M_S;
+  final List<double>? _STATE_ERROR_RIC;
+  final double? _DENSITY_SCALE;
+  final double? _F107_SCALE;
+  final double? _AP_SCALE;
+  final double? _BALLISTIC_COEFFICIENT_SCALE;
+  final double? _LIFT_TO_DRAG_SCALE;
+  final double? _BANK_ERROR_DEG;
+
+  mplFootprintSampleObjectBuilder({
+    int? INDEX,
+    bool? LANDED,
+    String? ERROR_CODE,
+    String? errorCode,
+    double? END_LATITUDE_DEG,
+    double? endLatitudeDeg,
+    double? END_LONGITUDE_DEG,
+    double? endLongitudeDeg,
+    double? END_OFFSET_S,
+    double? endOffsetS,
+    double? MISS_KM,
+    double? missKm,
+    double? DOWNRANGE_MISS_KM,
+    double? downrangeMissKm,
+    double? CROSSRANGE_MISS_KM,
+    double? crossrangeMissKm,
+    List<double>? BURN_ERROR_RIC_M_S,
+    List<double>? burnErrorRicMS,
+    List<double>? STATE_ERROR_RIC,
+    List<double>? stateErrorRic,
+    double? DENSITY_SCALE,
+    double? densityScale,
+    double? F107_SCALE,
+    double? f107Scale,
+    double? AP_SCALE,
+    double? apScale,
+    double? BALLISTIC_COEFFICIENT_SCALE,
+    double? ballisticCoefficientScale,
+    double? LIFT_TO_DRAG_SCALE,
+    double? liftToDragScale,
+    double? BANK_ERROR_DEG,
+    double? bankErrorDeg,
+  })
+      : _INDEX = INDEX,
+        _LANDED = LANDED,
+        _ERROR_CODE = errorCode ?? ERROR_CODE,
+        _END_LATITUDE_DEG = endLatitudeDeg ?? END_LATITUDE_DEG,
+        _END_LONGITUDE_DEG = endLongitudeDeg ?? END_LONGITUDE_DEG,
+        _END_OFFSET_S = endOffsetS ?? END_OFFSET_S,
+        _MISS_KM = missKm ?? MISS_KM,
+        _DOWNRANGE_MISS_KM = downrangeMissKm ?? DOWNRANGE_MISS_KM,
+        _CROSSRANGE_MISS_KM = crossrangeMissKm ?? CROSSRANGE_MISS_KM,
+        _BURN_ERROR_RIC_M_S = burnErrorRicMS ?? BURN_ERROR_RIC_M_S,
+        _STATE_ERROR_RIC = stateErrorRic ?? STATE_ERROR_RIC,
+        _DENSITY_SCALE = densityScale ?? DENSITY_SCALE,
+        _F107_SCALE = f107Scale ?? F107_SCALE,
+        _AP_SCALE = apScale ?? AP_SCALE,
+        _BALLISTIC_COEFFICIENT_SCALE = ballisticCoefficientScale ?? BALLISTIC_COEFFICIENT_SCALE,
+        _LIFT_TO_DRAG_SCALE = liftToDragScale ?? LIFT_TO_DRAG_SCALE,
+        _BANK_ERROR_DEG = bankErrorDeg ?? BANK_ERROR_DEG;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? ERROR_CODEOffset = _ERROR_CODE == null ? null
+        : fbBuilder.writeString(_ERROR_CODE!);
+    final int? BURN_ERROR_RIC_M_SOffset = _BURN_ERROR_RIC_M_S == null ? null
+        : fbBuilder.writeListFloat64(_BURN_ERROR_RIC_M_S!);
+    final int? STATE_ERROR_RICOffset = _STATE_ERROR_RIC == null ? null
+        : fbBuilder.writeListFloat64(_STATE_ERROR_RIC!);
+    fbBuilder.startTable(17);
+    fbBuilder.addUint32(0, _INDEX);
+    fbBuilder.addBool(1, _LANDED);
+    fbBuilder.addOffset(2, ERROR_CODEOffset);
+    fbBuilder.addFloat64(3, _END_LATITUDE_DEG);
+    fbBuilder.addFloat64(4, _END_LONGITUDE_DEG);
+    fbBuilder.addFloat64(5, _END_OFFSET_S);
+    fbBuilder.addFloat64(6, _MISS_KM);
+    fbBuilder.addFloat64(7, _DOWNRANGE_MISS_KM);
+    fbBuilder.addFloat64(8, _CROSSRANGE_MISS_KM);
+    fbBuilder.addOffset(9, BURN_ERROR_RIC_M_SOffset);
+    fbBuilder.addOffset(10, STATE_ERROR_RICOffset);
+    fbBuilder.addFloat64(11, _DENSITY_SCALE);
+    fbBuilder.addFloat64(12, _F107_SCALE);
+    fbBuilder.addFloat64(13, _AP_SCALE);
+    fbBuilder.addFloat64(14, _BALLISTIC_COEFFICIENT_SCALE);
+    fbBuilder.addFloat64(15, _LIFT_TO_DRAG_SCALE);
+    fbBuilder.addFloat64(16, _BANK_ERROR_DEG);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  A deorbit flight's footprint by dispersion (mplDispersion): every flight
+///  and the ellipses of the ones that landed.
+class mplFootprint {
+  mplFootprint._(this._bc, this._bcOffset);
+  factory mplFootprint(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<mplFootprint> reader = _mplFootprintReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Flights flown (besides the nominal one) and how many came down to
+  ///  END_ALTITUDE_KM.
+  int get SAMPLES => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get LANDED => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  ///  The seed the flights were drawn from.
+  int get SEED => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  ///  The landed flights' mean point and covariance, east and north of the
+  ///  chosen point in its local axes (azimuthal equidistant), km and km^2.
+  double get MEAN_EAST_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get meanEastKm => MEAN_EAST_KM;
+  double get MEAN_NORTH_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get meanNorthKm => MEAN_NORTH_KM;
+  double get EAST_EAST_KM2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get eastEastKm2 => EAST_EAST_KM2;
+  double get EAST_NORTH_KM2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get eastNorthKm2 => EAST_NORTH_KM2;
+  double get NORTH_NORTH_KM2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  double get northNorthKm2 => NORTH_NORTH_KM2;
+  ///  The landed flights' 1-sigma spread along and across that great circle
+  ///  (mplFootprintSample), km.
+  double get DOWNRANGE_SIGMA_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, 0.0);
+  double get downrangeSigmaKm => DOWNRANGE_SIGMA_KM;
+  double get CROSSRANGE_SIGMA_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
+  double get crossrangeSigmaKm => CROSSRANGE_SIGMA_KM;
+  ///  One ellipse per confidence level, in the request's order.
+  List<mplFootprintEllipse>? get ELLIPSES => const fb.ListReader<mplFootprintEllipse>(mplFootprintEllipse.reader).vTableGetNullable(_bc, _bcOffset, 24);
+  ///  Every flight, in index order.
+  List<mplFootprintSample>? get FLIGHTS => const fb.ListReader<mplFootprintSample>(mplFootprintSample.reader).vTableGetNullable(_bc, _bcOffset, 26);
+  ///  How the flights were flown and the ellipses drawn.
+  String? get METHOD => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+
+  @override
+  String toString() {
+    return 'mplFootprint{SAMPLES: ${SAMPLES}, LANDED: ${LANDED}, SEED: ${SEED}, meanEastKm: ${meanEastKm}, meanNorthKm: ${meanNorthKm}, eastEastKm2: ${eastEastKm2}, eastNorthKm2: ${eastNorthKm2}, northNorthKm2: ${northNorthKm2}, downrangeSigmaKm: ${downrangeSigmaKm}, crossrangeSigmaKm: ${crossrangeSigmaKm}, ELLIPSES: ${ELLIPSES}, FLIGHTS: ${FLIGHTS}, METHOD: ${METHOD}}';
+  }
+}
+
+class _mplFootprintReader extends fb.TableReader<mplFootprint> {
+  const _mplFootprintReader();
+
+  @override
+  mplFootprint createObject(fb.BufferContext bc, int offset) =>
+    mplFootprint._(bc, offset);
+}
+
+class mplFootprintBuilder {
+  mplFootprintBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(13);
+  }
+
+  int addSamples(int? SAMPLES) {
+    fbBuilder.addUint32(0, SAMPLES);
+    return fbBuilder.offset;
+  }
+  int addLanded(int? LANDED) {
+    fbBuilder.addUint32(1, LANDED);
+    return fbBuilder.offset;
+  }
+  int addSeed(int? SEED) {
+    fbBuilder.addUint64(2, SEED);
+    return fbBuilder.offset;
+  }
+  int addMeanEastKm(double? MEAN_EAST_KM) {
+    fbBuilder.addFloat64(3, MEAN_EAST_KM);
+    return fbBuilder.offset;
+  }
+  int addMeanNorthKm(double? MEAN_NORTH_KM) {
+    fbBuilder.addFloat64(4, MEAN_NORTH_KM);
+    return fbBuilder.offset;
+  }
+  int addEastEastKm2(double? EAST_EAST_KM2) {
+    fbBuilder.addFloat64(5, EAST_EAST_KM2);
+    return fbBuilder.offset;
+  }
+  int addEastNorthKm2(double? EAST_NORTH_KM2) {
+    fbBuilder.addFloat64(6, EAST_NORTH_KM2);
+    return fbBuilder.offset;
+  }
+  int addNorthNorthKm2(double? NORTH_NORTH_KM2) {
+    fbBuilder.addFloat64(7, NORTH_NORTH_KM2);
+    return fbBuilder.offset;
+  }
+  int addDownrangeSigmaKm(double? DOWNRANGE_SIGMA_KM) {
+    fbBuilder.addFloat64(8, DOWNRANGE_SIGMA_KM);
+    return fbBuilder.offset;
+  }
+  int addCrossrangeSigmaKm(double? CROSSRANGE_SIGMA_KM) {
+    fbBuilder.addFloat64(9, CROSSRANGE_SIGMA_KM);
+    return fbBuilder.offset;
+  }
+  int addEllipsesOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+  int addFlightsOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+  int addMethodOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class mplFootprintObjectBuilder extends fb.ObjectBuilder {
+  final int? _SAMPLES;
+  final int? _LANDED;
+  final int? _SEED;
+  final double? _MEAN_EAST_KM;
+  final double? _MEAN_NORTH_KM;
+  final double? _EAST_EAST_KM2;
+  final double? _EAST_NORTH_KM2;
+  final double? _NORTH_NORTH_KM2;
+  final double? _DOWNRANGE_SIGMA_KM;
+  final double? _CROSSRANGE_SIGMA_KM;
+  final List<mplFootprintEllipseObjectBuilder>? _ELLIPSES;
+  final List<mplFootprintSampleObjectBuilder>? _FLIGHTS;
+  final String? _METHOD;
+
+  mplFootprintObjectBuilder({
+    int? SAMPLES,
+    int? LANDED,
+    int? SEED,
+    double? MEAN_EAST_KM,
+    double? meanEastKm,
+    double? MEAN_NORTH_KM,
+    double? meanNorthKm,
+    double? EAST_EAST_KM2,
+    double? eastEastKm2,
+    double? EAST_NORTH_KM2,
+    double? eastNorthKm2,
+    double? NORTH_NORTH_KM2,
+    double? northNorthKm2,
+    double? DOWNRANGE_SIGMA_KM,
+    double? downrangeSigmaKm,
+    double? CROSSRANGE_SIGMA_KM,
+    double? crossrangeSigmaKm,
+    List<mplFootprintEllipseObjectBuilder>? ELLIPSES,
+    List<mplFootprintSampleObjectBuilder>? FLIGHTS,
+    String? METHOD,
+  })
+      : _SAMPLES = SAMPLES,
+        _LANDED = LANDED,
+        _SEED = SEED,
+        _MEAN_EAST_KM = meanEastKm ?? MEAN_EAST_KM,
+        _MEAN_NORTH_KM = meanNorthKm ?? MEAN_NORTH_KM,
+        _EAST_EAST_KM2 = eastEastKm2 ?? EAST_EAST_KM2,
+        _EAST_NORTH_KM2 = eastNorthKm2 ?? EAST_NORTH_KM2,
+        _NORTH_NORTH_KM2 = northNorthKm2 ?? NORTH_NORTH_KM2,
+        _DOWNRANGE_SIGMA_KM = downrangeSigmaKm ?? DOWNRANGE_SIGMA_KM,
+        _CROSSRANGE_SIGMA_KM = crossrangeSigmaKm ?? CROSSRANGE_SIGMA_KM,
+        _ELLIPSES = ELLIPSES,
+        _FLIGHTS = FLIGHTS,
+        _METHOD = METHOD;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? ELLIPSESOffset = _ELLIPSES == null ? null
+        : fbBuilder.writeList(_ELLIPSES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? FLIGHTSOffset = _FLIGHTS == null ? null
+        : fbBuilder.writeList(_FLIGHTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? METHODOffset = _METHOD == null ? null
+        : fbBuilder.writeString(_METHOD!);
+    fbBuilder.startTable(13);
+    fbBuilder.addUint32(0, _SAMPLES);
+    fbBuilder.addUint32(1, _LANDED);
+    fbBuilder.addUint64(2, _SEED);
+    fbBuilder.addFloat64(3, _MEAN_EAST_KM);
+    fbBuilder.addFloat64(4, _MEAN_NORTH_KM);
+    fbBuilder.addFloat64(5, _EAST_EAST_KM2);
+    fbBuilder.addFloat64(6, _EAST_NORTH_KM2);
+    fbBuilder.addFloat64(7, _NORTH_NORTH_KM2);
+    fbBuilder.addFloat64(8, _DOWNRANGE_SIGMA_KM);
+    fbBuilder.addFloat64(9, _CROSSRANGE_SIGMA_KM);
+    fbBuilder.addOffset(10, ELLIPSESOffset);
+    fbBuilder.addOffset(11, FLIGHTSOffset);
+    fbBuilder.addOffset(12, METHODOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]
 ///  (PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the
 ///  atmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a
@@ -6547,10 +7566,13 @@ class mplDeorbitSolution {
   double get landingVerticalSpeedMS => LANDING_VERTICAL_SPEED_M_S;
   ///  The winds the flight flew through, with their sources.
   String? get WINDS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 50);
+  ///  A footprint's flights and ellipses; the fields above are then the
+  ///  nominal flight's (no errors).
+  mplFootprint? get FOOTPRINT => mplFootprint.reader.vTableGetNullable(_bc, _bcOffset, 52);
 
   @override
   String toString() {
-    return 'mplDeorbitSolution{handoverOffsetS: ${handoverOffsetS}, handoverState: ${handoverState}, handoverFlightPathAngleDeg: ${handoverFlightPathAngleDeg}, handoverSpeedKmS: ${handoverSpeedKmS}, endOffsetS: ${endOffsetS}, endLatitudeDeg: ${endLatitudeDeg}, endLongitudeDeg: ${endLongitudeDeg}, missKm: ${missKm}, downrangeMissKm: ${downrangeMissKm}, crossrangeMissKm: ${crossrangeMissKm}, GUIDANCE: ${GUIDANCE}, bankReversals: ${bankReversals}, ATMOSPHERE: ${ATMOSPHERE}, deployOffsetS: ${deployOffsetS}, deployLatitudeDeg: ${deployLatitudeDeg}, deployLongitudeDeg: ${deployLongitudeDeg}, aimLatitudeDeg: ${aimLatitudeDeg}, aimLongitudeDeg: ${aimLongitudeDeg}, driftEastKm: ${driftEastKm}, driftNorthKm: ${driftNorthKm}, predictedDriftEastKm: ${predictedDriftEastKm}, predictedDriftNorthKm: ${predictedDriftNorthKm}, landingVerticalSpeedMS: ${landingVerticalSpeedMS}, WINDS: ${WINDS}}';
+    return 'mplDeorbitSolution{handoverOffsetS: ${handoverOffsetS}, handoverState: ${handoverState}, handoverFlightPathAngleDeg: ${handoverFlightPathAngleDeg}, handoverSpeedKmS: ${handoverSpeedKmS}, endOffsetS: ${endOffsetS}, endLatitudeDeg: ${endLatitudeDeg}, endLongitudeDeg: ${endLongitudeDeg}, missKm: ${missKm}, downrangeMissKm: ${downrangeMissKm}, crossrangeMissKm: ${crossrangeMissKm}, GUIDANCE: ${GUIDANCE}, bankReversals: ${bankReversals}, ATMOSPHERE: ${ATMOSPHERE}, deployOffsetS: ${deployOffsetS}, deployLatitudeDeg: ${deployLatitudeDeg}, deployLongitudeDeg: ${deployLongitudeDeg}, aimLatitudeDeg: ${aimLatitudeDeg}, aimLongitudeDeg: ${aimLongitudeDeg}, driftEastKm: ${driftEastKm}, driftNorthKm: ${driftNorthKm}, predictedDriftEastKm: ${predictedDriftEastKm}, predictedDriftNorthKm: ${predictedDriftNorthKm}, landingVerticalSpeedMS: ${landingVerticalSpeedMS}, WINDS: ${WINDS}, FOOTPRINT: ${FOOTPRINT}}';
   }
 }
 
@@ -6568,7 +7590,7 @@ class mplDeorbitSolutionBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(25);
   }
 
   int addHandoverOffsetS(double? HANDOVER_OFFSET_S) {
@@ -6667,6 +7689,10 @@ class mplDeorbitSolutionBuilder {
     fbBuilder.addOffset(23, offset);
     return fbBuilder.offset;
   }
+  int addFootprintOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -6698,6 +7724,7 @@ class mplDeorbitSolutionObjectBuilder extends fb.ObjectBuilder {
   final double? _PREDICTED_DRIFT_NORTH_KM;
   final double? _LANDING_VERTICAL_SPEED_M_S;
   final String? _WINDS;
+  final mplFootprintObjectBuilder? _FOOTPRINT;
 
   mplDeorbitSolutionObjectBuilder({
     double? HANDOVER_OFFSET_S,
@@ -6745,6 +7772,7 @@ class mplDeorbitSolutionObjectBuilder extends fb.ObjectBuilder {
     double? LANDING_VERTICAL_SPEED_M_S,
     double? landingVerticalSpeedMS,
     String? WINDS,
+    mplFootprintObjectBuilder? FOOTPRINT,
   })
       : _HANDOVER_OFFSET_S = handoverOffsetS ?? HANDOVER_OFFSET_S,
         _HANDOVER_STATE = handoverState ?? HANDOVER_STATE,
@@ -6769,7 +7797,8 @@ class mplDeorbitSolutionObjectBuilder extends fb.ObjectBuilder {
         _PREDICTED_DRIFT_EAST_KM = predictedDriftEastKm ?? PREDICTED_DRIFT_EAST_KM,
         _PREDICTED_DRIFT_NORTH_KM = predictedDriftNorthKm ?? PREDICTED_DRIFT_NORTH_KM,
         _LANDING_VERTICAL_SPEED_M_S = landingVerticalSpeedMS ?? LANDING_VERTICAL_SPEED_M_S,
-        _WINDS = WINDS;
+        _WINDS = WINDS,
+        _FOOTPRINT = FOOTPRINT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -6782,7 +7811,8 @@ class mplDeorbitSolutionObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_ATMOSPHERE!);
     final int? WINDSOffset = _WINDS == null ? null
         : fbBuilder.writeString(_WINDS!);
-    fbBuilder.startTable(24);
+    final int? FOOTPRINTOffset = _FOOTPRINT?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(25);
     fbBuilder.addFloat64(0, _HANDOVER_OFFSET_S);
     fbBuilder.addOffset(1, HANDOVER_STATEOffset);
     fbBuilder.addFloat64(2, _HANDOVER_FLIGHT_PATH_ANGLE_DEG);
@@ -6807,6 +7837,7 @@ class mplDeorbitSolutionObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(21, _PREDICTED_DRIFT_NORTH_KM);
     fbBuilder.addFloat64(22, _LANDING_VERTICAL_SPEED_M_S);
     fbBuilder.addOffset(23, WINDSOffset);
+    fbBuilder.addOffset(24, FOOTPRINTOffset);
     return fbBuilder.endTable();
   }
 

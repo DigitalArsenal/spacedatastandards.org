@@ -2476,6 +2476,234 @@ public struct mplParachute: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   }
 }
 
+///  A deorbit flight's dispersion: the errors a footprint draws for each of
+///  its flights. The footprint flies the request's flight (COAST and the last
+///  of BURNS, the burn flown) again SAMPLES times, each from the burn to the
+///  ground with its own errors; the steering is told the stated vehicle,
+///  atmosphere and WINDS, as in a single flight. Every sigma is a 1-sigma
+///  stated with its source (a sigma above 0 needs it); 0 turns that error off.
+///  A multiplicative error is log-normal with median 1: the natural log of
+///  the flown-to-stated ratio is normal with the stated sigma (about a
+///  fraction for small sigmas). Flight k draws from its own random streams,
+///  one per error source, seeded from SEED and k: the first N flights of a
+///  larger run are a run of N, and turning one source off leaves the other
+///  sources' draws unchanged.
+public struct mplDispersion: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MPL" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: mplDispersion.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SAMPLES: VOffset = 4
+    static let SEED: VOffset = 6
+    static let CONFIDENCE_PERCENT: VOffset = 8
+    static let BURN_MAGNITUDE_FIXED_SIGMA_M_S: VOffset = 10
+    static let BURN_MAGNITUDE_PROPORTIONAL_SIGMA: VOffset = 12
+    static let BURN_POINTING_FIXED_SIGMA_M_S: VOffset = 14
+    static let BURN_POINTING_PROPORTIONAL_SIGMA_RAD: VOffset = 16
+    static let BURN_ERROR_SOURCE: VOffset = 18
+    static let STATE_COVARIANCE_RIC: VOffset = 20
+    static let STATE_COVARIANCE_SOURCE: VOffset = 22
+    static let DENSITY_SCALE_SIGMA: VOffset = 24
+    static let DENSITY_PROFILE_SIGMA: VOffset = 26
+    static let DENSITY_PROFILE_CORRELATION_KM: VOffset = 28
+    static let DENSITY_ERROR_SOURCE: VOffset = 30
+    static let F107_SIGMA: VOffset = 32
+    static let AP_SIGMA: VOffset = 34
+    static let SPACE_WEATHER_ERROR_SOURCE: VOffset = 36
+    static let BALLISTIC_COEFFICIENT_SIGMA: VOffset = 38
+    static let LIFT_TO_DRAG_SIGMA: VOffset = 40
+    static let BANK_SIGMA_DEG: VOffset = 42
+    static let VEHICLE_ERROR_SOURCE: VOffset = 44
+    static let WIND_SIGMA_M_S: VOffset = 46
+    static let WIND_CORRELATION_KM: VOffset = 48
+    static let WIND_ERROR_SOURCE: VOffset = 50
+  }
+
+  ///  Flights flown besides the nominal one (no errors). A 99.7 % ellipse
+  ///  rests on the few flights outside it: about 3 of 1,000.
+  public var SAMPLES: UInt32 { let o = _accessor.offset(VT.SAMPLES); return o == 0 ? 1000 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  The random streams' seed: the same request and seed fly the same
+  ///  flights on every runtime.
+  public var SEED: UInt64 { let o = _accessor.offset(VT.SEED); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  The ellipses' confidence levels, percent (above 0, below 100); empty:
+  ///  50, 95 and 99.7.
+  public var CONFIDENCE_PERCENT: FlatbufferVector<Double> { return _accessor.vector(at: VT.CONFIDENCE_PERCENT, byteSize: 8) }
+  public func withUnsafePointerToConfidencePercent<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CONFIDENCE_PERCENT, body: body) }
+  ///  The last burn's execution error, Gates' four-term model (C. R. Gates,
+  ///  "A Simplified Model of Midcourse Maneuver Execution Errors", JPL
+  ///  Technical Report 32-504, 1963): along the burn, a fixed part (m/s) and
+  ///  a part proportional to its delta-v (a fraction); across it, on each of
+  ///  two perpendicular axes, a fixed part (m/s) and a part proportional to
+  ///  the delta-v (rad). Applied as an impulse at the burn's middle
+  ///  (OFFSET_S + DURATION_S / 2).
+  public var BURN_MAGNITUDE_FIXED_SIGMA_M_S: Double { let o = _accessor.offset(VT.BURN_MAGNITUDE_FIXED_SIGMA_M_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var BURN_MAGNITUDE_PROPORTIONAL_SIGMA: Double { let o = _accessor.offset(VT.BURN_MAGNITUDE_PROPORTIONAL_SIGMA); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var BURN_POINTING_FIXED_SIGMA_M_S: Double { let o = _accessor.offset(VT.BURN_POINTING_FIXED_SIGMA_M_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var BURN_POINTING_PROPORTIONAL_SIGMA_RAD: Double { let o = _accessor.offset(VT.BURN_POINTING_PROPORTIONAL_SIGMA_RAD); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var BURN_ERROR_SOURCE: String? { let o = _accessor.offset(VT.BURN_ERROR_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BURN_ERROR_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BURN_ERROR_SOURCE) }
+  ///  The object's state uncertainty at the burn's middle: the 6x6
+  ///  covariance in its RIC axes (radial, in-track, cross-track; inertial
+  ///  velocity), the lower triangle by rows in a CDM's order (CR_R, CT_R,
+  ///  CT_T, CN_R, CN_T, CN_N, CRDOT_R, ..., CNDOT_NDOT), 21 values, m^2,
+  ///  m^2/s and m^2/s^2. Empty: no state error.
+  public var STATE_COVARIANCE_RIC: FlatbufferVector<Double> { return _accessor.vector(at: VT.STATE_COVARIANCE_RIC, byteSize: 8) }
+  public func withUnsafePointerToStateCovarianceRic<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.STATE_COVARIANCE_RIC, body: body) }
+  public var STATE_COVARIANCE_SOURCE: String? { let o = _accessor.offset(VT.STATE_COVARIANCE_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STATE_COVARIANCE_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STATE_COVARIANCE_SOURCE) }
+  ///  The density flown against the stated atmosphere, from the burn to the
+  ///  ground: a scale for the whole flight, and an error that varies with
+  ///  altitude (a first-order Gauss-Markov process in altitude with the
+  ///  stated correlation length, km), the sigma of each one's log.
+  public var DENSITY_SCALE_SIGMA: Double { let o = _accessor.offset(VT.DENSITY_SCALE_SIGMA); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var DENSITY_PROFILE_SIGMA: Double { let o = _accessor.offset(VT.DENSITY_PROFILE_SIGMA); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var DENSITY_PROFILE_CORRELATION_KM: Double { let o = _accessor.offset(VT.DENSITY_PROFILE_CORRELATION_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var DENSITY_ERROR_SOURCE: String? { let o = _accessor.offset(VT.DENSITY_ERROR_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DENSITY_ERROR_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DENSITY_ERROR_SOURCE) }
+  ///  The space-weather forecast's error, one log-normal factor per flight
+  ///  (the sigma of its log) on every day of SPACE_WEATHER: on the F10.7 flux
+  ///  (F107_OBS) and on the daily Ap (AP_AVG), as NRLMSISE-00 reads them in
+  ///  the coast and above 86 km.
+  public var F107_SIGMA: Double { let o = _accessor.offset(VT.F107_SIGMA); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var AP_SIGMA: Double { let o = _accessor.offset(VT.AP_SIGMA); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var SPACE_WEATHER_ERROR_SOURCE: String? { let o = _accessor.offset(VT.SPACE_WEATHER_ERROR_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SPACE_WEATHER_ERROR_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SPACE_WEATHER_ERROR_SOURCE) }
+  ///  The vehicle flown against the stated one, the sigma of each log: its
+  ///  ballistic coefficient (drag coefficient times area over mass) in the
+  ///  coast and the entry (the lift follows at the same L/D), and its L/D.
+  public var BALLISTIC_COEFFICIENT_SIGMA: Double { let o = _accessor.offset(VT.BALLISTIC_COEFFICIENT_SIGMA); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var LIFT_TO_DRAG_SIGMA: Double { let o = _accessor.offset(VT.LIFT_TO_DRAG_SIGMA); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The bank flown against the bank commanded: a bias of its magnitude for
+  ///  the whole flight, deg (positive: steeper, less of the lift up).
+  public var BANK_SIGMA_DEG: Double { let o = _accessor.offset(VT.BANK_SIGMA_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var VEHICLE_ERROR_SOURCE: String? { let o = _accessor.offset(VT.VEHICLE_ERROR_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VEHICLE_ERROR_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VEHICLE_ERROR_SOURCE) }
+  ///  The winds flown against FLOWN_WINDS (WINDS when empty; still air when
+  ///  both are): an eastward and a northward error added at every height from
+  ///  the ground to the hand-over, each a first-order Gauss-Markov process in
+  ///  altitude (m/s, correlation length km).
+  public var WIND_SIGMA_M_S: Double { let o = _accessor.offset(VT.WIND_SIGMA_M_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var WIND_CORRELATION_KM: Double { let o = _accessor.offset(VT.WIND_CORRELATION_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var WIND_ERROR_SOURCE: String? { let o = _accessor.offset(VT.WIND_ERROR_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WIND_ERROR_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WIND_ERROR_SOURCE) }
+  public static func startmplDispersion(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
+  public static func add(SAMPLES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAMPLES, def: 1000, at: VT.SAMPLES) }
+  public static func add(SEED: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEED, def: 0, at: VT.SEED) }
+  public static func addVectorOf(CONFIDENCE_PERCENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CONFIDENCE_PERCENT, at: VT.CONFIDENCE_PERCENT) }
+  public static func add(BURN_MAGNITUDE_FIXED_SIGMA_M_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BURN_MAGNITUDE_FIXED_SIGMA_M_S, def: 0.0, at: VT.BURN_MAGNITUDE_FIXED_SIGMA_M_S) }
+  public static func add(BURN_MAGNITUDE_PROPORTIONAL_SIGMA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BURN_MAGNITUDE_PROPORTIONAL_SIGMA, def: 0.0, at: VT.BURN_MAGNITUDE_PROPORTIONAL_SIGMA) }
+  public static func add(BURN_POINTING_FIXED_SIGMA_M_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BURN_POINTING_FIXED_SIGMA_M_S, def: 0.0, at: VT.BURN_POINTING_FIXED_SIGMA_M_S) }
+  public static func add(BURN_POINTING_PROPORTIONAL_SIGMA_RAD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BURN_POINTING_PROPORTIONAL_SIGMA_RAD, def: 0.0, at: VT.BURN_POINTING_PROPORTIONAL_SIGMA_RAD) }
+  public static func add(BURN_ERROR_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BURN_ERROR_SOURCE, at: VT.BURN_ERROR_SOURCE) }
+  public static func addVectorOf(STATE_COVARIANCE_RIC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATE_COVARIANCE_RIC, at: VT.STATE_COVARIANCE_RIC) }
+  public static func add(STATE_COVARIANCE_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATE_COVARIANCE_SOURCE, at: VT.STATE_COVARIANCE_SOURCE) }
+  public static func add(DENSITY_SCALE_SIGMA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DENSITY_SCALE_SIGMA, def: 0.0, at: VT.DENSITY_SCALE_SIGMA) }
+  public static func add(DENSITY_PROFILE_SIGMA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DENSITY_PROFILE_SIGMA, def: 0.0, at: VT.DENSITY_PROFILE_SIGMA) }
+  public static func add(DENSITY_PROFILE_CORRELATION_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DENSITY_PROFILE_CORRELATION_KM, def: 0.0, at: VT.DENSITY_PROFILE_CORRELATION_KM) }
+  public static func add(DENSITY_ERROR_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DENSITY_ERROR_SOURCE, at: VT.DENSITY_ERROR_SOURCE) }
+  public static func add(F107_SIGMA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107_SIGMA, def: 0.0, at: VT.F107_SIGMA) }
+  public static func add(AP_SIGMA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP_SIGMA, def: 0.0, at: VT.AP_SIGMA) }
+  public static func add(SPACE_WEATHER_ERROR_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SPACE_WEATHER_ERROR_SOURCE, at: VT.SPACE_WEATHER_ERROR_SOURCE) }
+  public static func add(BALLISTIC_COEFFICIENT_SIGMA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BALLISTIC_COEFFICIENT_SIGMA, def: 0.0, at: VT.BALLISTIC_COEFFICIENT_SIGMA) }
+  public static func add(LIFT_TO_DRAG_SIGMA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LIFT_TO_DRAG_SIGMA, def: 0.0, at: VT.LIFT_TO_DRAG_SIGMA) }
+  public static func add(BANK_SIGMA_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BANK_SIGMA_DEG, def: 0.0, at: VT.BANK_SIGMA_DEG) }
+  public static func add(VEHICLE_ERROR_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VEHICLE_ERROR_SOURCE, at: VT.VEHICLE_ERROR_SOURCE) }
+  public static func add(WIND_SIGMA_M_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_SIGMA_M_S, def: 0.0, at: VT.WIND_SIGMA_M_S) }
+  public static func add(WIND_CORRELATION_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_CORRELATION_KM, def: 0.0, at: VT.WIND_CORRELATION_KM) }
+  public static func add(WIND_ERROR_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WIND_ERROR_SOURCE, at: VT.WIND_ERROR_SOURCE) }
+  public static func endmplDispersion(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createmplDispersion(
+    _ fbb: inout FlatBufferBuilder,
+    SAMPLES: UInt32 = 1000,
+    SEED: UInt64 = 0,
+    CONFIDENCE_PERCENTVectorOffset CONFIDENCE_PERCENT: Offset = Offset(),
+    BURN_MAGNITUDE_FIXED_SIGMA_M_S: Double = 0.0,
+    BURN_MAGNITUDE_PROPORTIONAL_SIGMA: Double = 0.0,
+    BURN_POINTING_FIXED_SIGMA_M_S: Double = 0.0,
+    BURN_POINTING_PROPORTIONAL_SIGMA_RAD: Double = 0.0,
+    BURN_ERROR_SOURCEOffset BURN_ERROR_SOURCE: Offset = Offset(),
+    STATE_COVARIANCE_RICVectorOffset STATE_COVARIANCE_RIC: Offset = Offset(),
+    STATE_COVARIANCE_SOURCEOffset STATE_COVARIANCE_SOURCE: Offset = Offset(),
+    DENSITY_SCALE_SIGMA: Double = 0.0,
+    DENSITY_PROFILE_SIGMA: Double = 0.0,
+    DENSITY_PROFILE_CORRELATION_KM: Double = 0.0,
+    DENSITY_ERROR_SOURCEOffset DENSITY_ERROR_SOURCE: Offset = Offset(),
+    F107_SIGMA: Double = 0.0,
+    AP_SIGMA: Double = 0.0,
+    SPACE_WEATHER_ERROR_SOURCEOffset SPACE_WEATHER_ERROR_SOURCE: Offset = Offset(),
+    BALLISTIC_COEFFICIENT_SIGMA: Double = 0.0,
+    LIFT_TO_DRAG_SIGMA: Double = 0.0,
+    BANK_SIGMA_DEG: Double = 0.0,
+    VEHICLE_ERROR_SOURCEOffset VEHICLE_ERROR_SOURCE: Offset = Offset(),
+    WIND_SIGMA_M_S: Double = 0.0,
+    WIND_CORRELATION_KM: Double = 0.0,
+    WIND_ERROR_SOURCEOffset WIND_ERROR_SOURCE: Offset = Offset()
+  ) -> Offset {
+    let __start = mplDispersion.startmplDispersion(&fbb)
+    mplDispersion.add(SAMPLES: SAMPLES, &fbb)
+    mplDispersion.add(SEED: SEED, &fbb)
+    mplDispersion.addVectorOf(CONFIDENCE_PERCENT: CONFIDENCE_PERCENT, &fbb)
+    mplDispersion.add(BURN_MAGNITUDE_FIXED_SIGMA_M_S: BURN_MAGNITUDE_FIXED_SIGMA_M_S, &fbb)
+    mplDispersion.add(BURN_MAGNITUDE_PROPORTIONAL_SIGMA: BURN_MAGNITUDE_PROPORTIONAL_SIGMA, &fbb)
+    mplDispersion.add(BURN_POINTING_FIXED_SIGMA_M_S: BURN_POINTING_FIXED_SIGMA_M_S, &fbb)
+    mplDispersion.add(BURN_POINTING_PROPORTIONAL_SIGMA_RAD: BURN_POINTING_PROPORTIONAL_SIGMA_RAD, &fbb)
+    mplDispersion.add(BURN_ERROR_SOURCE: BURN_ERROR_SOURCE, &fbb)
+    mplDispersion.addVectorOf(STATE_COVARIANCE_RIC: STATE_COVARIANCE_RIC, &fbb)
+    mplDispersion.add(STATE_COVARIANCE_SOURCE: STATE_COVARIANCE_SOURCE, &fbb)
+    mplDispersion.add(DENSITY_SCALE_SIGMA: DENSITY_SCALE_SIGMA, &fbb)
+    mplDispersion.add(DENSITY_PROFILE_SIGMA: DENSITY_PROFILE_SIGMA, &fbb)
+    mplDispersion.add(DENSITY_PROFILE_CORRELATION_KM: DENSITY_PROFILE_CORRELATION_KM, &fbb)
+    mplDispersion.add(DENSITY_ERROR_SOURCE: DENSITY_ERROR_SOURCE, &fbb)
+    mplDispersion.add(F107_SIGMA: F107_SIGMA, &fbb)
+    mplDispersion.add(AP_SIGMA: AP_SIGMA, &fbb)
+    mplDispersion.add(SPACE_WEATHER_ERROR_SOURCE: SPACE_WEATHER_ERROR_SOURCE, &fbb)
+    mplDispersion.add(BALLISTIC_COEFFICIENT_SIGMA: BALLISTIC_COEFFICIENT_SIGMA, &fbb)
+    mplDispersion.add(LIFT_TO_DRAG_SIGMA: LIFT_TO_DRAG_SIGMA, &fbb)
+    mplDispersion.add(BANK_SIGMA_DEG: BANK_SIGMA_DEG, &fbb)
+    mplDispersion.add(VEHICLE_ERROR_SOURCE: VEHICLE_ERROR_SOURCE, &fbb)
+    mplDispersion.add(WIND_SIGMA_M_S: WIND_SIGMA_M_S, &fbb)
+    mplDispersion.add(WIND_CORRELATION_KM: WIND_CORRELATION_KM, &fbb)
+    mplDispersion.add(WIND_ERROR_SOURCE: WIND_ERROR_SOURCE, &fbb)
+    return mplDispersion.endmplDispersion(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SAMPLES, fieldName: "SAMPLES", required: false, type: UInt32.self)
+    try _v.visit(field: VT.SEED, fieldName: "SEED", required: false, type: UInt64.self)
+    try _v.visit(field: VT.CONFIDENCE_PERCENT, fieldName: "CONFIDENCE_PERCENT", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.BURN_MAGNITUDE_FIXED_SIGMA_M_S, fieldName: "BURN_MAGNITUDE_FIXED_SIGMA_M_S", required: false, type: Double.self)
+    try _v.visit(field: VT.BURN_MAGNITUDE_PROPORTIONAL_SIGMA, fieldName: "BURN_MAGNITUDE_PROPORTIONAL_SIGMA", required: false, type: Double.self)
+    try _v.visit(field: VT.BURN_POINTING_FIXED_SIGMA_M_S, fieldName: "BURN_POINTING_FIXED_SIGMA_M_S", required: false, type: Double.self)
+    try _v.visit(field: VT.BURN_POINTING_PROPORTIONAL_SIGMA_RAD, fieldName: "BURN_POINTING_PROPORTIONAL_SIGMA_RAD", required: false, type: Double.self)
+    try _v.visit(field: VT.BURN_ERROR_SOURCE, fieldName: "BURN_ERROR_SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STATE_COVARIANCE_RIC, fieldName: "STATE_COVARIANCE_RIC", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.STATE_COVARIANCE_SOURCE, fieldName: "STATE_COVARIANCE_SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DENSITY_SCALE_SIGMA, fieldName: "DENSITY_SCALE_SIGMA", required: false, type: Double.self)
+    try _v.visit(field: VT.DENSITY_PROFILE_SIGMA, fieldName: "DENSITY_PROFILE_SIGMA", required: false, type: Double.self)
+    try _v.visit(field: VT.DENSITY_PROFILE_CORRELATION_KM, fieldName: "DENSITY_PROFILE_CORRELATION_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.DENSITY_ERROR_SOURCE, fieldName: "DENSITY_ERROR_SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.F107_SIGMA, fieldName: "F107_SIGMA", required: false, type: Double.self)
+    try _v.visit(field: VT.AP_SIGMA, fieldName: "AP_SIGMA", required: false, type: Double.self)
+    try _v.visit(field: VT.SPACE_WEATHER_ERROR_SOURCE, fieldName: "SPACE_WEATHER_ERROR_SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BALLISTIC_COEFFICIENT_SIGMA, fieldName: "BALLISTIC_COEFFICIENT_SIGMA", required: false, type: Double.self)
+    try _v.visit(field: VT.LIFT_TO_DRAG_SIGMA, fieldName: "LIFT_TO_DRAG_SIGMA", required: false, type: Double.self)
+    try _v.visit(field: VT.BANK_SIGMA_DEG, fieldName: "BANK_SIGMA_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.VEHICLE_ERROR_SOURCE, fieldName: "VEHICLE_ERROR_SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WIND_SIGMA_M_S, fieldName: "WIND_SIGMA_M_S", required: false, type: Double.self)
+    try _v.visit(field: VT.WIND_CORRELATION_KM, fieldName: "WIND_CORRELATION_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.WIND_ERROR_SOURCE, fieldName: "WIND_ERROR_SOURCE", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Deorbit: the plan's object brought down at a ground point by its own
 ///  burn. The burn's epoch and the cross-track part of its impulse (in the
 ///  object's RIC axes at the burn) are solved with the in-track part held, by
@@ -2528,6 +2756,7 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
     static let WINDS: VOffset = 54
     static let FLOWN_WINDS: VOffset = 56
     static let UPPER_WINDS_HWM14: VOffset = 58
+    static let DISPERSION: VOffset = 60
   }
 
   ///  The object's state at the plan's start, inertial in the plan's
@@ -2624,7 +2853,10 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
   ///  Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
   ///  of SPACE_WEATHER.
   public var UPPER_WINDS_HWM14: Bool { let o = _accessor.offset(VT.UPPER_WINDS_HWM14); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startmplDeorbitRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 28) }
+  ///  A footprint: the flight flown again with errors drawn from these
+  ///  distributions (see mplDispersion). Read by a footprint only.
+  public var DISPERSION: mplDispersion? { let o = _accessor.offset(VT.DISPERSION); return o == 0 ? nil : mplDispersion(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startmplDeorbitRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 29) }
   public static func add(INITIAL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INITIAL, at: VT.INITIAL) }
   public static func add(COAST: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COAST, at: VT.COAST) }
   public static func add(TARGET_LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_LATITUDE_DEG, def: 0.0, at: VT.TARGET_LATITUDE_DEG) }
@@ -2655,6 +2887,7 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
   public static func addVectorOf(FLOWN_WINDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FLOWN_WINDS, at: VT.FLOWN_WINDS) }
   public static func add(UPPER_WINDS_HWM14: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UPPER_WINDS_HWM14, def: false,
    at: VT.UPPER_WINDS_HWM14) }
+  public static func add(DISPERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DISPERSION, at: VT.DISPERSION) }
   public static func endmplDeorbitRequest(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createmplDeorbitRequest(
     _ fbb: inout FlatBufferBuilder,
@@ -2685,7 +2918,8 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
     END_ALTITUDE_SOURCEOffset END_ALTITUDE_SOURCE: Offset = Offset(),
     WINDSVectorOffset WINDS: Offset = Offset(),
     FLOWN_WINDSVectorOffset FLOWN_WINDS: Offset = Offset(),
-    UPPER_WINDS_HWM14: Bool = false
+    UPPER_WINDS_HWM14: Bool = false,
+    DISPERSIONOffset DISPERSION: Offset = Offset()
   ) -> Offset {
     let __start = mplDeorbitRequest.startmplDeorbitRequest(&fbb)
     mplDeorbitRequest.add(INITIAL: INITIAL, &fbb)
@@ -2716,6 +2950,7 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
     mplDeorbitRequest.addVectorOf(WINDS: WINDS, &fbb)
     mplDeorbitRequest.addVectorOf(FLOWN_WINDS: FLOWN_WINDS, &fbb)
     mplDeorbitRequest.add(UPPER_WINDS_HWM14: UPPER_WINDS_HWM14, &fbb)
+    mplDeorbitRequest.add(DISPERSION: DISPERSION, &fbb)
     return mplDeorbitRequest.endmplDeorbitRequest(&fbb, start: __start)
   }
 
@@ -2749,6 +2984,7 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
     try _v.visit(field: VT.WINDS, fieldName: "WINDS", required: false, type: ForwardOffset<Vector<ForwardOffset<WXF>, WXF>>.self)
     try _v.visit(field: VT.FLOWN_WINDS, fieldName: "FLOWN_WINDS", required: false, type: ForwardOffset<Vector<ForwardOffset<WXF>, WXF>>.self)
     try _v.visit(field: VT.UPPER_WINDS_HWM14, fieldName: "UPPER_WINDS_HWM14", required: false, type: Bool.self)
+    try _v.visit(field: VT.DISPERSION, fieldName: "DISPERSION", required: false, type: ForwardOffset<mplDispersion>.self)
     _v.finish()
   }
 }
@@ -3713,6 +3949,355 @@ public struct mplGroundPassSolution: FlatBufferVerifiableTable, FlatbuffersVecto
   }
 }
 
+///  One confidence ellipse of a footprint on the ground: centered on the
+///  landed flights' mean point, shaped by their covariance (east and north of
+///  the chosen point, in its local axes), and sized to hold the stated share
+///  of the landed flights.
+public struct mplFootprintEllipse: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MPL" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: mplFootprintEllipse.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let CONFIDENCE_PERCENT: VOffset = 4
+    static let CENTER_LATITUDE_DEG: VOffset = 6
+    static let CENTER_LONGITUDE_DEG: VOffset = 8
+    static let SEMI_MAJOR_KM: VOffset = 10
+    static let SEMI_MINOR_KM: VOffset = 12
+    static let MAJOR_AXIS_AZIMUTH_DEG: VOffset = 14
+    static let INSIDE: VOffset = 16
+  }
+
+  ///  The share of the landed flights inside it, percent.
+  public var CONFIDENCE_PERCENT: Double { let o = _accessor.offset(VT.CONFIDENCE_PERCENT); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Its center, geodetic (WGS 84), deg.
+  public var CENTER_LATITUDE_DEG: Double { let o = _accessor.offset(VT.CENTER_LATITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var CENTER_LONGITUDE_DEG: Double { let o = _accessor.offset(VT.CENTER_LONGITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Its semi-axes on the ground, km.
+  public var SEMI_MAJOR_KM: Double { let o = _accessor.offset(VT.SEMI_MAJOR_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var SEMI_MINOR_KM: Double { let o = _accessor.offset(VT.SEMI_MINOR_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The major axis's direction, deg clockwise from north (0 to 180).
+  public var MAJOR_AXIS_AZIMUTH_DEG: Double { let o = _accessor.offset(VT.MAJOR_AXIS_AZIMUTH_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Landed flights inside it or on its edge.
+  public var INSIDE: UInt32 { let o = _accessor.offset(VT.INSIDE); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startmplFootprintEllipse(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(CONFIDENCE_PERCENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONFIDENCE_PERCENT, def: 0.0, at: VT.CONFIDENCE_PERCENT) }
+  public static func add(CENTER_LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_LATITUDE_DEG, def: 0.0, at: VT.CENTER_LATITUDE_DEG) }
+  public static func add(CENTER_LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_LONGITUDE_DEG, def: 0.0, at: VT.CENTER_LONGITUDE_DEG) }
+  public static func add(SEMI_MAJOR_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEMI_MAJOR_KM, def: 0.0, at: VT.SEMI_MAJOR_KM) }
+  public static func add(SEMI_MINOR_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEMI_MINOR_KM, def: 0.0, at: VT.SEMI_MINOR_KM) }
+  public static func add(MAJOR_AXIS_AZIMUTH_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAJOR_AXIS_AZIMUTH_DEG, def: 0.0, at: VT.MAJOR_AXIS_AZIMUTH_DEG) }
+  public static func add(INSIDE: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INSIDE, def: 0, at: VT.INSIDE) }
+  public static func endmplFootprintEllipse(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createmplFootprintEllipse(
+    _ fbb: inout FlatBufferBuilder,
+    CONFIDENCE_PERCENT: Double = 0.0,
+    CENTER_LATITUDE_DEG: Double = 0.0,
+    CENTER_LONGITUDE_DEG: Double = 0.0,
+    SEMI_MAJOR_KM: Double = 0.0,
+    SEMI_MINOR_KM: Double = 0.0,
+    MAJOR_AXIS_AZIMUTH_DEG: Double = 0.0,
+    INSIDE: UInt32 = 0
+  ) -> Offset {
+    let __start = mplFootprintEllipse.startmplFootprintEllipse(&fbb)
+    mplFootprintEllipse.add(CONFIDENCE_PERCENT: CONFIDENCE_PERCENT, &fbb)
+    mplFootprintEllipse.add(CENTER_LATITUDE_DEG: CENTER_LATITUDE_DEG, &fbb)
+    mplFootprintEllipse.add(CENTER_LONGITUDE_DEG: CENTER_LONGITUDE_DEG, &fbb)
+    mplFootprintEllipse.add(SEMI_MAJOR_KM: SEMI_MAJOR_KM, &fbb)
+    mplFootprintEllipse.add(SEMI_MINOR_KM: SEMI_MINOR_KM, &fbb)
+    mplFootprintEllipse.add(MAJOR_AXIS_AZIMUTH_DEG: MAJOR_AXIS_AZIMUTH_DEG, &fbb)
+    mplFootprintEllipse.add(INSIDE: INSIDE, &fbb)
+    return mplFootprintEllipse.endmplFootprintEllipse(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.CONFIDENCE_PERCENT, fieldName: "CONFIDENCE_PERCENT", required: false, type: Double.self)
+    try _v.visit(field: VT.CENTER_LATITUDE_DEG, fieldName: "CENTER_LATITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.CENTER_LONGITUDE_DEG, fieldName: "CENTER_LONGITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.SEMI_MAJOR_KM, fieldName: "SEMI_MAJOR_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.SEMI_MINOR_KM, fieldName: "SEMI_MINOR_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.MAJOR_AXIS_AZIMUTH_DEG, fieldName: "MAJOR_AXIS_AZIMUTH_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.INSIDE, fieldName: "INSIDE", required: false, type: UInt32.self)
+    _v.finish()
+  }
+}
+
+///  One flight of a footprint: its draws and where it ended.
+public struct mplFootprintSample: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MPL" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: mplFootprintSample.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let INDEX: VOffset = 4
+    static let LANDED: VOffset = 6
+    static let ERROR_CODE: VOffset = 8
+    static let END_LATITUDE_DEG: VOffset = 10
+    static let END_LONGITUDE_DEG: VOffset = 12
+    static let END_OFFSET_S: VOffset = 14
+    static let MISS_KM: VOffset = 16
+    static let DOWNRANGE_MISS_KM: VOffset = 18
+    static let CROSSRANGE_MISS_KM: VOffset = 20
+    static let BURN_ERROR_RIC_M_S: VOffset = 22
+    static let STATE_ERROR_RIC: VOffset = 24
+    static let DENSITY_SCALE: VOffset = 26
+    static let F107_SCALE: VOffset = 28
+    static let AP_SCALE: VOffset = 30
+    static let BALLISTIC_COEFFICIENT_SCALE: VOffset = 32
+    static let LIFT_TO_DRAG_SCALE: VOffset = 34
+    static let BANK_ERROR_DEG: VOffset = 36
+  }
+
+  ///  The flight's index, 0 first: its draws depend only on SEED and it.
+  public var INDEX: UInt32 { let o = _accessor.offset(VT.INDEX); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  True when it came down to END_ALTITUDE_KM; otherwise ERROR_CODE says
+  ///  why not ("skip-out", "no-end").
+  public var LANDED: Bool { let o = _accessor.offset(VT.LANDED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public var ERROR_CODE: String? { let o = _accessor.offset(VT.ERROR_CODE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ERROR_CODESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ERROR_CODE) }
+  ///  Where it ended, geodetic (WGS 84), deg, and when, s from the plan's
+  ///  start.
+  public var END_LATITUDE_DEG: Double { let o = _accessor.offset(VT.END_LATITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var END_LONGITUDE_DEG: Double { let o = _accessor.offset(VT.END_LONGITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var END_OFFSET_S: Double { let o = _accessor.offset(VT.END_OFFSET_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Its end less the chosen point: the great-circle distance, and along
+  ///  and across the great circle from the nominal flight's hand-over point
+  ///  through the chosen point (positive: beyond the point, right of it), km.
+  public var MISS_KM: Double { let o = _accessor.offset(VT.MISS_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var DOWNRANGE_MISS_KM: Double { let o = _accessor.offset(VT.DOWNRANGE_MISS_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var CROSSRANGE_MISS_KM: Double { let o = _accessor.offset(VT.CROSSRANGE_MISS_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The draws: the burn's error (RIC at the burn's middle, m/s); the state's
+  ///  error (RIC, m and m/s, 6 values); the density scale; the F10.7 and Ap
+  ///  factors; the ballistic coefficient's and the L/D's factors; the bank's
+  ///  bias, deg. The altitude profiles of the density and wind errors are
+  ///  drawn from the same streams and not listed.
+  public var BURN_ERROR_RIC_M_S: FlatbufferVector<Double> { return _accessor.vector(at: VT.BURN_ERROR_RIC_M_S, byteSize: 8) }
+  public func withUnsafePointerToBurnErrorRicMS<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.BURN_ERROR_RIC_M_S, body: body) }
+  public var STATE_ERROR_RIC: FlatbufferVector<Double> { return _accessor.vector(at: VT.STATE_ERROR_RIC, byteSize: 8) }
+  public func withUnsafePointerToStateErrorRic<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.STATE_ERROR_RIC, body: body) }
+  public var DENSITY_SCALE: Double { let o = _accessor.offset(VT.DENSITY_SCALE); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var F107_SCALE: Double { let o = _accessor.offset(VT.F107_SCALE); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var AP_SCALE: Double { let o = _accessor.offset(VT.AP_SCALE); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var BALLISTIC_COEFFICIENT_SCALE: Double { let o = _accessor.offset(VT.BALLISTIC_COEFFICIENT_SCALE); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var LIFT_TO_DRAG_SCALE: Double { let o = _accessor.offset(VT.LIFT_TO_DRAG_SCALE); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var BANK_ERROR_DEG: Double { let o = _accessor.offset(VT.BANK_ERROR_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startmplFootprintSample(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
+  public static func add(INDEX: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INDEX, def: 0, at: VT.INDEX) }
+  public static func add(LANDED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LANDED, def: false,
+   at: VT.LANDED) }
+  public static func add(ERROR_CODE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ERROR_CODE, at: VT.ERROR_CODE) }
+  public static func add(END_LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: END_LATITUDE_DEG, def: 0.0, at: VT.END_LATITUDE_DEG) }
+  public static func add(END_LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: END_LONGITUDE_DEG, def: 0.0, at: VT.END_LONGITUDE_DEG) }
+  public static func add(END_OFFSET_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: END_OFFSET_S, def: 0.0, at: VT.END_OFFSET_S) }
+  public static func add(MISS_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MISS_KM, def: 0.0, at: VT.MISS_KM) }
+  public static func add(DOWNRANGE_MISS_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DOWNRANGE_MISS_KM, def: 0.0, at: VT.DOWNRANGE_MISS_KM) }
+  public static func add(CROSSRANGE_MISS_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CROSSRANGE_MISS_KM, def: 0.0, at: VT.CROSSRANGE_MISS_KM) }
+  public static func addVectorOf(BURN_ERROR_RIC_M_S: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BURN_ERROR_RIC_M_S, at: VT.BURN_ERROR_RIC_M_S) }
+  public static func addVectorOf(STATE_ERROR_RIC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATE_ERROR_RIC, at: VT.STATE_ERROR_RIC) }
+  public static func add(DENSITY_SCALE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DENSITY_SCALE, def: 0.0, at: VT.DENSITY_SCALE) }
+  public static func add(F107_SCALE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107_SCALE, def: 0.0, at: VT.F107_SCALE) }
+  public static func add(AP_SCALE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP_SCALE, def: 0.0, at: VT.AP_SCALE) }
+  public static func add(BALLISTIC_COEFFICIENT_SCALE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BALLISTIC_COEFFICIENT_SCALE, def: 0.0, at: VT.BALLISTIC_COEFFICIENT_SCALE) }
+  public static func add(LIFT_TO_DRAG_SCALE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LIFT_TO_DRAG_SCALE, def: 0.0, at: VT.LIFT_TO_DRAG_SCALE) }
+  public static func add(BANK_ERROR_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BANK_ERROR_DEG, def: 0.0, at: VT.BANK_ERROR_DEG) }
+  public static func endmplFootprintSample(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createmplFootprintSample(
+    _ fbb: inout FlatBufferBuilder,
+    INDEX: UInt32 = 0,
+    LANDED: Bool = false,
+    ERROR_CODEOffset ERROR_CODE: Offset = Offset(),
+    END_LATITUDE_DEG: Double = 0.0,
+    END_LONGITUDE_DEG: Double = 0.0,
+    END_OFFSET_S: Double = 0.0,
+    MISS_KM: Double = 0.0,
+    DOWNRANGE_MISS_KM: Double = 0.0,
+    CROSSRANGE_MISS_KM: Double = 0.0,
+    BURN_ERROR_RIC_M_SVectorOffset BURN_ERROR_RIC_M_S: Offset = Offset(),
+    STATE_ERROR_RICVectorOffset STATE_ERROR_RIC: Offset = Offset(),
+    DENSITY_SCALE: Double = 0.0,
+    F107_SCALE: Double = 0.0,
+    AP_SCALE: Double = 0.0,
+    BALLISTIC_COEFFICIENT_SCALE: Double = 0.0,
+    LIFT_TO_DRAG_SCALE: Double = 0.0,
+    BANK_ERROR_DEG: Double = 0.0
+  ) -> Offset {
+    let __start = mplFootprintSample.startmplFootprintSample(&fbb)
+    mplFootprintSample.add(INDEX: INDEX, &fbb)
+    mplFootprintSample.add(LANDED: LANDED, &fbb)
+    mplFootprintSample.add(ERROR_CODE: ERROR_CODE, &fbb)
+    mplFootprintSample.add(END_LATITUDE_DEG: END_LATITUDE_DEG, &fbb)
+    mplFootprintSample.add(END_LONGITUDE_DEG: END_LONGITUDE_DEG, &fbb)
+    mplFootprintSample.add(END_OFFSET_S: END_OFFSET_S, &fbb)
+    mplFootprintSample.add(MISS_KM: MISS_KM, &fbb)
+    mplFootprintSample.add(DOWNRANGE_MISS_KM: DOWNRANGE_MISS_KM, &fbb)
+    mplFootprintSample.add(CROSSRANGE_MISS_KM: CROSSRANGE_MISS_KM, &fbb)
+    mplFootprintSample.addVectorOf(BURN_ERROR_RIC_M_S: BURN_ERROR_RIC_M_S, &fbb)
+    mplFootprintSample.addVectorOf(STATE_ERROR_RIC: STATE_ERROR_RIC, &fbb)
+    mplFootprintSample.add(DENSITY_SCALE: DENSITY_SCALE, &fbb)
+    mplFootprintSample.add(F107_SCALE: F107_SCALE, &fbb)
+    mplFootprintSample.add(AP_SCALE: AP_SCALE, &fbb)
+    mplFootprintSample.add(BALLISTIC_COEFFICIENT_SCALE: BALLISTIC_COEFFICIENT_SCALE, &fbb)
+    mplFootprintSample.add(LIFT_TO_DRAG_SCALE: LIFT_TO_DRAG_SCALE, &fbb)
+    mplFootprintSample.add(BANK_ERROR_DEG: BANK_ERROR_DEG, &fbb)
+    return mplFootprintSample.endmplFootprintSample(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.INDEX, fieldName: "INDEX", required: false, type: UInt32.self)
+    try _v.visit(field: VT.LANDED, fieldName: "LANDED", required: false, type: Bool.self)
+    try _v.visit(field: VT.ERROR_CODE, fieldName: "ERROR_CODE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.END_LATITUDE_DEG, fieldName: "END_LATITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.END_LONGITUDE_DEG, fieldName: "END_LONGITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.END_OFFSET_S, fieldName: "END_OFFSET_S", required: false, type: Double.self)
+    try _v.visit(field: VT.MISS_KM, fieldName: "MISS_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.DOWNRANGE_MISS_KM, fieldName: "DOWNRANGE_MISS_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.CROSSRANGE_MISS_KM, fieldName: "CROSSRANGE_MISS_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.BURN_ERROR_RIC_M_S, fieldName: "BURN_ERROR_RIC_M_S", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.STATE_ERROR_RIC, fieldName: "STATE_ERROR_RIC", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.DENSITY_SCALE, fieldName: "DENSITY_SCALE", required: false, type: Double.self)
+    try _v.visit(field: VT.F107_SCALE, fieldName: "F107_SCALE", required: false, type: Double.self)
+    try _v.visit(field: VT.AP_SCALE, fieldName: "AP_SCALE", required: false, type: Double.self)
+    try _v.visit(field: VT.BALLISTIC_COEFFICIENT_SCALE, fieldName: "BALLISTIC_COEFFICIENT_SCALE", required: false, type: Double.self)
+    try _v.visit(field: VT.LIFT_TO_DRAG_SCALE, fieldName: "LIFT_TO_DRAG_SCALE", required: false, type: Double.self)
+    try _v.visit(field: VT.BANK_ERROR_DEG, fieldName: "BANK_ERROR_DEG", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  A deorbit flight's footprint by dispersion (mplDispersion): every flight
+///  and the ellipses of the ones that landed.
+public struct mplFootprint: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MPL" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: mplFootprint.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SAMPLES: VOffset = 4
+    static let LANDED: VOffset = 6
+    static let SEED: VOffset = 8
+    static let MEAN_EAST_KM: VOffset = 10
+    static let MEAN_NORTH_KM: VOffset = 12
+    static let EAST_EAST_KM2: VOffset = 14
+    static let EAST_NORTH_KM2: VOffset = 16
+    static let NORTH_NORTH_KM2: VOffset = 18
+    static let DOWNRANGE_SIGMA_KM: VOffset = 20
+    static let CROSSRANGE_SIGMA_KM: VOffset = 22
+    static let ELLIPSES: VOffset = 24
+    static let FLIGHTS: VOffset = 26
+    static let METHOD: VOffset = 28
+  }
+
+  ///  Flights flown (besides the nominal one) and how many came down to
+  ///  END_ALTITUDE_KM.
+  public var SAMPLES: UInt32 { let o = _accessor.offset(VT.SAMPLES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public var LANDED: UInt32 { let o = _accessor.offset(VT.LANDED); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  The seed the flights were drawn from.
+  public var SEED: UInt64 { let o = _accessor.offset(VT.SEED); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  The landed flights' mean point and covariance, east and north of the
+  ///  chosen point in its local axes (azimuthal equidistant), km and km^2.
+  public var MEAN_EAST_KM: Double { let o = _accessor.offset(VT.MEAN_EAST_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var MEAN_NORTH_KM: Double { let o = _accessor.offset(VT.MEAN_NORTH_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var EAST_EAST_KM2: Double { let o = _accessor.offset(VT.EAST_EAST_KM2); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var EAST_NORTH_KM2: Double { let o = _accessor.offset(VT.EAST_NORTH_KM2); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var NORTH_NORTH_KM2: Double { let o = _accessor.offset(VT.NORTH_NORTH_KM2); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The landed flights' 1-sigma spread along and across that great circle
+  ///  (mplFootprintSample), km.
+  public var DOWNRANGE_SIGMA_KM: Double { let o = _accessor.offset(VT.DOWNRANGE_SIGMA_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var CROSSRANGE_SIGMA_KM: Double { let o = _accessor.offset(VT.CROSSRANGE_SIGMA_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  One ellipse per confidence level, in the request's order.
+  public var ELLIPSES: FlatbufferVector<mplFootprintEllipse> { return _accessor.vector(at: VT.ELLIPSES, byteSize: 4) }
+  ///  Every flight, in index order.
+  public var FLIGHTS: FlatbufferVector<mplFootprintSample> { return _accessor.vector(at: VT.FLIGHTS, byteSize: 4) }
+  ///  How the flights were flown and the ellipses drawn.
+  public var METHOD: String? { let o = _accessor.offset(VT.METHOD); return o == 0 ? nil : _accessor.string(at: o) }
+  public var METHODSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.METHOD) }
+  public static func startmplFootprint(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
+  public static func add(SAMPLES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAMPLES, def: 0, at: VT.SAMPLES) }
+  public static func add(LANDED: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LANDED, def: 0, at: VT.LANDED) }
+  public static func add(SEED: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEED, def: 0, at: VT.SEED) }
+  public static func add(MEAN_EAST_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEAN_EAST_KM, def: 0.0, at: VT.MEAN_EAST_KM) }
+  public static func add(MEAN_NORTH_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEAN_NORTH_KM, def: 0.0, at: VT.MEAN_NORTH_KM) }
+  public static func add(EAST_EAST_KM2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EAST_EAST_KM2, def: 0.0, at: VT.EAST_EAST_KM2) }
+  public static func add(EAST_NORTH_KM2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EAST_NORTH_KM2, def: 0.0, at: VT.EAST_NORTH_KM2) }
+  public static func add(NORTH_NORTH_KM2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORTH_NORTH_KM2, def: 0.0, at: VT.NORTH_NORTH_KM2) }
+  public static func add(DOWNRANGE_SIGMA_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DOWNRANGE_SIGMA_KM, def: 0.0, at: VT.DOWNRANGE_SIGMA_KM) }
+  public static func add(CROSSRANGE_SIGMA_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CROSSRANGE_SIGMA_KM, def: 0.0, at: VT.CROSSRANGE_SIGMA_KM) }
+  public static func addVectorOf(ELLIPSES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ELLIPSES, at: VT.ELLIPSES) }
+  public static func addVectorOf(FLIGHTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FLIGHTS, at: VT.FLIGHTS) }
+  public static func add(METHOD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: METHOD, at: VT.METHOD) }
+  public static func endmplFootprint(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createmplFootprint(
+    _ fbb: inout FlatBufferBuilder,
+    SAMPLES: UInt32 = 0,
+    LANDED: UInt32 = 0,
+    SEED: UInt64 = 0,
+    MEAN_EAST_KM: Double = 0.0,
+    MEAN_NORTH_KM: Double = 0.0,
+    EAST_EAST_KM2: Double = 0.0,
+    EAST_NORTH_KM2: Double = 0.0,
+    NORTH_NORTH_KM2: Double = 0.0,
+    DOWNRANGE_SIGMA_KM: Double = 0.0,
+    CROSSRANGE_SIGMA_KM: Double = 0.0,
+    ELLIPSESVectorOffset ELLIPSES: Offset = Offset(),
+    FLIGHTSVectorOffset FLIGHTS: Offset = Offset(),
+    METHODOffset METHOD: Offset = Offset()
+  ) -> Offset {
+    let __start = mplFootprint.startmplFootprint(&fbb)
+    mplFootprint.add(SAMPLES: SAMPLES, &fbb)
+    mplFootprint.add(LANDED: LANDED, &fbb)
+    mplFootprint.add(SEED: SEED, &fbb)
+    mplFootprint.add(MEAN_EAST_KM: MEAN_EAST_KM, &fbb)
+    mplFootprint.add(MEAN_NORTH_KM: MEAN_NORTH_KM, &fbb)
+    mplFootprint.add(EAST_EAST_KM2: EAST_EAST_KM2, &fbb)
+    mplFootprint.add(EAST_NORTH_KM2: EAST_NORTH_KM2, &fbb)
+    mplFootprint.add(NORTH_NORTH_KM2: NORTH_NORTH_KM2, &fbb)
+    mplFootprint.add(DOWNRANGE_SIGMA_KM: DOWNRANGE_SIGMA_KM, &fbb)
+    mplFootprint.add(CROSSRANGE_SIGMA_KM: CROSSRANGE_SIGMA_KM, &fbb)
+    mplFootprint.addVectorOf(ELLIPSES: ELLIPSES, &fbb)
+    mplFootprint.addVectorOf(FLIGHTS: FLIGHTS, &fbb)
+    mplFootprint.add(METHOD: METHOD, &fbb)
+    return mplFootprint.endmplFootprint(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SAMPLES, fieldName: "SAMPLES", required: false, type: UInt32.self)
+    try _v.visit(field: VT.LANDED, fieldName: "LANDED", required: false, type: UInt32.self)
+    try _v.visit(field: VT.SEED, fieldName: "SEED", required: false, type: UInt64.self)
+    try _v.visit(field: VT.MEAN_EAST_KM, fieldName: "MEAN_EAST_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.MEAN_NORTH_KM, fieldName: "MEAN_NORTH_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.EAST_EAST_KM2, fieldName: "EAST_EAST_KM2", required: false, type: Double.self)
+    try _v.visit(field: VT.EAST_NORTH_KM2, fieldName: "EAST_NORTH_KM2", required: false, type: Double.self)
+    try _v.visit(field: VT.NORTH_NORTH_KM2, fieldName: "NORTH_NORTH_KM2", required: false, type: Double.self)
+    try _v.visit(field: VT.DOWNRANGE_SIGMA_KM, fieldName: "DOWNRANGE_SIGMA_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.CROSSRANGE_SIGMA_KM, fieldName: "CROSSRANGE_SIGMA_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.ELLIPSES, fieldName: "ELLIPSES", required: false, type: ForwardOffset<Vector<ForwardOffset<mplFootprintEllipse>, mplFootprintEllipse>>.self)
+    try _v.visit(field: VT.FLIGHTS, fieldName: "FLIGHTS", required: false, type: ForwardOffset<Vector<ForwardOffset<mplFootprintSample>, mplFootprintSample>>.self)
+    try _v.visit(field: VT.METHOD, fieldName: "METHOD", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]
 ///  (PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the
 ///  atmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a
@@ -3753,6 +4338,7 @@ public struct mplDeorbitSolution: FlatBufferVerifiableTable, FlatbuffersVectorIn
     static let PREDICTED_DRIFT_NORTH_KM: VOffset = 46
     static let LANDING_VERTICAL_SPEED_M_S: VOffset = 48
     static let WINDS: VOffset = 50
+    static let FOOTPRINT: VOffset = 52
   }
 
   ///  From the plan's start to the hand-over to the atmospheric phase, s.
@@ -3808,7 +4394,10 @@ public struct mplDeorbitSolution: FlatBufferVerifiableTable, FlatbuffersVectorIn
   ///  The winds the flight flew through, with their sources.
   public var WINDS: String? { let o = _accessor.offset(VT.WINDS); return o == 0 ? nil : _accessor.string(at: o) }
   public var WINDSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WINDS) }
-  public static func startmplDeorbitSolution(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
+  ///  A footprint's flights and ellipses; the fields above are then the
+  ///  nominal flight's (no errors).
+  public var FOOTPRINT: mplFootprint? { let o = _accessor.offset(VT.FOOTPRINT); return o == 0 ? nil : mplFootprint(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startmplDeorbitSolution(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
   public static func add(HANDOVER_OFFSET_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HANDOVER_OFFSET_S, def: 0.0, at: VT.HANDOVER_OFFSET_S) }
   public static func addVectorOf(HANDOVER_STATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HANDOVER_STATE, at: VT.HANDOVER_STATE) }
   public static func add(HANDOVER_FLIGHT_PATH_ANGLE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HANDOVER_FLIGHT_PATH_ANGLE_DEG, def: 0.0, at: VT.HANDOVER_FLIGHT_PATH_ANGLE_DEG) }
@@ -3833,6 +4422,7 @@ public struct mplDeorbitSolution: FlatBufferVerifiableTable, FlatbuffersVectorIn
   public static func add(PREDICTED_DRIFT_NORTH_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PREDICTED_DRIFT_NORTH_KM, def: 0.0, at: VT.PREDICTED_DRIFT_NORTH_KM) }
   public static func add(LANDING_VERTICAL_SPEED_M_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LANDING_VERTICAL_SPEED_M_S, def: 0.0, at: VT.LANDING_VERTICAL_SPEED_M_S) }
   public static func add(WINDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WINDS, at: VT.WINDS) }
+  public static func add(FOOTPRINT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FOOTPRINT, at: VT.FOOTPRINT) }
   public static func endmplDeorbitSolution(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createmplDeorbitSolution(
     _ fbb: inout FlatBufferBuilder,
@@ -3859,7 +4449,8 @@ public struct mplDeorbitSolution: FlatBufferVerifiableTable, FlatbuffersVectorIn
     PREDICTED_DRIFT_EAST_KM: Double = 0.0,
     PREDICTED_DRIFT_NORTH_KM: Double = 0.0,
     LANDING_VERTICAL_SPEED_M_S: Double = 0.0,
-    WINDSOffset WINDS: Offset = Offset()
+    WINDSOffset WINDS: Offset = Offset(),
+    FOOTPRINTOffset FOOTPRINT: Offset = Offset()
   ) -> Offset {
     let __start = mplDeorbitSolution.startmplDeorbitSolution(&fbb)
     mplDeorbitSolution.add(HANDOVER_OFFSET_S: HANDOVER_OFFSET_S, &fbb)
@@ -3886,6 +4477,7 @@ public struct mplDeorbitSolution: FlatBufferVerifiableTable, FlatbuffersVectorIn
     mplDeorbitSolution.add(PREDICTED_DRIFT_NORTH_KM: PREDICTED_DRIFT_NORTH_KM, &fbb)
     mplDeorbitSolution.add(LANDING_VERTICAL_SPEED_M_S: LANDING_VERTICAL_SPEED_M_S, &fbb)
     mplDeorbitSolution.add(WINDS: WINDS, &fbb)
+    mplDeorbitSolution.add(FOOTPRINT: FOOTPRINT, &fbb)
     return mplDeorbitSolution.endmplDeorbitSolution(&fbb, start: __start)
   }
 
@@ -3915,6 +4507,7 @@ public struct mplDeorbitSolution: FlatBufferVerifiableTable, FlatbuffersVectorIn
     try _v.visit(field: VT.PREDICTED_DRIFT_NORTH_KM, fieldName: "PREDICTED_DRIFT_NORTH_KM", required: false, type: Double.self)
     try _v.visit(field: VT.LANDING_VERTICAL_SPEED_M_S, fieldName: "LANDING_VERTICAL_SPEED_M_S", required: false, type: Double.self)
     try _v.visit(field: VT.WINDS, fieldName: "WINDS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FOOTPRINT, fieldName: "FOOTPRINT", required: false, type: ForwardOffset<mplFootprint>.self)
     _v.finish()
   }
 }

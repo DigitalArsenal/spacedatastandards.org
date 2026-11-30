@@ -753,8 +753,29 @@ func (rcv *mplDeorbitRequest) MutateUpperWindsHwm14(n bool) bool {
 	return rcv.MutateUPPER_WINDS_HWM14(n)
 }
 
+/// A footprint: the flight flown again with errors drawn from these
+/// distributions (see mplDispersion). Read by a footprint only.
+func (rcv *mplDeorbitRequest) DISPERSION(obj *mplDispersion) *mplDispersion {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(mplDispersion)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *mplDeorbitRequest) Dispersion(obj *mplDispersion) *mplDispersion {
+	return rcv.DISPERSION(obj)
+}
+
+/// A footprint: the flight flown again with errors drawn from these
+/// distributions (see mplDispersion). Read by a footprint only.
 func mplDeorbitRequestStart(builder *flatbuffers.Builder) {
-	builder.StartObject(28)
+	builder.StartObject(29)
 }
 func mplDeorbitRequestAddINITIAL(builder *flatbuffers.Builder, INITIAL flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(INITIAL), 0)
@@ -947,6 +968,12 @@ func mplDeorbitRequestAddUPPER_WINDS_HWM14(builder *flatbuffers.Builder, UPPER_W
 }
 func mplDeorbitRequestAddUpperWindsHwm14(builder *flatbuffers.Builder, UPPER_WINDS_HWM14 bool) {
 	mplDeorbitRequestAddUPPER_WINDS_HWM14(builder, UPPER_WINDS_HWM14)
+}
+func mplDeorbitRequestAddDISPERSION(builder *flatbuffers.Builder, DISPERSION flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(28, flatbuffers.UOffsetT(DISPERSION), 0)
+}
+func mplDeorbitRequestAddDispersion(builder *flatbuffers.Builder, DISPERSION flatbuffers.UOffsetT) {
+	mplDeorbitRequestAddDISPERSION(builder, DISPERSION)
 }
 func mplDeorbitRequestEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

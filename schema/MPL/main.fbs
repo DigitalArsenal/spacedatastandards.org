@@ -1,5 +1,5 @@
-// Hash: ea1fc191e1d939644650f4146690dff32dcc60cfc68ee98eb449b98e2294f20e
-// Version: 1.248.6
+// Hash: c5e099bf7f6defa0ca3ec5d55860bb9dd07aa66fec98b38f2248c908da659a4f
+// Version: 1.248.7
 // -----------------------------------END_HEADER
 include "../OEM/main.fbs";
 include "../MNV/main.fbs";
@@ -822,6 +822,80 @@ table mplParachute {
   RELEASED_AT_NEXT: bool = true;
 }
 
+/// A deorbit flight's dispersion: the errors a footprint draws for each of
+/// its flights. The footprint flies the request's flight (COAST and the last
+/// of BURNS, the burn flown) again SAMPLES times, each from the burn to the
+/// ground with its own errors; the steering is told the stated vehicle,
+/// atmosphere and WINDS, as in a single flight. Every sigma is a 1-sigma
+/// stated with its source (a sigma above 0 needs it); 0 turns that error off.
+/// A multiplicative error is log-normal with median 1: the natural log of
+/// the flown-to-stated ratio is normal with the stated sigma (about a
+/// fraction for small sigmas). Flight k draws from its own random streams,
+/// one per error source, seeded from SEED and k: the first N flights of a
+/// larger run are a run of N, and turning one source off leaves the other
+/// sources' draws unchanged.
+table mplDispersion {
+  /// Flights flown besides the nominal one (no errors). A 99.7 % ellipse
+  /// rests on the few flights outside it: about 3 of 1,000.
+  SAMPLES: uint32 = 1000;
+  /// The random streams' seed: the same request and seed fly the same
+  /// flights on every runtime.
+  SEED: uint64;
+  /// The ellipses' confidence levels, percent (above 0, below 100); empty:
+  /// 50, 95 and 99.7.
+  CONFIDENCE_PERCENT: [double];
+  /// The last burn's execution error, Gates' four-term model (C. R. Gates,
+  /// "A Simplified Model of Midcourse Maneuver Execution Errors", JPL
+  /// Technical Report 32-504, 1963): along the burn, a fixed part (m/s) and
+  /// a part proportional to its delta-v (a fraction); across it, on each of
+  /// two perpendicular axes, a fixed part (m/s) and a part proportional to
+  /// the delta-v (rad). Applied as an impulse at the burn's middle
+  /// (OFFSET_S + DURATION_S / 2).
+  BURN_MAGNITUDE_FIXED_SIGMA_M_S: double;
+  BURN_MAGNITUDE_PROPORTIONAL_SIGMA: double;
+  BURN_POINTING_FIXED_SIGMA_M_S: double;
+  BURN_POINTING_PROPORTIONAL_SIGMA_RAD: double;
+  BURN_ERROR_SOURCE: string;
+  /// The object's state uncertainty at the burn's middle: the 6x6
+  /// covariance in its RIC axes (radial, in-track, cross-track; inertial
+  /// velocity), the lower triangle by rows in a CDM's order (CR_R, CT_R,
+  /// CT_T, CN_R, CN_T, CN_N, CRDOT_R, ..., CNDOT_NDOT), 21 values, m^2,
+  /// m^2/s and m^2/s^2. Empty: no state error.
+  STATE_COVARIANCE_RIC: [double];
+  STATE_COVARIANCE_SOURCE: string;
+  /// The density flown against the stated atmosphere, from the burn to the
+  /// ground: a scale for the whole flight, and an error that varies with
+  /// altitude (a first-order Gauss-Markov process in altitude with the
+  /// stated correlation length, km), the sigma of each one's log.
+  DENSITY_SCALE_SIGMA: double;
+  DENSITY_PROFILE_SIGMA: double;
+  DENSITY_PROFILE_CORRELATION_KM: double;
+  DENSITY_ERROR_SOURCE: string;
+  /// The space-weather forecast's error, one log-normal factor per flight
+  /// (the sigma of its log) on every day of SPACE_WEATHER: on the F10.7 flux
+  /// (F107_OBS) and on the daily Ap (AP_AVG), as NRLMSISE-00 reads them in
+  /// the coast and above 86 km.
+  F107_SIGMA: double;
+  AP_SIGMA: double;
+  SPACE_WEATHER_ERROR_SOURCE: string;
+  /// The vehicle flown against the stated one, the sigma of each log: its
+  /// ballistic coefficient (drag coefficient times area over mass) in the
+  /// coast and the entry (the lift follows at the same L/D), and its L/D.
+  BALLISTIC_COEFFICIENT_SIGMA: double;
+  LIFT_TO_DRAG_SIGMA: double;
+  /// The bank flown against the bank commanded: a bias of its magnitude for
+  /// the whole flight, deg (positive: steeper, less of the lift up).
+  BANK_SIGMA_DEG: double;
+  VEHICLE_ERROR_SOURCE: string;
+  /// The winds flown against FLOWN_WINDS (WINDS when empty; still air when
+  /// both are): an eastward and a northward error added at every height from
+  /// the ground to the hand-over, each a first-order Gauss-Markov process in
+  /// altitude (m/s, correlation length km).
+  WIND_SIGMA_M_S: double;
+  WIND_CORRELATION_KM: double;
+  WIND_ERROR_SOURCE: string;
+}
+
 /// Deorbit: the plan's object brought down at a ground point by its own
 /// burn. The burn's epoch and the cross-track part of its impulse (in the
 /// object's RIC axes at the burn) are solved with the in-track part held, by
@@ -926,6 +1000,9 @@ table mplDeorbitRequest {
   /// Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
   /// of SPACE_WEATHER.
   UPPER_WINDS_HWM14: bool = false;
+  /// A footprint: the flight flown again with errors drawn from these
+  /// distributions (see mplDispersion). Read by a footprint only.
+  DISPERSION: mplDispersion;
 }
 
 /// The question: which problem and its inputs. Only the sub-table matching
@@ -1169,6 +1246,87 @@ table mplGroundPassSolution {
   MEAN_MOTION_REV_PER_DAY: double;
 }
 
+/// One confidence ellipse of a footprint on the ground: centered on the
+/// landed flights' mean point, shaped by their covariance (east and north of
+/// the chosen point, in its local axes), and sized to hold the stated share
+/// of the landed flights.
+table mplFootprintEllipse {
+  /// The share of the landed flights inside it, percent.
+  CONFIDENCE_PERCENT: double;
+  /// Its center, geodetic (WGS 84), deg.
+  CENTER_LATITUDE_DEG: double;
+  CENTER_LONGITUDE_DEG: double;
+  /// Its semi-axes on the ground, km.
+  SEMI_MAJOR_KM: double;
+  SEMI_MINOR_KM: double;
+  /// The major axis's direction, deg clockwise from north (0 to 180).
+  MAJOR_AXIS_AZIMUTH_DEG: double;
+  /// Landed flights inside it or on its edge.
+  INSIDE: uint32;
+}
+
+/// One flight of a footprint: its draws and where it ended.
+table mplFootprintSample {
+  /// The flight's index, 0 first: its draws depend only on SEED and it.
+  INDEX: uint32;
+  /// True when it came down to END_ALTITUDE_KM; otherwise ERROR_CODE says
+  /// why not ("skip-out", "no-end").
+  LANDED: bool;
+  ERROR_CODE: string;
+  /// Where it ended, geodetic (WGS 84), deg, and when, s from the plan's
+  /// start.
+  END_LATITUDE_DEG: double;
+  END_LONGITUDE_DEG: double;
+  END_OFFSET_S: double;
+  /// Its end less the chosen point: the great-circle distance, and along
+  /// and across the great circle from the nominal flight's hand-over point
+  /// through the chosen point (positive: beyond the point, right of it), km.
+  MISS_KM: double;
+  DOWNRANGE_MISS_KM: double;
+  CROSSRANGE_MISS_KM: double;
+  /// The draws: the burn's error (RIC at the burn's middle, m/s); the state's
+  /// error (RIC, m and m/s, 6 values); the density scale; the F10.7 and Ap
+  /// factors; the ballistic coefficient's and the L/D's factors; the bank's
+  /// bias, deg. The altitude profiles of the density and wind errors are
+  /// drawn from the same streams and not listed.
+  BURN_ERROR_RIC_M_S: [double];
+  STATE_ERROR_RIC: [double];
+  DENSITY_SCALE: double;
+  F107_SCALE: double;
+  AP_SCALE: double;
+  BALLISTIC_COEFFICIENT_SCALE: double;
+  LIFT_TO_DRAG_SCALE: double;
+  BANK_ERROR_DEG: double;
+}
+
+/// A deorbit flight's footprint by dispersion (mplDispersion): every flight
+/// and the ellipses of the ones that landed.
+table mplFootprint {
+  /// Flights flown (besides the nominal one) and how many came down to
+  /// END_ALTITUDE_KM.
+  SAMPLES: uint32;
+  LANDED: uint32;
+  /// The seed the flights were drawn from.
+  SEED: uint64;
+  /// The landed flights' mean point and covariance, east and north of the
+  /// chosen point in its local axes (azimuthal equidistant), km and km^2.
+  MEAN_EAST_KM: double;
+  MEAN_NORTH_KM: double;
+  EAST_EAST_KM2: double;
+  EAST_NORTH_KM2: double;
+  NORTH_NORTH_KM2: double;
+  /// The landed flights' 1-sigma spread along and across that great circle
+  /// (mplFootprintSample), km.
+  DOWNRANGE_SIGMA_KM: double;
+  CROSSRANGE_SIGMA_KM: double;
+  /// One ellipse per confidence level, in the request's order.
+  ELLIPSES: [mplFootprintEllipse];
+  /// Every flight, in index order.
+  FLIGHTS: [mplFootprintSample];
+  /// How the flights were flown and the ellipses drawn.
+  METHOD: string;
+}
+
 /// Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]
 /// (PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the
 /// atmospheric phase TRAJECTORY (AXES = EarthFixed) and its entry figures a
@@ -1223,6 +1381,9 @@ table mplDeorbitSolution {
   LANDING_VERTICAL_SPEED_M_S: double;
   /// The winds the flight flew through, with their sources.
   WINDS: string;
+  /// A footprint's flights and ellipses; the fields above are then the
+  /// nominal flight's (no errors).
+  FOOTPRINT: mplFootprint;
 }
 
 /// Maneuver Plan - one planning request and the plan that answers it.

@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { SPW, SPWT } from './SPW.js';
 import { WXF, WXFT } from './WXF.js';
+import { mplDispersion, mplDispersionT } from './mplDispersion.js';
 import { mplOrbit, mplOrbitT } from './mplOrbit.js';
 import { mplParachute, mplParachuteT } from './mplParachute.js';
 import { mplTrajectory, mplTrajectoryT } from './mplTrajectory.js';
@@ -322,8 +323,17 @@ UPPER_WINDS_HWM14():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * A footprint: the flight flown again with errors drawn from these
+ * distributions (see mplDispersion). Read by a footprint only.
+ */
+DISPERSION(obj?:mplDispersion):mplDispersion|null {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? (obj || new mplDispersion()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startmplDeorbitRequest(builder:flatbuffers.Builder) {
-  builder.startObject(28);
+  builder.startObject(29);
 }
 
 static addInitial(builder:flatbuffers.Builder, INITIALOffset:flatbuffers.Offset) {
@@ -486,6 +496,10 @@ static addUpperWindsHwm14(builder:flatbuffers.Builder, UPPER_WINDS_HWM14:boolean
   builder.addFieldInt8(27, +UPPER_WINDS_HWM14, +false);
 }
 
+static addDispersion(builder:flatbuffers.Builder, DISPERSIONOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(28, DISPERSIONOffset, 0);
+}
+
 static endmplDeorbitRequest(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -521,7 +535,8 @@ unpack(): mplDeorbitRequestT {
     this.END_ALTITUDE_SOURCE(),
     this.bb!.createObjList<WXF, WXFT>(this.WINDS.bind(this), this.windsLength()),
     this.bb!.createObjList<WXF, WXFT>(this.FLOWN_WINDS.bind(this), this.flownWindsLength()),
-    this.UPPER_WINDS_HWM14()
+    this.UPPER_WINDS_HWM14(),
+    (this.DISPERSION() !== null ? this.DISPERSION()!.unpack() : null)
   );
 }
 
@@ -555,6 +570,7 @@ unpackTo(_o: mplDeorbitRequestT): void {
   _o.WINDS = this.bb!.createObjList<WXF, WXFT>(this.WINDS.bind(this), this.windsLength());
   _o.FLOWN_WINDS = this.bb!.createObjList<WXF, WXFT>(this.FLOWN_WINDS.bind(this), this.flownWindsLength());
   _o.UPPER_WINDS_HWM14 = this.UPPER_WINDS_HWM14();
+  _o.DISPERSION = (this.DISPERSION() !== null ? this.DISPERSION()!.unpack() : null);
 }
 }
 
@@ -587,7 +603,8 @@ constructor(
   public END_ALTITUDE_SOURCE: string|Uint8Array|null = null,
   public WINDS: (WXFT)[] = [],
   public FLOWN_WINDS: (WXFT)[] = [],
-  public UPPER_WINDS_HWM14: boolean = false
+  public UPPER_WINDS_HWM14: boolean = false,
+  public DISPERSION: mplDispersionT|null = null
 ){}
 
 
@@ -601,6 +618,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const END_ALTITUDE_SOURCE = (this.END_ALTITUDE_SOURCE !== null ? builder.createString(this.END_ALTITUDE_SOURCE!) : 0);
   const WINDS = mplDeorbitRequest.createWindsVector(builder, builder.createObjectOffsetList(this.WINDS));
   const FLOWN_WINDS = mplDeorbitRequest.createFlownWindsVector(builder, builder.createObjectOffsetList(this.FLOWN_WINDS));
+  const DISPERSION = (this.DISPERSION !== null ? this.DISPERSION!.pack(builder) : 0);
 
   mplDeorbitRequest.startmplDeorbitRequest(builder);
   mplDeorbitRequest.addInitial(builder, INITIAL);
@@ -631,6 +649,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   mplDeorbitRequest.addWinds(builder, WINDS);
   mplDeorbitRequest.addFlownWinds(builder, FLOWN_WINDS);
   mplDeorbitRequest.addUpperWindsHwm14(builder, this.UPPER_WINDS_HWM14);
+  mplDeorbitRequest.addDispersion(builder, DISPERSION);
 
   return mplDeorbitRequest.endmplDeorbitRequest(builder);
 }

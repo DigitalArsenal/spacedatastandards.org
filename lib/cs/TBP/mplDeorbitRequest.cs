@@ -141,6 +141,9 @@ public struct mplDeorbitRequest : IFlatbufferObject
   /// Horizontal Wind Model 2014 (Drob et al. 2015) driven by the 3-hour ap
   /// of SPACE_WEATHER.
   public bool UPPER_WINDS_HWM14 { get { int o = __p.__offset(58); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// A footprint: the flight flown again with errors drawn from these
+  /// distributions (see mplDispersion). Read by a footprint only.
+  public mplDispersion? DISPERSION { get { int o = __p.__offset(60); return o != 0 ? (mplDispersion?)(new mplDispersion()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<mplDeorbitRequest> CreatemplDeorbitRequest(FlatBufferBuilder builder,
       Offset<mplOrbit> INITIALOffset = default(Offset<mplOrbit>),
@@ -170,8 +173,9 @@ public struct mplDeorbitRequest : IFlatbufferObject
       StringOffset END_ALTITUDE_SOURCEOffset = default(StringOffset),
       VectorOffset WINDSOffset = default(VectorOffset),
       VectorOffset FLOWN_WINDSOffset = default(VectorOffset),
-      bool UPPER_WINDS_HWM14 = false) {
-    builder.StartTable(28);
+      bool UPPER_WINDS_HWM14 = false,
+      Offset<mplDispersion> DISPERSIONOffset = default(Offset<mplDispersion>)) {
+    builder.StartTable(29);
     mplDeorbitRequest.AddFLOWN_LIFT_TO_DRAG_SCALE(builder, FLOWN_LIFT_TO_DRAG_SCALE);
     mplDeorbitRequest.AddFLOWN_DENSITY_SCALE(builder, FLOWN_DENSITY_SCALE);
     mplDeorbitRequest.AddPLANNING_BANK_DEG(builder, PLANNING_BANK_DEG);
@@ -189,6 +193,7 @@ public struct mplDeorbitRequest : IFlatbufferObject
     mplDeorbitRequest.AddMASS_KG(builder, MASS_KG);
     mplDeorbitRequest.AddTARGET_LONGITUDE_DEG(builder, TARGET_LONGITUDE_DEG);
     mplDeorbitRequest.AddTARGET_LATITUDE_DEG(builder, TARGET_LATITUDE_DEG);
+    mplDeorbitRequest.AddDISPERSION(builder, DISPERSIONOffset);
     mplDeorbitRequest.AddFLOWN_WINDS(builder, FLOWN_WINDSOffset);
     mplDeorbitRequest.AddWINDS(builder, WINDSOffset);
     mplDeorbitRequest.AddEND_ALTITUDE_SOURCE(builder, END_ALTITUDE_SOURCEOffset);
@@ -203,7 +208,7 @@ public struct mplDeorbitRequest : IFlatbufferObject
     return mplDeorbitRequest.EndmplDeorbitRequest(builder);
   }
 
-  public static void StartmplDeorbitRequest(FlatBufferBuilder builder) { builder.StartTable(28); }
+  public static void StartmplDeorbitRequest(FlatBufferBuilder builder) { builder.StartTable(29); }
   public static void AddINITIAL(FlatBufferBuilder builder, Offset<mplOrbit> INITIALOffset) { builder.AddOffset(0, INITIALOffset.Value, 0); }
   public static void AddCOAST(FlatBufferBuilder builder, Offset<mplTrajectory> COASTOffset) { builder.AddOffset(1, COASTOffset.Value, 0); }
   public static void AddTARGET_LATITUDE_DEG(FlatBufferBuilder builder, double TARGET_LATITUDE_DEG) { builder.AddDouble(2, TARGET_LATITUDE_DEG, 0.0); }
@@ -252,6 +257,7 @@ public struct mplDeorbitRequest : IFlatbufferObject
   public static VectorOffset CreateFLOWN_WINDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<WXF>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartFLOWN_WINDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddUPPER_WINDS_HWM14(FlatBufferBuilder builder, bool UPPER_WINDS_HWM14) { builder.AddBool(27, UPPER_WINDS_HWM14, false); }
+  public static void AddDISPERSION(FlatBufferBuilder builder, Offset<mplDispersion> DISPERSIONOffset) { builder.AddOffset(28, DISPERSIONOffset.Value, 0); }
   public static Offset<mplDeorbitRequest> EndmplDeorbitRequest(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<mplDeorbitRequest>(o);
@@ -294,6 +300,7 @@ public struct mplDeorbitRequest : IFlatbufferObject
     _o.FLOWN_WINDS = new List<WXFT>();
     for (var _j = 0; _j < this.FLOWN_WINDSLength; ++_j) {_o.FLOWN_WINDS.Add(this.FLOWN_WINDS(_j).HasValue ? this.FLOWN_WINDS(_j).Value.UnPack() : null);}
     _o.UPPER_WINDS_HWM14 = this.UPPER_WINDS_HWM14;
+    _o.DISPERSION = this.DISPERSION.HasValue ? this.DISPERSION.Value.UnPack() : null;
   }
   public static Offset<mplDeorbitRequest> Pack(FlatBufferBuilder builder, mplDeorbitRequestT _o) {
     if (_o == null) return default(Offset<mplDeorbitRequest>);
@@ -326,6 +333,7 @@ public struct mplDeorbitRequest : IFlatbufferObject
       for (var _j = 0; _j < __FLOWN_WINDS.Length; ++_j) { __FLOWN_WINDS[_j] = WXF.Pack(builder, _o.FLOWN_WINDS[_j]); }
       _FLOWN_WINDS = CreateFLOWN_WINDSVector(builder, __FLOWN_WINDS);
     }
+    var _DISPERSION = _o.DISPERSION == null ? default(Offset<mplDispersion>) : mplDispersion.Pack(builder, _o.DISPERSION);
     return CreatemplDeorbitRequest(
       builder,
       _INITIAL,
@@ -355,7 +363,8 @@ public struct mplDeorbitRequest : IFlatbufferObject
       _END_ALTITUDE_SOURCE,
       _WINDS,
       _FLOWN_WINDS,
-      _o.UPPER_WINDS_HWM14);
+      _o.UPPER_WINDS_HWM14,
+      _DISPERSION);
   }
 }
 
@@ -389,6 +398,7 @@ public class mplDeorbitRequestT
   public List<WXFT> WINDS { get; set; }
   public List<WXFT> FLOWN_WINDS { get; set; }
   public bool UPPER_WINDS_HWM14 { get; set; }
+  public mplDispersionT DISPERSION { get; set; }
 
   public mplDeorbitRequestT() {
     this.INITIAL = null;
@@ -419,6 +429,7 @@ public class mplDeorbitRequestT
     this.WINDS = null;
     this.FLOWN_WINDS = null;
     this.UPPER_WINDS_HWM14 = false;
+    this.DISPERSION = null;
   }
 }
 
@@ -456,6 +467,7 @@ static public class mplDeorbitRequestVerify
       && verifier.VerifyVectorOfTables(tablePos, 54 /*WINDS*/, WXFVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 56 /*FLOWN_WINDS*/, WXFVerify.Verify, false)
       && verifier.VerifyField(tablePos, 58 /*UPPER_WINDS_HWM14*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyTable(tablePos, 60 /*DISPERSION*/, mplDispersionVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

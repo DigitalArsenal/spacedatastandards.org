@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { mplFootprint, mplFootprintT } from './mplFootprint.js';
 /**
  * Deorbit detail: where a flight of the burn ends. The burn is BURNS[0]
  * (PURPOSE = DEORBIT, AXES = RIC), the corrector's evidence SOLVER, the
@@ -95,6 +96,11 @@ export declare class mplDeorbitSolution implements flatbuffers.IUnpackableObject
      */
     WINDS(): string | null;
     WINDS(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * A footprint's flights and ellipses; the fields above are then the
+     * nominal flight's (no errors).
+     */
+    FOOTPRINT(obj?: mplFootprint): mplFootprint | null;
     static startmplDeorbitSolution(builder: flatbuffers.Builder): void;
     static addHandoverOffsetS(builder: flatbuffers.Builder, HANDOVER_OFFSET_S: number): void;
     static addHandoverState(builder: flatbuffers.Builder, HANDOVER_STATEOffset: flatbuffers.Offset): void;
@@ -126,8 +132,8 @@ export declare class mplDeorbitSolution implements flatbuffers.IUnpackableObject
     static addPredictedDriftNorthKm(builder: flatbuffers.Builder, PREDICTED_DRIFT_NORTH_KM: number): void;
     static addLandingVerticalSpeedMS(builder: flatbuffers.Builder, LANDING_VERTICAL_SPEED_M_S: number): void;
     static addWinds(builder: flatbuffers.Builder, WINDSOffset: flatbuffers.Offset): void;
+    static addFootprint(builder: flatbuffers.Builder, FOOTPRINTOffset: flatbuffers.Offset): void;
     static endmplDeorbitSolution(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createmplDeorbitSolution(builder: flatbuffers.Builder, HANDOVER_OFFSET_S: number, HANDOVER_STATEOffset: flatbuffers.Offset, HANDOVER_FLIGHT_PATH_ANGLE_DEG: number, HANDOVER_SPEED_KM_S: number, END_OFFSET_S: number, END_LATITUDE_DEG: number, END_LONGITUDE_DEG: number, MISS_KM: number, DOWNRANGE_MISS_KM: number, CROSSRANGE_MISS_KM: number, GUIDANCEOffset: flatbuffers.Offset, BANK_REVERSALS: number, ATMOSPHEREOffset: flatbuffers.Offset, DEPLOY_OFFSET_S: number, DEPLOY_LATITUDE_DEG: number, DEPLOY_LONGITUDE_DEG: number, AIM_LATITUDE_DEG: number, AIM_LONGITUDE_DEG: number, DRIFT_EAST_KM: number, DRIFT_NORTH_KM: number, PREDICTED_DRIFT_EAST_KM: number, PREDICTED_DRIFT_NORTH_KM: number, LANDING_VERTICAL_SPEED_M_S: number, WINDSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): mplDeorbitSolutionT;
     unpackTo(_o: mplDeorbitSolutionT): void;
 }
@@ -156,7 +162,8 @@ export declare class mplDeorbitSolutionT implements flatbuffers.IGeneratedObject
     PREDICTED_DRIFT_NORTH_KM: number;
     LANDING_VERTICAL_SPEED_M_S: number;
     WINDS: string | Uint8Array | null;
-    constructor(HANDOVER_OFFSET_S?: number, HANDOVER_STATE?: (number)[], HANDOVER_FLIGHT_PATH_ANGLE_DEG?: number, HANDOVER_SPEED_KM_S?: number, END_OFFSET_S?: number, END_LATITUDE_DEG?: number, END_LONGITUDE_DEG?: number, MISS_KM?: number, DOWNRANGE_MISS_KM?: number, CROSSRANGE_MISS_KM?: number, GUIDANCE?: string | Uint8Array | null, BANK_REVERSALS?: number, ATMOSPHERE?: string | Uint8Array | null, DEPLOY_OFFSET_S?: number, DEPLOY_LATITUDE_DEG?: number, DEPLOY_LONGITUDE_DEG?: number, AIM_LATITUDE_DEG?: number, AIM_LONGITUDE_DEG?: number, DRIFT_EAST_KM?: number, DRIFT_NORTH_KM?: number, PREDICTED_DRIFT_EAST_KM?: number, PREDICTED_DRIFT_NORTH_KM?: number, LANDING_VERTICAL_SPEED_M_S?: number, WINDS?: string | Uint8Array | null);
+    FOOTPRINT: mplFootprintT | null;
+    constructor(HANDOVER_OFFSET_S?: number, HANDOVER_STATE?: (number)[], HANDOVER_FLIGHT_PATH_ANGLE_DEG?: number, HANDOVER_SPEED_KM_S?: number, END_OFFSET_S?: number, END_LATITUDE_DEG?: number, END_LONGITUDE_DEG?: number, MISS_KM?: number, DOWNRANGE_MISS_KM?: number, CROSSRANGE_MISS_KM?: number, GUIDANCE?: string | Uint8Array | null, BANK_REVERSALS?: number, ATMOSPHERE?: string | Uint8Array | null, DEPLOY_OFFSET_S?: number, DEPLOY_LATITUDE_DEG?: number, DEPLOY_LONGITUDE_DEG?: number, AIM_LATITUDE_DEG?: number, AIM_LONGITUDE_DEG?: number, DRIFT_EAST_KM?: number, DRIFT_NORTH_KM?: number, PREDICTED_DRIFT_EAST_KM?: number, PREDICTED_DRIFT_NORTH_KM?: number, LANDING_VERTICAL_SPEED_M_S?: number, WINDS?: string | Uint8Array | null, FOOTPRINT?: mplFootprintT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=mplDeorbitSolution.d.ts.map
