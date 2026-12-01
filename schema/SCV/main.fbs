@@ -1,5 +1,5 @@
-// Hash: cc3d20080991aabf8b84ce34724d31cefa54ecd7028a8e27f9ef759cf5aa7188
-// Version: 1.101.9
+// Hash: 627e9233036e4dd141b242dd0f705c341b6c049441b07d78da140e1450598e98
+// Version: 1.101.10
 // -----------------------------------END_HEADER
 /// Sensor Coverage Analytics — canonical request/result/progress ABI for
 /// access, coverage, swath, and coverage-geometry products produced by SDN
@@ -274,6 +274,10 @@ table SCVCoverageGrid {
   ALTITUDE_M:double;
   CELL_COUNT:uint32;
   RESOLUTION_DEG:double;
+  /// SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor
+  /// only while the sensor is at least this far above the cell's geodetic
+  /// horizon. Zero: the horizon.
+  MIN_ELEVATION_DEG:double;
 }
 
 /// A satellite whose coverage is the reference sensor's, shifted: it sees

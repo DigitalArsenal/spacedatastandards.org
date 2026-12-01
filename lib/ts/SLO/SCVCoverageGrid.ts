@@ -88,8 +88,18 @@ RESOLUTION_DEG():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor
+ * only while the sensor is at least this far above the cell's geodetic
+ * horizon. Zero: the horizon.
+ */
+MIN_ELEVATION_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
 static startSCVCoverageGrid(builder:flatbuffers.Builder) {
-  builder.startObject(12);
+  builder.startObject(13);
 }
 
 static addGridId(builder:flatbuffers.Builder, GRID_IDOffset:flatbuffers.Offset) {
@@ -140,12 +150,16 @@ static addResolutionDeg(builder:flatbuffers.Builder, RESOLUTION_DEG:number) {
   builder.addFieldFloat64(11, RESOLUTION_DEG, 0.0);
 }
 
+static addMinElevationDeg(builder:flatbuffers.Builder, MIN_ELEVATION_DEG:number) {
+  builder.addFieldFloat64(12, MIN_ELEVATION_DEG, 0.0);
+}
+
 static endSCVCoverageGrid(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createSCVCoverageGrid(builder:flatbuffers.Builder, GRID_IDOffset:flatbuffers.Offset, DOMAIN:scvGeometryDomain, FRAME:scvCoordinateFrame, MIN_LAT_DEG:number, MAX_LAT_DEG:number, MIN_LON_DEG:number, MAX_LON_DEG:number, LAT_STEP_DEG:number, LON_STEP_DEG:number, ALTITUDE_M:number, CELL_COUNT:number, RESOLUTION_DEG:number):flatbuffers.Offset {
+static createSCVCoverageGrid(builder:flatbuffers.Builder, GRID_IDOffset:flatbuffers.Offset, DOMAIN:scvGeometryDomain, FRAME:scvCoordinateFrame, MIN_LAT_DEG:number, MAX_LAT_DEG:number, MIN_LON_DEG:number, MAX_LON_DEG:number, LAT_STEP_DEG:number, LON_STEP_DEG:number, ALTITUDE_M:number, CELL_COUNT:number, RESOLUTION_DEG:number, MIN_ELEVATION_DEG:number):flatbuffers.Offset {
   SCVCoverageGrid.startSCVCoverageGrid(builder);
   SCVCoverageGrid.addGridId(builder, GRID_IDOffset);
   SCVCoverageGrid.addDomain(builder, DOMAIN);
@@ -159,6 +173,7 @@ static createSCVCoverageGrid(builder:flatbuffers.Builder, GRID_IDOffset:flatbuff
   SCVCoverageGrid.addAltitudeM(builder, ALTITUDE_M);
   SCVCoverageGrid.addCellCount(builder, CELL_COUNT);
   SCVCoverageGrid.addResolutionDeg(builder, RESOLUTION_DEG);
+  SCVCoverageGrid.addMinElevationDeg(builder, MIN_ELEVATION_DEG);
   return SCVCoverageGrid.endSCVCoverageGrid(builder);
 }
 
@@ -175,7 +190,8 @@ unpack(): SCVCoverageGridT {
     this.LON_STEP_DEG(),
     this.ALTITUDE_M(),
     this.CELL_COUNT(),
-    this.RESOLUTION_DEG()
+    this.RESOLUTION_DEG(),
+    this.MIN_ELEVATION_DEG()
   );
 }
 
@@ -193,6 +209,7 @@ unpackTo(_o: SCVCoverageGridT): void {
   _o.ALTITUDE_M = this.ALTITUDE_M();
   _o.CELL_COUNT = this.CELL_COUNT();
   _o.RESOLUTION_DEG = this.RESOLUTION_DEG();
+  _o.MIN_ELEVATION_DEG = this.MIN_ELEVATION_DEG();
 }
 }
 
@@ -209,7 +226,8 @@ constructor(
   public LON_STEP_DEG: number = 0.0,
   public ALTITUDE_M: number = 0.0,
   public CELL_COUNT: number = 0,
-  public RESOLUTION_DEG: number = 0.0
+  public RESOLUTION_DEG: number = 0.0,
+  public MIN_ELEVATION_DEG: number = 0.0
 ){}
 
 
@@ -228,7 +246,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.LON_STEP_DEG,
     this.ALTITUDE_M,
     this.CELL_COUNT,
-    this.RESOLUTION_DEG
+    this.RESOLUTION_DEG,
+    this.MIN_ELEVATION_DEG
   );
 }
 }

@@ -112,7 +112,8 @@ class CDSSatelliteCount extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
-    /// BEST's altitude lies in the search's altitude range.
+    /// BEST's altitude lies in the search's altitude range. ELLIPTICAL_FAMILY:
+    /// BEST meets GOAL.MIN_ELEVATION_DEG (zero when the goal has none).
     /**
      * @return bool
      */
@@ -122,22 +123,34 @@ class CDSSatelliteCount extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// ELLIPTICAL_FAMILY, certified: no member of the family in the searched
+    /// ranges has a minimum look angle above this, degrees. At most
+    /// TOLERANCE_DEG above BEST.LOOK_ANGLE_LOWER_DEG.
+    /**
+     * @return double
+     */
+    public function getSEARCH_UPPER_BOUND_DEG()
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCDSSatelliteCount(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(7);
+        $builder->StartObject(8);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CDSSatelliteCount
      */
-    public static function createCDSSatelliteCount(FlatBufferBuilder $builder, $SATELLITES, $BEST, $SEARCH_LOWER_BOUND_DEG, $PATTERNS_SEARCHED, $PATTERNS_COLLIDING, $BETTER_COLLIDING, $FEASIBLE)
+    public static function createCDSSatelliteCount(FlatBufferBuilder $builder, $SATELLITES, $BEST, $SEARCH_LOWER_BOUND_DEG, $PATTERNS_SEARCHED, $PATTERNS_COLLIDING, $BETTER_COLLIDING, $FEASIBLE, $SEARCH_UPPER_BOUND_DEG)
     {
-        $builder->startObject(7);
+        $builder->startObject(8);
         self::addSATELLITES($builder, $SATELLITES);
         self::addBEST($builder, $BEST);
         self::addSEARCH_LOWER_BOUND_DEG($builder, $SEARCH_LOWER_BOUND_DEG);
@@ -145,6 +158,7 @@ class CDSSatelliteCount extends Table
         self::addPATTERNS_COLLIDING($builder, $PATTERNS_COLLIDING);
         self::addBETTER_COLLIDING($builder, $BETTER_COLLIDING);
         self::addFEASIBLE($builder, $FEASIBLE);
+        self::addSEARCH_UPPER_BOUND_DEG($builder, $SEARCH_UPPER_BOUND_DEG);
         $o = $builder->endObject();
         return $o;
     }
@@ -241,6 +255,16 @@ class CDSSatelliteCount extends Table
     public static function addFEASIBLE(FlatBufferBuilder $builder, $FEASIBLE)
     {
         $builder->addBoolX(6, $FEASIBLE, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSEARCH_UPPER_BOUND_DEG(FlatBufferBuilder $builder, $SEARCH_UPPER_BOUND_DEG)
+    {
+        $builder->addDoubleX(7, $SEARCH_UPPER_BOUND_DEG, 0.0);
     }
 
     /**

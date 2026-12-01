@@ -4703,6 +4703,7 @@ impl<'a> SCVCoverageGrid<'a> {
     pub const VT_ALTITUDE_M: ::flatbuffers::VOffsetT = 22;
     pub const VT_CELL_COUNT: ::flatbuffers::VOffsetT = 24;
     pub const VT_RESOLUTION_DEG: ::flatbuffers::VOffsetT = 26;
+    pub const VT_MIN_ELEVATION_DEG: ::flatbuffers::VOffsetT = 28;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -4715,6 +4716,7 @@ impl<'a> SCVCoverageGrid<'a> {
         args: &'args SCVCoverageGridArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SCVCoverageGrid<'bldr>> {
         let mut builder = SCVCoverageGridBuilder::new(_fbb);
+        builder.add_MIN_ELEVATION_DEG(args.MIN_ELEVATION_DEG);
         builder.add_RESOLUTION_DEG(args.RESOLUTION_DEG);
         builder.add_ALTITUDE_M(args.ALTITUDE_M);
         builder.add_LON_STEP_DEG(args.LON_STEP_DEG);
@@ -4745,6 +4747,7 @@ impl<'a> SCVCoverageGrid<'a> {
         let ALTITUDE_M = self.ALTITUDE_M();
         let CELL_COUNT = self.CELL_COUNT();
         let RESOLUTION_DEG = self.RESOLUTION_DEG();
+        let MIN_ELEVATION_DEG = self.MIN_ELEVATION_DEG();
         SCVCoverageGridT {
             GRID_ID,
             DOMAIN,
@@ -4758,6 +4761,7 @@ impl<'a> SCVCoverageGrid<'a> {
             ALTITUDE_M,
             CELL_COUNT,
             RESOLUTION_DEG,
+            MIN_ELEVATION_DEG,
         }
     }
 
@@ -4856,6 +4860,17 @@ impl<'a> SCVCoverageGrid<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(SCVCoverageGrid::VT_RESOLUTION_DEG, Some(0.0)).unwrap()}
     }
+
+    /// SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor
+    /// only while the sensor is at least this far above the cell's geodetic
+    /// horizon. Zero: the horizon.
+    #[inline]
+    pub fn MIN_ELEVATION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCVCoverageGrid::VT_MIN_ELEVATION_DEG, Some(0.0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCVCoverageGrid<'_> {
@@ -4876,6 +4891,7 @@ impl ::flatbuffers::Verifiable for SCVCoverageGrid<'_> {
             .visit_field::<f64>("ALTITUDE_M", Self::VT_ALTITUDE_M, false)?
             .visit_field::<u32>("CELL_COUNT", Self::VT_CELL_COUNT, false)?
             .visit_field::<f64>("RESOLUTION_DEG", Self::VT_RESOLUTION_DEG, false)?
+            .visit_field::<f64>("MIN_ELEVATION_DEG", Self::VT_MIN_ELEVATION_DEG, false)?
             .finish();
         Ok(())
     }
@@ -4894,6 +4910,7 @@ pub struct SCVCoverageGridArgs<'a> {
     pub ALTITUDE_M: f64,
     pub CELL_COUNT: u32,
     pub RESOLUTION_DEG: f64,
+    pub MIN_ELEVATION_DEG: f64,
 }
 
 impl<'a> Default for SCVCoverageGridArgs<'a> {
@@ -4912,6 +4929,7 @@ impl<'a> Default for SCVCoverageGridArgs<'a> {
             ALTITUDE_M: 0.0,
             CELL_COUNT: 0,
             RESOLUTION_DEG: 0.0,
+            MIN_ELEVATION_DEG: 0.0,
         }
     }
 }
@@ -4983,6 +5001,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCVCoverageGridBuilder<'a, 'b
     }
 
     #[inline]
+    pub fn add_MIN_ELEVATION_DEG(&mut self, MIN_ELEVATION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SCVCoverageGrid::VT_MIN_ELEVATION_DEG, MIN_ELEVATION_DEG, 0.0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCVCoverageGridBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCVCoverageGridBuilder {
@@ -5013,6 +5036,7 @@ impl ::core::fmt::Debug for SCVCoverageGrid<'_> {
         ds.field("ALTITUDE_M", &self.ALTITUDE_M());
         ds.field("CELL_COUNT", &self.CELL_COUNT());
         ds.field("RESOLUTION_DEG", &self.RESOLUTION_DEG());
+        ds.field("MIN_ELEVATION_DEG", &self.MIN_ELEVATION_DEG());
         ds.finish()
     }
 }
@@ -5032,6 +5056,7 @@ pub struct SCVCoverageGridT {
     pub ALTITUDE_M: f64,
     pub CELL_COUNT: u32,
     pub RESOLUTION_DEG: f64,
+    pub MIN_ELEVATION_DEG: f64,
 }
 
 impl Default for SCVCoverageGridT {
@@ -5049,6 +5074,7 @@ impl Default for SCVCoverageGridT {
             ALTITUDE_M: 0.0,
             CELL_COUNT: 0,
             RESOLUTION_DEG: 0.0,
+            MIN_ELEVATION_DEG: 0.0,
         }
     }
 }
@@ -5072,6 +5098,7 @@ impl SCVCoverageGridT {
         let ALTITUDE_M = self.ALTITUDE_M;
         let CELL_COUNT = self.CELL_COUNT;
         let RESOLUTION_DEG = self.RESOLUTION_DEG;
+        let MIN_ELEVATION_DEG = self.MIN_ELEVATION_DEG;
         SCVCoverageGrid::create(_fbb, &SCVCoverageGridArgs{
             GRID_ID,
             DOMAIN,
@@ -5085,6 +5112,7 @@ impl SCVCoverageGridT {
             ALTITUDE_M,
             CELL_COUNT,
             RESOLUTION_DEG,
+            MIN_ELEVATION_DEG,
         })
     }
 }

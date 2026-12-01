@@ -6,7 +6,8 @@ import (
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
-/// The central body. The coverage angle is measured on a sphere of RADIUS_M.
+/// The central body. The coverage angle is measured on a sphere of RADIUS_M;
+/// the look angle on the ellipsoid of RADIUS_M and POLAR_RADIUS_M.
 type CDSBody struct {
 	_tab flatbuffers.Table
 }
@@ -134,8 +135,50 @@ func (rcv *CDSBody) MutateSpinRateRadS(n float64) bool {
 	return rcv.MutateSPIN_RATE_RAD_S(n)
 }
 
+/// Polar semi-axis, meters. ELLIPTICAL patterns measure elevation above the
+/// geodetic horizon of the ellipsoid of RADIUS_M and POLAR_RADIUS_M (the plane
+/// normal to it at the point). Zero: a sphere of RADIUS_M.
+func (rcv *CDSBody) POLAR_RADIUS_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *CDSBody) PolarRadiusM() float64 {
+	return rcv.POLAR_RADIUS_M()
+}
+
+/// Polar semi-axis, meters. ELLIPTICAL patterns measure elevation above the
+/// geodetic horizon of the ellipsoid of RADIUS_M and POLAR_RADIUS_M (the plane
+/// normal to it at the point). Zero: a sphere of RADIUS_M.
+func (rcv *CDSBody) MutatePOLAR_RADIUS_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(12, n)
+}
+
+func (rcv *CDSBody) MutatePolarRadiusM(n float64) bool {
+	return rcv.MutatePOLAR_RADIUS_M(n)
+}
+
+/// Unnormalized second zonal harmonic, for PROPAGATION J2_SECULAR (WGS 84:
+/// 0.00108262998905).
+func (rcv *CDSBody) J2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+/// Unnormalized second zonal harmonic, for PROPAGATION J2_SECULAR (WGS 84:
+/// 0.00108262998905).
+func (rcv *CDSBody) MutateJ2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(14, n)
+}
+
 func CDSBodyStart(builder *flatbuffers.Builder) {
-	builder.StartObject(4)
+	builder.StartObject(6)
 }
 func CDSBodyAddNAME(builder *flatbuffers.Builder, NAME flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(NAME), 0)
@@ -160,6 +203,15 @@ func CDSBodyAddSPIN_RATE_RAD_S(builder *flatbuffers.Builder, SPIN_RATE_RAD_S flo
 }
 func CDSBodyAddSpinRateRadS(builder *flatbuffers.Builder, SPIN_RATE_RAD_S float64) {
 	CDSBodyAddSPIN_RATE_RAD_S(builder, SPIN_RATE_RAD_S)
+}
+func CDSBodyAddPOLAR_RADIUS_M(builder *flatbuffers.Builder, POLAR_RADIUS_M float64) {
+	builder.PrependFloat64Slot(4, POLAR_RADIUS_M, 0.0)
+}
+func CDSBodyAddPolarRadiusM(builder *flatbuffers.Builder, POLAR_RADIUS_M float64) {
+	CDSBodyAddPOLAR_RADIUS_M(builder, POLAR_RADIUS_M)
+}
+func CDSBodyAddJ2(builder *flatbuffers.Builder, J2 float64) {
+	builder.PrependFloat64Slot(5, J2, 0.0)
 }
 func CDSBodyEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -162,22 +162,73 @@ class CDSSearch extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// An ELLIPTICAL pattern whose satellites keep their ascending nodes,
+    /// arguments of perigee and mean anomalies (and their one EPOCH) while one
+    /// inclination (MIN_INCLINATION_DEG to MAX_INCLINATION_DEG), one eccentricity
+    /// and one period, shared by all, are searched for the largest minimum look
+    /// angle. When present, DESIGN searches only this family, two-body, and
+    /// answers with one CDSSatelliteCount.
+    public function getELLIPTICAL_FAMILY()
+    {
+        $obj = new CDSPattern();
+        $o = $this->__offset(22);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// ELLIPTICAL_FAMILY: eccentricity range searched.
+    /**
+     * @return double
+     */
+    public function getMIN_ECCENTRICITY()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /**
+     * @return double
+     */
+    public function getMAX_ECCENTRICITY()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// ELLIPTICAL_FAMILY: period range searched, seconds; equal values fix it.
+    /**
+     * @return double
+     */
+    public function getMIN_PERIOD_SEC()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /**
+     * @return double
+     */
+    public function getMAX_PERIOD_SEC()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCDSSearch(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(9);
+        $builder->StartObject(14);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CDSSearch
      */
-    public static function createCDSSearch(FlatBufferBuilder $builder, $MIN_SATELLITES, $MAX_SATELLITES, $PATTERN_KINDS, $EXPLICIT_PATTERNS, $MIN_INCLINATION_DEG, $MAX_INCLINATION_DEG, $MIN_ALTITUDE_M, $MAX_ALTITUDE_M, $HAS_ALTITUDE_RANGE)
+    public static function createCDSSearch(FlatBufferBuilder $builder, $MIN_SATELLITES, $MAX_SATELLITES, $PATTERN_KINDS, $EXPLICIT_PATTERNS, $MIN_INCLINATION_DEG, $MAX_INCLINATION_DEG, $MIN_ALTITUDE_M, $MAX_ALTITUDE_M, $HAS_ALTITUDE_RANGE, $ELLIPTICAL_FAMILY, $MIN_ECCENTRICITY, $MAX_ECCENTRICITY, $MIN_PERIOD_SEC, $MAX_PERIOD_SEC)
     {
-        $builder->startObject(9);
+        $builder->startObject(14);
         self::addMIN_SATELLITES($builder, $MIN_SATELLITES);
         self::addMAX_SATELLITES($builder, $MAX_SATELLITES);
         self::addPATTERN_KINDS($builder, $PATTERN_KINDS);
@@ -187,6 +238,11 @@ class CDSSearch extends Table
         self::addMIN_ALTITUDE_M($builder, $MIN_ALTITUDE_M);
         self::addMAX_ALTITUDE_M($builder, $MAX_ALTITUDE_M);
         self::addHAS_ALTITUDE_RANGE($builder, $HAS_ALTITUDE_RANGE);
+        self::addELLIPTICAL_FAMILY($builder, $ELLIPTICAL_FAMILY);
+        self::addMIN_ECCENTRICITY($builder, $MIN_ECCENTRICITY);
+        self::addMAX_ECCENTRICITY($builder, $MAX_ECCENTRICITY);
+        self::addMIN_PERIOD_SEC($builder, $MIN_PERIOD_SEC);
+        self::addMAX_PERIOD_SEC($builder, $MAX_PERIOD_SEC);
         $o = $builder->endObject();
         return $o;
     }
@@ -327,6 +383,56 @@ class CDSSearch extends Table
     public static function addHAS_ALTITUDE_RANGE(FlatBufferBuilder $builder, $HAS_ALTITUDE_RANGE)
     {
         $builder->addBoolX(8, $HAS_ALTITUDE_RANGE, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addELLIPTICAL_FAMILY(FlatBufferBuilder $builder, $ELLIPTICAL_FAMILY)
+    {
+        $builder->addOffsetX(9, $ELLIPTICAL_FAMILY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMIN_ECCENTRICITY(FlatBufferBuilder $builder, $MIN_ECCENTRICITY)
+    {
+        $builder->addDoubleX(10, $MIN_ECCENTRICITY, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMAX_ECCENTRICITY(FlatBufferBuilder $builder, $MAX_ECCENTRICITY)
+    {
+        $builder->addDoubleX(11, $MAX_ECCENTRICITY, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMIN_PERIOD_SEC(FlatBufferBuilder $builder, $MIN_PERIOD_SEC)
+    {
+        $builder->addDoubleX(12, $MIN_PERIOD_SEC, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMAX_PERIOD_SEC(FlatBufferBuilder $builder, $MAX_PERIOD_SEC)
+    {
+        $builder->addDoubleX(13, $MAX_PERIOD_SEC, 0.0);
     }
 
     /**

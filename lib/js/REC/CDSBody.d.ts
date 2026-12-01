@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 /**
- * The central body. The coverage angle is measured on a sphere of RADIUS_M.
+ * The central body. The coverage angle is measured on a sphere of RADIUS_M;
+ * the look angle on the ellipsoid of RADIUS_M and POLAR_RADIUS_M.
  */
 export declare class CDSBody implements flatbuffers.IUnpackableObject<CDSBodyT> {
     bb: flatbuffers.ByteBuffer | null;
@@ -31,13 +32,26 @@ export declare class CDSBody implements flatbuffers.IUnpackableObject<CDSBodyT> 
      * latitude band does not depend on it.
      */
     SPIN_RATE_RAD_S(): number;
+    /**
+     * Polar semi-axis, meters. ELLIPTICAL patterns measure elevation above the
+     * geodetic horizon of the ellipsoid of RADIUS_M and POLAR_RADIUS_M (the plane
+     * normal to it at the point). Zero: a sphere of RADIUS_M.
+     */
+    POLAR_RADIUS_M(): number;
+    /**
+     * Unnormalized second zonal harmonic, for PROPAGATION J2_SECULAR (WGS 84:
+     * 0.00108262998905).
+     */
+    J2(): number;
     static startCDSBody(builder: flatbuffers.Builder): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
     static addRadiusM(builder: flatbuffers.Builder, RADIUS_M: number): void;
     static addGmM3S2(builder: flatbuffers.Builder, GM_M3_S2: number): void;
     static addSpinRateRadS(builder: flatbuffers.Builder, SPIN_RATE_RAD_S: number): void;
+    static addPolarRadiusM(builder: flatbuffers.Builder, POLAR_RADIUS_M: number): void;
+    static addJ2(builder: flatbuffers.Builder, J2: number): void;
     static endCDSBody(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createCDSBody(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset, RADIUS_M: number, GM_M3_S2: number, SPIN_RATE_RAD_S: number): flatbuffers.Offset;
+    static createCDSBody(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset, RADIUS_M: number, GM_M3_S2: number, SPIN_RATE_RAD_S: number, POLAR_RADIUS_M: number, J2: number): flatbuffers.Offset;
     unpack(): CDSBodyT;
     unpackTo(_o: CDSBodyT): void;
 }
@@ -46,7 +60,9 @@ export declare class CDSBodyT implements flatbuffers.IGeneratedObject {
     RADIUS_M: number;
     GM_M3_S2: number;
     SPIN_RATE_RAD_S: number;
-    constructor(NAME?: string | Uint8Array | null, RADIUS_M?: number, GM_M3_S2?: number, SPIN_RATE_RAD_S?: number);
+    POLAR_RADIUS_M: number;
+    J2: number;
+    constructor(NAME?: string | Uint8Array | null, RADIUS_M?: number, GM_M3_S2?: number, SPIN_RATE_RAD_S?: number, POLAR_RADIUS_M?: number, J2?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=CDSBody.d.ts.map

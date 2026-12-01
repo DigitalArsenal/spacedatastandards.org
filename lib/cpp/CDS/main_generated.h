@@ -13,6 +13,8 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+#include "../OMM/main_generated.h"
+
 struct CDSBody;
 struct CDSBodyBuilder;
 
@@ -140,8 +142,9 @@ inline const char *EnumNamecdsRegionKind(cdsRegionKind e) {
   return EnumNamescdsRegionKind()[index];
 }
 
-/// How a pattern places its satellites. Every satellite of a pattern flies a
-/// circular orbit of one radius and one inclination.
+/// How a pattern places its satellites. In WALKER_DELTA, WALKER_STAR and
+/// EXPLICIT patterns every satellite flies a circular orbit of one radius and
+/// one inclination; in ELLIPTICAL patterns each satellite flies its own orbit.
 enum cdsPatternKind : uint8_t {
   /// Walker Delta T/P/F: P planes with ascending nodes 360/P degrees apart,
   /// T/P satellites equally spaced in each, and satellites in adjacent planes
@@ -154,33 +157,73 @@ enum cdsPatternKind : uint8_t {
   /// (RAAN_DEG and ARGUMENT_OF_LATITUDE_DEG), for any circular pattern of one
   /// radius and one inclination: polar streets of coverage, uneven plane spacing.
   cdsPatternKind_EXPLICIT = 2,
+  /// Each satellite's orbit given by its elements (ORBITS), elliptical or
+  /// circular, of any size, shape and orientation. Measured by the minimum look
+  /// angle, not by RMAX,n.
+  cdsPatternKind_ELLIPTICAL = 3,
   cdsPatternKind_MIN = cdsPatternKind_WALKER_DELTA,
-  cdsPatternKind_MAX = cdsPatternKind_EXPLICIT
+  cdsPatternKind_MAX = cdsPatternKind_ELLIPTICAL
 };
 
-inline const cdsPatternKind (&EnumValuescdsPatternKind())[3] {
+inline const cdsPatternKind (&EnumValuescdsPatternKind())[4] {
   static const cdsPatternKind values[] = {
     cdsPatternKind_WALKER_DELTA,
     cdsPatternKind_WALKER_STAR,
-    cdsPatternKind_EXPLICIT
+    cdsPatternKind_EXPLICIT,
+    cdsPatternKind_ELLIPTICAL
   };
   return values;
 }
 
 inline const char * const *EnumNamescdsPatternKind() {
-  static const char * const names[4] = {
+  static const char * const names[5] = {
     "WALKER_DELTA",
     "WALKER_STAR",
     "EXPLICIT",
+    "ELLIPTICAL",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamecdsPatternKind(cdsPatternKind e) {
-  if (::flatbuffers::IsOutRange(e, cdsPatternKind_WALKER_DELTA, cdsPatternKind_EXPLICIT)) return "";
+  if (::flatbuffers::IsOutRange(e, cdsPatternKind_WALKER_DELTA, cdsPatternKind_ELLIPTICAL)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamescdsPatternKind()[index];
+}
+
+/// How ELLIPTICAL orbits move.
+enum cdsPropagation : uint8_t {
+  /// Kepler motion about BODY.GM.
+  cdsPropagation_TWO_BODY = 0,
+  /// Kepler motion with the first-order secular rates J2 gives the ascending
+  /// node, the argument of perigee and the mean anomaly (BODY.J2, BODY.RADIUS_M).
+  cdsPropagation_J2_SECULAR = 1,
+  cdsPropagation_MIN = cdsPropagation_TWO_BODY,
+  cdsPropagation_MAX = cdsPropagation_J2_SECULAR
+};
+
+inline const cdsPropagation (&EnumValuescdsPropagation())[2] {
+  static const cdsPropagation values[] = {
+    cdsPropagation_TWO_BODY,
+    cdsPropagation_J2_SECULAR
+  };
+  return values;
+}
+
+inline const char * const *EnumNamescdsPropagation() {
+  static const char * const names[3] = {
+    "TWO_BODY",
+    "J2_SECULAR",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamecdsPropagation(cdsPropagation e) {
+  if (::flatbuffers::IsOutRange(e, cdsPropagation_TWO_BODY, cdsPropagation_J2_SECULAR)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamescdsPropagation()[index];
 }
 
 /// Result state.
@@ -252,14 +295,17 @@ inline const char *EnumNamecdsBoundKind(cdsBoundKind e) {
   return EnumNamescdsBoundKind()[index];
 }
 
-/// The central body. The coverage angle is measured on a sphere of RADIUS_M.
+/// The central body. The coverage angle is measured on a sphere of RADIUS_M;
+/// the look angle on the ellipsoid of RADIUS_M and POLAR_RADIUS_M.
 struct CDSBody FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef CDSBodyBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
     VT_NAME = 4,
     VT_RADIUS_M = 6,
     VT_GM_M3_S2 = 8,
-    VT_SPIN_RATE_RAD_S = 10
+    VT_SPIN_RATE_RAD_S = 10,
+    VT_POLAR_RADIUS_M = 12,
+    VT_J2 = 14
   };
   /// Name, for example "Earth".
   const ::flatbuffers::String *NAME() const {
@@ -283,6 +329,17 @@ struct CDSBody FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double SPIN_RATE_RAD_S() const {
     return GetField<double>(VT_SPIN_RATE_RAD_S, 0.0);
   }
+  /// Polar semi-axis, meters. ELLIPTICAL patterns measure elevation above the
+  /// geodetic horizon of the ellipsoid of RADIUS_M and POLAR_RADIUS_M (the plane
+  /// normal to it at the point). Zero: a sphere of RADIUS_M.
+  double POLAR_RADIUS_M() const {
+    return GetField<double>(VT_POLAR_RADIUS_M, 0.0);
+  }
+  /// Unnormalized second zonal harmonic, for PROPAGATION J2_SECULAR (WGS 84:
+  /// 0.00108262998905).
+  double J2() const {
+    return GetField<double>(VT_J2, 0.0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -291,6 +348,8 @@ struct CDSBody FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_RADIUS_M, 8) &&
            VerifyField<double>(verifier, VT_GM_M3_S2, 8) &&
            VerifyField<double>(verifier, VT_SPIN_RATE_RAD_S, 8) &&
+           VerifyField<double>(verifier, VT_POLAR_RADIUS_M, 8) &&
+           VerifyField<double>(verifier, VT_J2, 8) &&
            verifier.EndTable();
   }
 };
@@ -311,6 +370,12 @@ struct CDSBodyBuilder {
   void add_SPIN_RATE_RAD_S(double SPIN_RATE_RAD_S) {
     fbb_.AddElement<double>(CDSBody::VT_SPIN_RATE_RAD_S, SPIN_RATE_RAD_S, 0.0);
   }
+  void add_POLAR_RADIUS_M(double POLAR_RADIUS_M) {
+    fbb_.AddElement<double>(CDSBody::VT_POLAR_RADIUS_M, POLAR_RADIUS_M, 0.0);
+  }
+  void add_J2(double J2) {
+    fbb_.AddElement<double>(CDSBody::VT_J2, J2, 0.0);
+  }
   explicit CDSBodyBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -327,8 +392,12 @@ inline ::flatbuffers::Offset<CDSBody> CreateCDSBody(
     ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
     double RADIUS_M = 0.0,
     double GM_M3_S2 = 0.0,
-    double SPIN_RATE_RAD_S = 0.0) {
+    double SPIN_RATE_RAD_S = 0.0,
+    double POLAR_RADIUS_M = 0.0,
+    double J2 = 0.0) {
   CDSBodyBuilder builder_(_fbb);
+  builder_.add_J2(J2);
+  builder_.add_POLAR_RADIUS_M(POLAR_RADIUS_M);
   builder_.add_SPIN_RATE_RAD_S(SPIN_RATE_RAD_S);
   builder_.add_GM_M3_S2(GM_M3_S2);
   builder_.add_RADIUS_M(RADIUS_M);
@@ -341,14 +410,18 @@ inline ::flatbuffers::Offset<CDSBody> CreateCDSBodyDirect(
     const char *NAME = nullptr,
     double RADIUS_M = 0.0,
     double GM_M3_S2 = 0.0,
-    double SPIN_RATE_RAD_S = 0.0) {
+    double SPIN_RATE_RAD_S = 0.0,
+    double POLAR_RADIUS_M = 0.0,
+    double J2 = 0.0) {
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   return CreateCDSBody(
       _fbb,
       NAME__,
       RADIUS_M,
       GM_M3_S2,
-      SPIN_RATE_RAD_S);
+      SPIN_RATE_RAD_S,
+      POLAR_RADIUS_M,
+      J2);
 }
 
 /// The coverage goal.
@@ -358,7 +431,9 @@ struct CDSGoal FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_FOLD = 4,
     VT_REGION_KIND = 6,
     VT_MIN_LATITUDE_DEG = 8,
-    VT_MAX_LATITUDE_DEG = 10
+    VT_MAX_LATITUDE_DEG = 10,
+    VT_MIN_ELEVATION_DEG = 12,
+    VT_HAS_MIN_ELEVATION = 14
   };
   /// n: every point of the region sees at least n satellites at all times.
   uint32_t FOLD() const {
@@ -371,9 +446,21 @@ struct CDSGoal FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double MIN_LATITUDE_DEG() const {
     return GetField<double>(VT_MIN_LATITUDE_DEG, -90.0);
   }
-  /// LATITUDE_BAND: northern edge, degrees.
+  /// LATITUDE_BAND: northern edge, degrees. ELLIPTICAL patterns read both
+  /// edges as geodetic latitudes.
   double MAX_LATITUDE_DEG() const {
     return GetField<double>(VT_MAX_LATITUDE_DEG, 90.0);
+  }
+  /// Required minimum look angle, degrees: every point of the region sees at
+  /// least FOLD satellites at or above this elevation above its geodetic
+  /// horizon at all times. ELLIPTICAL patterns are checked against it
+  /// (CDSDesign.MEETS_GOAL). It is a goal, not the sensor's footprint bound
+  /// (CDSSensor.MIN_ELEVATION_DEG).
+  double MIN_ELEVATION_DEG() const {
+    return GetField<double>(VT_MIN_ELEVATION_DEG, 0.0);
+  }
+  bool HAS_MIN_ELEVATION() const {
+    return GetField<uint8_t>(VT_HAS_MIN_ELEVATION, 0) != 0;
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -382,6 +469,8 @@ struct CDSGoal FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_REGION_KIND, 1) &&
            VerifyField<double>(verifier, VT_MIN_LATITUDE_DEG, 8) &&
            VerifyField<double>(verifier, VT_MAX_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_MIN_ELEVATION_DEG, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_MIN_ELEVATION, 1) &&
            verifier.EndTable();
   }
 };
@@ -402,6 +491,12 @@ struct CDSGoalBuilder {
   void add_MAX_LATITUDE_DEG(double MAX_LATITUDE_DEG) {
     fbb_.AddElement<double>(CDSGoal::VT_MAX_LATITUDE_DEG, MAX_LATITUDE_DEG, 90.0);
   }
+  void add_MIN_ELEVATION_DEG(double MIN_ELEVATION_DEG) {
+    fbb_.AddElement<double>(CDSGoal::VT_MIN_ELEVATION_DEG, MIN_ELEVATION_DEG, 0.0);
+  }
+  void add_HAS_MIN_ELEVATION(bool HAS_MIN_ELEVATION) {
+    fbb_.AddElement<uint8_t>(CDSGoal::VT_HAS_MIN_ELEVATION, static_cast<uint8_t>(HAS_MIN_ELEVATION), 0);
+  }
   explicit CDSGoalBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -418,11 +513,15 @@ inline ::flatbuffers::Offset<CDSGoal> CreateCDSGoal(
     uint32_t FOLD = 1,
     cdsRegionKind REGION_KIND = cdsRegionKind_GLOBAL,
     double MIN_LATITUDE_DEG = -90.0,
-    double MAX_LATITUDE_DEG = 90.0) {
+    double MAX_LATITUDE_DEG = 90.0,
+    double MIN_ELEVATION_DEG = 0.0,
+    bool HAS_MIN_ELEVATION = false) {
   CDSGoalBuilder builder_(_fbb);
+  builder_.add_MIN_ELEVATION_DEG(MIN_ELEVATION_DEG);
   builder_.add_MAX_LATITUDE_DEG(MAX_LATITUDE_DEG);
   builder_.add_MIN_LATITUDE_DEG(MIN_LATITUDE_DEG);
   builder_.add_FOLD(FOLD);
+  builder_.add_HAS_MIN_ELEVATION(HAS_MIN_ELEVATION);
   builder_.add_REGION_KIND(REGION_KIND);
   return builder_.Finish();
 }
@@ -513,7 +612,8 @@ struct CDSPattern FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PHASING = 10,
     VT_INCLINATION_DEG = 12,
     VT_RAAN_DEG = 14,
-    VT_ARGUMENT_OF_LATITUDE_DEG = 16
+    VT_ARGUMENT_OF_LATITUDE_DEG = 16,
+    VT_ORBITS = 18
   };
   cdsPatternKind KIND() const {
     return static_cast<cdsPatternKind>(GetField<uint8_t>(VT_KIND, 0));
@@ -543,6 +643,14 @@ struct CDSPattern FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<double> *ARGUMENT_OF_LATITUDE_DEG() const {
     return GetPointer<const ::flatbuffers::Vector<double> *>(VT_ARGUMENT_OF_LATITUDE_DEG);
   }
+  /// ELLIPTICAL: one $OMM per satellite, read as Kepler elements: EPOCH (ISO
+  /// 8601 UTC), SEMI_MAJOR_AXIS (km; zero: from MEAN_MOTION, rev/day, and
+  /// BODY.GM), ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER and
+  /// MEAN_ANOMALY (degrees). Other fields are not read. Time zero is the
+  /// earliest EPOCH.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<OMM>> *ORBITS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<OMM>> *>(VT_ORBITS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -555,6 +663,9 @@ struct CDSPattern FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(RAAN_DEG()) &&
            VerifyOffset(verifier, VT_ARGUMENT_OF_LATITUDE_DEG) &&
            verifier.VerifyVector(ARGUMENT_OF_LATITUDE_DEG()) &&
+           VerifyOffset(verifier, VT_ORBITS) &&
+           verifier.VerifyVector(ORBITS()) &&
+           verifier.VerifyVectorOfTables(ORBITS()) &&
            verifier.EndTable();
   }
 };
@@ -584,6 +695,9 @@ struct CDSPatternBuilder {
   void add_ARGUMENT_OF_LATITUDE_DEG(::flatbuffers::Offset<::flatbuffers::Vector<double>> ARGUMENT_OF_LATITUDE_DEG) {
     fbb_.AddOffset(CDSPattern::VT_ARGUMENT_OF_LATITUDE_DEG, ARGUMENT_OF_LATITUDE_DEG);
   }
+  void add_ORBITS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OMM>>> ORBITS) {
+    fbb_.AddOffset(CDSPattern::VT_ORBITS, ORBITS);
+  }
   explicit CDSPatternBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -603,9 +717,11 @@ inline ::flatbuffers::Offset<CDSPattern> CreateCDSPattern(
     uint32_t PHASING = 0,
     double INCLINATION_DEG = 0.0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> RAAN_DEG = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<double>> ARGUMENT_OF_LATITUDE_DEG = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> ARGUMENT_OF_LATITUDE_DEG = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OMM>>> ORBITS = 0) {
   CDSPatternBuilder builder_(_fbb);
   builder_.add_INCLINATION_DEG(INCLINATION_DEG);
+  builder_.add_ORBITS(ORBITS);
   builder_.add_ARGUMENT_OF_LATITUDE_DEG(ARGUMENT_OF_LATITUDE_DEG);
   builder_.add_RAAN_DEG(RAAN_DEG);
   builder_.add_PHASING(PHASING);
@@ -623,9 +739,11 @@ inline ::flatbuffers::Offset<CDSPattern> CreateCDSPatternDirect(
     uint32_t PHASING = 0,
     double INCLINATION_DEG = 0.0,
     const std::vector<double> *RAAN_DEG = nullptr,
-    const std::vector<double> *ARGUMENT_OF_LATITUDE_DEG = nullptr) {
+    const std::vector<double> *ARGUMENT_OF_LATITUDE_DEG = nullptr,
+    const std::vector<::flatbuffers::Offset<OMM>> *ORBITS = nullptr) {
   auto RAAN_DEG__ = RAAN_DEG ? _fbb.CreateVector<double>(*RAAN_DEG) : 0;
   auto ARGUMENT_OF_LATITUDE_DEG__ = ARGUMENT_OF_LATITUDE_DEG ? _fbb.CreateVector<double>(*ARGUMENT_OF_LATITUDE_DEG) : 0;
+  auto ORBITS__ = ORBITS ? _fbb.CreateVector<::flatbuffers::Offset<OMM>>(*ORBITS) : 0;
   return CreateCDSPattern(
       _fbb,
       KIND,
@@ -634,7 +752,8 @@ inline ::flatbuffers::Offset<CDSPattern> CreateCDSPatternDirect(
       PHASING,
       INCLINATION_DEG,
       RAAN_DEG__,
-      ARGUMENT_OF_LATITUDE_DEG__);
+      ARGUMENT_OF_LATITUDE_DEG__,
+      ORBITS__);
 }
 
 /// The space DESIGN searches. Every satellite count, every pattern kind, every
@@ -651,7 +770,12 @@ struct CDSSearch FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MAX_INCLINATION_DEG = 14,
     VT_MIN_ALTITUDE_M = 16,
     VT_MAX_ALTITUDE_M = 18,
-    VT_HAS_ALTITUDE_RANGE = 20
+    VT_HAS_ALTITUDE_RANGE = 20,
+    VT_ELLIPTICAL_FAMILY = 22,
+    VT_MIN_ECCENTRICITY = 24,
+    VT_MAX_ECCENTRICITY = 26,
+    VT_MIN_PERIOD_SEC = 28,
+    VT_MAX_PERIOD_SEC = 30
   };
   /// Smallest satellite count T searched.
   uint32_t MIN_SATELLITES() const {
@@ -690,6 +814,29 @@ struct CDSSearch FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   bool HAS_ALTITUDE_RANGE() const {
     return GetField<uint8_t>(VT_HAS_ALTITUDE_RANGE, 0) != 0;
   }
+  /// An ELLIPTICAL pattern whose satellites keep their ascending nodes,
+  /// arguments of perigee and mean anomalies (and their one EPOCH) while one
+  /// inclination (MIN_INCLINATION_DEG to MAX_INCLINATION_DEG), one eccentricity
+  /// and one period, shared by all, are searched for the largest minimum look
+  /// angle. When present, DESIGN searches only this family, two-body, and
+  /// answers with one CDSSatelliteCount.
+  const CDSPattern *ELLIPTICAL_FAMILY() const {
+    return GetPointer<const CDSPattern *>(VT_ELLIPTICAL_FAMILY);
+  }
+  /// ELLIPTICAL_FAMILY: eccentricity range searched.
+  double MIN_ECCENTRICITY() const {
+    return GetField<double>(VT_MIN_ECCENTRICITY, 0.0);
+  }
+  double MAX_ECCENTRICITY() const {
+    return GetField<double>(VT_MAX_ECCENTRICITY, 0.0);
+  }
+  /// ELLIPTICAL_FAMILY: period range searched, seconds; equal values fix it.
+  double MIN_PERIOD_SEC() const {
+    return GetField<double>(VT_MIN_PERIOD_SEC, 0.0);
+  }
+  double MAX_PERIOD_SEC() const {
+    return GetField<double>(VT_MAX_PERIOD_SEC, 0.0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -705,6 +852,12 @@ struct CDSSearch FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_MIN_ALTITUDE_M, 8) &&
            VerifyField<double>(verifier, VT_MAX_ALTITUDE_M, 8) &&
            VerifyField<uint8_t>(verifier, VT_HAS_ALTITUDE_RANGE, 1) &&
+           VerifyOffset(verifier, VT_ELLIPTICAL_FAMILY) &&
+           verifier.VerifyTable(ELLIPTICAL_FAMILY()) &&
+           VerifyField<double>(verifier, VT_MIN_ECCENTRICITY, 8) &&
+           VerifyField<double>(verifier, VT_MAX_ECCENTRICITY, 8) &&
+           VerifyField<double>(verifier, VT_MIN_PERIOD_SEC, 8) &&
+           VerifyField<double>(verifier, VT_MAX_PERIOD_SEC, 8) &&
            verifier.EndTable();
   }
 };
@@ -740,6 +893,21 @@ struct CDSSearchBuilder {
   void add_HAS_ALTITUDE_RANGE(bool HAS_ALTITUDE_RANGE) {
     fbb_.AddElement<uint8_t>(CDSSearch::VT_HAS_ALTITUDE_RANGE, static_cast<uint8_t>(HAS_ALTITUDE_RANGE), 0);
   }
+  void add_ELLIPTICAL_FAMILY(::flatbuffers::Offset<CDSPattern> ELLIPTICAL_FAMILY) {
+    fbb_.AddOffset(CDSSearch::VT_ELLIPTICAL_FAMILY, ELLIPTICAL_FAMILY);
+  }
+  void add_MIN_ECCENTRICITY(double MIN_ECCENTRICITY) {
+    fbb_.AddElement<double>(CDSSearch::VT_MIN_ECCENTRICITY, MIN_ECCENTRICITY, 0.0);
+  }
+  void add_MAX_ECCENTRICITY(double MAX_ECCENTRICITY) {
+    fbb_.AddElement<double>(CDSSearch::VT_MAX_ECCENTRICITY, MAX_ECCENTRICITY, 0.0);
+  }
+  void add_MIN_PERIOD_SEC(double MIN_PERIOD_SEC) {
+    fbb_.AddElement<double>(CDSSearch::VT_MIN_PERIOD_SEC, MIN_PERIOD_SEC, 0.0);
+  }
+  void add_MAX_PERIOD_SEC(double MAX_PERIOD_SEC) {
+    fbb_.AddElement<double>(CDSSearch::VT_MAX_PERIOD_SEC, MAX_PERIOD_SEC, 0.0);
+  }
   explicit CDSSearchBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -761,12 +929,22 @@ inline ::flatbuffers::Offset<CDSSearch> CreateCDSSearch(
     double MAX_INCLINATION_DEG = 90.0,
     double MIN_ALTITUDE_M = 0.0,
     double MAX_ALTITUDE_M = 0.0,
-    bool HAS_ALTITUDE_RANGE = false) {
+    bool HAS_ALTITUDE_RANGE = false,
+    ::flatbuffers::Offset<CDSPattern> ELLIPTICAL_FAMILY = 0,
+    double MIN_ECCENTRICITY = 0.0,
+    double MAX_ECCENTRICITY = 0.0,
+    double MIN_PERIOD_SEC = 0.0,
+    double MAX_PERIOD_SEC = 0.0) {
   CDSSearchBuilder builder_(_fbb);
+  builder_.add_MAX_PERIOD_SEC(MAX_PERIOD_SEC);
+  builder_.add_MIN_PERIOD_SEC(MIN_PERIOD_SEC);
+  builder_.add_MAX_ECCENTRICITY(MAX_ECCENTRICITY);
+  builder_.add_MIN_ECCENTRICITY(MIN_ECCENTRICITY);
   builder_.add_MAX_ALTITUDE_M(MAX_ALTITUDE_M);
   builder_.add_MIN_ALTITUDE_M(MIN_ALTITUDE_M);
   builder_.add_MAX_INCLINATION_DEG(MAX_INCLINATION_DEG);
   builder_.add_MIN_INCLINATION_DEG(MIN_INCLINATION_DEG);
+  builder_.add_ELLIPTICAL_FAMILY(ELLIPTICAL_FAMILY);
   builder_.add_EXPLICIT_PATTERNS(EXPLICIT_PATTERNS);
   builder_.add_PATTERN_KINDS(PATTERN_KINDS);
   builder_.add_MAX_SATELLITES(MAX_SATELLITES);
@@ -785,7 +963,12 @@ inline ::flatbuffers::Offset<CDSSearch> CreateCDSSearchDirect(
     double MAX_INCLINATION_DEG = 90.0,
     double MIN_ALTITUDE_M = 0.0,
     double MAX_ALTITUDE_M = 0.0,
-    bool HAS_ALTITUDE_RANGE = false) {
+    bool HAS_ALTITUDE_RANGE = false,
+    ::flatbuffers::Offset<CDSPattern> ELLIPTICAL_FAMILY = 0,
+    double MIN_ECCENTRICITY = 0.0,
+    double MAX_ECCENTRICITY = 0.0,
+    double MIN_PERIOD_SEC = 0.0,
+    double MAX_PERIOD_SEC = 0.0) {
   auto PATTERN_KINDS__ = PATTERN_KINDS ? _fbb.CreateVector<uint8_t>(*PATTERN_KINDS) : 0;
   auto EXPLICIT_PATTERNS__ = EXPLICIT_PATTERNS ? _fbb.CreateVector<::flatbuffers::Offset<CDSPattern>>(*EXPLICIT_PATTERNS) : 0;
   return CreateCDSSearch(
@@ -798,7 +981,12 @@ inline ::flatbuffers::Offset<CDSSearch> CreateCDSSearchDirect(
       MAX_INCLINATION_DEG,
       MIN_ALTITUDE_M,
       MAX_ALTITUDE_M,
-      HAS_ALTITUDE_RANGE);
+      HAS_ALTITUDE_RANGE,
+      ELLIPTICAL_FAMILY,
+      MIN_ECCENTRICITY,
+      MAX_ECCENTRICITY,
+      MIN_PERIOD_SEC,
+      MAX_PERIOD_SEC);
 }
 
 /// One pattern's worst-case coverage geometry.
@@ -824,7 +1012,11 @@ struct CDSDesign FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_BOUND_SATELLITES = 36,
     VT_BOUND_KIND = 38,
     VT_GAP = 40,
-    VT_EVALUATIONS = 42
+    VT_EVALUATIONS = 42,
+    VT_LOOK_ANGLE_DEG = 44,
+    VT_LOOK_ANGLE_LOWER_DEG = 46,
+    VT_HAS_LOOK_ANGLE = 48,
+    VT_MEETS_GOAL = 50
   };
   /// The pattern, inclination included.
   const CDSPattern *PATTERN() const {
@@ -911,9 +1103,31 @@ struct CDSDesign FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   int32_t GAP() const {
     return GetField<int32_t>(VT_GAP, 0);
   }
-  /// Number of exact geometry evaluations (one pattern at one time) spent.
+  /// Number of exact geometry evaluations (one pattern at one time) spent;
+  /// ELLIPTICAL: elevation evaluations at one time and one surface point.
   uint64_t EVALUATIONS() const {
     return GetField<uint64_t>(VT_EVALUATIONS, 0);
+  }
+  /// ELLIPTICAL: the minimum look angle found, degrees: the FOLD-th largest
+  /// elevation above the geodetic horizon at WORST_TIME_SEC and the worst
+  /// point, an attained value. The true minimum over the region and over time
+  /// lies in [LOOK_ANGLE_LOWER_DEG, LOOK_ANGLE_DEG].
+  double LOOK_ANGLE_DEG() const {
+    return GetField<double>(VT_LOOK_ANGLE_DEG, 0.0);
+  }
+  /// ELLIPTICAL: certified lower bound on the minimum look angle, degrees, at
+  /// most TOLERANCE_DEG below LOOK_ANGLE_DEG.
+  double LOOK_ANGLE_LOWER_DEG() const {
+    return GetField<double>(VT_LOOK_ANGLE_LOWER_DEG, 0.0);
+  }
+  /// LOOK_ANGLE_DEG and LOOK_ANGLE_LOWER_DEG are set (ELLIPTICAL patterns).
+  bool HAS_LOOK_ANGLE() const {
+    return GetField<uint8_t>(VT_HAS_LOOK_ANGLE, 0) != 0;
+  }
+  /// ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or
+  /// above GOAL.MIN_ELEVATION_DEG.
+  bool MEETS_GOAL() const {
+    return GetField<uint8_t>(VT_MEETS_GOAL, 0) != 0;
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -939,6 +1153,10 @@ struct CDSDesign FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_BOUND_KIND, 1) &&
            VerifyField<int32_t>(verifier, VT_GAP, 4) &&
            VerifyField<uint64_t>(verifier, VT_EVALUATIONS, 8) &&
+           VerifyField<double>(verifier, VT_LOOK_ANGLE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LOOK_ANGLE_LOWER_DEG, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_LOOK_ANGLE, 1) &&
+           VerifyField<uint8_t>(verifier, VT_MEETS_GOAL, 1) &&
            verifier.EndTable();
   }
 };
@@ -1007,6 +1225,18 @@ struct CDSDesignBuilder {
   void add_EVALUATIONS(uint64_t EVALUATIONS) {
     fbb_.AddElement<uint64_t>(CDSDesign::VT_EVALUATIONS, EVALUATIONS, 0);
   }
+  void add_LOOK_ANGLE_DEG(double LOOK_ANGLE_DEG) {
+    fbb_.AddElement<double>(CDSDesign::VT_LOOK_ANGLE_DEG, LOOK_ANGLE_DEG, 0.0);
+  }
+  void add_LOOK_ANGLE_LOWER_DEG(double LOOK_ANGLE_LOWER_DEG) {
+    fbb_.AddElement<double>(CDSDesign::VT_LOOK_ANGLE_LOWER_DEG, LOOK_ANGLE_LOWER_DEG, 0.0);
+  }
+  void add_HAS_LOOK_ANGLE(bool HAS_LOOK_ANGLE) {
+    fbb_.AddElement<uint8_t>(CDSDesign::VT_HAS_LOOK_ANGLE, static_cast<uint8_t>(HAS_LOOK_ANGLE), 0);
+  }
+  void add_MEETS_GOAL(bool MEETS_GOAL) {
+    fbb_.AddElement<uint8_t>(CDSDesign::VT_MEETS_GOAL, static_cast<uint8_t>(MEETS_GOAL), 0);
+  }
   explicit CDSDesignBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1039,8 +1269,14 @@ inline ::flatbuffers::Offset<CDSDesign> CreateCDSDesign(
     uint32_t BOUND_SATELLITES = 0,
     cdsBoundKind BOUND_KIND = cdsBoundKind_FEJES_TOTH,
     int32_t GAP = 0,
-    uint64_t EVALUATIONS = 0) {
+    uint64_t EVALUATIONS = 0,
+    double LOOK_ANGLE_DEG = 0.0,
+    double LOOK_ANGLE_LOWER_DEG = 0.0,
+    bool HAS_LOOK_ANGLE = false,
+    bool MEETS_GOAL = false) {
   CDSDesignBuilder builder_(_fbb);
+  builder_.add_LOOK_ANGLE_LOWER_DEG(LOOK_ANGLE_LOWER_DEG);
+  builder_.add_LOOK_ANGLE_DEG(LOOK_ANGLE_DEG);
   builder_.add_EVALUATIONS(EVALUATIONS);
   builder_.add_PERIOD_SEC(PERIOD_SEC);
   builder_.add_ALTITUDE_M(ALTITUDE_M);
@@ -1057,6 +1293,8 @@ inline ::flatbuffers::Offset<CDSDesign> CreateCDSDesign(
   builder_.add_BOUND_SATELLITES(BOUND_SATELLITES);
   builder_.add_FOLD(FOLD);
   builder_.add_PATTERN(PATTERN);
+  builder_.add_MEETS_GOAL(MEETS_GOAL);
+  builder_.add_HAS_LOOK_ANGLE(HAS_LOOK_ANGLE);
   builder_.add_BOUND_KIND(BOUND_KIND);
   builder_.add_HAS_ALTITUDE(HAS_ALTITUDE);
   builder_.add_COLLIDING(COLLIDING);
@@ -1074,7 +1312,8 @@ struct CDSSatelliteCount FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
     VT_PATTERNS_SEARCHED = 10,
     VT_PATTERNS_COLLIDING = 12,
     VT_BETTER_COLLIDING = 14,
-    VT_FEASIBLE = 16
+    VT_FEASIBLE = 16,
+    VT_SEARCH_UPPER_BOUND_DEG = 18
   };
   uint32_t SATELLITES() const {
     return GetField<uint32_t>(VT_SATELLITES, 0);
@@ -1103,9 +1342,16 @@ struct CDSSatelliteCount FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
   const ::flatbuffers::Vector<::flatbuffers::Offset<CDSDesign>> *BETTER_COLLIDING() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<CDSDesign>> *>(VT_BETTER_COLLIDING);
   }
-  /// BEST's altitude lies in the search's altitude range.
+  /// BEST's altitude lies in the search's altitude range. ELLIPTICAL_FAMILY:
+  /// BEST meets GOAL.MIN_ELEVATION_DEG (zero when the goal has none).
   bool FEASIBLE() const {
     return GetField<uint8_t>(VT_FEASIBLE, 0) != 0;
+  }
+  /// ELLIPTICAL_FAMILY, certified: no member of the family in the searched
+  /// ranges has a minimum look angle above this, degrees. At most
+  /// TOLERANCE_DEG above BEST.LOOK_ANGLE_LOWER_DEG.
+  double SEARCH_UPPER_BOUND_DEG() const {
+    return GetField<double>(VT_SEARCH_UPPER_BOUND_DEG, 0.0);
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -1120,6 +1366,7 @@ struct CDSSatelliteCount FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table 
            verifier.VerifyVector(BETTER_COLLIDING()) &&
            verifier.VerifyVectorOfTables(BETTER_COLLIDING()) &&
            VerifyField<uint8_t>(verifier, VT_FEASIBLE, 1) &&
+           VerifyField<double>(verifier, VT_SEARCH_UPPER_BOUND_DEG, 8) &&
            verifier.EndTable();
   }
 };
@@ -1149,6 +1396,9 @@ struct CDSSatelliteCountBuilder {
   void add_FEASIBLE(bool FEASIBLE) {
     fbb_.AddElement<uint8_t>(CDSSatelliteCount::VT_FEASIBLE, static_cast<uint8_t>(FEASIBLE), 0);
   }
+  void add_SEARCH_UPPER_BOUND_DEG(double SEARCH_UPPER_BOUND_DEG) {
+    fbb_.AddElement<double>(CDSSatelliteCount::VT_SEARCH_UPPER_BOUND_DEG, SEARCH_UPPER_BOUND_DEG, 0.0);
+  }
   explicit CDSSatelliteCountBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1168,8 +1418,10 @@ inline ::flatbuffers::Offset<CDSSatelliteCount> CreateCDSSatelliteCount(
     uint32_t PATTERNS_SEARCHED = 0,
     uint32_t PATTERNS_COLLIDING = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CDSDesign>>> BETTER_COLLIDING = 0,
-    bool FEASIBLE = false) {
+    bool FEASIBLE = false,
+    double SEARCH_UPPER_BOUND_DEG = 0.0) {
   CDSSatelliteCountBuilder builder_(_fbb);
+  builder_.add_SEARCH_UPPER_BOUND_DEG(SEARCH_UPPER_BOUND_DEG);
   builder_.add_SEARCH_LOWER_BOUND_DEG(SEARCH_LOWER_BOUND_DEG);
   builder_.add_BETTER_COLLIDING(BETTER_COLLIDING);
   builder_.add_PATTERNS_COLLIDING(PATTERNS_COLLIDING);
@@ -1188,7 +1440,8 @@ inline ::flatbuffers::Offset<CDSSatelliteCount> CreateCDSSatelliteCountDirect(
     uint32_t PATTERNS_SEARCHED = 0,
     uint32_t PATTERNS_COLLIDING = 0,
     const std::vector<::flatbuffers::Offset<CDSDesign>> *BETTER_COLLIDING = nullptr,
-    bool FEASIBLE = false) {
+    bool FEASIBLE = false,
+    double SEARCH_UPPER_BOUND_DEG = 0.0) {
   auto BETTER_COLLIDING__ = BETTER_COLLIDING ? _fbb.CreateVector<::flatbuffers::Offset<CDSDesign>>(*BETTER_COLLIDING) : 0;
   return CreateCDSSatelliteCount(
       _fbb,
@@ -1198,7 +1451,8 @@ inline ::flatbuffers::Offset<CDSSatelliteCount> CreateCDSSatelliteCountDirect(
       PATTERNS_SEARCHED,
       PATTERNS_COLLIDING,
       BETTER_COLLIDING__,
-      FEASIBLE);
+      FEASIBLE,
+      SEARCH_UPPER_BOUND_DEG);
 }
 
 struct CDSRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
@@ -1211,7 +1465,9 @@ struct CDSRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PATTERN = 12,
     VT_SEARCH = 14,
     VT_MIN_SEPARATION_DEG = 16,
-    VT_TOLERANCE_DEG = 18
+    VT_TOLERANCE_DEG = 18,
+    VT_PROPAGATION = 20,
+    VT_DURATION_SEC = 22
   };
   cdsEntryPoint METHOD() const {
     return static_cast<cdsEntryPoint>(GetField<uint8_t>(VT_METHOD, 0));
@@ -1239,9 +1495,19 @@ struct CDSRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     return GetField<double>(VT_MIN_SEPARATION_DEG, 0.001);
   }
   /// Certification tolerance on RMAX_DEG over time and on the design search
-  /// over inclination, degrees.
+  /// over inclination, degrees; ELLIPTICAL: on the minimum look angle over the
+  /// region and over time, and on the family search.
   double TOLERANCE_DEG() const {
     return GetField<double>(VT_TOLERANCE_DEG, 0.001);
+  }
+  /// ELLIPTICAL: how the orbits move.
+  cdsPropagation PROPAGATION() const {
+    return static_cast<cdsPropagation>(GetField<uint8_t>(VT_PROPAGATION, 0));
+  }
+  /// ELLIPTICAL: the span measured from time zero, seconds. Zero: one period,
+  /// when every satellite has one semi-major axis under TWO_BODY.
+  double DURATION_SEC() const {
+    return GetField<double>(VT_DURATION_SEC, 0.0);
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -1259,6 +1525,8 @@ struct CDSRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(SEARCH()) &&
            VerifyField<double>(verifier, VT_MIN_SEPARATION_DEG, 8) &&
            VerifyField<double>(verifier, VT_TOLERANCE_DEG, 8) &&
+           VerifyField<uint8_t>(verifier, VT_PROPAGATION, 1) &&
+           VerifyField<double>(verifier, VT_DURATION_SEC, 8) &&
            verifier.EndTable();
   }
 };
@@ -1291,6 +1559,12 @@ struct CDSRequestBuilder {
   void add_TOLERANCE_DEG(double TOLERANCE_DEG) {
     fbb_.AddElement<double>(CDSRequest::VT_TOLERANCE_DEG, TOLERANCE_DEG, 0.001);
   }
+  void add_PROPAGATION(cdsPropagation PROPAGATION) {
+    fbb_.AddElement<uint8_t>(CDSRequest::VT_PROPAGATION, static_cast<uint8_t>(PROPAGATION), 0);
+  }
+  void add_DURATION_SEC(double DURATION_SEC) {
+    fbb_.AddElement<double>(CDSRequest::VT_DURATION_SEC, DURATION_SEC, 0.0);
+  }
   explicit CDSRequestBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1311,8 +1585,11 @@ inline ::flatbuffers::Offset<CDSRequest> CreateCDSRequest(
     ::flatbuffers::Offset<CDSPattern> PATTERN = 0,
     ::flatbuffers::Offset<CDSSearch> SEARCH = 0,
     double MIN_SEPARATION_DEG = 0.001,
-    double TOLERANCE_DEG = 0.001) {
+    double TOLERANCE_DEG = 0.001,
+    cdsPropagation PROPAGATION = cdsPropagation_TWO_BODY,
+    double DURATION_SEC = 0.0) {
   CDSRequestBuilder builder_(_fbb);
+  builder_.add_DURATION_SEC(DURATION_SEC);
   builder_.add_TOLERANCE_DEG(TOLERANCE_DEG);
   builder_.add_MIN_SEPARATION_DEG(MIN_SEPARATION_DEG);
   builder_.add_SEARCH(SEARCH);
@@ -1320,6 +1597,7 @@ inline ::flatbuffers::Offset<CDSRequest> CreateCDSRequest(
   builder_.add_SENSOR(SENSOR);
   builder_.add_GOAL(GOAL);
   builder_.add_BODY(BODY);
+  builder_.add_PROPAGATION(PROPAGATION);
   builder_.add_METHOD(METHOD);
   return builder_.Finish();
 }

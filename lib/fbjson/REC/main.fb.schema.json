@@ -6786,6 +6786,142 @@
         }
       }
     },
+    "meanElementSource": {
+      "type": "string",
+      "enum": [
+        "SGP4",
+        "SGP4XP",
+        "DSST",
+        "USM",
+        "AP",
+        "UNSPECIFIED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "SGP4": {
+          "value": 0,
+          "description": "Simplified General Perturbation Model 4"
+        },
+        "SGP4XP": {
+          "value": 1,
+          "description": "Simplified General Perturbation Model 4 eXtended Perturbations (SGP4-XP), as published in the 2022 astrodynamics conference literature."
+        },
+        "DSST": {
+          "value": 2,
+          "description": "Draper Semi-analytical Satellite Theory"
+        },
+        "USM": {
+          "value": 3,
+          "description": "Universal Semianalytical Method"
+        },
+        "AP": {
+          "value": 5,
+          "description": "SDN Advanced Propagator (AP): an advanced propagator that builds on the entire history of astrodynamics (NRLMSISE-00 drag on the day's space weather; tesseral and zonal gravity terms). Its sets fly only on AP. 4 is left unused: it was a cut value of an earlier theory."
+        },
+        "UNSPECIFIED": {
+          "value": 6,
+          "description": "Not stated. A reader of an element set refuses UNSPECIFIED by name: the theory of a set is always written."
+        }
+      }
+    },
+    "covarianceCalibration": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "Uncalibrated",
+        "Calibrated"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Calibration not stated"
+        },
+        "Uncalibrated": {
+          "value": 1,
+          "description": "Not measured against independent reference states, or measured and failed"
+        },
+        "Calibrated": {
+          "value": 2,
+          "description": "Measured against independent reference states and passed"
+        }
+      }
+    },
+    "covarianceRule": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "Operator",
+        "ScaledFit",
+        "SourceModel",
+        "PooledModel",
+        "EmpiricalHistoryShrunk"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "Operator": {
+          "value": 1,
+          "description": "The operator's covariance, as supplied"
+        },
+        "ScaledFit": {
+          "value": 2,
+          "description": "The formal covariance of an orbit fit, multiplied by the realism factor measured for the source and the fit's class (SCALE_FACTOR)"
+        },
+        "SourceModel": {
+          "value": 3,
+          "description": "The source's own empirical model of its element sets' errors, by orbit regime and element-set age"
+        },
+        "PooledModel": {
+          "value": 4,
+          "description": "The empirical model pooled over all sources, for a source without its own model in the regime"
+        },
+        "EmpiricalHistoryShrunk": {
+          "value": 5,
+          "description": "Empirical errors from this object's own element-set history, shrunk toward a population prior identified by MODEL_ID and REGIME. Later element sets are comparison states, not independent truth; history alone never establishes calibration. HISTORY_* and SHRINKAGE_WEIGHT carry fitting evidence; SAMPLES/OBJECTS/SCALE_FACTOR retain their meanings."
+        }
+      }
+    },
+    "ephemerisFormat": {
+      "type": "string",
+      "enum": [
+        "SGP",
+        "SGP4",
+        "SDP4",
+        "SGP8",
+        "SDP8"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "SGP": {
+          "value": 0,
+          "description": "Simplified General Perturbation Model"
+        },
+        "SGP4": {
+          "value": 1,
+          "description": "Simplified General Perturbation Model 4"
+        },
+        "SDP4": {
+          "value": 2,
+          "description": "Simplified Deep Space Perturbation Model 4"
+        },
+        "SGP8": {
+          "value": 3,
+          "description": "Simplified General Perturbation Model 8"
+        },
+        "SDP8": {
+          "value": 4,
+          "description": "Simplified Deep Space Perturbation Model 8"
+        }
+      }
+    },
     "cdsEntryPoint": {
       "type": "string",
       "enum": [
@@ -6846,7 +6982,8 @@
       "enum": [
         "WALKER_DELTA",
         "WALKER_STAR",
-        "EXPLICIT"
+        "EXPLICIT",
+        "ELLIPTICAL"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -6862,6 +6999,29 @@
         "EXPLICIT": {
           "value": 2,
           "description": "Ascending node and argument of latitude given for each satellite (RAAN_DEG and ARGUMENT_OF_LATITUDE_DEG), for any circular pattern of one radius and one inclination: polar streets of coverage, uneven plane spacing."
+        },
+        "ELLIPTICAL": {
+          "value": 3,
+          "description": "Each satellite's orbit given by its elements (ORBITS), elliptical or circular, of any size, shape and orientation. Measured by the minimum look angle, not by RMAX,n."
+        }
+      }
+    },
+    "cdsPropagation": {
+      "type": "string",
+      "enum": [
+        "TWO_BODY",
+        "J2_SECULAR"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "TWO_BODY": {
+          "value": 0,
+          "description": "Kepler motion about BODY.GM."
+        },
+        "J2_SECULAR": {
+          "value": 1,
+          "description": "Kepler motion with the first-order secular rates J2 gives the ascending node, the argument of perigee and the mean anomaly (BODY.J2, BODY.RADIUS_M)."
         }
       }
     },
@@ -11308,142 +11468,6 @@
         "OUTGASSING_ACCELERATION": {
           "value": 16,
           "description": "Constant outgassing acceleration an orbit determination solves for, km/s2."
-        }
-      }
-    },
-    "meanElementSource": {
-      "type": "string",
-      "enum": [
-        "SGP4",
-        "SGP4XP",
-        "DSST",
-        "USM",
-        "AP",
-        "UNSPECIFIED"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "SGP4": {
-          "value": 0,
-          "description": "Simplified General Perturbation Model 4"
-        },
-        "SGP4XP": {
-          "value": 1,
-          "description": "Simplified General Perturbation Model 4 eXtended Perturbations (SGP4-XP), as published in the 2022 astrodynamics conference literature."
-        },
-        "DSST": {
-          "value": 2,
-          "description": "Draper Semi-analytical Satellite Theory"
-        },
-        "USM": {
-          "value": 3,
-          "description": "Universal Semianalytical Method"
-        },
-        "AP": {
-          "value": 5,
-          "description": "SDN Advanced Propagator (AP): an advanced propagator that builds on the entire history of astrodynamics (NRLMSISE-00 drag on the day's space weather; tesseral and zonal gravity terms). Its sets fly only on AP. 4 is left unused: it was a cut value of an earlier theory."
-        },
-        "UNSPECIFIED": {
-          "value": 6,
-          "description": "Not stated. A reader of an element set refuses UNSPECIFIED by name: the theory of a set is always written."
-        }
-      }
-    },
-    "covarianceCalibration": {
-      "type": "string",
-      "enum": [
-        "Unspecified",
-        "Uncalibrated",
-        "Calibrated"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "Unspecified": {
-          "value": 0,
-          "description": "Calibration not stated"
-        },
-        "Uncalibrated": {
-          "value": 1,
-          "description": "Not measured against independent reference states, or measured and failed"
-        },
-        "Calibrated": {
-          "value": 2,
-          "description": "Measured against independent reference states and passed"
-        }
-      }
-    },
-    "covarianceRule": {
-      "type": "string",
-      "enum": [
-        "Unspecified",
-        "Operator",
-        "ScaledFit",
-        "SourceModel",
-        "PooledModel",
-        "EmpiricalHistoryShrunk"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "Unspecified": {
-          "value": 0,
-          "description": "Not stated"
-        },
-        "Operator": {
-          "value": 1,
-          "description": "The operator's covariance, as supplied"
-        },
-        "ScaledFit": {
-          "value": 2,
-          "description": "The formal covariance of an orbit fit, multiplied by the realism factor measured for the source and the fit's class (SCALE_FACTOR)"
-        },
-        "SourceModel": {
-          "value": 3,
-          "description": "The source's own empirical model of its element sets' errors, by orbit regime and element-set age"
-        },
-        "PooledModel": {
-          "value": 4,
-          "description": "The empirical model pooled over all sources, for a source without its own model in the regime"
-        },
-        "EmpiricalHistoryShrunk": {
-          "value": 5,
-          "description": "Empirical errors from this object's own element-set history, shrunk toward a population prior identified by MODEL_ID and REGIME. Later element sets are comparison states, not independent truth; history alone never establishes calibration. HISTORY_* and SHRINKAGE_WEIGHT carry fitting evidence; SAMPLES/OBJECTS/SCALE_FACTOR retain their meanings."
-        }
-      }
-    },
-    "ephemerisFormat": {
-      "type": "string",
-      "enum": [
-        "SGP",
-        "SGP4",
-        "SDP4",
-        "SGP8",
-        "SDP8"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "SGP": {
-          "value": 0,
-          "description": "Simplified General Perturbation Model"
-        },
-        "SGP4": {
-          "value": 1,
-          "description": "Simplified General Perturbation Model 4"
-        },
-        "SDP4": {
-          "value": 2,
-          "description": "Simplified Deep Space Perturbation Model 4"
-        },
-        "SGP8": {
-          "value": 3,
-          "description": "Simplified General Perturbation Model 8"
-        },
-        "SDP8": {
-          "value": 4,
-          "description": "Simplified Deep Space Perturbation Model 8"
         }
       }
     },
@@ -53916,9 +53940,644 @@
       },
       "additionalProperties": false
     },
+    "MET": {
+      "type": "object",
+      "description": "Mean Element Theory",
+      "properties": {
+        "MEAN_ELEMENT_THEORY": {
+          "$ref": "#/definitions/meanElementSource",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "SGP4": {
+              "value": 0,
+              "description": "Simplified General Perturbation Model 4"
+            },
+            "SGP4XP": {
+              "value": 1,
+              "description": "Simplified General Perturbation Model 4 eXtended Perturbations (SGP4-XP), as published in the 2022 astrodynamics conference literature."
+            },
+            "DSST": {
+              "value": 2,
+              "description": "Draper Semi-analytical Satellite Theory"
+            },
+            "USM": {
+              "value": 3,
+              "description": "Universal Semianalytical Method"
+            },
+            "AP": {
+              "value": 5,
+              "description": "SDN Advanced Propagator (AP): an advanced propagator that builds on the entire history of astrodynamics (NRLMSISE-00 drag on the day's space weather; tesseral and zonal gravity terms). Its sets fly only on AP. 4 is left unused: it was a cut value of an earlier theory."
+            },
+            "UNSPECIFIED": {
+              "value": 6,
+              "description": "Not stated. A reader of an element set refuses UNSPECIFIED by name: the theory of a set is always written."
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "CVR": {
+      "type": "object",
+      "description": "Covariance Realism",
+      "properties": {
+        "RULE": {
+          "$ref": "#/definitions/covarianceRule",
+          "description": "The rule that produced the covariance. In a CCSDS covariance block,\nOperator keeps the operator's COV_BASIS, ScaledFit is DETERMINED, and\nSourceModel, PooledModel and EmpiricalHistoryShrunk are EMPIRICAL with\nMODEL_ID as COV_BASIS_ID.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "Operator": {
+              "value": 1,
+              "description": "The operator's covariance, as supplied"
+            },
+            "ScaledFit": {
+              "value": 2,
+              "description": "The formal covariance of an orbit fit, multiplied by the realism factor measured for the source and the fit's class (SCALE_FACTOR)"
+            },
+            "SourceModel": {
+              "value": 3,
+              "description": "The source's own empirical model of its element sets' errors, by orbit regime and element-set age"
+            },
+            "PooledModel": {
+              "value": 4,
+              "description": "The empirical model pooled over all sources, for a source without its own model in the regime"
+            },
+            "EmpiricalHistoryShrunk": {
+              "value": 5,
+              "description": "Empirical errors from this object's own element-set history, shrunk toward a population prior identified by MODEL_ID and REGIME. Later element sets are comparison states, not independent truth; history alone never establishes calibration. HISTORY_* and SHRINKAGE_WEIGHT carry fitting evidence; SAMPLES/OBJECTS/SCALE_FACTOR retain their meanings."
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "MODEL_ID": {
+          "type": "string",
+          "description": "Identifier of the error model (SourceModel, PooledModel) or of the\nmeasured realism factor (ScaledFit) the covariance came from. Empty for\nOperator. For EmpiricalHistoryShrunk, identifies the population prior;\nEVIDENCE identifies the history estimator and its configuration.",
+          "x-flatbuffer-type": "string"
+        },
+        "REGIME": {
+          "type": "string",
+          "description": "Orbit regime of the cell, as the model names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "AGE_DAYS": {
+          "type": "number",
+          "description": "Age of the element set at the covariance's epoch, in days. NaN when the\ncovariance is not an element set's.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HORIZON_DAYS": {
+          "type": "number",
+          "description": "Prediction horizon of the cell, in days: the element-set age its\nstatistics were measured at. NaN when no cell applies.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MEASURED_LINEAGE": {
+          "type": "string",
+          "description": "Lineage of the reference data the cell was measured on (a PVN LINEAGE).\nThe test speaks for a covariance whose source has this lineage; for any\nother lineage the numbers are the cell's, and CALIBRATION is Uncalibrated.",
+          "x-flatbuffer-type": "string"
+        },
+        "TEST_WINDOW": {
+          "type": "string",
+          "description": "Window of the held-out reference states the test used: an ISO 8601 UTC\ninterval, start/end.",
+          "x-flatbuffer-type": "string"
+        },
+        "MEAN_D2_OVER_3": {
+          "type": "number",
+          "description": "Mean of d2/3 over the held-out samples. NaN when not measured.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COVERAGE_95": {
+          "type": "number",
+          "description": "Share of the held-out samples inside the 95 % region, 0 to 1. NaN when\nnot measured.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SAMPLES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of held-out samples the test used.",
+          "x-flatbuffer-type": "uint"
+        },
+        "OBJECTS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of distinct objects the samples came from.",
+          "x-flatbuffer-type": "uint"
+        },
+        "SCALE_FACTOR": {
+          "type": "number",
+          "description": "Factor the covariance was multiplied by to make it realistic. NaN when\nnone was applied.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CALIBRATION": {
+          "$ref": "#/definitions/covarianceCalibration",
+          "description": "The verdict. Calibrated when MEAN_D2_OVER_3 lies in [0.8, 1.25] and\nCOVERAGE_95 in [0.93, 0.97], from at least 30 samples of at least 3\nobjects of MEASURED_LINEAGE; Uncalibrated otherwise, including a cell\nnever measured.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Calibration not stated"
+            },
+            "Uncalibrated": {
+              "value": 1,
+              "description": "Not measured against independent reference states, or measured and failed"
+            },
+            "Calibrated": {
+              "value": 2,
+              "description": "Measured against independent reference states and passed"
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "EVIDENCE": {
+          "type": "string",
+          "description": "Identifier of the report or record that holds the test.",
+          "x-flatbuffer-type": "string"
+        },
+        "HISTORY_SAMPLES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of retained older/newer element-set residual pairs from this\nobject in the age bin containing AGE_DAYS, after rejection/clipping.\nZero means no retained pairs; never the held-out test count SAMPLES.",
+          "x-flatbuffer-type": "uint"
+        },
+        "HISTORY_SETS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of distinct older element sets contributing HISTORY_SAMPLES.\nZero means none; never the distinct calibration-object count OBJECTS.",
+          "x-flatbuffer-type": "uint"
+        },
+        "HISTORY_WINDOW": {
+          "type": "string",
+          "description": "ISO 8601 UTC start/end interval spanning the element-set epochs used\nin the object's history fit. Empty when no history was used. This is\ntraining support, not TEST_WINDOW or the element-set age AGE_DAYS.",
+          "x-flatbuffer-type": "string"
+        },
+        "SHRINKAGE_WEIGHT": {
+          "type": "number",
+          "description": "Dimensionless population-prior fraction alpha in the covariance blend\nP = (1-alpha) H + alpha P_prior, where H is the history error second\nmoment and P_prior includes the population model's realism scaling.\nRange [0,1]: 0 is all history, 1 is all prior; NaN when not applicable\nor unknown. For interpolation across bins, report the correspondingly\ninterpolated alpha. EVIDENCE must identify the estimator/configuration,\nretained-count bin, participating bins and their weights so the blend\ncan be reconstructed; the scalar alone does not describe that mixture.\nThis is not SCALE_FACTOR, which multiplies a covariance. History-only\nevidence leaves CALIBRATION Uncalibrated and test statistics unmeasured.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TRUTH_EPOCHS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Distinct truth epochs among the SAMPLES: predictions that share one truth\nstate count once here. 0 when not stated.",
+          "x-flatbuffer-type": "uint"
+        },
+        "COVERAGE_1_SIGMA_AXIS1": {
+          "type": "number",
+          "description": "Share of the held-out samples whose error lies inside the 1-sigma band of\nthe first, second and third axis of the covariance's frame (radial,\nin-track and cross-track for an RTN or curvilinear covariance), 0 to 1;\nnominal 0.6827 for Gaussian errors. NaN when not measured.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COVERAGE_1_SIGMA_AXIS2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COVERAGE_1_SIGMA_AXIS3": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COVERAGE_3_SIGMA_AXIS1": {
+          "type": "number",
+          "description": "As COVERAGE_1_SIGMA_AXISn for the 3-sigma band; nominal 0.9973.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COVERAGE_3_SIGMA_AXIS2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COVERAGE_3_SIGMA_AXIS3": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OMM": {
+      "type": "object",
+      "description": "Orbit Mean Elements Message",
+      "properties": {
+        "CCSDS_OMM_VERS": {
+          "type": "number",
+          "description": "CCSDS OMM Version",
+          "x-flatbuffer-type": "double"
+        },
+        "CREATION_DATE": {
+          "type": "string",
+          "description": "Creation Date (ISO 8601 UTC format)",
+          "x-flatbuffer-type": "string"
+        },
+        "ORIGINATOR": {
+          "type": "string",
+          "description": "Originator",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECT_NAME": {
+          "type": "string",
+          "description": "Satellite Name(s)",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECT_ID": {
+          "type": "string",
+          "description": "International Designator (YYYY-NNNAAA)",
+          "x-flatbuffer-type": "string"
+        },
+        "CENTER_NAME": {
+          "type": "string",
+          "description": "Center Name (e.g. EARTH, MARS). A set about another body names it: MOON,\nSUN or a planet.",
+          "x-flatbuffer-type": "string"
+        },
+        "REFERENCE_FRAME": {
+          "$ref": "#/definitions/RFM",
+          "description": "Reference Frame\nTypically TEMEOFDATE\nThe Earth-Moon synodic (rotating) frame of a libration-point orbit is the\nRFMCoordinateSystem with AXIS_TYPE OBJECT_REFERENCED: OBJECT_REFERENCED_AXES\nnames the Earth as PRIMARY_OBJECT_ID and the Moon as SECONDARY_OBJECT_ID\n(ephemeris body codes 399 and 301, as text), X_AXIS RADIAL and Z_AXIS\nORBIT_NORMAL, Y completing the triad; ORIGIN is the Moon (CELESTIAL_BODY),\nthe Earth-Moon barycenter (BARYCENTRE) or the libration point\n(LIBRATION_POINT with its primary and secondary). No other frame value is\nneeded for it.",
+          "x-flatbuffer-type": "RFM"
+        },
+        "REFERENCE_FRAME_EPOCH": {
+          "type": "string",
+          "description": "Reference Frame Epoch (ISO 8601 UTC format)",
+          "x-flatbuffer-type": "string"
+        },
+        "TIME_SYSTEM": {
+          "$ref": "#/definitions/timingStandard",
+          "description": "Time System [M, UTC]",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "GMST": {
+              "value": 0,
+              "description": "Greenwich Mean Sidereal Time"
+            },
+            "GPS": {
+              "value": 1,
+              "description": "Global Positioning System"
+            },
+            "MET": {
+              "value": 2,
+              "description": "Mission Elapsed Time"
+            },
+            "MRT": {
+              "value": 3,
+              "description": "Mission Relative Time"
+            },
+            "SCLK": {
+              "value": 4,
+              "description": "Spacecraft Clock (receiver) (requires rules for interpretation in ICD)"
+            },
+            "TAI": {
+              "value": 5,
+              "description": "International Atomic Time"
+            },
+            "TCB": {
+              "value": 6,
+              "description": "Barycentric Coordinate Time"
+            },
+            "TDB": {
+              "value": 7,
+              "description": "Barycentric Dynamical Time"
+            },
+            "TCG": {
+              "value": 8,
+              "description": "Geocentric Coordinate Time"
+            },
+            "TT": {
+              "value": 9,
+              "description": "Terrestrial Time"
+            },
+            "UT1": {
+              "value": 10,
+              "description": "Universal Time"
+            },
+            "UTC": {
+              "value": 11,
+              "description": "Coordinated Universal Time"
+            },
+            "GLONASS": {
+              "value": 12,
+              "description": "GLONASS Time"
+            },
+            "GST": {
+              "value": 13,
+              "description": "Galileo System Time"
+            },
+            "QZSS": {
+              "value": 14,
+              "description": "Quasi-Zenith Satellite System Time"
+            },
+            "BDT": {
+              "value": 15,
+              "description": "BeiDou Time"
+            },
+            "NAVIC": {
+              "value": 16,
+              "description": "Navigation with Indian Constellation Time"
+            },
+            "SBAS": {
+              "value": 17,
+              "description": "Satellite-Based Augmentation System Time"
+            },
+            "A1": {
+              "value": 18,
+              "description": "Atomic time scale of the reference atomic-time network, offset from International Atomic Time by the fixed constant A1 - TAI = 0.0343817 s exactly. Appended last; never reorder or reuse existing values."
+            }
+          },
+          "x-flatbuffer-default": "UTC"
+        },
+        "MEAN_ELEMENT_THEORY": {
+          "$ref": "#/definitions/meanElementSource",
+          "description": "Mean Element Theory",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "SGP4": {
+              "value": 0,
+              "description": "Simplified General Perturbation Model 4"
+            },
+            "SGP4XP": {
+              "value": 1,
+              "description": "Simplified General Perturbation Model 4 eXtended Perturbations (SGP4-XP), as published in the 2022 astrodynamics conference literature."
+            },
+            "DSST": {
+              "value": 2,
+              "description": "Draper Semi-analytical Satellite Theory"
+            },
+            "USM": {
+              "value": 3,
+              "description": "Universal Semianalytical Method"
+            },
+            "AP": {
+              "value": 5,
+              "description": "SDN Advanced Propagator (AP): an advanced propagator that builds on the entire history of astrodynamics (NRLMSISE-00 drag on the day's space weather; tesseral and zonal gravity terms). Its sets fly only on AP. 4 is left unused: it was a cut value of an earlier theory."
+            },
+            "UNSPECIFIED": {
+              "value": 6,
+              "description": "Not stated. A reader of an element set refuses UNSPECIFIED by name: the theory of a set is always written."
+            }
+          },
+          "x-flatbuffer-default": "SGP4"
+        },
+        "COMMENT": {
+          "type": "string",
+          "description": "COMMENT (O): every COMMENT line of the message, in message order, joined by\na line feed. A message states comments in its header, its metadata and each\ndata group; this field holds them all, so a message written from the record\nstates them together in its header.",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH": {
+          "type": "string",
+          "description": "EPOCH of Mean Keplerian elements (ISO 8601 UTC format)",
+          "x-flatbuffer-type": "string"
+        },
+        "SEMI_MAJOR_AXIS": {
+          "type": "number",
+          "description": "Semi-major axis in km or Mean Motion in rev/day",
+          "x-flatbuffer-type": "double"
+        },
+        "MEAN_MOTION": {
+          "type": "number",
+          "description": "Mean motion in rev/day if MEAN_ELEMENT_THEORY=SGP/SGP4 else unused",
+          "x-flatbuffer-type": "double"
+        },
+        "ECCENTRICITY": {
+          "type": "number",
+          "description": "Eccentricity (unitless)",
+          "x-flatbuffer-type": "double"
+        },
+        "INCLINATION": {
+          "type": "number",
+          "description": "Inclination in degrees",
+          "x-flatbuffer-type": "double"
+        },
+        "RA_OF_ASC_NODE": {
+          "type": "number",
+          "description": "RA_OF_ASC_NODE in degrees",
+          "x-flatbuffer-type": "double"
+        },
+        "ARG_OF_PERICENTER": {
+          "type": "number",
+          "description": "ARG_OF_PERICENTER in degrees",
+          "x-flatbuffer-type": "double"
+        },
+        "MEAN_ANOMALY": {
+          "type": "number",
+          "description": "MEAN_ANOMALY in degrees",
+          "x-flatbuffer-type": "double"
+        },
+        "GM": {
+          "type": "number",
+          "description": "GM in km**3/s**2",
+          "x-flatbuffer-type": "double"
+        },
+        "MASS": {
+          "type": "number",
+          "description": "MASS in kg",
+          "x-flatbuffer-type": "double"
+        },
+        "SOLAR_RAD_AREA": {
+          "type": "number",
+          "description": "SOLAR_RAD_AREA in m**2",
+          "x-flatbuffer-type": "double"
+        },
+        "SOLAR_RAD_COEFF": {
+          "type": "number",
+          "description": "SOLAR_RAD_COEFF (unitless)",
+          "x-flatbuffer-type": "double"
+        },
+        "DRAG_AREA": {
+          "type": "number",
+          "description": "DRAG_AREA in m**2",
+          "x-flatbuffer-type": "double"
+        },
+        "DRAG_COEFF": {
+          "type": "number",
+          "description": "DRAG_COEFF (unitless)",
+          "x-flatbuffer-type": "double"
+        },
+        "EPHEMERIS_TYPE": {
+          "$ref": "#/definitions/ephemerisFormat",
+          "description": "TLE Related Parameters (Only if MEAN_ELEMENT_THEORY=SGP/SGP4)\nEPHEMERIS_TYPE Default=0",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "SGP": {
+              "value": 0,
+              "description": "Simplified General Perturbation Model"
+            },
+            "SGP4": {
+              "value": 1,
+              "description": "Simplified General Perturbation Model 4"
+            },
+            "SDP4": {
+              "value": 2,
+              "description": "Simplified Deep Space Perturbation Model 4"
+            },
+            "SGP8": {
+              "value": 3,
+              "description": "Simplified General Perturbation Model 8"
+            },
+            "SDP8": {
+              "value": 4,
+              "description": "Simplified Deep Space Perturbation Model 8"
+            }
+          },
+          "x-flatbuffer-default": "SGP4"
+        },
+        "CLASSIFICATION_TYPE": {
+          "type": "string",
+          "description": "CLASSIFICATION_TYPE Default=U",
+          "x-flatbuffer-type": "string"
+        },
+        "NORAD_CAT_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "NORAD_CAT_ID (integer) [O if SGP/SGP4]",
+          "x-flatbuffer-type": "uint32"
+        },
+        "ELEMENT_SET_NO": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "ELEMENT_SET_NO [O if SGP/SGP4]",
+          "x-flatbuffer-type": "uint32"
+        },
+        "REV_AT_EPOCH": {
+          "type": "number",
+          "description": "REV_AT_EPOCH [O if SGP/SGP4]",
+          "x-flatbuffer-type": "double"
+        },
+        "BSTAR": {
+          "type": "number",
+          "description": "BSTAR in 1/Earth radii [C: MEAN_ELEMENT_THEORY SGP4]. An SGP4-XP set carries BTERM instead, never both.",
+          "x-flatbuffer-type": "double"
+        },
+        "MEAN_MOTION_DOT": {
+          "type": "number",
+          "description": "MEAN_MOTION_DOT in rev/day**2 [C if SGP or PPT3]",
+          "x-flatbuffer-type": "double"
+        },
+        "MEAN_MOTION_DDOT": {
+          "type": "number",
+          "description": "MEAN_MOTION_DDOT in rev/day**3 [C: SGP or PPT3]. An SGP4-XP set carries AGOM instead, never both.",
+          "x-flatbuffer-type": "double"
+        },
+        "COV_REFERENCE_FRAME": {
+          "$ref": "#/definitions/RFM",
+          "description": "Position/Velocity Covariance Matrix (6x6 Lower Triangular) [C if any covariance provided]\nCOV_REF_FRAME reference frame for covariance [C if covariance given]\nTypically RSW",
+          "x-flatbuffer-type": "RFM"
+        },
+        "COVARIANCE": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Covariance matrix as flat array (6x6 lower triangular = 21 elements).\nOrder: [CX_X, CY_X, CY_Y, CZ_X, CZ_Y, CZ_Z,\nCX_DOT_X, CX_DOT_Y, CX_DOT_Z, CX_DOT_X_DOT,\nCY_DOT_X, CY_DOT_Y, CY_DOT_Z, CY_DOT_X_DOT, CY_DOT_Y_DOT,\nCZ_DOT_X, CZ_DOT_Y, CZ_DOT_Z, CZ_DOT_X_DOT, CZ_DOT_Y_DOT, CZ_DOT_Z_DOT]\nUnits: position in km**2, velocity in km**2/s**2, cross in km**2/s",
+          "x-flatbuffer-type": "[double]"
+        },
+        "USER_DEFINED_BIP_0044_TYPE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "USER_DEFINED_BIP_0044_TYPE [O, units per ICD]",
+          "x-flatbuffer-type": "uint"
+        },
+        "USER_DEFINED_OBJECT_DESIGNATOR": {
+          "type": "string",
+          "description": "USER_DEFINED_OBJECT_DESIGNATOR [O, units per ICD]",
+          "x-flatbuffer-type": "string"
+        },
+        "USER_DEFINED_EARTH_MODEL": {
+          "type": "string",
+          "description": "USER_DEFINED_EARTH_MODEL [O, units per ICD]",
+          "x-flatbuffer-type": "string"
+        },
+        "USER_DEFINED_EPOCH_TIMESTAMP": {
+          "type": "number",
+          "description": "USER_DEFINED_EPOCH_TIMESTAMP [O, units per ICD]",
+          "x-flatbuffer-type": "double"
+        },
+        "USER_DEFINED_MICROSECONDS": {
+          "type": "number",
+          "description": "USER_DEFINED_MICROSECONDS [O, units per ICD]",
+          "x-flatbuffer-type": "double"
+        },
+        "CLASSIFICATION": {
+          "type": "string",
+          "description": "CLASSIFICATION of the message: the optional CCSDS 502.0-B-3 header keyword\nthat states its security classification or handling caveat. Not\nCLASSIFICATION_TYPE, which is the TLE element set's U, C or S.",
+          "x-flatbuffer-type": "string"
+        },
+        "MESSAGE_ID": {
+          "type": "string",
+          "description": "MESSAGE_ID: the optional CCSDS 502.0-B-3 header keyword, an identifier the\noriginator makes unique for this message.",
+          "x-flatbuffer-type": "string"
+        },
+        "USER_DEFINED_PARAMETERS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OMMUserDefinedParameter"
+          },
+          "description": "Every USER_DEFINED_x keyword (KVN) or USER_DEFINED element (NDM/XML) of the\nmessage that has no dedicated field above, in message order.",
+          "x-flatbuffer-type": "[OMMUserDefinedParameter]"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "description": "Where the element set comes from and the terms it travels under.",
+          "x-flatbuffer-type": "PVN"
+        },
+        "COV_REALISM": {
+          "$ref": "#/definitions/CVR",
+          "description": "Realism of COVARIANCE.",
+          "x-flatbuffer-type": "CVR"
+        },
+        "BTERM": {
+          "type": "number",
+          "description": "BTERM (CCSDS 502.0-B-3 Table 4-3, \"BSTAR or BTERM\"): the drag-like ballistic coefficient of an\nSGP4-XP set, Cd*A/m in m**2/kg [C: MEAN_ELEMENT_THEORY SGP4-XP]. A writer sets BSTAR and\nMEAN_MOTION_DDOT for SGP4 and BTERM and AGOM for SGP4-XP, never both pairs; the KVN and XML\nrenderers write the keyword MEAN_ELEMENT_THEORY selects. 0 for SGP4.",
+          "x-flatbuffer-type": "double"
+        },
+        "AGOM": {
+          "type": "number",
+          "description": "AGOM (CCSDS 502.0-B-3 Table 4-3, \"MEAN_MOTION_DDOT or AGOM\"): the solar radiation pressure\ncoefficient of an SGP4-XP set, gamma*A/m in m**2/kg [C: MEAN_ELEMENT_THEORY SGP4-XP]. 0 for SGP4.",
+          "x-flatbuffer-type": "double"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OMMUserDefinedParameter": {
+      "type": "object",
+      "description": "One USER_DEFINED_x keyword of an OMM, or one USER_DEFINED element of its XML\nform: the parameter name (the x) and the value as written.",
+      "properties": {
+        "PARAM_NAME": {
+          "type": "string",
+          "description": "x, the part of the keyword after USER_DEFINED_ (the XML parameter attribute)",
+          "x-flatbuffer-type": "string"
+        },
+        "PARAM_VALUE": {
+          "type": "string",
+          "description": "The value as written, unit-less text",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "CDSBody": {
       "type": "object",
-      "description": "The central body. The coverage angle is measured on a sphere of RADIUS_M.",
+      "description": "The central body. The coverage angle is measured on a sphere of RADIUS_M;\nthe look angle on the ellipsoid of RADIUS_M and POLAR_RADIUS_M.",
       "properties": {
         "NAME": {
           "type": "string",
@@ -53938,6 +54597,16 @@
         "SPIN_RATE_RAD_S": {
           "type": "number",
           "description": "Rotation rate about the inertial +Z axis, rad/s. Used only to give the\nworst point's body-fixed longitude, with the prime meridian at right\nascension zero at the pattern epoch. Coverage of the whole body or of a\nlatitude band does not depend on it.",
+          "x-flatbuffer-type": "double"
+        },
+        "POLAR_RADIUS_M": {
+          "type": "number",
+          "description": "Polar semi-axis, meters. ELLIPTICAL patterns measure elevation above the\ngeodetic horizon of the ellipsoid of RADIUS_M and POLAR_RADIUS_M (the plane\nnormal to it at the point). Zero: a sphere of RADIUS_M.",
+          "x-flatbuffer-type": "double"
+        },
+        "J2": {
+          "type": "number",
+          "description": "Unnormalized second zonal harmonic, for PROPAGATION J2_SECULAR (WGS 84:\n0.00108262998905).",
           "x-flatbuffer-type": "double"
         }
       },
@@ -53978,9 +54647,19 @@
         },
         "MAX_LATITUDE_DEG": {
           "type": "number",
-          "description": "LATITUDE_BAND: northern edge, degrees.",
+          "description": "LATITUDE_BAND: northern edge, degrees. ELLIPTICAL patterns read both\nedges as geodetic latitudes.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "90"
+        },
+        "MIN_ELEVATION_DEG": {
+          "type": "number",
+          "description": "Required minimum look angle, degrees: every point of the region sees at\nleast FOLD satellites at or above this elevation above its geodetic\nhorizon at all times. ELLIPTICAL patterns are checked against it\n(CDSDesign.MEETS_GOAL). It is a goal, not the sensor's footprint bound\n(CDSSensor.MIN_ELEVATION_DEG).",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_MIN_ELEVATION": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
         }
       },
       "additionalProperties": false
@@ -54030,6 +54709,10 @@
             "EXPLICIT": {
               "value": 2,
               "description": "Ascending node and argument of latitude given for each satellite (RAAN_DEG and ARGUMENT_OF_LATITUDE_DEG), for any circular pattern of one radius and one inclination: polar streets of coverage, uneven plane spacing."
+            },
+            "ELLIPTICAL": {
+              "value": 3,
+              "description": "Each satellite's orbit given by its elements (ORBITS), elliptical or circular, of any size, shape and orientation. Measured by the minimum look angle, not by RMAX,n."
             }
           }
         },
@@ -54074,6 +54757,14 @@
           },
           "description": "EXPLICIT: each satellite's argument of latitude at the pattern epoch,\ndegrees, in the same order as RAAN_DEG.",
           "x-flatbuffer-type": "[double]"
+        },
+        "ORBITS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OMM"
+          },
+          "description": "ELLIPTICAL: one $OMM per satellite, read as Kepler elements: EPOCH (ISO\n8601 UTC), SEMI_MAJOR_AXIS (km; zero: from MEAN_MOTION, rev/day, and\nBODY.GM), ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER and\nMEAN_ANOMALY (degrees). Other fields are not read. Time zero is the\nearliest EPOCH.",
+          "x-flatbuffer-type": "[OMM]"
         }
       },
       "additionalProperties": false
@@ -54135,6 +54826,29 @@
         "HAS_ALTITUDE_RANGE": {
           "type": "boolean",
           "x-flatbuffer-type": "bool"
+        },
+        "ELLIPTICAL_FAMILY": {
+          "$ref": "#/definitions/CDSPattern",
+          "description": "An ELLIPTICAL pattern whose satellites keep their ascending nodes,\narguments of perigee and mean anomalies (and their one EPOCH) while one\ninclination (MIN_INCLINATION_DEG to MAX_INCLINATION_DEG), one eccentricity\nand one period, shared by all, are searched for the largest minimum look\nangle. When present, DESIGN searches only this family, two-body, and\nanswers with one CDSSatelliteCount.",
+          "x-flatbuffer-type": "CDSPattern"
+        },
+        "MIN_ECCENTRICITY": {
+          "type": "number",
+          "description": "ELLIPTICAL_FAMILY: eccentricity range searched.",
+          "x-flatbuffer-type": "double"
+        },
+        "MAX_ECCENTRICITY": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "MIN_PERIOD_SEC": {
+          "type": "number",
+          "description": "ELLIPTICAL_FAMILY: period range searched, seconds; equal values fix it.",
+          "x-flatbuffer-type": "double"
+        },
+        "MAX_PERIOD_SEC": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
         }
       },
       "additionalProperties": false
@@ -54255,8 +54969,30 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 18446744073709551615,
-          "description": "Number of exact geometry evaluations (one pattern at one time) spent.",
+          "description": "Number of exact geometry evaluations (one pattern at one time) spent;\nELLIPTICAL: elevation evaluations at one time and one surface point.",
           "x-flatbuffer-type": "uint64"
+        },
+        "LOOK_ANGLE_DEG": {
+          "type": "number",
+          "description": "ELLIPTICAL: the minimum look angle found, degrees: the FOLD-th largest\nelevation above the geodetic horizon at WORST_TIME_SEC and the worst\npoint, an attained value. The true minimum over the region and over time\nlies in [LOOK_ANGLE_LOWER_DEG, LOOK_ANGLE_DEG].",
+          "x-flatbuffer-type": "double"
+        },
+        "LOOK_ANGLE_LOWER_DEG": {
+          "type": "number",
+          "description": "ELLIPTICAL: certified lower bound on the minimum look angle, degrees, at\nmost TOLERANCE_DEG below LOOK_ANGLE_DEG.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_LOOK_ANGLE": {
+          "type": "boolean",
+          "description": "LOOK_ANGLE_DEG and LOOK_ANGLE_LOWER_DEG are set (ELLIPTICAL patterns).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "MEETS_GOAL": {
+          "type": "boolean",
+          "description": "ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or\nabove GOAL.MIN_ELEVATION_DEG.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
         }
       },
       "additionalProperties": false
@@ -54305,8 +55041,13 @@
         },
         "FEASIBLE": {
           "type": "boolean",
-          "description": "BEST's altitude lies in the search's altitude range.",
+          "description": "BEST's altitude lies in the search's altitude range. ELLIPTICAL_FAMILY:\nBEST meets GOAL.MIN_ELEVATION_DEG (zero when the goal has none).",
           "x-flatbuffer-type": "bool"
+        },
+        "SEARCH_UPPER_BOUND_DEG": {
+          "type": "number",
+          "description": "ELLIPTICAL_FAMILY, certified: no member of the family in the searched\nranges has a minimum look angle above this, degrees. At most\nTOLERANCE_DEG above BEST.LOOK_ANGLE_LOWER_DEG.",
+          "x-flatbuffer-type": "double"
         }
       },
       "additionalProperties": false
@@ -54359,9 +55100,31 @@
         },
         "TOLERANCE_DEG": {
           "type": "number",
-          "description": "Certification tolerance on RMAX_DEG over time and on the design search\nover inclination, degrees.",
+          "description": "Certification tolerance on RMAX_DEG over time and on the design search\nover inclination, degrees; ELLIPTICAL: on the minimum look angle over the\nregion and over time, and on the family search.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "0.001"
+        },
+        "PROPAGATION": {
+          "$ref": "#/definitions/cdsPropagation",
+          "description": "ELLIPTICAL: how the orbits move.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "TWO_BODY": {
+              "value": 0,
+              "description": "Kepler motion about BODY.GM."
+            },
+            "J2_SECULAR": {
+              "value": 1,
+              "description": "Kepler motion with the first-order secular rates J2 gives the ascending node, the argument of perigee and the mean anomaly (BODY.J2, BODY.RADIUS_M)."
+            }
+          },
+          "x-flatbuffer-default": "TWO_BODY"
+        },
+        "DURATION_SEC": {
+          "type": "number",
+          "description": "ELLIPTICAL: the span measured from time zero, seconds. Zero: one period,\nwhen every satellite has one semi-major axis under TWO_BODY.",
+          "x-flatbuffer-type": "double"
         }
       },
       "additionalProperties": false
@@ -69123,641 +69886,6 @@
         "WINDOW_REPORT": {
           "$ref": "#/definitions/PRWWindowReport",
           "x-flatbuffer-type": "PRWWindowReport"
-        }
-      },
-      "additionalProperties": false
-    },
-    "MET": {
-      "type": "object",
-      "description": "Mean Element Theory",
-      "properties": {
-        "MEAN_ELEMENT_THEORY": {
-          "$ref": "#/definitions/meanElementSource",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "SGP4": {
-              "value": 0,
-              "description": "Simplified General Perturbation Model 4"
-            },
-            "SGP4XP": {
-              "value": 1,
-              "description": "Simplified General Perturbation Model 4 eXtended Perturbations (SGP4-XP), as published in the 2022 astrodynamics conference literature."
-            },
-            "DSST": {
-              "value": 2,
-              "description": "Draper Semi-analytical Satellite Theory"
-            },
-            "USM": {
-              "value": 3,
-              "description": "Universal Semianalytical Method"
-            },
-            "AP": {
-              "value": 5,
-              "description": "SDN Advanced Propagator (AP): an advanced propagator that builds on the entire history of astrodynamics (NRLMSISE-00 drag on the day's space weather; tesseral and zonal gravity terms). Its sets fly only on AP. 4 is left unused: it was a cut value of an earlier theory."
-            },
-            "UNSPECIFIED": {
-              "value": 6,
-              "description": "Not stated. A reader of an element set refuses UNSPECIFIED by name: the theory of a set is always written."
-            }
-          }
-        }
-      },
-      "additionalProperties": false
-    },
-    "CVR": {
-      "type": "object",
-      "description": "Covariance Realism",
-      "properties": {
-        "RULE": {
-          "$ref": "#/definitions/covarianceRule",
-          "description": "The rule that produced the covariance. In a CCSDS covariance block,\nOperator keeps the operator's COV_BASIS, ScaledFit is DETERMINED, and\nSourceModel, PooledModel and EmpiricalHistoryShrunk are EMPIRICAL with\nMODEL_ID as COV_BASIS_ID.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "Unspecified": {
-              "value": 0,
-              "description": "Not stated"
-            },
-            "Operator": {
-              "value": 1,
-              "description": "The operator's covariance, as supplied"
-            },
-            "ScaledFit": {
-              "value": 2,
-              "description": "The formal covariance of an orbit fit, multiplied by the realism factor measured for the source and the fit's class (SCALE_FACTOR)"
-            },
-            "SourceModel": {
-              "value": 3,
-              "description": "The source's own empirical model of its element sets' errors, by orbit regime and element-set age"
-            },
-            "PooledModel": {
-              "value": 4,
-              "description": "The empirical model pooled over all sources, for a source without its own model in the regime"
-            },
-            "EmpiricalHistoryShrunk": {
-              "value": 5,
-              "description": "Empirical errors from this object's own element-set history, shrunk toward a population prior identified by MODEL_ID and REGIME. Later element sets are comparison states, not independent truth; history alone never establishes calibration. HISTORY_* and SHRINKAGE_WEIGHT carry fitting evidence; SAMPLES/OBJECTS/SCALE_FACTOR retain their meanings."
-            }
-          },
-          "x-flatbuffer-default": "Unspecified"
-        },
-        "MODEL_ID": {
-          "type": "string",
-          "description": "Identifier of the error model (SourceModel, PooledModel) or of the\nmeasured realism factor (ScaledFit) the covariance came from. Empty for\nOperator. For EmpiricalHistoryShrunk, identifies the population prior;\nEVIDENCE identifies the history estimator and its configuration.",
-          "x-flatbuffer-type": "string"
-        },
-        "REGIME": {
-          "type": "string",
-          "description": "Orbit regime of the cell, as the model names it.",
-          "x-flatbuffer-type": "string"
-        },
-        "AGE_DAYS": {
-          "type": "number",
-          "description": "Age of the element set at the covariance's epoch, in days. NaN when the\ncovariance is not an element set's.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "HORIZON_DAYS": {
-          "type": "number",
-          "description": "Prediction horizon of the cell, in days: the element-set age its\nstatistics were measured at. NaN when no cell applies.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "MEASURED_LINEAGE": {
-          "type": "string",
-          "description": "Lineage of the reference data the cell was measured on (a PVN LINEAGE).\nThe test speaks for a covariance whose source has this lineage; for any\nother lineage the numbers are the cell's, and CALIBRATION is Uncalibrated.",
-          "x-flatbuffer-type": "string"
-        },
-        "TEST_WINDOW": {
-          "type": "string",
-          "description": "Window of the held-out reference states the test used: an ISO 8601 UTC\ninterval, start/end.",
-          "x-flatbuffer-type": "string"
-        },
-        "MEAN_D2_OVER_3": {
-          "type": "number",
-          "description": "Mean of d2/3 over the held-out samples. NaN when not measured.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "COVERAGE_95": {
-          "type": "number",
-          "description": "Share of the held-out samples inside the 95 % region, 0 to 1. NaN when\nnot measured.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "SAMPLES": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4294967295,
-          "description": "Number of held-out samples the test used.",
-          "x-flatbuffer-type": "uint"
-        },
-        "OBJECTS": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4294967295,
-          "description": "Number of distinct objects the samples came from.",
-          "x-flatbuffer-type": "uint"
-        },
-        "SCALE_FACTOR": {
-          "type": "number",
-          "description": "Factor the covariance was multiplied by to make it realistic. NaN when\nnone was applied.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "CALIBRATION": {
-          "$ref": "#/definitions/covarianceCalibration",
-          "description": "The verdict. Calibrated when MEAN_D2_OVER_3 lies in [0.8, 1.25] and\nCOVERAGE_95 in [0.93, 0.97], from at least 30 samples of at least 3\nobjects of MEASURED_LINEAGE; Uncalibrated otherwise, including a cell\nnever measured.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "Unspecified": {
-              "value": 0,
-              "description": "Calibration not stated"
-            },
-            "Uncalibrated": {
-              "value": 1,
-              "description": "Not measured against independent reference states, or measured and failed"
-            },
-            "Calibrated": {
-              "value": 2,
-              "description": "Measured against independent reference states and passed"
-            }
-          },
-          "x-flatbuffer-default": "Unspecified"
-        },
-        "EVIDENCE": {
-          "type": "string",
-          "description": "Identifier of the report or record that holds the test.",
-          "x-flatbuffer-type": "string"
-        },
-        "HISTORY_SAMPLES": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4294967295,
-          "description": "Number of retained older/newer element-set residual pairs from this\nobject in the age bin containing AGE_DAYS, after rejection/clipping.\nZero means no retained pairs; never the held-out test count SAMPLES.",
-          "x-flatbuffer-type": "uint"
-        },
-        "HISTORY_SETS": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4294967295,
-          "description": "Number of distinct older element sets contributing HISTORY_SAMPLES.\nZero means none; never the distinct calibration-object count OBJECTS.",
-          "x-flatbuffer-type": "uint"
-        },
-        "HISTORY_WINDOW": {
-          "type": "string",
-          "description": "ISO 8601 UTC start/end interval spanning the element-set epochs used\nin the object's history fit. Empty when no history was used. This is\ntraining support, not TEST_WINDOW or the element-set age AGE_DAYS.",
-          "x-flatbuffer-type": "string"
-        },
-        "SHRINKAGE_WEIGHT": {
-          "type": "number",
-          "description": "Dimensionless population-prior fraction alpha in the covariance blend\nP = (1-alpha) H + alpha P_prior, where H is the history error second\nmoment and P_prior includes the population model's realism scaling.\nRange [0,1]: 0 is all history, 1 is all prior; NaN when not applicable\nor unknown. For interpolation across bins, report the correspondingly\ninterpolated alpha. EVIDENCE must identify the estimator/configuration,\nretained-count bin, participating bins and their weights so the blend\ncan be reconstructed; the scalar alone does not describe that mixture.\nThis is not SCALE_FACTOR, which multiplies a covariance. History-only\nevidence leaves CALIBRATION Uncalibrated and test statistics unmeasured.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "TRUTH_EPOCHS": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4294967295,
-          "description": "Distinct truth epochs among the SAMPLES: predictions that share one truth\nstate count once here. 0 when not stated.",
-          "x-flatbuffer-type": "uint"
-        },
-        "COVERAGE_1_SIGMA_AXIS1": {
-          "type": "number",
-          "description": "Share of the held-out samples whose error lies inside the 1-sigma band of\nthe first, second and third axis of the covariance's frame (radial,\nin-track and cross-track for an RTN or curvilinear covariance), 0 to 1;\nnominal 0.6827 for Gaussian errors. NaN when not measured.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "COVERAGE_1_SIGMA_AXIS2": {
-          "type": "number",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "COVERAGE_1_SIGMA_AXIS3": {
-          "type": "number",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "COVERAGE_3_SIGMA_AXIS1": {
-          "type": "number",
-          "description": "As COVERAGE_1_SIGMA_AXISn for the 3-sigma band; nominal 0.9973.",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "COVERAGE_3_SIGMA_AXIS2": {
-          "type": "number",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        },
-        "COVERAGE_3_SIGMA_AXIS3": {
-          "type": "number",
-          "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "nan"
-        }
-      },
-      "additionalProperties": false
-    },
-    "OMM": {
-      "type": "object",
-      "description": "Orbit Mean Elements Message",
-      "properties": {
-        "CCSDS_OMM_VERS": {
-          "type": "number",
-          "description": "CCSDS OMM Version",
-          "x-flatbuffer-type": "double"
-        },
-        "CREATION_DATE": {
-          "type": "string",
-          "description": "Creation Date (ISO 8601 UTC format)",
-          "x-flatbuffer-type": "string"
-        },
-        "ORIGINATOR": {
-          "type": "string",
-          "description": "Originator",
-          "x-flatbuffer-type": "string"
-        },
-        "OBJECT_NAME": {
-          "type": "string",
-          "description": "Satellite Name(s)",
-          "x-flatbuffer-type": "string"
-        },
-        "OBJECT_ID": {
-          "type": "string",
-          "description": "International Designator (YYYY-NNNAAA)",
-          "x-flatbuffer-type": "string"
-        },
-        "CENTER_NAME": {
-          "type": "string",
-          "description": "Center Name (e.g. EARTH, MARS). A set about another body names it: MOON,\nSUN or a planet.",
-          "x-flatbuffer-type": "string"
-        },
-        "REFERENCE_FRAME": {
-          "$ref": "#/definitions/RFM",
-          "description": "Reference Frame\nTypically TEMEOFDATE\nThe Earth-Moon synodic (rotating) frame of a libration-point orbit is the\nRFMCoordinateSystem with AXIS_TYPE OBJECT_REFERENCED: OBJECT_REFERENCED_AXES\nnames the Earth as PRIMARY_OBJECT_ID and the Moon as SECONDARY_OBJECT_ID\n(ephemeris body codes 399 and 301, as text), X_AXIS RADIAL and Z_AXIS\nORBIT_NORMAL, Y completing the triad; ORIGIN is the Moon (CELESTIAL_BODY),\nthe Earth-Moon barycenter (BARYCENTRE) or the libration point\n(LIBRATION_POINT with its primary and secondary). No other frame value is\nneeded for it.",
-          "x-flatbuffer-type": "RFM"
-        },
-        "REFERENCE_FRAME_EPOCH": {
-          "type": "string",
-          "description": "Reference Frame Epoch (ISO 8601 UTC format)",
-          "x-flatbuffer-type": "string"
-        },
-        "TIME_SYSTEM": {
-          "$ref": "#/definitions/timingStandard",
-          "description": "Time System [M, UTC]",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "GMST": {
-              "value": 0,
-              "description": "Greenwich Mean Sidereal Time"
-            },
-            "GPS": {
-              "value": 1,
-              "description": "Global Positioning System"
-            },
-            "MET": {
-              "value": 2,
-              "description": "Mission Elapsed Time"
-            },
-            "MRT": {
-              "value": 3,
-              "description": "Mission Relative Time"
-            },
-            "SCLK": {
-              "value": 4,
-              "description": "Spacecraft Clock (receiver) (requires rules for interpretation in ICD)"
-            },
-            "TAI": {
-              "value": 5,
-              "description": "International Atomic Time"
-            },
-            "TCB": {
-              "value": 6,
-              "description": "Barycentric Coordinate Time"
-            },
-            "TDB": {
-              "value": 7,
-              "description": "Barycentric Dynamical Time"
-            },
-            "TCG": {
-              "value": 8,
-              "description": "Geocentric Coordinate Time"
-            },
-            "TT": {
-              "value": 9,
-              "description": "Terrestrial Time"
-            },
-            "UT1": {
-              "value": 10,
-              "description": "Universal Time"
-            },
-            "UTC": {
-              "value": 11,
-              "description": "Coordinated Universal Time"
-            },
-            "GLONASS": {
-              "value": 12,
-              "description": "GLONASS Time"
-            },
-            "GST": {
-              "value": 13,
-              "description": "Galileo System Time"
-            },
-            "QZSS": {
-              "value": 14,
-              "description": "Quasi-Zenith Satellite System Time"
-            },
-            "BDT": {
-              "value": 15,
-              "description": "BeiDou Time"
-            },
-            "NAVIC": {
-              "value": 16,
-              "description": "Navigation with Indian Constellation Time"
-            },
-            "SBAS": {
-              "value": 17,
-              "description": "Satellite-Based Augmentation System Time"
-            },
-            "A1": {
-              "value": 18,
-              "description": "Atomic time scale of the reference atomic-time network, offset from International Atomic Time by the fixed constant A1 - TAI = 0.0343817 s exactly. Appended last; never reorder or reuse existing values."
-            }
-          },
-          "x-flatbuffer-default": "UTC"
-        },
-        "MEAN_ELEMENT_THEORY": {
-          "$ref": "#/definitions/meanElementSource",
-          "description": "Mean Element Theory",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "SGP4": {
-              "value": 0,
-              "description": "Simplified General Perturbation Model 4"
-            },
-            "SGP4XP": {
-              "value": 1,
-              "description": "Simplified General Perturbation Model 4 eXtended Perturbations (SGP4-XP), as published in the 2022 astrodynamics conference literature."
-            },
-            "DSST": {
-              "value": 2,
-              "description": "Draper Semi-analytical Satellite Theory"
-            },
-            "USM": {
-              "value": 3,
-              "description": "Universal Semianalytical Method"
-            },
-            "AP": {
-              "value": 5,
-              "description": "SDN Advanced Propagator (AP): an advanced propagator that builds on the entire history of astrodynamics (NRLMSISE-00 drag on the day's space weather; tesseral and zonal gravity terms). Its sets fly only on AP. 4 is left unused: it was a cut value of an earlier theory."
-            },
-            "UNSPECIFIED": {
-              "value": 6,
-              "description": "Not stated. A reader of an element set refuses UNSPECIFIED by name: the theory of a set is always written."
-            }
-          },
-          "x-flatbuffer-default": "SGP4"
-        },
-        "COMMENT": {
-          "type": "string",
-          "description": "COMMENT (O): every COMMENT line of the message, in message order, joined by\na line feed. A message states comments in its header, its metadata and each\ndata group; this field holds them all, so a message written from the record\nstates them together in its header.",
-          "x-flatbuffer-type": "string"
-        },
-        "EPOCH": {
-          "type": "string",
-          "description": "EPOCH of Mean Keplerian elements (ISO 8601 UTC format)",
-          "x-flatbuffer-type": "string"
-        },
-        "SEMI_MAJOR_AXIS": {
-          "type": "number",
-          "description": "Semi-major axis in km or Mean Motion in rev/day",
-          "x-flatbuffer-type": "double"
-        },
-        "MEAN_MOTION": {
-          "type": "number",
-          "description": "Mean motion in rev/day if MEAN_ELEMENT_THEORY=SGP/SGP4 else unused",
-          "x-flatbuffer-type": "double"
-        },
-        "ECCENTRICITY": {
-          "type": "number",
-          "description": "Eccentricity (unitless)",
-          "x-flatbuffer-type": "double"
-        },
-        "INCLINATION": {
-          "type": "number",
-          "description": "Inclination in degrees",
-          "x-flatbuffer-type": "double"
-        },
-        "RA_OF_ASC_NODE": {
-          "type": "number",
-          "description": "RA_OF_ASC_NODE in degrees",
-          "x-flatbuffer-type": "double"
-        },
-        "ARG_OF_PERICENTER": {
-          "type": "number",
-          "description": "ARG_OF_PERICENTER in degrees",
-          "x-flatbuffer-type": "double"
-        },
-        "MEAN_ANOMALY": {
-          "type": "number",
-          "description": "MEAN_ANOMALY in degrees",
-          "x-flatbuffer-type": "double"
-        },
-        "GM": {
-          "type": "number",
-          "description": "GM in km**3/s**2",
-          "x-flatbuffer-type": "double"
-        },
-        "MASS": {
-          "type": "number",
-          "description": "MASS in kg",
-          "x-flatbuffer-type": "double"
-        },
-        "SOLAR_RAD_AREA": {
-          "type": "number",
-          "description": "SOLAR_RAD_AREA in m**2",
-          "x-flatbuffer-type": "double"
-        },
-        "SOLAR_RAD_COEFF": {
-          "type": "number",
-          "description": "SOLAR_RAD_COEFF (unitless)",
-          "x-flatbuffer-type": "double"
-        },
-        "DRAG_AREA": {
-          "type": "number",
-          "description": "DRAG_AREA in m**2",
-          "x-flatbuffer-type": "double"
-        },
-        "DRAG_COEFF": {
-          "type": "number",
-          "description": "DRAG_COEFF (unitless)",
-          "x-flatbuffer-type": "double"
-        },
-        "EPHEMERIS_TYPE": {
-          "$ref": "#/definitions/ephemerisFormat",
-          "description": "TLE Related Parameters (Only if MEAN_ELEMENT_THEORY=SGP/SGP4)\nEPHEMERIS_TYPE Default=0",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "SGP": {
-              "value": 0,
-              "description": "Simplified General Perturbation Model"
-            },
-            "SGP4": {
-              "value": 1,
-              "description": "Simplified General Perturbation Model 4"
-            },
-            "SDP4": {
-              "value": 2,
-              "description": "Simplified Deep Space Perturbation Model 4"
-            },
-            "SGP8": {
-              "value": 3,
-              "description": "Simplified General Perturbation Model 8"
-            },
-            "SDP8": {
-              "value": 4,
-              "description": "Simplified Deep Space Perturbation Model 8"
-            }
-          },
-          "x-flatbuffer-default": "SGP4"
-        },
-        "CLASSIFICATION_TYPE": {
-          "type": "string",
-          "description": "CLASSIFICATION_TYPE Default=U",
-          "x-flatbuffer-type": "string"
-        },
-        "NORAD_CAT_ID": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4294967295,
-          "description": "NORAD_CAT_ID (integer) [O if SGP/SGP4]",
-          "x-flatbuffer-type": "uint32"
-        },
-        "ELEMENT_SET_NO": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4294967295,
-          "description": "ELEMENT_SET_NO [O if SGP/SGP4]",
-          "x-flatbuffer-type": "uint32"
-        },
-        "REV_AT_EPOCH": {
-          "type": "number",
-          "description": "REV_AT_EPOCH [O if SGP/SGP4]",
-          "x-flatbuffer-type": "double"
-        },
-        "BSTAR": {
-          "type": "number",
-          "description": "BSTAR in 1/Earth radii [C: MEAN_ELEMENT_THEORY SGP4]. An SGP4-XP set carries BTERM instead, never both.",
-          "x-flatbuffer-type": "double"
-        },
-        "MEAN_MOTION_DOT": {
-          "type": "number",
-          "description": "MEAN_MOTION_DOT in rev/day**2 [C if SGP or PPT3]",
-          "x-flatbuffer-type": "double"
-        },
-        "MEAN_MOTION_DDOT": {
-          "type": "number",
-          "description": "MEAN_MOTION_DDOT in rev/day**3 [C: SGP or PPT3]. An SGP4-XP set carries AGOM instead, never both.",
-          "x-flatbuffer-type": "double"
-        },
-        "COV_REFERENCE_FRAME": {
-          "$ref": "#/definitions/RFM",
-          "description": "Position/Velocity Covariance Matrix (6x6 Lower Triangular) [C if any covariance provided]\nCOV_REF_FRAME reference frame for covariance [C if covariance given]\nTypically RSW",
-          "x-flatbuffer-type": "RFM"
-        },
-        "COVARIANCE": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          },
-          "description": "Covariance matrix as flat array (6x6 lower triangular = 21 elements).\nOrder: [CX_X, CY_X, CY_Y, CZ_X, CZ_Y, CZ_Z,\nCX_DOT_X, CX_DOT_Y, CX_DOT_Z, CX_DOT_X_DOT,\nCY_DOT_X, CY_DOT_Y, CY_DOT_Z, CY_DOT_X_DOT, CY_DOT_Y_DOT,\nCZ_DOT_X, CZ_DOT_Y, CZ_DOT_Z, CZ_DOT_X_DOT, CZ_DOT_Y_DOT, CZ_DOT_Z_DOT]\nUnits: position in km**2, velocity in km**2/s**2, cross in km**2/s",
-          "x-flatbuffer-type": "[double]"
-        },
-        "USER_DEFINED_BIP_0044_TYPE": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4294967295,
-          "description": "USER_DEFINED_BIP_0044_TYPE [O, units per ICD]",
-          "x-flatbuffer-type": "uint"
-        },
-        "USER_DEFINED_OBJECT_DESIGNATOR": {
-          "type": "string",
-          "description": "USER_DEFINED_OBJECT_DESIGNATOR [O, units per ICD]",
-          "x-flatbuffer-type": "string"
-        },
-        "USER_DEFINED_EARTH_MODEL": {
-          "type": "string",
-          "description": "USER_DEFINED_EARTH_MODEL [O, units per ICD]",
-          "x-flatbuffer-type": "string"
-        },
-        "USER_DEFINED_EPOCH_TIMESTAMP": {
-          "type": "number",
-          "description": "USER_DEFINED_EPOCH_TIMESTAMP [O, units per ICD]",
-          "x-flatbuffer-type": "double"
-        },
-        "USER_DEFINED_MICROSECONDS": {
-          "type": "number",
-          "description": "USER_DEFINED_MICROSECONDS [O, units per ICD]",
-          "x-flatbuffer-type": "double"
-        },
-        "CLASSIFICATION": {
-          "type": "string",
-          "description": "CLASSIFICATION of the message: the optional CCSDS 502.0-B-3 header keyword\nthat states its security classification or handling caveat. Not\nCLASSIFICATION_TYPE, which is the TLE element set's U, C or S.",
-          "x-flatbuffer-type": "string"
-        },
-        "MESSAGE_ID": {
-          "type": "string",
-          "description": "MESSAGE_ID: the optional CCSDS 502.0-B-3 header keyword, an identifier the\noriginator makes unique for this message.",
-          "x-flatbuffer-type": "string"
-        },
-        "USER_DEFINED_PARAMETERS": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/OMMUserDefinedParameter"
-          },
-          "description": "Every USER_DEFINED_x keyword (KVN) or USER_DEFINED element (NDM/XML) of the\nmessage that has no dedicated field above, in message order.",
-          "x-flatbuffer-type": "[OMMUserDefinedParameter]"
-        },
-        "PROVENANCE": {
-          "$ref": "#/definitions/PVN",
-          "description": "Where the element set comes from and the terms it travels under.",
-          "x-flatbuffer-type": "PVN"
-        },
-        "COV_REALISM": {
-          "$ref": "#/definitions/CVR",
-          "description": "Realism of COVARIANCE.",
-          "x-flatbuffer-type": "CVR"
-        },
-        "BTERM": {
-          "type": "number",
-          "description": "BTERM (CCSDS 502.0-B-3 Table 4-3, \"BSTAR or BTERM\"): the drag-like ballistic coefficient of an\nSGP4-XP set, Cd*A/m in m**2/kg [C: MEAN_ELEMENT_THEORY SGP4-XP]. A writer sets BSTAR and\nMEAN_MOTION_DDOT for SGP4 and BTERM and AGOM for SGP4-XP, never both pairs; the KVN and XML\nrenderers write the keyword MEAN_ELEMENT_THEORY selects. 0 for SGP4.",
-          "x-flatbuffer-type": "double"
-        },
-        "AGOM": {
-          "type": "number",
-          "description": "AGOM (CCSDS 502.0-B-3 Table 4-3, \"MEAN_MOTION_DDOT or AGOM\"): the solar radiation pressure\ncoefficient of an SGP4-XP set, gamma*A/m in m**2/kg [C: MEAN_ELEMENT_THEORY SGP4-XP]. 0 for SGP4.",
-          "x-flatbuffer-type": "double"
-        }
-      },
-      "additionalProperties": false
-    },
-    "OMMUserDefinedParameter": {
-      "type": "object",
-      "description": "One USER_DEFINED_x keyword of an OMM, or one USER_DEFINED element of its XML\nform: the parameter name (the x) and the value as written.",
-      "properties": {
-        "PARAM_NAME": {
-          "type": "string",
-          "description": "x, the part of the keyword after USER_DEFINED_ (the XML parameter attribute)",
-          "x-flatbuffer-type": "string"
-        },
-        "PARAM_VALUE": {
-          "type": "string",
-          "description": "The value as written, unit-less text",
-          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -136289,6 +136417,11 @@
         },
         "RESOLUTION_DEG": {
           "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "MIN_ELEVATION_DEG": {
+          "type": "number",
+          "description": "SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor\nonly while the sensor is at least this far above the cell's geodetic\nhorizon. Zero: the horizon.",
           "x-flatbuffer-type": "double"
         }
       },

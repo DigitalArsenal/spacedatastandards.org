@@ -748,13 +748,18 @@ class SCVCoverageGrid : flatbuffers.handle
         return flatbuffers.field_uint32(buf_, pos_, 24, 0)
     def RESOLUTION_DEG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 26, 0.0)
+    /// SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor
+    /// only while the sensor is at least this far above the cell's geodetic
+    /// horizon. Zero: the horizon.
+    def MIN_ELEVATION_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, 0.0)
 
 def GetRootAsSCVCoverageGrid(buf:string): return SCVCoverageGrid { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCVCoverageGridBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(12)
+        b_.StartObject(13)
         return this
     def add_GRID_ID(GRID_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, GRID_ID)
@@ -791,6 +796,9 @@ struct SCVCoverageGridBuilder:
         return this
     def add_RESOLUTION_DEG(RESOLUTION_DEG:float):
         b_.PrependFloat64Slot(11, RESOLUTION_DEG, 0.0)
+        return this
+    def add_MIN_ELEVATION_DEG(MIN_ELEVATION_DEG:float):
+        b_.PrependFloat64Slot(12, MIN_ELEVATION_DEG, 0.0)
         return this
     def end():
         return b_.EndObject()

@@ -69,6 +69,26 @@ public final class CDSSearch extends com.google.flatbuffers.Table {
   public double MIN_ALTITUDE_M() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   public double MAX_ALTITUDE_M() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   public boolean HAS_ALTITUDE_RANGE() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * An ELLIPTICAL pattern whose satellites keep their ascending nodes,
+   * arguments of perigee and mean anomalies (and their one EPOCH) while one
+   * inclination (MIN_INCLINATION_DEG to MAX_INCLINATION_DEG), one eccentricity
+   * and one period, shared by all, are searched for the largest minimum look
+   * angle. When present, DESIGN searches only this family, two-body, and
+   * answers with one CDSSatelliteCount.
+   */
+  public CDSPattern ELLIPTICAL_FAMILY() { return ELLIPTICAL_FAMILY(new CDSPattern()); }
+  public CDSPattern ELLIPTICAL_FAMILY(CDSPattern obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * ELLIPTICAL_FAMILY: eccentricity range searched.
+   */
+  public double MIN_ECCENTRICITY() { int o = __offset(24); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double MAX_ECCENTRICITY() { int o = __offset(26); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * ELLIPTICAL_FAMILY: period range searched, seconds; equal values fix it.
+   */
+  public double MIN_PERIOD_SEC() { int o = __offset(28); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double MAX_PERIOD_SEC() { int o = __offset(30); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
 
   public static int createCDSSearch(FlatBufferBuilder builder,
       long MIN_SATELLITES,
@@ -79,12 +99,22 @@ public final class CDSSearch extends com.google.flatbuffers.Table {
       double MAX_INCLINATION_DEG,
       double MIN_ALTITUDE_M,
       double MAX_ALTITUDE_M,
-      boolean HAS_ALTITUDE_RANGE) {
-    builder.startTable(9);
+      boolean HAS_ALTITUDE_RANGE,
+      int ELLIPTICAL_FAMILYOffset,
+      double MIN_ECCENTRICITY,
+      double MAX_ECCENTRICITY,
+      double MIN_PERIOD_SEC,
+      double MAX_PERIOD_SEC) {
+    builder.startTable(14);
+    CDSSearch.addMaxPeriodSec(builder, MAX_PERIOD_SEC);
+    CDSSearch.addMinPeriodSec(builder, MIN_PERIOD_SEC);
+    CDSSearch.addMaxEccentricity(builder, MAX_ECCENTRICITY);
+    CDSSearch.addMinEccentricity(builder, MIN_ECCENTRICITY);
     CDSSearch.addMaxAltitudeM(builder, MAX_ALTITUDE_M);
     CDSSearch.addMinAltitudeM(builder, MIN_ALTITUDE_M);
     CDSSearch.addMaxInclinationDeg(builder, MAX_INCLINATION_DEG);
     CDSSearch.addMinInclinationDeg(builder, MIN_INCLINATION_DEG);
+    CDSSearch.addEllipticalFamily(builder, ELLIPTICAL_FAMILYOffset);
     CDSSearch.addExplicitPatterns(builder, EXPLICIT_PATTERNSOffset);
     CDSSearch.addPatternKinds(builder, PATTERN_KINDSOffset);
     CDSSearch.addMaxSatellites(builder, MAX_SATELLITES);
@@ -93,7 +123,7 @@ public final class CDSSearch extends com.google.flatbuffers.Table {
     return CDSSearch.endCDSSearch(builder);
   }
 
-  public static void startCDSSearch(FlatBufferBuilder builder) { builder.startTable(9); }
+  public static void startCDSSearch(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addMinSatellites(FlatBufferBuilder builder, long MIN_SATELLITES) { builder.addInt(0, (int) MIN_SATELLITES, (int) 0L); }
   public static void addMaxSatellites(FlatBufferBuilder builder, long MAX_SATELLITES) { builder.addInt(1, (int) MAX_SATELLITES, (int) 0L); }
   public static void addPatternKinds(FlatBufferBuilder builder, int PATTERN_KINDSOffset) { builder.addOffset(2, PATTERN_KINDSOffset, 0); }
@@ -108,6 +138,11 @@ public final class CDSSearch extends com.google.flatbuffers.Table {
   public static void addMinAltitudeM(FlatBufferBuilder builder, double MIN_ALTITUDE_M) { builder.addDouble(6, MIN_ALTITUDE_M, 0.0); }
   public static void addMaxAltitudeM(FlatBufferBuilder builder, double MAX_ALTITUDE_M) { builder.addDouble(7, MAX_ALTITUDE_M, 0.0); }
   public static void addHasAltitudeRange(FlatBufferBuilder builder, boolean HAS_ALTITUDE_RANGE) { builder.addBoolean(8, HAS_ALTITUDE_RANGE, false); }
+  public static void addEllipticalFamily(FlatBufferBuilder builder, int ELLIPTICAL_FAMILYOffset) { builder.addOffset(9, ELLIPTICAL_FAMILYOffset, 0); }
+  public static void addMinEccentricity(FlatBufferBuilder builder, double MIN_ECCENTRICITY) { builder.addDouble(10, MIN_ECCENTRICITY, 0.0); }
+  public static void addMaxEccentricity(FlatBufferBuilder builder, double MAX_ECCENTRICITY) { builder.addDouble(11, MAX_ECCENTRICITY, 0.0); }
+  public static void addMinPeriodSec(FlatBufferBuilder builder, double MIN_PERIOD_SEC) { builder.addDouble(12, MIN_PERIOD_SEC, 0.0); }
+  public static void addMaxPeriodSec(FlatBufferBuilder builder, double MAX_PERIOD_SEC) { builder.addDouble(13, MAX_PERIOD_SEC, 0.0); }
   public static int endCDSSearch(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

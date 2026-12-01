@@ -115,6 +115,49 @@ class CDSSearch : Table() {
             val o = __offset(20)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * An ELLIPTICAL pattern whose satellites keep their ascending nodes,
+     * arguments of perigee and mean anomalies (and their one EPOCH) while one
+     * inclination (MIN_INCLINATION_DEG to MAX_INCLINATION_DEG), one eccentricity
+     * and one period, shared by all, are searched for the largest minimum look
+     * angle. When present, DESIGN searches only this family, two-body, and
+     * answers with one CDSSatelliteCount.
+     */
+    val ellipticalFamily : CDSPattern? get() = ellipticalFamily(CDSPattern())
+    fun ellipticalFamily(obj: CDSPattern) : CDSPattern? {
+        val o = __offset(22)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * ELLIPTICAL_FAMILY: eccentricity range searched.
+     */
+    val minEccentricity : Double
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    val maxEccentricity : Double
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * ELLIPTICAL_FAMILY: period range searched, seconds; equal values fix it.
+     */
+    val minPeriodSec : Double
+        get() {
+            val o = __offset(28)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    val maxPeriodSec : Double
+        get() {
+            val o = __offset(30)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCDSSearch(_bb: ByteBuffer): CDSSearch = getRootAsCDSSearch(_bb, CDSSearch())
@@ -122,12 +165,17 @@ class CDSSearch : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createCDSSearch(builder: FlatBufferBuilder, minSatellites: UInt, maxSatellites: UInt, patternKindsOffset: Int, explicitPatternsOffset: Int, minInclinationDeg: Double, maxInclinationDeg: Double, minAltitudeM: Double, maxAltitudeM: Double, hasAltitudeRange: Boolean) : Int {
-            builder.startTable(9)
+        fun createCDSSearch(builder: FlatBufferBuilder, minSatellites: UInt, maxSatellites: UInt, patternKindsOffset: Int, explicitPatternsOffset: Int, minInclinationDeg: Double, maxInclinationDeg: Double, minAltitudeM: Double, maxAltitudeM: Double, hasAltitudeRange: Boolean, ellipticalFamilyOffset: Int, minEccentricity: Double, maxEccentricity: Double, minPeriodSec: Double, maxPeriodSec: Double) : Int {
+            builder.startTable(14)
+            addMAXPERIODSEC(builder, maxPeriodSec)
+            addMINPERIODSEC(builder, minPeriodSec)
+            addMAXECCENTRICITY(builder, maxEccentricity)
+            addMINECCENTRICITY(builder, minEccentricity)
             addMAXALTITUDEM(builder, maxAltitudeM)
             addMINALTITUDEM(builder, minAltitudeM)
             addMAXINCLINATIONDEG(builder, maxInclinationDeg)
             addMININCLINATIONDEG(builder, minInclinationDeg)
+            addELLIPTICALFAMILY(builder, ellipticalFamilyOffset)
             addEXPLICITPATTERNS(builder, explicitPatternsOffset)
             addPATTERNKINDS(builder, patternKindsOffset)
             addMAXSATELLITES(builder, maxSatellites)
@@ -135,7 +183,7 @@ class CDSSearch : Table() {
             addHASALTITUDERANGE(builder, hasAltitudeRange)
             return endCDSSearch(builder)
         }
-        fun startCDSSearch(builder: FlatBufferBuilder) = builder.startTable(9)
+        fun startCDSSearch(builder: FlatBufferBuilder) = builder.startTable(14)
         fun addMINSATELLITES(builder: FlatBufferBuilder, minSatellites: UInt) = builder.addInt(0, minSatellites.toInt(), 0)
         fun addMAXSATELLITES(builder: FlatBufferBuilder, maxSatellites: UInt) = builder.addInt(1, maxSatellites.toInt(), 0)
         fun addPATTERNKINDS(builder: FlatBufferBuilder, patternKinds: Int) = builder.addOffset(2, patternKinds, 0)
@@ -162,6 +210,11 @@ class CDSSearch : Table() {
         fun addMINALTITUDEM(builder: FlatBufferBuilder, minAltitudeM: Double) = builder.addDouble(6, minAltitudeM, 0.0)
         fun addMAXALTITUDEM(builder: FlatBufferBuilder, maxAltitudeM: Double) = builder.addDouble(7, maxAltitudeM, 0.0)
         fun addHASALTITUDERANGE(builder: FlatBufferBuilder, hasAltitudeRange: Boolean) = builder.addBoolean(8, hasAltitudeRange, false)
+        fun addELLIPTICALFAMILY(builder: FlatBufferBuilder, ellipticalFamily: Int) = builder.addOffset(9, ellipticalFamily, 0)
+        fun addMINECCENTRICITY(builder: FlatBufferBuilder, minEccentricity: Double) = builder.addDouble(10, minEccentricity, 0.0)
+        fun addMAXECCENTRICITY(builder: FlatBufferBuilder, maxEccentricity: Double) = builder.addDouble(11, maxEccentricity, 0.0)
+        fun addMINPERIODSEC(builder: FlatBufferBuilder, minPeriodSec: Double) = builder.addDouble(12, minPeriodSec, 0.0)
+        fun addMAXPERIODSEC(builder: FlatBufferBuilder, maxPeriodSec: Double) = builder.addDouble(13, maxPeriodSec, 0.0)
         fun endCDSSearch(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

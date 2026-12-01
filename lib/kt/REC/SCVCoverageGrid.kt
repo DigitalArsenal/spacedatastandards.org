@@ -92,6 +92,16 @@ class SCVCoverageGrid : Table() {
             val o = __offset(26)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
+    /**
+     * SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor
+     * only while the sensor is at least this far above the cell's geodetic
+     * horizon. Zero: the horizon.
+     */
+    val minElevationDeg : Double
+        get() {
+            val o = __offset(28)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCVCoverageGrid(_bb: ByteBuffer): SCVCoverageGrid = getRootAsSCVCoverageGrid(_bb, SCVCoverageGrid())
@@ -99,8 +109,9 @@ class SCVCoverageGrid : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSCVCoverageGrid(builder: FlatBufferBuilder, gridIdOffset: Int, domain: UByte, frame: UByte, minLatDeg: Double, maxLatDeg: Double, minLonDeg: Double, maxLonDeg: Double, latStepDeg: Double, lonStepDeg: Double, altitudeM: Double, cellCount: UInt, resolutionDeg: Double) : Int {
-            builder.startTable(12)
+        fun createSCVCoverageGrid(builder: FlatBufferBuilder, gridIdOffset: Int, domain: UByte, frame: UByte, minLatDeg: Double, maxLatDeg: Double, minLonDeg: Double, maxLonDeg: Double, latStepDeg: Double, lonStepDeg: Double, altitudeM: Double, cellCount: UInt, resolutionDeg: Double, minElevationDeg: Double) : Int {
+            builder.startTable(13)
+            addMINELEVATIONDEG(builder, minElevationDeg)
             addRESOLUTIONDEG(builder, resolutionDeg)
             addALTITUDEM(builder, altitudeM)
             addLONSTEPDEG(builder, lonStepDeg)
@@ -115,7 +126,7 @@ class SCVCoverageGrid : Table() {
             addDOMAIN(builder, domain)
             return endSCVCoverageGrid(builder)
         }
-        fun startSCVCoverageGrid(builder: FlatBufferBuilder) = builder.startTable(12)
+        fun startSCVCoverageGrid(builder: FlatBufferBuilder) = builder.startTable(13)
         fun addGRIDID(builder: FlatBufferBuilder, gridId: Int) = builder.addOffset(0, gridId, 0)
         fun addDOMAIN(builder: FlatBufferBuilder, domain: UByte) = builder.addByte(1, domain.toByte(), 0)
         fun addFRAME(builder: FlatBufferBuilder, frame: UByte) = builder.addByte(2, frame.toByte(), 0)
@@ -128,6 +139,7 @@ class SCVCoverageGrid : Table() {
         fun addALTITUDEM(builder: FlatBufferBuilder, altitudeM: Double) = builder.addDouble(9, altitudeM, 0.0)
         fun addCELLCOUNT(builder: FlatBufferBuilder, cellCount: UInt) = builder.addInt(10, cellCount.toInt(), 0)
         fun addRESOLUTIONDEG(builder: FlatBufferBuilder, resolutionDeg: Double) = builder.addDouble(11, resolutionDeg, 0.0)
+        fun addMINELEVATIONDEG(builder: FlatBufferBuilder, minElevationDeg: Double) = builder.addDouble(12, minElevationDeg, 0.0)
         fun endSCVCoverageGrid(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

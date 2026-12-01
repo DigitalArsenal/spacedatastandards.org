@@ -38,6 +38,12 @@ public final class SCVCoverageGrid extends com.google.flatbuffers.Table {
   public double ALTITUDE_M() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   public long CELL_COUNT() { int o = __offset(24); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
   public double RESOLUTION_DEG() { int o = __offset(26); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor
+   * only while the sensor is at least this far above the cell's geodetic
+   * horizon. Zero: the horizon.
+   */
+  public double MIN_ELEVATION_DEG() { int o = __offset(28); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
 
   public static int createSCVCoverageGrid(FlatBufferBuilder builder,
       int GRID_IDOffset,
@@ -51,8 +57,10 @@ public final class SCVCoverageGrid extends com.google.flatbuffers.Table {
       double LON_STEP_DEG,
       double ALTITUDE_M,
       long CELL_COUNT,
-      double RESOLUTION_DEG) {
-    builder.startTable(12);
+      double RESOLUTION_DEG,
+      double MIN_ELEVATION_DEG) {
+    builder.startTable(13);
+    SCVCoverageGrid.addMinElevationDeg(builder, MIN_ELEVATION_DEG);
     SCVCoverageGrid.addResolutionDeg(builder, RESOLUTION_DEG);
     SCVCoverageGrid.addAltitudeM(builder, ALTITUDE_M);
     SCVCoverageGrid.addLonStepDeg(builder, LON_STEP_DEG);
@@ -68,7 +76,7 @@ public final class SCVCoverageGrid extends com.google.flatbuffers.Table {
     return SCVCoverageGrid.endSCVCoverageGrid(builder);
   }
 
-  public static void startSCVCoverageGrid(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startSCVCoverageGrid(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addGridId(FlatBufferBuilder builder, int GRID_IDOffset) { builder.addOffset(0, GRID_IDOffset, 0); }
   public static void addDomain(FlatBufferBuilder builder, int DOMAIN) { builder.addByte(1, (byte) DOMAIN, (byte) 0); }
   public static void addFrame(FlatBufferBuilder builder, int FRAME) { builder.addByte(2, (byte) FRAME, (byte) 0); }
@@ -81,6 +89,7 @@ public final class SCVCoverageGrid extends com.google.flatbuffers.Table {
   public static void addAltitudeM(FlatBufferBuilder builder, double ALTITUDE_M) { builder.addDouble(9, ALTITUDE_M, 0.0); }
   public static void addCellCount(FlatBufferBuilder builder, long CELL_COUNT) { builder.addInt(10, (int) CELL_COUNT, (int) 0L); }
   public static void addResolutionDeg(FlatBufferBuilder builder, double RESOLUTION_DEG) { builder.addDouble(11, RESOLUTION_DEG, 0.0); }
+  public static void addMinElevationDeg(FlatBufferBuilder builder, double MIN_ELEVATION_DEG) { builder.addDouble(12, MIN_ELEVATION_DEG, 0.0); }
   public static int endSCVCoverageGrid(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

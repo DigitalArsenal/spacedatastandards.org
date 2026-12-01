@@ -51,12 +51,30 @@ class CDSGoal : Table() {
             return if(o != 0) bb.getDouble(o + bb_pos) else -90.0
         }
     /**
-     * LATITUDE_BAND: northern edge, degrees.
+     * LATITUDE_BAND: northern edge, degrees. ELLIPTICAL patterns read both
+     * edges as geodetic latitudes.
      */
     val maxLatitudeDeg : Double
         get() {
             val o = __offset(10)
             return if(o != 0) bb.getDouble(o + bb_pos) else 90.0
+        }
+    /**
+     * Required minimum look angle, degrees: every point of the region sees at
+     * least FOLD satellites at or above this elevation above its geodetic
+     * horizon at all times. ELLIPTICAL patterns are checked against it
+     * (CDSDesign.MEETS_GOAL). It is a goal, not the sensor's footprint bound
+     * (CDSSensor.MIN_ELEVATION_DEG).
+     */
+    val minElevationDeg : Double
+        get() {
+            val o = __offset(12)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    val hasMinElevation : Boolean
+        get() {
+            val o = __offset(14)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
@@ -65,19 +83,23 @@ class CDSGoal : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createCDSGoal(builder: FlatBufferBuilder, fold: UInt, regionKind: UByte, minLatitudeDeg: Double, maxLatitudeDeg: Double) : Int {
-            builder.startTable(4)
+        fun createCDSGoal(builder: FlatBufferBuilder, fold: UInt, regionKind: UByte, minLatitudeDeg: Double, maxLatitudeDeg: Double, minElevationDeg: Double, hasMinElevation: Boolean) : Int {
+            builder.startTable(6)
+            addMINELEVATIONDEG(builder, minElevationDeg)
             addMAXLATITUDEDEG(builder, maxLatitudeDeg)
             addMINLATITUDEDEG(builder, minLatitudeDeg)
             addFOLD(builder, fold)
+            addHASMINELEVATION(builder, hasMinElevation)
             addREGIONKIND(builder, regionKind)
             return endCDSGoal(builder)
         }
-        fun startCDSGoal(builder: FlatBufferBuilder) = builder.startTable(4)
+        fun startCDSGoal(builder: FlatBufferBuilder) = builder.startTable(6)
         fun addFOLD(builder: FlatBufferBuilder, fold: UInt) = builder.addInt(0, fold.toInt(), 1)
         fun addREGIONKIND(builder: FlatBufferBuilder, regionKind: UByte) = builder.addByte(1, regionKind.toByte(), 0)
         fun addMINLATITUDEDEG(builder: FlatBufferBuilder, minLatitudeDeg: Double) = builder.addDouble(2, minLatitudeDeg, -90.0)
         fun addMAXLATITUDEDEG(builder: FlatBufferBuilder, maxLatitudeDeg: Double) = builder.addDouble(3, maxLatitudeDeg, 90.0)
+        fun addMINELEVATIONDEG(builder: FlatBufferBuilder, minElevationDeg: Double) = builder.addDouble(4, minElevationDeg, 0.0)
+        fun addHASMINELEVATION(builder: FlatBufferBuilder, hasMinElevation: Boolean) = builder.addBoolean(5, hasMinElevation, false)
         fun endCDSGoal(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

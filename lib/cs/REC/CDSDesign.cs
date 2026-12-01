@@ -64,8 +64,22 @@ public struct CDSDesign : IFlatbufferObject
   public cdsBoundKind BOUND_KIND { get { int o = __p.__offset(38); return o != 0 ? (cdsBoundKind)__p.bb.Get(o + __p.bb_pos) : cdsBoundKind.FEJES_TOTH; } }
   /// SATELLITES - BOUND_SATELLITES.
   public int GAP { get { int o = __p.__offset(40); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)0; } }
-  /// Number of exact geometry evaluations (one pattern at one time) spent.
+  /// Number of exact geometry evaluations (one pattern at one time) spent;
+  /// ELLIPTICAL: elevation evaluations at one time and one surface point.
   public ulong EVALUATIONS { get { int o = __p.__offset(42); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// ELLIPTICAL: the minimum look angle found, degrees: the FOLD-th largest
+  /// elevation above the geodetic horizon at WORST_TIME_SEC and the worst
+  /// point, an attained value. The true minimum over the region and over time
+  /// lies in [LOOK_ANGLE_LOWER_DEG, LOOK_ANGLE_DEG].
+  public double LOOK_ANGLE_DEG { get { int o = __p.__offset(44); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// ELLIPTICAL: certified lower bound on the minimum look angle, degrees, at
+  /// most TOLERANCE_DEG below LOOK_ANGLE_DEG.
+  public double LOOK_ANGLE_LOWER_DEG { get { int o = __p.__offset(46); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// LOOK_ANGLE_DEG and LOOK_ANGLE_LOWER_DEG are set (ELLIPTICAL patterns).
+  public bool HAS_LOOK_ANGLE { get { int o = __p.__offset(48); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or
+  /// above GOAL.MIN_ELEVATION_DEG.
+  public bool MEETS_GOAL { get { int o = __p.__offset(50); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<CDSDesign> CreateCDSDesign(FlatBufferBuilder builder,
       Offset<CDSPattern> PATTERNOffset = default(Offset<CDSPattern>),
@@ -87,8 +101,14 @@ public struct CDSDesign : IFlatbufferObject
       uint BOUND_SATELLITES = 0,
       cdsBoundKind BOUND_KIND = cdsBoundKind.FEJES_TOTH,
       int GAP = 0,
-      ulong EVALUATIONS = 0) {
-    builder.StartTable(20);
+      ulong EVALUATIONS = 0,
+      double LOOK_ANGLE_DEG = 0.0,
+      double LOOK_ANGLE_LOWER_DEG = 0.0,
+      bool HAS_LOOK_ANGLE = false,
+      bool MEETS_GOAL = false) {
+    builder.StartTable(24);
+    CDSDesign.AddLOOK_ANGLE_LOWER_DEG(builder, LOOK_ANGLE_LOWER_DEG);
+    CDSDesign.AddLOOK_ANGLE_DEG(builder, LOOK_ANGLE_DEG);
     CDSDesign.AddEVALUATIONS(builder, EVALUATIONS);
     CDSDesign.AddPERIOD_SEC(builder, PERIOD_SEC);
     CDSDesign.AddALTITUDE_M(builder, ALTITUDE_M);
@@ -105,6 +125,8 @@ public struct CDSDesign : IFlatbufferObject
     CDSDesign.AddBOUND_SATELLITES(builder, BOUND_SATELLITES);
     CDSDesign.AddFOLD(builder, FOLD);
     CDSDesign.AddPATTERN(builder, PATTERNOffset);
+    CDSDesign.AddMEETS_GOAL(builder, MEETS_GOAL);
+    CDSDesign.AddHAS_LOOK_ANGLE(builder, HAS_LOOK_ANGLE);
     CDSDesign.AddBOUND_KIND(builder, BOUND_KIND);
     CDSDesign.AddHAS_ALTITUDE(builder, HAS_ALTITUDE);
     CDSDesign.AddCOLLIDING(builder, COLLIDING);
@@ -112,7 +134,7 @@ public struct CDSDesign : IFlatbufferObject
     return CDSDesign.EndCDSDesign(builder);
   }
 
-  public static void StartCDSDesign(FlatBufferBuilder builder) { builder.StartTable(20); }
+  public static void StartCDSDesign(FlatBufferBuilder builder) { builder.StartTable(24); }
   public static void AddPATTERN(FlatBufferBuilder builder, Offset<CDSPattern> PATTERNOffset) { builder.AddOffset(0, PATTERNOffset.Value, 0); }
   public static void AddFOLD(FlatBufferBuilder builder, uint FOLD) { builder.AddUint(1, FOLD, 0); }
   public static void AddRMAX_DEG(FlatBufferBuilder builder, double RMAX_DEG) { builder.AddDouble(2, RMAX_DEG, 0.0); }
@@ -133,6 +155,10 @@ public struct CDSDesign : IFlatbufferObject
   public static void AddBOUND_KIND(FlatBufferBuilder builder, cdsBoundKind BOUND_KIND) { builder.AddByte(17, (byte)BOUND_KIND, 0); }
   public static void AddGAP(FlatBufferBuilder builder, int GAP) { builder.AddInt(18, GAP, 0); }
   public static void AddEVALUATIONS(FlatBufferBuilder builder, ulong EVALUATIONS) { builder.AddUlong(19, EVALUATIONS, 0); }
+  public static void AddLOOK_ANGLE_DEG(FlatBufferBuilder builder, double LOOK_ANGLE_DEG) { builder.AddDouble(20, LOOK_ANGLE_DEG, 0.0); }
+  public static void AddLOOK_ANGLE_LOWER_DEG(FlatBufferBuilder builder, double LOOK_ANGLE_LOWER_DEG) { builder.AddDouble(21, LOOK_ANGLE_LOWER_DEG, 0.0); }
+  public static void AddHAS_LOOK_ANGLE(FlatBufferBuilder builder, bool HAS_LOOK_ANGLE) { builder.AddBool(22, HAS_LOOK_ANGLE, false); }
+  public static void AddMEETS_GOAL(FlatBufferBuilder builder, bool MEETS_GOAL) { builder.AddBool(23, MEETS_GOAL, false); }
   public static Offset<CDSDesign> EndCDSDesign(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<CDSDesign>(o);
@@ -163,6 +189,10 @@ public struct CDSDesign : IFlatbufferObject
     _o.BOUND_KIND = this.BOUND_KIND;
     _o.GAP = this.GAP;
     _o.EVALUATIONS = this.EVALUATIONS;
+    _o.LOOK_ANGLE_DEG = this.LOOK_ANGLE_DEG;
+    _o.LOOK_ANGLE_LOWER_DEG = this.LOOK_ANGLE_LOWER_DEG;
+    _o.HAS_LOOK_ANGLE = this.HAS_LOOK_ANGLE;
+    _o.MEETS_GOAL = this.MEETS_GOAL;
   }
   public static Offset<CDSDesign> Pack(FlatBufferBuilder builder, CDSDesignT _o) {
     if (_o == null) return default(Offset<CDSDesign>);
@@ -188,7 +218,11 @@ public struct CDSDesign : IFlatbufferObject
       _o.BOUND_SATELLITES,
       _o.BOUND_KIND,
       _o.GAP,
-      _o.EVALUATIONS);
+      _o.EVALUATIONS,
+      _o.LOOK_ANGLE_DEG,
+      _o.LOOK_ANGLE_LOWER_DEG,
+      _o.HAS_LOOK_ANGLE,
+      _o.MEETS_GOAL);
   }
 }
 
@@ -214,6 +248,10 @@ public class CDSDesignT
   public cdsBoundKind BOUND_KIND { get; set; }
   public int GAP { get; set; }
   public ulong EVALUATIONS { get; set; }
+  public double LOOK_ANGLE_DEG { get; set; }
+  public double LOOK_ANGLE_LOWER_DEG { get; set; }
+  public bool HAS_LOOK_ANGLE { get; set; }
+  public bool MEETS_GOAL { get; set; }
 
   public CDSDesignT() {
     this.PATTERN = null;
@@ -236,6 +274,10 @@ public class CDSDesignT
     this.BOUND_KIND = cdsBoundKind.FEJES_TOTH;
     this.GAP = 0;
     this.EVALUATIONS = 0;
+    this.LOOK_ANGLE_DEG = 0.0;
+    this.LOOK_ANGLE_LOWER_DEG = 0.0;
+    this.HAS_LOOK_ANGLE = false;
+    this.MEETS_GOAL = false;
   }
 }
 
@@ -265,6 +307,10 @@ static public class CDSDesignVerify
       && verifier.VerifyField(tablePos, 38 /*BOUND_KIND*/, 1 /*cdsBoundKind*/, 1, false)
       && verifier.VerifyField(tablePos, 40 /*GAP*/, 4 /*int*/, 4, false)
       && verifier.VerifyField(tablePos, 42 /*EVALUATIONS*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 44 /*LOOK_ANGLE_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 46 /*LOOK_ANGLE_LOWER_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 48 /*HAS_LOOK_ANGLE*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 50 /*MEETS_GOAL*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

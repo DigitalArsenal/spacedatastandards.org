@@ -5,6 +5,12 @@ import 'dart:typed_data' show Uint8List;
 import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
+import '../CVR/main_generated.dart';
+import '../MET/main_generated.dart';
+import '../OMM/main_generated.dart';
+import '../PVN/main_generated.dart';
+import '../RFM/main_generated.dart';
+import '../TIM/main_generated.dart';
 
 ///  Which entry point a request is for.
 enum cdsEntryPoint {
@@ -111,12 +117,14 @@ class _cdsRegionKindReader extends fb.Reader<cdsRegionKind> {
       cdsRegionKind.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
-///  How a pattern places its satellites. Every satellite of a pattern flies a
-///  circular orbit of one radius and one inclination.
+///  How a pattern places its satellites. In WALKER_DELTA, WALKER_STAR and
+///  EXPLICIT patterns every satellite flies a circular orbit of one radius and
+///  one inclination; in ELLIPTICAL patterns each satellite flies its own orbit.
 enum cdsPatternKind {
   WALKER_DELTA(0),
   WALKER_STAR(1),
-  EXPLICIT(2);
+  EXPLICIT(2),
+  ELLIPTICAL(3);
 
   final int value;
   const cdsPatternKind(this.value);
@@ -126,6 +134,7 @@ enum cdsPatternKind {
       case 0: return cdsPatternKind.WALKER_DELTA;
       case 1: return cdsPatternKind.WALKER_STAR;
       case 2: return cdsPatternKind.EXPLICIT;
+      case 3: return cdsPatternKind.ELLIPTICAL;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -134,7 +143,7 @@ enum cdsPatternKind {
       value == null ? null : cdsPatternKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 2;
+  static const int maxValue = 3;
   static const fb.Reader<cdsPatternKind> reader = _cdsPatternKindReader();
 }
 
@@ -147,6 +156,41 @@ class _cdsPatternKindReader extends fb.Reader<cdsPatternKind> {
   @override
   cdsPatternKind read(fb.BufferContext bc, int offset) =>
       cdsPatternKind.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  How ELLIPTICAL orbits move.
+enum cdsPropagation {
+  TWO_BODY(0),
+  J2_SECULAR(1);
+
+  final int value;
+  const cdsPropagation(this.value);
+
+  factory cdsPropagation.fromValue(int value) {
+    switch (value) {
+      case 0: return cdsPropagation.TWO_BODY;
+      case 1: return cdsPropagation.J2_SECULAR;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static cdsPropagation? _createOrNull(int? value) =>
+      value == null ? null : cdsPropagation.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 1;
+  static const fb.Reader<cdsPropagation> reader = _cdsPropagationReader();
+}
+
+class _cdsPropagationReader extends fb.Reader<cdsPropagation> {
+  const _cdsPropagationReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  cdsPropagation read(fb.BufferContext bc, int offset) =>
+      cdsPropagation.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
 ///  Result state.
@@ -219,7 +263,8 @@ class _cdsBoundKindReader extends fb.Reader<cdsBoundKind> {
       cdsBoundKind.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
-///  The central body. The coverage angle is measured on a sphere of RADIUS_M.
+///  The central body. The coverage angle is measured on a sphere of RADIUS_M;
+///  the look angle on the ellipsoid of RADIUS_M and POLAR_RADIUS_M.
 class CDSBody {
   CDSBody._(this._bc, this._bcOffset);
   factory CDSBody(List<int> bytes) {
@@ -249,10 +294,18 @@ class CDSBody {
   ///  latitude band does not depend on it.
   double get SPIN_RATE_RAD_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
   double get spinRateRadS => SPIN_RATE_RAD_S;
+  ///  Polar semi-axis, meters. ELLIPTICAL patterns measure elevation above the
+  ///  geodetic horizon of the ellipsoid of RADIUS_M and POLAR_RADIUS_M (the plane
+  ///  normal to it at the point). Zero: a sphere of RADIUS_M.
+  double get POLAR_RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get polarRadiusM => POLAR_RADIUS_M;
+  ///  Unnormalized second zonal harmonic, for PROPAGATION J2_SECULAR (WGS 84:
+  ///  0.00108262998905).
+  double get J2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
 
   @override
   String toString() {
-    return 'CDSBody{NAME: ${NAME}, radiusM: ${radiusM}, gmM3S2: ${gmM3S2}, spinRateRadS: ${spinRateRadS}}';
+    return 'CDSBody{NAME: ${NAME}, radiusM: ${radiusM}, gmM3S2: ${gmM3S2}, spinRateRadS: ${spinRateRadS}, polarRadiusM: ${polarRadiusM}, J2: ${J2}}';
   }
 }
 
@@ -270,7 +323,7 @@ class CDSBodyBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(4);
+    fbBuilder.startTable(6);
   }
 
   int addNameOffset(int? offset) {
@@ -289,6 +342,14 @@ class CDSBodyBuilder {
     fbBuilder.addFloat64(3, SPIN_RATE_RAD_S);
     return fbBuilder.offset;
   }
+  int addPolarRadiusM(double? POLAR_RADIUS_M) {
+    fbBuilder.addFloat64(4, POLAR_RADIUS_M);
+    return fbBuilder.offset;
+  }
+  int addJ2(double? J2) {
+    fbBuilder.addFloat64(5, J2);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -300,6 +361,8 @@ class CDSBodyObjectBuilder extends fb.ObjectBuilder {
   final double? _RADIUS_M;
   final double? _GM_M3_S2;
   final double? _SPIN_RATE_RAD_S;
+  final double? _POLAR_RADIUS_M;
+  final double? _J2;
 
   CDSBodyObjectBuilder({
     String? NAME,
@@ -309,22 +372,29 @@ class CDSBodyObjectBuilder extends fb.ObjectBuilder {
     double? gmM3S2,
     double? SPIN_RATE_RAD_S,
     double? spinRateRadS,
+    double? POLAR_RADIUS_M,
+    double? polarRadiusM,
+    double? J2,
   })
       : _NAME = NAME,
         _RADIUS_M = radiusM ?? RADIUS_M,
         _GM_M3_S2 = gmM3S2 ?? GM_M3_S2,
-        _SPIN_RATE_RAD_S = spinRateRadS ?? SPIN_RATE_RAD_S;
+        _SPIN_RATE_RAD_S = spinRateRadS ?? SPIN_RATE_RAD_S,
+        _POLAR_RADIUS_M = polarRadiusM ?? POLAR_RADIUS_M,
+        _J2 = J2;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? NAMEOffset = _NAME == null ? null
         : fbBuilder.writeString(_NAME!);
-    fbBuilder.startTable(4);
+    fbBuilder.startTable(6);
     fbBuilder.addOffset(0, NAMEOffset);
     fbBuilder.addFloat64(1, _RADIUS_M);
     fbBuilder.addFloat64(2, _GM_M3_S2);
     fbBuilder.addFloat64(3, _SPIN_RATE_RAD_S);
+    fbBuilder.addFloat64(4, _POLAR_RADIUS_M);
+    fbBuilder.addFloat64(5, _J2);
     return fbBuilder.endTable();
   }
 
@@ -356,13 +426,23 @@ class CDSGoal {
   ///  LATITUDE_BAND: southern edge, degrees.
   double get MIN_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, -90.0);
   double get minLatitudeDeg => MIN_LATITUDE_DEG;
-  ///  LATITUDE_BAND: northern edge, degrees.
+  ///  LATITUDE_BAND: northern edge, degrees. ELLIPTICAL patterns read both
+  ///  edges as geodetic latitudes.
   double get MAX_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 90.0);
   double get maxLatitudeDeg => MAX_LATITUDE_DEG;
+  ///  Required minimum look angle, degrees: every point of the region sees at
+  ///  least FOLD satellites at or above this elevation above its geodetic
+  ///  horizon at all times. ELLIPTICAL patterns are checked against it
+  ///  (CDSDesign.MEETS_GOAL). It is a goal, not the sensor's footprint bound
+  ///  (CDSSensor.MIN_ELEVATION_DEG).
+  double get MIN_ELEVATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get minElevationDeg => MIN_ELEVATION_DEG;
+  bool get HAS_MIN_ELEVATION => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, false);
+  bool get hasMinElevation => HAS_MIN_ELEVATION;
 
   @override
   String toString() {
-    return 'CDSGoal{FOLD: ${FOLD}, regionKind: ${regionKind}, minLatitudeDeg: ${minLatitudeDeg}, maxLatitudeDeg: ${maxLatitudeDeg}}';
+    return 'CDSGoal{FOLD: ${FOLD}, regionKind: ${regionKind}, minLatitudeDeg: ${minLatitudeDeg}, maxLatitudeDeg: ${maxLatitudeDeg}, minElevationDeg: ${minElevationDeg}, hasMinElevation: ${hasMinElevation}}';
   }
 }
 
@@ -380,7 +460,7 @@ class CDSGoalBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(4);
+    fbBuilder.startTable(6);
   }
 
   int addFold(int? FOLD) {
@@ -399,6 +479,14 @@ class CDSGoalBuilder {
     fbBuilder.addFloat64(3, MAX_LATITUDE_DEG);
     return fbBuilder.offset;
   }
+  int addMinElevationDeg(double? MIN_ELEVATION_DEG) {
+    fbBuilder.addFloat64(4, MIN_ELEVATION_DEG);
+    return fbBuilder.offset;
+  }
+  int addHasMinElevation(bool? HAS_MIN_ELEVATION) {
+    fbBuilder.addBool(5, HAS_MIN_ELEVATION);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -410,6 +498,8 @@ class CDSGoalObjectBuilder extends fb.ObjectBuilder {
   final cdsRegionKind? _REGION_KIND;
   final double? _MIN_LATITUDE_DEG;
   final double? _MAX_LATITUDE_DEG;
+  final double? _MIN_ELEVATION_DEG;
+  final bool? _HAS_MIN_ELEVATION;
 
   CDSGoalObjectBuilder({
     int? FOLD,
@@ -419,20 +509,28 @@ class CDSGoalObjectBuilder extends fb.ObjectBuilder {
     double? minLatitudeDeg,
     double? MAX_LATITUDE_DEG,
     double? maxLatitudeDeg,
+    double? MIN_ELEVATION_DEG,
+    double? minElevationDeg,
+    bool? HAS_MIN_ELEVATION,
+    bool? hasMinElevation,
   })
       : _FOLD = FOLD,
         _REGION_KIND = regionKind ?? REGION_KIND,
         _MIN_LATITUDE_DEG = minLatitudeDeg ?? MIN_LATITUDE_DEG,
-        _MAX_LATITUDE_DEG = maxLatitudeDeg ?? MAX_LATITUDE_DEG;
+        _MAX_LATITUDE_DEG = maxLatitudeDeg ?? MAX_LATITUDE_DEG,
+        _MIN_ELEVATION_DEG = minElevationDeg ?? MIN_ELEVATION_DEG,
+        _HAS_MIN_ELEVATION = hasMinElevation ?? HAS_MIN_ELEVATION;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    fbBuilder.startTable(4);
+    fbBuilder.startTable(6);
     fbBuilder.addUint32(0, _FOLD);
     fbBuilder.addUint8(1, _REGION_KIND?.value);
     fbBuilder.addFloat64(2, _MIN_LATITUDE_DEG);
     fbBuilder.addFloat64(3, _MAX_LATITUDE_DEG);
+    fbBuilder.addFloat64(4, _MIN_ELEVATION_DEG);
+    fbBuilder.addBool(5, _HAS_MIN_ELEVATION);
     return fbBuilder.endTable();
   }
 
@@ -584,10 +682,16 @@ class CDSPattern {
   ///  degrees, in the same order as RAAN_DEG.
   List<double>? get ARGUMENT_OF_LATITUDE_DEG => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 16);
   List<double>? get argumentOfLatitudeDeg => ARGUMENT_OF_LATITUDE_DEG;
+  ///  ELLIPTICAL: one $OMM per satellite, read as Kepler elements: EPOCH (ISO
+  ///  8601 UTC), SEMI_MAJOR_AXIS (km; zero: from MEAN_MOTION, rev/day, and
+  ///  BODY.GM), ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER and
+  ///  MEAN_ANOMALY (degrees). Other fields are not read. Time zero is the
+  ///  earliest EPOCH.
+  List<OMM>? get ORBITS => const fb.ListReader<OMM>(OMM.reader).vTableGetNullable(_bc, _bcOffset, 18);
 
   @override
   String toString() {
-    return 'CDSPattern{KIND: ${KIND}, SATELLITES: ${SATELLITES}, PLANES: ${PLANES}, PHASING: ${PHASING}, inclinationDeg: ${inclinationDeg}, raanDeg: ${raanDeg}, argumentOfLatitudeDeg: ${argumentOfLatitudeDeg}}';
+    return 'CDSPattern{KIND: ${KIND}, SATELLITES: ${SATELLITES}, PLANES: ${PLANES}, PHASING: ${PHASING}, inclinationDeg: ${inclinationDeg}, raanDeg: ${raanDeg}, argumentOfLatitudeDeg: ${argumentOfLatitudeDeg}, ORBITS: ${ORBITS}}';
   }
 }
 
@@ -605,7 +709,7 @@ class CDSPatternBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(7);
+    fbBuilder.startTable(8);
   }
 
   int addKind(cdsPatternKind? KIND) {
@@ -636,6 +740,10 @@ class CDSPatternBuilder {
     fbBuilder.addOffset(6, offset);
     return fbBuilder.offset;
   }
+  int addOrbitsOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -650,6 +758,7 @@ class CDSPatternObjectBuilder extends fb.ObjectBuilder {
   final double? _INCLINATION_DEG;
   final List<double>? _RAAN_DEG;
   final List<double>? _ARGUMENT_OF_LATITUDE_DEG;
+  final List<OMMObjectBuilder>? _ORBITS;
 
   CDSPatternObjectBuilder({
     cdsPatternKind? KIND,
@@ -662,6 +771,7 @@ class CDSPatternObjectBuilder extends fb.ObjectBuilder {
     List<double>? raanDeg,
     List<double>? ARGUMENT_OF_LATITUDE_DEG,
     List<double>? argumentOfLatitudeDeg,
+    List<OMMObjectBuilder>? ORBITS,
   })
       : _KIND = KIND,
         _SATELLITES = SATELLITES,
@@ -669,7 +779,8 @@ class CDSPatternObjectBuilder extends fb.ObjectBuilder {
         _PHASING = PHASING,
         _INCLINATION_DEG = inclinationDeg ?? INCLINATION_DEG,
         _RAAN_DEG = raanDeg ?? RAAN_DEG,
-        _ARGUMENT_OF_LATITUDE_DEG = argumentOfLatitudeDeg ?? ARGUMENT_OF_LATITUDE_DEG;
+        _ARGUMENT_OF_LATITUDE_DEG = argumentOfLatitudeDeg ?? ARGUMENT_OF_LATITUDE_DEG,
+        _ORBITS = ORBITS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -678,7 +789,9 @@ class CDSPatternObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListFloat64(_RAAN_DEG!);
     final int? ARGUMENT_OF_LATITUDE_DEGOffset = _ARGUMENT_OF_LATITUDE_DEG == null ? null
         : fbBuilder.writeListFloat64(_ARGUMENT_OF_LATITUDE_DEG!);
-    fbBuilder.startTable(7);
+    final int? ORBITSOffset = _ORBITS == null ? null
+        : fbBuilder.writeList(_ORBITS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(8);
     fbBuilder.addUint8(0, _KIND?.value);
     fbBuilder.addUint32(1, _SATELLITES);
     fbBuilder.addUint32(2, _PLANES);
@@ -686,6 +799,7 @@ class CDSPatternObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(4, _INCLINATION_DEG);
     fbBuilder.addOffset(5, RAAN_DEGOffset);
     fbBuilder.addOffset(6, ARGUMENT_OF_LATITUDE_DEGOffset);
+    fbBuilder.addOffset(7, ORBITSOffset);
     return fbBuilder.endTable();
   }
 
@@ -740,10 +854,28 @@ class CDSSearch {
   double get maxAltitudeM => MAX_ALTITUDE_M;
   bool get HAS_ALTITUDE_RANGE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 20, false);
   bool get hasAltitudeRange => HAS_ALTITUDE_RANGE;
+  ///  An ELLIPTICAL pattern whose satellites keep their ascending nodes,
+  ///  arguments of perigee and mean anomalies (and their one EPOCH) while one
+  ///  inclination (MIN_INCLINATION_DEG to MAX_INCLINATION_DEG), one eccentricity
+  ///  and one period, shared by all, are searched for the largest minimum look
+  ///  angle. When present, DESIGN searches only this family, two-body, and
+  ///  answers with one CDSSatelliteCount.
+  CDSPattern? get ELLIPTICAL_FAMILY => CDSPattern.reader.vTableGetNullable(_bc, _bcOffset, 22);
+  CDSPattern? get ellipticalFamily => ELLIPTICAL_FAMILY;
+  ///  ELLIPTICAL_FAMILY: eccentricity range searched.
+  double get MIN_ECCENTRICITY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, 0.0);
+  double get minEccentricity => MIN_ECCENTRICITY;
+  double get MAX_ECCENTRICITY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, 0.0);
+  double get maxEccentricity => MAX_ECCENTRICITY;
+  ///  ELLIPTICAL_FAMILY: period range searched, seconds; equal values fix it.
+  double get MIN_PERIOD_SEC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, 0.0);
+  double get minPeriodSec => MIN_PERIOD_SEC;
+  double get MAX_PERIOD_SEC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, 0.0);
+  double get maxPeriodSec => MAX_PERIOD_SEC;
 
   @override
   String toString() {
-    return 'CDSSearch{minSatellites: ${minSatellites}, maxSatellites: ${maxSatellites}, patternKinds: ${patternKinds}, explicitPatterns: ${explicitPatterns}, minInclinationDeg: ${minInclinationDeg}, maxInclinationDeg: ${maxInclinationDeg}, minAltitudeM: ${minAltitudeM}, maxAltitudeM: ${maxAltitudeM}, hasAltitudeRange: ${hasAltitudeRange}}';
+    return 'CDSSearch{minSatellites: ${minSatellites}, maxSatellites: ${maxSatellites}, patternKinds: ${patternKinds}, explicitPatterns: ${explicitPatterns}, minInclinationDeg: ${minInclinationDeg}, maxInclinationDeg: ${maxInclinationDeg}, minAltitudeM: ${minAltitudeM}, maxAltitudeM: ${maxAltitudeM}, hasAltitudeRange: ${hasAltitudeRange}, ellipticalFamily: ${ellipticalFamily}, minEccentricity: ${minEccentricity}, maxEccentricity: ${maxEccentricity}, minPeriodSec: ${minPeriodSec}, maxPeriodSec: ${maxPeriodSec}}';
   }
 }
 
@@ -761,7 +893,7 @@ class CDSSearchBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(9);
+    fbBuilder.startTable(14);
   }
 
   int addMinSatellites(int? MIN_SATELLITES) {
@@ -800,6 +932,26 @@ class CDSSearchBuilder {
     fbBuilder.addBool(8, HAS_ALTITUDE_RANGE);
     return fbBuilder.offset;
   }
+  int addEllipticalFamilyOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addMinEccentricity(double? MIN_ECCENTRICITY) {
+    fbBuilder.addFloat64(10, MIN_ECCENTRICITY);
+    return fbBuilder.offset;
+  }
+  int addMaxEccentricity(double? MAX_ECCENTRICITY) {
+    fbBuilder.addFloat64(11, MAX_ECCENTRICITY);
+    return fbBuilder.offset;
+  }
+  int addMinPeriodSec(double? MIN_PERIOD_SEC) {
+    fbBuilder.addFloat64(12, MIN_PERIOD_SEC);
+    return fbBuilder.offset;
+  }
+  int addMaxPeriodSec(double? MAX_PERIOD_SEC) {
+    fbBuilder.addFloat64(13, MAX_PERIOD_SEC);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -816,6 +968,11 @@ class CDSSearchObjectBuilder extends fb.ObjectBuilder {
   final double? _MIN_ALTITUDE_M;
   final double? _MAX_ALTITUDE_M;
   final bool? _HAS_ALTITUDE_RANGE;
+  final CDSPatternObjectBuilder? _ELLIPTICAL_FAMILY;
+  final double? _MIN_ECCENTRICITY;
+  final double? _MAX_ECCENTRICITY;
+  final double? _MIN_PERIOD_SEC;
+  final double? _MAX_PERIOD_SEC;
 
   CDSSearchObjectBuilder({
     int? MIN_SATELLITES,
@@ -836,6 +993,16 @@ class CDSSearchObjectBuilder extends fb.ObjectBuilder {
     double? maxAltitudeM,
     bool? HAS_ALTITUDE_RANGE,
     bool? hasAltitudeRange,
+    CDSPatternObjectBuilder? ELLIPTICAL_FAMILY,
+    CDSPatternObjectBuilder? ellipticalFamily,
+    double? MIN_ECCENTRICITY,
+    double? minEccentricity,
+    double? MAX_ECCENTRICITY,
+    double? maxEccentricity,
+    double? MIN_PERIOD_SEC,
+    double? minPeriodSec,
+    double? MAX_PERIOD_SEC,
+    double? maxPeriodSec,
   })
       : _MIN_SATELLITES = minSatellites ?? MIN_SATELLITES,
         _MAX_SATELLITES = maxSatellites ?? MAX_SATELLITES,
@@ -845,7 +1012,12 @@ class CDSSearchObjectBuilder extends fb.ObjectBuilder {
         _MAX_INCLINATION_DEG = maxInclinationDeg ?? MAX_INCLINATION_DEG,
         _MIN_ALTITUDE_M = minAltitudeM ?? MIN_ALTITUDE_M,
         _MAX_ALTITUDE_M = maxAltitudeM ?? MAX_ALTITUDE_M,
-        _HAS_ALTITUDE_RANGE = hasAltitudeRange ?? HAS_ALTITUDE_RANGE;
+        _HAS_ALTITUDE_RANGE = hasAltitudeRange ?? HAS_ALTITUDE_RANGE,
+        _ELLIPTICAL_FAMILY = ellipticalFamily ?? ELLIPTICAL_FAMILY,
+        _MIN_ECCENTRICITY = minEccentricity ?? MIN_ECCENTRICITY,
+        _MAX_ECCENTRICITY = maxEccentricity ?? MAX_ECCENTRICITY,
+        _MIN_PERIOD_SEC = minPeriodSec ?? MIN_PERIOD_SEC,
+        _MAX_PERIOD_SEC = maxPeriodSec ?? MAX_PERIOD_SEC;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -854,7 +1026,8 @@ class CDSSearchObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListUint8(_PATTERN_KINDS!.map((f) => f.value).toList());
     final int? EXPLICIT_PATTERNSOffset = _EXPLICIT_PATTERNS == null ? null
         : fbBuilder.writeList(_EXPLICIT_PATTERNS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(9);
+    final int? ELLIPTICAL_FAMILYOffset = _ELLIPTICAL_FAMILY?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(14);
     fbBuilder.addUint32(0, _MIN_SATELLITES);
     fbBuilder.addUint32(1, _MAX_SATELLITES);
     fbBuilder.addOffset(2, PATTERN_KINDSOffset);
@@ -864,6 +1037,11 @@ class CDSSearchObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(6, _MIN_ALTITUDE_M);
     fbBuilder.addFloat64(7, _MAX_ALTITUDE_M);
     fbBuilder.addBool(8, _HAS_ALTITUDE_RANGE);
+    fbBuilder.addOffset(9, ELLIPTICAL_FAMILYOffset);
+    fbBuilder.addFloat64(10, _MIN_ECCENTRICITY);
+    fbBuilder.addFloat64(11, _MAX_ECCENTRICITY);
+    fbBuilder.addFloat64(12, _MIN_PERIOD_SEC);
+    fbBuilder.addFloat64(13, _MAX_PERIOD_SEC);
     return fbBuilder.endTable();
   }
 
@@ -950,12 +1128,30 @@ class CDSDesign {
   cdsBoundKind get boundKind => BOUND_KIND;
   ///  SATELLITES - BOUND_SATELLITES.
   int get GAP => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 40, 0);
-  ///  Number of exact geometry evaluations (one pattern at one time) spent.
+  ///  Number of exact geometry evaluations (one pattern at one time) spent;
+  ///  ELLIPTICAL: elevation evaluations at one time and one surface point.
   int get EVALUATIONS => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 42, 0);
+  ///  ELLIPTICAL: the minimum look angle found, degrees: the FOLD-th largest
+  ///  elevation above the geodetic horizon at WORST_TIME_SEC and the worst
+  ///  point, an attained value. The true minimum over the region and over time
+  ///  lies in [LOOK_ANGLE_LOWER_DEG, LOOK_ANGLE_DEG].
+  double get LOOK_ANGLE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 44, 0.0);
+  double get lookAngleDeg => LOOK_ANGLE_DEG;
+  ///  ELLIPTICAL: certified lower bound on the minimum look angle, degrees, at
+  ///  most TOLERANCE_DEG below LOOK_ANGLE_DEG.
+  double get LOOK_ANGLE_LOWER_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 46, 0.0);
+  double get lookAngleLowerDeg => LOOK_ANGLE_LOWER_DEG;
+  ///  LOOK_ANGLE_DEG and LOOK_ANGLE_LOWER_DEG are set (ELLIPTICAL patterns).
+  bool get HAS_LOOK_ANGLE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 48, false);
+  bool get hasLookAngle => HAS_LOOK_ANGLE;
+  ///  ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or
+  ///  above GOAL.MIN_ELEVATION_DEG.
+  bool get MEETS_GOAL => const fb.BoolReader().vTableGet(_bc, _bcOffset, 50, false);
+  bool get meetsGoal => MEETS_GOAL;
 
   @override
   String toString() {
-    return 'CDSDesign{PATTERN: ${PATTERN}, FOLD: ${FOLD}, rmaxDeg: ${rmaxDeg}, rmaxLowerDeg: ${rmaxLowerDeg}, repeatSpanDeg: ${repeatSpanDeg}, worstPhaseDeg: ${worstPhaseDeg}, worstTimeSec: ${worstTimeSec}, hasWorstTime: ${hasWorstTime}, worstLatitudeDeg: ${worstLatitudeDeg}, worstRightAscensionDeg: ${worstRightAscensionDeg}, worstLongitudeDeg: ${worstLongitudeDeg}, dminDeg: ${dminDeg}, COLLIDING: ${COLLIDING}, altitudeM: ${altitudeM}, hasAltitude: ${hasAltitude}, periodSec: ${periodSec}, boundSatellites: ${boundSatellites}, boundKind: ${boundKind}, GAP: ${GAP}, EVALUATIONS: ${EVALUATIONS}}';
+    return 'CDSDesign{PATTERN: ${PATTERN}, FOLD: ${FOLD}, rmaxDeg: ${rmaxDeg}, rmaxLowerDeg: ${rmaxLowerDeg}, repeatSpanDeg: ${repeatSpanDeg}, worstPhaseDeg: ${worstPhaseDeg}, worstTimeSec: ${worstTimeSec}, hasWorstTime: ${hasWorstTime}, worstLatitudeDeg: ${worstLatitudeDeg}, worstRightAscensionDeg: ${worstRightAscensionDeg}, worstLongitudeDeg: ${worstLongitudeDeg}, dminDeg: ${dminDeg}, COLLIDING: ${COLLIDING}, altitudeM: ${altitudeM}, hasAltitude: ${hasAltitude}, periodSec: ${periodSec}, boundSatellites: ${boundSatellites}, boundKind: ${boundKind}, GAP: ${GAP}, EVALUATIONS: ${EVALUATIONS}, lookAngleDeg: ${lookAngleDeg}, lookAngleLowerDeg: ${lookAngleLowerDeg}, hasLookAngle: ${hasLookAngle}, meetsGoal: ${meetsGoal}}';
   }
 }
 
@@ -973,7 +1169,7 @@ class CDSDesignBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(20);
+    fbBuilder.startTable(24);
   }
 
   int addPatternOffset(int? offset) {
@@ -1056,6 +1252,22 @@ class CDSDesignBuilder {
     fbBuilder.addUint64(19, EVALUATIONS);
     return fbBuilder.offset;
   }
+  int addLookAngleDeg(double? LOOK_ANGLE_DEG) {
+    fbBuilder.addFloat64(20, LOOK_ANGLE_DEG);
+    return fbBuilder.offset;
+  }
+  int addLookAngleLowerDeg(double? LOOK_ANGLE_LOWER_DEG) {
+    fbBuilder.addFloat64(21, LOOK_ANGLE_LOWER_DEG);
+    return fbBuilder.offset;
+  }
+  int addHasLookAngle(bool? HAS_LOOK_ANGLE) {
+    fbBuilder.addBool(22, HAS_LOOK_ANGLE);
+    return fbBuilder.offset;
+  }
+  int addMeetsGoal(bool? MEETS_GOAL) {
+    fbBuilder.addBool(23, MEETS_GOAL);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1083,6 +1295,10 @@ class CDSDesignObjectBuilder extends fb.ObjectBuilder {
   final cdsBoundKind? _BOUND_KIND;
   final int? _GAP;
   final int? _EVALUATIONS;
+  final double? _LOOK_ANGLE_DEG;
+  final double? _LOOK_ANGLE_LOWER_DEG;
+  final bool? _HAS_LOOK_ANGLE;
+  final bool? _MEETS_GOAL;
 
   CDSDesignObjectBuilder({
     CDSPatternObjectBuilder? PATTERN,
@@ -1120,6 +1336,14 @@ class CDSDesignObjectBuilder extends fb.ObjectBuilder {
     cdsBoundKind? boundKind,
     int? GAP,
     int? EVALUATIONS,
+    double? LOOK_ANGLE_DEG,
+    double? lookAngleDeg,
+    double? LOOK_ANGLE_LOWER_DEG,
+    double? lookAngleLowerDeg,
+    bool? HAS_LOOK_ANGLE,
+    bool? hasLookAngle,
+    bool? MEETS_GOAL,
+    bool? meetsGoal,
   })
       : _PATTERN = PATTERN,
         _FOLD = FOLD,
@@ -1140,13 +1364,17 @@ class CDSDesignObjectBuilder extends fb.ObjectBuilder {
         _BOUND_SATELLITES = boundSatellites ?? BOUND_SATELLITES,
         _BOUND_KIND = boundKind ?? BOUND_KIND,
         _GAP = GAP,
-        _EVALUATIONS = EVALUATIONS;
+        _EVALUATIONS = EVALUATIONS,
+        _LOOK_ANGLE_DEG = lookAngleDeg ?? LOOK_ANGLE_DEG,
+        _LOOK_ANGLE_LOWER_DEG = lookAngleLowerDeg ?? LOOK_ANGLE_LOWER_DEG,
+        _HAS_LOOK_ANGLE = hasLookAngle ?? HAS_LOOK_ANGLE,
+        _MEETS_GOAL = meetsGoal ?? MEETS_GOAL;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? PATTERNOffset = _PATTERN?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(20);
+    fbBuilder.startTable(24);
     fbBuilder.addOffset(0, PATTERNOffset);
     fbBuilder.addUint32(1, _FOLD);
     fbBuilder.addFloat64(2, _RMAX_DEG);
@@ -1167,6 +1395,10 @@ class CDSDesignObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint8(17, _BOUND_KIND?.value);
     fbBuilder.addInt32(18, _GAP);
     fbBuilder.addUint64(19, _EVALUATIONS);
+    fbBuilder.addFloat64(20, _LOOK_ANGLE_DEG);
+    fbBuilder.addFloat64(21, _LOOK_ANGLE_LOWER_DEG);
+    fbBuilder.addBool(22, _HAS_LOOK_ANGLE);
+    fbBuilder.addBool(23, _MEETS_GOAL);
     return fbBuilder.endTable();
   }
 
@@ -1210,12 +1442,18 @@ class CDSSatelliteCount {
   ///  own best inclination.
   List<CDSDesign>? get BETTER_COLLIDING => const fb.ListReader<CDSDesign>(CDSDesign.reader).vTableGetNullable(_bc, _bcOffset, 14);
   List<CDSDesign>? get betterColliding => BETTER_COLLIDING;
-  ///  BEST's altitude lies in the search's altitude range.
+  ///  BEST's altitude lies in the search's altitude range. ELLIPTICAL_FAMILY:
+  ///  BEST meets GOAL.MIN_ELEVATION_DEG (zero when the goal has none).
   bool get FEASIBLE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 16, false);
+  ///  ELLIPTICAL_FAMILY, certified: no member of the family in the searched
+  ///  ranges has a minimum look angle above this, degrees. At most
+  ///  TOLERANCE_DEG above BEST.LOOK_ANGLE_LOWER_DEG.
+  double get SEARCH_UPPER_BOUND_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  double get searchUpperBoundDeg => SEARCH_UPPER_BOUND_DEG;
 
   @override
   String toString() {
-    return 'CDSSatelliteCount{SATELLITES: ${SATELLITES}, BEST: ${BEST}, searchLowerBoundDeg: ${searchLowerBoundDeg}, patternsSearched: ${patternsSearched}, patternsColliding: ${patternsColliding}, betterColliding: ${betterColliding}, FEASIBLE: ${FEASIBLE}}';
+    return 'CDSSatelliteCount{SATELLITES: ${SATELLITES}, BEST: ${BEST}, searchLowerBoundDeg: ${searchLowerBoundDeg}, patternsSearched: ${patternsSearched}, patternsColliding: ${patternsColliding}, betterColliding: ${betterColliding}, FEASIBLE: ${FEASIBLE}, searchUpperBoundDeg: ${searchUpperBoundDeg}}';
   }
 }
 
@@ -1233,7 +1471,7 @@ class CDSSatelliteCountBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(7);
+    fbBuilder.startTable(8);
   }
 
   int addSatellites(int? SATELLITES) {
@@ -1264,6 +1502,10 @@ class CDSSatelliteCountBuilder {
     fbBuilder.addBool(6, FEASIBLE);
     return fbBuilder.offset;
   }
+  int addSearchUpperBoundDeg(double? SEARCH_UPPER_BOUND_DEG) {
+    fbBuilder.addFloat64(7, SEARCH_UPPER_BOUND_DEG);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1278,6 +1520,7 @@ class CDSSatelliteCountObjectBuilder extends fb.ObjectBuilder {
   final int? _PATTERNS_COLLIDING;
   final List<CDSDesignObjectBuilder>? _BETTER_COLLIDING;
   final bool? _FEASIBLE;
+  final double? _SEARCH_UPPER_BOUND_DEG;
 
   CDSSatelliteCountObjectBuilder({
     int? SATELLITES,
@@ -1291,6 +1534,8 @@ class CDSSatelliteCountObjectBuilder extends fb.ObjectBuilder {
     List<CDSDesignObjectBuilder>? BETTER_COLLIDING,
     List<CDSDesignObjectBuilder>? betterColliding,
     bool? FEASIBLE,
+    double? SEARCH_UPPER_BOUND_DEG,
+    double? searchUpperBoundDeg,
   })
       : _SATELLITES = SATELLITES,
         _BEST = BEST,
@@ -1298,7 +1543,8 @@ class CDSSatelliteCountObjectBuilder extends fb.ObjectBuilder {
         _PATTERNS_SEARCHED = patternsSearched ?? PATTERNS_SEARCHED,
         _PATTERNS_COLLIDING = patternsColliding ?? PATTERNS_COLLIDING,
         _BETTER_COLLIDING = betterColliding ?? BETTER_COLLIDING,
-        _FEASIBLE = FEASIBLE;
+        _FEASIBLE = FEASIBLE,
+        _SEARCH_UPPER_BOUND_DEG = searchUpperBoundDeg ?? SEARCH_UPPER_BOUND_DEG;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1306,7 +1552,7 @@ class CDSSatelliteCountObjectBuilder extends fb.ObjectBuilder {
     final int? BESTOffset = _BEST?.getOrCreateOffset(fbBuilder);
     final int? BETTER_COLLIDINGOffset = _BETTER_COLLIDING == null ? null
         : fbBuilder.writeList(_BETTER_COLLIDING!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(7);
+    fbBuilder.startTable(8);
     fbBuilder.addUint32(0, _SATELLITES);
     fbBuilder.addOffset(1, BESTOffset);
     fbBuilder.addFloat64(2, _SEARCH_LOWER_BOUND_DEG);
@@ -1314,6 +1560,7 @@ class CDSSatelliteCountObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint32(4, _PATTERNS_COLLIDING);
     fbBuilder.addOffset(5, BETTER_COLLIDINGOffset);
     fbBuilder.addBool(6, _FEASIBLE);
+    fbBuilder.addFloat64(7, _SEARCH_UPPER_BOUND_DEG);
     return fbBuilder.endTable();
   }
 
@@ -1350,13 +1597,20 @@ class CDSRequest {
   double get MIN_SEPARATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.001);
   double get minSeparationDeg => MIN_SEPARATION_DEG;
   ///  Certification tolerance on RMAX_DEG over time and on the design search
-  ///  over inclination, degrees.
+  ///  over inclination, degrees; ELLIPTICAL: on the minimum look angle over the
+  ///  region and over time, and on the family search.
   double get TOLERANCE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.001);
   double get toleranceDeg => TOLERANCE_DEG;
+  ///  ELLIPTICAL: how the orbits move.
+  cdsPropagation get PROPAGATION => cdsPropagation.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 20, 0));
+  ///  ELLIPTICAL: the span measured from time zero, seconds. Zero: one period,
+  ///  when every satellite has one semi-major axis under TWO_BODY.
+  double get DURATION_SEC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
+  double get durationSec => DURATION_SEC;
 
   @override
   String toString() {
-    return 'CDSRequest{METHOD: ${METHOD}, BODY: ${BODY}, GOAL: ${GOAL}, SENSOR: ${SENSOR}, PATTERN: ${PATTERN}, SEARCH: ${SEARCH}, minSeparationDeg: ${minSeparationDeg}, toleranceDeg: ${toleranceDeg}}';
+    return 'CDSRequest{METHOD: ${METHOD}, BODY: ${BODY}, GOAL: ${GOAL}, SENSOR: ${SENSOR}, PATTERN: ${PATTERN}, SEARCH: ${SEARCH}, minSeparationDeg: ${minSeparationDeg}, toleranceDeg: ${toleranceDeg}, PROPAGATION: ${PROPAGATION}, durationSec: ${durationSec}}';
   }
 }
 
@@ -1374,7 +1628,7 @@ class CDSRequestBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(10);
   }
 
   int addMethod(cdsEntryPoint? METHOD) {
@@ -1409,6 +1663,14 @@ class CDSRequestBuilder {
     fbBuilder.addFloat64(7, TOLERANCE_DEG);
     return fbBuilder.offset;
   }
+  int addPropagation(cdsPropagation? PROPAGATION) {
+    fbBuilder.addUint8(8, PROPAGATION?.value);
+    return fbBuilder.offset;
+  }
+  int addDurationSec(double? DURATION_SEC) {
+    fbBuilder.addFloat64(9, DURATION_SEC);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1424,6 +1686,8 @@ class CDSRequestObjectBuilder extends fb.ObjectBuilder {
   final CDSSearchObjectBuilder? _SEARCH;
   final double? _MIN_SEPARATION_DEG;
   final double? _TOLERANCE_DEG;
+  final cdsPropagation? _PROPAGATION;
+  final double? _DURATION_SEC;
 
   CDSRequestObjectBuilder({
     cdsEntryPoint? METHOD,
@@ -1436,6 +1700,9 @@ class CDSRequestObjectBuilder extends fb.ObjectBuilder {
     double? minSeparationDeg,
     double? TOLERANCE_DEG,
     double? toleranceDeg,
+    cdsPropagation? PROPAGATION,
+    double? DURATION_SEC,
+    double? durationSec,
   })
       : _METHOD = METHOD,
         _BODY = BODY,
@@ -1444,7 +1711,9 @@ class CDSRequestObjectBuilder extends fb.ObjectBuilder {
         _PATTERN = PATTERN,
         _SEARCH = SEARCH,
         _MIN_SEPARATION_DEG = minSeparationDeg ?? MIN_SEPARATION_DEG,
-        _TOLERANCE_DEG = toleranceDeg ?? TOLERANCE_DEG;
+        _TOLERANCE_DEG = toleranceDeg ?? TOLERANCE_DEG,
+        _PROPAGATION = PROPAGATION,
+        _DURATION_SEC = durationSec ?? DURATION_SEC;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1454,7 +1723,7 @@ class CDSRequestObjectBuilder extends fb.ObjectBuilder {
     final int? SENSOROffset = _SENSOR?.getOrCreateOffset(fbBuilder);
     final int? PATTERNOffset = _PATTERN?.getOrCreateOffset(fbBuilder);
     final int? SEARCHOffset = _SEARCH?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(10);
     fbBuilder.addUint8(0, _METHOD?.value);
     fbBuilder.addOffset(1, BODYOffset);
     fbBuilder.addOffset(2, GOALOffset);
@@ -1463,6 +1732,8 @@ class CDSRequestObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(5, SEARCHOffset);
     fbBuilder.addFloat64(6, _MIN_SEPARATION_DEG);
     fbBuilder.addFloat64(7, _TOLERANCE_DEG);
+    fbBuilder.addUint8(8, _PROPAGATION?.value);
+    fbBuilder.addFloat64(9, _DURATION_SEC);
     return fbBuilder.endTable();
   }
 

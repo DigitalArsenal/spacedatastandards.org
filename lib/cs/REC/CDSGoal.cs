@@ -22,27 +22,41 @@ public struct CDSGoal : IFlatbufferObject
   public cdsRegionKind REGION_KIND { get { int o = __p.__offset(6); return o != 0 ? (cdsRegionKind)__p.bb.Get(o + __p.bb_pos) : cdsRegionKind.GLOBAL; } }
   /// LATITUDE_BAND: southern edge, degrees.
   public double MIN_LATITUDE_DEG { get { int o = __p.__offset(8); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)-90.0; } }
-  /// LATITUDE_BAND: northern edge, degrees.
+  /// LATITUDE_BAND: northern edge, degrees. ELLIPTICAL patterns read both
+  /// edges as geodetic latitudes.
   public double MAX_LATITUDE_DEG { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)90.0; } }
+  /// Required minimum look angle, degrees: every point of the region sees at
+  /// least FOLD satellites at or above this elevation above its geodetic
+  /// horizon at all times. ELLIPTICAL patterns are checked against it
+  /// (CDSDesign.MEETS_GOAL). It is a goal, not the sensor's footprint bound
+  /// (CDSSensor.MIN_ELEVATION_DEG).
+  public double MIN_ELEVATION_DEG { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  public bool HAS_MIN_ELEVATION { get { int o = __p.__offset(14); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<CDSGoal> CreateCDSGoal(FlatBufferBuilder builder,
       uint FOLD = 1,
       cdsRegionKind REGION_KIND = cdsRegionKind.GLOBAL,
       double MIN_LATITUDE_DEG = -90.0,
-      double MAX_LATITUDE_DEG = 90.0) {
-    builder.StartTable(4);
+      double MAX_LATITUDE_DEG = 90.0,
+      double MIN_ELEVATION_DEG = 0.0,
+      bool HAS_MIN_ELEVATION = false) {
+    builder.StartTable(6);
+    CDSGoal.AddMIN_ELEVATION_DEG(builder, MIN_ELEVATION_DEG);
     CDSGoal.AddMAX_LATITUDE_DEG(builder, MAX_LATITUDE_DEG);
     CDSGoal.AddMIN_LATITUDE_DEG(builder, MIN_LATITUDE_DEG);
     CDSGoal.AddFOLD(builder, FOLD);
+    CDSGoal.AddHAS_MIN_ELEVATION(builder, HAS_MIN_ELEVATION);
     CDSGoal.AddREGION_KIND(builder, REGION_KIND);
     return CDSGoal.EndCDSGoal(builder);
   }
 
-  public static void StartCDSGoal(FlatBufferBuilder builder) { builder.StartTable(4); }
+  public static void StartCDSGoal(FlatBufferBuilder builder) { builder.StartTable(6); }
   public static void AddFOLD(FlatBufferBuilder builder, uint FOLD) { builder.AddUint(0, FOLD, 1); }
   public static void AddREGION_KIND(FlatBufferBuilder builder, cdsRegionKind REGION_KIND) { builder.AddByte(1, (byte)REGION_KIND, 0); }
   public static void AddMIN_LATITUDE_DEG(FlatBufferBuilder builder, double MIN_LATITUDE_DEG) { builder.AddDouble(2, MIN_LATITUDE_DEG, -90.0); }
   public static void AddMAX_LATITUDE_DEG(FlatBufferBuilder builder, double MAX_LATITUDE_DEG) { builder.AddDouble(3, MAX_LATITUDE_DEG, 90.0); }
+  public static void AddMIN_ELEVATION_DEG(FlatBufferBuilder builder, double MIN_ELEVATION_DEG) { builder.AddDouble(4, MIN_ELEVATION_DEG, 0.0); }
+  public static void AddHAS_MIN_ELEVATION(FlatBufferBuilder builder, bool HAS_MIN_ELEVATION) { builder.AddBool(5, HAS_MIN_ELEVATION, false); }
   public static Offset<CDSGoal> EndCDSGoal(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<CDSGoal>(o);
@@ -57,6 +71,8 @@ public struct CDSGoal : IFlatbufferObject
     _o.REGION_KIND = this.REGION_KIND;
     _o.MIN_LATITUDE_DEG = this.MIN_LATITUDE_DEG;
     _o.MAX_LATITUDE_DEG = this.MAX_LATITUDE_DEG;
+    _o.MIN_ELEVATION_DEG = this.MIN_ELEVATION_DEG;
+    _o.HAS_MIN_ELEVATION = this.HAS_MIN_ELEVATION;
   }
   public static Offset<CDSGoal> Pack(FlatBufferBuilder builder, CDSGoalT _o) {
     if (_o == null) return default(Offset<CDSGoal>);
@@ -65,7 +81,9 @@ public struct CDSGoal : IFlatbufferObject
       _o.FOLD,
       _o.REGION_KIND,
       _o.MIN_LATITUDE_DEG,
-      _o.MAX_LATITUDE_DEG);
+      _o.MAX_LATITUDE_DEG,
+      _o.MIN_ELEVATION_DEG,
+      _o.HAS_MIN_ELEVATION);
   }
 }
 
@@ -75,12 +93,16 @@ public class CDSGoalT
   public cdsRegionKind REGION_KIND { get; set; }
   public double MIN_LATITUDE_DEG { get; set; }
   public double MAX_LATITUDE_DEG { get; set; }
+  public double MIN_ELEVATION_DEG { get; set; }
+  public bool HAS_MIN_ELEVATION { get; set; }
 
   public CDSGoalT() {
     this.FOLD = 1;
     this.REGION_KIND = cdsRegionKind.GLOBAL;
     this.MIN_LATITUDE_DEG = -90.0;
     this.MAX_LATITUDE_DEG = 90.0;
+    this.MIN_ELEVATION_DEG = 0.0;
+    this.HAS_MIN_ELEVATION = false;
   }
 }
 
@@ -94,6 +116,8 @@ static public class CDSGoalVerify
       && verifier.VerifyField(tablePos, 6 /*REGION_KIND*/, 1 /*cdsRegionKind*/, 1, false)
       && verifier.VerifyField(tablePos, 8 /*MIN_LATITUDE_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 10 /*MAX_LATITUDE_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 12 /*MIN_ELEVATION_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 14 /*HAS_MIN_ELEVATION*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -106,9 +106,31 @@ public final class CDSDesign extends com.google.flatbuffers.Table {
    */
   public int GAP() { int o = __offset(40); return o != 0 ? bb.getInt(o + bb_pos) : 0; }
   /**
-   * Number of exact geometry evaluations (one pattern at one time) spent.
+   * Number of exact geometry evaluations (one pattern at one time) spent;
+   * ELLIPTICAL: elevation evaluations at one time and one surface point.
    */
   public long EVALUATIONS() { int o = __offset(42); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * ELLIPTICAL: the minimum look angle found, degrees: the FOLD-th largest
+   * elevation above the geodetic horizon at WORST_TIME_SEC and the worst
+   * point, an attained value. The true minimum over the region and over time
+   * lies in [LOOK_ANGLE_LOWER_DEG, LOOK_ANGLE_DEG].
+   */
+  public double LOOK_ANGLE_DEG() { int o = __offset(44); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * ELLIPTICAL: certified lower bound on the minimum look angle, degrees, at
+   * most TOLERANCE_DEG below LOOK_ANGLE_DEG.
+   */
+  public double LOOK_ANGLE_LOWER_DEG() { int o = __offset(46); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * LOOK_ANGLE_DEG and LOOK_ANGLE_LOWER_DEG are set (ELLIPTICAL patterns).
+   */
+  public boolean HAS_LOOK_ANGLE() { int o = __offset(48); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or
+   * above GOAL.MIN_ELEVATION_DEG.
+   */
+  public boolean MEETS_GOAL() { int o = __offset(50); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createCDSDesign(FlatBufferBuilder builder,
       int PATTERNOffset,
@@ -130,8 +152,14 @@ public final class CDSDesign extends com.google.flatbuffers.Table {
       long BOUND_SATELLITES,
       int BOUND_KIND,
       int GAP,
-      long EVALUATIONS) {
-    builder.startTable(20);
+      long EVALUATIONS,
+      double LOOK_ANGLE_DEG,
+      double LOOK_ANGLE_LOWER_DEG,
+      boolean HAS_LOOK_ANGLE,
+      boolean MEETS_GOAL) {
+    builder.startTable(24);
+    CDSDesign.addLookAngleLowerDeg(builder, LOOK_ANGLE_LOWER_DEG);
+    CDSDesign.addLookAngleDeg(builder, LOOK_ANGLE_DEG);
     CDSDesign.addEvaluations(builder, EVALUATIONS);
     CDSDesign.addPeriodSec(builder, PERIOD_SEC);
     CDSDesign.addAltitudeM(builder, ALTITUDE_M);
@@ -148,6 +176,8 @@ public final class CDSDesign extends com.google.flatbuffers.Table {
     CDSDesign.addBoundSatellites(builder, BOUND_SATELLITES);
     CDSDesign.addFold(builder, FOLD);
     CDSDesign.addPattern(builder, PATTERNOffset);
+    CDSDesign.addMeetsGoal(builder, MEETS_GOAL);
+    CDSDesign.addHasLookAngle(builder, HAS_LOOK_ANGLE);
     CDSDesign.addBoundKind(builder, BOUND_KIND);
     CDSDesign.addHasAltitude(builder, HAS_ALTITUDE);
     CDSDesign.addColliding(builder, COLLIDING);
@@ -155,7 +185,7 @@ public final class CDSDesign extends com.google.flatbuffers.Table {
     return CDSDesign.endCDSDesign(builder);
   }
 
-  public static void startCDSDesign(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startCDSDesign(FlatBufferBuilder builder) { builder.startTable(24); }
   public static void addPattern(FlatBufferBuilder builder, int PATTERNOffset) { builder.addOffset(0, PATTERNOffset, 0); }
   public static void addFold(FlatBufferBuilder builder, long FOLD) { builder.addInt(1, (int) FOLD, (int) 0L); }
   public static void addRmaxDeg(FlatBufferBuilder builder, double RMAX_DEG) { builder.addDouble(2, RMAX_DEG, 0.0); }
@@ -176,6 +206,10 @@ public final class CDSDesign extends com.google.flatbuffers.Table {
   public static void addBoundKind(FlatBufferBuilder builder, int BOUND_KIND) { builder.addByte(17, (byte) BOUND_KIND, (byte) 0); }
   public static void addGap(FlatBufferBuilder builder, int GAP) { builder.addInt(18, GAP, 0); }
   public static void addEvaluations(FlatBufferBuilder builder, long EVALUATIONS) { builder.addLong(19, EVALUATIONS, 0L); }
+  public static void addLookAngleDeg(FlatBufferBuilder builder, double LOOK_ANGLE_DEG) { builder.addDouble(20, LOOK_ANGLE_DEG, 0.0); }
+  public static void addLookAngleLowerDeg(FlatBufferBuilder builder, double LOOK_ANGLE_LOWER_DEG) { builder.addDouble(21, LOOK_ANGLE_LOWER_DEG, 0.0); }
+  public static void addHasLookAngle(FlatBufferBuilder builder, boolean HAS_LOOK_ANGLE) { builder.addBoolean(22, HAS_LOOK_ANGLE, false); }
+  public static void addMeetsGoal(FlatBufferBuilder builder, boolean MEETS_GOAL) { builder.addBoolean(23, MEETS_GOAL, false); }
   public static int endCDSDesign(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

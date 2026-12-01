@@ -131,22 +131,46 @@ class CDSPattern extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// ELLIPTICAL: one $OMM per satellite, read as Kepler elements: EPOCH (ISO
+    /// 8601 UTC), SEMI_MAJOR_AXIS (km; zero: from MEAN_MOTION, rev/day, and
+    /// BODY.GM), ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER and
+    /// MEAN_ANOMALY (degrees). Other fields are not read. Time zero is the
+    /// earliest EPOCH.
+    /**
+     * @returnVectorOffset
+     */
+    public function getORBITS($j)
+    {
+        $o = $this->__offset(18);
+        $obj = new OMM();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getORBITSLength()
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCDSPattern(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(7);
+        $builder->StartObject(8);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CDSPattern
      */
-    public static function createCDSPattern(FlatBufferBuilder $builder, $KIND, $SATELLITES, $PLANES, $PHASING, $INCLINATION_DEG, $RAAN_DEG, $ARGUMENT_OF_LATITUDE_DEG)
+    public static function createCDSPattern(FlatBufferBuilder $builder, $KIND, $SATELLITES, $PLANES, $PHASING, $INCLINATION_DEG, $RAAN_DEG, $ARGUMENT_OF_LATITUDE_DEG, $ORBITS)
     {
-        $builder->startObject(7);
+        $builder->startObject(8);
         self::addKIND($builder, $KIND);
         self::addSATELLITES($builder, $SATELLITES);
         self::addPLANES($builder, $PLANES);
@@ -154,6 +178,7 @@ class CDSPattern extends Table
         self::addINCLINATION_DEG($builder, $INCLINATION_DEG);
         self::addRAAN_DEG($builder, $RAAN_DEG);
         self::addARGUMENT_OF_LATITUDE_DEG($builder, $ARGUMENT_OF_LATITUDE_DEG);
+        self::addORBITS($builder, $ORBITS);
         $o = $builder->endObject();
         return $o;
     }
@@ -274,6 +299,40 @@ class CDSPattern extends Table
     public static function startARGUMENT_OF_LATITUDE_DEGVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addORBITS(FlatBufferBuilder $builder, $ORBITS)
+    {
+        $builder->addOffsetX(7, $ORBITS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createORBITSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startORBITSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

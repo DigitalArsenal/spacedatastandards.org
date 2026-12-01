@@ -273,8 +273,34 @@ func (rcv *SCVCoverageGrid) MutateResolutionDeg(n float64) bool {
 	return rcv.MutateRESOLUTION_DEG(n)
 }
 
+/// SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor
+/// only while the sensor is at least this far above the cell's geodetic
+/// horizon. Zero: the horizon.
+func (rcv *SCVCoverageGrid) MIN_ELEVATION_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *SCVCoverageGrid) MinElevationDeg() float64 {
+	return rcv.MIN_ELEVATION_DEG()
+}
+
+/// SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor
+/// only while the sensor is at least this far above the cell's geodetic
+/// horizon. Zero: the horizon.
+func (rcv *SCVCoverageGrid) MutateMIN_ELEVATION_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(28, n)
+}
+
+func (rcv *SCVCoverageGrid) MutateMinElevationDeg(n float64) bool {
+	return rcv.MutateMIN_ELEVATION_DEG(n)
+}
+
 func SCVCoverageGridStart(builder *flatbuffers.Builder) {
-	builder.StartObject(12)
+	builder.StartObject(13)
 }
 func SCVCoverageGridAddGRID_ID(builder *flatbuffers.Builder, GRID_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(GRID_ID), 0)
@@ -347,6 +373,12 @@ func SCVCoverageGridAddRESOLUTION_DEG(builder *flatbuffers.Builder, RESOLUTION_D
 }
 func SCVCoverageGridAddResolutionDeg(builder *flatbuffers.Builder, RESOLUTION_DEG float64) {
 	SCVCoverageGridAddRESOLUTION_DEG(builder, RESOLUTION_DEG)
+}
+func SCVCoverageGridAddMIN_ELEVATION_DEG(builder *flatbuffers.Builder, MIN_ELEVATION_DEG float64) {
+	builder.PrependFloat64Slot(12, MIN_ELEVATION_DEG, 0.0)
+}
+func SCVCoverageGridAddMinElevationDeg(builder *flatbuffers.Builder, MIN_ELEVATION_DEG float64) {
+	SCVCoverageGridAddMIN_ELEVATION_DEG(builder, MIN_ELEVATION_DEG)
 }
 func SCVCoverageGridEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

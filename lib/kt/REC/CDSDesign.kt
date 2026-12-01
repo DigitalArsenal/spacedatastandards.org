@@ -187,12 +187,50 @@ class CDSDesign : Table() {
             return if(o != 0) bb.getInt(o + bb_pos) else 0
         }
     /**
-     * Number of exact geometry evaluations (one pattern at one time) spent.
+     * Number of exact geometry evaluations (one pattern at one time) spent;
+     * ELLIPTICAL: elevation evaluations at one time and one surface point.
      */
     val evaluations : ULong
         get() {
             val o = __offset(42)
             return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * ELLIPTICAL: the minimum look angle found, degrees: the FOLD-th largest
+     * elevation above the geodetic horizon at WORST_TIME_SEC and the worst
+     * point, an attained value. The true minimum over the region and over time
+     * lies in [LOOK_ANGLE_LOWER_DEG, LOOK_ANGLE_DEG].
+     */
+    val lookAngleDeg : Double
+        get() {
+            val o = __offset(44)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * ELLIPTICAL: certified lower bound on the minimum look angle, degrees, at
+     * most TOLERANCE_DEG below LOOK_ANGLE_DEG.
+     */
+    val lookAngleLowerDeg : Double
+        get() {
+            val o = __offset(46)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * LOOK_ANGLE_DEG and LOOK_ANGLE_LOWER_DEG are set (ELLIPTICAL patterns).
+     */
+    val hasLookAngle : Boolean
+        get() {
+            val o = __offset(48)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or
+     * above GOAL.MIN_ELEVATION_DEG.
+     */
+    val meetsGoal : Boolean
+        get() {
+            val o = __offset(50)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
@@ -201,8 +239,10 @@ class CDSDesign : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createCDSDesign(builder: FlatBufferBuilder, patternOffset: Int, fold: UInt, rmaxDeg: Double, rmaxLowerDeg: Double, repeatSpanDeg: Double, worstPhaseDeg: Double, worstTimeSec: Double, hasWorstTime: Boolean, worstLatitudeDeg: Double, worstRightAscensionDeg: Double, worstLongitudeDeg: Double, dminDeg: Double, colliding: Boolean, altitudeM: Double, hasAltitude: Boolean, periodSec: Double, boundSatellites: UInt, boundKind: UByte, gap: Int, evaluations: ULong) : Int {
-            builder.startTable(20)
+        fun createCDSDesign(builder: FlatBufferBuilder, patternOffset: Int, fold: UInt, rmaxDeg: Double, rmaxLowerDeg: Double, repeatSpanDeg: Double, worstPhaseDeg: Double, worstTimeSec: Double, hasWorstTime: Boolean, worstLatitudeDeg: Double, worstRightAscensionDeg: Double, worstLongitudeDeg: Double, dminDeg: Double, colliding: Boolean, altitudeM: Double, hasAltitude: Boolean, periodSec: Double, boundSatellites: UInt, boundKind: UByte, gap: Int, evaluations: ULong, lookAngleDeg: Double, lookAngleLowerDeg: Double, hasLookAngle: Boolean, meetsGoal: Boolean) : Int {
+            builder.startTable(24)
+            addLOOKANGLELOWERDEG(builder, lookAngleLowerDeg)
+            addLOOKANGLEDEG(builder, lookAngleDeg)
             addEVALUATIONS(builder, evaluations)
             addPERIODSEC(builder, periodSec)
             addALTITUDEM(builder, altitudeM)
@@ -219,13 +259,15 @@ class CDSDesign : Table() {
             addBOUNDSATELLITES(builder, boundSatellites)
             addFOLD(builder, fold)
             addPATTERN(builder, patternOffset)
+            addMEETSGOAL(builder, meetsGoal)
+            addHASLOOKANGLE(builder, hasLookAngle)
             addBOUNDKIND(builder, boundKind)
             addHASALTITUDE(builder, hasAltitude)
             addCOLLIDING(builder, colliding)
             addHASWORSTTIME(builder, hasWorstTime)
             return endCDSDesign(builder)
         }
-        fun startCDSDesign(builder: FlatBufferBuilder) = builder.startTable(20)
+        fun startCDSDesign(builder: FlatBufferBuilder) = builder.startTable(24)
         fun addPATTERN(builder: FlatBufferBuilder, pattern: Int) = builder.addOffset(0, pattern, 0)
         fun addFOLD(builder: FlatBufferBuilder, fold: UInt) = builder.addInt(1, fold.toInt(), 0)
         fun addRMAXDEG(builder: FlatBufferBuilder, rmaxDeg: Double) = builder.addDouble(2, rmaxDeg, 0.0)
@@ -246,6 +288,10 @@ class CDSDesign : Table() {
         fun addBOUNDKIND(builder: FlatBufferBuilder, boundKind: UByte) = builder.addByte(17, boundKind.toByte(), 0)
         fun addGAP(builder: FlatBufferBuilder, gap: Int) = builder.addInt(18, gap, 0)
         fun addEVALUATIONS(builder: FlatBufferBuilder, evaluations: ULong) = builder.addLong(19, evaluations.toLong(), 0)
+        fun addLOOKANGLEDEG(builder: FlatBufferBuilder, lookAngleDeg: Double) = builder.addDouble(20, lookAngleDeg, 0.0)
+        fun addLOOKANGLELOWERDEG(builder: FlatBufferBuilder, lookAngleLowerDeg: Double) = builder.addDouble(21, lookAngleLowerDeg, 0.0)
+        fun addHASLOOKANGLE(builder: FlatBufferBuilder, hasLookAngle: Boolean) = builder.addBoolean(22, hasLookAngle, false)
+        fun addMEETSGOAL(builder: FlatBufferBuilder, meetsGoal: Boolean) = builder.addBoolean(23, meetsGoal, false)
         fun endCDSDesign(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

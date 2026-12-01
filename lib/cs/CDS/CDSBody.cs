@@ -6,7 +6,8 @@ using global::System;
 using global::System.Collections.Generic;
 using global::Google.FlatBuffers;
 
-/// The central body. The coverage angle is measured on a sphere of RADIUS_M.
+/// The central body. The coverage angle is measured on a sphere of RADIUS_M;
+/// the look angle on the ellipsoid of RADIUS_M and POLAR_RADIUS_M.
 public struct CDSBody : IFlatbufferObject
 {
   private Table __p;
@@ -37,13 +38,24 @@ public struct CDSBody : IFlatbufferObject
   /// ascension zero at the pattern epoch. Coverage of the whole body or of a
   /// latitude band does not depend on it.
   public double SPIN_RATE_RAD_S { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Polar semi-axis, meters. ELLIPTICAL patterns measure elevation above the
+  /// geodetic horizon of the ellipsoid of RADIUS_M and POLAR_RADIUS_M (the plane
+  /// normal to it at the point). Zero: a sphere of RADIUS_M.
+  public double POLAR_RADIUS_M { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Unnormalized second zonal harmonic, for PROPAGATION J2_SECULAR (WGS 84:
+  /// 0.00108262998905).
+  public double J2 { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
 
   public static Offset<CDSBody> CreateCDSBody(FlatBufferBuilder builder,
       StringOffset NAMEOffset = default(StringOffset),
       double RADIUS_M = 0.0,
       double GM_M3_S2 = 0.0,
-      double SPIN_RATE_RAD_S = 0.0) {
-    builder.StartTable(4);
+      double SPIN_RATE_RAD_S = 0.0,
+      double POLAR_RADIUS_M = 0.0,
+      double J2 = 0.0) {
+    builder.StartTable(6);
+    CDSBody.AddJ2(builder, J2);
+    CDSBody.AddPOLAR_RADIUS_M(builder, POLAR_RADIUS_M);
     CDSBody.AddSPIN_RATE_RAD_S(builder, SPIN_RATE_RAD_S);
     CDSBody.AddGM_M3_S2(builder, GM_M3_S2);
     CDSBody.AddRADIUS_M(builder, RADIUS_M);
@@ -51,11 +63,13 @@ public struct CDSBody : IFlatbufferObject
     return CDSBody.EndCDSBody(builder);
   }
 
-  public static void StartCDSBody(FlatBufferBuilder builder) { builder.StartTable(4); }
+  public static void StartCDSBody(FlatBufferBuilder builder) { builder.StartTable(6); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(0, NAMEOffset.Value, 0); }
   public static void AddRADIUS_M(FlatBufferBuilder builder, double RADIUS_M) { builder.AddDouble(1, RADIUS_M, 0.0); }
   public static void AddGM_M3_S2(FlatBufferBuilder builder, double GM_M3_S2) { builder.AddDouble(2, GM_M3_S2, 0.0); }
   public static void AddSPIN_RATE_RAD_S(FlatBufferBuilder builder, double SPIN_RATE_RAD_S) { builder.AddDouble(3, SPIN_RATE_RAD_S, 0.0); }
+  public static void AddPOLAR_RADIUS_M(FlatBufferBuilder builder, double POLAR_RADIUS_M) { builder.AddDouble(4, POLAR_RADIUS_M, 0.0); }
+  public static void AddJ2(FlatBufferBuilder builder, double J2) { builder.AddDouble(5, J2, 0.0); }
   public static Offset<CDSBody> EndCDSBody(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<CDSBody>(o);
@@ -70,6 +84,8 @@ public struct CDSBody : IFlatbufferObject
     _o.RADIUS_M = this.RADIUS_M;
     _o.GM_M3_S2 = this.GM_M3_S2;
     _o.SPIN_RATE_RAD_S = this.SPIN_RATE_RAD_S;
+    _o.POLAR_RADIUS_M = this.POLAR_RADIUS_M;
+    _o.J2 = this.J2;
   }
   public static Offset<CDSBody> Pack(FlatBufferBuilder builder, CDSBodyT _o) {
     if (_o == null) return default(Offset<CDSBody>);
@@ -79,7 +95,9 @@ public struct CDSBody : IFlatbufferObject
       _NAME,
       _o.RADIUS_M,
       _o.GM_M3_S2,
-      _o.SPIN_RATE_RAD_S);
+      _o.SPIN_RATE_RAD_S,
+      _o.POLAR_RADIUS_M,
+      _o.J2);
   }
 }
 
@@ -89,12 +107,16 @@ public class CDSBodyT
   public double RADIUS_M { get; set; }
   public double GM_M3_S2 { get; set; }
   public double SPIN_RATE_RAD_S { get; set; }
+  public double POLAR_RADIUS_M { get; set; }
+  public double J2 { get; set; }
 
   public CDSBodyT() {
     this.NAME = null;
     this.RADIUS_M = 0.0;
     this.GM_M3_S2 = 0.0;
     this.SPIN_RATE_RAD_S = 0.0;
+    this.POLAR_RADIUS_M = 0.0;
+    this.J2 = 0.0;
   }
 }
 
@@ -108,6 +130,8 @@ static public class CDSBodyVerify
       && verifier.VerifyField(tablePos, 6 /*RADIUS_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 8 /*GM_M3_S2*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 10 /*SPIN_RATE_RAD_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 12 /*POLAR_RADIUS_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 14 /*J2*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

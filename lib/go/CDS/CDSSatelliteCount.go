@@ -188,7 +188,8 @@ func (rcv *CDSSatelliteCount) BetterCollidingLength() int {
 
 /// Colliding patterns whose RMAX_DEG is below BEST.RMAX_DEG, each at its
 /// own best inclination.
-/// BEST's altitude lies in the search's altitude range.
+/// BEST's altitude lies in the search's altitude range. ELLIPTICAL_FAMILY:
+/// BEST meets GOAL.MIN_ELEVATION_DEG (zero when the goal has none).
 func (rcv *CDSSatelliteCount) FEASIBLE() bool {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
 	if o != 0 {
@@ -201,7 +202,8 @@ func (rcv *CDSSatelliteCount) Feasible() bool {
 	return rcv.FEASIBLE()
 }
 
-/// BEST's altitude lies in the search's altitude range.
+/// BEST's altitude lies in the search's altitude range. ELLIPTICAL_FAMILY:
+/// BEST meets GOAL.MIN_ELEVATION_DEG (zero when the goal has none).
 func (rcv *CDSSatelliteCount) MutateFEASIBLE(n bool) bool {
 	return rcv._tab.MutateBoolSlot(16, n)
 }
@@ -210,8 +212,34 @@ func (rcv *CDSSatelliteCount) MutateFeasible(n bool) bool {
 	return rcv.MutateFEASIBLE(n)
 }
 
+/// ELLIPTICAL_FAMILY, certified: no member of the family in the searched
+/// ranges has a minimum look angle above this, degrees. At most
+/// TOLERANCE_DEG above BEST.LOOK_ANGLE_LOWER_DEG.
+func (rcv *CDSSatelliteCount) SEARCH_UPPER_BOUND_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *CDSSatelliteCount) SearchUpperBoundDeg() float64 {
+	return rcv.SEARCH_UPPER_BOUND_DEG()
+}
+
+/// ELLIPTICAL_FAMILY, certified: no member of the family in the searched
+/// ranges has a minimum look angle above this, degrees. At most
+/// TOLERANCE_DEG above BEST.LOOK_ANGLE_LOWER_DEG.
+func (rcv *CDSSatelliteCount) MutateSEARCH_UPPER_BOUND_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(18, n)
+}
+
+func (rcv *CDSSatelliteCount) MutateSearchUpperBoundDeg(n float64) bool {
+	return rcv.MutateSEARCH_UPPER_BOUND_DEG(n)
+}
+
 func CDSSatelliteCountStart(builder *flatbuffers.Builder) {
-	builder.StartObject(7)
+	builder.StartObject(8)
 }
 func CDSSatelliteCountAddSATELLITES(builder *flatbuffers.Builder, SATELLITES uint32) {
 	builder.PrependUint32Slot(0, SATELLITES, 0)
@@ -260,6 +288,12 @@ func CDSSatelliteCountAddFEASIBLE(builder *flatbuffers.Builder, FEASIBLE bool) {
 }
 func CDSSatelliteCountAddFeasible(builder *flatbuffers.Builder, FEASIBLE bool) {
 	CDSSatelliteCountAddFEASIBLE(builder, FEASIBLE)
+}
+func CDSSatelliteCountAddSEARCH_UPPER_BOUND_DEG(builder *flatbuffers.Builder, SEARCH_UPPER_BOUND_DEG float64) {
+	builder.PrependFloat64Slot(7, SEARCH_UPPER_BOUND_DEG, 0.0)
+}
+func CDSSatelliteCountAddSearchUpperBoundDeg(builder *flatbuffers.Builder, SEARCH_UPPER_BOUND_DEG float64) {
+	CDSSatelliteCountAddSEARCH_UPPER_BOUND_DEG(builder, SEARCH_UPPER_BOUND_DEG)
 }
 func CDSSatelliteCountEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

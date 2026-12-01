@@ -1021,6 +1021,7 @@ public struct SCVCoverageGrid: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     static let ALTITUDE_M: VOffset = 22
     static let CELL_COUNT: VOffset = 24
     static let RESOLUTION_DEG: VOffset = 26
+    static let MIN_ELEVATION_DEG: VOffset = 28
   }
 
   public var GRID_ID: String? { let o = _accessor.offset(VT.GRID_ID); return o == 0 ? nil : _accessor.string(at: o) }
@@ -1036,7 +1037,11 @@ public struct SCVCoverageGrid: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public var ALTITUDE_M: Double { let o = _accessor.offset(VT.ALTITUDE_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   public var CELL_COUNT: UInt32 { let o = _accessor.offset(VT.CELL_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
   public var RESOLUTION_DEG: Double { let o = _accessor.offset(VT.RESOLUTION_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startSCVCoverageGrid(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
+  ///  SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor
+  ///  only while the sensor is at least this far above the cell's geodetic
+  ///  horizon. Zero: the horizon.
+  public var MIN_ELEVATION_DEG: Double { let o = _accessor.offset(VT.MIN_ELEVATION_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSCVCoverageGrid(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
   public static func add(GRID_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GRID_ID, at: VT.GRID_ID) }
   public static func add(DOMAIN: scvGeometryDomain, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DOMAIN.rawValue, def: 0, at: VT.DOMAIN) }
   public static func add(FRAME: scvCoordinateFrame, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FRAME.rawValue, def: 0, at: VT.FRAME) }
@@ -1049,6 +1054,7 @@ public struct SCVCoverageGrid: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public static func add(ALTITUDE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALTITUDE_M, def: 0.0, at: VT.ALTITUDE_M) }
   public static func add(CELL_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CELL_COUNT, def: 0, at: VT.CELL_COUNT) }
   public static func add(RESOLUTION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RESOLUTION_DEG, def: 0.0, at: VT.RESOLUTION_DEG) }
+  public static func add(MIN_ELEVATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_ELEVATION_DEG, def: 0.0, at: VT.MIN_ELEVATION_DEG) }
   public static func endSCVCoverageGrid(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCVCoverageGrid(
     _ fbb: inout FlatBufferBuilder,
@@ -1063,7 +1069,8 @@ public struct SCVCoverageGrid: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     LON_STEP_DEG: Double = 0.0,
     ALTITUDE_M: Double = 0.0,
     CELL_COUNT: UInt32 = 0,
-    RESOLUTION_DEG: Double = 0.0
+    RESOLUTION_DEG: Double = 0.0,
+    MIN_ELEVATION_DEG: Double = 0.0
   ) -> Offset {
     let __start = SCVCoverageGrid.startSCVCoverageGrid(&fbb)
     SCVCoverageGrid.add(GRID_ID: GRID_ID, &fbb)
@@ -1078,6 +1085,7 @@ public struct SCVCoverageGrid: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     SCVCoverageGrid.add(ALTITUDE_M: ALTITUDE_M, &fbb)
     SCVCoverageGrid.add(CELL_COUNT: CELL_COUNT, &fbb)
     SCVCoverageGrid.add(RESOLUTION_DEG: RESOLUTION_DEG, &fbb)
+    SCVCoverageGrid.add(MIN_ELEVATION_DEG: MIN_ELEVATION_DEG, &fbb)
     return SCVCoverageGrid.endSCVCoverageGrid(&fbb, start: __start)
   }
 
@@ -1095,6 +1103,7 @@ public struct SCVCoverageGrid: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     try _v.visit(field: VT.ALTITUDE_M, fieldName: "ALTITUDE_M", required: false, type: Double.self)
     try _v.visit(field: VT.CELL_COUNT, fieldName: "CELL_COUNT", required: false, type: UInt32.self)
     try _v.visit(field: VT.RESOLUTION_DEG, fieldName: "RESOLUTION_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_ELEVATION_DEG, fieldName: "MIN_ELEVATION_DEG", required: false, type: Double.self)
     _v.finish()
   }
 }

@@ -1967,7 +1967,8 @@ struct SCVCoverageGrid FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_LON_STEP_DEG = 20,
     VT_ALTITUDE_M = 22,
     VT_CELL_COUNT = 24,
-    VT_RESOLUTION_DEG = 26
+    VT_RESOLUTION_DEG = 26,
+    VT_MIN_ELEVATION_DEG = 28
   };
   const ::flatbuffers::String *GRID_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_GRID_ID);
@@ -2005,6 +2006,12 @@ struct SCVCoverageGrid FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double RESOLUTION_DEG() const {
     return GetField<double>(VT_RESOLUTION_DEG, 0.0);
   }
+  /// SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor
+  /// only while the sensor is at least this far above the cell's geodetic
+  /// horizon. Zero: the horizon.
+  double MIN_ELEVATION_DEG() const {
+    return GetField<double>(VT_MIN_ELEVATION_DEG, 0.0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2021,6 +2028,7 @@ struct SCVCoverageGrid FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_ALTITUDE_M, 8) &&
            VerifyField<uint32_t>(verifier, VT_CELL_COUNT, 4) &&
            VerifyField<double>(verifier, VT_RESOLUTION_DEG, 8) &&
+           VerifyField<double>(verifier, VT_MIN_ELEVATION_DEG, 8) &&
            verifier.EndTable();
   }
 };
@@ -2065,6 +2073,9 @@ struct SCVCoverageGridBuilder {
   void add_RESOLUTION_DEG(double RESOLUTION_DEG) {
     fbb_.AddElement<double>(SCVCoverageGrid::VT_RESOLUTION_DEG, RESOLUTION_DEG, 0.0);
   }
+  void add_MIN_ELEVATION_DEG(double MIN_ELEVATION_DEG) {
+    fbb_.AddElement<double>(SCVCoverageGrid::VT_MIN_ELEVATION_DEG, MIN_ELEVATION_DEG, 0.0);
+  }
   explicit SCVCoverageGridBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2089,8 +2100,10 @@ inline ::flatbuffers::Offset<SCVCoverageGrid> CreateSCVCoverageGrid(
     double LON_STEP_DEG = 0.0,
     double ALTITUDE_M = 0.0,
     uint32_t CELL_COUNT = 0,
-    double RESOLUTION_DEG = 0.0) {
+    double RESOLUTION_DEG = 0.0,
+    double MIN_ELEVATION_DEG = 0.0) {
   SCVCoverageGridBuilder builder_(_fbb);
+  builder_.add_MIN_ELEVATION_DEG(MIN_ELEVATION_DEG);
   builder_.add_RESOLUTION_DEG(RESOLUTION_DEG);
   builder_.add_ALTITUDE_M(ALTITUDE_M);
   builder_.add_LON_STEP_DEG(LON_STEP_DEG);
@@ -2119,7 +2132,8 @@ inline ::flatbuffers::Offset<SCVCoverageGrid> CreateSCVCoverageGridDirect(
     double LON_STEP_DEG = 0.0,
     double ALTITUDE_M = 0.0,
     uint32_t CELL_COUNT = 0,
-    double RESOLUTION_DEG = 0.0) {
+    double RESOLUTION_DEG = 0.0,
+    double MIN_ELEVATION_DEG = 0.0) {
   auto GRID_ID__ = GRID_ID ? _fbb.CreateString(GRID_ID) : 0;
   return CreateSCVCoverageGrid(
       _fbb,
@@ -2134,7 +2148,8 @@ inline ::flatbuffers::Offset<SCVCoverageGrid> CreateSCVCoverageGridDirect(
       LON_STEP_DEG,
       ALTITUDE_M,
       CELL_COUNT,
-      RESOLUTION_DEG);
+      RESOLUTION_DEG,
+      MIN_ELEVATION_DEG);
 }
 
 /// A satellite whose coverage is the reference sensor's, shifted: it sees

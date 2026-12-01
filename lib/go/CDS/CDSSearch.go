@@ -285,8 +285,121 @@ func (rcv *CDSSearch) MutateHasAltitudeRange(n bool) bool {
 	return rcv.MutateHAS_ALTITUDE_RANGE(n)
 }
 
+/// An ELLIPTICAL pattern whose satellites keep their ascending nodes,
+/// arguments of perigee and mean anomalies (and their one EPOCH) while one
+/// inclination (MIN_INCLINATION_DEG to MAX_INCLINATION_DEG), one eccentricity
+/// and one period, shared by all, are searched for the largest minimum look
+/// angle. When present, DESIGN searches only this family, two-body, and
+/// answers with one CDSSatelliteCount.
+func (rcv *CDSSearch) ELLIPTICAL_FAMILY(obj *CDSPattern) *CDSPattern {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(CDSPattern)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *CDSSearch) EllipticalFamily(obj *CDSPattern) *CDSPattern {
+	return rcv.ELLIPTICAL_FAMILY(obj)
+}
+
+/// An ELLIPTICAL pattern whose satellites keep their ascending nodes,
+/// arguments of perigee and mean anomalies (and their one EPOCH) while one
+/// inclination (MIN_INCLINATION_DEG to MAX_INCLINATION_DEG), one eccentricity
+/// and one period, shared by all, are searched for the largest minimum look
+/// angle. When present, DESIGN searches only this family, two-body, and
+/// answers with one CDSSatelliteCount.
+/// ELLIPTICAL_FAMILY: eccentricity range searched.
+func (rcv *CDSSearch) MIN_ECCENTRICITY() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *CDSSearch) MinEccentricity() float64 {
+	return rcv.MIN_ECCENTRICITY()
+}
+
+/// ELLIPTICAL_FAMILY: eccentricity range searched.
+func (rcv *CDSSearch) MutateMIN_ECCENTRICITY(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(24, n)
+}
+
+func (rcv *CDSSearch) MutateMinEccentricity(n float64) bool {
+	return rcv.MutateMIN_ECCENTRICITY(n)
+}
+
+func (rcv *CDSSearch) MAX_ECCENTRICITY() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *CDSSearch) MaxEccentricity() float64 {
+	return rcv.MAX_ECCENTRICITY()
+}
+
+func (rcv *CDSSearch) MutateMAX_ECCENTRICITY(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(26, n)
+}
+
+func (rcv *CDSSearch) MutateMaxEccentricity(n float64) bool {
+	return rcv.MutateMAX_ECCENTRICITY(n)
+}
+
+/// ELLIPTICAL_FAMILY: period range searched, seconds; equal values fix it.
+func (rcv *CDSSearch) MIN_PERIOD_SEC() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *CDSSearch) MinPeriodSec() float64 {
+	return rcv.MIN_PERIOD_SEC()
+}
+
+/// ELLIPTICAL_FAMILY: period range searched, seconds; equal values fix it.
+func (rcv *CDSSearch) MutateMIN_PERIOD_SEC(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(28, n)
+}
+
+func (rcv *CDSSearch) MutateMinPeriodSec(n float64) bool {
+	return rcv.MutateMIN_PERIOD_SEC(n)
+}
+
+func (rcv *CDSSearch) MAX_PERIOD_SEC() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *CDSSearch) MaxPeriodSec() float64 {
+	return rcv.MAX_PERIOD_SEC()
+}
+
+func (rcv *CDSSearch) MutateMAX_PERIOD_SEC(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(30, n)
+}
+
+func (rcv *CDSSearch) MutateMaxPeriodSec(n float64) bool {
+	return rcv.MutateMAX_PERIOD_SEC(n)
+}
+
 func CDSSearchStart(builder *flatbuffers.Builder) {
-	builder.StartObject(9)
+	builder.StartObject(14)
 }
 func CDSSearchAddMIN_SATELLITES(builder *flatbuffers.Builder, MIN_SATELLITES uint32) {
 	builder.PrependUint32Slot(0, MIN_SATELLITES, 0)
@@ -353,6 +466,36 @@ func CDSSearchAddHAS_ALTITUDE_RANGE(builder *flatbuffers.Builder, HAS_ALTITUDE_R
 }
 func CDSSearchAddHasAltitudeRange(builder *flatbuffers.Builder, HAS_ALTITUDE_RANGE bool) {
 	CDSSearchAddHAS_ALTITUDE_RANGE(builder, HAS_ALTITUDE_RANGE)
+}
+func CDSSearchAddELLIPTICAL_FAMILY(builder *flatbuffers.Builder, ELLIPTICAL_FAMILY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(ELLIPTICAL_FAMILY), 0)
+}
+func CDSSearchAddEllipticalFamily(builder *flatbuffers.Builder, ELLIPTICAL_FAMILY flatbuffers.UOffsetT) {
+	CDSSearchAddELLIPTICAL_FAMILY(builder, ELLIPTICAL_FAMILY)
+}
+func CDSSearchAddMIN_ECCENTRICITY(builder *flatbuffers.Builder, MIN_ECCENTRICITY float64) {
+	builder.PrependFloat64Slot(10, MIN_ECCENTRICITY, 0.0)
+}
+func CDSSearchAddMinEccentricity(builder *flatbuffers.Builder, MIN_ECCENTRICITY float64) {
+	CDSSearchAddMIN_ECCENTRICITY(builder, MIN_ECCENTRICITY)
+}
+func CDSSearchAddMAX_ECCENTRICITY(builder *flatbuffers.Builder, MAX_ECCENTRICITY float64) {
+	builder.PrependFloat64Slot(11, MAX_ECCENTRICITY, 0.0)
+}
+func CDSSearchAddMaxEccentricity(builder *flatbuffers.Builder, MAX_ECCENTRICITY float64) {
+	CDSSearchAddMAX_ECCENTRICITY(builder, MAX_ECCENTRICITY)
+}
+func CDSSearchAddMIN_PERIOD_SEC(builder *flatbuffers.Builder, MIN_PERIOD_SEC float64) {
+	builder.PrependFloat64Slot(12, MIN_PERIOD_SEC, 0.0)
+}
+func CDSSearchAddMinPeriodSec(builder *flatbuffers.Builder, MIN_PERIOD_SEC float64) {
+	CDSSearchAddMIN_PERIOD_SEC(builder, MIN_PERIOD_SEC)
+}
+func CDSSearchAddMAX_PERIOD_SEC(builder *flatbuffers.Builder, MAX_PERIOD_SEC float64) {
+	builder.PrependFloat64Slot(13, MAX_PERIOD_SEC, 0.0)
+}
+func CDSSearchAddMaxPeriodSec(builder *flatbuffers.Builder, MAX_PERIOD_SEC float64) {
+	CDSSearchAddMAX_PERIOD_SEC(builder, MAX_PERIOD_SEC)
 }
 func CDSSearchEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

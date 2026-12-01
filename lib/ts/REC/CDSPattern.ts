@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { OMM, OMMT } from './OMM.js';
 import { cdsPatternKind } from './cdsPatternKind.js';
 
 
@@ -102,8 +103,25 @@ argumentOfLatitudeDegArray():Float64Array|null {
   return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * ELLIPTICAL: one $OMM per satellite, read as Kepler elements: EPOCH (ISO
+ * 8601 UTC), SEMI_MAJOR_AXIS (km; zero: from MEAN_MOTION, rev/day, and
+ * BODY.GM), ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER and
+ * MEAN_ANOMALY (degrees). Other fields are not read. Time zero is the
+ * earliest EPOCH.
+ */
+ORBITS(index: number, obj?:OMM):OMM|null {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? (obj || new OMM()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+orbitsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startCDSPattern(builder:flatbuffers.Builder) {
-  builder.startObject(7);
+  builder.startObject(8);
 }
 
 static addKind(builder:flatbuffers.Builder, KIND:cdsPatternKind) {
@@ -168,12 +186,28 @@ static startArgumentOfLatitudeDegVector(builder:flatbuffers.Builder, numElems:nu
   builder.startVector(8, numElems, 8);
 }
 
+static addOrbits(builder:flatbuffers.Builder, ORBITSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(7, ORBITSOffset, 0);
+}
+
+static createOrbitsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startOrbitsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endCDSPattern(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createCDSPattern(builder:flatbuffers.Builder, KIND:cdsPatternKind, SATELLITES:number, PLANES:number, PHASING:number, INCLINATION_DEG:number, RAAN_DEGOffset:flatbuffers.Offset, ARGUMENT_OF_LATITUDE_DEGOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createCDSPattern(builder:flatbuffers.Builder, KIND:cdsPatternKind, SATELLITES:number, PLANES:number, PHASING:number, INCLINATION_DEG:number, RAAN_DEGOffset:flatbuffers.Offset, ARGUMENT_OF_LATITUDE_DEGOffset:flatbuffers.Offset, ORBITSOffset:flatbuffers.Offset):flatbuffers.Offset {
   CDSPattern.startCDSPattern(builder);
   CDSPattern.addKind(builder, KIND);
   CDSPattern.addSatellites(builder, SATELLITES);
@@ -182,6 +216,7 @@ static createCDSPattern(builder:flatbuffers.Builder, KIND:cdsPatternKind, SATELL
   CDSPattern.addInclinationDeg(builder, INCLINATION_DEG);
   CDSPattern.addRaanDeg(builder, RAAN_DEGOffset);
   CDSPattern.addArgumentOfLatitudeDeg(builder, ARGUMENT_OF_LATITUDE_DEGOffset);
+  CDSPattern.addOrbits(builder, ORBITSOffset);
   return CDSPattern.endCDSPattern(builder);
 }
 
@@ -193,7 +228,8 @@ unpack(): CDSPatternT {
     this.PHASING(),
     this.INCLINATION_DEG(),
     this.bb!.createScalarList<number>(this.RAAN_DEG.bind(this), this.raanDegLength()),
-    this.bb!.createScalarList<number>(this.ARGUMENT_OF_LATITUDE_DEG.bind(this), this.argumentOfLatitudeDegLength())
+    this.bb!.createScalarList<number>(this.ARGUMENT_OF_LATITUDE_DEG.bind(this), this.argumentOfLatitudeDegLength()),
+    this.bb!.createObjList<OMM, OMMT>(this.ORBITS.bind(this), this.orbitsLength())
   );
 }
 
@@ -206,6 +242,7 @@ unpackTo(_o: CDSPatternT): void {
   _o.INCLINATION_DEG = this.INCLINATION_DEG();
   _o.RAAN_DEG = this.bb!.createScalarList<number>(this.RAAN_DEG.bind(this), this.raanDegLength());
   _o.ARGUMENT_OF_LATITUDE_DEG = this.bb!.createScalarList<number>(this.ARGUMENT_OF_LATITUDE_DEG.bind(this), this.argumentOfLatitudeDegLength());
+  _o.ORBITS = this.bb!.createObjList<OMM, OMMT>(this.ORBITS.bind(this), this.orbitsLength());
 }
 }
 
@@ -217,13 +254,15 @@ constructor(
   public PHASING: number = 0,
   public INCLINATION_DEG: number = 0.0,
   public RAAN_DEG: (number)[] = [],
-  public ARGUMENT_OF_LATITUDE_DEG: (number)[] = []
+  public ARGUMENT_OF_LATITUDE_DEG: (number)[] = [],
+  public ORBITS: (OMMT)[] = []
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const RAAN_DEG = CDSPattern.createRaanDegVector(builder, this.RAAN_DEG);
   const ARGUMENT_OF_LATITUDE_DEG = CDSPattern.createArgumentOfLatitudeDegVector(builder, this.ARGUMENT_OF_LATITUDE_DEG);
+  const ORBITS = CDSPattern.createOrbitsVector(builder, builder.createObjectOffsetList(this.ORBITS));
 
   return CDSPattern.createCDSPattern(builder,
     this.KIND,
@@ -232,7 +271,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.PHASING,
     this.INCLINATION_DEG,
     RAAN_DEG,
-    ARGUMENT_OF_LATITUDE_DEG
+    ARGUMENT_OF_LATITUDE_DEG,
+    ORBITS
   );
 }
 }

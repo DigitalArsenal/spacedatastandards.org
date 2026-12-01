@@ -475,7 +475,8 @@ func (rcv *CDSDesign) MutateGap(n int32) bool {
 	return rcv.MutateGAP(n)
 }
 
-/// Number of exact geometry evaluations (one pattern at one time) spent.
+/// Number of exact geometry evaluations (one pattern at one time) spent;
+/// ELLIPTICAL: elevation evaluations at one time and one surface point.
 func (rcv *CDSDesign) EVALUATIONS() uint64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
 	if o != 0 {
@@ -488,7 +489,8 @@ func (rcv *CDSDesign) Evaluations() uint64 {
 	return rcv.EVALUATIONS()
 }
 
-/// Number of exact geometry evaluations (one pattern at one time) spent.
+/// Number of exact geometry evaluations (one pattern at one time) spent;
+/// ELLIPTICAL: elevation evaluations at one time and one surface point.
 func (rcv *CDSDesign) MutateEVALUATIONS(n uint64) bool {
 	return rcv._tab.MutateUint64Slot(42, n)
 }
@@ -497,8 +499,106 @@ func (rcv *CDSDesign) MutateEvaluations(n uint64) bool {
 	return rcv.MutateEVALUATIONS(n)
 }
 
+/// ELLIPTICAL: the minimum look angle found, degrees: the FOLD-th largest
+/// elevation above the geodetic horizon at WORST_TIME_SEC and the worst
+/// point, an attained value. The true minimum over the region and over time
+/// lies in [LOOK_ANGLE_LOWER_DEG, LOOK_ANGLE_DEG].
+func (rcv *CDSDesign) LOOK_ANGLE_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *CDSDesign) LookAngleDeg() float64 {
+	return rcv.LOOK_ANGLE_DEG()
+}
+
+/// ELLIPTICAL: the minimum look angle found, degrees: the FOLD-th largest
+/// elevation above the geodetic horizon at WORST_TIME_SEC and the worst
+/// point, an attained value. The true minimum over the region and over time
+/// lies in [LOOK_ANGLE_LOWER_DEG, LOOK_ANGLE_DEG].
+func (rcv *CDSDesign) MutateLOOK_ANGLE_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(44, n)
+}
+
+func (rcv *CDSDesign) MutateLookAngleDeg(n float64) bool {
+	return rcv.MutateLOOK_ANGLE_DEG(n)
+}
+
+/// ELLIPTICAL: certified lower bound on the minimum look angle, degrees, at
+/// most TOLERANCE_DEG below LOOK_ANGLE_DEG.
+func (rcv *CDSDesign) LOOK_ANGLE_LOWER_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *CDSDesign) LookAngleLowerDeg() float64 {
+	return rcv.LOOK_ANGLE_LOWER_DEG()
+}
+
+/// ELLIPTICAL: certified lower bound on the minimum look angle, degrees, at
+/// most TOLERANCE_DEG below LOOK_ANGLE_DEG.
+func (rcv *CDSDesign) MutateLOOK_ANGLE_LOWER_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(46, n)
+}
+
+func (rcv *CDSDesign) MutateLookAngleLowerDeg(n float64) bool {
+	return rcv.MutateLOOK_ANGLE_LOWER_DEG(n)
+}
+
+/// LOOK_ANGLE_DEG and LOOK_ANGLE_LOWER_DEG are set (ELLIPTICAL patterns).
+func (rcv *CDSDesign) HAS_LOOK_ANGLE() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *CDSDesign) HasLookAngle() bool {
+	return rcv.HAS_LOOK_ANGLE()
+}
+
+/// LOOK_ANGLE_DEG and LOOK_ANGLE_LOWER_DEG are set (ELLIPTICAL patterns).
+func (rcv *CDSDesign) MutateHAS_LOOK_ANGLE(n bool) bool {
+	return rcv._tab.MutateBoolSlot(48, n)
+}
+
+func (rcv *CDSDesign) MutateHasLookAngle(n bool) bool {
+	return rcv.MutateHAS_LOOK_ANGLE(n)
+}
+
+/// ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or
+/// above GOAL.MIN_ELEVATION_DEG.
+func (rcv *CDSDesign) MEETS_GOAL() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *CDSDesign) MeetsGoal() bool {
+	return rcv.MEETS_GOAL()
+}
+
+/// ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or
+/// above GOAL.MIN_ELEVATION_DEG.
+func (rcv *CDSDesign) MutateMEETS_GOAL(n bool) bool {
+	return rcv._tab.MutateBoolSlot(50, n)
+}
+
+func (rcv *CDSDesign) MutateMeetsGoal(n bool) bool {
+	return rcv.MutateMEETS_GOAL(n)
+}
+
 func CDSDesignStart(builder *flatbuffers.Builder) {
-	builder.StartObject(20)
+	builder.StartObject(24)
 }
 func CDSDesignAddPATTERN(builder *flatbuffers.Builder, PATTERN flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PATTERN), 0)
@@ -619,6 +719,30 @@ func CDSDesignAddEVALUATIONS(builder *flatbuffers.Builder, EVALUATIONS uint64) {
 }
 func CDSDesignAddEvaluations(builder *flatbuffers.Builder, EVALUATIONS uint64) {
 	CDSDesignAddEVALUATIONS(builder, EVALUATIONS)
+}
+func CDSDesignAddLOOK_ANGLE_DEG(builder *flatbuffers.Builder, LOOK_ANGLE_DEG float64) {
+	builder.PrependFloat64Slot(20, LOOK_ANGLE_DEG, 0.0)
+}
+func CDSDesignAddLookAngleDeg(builder *flatbuffers.Builder, LOOK_ANGLE_DEG float64) {
+	CDSDesignAddLOOK_ANGLE_DEG(builder, LOOK_ANGLE_DEG)
+}
+func CDSDesignAddLOOK_ANGLE_LOWER_DEG(builder *flatbuffers.Builder, LOOK_ANGLE_LOWER_DEG float64) {
+	builder.PrependFloat64Slot(21, LOOK_ANGLE_LOWER_DEG, 0.0)
+}
+func CDSDesignAddLookAngleLowerDeg(builder *flatbuffers.Builder, LOOK_ANGLE_LOWER_DEG float64) {
+	CDSDesignAddLOOK_ANGLE_LOWER_DEG(builder, LOOK_ANGLE_LOWER_DEG)
+}
+func CDSDesignAddHAS_LOOK_ANGLE(builder *flatbuffers.Builder, HAS_LOOK_ANGLE bool) {
+	builder.PrependBoolSlot(22, HAS_LOOK_ANGLE, false)
+}
+func CDSDesignAddHasLookAngle(builder *flatbuffers.Builder, HAS_LOOK_ANGLE bool) {
+	CDSDesignAddHAS_LOOK_ANGLE(builder, HAS_LOOK_ANGLE)
+}
+func CDSDesignAddMEETS_GOAL(builder *flatbuffers.Builder, MEETS_GOAL bool) {
+	builder.PrependBoolSlot(23, MEETS_GOAL, false)
+}
+func CDSDesignAddMeetsGoal(builder *flatbuffers.Builder, MEETS_GOAL bool) {
+	CDSDesignAddMEETS_GOAL(builder, MEETS_GOAL)
 }
 func CDSDesignEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

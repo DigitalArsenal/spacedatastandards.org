@@ -3262,6 +3262,11 @@
         "RESOLUTION_DEG": {
           "type": "number",
           "x-flatbuffer-type": "double"
+        },
+        "MIN_ELEVATION_DEG": {
+          "type": "number",
+          "description": "SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor\nonly while the sensor is at least this far above the cell's geodetic\nhorizon. Zero: the horizon.",
+          "x-flatbuffer-type": "double"
         }
       },
       "additionalProperties": false

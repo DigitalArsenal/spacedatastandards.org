@@ -34,6 +34,10 @@ public struct SCVCoverageGrid : IFlatbufferObject
   public double ALTITUDE_M { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   public uint CELL_COUNT { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
   public double RESOLUTION_DEG { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor
+  /// only while the sensor is at least this far above the cell's geodetic
+  /// horizon. Zero: the horizon.
+  public double MIN_ELEVATION_DEG { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
 
   public static Offset<SCVCoverageGrid> CreateSCVCoverageGrid(FlatBufferBuilder builder,
       StringOffset GRID_IDOffset = default(StringOffset),
@@ -47,8 +51,10 @@ public struct SCVCoverageGrid : IFlatbufferObject
       double LON_STEP_DEG = 0.0,
       double ALTITUDE_M = 0.0,
       uint CELL_COUNT = 0,
-      double RESOLUTION_DEG = 0.0) {
-    builder.StartTable(12);
+      double RESOLUTION_DEG = 0.0,
+      double MIN_ELEVATION_DEG = 0.0) {
+    builder.StartTable(13);
+    SCVCoverageGrid.AddMIN_ELEVATION_DEG(builder, MIN_ELEVATION_DEG);
     SCVCoverageGrid.AddRESOLUTION_DEG(builder, RESOLUTION_DEG);
     SCVCoverageGrid.AddALTITUDE_M(builder, ALTITUDE_M);
     SCVCoverageGrid.AddLON_STEP_DEG(builder, LON_STEP_DEG);
@@ -64,7 +70,7 @@ public struct SCVCoverageGrid : IFlatbufferObject
     return SCVCoverageGrid.EndSCVCoverageGrid(builder);
   }
 
-  public static void StartSCVCoverageGrid(FlatBufferBuilder builder) { builder.StartTable(12); }
+  public static void StartSCVCoverageGrid(FlatBufferBuilder builder) { builder.StartTable(13); }
   public static void AddGRID_ID(FlatBufferBuilder builder, StringOffset GRID_IDOffset) { builder.AddOffset(0, GRID_IDOffset.Value, 0); }
   public static void AddDOMAIN(FlatBufferBuilder builder, scvGeometryDomain DOMAIN) { builder.AddByte(1, (byte)DOMAIN, 0); }
   public static void AddFRAME(FlatBufferBuilder builder, scvCoordinateFrame FRAME) { builder.AddByte(2, (byte)FRAME, 0); }
@@ -77,6 +83,7 @@ public struct SCVCoverageGrid : IFlatbufferObject
   public static void AddALTITUDE_M(FlatBufferBuilder builder, double ALTITUDE_M) { builder.AddDouble(9, ALTITUDE_M, 0.0); }
   public static void AddCELL_COUNT(FlatBufferBuilder builder, uint CELL_COUNT) { builder.AddUint(10, CELL_COUNT, 0); }
   public static void AddRESOLUTION_DEG(FlatBufferBuilder builder, double RESOLUTION_DEG) { builder.AddDouble(11, RESOLUTION_DEG, 0.0); }
+  public static void AddMIN_ELEVATION_DEG(FlatBufferBuilder builder, double MIN_ELEVATION_DEG) { builder.AddDouble(12, MIN_ELEVATION_DEG, 0.0); }
   public static Offset<SCVCoverageGrid> EndSCVCoverageGrid(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCVCoverageGrid>(o);
@@ -99,6 +106,7 @@ public struct SCVCoverageGrid : IFlatbufferObject
     _o.ALTITUDE_M = this.ALTITUDE_M;
     _o.CELL_COUNT = this.CELL_COUNT;
     _o.RESOLUTION_DEG = this.RESOLUTION_DEG;
+    _o.MIN_ELEVATION_DEG = this.MIN_ELEVATION_DEG;
   }
   public static Offset<SCVCoverageGrid> Pack(FlatBufferBuilder builder, SCVCoverageGridT _o) {
     if (_o == null) return default(Offset<SCVCoverageGrid>);
@@ -116,7 +124,8 @@ public struct SCVCoverageGrid : IFlatbufferObject
       _o.LON_STEP_DEG,
       _o.ALTITUDE_M,
       _o.CELL_COUNT,
-      _o.RESOLUTION_DEG);
+      _o.RESOLUTION_DEG,
+      _o.MIN_ELEVATION_DEG);
   }
 }
 
@@ -134,6 +143,7 @@ public class SCVCoverageGridT
   public double ALTITUDE_M { get; set; }
   public uint CELL_COUNT { get; set; }
   public double RESOLUTION_DEG { get; set; }
+  public double MIN_ELEVATION_DEG { get; set; }
 
   public SCVCoverageGridT() {
     this.GRID_ID = null;
@@ -148,6 +158,7 @@ public class SCVCoverageGridT
     this.ALTITUDE_M = 0.0;
     this.CELL_COUNT = 0;
     this.RESOLUTION_DEG = 0.0;
+    this.MIN_ELEVATION_DEG = 0.0;
   }
 }
 
@@ -169,6 +180,7 @@ static public class SCVCoverageGridVerify
       && verifier.VerifyField(tablePos, 22 /*ALTITUDE_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 24 /*CELL_COUNT*/, 4 /*uint*/, 4, false)
       && verifier.VerifyField(tablePos, 26 /*RESOLUTION_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 28 /*MIN_ELEVATION_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -238,7 +238,8 @@ class CDSDesign extends Table
         return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : 0;
     }
 
-    /// Number of exact geometry evaluations (one pattern at one time) spent.
+    /// Number of exact geometry evaluations (one pattern at one time) spent;
+    /// ELLIPTICAL: elevation evaluations at one time and one surface point.
     /**
      * @return ulong
      */
@@ -248,22 +249,67 @@ class CDSDesign extends Table
         return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
     }
 
+    /// ELLIPTICAL: the minimum look angle found, degrees: the FOLD-th largest
+    /// elevation above the geodetic horizon at WORST_TIME_SEC and the worst
+    /// point, an attained value. The true minimum over the region and over time
+    /// lies in [LOOK_ANGLE_LOWER_DEG, LOOK_ANGLE_DEG].
+    /**
+     * @return double
+     */
+    public function getLOOK_ANGLE_DEG()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// ELLIPTICAL: certified lower bound on the minimum look angle, degrees, at
+    /// most TOLERANCE_DEG below LOOK_ANGLE_DEG.
+    /**
+     * @return double
+     */
+    public function getLOOK_ANGLE_LOWER_DEG()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// LOOK_ANGLE_DEG and LOOK_ANGLE_LOWER_DEG are set (ELLIPTICAL patterns).
+    /**
+     * @return bool
+     */
+    public function getHAS_LOOK_ANGLE()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or
+    /// above GOAL.MIN_ELEVATION_DEG.
+    /**
+     * @return bool
+     */
+    public function getMEETS_GOAL()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCDSDesign(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(20);
+        $builder->StartObject(24);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CDSDesign
      */
-    public static function createCDSDesign(FlatBufferBuilder $builder, $PATTERN, $FOLD, $RMAX_DEG, $RMAX_LOWER_DEG, $REPEAT_SPAN_DEG, $WORST_PHASE_DEG, $WORST_TIME_SEC, $HAS_WORST_TIME, $WORST_LATITUDE_DEG, $WORST_RIGHT_ASCENSION_DEG, $WORST_LONGITUDE_DEG, $DMIN_DEG, $COLLIDING, $ALTITUDE_M, $HAS_ALTITUDE, $PERIOD_SEC, $BOUND_SATELLITES, $BOUND_KIND, $GAP, $EVALUATIONS)
+    public static function createCDSDesign(FlatBufferBuilder $builder, $PATTERN, $FOLD, $RMAX_DEG, $RMAX_LOWER_DEG, $REPEAT_SPAN_DEG, $WORST_PHASE_DEG, $WORST_TIME_SEC, $HAS_WORST_TIME, $WORST_LATITUDE_DEG, $WORST_RIGHT_ASCENSION_DEG, $WORST_LONGITUDE_DEG, $DMIN_DEG, $COLLIDING, $ALTITUDE_M, $HAS_ALTITUDE, $PERIOD_SEC, $BOUND_SATELLITES, $BOUND_KIND, $GAP, $EVALUATIONS, $LOOK_ANGLE_DEG, $LOOK_ANGLE_LOWER_DEG, $HAS_LOOK_ANGLE, $MEETS_GOAL)
     {
-        $builder->startObject(20);
+        $builder->startObject(24);
         self::addPATTERN($builder, $PATTERN);
         self::addFOLD($builder, $FOLD);
         self::addRMAX_DEG($builder, $RMAX_DEG);
@@ -284,6 +330,10 @@ class CDSDesign extends Table
         self::addBOUND_KIND($builder, $BOUND_KIND);
         self::addGAP($builder, $GAP);
         self::addEVALUATIONS($builder, $EVALUATIONS);
+        self::addLOOK_ANGLE_DEG($builder, $LOOK_ANGLE_DEG);
+        self::addLOOK_ANGLE_LOWER_DEG($builder, $LOOK_ANGLE_LOWER_DEG);
+        self::addHAS_LOOK_ANGLE($builder, $HAS_LOOK_ANGLE);
+        self::addMEETS_GOAL($builder, $MEETS_GOAL);
         $o = $builder->endObject();
         return $o;
     }
@@ -486,6 +536,46 @@ class CDSDesign extends Table
     public static function addEVALUATIONS(FlatBufferBuilder $builder, $EVALUATIONS)
     {
         $builder->addUlongX(19, $EVALUATIONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLOOK_ANGLE_DEG(FlatBufferBuilder $builder, $LOOK_ANGLE_DEG)
+    {
+        $builder->addDoubleX(20, $LOOK_ANGLE_DEG, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLOOK_ANGLE_LOWER_DEG(FlatBufferBuilder $builder, $LOOK_ANGLE_LOWER_DEG)
+    {
+        $builder->addDoubleX(21, $LOOK_ANGLE_LOWER_DEG, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addHAS_LOOK_ANGLE(FlatBufferBuilder $builder, $HAS_LOOK_ANGLE)
+    {
+        $builder->addBoolX(22, $HAS_LOOK_ANGLE, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addMEETS_GOAL(FlatBufferBuilder $builder, $MEETS_GOAL)
+    {
+        $builder->addBoolX(23, $MEETS_GOAL, false);
     }
 
     /**

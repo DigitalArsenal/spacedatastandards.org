@@ -45,6 +45,13 @@ public struct CDSPattern : IFlatbufferObject
   public ArraySegment<byte>? GetARGUMENT_OF_LATITUDE_DEGBytes() { return __p.__vector_as_arraysegment(16); }
 #endif
   public double[] GetARGUMENT_OF_LATITUDE_DEGArray() { return __p.__vector_as_array<double>(16); }
+  /// ELLIPTICAL: one $OMM per satellite, read as Kepler elements: EPOCH (ISO
+  /// 8601 UTC), SEMI_MAJOR_AXIS (km; zero: from MEAN_MOTION, rev/day, and
+  /// BODY.GM), ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER and
+  /// MEAN_ANOMALY (degrees). Other fields are not read. Time zero is the
+  /// earliest EPOCH.
+  public OMM? ORBITS(int j) { int o = __p.__offset(18); return o != 0 ? (OMM?)(new OMM()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int ORBITSLength { get { int o = __p.__offset(18); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<CDSPattern> CreateCDSPattern(FlatBufferBuilder builder,
       cdsPatternKind KIND = cdsPatternKind.WALKER_DELTA,
@@ -53,9 +60,11 @@ public struct CDSPattern : IFlatbufferObject
       uint PHASING = 0,
       double INCLINATION_DEG = 0.0,
       VectorOffset RAAN_DEGOffset = default(VectorOffset),
-      VectorOffset ARGUMENT_OF_LATITUDE_DEGOffset = default(VectorOffset)) {
-    builder.StartTable(7);
+      VectorOffset ARGUMENT_OF_LATITUDE_DEGOffset = default(VectorOffset),
+      VectorOffset ORBITSOffset = default(VectorOffset)) {
+    builder.StartTable(8);
     CDSPattern.AddINCLINATION_DEG(builder, INCLINATION_DEG);
+    CDSPattern.AddORBITS(builder, ORBITSOffset);
     CDSPattern.AddARGUMENT_OF_LATITUDE_DEG(builder, ARGUMENT_OF_LATITUDE_DEGOffset);
     CDSPattern.AddRAAN_DEG(builder, RAAN_DEGOffset);
     CDSPattern.AddPHASING(builder, PHASING);
@@ -65,7 +74,7 @@ public struct CDSPattern : IFlatbufferObject
     return CDSPattern.EndCDSPattern(builder);
   }
 
-  public static void StartCDSPattern(FlatBufferBuilder builder) { builder.StartTable(7); }
+  public static void StartCDSPattern(FlatBufferBuilder builder) { builder.StartTable(8); }
   public static void AddKIND(FlatBufferBuilder builder, cdsPatternKind KIND) { builder.AddByte(0, (byte)KIND, 0); }
   public static void AddSATELLITES(FlatBufferBuilder builder, uint SATELLITES) { builder.AddUint(1, SATELLITES, 0); }
   public static void AddPLANES(FlatBufferBuilder builder, uint PLANES) { builder.AddUint(2, PLANES, 0); }
@@ -83,6 +92,12 @@ public struct CDSPattern : IFlatbufferObject
   public static VectorOffset CreateARGUMENT_OF_LATITUDE_DEGVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateARGUMENT_OF_LATITUDE_DEGVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartARGUMENT_OF_LATITUDE_DEGVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddORBITS(FlatBufferBuilder builder, VectorOffset ORBITSOffset) { builder.AddOffset(7, ORBITSOffset.Value, 0); }
+  public static VectorOffset CreateORBITSVector(FlatBufferBuilder builder, Offset<OMM>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateORBITSVectorBlock(FlatBufferBuilder builder, Offset<OMM>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateORBITSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<OMM>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateORBITSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<OMM>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartORBITSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<CDSPattern> EndCDSPattern(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<CDSPattern>(o);
@@ -102,6 +117,8 @@ public struct CDSPattern : IFlatbufferObject
     for (var _j = 0; _j < this.RAAN_DEGLength; ++_j) {_o.RAAN_DEG.Add(this.RAAN_DEG(_j));}
     _o.ARGUMENT_OF_LATITUDE_DEG = new List<double>();
     for (var _j = 0; _j < this.ARGUMENT_OF_LATITUDE_DEGLength; ++_j) {_o.ARGUMENT_OF_LATITUDE_DEG.Add(this.ARGUMENT_OF_LATITUDE_DEG(_j));}
+    _o.ORBITS = new List<OMMT>();
+    for (var _j = 0; _j < this.ORBITSLength; ++_j) {_o.ORBITS.Add(this.ORBITS(_j).HasValue ? this.ORBITS(_j).Value.UnPack() : null);}
   }
   public static Offset<CDSPattern> Pack(FlatBufferBuilder builder, CDSPatternT _o) {
     if (_o == null) return default(Offset<CDSPattern>);
@@ -115,6 +132,12 @@ public struct CDSPattern : IFlatbufferObject
       var __ARGUMENT_OF_LATITUDE_DEG = _o.ARGUMENT_OF_LATITUDE_DEG.ToArray();
       _ARGUMENT_OF_LATITUDE_DEG = CreateARGUMENT_OF_LATITUDE_DEGVector(builder, __ARGUMENT_OF_LATITUDE_DEG);
     }
+    var _ORBITS = default(VectorOffset);
+    if (_o.ORBITS != null) {
+      var __ORBITS = new Offset<OMM>[_o.ORBITS.Count];
+      for (var _j = 0; _j < __ORBITS.Length; ++_j) { __ORBITS[_j] = OMM.Pack(builder, _o.ORBITS[_j]); }
+      _ORBITS = CreateORBITSVector(builder, __ORBITS);
+    }
     return CreateCDSPattern(
       builder,
       _o.KIND,
@@ -123,7 +146,8 @@ public struct CDSPattern : IFlatbufferObject
       _o.PHASING,
       _o.INCLINATION_DEG,
       _RAAN_DEG,
-      _ARGUMENT_OF_LATITUDE_DEG);
+      _ARGUMENT_OF_LATITUDE_DEG,
+      _ORBITS);
   }
 }
 
@@ -136,6 +160,7 @@ public class CDSPatternT
   public double INCLINATION_DEG { get; set; }
   public List<double> RAAN_DEG { get; set; }
   public List<double> ARGUMENT_OF_LATITUDE_DEG { get; set; }
+  public List<OMMT> ORBITS { get; set; }
 
   public CDSPatternT() {
     this.KIND = cdsPatternKind.WALKER_DELTA;
@@ -145,6 +170,7 @@ public class CDSPatternT
     this.INCLINATION_DEG = 0.0;
     this.RAAN_DEG = null;
     this.ARGUMENT_OF_LATITUDE_DEG = null;
+    this.ORBITS = null;
   }
 }
 
@@ -161,6 +187,7 @@ static public class CDSPatternVerify
       && verifier.VerifyField(tablePos, 12 /*INCLINATION_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfData(tablePos, 14 /*RAAN_DEG*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfData(tablePos, 16 /*ARGUMENT_OF_LATITUDE_DEG*/, 8 /*double*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 18 /*ORBITS*/, OMMVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

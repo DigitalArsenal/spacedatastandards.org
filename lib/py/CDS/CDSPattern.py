@@ -125,8 +125,38 @@ class CDSPattern(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
         return o == 0
 
+    # ELLIPTICAL: one $OMM per satellite, read as Kepler elements: EPOCH (ISO
+    # 8601 UTC), SEMI_MAJOR_AXIS (km; zero: from MEAN_MOTION, rev/day, and
+    # BODY.GM), ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER and
+    # MEAN_ANOMALY (degrees). Other fields are not read. Time zero is the
+    # earliest EPOCH.
+    # CDSPattern
+    def ORBITS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from OMM import OMM
+            obj = OMM()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # CDSPattern
+    def ORBITSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # CDSPattern
+    def ORBITSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        return o == 0
+
 def CDSPatternStart(builder):
-    builder.StartObject(7)
+    builder.StartObject(8)
 
 def Start(builder):
     CDSPatternStart(builder)
@@ -205,12 +235,31 @@ def CDSPatternCreateARGUMENT_OF_LATITUDE_DEGVector(builder, data):
 def CreateARGUMENT_OF_LATITUDE_DEGVector(builder, data):
     return CDSPatternCreateARGUMENT_OF_LATITUDE_DEGVector(builder, data)
 
+def CDSPatternAddORBITS(builder, ORBITS):
+    builder.PrependUOffsetTRelativeSlot(7, flatbuffers.number_types.UOffsetTFlags.py_type(ORBITS), 0)
+
+def AddORBITS(builder, ORBITS):
+    CDSPatternAddORBITS(builder, ORBITS)
+
+def CDSPatternStartORBITSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartORBITSVector(builder, numElems):
+    return CDSPatternStartORBITSVector(builder, numElems)
+
+def CDSPatternCreateORBITSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateORBITSVector(builder, data):
+    return CDSPatternCreateORBITSVector(builder, data)
+
 def CDSPatternEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return CDSPatternEnd(builder)
 
+import OMM
 try:
     from typing import List
 except:
@@ -228,6 +277,7 @@ class CDSPatternT(object):
         INCLINATION_DEG = 0.0,
         RAAN_DEG = None,
         ARGUMENT_OF_LATITUDE_DEG = None,
+        ORBITS = None,
     ):
         self.KIND = KIND  # type: int
         self.SATELLITES = SATELLITES  # type: int
@@ -236,6 +286,7 @@ class CDSPatternT(object):
         self.INCLINATION_DEG = INCLINATION_DEG  # type: float
         self.RAAN_DEG = RAAN_DEG  # type: Optional[List[float]]
         self.ARGUMENT_OF_LATITUDE_DEG = ARGUMENT_OF_LATITUDE_DEG  # type: Optional[List[float]]
+        self.ORBITS = ORBITS  # type: Optional[List[OMM.OMMT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -277,6 +328,14 @@ class CDSPatternT(object):
                     self.ARGUMENT_OF_LATITUDE_DEG.append(CDSPattern.ARGUMENT_OF_LATITUDE_DEG(i))
             else:
                 self.ARGUMENT_OF_LATITUDE_DEG = CDSPattern.ARGUMENT_OF_LATITUDE_DEGAsNumpy()
+        if not CDSPattern.ORBITSIsNone():
+            self.ORBITS = []
+            for i in range(CDSPattern.ORBITSLength()):
+                if CDSPattern.ORBITS(i) is None:
+                    self.ORBITS.append(None)
+                else:
+                    oMM_ = OMM.OMMT.InitFromObj(CDSPattern.ORBITS(i))
+                    self.ORBITS.append(oMM_)
 
     # CDSPatternT
     def Pack(self, builder):
@@ -296,6 +355,14 @@ class CDSPatternT(object):
                 for i in reversed(range(len(self.ARGUMENT_OF_LATITUDE_DEG))):
                     builder.PrependFloat64(self.ARGUMENT_OF_LATITUDE_DEG[i])
                 ARGUMENT_OF_LATITUDE_DEG = builder.EndVector()
+        if self.ORBITS is not None:
+            ORBITSlist = []
+            for i in range(len(self.ORBITS)):
+                ORBITSlist.append(self.ORBITS[i].Pack(builder))
+            CDSPatternStartORBITSVector(builder, len(self.ORBITS))
+            for i in reversed(range(len(self.ORBITS))):
+                builder.PrependUOffsetTRelative(ORBITSlist[i])
+            ORBITS = builder.EndVector()
         CDSPatternStart(builder)
         CDSPatternAddKIND(builder, self.KIND)
         CDSPatternAddSATELLITES(builder, self.SATELLITES)
@@ -306,5 +373,7 @@ class CDSPatternT(object):
             CDSPatternAddRAAN_DEG(builder, RAAN_DEG)
         if self.ARGUMENT_OF_LATITUDE_DEG is not None:
             CDSPatternAddARGUMENT_OF_LATITUDE_DEG(builder, ARGUMENT_OF_LATITUDE_DEG)
+        if self.ORBITS is not None:
+            CDSPatternAddORBITS(builder, ORBITS)
         CDSPattern = CDSPatternEnd(builder)
         return CDSPattern

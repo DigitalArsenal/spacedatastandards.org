@@ -48,9 +48,19 @@ public final class CDSRequest extends com.google.flatbuffers.Table {
   public double MIN_SEPARATION_DEG() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : 0.001; }
   /**
    * Certification tolerance on RMAX_DEG over time and on the design search
-   * over inclination, degrees.
+   * over inclination, degrees; ELLIPTICAL: on the minimum look angle over the
+   * region and over time, and on the family search.
    */
   public double TOLERANCE_DEG() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : 0.001; }
+  /**
+   * ELLIPTICAL: how the orbits move.
+   */
+  public int PROPAGATION() { int o = __offset(20); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * ELLIPTICAL: the span measured from time zero, seconds. Zero: one period,
+   * when every satellite has one semi-major axis under TWO_BODY.
+   */
+  public double DURATION_SEC() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
 
   public static int createCDSRequest(FlatBufferBuilder builder,
       int METHOD,
@@ -60,8 +70,11 @@ public final class CDSRequest extends com.google.flatbuffers.Table {
       int PATTERNOffset,
       int SEARCHOffset,
       double MIN_SEPARATION_DEG,
-      double TOLERANCE_DEG) {
-    builder.startTable(8);
+      double TOLERANCE_DEG,
+      int PROPAGATION,
+      double DURATION_SEC) {
+    builder.startTable(10);
+    CDSRequest.addDurationSec(builder, DURATION_SEC);
     CDSRequest.addToleranceDeg(builder, TOLERANCE_DEG);
     CDSRequest.addMinSeparationDeg(builder, MIN_SEPARATION_DEG);
     CDSRequest.addSearch(builder, SEARCHOffset);
@@ -69,11 +82,12 @@ public final class CDSRequest extends com.google.flatbuffers.Table {
     CDSRequest.addSensor(builder, SENSOROffset);
     CDSRequest.addGoal(builder, GOALOffset);
     CDSRequest.addBody(builder, BODYOffset);
+    CDSRequest.addPropagation(builder, PROPAGATION);
     CDSRequest.addMethod(builder, METHOD);
     return CDSRequest.endCDSRequest(builder);
   }
 
-  public static void startCDSRequest(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startCDSRequest(FlatBufferBuilder builder) { builder.startTable(10); }
   public static void addMethod(FlatBufferBuilder builder, int METHOD) { builder.addByte(0, (byte) METHOD, (byte) 0); }
   public static void addBody(FlatBufferBuilder builder, int BODYOffset) { builder.addOffset(1, BODYOffset, 0); }
   public static void addGoal(FlatBufferBuilder builder, int GOALOffset) { builder.addOffset(2, GOALOffset, 0); }
@@ -82,6 +96,8 @@ public final class CDSRequest extends com.google.flatbuffers.Table {
   public static void addSearch(FlatBufferBuilder builder, int SEARCHOffset) { builder.addOffset(5, SEARCHOffset, 0); }
   public static void addMinSeparationDeg(FlatBufferBuilder builder, double MIN_SEPARATION_DEG) { builder.addDouble(6, MIN_SEPARATION_DEG, 0.001); }
   public static void addToleranceDeg(FlatBufferBuilder builder, double TOLERANCE_DEG) { builder.addDouble(7, TOLERANCE_DEG, 0.001); }
+  public static void addPropagation(FlatBufferBuilder builder, int PROPAGATION) { builder.addByte(8, (byte) PROPAGATION, (byte) 0); }
+  public static void addDurationSec(FlatBufferBuilder builder, double DURATION_SEC) { builder.addDouble(9, DURATION_SEC, 0.0); }
   public static int endCDSRequest(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -63,6 +63,18 @@ public final class CDSPattern extends com.google.flatbuffers.Table {
   public DoubleVector argumentOfLatitudeDegVector(DoubleVector obj) { int o = __offset(16); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer ARGUMENT_OF_LATITUDE_DEGAsByteBuffer() { return __vector_as_bytebuffer(16, 8); }
   public ByteBuffer ARGUMENT_OF_LATITUDE_DEGInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 8); }
+  /**
+   * ELLIPTICAL: one $OMM per satellite, read as Kepler elements: EPOCH (ISO
+   * 8601 UTC), SEMI_MAJOR_AXIS (km; zero: from MEAN_MOTION, rev/day, and
+   * BODY.GM), ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER and
+   * MEAN_ANOMALY (degrees). Other fields are not read. Time zero is the
+   * earliest EPOCH.
+   */
+  public OMM ORBITS(int j) { return ORBITS(new OMM(), j); }
+  public OMM ORBITS(OMM obj, int j) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int ORBITSLength() { int o = __offset(18); return o != 0 ? __vector_len(o) : 0; }
+  public OMM.Vector orbitsVector() { return orbitsVector(new OMM.Vector()); }
+  public OMM.Vector orbitsVector(OMM.Vector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createCDSPattern(FlatBufferBuilder builder,
       int KIND,
@@ -71,9 +83,11 @@ public final class CDSPattern extends com.google.flatbuffers.Table {
       long PHASING,
       double INCLINATION_DEG,
       int RAAN_DEGOffset,
-      int ARGUMENT_OF_LATITUDE_DEGOffset) {
-    builder.startTable(7);
+      int ARGUMENT_OF_LATITUDE_DEGOffset,
+      int ORBITSOffset) {
+    builder.startTable(8);
     CDSPattern.addInclinationDeg(builder, INCLINATION_DEG);
+    CDSPattern.addOrbits(builder, ORBITSOffset);
     CDSPattern.addArgumentOfLatitudeDeg(builder, ARGUMENT_OF_LATITUDE_DEGOffset);
     CDSPattern.addRaanDeg(builder, RAAN_DEGOffset);
     CDSPattern.addPhasing(builder, PHASING);
@@ -83,7 +97,7 @@ public final class CDSPattern extends com.google.flatbuffers.Table {
     return CDSPattern.endCDSPattern(builder);
   }
 
-  public static void startCDSPattern(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startCDSPattern(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addKind(FlatBufferBuilder builder, int KIND) { builder.addByte(0, (byte) KIND, (byte) 0); }
   public static void addSatellites(FlatBufferBuilder builder, long SATELLITES) { builder.addInt(1, (int) SATELLITES, (int) 0L); }
   public static void addPlanes(FlatBufferBuilder builder, long PLANES) { builder.addInt(2, (int) PLANES, (int) 0L); }
@@ -95,6 +109,9 @@ public final class CDSPattern extends com.google.flatbuffers.Table {
   public static void addArgumentOfLatitudeDeg(FlatBufferBuilder builder, int ARGUMENT_OF_LATITUDE_DEGOffset) { builder.addOffset(6, ARGUMENT_OF_LATITUDE_DEGOffset, 0); }
   public static int createArgumentOfLatitudeDegVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
   public static void startArgumentOfLatitudeDegVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addOrbits(FlatBufferBuilder builder, int ORBITSOffset) { builder.addOffset(7, ORBITSOffset, 0); }
+  public static int createOrbitsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startOrbitsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endCDSPattern(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;
