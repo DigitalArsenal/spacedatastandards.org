@@ -95,4 +95,9 @@ public enum mplProblem : byte
   /// burn's epoch and impulse, or the flight of one burn (REQUEST.DEORBIT;
   /// the answer's DEORBIT).
   Deorbit = 21,
+  /// The plan's object coming down by itself, with no planned burn: its
+  /// reentry time window at stated confidence and the ground track over
+  /// the window (REQUEST.DECAY; the answer is $REM records, one per
+  /// confidence level).
+  Decay = 22,
 };

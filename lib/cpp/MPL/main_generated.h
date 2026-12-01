@@ -82,6 +82,9 @@ struct mplDispersionBuilder;
 struct mplDeorbitRequest;
 struct mplDeorbitRequestBuilder;
 
+struct mplDecayRequest;
+struct mplDecayRequestBuilder;
+
 struct mplRequest;
 struct mplRequestBuilder;
 
@@ -210,11 +213,16 @@ enum mplProblem : uint8_t {
   /// burn's epoch and impulse, or the flight of one burn (REQUEST.DEORBIT;
   /// the answer's DEORBIT).
   mplProblem_Deorbit = 21,
+  /// The plan's object coming down by itself, with no planned burn: its
+  /// reentry time window at stated confidence and the ground track over
+  /// the window (REQUEST.DECAY; the answer is $REM records, one per
+  /// confidence level).
+  mplProblem_Decay = 22,
   mplProblem_MIN = mplProblem_Unspecified,
-  mplProblem_MAX = mplProblem_Deorbit
+  mplProblem_MAX = mplProblem_Decay
 };
 
-inline const mplProblem (&EnumValuesmplProblem())[22] {
+inline const mplProblem (&EnumValuesmplProblem())[23] {
   static const mplProblem values[] = {
     mplProblem_Unspecified,
     mplProblem_Hohmann,
@@ -237,13 +245,14 @@ inline const mplProblem (&EnumValuesmplProblem())[22] {
     mplProblem_DeltaVTransform,
     mplProblem_Return,
     mplProblem_GroundPass,
-    mplProblem_Deorbit
+    mplProblem_Deorbit,
+    mplProblem_Decay
   };
   return values;
 }
 
 inline const char * const *EnumNamesmplProblem() {
-  static const char * const names[23] = {
+  static const char * const names[24] = {
     "Unspecified",
     "Hohmann",
     "BiElliptic",
@@ -266,13 +275,14 @@ inline const char * const *EnumNamesmplProblem() {
     "Return",
     "GroundPass",
     "Deorbit",
+    "Decay",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamemplProblem(mplProblem e) {
-  if (::flatbuffers::IsOutRange(e, mplProblem_Unspecified, mplProblem_Deorbit)) return "";
+  if (::flatbuffers::IsOutRange(e, mplProblem_Unspecified, mplProblem_Decay)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesmplProblem()[index];
 }
@@ -4963,6 +4973,208 @@ inline ::flatbuffers::Offset<mplDeorbitRequest> CreatemplDeorbitRequestDirect(
       DISPERSION);
 }
 
+/// An uncontrolled reentry (PROBLEM Decay): an object with no planned burn
+/// comes down by drag. The object's element sets ($OMM, its own GP history,
+/// each published at or before CUTOFF) come with the request; when
+/// DRAG_AREA_OVER_MASS_M2_KG is 0 the drag term is fitted from them. The
+/// nominal is COAST, the caller's propagation of the newest set with that
+/// drag term; the reentry window comes from dispersed decays (DISPERSION).
+/// PLAN_EPOCH_MS is the time COAST's offsets count from.
+struct mplDecayRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef mplDecayRequestBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_COAST = 4,
+    VT_COAST_SOURCE = 6,
+    VT_DRAG_AREA_OVER_MASS_M2_KG = 8,
+    VT_DRAG_SOURCE = 10,
+    VT_SPACE_WEATHER = 12,
+    VT_SPACE_WEATHER_SOURCE = 14,
+    VT_CUTOFF = 16,
+    VT_REENTRY_ALTITUDE_KM = 18,
+    VT_GROUND_TRACK_STEP_S = 20,
+    VT_DISPERSION = 22
+  };
+  /// The caller's propagation of the object from its newest element set,
+  /// flown with the fitted (or stated) drag term: EarthFixed axes, offsets
+  /// from PLAN_EPOCH_MS, down to REENTRY_ALTITUDE_KM or as low as the
+  /// propagator goes (the rest is flown on from its last state). Absent:
+  /// the answer gives the fit and a nominal from the solver's own decay.
+  const mplTrajectory *COAST() const {
+    return GetPointer<const mplTrajectory *>(VT_COAST);
+  }
+  /// The propagator and force model that made COAST. Required with COAST.
+  const ::flatbuffers::String *COAST_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_COAST_SOURCE);
+  }
+  /// Drag coefficient times area over mass (m^2/kg) when known; 0 = fitted
+  /// from the element sets.
+  double DRAG_AREA_OVER_MASS_M2_KG() const {
+    return GetField<double>(VT_DRAG_AREA_OVER_MASS_M2_KG, 0.0);
+  }
+  /// Where DRAG_AREA_OVER_MASS_M2_KG comes from. Required when it is above 0.
+  const ::flatbuffers::String *DRAG_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DRAG_SOURCE);
+  }
+  /// Daily rows from the first element set's day through the reentry:
+  /// observed through CUTOFF, then forecast as issued by CUTOFF.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SPW>> *SPACE_WEATHER() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SPW>> *>(VT_SPACE_WEATHER);
+  }
+  /// Where SPACE_WEATHER comes from (observed and forecast products, and
+  /// when the forecast was issued). Required.
+  const ::flatbuffers::String *SPACE_WEATHER_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SPACE_WEATHER_SOURCE);
+  }
+  /// The latest time (UTC, ISO 8601) whose data the prediction uses: an
+  /// element set created after it is refused, and the space weather after
+  /// its day is a forecast. Empty = the newest element set's epoch.
+  const ::flatbuffers::String *CUTOFF() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CUTOFF);
+  }
+  /// Height above the WGS 84 ellipsoid (km) at which the reentry epoch is
+  /// stated (80 km: ESA's and the CCSDS reentry convention).
+  double REENTRY_ALTITUDE_KM() const {
+    return GetField<double>(VT_REENTRY_ALTITUDE_KM, 80.0);
+  }
+  /// Seconds between the ground track's points over each window.
+  double GROUND_TRACK_STEP_S() const {
+    return GetField<double>(VT_GROUND_TRACK_STEP_S, 30.0);
+  }
+  /// The errors each dispersed decay draws (see mplDispersion): the
+  /// density's scale and altitude-varying part, the F10.7 and Ap forecast
+  /// factors (forecast days only), and the drag term (added to the fit's
+  /// own error); SAMPLES, SEED, CONFIDENCE_PERCENT. Burn, state, lift,
+  /// bank and wind errors do not apply and are refused.
+  const mplDispersion *DISPERSION() const {
+    return GetPointer<const mplDispersion *>(VT_DISPERSION);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_COAST) &&
+           verifier.VerifyTable(COAST()) &&
+           VerifyOffset(verifier, VT_COAST_SOURCE) &&
+           verifier.VerifyString(COAST_SOURCE()) &&
+           VerifyField<double>(verifier, VT_DRAG_AREA_OVER_MASS_M2_KG, 8) &&
+           VerifyOffset(verifier, VT_DRAG_SOURCE) &&
+           verifier.VerifyString(DRAG_SOURCE()) &&
+           VerifyOffset(verifier, VT_SPACE_WEATHER) &&
+           verifier.VerifyVector(SPACE_WEATHER()) &&
+           verifier.VerifyVectorOfTables(SPACE_WEATHER()) &&
+           VerifyOffset(verifier, VT_SPACE_WEATHER_SOURCE) &&
+           verifier.VerifyString(SPACE_WEATHER_SOURCE()) &&
+           VerifyOffset(verifier, VT_CUTOFF) &&
+           verifier.VerifyString(CUTOFF()) &&
+           VerifyField<double>(verifier, VT_REENTRY_ALTITUDE_KM, 8) &&
+           VerifyField<double>(verifier, VT_GROUND_TRACK_STEP_S, 8) &&
+           VerifyOffset(verifier, VT_DISPERSION) &&
+           verifier.VerifyTable(DISPERSION()) &&
+           verifier.EndTable();
+  }
+};
+
+struct mplDecayRequestBuilder {
+  typedef mplDecayRequest Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_COAST(::flatbuffers::Offset<mplTrajectory> COAST) {
+    fbb_.AddOffset(mplDecayRequest::VT_COAST, COAST);
+  }
+  void add_COAST_SOURCE(::flatbuffers::Offset<::flatbuffers::String> COAST_SOURCE) {
+    fbb_.AddOffset(mplDecayRequest::VT_COAST_SOURCE, COAST_SOURCE);
+  }
+  void add_DRAG_AREA_OVER_MASS_M2_KG(double DRAG_AREA_OVER_MASS_M2_KG) {
+    fbb_.AddElement<double>(mplDecayRequest::VT_DRAG_AREA_OVER_MASS_M2_KG, DRAG_AREA_OVER_MASS_M2_KG, 0.0);
+  }
+  void add_DRAG_SOURCE(::flatbuffers::Offset<::flatbuffers::String> DRAG_SOURCE) {
+    fbb_.AddOffset(mplDecayRequest::VT_DRAG_SOURCE, DRAG_SOURCE);
+  }
+  void add_SPACE_WEATHER(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SPW>>> SPACE_WEATHER) {
+    fbb_.AddOffset(mplDecayRequest::VT_SPACE_WEATHER, SPACE_WEATHER);
+  }
+  void add_SPACE_WEATHER_SOURCE(::flatbuffers::Offset<::flatbuffers::String> SPACE_WEATHER_SOURCE) {
+    fbb_.AddOffset(mplDecayRequest::VT_SPACE_WEATHER_SOURCE, SPACE_WEATHER_SOURCE);
+  }
+  void add_CUTOFF(::flatbuffers::Offset<::flatbuffers::String> CUTOFF) {
+    fbb_.AddOffset(mplDecayRequest::VT_CUTOFF, CUTOFF);
+  }
+  void add_REENTRY_ALTITUDE_KM(double REENTRY_ALTITUDE_KM) {
+    fbb_.AddElement<double>(mplDecayRequest::VT_REENTRY_ALTITUDE_KM, REENTRY_ALTITUDE_KM, 80.0);
+  }
+  void add_GROUND_TRACK_STEP_S(double GROUND_TRACK_STEP_S) {
+    fbb_.AddElement<double>(mplDecayRequest::VT_GROUND_TRACK_STEP_S, GROUND_TRACK_STEP_S, 30.0);
+  }
+  void add_DISPERSION(::flatbuffers::Offset<mplDispersion> DISPERSION) {
+    fbb_.AddOffset(mplDecayRequest::VT_DISPERSION, DISPERSION);
+  }
+  explicit mplDecayRequestBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<mplDecayRequest> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<mplDecayRequest>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<mplDecayRequest> CreatemplDecayRequest(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<mplTrajectory> COAST = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> COAST_SOURCE = 0,
+    double DRAG_AREA_OVER_MASS_M2_KG = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> DRAG_SOURCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SPW>>> SPACE_WEATHER = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SPACE_WEATHER_SOURCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CUTOFF = 0,
+    double REENTRY_ALTITUDE_KM = 80.0,
+    double GROUND_TRACK_STEP_S = 30.0,
+    ::flatbuffers::Offset<mplDispersion> DISPERSION = 0) {
+  mplDecayRequestBuilder builder_(_fbb);
+  builder_.add_GROUND_TRACK_STEP_S(GROUND_TRACK_STEP_S);
+  builder_.add_REENTRY_ALTITUDE_KM(REENTRY_ALTITUDE_KM);
+  builder_.add_DRAG_AREA_OVER_MASS_M2_KG(DRAG_AREA_OVER_MASS_M2_KG);
+  builder_.add_DISPERSION(DISPERSION);
+  builder_.add_CUTOFF(CUTOFF);
+  builder_.add_SPACE_WEATHER_SOURCE(SPACE_WEATHER_SOURCE);
+  builder_.add_SPACE_WEATHER(SPACE_WEATHER);
+  builder_.add_DRAG_SOURCE(DRAG_SOURCE);
+  builder_.add_COAST_SOURCE(COAST_SOURCE);
+  builder_.add_COAST(COAST);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<mplDecayRequest> CreatemplDecayRequestDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<mplTrajectory> COAST = 0,
+    const char *COAST_SOURCE = nullptr,
+    double DRAG_AREA_OVER_MASS_M2_KG = 0.0,
+    const char *DRAG_SOURCE = nullptr,
+    const std::vector<::flatbuffers::Offset<SPW>> *SPACE_WEATHER = nullptr,
+    const char *SPACE_WEATHER_SOURCE = nullptr,
+    const char *CUTOFF = nullptr,
+    double REENTRY_ALTITUDE_KM = 80.0,
+    double GROUND_TRACK_STEP_S = 30.0,
+    ::flatbuffers::Offset<mplDispersion> DISPERSION = 0) {
+  auto COAST_SOURCE__ = COAST_SOURCE ? _fbb.CreateString(COAST_SOURCE) : 0;
+  auto DRAG_SOURCE__ = DRAG_SOURCE ? _fbb.CreateString(DRAG_SOURCE) : 0;
+  auto SPACE_WEATHER__ = SPACE_WEATHER ? _fbb.CreateVector<::flatbuffers::Offset<SPW>>(*SPACE_WEATHER) : 0;
+  auto SPACE_WEATHER_SOURCE__ = SPACE_WEATHER_SOURCE ? _fbb.CreateString(SPACE_WEATHER_SOURCE) : 0;
+  auto CUTOFF__ = CUTOFF ? _fbb.CreateString(CUTOFF) : 0;
+  return CreatemplDecayRequest(
+      _fbb,
+      COAST,
+      COAST_SOURCE__,
+      DRAG_AREA_OVER_MASS_M2_KG,
+      DRAG_SOURCE__,
+      SPACE_WEATHER__,
+      SPACE_WEATHER_SOURCE__,
+      CUTOFF__,
+      REENTRY_ALTITUDE_KM,
+      GROUND_TRACK_STEP_S,
+      DISPERSION);
+}
+
 /// The question: which problem and its inputs. Only the sub-table matching
 /// PROBLEM is read.
 struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
@@ -4979,7 +5191,8 @@ struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SPECIFIC_IMPULSE_S = 20,
     VT_RETURN_FLIGHT = 22,
     VT_GROUND_PASS = 24,
-    VT_DEORBIT = 26
+    VT_DEORBIT = 26,
+    VT_DECAY = 28
   };
   /// Gravitational parameter of the central body, km^3/s^2; 0 = Earth
   /// (398600.4418).
@@ -5036,6 +5249,9 @@ struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const mplDeorbitRequest *DEORBIT() const {
     return GetPointer<const mplDeorbitRequest *>(VT_DEORBIT);
   }
+  const mplDecayRequest *DECAY() const {
+    return GetPointer<const mplDecayRequest *>(VT_DECAY);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -5060,6 +5276,8 @@ struct mplRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(GROUND_PASS()) &&
            VerifyOffset(verifier, VT_DEORBIT) &&
            verifier.VerifyTable(DEORBIT()) &&
+           VerifyOffset(verifier, VT_DECAY) &&
+           verifier.VerifyTable(DECAY()) &&
            verifier.EndTable();
   }
 };
@@ -5104,6 +5322,9 @@ struct mplRequestBuilder {
   void add_DEORBIT(::flatbuffers::Offset<mplDeorbitRequest> DEORBIT) {
     fbb_.AddOffset(mplRequest::VT_DEORBIT, DEORBIT);
   }
+  void add_DECAY(::flatbuffers::Offset<mplDecayRequest> DECAY) {
+    fbb_.AddOffset(mplRequest::VT_DECAY, DECAY);
+  }
   explicit mplRequestBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -5128,11 +5349,13 @@ inline ::flatbuffers::Offset<mplRequest> CreatemplRequest(
     double SPECIFIC_IMPULSE_S = 0.0,
     ::flatbuffers::Offset<mplReturnRequest> RETURN_FLIGHT = 0,
     ::flatbuffers::Offset<mplGroundPassRequest> GROUND_PASS = 0,
-    ::flatbuffers::Offset<mplDeorbitRequest> DEORBIT = 0) {
+    ::flatbuffers::Offset<mplDeorbitRequest> DEORBIT = 0,
+    ::flatbuffers::Offset<mplDecayRequest> DECAY = 0) {
   mplRequestBuilder builder_(_fbb);
   builder_.add_SPECIFIC_IMPULSE_S(SPECIFIC_IMPULSE_S);
   builder_.add_INITIAL_MASS_KG(INITIAL_MASS_KG);
   builder_.add_MU_KM3_S2(MU_KM3_S2);
+  builder_.add_DECAY(DECAY);
   builder_.add_DEORBIT(DEORBIT);
   builder_.add_GROUND_PASS(GROUND_PASS);
   builder_.add_RETURN_FLIGHT(RETURN_FLIGHT);

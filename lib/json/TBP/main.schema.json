@@ -195,7 +195,7 @@
     },
     "mplProblem" : {
       "type" : "string",
-      "enum": ["Unspecified", "Hohmann", "BiElliptic", "PlaneChange", "CombinedTransfer", "Lambert", "LambertMinimumDeltaV", "Phasing", "PhasingToTarget", "RelativeStateTransition", "RelativeWaypoints", "CollisionAvoidance", "ApproachCorridor", "RendezvousSimulation", "OrbitGeometry", "AnomalyConversion", "TimeOfFlight", "OrbitSampling", "DeltaVTransform", "Return", "GroundPass", "Deorbit"]
+      "enum": ["Unspecified", "Hohmann", "BiElliptic", "PlaneChange", "CombinedTransfer", "Lambert", "LambertMinimumDeltaV", "Phasing", "PhasingToTarget", "RelativeStateTransition", "RelativeWaypoints", "CollisionAvoidance", "ApproachCorridor", "RendezvousSimulation", "OrbitGeometry", "AnomalyConversion", "TimeOfFlight", "OrbitSampling", "DeltaVTransform", "Return", "GroundPass", "Deorbit", "Decay"]
     },
     "mplAxes" : {
       "type" : "string",
@@ -4207,6 +4207,53 @@
       },
       "additionalProperties" : false
     },
+    "mplDecayRequest" : {
+      "type" : "object",
+      "description" : "An uncontrolled reentry (PROBLEM Decay): an object with no planned burn\ncomes down by drag. The object's element sets ($OMM, its own GP history,\neach published at or before CUTOFF) come with the request; when\nDRAG_AREA_OVER_MASS_M2_KG is 0 the drag term is fitted from them. The\nnominal is COAST, the caller's propagation of the newest set with that\ndrag term; the reentry window comes from dispersed decays (DISPERSION).\nPLAN_EPOCH_MS is the time COAST's offsets count from.",
+      "properties" : {
+        "COAST" : {
+                "$ref" : "#/definitions/mplTrajectory",
+                "description" : "The caller's propagation of the object from its newest element set,\nflown with the fitted (or stated) drag term: EarthFixed axes, offsets\nfrom PLAN_EPOCH_MS, down to REENTRY_ALTITUDE_KM or as low as the\npropagator goes (the rest is flown on from its last state). Absent:\nthe answer gives the fit and a nominal from the solver's own decay."
+              },
+        "COAST_SOURCE" : {
+                "type" : "string",
+                "description" : "The propagator and force model that made COAST. Required with COAST."
+              },
+        "DRAG_AREA_OVER_MASS_M2_KG" : {
+                "type" : "number",
+                "description" : "Drag coefficient times area over mass (m^2/kg) when known; 0 = fitted\nfrom the element sets."
+              },
+        "DRAG_SOURCE" : {
+                "type" : "string",
+                "description" : "Where DRAG_AREA_OVER_MASS_M2_KG comes from. Required when it is above 0."
+              },
+        "SPACE_WEATHER" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SPW"},
+                "description" : "Daily rows from the first element set's day through the reentry:\nobserved through CUTOFF, then forecast as issued by CUTOFF."
+              },
+        "SPACE_WEATHER_SOURCE" : {
+                "type" : "string",
+                "description" : "Where SPACE_WEATHER comes from (observed and forecast products, and\nwhen the forecast was issued). Required."
+              },
+        "CUTOFF" : {
+                "type" : "string",
+                "description" : "The latest time (UTC, ISO 8601) whose data the prediction uses: an\nelement set created after it is refused, and the space weather after\nits day is a forecast. Empty = the newest element set's epoch."
+              },
+        "REENTRY_ALTITUDE_KM" : {
+                "type" : "number",
+                "description" : "Height above the WGS 84 ellipsoid (km) at which the reentry epoch is\nstated (80 km: ESA's and the CCSDS reentry convention)."
+              },
+        "GROUND_TRACK_STEP_S" : {
+                "type" : "number",
+                "description" : "Seconds between the ground track's points over each window."
+              },
+        "DISPERSION" : {
+                "$ref" : "#/definitions/mplDispersion",
+                "description" : "The errors each dispersed decay draws (see mplDispersion): the\ndensity's scale and altitude-varying part, the F10.7 and Ap forecast\nfactors (forecast days only), and the drag term (added to the fit's\nown error); SAMPLES, SEED, CONFIDENCE_PERCENT. Burn, state, lift,\nbank and wind errors do not apply and are refused."
+              }
+      },
+      "additionalProperties" : false
+    },
     "mplRequest" : {
       "type" : "object",
       "description" : "The question: which problem and its inputs. Only the sub-table matching\nPROBLEM is read.",
@@ -4249,6 +4296,9 @@
               },
         "DEORBIT" : {
                 "$ref" : "#/definitions/mplDeorbitRequest"
+              },
+        "DECAY" : {
+                "$ref" : "#/definitions/mplDecayRequest"
               }
       },
       "additionalProperties" : false

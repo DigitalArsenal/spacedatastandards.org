@@ -294,8 +294,25 @@ func (rcv *mplRequest) Deorbit(obj *mplDeorbitRequest) *mplDeorbitRequest {
 	return rcv.DEORBIT(obj)
 }
 
+func (rcv *mplRequest) DECAY(obj *mplDecayRequest) *mplDecayRequest {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(mplDecayRequest)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *mplRequest) Decay(obj *mplDecayRequest) *mplDecayRequest {
+	return rcv.DECAY(obj)
+}
+
 func mplRequestStart(builder *flatbuffers.Builder) {
-	builder.StartObject(12)
+	builder.StartObject(13)
 }
 func mplRequestAddMU_KM3_S2(builder *flatbuffers.Builder, MU_KM3_S2 float64) {
 	builder.PrependFloat64Slot(0, MU_KM3_S2, 0.0)
@@ -368,6 +385,12 @@ func mplRequestAddDEORBIT(builder *flatbuffers.Builder, DEORBIT flatbuffers.UOff
 }
 func mplRequestAddDeorbit(builder *flatbuffers.Builder, DEORBIT flatbuffers.UOffsetT) {
 	mplRequestAddDEORBIT(builder, DEORBIT)
+}
+func mplRequestAddDECAY(builder *flatbuffers.Builder, DECAY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(DECAY), 0)
+}
+func mplRequestAddDecay(builder *flatbuffers.Builder, DECAY flatbuffers.UOffsetT) {
+	mplRequestAddDECAY(builder, DECAY)
 }
 func mplRequestEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

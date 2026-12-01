@@ -169,8 +169,19 @@ class mplRequest(object):
             return obj
         return None
 
+    # mplRequest
+    def DECAY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from mplDecayRequest import mplDecayRequest
+            obj = mplDecayRequest()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def mplRequestStart(builder):
-    builder.StartObject(12)
+    builder.StartObject(13)
 
 def Start(builder):
     mplRequestStart(builder)
@@ -247,12 +258,19 @@ def mplRequestAddDEORBIT(builder, DEORBIT):
 def AddDEORBIT(builder, DEORBIT):
     mplRequestAddDEORBIT(builder, DEORBIT)
 
+def mplRequestAddDECAY(builder, DECAY):
+    builder.PrependUOffsetTRelativeSlot(12, flatbuffers.number_types.UOffsetTFlags.py_type(DECAY), 0)
+
+def AddDECAY(builder, DECAY):
+    mplRequestAddDECAY(builder, DECAY)
+
 def mplRequestEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return mplRequestEnd(builder)
 
+import mplDecayRequest
 import mplDeorbitRequest
 import mplGeometryRequest
 import mplGroundPassRequest
@@ -284,6 +302,7 @@ class mplRequestT(object):
         RETURN_FLIGHT = None,
         GROUND_PASS = None,
         DEORBIT = None,
+        DECAY = None,
     ):
         self.MU_KM3_S2 = MU_KM3_S2  # type: float
         self.TRANSFER = TRANSFER  # type: Optional[mplTransferRequest.mplTransferRequestT]
@@ -297,6 +316,7 @@ class mplRequestT(object):
         self.RETURN_FLIGHT = RETURN_FLIGHT  # type: Optional[mplReturnRequest.mplReturnRequestT]
         self.GROUND_PASS = GROUND_PASS  # type: Optional[mplGroundPassRequest.mplGroundPassRequestT]
         self.DEORBIT = DEORBIT  # type: Optional[mplDeorbitRequest.mplDeorbitRequestT]
+        self.DECAY = DECAY  # type: Optional[mplDecayRequest.mplDecayRequestT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -340,6 +360,8 @@ class mplRequestT(object):
             self.GROUND_PASS = mplGroundPassRequest.mplGroundPassRequestT.InitFromObj(mplRequest.GROUND_PASS())
         if mplRequest.DEORBIT() is not None:
             self.DEORBIT = mplDeorbitRequest.mplDeorbitRequestT.InitFromObj(mplRequest.DEORBIT())
+        if mplRequest.DECAY() is not None:
+            self.DECAY = mplDecayRequest.mplDecayRequestT.InitFromObj(mplRequest.DECAY())
 
     # mplRequestT
     def Pack(self, builder):
@@ -361,6 +383,8 @@ class mplRequestT(object):
             GROUND_PASS = self.GROUND_PASS.Pack(builder)
         if self.DEORBIT is not None:
             DEORBIT = self.DEORBIT.Pack(builder)
+        if self.DECAY is not None:
+            DECAY = self.DECAY.Pack(builder)
         mplRequestStart(builder)
         mplRequestAddMU_KM3_S2(builder, self.MU_KM3_S2)
         if self.TRANSFER is not None:
@@ -383,5 +407,7 @@ class mplRequestT(object):
             mplRequestAddGROUND_PASS(builder, GROUND_PASS)
         if self.DEORBIT is not None:
             mplRequestAddDEORBIT(builder, DEORBIT)
+        if self.DECAY is not None:
+            mplRequestAddDECAY(builder, DECAY)
         mplRequest = mplRequestEnd(builder)
         return mplRequest

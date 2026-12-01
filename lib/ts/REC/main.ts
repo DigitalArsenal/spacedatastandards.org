@@ -1137,6 +1137,7 @@ export * from './mplArcRole.js';
 export * from './mplAxes.js';
 export * from './mplBurn.js';
 export * from './mplConic.js';
+export * from './mplDecayRequest.js';
 export * from './mplDeorbitRequest.js';
 export * from './mplDeorbitSolution.js';
 export * from './mplDifferentialDrag.js';

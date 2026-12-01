@@ -140,5 +140,12 @@ class mplProblem private constructor() {
          * the answer's DEORBIT).
          */
         const val Deorbit: UByte = 21u
+        /**
+         * The plan's object coming down by itself, with no planned burn: its
+         * reentry time window at stated confidence and the ground track over
+         * the window (REQUEST.DECAY; the answer is $REM records, one per
+         * confidence level).
+         */
+        const val Decay: UByte = 22u
     }
 }

@@ -21,11 +21,11 @@ extern crate alloc;
 pub const ENUM_MIN_MPL_PROBLEM: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MPL_PROBLEM: u8 = 21;
+pub const ENUM_MAX_MPL_PROBLEM: u8 = 22;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MPL_PROBLEM: [mplProblem; 22] = [
+pub const ENUM_VALUES_MPL_PROBLEM: [mplProblem; 23] = [
     mplProblem::Unspecified,
     mplProblem::Hohmann,
     mplProblem::BiElliptic,
@@ -48,6 +48,7 @@ pub const ENUM_VALUES_MPL_PROBLEM: [mplProblem; 22] = [
     mplProblem::Return,
     mplProblem::GroundPass,
     mplProblem::Deorbit,
+    mplProblem::Decay,
 ];
 
 /// Maneuver Plan (MPL)
@@ -147,9 +148,14 @@ impl mplProblem {
     /// burn's epoch and impulse, or the flight of one burn (REQUEST.DEORBIT;
     /// the answer's DEORBIT).
     pub const Deorbit: Self = Self(21);
+    /// The plan's object coming down by itself, with no planned burn: its
+    /// reentry time window at stated confidence and the ground track over
+    /// the window (REQUEST.DECAY; the answer is $REM records, one per
+    /// confidence level).
+    pub const Decay: Self = Self(22);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 21;
+    pub const ENUM_MAX: u8 = 22;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unspecified,
         Self::Hohmann,
@@ -173,6 +179,7 @@ impl mplProblem {
         Self::Return,
         Self::GroundPass,
         Self::Deorbit,
+        Self::Decay,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -200,6 +207,7 @@ impl mplProblem {
             Self::Return => Some("Return"),
             Self::GroundPass => Some("GroundPass"),
             Self::Deorbit => Some("Deorbit"),
+            Self::Decay => Some("Decay"),
             _ => None,
         }
     }
@@ -10979,6 +10987,426 @@ impl mplDeorbitRequestT {
     }
 }
 
+pub enum mplDecayRequestOffset {}
+
+/// An uncontrolled reentry (PROBLEM Decay): an object with no planned burn
+/// comes down by drag. The object's element sets ($OMM, its own GP history,
+/// each published at or before CUTOFF) come with the request; when
+/// DRAG_AREA_OVER_MASS_M2_KG is 0 the drag term is fitted from them. The
+/// nominal is COAST, the caller's propagation of the newest set with that
+/// drag term; the reentry window comes from dispersed decays (DISPERSION).
+/// PLAN_EPOCH_MS is the time COAST's offsets count from.
+#[derive(Copy, Clone, PartialEq)]
+pub struct mplDecayRequest<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mplDecayRequest<'a> {
+    type Inner = mplDecayRequest<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> mplDecayRequest<'a> {
+    pub const VT_COAST: ::flatbuffers::VOffsetT = 4;
+    pub const VT_COAST_SOURCE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_DRAG_AREA_OVER_MASS_M2_KG: ::flatbuffers::VOffsetT = 8;
+    pub const VT_DRAG_SOURCE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SPACE_WEATHER: ::flatbuffers::VOffsetT = 12;
+    pub const VT_SPACE_WEATHER_SOURCE: ::flatbuffers::VOffsetT = 14;
+    pub const VT_CUTOFF: ::flatbuffers::VOffsetT = 16;
+    pub const VT_REENTRY_ALTITUDE_KM: ::flatbuffers::VOffsetT = 18;
+    pub const VT_GROUND_TRACK_STEP_S: ::flatbuffers::VOffsetT = 20;
+    pub const VT_DISPERSION: ::flatbuffers::VOffsetT = 22;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        mplDecayRequest { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args mplDecayRequestArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<mplDecayRequest<'bldr>> {
+        let mut builder = mplDecayRequestBuilder::new(_fbb);
+        builder.add_GROUND_TRACK_STEP_S(args.GROUND_TRACK_STEP_S);
+        builder.add_REENTRY_ALTITUDE_KM(args.REENTRY_ALTITUDE_KM);
+        builder.add_DRAG_AREA_OVER_MASS_M2_KG(args.DRAG_AREA_OVER_MASS_M2_KG);
+        if let Some(x) = args.DISPERSION { builder.add_DISPERSION(x); }
+        if let Some(x) = args.CUTOFF { builder.add_CUTOFF(x); }
+        if let Some(x) = args.SPACE_WEATHER_SOURCE { builder.add_SPACE_WEATHER_SOURCE(x); }
+        if let Some(x) = args.SPACE_WEATHER { builder.add_SPACE_WEATHER(x); }
+        if let Some(x) = args.DRAG_SOURCE { builder.add_DRAG_SOURCE(x); }
+        if let Some(x) = args.COAST_SOURCE { builder.add_COAST_SOURCE(x); }
+        if let Some(x) = args.COAST { builder.add_COAST(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> mplDecayRequestT {
+        let COAST = self.COAST().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let COAST_SOURCE = self.COAST_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DRAG_AREA_OVER_MASS_M2_KG = self.DRAG_AREA_OVER_MASS_M2_KG();
+        let DRAG_SOURCE = self.DRAG_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SPACE_WEATHER = self.SPACE_WEATHER().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let SPACE_WEATHER_SOURCE = self.SPACE_WEATHER_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CUTOFF = self.CUTOFF().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REENTRY_ALTITUDE_KM = self.REENTRY_ALTITUDE_KM();
+        let GROUND_TRACK_STEP_S = self.GROUND_TRACK_STEP_S();
+        let DISPERSION = self.DISPERSION().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        mplDecayRequestT {
+            COAST,
+            COAST_SOURCE,
+            DRAG_AREA_OVER_MASS_M2_KG,
+            DRAG_SOURCE,
+            SPACE_WEATHER,
+            SPACE_WEATHER_SOURCE,
+            CUTOFF,
+            REENTRY_ALTITUDE_KM,
+            GROUND_TRACK_STEP_S,
+            DISPERSION,
+        }
+    }
+
+    /// The caller's propagation of the object from its newest element set,
+    /// flown with the fitted (or stated) drag term: EarthFixed axes, offsets
+    /// from PLAN_EPOCH_MS, down to REENTRY_ALTITUDE_KM or as low as the
+    /// propagator goes (the rest is flown on from its last state). Absent:
+    /// the answer gives the fit and a nominal from the solver's own decay.
+    #[inline]
+    pub fn COAST(&self) -> Option<mplTrajectory<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplTrajectory>>(mplDecayRequest::VT_COAST, None)}
+    }
+
+    /// The propagator and force model that made COAST. Required with COAST.
+    #[inline]
+    pub fn COAST_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDecayRequest::VT_COAST_SOURCE, None)}
+    }
+
+    /// Drag coefficient times area over mass (m^2/kg) when known; 0 = fitted
+    /// from the element sets.
+    #[inline]
+    pub fn DRAG_AREA_OVER_MASS_M2_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDecayRequest::VT_DRAG_AREA_OVER_MASS_M2_KG, Some(0.0)).unwrap()}
+    }
+
+    /// Where DRAG_AREA_OVER_MASS_M2_KG comes from. Required when it is above 0.
+    #[inline]
+    pub fn DRAG_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDecayRequest::VT_DRAG_SOURCE, None)}
+    }
+
+    /// Daily rows from the first element set's day through the reentry:
+    /// observed through CUTOFF, then forecast as issued by CUTOFF.
+    #[inline]
+    pub fn SPACE_WEATHER(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPW<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPW>>>>(mplDecayRequest::VT_SPACE_WEATHER, None)}
+    }
+
+    /// Where SPACE_WEATHER comes from (observed and forecast products, and
+    /// when the forecast was issued). Required.
+    #[inline]
+    pub fn SPACE_WEATHER_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDecayRequest::VT_SPACE_WEATHER_SOURCE, None)}
+    }
+
+    /// The latest time (UTC, ISO 8601) whose data the prediction uses: an
+    /// element set created after it is refused, and the space weather after
+    /// its day is a forecast. Empty = the newest element set's epoch.
+    #[inline]
+    pub fn CUTOFF(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(mplDecayRequest::VT_CUTOFF, None)}
+    }
+
+    /// Height above the WGS 84 ellipsoid (km) at which the reentry epoch is
+    /// stated (80 km: ESA's and the CCSDS reentry convention).
+    #[inline]
+    pub fn REENTRY_ALTITUDE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDecayRequest::VT_REENTRY_ALTITUDE_KM, Some(80.0)).unwrap()}
+    }
+
+    /// Seconds between the ground track's points over each window.
+    #[inline]
+    pub fn GROUND_TRACK_STEP_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(mplDecayRequest::VT_GROUND_TRACK_STEP_S, Some(30.0)).unwrap()}
+    }
+
+    /// The errors each dispersed decay draws (see mplDispersion): the
+    /// density's scale and altitude-varying part, the F10.7 and Ap forecast
+    /// factors (forecast days only), and the drag term (added to the fit's
+    /// own error); SAMPLES, SEED, CONFIDENCE_PERCENT. Burn, state, lift,
+    /// bank and wind errors do not apply and are refused.
+    #[inline]
+    pub fn DISPERSION(&self) -> Option<mplDispersion<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplDispersion>>(mplDecayRequest::VT_DISPERSION, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for mplDecayRequest<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplTrajectory>>("COAST", Self::VT_COAST, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COAST_SOURCE", Self::VT_COAST_SOURCE, false)?
+            .visit_field::<f64>("DRAG_AREA_OVER_MASS_M2_KG", Self::VT_DRAG_AREA_OVER_MASS_M2_KG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DRAG_SOURCE", Self::VT_DRAG_SOURCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SPW>>>>("SPACE_WEATHER", Self::VT_SPACE_WEATHER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SPACE_WEATHER_SOURCE", Self::VT_SPACE_WEATHER_SOURCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CUTOFF", Self::VT_CUTOFF, false)?
+            .visit_field::<f64>("REENTRY_ALTITUDE_KM", Self::VT_REENTRY_ALTITUDE_KM, false)?
+            .visit_field::<f64>("GROUND_TRACK_STEP_S", Self::VT_GROUND_TRACK_STEP_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplDispersion>>("DISPERSION", Self::VT_DISPERSION, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct mplDecayRequestArgs<'a> {
+    pub COAST: Option<::flatbuffers::WIPOffset<mplTrajectory<'a>>>,
+    pub COAST_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DRAG_AREA_OVER_MASS_M2_KG: f64,
+    pub DRAG_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SPACE_WEATHER: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SPW<'a>>>>>,
+    pub SPACE_WEATHER_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CUTOFF: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REENTRY_ALTITUDE_KM: f64,
+    pub GROUND_TRACK_STEP_S: f64,
+    pub DISPERSION: Option<::flatbuffers::WIPOffset<mplDispersion<'a>>>,
+}
+
+impl<'a> Default for mplDecayRequestArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        mplDecayRequestArgs {
+            COAST: None,
+            COAST_SOURCE: None,
+            DRAG_AREA_OVER_MASS_M2_KG: 0.0,
+            DRAG_SOURCE: None,
+            SPACE_WEATHER: None,
+            SPACE_WEATHER_SOURCE: None,
+            CUTOFF: None,
+            REENTRY_ALTITUDE_KM: 80.0,
+            GROUND_TRACK_STEP_S: 30.0,
+            DISPERSION: None,
+        }
+    }
+}
+
+pub struct mplDecayRequestBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplDecayRequestBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_COAST(&mut self, COAST: ::flatbuffers::WIPOffset<mplTrajectory<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplTrajectory>>(mplDecayRequest::VT_COAST, COAST);
+    }
+
+    #[inline]
+    pub fn add_COAST_SOURCE(&mut self, COAST_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDecayRequest::VT_COAST_SOURCE, COAST_SOURCE);
+    }
+
+    #[inline]
+    pub fn add_DRAG_AREA_OVER_MASS_M2_KG(&mut self, DRAG_AREA_OVER_MASS_M2_KG: f64) {
+        self.fbb_.push_slot::<f64>(mplDecayRequest::VT_DRAG_AREA_OVER_MASS_M2_KG, DRAG_AREA_OVER_MASS_M2_KG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DRAG_SOURCE(&mut self, DRAG_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDecayRequest::VT_DRAG_SOURCE, DRAG_SOURCE);
+    }
+
+    #[inline]
+    pub fn add_SPACE_WEATHER(&mut self, SPACE_WEATHER: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SPW<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDecayRequest::VT_SPACE_WEATHER, SPACE_WEATHER);
+    }
+
+    #[inline]
+    pub fn add_SPACE_WEATHER_SOURCE(&mut self, SPACE_WEATHER_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDecayRequest::VT_SPACE_WEATHER_SOURCE, SPACE_WEATHER_SOURCE);
+    }
+
+    #[inline]
+    pub fn add_CUTOFF(&mut self, CUTOFF: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(mplDecayRequest::VT_CUTOFF, CUTOFF);
+    }
+
+    #[inline]
+    pub fn add_REENTRY_ALTITUDE_KM(&mut self, REENTRY_ALTITUDE_KM: f64) {
+        self.fbb_.push_slot::<f64>(mplDecayRequest::VT_REENTRY_ALTITUDE_KM, REENTRY_ALTITUDE_KM, 80.0);
+    }
+
+    #[inline]
+    pub fn add_GROUND_TRACK_STEP_S(&mut self, GROUND_TRACK_STEP_S: f64) {
+        self.fbb_.push_slot::<f64>(mplDecayRequest::VT_GROUND_TRACK_STEP_S, GROUND_TRACK_STEP_S, 30.0);
+    }
+
+    #[inline]
+    pub fn add_DISPERSION(&mut self, DISPERSION: ::flatbuffers::WIPOffset<mplDispersion<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplDispersion>>(mplDecayRequest::VT_DISPERSION, DISPERSION);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplDecayRequestBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        mplDecayRequestBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<mplDecayRequest<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for mplDecayRequest<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("mplDecayRequest");
+        ds.field("COAST", &self.COAST());
+        ds.field("COAST_SOURCE", &self.COAST_SOURCE());
+        ds.field("DRAG_AREA_OVER_MASS_M2_KG", &self.DRAG_AREA_OVER_MASS_M2_KG());
+        ds.field("DRAG_SOURCE", &self.DRAG_SOURCE());
+        ds.field("SPACE_WEATHER", &self.SPACE_WEATHER());
+        ds.field("SPACE_WEATHER_SOURCE", &self.SPACE_WEATHER_SOURCE());
+        ds.field("CUTOFF", &self.CUTOFF());
+        ds.field("REENTRY_ALTITUDE_KM", &self.REENTRY_ALTITUDE_KM());
+        ds.field("GROUND_TRACK_STEP_S", &self.GROUND_TRACK_STEP_S());
+        ds.field("DISPERSION", &self.DISPERSION());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct mplDecayRequestT {
+    pub COAST: Option<alloc::boxed::Box<mplTrajectoryT>>,
+    pub COAST_SOURCE: Option<alloc::string::String>,
+    pub DRAG_AREA_OVER_MASS_M2_KG: f64,
+    pub DRAG_SOURCE: Option<alloc::string::String>,
+    pub SPACE_WEATHER: Option<alloc::vec::Vec<SPWT>>,
+    pub SPACE_WEATHER_SOURCE: Option<alloc::string::String>,
+    pub CUTOFF: Option<alloc::string::String>,
+    pub REENTRY_ALTITUDE_KM: f64,
+    pub GROUND_TRACK_STEP_S: f64,
+    pub DISPERSION: Option<alloc::boxed::Box<mplDispersionT>>,
+}
+
+impl Default for mplDecayRequestT {
+    fn default() -> Self {
+        Self {
+            COAST: None,
+            COAST_SOURCE: None,
+            DRAG_AREA_OVER_MASS_M2_KG: 0.0,
+            DRAG_SOURCE: None,
+            SPACE_WEATHER: None,
+            SPACE_WEATHER_SOURCE: None,
+            CUTOFF: None,
+            REENTRY_ALTITUDE_KM: 80.0,
+            GROUND_TRACK_STEP_S: 30.0,
+            DISPERSION: None,
+        }
+    }
+}
+
+impl mplDecayRequestT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<mplDecayRequest<'b>> {
+        let COAST = self.COAST.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let COAST_SOURCE = self.COAST_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DRAG_AREA_OVER_MASS_M2_KG = self.DRAG_AREA_OVER_MASS_M2_KG;
+        let DRAG_SOURCE = self.DRAG_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SPACE_WEATHER = self.SPACE_WEATHER.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let SPACE_WEATHER_SOURCE = self.SPACE_WEATHER_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CUTOFF = self.CUTOFF.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REENTRY_ALTITUDE_KM = self.REENTRY_ALTITUDE_KM;
+        let GROUND_TRACK_STEP_S = self.GROUND_TRACK_STEP_S;
+        let DISPERSION = self.DISPERSION.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        mplDecayRequest::create(_fbb, &mplDecayRequestArgs{
+            COAST,
+            COAST_SOURCE,
+            DRAG_AREA_OVER_MASS_M2_KG,
+            DRAG_SOURCE,
+            SPACE_WEATHER,
+            SPACE_WEATHER_SOURCE,
+            CUTOFF,
+            REENTRY_ALTITUDE_KM,
+            GROUND_TRACK_STEP_S,
+            DISPERSION,
+        })
+    }
+}
+
 pub enum mplRequestOffset {}
 
 /// The question: which problem and its inputs. Only the sub-table matching
@@ -11010,6 +11438,7 @@ impl<'a> mplRequest<'a> {
     pub const VT_RETURN_FLIGHT: ::flatbuffers::VOffsetT = 22;
     pub const VT_GROUND_PASS: ::flatbuffers::VOffsetT = 24;
     pub const VT_DEORBIT: ::flatbuffers::VOffsetT = 26;
+    pub const VT_DECAY: ::flatbuffers::VOffsetT = 28;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -11025,6 +11454,7 @@ impl<'a> mplRequest<'a> {
         builder.add_SPECIFIC_IMPULSE_S(args.SPECIFIC_IMPULSE_S);
         builder.add_INITIAL_MASS_KG(args.INITIAL_MASS_KG);
         builder.add_MU_KM3_S2(args.MU_KM3_S2);
+        if let Some(x) = args.DECAY { builder.add_DECAY(x); }
         if let Some(x) = args.DEORBIT { builder.add_DEORBIT(x); }
         if let Some(x) = args.GROUND_PASS { builder.add_GROUND_PASS(x); }
         if let Some(x) = args.RETURN_FLIGHT { builder.add_RETURN_FLIGHT(x); }
@@ -11068,6 +11498,9 @@ impl<'a> mplRequest<'a> {
         let DEORBIT = self.DEORBIT().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let DECAY = self.DECAY().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         mplRequestT {
             MU_KM3_S2,
             TRANSFER,
@@ -11081,6 +11514,7 @@ impl<'a> mplRequest<'a> {
             RETURN_FLIGHT,
             GROUND_PASS,
             DEORBIT,
+            DECAY,
         }
     }
 
@@ -11198,6 +11632,14 @@ impl<'a> mplRequest<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplDeorbitRequest>>(mplRequest::VT_DEORBIT, None)}
     }
+
+    #[inline]
+    pub fn DECAY(&self) -> Option<mplDecayRequest<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<mplDecayRequest>>(mplRequest::VT_DECAY, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for mplRequest<'_> {
@@ -11218,6 +11660,7 @@ impl ::flatbuffers::Verifiable for mplRequest<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<mplReturnRequest>>("RETURN_FLIGHT", Self::VT_RETURN_FLIGHT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<mplGroundPassRequest>>("GROUND_PASS", Self::VT_GROUND_PASS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<mplDeorbitRequest>>("DEORBIT", Self::VT_DEORBIT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<mplDecayRequest>>("DECAY", Self::VT_DECAY, false)?
             .finish();
         Ok(())
     }
@@ -11236,6 +11679,7 @@ pub struct mplRequestArgs<'a> {
     pub RETURN_FLIGHT: Option<::flatbuffers::WIPOffset<mplReturnRequest<'a>>>,
     pub GROUND_PASS: Option<::flatbuffers::WIPOffset<mplGroundPassRequest<'a>>>,
     pub DEORBIT: Option<::flatbuffers::WIPOffset<mplDeorbitRequest<'a>>>,
+    pub DECAY: Option<::flatbuffers::WIPOffset<mplDecayRequest<'a>>>,
 }
 
 impl<'a> Default for mplRequestArgs<'a> {
@@ -11254,6 +11698,7 @@ impl<'a> Default for mplRequestArgs<'a> {
             RETURN_FLIGHT: None,
             GROUND_PASS: None,
             DEORBIT: None,
+            DECAY: None,
         }
     }
 }
@@ -11325,6 +11770,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> mplRequestBuilder<'a, 'b, A> 
     }
 
     #[inline]
+    pub fn add_DECAY(&mut self, DECAY: ::flatbuffers::WIPOffset<mplDecayRequest<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<mplDecayRequest>>(mplRequest::VT_DECAY, DECAY);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> mplRequestBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         mplRequestBuilder {
@@ -11355,6 +11805,7 @@ impl ::core::fmt::Debug for mplRequest<'_> {
         ds.field("RETURN_FLIGHT", &self.RETURN_FLIGHT());
         ds.field("GROUND_PASS", &self.GROUND_PASS());
         ds.field("DEORBIT", &self.DEORBIT());
+        ds.field("DECAY", &self.DECAY());
         ds.finish()
     }
 }
@@ -11374,6 +11825,7 @@ pub struct mplRequestT {
     pub RETURN_FLIGHT: Option<alloc::boxed::Box<mplReturnRequestT>>,
     pub GROUND_PASS: Option<alloc::boxed::Box<mplGroundPassRequestT>>,
     pub DEORBIT: Option<alloc::boxed::Box<mplDeorbitRequestT>>,
+    pub DECAY: Option<alloc::boxed::Box<mplDecayRequestT>>,
 }
 
 impl Default for mplRequestT {
@@ -11391,6 +11843,7 @@ impl Default for mplRequestT {
             RETURN_FLIGHT: None,
             GROUND_PASS: None,
             DEORBIT: None,
+            DECAY: None,
         }
     }
 }
@@ -11430,6 +11883,9 @@ impl mplRequestT {
         let DEORBIT = self.DEORBIT.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let DECAY = self.DECAY.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         mplRequest::create(_fbb, &mplRequestArgs{
             MU_KM3_S2,
             TRANSFER,
@@ -11443,6 +11899,7 @@ impl mplRequestT {
             RETURN_FLIGHT,
             GROUND_PASS,
             DEORBIT,
+            DECAY,
         })
     }
 }
