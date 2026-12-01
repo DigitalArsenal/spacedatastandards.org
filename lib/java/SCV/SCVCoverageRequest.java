@@ -67,6 +67,22 @@ public final class SCVCoverageRequest extends com.google.flatbuffers.Table {
   public long WINDOW_BATCH_COUNT() { int o = __offset(32); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
   public int GEOMETRY_ENCODING() { int o = __offset(34); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public boolean INCLUDE_PACKED_GEOMETRY() { int o = __offset(36); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Satellites whose coverage is a reference sensor's, shifted in time and
+   * longitude (SCVPatternMember). Under a propagator unchanged by a time shift
+   * and by a rotation about the polar axis, a satellite whose elements differ
+   * from the reference's only in RAAN and argument of latitude follows the
+   * reference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the
+   * polar axis and shifted by TIME_SHIFT_SEC. The sender declares members only
+   * when its propagator is time-shift and polar-rotation invariant for those
+   * satellites; the reference's STATE_SAMPLES must span the request window
+   * widened by the members' shifts.
+   */
+  public SCVPatternMember PATTERN_MEMBERS(int j) { return PATTERN_MEMBERS(new SCVPatternMember(), j); }
+  public SCVPatternMember PATTERN_MEMBERS(SCVPatternMember obj, int j) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int PATTERN_MEMBERSLength() { int o = __offset(38); return o != 0 ? __vector_len(o) : 0; }
+  public SCVPatternMember.Vector patternMembersVector() { return patternMembersVector(new SCVPatternMember.Vector()); }
+  public SCVPatternMember.Vector patternMembersVector(SCVPatternMember.Vector obj) { int o = __offset(38); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createSCVCoverageRequest(FlatBufferBuilder builder,
       int JOB_IDOffset,
@@ -85,9 +101,11 @@ public final class SCVCoverageRequest extends com.google.flatbuffers.Table {
       long WINDOW_BATCH_START,
       long WINDOW_BATCH_COUNT,
       int GEOMETRY_ENCODING,
-      boolean INCLUDE_PACKED_GEOMETRY) {
-    builder.startTable(17);
+      boolean INCLUDE_PACKED_GEOMETRY,
+      int PATTERN_MEMBERSOffset) {
+    builder.startTable(18);
     SCVCoverageRequest.addTraceId(builder, TRACE_ID);
+    SCVCoverageRequest.addPatternMembers(builder, PATTERN_MEMBERSOffset);
     SCVCoverageRequest.addWindowBatchCount(builder, WINDOW_BATCH_COUNT);
     SCVCoverageRequest.addWindowBatchStart(builder, WINDOW_BATCH_START);
     SCVCoverageRequest.addSensorBatchCount(builder, SENSOR_BATCH_COUNT);
@@ -107,7 +125,7 @@ public final class SCVCoverageRequest extends com.google.flatbuffers.Table {
     return SCVCoverageRequest.endSCVCoverageRequest(builder);
   }
 
-  public static void startSCVCoverageRequest(FlatBufferBuilder builder) { builder.startTable(17); }
+  public static void startSCVCoverageRequest(FlatBufferBuilder builder) { builder.startTable(18); }
   public static void addJobId(FlatBufferBuilder builder, int JOB_IDOffset) { builder.addOffset(0, JOB_IDOffset, 0); }
   public static void addTraceId(FlatBufferBuilder builder, long TRACE_ID) { builder.addLong(1, TRACE_ID, 0L); }
   public static void addAnalysisMode(FlatBufferBuilder builder, int ANALYSIS_MODE) { builder.addByte(2, (byte) ANALYSIS_MODE, (byte) 0); }
@@ -135,6 +153,9 @@ public final class SCVCoverageRequest extends com.google.flatbuffers.Table {
   public static void addWindowBatchCount(FlatBufferBuilder builder, long WINDOW_BATCH_COUNT) { builder.addInt(14, (int) WINDOW_BATCH_COUNT, (int) 0L); }
   public static void addGeometryEncoding(FlatBufferBuilder builder, int GEOMETRY_ENCODING) { builder.addByte(15, (byte) GEOMETRY_ENCODING, (byte) 0); }
   public static void addIncludePackedGeometry(FlatBufferBuilder builder, boolean INCLUDE_PACKED_GEOMETRY) { builder.addBoolean(16, INCLUDE_PACKED_GEOMETRY, false); }
+  public static void addPatternMembers(FlatBufferBuilder builder, int PATTERN_MEMBERSOffset) { builder.addOffset(17, PATTERN_MEMBERSOffset, 0); }
+  public static int createPatternMembersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startPatternMembersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endSCVCoverageRequest(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

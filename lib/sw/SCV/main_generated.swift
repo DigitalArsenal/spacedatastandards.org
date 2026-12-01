@@ -1099,6 +1099,62 @@ public struct SCVCoverageGrid: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   }
 }
 
+///  A satellite whose coverage is the reference sensor's, shifted: it sees
+///  cell (lat, lon) at time t when the reference sees (lat, lon - LONGITUDE_SHIFT_DEG)
+///  at t + TIME_SHIFT_SEC. A member carries no state samples of its own.
+public struct SCVPatternMember: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SCV" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SCVPatternMember.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SENSOR_ID: VOffset = 4
+    static let REFERENCE_SENSOR_ID: VOffset = 6
+    static let TIME_SHIFT_SEC: VOffset = 8
+    static let LONGITUDE_SHIFT_DEG: VOffset = 10
+  }
+
+  public var SENSOR_ID: UInt32 { let o = _accessor.offset(VT.SENSOR_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public var REFERENCE_SENSOR_ID: UInt32 { let o = _accessor.offset(VT.REFERENCE_SENSOR_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public var TIME_SHIFT_SEC: Double { let o = _accessor.offset(VT.TIME_SHIFT_SEC); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var LONGITUDE_SHIFT_DEG: Double { let o = _accessor.offset(VT.LONGITUDE_SHIFT_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSCVPatternMember(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  public static func add(SENSOR_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_ID, def: 0, at: VT.SENSOR_ID) }
+  public static func add(REFERENCE_SENSOR_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REFERENCE_SENSOR_ID, def: 0, at: VT.REFERENCE_SENSOR_ID) }
+  public static func add(TIME_SHIFT_SEC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TIME_SHIFT_SEC, def: 0.0, at: VT.TIME_SHIFT_SEC) }
+  public static func add(LONGITUDE_SHIFT_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LONGITUDE_SHIFT_DEG, def: 0.0, at: VT.LONGITUDE_SHIFT_DEG) }
+  public static func endSCVPatternMember(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSCVPatternMember(
+    _ fbb: inout FlatBufferBuilder,
+    SENSOR_ID: UInt32 = 0,
+    REFERENCE_SENSOR_ID: UInt32 = 0,
+    TIME_SHIFT_SEC: Double = 0.0,
+    LONGITUDE_SHIFT_DEG: Double = 0.0
+  ) -> Offset {
+    let __start = SCVPatternMember.startSCVPatternMember(&fbb)
+    SCVPatternMember.add(SENSOR_ID: SENSOR_ID, &fbb)
+    SCVPatternMember.add(REFERENCE_SENSOR_ID: REFERENCE_SENSOR_ID, &fbb)
+    SCVPatternMember.add(TIME_SHIFT_SEC: TIME_SHIFT_SEC, &fbb)
+    SCVPatternMember.add(LONGITUDE_SHIFT_DEG: LONGITUDE_SHIFT_DEG, &fbb)
+    return SCVPatternMember.endSCVPatternMember(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SENSOR_ID, fieldName: "SENSOR_ID", required: false, type: UInt32.self)
+    try _v.visit(field: VT.REFERENCE_SENSOR_ID, fieldName: "REFERENCE_SENSOR_ID", required: false, type: UInt32.self)
+    try _v.visit(field: VT.TIME_SHIFT_SEC, fieldName: "TIME_SHIFT_SEC", required: false, type: Double.self)
+    try _v.visit(field: VT.LONGITUDE_SHIFT_DEG, fieldName: "LONGITUDE_SHIFT_DEG", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 public struct SCVCoverageRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
   static func validateVersion() { FlatBuffersVersion_25_12_19() }
@@ -1128,6 +1184,7 @@ public struct SCVCoverageRequest: FlatBufferVerifiableTable, FlatbuffersVectorIn
     static let WINDOW_BATCH_COUNT: VOffset = 32
     static let GEOMETRY_ENCODING: VOffset = 34
     static let INCLUDE_PACKED_GEOMETRY: VOffset = 36
+    static let PATTERN_MEMBERS: VOffset = 38
   }
 
   public var JOB_ID: String? { let o = _accessor.offset(VT.JOB_ID); return o == 0 ? nil : _accessor.string(at: o) }
@@ -1148,7 +1205,17 @@ public struct SCVCoverageRequest: FlatBufferVerifiableTable, FlatbuffersVectorIn
   public var WINDOW_BATCH_COUNT: UInt32 { let o = _accessor.offset(VT.WINDOW_BATCH_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
   public var GEOMETRY_ENCODING: scvGeometryEncoding { let o = _accessor.offset(VT.GEOMETRY_ENCODING); return o == 0 ? .flatFloat32 : scvGeometryEncoding(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .flatFloat32 }
   public var INCLUDE_PACKED_GEOMETRY: Bool { let o = _accessor.offset(VT.INCLUDE_PACKED_GEOMETRY); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startSCVCoverageRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
+  ///  Satellites whose coverage is a reference sensor's, shifted in time and
+  ///  longitude (SCVPatternMember). Under a propagator unchanged by a time shift
+  ///  and by a rotation about the polar axis, a satellite whose elements differ
+  ///  from the reference's only in RAAN and argument of latitude follows the
+  ///  reference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the
+  ///  polar axis and shifted by TIME_SHIFT_SEC. The sender declares members only
+  ///  when its propagator is time-shift and polar-rotation invariant for those
+  ///  satellites; the reference's STATE_SAMPLES must span the request window
+  ///  widened by the members' shifts.
+  public var PATTERN_MEMBERS: FlatbufferVector<SCVPatternMember> { return _accessor.vector(at: VT.PATTERN_MEMBERS, byteSize: 4) }
+  public static func startSCVCoverageRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 18) }
   public static func add(JOB_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: JOB_ID, at: VT.JOB_ID) }
   public static func add(TRACE_ID: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRACE_ID, def: 0, at: VT.TRACE_ID) }
   public static func add(ANALYSIS_MODE: scvAnalysisMode, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ANALYSIS_MODE.rawValue, def: 0, at: VT.ANALYSIS_MODE) }
@@ -1167,6 +1234,7 @@ public struct SCVCoverageRequest: FlatBufferVerifiableTable, FlatbuffersVectorIn
   public static func add(GEOMETRY_ENCODING: scvGeometryEncoding, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GEOMETRY_ENCODING.rawValue, def: 0, at: VT.GEOMETRY_ENCODING) }
   public static func add(INCLUDE_PACKED_GEOMETRY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INCLUDE_PACKED_GEOMETRY, def: false,
    at: VT.INCLUDE_PACKED_GEOMETRY) }
+  public static func addVectorOf(PATTERN_MEMBERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PATTERN_MEMBERS, at: VT.PATTERN_MEMBERS) }
   public static func endSCVCoverageRequest(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCVCoverageRequest(
     _ fbb: inout FlatBufferBuilder,
@@ -1186,7 +1254,8 @@ public struct SCVCoverageRequest: FlatBufferVerifiableTable, FlatbuffersVectorIn
     WINDOW_BATCH_START: UInt32 = 0,
     WINDOW_BATCH_COUNT: UInt32 = 0,
     GEOMETRY_ENCODING: scvGeometryEncoding = .flatFloat32,
-    INCLUDE_PACKED_GEOMETRY: Bool = false
+    INCLUDE_PACKED_GEOMETRY: Bool = false,
+    PATTERN_MEMBERSVectorOffset PATTERN_MEMBERS: Offset = Offset()
   ) -> Offset {
     let __start = SCVCoverageRequest.startSCVCoverageRequest(&fbb)
     SCVCoverageRequest.add(JOB_ID: JOB_ID, &fbb)
@@ -1206,6 +1275,7 @@ public struct SCVCoverageRequest: FlatBufferVerifiableTable, FlatbuffersVectorIn
     SCVCoverageRequest.add(WINDOW_BATCH_COUNT: WINDOW_BATCH_COUNT, &fbb)
     SCVCoverageRequest.add(GEOMETRY_ENCODING: GEOMETRY_ENCODING, &fbb)
     SCVCoverageRequest.add(INCLUDE_PACKED_GEOMETRY: INCLUDE_PACKED_GEOMETRY, &fbb)
+    SCVCoverageRequest.addVectorOf(PATTERN_MEMBERS: PATTERN_MEMBERS, &fbb)
     return SCVCoverageRequest.endSCVCoverageRequest(&fbb, start: __start)
   }
 
@@ -1228,6 +1298,7 @@ public struct SCVCoverageRequest: FlatBufferVerifiableTable, FlatbuffersVectorIn
     try _v.visit(field: VT.WINDOW_BATCH_COUNT, fieldName: "WINDOW_BATCH_COUNT", required: false, type: UInt32.self)
     try _v.visit(field: VT.GEOMETRY_ENCODING, fieldName: "GEOMETRY_ENCODING", required: false, type: scvGeometryEncoding.self)
     try _v.visit(field: VT.INCLUDE_PACKED_GEOMETRY, fieldName: "INCLUDE_PACKED_GEOMETRY", required: false, type: Bool.self)
+    try _v.visit(field: VT.PATTERN_MEMBERS, fieldName: "PATTERN_MEMBERS", required: false, type: ForwardOffset<Vector<ForwardOffset<SCVPatternMember>, SCVPatternMember>>.self)
     _v.finish()
   }
 }

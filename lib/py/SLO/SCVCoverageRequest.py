@@ -251,8 +251,42 @@ class SCVCoverageRequest(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # Satellites whose coverage is a reference sensor's, shifted in time and
+    # longitude (SCVPatternMember). Under a propagator unchanged by a time shift
+    # and by a rotation about the polar axis, a satellite whose elements differ
+    # from the reference's only in RAAN and argument of latitude follows the
+    # reference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the
+    # polar axis and shifted by TIME_SHIFT_SEC. The sender declares members only
+    # when its propagator is time-shift and polar-rotation invariant for those
+    # satellites; the reference's STATE_SAMPLES must span the request window
+    # widened by the members' shifts.
+    # SCVCoverageRequest
+    def PATTERN_MEMBERS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from SCVPatternMember import SCVPatternMember
+            obj = SCVPatternMember()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # SCVCoverageRequest
+    def PATTERN_MEMBERSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # SCVCoverageRequest
+    def PATTERN_MEMBERSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        return o == 0
+
 def SCVCoverageRequestStart(builder):
-    builder.StartObject(17)
+    builder.StartObject(18)
 
 def Start(builder):
     SCVCoverageRequestStart(builder)
@@ -423,6 +457,24 @@ def SCVCoverageRequestAddINCLUDE_PACKED_GEOMETRY(builder, INCLUDE_PACKED_GEOMETR
 def AddINCLUDE_PACKED_GEOMETRY(builder, INCLUDE_PACKED_GEOMETRY):
     SCVCoverageRequestAddINCLUDE_PACKED_GEOMETRY(builder, INCLUDE_PACKED_GEOMETRY)
 
+def SCVCoverageRequestAddPATTERN_MEMBERS(builder, PATTERN_MEMBERS):
+    builder.PrependUOffsetTRelativeSlot(17, flatbuffers.number_types.UOffsetTFlags.py_type(PATTERN_MEMBERS), 0)
+
+def AddPATTERN_MEMBERS(builder, PATTERN_MEMBERS):
+    SCVCoverageRequestAddPATTERN_MEMBERS(builder, PATTERN_MEMBERS)
+
+def SCVCoverageRequestStartPATTERN_MEMBERSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartPATTERN_MEMBERSVector(builder, numElems):
+    return SCVCoverageRequestStartPATTERN_MEMBERSVector(builder, numElems)
+
+def SCVCoverageRequestCreatePATTERN_MEMBERSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePATTERN_MEMBERSVector(builder, data):
+    return SCVCoverageRequestCreatePATTERN_MEMBERSVector(builder, data)
+
 def SCVCoverageRequestEnd(builder):
     return builder.EndObject()
 
@@ -431,6 +483,7 @@ def End(builder):
 
 import SCVCoverageGrid
 import SCVEllipsoid
+import SCVPatternMember
 import SCVSensor
 import SCVStateSample
 import SCVTarget
@@ -463,6 +516,7 @@ class SCVCoverageRequestT(object):
         WINDOW_BATCH_COUNT = 0,
         GEOMETRY_ENCODING = 0,
         INCLUDE_PACKED_GEOMETRY = False,
+        PATTERN_MEMBERS = None,
     ):
         self.JOB_ID = JOB_ID  # type: Optional[str]
         self.TRACE_ID = TRACE_ID  # type: int
@@ -481,6 +535,7 @@ class SCVCoverageRequestT(object):
         self.WINDOW_BATCH_COUNT = WINDOW_BATCH_COUNT  # type: int
         self.GEOMETRY_ENCODING = GEOMETRY_ENCODING  # type: int
         self.INCLUDE_PACKED_GEOMETRY = INCLUDE_PACKED_GEOMETRY  # type: bool
+        self.PATTERN_MEMBERS = PATTERN_MEMBERS  # type: Optional[List[SCVPatternMember.SCVPatternMemberT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -557,6 +612,14 @@ class SCVCoverageRequestT(object):
         self.WINDOW_BATCH_COUNT = SCVCoverageRequest.WINDOW_BATCH_COUNT()
         self.GEOMETRY_ENCODING = SCVCoverageRequest.GEOMETRY_ENCODING()
         self.INCLUDE_PACKED_GEOMETRY = SCVCoverageRequest.INCLUDE_PACKED_GEOMETRY()
+        if not SCVCoverageRequest.PATTERN_MEMBERSIsNone():
+            self.PATTERN_MEMBERS = []
+            for i in range(SCVCoverageRequest.PATTERN_MEMBERSLength()):
+                if SCVCoverageRequest.PATTERN_MEMBERS(i) is None:
+                    self.PATTERN_MEMBERS.append(None)
+                else:
+                    sCVPatternMember_ = SCVPatternMember.SCVPatternMemberT.InitFromObj(SCVCoverageRequest.PATTERN_MEMBERS(i))
+                    self.PATTERN_MEMBERS.append(sCVPatternMember_)
 
     # SCVCoverageRequestT
     def Pack(self, builder):
@@ -608,6 +671,14 @@ class SCVCoverageRequestT(object):
                 for i in reversed(range(len(self.REQUESTED_PRODUCTS))):
                     builder.PrependUint16(self.REQUESTED_PRODUCTS[i])
                 REQUESTED_PRODUCTS = builder.EndVector()
+        if self.PATTERN_MEMBERS is not None:
+            PATTERN_MEMBERSlist = []
+            for i in range(len(self.PATTERN_MEMBERS)):
+                PATTERN_MEMBERSlist.append(self.PATTERN_MEMBERS[i].Pack(builder))
+            SCVCoverageRequestStartPATTERN_MEMBERSVector(builder, len(self.PATTERN_MEMBERS))
+            for i in reversed(range(len(self.PATTERN_MEMBERS))):
+                builder.PrependUOffsetTRelative(PATTERN_MEMBERSlist[i])
+            PATTERN_MEMBERS = builder.EndVector()
         SCVCoverageRequestStart(builder)
         if self.JOB_ID is not None:
             SCVCoverageRequestAddJOB_ID(builder, JOB_ID)
@@ -635,5 +706,7 @@ class SCVCoverageRequestT(object):
         SCVCoverageRequestAddWINDOW_BATCH_COUNT(builder, self.WINDOW_BATCH_COUNT)
         SCVCoverageRequestAddGEOMETRY_ENCODING(builder, self.GEOMETRY_ENCODING)
         SCVCoverageRequestAddINCLUDE_PACKED_GEOMETRY(builder, self.INCLUDE_PACKED_GEOMETRY)
+        if self.PATTERN_MEMBERS is not None:
+            SCVCoverageRequestAddPATTERN_MEMBERS(builder, PATTERN_MEMBERS)
         SCVCoverageRequest = SCVCoverageRequestEnd(builder)
         return SCVCoverageRequest

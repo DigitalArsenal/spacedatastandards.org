@@ -426,8 +426,57 @@ func (rcv *SCVCoverageRequest) MutateIncludePackedGeometry(n bool) bool {
 	return rcv.MutateINCLUDE_PACKED_GEOMETRY(n)
 }
 
+/// Satellites whose coverage is a reference sensor's, shifted in time and
+/// longitude (SCVPatternMember). Under a propagator unchanged by a time shift
+/// and by a rotation about the polar axis, a satellite whose elements differ
+/// from the reference's only in RAAN and argument of latitude follows the
+/// reference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the
+/// polar axis and shifted by TIME_SHIFT_SEC. The sender declares members only
+/// when its propagator is time-shift and polar-rotation invariant for those
+/// satellites; the reference's STATE_SAMPLES must span the request window
+/// widened by the members' shifts.
+func (rcv *SCVCoverageRequest) PATTERN_MEMBERS(obj *SCVPatternMember, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(SCVPatternMember)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *SCVCoverageRequest) PatternMembers(obj *SCVPatternMember, j int) bool {
+	return rcv.PATTERN_MEMBERS(obj, j)
+}
+
+func (rcv *SCVCoverageRequest) PATTERN_MEMBERSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *SCVCoverageRequest) PatternMembersLength() int {
+	return rcv.PATTERN_MEMBERSLength()
+}
+
+/// Satellites whose coverage is a reference sensor's, shifted in time and
+/// longitude (SCVPatternMember). Under a propagator unchanged by a time shift
+/// and by a rotation about the polar axis, a satellite whose elements differ
+/// from the reference's only in RAAN and argument of latitude follows the
+/// reference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the
+/// polar axis and shifted by TIME_SHIFT_SEC. The sender declares members only
+/// when its propagator is time-shift and polar-rotation invariant for those
+/// satellites; the reference's STATE_SAMPLES must span the request window
+/// widened by the members' shifts.
 func SCVCoverageRequestStart(builder *flatbuffers.Builder) {
-	builder.StartObject(17)
+	builder.StartObject(18)
 }
 func SCVCoverageRequestAddJOB_ID(builder *flatbuffers.Builder, JOB_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(JOB_ID), 0)
@@ -560,6 +609,18 @@ func SCVCoverageRequestAddINCLUDE_PACKED_GEOMETRY(builder *flatbuffers.Builder, 
 }
 func SCVCoverageRequestAddIncludePackedGeometry(builder *flatbuffers.Builder, INCLUDE_PACKED_GEOMETRY bool) {
 	SCVCoverageRequestAddINCLUDE_PACKED_GEOMETRY(builder, INCLUDE_PACKED_GEOMETRY)
+}
+func SCVCoverageRequestAddPATTERN_MEMBERS(builder *flatbuffers.Builder, PATTERN_MEMBERS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(17, flatbuffers.UOffsetT(PATTERN_MEMBERS), 0)
+}
+func SCVCoverageRequestAddPatternMembers(builder *flatbuffers.Builder, PATTERN_MEMBERS flatbuffers.UOffsetT) {
+	SCVCoverageRequestAddPATTERN_MEMBERS(builder, PATTERN_MEMBERS)
+}
+func SCVCoverageRequestStartPATTERN_MEMBERSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func SCVCoverageRequestStartPatternMembersVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return SCVCoverageRequestStartPATTERN_MEMBERSVector(builder, numElems)
 }
 func SCVCoverageRequestEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

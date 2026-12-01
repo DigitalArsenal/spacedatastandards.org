@@ -170,6 +170,30 @@ class SCVCoverageRequest : Table() {
             val o = __offset(36)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * Satellites whose coverage is a reference sensor's, shifted in time and
+     * longitude (SCVPatternMember). Under a propagator unchanged by a time shift
+     * and by a rotation about the polar axis, a satellite whose elements differ
+     * from the reference's only in RAAN and argument of latitude follows the
+     * reference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the
+     * polar axis and shifted by TIME_SHIFT_SEC. The sender declares members only
+     * when its propagator is time-shift and polar-rotation invariant for those
+     * satellites; the reference's STATE_SAMPLES must span the request window
+     * widened by the members' shifts.
+     */
+    fun patternMembers(j: Int) : SCVPatternMember? = patternMembers(SCVPatternMember(), j)
+    fun patternMembers(obj: SCVPatternMember, j: Int) : SCVPatternMember? {
+        val o = __offset(38)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val patternMembersLength : Int
+        get() {
+            val o = __offset(38); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCVCoverageRequest(_bb: ByteBuffer): SCVCoverageRequest = getRootAsSCVCoverageRequest(_bb, SCVCoverageRequest())
@@ -177,9 +201,10 @@ class SCVCoverageRequest : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSCVCoverageRequest(builder: FlatBufferBuilder, jobIdOffset: Int, traceId: ULong, analysisMode: UByte, targetBodyOffset: Int, timeGridOffset: Int, coverageGridOffset: Int, sensorsOffset: Int, stateSamplesOffset: Int, targetsOffset: Int, targetStateSamplesOffset: Int, requestedProductsOffset: Int, sensorBatchStart: UInt, sensorBatchCount: UInt, windowBatchStart: UInt, windowBatchCount: UInt, geometryEncoding: UByte, includePackedGeometry: Boolean) : Int {
-            builder.startTable(17)
+        fun createSCVCoverageRequest(builder: FlatBufferBuilder, jobIdOffset: Int, traceId: ULong, analysisMode: UByte, targetBodyOffset: Int, timeGridOffset: Int, coverageGridOffset: Int, sensorsOffset: Int, stateSamplesOffset: Int, targetsOffset: Int, targetStateSamplesOffset: Int, requestedProductsOffset: Int, sensorBatchStart: UInt, sensorBatchCount: UInt, windowBatchStart: UInt, windowBatchCount: UInt, geometryEncoding: UByte, includePackedGeometry: Boolean, patternMembersOffset: Int) : Int {
+            builder.startTable(18)
             addTRACEID(builder, traceId)
+            addPATTERNMEMBERS(builder, patternMembersOffset)
             addWINDOWBATCHCOUNT(builder, windowBatchCount)
             addWINDOWBATCHSTART(builder, windowBatchStart)
             addSENSORBATCHCOUNT(builder, sensorBatchCount)
@@ -198,7 +223,7 @@ class SCVCoverageRequest : Table() {
             addANALYSISMODE(builder, analysisMode)
             return endSCVCoverageRequest(builder)
         }
-        fun startSCVCoverageRequest(builder: FlatBufferBuilder) = builder.startTable(17)
+        fun startSCVCoverageRequest(builder: FlatBufferBuilder) = builder.startTable(18)
         fun addJOBID(builder: FlatBufferBuilder, jobId: Int) = builder.addOffset(0, jobId, 0)
         fun addTRACEID(builder: FlatBufferBuilder, traceId: ULong) = builder.addLong(1, traceId.toLong(), 0)
         fun addANALYSISMODE(builder: FlatBufferBuilder, analysisMode: UByte) = builder.addByte(2, analysisMode.toByte(), 0)
@@ -257,6 +282,15 @@ class SCVCoverageRequest : Table() {
         fun addWINDOWBATCHCOUNT(builder: FlatBufferBuilder, windowBatchCount: UInt) = builder.addInt(14, windowBatchCount.toInt(), 0)
         fun addGEOMETRYENCODING(builder: FlatBufferBuilder, geometryEncoding: UByte) = builder.addByte(15, geometryEncoding.toByte(), 0)
         fun addINCLUDEPACKEDGEOMETRY(builder: FlatBufferBuilder, includePackedGeometry: Boolean) = builder.addBoolean(16, includePackedGeometry, false)
+        fun addPATTERNMEMBERS(builder: FlatBufferBuilder, patternMembers: Int) = builder.addOffset(17, patternMembers, 0)
+        fun createPatternMembersVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startPatternMembersVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endSCVCoverageRequest(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

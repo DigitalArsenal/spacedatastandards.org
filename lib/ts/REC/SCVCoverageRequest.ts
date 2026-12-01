@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { SCVCoverageGrid, SCVCoverageGridT } from './SCVCoverageGrid.js';
 import { SCVEllipsoid, SCVEllipsoidT } from './SCVEllipsoid.js';
+import { SCVPatternMember, SCVPatternMemberT } from './SCVPatternMember.js';
 import { SCVSensor, SCVSensorT } from './SCVSensor.js';
 import { SCVStateSample, SCVStateSampleT } from './SCVStateSample.js';
 import { SCVTarget, SCVTargetT } from './SCVTarget.js';
@@ -151,8 +152,29 @@ INCLUDE_PACKED_GEOMETRY():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * Satellites whose coverage is a reference sensor's, shifted in time and
+ * longitude (SCVPatternMember). Under a propagator unchanged by a time shift
+ * and by a rotation about the polar axis, a satellite whose elements differ
+ * from the reference's only in RAAN and argument of latitude follows the
+ * reference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the
+ * polar axis and shifted by TIME_SHIFT_SEC. The sender declares members only
+ * when its propagator is time-shift and polar-rotation invariant for those
+ * satellites; the reference's STATE_SAMPLES must span the request window
+ * widened by the members' shifts.
+ */
+PATTERN_MEMBERS(index: number, obj?:SCVPatternMember):SCVPatternMember|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? (obj || new SCVPatternMember()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+patternMembersLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startSCVCoverageRequest(builder:flatbuffers.Builder) {
-  builder.startObject(17);
+  builder.startObject(18);
 }
 
 static addJobId(builder:flatbuffers.Builder, JOB_IDOffset:flatbuffers.Offset) {
@@ -283,6 +305,22 @@ static addIncludePackedGeometry(builder:flatbuffers.Builder, INCLUDE_PACKED_GEOM
   builder.addFieldInt8(16, +INCLUDE_PACKED_GEOMETRY, +false);
 }
 
+static addPatternMembers(builder:flatbuffers.Builder, PATTERN_MEMBERSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(17, PATTERN_MEMBERSOffset, 0);
+}
+
+static createPatternMembersVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startPatternMembersVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endSCVCoverageRequest(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -307,7 +345,8 @@ unpack(): SCVCoverageRequestT {
     this.WINDOW_BATCH_START(),
     this.WINDOW_BATCH_COUNT(),
     this.GEOMETRY_ENCODING(),
-    this.INCLUDE_PACKED_GEOMETRY()
+    this.INCLUDE_PACKED_GEOMETRY(),
+    this.bb!.createObjList<SCVPatternMember, SCVPatternMemberT>(this.PATTERN_MEMBERS.bind(this), this.patternMembersLength())
   );
 }
 
@@ -330,6 +369,7 @@ unpackTo(_o: SCVCoverageRequestT): void {
   _o.WINDOW_BATCH_COUNT = this.WINDOW_BATCH_COUNT();
   _o.GEOMETRY_ENCODING = this.GEOMETRY_ENCODING();
   _o.INCLUDE_PACKED_GEOMETRY = this.INCLUDE_PACKED_GEOMETRY();
+  _o.PATTERN_MEMBERS = this.bb!.createObjList<SCVPatternMember, SCVPatternMemberT>(this.PATTERN_MEMBERS.bind(this), this.patternMembersLength());
 }
 }
 
@@ -351,7 +391,8 @@ constructor(
   public WINDOW_BATCH_START: number = 0,
   public WINDOW_BATCH_COUNT: number = 0,
   public GEOMETRY_ENCODING: scvGeometryEncoding = scvGeometryEncoding.FLAT_FLOAT32,
-  public INCLUDE_PACKED_GEOMETRY: boolean = false
+  public INCLUDE_PACKED_GEOMETRY: boolean = false,
+  public PATTERN_MEMBERS: (SCVPatternMemberT)[] = []
 ){}
 
 
@@ -365,6 +406,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const TARGETS = SCVCoverageRequest.createTargetsVector(builder, builder.createObjectOffsetList(this.TARGETS));
   const TARGET_STATE_SAMPLES = SCVCoverageRequest.createTargetStateSamplesVector(builder, builder.createObjectOffsetList(this.TARGET_STATE_SAMPLES));
   const REQUESTED_PRODUCTS = SCVCoverageRequest.createRequestedProductsVector(builder, this.REQUESTED_PRODUCTS);
+  const PATTERN_MEMBERS = SCVCoverageRequest.createPatternMembersVector(builder, builder.createObjectOffsetList(this.PATTERN_MEMBERS));
 
   SCVCoverageRequest.startSCVCoverageRequest(builder);
   SCVCoverageRequest.addJobId(builder, JOB_ID);
@@ -384,6 +426,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SCVCoverageRequest.addWindowBatchCount(builder, this.WINDOW_BATCH_COUNT);
   SCVCoverageRequest.addGeometryEncoding(builder, this.GEOMETRY_ENCODING);
   SCVCoverageRequest.addIncludePackedGeometry(builder, this.INCLUDE_PACKED_GEOMETRY);
+  SCVCoverageRequest.addPatternMembers(builder, PATTERN_MEMBERS);
 
   return SCVCoverageRequest.endSCVCoverageRequest(builder);
 }

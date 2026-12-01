@@ -143,6 +143,8 @@ class SCVTargetStateSample
 
 class SCVCoverageGrid
 
+class SCVPatternMember
+
 class SCVCoverageRequest
 
 class SCVProgress
@@ -793,6 +795,41 @@ struct SCVCoverageGridBuilder:
     def end():
         return b_.EndObject()
 
+/// A satellite whose coverage is the reference sensor's, shifted: it sees
+/// cell (lat, lon) at time t when the reference sees (lat, lon - LONGITUDE_SHIFT_DEG)
+/// at t + TIME_SHIFT_SEC. A member carries no state samples of its own.
+class SCVPatternMember : flatbuffers.handle
+    def SENSOR_ID() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 4, 0)
+    def REFERENCE_SENSOR_ID() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 6, 0)
+    def TIME_SHIFT_SEC() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    def LONGITUDE_SHIFT_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+
+def GetRootAsSCVPatternMember(buf:string): return SCVPatternMember { buf, flatbuffers.indirect(buf, 0) }
+
+struct SCVPatternMemberBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(4)
+        return this
+    def add_SENSOR_ID(SENSOR_ID:int):
+        b_.PrependUint32Slot(0, SENSOR_ID, 0)
+        return this
+    def add_REFERENCE_SENSOR_ID(REFERENCE_SENSOR_ID:int):
+        b_.PrependUint32Slot(1, REFERENCE_SENSOR_ID, 0)
+        return this
+    def add_TIME_SHIFT_SEC(TIME_SHIFT_SEC:float):
+        b_.PrependFloat64Slot(2, TIME_SHIFT_SEC, 0.0)
+        return this
+    def add_LONGITUDE_SHIFT_DEG(LONGITUDE_SHIFT_DEG:float):
+        b_.PrependFloat64Slot(3, LONGITUDE_SHIFT_DEG, 0.0)
+        return this
+    def end():
+        return b_.EndObject()
+
 class SCVCoverageRequest : flatbuffers.handle
     def JOB_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 4)
@@ -841,13 +878,26 @@ class SCVCoverageRequest : flatbuffers.handle
         return scvGeometryEncoding(flatbuffers.field_uint8(buf_, pos_, 34, 0))
     def INCLUDE_PACKED_GEOMETRY() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 36, 0))
+    /// Satellites whose coverage is a reference sensor's, shifted in time and
+    /// longitude (SCVPatternMember). Under a propagator unchanged by a time shift
+    /// and by a rotation about the polar axis, a satellite whose elements differ
+    /// from the reference's only in RAAN and argument of latitude follows the
+    /// reference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the
+    /// polar axis and shifted by TIME_SHIFT_SEC. The sender declares members only
+    /// when its propagator is time-shift and polar-rotation invariant for those
+    /// satellites; the reference's STATE_SAMPLES must span the request window
+    /// widened by the members' shifts.
+    def PATTERN_MEMBERS(i:int) -> SCVPatternMember:
+        return SCVPatternMember { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 38) + i * 4) }
+    def PATTERN_MEMBERS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 38)
 
 def GetRootAsSCVCoverageRequest(buf:string): return SCVCoverageRequest { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCVCoverageRequestBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(17)
+        b_.StartObject(18)
         return this
     def add_JOB_ID(JOB_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, JOB_ID)
@@ -900,6 +950,9 @@ struct SCVCoverageRequestBuilder:
     def add_INCLUDE_PACKED_GEOMETRY(INCLUDE_PACKED_GEOMETRY:bool):
         b_.PrependBoolSlot(16, INCLUDE_PACKED_GEOMETRY, 0)
         return this
+    def add_PATTERN_MEMBERS(PATTERN_MEMBERS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, PATTERN_MEMBERS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -936,6 +989,13 @@ def SCVCoverageRequestStartREQUESTEDPRODUCTSVector(b_:flatbuffers.builder, n_:in
 def SCVCoverageRequestCreateREQUESTEDPRODUCTSVector(b_:flatbuffers.builder, v_:[scvMetricSeriesKind]):
     b_.StartVector(2, v_.length, 2)
     reverse(v_) e_: b_.PrependUint16(e_)
+    return b_.EndVector(v_.length)
+
+def SCVCoverageRequestStartPATTERNMEMBERSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SCVCoverageRequestCreatePATTERNMEMBERSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
 class SCVProgress : flatbuffers.handle

@@ -5089,6 +5089,220 @@ impl SCVCoverageGridT {
     }
 }
 
+pub enum SCVPatternMemberOffset {}
+
+/// A satellite whose coverage is the reference sensor's, shifted: it sees
+/// cell (lat, lon) at time t when the reference sees (lat, lon - LONGITUDE_SHIFT_DEG)
+/// at t + TIME_SHIFT_SEC. A member carries no state samples of its own.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SCVPatternMember<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SCVPatternMember<'a> {
+    type Inner = SCVPatternMember<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SCVPatternMember<'a> {
+    pub const VT_SENSOR_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_REFERENCE_SENSOR_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_TIME_SHIFT_SEC: ::flatbuffers::VOffsetT = 8;
+    pub const VT_LONGITUDE_SHIFT_DEG: ::flatbuffers::VOffsetT = 10;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SCVPatternMember { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SCVPatternMemberArgs
+    ) -> ::flatbuffers::WIPOffset<SCVPatternMember<'bldr>> {
+        let mut builder = SCVPatternMemberBuilder::new(_fbb);
+        builder.add_LONGITUDE_SHIFT_DEG(args.LONGITUDE_SHIFT_DEG);
+        builder.add_TIME_SHIFT_SEC(args.TIME_SHIFT_SEC);
+        builder.add_REFERENCE_SENSOR_ID(args.REFERENCE_SENSOR_ID);
+        builder.add_SENSOR_ID(args.SENSOR_ID);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SCVPatternMemberT {
+        let SENSOR_ID = self.SENSOR_ID();
+        let REFERENCE_SENSOR_ID = self.REFERENCE_SENSOR_ID();
+        let TIME_SHIFT_SEC = self.TIME_SHIFT_SEC();
+        let LONGITUDE_SHIFT_DEG = self.LONGITUDE_SHIFT_DEG();
+        SCVPatternMemberT {
+            SENSOR_ID,
+            REFERENCE_SENSOR_ID,
+            TIME_SHIFT_SEC,
+            LONGITUDE_SHIFT_DEG,
+        }
+    }
+
+    #[inline]
+    pub fn SENSOR_ID(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(SCVPatternMember::VT_SENSOR_ID, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn REFERENCE_SENSOR_ID(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(SCVPatternMember::VT_REFERENCE_SENSOR_ID, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn TIME_SHIFT_SEC(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCVPatternMember::VT_TIME_SHIFT_SEC, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LONGITUDE_SHIFT_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCVPatternMember::VT_LONGITUDE_SHIFT_DEG, Some(0.0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SCVPatternMember<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u32>("SENSOR_ID", Self::VT_SENSOR_ID, false)?
+            .visit_field::<u32>("REFERENCE_SENSOR_ID", Self::VT_REFERENCE_SENSOR_ID, false)?
+            .visit_field::<f64>("TIME_SHIFT_SEC", Self::VT_TIME_SHIFT_SEC, false)?
+            .visit_field::<f64>("LONGITUDE_SHIFT_DEG", Self::VT_LONGITUDE_SHIFT_DEG, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SCVPatternMemberArgs {
+    pub SENSOR_ID: u32,
+    pub REFERENCE_SENSOR_ID: u32,
+    pub TIME_SHIFT_SEC: f64,
+    pub LONGITUDE_SHIFT_DEG: f64,
+}
+
+impl<'a> Default for SCVPatternMemberArgs {
+    #[inline]
+    fn default() -> Self {
+        SCVPatternMemberArgs {
+            SENSOR_ID: 0,
+            REFERENCE_SENSOR_ID: 0,
+            TIME_SHIFT_SEC: 0.0,
+            LONGITUDE_SHIFT_DEG: 0.0,
+        }
+    }
+}
+
+pub struct SCVPatternMemberBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCVPatternMemberBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SENSOR_ID(&mut self, SENSOR_ID: u32) {
+        self.fbb_.push_slot::<u32>(SCVPatternMember::VT_SENSOR_ID, SENSOR_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_SENSOR_ID(&mut self, REFERENCE_SENSOR_ID: u32) {
+        self.fbb_.push_slot::<u32>(SCVPatternMember::VT_REFERENCE_SENSOR_ID, REFERENCE_SENSOR_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_TIME_SHIFT_SEC(&mut self, TIME_SHIFT_SEC: f64) {
+        self.fbb_.push_slot::<f64>(SCVPatternMember::VT_TIME_SHIFT_SEC, TIME_SHIFT_SEC, 0.0);
+    }
+
+    #[inline]
+    pub fn add_LONGITUDE_SHIFT_DEG(&mut self, LONGITUDE_SHIFT_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SCVPatternMember::VT_LONGITUDE_SHIFT_DEG, LONGITUDE_SHIFT_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCVPatternMemberBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SCVPatternMemberBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SCVPatternMember<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SCVPatternMember<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SCVPatternMember");
+        ds.field("SENSOR_ID", &self.SENSOR_ID());
+        ds.field("REFERENCE_SENSOR_ID", &self.REFERENCE_SENSOR_ID());
+        ds.field("TIME_SHIFT_SEC", &self.TIME_SHIFT_SEC());
+        ds.field("LONGITUDE_SHIFT_DEG", &self.LONGITUDE_SHIFT_DEG());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SCVPatternMemberT {
+    pub SENSOR_ID: u32,
+    pub REFERENCE_SENSOR_ID: u32,
+    pub TIME_SHIFT_SEC: f64,
+    pub LONGITUDE_SHIFT_DEG: f64,
+}
+
+impl Default for SCVPatternMemberT {
+    fn default() -> Self {
+        Self {
+            SENSOR_ID: 0,
+            REFERENCE_SENSOR_ID: 0,
+            TIME_SHIFT_SEC: 0.0,
+            LONGITUDE_SHIFT_DEG: 0.0,
+        }
+    }
+}
+
+impl SCVPatternMemberT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SCVPatternMember<'b>> {
+        let SENSOR_ID = self.SENSOR_ID;
+        let REFERENCE_SENSOR_ID = self.REFERENCE_SENSOR_ID;
+        let TIME_SHIFT_SEC = self.TIME_SHIFT_SEC;
+        let LONGITUDE_SHIFT_DEG = self.LONGITUDE_SHIFT_DEG;
+        SCVPatternMember::create(_fbb, &SCVPatternMemberArgs{
+            SENSOR_ID,
+            REFERENCE_SENSOR_ID,
+            TIME_SHIFT_SEC,
+            LONGITUDE_SHIFT_DEG,
+        })
+    }
+}
+
 pub enum SCVCoverageRequestOffset {}
 
 #[derive(Copy, Clone, PartialEq)]
@@ -5123,6 +5337,7 @@ impl<'a> SCVCoverageRequest<'a> {
     pub const VT_WINDOW_BATCH_COUNT: ::flatbuffers::VOffsetT = 32;
     pub const VT_GEOMETRY_ENCODING: ::flatbuffers::VOffsetT = 34;
     pub const VT_INCLUDE_PACKED_GEOMETRY: ::flatbuffers::VOffsetT = 36;
+    pub const VT_PATTERN_MEMBERS: ::flatbuffers::VOffsetT = 38;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5136,6 +5351,7 @@ impl<'a> SCVCoverageRequest<'a> {
     ) -> ::flatbuffers::WIPOffset<SCVCoverageRequest<'bldr>> {
         let mut builder = SCVCoverageRequestBuilder::new(_fbb);
         builder.add_TRACE_ID(args.TRACE_ID);
+        if let Some(x) = args.PATTERN_MEMBERS { builder.add_PATTERN_MEMBERS(x); }
         builder.add_WINDOW_BATCH_COUNT(args.WINDOW_BATCH_COUNT);
         builder.add_WINDOW_BATCH_START(args.WINDOW_BATCH_START);
         builder.add_SENSOR_BATCH_COUNT(args.SENSOR_BATCH_COUNT);
@@ -5191,6 +5407,9 @@ impl<'a> SCVCoverageRequest<'a> {
         let WINDOW_BATCH_COUNT = self.WINDOW_BATCH_COUNT();
         let GEOMETRY_ENCODING = self.GEOMETRY_ENCODING();
         let INCLUDE_PACKED_GEOMETRY = self.INCLUDE_PACKED_GEOMETRY();
+        let PATTERN_MEMBERS = self.PATTERN_MEMBERS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         SCVCoverageRequestT {
             JOB_ID,
             TRACE_ID,
@@ -5209,6 +5428,7 @@ impl<'a> SCVCoverageRequest<'a> {
             WINDOW_BATCH_COUNT,
             GEOMETRY_ENCODING,
             INCLUDE_PACKED_GEOMETRY,
+            PATTERN_MEMBERS,
         }
     }
 
@@ -5347,6 +5567,23 @@ impl<'a> SCVCoverageRequest<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(SCVCoverageRequest::VT_INCLUDE_PACKED_GEOMETRY, Some(false)).unwrap()}
     }
+
+    /// Satellites whose coverage is a reference sensor's, shifted in time and
+    /// longitude (SCVPatternMember). Under a propagator unchanged by a time shift
+    /// and by a rotation about the polar axis, a satellite whose elements differ
+    /// from the reference's only in RAAN and argument of latitude follows the
+    /// reference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the
+    /// polar axis and shifted by TIME_SHIFT_SEC. The sender declares members only
+    /// when its propagator is time-shift and polar-rotation invariant for those
+    /// satellites; the reference's STATE_SAMPLES must span the request window
+    /// widened by the members' shifts.
+    #[inline]
+    pub fn PATTERN_MEMBERS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCVPatternMember<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCVPatternMember>>>>(SCVCoverageRequest::VT_PATTERN_MEMBERS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCVCoverageRequest<'_> {
@@ -5372,6 +5609,7 @@ impl ::flatbuffers::Verifiable for SCVCoverageRequest<'_> {
             .visit_field::<u32>("WINDOW_BATCH_COUNT", Self::VT_WINDOW_BATCH_COUNT, false)?
             .visit_field::<scvGeometryEncoding>("GEOMETRY_ENCODING", Self::VT_GEOMETRY_ENCODING, false)?
             .visit_field::<bool>("INCLUDE_PACKED_GEOMETRY", Self::VT_INCLUDE_PACKED_GEOMETRY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SCVPatternMember>>>>("PATTERN_MEMBERS", Self::VT_PATTERN_MEMBERS, false)?
             .finish();
         Ok(())
     }
@@ -5395,6 +5633,7 @@ pub struct SCVCoverageRequestArgs<'a> {
     pub WINDOW_BATCH_COUNT: u32,
     pub GEOMETRY_ENCODING: scvGeometryEncoding,
     pub INCLUDE_PACKED_GEOMETRY: bool,
+    pub PATTERN_MEMBERS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCVPatternMember<'a>>>>>,
 }
 
 impl<'a> Default for SCVCoverageRequestArgs<'a> {
@@ -5418,6 +5657,7 @@ impl<'a> Default for SCVCoverageRequestArgs<'a> {
             WINDOW_BATCH_COUNT: 0,
             GEOMETRY_ENCODING: scvGeometryEncoding::FLAT_FLOAT32,
             INCLUDE_PACKED_GEOMETRY: false,
+            PATTERN_MEMBERS: None,
         }
     }
 }
@@ -5514,6 +5754,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCVCoverageRequestBuilder<'a,
     }
 
     #[inline]
+    pub fn add_PATTERN_MEMBERS(&mut self, PATTERN_MEMBERS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SCVPatternMember<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCVCoverageRequest::VT_PATTERN_MEMBERS, PATTERN_MEMBERS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCVCoverageRequestBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCVCoverageRequestBuilder {
@@ -5549,6 +5794,7 @@ impl ::core::fmt::Debug for SCVCoverageRequest<'_> {
         ds.field("WINDOW_BATCH_COUNT", &self.WINDOW_BATCH_COUNT());
         ds.field("GEOMETRY_ENCODING", &self.GEOMETRY_ENCODING());
         ds.field("INCLUDE_PACKED_GEOMETRY", &self.INCLUDE_PACKED_GEOMETRY());
+        ds.field("PATTERN_MEMBERS", &self.PATTERN_MEMBERS());
         ds.finish()
     }
 }
@@ -5573,6 +5819,7 @@ pub struct SCVCoverageRequestT {
     pub WINDOW_BATCH_COUNT: u32,
     pub GEOMETRY_ENCODING: scvGeometryEncoding,
     pub INCLUDE_PACKED_GEOMETRY: bool,
+    pub PATTERN_MEMBERS: Option<alloc::vec::Vec<SCVPatternMemberT>>,
 }
 
 impl Default for SCVCoverageRequestT {
@@ -5595,6 +5842,7 @@ impl Default for SCVCoverageRequestT {
             WINDOW_BATCH_COUNT: 0,
             GEOMETRY_ENCODING: scvGeometryEncoding::FLAT_FLOAT32,
             INCLUDE_PACKED_GEOMETRY: false,
+            PATTERN_MEMBERS: None,
         }
     }
 }
@@ -5639,6 +5887,9 @@ impl SCVCoverageRequestT {
         let WINDOW_BATCH_COUNT = self.WINDOW_BATCH_COUNT;
         let GEOMETRY_ENCODING = self.GEOMETRY_ENCODING;
         let INCLUDE_PACKED_GEOMETRY = self.INCLUDE_PACKED_GEOMETRY;
+        let PATTERN_MEMBERS = self.PATTERN_MEMBERS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         SCVCoverageRequest::create(_fbb, &SCVCoverageRequestArgs{
             JOB_ID,
             TRACE_ID,
@@ -5657,6 +5908,7 @@ impl SCVCoverageRequestT {
             WINDOW_BATCH_COUNT,
             GEOMETRY_ENCODING,
             INCLUDE_PACKED_GEOMETRY,
+            PATTERN_MEMBERS,
         })
     }
 }

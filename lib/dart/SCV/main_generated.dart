@@ -2246,6 +2246,115 @@ class SCVCoverageGridObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  A satellite whose coverage is the reference sensor's, shifted: it sees
+///  cell (lat, lon) at time t when the reference sees (lat, lon - LONGITUDE_SHIFT_DEG)
+///  at t + TIME_SHIFT_SEC. A member carries no state samples of its own.
+class SCVPatternMember {
+  SCVPatternMember._(this._bc, this._bcOffset);
+  factory SCVPatternMember(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SCVPatternMember> reader = _SCVPatternMemberReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  int get SENSOR_ID => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get sensorId => SENSOR_ID;
+  int get REFERENCE_SENSOR_ID => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get referenceSensorId => REFERENCE_SENSOR_ID;
+  double get TIME_SHIFT_SEC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get timeShiftSec => TIME_SHIFT_SEC;
+  double get LONGITUDE_SHIFT_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get longitudeShiftDeg => LONGITUDE_SHIFT_DEG;
+
+  @override
+  String toString() {
+    return 'SCVPatternMember{sensorId: ${sensorId}, referenceSensorId: ${referenceSensorId}, timeShiftSec: ${timeShiftSec}, longitudeShiftDeg: ${longitudeShiftDeg}}';
+  }
+}
+
+class _SCVPatternMemberReader extends fb.TableReader<SCVPatternMember> {
+  const _SCVPatternMemberReader();
+
+  @override
+  SCVPatternMember createObject(fb.BufferContext bc, int offset) =>
+    SCVPatternMember._(bc, offset);
+}
+
+class SCVPatternMemberBuilder {
+  SCVPatternMemberBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(4);
+  }
+
+  int addSensorId(int? SENSOR_ID) {
+    fbBuilder.addUint32(0, SENSOR_ID);
+    return fbBuilder.offset;
+  }
+  int addReferenceSensorId(int? REFERENCE_SENSOR_ID) {
+    fbBuilder.addUint32(1, REFERENCE_SENSOR_ID);
+    return fbBuilder.offset;
+  }
+  int addTimeShiftSec(double? TIME_SHIFT_SEC) {
+    fbBuilder.addFloat64(2, TIME_SHIFT_SEC);
+    return fbBuilder.offset;
+  }
+  int addLongitudeShiftDeg(double? LONGITUDE_SHIFT_DEG) {
+    fbBuilder.addFloat64(3, LONGITUDE_SHIFT_DEG);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SCVPatternMemberObjectBuilder extends fb.ObjectBuilder {
+  final int? _SENSOR_ID;
+  final int? _REFERENCE_SENSOR_ID;
+  final double? _TIME_SHIFT_SEC;
+  final double? _LONGITUDE_SHIFT_DEG;
+
+  SCVPatternMemberObjectBuilder({
+    int? SENSOR_ID,
+    int? sensorId,
+    int? REFERENCE_SENSOR_ID,
+    int? referenceSensorId,
+    double? TIME_SHIFT_SEC,
+    double? timeShiftSec,
+    double? LONGITUDE_SHIFT_DEG,
+    double? longitudeShiftDeg,
+  })
+      : _SENSOR_ID = sensorId ?? SENSOR_ID,
+        _REFERENCE_SENSOR_ID = referenceSensorId ?? REFERENCE_SENSOR_ID,
+        _TIME_SHIFT_SEC = timeShiftSec ?? TIME_SHIFT_SEC,
+        _LONGITUDE_SHIFT_DEG = longitudeShiftDeg ?? LONGITUDE_SHIFT_DEG;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(4);
+    fbBuilder.addUint32(0, _SENSOR_ID);
+    fbBuilder.addUint32(1, _REFERENCE_SENSOR_ID);
+    fbBuilder.addFloat64(2, _TIME_SHIFT_SEC);
+    fbBuilder.addFloat64(3, _LONGITUDE_SHIFT_DEG);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 class SCVCoverageRequest {
   SCVCoverageRequest._(this._bc, this._bcOffset);
   factory SCVCoverageRequest(List<int> bytes) {
@@ -2290,10 +2399,21 @@ class SCVCoverageRequest {
   scvGeometryEncoding get geometryEncoding => GEOMETRY_ENCODING;
   bool get INCLUDE_PACKED_GEOMETRY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 36, false);
   bool get includePackedGeometry => INCLUDE_PACKED_GEOMETRY;
+  ///  Satellites whose coverage is a reference sensor's, shifted in time and
+  ///  longitude (SCVPatternMember). Under a propagator unchanged by a time shift
+  ///  and by a rotation about the polar axis, a satellite whose elements differ
+  ///  from the reference's only in RAAN and argument of latitude follows the
+  ///  reference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the
+  ///  polar axis and shifted by TIME_SHIFT_SEC. The sender declares members only
+  ///  when its propagator is time-shift and polar-rotation invariant for those
+  ///  satellites; the reference's STATE_SAMPLES must span the request window
+  ///  widened by the members' shifts.
+  List<SCVPatternMember>? get PATTERN_MEMBERS => const fb.ListReader<SCVPatternMember>(SCVPatternMember.reader).vTableGetNullable(_bc, _bcOffset, 38);
+  List<SCVPatternMember>? get patternMembers => PATTERN_MEMBERS;
 
   @override
   String toString() {
-    return 'SCVCoverageRequest{jobId: ${jobId}, traceId: ${traceId}, analysisMode: ${analysisMode}, targetBody: ${targetBody}, timeGrid: ${timeGrid}, coverageGrid: ${coverageGrid}, SENSORS: ${SENSORS}, stateSamples: ${stateSamples}, TARGETS: ${TARGETS}, targetStateSamples: ${targetStateSamples}, requestedProducts: ${requestedProducts}, sensorBatchStart: ${sensorBatchStart}, sensorBatchCount: ${sensorBatchCount}, windowBatchStart: ${windowBatchStart}, windowBatchCount: ${windowBatchCount}, geometryEncoding: ${geometryEncoding}, includePackedGeometry: ${includePackedGeometry}}';
+    return 'SCVCoverageRequest{jobId: ${jobId}, traceId: ${traceId}, analysisMode: ${analysisMode}, targetBody: ${targetBody}, timeGrid: ${timeGrid}, coverageGrid: ${coverageGrid}, SENSORS: ${SENSORS}, stateSamples: ${stateSamples}, TARGETS: ${TARGETS}, targetStateSamples: ${targetStateSamples}, requestedProducts: ${requestedProducts}, sensorBatchStart: ${sensorBatchStart}, sensorBatchCount: ${sensorBatchCount}, windowBatchStart: ${windowBatchStart}, windowBatchCount: ${windowBatchCount}, geometryEncoding: ${geometryEncoding}, includePackedGeometry: ${includePackedGeometry}, patternMembers: ${patternMembers}}';
   }
 }
 
@@ -2311,7 +2431,7 @@ class SCVCoverageRequestBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(17);
+    fbBuilder.startTable(18);
   }
 
   int addJobIdOffset(int? offset) {
@@ -2382,6 +2502,10 @@ class SCVCoverageRequestBuilder {
     fbBuilder.addBool(16, INCLUDE_PACKED_GEOMETRY);
     return fbBuilder.offset;
   }
+  int addPatternMembersOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2406,6 +2530,7 @@ class SCVCoverageRequestObjectBuilder extends fb.ObjectBuilder {
   final int? _WINDOW_BATCH_COUNT;
   final scvGeometryEncoding? _GEOMETRY_ENCODING;
   final bool? _INCLUDE_PACKED_GEOMETRY;
+  final List<SCVPatternMemberObjectBuilder>? _PATTERN_MEMBERS;
 
   SCVCoverageRequestObjectBuilder({
     String? JOB_ID,
@@ -2440,6 +2565,8 @@ class SCVCoverageRequestObjectBuilder extends fb.ObjectBuilder {
     scvGeometryEncoding? geometryEncoding,
     bool? INCLUDE_PACKED_GEOMETRY,
     bool? includePackedGeometry,
+    List<SCVPatternMemberObjectBuilder>? PATTERN_MEMBERS,
+    List<SCVPatternMemberObjectBuilder>? patternMembers,
   })
       : _JOB_ID = jobId ?? JOB_ID,
         _TRACE_ID = traceId ?? TRACE_ID,
@@ -2457,7 +2584,8 @@ class SCVCoverageRequestObjectBuilder extends fb.ObjectBuilder {
         _WINDOW_BATCH_START = windowBatchStart ?? WINDOW_BATCH_START,
         _WINDOW_BATCH_COUNT = windowBatchCount ?? WINDOW_BATCH_COUNT,
         _GEOMETRY_ENCODING = geometryEncoding ?? GEOMETRY_ENCODING,
-        _INCLUDE_PACKED_GEOMETRY = includePackedGeometry ?? INCLUDE_PACKED_GEOMETRY;
+        _INCLUDE_PACKED_GEOMETRY = includePackedGeometry ?? INCLUDE_PACKED_GEOMETRY,
+        _PATTERN_MEMBERS = patternMembers ?? PATTERN_MEMBERS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2477,7 +2605,9 @@ class SCVCoverageRequestObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_TARGET_STATE_SAMPLES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? REQUESTED_PRODUCTSOffset = _REQUESTED_PRODUCTS == null ? null
         : fbBuilder.writeListUint16(_REQUESTED_PRODUCTS!.map((f) => f.value).toList());
-    fbBuilder.startTable(17);
+    final int? PATTERN_MEMBERSOffset = _PATTERN_MEMBERS == null ? null
+        : fbBuilder.writeList(_PATTERN_MEMBERS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(18);
     fbBuilder.addOffset(0, JOB_IDOffset);
     fbBuilder.addUint64(1, _TRACE_ID);
     fbBuilder.addUint8(2, _ANALYSIS_MODE?.value);
@@ -2495,6 +2625,7 @@ class SCVCoverageRequestObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint32(14, _WINDOW_BATCH_COUNT);
     fbBuilder.addUint8(15, _GEOMETRY_ENCODING?.value);
     fbBuilder.addBool(16, _INCLUDE_PACKED_GEOMETRY);
+    fbBuilder.addOffset(17, PATTERN_MEMBERSOffset);
     return fbBuilder.endTable();
   }
 

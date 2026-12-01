@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { SCVCoverageGrid, SCVCoverageGridT } from './SCVCoverageGrid.js';
 import { SCVEllipsoid, SCVEllipsoidT } from './SCVEllipsoid.js';
+import { SCVPatternMember, SCVPatternMemberT } from './SCVPatternMember.js';
 import { SCVSensor, SCVSensorT } from './SCVSensor.js';
 import { SCVStateSample, SCVStateSampleT } from './SCVStateSample.js';
 import { SCVTarget, SCVTargetT } from './SCVTarget.js';
@@ -39,6 +40,19 @@ export declare class SCVCoverageRequest implements flatbuffers.IUnpackableObject
     WINDOW_BATCH_COUNT(): number;
     GEOMETRY_ENCODING(): scvGeometryEncoding;
     INCLUDE_PACKED_GEOMETRY(): boolean;
+    /**
+     * Satellites whose coverage is a reference sensor's, shifted in time and
+     * longitude (SCVPatternMember). Under a propagator unchanged by a time shift
+     * and by a rotation about the polar axis, a satellite whose elements differ
+     * from the reference's only in RAAN and argument of latitude follows the
+     * reference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the
+     * polar axis and shifted by TIME_SHIFT_SEC. The sender declares members only
+     * when its propagator is time-shift and polar-rotation invariant for those
+     * satellites; the reference's STATE_SAMPLES must span the request window
+     * widened by the members' shifts.
+     */
+    PATTERN_MEMBERS(index: number, obj?: SCVPatternMember): SCVPatternMember | null;
+    patternMembersLength(): number;
     static startSCVCoverageRequest(builder: flatbuffers.Builder): void;
     static addJobId(builder: flatbuffers.Builder, JOB_IDOffset: flatbuffers.Offset): void;
     static addTraceId(builder: flatbuffers.Builder, TRACE_ID: bigint): void;
@@ -67,6 +81,9 @@ export declare class SCVCoverageRequest implements flatbuffers.IUnpackableObject
     static addWindowBatchCount(builder: flatbuffers.Builder, WINDOW_BATCH_COUNT: number): void;
     static addGeometryEncoding(builder: flatbuffers.Builder, GEOMETRY_ENCODING: scvGeometryEncoding): void;
     static addIncludePackedGeometry(builder: flatbuffers.Builder, INCLUDE_PACKED_GEOMETRY: boolean): void;
+    static addPatternMembers(builder: flatbuffers.Builder, PATTERN_MEMBERSOffset: flatbuffers.Offset): void;
+    static createPatternMembersVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startPatternMembersVector(builder: flatbuffers.Builder, numElems: number): void;
     static endSCVCoverageRequest(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): SCVCoverageRequestT;
     unpackTo(_o: SCVCoverageRequestT): void;
@@ -89,7 +106,8 @@ export declare class SCVCoverageRequestT implements flatbuffers.IGeneratedObject
     WINDOW_BATCH_COUNT: number;
     GEOMETRY_ENCODING: scvGeometryEncoding;
     INCLUDE_PACKED_GEOMETRY: boolean;
-    constructor(JOB_ID?: string | Uint8Array | null, TRACE_ID?: bigint, ANALYSIS_MODE?: scvAnalysisMode, TARGET_BODY?: SCVEllipsoidT | null, TIME_GRID?: SCVTimeGridT | null, COVERAGE_GRID?: SCVCoverageGridT | null, SENSORS?: (SCVSensorT)[], STATE_SAMPLES?: (SCVStateSampleT)[], TARGETS?: (SCVTargetT)[], TARGET_STATE_SAMPLES?: (SCVTargetStateSampleT)[], REQUESTED_PRODUCTS?: (scvMetricSeriesKind)[], SENSOR_BATCH_START?: number, SENSOR_BATCH_COUNT?: number, WINDOW_BATCH_START?: number, WINDOW_BATCH_COUNT?: number, GEOMETRY_ENCODING?: scvGeometryEncoding, INCLUDE_PACKED_GEOMETRY?: boolean);
+    PATTERN_MEMBERS: (SCVPatternMemberT)[];
+    constructor(JOB_ID?: string | Uint8Array | null, TRACE_ID?: bigint, ANALYSIS_MODE?: scvAnalysisMode, TARGET_BODY?: SCVEllipsoidT | null, TIME_GRID?: SCVTimeGridT | null, COVERAGE_GRID?: SCVCoverageGridT | null, SENSORS?: (SCVSensorT)[], STATE_SAMPLES?: (SCVStateSampleT)[], TARGETS?: (SCVTargetT)[], TARGET_STATE_SAMPLES?: (SCVTargetStateSampleT)[], REQUESTED_PRODUCTS?: (scvMetricSeriesKind)[], SENSOR_BATCH_START?: number, SENSOR_BATCH_COUNT?: number, WINDOW_BATCH_START?: number, WINDOW_BATCH_COUNT?: number, GEOMETRY_ENCODING?: scvGeometryEncoding, INCLUDE_PACKED_GEOMETRY?: boolean, PATTERN_MEMBERS?: (SCVPatternMemberT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SCVCoverageRequest.d.ts.map

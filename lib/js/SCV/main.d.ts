@@ -17,6 +17,7 @@ export * from './scvMetricSeriesKind.js';
 export * from './SCVPackedGeometryChunk.js';
 export * from './SCVPackedRasterBand.js';
 export * from './SCVPackedRasterProducts.js';
+export * from './SCVPatternMember.js';
 export * from './SCVProgress.js';
 export * from './scvRasterProductEncoding.js';
 export * from './scvRasterProductKind.js';

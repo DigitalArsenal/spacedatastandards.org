@@ -43,6 +43,9 @@ struct SCVTargetStateSampleBuilder;
 struct SCVCoverageGrid;
 struct SCVCoverageGridBuilder;
 
+struct SCVPatternMember;
+struct SCVPatternMemberBuilder;
+
 struct SCVCoverageRequest;
 struct SCVCoverageRequestBuilder;
 
@@ -2134,6 +2137,81 @@ inline ::flatbuffers::Offset<SCVCoverageGrid> CreateSCVCoverageGridDirect(
       RESOLUTION_DEG);
 }
 
+/// A satellite whose coverage is the reference sensor's, shifted: it sees
+/// cell (lat, lon) at time t when the reference sees (lat, lon - LONGITUDE_SHIFT_DEG)
+/// at t + TIME_SHIFT_SEC. A member carries no state samples of its own.
+struct SCVPatternMember FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SCVPatternMemberBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SENSOR_ID = 4,
+    VT_REFERENCE_SENSOR_ID = 6,
+    VT_TIME_SHIFT_SEC = 8,
+    VT_LONGITUDE_SHIFT_DEG = 10
+  };
+  uint32_t SENSOR_ID() const {
+    return GetField<uint32_t>(VT_SENSOR_ID, 0);
+  }
+  uint32_t REFERENCE_SENSOR_ID() const {
+    return GetField<uint32_t>(VT_REFERENCE_SENSOR_ID, 0);
+  }
+  double TIME_SHIFT_SEC() const {
+    return GetField<double>(VT_TIME_SHIFT_SEC, 0.0);
+  }
+  double LONGITUDE_SHIFT_DEG() const {
+    return GetField<double>(VT_LONGITUDE_SHIFT_DEG, 0.0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint32_t>(verifier, VT_SENSOR_ID, 4) &&
+           VerifyField<uint32_t>(verifier, VT_REFERENCE_SENSOR_ID, 4) &&
+           VerifyField<double>(verifier, VT_TIME_SHIFT_SEC, 8) &&
+           VerifyField<double>(verifier, VT_LONGITUDE_SHIFT_DEG, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct SCVPatternMemberBuilder {
+  typedef SCVPatternMember Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SENSOR_ID(uint32_t SENSOR_ID) {
+    fbb_.AddElement<uint32_t>(SCVPatternMember::VT_SENSOR_ID, SENSOR_ID, 0);
+  }
+  void add_REFERENCE_SENSOR_ID(uint32_t REFERENCE_SENSOR_ID) {
+    fbb_.AddElement<uint32_t>(SCVPatternMember::VT_REFERENCE_SENSOR_ID, REFERENCE_SENSOR_ID, 0);
+  }
+  void add_TIME_SHIFT_SEC(double TIME_SHIFT_SEC) {
+    fbb_.AddElement<double>(SCVPatternMember::VT_TIME_SHIFT_SEC, TIME_SHIFT_SEC, 0.0);
+  }
+  void add_LONGITUDE_SHIFT_DEG(double LONGITUDE_SHIFT_DEG) {
+    fbb_.AddElement<double>(SCVPatternMember::VT_LONGITUDE_SHIFT_DEG, LONGITUDE_SHIFT_DEG, 0.0);
+  }
+  explicit SCVPatternMemberBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SCVPatternMember> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SCVPatternMember>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SCVPatternMember> CreateSCVPatternMember(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t SENSOR_ID = 0,
+    uint32_t REFERENCE_SENSOR_ID = 0,
+    double TIME_SHIFT_SEC = 0.0,
+    double LONGITUDE_SHIFT_DEG = 0.0) {
+  SCVPatternMemberBuilder builder_(_fbb);
+  builder_.add_LONGITUDE_SHIFT_DEG(LONGITUDE_SHIFT_DEG);
+  builder_.add_TIME_SHIFT_SEC(TIME_SHIFT_SEC);
+  builder_.add_REFERENCE_SENSOR_ID(REFERENCE_SENSOR_ID);
+  builder_.add_SENSOR_ID(SENSOR_ID);
+  return builder_.Finish();
+}
+
 struct SCVCoverageRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SCVCoverageRequestBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
@@ -2153,7 +2231,8 @@ struct SCVCoverageRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
     VT_WINDOW_BATCH_START = 30,
     VT_WINDOW_BATCH_COUNT = 32,
     VT_GEOMETRY_ENCODING = 34,
-    VT_INCLUDE_PACKED_GEOMETRY = 36
+    VT_INCLUDE_PACKED_GEOMETRY = 36,
+    VT_PATTERN_MEMBERS = 38
   };
   const ::flatbuffers::String *JOB_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_JOB_ID);
@@ -2206,6 +2285,18 @@ struct SCVCoverageRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
   bool INCLUDE_PACKED_GEOMETRY() const {
     return GetField<uint8_t>(VT_INCLUDE_PACKED_GEOMETRY, 0) != 0;
   }
+  /// Satellites whose coverage is a reference sensor's, shifted in time and
+  /// longitude (SCVPatternMember). Under a propagator unchanged by a time shift
+  /// and by a rotation about the polar axis, a satellite whose elements differ
+  /// from the reference's only in RAAN and argument of latitude follows the
+  /// reference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the
+  /// polar axis and shifted by TIME_SHIFT_SEC. The sender declares members only
+  /// when its propagator is time-shift and polar-rotation invariant for those
+  /// satellites; the reference's STATE_SAMPLES must span the request window
+  /// widened by the members' shifts.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SCVPatternMember>> *PATTERN_MEMBERS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SCVPatternMember>> *>(VT_PATTERN_MEMBERS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2239,6 +2330,9 @@ struct SCVCoverageRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
            VerifyField<uint32_t>(verifier, VT_WINDOW_BATCH_COUNT, 4) &&
            VerifyField<uint8_t>(verifier, VT_GEOMETRY_ENCODING, 1) &&
            VerifyField<uint8_t>(verifier, VT_INCLUDE_PACKED_GEOMETRY, 1) &&
+           VerifyOffset(verifier, VT_PATTERN_MEMBERS) &&
+           verifier.VerifyVector(PATTERN_MEMBERS()) &&
+           verifier.VerifyVectorOfTables(PATTERN_MEMBERS()) &&
            verifier.EndTable();
   }
 };
@@ -2298,6 +2392,9 @@ struct SCVCoverageRequestBuilder {
   void add_INCLUDE_PACKED_GEOMETRY(bool INCLUDE_PACKED_GEOMETRY) {
     fbb_.AddElement<uint8_t>(SCVCoverageRequest::VT_INCLUDE_PACKED_GEOMETRY, static_cast<uint8_t>(INCLUDE_PACKED_GEOMETRY), 0);
   }
+  void add_PATTERN_MEMBERS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SCVPatternMember>>> PATTERN_MEMBERS) {
+    fbb_.AddOffset(SCVCoverageRequest::VT_PATTERN_MEMBERS, PATTERN_MEMBERS);
+  }
   explicit SCVCoverageRequestBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2327,9 +2424,11 @@ inline ::flatbuffers::Offset<SCVCoverageRequest> CreateSCVCoverageRequest(
     uint32_t WINDOW_BATCH_START = 0,
     uint32_t WINDOW_BATCH_COUNT = 0,
     scvGeometryEncoding GEOMETRY_ENCODING = scvGeometryEncoding_FLAT_FLOAT32,
-    bool INCLUDE_PACKED_GEOMETRY = false) {
+    bool INCLUDE_PACKED_GEOMETRY = false,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SCVPatternMember>>> PATTERN_MEMBERS = 0) {
   SCVCoverageRequestBuilder builder_(_fbb);
   builder_.add_TRACE_ID(TRACE_ID);
+  builder_.add_PATTERN_MEMBERS(PATTERN_MEMBERS);
   builder_.add_WINDOW_BATCH_COUNT(WINDOW_BATCH_COUNT);
   builder_.add_WINDOW_BATCH_START(WINDOW_BATCH_START);
   builder_.add_SENSOR_BATCH_COUNT(SENSOR_BATCH_COUNT);
@@ -2367,13 +2466,15 @@ inline ::flatbuffers::Offset<SCVCoverageRequest> CreateSCVCoverageRequestDirect(
     uint32_t WINDOW_BATCH_START = 0,
     uint32_t WINDOW_BATCH_COUNT = 0,
     scvGeometryEncoding GEOMETRY_ENCODING = scvGeometryEncoding_FLAT_FLOAT32,
-    bool INCLUDE_PACKED_GEOMETRY = false) {
+    bool INCLUDE_PACKED_GEOMETRY = false,
+    const std::vector<::flatbuffers::Offset<SCVPatternMember>> *PATTERN_MEMBERS = nullptr) {
   auto JOB_ID__ = JOB_ID ? _fbb.CreateString(JOB_ID) : 0;
   auto SENSORS__ = SENSORS ? _fbb.CreateVector<::flatbuffers::Offset<SCVSensor>>(*SENSORS) : 0;
   auto STATE_SAMPLES__ = STATE_SAMPLES ? _fbb.CreateVector<::flatbuffers::Offset<SCVStateSample>>(*STATE_SAMPLES) : 0;
   auto TARGETS__ = TARGETS ? _fbb.CreateVector<::flatbuffers::Offset<SCVTarget>>(*TARGETS) : 0;
   auto TARGET_STATE_SAMPLES__ = TARGET_STATE_SAMPLES ? _fbb.CreateVector<::flatbuffers::Offset<SCVTargetStateSample>>(*TARGET_STATE_SAMPLES) : 0;
   auto REQUESTED_PRODUCTS__ = REQUESTED_PRODUCTS ? _fbb.CreateVector<uint16_t>(*REQUESTED_PRODUCTS) : 0;
+  auto PATTERN_MEMBERS__ = PATTERN_MEMBERS ? _fbb.CreateVector<::flatbuffers::Offset<SCVPatternMember>>(*PATTERN_MEMBERS) : 0;
   return CreateSCVCoverageRequest(
       _fbb,
       JOB_ID__,
@@ -2392,7 +2493,8 @@ inline ::flatbuffers::Offset<SCVCoverageRequest> CreateSCVCoverageRequestDirect(
       WINDOW_BATCH_START,
       WINDOW_BATCH_COUNT,
       GEOMETRY_ENCODING,
-      INCLUDE_PACKED_GEOMETRY);
+      INCLUDE_PACKED_GEOMETRY,
+      PATTERN_MEMBERS__);
 }
 
 struct SCVProgress FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
