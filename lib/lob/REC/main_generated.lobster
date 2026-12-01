@@ -34,6 +34,7 @@ import CAQ.main_generated
 import CAT.main_generated
 import CCT.main_generated
 import CDM.main_generated
+import CDS.main_generated
 import CES.main_generated
 import CFP.main_generated
 import CHN.main_generated
@@ -1020,6 +1021,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_RDE = 305
     RecordTypeExtended_AIS = 306
     RecordTypeExtended_AGP = 307
+    RecordTypeExtended_CDS = 308
 
 class Record
 
