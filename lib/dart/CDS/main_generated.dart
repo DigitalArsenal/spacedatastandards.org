@@ -1053,6 +1053,174 @@ class CDSSearchObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One worst point: a local extreme of the measure over time and place whose
+///  attained value is within TOLERANCE_DEG of the extreme found. Circular
+///  patterns: a local maximum of the n-th nearest angle. ELLIPTICAL: a local
+///  minimum of the FOLD-th largest elevation.
+class CDSWorstPoint {
+  CDSWorstPoint._(this._bc, this._bcOffset);
+  factory CDSWorstPoint(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<CDSWorstPoint> reader = _CDSWorstPointReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The measure attained here, degrees: the n-th nearest angle (circular
+  ///  patterns) or the FOLD-th largest elevation above the geodetic horizon
+  ///  (ELLIPTICAL).
+  double get VALUE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get valueDeg => VALUE_DEG;
+  ///  Circular patterns: the argument of latitude satellite 0 has moved through
+  ///  since the pattern epoch, degrees, within the first REPEAT_SPAN_DEG.
+  double get PHASE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get phaseDeg => PHASE_DEG;
+  ///  Seconds after the pattern epoch (ELLIPTICAL: after time zero); circular
+  ///  patterns: present when GM and an altitude are known.
+  double get TIME_SEC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get timeSec => TIME_SEC;
+  bool get HAS_TIME => const fb.BoolReader().vTableGet(_bc, _bcOffset, 10, false);
+  bool get hasTime => HAS_TIME;
+  ///  Latitude, degrees (ELLIPTICAL: geodetic).
+  double get LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get latitudeDeg => LATITUDE_DEG;
+  ///  Inertial longitude (right ascension), degrees.
+  double get RIGHT_ASCENSION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get rightAscensionDeg => RIGHT_ASCENSION_DEG;
+  ///  Body-fixed longitude, degrees; present when HAS_TIME.
+  double get LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get longitudeDeg => LONGITUDE_DEG;
+  ///  Which distinct geometry this point is, from 0 to
+  ///  CDSDesign.WORST_GEOMETRIES - 1. Two worst points are one geometry when a
+  ///  rotation or reflection of the body carries the point and every satellite
+  ///  at its time onto the other point and the satellites at the other's time
+  ///  (a Walker Delta pattern's mirror image in the equator at another phase,
+  ///  for one); they are copies of each other.
+  int get GEOMETRY => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 18, 0);
+
+  @override
+  String toString() {
+    return 'CDSWorstPoint{valueDeg: ${valueDeg}, phaseDeg: ${phaseDeg}, timeSec: ${timeSec}, hasTime: ${hasTime}, latitudeDeg: ${latitudeDeg}, rightAscensionDeg: ${rightAscensionDeg}, longitudeDeg: ${longitudeDeg}, GEOMETRY: ${GEOMETRY}}';
+  }
+}
+
+class _CDSWorstPointReader extends fb.TableReader<CDSWorstPoint> {
+  const _CDSWorstPointReader();
+
+  @override
+  CDSWorstPoint createObject(fb.BufferContext bc, int offset) =>
+    CDSWorstPoint._(bc, offset);
+}
+
+class CDSWorstPointBuilder {
+  CDSWorstPointBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(8);
+  }
+
+  int addValueDeg(double? VALUE_DEG) {
+    fbBuilder.addFloat64(0, VALUE_DEG);
+    return fbBuilder.offset;
+  }
+  int addPhaseDeg(double? PHASE_DEG) {
+    fbBuilder.addFloat64(1, PHASE_DEG);
+    return fbBuilder.offset;
+  }
+  int addTimeSec(double? TIME_SEC) {
+    fbBuilder.addFloat64(2, TIME_SEC);
+    return fbBuilder.offset;
+  }
+  int addHasTime(bool? HAS_TIME) {
+    fbBuilder.addBool(3, HAS_TIME);
+    return fbBuilder.offset;
+  }
+  int addLatitudeDeg(double? LATITUDE_DEG) {
+    fbBuilder.addFloat64(4, LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addRightAscensionDeg(double? RIGHT_ASCENSION_DEG) {
+    fbBuilder.addFloat64(5, RIGHT_ASCENSION_DEG);
+    return fbBuilder.offset;
+  }
+  int addLongitudeDeg(double? LONGITUDE_DEG) {
+    fbBuilder.addFloat64(6, LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addGeometry(int? GEOMETRY) {
+    fbBuilder.addUint32(7, GEOMETRY);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class CDSWorstPointObjectBuilder extends fb.ObjectBuilder {
+  final double? _VALUE_DEG;
+  final double? _PHASE_DEG;
+  final double? _TIME_SEC;
+  final bool? _HAS_TIME;
+  final double? _LATITUDE_DEG;
+  final double? _RIGHT_ASCENSION_DEG;
+  final double? _LONGITUDE_DEG;
+  final int? _GEOMETRY;
+
+  CDSWorstPointObjectBuilder({
+    double? VALUE_DEG,
+    double? valueDeg,
+    double? PHASE_DEG,
+    double? phaseDeg,
+    double? TIME_SEC,
+    double? timeSec,
+    bool? HAS_TIME,
+    bool? hasTime,
+    double? LATITUDE_DEG,
+    double? latitudeDeg,
+    double? RIGHT_ASCENSION_DEG,
+    double? rightAscensionDeg,
+    double? LONGITUDE_DEG,
+    double? longitudeDeg,
+    int? GEOMETRY,
+  })
+      : _VALUE_DEG = valueDeg ?? VALUE_DEG,
+        _PHASE_DEG = phaseDeg ?? PHASE_DEG,
+        _TIME_SEC = timeSec ?? TIME_SEC,
+        _HAS_TIME = hasTime ?? HAS_TIME,
+        _LATITUDE_DEG = latitudeDeg ?? LATITUDE_DEG,
+        _RIGHT_ASCENSION_DEG = rightAscensionDeg ?? RIGHT_ASCENSION_DEG,
+        _LONGITUDE_DEG = longitudeDeg ?? LONGITUDE_DEG,
+        _GEOMETRY = GEOMETRY;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(8);
+    fbBuilder.addFloat64(0, _VALUE_DEG);
+    fbBuilder.addFloat64(1, _PHASE_DEG);
+    fbBuilder.addFloat64(2, _TIME_SEC);
+    fbBuilder.addBool(3, _HAS_TIME);
+    fbBuilder.addFloat64(4, _LATITUDE_DEG);
+    fbBuilder.addFloat64(5, _RIGHT_ASCENSION_DEG);
+    fbBuilder.addFloat64(6, _LONGITUDE_DEG);
+    fbBuilder.addUint32(7, _GEOMETRY);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  One pattern's worst-case coverage geometry.
 class CDSDesign {
   CDSDesign._(this._bc, this._bcOffset);
@@ -1083,7 +1251,8 @@ class CDSDesign {
   double get REPEAT_SPAN_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
   double get repeatSpanDeg => REPEAT_SPAN_DEG;
   ///  When the worst point occurs: the argument of latitude satellite 0 has
-  ///  moved through since the pattern epoch, degrees.
+  ///  moved through since the pattern epoch, degrees. WORST_POINTS lists every
+  ///  worst point.
   double get WORST_PHASE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
   double get worstPhaseDeg => WORST_PHASE_DEG;
   ///  The same, seconds after the pattern epoch; present when GM and an
@@ -1148,10 +1317,23 @@ class CDSDesign {
   ///  above GOAL.MIN_ELEVATION_DEG.
   bool get MEETS_GOAL => const fb.BoolReader().vTableGet(_bc, _bcOffset, 50, false);
   bool get meetsGoal => MEETS_GOAL;
+  ///  Every worst point, not capped: each local extreme of the measure (over
+  ///  the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+  ///  for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+  ///  extreme found, copies included, each refined to its local extreme. The
+  ///  first is the one nearest the point the WORST_* fields name; the rest
+  ///  follow, most extreme first. The search that finds them drops only times
+  ///  and places proven to stay more than TOLERANCE_DEG from the extreme found.
+  List<CDSWorstPoint>? get WORST_POINTS => const fb.ListReader<CDSWorstPoint>(CDSWorstPoint.reader).vTableGetNullable(_bc, _bcOffset, 52);
+  List<CDSWorstPoint>? get worstPoints => WORST_POINTS;
+  ///  The number of distinct geometries among WORST_POINTS: tied points that
+  ///  are copies of each other count once.
+  int get WORST_GEOMETRIES => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 54, 0);
+  int get worstGeometries => WORST_GEOMETRIES;
 
   @override
   String toString() {
-    return 'CDSDesign{PATTERN: ${PATTERN}, FOLD: ${FOLD}, rmaxDeg: ${rmaxDeg}, rmaxLowerDeg: ${rmaxLowerDeg}, repeatSpanDeg: ${repeatSpanDeg}, worstPhaseDeg: ${worstPhaseDeg}, worstTimeSec: ${worstTimeSec}, hasWorstTime: ${hasWorstTime}, worstLatitudeDeg: ${worstLatitudeDeg}, worstRightAscensionDeg: ${worstRightAscensionDeg}, worstLongitudeDeg: ${worstLongitudeDeg}, dminDeg: ${dminDeg}, COLLIDING: ${COLLIDING}, altitudeM: ${altitudeM}, hasAltitude: ${hasAltitude}, periodSec: ${periodSec}, boundSatellites: ${boundSatellites}, boundKind: ${boundKind}, GAP: ${GAP}, EVALUATIONS: ${EVALUATIONS}, lookAngleDeg: ${lookAngleDeg}, lookAngleLowerDeg: ${lookAngleLowerDeg}, hasLookAngle: ${hasLookAngle}, meetsGoal: ${meetsGoal}}';
+    return 'CDSDesign{PATTERN: ${PATTERN}, FOLD: ${FOLD}, rmaxDeg: ${rmaxDeg}, rmaxLowerDeg: ${rmaxLowerDeg}, repeatSpanDeg: ${repeatSpanDeg}, worstPhaseDeg: ${worstPhaseDeg}, worstTimeSec: ${worstTimeSec}, hasWorstTime: ${hasWorstTime}, worstLatitudeDeg: ${worstLatitudeDeg}, worstRightAscensionDeg: ${worstRightAscensionDeg}, worstLongitudeDeg: ${worstLongitudeDeg}, dminDeg: ${dminDeg}, COLLIDING: ${COLLIDING}, altitudeM: ${altitudeM}, hasAltitude: ${hasAltitude}, periodSec: ${periodSec}, boundSatellites: ${boundSatellites}, boundKind: ${boundKind}, GAP: ${GAP}, EVALUATIONS: ${EVALUATIONS}, lookAngleDeg: ${lookAngleDeg}, lookAngleLowerDeg: ${lookAngleLowerDeg}, hasLookAngle: ${hasLookAngle}, meetsGoal: ${meetsGoal}, worstPoints: ${worstPoints}, worstGeometries: ${worstGeometries}}';
   }
 }
 
@@ -1169,7 +1351,7 @@ class CDSDesignBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(26);
   }
 
   int addPatternOffset(int? offset) {
@@ -1268,6 +1450,14 @@ class CDSDesignBuilder {
     fbBuilder.addBool(23, MEETS_GOAL);
     return fbBuilder.offset;
   }
+  int addWorstPointsOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
+  int addWorstGeometries(int? WORST_GEOMETRIES) {
+    fbBuilder.addUint32(25, WORST_GEOMETRIES);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1299,6 +1489,8 @@ class CDSDesignObjectBuilder extends fb.ObjectBuilder {
   final double? _LOOK_ANGLE_LOWER_DEG;
   final bool? _HAS_LOOK_ANGLE;
   final bool? _MEETS_GOAL;
+  final List<CDSWorstPointObjectBuilder>? _WORST_POINTS;
+  final int? _WORST_GEOMETRIES;
 
   CDSDesignObjectBuilder({
     CDSPatternObjectBuilder? PATTERN,
@@ -1344,6 +1536,10 @@ class CDSDesignObjectBuilder extends fb.ObjectBuilder {
     bool? hasLookAngle,
     bool? MEETS_GOAL,
     bool? meetsGoal,
+    List<CDSWorstPointObjectBuilder>? WORST_POINTS,
+    List<CDSWorstPointObjectBuilder>? worstPoints,
+    int? WORST_GEOMETRIES,
+    int? worstGeometries,
   })
       : _PATTERN = PATTERN,
         _FOLD = FOLD,
@@ -1368,13 +1564,17 @@ class CDSDesignObjectBuilder extends fb.ObjectBuilder {
         _LOOK_ANGLE_DEG = lookAngleDeg ?? LOOK_ANGLE_DEG,
         _LOOK_ANGLE_LOWER_DEG = lookAngleLowerDeg ?? LOOK_ANGLE_LOWER_DEG,
         _HAS_LOOK_ANGLE = hasLookAngle ?? HAS_LOOK_ANGLE,
-        _MEETS_GOAL = meetsGoal ?? MEETS_GOAL;
+        _MEETS_GOAL = meetsGoal ?? MEETS_GOAL,
+        _WORST_POINTS = worstPoints ?? WORST_POINTS,
+        _WORST_GEOMETRIES = worstGeometries ?? WORST_GEOMETRIES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? PATTERNOffset = _PATTERN?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(24);
+    final int? WORST_POINTSOffset = _WORST_POINTS == null ? null
+        : fbBuilder.writeList(_WORST_POINTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(26);
     fbBuilder.addOffset(0, PATTERNOffset);
     fbBuilder.addUint32(1, _FOLD);
     fbBuilder.addFloat64(2, _RMAX_DEG);
@@ -1399,6 +1599,8 @@ class CDSDesignObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(21, _LOOK_ANGLE_LOWER_DEG);
     fbBuilder.addBool(22, _HAS_LOOK_ANGLE);
     fbBuilder.addBool(23, _MEETS_GOAL);
+    fbBuilder.addOffset(24, WORST_POINTSOffset);
+    fbBuilder.addUint32(25, _WORST_GEOMETRIES);
     return fbBuilder.endTable();
   }
 

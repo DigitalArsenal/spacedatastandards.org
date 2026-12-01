@@ -156,7 +156,8 @@ func (rcv *CDSDesign) MutateRepeatSpanDeg(n float64) bool {
 }
 
 /// When the worst point occurs: the argument of latitude satellite 0 has
-/// moved through since the pattern epoch, degrees.
+/// moved through since the pattern epoch, degrees. WORST_POINTS lists every
+/// worst point.
 func (rcv *CDSDesign) WORST_PHASE_DEG() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
 	if o != 0 {
@@ -170,7 +171,8 @@ func (rcv *CDSDesign) WorstPhaseDeg() float64 {
 }
 
 /// When the worst point occurs: the argument of latitude satellite 0 has
-/// moved through since the pattern epoch, degrees.
+/// moved through since the pattern epoch, degrees. WORST_POINTS lists every
+/// worst point.
 func (rcv *CDSDesign) MutateWORST_PHASE_DEG(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(14, n)
 }
@@ -597,8 +599,77 @@ func (rcv *CDSDesign) MutateMeetsGoal(n bool) bool {
 	return rcv.MutateMEETS_GOAL(n)
 }
 
+/// Every worst point, not capped: each local extreme of the measure (over
+/// the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+/// for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+/// extreme found, copies included, each refined to its local extreme. The
+/// first is the one nearest the point the WORST_* fields name; the rest
+/// follow, most extreme first. The search that finds them drops only times
+/// and places proven to stay more than TOLERANCE_DEG from the extreme found.
+func (rcv *CDSDesign) WORST_POINTS(obj *CDSWorstPoint, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(CDSWorstPoint)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *CDSDesign) WorstPoints(obj *CDSWorstPoint, j int) bool {
+	return rcv.WORST_POINTS(obj, j)
+}
+
+func (rcv *CDSDesign) WORST_POINTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *CDSDesign) WorstPointsLength() int {
+	return rcv.WORST_POINTSLength()
+}
+
+/// Every worst point, not capped: each local extreme of the measure (over
+/// the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+/// for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+/// extreme found, copies included, each refined to its local extreme. The
+/// first is the one nearest the point the WORST_* fields name; the rest
+/// follow, most extreme first. The search that finds them drops only times
+/// and places proven to stay more than TOLERANCE_DEG from the extreme found.
+/// The number of distinct geometries among WORST_POINTS: tied points that
+/// are copies of each other count once.
+func (rcv *CDSDesign) WORST_GEOMETRIES() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *CDSDesign) WorstGeometries() uint32 {
+	return rcv.WORST_GEOMETRIES()
+}
+
+/// The number of distinct geometries among WORST_POINTS: tied points that
+/// are copies of each other count once.
+func (rcv *CDSDesign) MutateWORST_GEOMETRIES(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(54, n)
+}
+
+func (rcv *CDSDesign) MutateWorstGeometries(n uint32) bool {
+	return rcv.MutateWORST_GEOMETRIES(n)
+}
+
 func CDSDesignStart(builder *flatbuffers.Builder) {
-	builder.StartObject(24)
+	builder.StartObject(26)
 }
 func CDSDesignAddPATTERN(builder *flatbuffers.Builder, PATTERN flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PATTERN), 0)
@@ -743,6 +814,24 @@ func CDSDesignAddMEETS_GOAL(builder *flatbuffers.Builder, MEETS_GOAL bool) {
 }
 func CDSDesignAddMeetsGoal(builder *flatbuffers.Builder, MEETS_GOAL bool) {
 	CDSDesignAddMEETS_GOAL(builder, MEETS_GOAL)
+}
+func CDSDesignAddWORST_POINTS(builder *flatbuffers.Builder, WORST_POINTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(WORST_POINTS), 0)
+}
+func CDSDesignAddWorstPoints(builder *flatbuffers.Builder, WORST_POINTS flatbuffers.UOffsetT) {
+	CDSDesignAddWORST_POINTS(builder, WORST_POINTS)
+}
+func CDSDesignStartWORST_POINTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func CDSDesignStartWorstPointsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return CDSDesignStartWORST_POINTSVector(builder, numElems)
+}
+func CDSDesignAddWORST_GEOMETRIES(builder *flatbuffers.Builder, WORST_GEOMETRIES uint32) {
+	builder.PrependUint32Slot(25, WORST_GEOMETRIES, 0)
+}
+func CDSDesignAddWorstGeometries(builder *flatbuffers.Builder, WORST_GEOMETRIES uint32) {
+	CDSDesignAddWORST_GEOMETRIES(builder, WORST_GEOMETRIES)
 }
 func CDSDesignEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

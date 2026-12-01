@@ -77,7 +77,8 @@ class CDSDesign(object):
         return 0.0
 
     # When the worst point occurs: the argument of latitude satellite 0 has
-    # moved through since the pattern epoch, degrees.
+    # moved through since the pattern epoch, degrees. WORST_POINTS lists every
+    # worst point.
     # CDSDesign
     def WORST_PHASE_DEG(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
@@ -240,8 +241,49 @@ class CDSDesign(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # Every worst point, not capped: each local extreme of the measure (over
+    # the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+    # for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+    # extreme found, copies included, each refined to its local extreme. The
+    # first is the one nearest the point the WORST_* fields name; the rest
+    # follow, most extreme first. The search that finds them drops only times
+    # and places proven to stay more than TOLERANCE_DEG from the extreme found.
+    # CDSDesign
+    def WORST_POINTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from CDSWorstPoint import CDSWorstPoint
+            obj = CDSWorstPoint()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # CDSDesign
+    def WORST_POINTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # CDSDesign
+    def WORST_POINTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        return o == 0
+
+    # The number of distinct geometries among WORST_POINTS: tied points that
+    # are copies of each other count once.
+    # CDSDesign
+    def WORST_GEOMETRIES(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
 def CDSDesignStart(builder):
-    builder.StartObject(24)
+    builder.StartObject(26)
 
 def Start(builder):
     CDSDesignStart(builder)
@@ -390,6 +432,30 @@ def CDSDesignAddMEETS_GOAL(builder, MEETS_GOAL):
 def AddMEETS_GOAL(builder, MEETS_GOAL):
     CDSDesignAddMEETS_GOAL(builder, MEETS_GOAL)
 
+def CDSDesignAddWORST_POINTS(builder, WORST_POINTS):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(WORST_POINTS), 0)
+
+def AddWORST_POINTS(builder, WORST_POINTS):
+    CDSDesignAddWORST_POINTS(builder, WORST_POINTS)
+
+def CDSDesignStartWORST_POINTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartWORST_POINTSVector(builder, numElems):
+    return CDSDesignStartWORST_POINTSVector(builder, numElems)
+
+def CDSDesignCreateWORST_POINTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateWORST_POINTSVector(builder, data):
+    return CDSDesignCreateWORST_POINTSVector(builder, data)
+
+def CDSDesignAddWORST_GEOMETRIES(builder, WORST_GEOMETRIES):
+    builder.PrependUint32Slot(25, WORST_GEOMETRIES, 0)
+
+def AddWORST_GEOMETRIES(builder, WORST_GEOMETRIES):
+    CDSDesignAddWORST_GEOMETRIES(builder, WORST_GEOMETRIES)
+
 def CDSDesignEnd(builder):
     return builder.EndObject()
 
@@ -397,8 +463,9 @@ def End(builder):
     return CDSDesignEnd(builder)
 
 import CDSPattern
+import CDSWorstPoint
 try:
-    from typing import Optional
+    from typing import List, Optional
 except:
     pass
 
@@ -431,6 +498,8 @@ class CDSDesignT(object):
         LOOK_ANGLE_LOWER_DEG = 0.0,
         HAS_LOOK_ANGLE = False,
         MEETS_GOAL = False,
+        WORST_POINTS = None,
+        WORST_GEOMETRIES = 0,
     ):
         self.PATTERN = PATTERN  # type: Optional[CDSPattern.CDSPatternT]
         self.FOLD = FOLD  # type: int
@@ -456,6 +525,8 @@ class CDSDesignT(object):
         self.LOOK_ANGLE_LOWER_DEG = LOOK_ANGLE_LOWER_DEG  # type: float
         self.HAS_LOOK_ANGLE = HAS_LOOK_ANGLE  # type: bool
         self.MEETS_GOAL = MEETS_GOAL  # type: bool
+        self.WORST_POINTS = WORST_POINTS  # type: Optional[List[CDSWorstPoint.CDSWorstPointT]]
+        self.WORST_GEOMETRIES = WORST_GEOMETRIES  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -503,11 +574,28 @@ class CDSDesignT(object):
         self.LOOK_ANGLE_LOWER_DEG = CDSDesign.LOOK_ANGLE_LOWER_DEG()
         self.HAS_LOOK_ANGLE = CDSDesign.HAS_LOOK_ANGLE()
         self.MEETS_GOAL = CDSDesign.MEETS_GOAL()
+        if not CDSDesign.WORST_POINTSIsNone():
+            self.WORST_POINTS = []
+            for i in range(CDSDesign.WORST_POINTSLength()):
+                if CDSDesign.WORST_POINTS(i) is None:
+                    self.WORST_POINTS.append(None)
+                else:
+                    cDSWorstPoint_ = CDSWorstPoint.CDSWorstPointT.InitFromObj(CDSDesign.WORST_POINTS(i))
+                    self.WORST_POINTS.append(cDSWorstPoint_)
+        self.WORST_GEOMETRIES = CDSDesign.WORST_GEOMETRIES()
 
     # CDSDesignT
     def Pack(self, builder):
         if self.PATTERN is not None:
             PATTERN = self.PATTERN.Pack(builder)
+        if self.WORST_POINTS is not None:
+            WORST_POINTSlist = []
+            for i in range(len(self.WORST_POINTS)):
+                WORST_POINTSlist.append(self.WORST_POINTS[i].Pack(builder))
+            CDSDesignStartWORST_POINTSVector(builder, len(self.WORST_POINTS))
+            for i in reversed(range(len(self.WORST_POINTS))):
+                builder.PrependUOffsetTRelative(WORST_POINTSlist[i])
+            WORST_POINTS = builder.EndVector()
         CDSDesignStart(builder)
         if self.PATTERN is not None:
             CDSDesignAddPATTERN(builder, PATTERN)
@@ -534,5 +622,8 @@ class CDSDesignT(object):
         CDSDesignAddLOOK_ANGLE_LOWER_DEG(builder, self.LOOK_ANGLE_LOWER_DEG)
         CDSDesignAddHAS_LOOK_ANGLE(builder, self.HAS_LOOK_ANGLE)
         CDSDesignAddMEETS_GOAL(builder, self.MEETS_GOAL)
+        if self.WORST_POINTS is not None:
+            CDSDesignAddWORST_POINTS(builder, WORST_POINTS)
+        CDSDesignAddWORST_GEOMETRIES(builder, self.WORST_GEOMETRIES)
         CDSDesign = CDSDesignEnd(builder)
         return CDSDesign

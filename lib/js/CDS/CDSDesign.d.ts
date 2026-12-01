@@ -1,5 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
 import { CDSPattern, CDSPatternT } from './CDSPattern.js';
+import { CDSWorstPoint, CDSWorstPointT } from './CDSWorstPoint.js';
 import { cdsBoundKind } from './cdsBoundKind.js';
 /**
  * One pattern's worst-case coverage geometry.
@@ -33,7 +34,8 @@ export declare class CDSDesign implements flatbuffers.IUnpackableObject<CDSDesig
     REPEAT_SPAN_DEG(): number;
     /**
      * When the worst point occurs: the argument of latitude satellite 0 has
-     * moved through since the pattern epoch, degrees.
+     * moved through since the pattern epoch, degrees. WORST_POINTS lists every
+     * worst point.
      */
     WORST_PHASE_DEG(): number;
     /**
@@ -113,6 +115,22 @@ export declare class CDSDesign implements flatbuffers.IUnpackableObject<CDSDesig
      * above GOAL.MIN_ELEVATION_DEG.
      */
     MEETS_GOAL(): boolean;
+    /**
+     * Every worst point, not capped: each local extreme of the measure (over
+     * the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+     * for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+     * extreme found, copies included, each refined to its local extreme. The
+     * first is the one nearest the point the WORST_* fields name; the rest
+     * follow, most extreme first. The search that finds them drops only times
+     * and places proven to stay more than TOLERANCE_DEG from the extreme found.
+     */
+    WORST_POINTS(index: number, obj?: CDSWorstPoint): CDSWorstPoint | null;
+    worstPointsLength(): number;
+    /**
+     * The number of distinct geometries among WORST_POINTS: tied points that
+     * are copies of each other count once.
+     */
+    WORST_GEOMETRIES(): number;
     static startCDSDesign(builder: flatbuffers.Builder): void;
     static addPattern(builder: flatbuffers.Builder, PATTERNOffset: flatbuffers.Offset): void;
     static addFold(builder: flatbuffers.Builder, FOLD: number): void;
@@ -138,8 +156,12 @@ export declare class CDSDesign implements flatbuffers.IUnpackableObject<CDSDesig
     static addLookAngleLowerDeg(builder: flatbuffers.Builder, LOOK_ANGLE_LOWER_DEG: number): void;
     static addHasLookAngle(builder: flatbuffers.Builder, HAS_LOOK_ANGLE: boolean): void;
     static addMeetsGoal(builder: flatbuffers.Builder, MEETS_GOAL: boolean): void;
+    static addWorstPoints(builder: flatbuffers.Builder, WORST_POINTSOffset: flatbuffers.Offset): void;
+    static createWorstPointsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startWorstPointsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addWorstGeometries(builder: flatbuffers.Builder, WORST_GEOMETRIES: number): void;
     static endCDSDesign(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createCDSDesign(builder: flatbuffers.Builder, PATTERNOffset: flatbuffers.Offset, FOLD: number, RMAX_DEG: number, RMAX_LOWER_DEG: number, REPEAT_SPAN_DEG: number, WORST_PHASE_DEG: number, WORST_TIME_SEC: number, HAS_WORST_TIME: boolean, WORST_LATITUDE_DEG: number, WORST_RIGHT_ASCENSION_DEG: number, WORST_LONGITUDE_DEG: number, DMIN_DEG: number, COLLIDING: boolean, ALTITUDE_M: number, HAS_ALTITUDE: boolean, PERIOD_SEC: number, BOUND_SATELLITES: number, BOUND_KIND: cdsBoundKind, GAP: number, EVALUATIONS: bigint, LOOK_ANGLE_DEG: number, LOOK_ANGLE_LOWER_DEG: number, HAS_LOOK_ANGLE: boolean, MEETS_GOAL: boolean): flatbuffers.Offset;
+    static createCDSDesign(builder: flatbuffers.Builder, PATTERNOffset: flatbuffers.Offset, FOLD: number, RMAX_DEG: number, RMAX_LOWER_DEG: number, REPEAT_SPAN_DEG: number, WORST_PHASE_DEG: number, WORST_TIME_SEC: number, HAS_WORST_TIME: boolean, WORST_LATITUDE_DEG: number, WORST_RIGHT_ASCENSION_DEG: number, WORST_LONGITUDE_DEG: number, DMIN_DEG: number, COLLIDING: boolean, ALTITUDE_M: number, HAS_ALTITUDE: boolean, PERIOD_SEC: number, BOUND_SATELLITES: number, BOUND_KIND: cdsBoundKind, GAP: number, EVALUATIONS: bigint, LOOK_ANGLE_DEG: number, LOOK_ANGLE_LOWER_DEG: number, HAS_LOOK_ANGLE: boolean, MEETS_GOAL: boolean, WORST_POINTSOffset: flatbuffers.Offset, WORST_GEOMETRIES: number): flatbuffers.Offset;
     unpack(): CDSDesignT;
     unpackTo(_o: CDSDesignT): void;
 }
@@ -168,7 +190,9 @@ export declare class CDSDesignT implements flatbuffers.IGeneratedObject {
     LOOK_ANGLE_LOWER_DEG: number;
     HAS_LOOK_ANGLE: boolean;
     MEETS_GOAL: boolean;
-    constructor(PATTERN?: CDSPatternT | null, FOLD?: number, RMAX_DEG?: number, RMAX_LOWER_DEG?: number, REPEAT_SPAN_DEG?: number, WORST_PHASE_DEG?: number, WORST_TIME_SEC?: number, HAS_WORST_TIME?: boolean, WORST_LATITUDE_DEG?: number, WORST_RIGHT_ASCENSION_DEG?: number, WORST_LONGITUDE_DEG?: number, DMIN_DEG?: number, COLLIDING?: boolean, ALTITUDE_M?: number, HAS_ALTITUDE?: boolean, PERIOD_SEC?: number, BOUND_SATELLITES?: number, BOUND_KIND?: cdsBoundKind, GAP?: number, EVALUATIONS?: bigint, LOOK_ANGLE_DEG?: number, LOOK_ANGLE_LOWER_DEG?: number, HAS_LOOK_ANGLE?: boolean, MEETS_GOAL?: boolean);
+    WORST_POINTS: (CDSWorstPointT)[];
+    WORST_GEOMETRIES: number;
+    constructor(PATTERN?: CDSPatternT | null, FOLD?: number, RMAX_DEG?: number, RMAX_LOWER_DEG?: number, REPEAT_SPAN_DEG?: number, WORST_PHASE_DEG?: number, WORST_TIME_SEC?: number, HAS_WORST_TIME?: boolean, WORST_LATITUDE_DEG?: number, WORST_RIGHT_ASCENSION_DEG?: number, WORST_LONGITUDE_DEG?: number, DMIN_DEG?: number, COLLIDING?: boolean, ALTITUDE_M?: number, HAS_ALTITUDE?: boolean, PERIOD_SEC?: number, BOUND_SATELLITES?: number, BOUND_KIND?: cdsBoundKind, GAP?: number, EVALUATIONS?: bigint, LOOK_ANGLE_DEG?: number, LOOK_ANGLE_LOWER_DEG?: number, HAS_LOOK_ANGLE?: boolean, MEETS_GOAL?: boolean, WORST_POINTS?: (CDSWorstPointT)[], WORST_GEOMETRIES?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=CDSDesign.d.ts.map

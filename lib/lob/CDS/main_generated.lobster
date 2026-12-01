@@ -81,6 +81,8 @@ class CDSPattern
 
 class CDSSearch
 
+class CDSWorstPoint
+
 class CDSDesign
 
 class CDSSatelliteCount
@@ -452,6 +454,78 @@ def CDSSearchCreateEXPLICITPATTERNSVector(b_:flatbuffers.builder, v_:[flatbuffer
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
+/// One worst point: a local extreme of the measure over time and place whose
+/// attained value is within TOLERANCE_DEG of the extreme found. Circular
+/// patterns: a local maximum of the n-th nearest angle. ELLIPTICAL: a local
+/// minimum of the FOLD-th largest elevation.
+class CDSWorstPoint : flatbuffers.handle
+    /// The measure attained here, degrees: the n-th nearest angle (circular
+    /// patterns) or the FOLD-th largest elevation above the geodetic horizon
+    /// (ELLIPTICAL).
+    def VALUE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    /// Circular patterns: the argument of latitude satellite 0 has moved through
+    /// since the pattern epoch, degrees, within the first REPEAT_SPAN_DEG.
+    def PHASE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+    /// Seconds after the pattern epoch (ELLIPTICAL: after time zero); circular
+    /// patterns: present when GM and an altitude are known.
+    def TIME_SEC() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    def HAS_TIME() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 10, 0))
+    /// Latitude, degrees (ELLIPTICAL: geodetic).
+    def LATITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    /// Inertial longitude (right ascension), degrees.
+    def RIGHT_ASCENSION_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    /// Body-fixed longitude, degrees; present when HAS_TIME.
+    def LONGITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+    /// Which distinct geometry this point is, from 0 to
+    /// CDSDesign.WORST_GEOMETRIES - 1. Two worst points are one geometry when a
+    /// rotation or reflection of the body carries the point and every satellite
+    /// at its time onto the other point and the satellites at the other's time
+    /// (a Walker Delta pattern's mirror image in the equator at another phase,
+    /// for one); they are copies of each other.
+    def GEOMETRY() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 18, 0)
+
+def GetRootAsCDSWorstPoint(buf:string): return CDSWorstPoint { buf, flatbuffers.indirect(buf, 0) }
+
+struct CDSWorstPointBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_VALUE_DEG(VALUE_DEG:float):
+        b_.PrependFloat64Slot(0, VALUE_DEG, 0.0)
+        return this
+    def add_PHASE_DEG(PHASE_DEG:float):
+        b_.PrependFloat64Slot(1, PHASE_DEG, 0.0)
+        return this
+    def add_TIME_SEC(TIME_SEC:float):
+        b_.PrependFloat64Slot(2, TIME_SEC, 0.0)
+        return this
+    def add_HAS_TIME(HAS_TIME:bool):
+        b_.PrependBoolSlot(3, HAS_TIME, 0)
+        return this
+    def add_LATITUDE_DEG(LATITUDE_DEG:float):
+        b_.PrependFloat64Slot(4, LATITUDE_DEG, 0.0)
+        return this
+    def add_RIGHT_ASCENSION_DEG(RIGHT_ASCENSION_DEG:float):
+        b_.PrependFloat64Slot(5, RIGHT_ASCENSION_DEG, 0.0)
+        return this
+    def add_LONGITUDE_DEG(LONGITUDE_DEG:float):
+        b_.PrependFloat64Slot(6, LONGITUDE_DEG, 0.0)
+        return this
+    def add_GEOMETRY(GEOMETRY:int):
+        b_.PrependUint32Slot(7, GEOMETRY, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// One pattern's worst-case coverage geometry.
 class CDSDesign : flatbuffers.handle
     /// The pattern, inclination included.
@@ -474,7 +548,8 @@ class CDSDesign : flatbuffers.handle
     def REPEAT_SPAN_DEG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
     /// When the worst point occurs: the argument of latitude satellite 0 has
-    /// moved through since the pattern epoch, degrees.
+    /// moved through since the pattern epoch, degrees. WORST_POINTS lists every
+    /// worst point.
     def WORST_PHASE_DEG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
     /// The same, seconds after the pattern epoch; present when GM and an
@@ -542,13 +617,28 @@ class CDSDesign : flatbuffers.handle
     /// above GOAL.MIN_ELEVATION_DEG.
     def MEETS_GOAL() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 50, 0))
+    /// Every worst point, not capped: each local extreme of the measure (over
+    /// the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+    /// for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+    /// extreme found, copies included, each refined to its local extreme. The
+    /// first is the one nearest the point the WORST_* fields name; the rest
+    /// follow, most extreme first. The search that finds them drops only times
+    /// and places proven to stay more than TOLERANCE_DEG from the extreme found.
+    def WORST_POINTS(i:int) -> CDSWorstPoint:
+        return CDSWorstPoint { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 52) + i * 4) }
+    def WORST_POINTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 52)
+    /// The number of distinct geometries among WORST_POINTS: tied points that
+    /// are copies of each other count once.
+    def WORST_GEOMETRIES() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 54, 0)
 
 def GetRootAsCDSDesign(buf:string): return CDSDesign { buf, flatbuffers.indirect(buf, 0) }
 
 struct CDSDesignBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(24)
+        b_.StartObject(26)
         return this
     def add_PATTERN(PATTERN:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, PATTERN)
@@ -622,8 +712,21 @@ struct CDSDesignBuilder:
     def add_MEETS_GOAL(MEETS_GOAL:bool):
         b_.PrependBoolSlot(23, MEETS_GOAL, 0)
         return this
+    def add_WORST_POINTS(WORST_POINTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, WORST_POINTS)
+        return this
+    def add_WORST_GEOMETRIES(WORST_GEOMETRIES:int):
+        b_.PrependUint32Slot(25, WORST_GEOMETRIES, 0)
+        return this
     def end():
         return b_.EndObject()
+
+def CDSDesignStartWORSTPOINTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def CDSDesignCreateWORSTPOINTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
 
 /// DESIGN's answer for one satellite count.
 class CDSSatelliteCount : flatbuffers.handle

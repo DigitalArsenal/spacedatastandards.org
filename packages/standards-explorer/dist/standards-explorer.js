@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.316.0+1796108402231",
+  version: "1.317.0+1796115688336",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: 58396ab63fe33b2405c946f37774d457858d3b791a556e04cec3b67e62fb0cd8
@@ -17212,8 +17212,8 @@ file_identifier "$FRM";`,
       ]
     },
     CDS: {
-      IDL: `// Hash: 2c89e8632e52c150623f6b7bf6c4aa0229f73d0b4b81b210c4e7f41710ad0c38
-// Version: 1.312.1
+      IDL: `// Hash: d0b759a73717ef563ca8bd3c82bee5bf9127ab922ae6646f2beceed8a20ba35b
+// Version: 1.312.2
 // -----------------------------------END_HEADER
 include "../OMM/main.fbs";
 // Constellation Design (CDS)
@@ -17421,6 +17421,37 @@ table CDSSearch {
   MAX_PERIOD_SEC:double;
 }
 
+/// One worst point: a local extreme of the measure over time and place whose
+/// attained value is within TOLERANCE_DEG of the extreme found. Circular
+/// patterns: a local maximum of the n-th nearest angle. ELLIPTICAL: a local
+/// minimum of the FOLD-th largest elevation.
+table CDSWorstPoint {
+  /// The measure attained here, degrees: the n-th nearest angle (circular
+  /// patterns) or the FOLD-th largest elevation above the geodetic horizon
+  /// (ELLIPTICAL).
+  VALUE_DEG:double;
+  /// Circular patterns: the argument of latitude satellite 0 has moved through
+  /// since the pattern epoch, degrees, within the first REPEAT_SPAN_DEG.
+  PHASE_DEG:double;
+  /// Seconds after the pattern epoch (ELLIPTICAL: after time zero); circular
+  /// patterns: present when GM and an altitude are known.
+  TIME_SEC:double;
+  HAS_TIME:bool;
+  /// Latitude, degrees (ELLIPTICAL: geodetic).
+  LATITUDE_DEG:double;
+  /// Inertial longitude (right ascension), degrees.
+  RIGHT_ASCENSION_DEG:double;
+  /// Body-fixed longitude, degrees; present when HAS_TIME.
+  LONGITUDE_DEG:double;
+  /// Which distinct geometry this point is, from 0 to
+  /// CDSDesign.WORST_GEOMETRIES - 1. Two worst points are one geometry when a
+  /// rotation or reflection of the body carries the point and every satellite
+  /// at its time onto the other point and the satellites at the other's time
+  /// (a Walker Delta pattern's mirror image in the equator at another phase,
+  /// for one); they are copies of each other.
+  GEOMETRY:uint32;
+}
+
 /// One pattern's worst-case coverage geometry.
 table CDSDesign {
   /// The pattern, inclination included.
@@ -17437,7 +17468,8 @@ table CDSDesign {
   /// patterns with S equally spaced satellites in each plane, else 360.
   REPEAT_SPAN_DEG:double;
   /// When the worst point occurs: the argument of latitude satellite 0 has
-  /// moved through since the pattern epoch, degrees.
+  /// moved through since the pattern epoch, degrees. WORST_POINTS lists every
+  /// worst point.
   WORST_PHASE_DEG:double;
   /// The same, seconds after the pattern epoch; present when GM and an
   /// altitude are known.
@@ -17486,6 +17518,17 @@ table CDSDesign {
   /// ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or
   /// above GOAL.MIN_ELEVATION_DEG.
   MEETS_GOAL:bool = false;
+  /// Every worst point, not capped: each local extreme of the measure (over
+  /// the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+  /// for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+  /// extreme found, copies included, each refined to its local extreme. The
+  /// first is the one nearest the point the WORST_* fields name; the rest
+  /// follow, most extreme first. The search that finds them drops only times
+  /// and places proven to stay more than TOLERANCE_DEG from the extreme found.
+  WORST_POINTS:[CDSWorstPoint];
+  /// The number of distinct geometries among WORST_POINTS: tied points that
+  /// are copies of each other count once.
+  WORST_GEOMETRIES:uint32;
 }
 
 /// DESIGN's answer for one satellite count.
@@ -192804,6 +192847,46 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        CDSWorstPoint: {
+          type: "object",
+          description: "One worst point: a local extreme of the measure over time and place whose\nattained value is within TOLERANCE_DEG of the extreme found. Circular\npatterns: a local maximum of the n-th nearest angle. ELLIPTICAL: a local\nminimum of the FOLD-th largest elevation.",
+          properties: {
+            VALUE_DEG: {
+              type: "number",
+              description: "The measure attained here, degrees: the n-th nearest angle (circular\npatterns) or the FOLD-th largest elevation above the geodetic horizon\n(ELLIPTICAL)."
+            },
+            PHASE_DEG: {
+              type: "number",
+              description: "Circular patterns: the argument of latitude satellite 0 has moved through\nsince the pattern epoch, degrees, within the first REPEAT_SPAN_DEG."
+            },
+            TIME_SEC: {
+              type: "number",
+              description: "Seconds after the pattern epoch (ELLIPTICAL: after time zero); circular\npatterns: present when GM and an altitude are known."
+            },
+            HAS_TIME: {
+              type: "boolean"
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude, degrees (ELLIPTICAL: geodetic)."
+            },
+            RIGHT_ASCENSION_DEG: {
+              type: "number",
+              description: "Inertial longitude (right ascension), degrees."
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Body-fixed longitude, degrees; present when HAS_TIME."
+            },
+            GEOMETRY: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Which distinct geometry this point is, from 0 to\nCDSDesign.WORST_GEOMETRIES - 1. Two worst points are one geometry when a\nrotation or reflection of the body carries the point and every satellite\nat its time onto the other point and the satellites at the other's time\n(a Walker Delta pattern's mirror image in the equator at another phase,\nfor one); they are copies of each other."
+            }
+          },
+          additionalProperties: false
+        },
         CDSDesign: {
           type: "object",
           description: "One pattern's worst-case coverage geometry.",
@@ -192831,7 +192914,7 @@ compressed). Nothing hashes the payload before the protocol hash.`
             },
             WORST_PHASE_DEG: {
               type: "number",
-              description: "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees."
+              description: "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees. WORST_POINTS lists every\nworst point."
             },
             WORST_TIME_SEC: {
               type: "number",
@@ -192907,6 +192990,19 @@ compressed). Nothing hashes the payload before the protocol hash.`
             MEETS_GOAL: {
               type: "boolean",
               description: "ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or\nabove GOAL.MIN_ELEVATION_DEG."
+            },
+            WORST_POINTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSWorstPoint"
+              },
+              description: "Every worst point, not capped: each local extreme of the measure (over\nthe first REPEAT_SPAN_DEG for circular patterns, over the span measured\nfor ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the\nextreme found, copies included, each refined to its local extreme. The\nfirst is the one nearest the point the WORST_* fields name; the rest\nfollow, most extreme first. The search that finds them drops only times\nand places proven to stay more than TOLERANCE_DEG from the extreme found."
+            },
+            WORST_GEOMETRIES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The number of distinct geometries among WORST_POINTS: tied points that\nare copies of each other count once."
             }
           },
           additionalProperties: false
@@ -264640,6 +264736,46 @@ balance service's own rate.`
           },
           additionalProperties: false
         },
+        CDSWorstPoint: {
+          type: "object",
+          description: "One worst point: a local extreme of the measure over time and place whose\nattained value is within TOLERANCE_DEG of the extreme found. Circular\npatterns: a local maximum of the n-th nearest angle. ELLIPTICAL: a local\nminimum of the FOLD-th largest elevation.",
+          properties: {
+            VALUE_DEG: {
+              type: "number",
+              description: "The measure attained here, degrees: the n-th nearest angle (circular\npatterns) or the FOLD-th largest elevation above the geodetic horizon\n(ELLIPTICAL)."
+            },
+            PHASE_DEG: {
+              type: "number",
+              description: "Circular patterns: the argument of latitude satellite 0 has moved through\nsince the pattern epoch, degrees, within the first REPEAT_SPAN_DEG."
+            },
+            TIME_SEC: {
+              type: "number",
+              description: "Seconds after the pattern epoch (ELLIPTICAL: after time zero); circular\npatterns: present when GM and an altitude are known."
+            },
+            HAS_TIME: {
+              type: "boolean"
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude, degrees (ELLIPTICAL: geodetic)."
+            },
+            RIGHT_ASCENSION_DEG: {
+              type: "number",
+              description: "Inertial longitude (right ascension), degrees."
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Body-fixed longitude, degrees; present when HAS_TIME."
+            },
+            GEOMETRY: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Which distinct geometry this point is, from 0 to\nCDSDesign.WORST_GEOMETRIES - 1. Two worst points are one geometry when a\nrotation or reflection of the body carries the point and every satellite\nat its time onto the other point and the satellites at the other's time\n(a Walker Delta pattern's mirror image in the equator at another phase,\nfor one); they are copies of each other."
+            }
+          },
+          additionalProperties: false
+        },
         CDSDesign: {
           type: "object",
           description: "One pattern's worst-case coverage geometry.",
@@ -264667,7 +264803,7 @@ balance service's own rate.`
             },
             WORST_PHASE_DEG: {
               type: "number",
-              description: "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees."
+              description: "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees. WORST_POINTS lists every\nworst point."
             },
             WORST_TIME_SEC: {
               type: "number",
@@ -264743,6 +264879,19 @@ balance service's own rate.`
             MEETS_GOAL: {
               type: "boolean",
               description: "ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or\nabove GOAL.MIN_ELEVATION_DEG."
+            },
+            WORST_POINTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSWorstPoint"
+              },
+              description: "Every worst point, not capped: each local extreme of the measure (over\nthe first REPEAT_SPAN_DEG for circular patterns, over the span measured\nfor ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the\nextreme found, copies included, each refined to its local extreme. The\nfirst is the one nearest the point the WORST_* fields name; the rest\nfollow, most extreme first. The search that finds them drops only times\nand places proven to stay more than TOLERANCE_DEG from the extreme found."
+            },
+            WORST_GEOMETRIES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The number of distinct geometries among WORST_POINTS: tied points that\nare copies of each other count once."
             }
           },
           additionalProperties: false
@@ -769840,6 +769989,54 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        CDSWorstPoint: {
+          type: "object",
+          description: "One worst point: a local extreme of the measure over time and place whose\nattained value is within TOLERANCE_DEG of the extreme found. Circular\npatterns: a local maximum of the n-th nearest angle. ELLIPTICAL: a local\nminimum of the FOLD-th largest elevation.",
+          properties: {
+            VALUE_DEG: {
+              type: "number",
+              description: "The measure attained here, degrees: the n-th nearest angle (circular\npatterns) or the FOLD-th largest elevation above the geodetic horizon\n(ELLIPTICAL).",
+              "x-flatbuffer-type": "double"
+            },
+            PHASE_DEG: {
+              type: "number",
+              description: "Circular patterns: the argument of latitude satellite 0 has moved through\nsince the pattern epoch, degrees, within the first REPEAT_SPAN_DEG.",
+              "x-flatbuffer-type": "double"
+            },
+            TIME_SEC: {
+              type: "number",
+              description: "Seconds after the pattern epoch (ELLIPTICAL: after time zero); circular\npatterns: present when GM and an altitude are known.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_TIME: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool"
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude, degrees (ELLIPTICAL: geodetic).",
+              "x-flatbuffer-type": "double"
+            },
+            RIGHT_ASCENSION_DEG: {
+              type: "number",
+              description: "Inertial longitude (right ascension), degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Body-fixed longitude, degrees; present when HAS_TIME.",
+              "x-flatbuffer-type": "double"
+            },
+            GEOMETRY: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Which distinct geometry this point is, from 0 to\nCDSDesign.WORST_GEOMETRIES - 1. Two worst points are one geometry when a\nrotation or reflection of the body carries the point and every satellite\nat its time onto the other point and the satellites at the other's time\n(a Walker Delta pattern's mirror image in the equator at another phase,\nfor one); they are copies of each other.",
+              "x-flatbuffer-type": "uint32"
+            }
+          },
+          additionalProperties: false
+        },
         CDSDesign: {
           type: "object",
           description: "One pattern's worst-case coverage geometry.",
@@ -769872,7 +770069,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             WORST_PHASE_DEG: {
               type: "number",
-              description: "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees.",
+              description: "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees. WORST_POINTS lists every\nworst point.",
               "x-flatbuffer-type": "double"
             },
             WORST_TIME_SEC: {
@@ -769980,6 +770177,21 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               description: "ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or\nabove GOAL.MIN_ELEVATION_DEG.",
               "x-flatbuffer-type": "bool",
               "x-flatbuffer-default": "false"
+            },
+            WORST_POINTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSWorstPoint"
+              },
+              description: "Every worst point, not capped: each local extreme of the measure (over\nthe first REPEAT_SPAN_DEG for circular patterns, over the span measured\nfor ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the\nextreme found, copies included, each refined to its local extreme. The\nfirst is the one nearest the point the WORST_* fields name; the rest\nfollow, most extreme first. The search that finds them drops only times\nand places proven to stay more than TOLERANCE_DEG from the extreme found.",
+              "x-flatbuffer-type": "[CDSWorstPoint]"
+            },
+            WORST_GEOMETRIES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The number of distinct geometries among WORST_POINTS: tied points that\nare copies of each other count once.",
+              "x-flatbuffer-type": "uint32"
             }
           },
           additionalProperties: false
@@ -888631,6 +888843,54 @@ balance service's own rate.`,
           },
           additionalProperties: false
         },
+        CDSWorstPoint: {
+          type: "object",
+          description: "One worst point: a local extreme of the measure over time and place whose\nattained value is within TOLERANCE_DEG of the extreme found. Circular\npatterns: a local maximum of the n-th nearest angle. ELLIPTICAL: a local\nminimum of the FOLD-th largest elevation.",
+          properties: {
+            VALUE_DEG: {
+              type: "number",
+              description: "The measure attained here, degrees: the n-th nearest angle (circular\npatterns) or the FOLD-th largest elevation above the geodetic horizon\n(ELLIPTICAL).",
+              "x-flatbuffer-type": "double"
+            },
+            PHASE_DEG: {
+              type: "number",
+              description: "Circular patterns: the argument of latitude satellite 0 has moved through\nsince the pattern epoch, degrees, within the first REPEAT_SPAN_DEG.",
+              "x-flatbuffer-type": "double"
+            },
+            TIME_SEC: {
+              type: "number",
+              description: "Seconds after the pattern epoch (ELLIPTICAL: after time zero); circular\npatterns: present when GM and an altitude are known.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_TIME: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool"
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude, degrees (ELLIPTICAL: geodetic).",
+              "x-flatbuffer-type": "double"
+            },
+            RIGHT_ASCENSION_DEG: {
+              type: "number",
+              description: "Inertial longitude (right ascension), degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Body-fixed longitude, degrees; present when HAS_TIME.",
+              "x-flatbuffer-type": "double"
+            },
+            GEOMETRY: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Which distinct geometry this point is, from 0 to\nCDSDesign.WORST_GEOMETRIES - 1. Two worst points are one geometry when a\nrotation or reflection of the body carries the point and every satellite\nat its time onto the other point and the satellites at the other's time\n(a Walker Delta pattern's mirror image in the equator at another phase,\nfor one); they are copies of each other.",
+              "x-flatbuffer-type": "uint32"
+            }
+          },
+          additionalProperties: false
+        },
         CDSDesign: {
           type: "object",
           description: "One pattern's worst-case coverage geometry.",
@@ -888663,7 +888923,7 @@ balance service's own rate.`,
             },
             WORST_PHASE_DEG: {
               type: "number",
-              description: "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees.",
+              description: "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees. WORST_POINTS lists every\nworst point.",
               "x-flatbuffer-type": "double"
             },
             WORST_TIME_SEC: {
@@ -888771,6 +889031,21 @@ balance service's own rate.`,
               description: "ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or\nabove GOAL.MIN_ELEVATION_DEG.",
               "x-flatbuffer-type": "bool",
               "x-flatbuffer-default": "false"
+            },
+            WORST_POINTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSWorstPoint"
+              },
+              description: "Every worst point, not capped: each local extreme of the measure (over\nthe first REPEAT_SPAN_DEG for circular patterns, over the span measured\nfor ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the\nextreme found, copies included, each refined to its local extreme. The\nfirst is the one nearest the point the WORST_* fields name; the rest\nfollow, most extreme first. The search that finds them drops only times\nand places proven to stay more than TOLERANCE_DEG from the extreme found.",
+              "x-flatbuffer-type": "[CDSWorstPoint]"
+            },
+            WORST_GEOMETRIES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The number of distinct geometries among WORST_POINTS: tied points that\nare copies of each other count once.",
+              "x-flatbuffer-type": "uint32"
             }
           },
           additionalProperties: false

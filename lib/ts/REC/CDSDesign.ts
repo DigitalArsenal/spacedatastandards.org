@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { CDSPattern, CDSPatternT } from './CDSPattern.js';
+import { CDSWorstPoint, CDSWorstPointT } from './CDSWorstPoint.js';
 import { cdsBoundKind } from './cdsBoundKind.js';
 
 
@@ -72,7 +73,8 @@ REPEAT_SPAN_DEG():number {
 
 /**
  * When the worst point occurs: the argument of latitude satellite 0 has
- * moved through since the pattern epoch, degrees.
+ * moved through since the pattern epoch, degrees. WORST_POINTS lists every
+ * worst point.
  */
 WORST_PHASE_DEG():number {
   const offset = this.bb!.__offset(this.bb_pos, 14);
@@ -228,8 +230,36 @@ MEETS_GOAL():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * Every worst point, not capped: each local extreme of the measure (over
+ * the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+ * for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+ * extreme found, copies included, each refined to its local extreme. The
+ * first is the one nearest the point the WORST_* fields name; the rest
+ * follow, most extreme first. The search that finds them drops only times
+ * and places proven to stay more than TOLERANCE_DEG from the extreme found.
+ */
+WORST_POINTS(index: number, obj?:CDSWorstPoint):CDSWorstPoint|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? (obj || new CDSWorstPoint()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+worstPointsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * The number of distinct geometries among WORST_POINTS: tied points that
+ * are copies of each other count once.
+ */
+WORST_GEOMETRIES():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
 static startCDSDesign(builder:flatbuffers.Builder) {
-  builder.startObject(24);
+  builder.startObject(26);
 }
 
 static addPattern(builder:flatbuffers.Builder, PATTERNOffset:flatbuffers.Offset) {
@@ -328,12 +358,32 @@ static addMeetsGoal(builder:flatbuffers.Builder, MEETS_GOAL:boolean) {
   builder.addFieldInt8(23, +MEETS_GOAL, +false);
 }
 
+static addWorstPoints(builder:flatbuffers.Builder, WORST_POINTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, WORST_POINTSOffset, 0);
+}
+
+static createWorstPointsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startWorstPointsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addWorstGeometries(builder:flatbuffers.Builder, WORST_GEOMETRIES:number) {
+  builder.addFieldInt32(25, WORST_GEOMETRIES, 0);
+}
+
 static endCDSDesign(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createCDSDesign(builder:flatbuffers.Builder, PATTERNOffset:flatbuffers.Offset, FOLD:number, RMAX_DEG:number, RMAX_LOWER_DEG:number, REPEAT_SPAN_DEG:number, WORST_PHASE_DEG:number, WORST_TIME_SEC:number, HAS_WORST_TIME:boolean, WORST_LATITUDE_DEG:number, WORST_RIGHT_ASCENSION_DEG:number, WORST_LONGITUDE_DEG:number, DMIN_DEG:number, COLLIDING:boolean, ALTITUDE_M:number, HAS_ALTITUDE:boolean, PERIOD_SEC:number, BOUND_SATELLITES:number, BOUND_KIND:cdsBoundKind, GAP:number, EVALUATIONS:bigint, LOOK_ANGLE_DEG:number, LOOK_ANGLE_LOWER_DEG:number, HAS_LOOK_ANGLE:boolean, MEETS_GOAL:boolean):flatbuffers.Offset {
+static createCDSDesign(builder:flatbuffers.Builder, PATTERNOffset:flatbuffers.Offset, FOLD:number, RMAX_DEG:number, RMAX_LOWER_DEG:number, REPEAT_SPAN_DEG:number, WORST_PHASE_DEG:number, WORST_TIME_SEC:number, HAS_WORST_TIME:boolean, WORST_LATITUDE_DEG:number, WORST_RIGHT_ASCENSION_DEG:number, WORST_LONGITUDE_DEG:number, DMIN_DEG:number, COLLIDING:boolean, ALTITUDE_M:number, HAS_ALTITUDE:boolean, PERIOD_SEC:number, BOUND_SATELLITES:number, BOUND_KIND:cdsBoundKind, GAP:number, EVALUATIONS:bigint, LOOK_ANGLE_DEG:number, LOOK_ANGLE_LOWER_DEG:number, HAS_LOOK_ANGLE:boolean, MEETS_GOAL:boolean, WORST_POINTSOffset:flatbuffers.Offset, WORST_GEOMETRIES:number):flatbuffers.Offset {
   CDSDesign.startCDSDesign(builder);
   CDSDesign.addPattern(builder, PATTERNOffset);
   CDSDesign.addFold(builder, FOLD);
@@ -359,6 +409,8 @@ static createCDSDesign(builder:flatbuffers.Builder, PATTERNOffset:flatbuffers.Of
   CDSDesign.addLookAngleLowerDeg(builder, LOOK_ANGLE_LOWER_DEG);
   CDSDesign.addHasLookAngle(builder, HAS_LOOK_ANGLE);
   CDSDesign.addMeetsGoal(builder, MEETS_GOAL);
+  CDSDesign.addWorstPoints(builder, WORST_POINTSOffset);
+  CDSDesign.addWorstGeometries(builder, WORST_GEOMETRIES);
   return CDSDesign.endCDSDesign(builder);
 }
 
@@ -387,7 +439,9 @@ unpack(): CDSDesignT {
     this.LOOK_ANGLE_DEG(),
     this.LOOK_ANGLE_LOWER_DEG(),
     this.HAS_LOOK_ANGLE(),
-    this.MEETS_GOAL()
+    this.MEETS_GOAL(),
+    this.bb!.createObjList<CDSWorstPoint, CDSWorstPointT>(this.WORST_POINTS.bind(this), this.worstPointsLength()),
+    this.WORST_GEOMETRIES()
   );
 }
 
@@ -417,6 +471,8 @@ unpackTo(_o: CDSDesignT): void {
   _o.LOOK_ANGLE_LOWER_DEG = this.LOOK_ANGLE_LOWER_DEG();
   _o.HAS_LOOK_ANGLE = this.HAS_LOOK_ANGLE();
   _o.MEETS_GOAL = this.MEETS_GOAL();
+  _o.WORST_POINTS = this.bb!.createObjList<CDSWorstPoint, CDSWorstPointT>(this.WORST_POINTS.bind(this), this.worstPointsLength());
+  _o.WORST_GEOMETRIES = this.WORST_GEOMETRIES();
 }
 }
 
@@ -445,12 +501,15 @@ constructor(
   public LOOK_ANGLE_DEG: number = 0.0,
   public LOOK_ANGLE_LOWER_DEG: number = 0.0,
   public HAS_LOOK_ANGLE: boolean = false,
-  public MEETS_GOAL: boolean = false
+  public MEETS_GOAL: boolean = false,
+  public WORST_POINTS: (CDSWorstPointT)[] = [],
+  public WORST_GEOMETRIES: number = 0
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PATTERN = (this.PATTERN !== null ? this.PATTERN!.pack(builder) : 0);
+  const WORST_POINTS = CDSDesign.createWorstPointsVector(builder, builder.createObjectOffsetList(this.WORST_POINTS));
 
   return CDSDesign.createCDSDesign(builder,
     PATTERN,
@@ -476,7 +535,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.LOOK_ANGLE_DEG,
     this.LOOK_ANGLE_LOWER_DEG,
     this.HAS_LOOK_ANGLE,
-    this.MEETS_GOAL
+    this.MEETS_GOAL,
+    WORST_POINTS,
+    this.WORST_GEOMETRIES
   );
 }
 }

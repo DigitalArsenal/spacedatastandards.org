@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One E2E for the $CDS (constellation design) standard (stack #1486, #1508):
+// One E2E for the $CDS (constellation design) standard (stack #1486, #1508, #1506):
 //   a. IDL rules: CDS is a wide record type (RecordTypeExtended, never the frozen
 //      union), file_identifier "$CDS", root_type CDS, no reserved MIN/MAX member,
 //      no libc macro collision, no enum/field shadow, fbjson root type = CDS.
@@ -12,7 +12,9 @@
 //      ellipsoid with a minimum-elevation goal, its family search over
 //      inclination, eccentricity and period, and a result carrying the look
 //      angle and the family's certified upper bound; $SCV's coverage-grid
-//      elevation mask (SCVCoverageGrid.MIN_ELEVATION_DEG) that checks it.
+//      elevation mask (SCVCoverageGrid.MIN_ELEVATION_DEG) that checks it; and
+//      every tied worst point (#1506): CDSDesign.WORST_POINTS with each
+//      point's distinct geometry and WORST_GEOMETRIES.
 //   c. flatc JSON <-> binary round trip with IDL-exact UPPER_SNAKE_CASE keys.
 //   d. $REC wide-record dispatch through EXTENDED_TYPE.
 import assert from 'node:assert/strict';
@@ -159,6 +161,14 @@ try {
     BOUND_KIND: CDS.cdsBoundKind.FEJES_TOTH,
     GAP: 1,
     EVALUATIONS: 2021n,
+    // Two tied worst points, one geometry (mirror images in the equator).
+    WORST_POINTS: [
+      T(CDS.CDSWorstPointT, { VALUE_DEG: 52.2314, PHASE_DEG: 18, TIME_SEC: 1650.5, HAS_TIME: true,
+        LATITUDE_DEG: 12.5, RIGHT_ASCENSION_DEG: -36, LONGITUDE_DEG: -42.9, GEOMETRY: 0 }),
+      T(CDS.CDSWorstPointT, { VALUE_DEG: 52.2314, PHASE_DEG: 0, TIME_SEC: 0, HAS_TIME: true,
+        LATITUDE_DEG: -12.5, RIGHT_ASCENSION_DEG: 0, LONGITUDE_DEG: 0, GEOMETRY: 0 }),
+    ],
+    WORST_GEOMETRIES: 1,
   });
   const result = T(CDS.CDST, {
     ENVELOPE_KIND: CDS.cdsEnvelopeKind.RESULT,
@@ -257,6 +267,9 @@ try {
     LOOK_ANGLE_LOWER_DEG: 2.3098,
     HAS_LOOK_ANGLE: true,
     MEETS_GOAL: true,
+    WORST_POINTS: [T(CDS.CDSWorstPointT, { VALUE_DEG: 2.3108, PHASE_DEG: 0, TIME_SEC: 112952.25, HAS_TIME: true,
+      LATITUDE_DEG: -51.849, RIGHT_ASCENSION_DEG: 98.173, LONGITUDE_DEG: -0.5, GEOMETRY: 0 })],
+    WORST_GEOMETRIES: 1,
   });
   const familyResult = T(CDS.CDST, {
     ENVELOPE_KIND: CDS.cdsEnvelopeKind.RESULT,
@@ -283,6 +296,8 @@ try {
     const back = CDS.CDS.getRootAsCDS(new fb.ByteBuffer(b.asUint8Array())).unpack();
     assert.equal(back.RESULT.EVALUATED.HAS_LOOK_ANGLE, false);
     assert.equal(back.RESULT.EVALUATED.MEETS_GOAL, false);
+    assert.deepEqual(back.RESULT.EVALUATED.WORST_POINTS, []);
+    assert.equal(back.RESULT.EVALUATED.WORST_GEOMETRIES, 0);
     assert.equal(new CDS.CDSRequestT().PROPAGATION, CDS.cdsPropagation.TWO_BODY);
     assert.equal(new CDS.CDSBodyT().POLAR_RADIUS_M, 0);
     assert.equal(new CDS.CDSGoalT().HAS_MIN_ELEVATION, false);
