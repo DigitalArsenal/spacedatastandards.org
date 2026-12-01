@@ -70,7 +70,8 @@ class CDSGoal extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : -90.0;
     }
 
-    /// LATITUDE_BAND: northern edge, degrees.
+    /// LATITUDE_BAND: northern edge, degrees. ELLIPTICAL patterns read both
+    /// edges as geodetic latitudes.
     /**
      * @return double
      */
@@ -80,26 +81,51 @@ class CDSGoal extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 90.0;
     }
 
+    /// Required minimum look angle, degrees: every point of the region sees at
+    /// least FOLD satellites at or above this elevation above its geodetic
+    /// horizon at all times. ELLIPTICAL patterns are checked against it
+    /// (CDSDesign.MEETS_GOAL). It is a goal, not the sensor's footprint bound
+    /// (CDSSensor.MIN_ELEVATION_DEG).
+    /**
+     * @return double
+     */
+    public function getMIN_ELEVATION_DEG()
+    {
+        $o = $this->__offset(12);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /**
+     * @return bool
+     */
+    public function getHAS_MIN_ELEVATION()
+    {
+        $o = $this->__offset(14);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCDSGoal(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(4);
+        $builder->StartObject(6);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CDSGoal
      */
-    public static function createCDSGoal(FlatBufferBuilder $builder, $FOLD, $REGION_KIND, $MIN_LATITUDE_DEG, $MAX_LATITUDE_DEG)
+    public static function createCDSGoal(FlatBufferBuilder $builder, $FOLD, $REGION_KIND, $MIN_LATITUDE_DEG, $MAX_LATITUDE_DEG, $MIN_ELEVATION_DEG, $HAS_MIN_ELEVATION)
     {
-        $builder->startObject(4);
+        $builder->startObject(6);
         self::addFOLD($builder, $FOLD);
         self::addREGION_KIND($builder, $REGION_KIND);
         self::addMIN_LATITUDE_DEG($builder, $MIN_LATITUDE_DEG);
         self::addMAX_LATITUDE_DEG($builder, $MAX_LATITUDE_DEG);
+        self::addMIN_ELEVATION_DEG($builder, $MIN_ELEVATION_DEG);
+        self::addHAS_MIN_ELEVATION($builder, $HAS_MIN_ELEVATION);
         $o = $builder->endObject();
         return $o;
     }
@@ -142,6 +168,26 @@ class CDSGoal extends Table
     public static function addMAX_LATITUDE_DEG(FlatBufferBuilder $builder, $MAX_LATITUDE_DEG)
     {
         $builder->addDoubleX(3, $MAX_LATITUDE_DEG, 90.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMIN_ELEVATION_DEG(FlatBufferBuilder $builder, $MIN_ELEVATION_DEG)
+    {
+        $builder->addDoubleX(4, $MIN_ELEVATION_DEG, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addHAS_MIN_ELEVATION(FlatBufferBuilder $builder, $HAS_MIN_ELEVATION)
+    {
+        $builder->addBoolX(5, $HAS_MIN_ELEVATION, false);
     }
 
     /**

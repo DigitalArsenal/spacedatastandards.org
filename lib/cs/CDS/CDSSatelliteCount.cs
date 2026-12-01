@@ -33,8 +33,13 @@ public struct CDSSatelliteCount : IFlatbufferObject
   /// own best inclination.
   public CDSDesign? BETTER_COLLIDING(int j) { int o = __p.__offset(14); return o != 0 ? (CDSDesign?)(new CDSDesign()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int BETTER_COLLIDINGLength { get { int o = __p.__offset(14); return o != 0 ? __p.__vector_len(o) : 0; } }
-  /// BEST's altitude lies in the search's altitude range.
+  /// BEST's altitude lies in the search's altitude range. ELLIPTICAL_FAMILY:
+  /// BEST meets GOAL.MIN_ELEVATION_DEG (zero when the goal has none).
   public bool FEASIBLE { get { int o = __p.__offset(16); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// ELLIPTICAL_FAMILY, certified: no member of the family in the searched
+  /// ranges has a minimum look angle above this, degrees. At most
+  /// TOLERANCE_DEG above BEST.LOOK_ANGLE_LOWER_DEG.
+  public double SEARCH_UPPER_BOUND_DEG { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
 
   public static Offset<CDSSatelliteCount> CreateCDSSatelliteCount(FlatBufferBuilder builder,
       uint SATELLITES = 0,
@@ -43,8 +48,10 @@ public struct CDSSatelliteCount : IFlatbufferObject
       uint PATTERNS_SEARCHED = 0,
       uint PATTERNS_COLLIDING = 0,
       VectorOffset BETTER_COLLIDINGOffset = default(VectorOffset),
-      bool FEASIBLE = false) {
-    builder.StartTable(7);
+      bool FEASIBLE = false,
+      double SEARCH_UPPER_BOUND_DEG = 0.0) {
+    builder.StartTable(8);
+    CDSSatelliteCount.AddSEARCH_UPPER_BOUND_DEG(builder, SEARCH_UPPER_BOUND_DEG);
     CDSSatelliteCount.AddSEARCH_LOWER_BOUND_DEG(builder, SEARCH_LOWER_BOUND_DEG);
     CDSSatelliteCount.AddBETTER_COLLIDING(builder, BETTER_COLLIDINGOffset);
     CDSSatelliteCount.AddPATTERNS_COLLIDING(builder, PATTERNS_COLLIDING);
@@ -55,7 +62,7 @@ public struct CDSSatelliteCount : IFlatbufferObject
     return CDSSatelliteCount.EndCDSSatelliteCount(builder);
   }
 
-  public static void StartCDSSatelliteCount(FlatBufferBuilder builder) { builder.StartTable(7); }
+  public static void StartCDSSatelliteCount(FlatBufferBuilder builder) { builder.StartTable(8); }
   public static void AddSATELLITES(FlatBufferBuilder builder, uint SATELLITES) { builder.AddUint(0, SATELLITES, 0); }
   public static void AddBEST(FlatBufferBuilder builder, Offset<CDSDesign> BESTOffset) { builder.AddOffset(1, BESTOffset.Value, 0); }
   public static void AddSEARCH_LOWER_BOUND_DEG(FlatBufferBuilder builder, double SEARCH_LOWER_BOUND_DEG) { builder.AddDouble(2, SEARCH_LOWER_BOUND_DEG, 0.0); }
@@ -68,6 +75,7 @@ public struct CDSSatelliteCount : IFlatbufferObject
   public static VectorOffset CreateBETTER_COLLIDINGVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<CDSDesign>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartBETTER_COLLIDINGVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddFEASIBLE(FlatBufferBuilder builder, bool FEASIBLE) { builder.AddBool(6, FEASIBLE, false); }
+  public static void AddSEARCH_UPPER_BOUND_DEG(FlatBufferBuilder builder, double SEARCH_UPPER_BOUND_DEG) { builder.AddDouble(7, SEARCH_UPPER_BOUND_DEG, 0.0); }
   public static Offset<CDSSatelliteCount> EndCDSSatelliteCount(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<CDSSatelliteCount>(o);
@@ -86,6 +94,7 @@ public struct CDSSatelliteCount : IFlatbufferObject
     _o.BETTER_COLLIDING = new List<CDSDesignT>();
     for (var _j = 0; _j < this.BETTER_COLLIDINGLength; ++_j) {_o.BETTER_COLLIDING.Add(this.BETTER_COLLIDING(_j).HasValue ? this.BETTER_COLLIDING(_j).Value.UnPack() : null);}
     _o.FEASIBLE = this.FEASIBLE;
+    _o.SEARCH_UPPER_BOUND_DEG = this.SEARCH_UPPER_BOUND_DEG;
   }
   public static Offset<CDSSatelliteCount> Pack(FlatBufferBuilder builder, CDSSatelliteCountT _o) {
     if (_o == null) return default(Offset<CDSSatelliteCount>);
@@ -104,7 +113,8 @@ public struct CDSSatelliteCount : IFlatbufferObject
       _o.PATTERNS_SEARCHED,
       _o.PATTERNS_COLLIDING,
       _BETTER_COLLIDING,
-      _o.FEASIBLE);
+      _o.FEASIBLE,
+      _o.SEARCH_UPPER_BOUND_DEG);
   }
 }
 
@@ -117,6 +127,7 @@ public class CDSSatelliteCountT
   public uint PATTERNS_COLLIDING { get; set; }
   public List<CDSDesignT> BETTER_COLLIDING { get; set; }
   public bool FEASIBLE { get; set; }
+  public double SEARCH_UPPER_BOUND_DEG { get; set; }
 
   public CDSSatelliteCountT() {
     this.SATELLITES = 0;
@@ -126,6 +137,7 @@ public class CDSSatelliteCountT
     this.PATTERNS_COLLIDING = 0;
     this.BETTER_COLLIDING = null;
     this.FEASIBLE = false;
+    this.SEARCH_UPPER_BOUND_DEG = 0.0;
   }
 }
 
@@ -142,6 +154,7 @@ static public class CDSSatelliteCountVerify
       && verifier.VerifyField(tablePos, 12 /*PATTERNS_COLLIDING*/, 4 /*uint*/, 4, false)
       && verifier.VerifyVectorOfTables(tablePos, 14 /*BETTER_COLLIDING*/, CDSDesignVerify.Verify, false)
       && verifier.VerifyField(tablePos, 16 /*FEASIBLE*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 18 /*SEARCH_UPPER_BOUND_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

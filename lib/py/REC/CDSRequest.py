@@ -102,7 +102,8 @@ class CDSRequest(object):
         return 0.001
 
     # Certification tolerance on RMAX_DEG over time and on the design search
-    # over inclination, degrees.
+    # over inclination, degrees; ELLIPTICAL: on the minimum look angle over the
+    # region and over time, and on the family search.
     # CDSRequest
     def TOLERANCE_DEG(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
@@ -110,8 +111,25 @@ class CDSRequest(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.001
 
+    # ELLIPTICAL: how the orbits move.
+    # CDSRequest
+    def PROPAGATION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
+    # ELLIPTICAL: the span measured from time zero, seconds. Zero: one period,
+    # when every satellite has one semi-major axis under TWO_BODY.
+    # CDSRequest
+    def DURATION_SEC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
 def CDSRequestStart(builder):
-    builder.StartObject(8)
+    builder.StartObject(10)
 
 def Start(builder):
     CDSRequestStart(builder)
@@ -164,6 +182,18 @@ def CDSRequestAddTOLERANCE_DEG(builder, TOLERANCE_DEG):
 def AddTOLERANCE_DEG(builder, TOLERANCE_DEG):
     CDSRequestAddTOLERANCE_DEG(builder, TOLERANCE_DEG)
 
+def CDSRequestAddPROPAGATION(builder, PROPAGATION):
+    builder.PrependUint8Slot(8, PROPAGATION, 0)
+
+def AddPROPAGATION(builder, PROPAGATION):
+    CDSRequestAddPROPAGATION(builder, PROPAGATION)
+
+def CDSRequestAddDURATION_SEC(builder, DURATION_SEC):
+    builder.PrependFloat64Slot(9, DURATION_SEC, 0.0)
+
+def AddDURATION_SEC(builder, DURATION_SEC):
+    CDSRequestAddDURATION_SEC(builder, DURATION_SEC)
+
 def CDSRequestEnd(builder):
     return builder.EndObject()
 
@@ -193,6 +223,8 @@ class CDSRequestT(object):
         SEARCH = None,
         MIN_SEPARATION_DEG = 0.001,
         TOLERANCE_DEG = 0.001,
+        PROPAGATION = 0,
+        DURATION_SEC = 0.0,
     ):
         self.METHOD = METHOD  # type: int
         self.BODY = BODY  # type: Optional[CDSBody.CDSBodyT]
@@ -202,6 +234,8 @@ class CDSRequestT(object):
         self.SEARCH = SEARCH  # type: Optional[CDSSearch.CDSSearchT]
         self.MIN_SEPARATION_DEG = MIN_SEPARATION_DEG  # type: float
         self.TOLERANCE_DEG = TOLERANCE_DEG  # type: float
+        self.PROPAGATION = PROPAGATION  # type: int
+        self.DURATION_SEC = DURATION_SEC  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -237,6 +271,8 @@ class CDSRequestT(object):
             self.SEARCH = CDSSearch.CDSSearchT.InitFromObj(CDSRequest.SEARCH())
         self.MIN_SEPARATION_DEG = CDSRequest.MIN_SEPARATION_DEG()
         self.TOLERANCE_DEG = CDSRequest.TOLERANCE_DEG()
+        self.PROPAGATION = CDSRequest.PROPAGATION()
+        self.DURATION_SEC = CDSRequest.DURATION_SEC()
 
     # CDSRequestT
     def Pack(self, builder):
@@ -264,5 +300,7 @@ class CDSRequestT(object):
             CDSRequestAddSEARCH(builder, SEARCH)
         CDSRequestAddMIN_SEPARATION_DEG(builder, self.MIN_SEPARATION_DEG)
         CDSRequestAddTOLERANCE_DEG(builder, self.TOLERANCE_DEG)
+        CDSRequestAddPROPAGATION(builder, self.PROPAGATION)
+        CDSRequestAddDURATION_SEC(builder, self.DURATION_SEC)
         CDSRequest = CDSRequestEnd(builder)
         return CDSRequest

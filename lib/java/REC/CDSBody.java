@@ -17,7 +17,8 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
 /**
- * The central body. The coverage angle is measured on a sphere of RADIUS_M.
+ * The central body. The coverage angle is measured on a sphere of RADIUS_M;
+ * the look angle on the ellipsoid of RADIUS_M and POLAR_RADIUS_M.
  */
 @SuppressWarnings("unused")
 public final class CDSBody extends com.google.flatbuffers.Table {
@@ -51,13 +52,28 @@ public final class CDSBody extends com.google.flatbuffers.Table {
    * latitude band does not depend on it.
    */
   public double SPIN_RATE_RAD_S() { int o = __offset(10); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Polar semi-axis, meters. ELLIPTICAL patterns measure elevation above the
+   * geodetic horizon of the ellipsoid of RADIUS_M and POLAR_RADIUS_M (the plane
+   * normal to it at the point). Zero: a sphere of RADIUS_M.
+   */
+  public double POLAR_RADIUS_M() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Unnormalized second zonal harmonic, for PROPAGATION J2_SECULAR (WGS 84:
+   * 0.00108262998905).
+   */
+  public double J2() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
 
   public static int createCDSBody(FlatBufferBuilder builder,
       int NAMEOffset,
       double RADIUS_M,
       double GM_M3_S2,
-      double SPIN_RATE_RAD_S) {
-    builder.startTable(4);
+      double SPIN_RATE_RAD_S,
+      double POLAR_RADIUS_M,
+      double J2) {
+    builder.startTable(6);
+    CDSBody.addJ2(builder, J2);
+    CDSBody.addPolarRadiusM(builder, POLAR_RADIUS_M);
     CDSBody.addSpinRateRadS(builder, SPIN_RATE_RAD_S);
     CDSBody.addGmM3S2(builder, GM_M3_S2);
     CDSBody.addRadiusM(builder, RADIUS_M);
@@ -65,11 +81,13 @@ public final class CDSBody extends com.google.flatbuffers.Table {
     return CDSBody.endCDSBody(builder);
   }
 
-  public static void startCDSBody(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startCDSBody(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(0, NAMEOffset, 0); }
   public static void addRadiusM(FlatBufferBuilder builder, double RADIUS_M) { builder.addDouble(1, RADIUS_M, 0.0); }
   public static void addGmM3S2(FlatBufferBuilder builder, double GM_M3_S2) { builder.addDouble(2, GM_M3_S2, 0.0); }
   public static void addSpinRateRadS(FlatBufferBuilder builder, double SPIN_RATE_RAD_S) { builder.addDouble(3, SPIN_RATE_RAD_S, 0.0); }
+  public static void addPolarRadiusM(FlatBufferBuilder builder, double POLAR_RADIUS_M) { builder.addDouble(4, POLAR_RADIUS_M, 0.0); }
+  public static void addJ2(FlatBufferBuilder builder, double J2) { builder.addDouble(5, J2, 0.0); }
   public static int endCDSBody(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

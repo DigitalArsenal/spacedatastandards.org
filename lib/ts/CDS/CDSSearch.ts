@@ -113,8 +113,47 @@ HAS_ALTITUDE_RANGE():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * An ELLIPTICAL pattern whose satellites keep their ascending nodes,
+ * arguments of perigee and mean anomalies (and their one EPOCH) while one
+ * inclination (MIN_INCLINATION_DEG to MAX_INCLINATION_DEG), one eccentricity
+ * and one period, shared by all, are searched for the largest minimum look
+ * angle. When present, DESIGN searches only this family, two-body, and
+ * answers with one CDSSatelliteCount.
+ */
+ELLIPTICAL_FAMILY(obj?:CDSPattern):CDSPattern|null {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? (obj || new CDSPattern()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * ELLIPTICAL_FAMILY: eccentricity range searched.
+ */
+MIN_ECCENTRICITY():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+MAX_ECCENTRICITY():number {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * ELLIPTICAL_FAMILY: period range searched, seconds; equal values fix it.
+ */
+MIN_PERIOD_SEC():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+MAX_PERIOD_SEC():number {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
 static startCDSSearch(builder:flatbuffers.Builder) {
-  builder.startObject(9);
+  builder.startObject(14);
 }
 
 static addMinSatellites(builder:flatbuffers.Builder, MIN_SATELLITES:number) {
@@ -177,24 +216,31 @@ static addHasAltitudeRange(builder:flatbuffers.Builder, HAS_ALTITUDE_RANGE:boole
   builder.addFieldInt8(8, +HAS_ALTITUDE_RANGE, +false);
 }
 
+static addEllipticalFamily(builder:flatbuffers.Builder, ELLIPTICAL_FAMILYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(9, ELLIPTICAL_FAMILYOffset, 0);
+}
+
+static addMinEccentricity(builder:flatbuffers.Builder, MIN_ECCENTRICITY:number) {
+  builder.addFieldFloat64(10, MIN_ECCENTRICITY, 0.0);
+}
+
+static addMaxEccentricity(builder:flatbuffers.Builder, MAX_ECCENTRICITY:number) {
+  builder.addFieldFloat64(11, MAX_ECCENTRICITY, 0.0);
+}
+
+static addMinPeriodSec(builder:flatbuffers.Builder, MIN_PERIOD_SEC:number) {
+  builder.addFieldFloat64(12, MIN_PERIOD_SEC, 0.0);
+}
+
+static addMaxPeriodSec(builder:flatbuffers.Builder, MAX_PERIOD_SEC:number) {
+  builder.addFieldFloat64(13, MAX_PERIOD_SEC, 0.0);
+}
+
 static endCDSSearch(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createCDSSearch(builder:flatbuffers.Builder, MIN_SATELLITES:number, MAX_SATELLITES:number, PATTERN_KINDSOffset:flatbuffers.Offset, EXPLICIT_PATTERNSOffset:flatbuffers.Offset, MIN_INCLINATION_DEG:number, MAX_INCLINATION_DEG:number, MIN_ALTITUDE_M:number, MAX_ALTITUDE_M:number, HAS_ALTITUDE_RANGE:boolean):flatbuffers.Offset {
-  CDSSearch.startCDSSearch(builder);
-  CDSSearch.addMinSatellites(builder, MIN_SATELLITES);
-  CDSSearch.addMaxSatellites(builder, MAX_SATELLITES);
-  CDSSearch.addPatternKinds(builder, PATTERN_KINDSOffset);
-  CDSSearch.addExplicitPatterns(builder, EXPLICIT_PATTERNSOffset);
-  CDSSearch.addMinInclinationDeg(builder, MIN_INCLINATION_DEG);
-  CDSSearch.addMaxInclinationDeg(builder, MAX_INCLINATION_DEG);
-  CDSSearch.addMinAltitudeM(builder, MIN_ALTITUDE_M);
-  CDSSearch.addMaxAltitudeM(builder, MAX_ALTITUDE_M);
-  CDSSearch.addHasAltitudeRange(builder, HAS_ALTITUDE_RANGE);
-  return CDSSearch.endCDSSearch(builder);
-}
 
 unpack(): CDSSearchT {
   return new CDSSearchT(
@@ -206,7 +252,12 @@ unpack(): CDSSearchT {
     this.MAX_INCLINATION_DEG(),
     this.MIN_ALTITUDE_M(),
     this.MAX_ALTITUDE_M(),
-    this.HAS_ALTITUDE_RANGE()
+    this.HAS_ALTITUDE_RANGE(),
+    (this.ELLIPTICAL_FAMILY() !== null ? this.ELLIPTICAL_FAMILY()!.unpack() : null),
+    this.MIN_ECCENTRICITY(),
+    this.MAX_ECCENTRICITY(),
+    this.MIN_PERIOD_SEC(),
+    this.MAX_PERIOD_SEC()
   );
 }
 
@@ -221,6 +272,11 @@ unpackTo(_o: CDSSearchT): void {
   _o.MIN_ALTITUDE_M = this.MIN_ALTITUDE_M();
   _o.MAX_ALTITUDE_M = this.MAX_ALTITUDE_M();
   _o.HAS_ALTITUDE_RANGE = this.HAS_ALTITUDE_RANGE();
+  _o.ELLIPTICAL_FAMILY = (this.ELLIPTICAL_FAMILY() !== null ? this.ELLIPTICAL_FAMILY()!.unpack() : null);
+  _o.MIN_ECCENTRICITY = this.MIN_ECCENTRICITY();
+  _o.MAX_ECCENTRICITY = this.MAX_ECCENTRICITY();
+  _o.MIN_PERIOD_SEC = this.MIN_PERIOD_SEC();
+  _o.MAX_PERIOD_SEC = this.MAX_PERIOD_SEC();
 }
 }
 
@@ -234,24 +290,36 @@ constructor(
   public MAX_INCLINATION_DEG: number = 90.0,
   public MIN_ALTITUDE_M: number = 0.0,
   public MAX_ALTITUDE_M: number = 0.0,
-  public HAS_ALTITUDE_RANGE: boolean = false
+  public HAS_ALTITUDE_RANGE: boolean = false,
+  public ELLIPTICAL_FAMILY: CDSPatternT|null = null,
+  public MIN_ECCENTRICITY: number = 0.0,
+  public MAX_ECCENTRICITY: number = 0.0,
+  public MIN_PERIOD_SEC: number = 0.0,
+  public MAX_PERIOD_SEC: number = 0.0
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PATTERN_KINDS = CDSSearch.createPatternKindsVector(builder, this.PATTERN_KINDS);
   const EXPLICIT_PATTERNS = CDSSearch.createExplicitPatternsVector(builder, builder.createObjectOffsetList(this.EXPLICIT_PATTERNS));
+  const ELLIPTICAL_FAMILY = (this.ELLIPTICAL_FAMILY !== null ? this.ELLIPTICAL_FAMILY!.pack(builder) : 0);
 
-  return CDSSearch.createCDSSearch(builder,
-    this.MIN_SATELLITES,
-    this.MAX_SATELLITES,
-    PATTERN_KINDS,
-    EXPLICIT_PATTERNS,
-    this.MIN_INCLINATION_DEG,
-    this.MAX_INCLINATION_DEG,
-    this.MIN_ALTITUDE_M,
-    this.MAX_ALTITUDE_M,
-    this.HAS_ALTITUDE_RANGE
-  );
+  CDSSearch.startCDSSearch(builder);
+  CDSSearch.addMinSatellites(builder, this.MIN_SATELLITES);
+  CDSSearch.addMaxSatellites(builder, this.MAX_SATELLITES);
+  CDSSearch.addPatternKinds(builder, PATTERN_KINDS);
+  CDSSearch.addExplicitPatterns(builder, EXPLICIT_PATTERNS);
+  CDSSearch.addMinInclinationDeg(builder, this.MIN_INCLINATION_DEG);
+  CDSSearch.addMaxInclinationDeg(builder, this.MAX_INCLINATION_DEG);
+  CDSSearch.addMinAltitudeM(builder, this.MIN_ALTITUDE_M);
+  CDSSearch.addMaxAltitudeM(builder, this.MAX_ALTITUDE_M);
+  CDSSearch.addHasAltitudeRange(builder, this.HAS_ALTITUDE_RANGE);
+  CDSSearch.addEllipticalFamily(builder, ELLIPTICAL_FAMILY);
+  CDSSearch.addMinEccentricity(builder, this.MIN_ECCENTRICITY);
+  CDSSearch.addMaxEccentricity(builder, this.MAX_ECCENTRICITY);
+  CDSSearch.addMinPeriodSec(builder, this.MIN_PERIOD_SEC);
+  CDSSearch.addMaxPeriodSec(builder, this.MAX_PERIOD_SEC);
+
+  return CDSSearch.endCDSSearch(builder);
 }
 }

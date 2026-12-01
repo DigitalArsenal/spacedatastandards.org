@@ -561,6 +561,22 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "YES", "NO", "NOT_APPLICABLE"]
     },
+    "meanElementSource" : {
+      "type" : "string",
+      "enum": ["SGP4", "SGP4XP", "DSST", "USM", "AP", "UNSPECIFIED"]
+    },
+    "covarianceCalibration" : {
+      "type" : "string",
+      "enum": ["Unspecified", "Uncalibrated", "Calibrated"]
+    },
+    "covarianceRule" : {
+      "type" : "string",
+      "enum": ["Unspecified", "Operator", "ScaledFit", "SourceModel", "PooledModel", "EmpiricalHistoryShrunk"]
+    },
+    "ephemerisFormat" : {
+      "type" : "string",
+      "enum": ["SGP", "SGP4", "SDP4", "SGP8", "SDP8"]
+    },
     "cdsEntryPoint" : {
       "type" : "string",
       "enum": ["EVALUATE", "DESIGN"]
@@ -575,7 +591,11 @@
     },
     "cdsPatternKind" : {
       "type" : "string",
-      "enum": ["WALKER_DELTA", "WALKER_STAR", "EXPLICIT"]
+      "enum": ["WALKER_DELTA", "WALKER_STAR", "EXPLICIT", "ELLIPTICAL"]
+    },
+    "cdsPropagation" : {
+      "type" : "string",
+      "enum": ["TWO_BODY", "J2_SECULAR"]
     },
     "cdsResultState" : {
       "type" : "string",
@@ -960,22 +980,6 @@
     "prwDynamicParameter" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "DRAG_AREA_OVER_MASS", "DRAG_AREA_OVER_MASS_RATE", "SRP_AREA_OVER_MASS", "IN_TRACK_ACCELERATION", "ECOM2_D0", "ECOM2_Y0", "ECOM2_B0", "ECOM2_D2_COS", "ECOM2_D2_SIN", "ECOM2_D4_COS", "ECOM2_D4_SIN", "ECOM2_B1_COS", "ECOM2_B1_SIN", "ECOM2_B3_COS", "ECOM2_B3_SIN", "OUTGASSING_ACCELERATION"]
-    },
-    "meanElementSource" : {
-      "type" : "string",
-      "enum": ["SGP4", "SGP4XP", "DSST", "USM", "AP", "UNSPECIFIED"]
-    },
-    "covarianceCalibration" : {
-      "type" : "string",
-      "enum": ["Unspecified", "Uncalibrated", "Calibrated"]
-    },
-    "covarianceRule" : {
-      "type" : "string",
-      "enum": ["Unspecified", "Operator", "ScaledFit", "SourceModel", "PooledModel", "EmpiricalHistoryShrunk"]
-    },
-    "ephemerisFormat" : {
-      "type" : "string",
-      "enum": ["SGP", "SGP4", "SDP4", "SGP8", "SDP8"]
     },
     "trajectoryType" : {
       "type" : "string",
@@ -13152,9 +13156,332 @@
       },
       "additionalProperties" : false
     },
+    "MET" : {
+      "type" : "object",
+      "description" : "Mean Element Theory",
+      "properties" : {
+        "MEAN_ELEMENT_THEORY" : {
+                "$ref" : "#/definitions/meanElementSource"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CVR" : {
+      "type" : "object",
+      "description" : "Covariance Realism",
+      "properties" : {
+        "RULE" : {
+                "$ref" : "#/definitions/covarianceRule",
+                "description" : "The rule that produced the covariance. In a CCSDS covariance block,\nOperator keeps the operator's COV_BASIS, ScaledFit is DETERMINED, and\nSourceModel, PooledModel and EmpiricalHistoryShrunk are EMPIRICAL with\nMODEL_ID as COV_BASIS_ID."
+              },
+        "MODEL_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the error model (SourceModel, PooledModel) or of the\nmeasured realism factor (ScaledFit) the covariance came from. Empty for\nOperator. For EmpiricalHistoryShrunk, identifies the population prior;\nEVIDENCE identifies the history estimator and its configuration."
+              },
+        "REGIME" : {
+                "type" : "string",
+                "description" : "Orbit regime of the cell, as the model names it."
+              },
+        "AGE_DAYS" : {
+                "type" : "number",
+                "description" : "Age of the element set at the covariance's epoch, in days. NaN when the\ncovariance is not an element set's."
+              },
+        "HORIZON_DAYS" : {
+                "type" : "number",
+                "description" : "Prediction horizon of the cell, in days: the element-set age its\nstatistics were measured at. NaN when no cell applies."
+              },
+        "MEASURED_LINEAGE" : {
+                "type" : "string",
+                "description" : "Lineage of the reference data the cell was measured on (a PVN LINEAGE).\nThe test speaks for a covariance whose source has this lineage; for any\nother lineage the numbers are the cell's, and CALIBRATION is Uncalibrated."
+              },
+        "TEST_WINDOW" : {
+                "type" : "string",
+                "description" : "Window of the held-out reference states the test used: an ISO 8601 UTC\ninterval, start/end."
+              },
+        "MEAN_D2_OVER_3" : {
+                "type" : "number",
+                "description" : "Mean of d2/3 over the held-out samples. NaN when not measured."
+              },
+        "COVERAGE_95" : {
+                "type" : "number",
+                "description" : "Share of the held-out samples inside the 95 % region, 0 to 1. NaN when\nnot measured."
+              },
+        "SAMPLES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of held-out samples the test used."
+              },
+        "OBJECTS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of distinct objects the samples came from."
+              },
+        "SCALE_FACTOR" : {
+                "type" : "number",
+                "description" : "Factor the covariance was multiplied by to make it realistic. NaN when\nnone was applied."
+              },
+        "CALIBRATION" : {
+                "$ref" : "#/definitions/covarianceCalibration",
+                "description" : "The verdict. Calibrated when MEAN_D2_OVER_3 lies in [0.8, 1.25] and\nCOVERAGE_95 in [0.93, 0.97], from at least 30 samples of at least 3\nobjects of MEASURED_LINEAGE; Uncalibrated otherwise, including a cell\nnever measured."
+              },
+        "EVIDENCE" : {
+                "type" : "string",
+                "description" : "Identifier of the report or record that holds the test."
+              },
+        "HISTORY_SAMPLES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of retained older/newer element-set residual pairs from this\nobject in the age bin containing AGE_DAYS, after rejection/clipping.\nZero means no retained pairs; never the held-out test count SAMPLES."
+              },
+        "HISTORY_SETS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of distinct older element sets contributing HISTORY_SAMPLES.\nZero means none; never the distinct calibration-object count OBJECTS."
+              },
+        "HISTORY_WINDOW" : {
+                "type" : "string",
+                "description" : "ISO 8601 UTC start/end interval spanning the element-set epochs used\nin the object's history fit. Empty when no history was used. This is\ntraining support, not TEST_WINDOW or the element-set age AGE_DAYS."
+              },
+        "SHRINKAGE_WEIGHT" : {
+                "type" : "number",
+                "description" : "Dimensionless population-prior fraction alpha in the covariance blend\nP = (1-alpha) H + alpha P_prior, where H is the history error second\nmoment and P_prior includes the population model's realism scaling.\nRange [0,1]: 0 is all history, 1 is all prior; NaN when not applicable\nor unknown. For interpolation across bins, report the correspondingly\ninterpolated alpha. EVIDENCE must identify the estimator/configuration,\nretained-count bin, participating bins and their weights so the blend\ncan be reconstructed; the scalar alone does not describe that mixture.\nThis is not SCALE_FACTOR, which multiplies a covariance. History-only\nevidence leaves CALIBRATION Uncalibrated and test statistics unmeasured."
+              },
+        "TRUTH_EPOCHS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Distinct truth epochs among the SAMPLES: predictions that share one truth\nstate count once here. 0 when not stated."
+              },
+        "COVERAGE_1_SIGMA_AXIS1" : {
+                "type" : "number",
+                "description" : "Share of the held-out samples whose error lies inside the 1-sigma band of\nthe first, second and third axis of the covariance's frame (radial,\nin-track and cross-track for an RTN or curvilinear covariance), 0 to 1;\nnominal 0.6827 for Gaussian errors. NaN when not measured."
+              },
+        "COVERAGE_1_SIGMA_AXIS2" : {
+                "type" : "number"
+              },
+        "COVERAGE_1_SIGMA_AXIS3" : {
+                "type" : "number"
+              },
+        "COVERAGE_3_SIGMA_AXIS1" : {
+                "type" : "number",
+                "description" : "As COVERAGE_1_SIGMA_AXISn for the 3-sigma band; nominal 0.9973."
+              },
+        "COVERAGE_3_SIGMA_AXIS2" : {
+                "type" : "number"
+              },
+        "COVERAGE_3_SIGMA_AXIS3" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OMM" : {
+      "type" : "object",
+      "description" : "Orbit Mean Elements Message",
+      "properties" : {
+        "CCSDS_OMM_VERS" : {
+                "type" : "number",
+                "description" : "CCSDS OMM Version"
+              },
+        "CREATION_DATE" : {
+                "type" : "string",
+                "description" : "Creation Date (ISO 8601 UTC format)"
+              },
+        "ORIGINATOR" : {
+                "type" : "string",
+                "description" : "Originator"
+              },
+        "OBJECT_NAME" : {
+                "type" : "string",
+                "description" : "Satellite Name(s)"
+              },
+        "OBJECT_ID" : {
+                "type" : "string",
+                "description" : "International Designator (YYYY-NNNAAA)"
+              },
+        "CENTER_NAME" : {
+                "type" : "string",
+                "description" : "Center Name (e.g. EARTH, MARS). A set about another body names it: MOON,\nSUN or a planet."
+              },
+        "REFERENCE_FRAME" : {
+                "$ref" : "#/definitions/RFM",
+                "description" : "Reference Frame\nTypically TEMEOFDATE\nThe Earth-Moon synodic (rotating) frame of a libration-point orbit is the\nRFMCoordinateSystem with AXIS_TYPE OBJECT_REFERENCED: OBJECT_REFERENCED_AXES\nnames the Earth as PRIMARY_OBJECT_ID and the Moon as SECONDARY_OBJECT_ID\n(ephemeris body codes 399 and 301, as text), X_AXIS RADIAL and Z_AXIS\nORBIT_NORMAL, Y completing the triad; ORIGIN is the Moon (CELESTIAL_BODY),\nthe Earth-Moon barycenter (BARYCENTRE) or the libration point\n(LIBRATION_POINT with its primary and secondary). No other frame value is\nneeded for it."
+              },
+        "REFERENCE_FRAME_EPOCH" : {
+                "type" : "string",
+                "description" : "Reference Frame Epoch (ISO 8601 UTC format)"
+              },
+        "TIME_SYSTEM" : {
+                "$ref" : "#/definitions/timingStandard",
+                "description" : "Time System [M, UTC]"
+              },
+        "MEAN_ELEMENT_THEORY" : {
+                "$ref" : "#/definitions/meanElementSource",
+                "description" : "Mean Element Theory"
+              },
+        "COMMENT" : {
+                "type" : "string",
+                "description" : "COMMENT (O): every COMMENT line of the message, in message order, joined by\na line feed. A message states comments in its header, its metadata and each\ndata group; this field holds them all, so a message written from the record\nstates them together in its header."
+              },
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "EPOCH of Mean Keplerian elements (ISO 8601 UTC format)"
+              },
+        "SEMI_MAJOR_AXIS" : {
+                "type" : "number",
+                "description" : "Semi-major axis in km or Mean Motion in rev/day"
+              },
+        "MEAN_MOTION" : {
+                "type" : "number",
+                "description" : "Mean motion in rev/day if MEAN_ELEMENT_THEORY=SGP/SGP4 else unused"
+              },
+        "ECCENTRICITY" : {
+                "type" : "number",
+                "description" : "Eccentricity (unitless)"
+              },
+        "INCLINATION" : {
+                "type" : "number",
+                "description" : "Inclination in degrees"
+              },
+        "RA_OF_ASC_NODE" : {
+                "type" : "number",
+                "description" : "RA_OF_ASC_NODE in degrees"
+              },
+        "ARG_OF_PERICENTER" : {
+                "type" : "number",
+                "description" : "ARG_OF_PERICENTER in degrees"
+              },
+        "MEAN_ANOMALY" : {
+                "type" : "number",
+                "description" : "MEAN_ANOMALY in degrees"
+              },
+        "GM" : {
+                "type" : "number",
+                "description" : "GM in km**3/s**2"
+              },
+        "MASS" : {
+                "type" : "number",
+                "description" : "MASS in kg"
+              },
+        "SOLAR_RAD_AREA" : {
+                "type" : "number",
+                "description" : "SOLAR_RAD_AREA in m**2"
+              },
+        "SOLAR_RAD_COEFF" : {
+                "type" : "number",
+                "description" : "SOLAR_RAD_COEFF (unitless)"
+              },
+        "DRAG_AREA" : {
+                "type" : "number",
+                "description" : "DRAG_AREA in m**2"
+              },
+        "DRAG_COEFF" : {
+                "type" : "number",
+                "description" : "DRAG_COEFF (unitless)"
+              },
+        "EPHEMERIS_TYPE" : {
+                "$ref" : "#/definitions/ephemerisFormat",
+                "description" : "TLE Related Parameters (Only if MEAN_ELEMENT_THEORY=SGP/SGP4)\nEPHEMERIS_TYPE Default=0"
+              },
+        "CLASSIFICATION_TYPE" : {
+                "type" : "string",
+                "description" : "CLASSIFICATION_TYPE Default=U"
+              },
+        "NORAD_CAT_ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "NORAD_CAT_ID (integer) [O if SGP/SGP4]"
+              },
+        "ELEMENT_SET_NO" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "ELEMENT_SET_NO [O if SGP/SGP4]"
+              },
+        "REV_AT_EPOCH" : {
+                "type" : "number",
+                "description" : "REV_AT_EPOCH [O if SGP/SGP4]"
+              },
+        "BSTAR" : {
+                "type" : "number",
+                "description" : "BSTAR in 1/Earth radii [C: MEAN_ELEMENT_THEORY SGP4]. An SGP4-XP set carries BTERM instead, never both."
+              },
+        "MEAN_MOTION_DOT" : {
+                "type" : "number",
+                "description" : "MEAN_MOTION_DOT in rev/day**2 [C if SGP or PPT3]"
+              },
+        "MEAN_MOTION_DDOT" : {
+                "type" : "number",
+                "description" : "MEAN_MOTION_DDOT in rev/day**3 [C: SGP or PPT3]. An SGP4-XP set carries AGOM instead, never both."
+              },
+        "COV_REFERENCE_FRAME" : {
+                "$ref" : "#/definitions/RFM",
+                "description" : "Position/Velocity Covariance Matrix (6x6 Lower Triangular) [C if any covariance provided]\nCOV_REF_FRAME reference frame for covariance [C if covariance given]\nTypically RSW"
+              },
+        "COVARIANCE" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Covariance matrix as flat array (6x6 lower triangular = 21 elements).\nOrder: [CX_X, CY_X, CY_Y, CZ_X, CZ_Y, CZ_Z,\nCX_DOT_X, CX_DOT_Y, CX_DOT_Z, CX_DOT_X_DOT,\nCY_DOT_X, CY_DOT_Y, CY_DOT_Z, CY_DOT_X_DOT, CY_DOT_Y_DOT,\nCZ_DOT_X, CZ_DOT_Y, CZ_DOT_Z, CZ_DOT_X_DOT, CZ_DOT_Y_DOT, CZ_DOT_Z_DOT]\nUnits: position in km**2, velocity in km**2/s**2, cross in km**2/s"
+              },
+        "USER_DEFINED_BIP_0044_TYPE" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "USER_DEFINED_BIP_0044_TYPE [O, units per ICD]"
+              },
+        "USER_DEFINED_OBJECT_DESIGNATOR" : {
+                "type" : "string",
+                "description" : "USER_DEFINED_OBJECT_DESIGNATOR [O, units per ICD]"
+              },
+        "USER_DEFINED_EARTH_MODEL" : {
+                "type" : "string",
+                "description" : "USER_DEFINED_EARTH_MODEL [O, units per ICD]"
+              },
+        "USER_DEFINED_EPOCH_TIMESTAMP" : {
+                "type" : "number",
+                "description" : "USER_DEFINED_EPOCH_TIMESTAMP [O, units per ICD]"
+              },
+        "USER_DEFINED_MICROSECONDS" : {
+                "type" : "number",
+                "description" : "USER_DEFINED_MICROSECONDS [O, units per ICD]"
+              },
+        "CLASSIFICATION" : {
+                "type" : "string",
+                "description" : "CLASSIFICATION of the message: the optional CCSDS 502.0-B-3 header keyword\nthat states its security classification or handling caveat. Not\nCLASSIFICATION_TYPE, which is the TLE element set's U, C or S."
+              },
+        "MESSAGE_ID" : {
+                "type" : "string",
+                "description" : "MESSAGE_ID: the optional CCSDS 502.0-B-3 header keyword, an identifier the\noriginator makes unique for this message."
+              },
+        "USER_DEFINED_PARAMETERS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/OMMUserDefinedParameter"},
+                "description" : "Every USER_DEFINED_x keyword (KVN) or USER_DEFINED element (NDM/XML) of the\nmessage that has no dedicated field above, in message order."
+              },
+        "PROVENANCE" : {
+                "$ref" : "#/definitions/PVN",
+                "description" : "Where the element set comes from and the terms it travels under."
+              },
+        "COV_REALISM" : {
+                "$ref" : "#/definitions/CVR",
+                "description" : "Realism of COVARIANCE."
+              },
+        "BTERM" : {
+                "type" : "number",
+                "description" : "BTERM (CCSDS 502.0-B-3 Table 4-3, \"BSTAR or BTERM\"): the drag-like ballistic coefficient of an\nSGP4-XP set, Cd*A/m in m**2/kg [C: MEAN_ELEMENT_THEORY SGP4-XP]. A writer sets BSTAR and\nMEAN_MOTION_DDOT for SGP4 and BTERM and AGOM for SGP4-XP, never both pairs; the KVN and XML\nrenderers write the keyword MEAN_ELEMENT_THEORY selects. 0 for SGP4."
+              },
+        "AGOM" : {
+                "type" : "number",
+                "description" : "AGOM (CCSDS 502.0-B-3 Table 4-3, \"MEAN_MOTION_DDOT or AGOM\"): the solar radiation pressure\ncoefficient of an SGP4-XP set, gamma*A/m in m**2/kg [C: MEAN_ELEMENT_THEORY SGP4-XP]. 0 for SGP4."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OMMUserDefinedParameter" : {
+      "type" : "object",
+      "description" : "One USER_DEFINED_x keyword of an OMM, or one USER_DEFINED element of its XML\nform: the parameter name (the x) and the value as written.",
+      "properties" : {
+        "PARAM_NAME" : {
+                "type" : "string",
+                "description" : "x, the part of the keyword after USER_DEFINED_ (the XML parameter attribute)"
+              },
+        "PARAM_VALUE" : {
+                "type" : "string",
+                "description" : "The value as written, unit-less text"
+              }
+      },
+      "additionalProperties" : false
+    },
     "CDSBody" : {
       "type" : "object",
-      "description" : "The central body. The coverage angle is measured on a sphere of RADIUS_M.",
+      "description" : "The central body. The coverage angle is measured on a sphere of RADIUS_M;\nthe look angle on the ellipsoid of RADIUS_M and POLAR_RADIUS_M.",
       "properties" : {
         "NAME" : {
                 "type" : "string",
@@ -13171,6 +13498,14 @@
         "SPIN_RATE_RAD_S" : {
                 "type" : "number",
                 "description" : "Rotation rate about the inertial +Z axis, rad/s. Used only to give the\nworst point's body-fixed longitude, with the prime meridian at right\nascension zero at the pattern epoch. Coverage of the whole body or of a\nlatitude band does not depend on it."
+              },
+        "POLAR_RADIUS_M" : {
+                "type" : "number",
+                "description" : "Polar semi-axis, meters. ELLIPTICAL patterns measure elevation above the\ngeodetic horizon of the ellipsoid of RADIUS_M and POLAR_RADIUS_M (the plane\nnormal to it at the point). Zero: a sphere of RADIUS_M."
+              },
+        "J2" : {
+                "type" : "number",
+                "description" : "Unnormalized second zonal harmonic, for PROPAGATION J2_SECULAR (WGS 84:\n0.00108262998905)."
               }
       },
       "additionalProperties" : false
@@ -13192,7 +13527,14 @@
               },
         "MAX_LATITUDE_DEG" : {
                 "type" : "number",
-                "description" : "LATITUDE_BAND: northern edge, degrees."
+                "description" : "LATITUDE_BAND: northern edge, degrees. ELLIPTICAL patterns read both\nedges as geodetic latitudes."
+              },
+        "MIN_ELEVATION_DEG" : {
+                "type" : "number",
+                "description" : "Required minimum look angle, degrees: every point of the region sees at\nleast FOLD satellites at or above this elevation above its geodetic\nhorizon at all times. ELLIPTICAL patterns are checked against it\n(CDSDesign.MEETS_GOAL). It is a goal, not the sensor's footprint bound\n(CDSSensor.MIN_ELEVATION_DEG)."
+              },
+        "HAS_MIN_ELEVATION" : {
+                "type" : "boolean"
               }
       },
       "additionalProperties" : false
@@ -13248,6 +13590,10 @@
         "ARGUMENT_OF_LATITUDE_DEG" : {
                 "type" : "array", "items" : {"type" : "number"},
                 "description" : "EXPLICIT: each satellite's argument of latitude at the pattern epoch,\ndegrees, in the same order as RAAN_DEG."
+              },
+        "ORBITS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/OMM"},
+                "description" : "ELLIPTICAL: one $OMM per satellite, read as Kepler elements: EPOCH (ISO\n8601 UTC), SEMI_MAJOR_AXIS (km; zero: from MEAN_MOTION, rev/day, and\nBODY.GM), ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER and\nMEAN_ANOMALY (degrees). Other fields are not read. Time zero is the\nearliest EPOCH."
               }
       },
       "additionalProperties" : false
@@ -13288,6 +13634,24 @@
               },
         "HAS_ALTITUDE_RANGE" : {
                 "type" : "boolean"
+              },
+        "ELLIPTICAL_FAMILY" : {
+                "$ref" : "#/definitions/CDSPattern",
+                "description" : "An ELLIPTICAL pattern whose satellites keep their ascending nodes,\narguments of perigee and mean anomalies (and their one EPOCH) while one\ninclination (MIN_INCLINATION_DEG to MAX_INCLINATION_DEG), one eccentricity\nand one period, shared by all, are searched for the largest minimum look\nangle. When present, DESIGN searches only this family, two-body, and\nanswers with one CDSSatelliteCount."
+              },
+        "MIN_ECCENTRICITY" : {
+                "type" : "number",
+                "description" : "ELLIPTICAL_FAMILY: eccentricity range searched."
+              },
+        "MAX_ECCENTRICITY" : {
+                "type" : "number"
+              },
+        "MIN_PERIOD_SEC" : {
+                "type" : "number",
+                "description" : "ELLIPTICAL_FAMILY: period range searched, seconds; equal values fix it."
+              },
+        "MAX_PERIOD_SEC" : {
+                "type" : "number"
               }
       },
       "additionalProperties" : false
@@ -13370,7 +13734,23 @@
               },
         "EVALUATIONS" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
-                "description" : "Number of exact geometry evaluations (one pattern at one time) spent."
+                "description" : "Number of exact geometry evaluations (one pattern at one time) spent;\nELLIPTICAL: elevation evaluations at one time and one surface point."
+              },
+        "LOOK_ANGLE_DEG" : {
+                "type" : "number",
+                "description" : "ELLIPTICAL: the minimum look angle found, degrees: the FOLD-th largest\nelevation above the geodetic horizon at WORST_TIME_SEC and the worst\npoint, an attained value. The true minimum over the region and over time\nlies in [LOOK_ANGLE_LOWER_DEG, LOOK_ANGLE_DEG]."
+              },
+        "LOOK_ANGLE_LOWER_DEG" : {
+                "type" : "number",
+                "description" : "ELLIPTICAL: certified lower bound on the minimum look angle, degrees, at\nmost TOLERANCE_DEG below LOOK_ANGLE_DEG."
+              },
+        "HAS_LOOK_ANGLE" : {
+                "type" : "boolean",
+                "description" : "LOOK_ANGLE_DEG and LOOK_ANGLE_LOWER_DEG are set (ELLIPTICAL patterns)."
+              },
+        "MEETS_GOAL" : {
+                "type" : "boolean",
+                "description" : "ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or\nabove GOAL.MIN_ELEVATION_DEG."
               }
       },
       "additionalProperties" : false
@@ -13404,7 +13784,11 @@
               },
         "FEASIBLE" : {
                 "type" : "boolean",
-                "description" : "BEST's altitude lies in the search's altitude range."
+                "description" : "BEST's altitude lies in the search's altitude range. ELLIPTICAL_FAMILY:\nBEST meets GOAL.MIN_ELEVATION_DEG (zero when the goal has none)."
+              },
+        "SEARCH_UPPER_BOUND_DEG" : {
+                "type" : "number",
+                "description" : "ELLIPTICAL_FAMILY, certified: no member of the family in the searched\nranges has a minimum look angle above this, degrees. At most\nTOLERANCE_DEG above BEST.LOOK_ANGLE_LOWER_DEG."
               }
       },
       "additionalProperties" : false
@@ -13438,7 +13822,15 @@
               },
         "TOLERANCE_DEG" : {
                 "type" : "number",
-                "description" : "Certification tolerance on RMAX_DEG over time and on the design search\nover inclination, degrees."
+                "description" : "Certification tolerance on RMAX_DEG over time and on the design search\nover inclination, degrees; ELLIPTICAL: on the minimum look angle over the\nregion and over time, and on the family search."
+              },
+        "PROPAGATION" : {
+                "$ref" : "#/definitions/cdsPropagation",
+                "description" : "ELLIPTICAL: how the orbits move."
+              },
+        "DURATION_SEC" : {
+                "type" : "number",
+                "description" : "ELLIPTICAL: the span measured from time zero, seconds. Zero: one period,\nwhen every satellite has one semi-major axis under TWO_BODY."
               }
       },
       "additionalProperties" : false
@@ -18629,329 +19021,6 @@
               },
         "WINDOW_REPORT" : {
                 "$ref" : "#/definitions/PRWWindowReport"
-              }
-      },
-      "additionalProperties" : false
-    },
-    "MET" : {
-      "type" : "object",
-      "description" : "Mean Element Theory",
-      "properties" : {
-        "MEAN_ELEMENT_THEORY" : {
-                "$ref" : "#/definitions/meanElementSource"
-              }
-      },
-      "additionalProperties" : false
-    },
-    "CVR" : {
-      "type" : "object",
-      "description" : "Covariance Realism",
-      "properties" : {
-        "RULE" : {
-                "$ref" : "#/definitions/covarianceRule",
-                "description" : "The rule that produced the covariance. In a CCSDS covariance block,\nOperator keeps the operator's COV_BASIS, ScaledFit is DETERMINED, and\nSourceModel, PooledModel and EmpiricalHistoryShrunk are EMPIRICAL with\nMODEL_ID as COV_BASIS_ID."
-              },
-        "MODEL_ID" : {
-                "type" : "string",
-                "description" : "Identifier of the error model (SourceModel, PooledModel) or of the\nmeasured realism factor (ScaledFit) the covariance came from. Empty for\nOperator. For EmpiricalHistoryShrunk, identifies the population prior;\nEVIDENCE identifies the history estimator and its configuration."
-              },
-        "REGIME" : {
-                "type" : "string",
-                "description" : "Orbit regime of the cell, as the model names it."
-              },
-        "AGE_DAYS" : {
-                "type" : "number",
-                "description" : "Age of the element set at the covariance's epoch, in days. NaN when the\ncovariance is not an element set's."
-              },
-        "HORIZON_DAYS" : {
-                "type" : "number",
-                "description" : "Prediction horizon of the cell, in days: the element-set age its\nstatistics were measured at. NaN when no cell applies."
-              },
-        "MEASURED_LINEAGE" : {
-                "type" : "string",
-                "description" : "Lineage of the reference data the cell was measured on (a PVN LINEAGE).\nThe test speaks for a covariance whose source has this lineage; for any\nother lineage the numbers are the cell's, and CALIBRATION is Uncalibrated."
-              },
-        "TEST_WINDOW" : {
-                "type" : "string",
-                "description" : "Window of the held-out reference states the test used: an ISO 8601 UTC\ninterval, start/end."
-              },
-        "MEAN_D2_OVER_3" : {
-                "type" : "number",
-                "description" : "Mean of d2/3 over the held-out samples. NaN when not measured."
-              },
-        "COVERAGE_95" : {
-                "type" : "number",
-                "description" : "Share of the held-out samples inside the 95 % region, 0 to 1. NaN when\nnot measured."
-              },
-        "SAMPLES" : {
-                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
-                "description" : "Number of held-out samples the test used."
-              },
-        "OBJECTS" : {
-                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
-                "description" : "Number of distinct objects the samples came from."
-              },
-        "SCALE_FACTOR" : {
-                "type" : "number",
-                "description" : "Factor the covariance was multiplied by to make it realistic. NaN when\nnone was applied."
-              },
-        "CALIBRATION" : {
-                "$ref" : "#/definitions/covarianceCalibration",
-                "description" : "The verdict. Calibrated when MEAN_D2_OVER_3 lies in [0.8, 1.25] and\nCOVERAGE_95 in [0.93, 0.97], from at least 30 samples of at least 3\nobjects of MEASURED_LINEAGE; Uncalibrated otherwise, including a cell\nnever measured."
-              },
-        "EVIDENCE" : {
-                "type" : "string",
-                "description" : "Identifier of the report or record that holds the test."
-              },
-        "HISTORY_SAMPLES" : {
-                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
-                "description" : "Number of retained older/newer element-set residual pairs from this\nobject in the age bin containing AGE_DAYS, after rejection/clipping.\nZero means no retained pairs; never the held-out test count SAMPLES."
-              },
-        "HISTORY_SETS" : {
-                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
-                "description" : "Number of distinct older element sets contributing HISTORY_SAMPLES.\nZero means none; never the distinct calibration-object count OBJECTS."
-              },
-        "HISTORY_WINDOW" : {
-                "type" : "string",
-                "description" : "ISO 8601 UTC start/end interval spanning the element-set epochs used\nin the object's history fit. Empty when no history was used. This is\ntraining support, not TEST_WINDOW or the element-set age AGE_DAYS."
-              },
-        "SHRINKAGE_WEIGHT" : {
-                "type" : "number",
-                "description" : "Dimensionless population-prior fraction alpha in the covariance blend\nP = (1-alpha) H + alpha P_prior, where H is the history error second\nmoment and P_prior includes the population model's realism scaling.\nRange [0,1]: 0 is all history, 1 is all prior; NaN when not applicable\nor unknown. For interpolation across bins, report the correspondingly\ninterpolated alpha. EVIDENCE must identify the estimator/configuration,\nretained-count bin, participating bins and their weights so the blend\ncan be reconstructed; the scalar alone does not describe that mixture.\nThis is not SCALE_FACTOR, which multiplies a covariance. History-only\nevidence leaves CALIBRATION Uncalibrated and test statistics unmeasured."
-              },
-        "TRUTH_EPOCHS" : {
-                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
-                "description" : "Distinct truth epochs among the SAMPLES: predictions that share one truth\nstate count once here. 0 when not stated."
-              },
-        "COVERAGE_1_SIGMA_AXIS1" : {
-                "type" : "number",
-                "description" : "Share of the held-out samples whose error lies inside the 1-sigma band of\nthe first, second and third axis of the covariance's frame (radial,\nin-track and cross-track for an RTN or curvilinear covariance), 0 to 1;\nnominal 0.6827 for Gaussian errors. NaN when not measured."
-              },
-        "COVERAGE_1_SIGMA_AXIS2" : {
-                "type" : "number"
-              },
-        "COVERAGE_1_SIGMA_AXIS3" : {
-                "type" : "number"
-              },
-        "COVERAGE_3_SIGMA_AXIS1" : {
-                "type" : "number",
-                "description" : "As COVERAGE_1_SIGMA_AXISn for the 3-sigma band; nominal 0.9973."
-              },
-        "COVERAGE_3_SIGMA_AXIS2" : {
-                "type" : "number"
-              },
-        "COVERAGE_3_SIGMA_AXIS3" : {
-                "type" : "number"
-              }
-      },
-      "additionalProperties" : false
-    },
-    "OMM" : {
-      "type" : "object",
-      "description" : "Orbit Mean Elements Message",
-      "properties" : {
-        "CCSDS_OMM_VERS" : {
-                "type" : "number",
-                "description" : "CCSDS OMM Version"
-              },
-        "CREATION_DATE" : {
-                "type" : "string",
-                "description" : "Creation Date (ISO 8601 UTC format)"
-              },
-        "ORIGINATOR" : {
-                "type" : "string",
-                "description" : "Originator"
-              },
-        "OBJECT_NAME" : {
-                "type" : "string",
-                "description" : "Satellite Name(s)"
-              },
-        "OBJECT_ID" : {
-                "type" : "string",
-                "description" : "International Designator (YYYY-NNNAAA)"
-              },
-        "CENTER_NAME" : {
-                "type" : "string",
-                "description" : "Center Name (e.g. EARTH, MARS). A set about another body names it: MOON,\nSUN or a planet."
-              },
-        "REFERENCE_FRAME" : {
-                "$ref" : "#/definitions/RFM",
-                "description" : "Reference Frame\nTypically TEMEOFDATE\nThe Earth-Moon synodic (rotating) frame of a libration-point orbit is the\nRFMCoordinateSystem with AXIS_TYPE OBJECT_REFERENCED: OBJECT_REFERENCED_AXES\nnames the Earth as PRIMARY_OBJECT_ID and the Moon as SECONDARY_OBJECT_ID\n(ephemeris body codes 399 and 301, as text), X_AXIS RADIAL and Z_AXIS\nORBIT_NORMAL, Y completing the triad; ORIGIN is the Moon (CELESTIAL_BODY),\nthe Earth-Moon barycenter (BARYCENTRE) or the libration point\n(LIBRATION_POINT with its primary and secondary). No other frame value is\nneeded for it."
-              },
-        "REFERENCE_FRAME_EPOCH" : {
-                "type" : "string",
-                "description" : "Reference Frame Epoch (ISO 8601 UTC format)"
-              },
-        "TIME_SYSTEM" : {
-                "$ref" : "#/definitions/timingStandard",
-                "description" : "Time System [M, UTC]"
-              },
-        "MEAN_ELEMENT_THEORY" : {
-                "$ref" : "#/definitions/meanElementSource",
-                "description" : "Mean Element Theory"
-              },
-        "COMMENT" : {
-                "type" : "string",
-                "description" : "COMMENT (O): every COMMENT line of the message, in message order, joined by\na line feed. A message states comments in its header, its metadata and each\ndata group; this field holds them all, so a message written from the record\nstates them together in its header."
-              },
-        "EPOCH" : {
-                "type" : "string",
-                "description" : "EPOCH of Mean Keplerian elements (ISO 8601 UTC format)"
-              },
-        "SEMI_MAJOR_AXIS" : {
-                "type" : "number",
-                "description" : "Semi-major axis in km or Mean Motion in rev/day"
-              },
-        "MEAN_MOTION" : {
-                "type" : "number",
-                "description" : "Mean motion in rev/day if MEAN_ELEMENT_THEORY=SGP/SGP4 else unused"
-              },
-        "ECCENTRICITY" : {
-                "type" : "number",
-                "description" : "Eccentricity (unitless)"
-              },
-        "INCLINATION" : {
-                "type" : "number",
-                "description" : "Inclination in degrees"
-              },
-        "RA_OF_ASC_NODE" : {
-                "type" : "number",
-                "description" : "RA_OF_ASC_NODE in degrees"
-              },
-        "ARG_OF_PERICENTER" : {
-                "type" : "number",
-                "description" : "ARG_OF_PERICENTER in degrees"
-              },
-        "MEAN_ANOMALY" : {
-                "type" : "number",
-                "description" : "MEAN_ANOMALY in degrees"
-              },
-        "GM" : {
-                "type" : "number",
-                "description" : "GM in km**3/s**2"
-              },
-        "MASS" : {
-                "type" : "number",
-                "description" : "MASS in kg"
-              },
-        "SOLAR_RAD_AREA" : {
-                "type" : "number",
-                "description" : "SOLAR_RAD_AREA in m**2"
-              },
-        "SOLAR_RAD_COEFF" : {
-                "type" : "number",
-                "description" : "SOLAR_RAD_COEFF (unitless)"
-              },
-        "DRAG_AREA" : {
-                "type" : "number",
-                "description" : "DRAG_AREA in m**2"
-              },
-        "DRAG_COEFF" : {
-                "type" : "number",
-                "description" : "DRAG_COEFF (unitless)"
-              },
-        "EPHEMERIS_TYPE" : {
-                "$ref" : "#/definitions/ephemerisFormat",
-                "description" : "TLE Related Parameters (Only if MEAN_ELEMENT_THEORY=SGP/SGP4)\nEPHEMERIS_TYPE Default=0"
-              },
-        "CLASSIFICATION_TYPE" : {
-                "type" : "string",
-                "description" : "CLASSIFICATION_TYPE Default=U"
-              },
-        "NORAD_CAT_ID" : {
-                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
-                "description" : "NORAD_CAT_ID (integer) [O if SGP/SGP4]"
-              },
-        "ELEMENT_SET_NO" : {
-                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
-                "description" : "ELEMENT_SET_NO [O if SGP/SGP4]"
-              },
-        "REV_AT_EPOCH" : {
-                "type" : "number",
-                "description" : "REV_AT_EPOCH [O if SGP/SGP4]"
-              },
-        "BSTAR" : {
-                "type" : "number",
-                "description" : "BSTAR in 1/Earth radii [C: MEAN_ELEMENT_THEORY SGP4]. An SGP4-XP set carries BTERM instead, never both."
-              },
-        "MEAN_MOTION_DOT" : {
-                "type" : "number",
-                "description" : "MEAN_MOTION_DOT in rev/day**2 [C if SGP or PPT3]"
-              },
-        "MEAN_MOTION_DDOT" : {
-                "type" : "number",
-                "description" : "MEAN_MOTION_DDOT in rev/day**3 [C: SGP or PPT3]. An SGP4-XP set carries AGOM instead, never both."
-              },
-        "COV_REFERENCE_FRAME" : {
-                "$ref" : "#/definitions/RFM",
-                "description" : "Position/Velocity Covariance Matrix (6x6 Lower Triangular) [C if any covariance provided]\nCOV_REF_FRAME reference frame for covariance [C if covariance given]\nTypically RSW"
-              },
-        "COVARIANCE" : {
-                "type" : "array", "items" : {"type" : "number"},
-                "description" : "Covariance matrix as flat array (6x6 lower triangular = 21 elements).\nOrder: [CX_X, CY_X, CY_Y, CZ_X, CZ_Y, CZ_Z,\nCX_DOT_X, CX_DOT_Y, CX_DOT_Z, CX_DOT_X_DOT,\nCY_DOT_X, CY_DOT_Y, CY_DOT_Z, CY_DOT_X_DOT, CY_DOT_Y_DOT,\nCZ_DOT_X, CZ_DOT_Y, CZ_DOT_Z, CZ_DOT_X_DOT, CZ_DOT_Y_DOT, CZ_DOT_Z_DOT]\nUnits: position in km**2, velocity in km**2/s**2, cross in km**2/s"
-              },
-        "USER_DEFINED_BIP_0044_TYPE" : {
-                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
-                "description" : "USER_DEFINED_BIP_0044_TYPE [O, units per ICD]"
-              },
-        "USER_DEFINED_OBJECT_DESIGNATOR" : {
-                "type" : "string",
-                "description" : "USER_DEFINED_OBJECT_DESIGNATOR [O, units per ICD]"
-              },
-        "USER_DEFINED_EARTH_MODEL" : {
-                "type" : "string",
-                "description" : "USER_DEFINED_EARTH_MODEL [O, units per ICD]"
-              },
-        "USER_DEFINED_EPOCH_TIMESTAMP" : {
-                "type" : "number",
-                "description" : "USER_DEFINED_EPOCH_TIMESTAMP [O, units per ICD]"
-              },
-        "USER_DEFINED_MICROSECONDS" : {
-                "type" : "number",
-                "description" : "USER_DEFINED_MICROSECONDS [O, units per ICD]"
-              },
-        "CLASSIFICATION" : {
-                "type" : "string",
-                "description" : "CLASSIFICATION of the message: the optional CCSDS 502.0-B-3 header keyword\nthat states its security classification or handling caveat. Not\nCLASSIFICATION_TYPE, which is the TLE element set's U, C or S."
-              },
-        "MESSAGE_ID" : {
-                "type" : "string",
-                "description" : "MESSAGE_ID: the optional CCSDS 502.0-B-3 header keyword, an identifier the\noriginator makes unique for this message."
-              },
-        "USER_DEFINED_PARAMETERS" : {
-                "type" : "array", "items" : {"$ref" : "#/definitions/OMMUserDefinedParameter"},
-                "description" : "Every USER_DEFINED_x keyword (KVN) or USER_DEFINED element (NDM/XML) of the\nmessage that has no dedicated field above, in message order."
-              },
-        "PROVENANCE" : {
-                "$ref" : "#/definitions/PVN",
-                "description" : "Where the element set comes from and the terms it travels under."
-              },
-        "COV_REALISM" : {
-                "$ref" : "#/definitions/CVR",
-                "description" : "Realism of COVARIANCE."
-              },
-        "BTERM" : {
-                "type" : "number",
-                "description" : "BTERM (CCSDS 502.0-B-3 Table 4-3, \"BSTAR or BTERM\"): the drag-like ballistic coefficient of an\nSGP4-XP set, Cd*A/m in m**2/kg [C: MEAN_ELEMENT_THEORY SGP4-XP]. A writer sets BSTAR and\nMEAN_MOTION_DDOT for SGP4 and BTERM and AGOM for SGP4-XP, never both pairs; the KVN and XML\nrenderers write the keyword MEAN_ELEMENT_THEORY selects. 0 for SGP4."
-              },
-        "AGOM" : {
-                "type" : "number",
-                "description" : "AGOM (CCSDS 502.0-B-3 Table 4-3, \"MEAN_MOTION_DDOT or AGOM\"): the solar radiation pressure\ncoefficient of an SGP4-XP set, gamma*A/m in m**2/kg [C: MEAN_ELEMENT_THEORY SGP4-XP]. 0 for SGP4."
-              }
-      },
-      "additionalProperties" : false
-    },
-    "OMMUserDefinedParameter" : {
-      "type" : "object",
-      "description" : "One USER_DEFINED_x keyword of an OMM, or one USER_DEFINED element of its XML\nform: the parameter name (the x) and the value as written.",
-      "properties" : {
-        "PARAM_NAME" : {
-                "type" : "string",
-                "description" : "x, the part of the keyword after USER_DEFINED_ (the XML parameter attribute)"
-              },
-        "PARAM_VALUE" : {
-                "type" : "string",
-                "description" : "The value as written, unit-less text"
               }
       },
       "additionalProperties" : false
@@ -57326,6 +57395,10 @@
               },
         "RESOLUTION_DEG" : {
                 "type" : "number"
+              },
+        "MIN_ELEVATION_DEG" : {
+                "type" : "number",
+                "description" : "SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor\nonly while the sensor is at least this far above the cell's geodetic\nhorizon. Zero: the horizon."
               }
       },
       "additionalProperties" : false

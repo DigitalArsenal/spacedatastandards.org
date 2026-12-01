@@ -46,6 +46,25 @@ export declare class CDSSearch implements flatbuffers.IUnpackableObject<CDSSearc
     MIN_ALTITUDE_M(): number;
     MAX_ALTITUDE_M(): number;
     HAS_ALTITUDE_RANGE(): boolean;
+    /**
+     * An ELLIPTICAL pattern whose satellites keep their ascending nodes,
+     * arguments of perigee and mean anomalies (and their one EPOCH) while one
+     * inclination (MIN_INCLINATION_DEG to MAX_INCLINATION_DEG), one eccentricity
+     * and one period, shared by all, are searched for the largest minimum look
+     * angle. When present, DESIGN searches only this family, two-body, and
+     * answers with one CDSSatelliteCount.
+     */
+    ELLIPTICAL_FAMILY(obj?: CDSPattern): CDSPattern | null;
+    /**
+     * ELLIPTICAL_FAMILY: eccentricity range searched.
+     */
+    MIN_ECCENTRICITY(): number;
+    MAX_ECCENTRICITY(): number;
+    /**
+     * ELLIPTICAL_FAMILY: period range searched, seconds; equal values fix it.
+     */
+    MIN_PERIOD_SEC(): number;
+    MAX_PERIOD_SEC(): number;
     static startCDSSearch(builder: flatbuffers.Builder): void;
     static addMinSatellites(builder: flatbuffers.Builder, MIN_SATELLITES: number): void;
     static addMaxSatellites(builder: flatbuffers.Builder, MAX_SATELLITES: number): void;
@@ -60,8 +79,12 @@ export declare class CDSSearch implements flatbuffers.IUnpackableObject<CDSSearc
     static addMinAltitudeM(builder: flatbuffers.Builder, MIN_ALTITUDE_M: number): void;
     static addMaxAltitudeM(builder: flatbuffers.Builder, MAX_ALTITUDE_M: number): void;
     static addHasAltitudeRange(builder: flatbuffers.Builder, HAS_ALTITUDE_RANGE: boolean): void;
+    static addEllipticalFamily(builder: flatbuffers.Builder, ELLIPTICAL_FAMILYOffset: flatbuffers.Offset): void;
+    static addMinEccentricity(builder: flatbuffers.Builder, MIN_ECCENTRICITY: number): void;
+    static addMaxEccentricity(builder: flatbuffers.Builder, MAX_ECCENTRICITY: number): void;
+    static addMinPeriodSec(builder: flatbuffers.Builder, MIN_PERIOD_SEC: number): void;
+    static addMaxPeriodSec(builder: flatbuffers.Builder, MAX_PERIOD_SEC: number): void;
     static endCDSSearch(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createCDSSearch(builder: flatbuffers.Builder, MIN_SATELLITES: number, MAX_SATELLITES: number, PATTERN_KINDSOffset: flatbuffers.Offset, EXPLICIT_PATTERNSOffset: flatbuffers.Offset, MIN_INCLINATION_DEG: number, MAX_INCLINATION_DEG: number, MIN_ALTITUDE_M: number, MAX_ALTITUDE_M: number, HAS_ALTITUDE_RANGE: boolean): flatbuffers.Offset;
     unpack(): CDSSearchT;
     unpackTo(_o: CDSSearchT): void;
 }
@@ -75,7 +98,12 @@ export declare class CDSSearchT implements flatbuffers.IGeneratedObject {
     MIN_ALTITUDE_M: number;
     MAX_ALTITUDE_M: number;
     HAS_ALTITUDE_RANGE: boolean;
-    constructor(MIN_SATELLITES?: number, MAX_SATELLITES?: number, PATTERN_KINDS?: (cdsPatternKind)[], EXPLICIT_PATTERNS?: (CDSPatternT)[], MIN_INCLINATION_DEG?: number, MAX_INCLINATION_DEG?: number, MIN_ALTITUDE_M?: number, MAX_ALTITUDE_M?: number, HAS_ALTITUDE_RANGE?: boolean);
+    ELLIPTICAL_FAMILY: CDSPatternT | null;
+    MIN_ECCENTRICITY: number;
+    MAX_ECCENTRICITY: number;
+    MIN_PERIOD_SEC: number;
+    MAX_PERIOD_SEC: number;
+    constructor(MIN_SATELLITES?: number, MAX_SATELLITES?: number, PATTERN_KINDS?: (cdsPatternKind)[], EXPLICIT_PATTERNS?: (CDSPatternT)[], MIN_INCLINATION_DEG?: number, MAX_INCLINATION_DEG?: number, MIN_ALTITUDE_M?: number, MAX_ALTITUDE_M?: number, HAS_ALTITUDE_RANGE?: boolean, ELLIPTICAL_FAMILY?: CDSPatternT | null, MIN_ECCENTRICITY?: number, MAX_ECCENTRICITY?: number, MIN_PERIOD_SEC?: number, MAX_PERIOD_SEC?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=CDSSearch.d.ts.map

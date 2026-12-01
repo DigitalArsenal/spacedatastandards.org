@@ -93,12 +93,30 @@ class CDSRequest : Table() {
         }
     /**
      * Certification tolerance on RMAX_DEG over time and on the design search
-     * over inclination, degrees.
+     * over inclination, degrees; ELLIPTICAL: on the minimum look angle over the
+     * region and over time, and on the family search.
      */
     val toleranceDeg : Double
         get() {
             val o = __offset(18)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.001
+        }
+    /**
+     * ELLIPTICAL: how the orbits move.
+     */
+    val propagation : UByte
+        get() {
+            val o = __offset(20)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
+    /**
+     * ELLIPTICAL: the span measured from time zero, seconds. Zero: one period,
+     * when every satellite has one semi-major axis under TWO_BODY.
+     */
+    val durationSec : Double
+        get() {
+            val o = __offset(22)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
@@ -107,8 +125,9 @@ class CDSRequest : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createCDSRequest(builder: FlatBufferBuilder, method: UByte, bodyOffset: Int, goalOffset: Int, sensorOffset: Int, patternOffset: Int, searchOffset: Int, minSeparationDeg: Double, toleranceDeg: Double) : Int {
-            builder.startTable(8)
+        fun createCDSRequest(builder: FlatBufferBuilder, method: UByte, bodyOffset: Int, goalOffset: Int, sensorOffset: Int, patternOffset: Int, searchOffset: Int, minSeparationDeg: Double, toleranceDeg: Double, propagation: UByte, durationSec: Double) : Int {
+            builder.startTable(10)
+            addDURATIONSEC(builder, durationSec)
             addTOLERANCEDEG(builder, toleranceDeg)
             addMINSEPARATIONDEG(builder, minSeparationDeg)
             addSEARCH(builder, searchOffset)
@@ -116,10 +135,11 @@ class CDSRequest : Table() {
             addSENSOR(builder, sensorOffset)
             addGOAL(builder, goalOffset)
             addBODY(builder, bodyOffset)
+            addPROPAGATION(builder, propagation)
             addMETHOD(builder, method)
             return endCDSRequest(builder)
         }
-        fun startCDSRequest(builder: FlatBufferBuilder) = builder.startTable(8)
+        fun startCDSRequest(builder: FlatBufferBuilder) = builder.startTable(10)
         fun addMETHOD(builder: FlatBufferBuilder, method: UByte) = builder.addByte(0, method.toByte(), 0)
         fun addBODY(builder: FlatBufferBuilder, body: Int) = builder.addOffset(1, body, 0)
         fun addGOAL(builder: FlatBufferBuilder, goal: Int) = builder.addOffset(2, goal, 0)
@@ -128,6 +148,8 @@ class CDSRequest : Table() {
         fun addSEARCH(builder: FlatBufferBuilder, search: Int) = builder.addOffset(5, search, 0)
         fun addMINSEPARATIONDEG(builder: FlatBufferBuilder, minSeparationDeg: Double) = builder.addDouble(6, minSeparationDeg, 0.001)
         fun addTOLERANCEDEG(builder: FlatBufferBuilder, toleranceDeg: Double) = builder.addDouble(7, toleranceDeg, 0.001)
+        fun addPROPAGATION(builder: FlatBufferBuilder, propagation: UByte) = builder.addByte(8, propagation.toByte(), 0)
+        fun addDURATIONSEC(builder: FlatBufferBuilder, durationSec: Double) = builder.addDouble(9, durationSec, 0.0)
         fun endCDSRequest(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

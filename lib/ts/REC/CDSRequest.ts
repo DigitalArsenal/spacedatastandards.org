@@ -10,6 +10,7 @@ import { CDSPattern, CDSPatternT } from './CDSPattern.js';
 import { CDSSearch, CDSSearchT } from './CDSSearch.js';
 import { CDSSensor, CDSSensorT } from './CDSSensor.js';
 import { cdsEntryPoint } from './cdsEntryPoint.js';
+import { cdsPropagation } from './cdsPropagation.js';
 
 
 export class CDSRequest implements flatbuffers.IUnpackableObject<CDSRequestT> {
@@ -77,15 +78,33 @@ MIN_SEPARATION_DEG():number {
 
 /**
  * Certification tolerance on RMAX_DEG over time and on the design search
- * over inclination, degrees.
+ * over inclination, degrees; ELLIPTICAL: on the minimum look angle over the
+ * region and over time, and on the family search.
  */
 TOLERANCE_DEG():number {
   const offset = this.bb!.__offset(this.bb_pos, 18);
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.001;
 }
 
+/**
+ * ELLIPTICAL: how the orbits move.
+ */
+PROPAGATION():cdsPropagation {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : cdsPropagation.TWO_BODY;
+}
+
+/**
+ * ELLIPTICAL: the span measured from time zero, seconds. Zero: one period,
+ * when every satellite has one semi-major axis under TWO_BODY.
+ */
+DURATION_SEC():number {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
 static startCDSRequest(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(10);
 }
 
 static addMethod(builder:flatbuffers.Builder, METHOD:cdsEntryPoint) {
@@ -120,6 +139,14 @@ static addToleranceDeg(builder:flatbuffers.Builder, TOLERANCE_DEG:number) {
   builder.addFieldFloat64(7, TOLERANCE_DEG, 0.001);
 }
 
+static addPropagation(builder:flatbuffers.Builder, PROPAGATION:cdsPropagation) {
+  builder.addFieldInt8(8, PROPAGATION, cdsPropagation.TWO_BODY);
+}
+
+static addDurationSec(builder:flatbuffers.Builder, DURATION_SEC:number) {
+  builder.addFieldFloat64(9, DURATION_SEC, 0.0);
+}
+
 static endCDSRequest(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -135,7 +162,9 @@ unpack(): CDSRequestT {
     (this.PATTERN() !== null ? this.PATTERN()!.unpack() : null),
     (this.SEARCH() !== null ? this.SEARCH()!.unpack() : null),
     this.MIN_SEPARATION_DEG(),
-    this.TOLERANCE_DEG()
+    this.TOLERANCE_DEG(),
+    this.PROPAGATION(),
+    this.DURATION_SEC()
   );
 }
 
@@ -149,6 +178,8 @@ unpackTo(_o: CDSRequestT): void {
   _o.SEARCH = (this.SEARCH() !== null ? this.SEARCH()!.unpack() : null);
   _o.MIN_SEPARATION_DEG = this.MIN_SEPARATION_DEG();
   _o.TOLERANCE_DEG = this.TOLERANCE_DEG();
+  _o.PROPAGATION = this.PROPAGATION();
+  _o.DURATION_SEC = this.DURATION_SEC();
 }
 }
 
@@ -161,7 +192,9 @@ constructor(
   public PATTERN: CDSPatternT|null = null,
   public SEARCH: CDSSearchT|null = null,
   public MIN_SEPARATION_DEG: number = 0.001,
-  public TOLERANCE_DEG: number = 0.001
+  public TOLERANCE_DEG: number = 0.001,
+  public PROPAGATION: cdsPropagation = cdsPropagation.TWO_BODY,
+  public DURATION_SEC: number = 0.0
 ){}
 
 
@@ -181,6 +214,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   CDSRequest.addSearch(builder, SEARCH);
   CDSRequest.addMinSeparationDeg(builder, this.MIN_SEPARATION_DEG);
   CDSRequest.addToleranceDeg(builder, this.TOLERANCE_DEG);
+  CDSRequest.addPropagation(builder, this.PROPAGATION);
+  CDSRequest.addDurationSec(builder, this.DURATION_SEC);
 
   return CDSRequest.endCDSRequest(builder);
 }

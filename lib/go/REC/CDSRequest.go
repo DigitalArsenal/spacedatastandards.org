@@ -175,7 +175,8 @@ func (rcv *CDSRequest) MutateMinSeparationDeg(n float64) bool {
 }
 
 /// Certification tolerance on RMAX_DEG over time and on the design search
-/// over inclination, degrees.
+/// over inclination, degrees; ELLIPTICAL: on the minimum look angle over the
+/// region and over time, and on the family search.
 func (rcv *CDSRequest) TOLERANCE_DEG() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
 	if o != 0 {
@@ -189,7 +190,8 @@ func (rcv *CDSRequest) ToleranceDeg() float64 {
 }
 
 /// Certification tolerance on RMAX_DEG over time and on the design search
-/// over inclination, degrees.
+/// over inclination, degrees; ELLIPTICAL: on the minimum look angle over the
+/// region and over time, and on the family search.
 func (rcv *CDSRequest) MutateTOLERANCE_DEG(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(18, n)
 }
@@ -198,8 +200,54 @@ func (rcv *CDSRequest) MutateToleranceDeg(n float64) bool {
 	return rcv.MutateTOLERANCE_DEG(n)
 }
 
+/// ELLIPTICAL: how the orbits move.
+func (rcv *CDSRequest) PROPAGATION() cdsPropagation {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return cdsPropagation(rcv._tab.GetByte(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *CDSRequest) Propagation() cdsPropagation {
+	return rcv.PROPAGATION()
+}
+
+/// ELLIPTICAL: how the orbits move.
+func (rcv *CDSRequest) MutatePROPAGATION(n cdsPropagation) bool {
+	return rcv._tab.MutateByteSlot(20, byte(n))
+}
+
+func (rcv *CDSRequest) MutatePropagation(n cdsPropagation) bool {
+	return rcv.MutatePROPAGATION(n)
+}
+
+/// ELLIPTICAL: the span measured from time zero, seconds. Zero: one period,
+/// when every satellite has one semi-major axis under TWO_BODY.
+func (rcv *CDSRequest) DURATION_SEC() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *CDSRequest) DurationSec() float64 {
+	return rcv.DURATION_SEC()
+}
+
+/// ELLIPTICAL: the span measured from time zero, seconds. Zero: one period,
+/// when every satellite has one semi-major axis under TWO_BODY.
+func (rcv *CDSRequest) MutateDURATION_SEC(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(22, n)
+}
+
+func (rcv *CDSRequest) MutateDurationSec(n float64) bool {
+	return rcv.MutateDURATION_SEC(n)
+}
+
 func CDSRequestStart(builder *flatbuffers.Builder) {
-	builder.StartObject(8)
+	builder.StartObject(10)
 }
 func CDSRequestAddMETHOD(builder *flatbuffers.Builder, METHOD cdsEntryPoint) {
 	builder.PrependByteSlot(0, byte(METHOD), 0)
@@ -248,6 +296,18 @@ func CDSRequestAddTOLERANCE_DEG(builder *flatbuffers.Builder, TOLERANCE_DEG floa
 }
 func CDSRequestAddToleranceDeg(builder *flatbuffers.Builder, TOLERANCE_DEG float64) {
 	CDSRequestAddTOLERANCE_DEG(builder, TOLERANCE_DEG)
+}
+func CDSRequestAddPROPAGATION(builder *flatbuffers.Builder, PROPAGATION cdsPropagation) {
+	builder.PrependByteSlot(8, byte(PROPAGATION), 0)
+}
+func CDSRequestAddPropagation(builder *flatbuffers.Builder, PROPAGATION cdsPropagation) {
+	CDSRequestAddPROPAGATION(builder, PROPAGATION)
+}
+func CDSRequestAddDURATION_SEC(builder *flatbuffers.Builder, DURATION_SEC float64) {
+	builder.PrependFloat64Slot(9, DURATION_SEC, 0.0)
+}
+func CDSRequestAddDurationSec(builder *flatbuffers.Builder, DURATION_SEC float64) {
+	CDSRequestAddDURATION_SEC(builder, DURATION_SEC)
 }
 func CDSRequestEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

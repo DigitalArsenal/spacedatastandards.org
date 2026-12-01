@@ -52,7 +52,8 @@ class CDSGoal(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return -90.0
 
-    # LATITUDE_BAND: northern edge, degrees.
+    # LATITUDE_BAND: northern edge, degrees. ELLIPTICAL patterns read both
+    # edges as geodetic latitudes.
     # CDSGoal
     def MAX_LATITUDE_DEG(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(10))
@@ -60,8 +61,27 @@ class CDSGoal(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 90.0
 
+    # Required minimum look angle, degrees: every point of the region sees at
+    # least FOLD satellites at or above this elevation above its geodetic
+    # horizon at all times. ELLIPTICAL patterns are checked against it
+    # (CDSDesign.MEETS_GOAL). It is a goal, not the sensor's footprint bound
+    # (CDSSensor.MIN_ELEVATION_DEG).
+    # CDSGoal
+    def MIN_ELEVATION_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # CDSGoal
+    def HAS_MIN_ELEVATION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def CDSGoalStart(builder):
-    builder.StartObject(4)
+    builder.StartObject(6)
 
 def Start(builder):
     CDSGoalStart(builder)
@@ -90,6 +110,18 @@ def CDSGoalAddMAX_LATITUDE_DEG(builder, MAX_LATITUDE_DEG):
 def AddMAX_LATITUDE_DEG(builder, MAX_LATITUDE_DEG):
     CDSGoalAddMAX_LATITUDE_DEG(builder, MAX_LATITUDE_DEG)
 
+def CDSGoalAddMIN_ELEVATION_DEG(builder, MIN_ELEVATION_DEG):
+    builder.PrependFloat64Slot(4, MIN_ELEVATION_DEG, 0.0)
+
+def AddMIN_ELEVATION_DEG(builder, MIN_ELEVATION_DEG):
+    CDSGoalAddMIN_ELEVATION_DEG(builder, MIN_ELEVATION_DEG)
+
+def CDSGoalAddHAS_MIN_ELEVATION(builder, HAS_MIN_ELEVATION):
+    builder.PrependBoolSlot(5, HAS_MIN_ELEVATION, 0)
+
+def AddHAS_MIN_ELEVATION(builder, HAS_MIN_ELEVATION):
+    CDSGoalAddHAS_MIN_ELEVATION(builder, HAS_MIN_ELEVATION)
+
 def CDSGoalEnd(builder):
     return builder.EndObject()
 
@@ -106,11 +138,15 @@ class CDSGoalT(object):
         REGION_KIND = 0,
         MIN_LATITUDE_DEG = -90.0,
         MAX_LATITUDE_DEG = 90.0,
+        MIN_ELEVATION_DEG = 0.0,
+        HAS_MIN_ELEVATION = False,
     ):
         self.FOLD = FOLD  # type: int
         self.REGION_KIND = REGION_KIND  # type: int
         self.MIN_LATITUDE_DEG = MIN_LATITUDE_DEG  # type: float
         self.MAX_LATITUDE_DEG = MAX_LATITUDE_DEG  # type: float
+        self.MIN_ELEVATION_DEG = MIN_ELEVATION_DEG  # type: float
+        self.HAS_MIN_ELEVATION = HAS_MIN_ELEVATION  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -137,6 +173,8 @@ class CDSGoalT(object):
         self.REGION_KIND = CDSGoal.REGION_KIND()
         self.MIN_LATITUDE_DEG = CDSGoal.MIN_LATITUDE_DEG()
         self.MAX_LATITUDE_DEG = CDSGoal.MAX_LATITUDE_DEG()
+        self.MIN_ELEVATION_DEG = CDSGoal.MIN_ELEVATION_DEG()
+        self.HAS_MIN_ELEVATION = CDSGoal.HAS_MIN_ELEVATION()
 
     # CDSGoalT
     def Pack(self, builder):
@@ -145,5 +183,7 @@ class CDSGoalT(object):
         CDSGoalAddREGION_KIND(builder, self.REGION_KIND)
         CDSGoalAddMIN_LATITUDE_DEG(builder, self.MIN_LATITUDE_DEG)
         CDSGoalAddMAX_LATITUDE_DEG(builder, self.MAX_LATITUDE_DEG)
+        CDSGoalAddMIN_ELEVATION_DEG(builder, self.MIN_ELEVATION_DEG)
+        CDSGoalAddHAS_MIN_ELEVATION(builder, self.HAS_MIN_ELEVATION)
         CDSGoal = CDSGoalEnd(builder)
         return CDSGoal

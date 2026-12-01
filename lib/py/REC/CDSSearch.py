@@ -142,8 +142,55 @@ class CDSSearch(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # An ELLIPTICAL pattern whose satellites keep their ascending nodes,
+    # arguments of perigee and mean anomalies (and their one EPOCH) while one
+    # inclination (MIN_INCLINATION_DEG to MAX_INCLINATION_DEG), one eccentricity
+    # and one period, shared by all, are searched for the largest minimum look
+    # angle. When present, DESIGN searches only this family, two-body, and
+    # answers with one CDSSatelliteCount.
+    # CDSSearch
+    def ELLIPTICAL_FAMILY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from CDSPattern import CDSPattern
+            obj = CDSPattern()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # ELLIPTICAL_FAMILY: eccentricity range searched.
+    # CDSSearch
+    def MIN_ECCENTRICITY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # CDSSearch
+    def MAX_ECCENTRICITY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # ELLIPTICAL_FAMILY: period range searched, seconds; equal values fix it.
+    # CDSSearch
+    def MIN_PERIOD_SEC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # CDSSearch
+    def MAX_PERIOD_SEC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
 def CDSSearchStart(builder):
-    builder.StartObject(9)
+    builder.StartObject(14)
 
 def Start(builder):
     CDSSearchStart(builder)
@@ -230,6 +277,36 @@ def CDSSearchAddHAS_ALTITUDE_RANGE(builder, HAS_ALTITUDE_RANGE):
 def AddHAS_ALTITUDE_RANGE(builder, HAS_ALTITUDE_RANGE):
     CDSSearchAddHAS_ALTITUDE_RANGE(builder, HAS_ALTITUDE_RANGE)
 
+def CDSSearchAddELLIPTICAL_FAMILY(builder, ELLIPTICAL_FAMILY):
+    builder.PrependUOffsetTRelativeSlot(9, flatbuffers.number_types.UOffsetTFlags.py_type(ELLIPTICAL_FAMILY), 0)
+
+def AddELLIPTICAL_FAMILY(builder, ELLIPTICAL_FAMILY):
+    CDSSearchAddELLIPTICAL_FAMILY(builder, ELLIPTICAL_FAMILY)
+
+def CDSSearchAddMIN_ECCENTRICITY(builder, MIN_ECCENTRICITY):
+    builder.PrependFloat64Slot(10, MIN_ECCENTRICITY, 0.0)
+
+def AddMIN_ECCENTRICITY(builder, MIN_ECCENTRICITY):
+    CDSSearchAddMIN_ECCENTRICITY(builder, MIN_ECCENTRICITY)
+
+def CDSSearchAddMAX_ECCENTRICITY(builder, MAX_ECCENTRICITY):
+    builder.PrependFloat64Slot(11, MAX_ECCENTRICITY, 0.0)
+
+def AddMAX_ECCENTRICITY(builder, MAX_ECCENTRICITY):
+    CDSSearchAddMAX_ECCENTRICITY(builder, MAX_ECCENTRICITY)
+
+def CDSSearchAddMIN_PERIOD_SEC(builder, MIN_PERIOD_SEC):
+    builder.PrependFloat64Slot(12, MIN_PERIOD_SEC, 0.0)
+
+def AddMIN_PERIOD_SEC(builder, MIN_PERIOD_SEC):
+    CDSSearchAddMIN_PERIOD_SEC(builder, MIN_PERIOD_SEC)
+
+def CDSSearchAddMAX_PERIOD_SEC(builder, MAX_PERIOD_SEC):
+    builder.PrependFloat64Slot(13, MAX_PERIOD_SEC, 0.0)
+
+def AddMAX_PERIOD_SEC(builder, MAX_PERIOD_SEC):
+    CDSSearchAddMAX_PERIOD_SEC(builder, MAX_PERIOD_SEC)
+
 def CDSSearchEnd(builder):
     return builder.EndObject()
 
@@ -238,7 +315,7 @@ def End(builder):
 
 import CDSPattern
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -256,6 +333,11 @@ class CDSSearchT(object):
         MIN_ALTITUDE_M = 0.0,
         MAX_ALTITUDE_M = 0.0,
         HAS_ALTITUDE_RANGE = False,
+        ELLIPTICAL_FAMILY = None,
+        MIN_ECCENTRICITY = 0.0,
+        MAX_ECCENTRICITY = 0.0,
+        MIN_PERIOD_SEC = 0.0,
+        MAX_PERIOD_SEC = 0.0,
     ):
         self.MIN_SATELLITES = MIN_SATELLITES  # type: int
         self.MAX_SATELLITES = MAX_SATELLITES  # type: int
@@ -266,6 +348,11 @@ class CDSSearchT(object):
         self.MIN_ALTITUDE_M = MIN_ALTITUDE_M  # type: float
         self.MAX_ALTITUDE_M = MAX_ALTITUDE_M  # type: float
         self.HAS_ALTITUDE_RANGE = HAS_ALTITUDE_RANGE  # type: bool
+        self.ELLIPTICAL_FAMILY = ELLIPTICAL_FAMILY  # type: Optional[CDSPattern.CDSPatternT]
+        self.MIN_ECCENTRICITY = MIN_ECCENTRICITY  # type: float
+        self.MAX_ECCENTRICITY = MAX_ECCENTRICITY  # type: float
+        self.MIN_PERIOD_SEC = MIN_PERIOD_SEC  # type: float
+        self.MAX_PERIOD_SEC = MAX_PERIOD_SEC  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -310,6 +397,12 @@ class CDSSearchT(object):
         self.MIN_ALTITUDE_M = CDSSearch.MIN_ALTITUDE_M()
         self.MAX_ALTITUDE_M = CDSSearch.MAX_ALTITUDE_M()
         self.HAS_ALTITUDE_RANGE = CDSSearch.HAS_ALTITUDE_RANGE()
+        if CDSSearch.ELLIPTICAL_FAMILY() is not None:
+            self.ELLIPTICAL_FAMILY = CDSPattern.CDSPatternT.InitFromObj(CDSSearch.ELLIPTICAL_FAMILY())
+        self.MIN_ECCENTRICITY = CDSSearch.MIN_ECCENTRICITY()
+        self.MAX_ECCENTRICITY = CDSSearch.MAX_ECCENTRICITY()
+        self.MIN_PERIOD_SEC = CDSSearch.MIN_PERIOD_SEC()
+        self.MAX_PERIOD_SEC = CDSSearch.MAX_PERIOD_SEC()
 
     # CDSSearchT
     def Pack(self, builder):
@@ -329,6 +422,8 @@ class CDSSearchT(object):
             for i in reversed(range(len(self.EXPLICIT_PATTERNS))):
                 builder.PrependUOffsetTRelative(EXPLICIT_PATTERNSlist[i])
             EXPLICIT_PATTERNS = builder.EndVector()
+        if self.ELLIPTICAL_FAMILY is not None:
+            ELLIPTICAL_FAMILY = self.ELLIPTICAL_FAMILY.Pack(builder)
         CDSSearchStart(builder)
         CDSSearchAddMIN_SATELLITES(builder, self.MIN_SATELLITES)
         CDSSearchAddMAX_SATELLITES(builder, self.MAX_SATELLITES)
@@ -341,5 +436,11 @@ class CDSSearchT(object):
         CDSSearchAddMIN_ALTITUDE_M(builder, self.MIN_ALTITUDE_M)
         CDSSearchAddMAX_ALTITUDE_M(builder, self.MAX_ALTITUDE_M)
         CDSSearchAddHAS_ALTITUDE_RANGE(builder, self.HAS_ALTITUDE_RANGE)
+        if self.ELLIPTICAL_FAMILY is not None:
+            CDSSearchAddELLIPTICAL_FAMILY(builder, ELLIPTICAL_FAMILY)
+        CDSSearchAddMIN_ECCENTRICITY(builder, self.MIN_ECCENTRICITY)
+        CDSSearchAddMAX_ECCENTRICITY(builder, self.MAX_ECCENTRICITY)
+        CDSSearchAddMIN_PERIOD_SEC(builder, self.MIN_PERIOD_SEC)
+        CDSSearchAddMAX_PERIOD_SEC(builder, self.MAX_PERIOD_SEC)
         CDSSearch = CDSSearchEnd(builder)
         return CDSSearch

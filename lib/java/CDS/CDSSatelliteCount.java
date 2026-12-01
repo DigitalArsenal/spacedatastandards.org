@@ -58,9 +58,16 @@ public final class CDSSatelliteCount extends com.google.flatbuffers.Table {
   public CDSDesign.Vector betterCollidingVector() { return betterCollidingVector(new CDSDesign.Vector()); }
   public CDSDesign.Vector betterCollidingVector(CDSDesign.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   /**
-   * BEST's altitude lies in the search's altitude range.
+   * BEST's altitude lies in the search's altitude range. ELLIPTICAL_FAMILY:
+   * BEST meets GOAL.MIN_ELEVATION_DEG (zero when the goal has none).
    */
   public boolean FEASIBLE() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * ELLIPTICAL_FAMILY, certified: no member of the family in the searched
+   * ranges has a minimum look angle above this, degrees. At most
+   * TOLERANCE_DEG above BEST.LOOK_ANGLE_LOWER_DEG.
+   */
+  public double SEARCH_UPPER_BOUND_DEG() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
 
   public static int createCDSSatelliteCount(FlatBufferBuilder builder,
       long SATELLITES,
@@ -69,8 +76,10 @@ public final class CDSSatelliteCount extends com.google.flatbuffers.Table {
       long PATTERNS_SEARCHED,
       long PATTERNS_COLLIDING,
       int BETTER_COLLIDINGOffset,
-      boolean FEASIBLE) {
-    builder.startTable(7);
+      boolean FEASIBLE,
+      double SEARCH_UPPER_BOUND_DEG) {
+    builder.startTable(8);
+    CDSSatelliteCount.addSearchUpperBoundDeg(builder, SEARCH_UPPER_BOUND_DEG);
     CDSSatelliteCount.addSearchLowerBoundDeg(builder, SEARCH_LOWER_BOUND_DEG);
     CDSSatelliteCount.addBetterColliding(builder, BETTER_COLLIDINGOffset);
     CDSSatelliteCount.addPatternsColliding(builder, PATTERNS_COLLIDING);
@@ -81,7 +90,7 @@ public final class CDSSatelliteCount extends com.google.flatbuffers.Table {
     return CDSSatelliteCount.endCDSSatelliteCount(builder);
   }
 
-  public static void startCDSSatelliteCount(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startCDSSatelliteCount(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addSatellites(FlatBufferBuilder builder, long SATELLITES) { builder.addInt(0, (int) SATELLITES, (int) 0L); }
   public static void addBest(FlatBufferBuilder builder, int BESTOffset) { builder.addOffset(1, BESTOffset, 0); }
   public static void addSearchLowerBoundDeg(FlatBufferBuilder builder, double SEARCH_LOWER_BOUND_DEG) { builder.addDouble(2, SEARCH_LOWER_BOUND_DEG, 0.0); }
@@ -91,6 +100,7 @@ public final class CDSSatelliteCount extends com.google.flatbuffers.Table {
   public static int createBetterCollidingVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startBetterCollidingVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addFeasible(FlatBufferBuilder builder, boolean FEASIBLE) { builder.addBoolean(6, FEASIBLE, false); }
+  public static void addSearchUpperBoundDeg(FlatBufferBuilder builder, double SEARCH_UPPER_BOUND_DEG) { builder.addDouble(7, SEARCH_UPPER_BOUND_DEG, 0.0); }
   public static int endCDSSatelliteCount(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

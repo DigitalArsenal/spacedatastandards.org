@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { OMM, OMMT } from './OMM.js';
 import { cdsPatternKind } from './cdsPatternKind.js';
 /**
  * One pattern. At the pattern epoch satellite 0 is at its ascending node.
@@ -39,6 +40,15 @@ export declare class CDSPattern implements flatbuffers.IUnpackableObject<CDSPatt
     ARGUMENT_OF_LATITUDE_DEG(index: number): number | null;
     argumentOfLatitudeDegLength(): number;
     argumentOfLatitudeDegArray(): Float64Array | null;
+    /**
+     * ELLIPTICAL: one $OMM per satellite, read as Kepler elements: EPOCH (ISO
+     * 8601 UTC), SEMI_MAJOR_AXIS (km; zero: from MEAN_MOTION, rev/day, and
+     * BODY.GM), ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER and
+     * MEAN_ANOMALY (degrees). Other fields are not read. Time zero is the
+     * earliest EPOCH.
+     */
+    ORBITS(index: number, obj?: OMM): OMM | null;
+    orbitsLength(): number;
     static startCDSPattern(builder: flatbuffers.Builder): void;
     static addKind(builder: flatbuffers.Builder, KIND: cdsPatternKind): void;
     static addSatellites(builder: flatbuffers.Builder, SATELLITES: number): void;
@@ -59,8 +69,11 @@ export declare class CDSPattern implements flatbuffers.IUnpackableObject<CDSPatt
      */
     static createArgumentOfLatitudeDegVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startArgumentOfLatitudeDegVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addOrbits(builder: flatbuffers.Builder, ORBITSOffset: flatbuffers.Offset): void;
+    static createOrbitsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startOrbitsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endCDSPattern(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createCDSPattern(builder: flatbuffers.Builder, KIND: cdsPatternKind, SATELLITES: number, PLANES: number, PHASING: number, INCLINATION_DEG: number, RAAN_DEGOffset: flatbuffers.Offset, ARGUMENT_OF_LATITUDE_DEGOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createCDSPattern(builder: flatbuffers.Builder, KIND: cdsPatternKind, SATELLITES: number, PLANES: number, PHASING: number, INCLINATION_DEG: number, RAAN_DEGOffset: flatbuffers.Offset, ARGUMENT_OF_LATITUDE_DEGOffset: flatbuffers.Offset, ORBITSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): CDSPatternT;
     unpackTo(_o: CDSPatternT): void;
 }
@@ -72,7 +85,8 @@ export declare class CDSPatternT implements flatbuffers.IGeneratedObject {
     INCLINATION_DEG: number;
     RAAN_DEG: (number)[];
     ARGUMENT_OF_LATITUDE_DEG: (number)[];
-    constructor(KIND?: cdsPatternKind, SATELLITES?: number, PLANES?: number, PHASING?: number, INCLINATION_DEG?: number, RAAN_DEG?: (number)[], ARGUMENT_OF_LATITUDE_DEG?: (number)[]);
+    ORBITS: (OMMT)[];
+    constructor(KIND?: cdsPatternKind, SATELLITES?: number, PLANES?: number, PHASING?: number, INCLINATION_DEG?: number, RAAN_DEG?: (number)[], ARGUMENT_OF_LATITUDE_DEG?: (number)[], ORBITS?: (OMMT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=CDSPattern.d.ts.map

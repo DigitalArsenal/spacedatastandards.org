@@ -7,7 +7,8 @@ import * as flatbuffers from 'flatbuffers';
 
 
 /**
- * The central body. The coverage angle is measured on a sphere of RADIUS_M.
+ * The central body. The coverage angle is measured on a sphere of RADIUS_M;
+ * the look angle on the ellipsoid of RADIUS_M and POLAR_RADIUS_M.
  */
 export class CDSBody implements flatbuffers.IUnpackableObject<CDSBodyT> {
   bb: flatbuffers.ByteBuffer|null = null;
@@ -67,8 +68,27 @@ SPIN_RATE_RAD_S():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * Polar semi-axis, meters. ELLIPTICAL patterns measure elevation above the
+ * geodetic horizon of the ellipsoid of RADIUS_M and POLAR_RADIUS_M (the plane
+ * normal to it at the point). Zero: a sphere of RADIUS_M.
+ */
+POLAR_RADIUS_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 12);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Unnormalized second zonal harmonic, for PROPAGATION J2_SECULAR (WGS 84:
+ * 0.00108262998905).
+ */
+J2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
 static startCDSBody(builder:flatbuffers.Builder) {
-  builder.startObject(4);
+  builder.startObject(6);
 }
 
 static addName(builder:flatbuffers.Builder, NAMEOffset:flatbuffers.Offset) {
@@ -87,17 +107,27 @@ static addSpinRateRadS(builder:flatbuffers.Builder, SPIN_RATE_RAD_S:number) {
   builder.addFieldFloat64(3, SPIN_RATE_RAD_S, 0.0);
 }
 
+static addPolarRadiusM(builder:flatbuffers.Builder, POLAR_RADIUS_M:number) {
+  builder.addFieldFloat64(4, POLAR_RADIUS_M, 0.0);
+}
+
+static addJ2(builder:flatbuffers.Builder, J2:number) {
+  builder.addFieldFloat64(5, J2, 0.0);
+}
+
 static endCDSBody(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createCDSBody(builder:flatbuffers.Builder, NAMEOffset:flatbuffers.Offset, RADIUS_M:number, GM_M3_S2:number, SPIN_RATE_RAD_S:number):flatbuffers.Offset {
+static createCDSBody(builder:flatbuffers.Builder, NAMEOffset:flatbuffers.Offset, RADIUS_M:number, GM_M3_S2:number, SPIN_RATE_RAD_S:number, POLAR_RADIUS_M:number, J2:number):flatbuffers.Offset {
   CDSBody.startCDSBody(builder);
   CDSBody.addName(builder, NAMEOffset);
   CDSBody.addRadiusM(builder, RADIUS_M);
   CDSBody.addGmM3S2(builder, GM_M3_S2);
   CDSBody.addSpinRateRadS(builder, SPIN_RATE_RAD_S);
+  CDSBody.addPolarRadiusM(builder, POLAR_RADIUS_M);
+  CDSBody.addJ2(builder, J2);
   return CDSBody.endCDSBody(builder);
 }
 
@@ -106,7 +136,9 @@ unpack(): CDSBodyT {
     this.NAME(),
     this.RADIUS_M(),
     this.GM_M3_S2(),
-    this.SPIN_RATE_RAD_S()
+    this.SPIN_RATE_RAD_S(),
+    this.POLAR_RADIUS_M(),
+    this.J2()
   );
 }
 
@@ -116,6 +148,8 @@ unpackTo(_o: CDSBodyT): void {
   _o.RADIUS_M = this.RADIUS_M();
   _o.GM_M3_S2 = this.GM_M3_S2();
   _o.SPIN_RATE_RAD_S = this.SPIN_RATE_RAD_S();
+  _o.POLAR_RADIUS_M = this.POLAR_RADIUS_M();
+  _o.J2 = this.J2();
 }
 }
 
@@ -124,7 +158,9 @@ constructor(
   public NAME: string|Uint8Array|null = null,
   public RADIUS_M: number = 0.0,
   public GM_M3_S2: number = 0.0,
-  public SPIN_RATE_RAD_S: number = 0.0
+  public SPIN_RATE_RAD_S: number = 0.0,
+  public POLAR_RADIUS_M: number = 0.0,
+  public J2: number = 0.0
 ){}
 
 
@@ -135,7 +171,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     NAME,
     this.RADIUS_M,
     this.GM_M3_S2,
-    this.SPIN_RATE_RAD_S
+    this.SPIN_RATE_RAD_S,
+    this.POLAR_RADIUS_M,
+    this.J2
   );
 }
 }

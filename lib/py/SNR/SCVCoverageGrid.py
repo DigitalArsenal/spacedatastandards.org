@@ -112,8 +112,18 @@ class SCVCoverageGrid(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
+    # SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor
+    # only while the sensor is at least this far above the cell's geodetic
+    # horizon. Zero: the horizon.
+    # SCVCoverageGrid
+    def MIN_ELEVATION_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
 def SCVCoverageGridStart(builder):
-    builder.StartObject(12)
+    builder.StartObject(13)
 
 def Start(builder):
     SCVCoverageGridStart(builder)
@@ -190,6 +200,12 @@ def SCVCoverageGridAddRESOLUTION_DEG(builder, RESOLUTION_DEG):
 def AddRESOLUTION_DEG(builder, RESOLUTION_DEG):
     SCVCoverageGridAddRESOLUTION_DEG(builder, RESOLUTION_DEG)
 
+def SCVCoverageGridAddMIN_ELEVATION_DEG(builder, MIN_ELEVATION_DEG):
+    builder.PrependFloat64Slot(12, MIN_ELEVATION_DEG, 0.0)
+
+def AddMIN_ELEVATION_DEG(builder, MIN_ELEVATION_DEG):
+    SCVCoverageGridAddMIN_ELEVATION_DEG(builder, MIN_ELEVATION_DEG)
+
 def SCVCoverageGridEnd(builder):
     return builder.EndObject()
 
@@ -214,6 +230,7 @@ class SCVCoverageGridT(object):
         ALTITUDE_M = 0.0,
         CELL_COUNT = 0,
         RESOLUTION_DEG = 0.0,
+        MIN_ELEVATION_DEG = 0.0,
     ):
         self.GRID_ID = GRID_ID  # type: Optional[str]
         self.DOMAIN = DOMAIN  # type: int
@@ -227,6 +244,7 @@ class SCVCoverageGridT(object):
         self.ALTITUDE_M = ALTITUDE_M  # type: float
         self.CELL_COUNT = CELL_COUNT  # type: int
         self.RESOLUTION_DEG = RESOLUTION_DEG  # type: float
+        self.MIN_ELEVATION_DEG = MIN_ELEVATION_DEG  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -261,6 +279,7 @@ class SCVCoverageGridT(object):
         self.ALTITUDE_M = SCVCoverageGrid.ALTITUDE_M()
         self.CELL_COUNT = SCVCoverageGrid.CELL_COUNT()
         self.RESOLUTION_DEG = SCVCoverageGrid.RESOLUTION_DEG()
+        self.MIN_ELEVATION_DEG = SCVCoverageGrid.MIN_ELEVATION_DEG()
 
     # SCVCoverageGridT
     def Pack(self, builder):
@@ -280,5 +299,6 @@ class SCVCoverageGridT(object):
         SCVCoverageGridAddALTITUDE_M(builder, self.ALTITUDE_M)
         SCVCoverageGridAddCELL_COUNT(builder, self.CELL_COUNT)
         SCVCoverageGridAddRESOLUTION_DEG(builder, self.RESOLUTION_DEG)
+        SCVCoverageGridAddMIN_ELEVATION_DEG(builder, self.MIN_ELEVATION_DEG)
         SCVCoverageGrid = SCVCoverageGridEnd(builder)
         return SCVCoverageGrid

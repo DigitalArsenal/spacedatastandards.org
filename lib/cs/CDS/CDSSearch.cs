@@ -46,6 +46,19 @@ public struct CDSSearch : IFlatbufferObject
   public double MIN_ALTITUDE_M { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   public double MAX_ALTITUDE_M { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   public bool HAS_ALTITUDE_RANGE { get { int o = __p.__offset(20); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// An ELLIPTICAL pattern whose satellites keep their ascending nodes,
+  /// arguments of perigee and mean anomalies (and their one EPOCH) while one
+  /// inclination (MIN_INCLINATION_DEG to MAX_INCLINATION_DEG), one eccentricity
+  /// and one period, shared by all, are searched for the largest minimum look
+  /// angle. When present, DESIGN searches only this family, two-body, and
+  /// answers with one CDSSatelliteCount.
+  public CDSPattern? ELLIPTICAL_FAMILY { get { int o = __p.__offset(22); return o != 0 ? (CDSPattern?)(new CDSPattern()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// ELLIPTICAL_FAMILY: eccentricity range searched.
+  public double MIN_ECCENTRICITY { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  public double MAX_ECCENTRICITY { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// ELLIPTICAL_FAMILY: period range searched, seconds; equal values fix it.
+  public double MIN_PERIOD_SEC { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  public double MAX_PERIOD_SEC { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
 
   public static Offset<CDSSearch> CreateCDSSearch(FlatBufferBuilder builder,
       uint MIN_SATELLITES = 0,
@@ -56,12 +69,22 @@ public struct CDSSearch : IFlatbufferObject
       double MAX_INCLINATION_DEG = 90.0,
       double MIN_ALTITUDE_M = 0.0,
       double MAX_ALTITUDE_M = 0.0,
-      bool HAS_ALTITUDE_RANGE = false) {
-    builder.StartTable(9);
+      bool HAS_ALTITUDE_RANGE = false,
+      Offset<CDSPattern> ELLIPTICAL_FAMILYOffset = default(Offset<CDSPattern>),
+      double MIN_ECCENTRICITY = 0.0,
+      double MAX_ECCENTRICITY = 0.0,
+      double MIN_PERIOD_SEC = 0.0,
+      double MAX_PERIOD_SEC = 0.0) {
+    builder.StartTable(14);
+    CDSSearch.AddMAX_PERIOD_SEC(builder, MAX_PERIOD_SEC);
+    CDSSearch.AddMIN_PERIOD_SEC(builder, MIN_PERIOD_SEC);
+    CDSSearch.AddMAX_ECCENTRICITY(builder, MAX_ECCENTRICITY);
+    CDSSearch.AddMIN_ECCENTRICITY(builder, MIN_ECCENTRICITY);
     CDSSearch.AddMAX_ALTITUDE_M(builder, MAX_ALTITUDE_M);
     CDSSearch.AddMIN_ALTITUDE_M(builder, MIN_ALTITUDE_M);
     CDSSearch.AddMAX_INCLINATION_DEG(builder, MAX_INCLINATION_DEG);
     CDSSearch.AddMIN_INCLINATION_DEG(builder, MIN_INCLINATION_DEG);
+    CDSSearch.AddELLIPTICAL_FAMILY(builder, ELLIPTICAL_FAMILYOffset);
     CDSSearch.AddEXPLICIT_PATTERNS(builder, EXPLICIT_PATTERNSOffset);
     CDSSearch.AddPATTERN_KINDS(builder, PATTERN_KINDSOffset);
     CDSSearch.AddMAX_SATELLITES(builder, MAX_SATELLITES);
@@ -70,7 +93,7 @@ public struct CDSSearch : IFlatbufferObject
     return CDSSearch.EndCDSSearch(builder);
   }
 
-  public static void StartCDSSearch(FlatBufferBuilder builder) { builder.StartTable(9); }
+  public static void StartCDSSearch(FlatBufferBuilder builder) { builder.StartTable(14); }
   public static void AddMIN_SATELLITES(FlatBufferBuilder builder, uint MIN_SATELLITES) { builder.AddUint(0, MIN_SATELLITES, 0); }
   public static void AddMAX_SATELLITES(FlatBufferBuilder builder, uint MAX_SATELLITES) { builder.AddUint(1, MAX_SATELLITES, 0); }
   public static void AddPATTERN_KINDS(FlatBufferBuilder builder, VectorOffset PATTERN_KINDSOffset) { builder.AddOffset(2, PATTERN_KINDSOffset.Value, 0); }
@@ -90,6 +113,11 @@ public struct CDSSearch : IFlatbufferObject
   public static void AddMIN_ALTITUDE_M(FlatBufferBuilder builder, double MIN_ALTITUDE_M) { builder.AddDouble(6, MIN_ALTITUDE_M, 0.0); }
   public static void AddMAX_ALTITUDE_M(FlatBufferBuilder builder, double MAX_ALTITUDE_M) { builder.AddDouble(7, MAX_ALTITUDE_M, 0.0); }
   public static void AddHAS_ALTITUDE_RANGE(FlatBufferBuilder builder, bool HAS_ALTITUDE_RANGE) { builder.AddBool(8, HAS_ALTITUDE_RANGE, false); }
+  public static void AddELLIPTICAL_FAMILY(FlatBufferBuilder builder, Offset<CDSPattern> ELLIPTICAL_FAMILYOffset) { builder.AddOffset(9, ELLIPTICAL_FAMILYOffset.Value, 0); }
+  public static void AddMIN_ECCENTRICITY(FlatBufferBuilder builder, double MIN_ECCENTRICITY) { builder.AddDouble(10, MIN_ECCENTRICITY, 0.0); }
+  public static void AddMAX_ECCENTRICITY(FlatBufferBuilder builder, double MAX_ECCENTRICITY) { builder.AddDouble(11, MAX_ECCENTRICITY, 0.0); }
+  public static void AddMIN_PERIOD_SEC(FlatBufferBuilder builder, double MIN_PERIOD_SEC) { builder.AddDouble(12, MIN_PERIOD_SEC, 0.0); }
+  public static void AddMAX_PERIOD_SEC(FlatBufferBuilder builder, double MAX_PERIOD_SEC) { builder.AddDouble(13, MAX_PERIOD_SEC, 0.0); }
   public static Offset<CDSSearch> EndCDSSearch(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<CDSSearch>(o);
@@ -111,6 +139,11 @@ public struct CDSSearch : IFlatbufferObject
     _o.MIN_ALTITUDE_M = this.MIN_ALTITUDE_M;
     _o.MAX_ALTITUDE_M = this.MAX_ALTITUDE_M;
     _o.HAS_ALTITUDE_RANGE = this.HAS_ALTITUDE_RANGE;
+    _o.ELLIPTICAL_FAMILY = this.ELLIPTICAL_FAMILY.HasValue ? this.ELLIPTICAL_FAMILY.Value.UnPack() : null;
+    _o.MIN_ECCENTRICITY = this.MIN_ECCENTRICITY;
+    _o.MAX_ECCENTRICITY = this.MAX_ECCENTRICITY;
+    _o.MIN_PERIOD_SEC = this.MIN_PERIOD_SEC;
+    _o.MAX_PERIOD_SEC = this.MAX_PERIOD_SEC;
   }
   public static Offset<CDSSearch> Pack(FlatBufferBuilder builder, CDSSearchT _o) {
     if (_o == null) return default(Offset<CDSSearch>);
@@ -125,6 +158,7 @@ public struct CDSSearch : IFlatbufferObject
       for (var _j = 0; _j < __EXPLICIT_PATTERNS.Length; ++_j) { __EXPLICIT_PATTERNS[_j] = CDSPattern.Pack(builder, _o.EXPLICIT_PATTERNS[_j]); }
       _EXPLICIT_PATTERNS = CreateEXPLICIT_PATTERNSVector(builder, __EXPLICIT_PATTERNS);
     }
+    var _ELLIPTICAL_FAMILY = _o.ELLIPTICAL_FAMILY == null ? default(Offset<CDSPattern>) : CDSPattern.Pack(builder, _o.ELLIPTICAL_FAMILY);
     return CreateCDSSearch(
       builder,
       _o.MIN_SATELLITES,
@@ -135,7 +169,12 @@ public struct CDSSearch : IFlatbufferObject
       _o.MAX_INCLINATION_DEG,
       _o.MIN_ALTITUDE_M,
       _o.MAX_ALTITUDE_M,
-      _o.HAS_ALTITUDE_RANGE);
+      _o.HAS_ALTITUDE_RANGE,
+      _ELLIPTICAL_FAMILY,
+      _o.MIN_ECCENTRICITY,
+      _o.MAX_ECCENTRICITY,
+      _o.MIN_PERIOD_SEC,
+      _o.MAX_PERIOD_SEC);
   }
 }
 
@@ -150,6 +189,11 @@ public class CDSSearchT
   public double MIN_ALTITUDE_M { get; set; }
   public double MAX_ALTITUDE_M { get; set; }
   public bool HAS_ALTITUDE_RANGE { get; set; }
+  public CDSPatternT ELLIPTICAL_FAMILY { get; set; }
+  public double MIN_ECCENTRICITY { get; set; }
+  public double MAX_ECCENTRICITY { get; set; }
+  public double MIN_PERIOD_SEC { get; set; }
+  public double MAX_PERIOD_SEC { get; set; }
 
   public CDSSearchT() {
     this.MIN_SATELLITES = 0;
@@ -161,6 +205,11 @@ public class CDSSearchT
     this.MIN_ALTITUDE_M = 0.0;
     this.MAX_ALTITUDE_M = 0.0;
     this.HAS_ALTITUDE_RANGE = false;
+    this.ELLIPTICAL_FAMILY = null;
+    this.MIN_ECCENTRICITY = 0.0;
+    this.MAX_ECCENTRICITY = 0.0;
+    this.MIN_PERIOD_SEC = 0.0;
+    this.MAX_PERIOD_SEC = 0.0;
   }
 }
 
@@ -179,6 +228,11 @@ static public class CDSSearchVerify
       && verifier.VerifyField(tablePos, 16 /*MIN_ALTITUDE_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 18 /*MAX_ALTITUDE_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 20 /*HAS_ALTITUDE_RANGE*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyTable(tablePos, 22 /*ELLIPTICAL_FAMILY*/, CDSPatternVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 24 /*MIN_ECCENTRICITY*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 26 /*MAX_ECCENTRICITY*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 28 /*MIN_PERIOD_SEC*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 30 /*MAX_PERIOD_SEC*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

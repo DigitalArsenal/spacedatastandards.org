@@ -6,7 +6,8 @@ import flatbuffers
 from flatbuffers.compat import import_numpy
 np = import_numpy()
 
-# The central body. The coverage angle is measured on a sphere of RADIUS_M.
+# The central body. The coverage angle is measured on a sphere of RADIUS_M;
+# the look angle on the ellipsoid of RADIUS_M and POLAR_RADIUS_M.
 class CDSBody(object):
     __slots__ = ['_tab']
 
@@ -67,8 +68,27 @@ class CDSBody(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
+    # Polar semi-axis, meters. ELLIPTICAL patterns measure elevation above the
+    # geodetic horizon of the ellipsoid of RADIUS_M and POLAR_RADIUS_M (the plane
+    # normal to it at the point). Zero: a sphere of RADIUS_M.
+    # CDSBody
+    def POLAR_RADIUS_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Unnormalized second zonal harmonic, for PROPAGATION J2_SECULAR (WGS 84:
+    # 0.00108262998905).
+    # CDSBody
+    def J2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
 def CDSBodyStart(builder):
-    builder.StartObject(4)
+    builder.StartObject(6)
 
 def Start(builder):
     CDSBodyStart(builder)
@@ -97,6 +117,18 @@ def CDSBodyAddSPIN_RATE_RAD_S(builder, SPIN_RATE_RAD_S):
 def AddSPIN_RATE_RAD_S(builder, SPIN_RATE_RAD_S):
     CDSBodyAddSPIN_RATE_RAD_S(builder, SPIN_RATE_RAD_S)
 
+def CDSBodyAddPOLAR_RADIUS_M(builder, POLAR_RADIUS_M):
+    builder.PrependFloat64Slot(4, POLAR_RADIUS_M, 0.0)
+
+def AddPOLAR_RADIUS_M(builder, POLAR_RADIUS_M):
+    CDSBodyAddPOLAR_RADIUS_M(builder, POLAR_RADIUS_M)
+
+def CDSBodyAddJ2(builder, J2):
+    builder.PrependFloat64Slot(5, J2, 0.0)
+
+def AddJ2(builder, J2):
+    CDSBodyAddJ2(builder, J2)
+
 def CDSBodyEnd(builder):
     return builder.EndObject()
 
@@ -113,11 +145,15 @@ class CDSBodyT(object):
         RADIUS_M = 0.0,
         GM_M3_S2 = 0.0,
         SPIN_RATE_RAD_S = 0.0,
+        POLAR_RADIUS_M = 0.0,
+        J2 = 0.0,
     ):
         self.NAME = NAME  # type: Optional[str]
         self.RADIUS_M = RADIUS_M  # type: float
         self.GM_M3_S2 = GM_M3_S2  # type: float
         self.SPIN_RATE_RAD_S = SPIN_RATE_RAD_S  # type: float
+        self.POLAR_RADIUS_M = POLAR_RADIUS_M  # type: float
+        self.J2 = J2  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -144,6 +180,8 @@ class CDSBodyT(object):
         self.RADIUS_M = CDSBody.RADIUS_M()
         self.GM_M3_S2 = CDSBody.GM_M3_S2()
         self.SPIN_RATE_RAD_S = CDSBody.SPIN_RATE_RAD_S()
+        self.POLAR_RADIUS_M = CDSBody.POLAR_RADIUS_M()
+        self.J2 = CDSBody.J2()
 
     # CDSBodyT
     def Pack(self, builder):
@@ -155,5 +193,7 @@ class CDSBodyT(object):
         CDSBodyAddRADIUS_M(builder, self.RADIUS_M)
         CDSBodyAddGM_M3_S2(builder, self.GM_M3_S2)
         CDSBodyAddSPIN_RATE_RAD_S(builder, self.SPIN_RATE_RAD_S)
+        CDSBodyAddPOLAR_RADIUS_M(builder, self.POLAR_RADIUS_M)
+        CDSBodyAddJ2(builder, self.J2)
         CDSBody = CDSBodyEnd(builder)
         return CDSBody

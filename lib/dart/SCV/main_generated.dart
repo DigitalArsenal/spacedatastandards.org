@@ -2088,10 +2088,15 @@ class SCVCoverageGrid {
   int get cellCount => CELL_COUNT;
   double get RESOLUTION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, 0.0);
   double get resolutionDeg => RESOLUTION_DEG;
+  ///  SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor
+  ///  only while the sensor is at least this far above the cell's geodetic
+  ///  horizon. Zero: the horizon.
+  double get MIN_ELEVATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, 0.0);
+  double get minElevationDeg => MIN_ELEVATION_DEG;
 
   @override
   String toString() {
-    return 'SCVCoverageGrid{gridId: ${gridId}, DOMAIN: ${DOMAIN}, FRAME: ${FRAME}, minLatDeg: ${minLatDeg}, maxLatDeg: ${maxLatDeg}, minLonDeg: ${minLonDeg}, maxLonDeg: ${maxLonDeg}, latStepDeg: ${latStepDeg}, lonStepDeg: ${lonStepDeg}, altitudeM: ${altitudeM}, cellCount: ${cellCount}, resolutionDeg: ${resolutionDeg}}';
+    return 'SCVCoverageGrid{gridId: ${gridId}, DOMAIN: ${DOMAIN}, FRAME: ${FRAME}, minLatDeg: ${minLatDeg}, maxLatDeg: ${maxLatDeg}, minLonDeg: ${minLonDeg}, maxLonDeg: ${maxLonDeg}, latStepDeg: ${latStepDeg}, lonStepDeg: ${lonStepDeg}, altitudeM: ${altitudeM}, cellCount: ${cellCount}, resolutionDeg: ${resolutionDeg}, minElevationDeg: ${minElevationDeg}}';
   }
 }
 
@@ -2109,7 +2114,7 @@ class SCVCoverageGridBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(13);
   }
 
   int addGridIdOffset(int? offset) {
@@ -2160,6 +2165,10 @@ class SCVCoverageGridBuilder {
     fbBuilder.addFloat64(11, RESOLUTION_DEG);
     return fbBuilder.offset;
   }
+  int addMinElevationDeg(double? MIN_ELEVATION_DEG) {
+    fbBuilder.addFloat64(12, MIN_ELEVATION_DEG);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2179,6 +2188,7 @@ class SCVCoverageGridObjectBuilder extends fb.ObjectBuilder {
   final double? _ALTITUDE_M;
   final int? _CELL_COUNT;
   final double? _RESOLUTION_DEG;
+  final double? _MIN_ELEVATION_DEG;
 
   SCVCoverageGridObjectBuilder({
     String? GRID_ID,
@@ -2203,6 +2213,8 @@ class SCVCoverageGridObjectBuilder extends fb.ObjectBuilder {
     int? cellCount,
     double? RESOLUTION_DEG,
     double? resolutionDeg,
+    double? MIN_ELEVATION_DEG,
+    double? minElevationDeg,
   })
       : _GRID_ID = gridId ?? GRID_ID,
         _DOMAIN = DOMAIN,
@@ -2215,14 +2227,15 @@ class SCVCoverageGridObjectBuilder extends fb.ObjectBuilder {
         _LON_STEP_DEG = lonStepDeg ?? LON_STEP_DEG,
         _ALTITUDE_M = altitudeM ?? ALTITUDE_M,
         _CELL_COUNT = cellCount ?? CELL_COUNT,
-        _RESOLUTION_DEG = resolutionDeg ?? RESOLUTION_DEG;
+        _RESOLUTION_DEG = resolutionDeg ?? RESOLUTION_DEG,
+        _MIN_ELEVATION_DEG = minElevationDeg ?? MIN_ELEVATION_DEG;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? GRID_IDOffset = _GRID_ID == null ? null
         : fbBuilder.writeString(_GRID_ID!);
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(13);
     fbBuilder.addOffset(0, GRID_IDOffset);
     fbBuilder.addUint8(1, _DOMAIN?.value);
     fbBuilder.addUint8(2, _FRAME?.value);
@@ -2235,6 +2248,7 @@ class SCVCoverageGridObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(9, _ALTITUDE_M);
     fbBuilder.addUint32(10, _CELL_COUNT);
     fbBuilder.addFloat64(11, _RESOLUTION_DEG);
+    fbBuilder.addFloat64(12, _MIN_ELEVATION_DEG);
     return fbBuilder.endTable();
   }
 

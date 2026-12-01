@@ -17,7 +17,8 @@ import java.nio.ByteOrder
 import kotlin.math.sign
 
 /**
- * The central body. The coverage angle is measured on a sphere of RADIUS_M.
+ * The central body. The coverage angle is measured on a sphere of RADIUS_M;
+ * the look angle on the ellipsoid of RADIUS_M and POLAR_RADIUS_M.
  */
 @Suppress("unused")
 class CDSBody : Table() {
@@ -73,6 +74,25 @@ class CDSBody : Table() {
             val o = __offset(10)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
+    /**
+     * Polar semi-axis, meters. ELLIPTICAL patterns measure elevation above the
+     * geodetic horizon of the ellipsoid of RADIUS_M and POLAR_RADIUS_M (the plane
+     * normal to it at the point). Zero: a sphere of RADIUS_M.
+     */
+    val polarRadiusM : Double
+        get() {
+            val o = __offset(12)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Unnormalized second zonal harmonic, for PROPAGATION J2_SECULAR (WGS 84:
+     * 0.00108262998905).
+     */
+    val j2 : Double
+        get() {
+            val o = __offset(14)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCDSBody(_bb: ByteBuffer): CDSBody = getRootAsCDSBody(_bb, CDSBody())
@@ -80,19 +100,23 @@ class CDSBody : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createCDSBody(builder: FlatBufferBuilder, nameOffset: Int, radiusM: Double, gmM3S2: Double, spinRateRadS: Double) : Int {
-            builder.startTable(4)
+        fun createCDSBody(builder: FlatBufferBuilder, nameOffset: Int, radiusM: Double, gmM3S2: Double, spinRateRadS: Double, polarRadiusM: Double, j2: Double) : Int {
+            builder.startTable(6)
+            addJ2(builder, j2)
+            addPOLARRADIUSM(builder, polarRadiusM)
             addSPINRATERADS(builder, spinRateRadS)
             addGMM3S2(builder, gmM3S2)
             addRADIUSM(builder, radiusM)
             addNAME(builder, nameOffset)
             return endCDSBody(builder)
         }
-        fun startCDSBody(builder: FlatBufferBuilder) = builder.startTable(4)
+        fun startCDSBody(builder: FlatBufferBuilder) = builder.startTable(6)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(0, name, 0)
         fun addRADIUSM(builder: FlatBufferBuilder, radiusM: Double) = builder.addDouble(1, radiusM, 0.0)
         fun addGMM3S2(builder: FlatBufferBuilder, gmM3S2: Double) = builder.addDouble(2, gmM3S2, 0.0)
         fun addSPINRATERADS(builder: FlatBufferBuilder, spinRateRadS: Double) = builder.addDouble(3, spinRateRadS, 0.0)
+        fun addPOLARRADIUSM(builder: FlatBufferBuilder, polarRadiusM: Double) = builder.addDouble(4, polarRadiusM, 0.0)
+        fun addJ2(builder: FlatBufferBuilder, j2: Double) = builder.addDouble(5, j2, 0.0)
         fun endCDSBody(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -102,7 +102,8 @@ class CDSSatelliteCount(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
         return o == 0
 
-    # BEST's altitude lies in the search's altitude range.
+    # BEST's altitude lies in the search's altitude range. ELLIPTICAL_FAMILY:
+    # BEST meets GOAL.MIN_ELEVATION_DEG (zero when the goal has none).
     # CDSSatelliteCount
     def FEASIBLE(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
@@ -110,8 +111,18 @@ class CDSSatelliteCount(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # ELLIPTICAL_FAMILY, certified: no member of the family in the searched
+    # ranges has a minimum look angle above this, degrees. At most
+    # TOLERANCE_DEG above BEST.LOOK_ANGLE_LOWER_DEG.
+    # CDSSatelliteCount
+    def SEARCH_UPPER_BOUND_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
 def CDSSatelliteCountStart(builder):
-    builder.StartObject(7)
+    builder.StartObject(8)
 
 def Start(builder):
     CDSSatelliteCountStart(builder)
@@ -170,6 +181,12 @@ def CDSSatelliteCountAddFEASIBLE(builder, FEASIBLE):
 def AddFEASIBLE(builder, FEASIBLE):
     CDSSatelliteCountAddFEASIBLE(builder, FEASIBLE)
 
+def CDSSatelliteCountAddSEARCH_UPPER_BOUND_DEG(builder, SEARCH_UPPER_BOUND_DEG):
+    builder.PrependFloat64Slot(7, SEARCH_UPPER_BOUND_DEG, 0.0)
+
+def AddSEARCH_UPPER_BOUND_DEG(builder, SEARCH_UPPER_BOUND_DEG):
+    CDSSatelliteCountAddSEARCH_UPPER_BOUND_DEG(builder, SEARCH_UPPER_BOUND_DEG)
+
 def CDSSatelliteCountEnd(builder):
     return builder.EndObject()
 
@@ -194,6 +211,7 @@ class CDSSatelliteCountT(object):
         PATTERNS_COLLIDING = 0,
         BETTER_COLLIDING = None,
         FEASIBLE = False,
+        SEARCH_UPPER_BOUND_DEG = 0.0,
     ):
         self.SATELLITES = SATELLITES  # type: int
         self.BEST = BEST  # type: Optional[CDSDesign.CDSDesignT]
@@ -202,6 +220,7 @@ class CDSSatelliteCountT(object):
         self.PATTERNS_COLLIDING = PATTERNS_COLLIDING  # type: int
         self.BETTER_COLLIDING = BETTER_COLLIDING  # type: Optional[List[CDSDesign.CDSDesignT]]
         self.FEASIBLE = FEASIBLE  # type: bool
+        self.SEARCH_UPPER_BOUND_DEG = SEARCH_UPPER_BOUND_DEG  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -239,6 +258,7 @@ class CDSSatelliteCountT(object):
                     cDSDesign_ = CDSDesign.CDSDesignT.InitFromObj(CDSSatelliteCount.BETTER_COLLIDING(i))
                     self.BETTER_COLLIDING.append(cDSDesign_)
         self.FEASIBLE = CDSSatelliteCount.FEASIBLE()
+        self.SEARCH_UPPER_BOUND_DEG = CDSSatelliteCount.SEARCH_UPPER_BOUND_DEG()
 
     # CDSSatelliteCountT
     def Pack(self, builder):
@@ -262,5 +282,6 @@ class CDSSatelliteCountT(object):
         if self.BETTER_COLLIDING is not None:
             CDSSatelliteCountAddBETTER_COLLIDING(builder, BETTER_COLLIDING)
         CDSSatelliteCountAddFEASIBLE(builder, self.FEASIBLE)
+        CDSSatelliteCountAddSEARCH_UPPER_BOUND_DEG(builder, self.SEARCH_UPPER_BOUND_DEG)
         CDSSatelliteCount = CDSSatelliteCountEnd(builder)
         return CDSSatelliteCount

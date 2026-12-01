@@ -106,7 +106,8 @@ func (rcv *CDSGoal) MutateMinLatitudeDeg(n float64) bool {
 	return rcv.MutateMIN_LATITUDE_DEG(n)
 }
 
-/// LATITUDE_BAND: northern edge, degrees.
+/// LATITUDE_BAND: northern edge, degrees. ELLIPTICAL patterns read both
+/// edges as geodetic latitudes.
 func (rcv *CDSGoal) MAX_LATITUDE_DEG() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
 	if o != 0 {
@@ -119,7 +120,8 @@ func (rcv *CDSGoal) MaxLatitudeDeg() float64 {
 	return rcv.MAX_LATITUDE_DEG()
 }
 
-/// LATITUDE_BAND: northern edge, degrees.
+/// LATITUDE_BAND: northern edge, degrees. ELLIPTICAL patterns read both
+/// edges as geodetic latitudes.
 func (rcv *CDSGoal) MutateMAX_LATITUDE_DEG(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(10, n)
 }
@@ -128,8 +130,58 @@ func (rcv *CDSGoal) MutateMaxLatitudeDeg(n float64) bool {
 	return rcv.MutateMAX_LATITUDE_DEG(n)
 }
 
+/// Required minimum look angle, degrees: every point of the region sees at
+/// least FOLD satellites at or above this elevation above its geodetic
+/// horizon at all times. ELLIPTICAL patterns are checked against it
+/// (CDSDesign.MEETS_GOAL). It is a goal, not the sensor's footprint bound
+/// (CDSSensor.MIN_ELEVATION_DEG).
+func (rcv *CDSGoal) MIN_ELEVATION_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *CDSGoal) MinElevationDeg() float64 {
+	return rcv.MIN_ELEVATION_DEG()
+}
+
+/// Required minimum look angle, degrees: every point of the region sees at
+/// least FOLD satellites at or above this elevation above its geodetic
+/// horizon at all times. ELLIPTICAL patterns are checked against it
+/// (CDSDesign.MEETS_GOAL). It is a goal, not the sensor's footprint bound
+/// (CDSSensor.MIN_ELEVATION_DEG).
+func (rcv *CDSGoal) MutateMIN_ELEVATION_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(12, n)
+}
+
+func (rcv *CDSGoal) MutateMinElevationDeg(n float64) bool {
+	return rcv.MutateMIN_ELEVATION_DEG(n)
+}
+
+func (rcv *CDSGoal) HAS_MIN_ELEVATION() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *CDSGoal) HasMinElevation() bool {
+	return rcv.HAS_MIN_ELEVATION()
+}
+
+func (rcv *CDSGoal) MutateHAS_MIN_ELEVATION(n bool) bool {
+	return rcv._tab.MutateBoolSlot(14, n)
+}
+
+func (rcv *CDSGoal) MutateHasMinElevation(n bool) bool {
+	return rcv.MutateHAS_MIN_ELEVATION(n)
+}
+
 func CDSGoalStart(builder *flatbuffers.Builder) {
-	builder.StartObject(4)
+	builder.StartObject(6)
 }
 func CDSGoalAddFOLD(builder *flatbuffers.Builder, FOLD uint32) {
 	builder.PrependUint32Slot(0, FOLD, 1)
@@ -154,6 +206,18 @@ func CDSGoalAddMAX_LATITUDE_DEG(builder *flatbuffers.Builder, MAX_LATITUDE_DEG f
 }
 func CDSGoalAddMaxLatitudeDeg(builder *flatbuffers.Builder, MAX_LATITUDE_DEG float64) {
 	CDSGoalAddMAX_LATITUDE_DEG(builder, MAX_LATITUDE_DEG)
+}
+func CDSGoalAddMIN_ELEVATION_DEG(builder *flatbuffers.Builder, MIN_ELEVATION_DEG float64) {
+	builder.PrependFloat64Slot(4, MIN_ELEVATION_DEG, 0.0)
+}
+func CDSGoalAddMinElevationDeg(builder *flatbuffers.Builder, MIN_ELEVATION_DEG float64) {
+	CDSGoalAddMIN_ELEVATION_DEG(builder, MIN_ELEVATION_DEG)
+}
+func CDSGoalAddHAS_MIN_ELEVATION(builder *flatbuffers.Builder, HAS_MIN_ELEVATION bool) {
+	builder.PrependBoolSlot(5, HAS_MIN_ELEVATION, false)
+}
+func CDSGoalAddHasMinElevation(builder *flatbuffers.Builder, HAS_MIN_ELEVATION bool) {
+	CDSGoalAddHAS_MIN_ELEVATION(builder, HAS_MIN_ELEVATION)
 }
 func CDSGoalEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

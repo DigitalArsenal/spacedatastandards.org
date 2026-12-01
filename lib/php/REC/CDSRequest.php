@@ -98,7 +98,8 @@ class CDSRequest extends Table
     }
 
     /// Certification tolerance on RMAX_DEG over time and on the design search
-    /// over inclination, degrees.
+    /// over inclination, degrees; ELLIPTICAL: on the minimum look angle over the
+    /// region and over time, and on the family search.
     /**
      * @return double
      */
@@ -108,22 +109,43 @@ class CDSRequest extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.001;
     }
 
+    /// ELLIPTICAL: how the orbits move.
+    /**
+     * @return byte
+     */
+    public function getPROPAGATION()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : \cdsPropagation::TWO_BODY;
+    }
+
+    /// ELLIPTICAL: the span measured from time zero, seconds. Zero: one period,
+    /// when every satellite has one semi-major axis under TWO_BODY.
+    /**
+     * @return double
+     */
+    public function getDURATION_SEC()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCDSRequest(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(8);
+        $builder->StartObject(10);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CDSRequest
      */
-    public static function createCDSRequest(FlatBufferBuilder $builder, $METHOD, $BODY, $GOAL, $SENSOR, $PATTERN, $SEARCH, $MIN_SEPARATION_DEG, $TOLERANCE_DEG)
+    public static function createCDSRequest(FlatBufferBuilder $builder, $METHOD, $BODY, $GOAL, $SENSOR, $PATTERN, $SEARCH, $MIN_SEPARATION_DEG, $TOLERANCE_DEG, $PROPAGATION, $DURATION_SEC)
     {
-        $builder->startObject(8);
+        $builder->startObject(10);
         self::addMETHOD($builder, $METHOD);
         self::addBODY($builder, $BODY);
         self::addGOAL($builder, $GOAL);
@@ -132,6 +154,8 @@ class CDSRequest extends Table
         self::addSEARCH($builder, $SEARCH);
         self::addMIN_SEPARATION_DEG($builder, $MIN_SEPARATION_DEG);
         self::addTOLERANCE_DEG($builder, $TOLERANCE_DEG);
+        self::addPROPAGATION($builder, $PROPAGATION);
+        self::addDURATION_SEC($builder, $DURATION_SEC);
         $o = $builder->endObject();
         return $o;
     }
@@ -214,6 +238,26 @@ class CDSRequest extends Table
     public static function addTOLERANCE_DEG(FlatBufferBuilder $builder, $TOLERANCE_DEG)
     {
         $builder->addDoubleX(7, $TOLERANCE_DEG, 0.001);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addPROPAGATION(FlatBufferBuilder $builder, $PROPAGATION)
+    {
+        $builder->addByteX(8, $PROPAGATION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDURATION_SEC(FlatBufferBuilder $builder, $DURATION_SEC)
+    {
+        $builder->addDoubleX(9, $DURATION_SEC, 0.0);
     }
 
     /**

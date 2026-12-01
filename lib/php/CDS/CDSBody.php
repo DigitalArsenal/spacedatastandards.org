@@ -6,7 +6,8 @@ use \Google\FlatBuffers\Table;
 use \Google\FlatBuffers\ByteBuffer;
 use \Google\FlatBuffers\FlatBufferBuilder;
 
-/// The central body. The coverage angle is measured on a sphere of RADIUS_M.
+/// The central body. The coverage angle is measured on a sphere of RADIUS_M;
+/// the look angle on the ellipsoid of RADIUS_M and POLAR_RADIUS_M.
 class CDSBody extends Table
 {
     /**
@@ -84,26 +85,51 @@ class CDSBody extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
+    /// Polar semi-axis, meters. ELLIPTICAL patterns measure elevation above the
+    /// geodetic horizon of the ellipsoid of RADIUS_M and POLAR_RADIUS_M (the plane
+    /// normal to it at the point). Zero: a sphere of RADIUS_M.
+    /**
+     * @return double
+     */
+    public function getPOLAR_RADIUS_M()
+    {
+        $o = $this->__offset(12);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Unnormalized second zonal harmonic, for PROPAGATION J2_SECULAR (WGS 84:
+    /// 0.00108262998905).
+    /**
+     * @return double
+     */
+    public function getJ2()
+    {
+        $o = $this->__offset(14);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCDSBody(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(4);
+        $builder->StartObject(6);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CDSBody
      */
-    public static function createCDSBody(FlatBufferBuilder $builder, $NAME, $RADIUS_M, $GM_M3_S2, $SPIN_RATE_RAD_S)
+    public static function createCDSBody(FlatBufferBuilder $builder, $NAME, $RADIUS_M, $GM_M3_S2, $SPIN_RATE_RAD_S, $POLAR_RADIUS_M, $J2)
     {
-        $builder->startObject(4);
+        $builder->startObject(6);
         self::addNAME($builder, $NAME);
         self::addRADIUS_M($builder, $RADIUS_M);
         self::addGM_M3_S2($builder, $GM_M3_S2);
         self::addSPIN_RATE_RAD_S($builder, $SPIN_RATE_RAD_S);
+        self::addPOLAR_RADIUS_M($builder, $POLAR_RADIUS_M);
+        self::addJ2($builder, $J2);
         $o = $builder->endObject();
         return $o;
     }
@@ -146,6 +172,26 @@ class CDSBody extends Table
     public static function addSPIN_RATE_RAD_S(FlatBufferBuilder $builder, $SPIN_RATE_RAD_S)
     {
         $builder->addDoubleX(3, $SPIN_RATE_RAD_S, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPOLAR_RADIUS_M(FlatBufferBuilder $builder, $POLAR_RADIUS_M)
+    {
+        $builder->addDoubleX(4, $POLAR_RADIUS_M, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addJ2(FlatBufferBuilder $builder, $J2)
+    {
+        $builder->addDoubleX(5, $J2, 0.0);
     }
 
     /**

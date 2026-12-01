@@ -37,28 +37,44 @@ public final class CDSGoal extends com.google.flatbuffers.Table {
    */
   public double MIN_LATITUDE_DEG() { int o = __offset(8); return o != 0 ? bb.getDouble(o + bb_pos) : -90.0; }
   /**
-   * LATITUDE_BAND: northern edge, degrees.
+   * LATITUDE_BAND: northern edge, degrees. ELLIPTICAL patterns read both
+   * edges as geodetic latitudes.
    */
   public double MAX_LATITUDE_DEG() { int o = __offset(10); return o != 0 ? bb.getDouble(o + bb_pos) : 90.0; }
+  /**
+   * Required minimum look angle, degrees: every point of the region sees at
+   * least FOLD satellites at or above this elevation above its geodetic
+   * horizon at all times. ELLIPTICAL patterns are checked against it
+   * (CDSDesign.MEETS_GOAL). It is a goal, not the sensor's footprint bound
+   * (CDSSensor.MIN_ELEVATION_DEG).
+   */
+  public double MIN_ELEVATION_DEG() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public boolean HAS_MIN_ELEVATION() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createCDSGoal(FlatBufferBuilder builder,
       long FOLD,
       int REGION_KIND,
       double MIN_LATITUDE_DEG,
-      double MAX_LATITUDE_DEG) {
-    builder.startTable(4);
+      double MAX_LATITUDE_DEG,
+      double MIN_ELEVATION_DEG,
+      boolean HAS_MIN_ELEVATION) {
+    builder.startTable(6);
+    CDSGoal.addMinElevationDeg(builder, MIN_ELEVATION_DEG);
     CDSGoal.addMaxLatitudeDeg(builder, MAX_LATITUDE_DEG);
     CDSGoal.addMinLatitudeDeg(builder, MIN_LATITUDE_DEG);
     CDSGoal.addFold(builder, FOLD);
+    CDSGoal.addHasMinElevation(builder, HAS_MIN_ELEVATION);
     CDSGoal.addRegionKind(builder, REGION_KIND);
     return CDSGoal.endCDSGoal(builder);
   }
 
-  public static void startCDSGoal(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startCDSGoal(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addFold(FlatBufferBuilder builder, long FOLD) { builder.addInt(0, (int) FOLD, (int) 1L); }
   public static void addRegionKind(FlatBufferBuilder builder, int REGION_KIND) { builder.addByte(1, (byte) REGION_KIND, (byte) 0); }
   public static void addMinLatitudeDeg(FlatBufferBuilder builder, double MIN_LATITUDE_DEG) { builder.addDouble(2, MIN_LATITUDE_DEG, -90.0); }
   public static void addMaxLatitudeDeg(FlatBufferBuilder builder, double MAX_LATITUDE_DEG) { builder.addDouble(3, MAX_LATITUDE_DEG, 90.0); }
+  public static void addMinElevationDeg(FlatBufferBuilder builder, double MIN_ELEVATION_DEG) { builder.addDouble(4, MIN_ELEVATION_DEG, 0.0); }
+  public static void addHasMinElevation(FlatBufferBuilder builder, boolean HAS_MIN_ELEVATION) { builder.addBoolean(5, HAS_MIN_ELEVATION, false); }
   public static int endCDSGoal(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

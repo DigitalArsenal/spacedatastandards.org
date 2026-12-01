@@ -145,22 +145,34 @@ class SCVCoverageGrid extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
+    /// SURFACE grids: elevation mask of every cell, degrees. A cell sees a sensor
+    /// only while the sensor is at least this far above the cell's geodetic
+    /// horizon. Zero: the horizon.
+    /**
+     * @return double
+     */
+    public function getMIN_ELEVATION_DEG()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCVCoverageGrid(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(12);
+        $builder->StartObject(13);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCVCoverageGrid
      */
-    public static function createSCVCoverageGrid(FlatBufferBuilder $builder, $GRID_ID, $DOMAIN, $FRAME, $MIN_LAT_DEG, $MAX_LAT_DEG, $MIN_LON_DEG, $MAX_LON_DEG, $LAT_STEP_DEG, $LON_STEP_DEG, $ALTITUDE_M, $CELL_COUNT, $RESOLUTION_DEG)
+    public static function createSCVCoverageGrid(FlatBufferBuilder $builder, $GRID_ID, $DOMAIN, $FRAME, $MIN_LAT_DEG, $MAX_LAT_DEG, $MIN_LON_DEG, $MAX_LON_DEG, $LAT_STEP_DEG, $LON_STEP_DEG, $ALTITUDE_M, $CELL_COUNT, $RESOLUTION_DEG, $MIN_ELEVATION_DEG)
     {
-        $builder->startObject(12);
+        $builder->startObject(13);
         self::addGRID_ID($builder, $GRID_ID);
         self::addDOMAIN($builder, $DOMAIN);
         self::addFRAME($builder, $FRAME);
@@ -173,6 +185,7 @@ class SCVCoverageGrid extends Table
         self::addALTITUDE_M($builder, $ALTITUDE_M);
         self::addCELL_COUNT($builder, $CELL_COUNT);
         self::addRESOLUTION_DEG($builder, $RESOLUTION_DEG);
+        self::addMIN_ELEVATION_DEG($builder, $MIN_ELEVATION_DEG);
         $o = $builder->endObject();
         return $o;
     }
@@ -295,6 +308,16 @@ class SCVCoverageGrid extends Table
     public static function addRESOLUTION_DEG(FlatBufferBuilder $builder, $RESOLUTION_DEG)
     {
         $builder->addDoubleX(11, $RESOLUTION_DEG, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMIN_ELEVATION_DEG(FlatBufferBuilder $builder, $MIN_ELEVATION_DEG)
+    {
+        $builder->addDoubleX(12, $MIN_ELEVATION_DEG, 0.0);
     }
 
     /**

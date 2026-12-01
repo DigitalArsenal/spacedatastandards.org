@@ -4,8 +4,9 @@ package REC
 
 import "strconv"
 
-/// How a pattern places its satellites. Every satellite of a pattern flies a
-/// circular orbit of one radius and one inclination.
+/// How a pattern places its satellites. In WALKER_DELTA, WALKER_STAR and
+/// EXPLICIT patterns every satellite flies a circular orbit of one radius and
+/// one inclination; in ELLIPTICAL patterns each satellite flies its own orbit.
 type cdsPatternKind byte
 
 const (
@@ -20,18 +21,24 @@ const (
 	/// (RAAN_DEG and ARGUMENT_OF_LATITUDE_DEG), for any circular pattern of one
 	/// radius and one inclination: polar streets of coverage, uneven plane spacing.
 	cdsPatternKindEXPLICIT     cdsPatternKind = 2
+	/// Each satellite's orbit given by its elements (ORBITS), elliptical or
+	/// circular, of any size, shape and orientation. Measured by the minimum look
+	/// angle, not by RMAX,n.
+	cdsPatternKindELLIPTICAL   cdsPatternKind = 3
 )
 
 var EnumNamescdsPatternKind = map[cdsPatternKind]string{
 	cdsPatternKindWALKER_DELTA: "WALKER_DELTA",
 	cdsPatternKindWALKER_STAR:  "WALKER_STAR",
 	cdsPatternKindEXPLICIT:     "EXPLICIT",
+	cdsPatternKindELLIPTICAL:   "ELLIPTICAL",
 }
 
 var EnumValuescdsPatternKind = map[string]cdsPatternKind{
 	"WALKER_DELTA": cdsPatternKindWALKER_DELTA,
 	"WALKER_STAR":  cdsPatternKindWALKER_STAR,
 	"EXPLICIT":     cdsPatternKindEXPLICIT,
+	"ELLIPTICAL":   cdsPatternKindELLIPTICAL,
 }
 
 func (v cdsPatternKind) String() string {

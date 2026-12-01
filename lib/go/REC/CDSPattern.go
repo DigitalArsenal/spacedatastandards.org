@@ -232,8 +232,49 @@ func (rcv *CDSPattern) MutateArgumentOfLatitudeDeg(j int, n float64) bool {
 	return rcv.MutateARGUMENT_OF_LATITUDE_DEG(j, n)
 }
 
+/// ELLIPTICAL: one $OMM per satellite, read as Kepler elements: EPOCH (ISO
+/// 8601 UTC), SEMI_MAJOR_AXIS (km; zero: from MEAN_MOTION, rev/day, and
+/// BODY.GM), ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER and
+/// MEAN_ANOMALY (degrees). Other fields are not read. Time zero is the
+/// earliest EPOCH.
+func (rcv *CDSPattern) ORBITS(obj *OMM, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(OMM)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *CDSPattern) Orbits(obj *OMM, j int) bool {
+	return rcv.ORBITS(obj, j)
+}
+
+func (rcv *CDSPattern) ORBITSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *CDSPattern) OrbitsLength() int {
+	return rcv.ORBITSLength()
+}
+
+/// ELLIPTICAL: one $OMM per satellite, read as Kepler elements: EPOCH (ISO
+/// 8601 UTC), SEMI_MAJOR_AXIS (km; zero: from MEAN_MOTION, rev/day, and
+/// BODY.GM), ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER and
+/// MEAN_ANOMALY (degrees). Other fields are not read. Time zero is the
+/// earliest EPOCH.
 func CDSPatternStart(builder *flatbuffers.Builder) {
-	builder.StartObject(7)
+	builder.StartObject(8)
 }
 func CDSPatternAddKIND(builder *flatbuffers.Builder, KIND cdsPatternKind) {
 	builder.PrependByteSlot(0, byte(KIND), 0)
@@ -288,6 +329,18 @@ func CDSPatternStartARGUMENT_OF_LATITUDE_DEGVector(builder *flatbuffers.Builder,
 }
 func CDSPatternStartArgumentOfLatitudeDegVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return CDSPatternStartARGUMENT_OF_LATITUDE_DEGVector(builder, numElems)
+}
+func CDSPatternAddORBITS(builder *flatbuffers.Builder, ORBITS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(7, flatbuffers.UOffsetT(ORBITS), 0)
+}
+func CDSPatternAddOrbits(builder *flatbuffers.Builder, ORBITS flatbuffers.UOffsetT) {
+	CDSPatternAddORBITS(builder, ORBITS)
+}
+func CDSPatternStartORBITSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func CDSPatternStartOrbitsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return CDSPatternStartORBITSVector(builder, numElems)
 }
 func CDSPatternEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

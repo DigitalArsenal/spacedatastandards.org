@@ -51,8 +51,9 @@ public enum cdsRegionKind: UInt8, FlatbuffersVectorInitializable, Enum, Verifiab
 }
 
 
-///  How a pattern places its satellites. Every satellite of a pattern flies a
-///  circular orbit of one radius and one inclination.
+///  How a pattern places its satellites. In WALKER_DELTA, WALKER_STAR and
+///  EXPLICIT patterns every satellite flies a circular orbit of one radius and
+///  one inclination; in ELLIPTICAL patterns each satellite flies its own orbit.
 public enum cdsPatternKind: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = UInt8
   public static var byteSize: Int { return MemoryLayout<UInt8>.size }
@@ -68,9 +69,29 @@ public enum cdsPatternKind: UInt8, FlatbuffersVectorInitializable, Enum, Verifia
   ///  (RAAN_DEG and ARGUMENT_OF_LATITUDE_DEG), for any circular pattern of one
   ///  radius and one inclination: polar streets of coverage, uneven plane spacing.
   case explicit = 2
+  ///  Each satellite's orbit given by its elements (ORBITS), elliptical or
+  ///  circular, of any size, shape and orientation. Measured by the minimum look
+  ///  angle, not by RMAX,n.
+  case elliptical = 3
 
-  public static var max: cdsPatternKind { return .explicit }
+  public static var max: cdsPatternKind { return .elliptical }
   public static var min: cdsPatternKind { return .walkerDelta }
+}
+
+
+///  How ELLIPTICAL orbits move.
+public enum cdsPropagation: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  ///  Kepler motion about BODY.GM.
+  case twoBody = 0
+  ///  Kepler motion with the first-order secular rates J2 gives the ascending
+  ///  node, the argument of perigee and the mean anomaly (BODY.J2, BODY.RADIUS_M).
+  case j2Secular = 1
+
+  public static var max: cdsPropagation { return .j2Secular }
+  public static var min: cdsPropagation { return .twoBody }
 }
 
 
@@ -107,7 +128,8 @@ public enum cdsBoundKind: UInt8, FlatbuffersVectorInitializable, Enum, Verifiabl
 }
 
 
-///  The central body. The coverage angle is measured on a sphere of RADIUS_M.
+///  The central body. The coverage angle is measured on a sphere of RADIUS_M;
+///  the look angle on the ellipsoid of RADIUS_M and POLAR_RADIUS_M.
 public struct CDSBody: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
   static func validateVersion() { FlatBuffersVersion_25_12_19() }
@@ -124,6 +146,8 @@ public struct CDSBody: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     static let RADIUS_M: VOffset = 6
     static let GM_M3_S2: VOffset = 8
     static let SPIN_RATE_RAD_S: VOffset = 10
+    static let POLAR_RADIUS_M: VOffset = 12
+    static let J2: VOffset = 14
   }
 
   ///  Name, for example "Earth".
@@ -141,24 +165,37 @@ public struct CDSBody: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   ///  ascension zero at the pattern epoch. Coverage of the whole body or of a
   ///  latitude band does not depend on it.
   public var SPIN_RATE_RAD_S: Double { let o = _accessor.offset(VT.SPIN_RATE_RAD_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startCDSBody(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  ///  Polar semi-axis, meters. ELLIPTICAL patterns measure elevation above the
+  ///  geodetic horizon of the ellipsoid of RADIUS_M and POLAR_RADIUS_M (the plane
+  ///  normal to it at the point). Zero: a sphere of RADIUS_M.
+  public var POLAR_RADIUS_M: Double { let o = _accessor.offset(VT.POLAR_RADIUS_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Unnormalized second zonal harmonic, for PROPAGATION J2_SECULAR (WGS 84:
+  ///  0.00108262998905).
+  public var J2: Double { let o = _accessor.offset(VT.J2); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startCDSBody(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(RADIUS_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RADIUS_M, def: 0.0, at: VT.RADIUS_M) }
   public static func add(GM_M3_S2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GM_M3_S2, def: 0.0, at: VT.GM_M3_S2) }
   public static func add(SPIN_RATE_RAD_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SPIN_RATE_RAD_S, def: 0.0, at: VT.SPIN_RATE_RAD_S) }
+  public static func add(POLAR_RADIUS_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POLAR_RADIUS_M, def: 0.0, at: VT.POLAR_RADIUS_M) }
+  public static func add(J2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: J2, def: 0.0, at: VT.J2) }
   public static func endCDSBody(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCDSBody(
     _ fbb: inout FlatBufferBuilder,
     NAMEOffset NAME: Offset = Offset(),
     RADIUS_M: Double = 0.0,
     GM_M3_S2: Double = 0.0,
-    SPIN_RATE_RAD_S: Double = 0.0
+    SPIN_RATE_RAD_S: Double = 0.0,
+    POLAR_RADIUS_M: Double = 0.0,
+    J2: Double = 0.0
   ) -> Offset {
     let __start = CDSBody.startCDSBody(&fbb)
     CDSBody.add(NAME: NAME, &fbb)
     CDSBody.add(RADIUS_M: RADIUS_M, &fbb)
     CDSBody.add(GM_M3_S2: GM_M3_S2, &fbb)
     CDSBody.add(SPIN_RATE_RAD_S: SPIN_RATE_RAD_S, &fbb)
+    CDSBody.add(POLAR_RADIUS_M: POLAR_RADIUS_M, &fbb)
+    CDSBody.add(J2: J2, &fbb)
     return CDSBody.endCDSBody(&fbb, start: __start)
   }
 
@@ -168,6 +205,8 @@ public struct CDSBody: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     try _v.visit(field: VT.RADIUS_M, fieldName: "RADIUS_M", required: false, type: Double.self)
     try _v.visit(field: VT.GM_M3_S2, fieldName: "GM_M3_S2", required: false, type: Double.self)
     try _v.visit(field: VT.SPIN_RATE_RAD_S, fieldName: "SPIN_RATE_RAD_S", required: false, type: Double.self)
+    try _v.visit(field: VT.POLAR_RADIUS_M, fieldName: "POLAR_RADIUS_M", required: false, type: Double.self)
+    try _v.visit(field: VT.J2, fieldName: "J2", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -189,6 +228,8 @@ public struct CDSGoal: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     static let REGION_KIND: VOffset = 6
     static let MIN_LATITUDE_DEG: VOffset = 8
     static let MAX_LATITUDE_DEG: VOffset = 10
+    static let MIN_ELEVATION_DEG: VOffset = 12
+    static let HAS_MIN_ELEVATION: VOffset = 14
   }
 
   ///  n: every point of the region sees at least n satellites at all times.
@@ -196,26 +237,41 @@ public struct CDSGoal: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   public var REGION_KIND: cdsRegionKind { let o = _accessor.offset(VT.REGION_KIND); return o == 0 ? .global : cdsRegionKind(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .global }
   ///  LATITUDE_BAND: southern edge, degrees.
   public var MIN_LATITUDE_DEG: Double { let o = _accessor.offset(VT.MIN_LATITUDE_DEG); return o == 0 ? -90.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  LATITUDE_BAND: northern edge, degrees.
+  ///  LATITUDE_BAND: northern edge, degrees. ELLIPTICAL patterns read both
+  ///  edges as geodetic latitudes.
   public var MAX_LATITUDE_DEG: Double { let o = _accessor.offset(VT.MAX_LATITUDE_DEG); return o == 0 ? 90.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startCDSGoal(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  ///  Required minimum look angle, degrees: every point of the region sees at
+  ///  least FOLD satellites at or above this elevation above its geodetic
+  ///  horizon at all times. ELLIPTICAL patterns are checked against it
+  ///  (CDSDesign.MEETS_GOAL). It is a goal, not the sensor's footprint bound
+  ///  (CDSSensor.MIN_ELEVATION_DEG).
+  public var MIN_ELEVATION_DEG: Double { let o = _accessor.offset(VT.MIN_ELEVATION_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var HAS_MIN_ELEVATION: Bool { let o = _accessor.offset(VT.HAS_MIN_ELEVATION); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startCDSGoal(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
   public static func add(FOLD: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FOLD, def: 1, at: VT.FOLD) }
   public static func add(REGION_KIND: cdsRegionKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REGION_KIND.rawValue, def: 0, at: VT.REGION_KIND) }
   public static func add(MIN_LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_LATITUDE_DEG, def: -90.0, at: VT.MIN_LATITUDE_DEG) }
   public static func add(MAX_LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_LATITUDE_DEG, def: 90.0, at: VT.MAX_LATITUDE_DEG) }
+  public static func add(MIN_ELEVATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_ELEVATION_DEG, def: 0.0, at: VT.MIN_ELEVATION_DEG) }
+  public static func add(HAS_MIN_ELEVATION: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_MIN_ELEVATION, def: false,
+   at: VT.HAS_MIN_ELEVATION) }
   public static func endCDSGoal(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCDSGoal(
     _ fbb: inout FlatBufferBuilder,
     FOLD: UInt32 = 1,
     REGION_KIND: cdsRegionKind = .global,
     MIN_LATITUDE_DEG: Double = -90.0,
-    MAX_LATITUDE_DEG: Double = 90.0
+    MAX_LATITUDE_DEG: Double = 90.0,
+    MIN_ELEVATION_DEG: Double = 0.0,
+    HAS_MIN_ELEVATION: Bool = false
   ) -> Offset {
     let __start = CDSGoal.startCDSGoal(&fbb)
     CDSGoal.add(FOLD: FOLD, &fbb)
     CDSGoal.add(REGION_KIND: REGION_KIND, &fbb)
     CDSGoal.add(MIN_LATITUDE_DEG: MIN_LATITUDE_DEG, &fbb)
     CDSGoal.add(MAX_LATITUDE_DEG: MAX_LATITUDE_DEG, &fbb)
+    CDSGoal.add(MIN_ELEVATION_DEG: MIN_ELEVATION_DEG, &fbb)
+    CDSGoal.add(HAS_MIN_ELEVATION: HAS_MIN_ELEVATION, &fbb)
     return CDSGoal.endCDSGoal(&fbb, start: __start)
   }
 
@@ -225,6 +281,8 @@ public struct CDSGoal: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     try _v.visit(field: VT.REGION_KIND, fieldName: "REGION_KIND", required: false, type: cdsRegionKind.self)
     try _v.visit(field: VT.MIN_LATITUDE_DEG, fieldName: "MIN_LATITUDE_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.MAX_LATITUDE_DEG, fieldName: "MAX_LATITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_ELEVATION_DEG, fieldName: "MIN_ELEVATION_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.HAS_MIN_ELEVATION, fieldName: "HAS_MIN_ELEVATION", required: false, type: Bool.self)
     _v.finish()
   }
 }
@@ -308,6 +366,7 @@ public struct CDSPattern: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     static let INCLINATION_DEG: VOffset = 12
     static let RAAN_DEG: VOffset = 14
     static let ARGUMENT_OF_LATITUDE_DEG: VOffset = 16
+    static let ORBITS: VOffset = 18
   }
 
   public var KIND: cdsPatternKind { let o = _accessor.offset(VT.KIND); return o == 0 ? .walkerDelta : cdsPatternKind(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .walkerDelta }
@@ -326,7 +385,13 @@ public struct CDSPattern: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   ///  degrees, in the same order as RAAN_DEG.
   public var ARGUMENT_OF_LATITUDE_DEG: FlatbufferVector<Double> { return _accessor.vector(at: VT.ARGUMENT_OF_LATITUDE_DEG, byteSize: 8) }
   public func withUnsafePointerToArgumentOfLatitudeDeg<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.ARGUMENT_OF_LATITUDE_DEG, body: body) }
-  public static func startCDSPattern(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  ///  ELLIPTICAL: one $OMM per satellite, read as Kepler elements: EPOCH (ISO
+  ///  8601 UTC), SEMI_MAJOR_AXIS (km; zero: from MEAN_MOTION, rev/day, and
+  ///  BODY.GM), ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER and
+  ///  MEAN_ANOMALY (degrees). Other fields are not read. Time zero is the
+  ///  earliest EPOCH.
+  public var ORBITS: FlatbufferVector<OMM> { return _accessor.vector(at: VT.ORBITS, byteSize: 4) }
+  public static func startCDSPattern(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
   public static func add(KIND: cdsPatternKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
   public static func add(SATELLITES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SATELLITES, def: 0, at: VT.SATELLITES) }
   public static func add(PLANES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLANES, def: 0, at: VT.PLANES) }
@@ -334,6 +399,7 @@ public struct CDSPattern: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public static func add(INCLINATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INCLINATION_DEG, def: 0.0, at: VT.INCLINATION_DEG) }
   public static func addVectorOf(RAAN_DEG: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RAAN_DEG, at: VT.RAAN_DEG) }
   public static func addVectorOf(ARGUMENT_OF_LATITUDE_DEG: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ARGUMENT_OF_LATITUDE_DEG, at: VT.ARGUMENT_OF_LATITUDE_DEG) }
+  public static func addVectorOf(ORBITS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORBITS, at: VT.ORBITS) }
   public static func endCDSPattern(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCDSPattern(
     _ fbb: inout FlatBufferBuilder,
@@ -343,7 +409,8 @@ public struct CDSPattern: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     PHASING: UInt32 = 0,
     INCLINATION_DEG: Double = 0.0,
     RAAN_DEGVectorOffset RAAN_DEG: Offset = Offset(),
-    ARGUMENT_OF_LATITUDE_DEGVectorOffset ARGUMENT_OF_LATITUDE_DEG: Offset = Offset()
+    ARGUMENT_OF_LATITUDE_DEGVectorOffset ARGUMENT_OF_LATITUDE_DEG: Offset = Offset(),
+    ORBITSVectorOffset ORBITS: Offset = Offset()
   ) -> Offset {
     let __start = CDSPattern.startCDSPattern(&fbb)
     CDSPattern.add(KIND: KIND, &fbb)
@@ -353,6 +420,7 @@ public struct CDSPattern: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     CDSPattern.add(INCLINATION_DEG: INCLINATION_DEG, &fbb)
     CDSPattern.addVectorOf(RAAN_DEG: RAAN_DEG, &fbb)
     CDSPattern.addVectorOf(ARGUMENT_OF_LATITUDE_DEG: ARGUMENT_OF_LATITUDE_DEG, &fbb)
+    CDSPattern.addVectorOf(ORBITS: ORBITS, &fbb)
     return CDSPattern.endCDSPattern(&fbb, start: __start)
   }
 
@@ -365,6 +433,7 @@ public struct CDSPattern: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     try _v.visit(field: VT.INCLINATION_DEG, fieldName: "INCLINATION_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.RAAN_DEG, fieldName: "RAAN_DEG", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.ARGUMENT_OF_LATITUDE_DEG, fieldName: "ARGUMENT_OF_LATITUDE_DEG", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.ORBITS, fieldName: "ORBITS", required: false, type: ForwardOffset<Vector<ForwardOffset<OMM>, OMM>>.self)
     _v.finish()
   }
 }
@@ -393,6 +462,11 @@ public struct CDSSearch: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     static let MIN_ALTITUDE_M: VOffset = 16
     static let MAX_ALTITUDE_M: VOffset = 18
     static let HAS_ALTITUDE_RANGE: VOffset = 20
+    static let ELLIPTICAL_FAMILY: VOffset = 22
+    static let MIN_ECCENTRICITY: VOffset = 24
+    static let MAX_ECCENTRICITY: VOffset = 26
+    static let MIN_PERIOD_SEC: VOffset = 28
+    static let MAX_PERIOD_SEC: VOffset = 30
   }
 
   ///  Smallest satellite count T searched.
@@ -414,7 +488,20 @@ public struct CDSSearch: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public var MIN_ALTITUDE_M: Double { let o = _accessor.offset(VT.MIN_ALTITUDE_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   public var MAX_ALTITUDE_M: Double { let o = _accessor.offset(VT.MAX_ALTITUDE_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   public var HAS_ALTITUDE_RANGE: Bool { let o = _accessor.offset(VT.HAS_ALTITUDE_RANGE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startCDSSearch(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  ///  An ELLIPTICAL pattern whose satellites keep their ascending nodes,
+  ///  arguments of perigee and mean anomalies (and their one EPOCH) while one
+  ///  inclination (MIN_INCLINATION_DEG to MAX_INCLINATION_DEG), one eccentricity
+  ///  and one period, shared by all, are searched for the largest minimum look
+  ///  angle. When present, DESIGN searches only this family, two-body, and
+  ///  answers with one CDSSatelliteCount.
+  public var ELLIPTICAL_FAMILY: CDSPattern? { let o = _accessor.offset(VT.ELLIPTICAL_FAMILY); return o == 0 ? nil : CDSPattern(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  ELLIPTICAL_FAMILY: eccentricity range searched.
+  public var MIN_ECCENTRICITY: Double { let o = _accessor.offset(VT.MIN_ECCENTRICITY); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var MAX_ECCENTRICITY: Double { let o = _accessor.offset(VT.MAX_ECCENTRICITY); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  ELLIPTICAL_FAMILY: period range searched, seconds; equal values fix it.
+  public var MIN_PERIOD_SEC: Double { let o = _accessor.offset(VT.MIN_PERIOD_SEC); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var MAX_PERIOD_SEC: Double { let o = _accessor.offset(VT.MAX_PERIOD_SEC); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startCDSSearch(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
   public static func add(MIN_SATELLITES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_SATELLITES, def: 0, at: VT.MIN_SATELLITES) }
   public static func add(MAX_SATELLITES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_SATELLITES, def: 0, at: VT.MAX_SATELLITES) }
   public static func addVectorOf(PATTERN_KINDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PATTERN_KINDS, at: VT.PATTERN_KINDS) }
@@ -425,6 +512,11 @@ public struct CDSSearch: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public static func add(MAX_ALTITUDE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_ALTITUDE_M, def: 0.0, at: VT.MAX_ALTITUDE_M) }
   public static func add(HAS_ALTITUDE_RANGE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_ALTITUDE_RANGE, def: false,
    at: VT.HAS_ALTITUDE_RANGE) }
+  public static func add(ELLIPTICAL_FAMILY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ELLIPTICAL_FAMILY, at: VT.ELLIPTICAL_FAMILY) }
+  public static func add(MIN_ECCENTRICITY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_ECCENTRICITY, def: 0.0, at: VT.MIN_ECCENTRICITY) }
+  public static func add(MAX_ECCENTRICITY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_ECCENTRICITY, def: 0.0, at: VT.MAX_ECCENTRICITY) }
+  public static func add(MIN_PERIOD_SEC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_PERIOD_SEC, def: 0.0, at: VT.MIN_PERIOD_SEC) }
+  public static func add(MAX_PERIOD_SEC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_PERIOD_SEC, def: 0.0, at: VT.MAX_PERIOD_SEC) }
   public static func endCDSSearch(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCDSSearch(
     _ fbb: inout FlatBufferBuilder,
@@ -436,7 +528,12 @@ public struct CDSSearch: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     MAX_INCLINATION_DEG: Double = 90.0,
     MIN_ALTITUDE_M: Double = 0.0,
     MAX_ALTITUDE_M: Double = 0.0,
-    HAS_ALTITUDE_RANGE: Bool = false
+    HAS_ALTITUDE_RANGE: Bool = false,
+    ELLIPTICAL_FAMILYOffset ELLIPTICAL_FAMILY: Offset = Offset(),
+    MIN_ECCENTRICITY: Double = 0.0,
+    MAX_ECCENTRICITY: Double = 0.0,
+    MIN_PERIOD_SEC: Double = 0.0,
+    MAX_PERIOD_SEC: Double = 0.0
   ) -> Offset {
     let __start = CDSSearch.startCDSSearch(&fbb)
     CDSSearch.add(MIN_SATELLITES: MIN_SATELLITES, &fbb)
@@ -448,6 +545,11 @@ public struct CDSSearch: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     CDSSearch.add(MIN_ALTITUDE_M: MIN_ALTITUDE_M, &fbb)
     CDSSearch.add(MAX_ALTITUDE_M: MAX_ALTITUDE_M, &fbb)
     CDSSearch.add(HAS_ALTITUDE_RANGE: HAS_ALTITUDE_RANGE, &fbb)
+    CDSSearch.add(ELLIPTICAL_FAMILY: ELLIPTICAL_FAMILY, &fbb)
+    CDSSearch.add(MIN_ECCENTRICITY: MIN_ECCENTRICITY, &fbb)
+    CDSSearch.add(MAX_ECCENTRICITY: MAX_ECCENTRICITY, &fbb)
+    CDSSearch.add(MIN_PERIOD_SEC: MIN_PERIOD_SEC, &fbb)
+    CDSSearch.add(MAX_PERIOD_SEC: MAX_PERIOD_SEC, &fbb)
     return CDSSearch.endCDSSearch(&fbb, start: __start)
   }
 
@@ -462,6 +564,11 @@ public struct CDSSearch: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     try _v.visit(field: VT.MIN_ALTITUDE_M, fieldName: "MIN_ALTITUDE_M", required: false, type: Double.self)
     try _v.visit(field: VT.MAX_ALTITUDE_M, fieldName: "MAX_ALTITUDE_M", required: false, type: Double.self)
     try _v.visit(field: VT.HAS_ALTITUDE_RANGE, fieldName: "HAS_ALTITUDE_RANGE", required: false, type: Bool.self)
+    try _v.visit(field: VT.ELLIPTICAL_FAMILY, fieldName: "ELLIPTICAL_FAMILY", required: false, type: ForwardOffset<CDSPattern>.self)
+    try _v.visit(field: VT.MIN_ECCENTRICITY, fieldName: "MIN_ECCENTRICITY", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_ECCENTRICITY, fieldName: "MAX_ECCENTRICITY", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_PERIOD_SEC, fieldName: "MIN_PERIOD_SEC", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_PERIOD_SEC, fieldName: "MAX_PERIOD_SEC", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -499,6 +606,10 @@ public struct CDSDesign: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     static let BOUND_KIND: VOffset = 38
     static let GAP: VOffset = 40
     static let EVALUATIONS: VOffset = 42
+    static let LOOK_ANGLE_DEG: VOffset = 44
+    static let LOOK_ANGLE_LOWER_DEG: VOffset = 46
+    static let HAS_LOOK_ANGLE: VOffset = 48
+    static let MEETS_GOAL: VOffset = 50
   }
 
   ///  The pattern, inclination included.
@@ -548,9 +659,23 @@ public struct CDSDesign: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public var BOUND_KIND: cdsBoundKind { let o = _accessor.offset(VT.BOUND_KIND); return o == 0 ? .fejesToth : cdsBoundKind(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .fejesToth }
   ///  SATELLITES - BOUND_SATELLITES.
   public var GAP: Int32 { let o = _accessor.offset(VT.GAP); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
-  ///  Number of exact geometry evaluations (one pattern at one time) spent.
+  ///  Number of exact geometry evaluations (one pattern at one time) spent;
+  ///  ELLIPTICAL: elevation evaluations at one time and one surface point.
   public var EVALUATIONS: UInt64 { let o = _accessor.offset(VT.EVALUATIONS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
-  public static func startCDSDesign(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 20) }
+  ///  ELLIPTICAL: the minimum look angle found, degrees: the FOLD-th largest
+  ///  elevation above the geodetic horizon at WORST_TIME_SEC and the worst
+  ///  point, an attained value. The true minimum over the region and over time
+  ///  lies in [LOOK_ANGLE_LOWER_DEG, LOOK_ANGLE_DEG].
+  public var LOOK_ANGLE_DEG: Double { let o = _accessor.offset(VT.LOOK_ANGLE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  ELLIPTICAL: certified lower bound on the minimum look angle, degrees, at
+  ///  most TOLERANCE_DEG below LOOK_ANGLE_DEG.
+  public var LOOK_ANGLE_LOWER_DEG: Double { let o = _accessor.offset(VT.LOOK_ANGLE_LOWER_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  LOOK_ANGLE_DEG and LOOK_ANGLE_LOWER_DEG are set (ELLIPTICAL patterns).
+  public var HAS_LOOK_ANGLE: Bool { let o = _accessor.offset(VT.HAS_LOOK_ANGLE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or
+  ///  above GOAL.MIN_ELEVATION_DEG.
+  public var MEETS_GOAL: Bool { let o = _accessor.offset(VT.MEETS_GOAL); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startCDSDesign(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
   public static func add(PATTERN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PATTERN, at: VT.PATTERN) }
   public static func add(FOLD: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FOLD, def: 0, at: VT.FOLD) }
   public static func add(RMAX_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RMAX_DEG, def: 0.0, at: VT.RMAX_DEG) }
@@ -574,6 +699,12 @@ public struct CDSDesign: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public static func add(BOUND_KIND: cdsBoundKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BOUND_KIND.rawValue, def: 0, at: VT.BOUND_KIND) }
   public static func add(GAP: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GAP, def: 0, at: VT.GAP) }
   public static func add(EVALUATIONS: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EVALUATIONS, def: 0, at: VT.EVALUATIONS) }
+  public static func add(LOOK_ANGLE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LOOK_ANGLE_DEG, def: 0.0, at: VT.LOOK_ANGLE_DEG) }
+  public static func add(LOOK_ANGLE_LOWER_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LOOK_ANGLE_LOWER_DEG, def: 0.0, at: VT.LOOK_ANGLE_LOWER_DEG) }
+  public static func add(HAS_LOOK_ANGLE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_LOOK_ANGLE, def: false,
+   at: VT.HAS_LOOK_ANGLE) }
+  public static func add(MEETS_GOAL: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEETS_GOAL, def: false,
+   at: VT.MEETS_GOAL) }
   public static func endCDSDesign(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCDSDesign(
     _ fbb: inout FlatBufferBuilder,
@@ -596,7 +727,11 @@ public struct CDSDesign: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     BOUND_SATELLITES: UInt32 = 0,
     BOUND_KIND: cdsBoundKind = .fejesToth,
     GAP: Int32 = 0,
-    EVALUATIONS: UInt64 = 0
+    EVALUATIONS: UInt64 = 0,
+    LOOK_ANGLE_DEG: Double = 0.0,
+    LOOK_ANGLE_LOWER_DEG: Double = 0.0,
+    HAS_LOOK_ANGLE: Bool = false,
+    MEETS_GOAL: Bool = false
   ) -> Offset {
     let __start = CDSDesign.startCDSDesign(&fbb)
     CDSDesign.add(PATTERN: PATTERN, &fbb)
@@ -619,6 +754,10 @@ public struct CDSDesign: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     CDSDesign.add(BOUND_KIND: BOUND_KIND, &fbb)
     CDSDesign.add(GAP: GAP, &fbb)
     CDSDesign.add(EVALUATIONS: EVALUATIONS, &fbb)
+    CDSDesign.add(LOOK_ANGLE_DEG: LOOK_ANGLE_DEG, &fbb)
+    CDSDesign.add(LOOK_ANGLE_LOWER_DEG: LOOK_ANGLE_LOWER_DEG, &fbb)
+    CDSDesign.add(HAS_LOOK_ANGLE: HAS_LOOK_ANGLE, &fbb)
+    CDSDesign.add(MEETS_GOAL: MEETS_GOAL, &fbb)
     return CDSDesign.endCDSDesign(&fbb, start: __start)
   }
 
@@ -644,6 +783,10 @@ public struct CDSDesign: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     try _v.visit(field: VT.BOUND_KIND, fieldName: "BOUND_KIND", required: false, type: cdsBoundKind.self)
     try _v.visit(field: VT.GAP, fieldName: "GAP", required: false, type: Int32.self)
     try _v.visit(field: VT.EVALUATIONS, fieldName: "EVALUATIONS", required: false, type: UInt64.self)
+    try _v.visit(field: VT.LOOK_ANGLE_DEG, fieldName: "LOOK_ANGLE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.LOOK_ANGLE_LOWER_DEG, fieldName: "LOOK_ANGLE_LOWER_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.HAS_LOOK_ANGLE, fieldName: "HAS_LOOK_ANGLE", required: false, type: Bool.self)
+    try _v.visit(field: VT.MEETS_GOAL, fieldName: "MEETS_GOAL", required: false, type: Bool.self)
     _v.finish()
   }
 }
@@ -668,6 +811,7 @@ public struct CDSSatelliteCount: FlatBufferVerifiableTable, FlatbuffersVectorIni
     static let PATTERNS_COLLIDING: VOffset = 12
     static let BETTER_COLLIDING: VOffset = 14
     static let FEASIBLE: VOffset = 16
+    static let SEARCH_UPPER_BOUND_DEG: VOffset = 18
   }
 
   public var SATELLITES: UInt32 { let o = _accessor.offset(VT.SATELLITES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
@@ -685,9 +829,14 @@ public struct CDSSatelliteCount: FlatBufferVerifiableTable, FlatbuffersVectorIni
   ///  Colliding patterns whose RMAX_DEG is below BEST.RMAX_DEG, each at its
   ///  own best inclination.
   public var BETTER_COLLIDING: FlatbufferVector<CDSDesign> { return _accessor.vector(at: VT.BETTER_COLLIDING, byteSize: 4) }
-  ///  BEST's altitude lies in the search's altitude range.
+  ///  BEST's altitude lies in the search's altitude range. ELLIPTICAL_FAMILY:
+  ///  BEST meets GOAL.MIN_ELEVATION_DEG (zero when the goal has none).
   public var FEASIBLE: Bool { let o = _accessor.offset(VT.FEASIBLE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startCDSSatelliteCount(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  ///  ELLIPTICAL_FAMILY, certified: no member of the family in the searched
+  ///  ranges has a minimum look angle above this, degrees. At most
+  ///  TOLERANCE_DEG above BEST.LOOK_ANGLE_LOWER_DEG.
+  public var SEARCH_UPPER_BOUND_DEG: Double { let o = _accessor.offset(VT.SEARCH_UPPER_BOUND_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startCDSSatelliteCount(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
   public static func add(SATELLITES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SATELLITES, def: 0, at: VT.SATELLITES) }
   public static func add(BEST: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BEST, at: VT.BEST) }
   public static func add(SEARCH_LOWER_BOUND_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEARCH_LOWER_BOUND_DEG, def: 0.0, at: VT.SEARCH_LOWER_BOUND_DEG) }
@@ -696,6 +845,7 @@ public struct CDSSatelliteCount: FlatBufferVerifiableTable, FlatbuffersVectorIni
   public static func addVectorOf(BETTER_COLLIDING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BETTER_COLLIDING, at: VT.BETTER_COLLIDING) }
   public static func add(FEASIBLE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FEASIBLE, def: false,
    at: VT.FEASIBLE) }
+  public static func add(SEARCH_UPPER_BOUND_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEARCH_UPPER_BOUND_DEG, def: 0.0, at: VT.SEARCH_UPPER_BOUND_DEG) }
   public static func endCDSSatelliteCount(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCDSSatelliteCount(
     _ fbb: inout FlatBufferBuilder,
@@ -705,7 +855,8 @@ public struct CDSSatelliteCount: FlatBufferVerifiableTable, FlatbuffersVectorIni
     PATTERNS_SEARCHED: UInt32 = 0,
     PATTERNS_COLLIDING: UInt32 = 0,
     BETTER_COLLIDINGVectorOffset BETTER_COLLIDING: Offset = Offset(),
-    FEASIBLE: Bool = false
+    FEASIBLE: Bool = false,
+    SEARCH_UPPER_BOUND_DEG: Double = 0.0
   ) -> Offset {
     let __start = CDSSatelliteCount.startCDSSatelliteCount(&fbb)
     CDSSatelliteCount.add(SATELLITES: SATELLITES, &fbb)
@@ -715,6 +866,7 @@ public struct CDSSatelliteCount: FlatBufferVerifiableTable, FlatbuffersVectorIni
     CDSSatelliteCount.add(PATTERNS_COLLIDING: PATTERNS_COLLIDING, &fbb)
     CDSSatelliteCount.addVectorOf(BETTER_COLLIDING: BETTER_COLLIDING, &fbb)
     CDSSatelliteCount.add(FEASIBLE: FEASIBLE, &fbb)
+    CDSSatelliteCount.add(SEARCH_UPPER_BOUND_DEG: SEARCH_UPPER_BOUND_DEG, &fbb)
     return CDSSatelliteCount.endCDSSatelliteCount(&fbb, start: __start)
   }
 
@@ -727,6 +879,7 @@ public struct CDSSatelliteCount: FlatBufferVerifiableTable, FlatbuffersVectorIni
     try _v.visit(field: VT.PATTERNS_COLLIDING, fieldName: "PATTERNS_COLLIDING", required: false, type: UInt32.self)
     try _v.visit(field: VT.BETTER_COLLIDING, fieldName: "BETTER_COLLIDING", required: false, type: ForwardOffset<Vector<ForwardOffset<CDSDesign>, CDSDesign>>.self)
     try _v.visit(field: VT.FEASIBLE, fieldName: "FEASIBLE", required: false, type: Bool.self)
+    try _v.visit(field: VT.SEARCH_UPPER_BOUND_DEG, fieldName: "SEARCH_UPPER_BOUND_DEG", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -751,6 +904,8 @@ public struct CDSRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     static let SEARCH: VOffset = 14
     static let MIN_SEPARATION_DEG: VOffset = 16
     static let TOLERANCE_DEG: VOffset = 18
+    static let PROPAGATION: VOffset = 20
+    static let DURATION_SEC: VOffset = 22
   }
 
   public var METHOD: cdsEntryPoint { let o = _accessor.offset(VT.METHOD); return o == 0 ? .evaluate : cdsEntryPoint(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .evaluate }
@@ -765,9 +920,15 @@ public struct CDSRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   ///  Earth-central angle. The default excludes exact collisions only.
   public var MIN_SEPARATION_DEG: Double { let o = _accessor.offset(VT.MIN_SEPARATION_DEG); return o == 0 ? 0.001 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Certification tolerance on RMAX_DEG over time and on the design search
-  ///  over inclination, degrees.
+  ///  over inclination, degrees; ELLIPTICAL: on the minimum look angle over the
+  ///  region and over time, and on the family search.
   public var TOLERANCE_DEG: Double { let o = _accessor.offset(VT.TOLERANCE_DEG); return o == 0 ? 0.001 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startCDSRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  ///  ELLIPTICAL: how the orbits move.
+  public var PROPAGATION: cdsPropagation { let o = _accessor.offset(VT.PROPAGATION); return o == 0 ? .twoBody : cdsPropagation(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .twoBody }
+  ///  ELLIPTICAL: the span measured from time zero, seconds. Zero: one period,
+  ///  when every satellite has one semi-major axis under TWO_BODY.
+  public var DURATION_SEC: Double { let o = _accessor.offset(VT.DURATION_SEC); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startCDSRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
   public static func add(METHOD: cdsEntryPoint, _ fbb: inout FlatBufferBuilder) { fbb.add(element: METHOD.rawValue, def: 0, at: VT.METHOD) }
   public static func add(BODY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BODY, at: VT.BODY) }
   public static func add(GOAL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GOAL, at: VT.GOAL) }
@@ -776,6 +937,8 @@ public struct CDSRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public static func add(SEARCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SEARCH, at: VT.SEARCH) }
   public static func add(MIN_SEPARATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_SEPARATION_DEG, def: 0.001, at: VT.MIN_SEPARATION_DEG) }
   public static func add(TOLERANCE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TOLERANCE_DEG, def: 0.001, at: VT.TOLERANCE_DEG) }
+  public static func add(PROPAGATION: cdsPropagation, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROPAGATION.rawValue, def: 0, at: VT.PROPAGATION) }
+  public static func add(DURATION_SEC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DURATION_SEC, def: 0.0, at: VT.DURATION_SEC) }
   public static func endCDSRequest(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCDSRequest(
     _ fbb: inout FlatBufferBuilder,
@@ -786,7 +949,9 @@ public struct CDSRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     PATTERNOffset PATTERN: Offset = Offset(),
     SEARCHOffset SEARCH: Offset = Offset(),
     MIN_SEPARATION_DEG: Double = 0.001,
-    TOLERANCE_DEG: Double = 0.001
+    TOLERANCE_DEG: Double = 0.001,
+    PROPAGATION: cdsPropagation = .twoBody,
+    DURATION_SEC: Double = 0.0
   ) -> Offset {
     let __start = CDSRequest.startCDSRequest(&fbb)
     CDSRequest.add(METHOD: METHOD, &fbb)
@@ -797,6 +962,8 @@ public struct CDSRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     CDSRequest.add(SEARCH: SEARCH, &fbb)
     CDSRequest.add(MIN_SEPARATION_DEG: MIN_SEPARATION_DEG, &fbb)
     CDSRequest.add(TOLERANCE_DEG: TOLERANCE_DEG, &fbb)
+    CDSRequest.add(PROPAGATION: PROPAGATION, &fbb)
+    CDSRequest.add(DURATION_SEC: DURATION_SEC, &fbb)
     return CDSRequest.endCDSRequest(&fbb, start: __start)
   }
 
@@ -810,6 +977,8 @@ public struct CDSRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     try _v.visit(field: VT.SEARCH, fieldName: "SEARCH", required: false, type: ForwardOffset<CDSSearch>.self)
     try _v.visit(field: VT.MIN_SEPARATION_DEG, fieldName: "MIN_SEPARATION_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.TOLERANCE_DEG, fieldName: "TOLERANCE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.PROPAGATION, fieldName: "PROPAGATION", required: false, type: cdsPropagation.self)
+    try _v.visit(field: VT.DURATION_SEC, fieldName: "DURATION_SEC", required: false, type: Double.self)
     _v.finish()
   }
 }

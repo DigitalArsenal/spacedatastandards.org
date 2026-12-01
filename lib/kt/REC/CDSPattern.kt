@@ -101,6 +101,26 @@ class CDSPattern : Table() {
         }
     val argumentOfLatitudeDegAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(16, 8)
     fun argumentOfLatitudeDegInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 16, 8)
+    /**
+     * ELLIPTICAL: one $OMM per satellite, read as Kepler elements: EPOCH (ISO
+     * 8601 UTC), SEMI_MAJOR_AXIS (km; zero: from MEAN_MOTION, rev/day, and
+     * BODY.GM), ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER and
+     * MEAN_ANOMALY (degrees). Other fields are not read. Time zero is the
+     * earliest EPOCH.
+     */
+    fun orbits(j: Int) : OMM? = orbits(OMM(), j)
+    fun orbits(obj: OMM, j: Int) : OMM? {
+        val o = __offset(18)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val orbitsLength : Int
+        get() {
+            val o = __offset(18); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCDSPattern(_bb: ByteBuffer): CDSPattern = getRootAsCDSPattern(_bb, CDSPattern())
@@ -108,9 +128,10 @@ class CDSPattern : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createCDSPattern(builder: FlatBufferBuilder, kind: UByte, satellites: UInt, planes: UInt, phasing: UInt, inclinationDeg: Double, raanDegOffset: Int, argumentOfLatitudeDegOffset: Int) : Int {
-            builder.startTable(7)
+        fun createCDSPattern(builder: FlatBufferBuilder, kind: UByte, satellites: UInt, planes: UInt, phasing: UInt, inclinationDeg: Double, raanDegOffset: Int, argumentOfLatitudeDegOffset: Int, orbitsOffset: Int) : Int {
+            builder.startTable(8)
             addINCLINATIONDEG(builder, inclinationDeg)
+            addORBITS(builder, orbitsOffset)
             addARGUMENTOFLATITUDEDEG(builder, argumentOfLatitudeDegOffset)
             addRAANDEG(builder, raanDegOffset)
             addPHASING(builder, phasing)
@@ -119,7 +140,7 @@ class CDSPattern : Table() {
             addKIND(builder, kind)
             return endCDSPattern(builder)
         }
-        fun startCDSPattern(builder: FlatBufferBuilder) = builder.startTable(7)
+        fun startCDSPattern(builder: FlatBufferBuilder) = builder.startTable(8)
         fun addKIND(builder: FlatBufferBuilder, kind: UByte) = builder.addByte(0, kind.toByte(), 0)
         fun addSATELLITES(builder: FlatBufferBuilder, satellites: UInt) = builder.addInt(1, satellites.toInt(), 0)
         fun addPLANES(builder: FlatBufferBuilder, planes: UInt) = builder.addInt(2, planes.toInt(), 0)
@@ -143,6 +164,15 @@ class CDSPattern : Table() {
             return builder.endVector()
         }
         fun startArgumentOfLatitudeDegVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addORBITS(builder: FlatBufferBuilder, orbits: Int) = builder.addOffset(7, orbits, 0)
+        fun createOrbitsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startOrbitsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endCDSPattern(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

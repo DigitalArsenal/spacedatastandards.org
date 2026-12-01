@@ -28,8 +28,14 @@ public struct CDSRequest : IFlatbufferObject
   /// Earth-central angle. The default excludes exact collisions only.
   public double MIN_SEPARATION_DEG { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.001; } }
   /// Certification tolerance on RMAX_DEG over time and on the design search
-  /// over inclination, degrees.
+  /// over inclination, degrees; ELLIPTICAL: on the minimum look angle over the
+  /// region and over time, and on the family search.
   public double TOLERANCE_DEG { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.001; } }
+  /// ELLIPTICAL: how the orbits move.
+  public cdsPropagation PROPAGATION { get { int o = __p.__offset(20); return o != 0 ? (cdsPropagation)__p.bb.Get(o + __p.bb_pos) : cdsPropagation.TWO_BODY; } }
+  /// ELLIPTICAL: the span measured from time zero, seconds. Zero: one period,
+  /// when every satellite has one semi-major axis under TWO_BODY.
+  public double DURATION_SEC { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
 
   public static Offset<CDSRequest> CreateCDSRequest(FlatBufferBuilder builder,
       cdsEntryPoint METHOD = cdsEntryPoint.EVALUATE,
@@ -39,8 +45,11 @@ public struct CDSRequest : IFlatbufferObject
       Offset<CDSPattern> PATTERNOffset = default(Offset<CDSPattern>),
       Offset<CDSSearch> SEARCHOffset = default(Offset<CDSSearch>),
       double MIN_SEPARATION_DEG = 0.001,
-      double TOLERANCE_DEG = 0.001) {
-    builder.StartTable(8);
+      double TOLERANCE_DEG = 0.001,
+      cdsPropagation PROPAGATION = cdsPropagation.TWO_BODY,
+      double DURATION_SEC = 0.0) {
+    builder.StartTable(10);
+    CDSRequest.AddDURATION_SEC(builder, DURATION_SEC);
     CDSRequest.AddTOLERANCE_DEG(builder, TOLERANCE_DEG);
     CDSRequest.AddMIN_SEPARATION_DEG(builder, MIN_SEPARATION_DEG);
     CDSRequest.AddSEARCH(builder, SEARCHOffset);
@@ -48,11 +57,12 @@ public struct CDSRequest : IFlatbufferObject
     CDSRequest.AddSENSOR(builder, SENSOROffset);
     CDSRequest.AddGOAL(builder, GOALOffset);
     CDSRequest.AddBODY(builder, BODYOffset);
+    CDSRequest.AddPROPAGATION(builder, PROPAGATION);
     CDSRequest.AddMETHOD(builder, METHOD);
     return CDSRequest.EndCDSRequest(builder);
   }
 
-  public static void StartCDSRequest(FlatBufferBuilder builder) { builder.StartTable(8); }
+  public static void StartCDSRequest(FlatBufferBuilder builder) { builder.StartTable(10); }
   public static void AddMETHOD(FlatBufferBuilder builder, cdsEntryPoint METHOD) { builder.AddByte(0, (byte)METHOD, 0); }
   public static void AddBODY(FlatBufferBuilder builder, Offset<CDSBody> BODYOffset) { builder.AddOffset(1, BODYOffset.Value, 0); }
   public static void AddGOAL(FlatBufferBuilder builder, Offset<CDSGoal> GOALOffset) { builder.AddOffset(2, GOALOffset.Value, 0); }
@@ -61,6 +71,8 @@ public struct CDSRequest : IFlatbufferObject
   public static void AddSEARCH(FlatBufferBuilder builder, Offset<CDSSearch> SEARCHOffset) { builder.AddOffset(5, SEARCHOffset.Value, 0); }
   public static void AddMIN_SEPARATION_DEG(FlatBufferBuilder builder, double MIN_SEPARATION_DEG) { builder.AddDouble(6, MIN_SEPARATION_DEG, 0.001); }
   public static void AddTOLERANCE_DEG(FlatBufferBuilder builder, double TOLERANCE_DEG) { builder.AddDouble(7, TOLERANCE_DEG, 0.001); }
+  public static void AddPROPAGATION(FlatBufferBuilder builder, cdsPropagation PROPAGATION) { builder.AddByte(8, (byte)PROPAGATION, 0); }
+  public static void AddDURATION_SEC(FlatBufferBuilder builder, double DURATION_SEC) { builder.AddDouble(9, DURATION_SEC, 0.0); }
   public static Offset<CDSRequest> EndCDSRequest(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<CDSRequest>(o);
@@ -79,6 +91,8 @@ public struct CDSRequest : IFlatbufferObject
     _o.SEARCH = this.SEARCH.HasValue ? this.SEARCH.Value.UnPack() : null;
     _o.MIN_SEPARATION_DEG = this.MIN_SEPARATION_DEG;
     _o.TOLERANCE_DEG = this.TOLERANCE_DEG;
+    _o.PROPAGATION = this.PROPAGATION;
+    _o.DURATION_SEC = this.DURATION_SEC;
   }
   public static Offset<CDSRequest> Pack(FlatBufferBuilder builder, CDSRequestT _o) {
     if (_o == null) return default(Offset<CDSRequest>);
@@ -96,7 +110,9 @@ public struct CDSRequest : IFlatbufferObject
       _PATTERN,
       _SEARCH,
       _o.MIN_SEPARATION_DEG,
-      _o.TOLERANCE_DEG);
+      _o.TOLERANCE_DEG,
+      _o.PROPAGATION,
+      _o.DURATION_SEC);
   }
 }
 
@@ -110,6 +126,8 @@ public class CDSRequestT
   public CDSSearchT SEARCH { get; set; }
   public double MIN_SEPARATION_DEG { get; set; }
   public double TOLERANCE_DEG { get; set; }
+  public cdsPropagation PROPAGATION { get; set; }
+  public double DURATION_SEC { get; set; }
 
   public CDSRequestT() {
     this.METHOD = cdsEntryPoint.EVALUATE;
@@ -120,6 +138,8 @@ public class CDSRequestT
     this.SEARCH = null;
     this.MIN_SEPARATION_DEG = 0.001;
     this.TOLERANCE_DEG = 0.001;
+    this.PROPAGATION = cdsPropagation.TWO_BODY;
+    this.DURATION_SEC = 0.0;
   }
 }
 
@@ -137,6 +157,8 @@ static public class CDSRequestVerify
       && verifier.VerifyTable(tablePos, 14 /*SEARCH*/, CDSSearchVerify.Verify, false)
       && verifier.VerifyField(tablePos, 16 /*MIN_SEPARATION_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 18 /*TOLERANCE_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 20 /*PROPAGATION*/, 1 /*cdsPropagation*/, 1, false)
+      && verifier.VerifyField(tablePos, 22 /*DURATION_SEC*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

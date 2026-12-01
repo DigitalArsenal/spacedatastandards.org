@@ -83,15 +83,26 @@ betterCollidingLength():number {
 }
 
 /**
- * BEST's altitude lies in the search's altitude range.
+ * BEST's altitude lies in the search's altitude range. ELLIPTICAL_FAMILY:
+ * BEST meets GOAL.MIN_ELEVATION_DEG (zero when the goal has none).
  */
 FEASIBLE():boolean {
   const offset = this.bb!.__offset(this.bb_pos, 16);
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * ELLIPTICAL_FAMILY, certified: no member of the family in the searched
+ * ranges has a minimum look angle above this, degrees. At most
+ * TOLERANCE_DEG above BEST.LOOK_ANGLE_LOWER_DEG.
+ */
+SEARCH_UPPER_BOUND_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
 static startCDSSatelliteCount(builder:flatbuffers.Builder) {
-  builder.startObject(7);
+  builder.startObject(8);
 }
 
 static addSatellites(builder:flatbuffers.Builder, SATELLITES:number) {
@@ -134,6 +145,10 @@ static addFeasible(builder:flatbuffers.Builder, FEASIBLE:boolean) {
   builder.addFieldInt8(6, +FEASIBLE, +false);
 }
 
+static addSearchUpperBoundDeg(builder:flatbuffers.Builder, SEARCH_UPPER_BOUND_DEG:number) {
+  builder.addFieldFloat64(7, SEARCH_UPPER_BOUND_DEG, 0.0);
+}
+
 static endCDSSatelliteCount(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -148,7 +163,8 @@ unpack(): CDSSatelliteCountT {
     this.PATTERNS_SEARCHED(),
     this.PATTERNS_COLLIDING(),
     this.bb!.createObjList<CDSDesign, CDSDesignT>(this.BETTER_COLLIDING.bind(this), this.betterCollidingLength()),
-    this.FEASIBLE()
+    this.FEASIBLE(),
+    this.SEARCH_UPPER_BOUND_DEG()
   );
 }
 
@@ -161,6 +177,7 @@ unpackTo(_o: CDSSatelliteCountT): void {
   _o.PATTERNS_COLLIDING = this.PATTERNS_COLLIDING();
   _o.BETTER_COLLIDING = this.bb!.createObjList<CDSDesign, CDSDesignT>(this.BETTER_COLLIDING.bind(this), this.betterCollidingLength());
   _o.FEASIBLE = this.FEASIBLE();
+  _o.SEARCH_UPPER_BOUND_DEG = this.SEARCH_UPPER_BOUND_DEG();
 }
 }
 
@@ -172,7 +189,8 @@ constructor(
   public PATTERNS_SEARCHED: number = 0,
   public PATTERNS_COLLIDING: number = 0,
   public BETTER_COLLIDING: (CDSDesignT)[] = [],
-  public FEASIBLE: boolean = false
+  public FEASIBLE: boolean = false,
+  public SEARCH_UPPER_BOUND_DEG: number = 0.0
 ){}
 
 
@@ -188,6 +206,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   CDSSatelliteCount.addPatternsColliding(builder, this.PATTERNS_COLLIDING);
   CDSSatelliteCount.addBetterColliding(builder, BETTER_COLLIDING);
   CDSSatelliteCount.addFeasible(builder, this.FEASIBLE);
+  CDSSatelliteCount.addSearchUpperBoundDeg(builder, this.SEARCH_UPPER_BOUND_DEG);
 
   return CDSSatelliteCount.endCDSSatelliteCount(builder);
 }

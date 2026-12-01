@@ -194,7 +194,8 @@ class CDSDesign(object):
             return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
         return 0
 
-    # Number of exact geometry evaluations (one pattern at one time) spent.
+    # Number of exact geometry evaluations (one pattern at one time) spent;
+    # ELLIPTICAL: elevation evaluations at one time and one surface point.
     # CDSDesign
     def EVALUATIONS(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
@@ -202,8 +203,45 @@ class CDSDesign(object):
             return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
         return 0
 
+    # ELLIPTICAL: the minimum look angle found, degrees: the FOLD-th largest
+    # elevation above the geodetic horizon at WORST_TIME_SEC and the worst
+    # point, an attained value. The true minimum over the region and over time
+    # lies in [LOOK_ANGLE_LOWER_DEG, LOOK_ANGLE_DEG].
+    # CDSDesign
+    def LOOK_ANGLE_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # ELLIPTICAL: certified lower bound on the minimum look angle, degrees, at
+    # most TOLERANCE_DEG below LOOK_ANGLE_DEG.
+    # CDSDesign
+    def LOOK_ANGLE_LOWER_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # LOOK_ANGLE_DEG and LOOK_ANGLE_LOWER_DEG are set (ELLIPTICAL patterns).
+    # CDSDesign
+    def HAS_LOOK_ANGLE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or
+    # above GOAL.MIN_ELEVATION_DEG.
+    # CDSDesign
+    def MEETS_GOAL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def CDSDesignStart(builder):
-    builder.StartObject(20)
+    builder.StartObject(24)
 
 def Start(builder):
     CDSDesignStart(builder)
@@ -328,6 +366,30 @@ def CDSDesignAddEVALUATIONS(builder, EVALUATIONS):
 def AddEVALUATIONS(builder, EVALUATIONS):
     CDSDesignAddEVALUATIONS(builder, EVALUATIONS)
 
+def CDSDesignAddLOOK_ANGLE_DEG(builder, LOOK_ANGLE_DEG):
+    builder.PrependFloat64Slot(20, LOOK_ANGLE_DEG, 0.0)
+
+def AddLOOK_ANGLE_DEG(builder, LOOK_ANGLE_DEG):
+    CDSDesignAddLOOK_ANGLE_DEG(builder, LOOK_ANGLE_DEG)
+
+def CDSDesignAddLOOK_ANGLE_LOWER_DEG(builder, LOOK_ANGLE_LOWER_DEG):
+    builder.PrependFloat64Slot(21, LOOK_ANGLE_LOWER_DEG, 0.0)
+
+def AddLOOK_ANGLE_LOWER_DEG(builder, LOOK_ANGLE_LOWER_DEG):
+    CDSDesignAddLOOK_ANGLE_LOWER_DEG(builder, LOOK_ANGLE_LOWER_DEG)
+
+def CDSDesignAddHAS_LOOK_ANGLE(builder, HAS_LOOK_ANGLE):
+    builder.PrependBoolSlot(22, HAS_LOOK_ANGLE, 0)
+
+def AddHAS_LOOK_ANGLE(builder, HAS_LOOK_ANGLE):
+    CDSDesignAddHAS_LOOK_ANGLE(builder, HAS_LOOK_ANGLE)
+
+def CDSDesignAddMEETS_GOAL(builder, MEETS_GOAL):
+    builder.PrependBoolSlot(23, MEETS_GOAL, 0)
+
+def AddMEETS_GOAL(builder, MEETS_GOAL):
+    CDSDesignAddMEETS_GOAL(builder, MEETS_GOAL)
+
 def CDSDesignEnd(builder):
     return builder.EndObject()
 
@@ -365,6 +427,10 @@ class CDSDesignT(object):
         BOUND_KIND = 0,
         GAP = 0,
         EVALUATIONS = 0,
+        LOOK_ANGLE_DEG = 0.0,
+        LOOK_ANGLE_LOWER_DEG = 0.0,
+        HAS_LOOK_ANGLE = False,
+        MEETS_GOAL = False,
     ):
         self.PATTERN = PATTERN  # type: Optional[CDSPattern.CDSPatternT]
         self.FOLD = FOLD  # type: int
@@ -386,6 +452,10 @@ class CDSDesignT(object):
         self.BOUND_KIND = BOUND_KIND  # type: int
         self.GAP = GAP  # type: int
         self.EVALUATIONS = EVALUATIONS  # type: int
+        self.LOOK_ANGLE_DEG = LOOK_ANGLE_DEG  # type: float
+        self.LOOK_ANGLE_LOWER_DEG = LOOK_ANGLE_LOWER_DEG  # type: float
+        self.HAS_LOOK_ANGLE = HAS_LOOK_ANGLE  # type: bool
+        self.MEETS_GOAL = MEETS_GOAL  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -429,6 +499,10 @@ class CDSDesignT(object):
         self.BOUND_KIND = CDSDesign.BOUND_KIND()
         self.GAP = CDSDesign.GAP()
         self.EVALUATIONS = CDSDesign.EVALUATIONS()
+        self.LOOK_ANGLE_DEG = CDSDesign.LOOK_ANGLE_DEG()
+        self.LOOK_ANGLE_LOWER_DEG = CDSDesign.LOOK_ANGLE_LOWER_DEG()
+        self.HAS_LOOK_ANGLE = CDSDesign.HAS_LOOK_ANGLE()
+        self.MEETS_GOAL = CDSDesign.MEETS_GOAL()
 
     # CDSDesignT
     def Pack(self, builder):
@@ -456,5 +530,9 @@ class CDSDesignT(object):
         CDSDesignAddBOUND_KIND(builder, self.BOUND_KIND)
         CDSDesignAddGAP(builder, self.GAP)
         CDSDesignAddEVALUATIONS(builder, self.EVALUATIONS)
+        CDSDesignAddLOOK_ANGLE_DEG(builder, self.LOOK_ANGLE_DEG)
+        CDSDesignAddLOOK_ANGLE_LOWER_DEG(builder, self.LOOK_ANGLE_LOWER_DEG)
+        CDSDesignAddHAS_LOOK_ANGLE(builder, self.HAS_LOOK_ANGLE)
+        CDSDesignAddMEETS_GOAL(builder, self.MEETS_GOAL)
         CDSDesign = CDSDesignEnd(builder)
         return CDSDesign

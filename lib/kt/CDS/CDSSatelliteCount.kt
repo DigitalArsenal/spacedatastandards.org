@@ -91,12 +91,23 @@ class CDSSatelliteCount : Table() {
             val o = __offset(14); return if (o != 0) __vector_len(o) else 0
         }
     /**
-     * BEST's altitude lies in the search's altitude range.
+     * BEST's altitude lies in the search's altitude range. ELLIPTICAL_FAMILY:
+     * BEST meets GOAL.MIN_ELEVATION_DEG (zero when the goal has none).
      */
     val feasible : Boolean
         get() {
             val o = __offset(16)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * ELLIPTICAL_FAMILY, certified: no member of the family in the searched
+     * ranges has a minimum look angle above this, degrees. At most
+     * TOLERANCE_DEG above BEST.LOOK_ANGLE_LOWER_DEG.
+     */
+    val searchUpperBoundDeg : Double
+        get() {
+            val o = __offset(18)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
@@ -105,8 +116,9 @@ class CDSSatelliteCount : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createCDSSatelliteCount(builder: FlatBufferBuilder, satellites: UInt, bestOffset: Int, searchLowerBoundDeg: Double, patternsSearched: UInt, patternsColliding: UInt, betterCollidingOffset: Int, feasible: Boolean) : Int {
-            builder.startTable(7)
+        fun createCDSSatelliteCount(builder: FlatBufferBuilder, satellites: UInt, bestOffset: Int, searchLowerBoundDeg: Double, patternsSearched: UInt, patternsColliding: UInt, betterCollidingOffset: Int, feasible: Boolean, searchUpperBoundDeg: Double) : Int {
+            builder.startTable(8)
+            addSEARCHUPPERBOUNDDEG(builder, searchUpperBoundDeg)
             addSEARCHLOWERBOUNDDEG(builder, searchLowerBoundDeg)
             addBETTERCOLLIDING(builder, betterCollidingOffset)
             addPATTERNSCOLLIDING(builder, patternsColliding)
@@ -116,7 +128,7 @@ class CDSSatelliteCount : Table() {
             addFEASIBLE(builder, feasible)
             return endCDSSatelliteCount(builder)
         }
-        fun startCDSSatelliteCount(builder: FlatBufferBuilder) = builder.startTable(7)
+        fun startCDSSatelliteCount(builder: FlatBufferBuilder) = builder.startTable(8)
         fun addSATELLITES(builder: FlatBufferBuilder, satellites: UInt) = builder.addInt(0, satellites.toInt(), 0)
         fun addBEST(builder: FlatBufferBuilder, best: Int) = builder.addOffset(1, best, 0)
         fun addSEARCHLOWERBOUNDDEG(builder: FlatBufferBuilder, searchLowerBoundDeg: Double) = builder.addDouble(2, searchLowerBoundDeg, 0.0)
@@ -132,6 +144,7 @@ class CDSSatelliteCount : Table() {
         }
         fun startBetterCollidingVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addFEASIBLE(builder: FlatBufferBuilder, feasible: Boolean) = builder.addBoolean(6, feasible, false)
+        fun addSEARCHUPPERBOUNDDEG(builder: FlatBufferBuilder, searchUpperBoundDeg: Double) = builder.addDouble(7, searchUpperBoundDeg, 0.0)
         fun endCDSSatelliteCount(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

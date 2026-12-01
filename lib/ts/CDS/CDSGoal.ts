@@ -50,15 +50,33 @@ MIN_LATITUDE_DEG():number {
 }
 
 /**
- * LATITUDE_BAND: northern edge, degrees.
+ * LATITUDE_BAND: northern edge, degrees. ELLIPTICAL patterns read both
+ * edges as geodetic latitudes.
  */
 MAX_LATITUDE_DEG():number {
   const offset = this.bb!.__offset(this.bb_pos, 10);
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 90.0;
 }
 
+/**
+ * Required minimum look angle, degrees: every point of the region sees at
+ * least FOLD satellites at or above this elevation above its geodetic
+ * horizon at all times. ELLIPTICAL patterns are checked against it
+ * (CDSDesign.MEETS_GOAL). It is a goal, not the sensor's footprint bound
+ * (CDSSensor.MIN_ELEVATION_DEG).
+ */
+MIN_ELEVATION_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 12);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+HAS_MIN_ELEVATION():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startCDSGoal(builder:flatbuffers.Builder) {
-  builder.startObject(4);
+  builder.startObject(6);
 }
 
 static addFold(builder:flatbuffers.Builder, FOLD:number) {
@@ -77,17 +95,27 @@ static addMaxLatitudeDeg(builder:flatbuffers.Builder, MAX_LATITUDE_DEG:number) {
   builder.addFieldFloat64(3, MAX_LATITUDE_DEG, 90.0);
 }
 
+static addMinElevationDeg(builder:flatbuffers.Builder, MIN_ELEVATION_DEG:number) {
+  builder.addFieldFloat64(4, MIN_ELEVATION_DEG, 0.0);
+}
+
+static addHasMinElevation(builder:flatbuffers.Builder, HAS_MIN_ELEVATION:boolean) {
+  builder.addFieldInt8(5, +HAS_MIN_ELEVATION, +false);
+}
+
 static endCDSGoal(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createCDSGoal(builder:flatbuffers.Builder, FOLD:number, REGION_KIND:cdsRegionKind, MIN_LATITUDE_DEG:number, MAX_LATITUDE_DEG:number):flatbuffers.Offset {
+static createCDSGoal(builder:flatbuffers.Builder, FOLD:number, REGION_KIND:cdsRegionKind, MIN_LATITUDE_DEG:number, MAX_LATITUDE_DEG:number, MIN_ELEVATION_DEG:number, HAS_MIN_ELEVATION:boolean):flatbuffers.Offset {
   CDSGoal.startCDSGoal(builder);
   CDSGoal.addFold(builder, FOLD);
   CDSGoal.addRegionKind(builder, REGION_KIND);
   CDSGoal.addMinLatitudeDeg(builder, MIN_LATITUDE_DEG);
   CDSGoal.addMaxLatitudeDeg(builder, MAX_LATITUDE_DEG);
+  CDSGoal.addMinElevationDeg(builder, MIN_ELEVATION_DEG);
+  CDSGoal.addHasMinElevation(builder, HAS_MIN_ELEVATION);
   return CDSGoal.endCDSGoal(builder);
 }
 
@@ -96,7 +124,9 @@ unpack(): CDSGoalT {
     this.FOLD(),
     this.REGION_KIND(),
     this.MIN_LATITUDE_DEG(),
-    this.MAX_LATITUDE_DEG()
+    this.MAX_LATITUDE_DEG(),
+    this.MIN_ELEVATION_DEG(),
+    this.HAS_MIN_ELEVATION()
   );
 }
 
@@ -106,6 +136,8 @@ unpackTo(_o: CDSGoalT): void {
   _o.REGION_KIND = this.REGION_KIND();
   _o.MIN_LATITUDE_DEG = this.MIN_LATITUDE_DEG();
   _o.MAX_LATITUDE_DEG = this.MAX_LATITUDE_DEG();
+  _o.MIN_ELEVATION_DEG = this.MIN_ELEVATION_DEG();
+  _o.HAS_MIN_ELEVATION = this.HAS_MIN_ELEVATION();
 }
 }
 
@@ -114,7 +146,9 @@ constructor(
   public FOLD: number = 1,
   public REGION_KIND: cdsRegionKind = cdsRegionKind.GLOBAL,
   public MIN_LATITUDE_DEG: number = -90.0,
-  public MAX_LATITUDE_DEG: number = 90.0
+  public MAX_LATITUDE_DEG: number = 90.0,
+  public MIN_ELEVATION_DEG: number = 0.0,
+  public HAS_MIN_ELEVATION: boolean = false
 ){}
 
 
@@ -123,7 +157,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.FOLD,
     this.REGION_KIND,
     this.MIN_LATITUDE_DEG,
-    this.MAX_LATITUDE_DEG
+    this.MAX_LATITUDE_DEG,
+    this.MIN_ELEVATION_DEG,
+    this.HAS_MIN_ELEVATION
   );
 }
 }
