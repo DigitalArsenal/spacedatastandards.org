@@ -135120,6 +135120,33 @@
       },
       "additionalProperties": false
     },
+    "SCVPatternMember": {
+      "type": "object",
+      "description": "A satellite whose coverage is the reference sensor's, shifted: it sees\ncell (lat, lon) at time t when the reference sees (lat, lon - LONGITUDE_SHIFT_DEG)\nat t + TIME_SHIFT_SEC. A member carries no state samples of its own.",
+      "properties": {
+        "SENSOR_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32"
+        },
+        "REFERENCE_SENSOR_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32"
+        },
+        "TIME_SHIFT_SEC": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "LONGITUDE_SHIFT_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        }
+      },
+      "additionalProperties": false
+    },
     "SCVCoverageRequest": {
       "type": "object",
       "properties": {
@@ -135245,6 +135272,14 @@
         "INCLUDE_PACKED_GEOMETRY": {
           "type": "boolean",
           "x-flatbuffer-type": "bool"
+        },
+        "PATTERN_MEMBERS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SCVPatternMember"
+          },
+          "description": "Satellites whose coverage is a reference sensor's, shifted in time and\nlongitude (SCVPatternMember). Under a propagator unchanged by a time shift\nand by a rotation about the polar axis, a satellite whose elements differ\nfrom the reference's only in RAAN and argument of latitude follows the\nreference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the\npolar axis and shifted by TIME_SHIFT_SEC. The sender declares members only\nwhen its propagator is time-shift and polar-rotation invariant for those\nsatellites; the reference's STATE_SAMPLES must span the request window\nwidened by the members' shifts.",
+          "x-flatbuffer-type": "[SCVPatternMember]"
         }
       },
       "additionalProperties": false

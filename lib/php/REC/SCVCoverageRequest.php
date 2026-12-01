@@ -234,22 +234,50 @@ class SCVCoverageRequest extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// Satellites whose coverage is a reference sensor's, shifted in time and
+    /// longitude (SCVPatternMember). Under a propagator unchanged by a time shift
+    /// and by a rotation about the polar axis, a satellite whose elements differ
+    /// from the reference's only in RAAN and argument of latitude follows the
+    /// reference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the
+    /// polar axis and shifted by TIME_SHIFT_SEC. The sender declares members only
+    /// when its propagator is time-shift and polar-rotation invariant for those
+    /// satellites; the reference's STATE_SAMPLES must span the request window
+    /// widened by the members' shifts.
+    /**
+     * @returnVectorOffset
+     */
+    public function getPATTERN_MEMBERS($j)
+    {
+        $o = $this->__offset(38);
+        $obj = new SCVPatternMember();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPATTERN_MEMBERSLength()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCVCoverageRequest(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(17);
+        $builder->StartObject(18);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCVCoverageRequest
      */
-    public static function createSCVCoverageRequest(FlatBufferBuilder $builder, $JOB_ID, $TRACE_ID, $ANALYSIS_MODE, $TARGET_BODY, $TIME_GRID, $COVERAGE_GRID, $SENSORS, $STATE_SAMPLES, $TARGETS, $TARGET_STATE_SAMPLES, $REQUESTED_PRODUCTS, $SENSOR_BATCH_START, $SENSOR_BATCH_COUNT, $WINDOW_BATCH_START, $WINDOW_BATCH_COUNT, $GEOMETRY_ENCODING, $INCLUDE_PACKED_GEOMETRY)
+    public static function createSCVCoverageRequest(FlatBufferBuilder $builder, $JOB_ID, $TRACE_ID, $ANALYSIS_MODE, $TARGET_BODY, $TIME_GRID, $COVERAGE_GRID, $SENSORS, $STATE_SAMPLES, $TARGETS, $TARGET_STATE_SAMPLES, $REQUESTED_PRODUCTS, $SENSOR_BATCH_START, $SENSOR_BATCH_COUNT, $WINDOW_BATCH_START, $WINDOW_BATCH_COUNT, $GEOMETRY_ENCODING, $INCLUDE_PACKED_GEOMETRY, $PATTERN_MEMBERS)
     {
-        $builder->startObject(17);
+        $builder->startObject(18);
         self::addJOB_ID($builder, $JOB_ID);
         self::addTRACE_ID($builder, $TRACE_ID);
         self::addANALYSIS_MODE($builder, $ANALYSIS_MODE);
@@ -267,6 +295,7 @@ class SCVCoverageRequest extends Table
         self::addWINDOW_BATCH_COUNT($builder, $WINDOW_BATCH_COUNT);
         self::addGEOMETRY_ENCODING($builder, $GEOMETRY_ENCODING);
         self::addINCLUDE_PACKED_GEOMETRY($builder, $INCLUDE_PACKED_GEOMETRY);
+        self::addPATTERN_MEMBERS($builder, $PATTERN_MEMBERS);
         $o = $builder->endObject();
         return $o;
     }
@@ -559,6 +588,40 @@ class SCVCoverageRequest extends Table
     public static function addINCLUDE_PACKED_GEOMETRY(FlatBufferBuilder $builder, $INCLUDE_PACKED_GEOMETRY)
     {
         $builder->addBoolX(16, $INCLUDE_PACKED_GEOMETRY, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPATTERN_MEMBERS(FlatBufferBuilder $builder, $PATTERN_MEMBERS)
+    {
+        $builder->addOffsetX(17, $PATTERN_MEMBERS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPATTERN_MEMBERSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPATTERN_MEMBERSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

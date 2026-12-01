@@ -50,6 +50,17 @@ public struct SCVCoverageRequest : IFlatbufferObject
   public uint WINDOW_BATCH_COUNT { get { int o = __p.__offset(32); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
   public scvGeometryEncoding GEOMETRY_ENCODING { get { int o = __p.__offset(34); return o != 0 ? (scvGeometryEncoding)__p.bb.Get(o + __p.bb_pos) : scvGeometryEncoding.FLAT_FLOAT32; } }
   public bool INCLUDE_PACKED_GEOMETRY { get { int o = __p.__offset(36); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Satellites whose coverage is a reference sensor's, shifted in time and
+  /// longitude (SCVPatternMember). Under a propagator unchanged by a time shift
+  /// and by a rotation about the polar axis, a satellite whose elements differ
+  /// from the reference's only in RAAN and argument of latitude follows the
+  /// reference's body-fixed track rotated by LONGITUDE_SHIFT_DEG about the
+  /// polar axis and shifted by TIME_SHIFT_SEC. The sender declares members only
+  /// when its propagator is time-shift and polar-rotation invariant for those
+  /// satellites; the reference's STATE_SAMPLES must span the request window
+  /// widened by the members' shifts.
+  public SCVPatternMember? PATTERN_MEMBERS(int j) { int o = __p.__offset(38); return o != 0 ? (SCVPatternMember?)(new SCVPatternMember()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int PATTERN_MEMBERSLength { get { int o = __p.__offset(38); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<SCVCoverageRequest> CreateSCVCoverageRequest(FlatBufferBuilder builder,
       StringOffset JOB_IDOffset = default(StringOffset),
@@ -68,9 +79,11 @@ public struct SCVCoverageRequest : IFlatbufferObject
       uint WINDOW_BATCH_START = 0,
       uint WINDOW_BATCH_COUNT = 0,
       scvGeometryEncoding GEOMETRY_ENCODING = scvGeometryEncoding.FLAT_FLOAT32,
-      bool INCLUDE_PACKED_GEOMETRY = false) {
-    builder.StartTable(17);
+      bool INCLUDE_PACKED_GEOMETRY = false,
+      VectorOffset PATTERN_MEMBERSOffset = default(VectorOffset)) {
+    builder.StartTable(18);
     SCVCoverageRequest.AddTRACE_ID(builder, TRACE_ID);
+    SCVCoverageRequest.AddPATTERN_MEMBERS(builder, PATTERN_MEMBERSOffset);
     SCVCoverageRequest.AddWINDOW_BATCH_COUNT(builder, WINDOW_BATCH_COUNT);
     SCVCoverageRequest.AddWINDOW_BATCH_START(builder, WINDOW_BATCH_START);
     SCVCoverageRequest.AddSENSOR_BATCH_COUNT(builder, SENSOR_BATCH_COUNT);
@@ -90,7 +103,7 @@ public struct SCVCoverageRequest : IFlatbufferObject
     return SCVCoverageRequest.EndSCVCoverageRequest(builder);
   }
 
-  public static void StartSCVCoverageRequest(FlatBufferBuilder builder) { builder.StartTable(17); }
+  public static void StartSCVCoverageRequest(FlatBufferBuilder builder) { builder.StartTable(18); }
   public static void AddJOB_ID(FlatBufferBuilder builder, StringOffset JOB_IDOffset) { builder.AddOffset(0, JOB_IDOffset.Value, 0); }
   public static void AddTRACE_ID(FlatBufferBuilder builder, ulong TRACE_ID) { builder.AddUlong(1, TRACE_ID, 0); }
   public static void AddANALYSIS_MODE(FlatBufferBuilder builder, scvAnalysisMode ANALYSIS_MODE) { builder.AddByte(2, (byte)ANALYSIS_MODE, 0); }
@@ -133,6 +146,12 @@ public struct SCVCoverageRequest : IFlatbufferObject
   public static void AddWINDOW_BATCH_COUNT(FlatBufferBuilder builder, uint WINDOW_BATCH_COUNT) { builder.AddUint(14, WINDOW_BATCH_COUNT, 0); }
   public static void AddGEOMETRY_ENCODING(FlatBufferBuilder builder, scvGeometryEncoding GEOMETRY_ENCODING) { builder.AddByte(15, (byte)GEOMETRY_ENCODING, 0); }
   public static void AddINCLUDE_PACKED_GEOMETRY(FlatBufferBuilder builder, bool INCLUDE_PACKED_GEOMETRY) { builder.AddBool(16, INCLUDE_PACKED_GEOMETRY, false); }
+  public static void AddPATTERN_MEMBERS(FlatBufferBuilder builder, VectorOffset PATTERN_MEMBERSOffset) { builder.AddOffset(17, PATTERN_MEMBERSOffset.Value, 0); }
+  public static VectorOffset CreatePATTERN_MEMBERSVector(FlatBufferBuilder builder, Offset<SCVPatternMember>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreatePATTERN_MEMBERSVectorBlock(FlatBufferBuilder builder, Offset<SCVPatternMember>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePATTERN_MEMBERSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SCVPatternMember>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePATTERN_MEMBERSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SCVPatternMember>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPATTERN_MEMBERSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<SCVCoverageRequest> EndSCVCoverageRequest(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCVCoverageRequest>(o);
@@ -165,6 +184,8 @@ public struct SCVCoverageRequest : IFlatbufferObject
     _o.WINDOW_BATCH_COUNT = this.WINDOW_BATCH_COUNT;
     _o.GEOMETRY_ENCODING = this.GEOMETRY_ENCODING;
     _o.INCLUDE_PACKED_GEOMETRY = this.INCLUDE_PACKED_GEOMETRY;
+    _o.PATTERN_MEMBERS = new List<SCVPatternMemberT>();
+    for (var _j = 0; _j < this.PATTERN_MEMBERSLength; ++_j) {_o.PATTERN_MEMBERS.Add(this.PATTERN_MEMBERS(_j).HasValue ? this.PATTERN_MEMBERS(_j).Value.UnPack() : null);}
   }
   public static Offset<SCVCoverageRequest> Pack(FlatBufferBuilder builder, SCVCoverageRequestT _o) {
     if (_o == null) return default(Offset<SCVCoverageRequest>);
@@ -201,6 +222,12 @@ public struct SCVCoverageRequest : IFlatbufferObject
       var __REQUESTED_PRODUCTS = _o.REQUESTED_PRODUCTS.ToArray();
       _REQUESTED_PRODUCTS = CreateREQUESTED_PRODUCTSVector(builder, __REQUESTED_PRODUCTS);
     }
+    var _PATTERN_MEMBERS = default(VectorOffset);
+    if (_o.PATTERN_MEMBERS != null) {
+      var __PATTERN_MEMBERS = new Offset<SCVPatternMember>[_o.PATTERN_MEMBERS.Count];
+      for (var _j = 0; _j < __PATTERN_MEMBERS.Length; ++_j) { __PATTERN_MEMBERS[_j] = SCVPatternMember.Pack(builder, _o.PATTERN_MEMBERS[_j]); }
+      _PATTERN_MEMBERS = CreatePATTERN_MEMBERSVector(builder, __PATTERN_MEMBERS);
+    }
     return CreateSCVCoverageRequest(
       builder,
       _JOB_ID,
@@ -219,7 +246,8 @@ public struct SCVCoverageRequest : IFlatbufferObject
       _o.WINDOW_BATCH_START,
       _o.WINDOW_BATCH_COUNT,
       _o.GEOMETRY_ENCODING,
-      _o.INCLUDE_PACKED_GEOMETRY);
+      _o.INCLUDE_PACKED_GEOMETRY,
+      _PATTERN_MEMBERS);
   }
 }
 
@@ -242,6 +270,7 @@ public class SCVCoverageRequestT
   public uint WINDOW_BATCH_COUNT { get; set; }
   public scvGeometryEncoding GEOMETRY_ENCODING { get; set; }
   public bool INCLUDE_PACKED_GEOMETRY { get; set; }
+  public List<SCVPatternMemberT> PATTERN_MEMBERS { get; set; }
 
   public SCVCoverageRequestT() {
     this.JOB_ID = null;
@@ -261,6 +290,7 @@ public class SCVCoverageRequestT
     this.WINDOW_BATCH_COUNT = 0;
     this.GEOMETRY_ENCODING = scvGeometryEncoding.FLAT_FLOAT32;
     this.INCLUDE_PACKED_GEOMETRY = false;
+    this.PATTERN_MEMBERS = null;
   }
 }
 
@@ -287,6 +317,7 @@ static public class SCVCoverageRequestVerify
       && verifier.VerifyField(tablePos, 32 /*WINDOW_BATCH_COUNT*/, 4 /*uint*/, 4, false)
       && verifier.VerifyField(tablePos, 34 /*GEOMETRY_ENCODING*/, 1 /*scvGeometryEncoding*/, 1, false)
       && verifier.VerifyField(tablePos, 36 /*INCLUDE_PACKED_GEOMETRY*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyVectorOfTables(tablePos, 38 /*PATTERN_MEMBERS*/, SCVPatternMemberVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }
