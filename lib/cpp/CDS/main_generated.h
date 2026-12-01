@@ -30,6 +30,9 @@ struct CDSPatternBuilder;
 struct CDSSearch;
 struct CDSSearchBuilder;
 
+struct CDSWorstPoint;
+struct CDSWorstPointBuilder;
+
 struct CDSDesign;
 struct CDSDesignBuilder;
 
@@ -989,6 +992,138 @@ inline ::flatbuffers::Offset<CDSSearch> CreateCDSSearchDirect(
       MAX_PERIOD_SEC);
 }
 
+/// One worst point: a local extreme of the measure over time and place whose
+/// attained value is within TOLERANCE_DEG of the extreme found. Circular
+/// patterns: a local maximum of the n-th nearest angle. ELLIPTICAL: a local
+/// minimum of the FOLD-th largest elevation.
+struct CDSWorstPoint FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef CDSWorstPointBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_VALUE_DEG = 4,
+    VT_PHASE_DEG = 6,
+    VT_TIME_SEC = 8,
+    VT_HAS_TIME = 10,
+    VT_LATITUDE_DEG = 12,
+    VT_RIGHT_ASCENSION_DEG = 14,
+    VT_LONGITUDE_DEG = 16,
+    VT_GEOMETRY = 18
+  };
+  /// The measure attained here, degrees: the n-th nearest angle (circular
+  /// patterns) or the FOLD-th largest elevation above the geodetic horizon
+  /// (ELLIPTICAL).
+  double VALUE_DEG() const {
+    return GetField<double>(VT_VALUE_DEG, 0.0);
+  }
+  /// Circular patterns: the argument of latitude satellite 0 has moved through
+  /// since the pattern epoch, degrees, within the first REPEAT_SPAN_DEG.
+  double PHASE_DEG() const {
+    return GetField<double>(VT_PHASE_DEG, 0.0);
+  }
+  /// Seconds after the pattern epoch (ELLIPTICAL: after time zero); circular
+  /// patterns: present when GM and an altitude are known.
+  double TIME_SEC() const {
+    return GetField<double>(VT_TIME_SEC, 0.0);
+  }
+  bool HAS_TIME() const {
+    return GetField<uint8_t>(VT_HAS_TIME, 0) != 0;
+  }
+  /// Latitude, degrees (ELLIPTICAL: geodetic).
+  double LATITUDE_DEG() const {
+    return GetField<double>(VT_LATITUDE_DEG, 0.0);
+  }
+  /// Inertial longitude (right ascension), degrees.
+  double RIGHT_ASCENSION_DEG() const {
+    return GetField<double>(VT_RIGHT_ASCENSION_DEG, 0.0);
+  }
+  /// Body-fixed longitude, degrees; present when HAS_TIME.
+  double LONGITUDE_DEG() const {
+    return GetField<double>(VT_LONGITUDE_DEG, 0.0);
+  }
+  /// Which distinct geometry this point is, from 0 to
+  /// CDSDesign.WORST_GEOMETRIES - 1. Two worst points are one geometry when a
+  /// rotation or reflection of the body carries the point and every satellite
+  /// at its time onto the other point and the satellites at the other's time
+  /// (a Walker Delta pattern's mirror image in the equator at another phase,
+  /// for one); they are copies of each other.
+  uint32_t GEOMETRY() const {
+    return GetField<uint32_t>(VT_GEOMETRY, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_VALUE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_PHASE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_TIME_SEC, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_TIME, 1) &&
+           VerifyField<double>(verifier, VT_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_RIGHT_ASCENSION_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LONGITUDE_DEG, 8) &&
+           VerifyField<uint32_t>(verifier, VT_GEOMETRY, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct CDSWorstPointBuilder {
+  typedef CDSWorstPoint Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_VALUE_DEG(double VALUE_DEG) {
+    fbb_.AddElement<double>(CDSWorstPoint::VT_VALUE_DEG, VALUE_DEG, 0.0);
+  }
+  void add_PHASE_DEG(double PHASE_DEG) {
+    fbb_.AddElement<double>(CDSWorstPoint::VT_PHASE_DEG, PHASE_DEG, 0.0);
+  }
+  void add_TIME_SEC(double TIME_SEC) {
+    fbb_.AddElement<double>(CDSWorstPoint::VT_TIME_SEC, TIME_SEC, 0.0);
+  }
+  void add_HAS_TIME(bool HAS_TIME) {
+    fbb_.AddElement<uint8_t>(CDSWorstPoint::VT_HAS_TIME, static_cast<uint8_t>(HAS_TIME), 0);
+  }
+  void add_LATITUDE_DEG(double LATITUDE_DEG) {
+    fbb_.AddElement<double>(CDSWorstPoint::VT_LATITUDE_DEG, LATITUDE_DEG, 0.0);
+  }
+  void add_RIGHT_ASCENSION_DEG(double RIGHT_ASCENSION_DEG) {
+    fbb_.AddElement<double>(CDSWorstPoint::VT_RIGHT_ASCENSION_DEG, RIGHT_ASCENSION_DEG, 0.0);
+  }
+  void add_LONGITUDE_DEG(double LONGITUDE_DEG) {
+    fbb_.AddElement<double>(CDSWorstPoint::VT_LONGITUDE_DEG, LONGITUDE_DEG, 0.0);
+  }
+  void add_GEOMETRY(uint32_t GEOMETRY) {
+    fbb_.AddElement<uint32_t>(CDSWorstPoint::VT_GEOMETRY, GEOMETRY, 0);
+  }
+  explicit CDSWorstPointBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<CDSWorstPoint> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<CDSWorstPoint>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<CDSWorstPoint> CreateCDSWorstPoint(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double VALUE_DEG = 0.0,
+    double PHASE_DEG = 0.0,
+    double TIME_SEC = 0.0,
+    bool HAS_TIME = false,
+    double LATITUDE_DEG = 0.0,
+    double RIGHT_ASCENSION_DEG = 0.0,
+    double LONGITUDE_DEG = 0.0,
+    uint32_t GEOMETRY = 0) {
+  CDSWorstPointBuilder builder_(_fbb);
+  builder_.add_LONGITUDE_DEG(LONGITUDE_DEG);
+  builder_.add_RIGHT_ASCENSION_DEG(RIGHT_ASCENSION_DEG);
+  builder_.add_LATITUDE_DEG(LATITUDE_DEG);
+  builder_.add_TIME_SEC(TIME_SEC);
+  builder_.add_PHASE_DEG(PHASE_DEG);
+  builder_.add_VALUE_DEG(VALUE_DEG);
+  builder_.add_GEOMETRY(GEOMETRY);
+  builder_.add_HAS_TIME(HAS_TIME);
+  return builder_.Finish();
+}
+
 /// One pattern's worst-case coverage geometry.
 struct CDSDesign FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef CDSDesignBuilder Builder;
@@ -1016,7 +1151,9 @@ struct CDSDesign FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_LOOK_ANGLE_DEG = 44,
     VT_LOOK_ANGLE_LOWER_DEG = 46,
     VT_HAS_LOOK_ANGLE = 48,
-    VT_MEETS_GOAL = 50
+    VT_MEETS_GOAL = 50,
+    VT_WORST_POINTS = 52,
+    VT_WORST_GEOMETRIES = 54
   };
   /// The pattern, inclination included.
   const CDSPattern *PATTERN() const {
@@ -1042,7 +1179,8 @@ struct CDSDesign FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     return GetField<double>(VT_REPEAT_SPAN_DEG, 0.0);
   }
   /// When the worst point occurs: the argument of latitude satellite 0 has
-  /// moved through since the pattern epoch, degrees.
+  /// moved through since the pattern epoch, degrees. WORST_POINTS lists every
+  /// worst point.
   double WORST_PHASE_DEG() const {
     return GetField<double>(VT_WORST_PHASE_DEG, 0.0);
   }
@@ -1129,6 +1267,21 @@ struct CDSDesign FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   bool MEETS_GOAL() const {
     return GetField<uint8_t>(VT_MEETS_GOAL, 0) != 0;
   }
+  /// Every worst point, not capped: each local extreme of the measure (over
+  /// the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+  /// for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+  /// extreme found, copies included, each refined to its local extreme. The
+  /// first is the one nearest the point the WORST_* fields name; the rest
+  /// follow, most extreme first. The search that finds them drops only times
+  /// and places proven to stay more than TOLERANCE_DEG from the extreme found.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<CDSWorstPoint>> *WORST_POINTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<CDSWorstPoint>> *>(VT_WORST_POINTS);
+  }
+  /// The number of distinct geometries among WORST_POINTS: tied points that
+  /// are copies of each other count once.
+  uint32_t WORST_GEOMETRIES() const {
+    return GetField<uint32_t>(VT_WORST_GEOMETRIES, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1157,6 +1310,10 @@ struct CDSDesign FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_LOOK_ANGLE_LOWER_DEG, 8) &&
            VerifyField<uint8_t>(verifier, VT_HAS_LOOK_ANGLE, 1) &&
            VerifyField<uint8_t>(verifier, VT_MEETS_GOAL, 1) &&
+           VerifyOffset(verifier, VT_WORST_POINTS) &&
+           verifier.VerifyVector(WORST_POINTS()) &&
+           verifier.VerifyVectorOfTables(WORST_POINTS()) &&
+           VerifyField<uint32_t>(verifier, VT_WORST_GEOMETRIES, 4) &&
            verifier.EndTable();
   }
 };
@@ -1237,6 +1394,12 @@ struct CDSDesignBuilder {
   void add_MEETS_GOAL(bool MEETS_GOAL) {
     fbb_.AddElement<uint8_t>(CDSDesign::VT_MEETS_GOAL, static_cast<uint8_t>(MEETS_GOAL), 0);
   }
+  void add_WORST_POINTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CDSWorstPoint>>> WORST_POINTS) {
+    fbb_.AddOffset(CDSDesign::VT_WORST_POINTS, WORST_POINTS);
+  }
+  void add_WORST_GEOMETRIES(uint32_t WORST_GEOMETRIES) {
+    fbb_.AddElement<uint32_t>(CDSDesign::VT_WORST_GEOMETRIES, WORST_GEOMETRIES, 0);
+  }
   explicit CDSDesignBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1273,7 +1436,9 @@ inline ::flatbuffers::Offset<CDSDesign> CreateCDSDesign(
     double LOOK_ANGLE_DEG = 0.0,
     double LOOK_ANGLE_LOWER_DEG = 0.0,
     bool HAS_LOOK_ANGLE = false,
-    bool MEETS_GOAL = false) {
+    bool MEETS_GOAL = false,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CDSWorstPoint>>> WORST_POINTS = 0,
+    uint32_t WORST_GEOMETRIES = 0) {
   CDSDesignBuilder builder_(_fbb);
   builder_.add_LOOK_ANGLE_LOWER_DEG(LOOK_ANGLE_LOWER_DEG);
   builder_.add_LOOK_ANGLE_DEG(LOOK_ANGLE_DEG);
@@ -1289,6 +1454,8 @@ inline ::flatbuffers::Offset<CDSDesign> CreateCDSDesign(
   builder_.add_REPEAT_SPAN_DEG(REPEAT_SPAN_DEG);
   builder_.add_RMAX_LOWER_DEG(RMAX_LOWER_DEG);
   builder_.add_RMAX_DEG(RMAX_DEG);
+  builder_.add_WORST_GEOMETRIES(WORST_GEOMETRIES);
+  builder_.add_WORST_POINTS(WORST_POINTS);
   builder_.add_GAP(GAP);
   builder_.add_BOUND_SATELLITES(BOUND_SATELLITES);
   builder_.add_FOLD(FOLD);
@@ -1300,6 +1467,65 @@ inline ::flatbuffers::Offset<CDSDesign> CreateCDSDesign(
   builder_.add_COLLIDING(COLLIDING);
   builder_.add_HAS_WORST_TIME(HAS_WORST_TIME);
   return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<CDSDesign> CreateCDSDesignDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<CDSPattern> PATTERN = 0,
+    uint32_t FOLD = 0,
+    double RMAX_DEG = 0.0,
+    double RMAX_LOWER_DEG = 0.0,
+    double REPEAT_SPAN_DEG = 0.0,
+    double WORST_PHASE_DEG = 0.0,
+    double WORST_TIME_SEC = 0.0,
+    bool HAS_WORST_TIME = false,
+    double WORST_LATITUDE_DEG = 0.0,
+    double WORST_RIGHT_ASCENSION_DEG = 0.0,
+    double WORST_LONGITUDE_DEG = 0.0,
+    double DMIN_DEG = 0.0,
+    bool COLLIDING = false,
+    double ALTITUDE_M = 0.0,
+    bool HAS_ALTITUDE = false,
+    double PERIOD_SEC = 0.0,
+    uint32_t BOUND_SATELLITES = 0,
+    cdsBoundKind BOUND_KIND = cdsBoundKind_FEJES_TOTH,
+    int32_t GAP = 0,
+    uint64_t EVALUATIONS = 0,
+    double LOOK_ANGLE_DEG = 0.0,
+    double LOOK_ANGLE_LOWER_DEG = 0.0,
+    bool HAS_LOOK_ANGLE = false,
+    bool MEETS_GOAL = false,
+    const std::vector<::flatbuffers::Offset<CDSWorstPoint>> *WORST_POINTS = nullptr,
+    uint32_t WORST_GEOMETRIES = 0) {
+  auto WORST_POINTS__ = WORST_POINTS ? _fbb.CreateVector<::flatbuffers::Offset<CDSWorstPoint>>(*WORST_POINTS) : 0;
+  return CreateCDSDesign(
+      _fbb,
+      PATTERN,
+      FOLD,
+      RMAX_DEG,
+      RMAX_LOWER_DEG,
+      REPEAT_SPAN_DEG,
+      WORST_PHASE_DEG,
+      WORST_TIME_SEC,
+      HAS_WORST_TIME,
+      WORST_LATITUDE_DEG,
+      WORST_RIGHT_ASCENSION_DEG,
+      WORST_LONGITUDE_DEG,
+      DMIN_DEG,
+      COLLIDING,
+      ALTITUDE_M,
+      HAS_ALTITUDE,
+      PERIOD_SEC,
+      BOUND_SATELLITES,
+      BOUND_KIND,
+      GAP,
+      EVALUATIONS,
+      LOOK_ANGLE_DEG,
+      LOOK_ANGLE_LOWER_DEG,
+      HAS_LOOK_ANGLE,
+      MEETS_GOAL,
+      WORST_POINTS__,
+      WORST_GEOMETRIES);
 }
 
 /// DESIGN's answer for one satellite count.

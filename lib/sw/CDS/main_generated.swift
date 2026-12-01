@@ -573,6 +573,104 @@ public struct CDSSearch: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   }
 }
 
+///  One worst point: a local extreme of the measure over time and place whose
+///  attained value is within TOLERANCE_DEG of the extreme found. Circular
+///  patterns: a local maximum of the n-th nearest angle. ELLIPTICAL: a local
+///  minimum of the FOLD-th largest elevation.
+public struct CDSWorstPoint: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$CDS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: CDSWorstPoint.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let VALUE_DEG: VOffset = 4
+    static let PHASE_DEG: VOffset = 6
+    static let TIME_SEC: VOffset = 8
+    static let HAS_TIME: VOffset = 10
+    static let LATITUDE_DEG: VOffset = 12
+    static let RIGHT_ASCENSION_DEG: VOffset = 14
+    static let LONGITUDE_DEG: VOffset = 16
+    static let GEOMETRY: VOffset = 18
+  }
+
+  ///  The measure attained here, degrees: the n-th nearest angle (circular
+  ///  patterns) or the FOLD-th largest elevation above the geodetic horizon
+  ///  (ELLIPTICAL).
+  public var VALUE_DEG: Double { let o = _accessor.offset(VT.VALUE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Circular patterns: the argument of latitude satellite 0 has moved through
+  ///  since the pattern epoch, degrees, within the first REPEAT_SPAN_DEG.
+  public var PHASE_DEG: Double { let o = _accessor.offset(VT.PHASE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Seconds after the pattern epoch (ELLIPTICAL: after time zero); circular
+  ///  patterns: present when GM and an altitude are known.
+  public var TIME_SEC: Double { let o = _accessor.offset(VT.TIME_SEC); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var HAS_TIME: Bool { let o = _accessor.offset(VT.HAS_TIME); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Latitude, degrees (ELLIPTICAL: geodetic).
+  public var LATITUDE_DEG: Double { let o = _accessor.offset(VT.LATITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Inertial longitude (right ascension), degrees.
+  public var RIGHT_ASCENSION_DEG: Double { let o = _accessor.offset(VT.RIGHT_ASCENSION_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Body-fixed longitude, degrees; present when HAS_TIME.
+  public var LONGITUDE_DEG: Double { let o = _accessor.offset(VT.LONGITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Which distinct geometry this point is, from 0 to
+  ///  CDSDesign.WORST_GEOMETRIES - 1. Two worst points are one geometry when a
+  ///  rotation or reflection of the body carries the point and every satellite
+  ///  at its time onto the other point and the satellites at the other's time
+  ///  (a Walker Delta pattern's mirror image in the equator at another phase,
+  ///  for one); they are copies of each other.
+  public var GEOMETRY: UInt32 { let o = _accessor.offset(VT.GEOMETRY); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startCDSWorstPoint(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(VALUE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VALUE_DEG, def: 0.0, at: VT.VALUE_DEG) }
+  public static func add(PHASE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PHASE_DEG, def: 0.0, at: VT.PHASE_DEG) }
+  public static func add(TIME_SEC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TIME_SEC, def: 0.0, at: VT.TIME_SEC) }
+  public static func add(HAS_TIME: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_TIME, def: false,
+   at: VT.HAS_TIME) }
+  public static func add(LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LATITUDE_DEG, def: 0.0, at: VT.LATITUDE_DEG) }
+  public static func add(RIGHT_ASCENSION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RIGHT_ASCENSION_DEG, def: 0.0, at: VT.RIGHT_ASCENSION_DEG) }
+  public static func add(LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LONGITUDE_DEG, def: 0.0, at: VT.LONGITUDE_DEG) }
+  public static func add(GEOMETRY: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GEOMETRY, def: 0, at: VT.GEOMETRY) }
+  public static func endCDSWorstPoint(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createCDSWorstPoint(
+    _ fbb: inout FlatBufferBuilder,
+    VALUE_DEG: Double = 0.0,
+    PHASE_DEG: Double = 0.0,
+    TIME_SEC: Double = 0.0,
+    HAS_TIME: Bool = false,
+    LATITUDE_DEG: Double = 0.0,
+    RIGHT_ASCENSION_DEG: Double = 0.0,
+    LONGITUDE_DEG: Double = 0.0,
+    GEOMETRY: UInt32 = 0
+  ) -> Offset {
+    let __start = CDSWorstPoint.startCDSWorstPoint(&fbb)
+    CDSWorstPoint.add(VALUE_DEG: VALUE_DEG, &fbb)
+    CDSWorstPoint.add(PHASE_DEG: PHASE_DEG, &fbb)
+    CDSWorstPoint.add(TIME_SEC: TIME_SEC, &fbb)
+    CDSWorstPoint.add(HAS_TIME: HAS_TIME, &fbb)
+    CDSWorstPoint.add(LATITUDE_DEG: LATITUDE_DEG, &fbb)
+    CDSWorstPoint.add(RIGHT_ASCENSION_DEG: RIGHT_ASCENSION_DEG, &fbb)
+    CDSWorstPoint.add(LONGITUDE_DEG: LONGITUDE_DEG, &fbb)
+    CDSWorstPoint.add(GEOMETRY: GEOMETRY, &fbb)
+    return CDSWorstPoint.endCDSWorstPoint(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.VALUE_DEG, fieldName: "VALUE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.PHASE_DEG, fieldName: "PHASE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.TIME_SEC, fieldName: "TIME_SEC", required: false, type: Double.self)
+    try _v.visit(field: VT.HAS_TIME, fieldName: "HAS_TIME", required: false, type: Bool.self)
+    try _v.visit(field: VT.LATITUDE_DEG, fieldName: "LATITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.RIGHT_ASCENSION_DEG, fieldName: "RIGHT_ASCENSION_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.LONGITUDE_DEG, fieldName: "LONGITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.GEOMETRY, fieldName: "GEOMETRY", required: false, type: UInt32.self)
+    _v.finish()
+  }
+}
+
 ///  One pattern's worst-case coverage geometry.
 public struct CDSDesign: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -610,6 +708,8 @@ public struct CDSDesign: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     static let LOOK_ANGLE_LOWER_DEG: VOffset = 46
     static let HAS_LOOK_ANGLE: VOffset = 48
     static let MEETS_GOAL: VOffset = 50
+    static let WORST_POINTS: VOffset = 52
+    static let WORST_GEOMETRIES: VOffset = 54
   }
 
   ///  The pattern, inclination included.
@@ -626,7 +726,8 @@ public struct CDSDesign: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   ///  patterns with S equally spaced satellites in each plane, else 360.
   public var REPEAT_SPAN_DEG: Double { let o = _accessor.offset(VT.REPEAT_SPAN_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  When the worst point occurs: the argument of latitude satellite 0 has
-  ///  moved through since the pattern epoch, degrees.
+  ///  moved through since the pattern epoch, degrees. WORST_POINTS lists every
+  ///  worst point.
   public var WORST_PHASE_DEG: Double { let o = _accessor.offset(VT.WORST_PHASE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  The same, seconds after the pattern epoch; present when GM and an
   ///  altitude are known.
@@ -675,7 +776,18 @@ public struct CDSDesign: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   ///  ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or
   ///  above GOAL.MIN_ELEVATION_DEG.
   public var MEETS_GOAL: Bool { let o = _accessor.offset(VT.MEETS_GOAL); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startCDSDesign(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
+  ///  Every worst point, not capped: each local extreme of the measure (over
+  ///  the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+  ///  for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+  ///  extreme found, copies included, each refined to its local extreme. The
+  ///  first is the one nearest the point the WORST_* fields name; the rest
+  ///  follow, most extreme first. The search that finds them drops only times
+  ///  and places proven to stay more than TOLERANCE_DEG from the extreme found.
+  public var WORST_POINTS: FlatbufferVector<CDSWorstPoint> { return _accessor.vector(at: VT.WORST_POINTS, byteSize: 4) }
+  ///  The number of distinct geometries among WORST_POINTS: tied points that
+  ///  are copies of each other count once.
+  public var WORST_GEOMETRIES: UInt32 { let o = _accessor.offset(VT.WORST_GEOMETRIES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startCDSDesign(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 26) }
   public static func add(PATTERN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PATTERN, at: VT.PATTERN) }
   public static func add(FOLD: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FOLD, def: 0, at: VT.FOLD) }
   public static func add(RMAX_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RMAX_DEG, def: 0.0, at: VT.RMAX_DEG) }
@@ -705,6 +817,8 @@ public struct CDSDesign: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
    at: VT.HAS_LOOK_ANGLE) }
   public static func add(MEETS_GOAL: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEETS_GOAL, def: false,
    at: VT.MEETS_GOAL) }
+  public static func addVectorOf(WORST_POINTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WORST_POINTS, at: VT.WORST_POINTS) }
+  public static func add(WORST_GEOMETRIES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WORST_GEOMETRIES, def: 0, at: VT.WORST_GEOMETRIES) }
   public static func endCDSDesign(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCDSDesign(
     _ fbb: inout FlatBufferBuilder,
@@ -731,7 +845,9 @@ public struct CDSDesign: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     LOOK_ANGLE_DEG: Double = 0.0,
     LOOK_ANGLE_LOWER_DEG: Double = 0.0,
     HAS_LOOK_ANGLE: Bool = false,
-    MEETS_GOAL: Bool = false
+    MEETS_GOAL: Bool = false,
+    WORST_POINTSVectorOffset WORST_POINTS: Offset = Offset(),
+    WORST_GEOMETRIES: UInt32 = 0
   ) -> Offset {
     let __start = CDSDesign.startCDSDesign(&fbb)
     CDSDesign.add(PATTERN: PATTERN, &fbb)
@@ -758,6 +874,8 @@ public struct CDSDesign: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     CDSDesign.add(LOOK_ANGLE_LOWER_DEG: LOOK_ANGLE_LOWER_DEG, &fbb)
     CDSDesign.add(HAS_LOOK_ANGLE: HAS_LOOK_ANGLE, &fbb)
     CDSDesign.add(MEETS_GOAL: MEETS_GOAL, &fbb)
+    CDSDesign.addVectorOf(WORST_POINTS: WORST_POINTS, &fbb)
+    CDSDesign.add(WORST_GEOMETRIES: WORST_GEOMETRIES, &fbb)
     return CDSDesign.endCDSDesign(&fbb, start: __start)
   }
 
@@ -787,6 +905,8 @@ public struct CDSDesign: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     try _v.visit(field: VT.LOOK_ANGLE_LOWER_DEG, fieldName: "LOOK_ANGLE_LOWER_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.HAS_LOOK_ANGLE, fieldName: "HAS_LOOK_ANGLE", required: false, type: Bool.self)
     try _v.visit(field: VT.MEETS_GOAL, fieldName: "MEETS_GOAL", required: false, type: Bool.self)
+    try _v.visit(field: VT.WORST_POINTS, fieldName: "WORST_POINTS", required: false, type: ForwardOffset<Vector<ForwardOffset<CDSWorstPoint>, CDSWorstPoint>>.self)
+    try _v.visit(field: VT.WORST_GEOMETRIES, fieldName: "WORST_GEOMETRIES", required: false, type: UInt32.self)
     _v.finish()
   }
 }

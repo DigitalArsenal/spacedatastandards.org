@@ -51,7 +51,8 @@ public final class CDSDesign extends com.google.flatbuffers.Table {
   public double REPEAT_SPAN_DEG() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
    * When the worst point occurs: the argument of latitude satellite 0 has
-   * moved through since the pattern epoch, degrees.
+   * moved through since the pattern epoch, degrees. WORST_POINTS lists every
+   * worst point.
    */
   public double WORST_PHASE_DEG() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
@@ -131,6 +132,25 @@ public final class CDSDesign extends com.google.flatbuffers.Table {
    * above GOAL.MIN_ELEVATION_DEG.
    */
   public boolean MEETS_GOAL() { int o = __offset(50); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Every worst point, not capped: each local extreme of the measure (over
+   * the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+   * for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+   * extreme found, copies included, each refined to its local extreme. The
+   * first is the one nearest the point the WORST_* fields name; the rest
+   * follow, most extreme first. The search that finds them drops only times
+   * and places proven to stay more than TOLERANCE_DEG from the extreme found.
+   */
+  public CDSWorstPoint WORST_POINTS(int j) { return WORST_POINTS(new CDSWorstPoint(), j); }
+  public CDSWorstPoint WORST_POINTS(CDSWorstPoint obj, int j) { int o = __offset(52); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int WORST_POINTSLength() { int o = __offset(52); return o != 0 ? __vector_len(o) : 0; }
+  public CDSWorstPoint.Vector worstPointsVector() { return worstPointsVector(new CDSWorstPoint.Vector()); }
+  public CDSWorstPoint.Vector worstPointsVector(CDSWorstPoint.Vector obj) { int o = __offset(52); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * The number of distinct geometries among WORST_POINTS: tied points that
+   * are copies of each other count once.
+   */
+  public long WORST_GEOMETRIES() { int o = __offset(54); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createCDSDesign(FlatBufferBuilder builder,
       int PATTERNOffset,
@@ -156,8 +176,10 @@ public final class CDSDesign extends com.google.flatbuffers.Table {
       double LOOK_ANGLE_DEG,
       double LOOK_ANGLE_LOWER_DEG,
       boolean HAS_LOOK_ANGLE,
-      boolean MEETS_GOAL) {
-    builder.startTable(24);
+      boolean MEETS_GOAL,
+      int WORST_POINTSOffset,
+      long WORST_GEOMETRIES) {
+    builder.startTable(26);
     CDSDesign.addLookAngleLowerDeg(builder, LOOK_ANGLE_LOWER_DEG);
     CDSDesign.addLookAngleDeg(builder, LOOK_ANGLE_DEG);
     CDSDesign.addEvaluations(builder, EVALUATIONS);
@@ -172,6 +194,8 @@ public final class CDSDesign extends com.google.flatbuffers.Table {
     CDSDesign.addRepeatSpanDeg(builder, REPEAT_SPAN_DEG);
     CDSDesign.addRmaxLowerDeg(builder, RMAX_LOWER_DEG);
     CDSDesign.addRmaxDeg(builder, RMAX_DEG);
+    CDSDesign.addWorstGeometries(builder, WORST_GEOMETRIES);
+    CDSDesign.addWorstPoints(builder, WORST_POINTSOffset);
     CDSDesign.addGap(builder, GAP);
     CDSDesign.addBoundSatellites(builder, BOUND_SATELLITES);
     CDSDesign.addFold(builder, FOLD);
@@ -185,7 +209,7 @@ public final class CDSDesign extends com.google.flatbuffers.Table {
     return CDSDesign.endCDSDesign(builder);
   }
 
-  public static void startCDSDesign(FlatBufferBuilder builder) { builder.startTable(24); }
+  public static void startCDSDesign(FlatBufferBuilder builder) { builder.startTable(26); }
   public static void addPattern(FlatBufferBuilder builder, int PATTERNOffset) { builder.addOffset(0, PATTERNOffset, 0); }
   public static void addFold(FlatBufferBuilder builder, long FOLD) { builder.addInt(1, (int) FOLD, (int) 0L); }
   public static void addRmaxDeg(FlatBufferBuilder builder, double RMAX_DEG) { builder.addDouble(2, RMAX_DEG, 0.0); }
@@ -210,6 +234,10 @@ public final class CDSDesign extends com.google.flatbuffers.Table {
   public static void addLookAngleLowerDeg(FlatBufferBuilder builder, double LOOK_ANGLE_LOWER_DEG) { builder.addDouble(21, LOOK_ANGLE_LOWER_DEG, 0.0); }
   public static void addHasLookAngle(FlatBufferBuilder builder, boolean HAS_LOOK_ANGLE) { builder.addBoolean(22, HAS_LOOK_ANGLE, false); }
   public static void addMeetsGoal(FlatBufferBuilder builder, boolean MEETS_GOAL) { builder.addBoolean(23, MEETS_GOAL, false); }
+  public static void addWorstPoints(FlatBufferBuilder builder, int WORST_POINTSOffset) { builder.addOffset(24, WORST_POINTSOffset, 0); }
+  public static int createWorstPointsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startWorstPointsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addWorstGeometries(FlatBufferBuilder builder, long WORST_GEOMETRIES) { builder.addInt(25, (int) WORST_GEOMETRIES, (int) 0L); }
   public static int endCDSDesign(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

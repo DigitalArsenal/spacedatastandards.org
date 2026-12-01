@@ -1087,6 +1087,44 @@
       },
       "additionalProperties" : false
     },
+    "CDSWorstPoint" : {
+      "type" : "object",
+      "description" : "One worst point: a local extreme of the measure over time and place whose\nattained value is within TOLERANCE_DEG of the extreme found. Circular\npatterns: a local maximum of the n-th nearest angle. ELLIPTICAL: a local\nminimum of the FOLD-th largest elevation.",
+      "properties" : {
+        "VALUE_DEG" : {
+                "type" : "number",
+                "description" : "The measure attained here, degrees: the n-th nearest angle (circular\npatterns) or the FOLD-th largest elevation above the geodetic horizon\n(ELLIPTICAL)."
+              },
+        "PHASE_DEG" : {
+                "type" : "number",
+                "description" : "Circular patterns: the argument of latitude satellite 0 has moved through\nsince the pattern epoch, degrees, within the first REPEAT_SPAN_DEG."
+              },
+        "TIME_SEC" : {
+                "type" : "number",
+                "description" : "Seconds after the pattern epoch (ELLIPTICAL: after time zero); circular\npatterns: present when GM and an altitude are known."
+              },
+        "HAS_TIME" : {
+                "type" : "boolean"
+              },
+        "LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Latitude, degrees (ELLIPTICAL: geodetic)."
+              },
+        "RIGHT_ASCENSION_DEG" : {
+                "type" : "number",
+                "description" : "Inertial longitude (right ascension), degrees."
+              },
+        "LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Body-fixed longitude, degrees; present when HAS_TIME."
+              },
+        "GEOMETRY" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Which distinct geometry this point is, from 0 to\nCDSDesign.WORST_GEOMETRIES - 1. Two worst points are one geometry when a\nrotation or reflection of the body carries the point and every satellite\nat its time onto the other point and the satellites at the other's time\n(a Walker Delta pattern's mirror image in the equator at another phase,\nfor one); they are copies of each other."
+              }
+      },
+      "additionalProperties" : false
+    },
     "CDSDesign" : {
       "type" : "object",
       "description" : "One pattern's worst-case coverage geometry.",
@@ -1112,7 +1150,7 @@
               },
         "WORST_PHASE_DEG" : {
                 "type" : "number",
-                "description" : "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees."
+                "description" : "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees. WORST_POINTS lists every\nworst point."
               },
         "WORST_TIME_SEC" : {
                 "type" : "number",
@@ -1182,6 +1220,14 @@
         "MEETS_GOAL" : {
                 "type" : "boolean",
                 "description" : "ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or\nabove GOAL.MIN_ELEVATION_DEG."
+              },
+        "WORST_POINTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CDSWorstPoint"},
+                "description" : "Every worst point, not capped: each local extreme of the measure (over\nthe first REPEAT_SPAN_DEG for circular patterns, over the span measured\nfor ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the\nextreme found, copies included, each refined to its local extreme. The\nfirst is the one nearest the point the WORST_* fields name; the rest\nfollow, most extreme first. The search that finds them drops only times\nand places proven to stay more than TOLERANCE_DEG from the extreme found."
+              },
+        "WORST_GEOMETRIES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "The number of distinct geometries among WORST_POINTS: tied points that\nare copies of each other count once."
               }
       },
       "additionalProperties" : false

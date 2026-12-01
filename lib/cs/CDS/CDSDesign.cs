@@ -31,7 +31,8 @@ public struct CDSDesign : IFlatbufferObject
   /// patterns with S equally spaced satellites in each plane, else 360.
   public double REPEAT_SPAN_DEG { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// When the worst point occurs: the argument of latitude satellite 0 has
-  /// moved through since the pattern epoch, degrees.
+  /// moved through since the pattern epoch, degrees. WORST_POINTS lists every
+  /// worst point.
   public double WORST_PHASE_DEG { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// The same, seconds after the pattern epoch; present when GM and an
   /// altitude are known.
@@ -80,6 +81,18 @@ public struct CDSDesign : IFlatbufferObject
   /// ELLIPTICAL with GOAL.HAS_MIN_ELEVATION: LOOK_ANGLE_LOWER_DEG is at or
   /// above GOAL.MIN_ELEVATION_DEG.
   public bool MEETS_GOAL { get { int o = __p.__offset(50); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Every worst point, not capped: each local extreme of the measure (over
+  /// the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+  /// for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+  /// extreme found, copies included, each refined to its local extreme. The
+  /// first is the one nearest the point the WORST_* fields name; the rest
+  /// follow, most extreme first. The search that finds them drops only times
+  /// and places proven to stay more than TOLERANCE_DEG from the extreme found.
+  public CDSWorstPoint? WORST_POINTS(int j) { int o = __p.__offset(52); return o != 0 ? (CDSWorstPoint?)(new CDSWorstPoint()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int WORST_POINTSLength { get { int o = __p.__offset(52); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// The number of distinct geometries among WORST_POINTS: tied points that
+  /// are copies of each other count once.
+  public uint WORST_GEOMETRIES { get { int o = __p.__offset(54); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
 
   public static Offset<CDSDesign> CreateCDSDesign(FlatBufferBuilder builder,
       Offset<CDSPattern> PATTERNOffset = default(Offset<CDSPattern>),
@@ -105,8 +118,10 @@ public struct CDSDesign : IFlatbufferObject
       double LOOK_ANGLE_DEG = 0.0,
       double LOOK_ANGLE_LOWER_DEG = 0.0,
       bool HAS_LOOK_ANGLE = false,
-      bool MEETS_GOAL = false) {
-    builder.StartTable(24);
+      bool MEETS_GOAL = false,
+      VectorOffset WORST_POINTSOffset = default(VectorOffset),
+      uint WORST_GEOMETRIES = 0) {
+    builder.StartTable(26);
     CDSDesign.AddLOOK_ANGLE_LOWER_DEG(builder, LOOK_ANGLE_LOWER_DEG);
     CDSDesign.AddLOOK_ANGLE_DEG(builder, LOOK_ANGLE_DEG);
     CDSDesign.AddEVALUATIONS(builder, EVALUATIONS);
@@ -121,6 +136,8 @@ public struct CDSDesign : IFlatbufferObject
     CDSDesign.AddREPEAT_SPAN_DEG(builder, REPEAT_SPAN_DEG);
     CDSDesign.AddRMAX_LOWER_DEG(builder, RMAX_LOWER_DEG);
     CDSDesign.AddRMAX_DEG(builder, RMAX_DEG);
+    CDSDesign.AddWORST_GEOMETRIES(builder, WORST_GEOMETRIES);
+    CDSDesign.AddWORST_POINTS(builder, WORST_POINTSOffset);
     CDSDesign.AddGAP(builder, GAP);
     CDSDesign.AddBOUND_SATELLITES(builder, BOUND_SATELLITES);
     CDSDesign.AddFOLD(builder, FOLD);
@@ -134,7 +151,7 @@ public struct CDSDesign : IFlatbufferObject
     return CDSDesign.EndCDSDesign(builder);
   }
 
-  public static void StartCDSDesign(FlatBufferBuilder builder) { builder.StartTable(24); }
+  public static void StartCDSDesign(FlatBufferBuilder builder) { builder.StartTable(26); }
   public static void AddPATTERN(FlatBufferBuilder builder, Offset<CDSPattern> PATTERNOffset) { builder.AddOffset(0, PATTERNOffset.Value, 0); }
   public static void AddFOLD(FlatBufferBuilder builder, uint FOLD) { builder.AddUint(1, FOLD, 0); }
   public static void AddRMAX_DEG(FlatBufferBuilder builder, double RMAX_DEG) { builder.AddDouble(2, RMAX_DEG, 0.0); }
@@ -159,6 +176,13 @@ public struct CDSDesign : IFlatbufferObject
   public static void AddLOOK_ANGLE_LOWER_DEG(FlatBufferBuilder builder, double LOOK_ANGLE_LOWER_DEG) { builder.AddDouble(21, LOOK_ANGLE_LOWER_DEG, 0.0); }
   public static void AddHAS_LOOK_ANGLE(FlatBufferBuilder builder, bool HAS_LOOK_ANGLE) { builder.AddBool(22, HAS_LOOK_ANGLE, false); }
   public static void AddMEETS_GOAL(FlatBufferBuilder builder, bool MEETS_GOAL) { builder.AddBool(23, MEETS_GOAL, false); }
+  public static void AddWORST_POINTS(FlatBufferBuilder builder, VectorOffset WORST_POINTSOffset) { builder.AddOffset(24, WORST_POINTSOffset.Value, 0); }
+  public static VectorOffset CreateWORST_POINTSVector(FlatBufferBuilder builder, Offset<CDSWorstPoint>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateWORST_POINTSVectorBlock(FlatBufferBuilder builder, Offset<CDSWorstPoint>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWORST_POINTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<CDSWorstPoint>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWORST_POINTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<CDSWorstPoint>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartWORST_POINTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddWORST_GEOMETRIES(FlatBufferBuilder builder, uint WORST_GEOMETRIES) { builder.AddUint(25, WORST_GEOMETRIES, 0); }
   public static Offset<CDSDesign> EndCDSDesign(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<CDSDesign>(o);
@@ -193,10 +217,19 @@ public struct CDSDesign : IFlatbufferObject
     _o.LOOK_ANGLE_LOWER_DEG = this.LOOK_ANGLE_LOWER_DEG;
     _o.HAS_LOOK_ANGLE = this.HAS_LOOK_ANGLE;
     _o.MEETS_GOAL = this.MEETS_GOAL;
+    _o.WORST_POINTS = new List<CDSWorstPointT>();
+    for (var _j = 0; _j < this.WORST_POINTSLength; ++_j) {_o.WORST_POINTS.Add(this.WORST_POINTS(_j).HasValue ? this.WORST_POINTS(_j).Value.UnPack() : null);}
+    _o.WORST_GEOMETRIES = this.WORST_GEOMETRIES;
   }
   public static Offset<CDSDesign> Pack(FlatBufferBuilder builder, CDSDesignT _o) {
     if (_o == null) return default(Offset<CDSDesign>);
     var _PATTERN = _o.PATTERN == null ? default(Offset<CDSPattern>) : CDSPattern.Pack(builder, _o.PATTERN);
+    var _WORST_POINTS = default(VectorOffset);
+    if (_o.WORST_POINTS != null) {
+      var __WORST_POINTS = new Offset<CDSWorstPoint>[_o.WORST_POINTS.Count];
+      for (var _j = 0; _j < __WORST_POINTS.Length; ++_j) { __WORST_POINTS[_j] = CDSWorstPoint.Pack(builder, _o.WORST_POINTS[_j]); }
+      _WORST_POINTS = CreateWORST_POINTSVector(builder, __WORST_POINTS);
+    }
     return CreateCDSDesign(
       builder,
       _PATTERN,
@@ -222,7 +255,9 @@ public struct CDSDesign : IFlatbufferObject
       _o.LOOK_ANGLE_DEG,
       _o.LOOK_ANGLE_LOWER_DEG,
       _o.HAS_LOOK_ANGLE,
-      _o.MEETS_GOAL);
+      _o.MEETS_GOAL,
+      _WORST_POINTS,
+      _o.WORST_GEOMETRIES);
   }
 }
 
@@ -252,6 +287,8 @@ public class CDSDesignT
   public double LOOK_ANGLE_LOWER_DEG { get; set; }
   public bool HAS_LOOK_ANGLE { get; set; }
   public bool MEETS_GOAL { get; set; }
+  public List<CDSWorstPointT> WORST_POINTS { get; set; }
+  public uint WORST_GEOMETRIES { get; set; }
 
   public CDSDesignT() {
     this.PATTERN = null;
@@ -278,6 +315,8 @@ public class CDSDesignT
     this.LOOK_ANGLE_LOWER_DEG = 0.0;
     this.HAS_LOOK_ANGLE = false;
     this.MEETS_GOAL = false;
+    this.WORST_POINTS = null;
+    this.WORST_GEOMETRIES = 0;
   }
 }
 
@@ -311,6 +350,8 @@ static public class CDSDesignVerify
       && verifier.VerifyField(tablePos, 46 /*LOOK_ANGLE_LOWER_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 48 /*HAS_LOOK_ANGLE*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 50 /*MEETS_GOAL*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyVectorOfTables(tablePos, 52 /*WORST_POINTS*/, CDSWorstPointVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 54 /*WORST_GEOMETRIES*/, 4 /*uint*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

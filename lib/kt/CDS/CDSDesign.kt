@@ -76,7 +76,8 @@ class CDSDesign : Table() {
         }
     /**
      * When the worst point occurs: the argument of latitude satellite 0 has
-     * moved through since the pattern epoch, degrees.
+     * moved through since the pattern epoch, degrees. WORST_POINTS lists every
+     * worst point.
      */
     val worstPhaseDeg : Double
         get() {
@@ -232,6 +233,37 @@ class CDSDesign : Table() {
             val o = __offset(50)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * Every worst point, not capped: each local extreme of the measure (over
+     * the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+     * for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+     * extreme found, copies included, each refined to its local extreme. The
+     * first is the one nearest the point the WORST_* fields name; the rest
+     * follow, most extreme first. The search that finds them drops only times
+     * and places proven to stay more than TOLERANCE_DEG from the extreme found.
+     */
+    fun worstPoints(j: Int) : CDSWorstPoint? = worstPoints(CDSWorstPoint(), j)
+    fun worstPoints(obj: CDSWorstPoint, j: Int) : CDSWorstPoint? {
+        val o = __offset(52)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val worstPointsLength : Int
+        get() {
+            val o = __offset(52); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * The number of distinct geometries among WORST_POINTS: tied points that
+     * are copies of each other count once.
+     */
+    val worstGeometries : UInt
+        get() {
+            val o = __offset(54)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCDSDesign(_bb: ByteBuffer): CDSDesign = getRootAsCDSDesign(_bb, CDSDesign())
@@ -239,8 +271,8 @@ class CDSDesign : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createCDSDesign(builder: FlatBufferBuilder, patternOffset: Int, fold: UInt, rmaxDeg: Double, rmaxLowerDeg: Double, repeatSpanDeg: Double, worstPhaseDeg: Double, worstTimeSec: Double, hasWorstTime: Boolean, worstLatitudeDeg: Double, worstRightAscensionDeg: Double, worstLongitudeDeg: Double, dminDeg: Double, colliding: Boolean, altitudeM: Double, hasAltitude: Boolean, periodSec: Double, boundSatellites: UInt, boundKind: UByte, gap: Int, evaluations: ULong, lookAngleDeg: Double, lookAngleLowerDeg: Double, hasLookAngle: Boolean, meetsGoal: Boolean) : Int {
-            builder.startTable(24)
+        fun createCDSDesign(builder: FlatBufferBuilder, patternOffset: Int, fold: UInt, rmaxDeg: Double, rmaxLowerDeg: Double, repeatSpanDeg: Double, worstPhaseDeg: Double, worstTimeSec: Double, hasWorstTime: Boolean, worstLatitudeDeg: Double, worstRightAscensionDeg: Double, worstLongitudeDeg: Double, dminDeg: Double, colliding: Boolean, altitudeM: Double, hasAltitude: Boolean, periodSec: Double, boundSatellites: UInt, boundKind: UByte, gap: Int, evaluations: ULong, lookAngleDeg: Double, lookAngleLowerDeg: Double, hasLookAngle: Boolean, meetsGoal: Boolean, worstPointsOffset: Int, worstGeometries: UInt) : Int {
+            builder.startTable(26)
             addLOOKANGLELOWERDEG(builder, lookAngleLowerDeg)
             addLOOKANGLEDEG(builder, lookAngleDeg)
             addEVALUATIONS(builder, evaluations)
@@ -255,6 +287,8 @@ class CDSDesign : Table() {
             addREPEATSPANDEG(builder, repeatSpanDeg)
             addRMAXLOWERDEG(builder, rmaxLowerDeg)
             addRMAXDEG(builder, rmaxDeg)
+            addWORSTGEOMETRIES(builder, worstGeometries)
+            addWORSTPOINTS(builder, worstPointsOffset)
             addGAP(builder, gap)
             addBOUNDSATELLITES(builder, boundSatellites)
             addFOLD(builder, fold)
@@ -267,7 +301,7 @@ class CDSDesign : Table() {
             addHASWORSTTIME(builder, hasWorstTime)
             return endCDSDesign(builder)
         }
-        fun startCDSDesign(builder: FlatBufferBuilder) = builder.startTable(24)
+        fun startCDSDesign(builder: FlatBufferBuilder) = builder.startTable(26)
         fun addPATTERN(builder: FlatBufferBuilder, pattern: Int) = builder.addOffset(0, pattern, 0)
         fun addFOLD(builder: FlatBufferBuilder, fold: UInt) = builder.addInt(1, fold.toInt(), 0)
         fun addRMAXDEG(builder: FlatBufferBuilder, rmaxDeg: Double) = builder.addDouble(2, rmaxDeg, 0.0)
@@ -292,6 +326,16 @@ class CDSDesign : Table() {
         fun addLOOKANGLELOWERDEG(builder: FlatBufferBuilder, lookAngleLowerDeg: Double) = builder.addDouble(21, lookAngleLowerDeg, 0.0)
         fun addHASLOOKANGLE(builder: FlatBufferBuilder, hasLookAngle: Boolean) = builder.addBoolean(22, hasLookAngle, false)
         fun addMEETSGOAL(builder: FlatBufferBuilder, meetsGoal: Boolean) = builder.addBoolean(23, meetsGoal, false)
+        fun addWORSTPOINTS(builder: FlatBufferBuilder, worstPoints: Int) = builder.addOffset(24, worstPoints, 0)
+        fun createWorstPointsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startWorstPointsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addWORSTGEOMETRIES(builder: FlatBufferBuilder, worstGeometries: UInt) = builder.addInt(25, worstGeometries.toInt(), 0)
         fun endCDSDesign(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -2313,6 +2313,337 @@ impl CDSSearchT {
     }
 }
 
+pub enum CDSWorstPointOffset {}
+
+/// One worst point: a local extreme of the measure over time and place whose
+/// attained value is within TOLERANCE_DEG of the extreme found. Circular
+/// patterns: a local maximum of the n-th nearest angle. ELLIPTICAL: a local
+/// minimum of the FOLD-th largest elevation.
+#[derive(Copy, Clone, PartialEq)]
+pub struct CDSWorstPoint<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for CDSWorstPoint<'a> {
+    type Inner = CDSWorstPoint<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> CDSWorstPoint<'a> {
+    pub const VT_VALUE_DEG: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PHASE_DEG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_TIME_SEC: ::flatbuffers::VOffsetT = 8;
+    pub const VT_HAS_TIME: ::flatbuffers::VOffsetT = 10;
+    pub const VT_LATITUDE_DEG: ::flatbuffers::VOffsetT = 12;
+    pub const VT_RIGHT_ASCENSION_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 16;
+    pub const VT_GEOMETRY: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        CDSWorstPoint { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args CDSWorstPointArgs
+    ) -> ::flatbuffers::WIPOffset<CDSWorstPoint<'bldr>> {
+        let mut builder = CDSWorstPointBuilder::new(_fbb);
+        builder.add_LONGITUDE_DEG(args.LONGITUDE_DEG);
+        builder.add_RIGHT_ASCENSION_DEG(args.RIGHT_ASCENSION_DEG);
+        builder.add_LATITUDE_DEG(args.LATITUDE_DEG);
+        builder.add_TIME_SEC(args.TIME_SEC);
+        builder.add_PHASE_DEG(args.PHASE_DEG);
+        builder.add_VALUE_DEG(args.VALUE_DEG);
+        builder.add_GEOMETRY(args.GEOMETRY);
+        builder.add_HAS_TIME(args.HAS_TIME);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> CDSWorstPointT {
+        let VALUE_DEG = self.VALUE_DEG();
+        let PHASE_DEG = self.PHASE_DEG();
+        let TIME_SEC = self.TIME_SEC();
+        let HAS_TIME = self.HAS_TIME();
+        let LATITUDE_DEG = self.LATITUDE_DEG();
+        let RIGHT_ASCENSION_DEG = self.RIGHT_ASCENSION_DEG();
+        let LONGITUDE_DEG = self.LONGITUDE_DEG();
+        let GEOMETRY = self.GEOMETRY();
+        CDSWorstPointT {
+            VALUE_DEG,
+            PHASE_DEG,
+            TIME_SEC,
+            HAS_TIME,
+            LATITUDE_DEG,
+            RIGHT_ASCENSION_DEG,
+            LONGITUDE_DEG,
+            GEOMETRY,
+        }
+    }
+
+    /// The measure attained here, degrees: the n-th nearest angle (circular
+    /// patterns) or the FOLD-th largest elevation above the geodetic horizon
+    /// (ELLIPTICAL).
+    #[inline]
+    pub fn VALUE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(CDSWorstPoint::VT_VALUE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Circular patterns: the argument of latitude satellite 0 has moved through
+    /// since the pattern epoch, degrees, within the first REPEAT_SPAN_DEG.
+    #[inline]
+    pub fn PHASE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(CDSWorstPoint::VT_PHASE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Seconds after the pattern epoch (ELLIPTICAL: after time zero); circular
+    /// patterns: present when GM and an altitude are known.
+    #[inline]
+    pub fn TIME_SEC(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(CDSWorstPoint::VT_TIME_SEC, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn HAS_TIME(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(CDSWorstPoint::VT_HAS_TIME, Some(false)).unwrap()}
+    }
+
+    /// Latitude, degrees (ELLIPTICAL: geodetic).
+    #[inline]
+    pub fn LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(CDSWorstPoint::VT_LATITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Inertial longitude (right ascension), degrees.
+    #[inline]
+    pub fn RIGHT_ASCENSION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(CDSWorstPoint::VT_RIGHT_ASCENSION_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Body-fixed longitude, degrees; present when HAS_TIME.
+    #[inline]
+    pub fn LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(CDSWorstPoint::VT_LONGITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Which distinct geometry this point is, from 0 to
+    /// CDSDesign.WORST_GEOMETRIES - 1. Two worst points are one geometry when a
+    /// rotation or reflection of the body carries the point and every satellite
+    /// at its time onto the other point and the satellites at the other's time
+    /// (a Walker Delta pattern's mirror image in the equator at another phase,
+    /// for one); they are copies of each other.
+    #[inline]
+    pub fn GEOMETRY(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(CDSWorstPoint::VT_GEOMETRY, Some(0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for CDSWorstPoint<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("VALUE_DEG", Self::VT_VALUE_DEG, false)?
+            .visit_field::<f64>("PHASE_DEG", Self::VT_PHASE_DEG, false)?
+            .visit_field::<f64>("TIME_SEC", Self::VT_TIME_SEC, false)?
+            .visit_field::<bool>("HAS_TIME", Self::VT_HAS_TIME, false)?
+            .visit_field::<f64>("LATITUDE_DEG", Self::VT_LATITUDE_DEG, false)?
+            .visit_field::<f64>("RIGHT_ASCENSION_DEG", Self::VT_RIGHT_ASCENSION_DEG, false)?
+            .visit_field::<f64>("LONGITUDE_DEG", Self::VT_LONGITUDE_DEG, false)?
+            .visit_field::<u32>("GEOMETRY", Self::VT_GEOMETRY, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct CDSWorstPointArgs {
+    pub VALUE_DEG: f64,
+    pub PHASE_DEG: f64,
+    pub TIME_SEC: f64,
+    pub HAS_TIME: bool,
+    pub LATITUDE_DEG: f64,
+    pub RIGHT_ASCENSION_DEG: f64,
+    pub LONGITUDE_DEG: f64,
+    pub GEOMETRY: u32,
+}
+
+impl<'a> Default for CDSWorstPointArgs {
+    #[inline]
+    fn default() -> Self {
+        CDSWorstPointArgs {
+            VALUE_DEG: 0.0,
+            PHASE_DEG: 0.0,
+            TIME_SEC: 0.0,
+            HAS_TIME: false,
+            LATITUDE_DEG: 0.0,
+            RIGHT_ASCENSION_DEG: 0.0,
+            LONGITUDE_DEG: 0.0,
+            GEOMETRY: 0,
+        }
+    }
+}
+
+pub struct CDSWorstPointBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CDSWorstPointBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_VALUE_DEG(&mut self, VALUE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(CDSWorstPoint::VT_VALUE_DEG, VALUE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_PHASE_DEG(&mut self, PHASE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(CDSWorstPoint::VT_PHASE_DEG, PHASE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_TIME_SEC(&mut self, TIME_SEC: f64) {
+        self.fbb_.push_slot::<f64>(CDSWorstPoint::VT_TIME_SEC, TIME_SEC, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HAS_TIME(&mut self, HAS_TIME: bool) {
+        self.fbb_.push_slot::<bool>(CDSWorstPoint::VT_HAS_TIME, HAS_TIME, false);
+    }
+
+    #[inline]
+    pub fn add_LATITUDE_DEG(&mut self, LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(CDSWorstPoint::VT_LATITUDE_DEG, LATITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_RIGHT_ASCENSION_DEG(&mut self, RIGHT_ASCENSION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(CDSWorstPoint::VT_RIGHT_ASCENSION_DEG, RIGHT_ASCENSION_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_LONGITUDE_DEG(&mut self, LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(CDSWorstPoint::VT_LONGITUDE_DEG, LONGITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_GEOMETRY(&mut self, GEOMETRY: u32) {
+        self.fbb_.push_slot::<u32>(CDSWorstPoint::VT_GEOMETRY, GEOMETRY, 0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CDSWorstPointBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        CDSWorstPointBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<CDSWorstPoint<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for CDSWorstPoint<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("CDSWorstPoint");
+        ds.field("VALUE_DEG", &self.VALUE_DEG());
+        ds.field("PHASE_DEG", &self.PHASE_DEG());
+        ds.field("TIME_SEC", &self.TIME_SEC());
+        ds.field("HAS_TIME", &self.HAS_TIME());
+        ds.field("LATITUDE_DEG", &self.LATITUDE_DEG());
+        ds.field("RIGHT_ASCENSION_DEG", &self.RIGHT_ASCENSION_DEG());
+        ds.field("LONGITUDE_DEG", &self.LONGITUDE_DEG());
+        ds.field("GEOMETRY", &self.GEOMETRY());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct CDSWorstPointT {
+    pub VALUE_DEG: f64,
+    pub PHASE_DEG: f64,
+    pub TIME_SEC: f64,
+    pub HAS_TIME: bool,
+    pub LATITUDE_DEG: f64,
+    pub RIGHT_ASCENSION_DEG: f64,
+    pub LONGITUDE_DEG: f64,
+    pub GEOMETRY: u32,
+}
+
+impl Default for CDSWorstPointT {
+    fn default() -> Self {
+        Self {
+            VALUE_DEG: 0.0,
+            PHASE_DEG: 0.0,
+            TIME_SEC: 0.0,
+            HAS_TIME: false,
+            LATITUDE_DEG: 0.0,
+            RIGHT_ASCENSION_DEG: 0.0,
+            LONGITUDE_DEG: 0.0,
+            GEOMETRY: 0,
+        }
+    }
+}
+
+impl CDSWorstPointT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<CDSWorstPoint<'b>> {
+        let VALUE_DEG = self.VALUE_DEG;
+        let PHASE_DEG = self.PHASE_DEG;
+        let TIME_SEC = self.TIME_SEC;
+        let HAS_TIME = self.HAS_TIME;
+        let LATITUDE_DEG = self.LATITUDE_DEG;
+        let RIGHT_ASCENSION_DEG = self.RIGHT_ASCENSION_DEG;
+        let LONGITUDE_DEG = self.LONGITUDE_DEG;
+        let GEOMETRY = self.GEOMETRY;
+        CDSWorstPoint::create(_fbb, &CDSWorstPointArgs{
+            VALUE_DEG,
+            PHASE_DEG,
+            TIME_SEC,
+            HAS_TIME,
+            LATITUDE_DEG,
+            RIGHT_ASCENSION_DEG,
+            LONGITUDE_DEG,
+            GEOMETRY,
+        })
+    }
+}
+
 pub enum CDSDesignOffset {}
 
 /// One pattern's worst-case coverage geometry.
@@ -2355,6 +2686,8 @@ impl<'a> CDSDesign<'a> {
     pub const VT_LOOK_ANGLE_LOWER_DEG: ::flatbuffers::VOffsetT = 46;
     pub const VT_HAS_LOOK_ANGLE: ::flatbuffers::VOffsetT = 48;
     pub const VT_MEETS_GOAL: ::flatbuffers::VOffsetT = 50;
+    pub const VT_WORST_POINTS: ::flatbuffers::VOffsetT = 52;
+    pub const VT_WORST_GEOMETRIES: ::flatbuffers::VOffsetT = 54;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2381,6 +2714,8 @@ impl<'a> CDSDesign<'a> {
         builder.add_REPEAT_SPAN_DEG(args.REPEAT_SPAN_DEG);
         builder.add_RMAX_LOWER_DEG(args.RMAX_LOWER_DEG);
         builder.add_RMAX_DEG(args.RMAX_DEG);
+        builder.add_WORST_GEOMETRIES(args.WORST_GEOMETRIES);
+        if let Some(x) = args.WORST_POINTS { builder.add_WORST_POINTS(x); }
         builder.add_GAP(args.GAP);
         builder.add_BOUND_SATELLITES(args.BOUND_SATELLITES);
         builder.add_FOLD(args.FOLD);
@@ -2421,6 +2756,10 @@ impl<'a> CDSDesign<'a> {
         let LOOK_ANGLE_LOWER_DEG = self.LOOK_ANGLE_LOWER_DEG();
         let HAS_LOOK_ANGLE = self.HAS_LOOK_ANGLE();
         let MEETS_GOAL = self.MEETS_GOAL();
+        let WORST_POINTS = self.WORST_POINTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let WORST_GEOMETRIES = self.WORST_GEOMETRIES();
         CDSDesignT {
             PATTERN,
             FOLD,
@@ -2446,6 +2785,8 @@ impl<'a> CDSDesign<'a> {
             LOOK_ANGLE_LOWER_DEG,
             HAS_LOOK_ANGLE,
             MEETS_GOAL,
+            WORST_POINTS,
+            WORST_GEOMETRIES,
         }
     }
 
@@ -2498,7 +2839,8 @@ impl<'a> CDSDesign<'a> {
     }
 
     /// When the worst point occurs: the argument of latitude satellite 0 has
-    /// moved through since the pattern epoch, degrees.
+    /// moved through since the pattern epoch, degrees. WORST_POINTS lists every
+    /// worst point.
     #[inline]
     pub fn WORST_PHASE_DEG(&self) -> f64 {
         // Safety:
@@ -2679,6 +3021,31 @@ impl<'a> CDSDesign<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(CDSDesign::VT_MEETS_GOAL, Some(false)).unwrap()}
     }
+
+    /// Every worst point, not capped: each local extreme of the measure (over
+    /// the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+    /// for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+    /// extreme found, copies included, each refined to its local extreme. The
+    /// first is the one nearest the point the WORST_* fields name; the rest
+    /// follow, most extreme first. The search that finds them drops only times
+    /// and places proven to stay more than TOLERANCE_DEG from the extreme found.
+    #[inline]
+    pub fn WORST_POINTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CDSWorstPoint<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CDSWorstPoint>>>>(CDSDesign::VT_WORST_POINTS, None)}
+    }
+
+    /// The number of distinct geometries among WORST_POINTS: tied points that
+    /// are copies of each other count once.
+    #[inline]
+    pub fn WORST_GEOMETRIES(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(CDSDesign::VT_WORST_GEOMETRIES, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for CDSDesign<'_> {
@@ -2711,6 +3078,8 @@ impl ::flatbuffers::Verifiable for CDSDesign<'_> {
             .visit_field::<f64>("LOOK_ANGLE_LOWER_DEG", Self::VT_LOOK_ANGLE_LOWER_DEG, false)?
             .visit_field::<bool>("HAS_LOOK_ANGLE", Self::VT_HAS_LOOK_ANGLE, false)?
             .visit_field::<bool>("MEETS_GOAL", Self::VT_MEETS_GOAL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<CDSWorstPoint>>>>("WORST_POINTS", Self::VT_WORST_POINTS, false)?
+            .visit_field::<u32>("WORST_GEOMETRIES", Self::VT_WORST_GEOMETRIES, false)?
             .finish();
         Ok(())
     }
@@ -2741,6 +3110,8 @@ pub struct CDSDesignArgs<'a> {
     pub LOOK_ANGLE_LOWER_DEG: f64,
     pub HAS_LOOK_ANGLE: bool,
     pub MEETS_GOAL: bool,
+    pub WORST_POINTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CDSWorstPoint<'a>>>>>,
+    pub WORST_GEOMETRIES: u32,
 }
 
 impl<'a> Default for CDSDesignArgs<'a> {
@@ -2771,6 +3142,8 @@ impl<'a> Default for CDSDesignArgs<'a> {
             LOOK_ANGLE_LOWER_DEG: 0.0,
             HAS_LOOK_ANGLE: false,
             MEETS_GOAL: false,
+            WORST_POINTS: None,
+            WORST_GEOMETRIES: 0,
         }
     }
 }
@@ -2902,6 +3275,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CDSDesignBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_WORST_POINTS(&mut self, WORST_POINTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<CDSWorstPoint<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CDSDesign::VT_WORST_POINTS, WORST_POINTS);
+    }
+
+    #[inline]
+    pub fn add_WORST_GEOMETRIES(&mut self, WORST_GEOMETRIES: u32) {
+        self.fbb_.push_slot::<u32>(CDSDesign::VT_WORST_GEOMETRIES, WORST_GEOMETRIES, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CDSDesignBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         CDSDesignBuilder {
@@ -2944,6 +3327,8 @@ impl ::core::fmt::Debug for CDSDesign<'_> {
         ds.field("LOOK_ANGLE_LOWER_DEG", &self.LOOK_ANGLE_LOWER_DEG());
         ds.field("HAS_LOOK_ANGLE", &self.HAS_LOOK_ANGLE());
         ds.field("MEETS_GOAL", &self.MEETS_GOAL());
+        ds.field("WORST_POINTS", &self.WORST_POINTS());
+        ds.field("WORST_GEOMETRIES", &self.WORST_GEOMETRIES());
         ds.finish()
     }
 }
@@ -2975,6 +3360,8 @@ pub struct CDSDesignT {
     pub LOOK_ANGLE_LOWER_DEG: f64,
     pub HAS_LOOK_ANGLE: bool,
     pub MEETS_GOAL: bool,
+    pub WORST_POINTS: Option<alloc::vec::Vec<CDSWorstPointT>>,
+    pub WORST_GEOMETRIES: u32,
 }
 
 impl Default for CDSDesignT {
@@ -3004,6 +3391,8 @@ impl Default for CDSDesignT {
             LOOK_ANGLE_LOWER_DEG: 0.0,
             HAS_LOOK_ANGLE: false,
             MEETS_GOAL: false,
+            WORST_POINTS: None,
+            WORST_GEOMETRIES: 0,
         }
     }
 }
@@ -3039,6 +3428,10 @@ impl CDSDesignT {
         let LOOK_ANGLE_LOWER_DEG = self.LOOK_ANGLE_LOWER_DEG;
         let HAS_LOOK_ANGLE = self.HAS_LOOK_ANGLE;
         let MEETS_GOAL = self.MEETS_GOAL;
+        let WORST_POINTS = self.WORST_POINTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let WORST_GEOMETRIES = self.WORST_GEOMETRIES;
         CDSDesign::create(_fbb, &CDSDesignArgs{
             PATTERN,
             FOLD,
@@ -3064,6 +3457,8 @@ impl CDSDesignT {
             LOOK_ANGLE_LOWER_DEG,
             HAS_LOOK_ANGLE,
             MEETS_GOAL,
+            WORST_POINTS,
+            WORST_GEOMETRIES,
         })
     }
 }

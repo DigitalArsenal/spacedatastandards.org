@@ -19,6 +19,7 @@ export * from './cdsResultState.js';
 export * from './CDSSatelliteCount.js';
 export * from './CDSSearch.js';
 export * from './CDSSensor.js';
+export * from './CDSWorstPoint.js';
 export * from './CelestialFrame.js';
 export * from './CelestialFrameWrapper.js';
 export * from './covarianceCalibration.js';

@@ -93,7 +93,8 @@ class CDSDesign extends Table
     }
 
     /// When the worst point occurs: the argument of latitude satellite 0 has
-    /// moved through since the pattern epoch, degrees.
+    /// moved through since the pattern epoch, degrees. WORST_POINTS lists every
+    /// worst point.
     /**
      * @return double
      */
@@ -294,22 +295,59 @@ class CDSDesign extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// Every worst point, not capped: each local extreme of the measure (over
+    /// the first REPEAT_SPAN_DEG for circular patterns, over the span measured
+    /// for ELLIPTICAL ones) whose attained value is within TOLERANCE_DEG of the
+    /// extreme found, copies included, each refined to its local extreme. The
+    /// first is the one nearest the point the WORST_* fields name; the rest
+    /// follow, most extreme first. The search that finds them drops only times
+    /// and places proven to stay more than TOLERANCE_DEG from the extreme found.
+    /**
+     * @returnVectorOffset
+     */
+    public function getWORST_POINTS($j)
+    {
+        $o = $this->__offset(52);
+        $obj = new CDSWorstPoint();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getWORST_POINTSLength()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// The number of distinct geometries among WORST_POINTS: tied points that
+    /// are copies of each other count once.
+    /**
+     * @return uint
+     */
+    public function getWORST_GEOMETRIES()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCDSDesign(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(24);
+        $builder->StartObject(26);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CDSDesign
      */
-    public static function createCDSDesign(FlatBufferBuilder $builder, $PATTERN, $FOLD, $RMAX_DEG, $RMAX_LOWER_DEG, $REPEAT_SPAN_DEG, $WORST_PHASE_DEG, $WORST_TIME_SEC, $HAS_WORST_TIME, $WORST_LATITUDE_DEG, $WORST_RIGHT_ASCENSION_DEG, $WORST_LONGITUDE_DEG, $DMIN_DEG, $COLLIDING, $ALTITUDE_M, $HAS_ALTITUDE, $PERIOD_SEC, $BOUND_SATELLITES, $BOUND_KIND, $GAP, $EVALUATIONS, $LOOK_ANGLE_DEG, $LOOK_ANGLE_LOWER_DEG, $HAS_LOOK_ANGLE, $MEETS_GOAL)
+    public static function createCDSDesign(FlatBufferBuilder $builder, $PATTERN, $FOLD, $RMAX_DEG, $RMAX_LOWER_DEG, $REPEAT_SPAN_DEG, $WORST_PHASE_DEG, $WORST_TIME_SEC, $HAS_WORST_TIME, $WORST_LATITUDE_DEG, $WORST_RIGHT_ASCENSION_DEG, $WORST_LONGITUDE_DEG, $DMIN_DEG, $COLLIDING, $ALTITUDE_M, $HAS_ALTITUDE, $PERIOD_SEC, $BOUND_SATELLITES, $BOUND_KIND, $GAP, $EVALUATIONS, $LOOK_ANGLE_DEG, $LOOK_ANGLE_LOWER_DEG, $HAS_LOOK_ANGLE, $MEETS_GOAL, $WORST_POINTS, $WORST_GEOMETRIES)
     {
-        $builder->startObject(24);
+        $builder->startObject(26);
         self::addPATTERN($builder, $PATTERN);
         self::addFOLD($builder, $FOLD);
         self::addRMAX_DEG($builder, $RMAX_DEG);
@@ -334,6 +372,8 @@ class CDSDesign extends Table
         self::addLOOK_ANGLE_LOWER_DEG($builder, $LOOK_ANGLE_LOWER_DEG);
         self::addHAS_LOOK_ANGLE($builder, $HAS_LOOK_ANGLE);
         self::addMEETS_GOAL($builder, $MEETS_GOAL);
+        self::addWORST_POINTS($builder, $WORST_POINTS);
+        self::addWORST_GEOMETRIES($builder, $WORST_GEOMETRIES);
         $o = $builder->endObject();
         return $o;
     }
@@ -576,6 +616,50 @@ class CDSDesign extends Table
     public static function addMEETS_GOAL(FlatBufferBuilder $builder, $MEETS_GOAL)
     {
         $builder->addBoolX(23, $MEETS_GOAL, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addWORST_POINTS(FlatBufferBuilder $builder, $WORST_POINTS)
+    {
+        $builder->addOffsetX(24, $WORST_POINTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createWORST_POINTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startWORST_POINTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addWORST_GEOMETRIES(FlatBufferBuilder $builder, $WORST_GEOMETRIES)
+    {
+        $builder->addUintX(25, $WORST_GEOMETRIES, 0);
     }
 
     /**
