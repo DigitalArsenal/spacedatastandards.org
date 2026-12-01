@@ -140,8 +140,15 @@ public final class mplProblem {
    * the answer's DEORBIT).
    */
   public static final int Deorbit = 21;
+  /**
+   * The plan's object coming down by itself, with no planned burn: its
+   * reentry time window at stated confidence and the ground track over
+   * the window (REQUEST.DECAY; the answer is $REM records, one per
+   * confidence level).
+   */
+  public static final int Decay = 22;
 
-  public static final String[] names = { "Unspecified", "Hohmann", "BiElliptic", "PlaneChange", "CombinedTransfer", "Lambert", "LambertMinimumDeltaV", "Phasing", "PhasingToTarget", "RelativeStateTransition", "RelativeWaypoints", "CollisionAvoidance", "ApproachCorridor", "RendezvousSimulation", "OrbitGeometry", "AnomalyConversion", "TimeOfFlight", "OrbitSampling", "DeltaVTransform", "Return", "GroundPass", "Deorbit", };
+  public static final String[] names = { "Unspecified", "Hohmann", "BiElliptic", "PlaneChange", "CombinedTransfer", "Lambert", "LambertMinimumDeltaV", "Phasing", "PhasingToTarget", "RelativeStateTransition", "RelativeWaypoints", "CollisionAvoidance", "ApproachCorridor", "RendezvousSimulation", "OrbitGeometry", "AnomalyConversion", "TimeOfFlight", "OrbitSampling", "DeltaVTransform", "Return", "GroundPass", "Deorbit", "Decay", };
 
   public static String name(int e) { return names[e]; }
 }

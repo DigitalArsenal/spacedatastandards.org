@@ -98,6 +98,11 @@ const (
 	/// burn's epoch and impulse, or the flight of one burn (REQUEST.DEORBIT;
 	/// the answer's DEORBIT).
 	mplProblemDeorbit                 mplProblem = 21
+	/// The plan's object coming down by itself, with no planned burn: its
+	/// reentry time window at stated confidence and the ground track over
+	/// the window (REQUEST.DECAY; the answer is $REM records, one per
+	/// confidence level).
+	mplProblemDecay                   mplProblem = 22
 )
 
 var EnumNamesmplProblem = map[mplProblem]string{
@@ -123,6 +128,7 @@ var EnumNamesmplProblem = map[mplProblem]string{
 	mplProblemReturn:                  "Return",
 	mplProblemGroundPass:              "GroundPass",
 	mplProblemDeorbit:                 "Deorbit",
+	mplProblemDecay:                   "Decay",
 }
 
 var EnumValuesmplProblem = map[string]mplProblem{
@@ -148,6 +154,7 @@ var EnumValuesmplProblem = map[string]mplProblem{
 	"Return":                  mplProblemReturn,
 	"GroundPass":              mplProblemGroundPass,
 	"Deorbit":                 mplProblemDeorbit,
+	"Decay":                   mplProblemDecay,
 }
 
 func (v mplProblem) String() string {

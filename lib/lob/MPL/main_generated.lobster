@@ -108,6 +108,11 @@ enum mplProblem:
     /// burn's epoch and impulse, or the flight of one burn (REQUEST.DEORBIT;
     /// the answer's DEORBIT).
     mplProblem_Deorbit = 21
+    /// The plan's object coming down by itself, with no planned burn: its
+    /// reentry time window at stated confidence and the ground track over
+    /// the window (REQUEST.DECAY; the answer is $REM records, one per
+    /// confidence level).
+    mplProblem_Decay = 22
 
 /// The axes a delta-v, relative position or relative velocity is expressed
 /// in. The orbital axes are built from the inertial state of the orbit they
@@ -286,6 +291,8 @@ class mplParachute
 class mplDispersion
 
 class mplDeorbitRequest
+
+class mplDecayRequest
 
 class mplRequest
 
@@ -2504,6 +2511,110 @@ def mplDeorbitRequestCreateFLOWNWINDSVector(b_:flatbuffers.builder, v_:[flatbuff
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
+/// An uncontrolled reentry (PROBLEM Decay): an object with no planned burn
+/// comes down by drag. The object's element sets ($OMM, its own GP history,
+/// each published at or before CUTOFF) come with the request; when
+/// DRAG_AREA_OVER_MASS_M2_KG is 0 the drag term is fitted from them. The
+/// nominal is COAST, the caller's propagation of the newest set with that
+/// drag term; the reentry window comes from dispersed decays (DISPERSION).
+/// PLAN_EPOCH_MS is the time COAST's offsets count from.
+class mplDecayRequest : flatbuffers.handle
+    /// The caller's propagation of the object from its newest element set,
+    /// flown with the fitted (or stated) drag term: EarthFixed axes, offsets
+    /// from PLAN_EPOCH_MS, down to REENTRY_ALTITUDE_KM or as low as the
+    /// propagator goes (the rest is flown on from its last state). Absent:
+    /// the answer gives the fit and a nominal from the solver's own decay.
+    def COAST() -> mplTrajectory?:
+        let o = flatbuffers.field_table(buf_, pos_, 4)
+        return if o: mplTrajectory { buf_, o } else: nil
+    /// The propagator and force model that made COAST. Required with COAST.
+    def COAST_SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Drag coefficient times area over mass (m^2/kg) when known; 0 = fitted
+    /// from the element sets.
+    def DRAG_AREA_OVER_MASS_M2_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    /// Where DRAG_AREA_OVER_MASS_M2_KG comes from. Required when it is above 0.
+    def DRAG_SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Daily rows from the first element set's day through the reentry:
+    /// observed through CUTOFF, then forecast as issued by CUTOFF.
+    def SPACE_WEATHER(i:int) -> SPW:
+        return SPW { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 12) + i * 4) }
+    def SPACE_WEATHER_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 12)
+    /// Where SPACE_WEATHER comes from (observed and forecast products, and
+    /// when the forecast was issued). Required.
+    def SPACE_WEATHER_SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// The latest time (UTC, ISO 8601) whose data the prediction uses: an
+    /// element set created after it is refused, and the space weather after
+    /// its day is a forecast. Empty = the newest element set's epoch.
+    def CUTOFF() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// Height above the WGS 84 ellipsoid (km) at which the reentry epoch is
+    /// stated (80 km: ESA's and the CCSDS reentry convention).
+    def REENTRY_ALTITUDE_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, 80.0)
+    /// Seconds between the ground track's points over each window.
+    def GROUND_TRACK_STEP_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, 30.0)
+    /// The errors each dispersed decay draws (see mplDispersion): the
+    /// density's scale and altitude-varying part, the F10.7 and Ap forecast
+    /// factors (forecast days only), and the drag term (added to the fit's
+    /// own error); SAMPLES, SEED, CONFIDENCE_PERCENT. Burn, state, lift,
+    /// bank and wind errors do not apply and are refused.
+    def DISPERSION() -> mplDispersion?:
+        let o = flatbuffers.field_table(buf_, pos_, 22)
+        return if o: mplDispersion { buf_, o } else: nil
+
+def GetRootAsmplDecayRequest(buf:string): return mplDecayRequest { buf, flatbuffers.indirect(buf, 0) }
+
+struct mplDecayRequestBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(10)
+        return this
+    def add_COAST(COAST:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, COAST)
+        return this
+    def add_COAST_SOURCE(COAST_SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, COAST_SOURCE)
+        return this
+    def add_DRAG_AREA_OVER_MASS_M2_KG(DRAG_AREA_OVER_MASS_M2_KG:float):
+        b_.PrependFloat64Slot(2, DRAG_AREA_OVER_MASS_M2_KG, 0.0)
+        return this
+    def add_DRAG_SOURCE(DRAG_SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, DRAG_SOURCE)
+        return this
+    def add_SPACE_WEATHER(SPACE_WEATHER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, SPACE_WEATHER)
+        return this
+    def add_SPACE_WEATHER_SOURCE(SPACE_WEATHER_SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, SPACE_WEATHER_SOURCE)
+        return this
+    def add_CUTOFF(CUTOFF:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, CUTOFF)
+        return this
+    def add_REENTRY_ALTITUDE_KM(REENTRY_ALTITUDE_KM:float):
+        b_.PrependFloat64Slot(7, REENTRY_ALTITUDE_KM, 80.0)
+        return this
+    def add_GROUND_TRACK_STEP_S(GROUND_TRACK_STEP_S:float):
+        b_.PrependFloat64Slot(8, GROUND_TRACK_STEP_S, 30.0)
+        return this
+    def add_DISPERSION(DISPERSION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, DISPERSION)
+        return this
+    def end():
+        return b_.EndObject()
+
+def mplDecayRequestStartSPACEWEATHERVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def mplDecayRequestCreateSPACEWEATHERVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// The question: which problem and its inputs. Only the sub-table matching
 /// PROBLEM is read.
 class mplRequest : flatbuffers.handle
@@ -2559,13 +2670,16 @@ class mplRequest : flatbuffers.handle
     def DEORBIT() -> mplDeorbitRequest?:
         let o = flatbuffers.field_table(buf_, pos_, 26)
         return if o: mplDeorbitRequest { buf_, o } else: nil
+    def DECAY() -> mplDecayRequest?:
+        let o = flatbuffers.field_table(buf_, pos_, 28)
+        return if o: mplDecayRequest { buf_, o } else: nil
 
 def GetRootAsmplRequest(buf:string): return mplRequest { buf, flatbuffers.indirect(buf, 0) }
 
 struct mplRequestBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(12)
+        b_.StartObject(13)
         return this
     def add_MU_KM3_S2(MU_KM3_S2:float):
         b_.PrependFloat64Slot(0, MU_KM3_S2, 0.0)
@@ -2602,6 +2716,9 @@ struct mplRequestBuilder:
         return this
     def add_DEORBIT(DEORBIT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(11, DEORBIT)
+        return this
+    def add_DECAY(DECAY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, DECAY)
         return this
     def end():
         return b_.EndObject()

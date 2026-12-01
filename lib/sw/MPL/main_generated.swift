@@ -103,8 +103,13 @@ public enum mplProblem: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable 
   ///  burn's epoch and impulse, or the flight of one burn (REQUEST.DEORBIT;
   ///  the answer's DEORBIT).
   case deorbit = 21
+  ///  The plan's object coming down by itself, with no planned burn: its
+  ///  reentry time window at stated confidence and the ground track over
+  ///  the window (REQUEST.DECAY; the answer is $REM records, one per
+  ///  confidence level).
+  case decay = 22
 
-  public static var max: mplProblem { return .deorbit }
+  public static var max: mplProblem { return .decay }
   public static var min: mplProblem { return .unspecified }
 }
 
@@ -2989,6 +2994,130 @@ public struct mplDeorbitRequest: FlatBufferVerifiableTable, FlatbuffersVectorIni
   }
 }
 
+///  An uncontrolled reentry (PROBLEM Decay): an object with no planned burn
+///  comes down by drag. The object's element sets ($OMM, its own GP history,
+///  each published at or before CUTOFF) come with the request; when
+///  DRAG_AREA_OVER_MASS_M2_KG is 0 the drag term is fitted from them. The
+///  nominal is COAST, the caller's propagation of the newest set with that
+///  drag term; the reentry window comes from dispersed decays (DISPERSION).
+///  PLAN_EPOCH_MS is the time COAST's offsets count from.
+public struct mplDecayRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MPL" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: mplDecayRequest.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let COAST: VOffset = 4
+    static let COAST_SOURCE: VOffset = 6
+    static let DRAG_AREA_OVER_MASS_M2_KG: VOffset = 8
+    static let DRAG_SOURCE: VOffset = 10
+    static let SPACE_WEATHER: VOffset = 12
+    static let SPACE_WEATHER_SOURCE: VOffset = 14
+    static let CUTOFF: VOffset = 16
+    static let REENTRY_ALTITUDE_KM: VOffset = 18
+    static let GROUND_TRACK_STEP_S: VOffset = 20
+    static let DISPERSION: VOffset = 22
+  }
+
+  ///  The caller's propagation of the object from its newest element set,
+  ///  flown with the fitted (or stated) drag term: EarthFixed axes, offsets
+  ///  from PLAN_EPOCH_MS, down to REENTRY_ALTITUDE_KM or as low as the
+  ///  propagator goes (the rest is flown on from its last state). Absent:
+  ///  the answer gives the fit and a nominal from the solver's own decay.
+  public var COAST: mplTrajectory? { let o = _accessor.offset(VT.COAST); return o == 0 ? nil : mplTrajectory(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  The propagator and force model that made COAST. Required with COAST.
+  public var COAST_SOURCE: String? { let o = _accessor.offset(VT.COAST_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var COAST_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.COAST_SOURCE) }
+  ///  Drag coefficient times area over mass (m^2/kg) when known; 0 = fitted
+  ///  from the element sets.
+  public var DRAG_AREA_OVER_MASS_M2_KG: Double { let o = _accessor.offset(VT.DRAG_AREA_OVER_MASS_M2_KG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Where DRAG_AREA_OVER_MASS_M2_KG comes from. Required when it is above 0.
+  public var DRAG_SOURCE: String? { let o = _accessor.offset(VT.DRAG_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DRAG_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DRAG_SOURCE) }
+  ///  Daily rows from the first element set's day through the reentry:
+  ///  observed through CUTOFF, then forecast as issued by CUTOFF.
+  public var SPACE_WEATHER: FlatbufferVector<SPW> { return _accessor.vector(at: VT.SPACE_WEATHER, byteSize: 4) }
+  ///  Where SPACE_WEATHER comes from (observed and forecast products, and
+  ///  when the forecast was issued). Required.
+  public var SPACE_WEATHER_SOURCE: String? { let o = _accessor.offset(VT.SPACE_WEATHER_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SPACE_WEATHER_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SPACE_WEATHER_SOURCE) }
+  ///  The latest time (UTC, ISO 8601) whose data the prediction uses: an
+  ///  element set created after it is refused, and the space weather after
+  ///  its day is a forecast. Empty = the newest element set's epoch.
+  public var CUTOFF: String? { let o = _accessor.offset(VT.CUTOFF); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CUTOFFSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CUTOFF) }
+  ///  Height above the WGS 84 ellipsoid (km) at which the reentry epoch is
+  ///  stated (80 km: ESA's and the CCSDS reentry convention).
+  public var REENTRY_ALTITUDE_KM: Double { let o = _accessor.offset(VT.REENTRY_ALTITUDE_KM); return o == 0 ? 80.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Seconds between the ground track's points over each window.
+  public var GROUND_TRACK_STEP_S: Double { let o = _accessor.offset(VT.GROUND_TRACK_STEP_S); return o == 0 ? 30.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The errors each dispersed decay draws (see mplDispersion): the
+  ///  density's scale and altitude-varying part, the F10.7 and Ap forecast
+  ///  factors (forecast days only), and the drag term (added to the fit's
+  ///  own error); SAMPLES, SEED, CONFIDENCE_PERCENT. Burn, state, lift,
+  ///  bank and wind errors do not apply and are refused.
+  public var DISPERSION: mplDispersion? { let o = _accessor.offset(VT.DISPERSION); return o == 0 ? nil : mplDispersion(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startmplDecayRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  public static func add(COAST: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COAST, at: VT.COAST) }
+  public static func add(COAST_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COAST_SOURCE, at: VT.COAST_SOURCE) }
+  public static func add(DRAG_AREA_OVER_MASS_M2_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRAG_AREA_OVER_MASS_M2_KG, def: 0.0, at: VT.DRAG_AREA_OVER_MASS_M2_KG) }
+  public static func add(DRAG_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DRAG_SOURCE, at: VT.DRAG_SOURCE) }
+  public static func addVectorOf(SPACE_WEATHER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SPACE_WEATHER, at: VT.SPACE_WEATHER) }
+  public static func add(SPACE_WEATHER_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SPACE_WEATHER_SOURCE, at: VT.SPACE_WEATHER_SOURCE) }
+  public static func add(CUTOFF: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CUTOFF, at: VT.CUTOFF) }
+  public static func add(REENTRY_ALTITUDE_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REENTRY_ALTITUDE_KM, def: 80.0, at: VT.REENTRY_ALTITUDE_KM) }
+  public static func add(GROUND_TRACK_STEP_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GROUND_TRACK_STEP_S, def: 30.0, at: VT.GROUND_TRACK_STEP_S) }
+  public static func add(DISPERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DISPERSION, at: VT.DISPERSION) }
+  public static func endmplDecayRequest(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createmplDecayRequest(
+    _ fbb: inout FlatBufferBuilder,
+    COASTOffset COAST: Offset = Offset(),
+    COAST_SOURCEOffset COAST_SOURCE: Offset = Offset(),
+    DRAG_AREA_OVER_MASS_M2_KG: Double = 0.0,
+    DRAG_SOURCEOffset DRAG_SOURCE: Offset = Offset(),
+    SPACE_WEATHERVectorOffset SPACE_WEATHER: Offset = Offset(),
+    SPACE_WEATHER_SOURCEOffset SPACE_WEATHER_SOURCE: Offset = Offset(),
+    CUTOFFOffset CUTOFF: Offset = Offset(),
+    REENTRY_ALTITUDE_KM: Double = 80.0,
+    GROUND_TRACK_STEP_S: Double = 30.0,
+    DISPERSIONOffset DISPERSION: Offset = Offset()
+  ) -> Offset {
+    let __start = mplDecayRequest.startmplDecayRequest(&fbb)
+    mplDecayRequest.add(COAST: COAST, &fbb)
+    mplDecayRequest.add(COAST_SOURCE: COAST_SOURCE, &fbb)
+    mplDecayRequest.add(DRAG_AREA_OVER_MASS_M2_KG: DRAG_AREA_OVER_MASS_M2_KG, &fbb)
+    mplDecayRequest.add(DRAG_SOURCE: DRAG_SOURCE, &fbb)
+    mplDecayRequest.addVectorOf(SPACE_WEATHER: SPACE_WEATHER, &fbb)
+    mplDecayRequest.add(SPACE_WEATHER_SOURCE: SPACE_WEATHER_SOURCE, &fbb)
+    mplDecayRequest.add(CUTOFF: CUTOFF, &fbb)
+    mplDecayRequest.add(REENTRY_ALTITUDE_KM: REENTRY_ALTITUDE_KM, &fbb)
+    mplDecayRequest.add(GROUND_TRACK_STEP_S: GROUND_TRACK_STEP_S, &fbb)
+    mplDecayRequest.add(DISPERSION: DISPERSION, &fbb)
+    return mplDecayRequest.endmplDecayRequest(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.COAST, fieldName: "COAST", required: false, type: ForwardOffset<mplTrajectory>.self)
+    try _v.visit(field: VT.COAST_SOURCE, fieldName: "COAST_SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DRAG_AREA_OVER_MASS_M2_KG, fieldName: "DRAG_AREA_OVER_MASS_M2_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.DRAG_SOURCE, fieldName: "DRAG_SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SPACE_WEATHER, fieldName: "SPACE_WEATHER", required: false, type: ForwardOffset<Vector<ForwardOffset<SPW>, SPW>>.self)
+    try _v.visit(field: VT.SPACE_WEATHER_SOURCE, fieldName: "SPACE_WEATHER_SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CUTOFF, fieldName: "CUTOFF", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REENTRY_ALTITUDE_KM, fieldName: "REENTRY_ALTITUDE_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.GROUND_TRACK_STEP_S, fieldName: "GROUND_TRACK_STEP_S", required: false, type: Double.self)
+    try _v.visit(field: VT.DISPERSION, fieldName: "DISPERSION", required: false, type: ForwardOffset<mplDispersion>.self)
+    _v.finish()
+  }
+}
+
 ///  The question: which problem and its inputs. Only the sub-table matching
 ///  PROBLEM is read.
 public struct mplRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
@@ -3015,6 +3144,7 @@ public struct mplRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     static let RETURN_FLIGHT: VOffset = 22
     static let GROUND_PASS: VOffset = 24
     static let DEORBIT: VOffset = 26
+    static let DECAY: VOffset = 28
   }
 
   ///  Gravitational parameter of the central body, km^3/s^2; 0 = Earth
@@ -3048,7 +3178,8 @@ public struct mplRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public var RETURN_FLIGHT: mplReturnRequest? { let o = _accessor.offset(VT.RETURN_FLIGHT); return o == 0 ? nil : mplReturnRequest(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var GROUND_PASS: mplGroundPassRequest? { let o = _accessor.offset(VT.GROUND_PASS); return o == 0 ? nil : mplGroundPassRequest(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var DEORBIT: mplDeorbitRequest? { let o = _accessor.offset(VT.DEORBIT); return o == 0 ? nil : mplDeorbitRequest(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startmplRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
+  public var DECAY: mplDecayRequest? { let o = _accessor.offset(VT.DECAY); return o == 0 ? nil : mplDecayRequest(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startmplRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
   public static func add(MU_KM3_S2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MU_KM3_S2, def: 0.0, at: VT.MU_KM3_S2) }
   public static func add(TRANSFER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRANSFER, at: VT.TRANSFER) }
   public static func add(LAMBERT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LAMBERT, at: VT.LAMBERT) }
@@ -3061,6 +3192,7 @@ public struct mplRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public static func add(RETURN_FLIGHT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETURN_FLIGHT, at: VT.RETURN_FLIGHT) }
   public static func add(GROUND_PASS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GROUND_PASS, at: VT.GROUND_PASS) }
   public static func add(DEORBIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DEORBIT, at: VT.DEORBIT) }
+  public static func add(DECAY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DECAY, at: VT.DECAY) }
   public static func endmplRequest(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createmplRequest(
     _ fbb: inout FlatBufferBuilder,
@@ -3075,7 +3207,8 @@ public struct mplRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     SPECIFIC_IMPULSE_S: Double = 0.0,
     RETURN_FLIGHTOffset RETURN_FLIGHT: Offset = Offset(),
     GROUND_PASSOffset GROUND_PASS: Offset = Offset(),
-    DEORBITOffset DEORBIT: Offset = Offset()
+    DEORBITOffset DEORBIT: Offset = Offset(),
+    DECAYOffset DECAY: Offset = Offset()
   ) -> Offset {
     let __start = mplRequest.startmplRequest(&fbb)
     mplRequest.add(MU_KM3_S2: MU_KM3_S2, &fbb)
@@ -3090,6 +3223,7 @@ public struct mplRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     mplRequest.add(RETURN_FLIGHT: RETURN_FLIGHT, &fbb)
     mplRequest.add(GROUND_PASS: GROUND_PASS, &fbb)
     mplRequest.add(DEORBIT: DEORBIT, &fbb)
+    mplRequest.add(DECAY: DECAY, &fbb)
     return mplRequest.endmplRequest(&fbb, start: __start)
   }
 
@@ -3107,6 +3241,7 @@ public struct mplRequest: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     try _v.visit(field: VT.RETURN_FLIGHT, fieldName: "RETURN_FLIGHT", required: false, type: ForwardOffset<mplReturnRequest>.self)
     try _v.visit(field: VT.GROUND_PASS, fieldName: "GROUND_PASS", required: false, type: ForwardOffset<mplGroundPassRequest>.self)
     try _v.visit(field: VT.DEORBIT, fieldName: "DEORBIT", required: false, type: ForwardOffset<mplDeorbitRequest>.self)
+    try _v.visit(field: VT.DECAY, fieldName: "DECAY", required: false, type: ForwardOffset<mplDecayRequest>.self)
     _v.finish()
   }
 }

@@ -151,6 +151,15 @@ class mplRequest : Table() {
             null
         }
     }
+    val decay : mplDecayRequest? get() = decay(mplDecayRequest())
+    fun decay(obj: mplDecayRequest) : mplDecayRequest? {
+        val o = __offset(28)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsmplRequest(_bb: ByteBuffer): mplRequest = getRootAsmplRequest(_bb, mplRequest())
@@ -158,11 +167,12 @@ class mplRequest : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createmplRequest(builder: FlatBufferBuilder, muKm3S2: Double, transferOffset: Int, lambertOffset: Int, phasingOffset: Int, relativeOffset: Int, rendezvousOffset: Int, geometryOffset: Int, initialMassKg: Double, specificImpulseS: Double, returnFlightOffset: Int, groundPassOffset: Int, deorbitOffset: Int) : Int {
-            builder.startTable(12)
+        fun createmplRequest(builder: FlatBufferBuilder, muKm3S2: Double, transferOffset: Int, lambertOffset: Int, phasingOffset: Int, relativeOffset: Int, rendezvousOffset: Int, geometryOffset: Int, initialMassKg: Double, specificImpulseS: Double, returnFlightOffset: Int, groundPassOffset: Int, deorbitOffset: Int, decayOffset: Int) : Int {
+            builder.startTable(13)
             addSPECIFICIMPULSES(builder, specificImpulseS)
             addINITIALMASSKG(builder, initialMassKg)
             addMUKM3S2(builder, muKm3S2)
+            addDECAY(builder, decayOffset)
             addDEORBIT(builder, deorbitOffset)
             addGROUNDPASS(builder, groundPassOffset)
             addRETURNFLIGHT(builder, returnFlightOffset)
@@ -174,7 +184,7 @@ class mplRequest : Table() {
             addTRANSFER(builder, transferOffset)
             return endmplRequest(builder)
         }
-        fun startmplRequest(builder: FlatBufferBuilder) = builder.startTable(12)
+        fun startmplRequest(builder: FlatBufferBuilder) = builder.startTable(13)
         fun addMUKM3S2(builder: FlatBufferBuilder, muKm3S2: Double) = builder.addDouble(0, muKm3S2, 0.0)
         fun addTRANSFER(builder: FlatBufferBuilder, transfer: Int) = builder.addOffset(1, transfer, 0)
         fun addLAMBERT(builder: FlatBufferBuilder, lambert: Int) = builder.addOffset(2, lambert, 0)
@@ -187,6 +197,7 @@ class mplRequest : Table() {
         fun addRETURNFLIGHT(builder: FlatBufferBuilder, returnFlight: Int) = builder.addOffset(9, returnFlight, 0)
         fun addGROUNDPASS(builder: FlatBufferBuilder, groundPass: Int) = builder.addOffset(10, groundPass, 0)
         fun addDEORBIT(builder: FlatBufferBuilder, deorbit: Int) = builder.addOffset(11, deorbit, 0)
+        fun addDECAY(builder: FlatBufferBuilder, decay: Int) = builder.addOffset(12, decay, 0)
         fun endmplRequest(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

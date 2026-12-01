@@ -151,22 +151,29 @@ class mplRequest extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    public function getDECAY()
+    {
+        $obj = new MplDecayRequest();
+        $o = $this->__offset(28);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startmplRequest(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(12);
+        $builder->StartObject(13);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return mplRequest
      */
-    public static function createmplRequest(FlatBufferBuilder $builder, $MU_KM3_S2, $TRANSFER, $LAMBERT, $PHASING, $RELATIVE, $RENDEZVOUS, $GEOMETRY, $INITIAL_MASS_KG, $SPECIFIC_IMPULSE_S, $RETURN_FLIGHT, $GROUND_PASS, $DEORBIT)
+    public static function createmplRequest(FlatBufferBuilder $builder, $MU_KM3_S2, $TRANSFER, $LAMBERT, $PHASING, $RELATIVE, $RENDEZVOUS, $GEOMETRY, $INITIAL_MASS_KG, $SPECIFIC_IMPULSE_S, $RETURN_FLIGHT, $GROUND_PASS, $DEORBIT, $DECAY)
     {
-        $builder->startObject(12);
+        $builder->startObject(13);
         self::addMU_KM3_S2($builder, $MU_KM3_S2);
         self::addTRANSFER($builder, $TRANSFER);
         self::addLAMBERT($builder, $LAMBERT);
@@ -179,6 +186,7 @@ class mplRequest extends Table
         self::addRETURN_FLIGHT($builder, $RETURN_FLIGHT);
         self::addGROUND_PASS($builder, $GROUND_PASS);
         self::addDEORBIT($builder, $DEORBIT);
+        self::addDECAY($builder, $DECAY);
         $o = $builder->endObject();
         return $o;
     }
@@ -301,6 +309,16 @@ class mplRequest extends Table
     public static function addDEORBIT(FlatBufferBuilder $builder, $DEORBIT)
     {
         $builder->addOffsetX(11, $DEORBIT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addDECAY(FlatBufferBuilder $builder, $DECAY)
+    {
+        $builder->addOffsetX(12, $DECAY, 0);
     }
 
     /**

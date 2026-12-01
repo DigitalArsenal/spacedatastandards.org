@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { mplDecayRequest, mplDecayRequestT } from './mplDecayRequest.js';
 import { mplDeorbitRequest, mplDeorbitRequestT } from './mplDeorbitRequest.js';
 import { mplGeometryRequest, mplGeometryRequestT } from './mplGeometryRequest.js';
 import { mplGroundPassRequest, mplGroundPassRequestT } from './mplGroundPassRequest.js';
@@ -122,8 +123,13 @@ DEORBIT(obj?:mplDeorbitRequest):mplDeorbitRequest|null {
   return offset ? (obj || new mplDeorbitRequest()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+DECAY(obj?:mplDecayRequest):mplDecayRequest|null {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? (obj || new mplDecayRequest()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startmplRequest(builder:flatbuffers.Builder) {
-  builder.startObject(12);
+  builder.startObject(13);
 }
 
 static addMuKm3S2(builder:flatbuffers.Builder, MU_KM3_S2:number) {
@@ -174,6 +180,10 @@ static addDeorbit(builder:flatbuffers.Builder, DEORBITOffset:flatbuffers.Offset)
   builder.addFieldOffset(11, DEORBITOffset, 0);
 }
 
+static addDecay(builder:flatbuffers.Builder, DECAYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(12, DECAYOffset, 0);
+}
+
 static endmplRequest(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -193,7 +203,8 @@ unpack(): mplRequestT {
     this.SPECIFIC_IMPULSE_S(),
     (this.RETURN_FLIGHT() !== null ? this.RETURN_FLIGHT()!.unpack() : null),
     (this.GROUND_PASS() !== null ? this.GROUND_PASS()!.unpack() : null),
-    (this.DEORBIT() !== null ? this.DEORBIT()!.unpack() : null)
+    (this.DEORBIT() !== null ? this.DEORBIT()!.unpack() : null),
+    (this.DECAY() !== null ? this.DECAY()!.unpack() : null)
   );
 }
 
@@ -211,6 +222,7 @@ unpackTo(_o: mplRequestT): void {
   _o.RETURN_FLIGHT = (this.RETURN_FLIGHT() !== null ? this.RETURN_FLIGHT()!.unpack() : null);
   _o.GROUND_PASS = (this.GROUND_PASS() !== null ? this.GROUND_PASS()!.unpack() : null);
   _o.DEORBIT = (this.DEORBIT() !== null ? this.DEORBIT()!.unpack() : null);
+  _o.DECAY = (this.DECAY() !== null ? this.DECAY()!.unpack() : null);
 }
 }
 
@@ -227,7 +239,8 @@ constructor(
   public SPECIFIC_IMPULSE_S: number = 0.0,
   public RETURN_FLIGHT: mplReturnRequestT|null = null,
   public GROUND_PASS: mplGroundPassRequestT|null = null,
-  public DEORBIT: mplDeorbitRequestT|null = null
+  public DEORBIT: mplDeorbitRequestT|null = null,
+  public DECAY: mplDecayRequestT|null = null
 ){}
 
 
@@ -241,6 +254,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const RETURN_FLIGHT = (this.RETURN_FLIGHT !== null ? this.RETURN_FLIGHT!.pack(builder) : 0);
   const GROUND_PASS = (this.GROUND_PASS !== null ? this.GROUND_PASS!.pack(builder) : 0);
   const DEORBIT = (this.DEORBIT !== null ? this.DEORBIT!.pack(builder) : 0);
+  const DECAY = (this.DECAY !== null ? this.DECAY!.pack(builder) : 0);
 
   mplRequest.startmplRequest(builder);
   mplRequest.addMuKm3S2(builder, this.MU_KM3_S2);
@@ -255,6 +269,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   mplRequest.addReturnFlight(builder, RETURN_FLIGHT);
   mplRequest.addGroundPass(builder, GROUND_PASS);
   mplRequest.addDeorbit(builder, DEORBIT);
+  mplRequest.addDecay(builder, DECAY);
 
   return mplRequest.endmplRequest(builder);
 }

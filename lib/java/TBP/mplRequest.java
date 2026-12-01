@@ -74,6 +74,8 @@ public final class mplRequest extends com.google.flatbuffers.Table {
   public mplGroundPassRequest GROUND_PASS(mplGroundPassRequest obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public mplDeorbitRequest DEORBIT() { return DEORBIT(new mplDeorbitRequest()); }
   public mplDeorbitRequest DEORBIT(mplDeorbitRequest obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public mplDecayRequest DECAY() { return DECAY(new mplDecayRequest()); }
+  public mplDecayRequest DECAY(mplDecayRequest obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createmplRequest(FlatBufferBuilder builder,
       double MU_KM3_S2,
@@ -87,11 +89,13 @@ public final class mplRequest extends com.google.flatbuffers.Table {
       double SPECIFIC_IMPULSE_S,
       int RETURN_FLIGHTOffset,
       int GROUND_PASSOffset,
-      int DEORBITOffset) {
-    builder.startTable(12);
+      int DEORBITOffset,
+      int DECAYOffset) {
+    builder.startTable(13);
     mplRequest.addSpecificImpulseS(builder, SPECIFIC_IMPULSE_S);
     mplRequest.addInitialMassKg(builder, INITIAL_MASS_KG);
     mplRequest.addMuKm3S2(builder, MU_KM3_S2);
+    mplRequest.addDecay(builder, DECAYOffset);
     mplRequest.addDeorbit(builder, DEORBITOffset);
     mplRequest.addGroundPass(builder, GROUND_PASSOffset);
     mplRequest.addReturnFlight(builder, RETURN_FLIGHTOffset);
@@ -104,7 +108,7 @@ public final class mplRequest extends com.google.flatbuffers.Table {
     return mplRequest.endmplRequest(builder);
   }
 
-  public static void startmplRequest(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startmplRequest(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addMuKm3S2(FlatBufferBuilder builder, double MU_KM3_S2) { builder.addDouble(0, MU_KM3_S2, 0.0); }
   public static void addTransfer(FlatBufferBuilder builder, int TRANSFEROffset) { builder.addOffset(1, TRANSFEROffset, 0); }
   public static void addLambert(FlatBufferBuilder builder, int LAMBERTOffset) { builder.addOffset(2, LAMBERTOffset, 0); }
@@ -117,6 +121,7 @@ public final class mplRequest extends com.google.flatbuffers.Table {
   public static void addReturnFlight(FlatBufferBuilder builder, int RETURN_FLIGHTOffset) { builder.addOffset(9, RETURN_FLIGHTOffset, 0); }
   public static void addGroundPass(FlatBufferBuilder builder, int GROUND_PASSOffset) { builder.addOffset(10, GROUND_PASSOffset, 0); }
   public static void addDeorbit(FlatBufferBuilder builder, int DEORBITOffset) { builder.addOffset(11, DEORBITOffset, 0); }
+  public static void addDecay(FlatBufferBuilder builder, int DECAYOffset) { builder.addOffset(12, DECAYOffset, 0); }
   public static int endmplRequest(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

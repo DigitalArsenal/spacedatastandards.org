@@ -85,7 +85,8 @@ enum mplProblem {
   DeltaVTransform(18),
   Return(19),
   GroundPass(20),
-  Deorbit(21);
+  Deorbit(21),
+  Decay(22);
 
   final int value;
   const mplProblem(this.value);
@@ -114,6 +115,7 @@ enum mplProblem {
       case 19: return mplProblem.Return;
       case 20: return mplProblem.GroundPass;
       case 21: return mplProblem.Deorbit;
+      case 22: return mplProblem.Decay;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -122,7 +124,7 @@ enum mplProblem {
       value == null ? null : mplProblem.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 21;
+  static const int maxValue = 22;
   static const fb.Reader<mplProblem> reader = _mplProblemReader();
 }
 
@@ -5161,6 +5163,215 @@ class mplDeorbitRequestObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  An uncontrolled reentry (PROBLEM Decay): an object with no planned burn
+///  comes down by drag. The object's element sets ($OMM, its own GP history,
+///  each published at or before CUTOFF) come with the request; when
+///  DRAG_AREA_OVER_MASS_M2_KG is 0 the drag term is fitted from them. The
+///  nominal is COAST, the caller's propagation of the newest set with that
+///  drag term; the reentry window comes from dispersed decays (DISPERSION).
+///  PLAN_EPOCH_MS is the time COAST's offsets count from.
+class mplDecayRequest {
+  mplDecayRequest._(this._bc, this._bcOffset);
+  factory mplDecayRequest(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<mplDecayRequest> reader = _mplDecayRequestReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The caller's propagation of the object from its newest element set,
+  ///  flown with the fitted (or stated) drag term: EarthFixed axes, offsets
+  ///  from PLAN_EPOCH_MS, down to REENTRY_ALTITUDE_KM or as low as the
+  ///  propagator goes (the rest is flown on from its last state). Absent:
+  ///  the answer gives the fit and a nominal from the solver's own decay.
+  mplTrajectory? get COAST => mplTrajectory.reader.vTableGetNullable(_bc, _bcOffset, 4);
+  ///  The propagator and force model that made COAST. Required with COAST.
+  String? get COAST_SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get coastSource => COAST_SOURCE;
+  ///  Drag coefficient times area over mass (m^2/kg) when known; 0 = fitted
+  ///  from the element sets.
+  double get DRAG_AREA_OVER_MASS_M2_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get dragAreaOverMassM2Kg => DRAG_AREA_OVER_MASS_M2_KG;
+  ///  Where DRAG_AREA_OVER_MASS_M2_KG comes from. Required when it is above 0.
+  String? get DRAG_SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get dragSource => DRAG_SOURCE;
+  ///  Daily rows from the first element set's day through the reentry:
+  ///  observed through CUTOFF, then forecast as issued by CUTOFF.
+  List<SPW>? get SPACE_WEATHER => const fb.ListReader<SPW>(SPW.reader).vTableGetNullable(_bc, _bcOffset, 12);
+  List<SPW>? get spaceWeather => SPACE_WEATHER;
+  ///  Where SPACE_WEATHER comes from (observed and forecast products, and
+  ///  when the forecast was issued). Required.
+  String? get SPACE_WEATHER_SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get spaceWeatherSource => SPACE_WEATHER_SOURCE;
+  ///  The latest time (UTC, ISO 8601) whose data the prediction uses: an
+  ///  element set created after it is refused, and the space weather after
+  ///  its day is a forecast. Empty = the newest element set's epoch.
+  String? get CUTOFF => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  ///  Height above the WGS 84 ellipsoid (km) at which the reentry epoch is
+  ///  stated (80 km: ESA's and the CCSDS reentry convention).
+  double get REENTRY_ALTITUDE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 80.0);
+  double get reentryAltitudeKm => REENTRY_ALTITUDE_KM;
+  ///  Seconds between the ground track's points over each window.
+  double get GROUND_TRACK_STEP_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, 30.0);
+  double get groundTrackStepS => GROUND_TRACK_STEP_S;
+  ///  The errors each dispersed decay draws (see mplDispersion): the
+  ///  density's scale and altitude-varying part, the F10.7 and Ap forecast
+  ///  factors (forecast days only), and the drag term (added to the fit's
+  ///  own error); SAMPLES, SEED, CONFIDENCE_PERCENT. Burn, state, lift,
+  ///  bank and wind errors do not apply and are refused.
+  mplDispersion? get DISPERSION => mplDispersion.reader.vTableGetNullable(_bc, _bcOffset, 22);
+
+  @override
+  String toString() {
+    return 'mplDecayRequest{COAST: ${COAST}, coastSource: ${coastSource}, dragAreaOverMassM2Kg: ${dragAreaOverMassM2Kg}, dragSource: ${dragSource}, spaceWeather: ${spaceWeather}, spaceWeatherSource: ${spaceWeatherSource}, CUTOFF: ${CUTOFF}, reentryAltitudeKm: ${reentryAltitudeKm}, groundTrackStepS: ${groundTrackStepS}, DISPERSION: ${DISPERSION}}';
+  }
+}
+
+class _mplDecayRequestReader extends fb.TableReader<mplDecayRequest> {
+  const _mplDecayRequestReader();
+
+  @override
+  mplDecayRequest createObject(fb.BufferContext bc, int offset) =>
+    mplDecayRequest._(bc, offset);
+}
+
+class mplDecayRequestBuilder {
+  mplDecayRequestBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(10);
+  }
+
+  int addCoastOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addCoastSourceOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addDragAreaOverMassM2Kg(double? DRAG_AREA_OVER_MASS_M2_KG) {
+    fbBuilder.addFloat64(2, DRAG_AREA_OVER_MASS_M2_KG);
+    return fbBuilder.offset;
+  }
+  int addDragSourceOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addSpaceWeatherOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addSpaceWeatherSourceOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addCutoffOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addReentryAltitudeKm(double? REENTRY_ALTITUDE_KM) {
+    fbBuilder.addFloat64(7, REENTRY_ALTITUDE_KM);
+    return fbBuilder.offset;
+  }
+  int addGroundTrackStepS(double? GROUND_TRACK_STEP_S) {
+    fbBuilder.addFloat64(8, GROUND_TRACK_STEP_S);
+    return fbBuilder.offset;
+  }
+  int addDispersionOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class mplDecayRequestObjectBuilder extends fb.ObjectBuilder {
+  final mplTrajectoryObjectBuilder? _COAST;
+  final String? _COAST_SOURCE;
+  final double? _DRAG_AREA_OVER_MASS_M2_KG;
+  final String? _DRAG_SOURCE;
+  final List<SPWObjectBuilder>? _SPACE_WEATHER;
+  final String? _SPACE_WEATHER_SOURCE;
+  final String? _CUTOFF;
+  final double? _REENTRY_ALTITUDE_KM;
+  final double? _GROUND_TRACK_STEP_S;
+  final mplDispersionObjectBuilder? _DISPERSION;
+
+  mplDecayRequestObjectBuilder({
+    mplTrajectoryObjectBuilder? COAST,
+    String? COAST_SOURCE,
+    String? coastSource,
+    double? DRAG_AREA_OVER_MASS_M2_KG,
+    double? dragAreaOverMassM2Kg,
+    String? DRAG_SOURCE,
+    String? dragSource,
+    List<SPWObjectBuilder>? SPACE_WEATHER,
+    List<SPWObjectBuilder>? spaceWeather,
+    String? SPACE_WEATHER_SOURCE,
+    String? spaceWeatherSource,
+    String? CUTOFF,
+    double? REENTRY_ALTITUDE_KM,
+    double? reentryAltitudeKm,
+    double? GROUND_TRACK_STEP_S,
+    double? groundTrackStepS,
+    mplDispersionObjectBuilder? DISPERSION,
+  })
+      : _COAST = COAST,
+        _COAST_SOURCE = coastSource ?? COAST_SOURCE,
+        _DRAG_AREA_OVER_MASS_M2_KG = dragAreaOverMassM2Kg ?? DRAG_AREA_OVER_MASS_M2_KG,
+        _DRAG_SOURCE = dragSource ?? DRAG_SOURCE,
+        _SPACE_WEATHER = spaceWeather ?? SPACE_WEATHER,
+        _SPACE_WEATHER_SOURCE = spaceWeatherSource ?? SPACE_WEATHER_SOURCE,
+        _CUTOFF = CUTOFF,
+        _REENTRY_ALTITUDE_KM = reentryAltitudeKm ?? REENTRY_ALTITUDE_KM,
+        _GROUND_TRACK_STEP_S = groundTrackStepS ?? GROUND_TRACK_STEP_S,
+        _DISPERSION = DISPERSION;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? COASTOffset = _COAST?.getOrCreateOffset(fbBuilder);
+    final int? COAST_SOURCEOffset = _COAST_SOURCE == null ? null
+        : fbBuilder.writeString(_COAST_SOURCE!);
+    final int? DRAG_SOURCEOffset = _DRAG_SOURCE == null ? null
+        : fbBuilder.writeString(_DRAG_SOURCE!);
+    final int? SPACE_WEATHEROffset = _SPACE_WEATHER == null ? null
+        : fbBuilder.writeList(_SPACE_WEATHER!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? SPACE_WEATHER_SOURCEOffset = _SPACE_WEATHER_SOURCE == null ? null
+        : fbBuilder.writeString(_SPACE_WEATHER_SOURCE!);
+    final int? CUTOFFOffset = _CUTOFF == null ? null
+        : fbBuilder.writeString(_CUTOFF!);
+    final int? DISPERSIONOffset = _DISPERSION?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(10);
+    fbBuilder.addOffset(0, COASTOffset);
+    fbBuilder.addOffset(1, COAST_SOURCEOffset);
+    fbBuilder.addFloat64(2, _DRAG_AREA_OVER_MASS_M2_KG);
+    fbBuilder.addOffset(3, DRAG_SOURCEOffset);
+    fbBuilder.addOffset(4, SPACE_WEATHEROffset);
+    fbBuilder.addOffset(5, SPACE_WEATHER_SOURCEOffset);
+    fbBuilder.addOffset(6, CUTOFFOffset);
+    fbBuilder.addFloat64(7, _REENTRY_ALTITUDE_KM);
+    fbBuilder.addFloat64(8, _GROUND_TRACK_STEP_S);
+    fbBuilder.addOffset(9, DISPERSIONOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  The question: which problem and its inputs. Only the sub-table matching
 ///  PROBLEM is read.
 class mplRequest {
@@ -5211,10 +5422,11 @@ class mplRequest {
   mplGroundPassRequest? get GROUND_PASS => mplGroundPassRequest.reader.vTableGetNullable(_bc, _bcOffset, 24);
   mplGroundPassRequest? get groundPass => GROUND_PASS;
   mplDeorbitRequest? get DEORBIT => mplDeorbitRequest.reader.vTableGetNullable(_bc, _bcOffset, 26);
+  mplDecayRequest? get DECAY => mplDecayRequest.reader.vTableGetNullable(_bc, _bcOffset, 28);
 
   @override
   String toString() {
-    return 'mplRequest{muKm3S2: ${muKm3S2}, TRANSFER: ${TRANSFER}, LAMBERT: ${LAMBERT}, PHASING: ${PHASING}, RELATIVE: ${RELATIVE}, RENDEZVOUS: ${RENDEZVOUS}, GEOMETRY: ${GEOMETRY}, initialMassKg: ${initialMassKg}, specificImpulseS: ${specificImpulseS}, returnFlight: ${returnFlight}, groundPass: ${groundPass}, DEORBIT: ${DEORBIT}}';
+    return 'mplRequest{muKm3S2: ${muKm3S2}, TRANSFER: ${TRANSFER}, LAMBERT: ${LAMBERT}, PHASING: ${PHASING}, RELATIVE: ${RELATIVE}, RENDEZVOUS: ${RENDEZVOUS}, GEOMETRY: ${GEOMETRY}, initialMassKg: ${initialMassKg}, specificImpulseS: ${specificImpulseS}, returnFlight: ${returnFlight}, groundPass: ${groundPass}, DEORBIT: ${DEORBIT}, DECAY: ${DECAY}}';
   }
 }
 
@@ -5232,7 +5444,7 @@ class mplRequestBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(13);
   }
 
   int addMuKm3S2(double? MU_KM3_S2) {
@@ -5283,6 +5495,10 @@ class mplRequestBuilder {
     fbBuilder.addOffset(11, offset);
     return fbBuilder.offset;
   }
+  int addDecayOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -5302,6 +5518,7 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
   final mplReturnRequestObjectBuilder? _RETURN_FLIGHT;
   final mplGroundPassRequestObjectBuilder? _GROUND_PASS;
   final mplDeorbitRequestObjectBuilder? _DEORBIT;
+  final mplDecayRequestObjectBuilder? _DECAY;
 
   mplRequestObjectBuilder({
     double? MU_KM3_S2,
@@ -5321,6 +5538,7 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
     mplGroundPassRequestObjectBuilder? GROUND_PASS,
     mplGroundPassRequestObjectBuilder? groundPass,
     mplDeorbitRequestObjectBuilder? DEORBIT,
+    mplDecayRequestObjectBuilder? DECAY,
   })
       : _MU_KM3_S2 = muKm3S2 ?? MU_KM3_S2,
         _TRANSFER = TRANSFER,
@@ -5333,7 +5551,8 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
         _SPECIFIC_IMPULSE_S = specificImpulseS ?? SPECIFIC_IMPULSE_S,
         _RETURN_FLIGHT = returnFlight ?? RETURN_FLIGHT,
         _GROUND_PASS = groundPass ?? GROUND_PASS,
-        _DEORBIT = DEORBIT;
+        _DEORBIT = DEORBIT,
+        _DECAY = DECAY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -5347,7 +5566,8 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
     final int? RETURN_FLIGHTOffset = _RETURN_FLIGHT?.getOrCreateOffset(fbBuilder);
     final int? GROUND_PASSOffset = _GROUND_PASS?.getOrCreateOffset(fbBuilder);
     final int? DEORBITOffset = _DEORBIT?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(12);
+    final int? DECAYOffset = _DECAY?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(13);
     fbBuilder.addFloat64(0, _MU_KM3_S2);
     fbBuilder.addOffset(1, TRANSFEROffset);
     fbBuilder.addOffset(2, LAMBERTOffset);
@@ -5360,6 +5580,7 @@ class mplRequestObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(9, RETURN_FLIGHTOffset);
     fbBuilder.addOffset(10, GROUND_PASSOffset);
     fbBuilder.addOffset(11, DEORBITOffset);
+    fbBuilder.addOffset(12, DECAYOffset);
     return fbBuilder.endTable();
   }
 
