@@ -1,0 +1,203 @@
+// Hash: 5fb9025c577e1378df97b445552d7b029c4cdb61fc5e6f8fd0563248836928a7
+// Version: 1.312.0
+// -----------------------------------END_HEADER
+include "../RFL/main.fbs";
+
+// Antenna Gain Pattern (AGP)
+// A solved or measured antenna gain grid: one antenna in one mounting, with one
+// grid of gains over cone and clock angles for each frequency. `$PAP` remains
+// the synthesis record for a phased array and its elements; `$RFE` and `$BEM`
+// remain the deployed emitter and beam. This record is the signed gain grid a
+// wire-antenna solver (NEC-2) or an antenna range produces.
+//
+// Frame. Every angle is in the antenna's own right-handed frame. The cone
+// angle is measured from the +Z axis (0 at +Z, 180 at -Z). The clock angle is
+// measured about +Z from the +X axis toward +Y (0 at +X, 90 at +Y). For a
+// NEC-2 solve these are the deck's own axes: the cone angle is NEC's THETA and
+// the clock angle is NEC's PHI, and over a ground the plane Z = 0 is the
+// ground. AGP.FRAME_DESCRIPTION names the physical features that fix +Z and +X.
+
+/// How a grid of gains was referenced.
+enum agpGainKind : byte {
+  UNSPECIFIED = 0,
+  /// Radiation intensity against the power accepted at the feed, spread over
+  /// the sphere: NEC's "POWER GAINS". Structure and network losses lower it.
+  POWER,
+  /// Radiation intensity against the radiated power, spread over the sphere:
+  /// NEC's "DIRECTIVE GAINS" (directivity).
+  DIRECTIVE,
+  /// Radiation intensity against the power available from a source of
+  /// AGPGrid.REFERENCE_IMPEDANCE_OHM: power gain lowered by the mismatch.
+  REALIZED
+}
+
+/// Sense of the polarization ellipse in one direction, as NEC prints it.
+enum agpSense : byte {
+  /// Not stated. NEC prints a blank sense where the direction has no field.
+  UNSPECIFIED = 0,
+  LINEAR,
+  /// Right-hand elliptical or circular (NEC's "RIGHT").
+  RIGHT,
+  /// Left-hand elliptical or circular (NEC's "LEFT").
+  LEFT
+}
+
+/// The ground under a solved antenna.
+enum agpGround : byte {
+  UNSPECIFIED = 0,
+  /// No ground: the antenna alone in free space.
+  FREE_SPACE,
+  /// A perfectly conducting plane at Z = 0.
+  PERFECT,
+  /// A finite ground at Z = 0 by the reflection-coefficient approximation.
+  FINITE_REFLECTION_COEFFICIENT,
+  /// A finite ground at Z = 0 by the Sommerfeld/Norton solution.
+  FINITE_SOMMERFELD_NORTON
+}
+
+/// The gains of one antenna at one frequency over a grid of directions.
+///
+/// The grid is the outer product of CONE_ANGLES_DEG and CLOCK_ANGLES_DEG.
+/// Every per-direction vector is dense and row-major by cone angle: the value
+/// for cone index i and clock index j is at i * (number of clock angles) + j,
+/// and its length is the number of cone angles times the number of clock
+/// angles. A vector that is absent or empty was not produced; any other has
+/// that full length.
+///
+/// Gains are in dB against an isotropic radiator (dBi). Where a direction has
+/// no field, the gain carries NEC's printed floor, -999.99; a reader treats a
+/// gain at or below -999 as no radiation.
+///
+/// No field of this table has a NaN default. A scalar that reads 0 where the
+/// field's comment says "0 = not stated" was not written.
+table AGPGrid {
+  /// Frequency of this grid, MHz. Always greater than 0.
+  FREQUENCY_MHZ: double;
+  /// Cone angles of the grid, degrees from +Z, ascending, each from 0 to 180.
+  /// A producer whose table runs through negative cone angles writes the
+  /// direction (-cone, clock) as (cone, clock + 180).
+  CONE_ANGLES_DEG: [double] (required);
+  /// Clock angles of the grid, degrees about +Z from +X toward +Y, ascending,
+  /// each from 0 up to but not including 360.
+  CLOCK_ANGLES_DEG: [double] (required);
+  /// What the gains of this grid are referenced to.
+  GAIN_KIND: agpGainKind = UNSPECIFIED;
+  /// Total gain in each direction, both polarizations together, dBi.
+  TOTAL_GAIN_DBI: [double] (required);
+  /// Gain of the vertical component, dBi: the field along increasing cone
+  /// angle (NEC's E(THETA), printed under "VERT.").
+  VERTICAL_GAIN_DBI: [double];
+  /// Gain of the horizontal component, dBi: the field along increasing clock
+  /// angle (NEC's E(PHI), printed under "HOR.").
+  HORIZONTAL_GAIN_DBI: [double];
+  /// Gain along the major axis of the polarization ellipse, dBi (NEC's
+  /// "MAJOR AXIS").
+  MAJOR_AXIS_GAIN_DBI: [double];
+  /// Gain along the minor axis of the polarization ellipse, dBi (NEC's
+  /// "MINOR AXIS").
+  MINOR_AXIS_GAIN_DBI: [double];
+  /// Gain in the polarization named by CO_POLARIZATION, dBi.
+  CO_POLAR_GAIN_DBI: [double];
+  /// Gain in the polarization orthogonal to CO_POLARIZATION, dBi.
+  CROSS_POLAR_GAIN_DBI: [double];
+  /// The polarization CO_POLAR_GAIN_DBI is resolved against. UNKNOWN when the
+  /// co- and cross-polar vectors are absent.
+  CO_POLARIZATION: rfPolarization = UNKNOWN;
+  /// Axial ratio of the polarization ellipse in each direction, as NEC prints
+  /// it: minor axis over major axis of the field, a ratio and not dB. 0 is
+  /// linear and 1 is circular.
+  AXIAL_RATIO: [double];
+  /// Tilt of the polarization ellipse in each direction, degrees: the angle of
+  /// the major axis from the vertical (increasing cone angle) direction toward
+  /// the horizontal (increasing clock angle) direction, as NEC prints it.
+  TILT_DEG: [double];
+  /// Sense of the polarization ellipse in each direction.
+  SENSE: [agpSense];
+  /// Largest value of TOTAL_GAIN_DBI on this grid, dBi. A producer always
+  /// writes it; 0 is a gain of 0 dBi, never "not stated".
+  PEAK_GAIN_DBI: double;
+  /// Cone angle of the direction of PEAK_GAIN_DBI, degrees.
+  PEAK_CONE_DEG: double;
+  /// Clock angle of the direction of PEAK_GAIN_DBI, degrees.
+  PEAK_CLOCK_DEG: double;
+  /// Power gain averaged over AVERAGE_SOLID_ANGLE_SR, a ratio and not dB, as
+  /// NEC prints "AVERAGE POWER GAIN": 1 for a lossless antenna in free space
+  /// over the whole sphere, 2 over the half space above a perfect ground.
+  /// 0 = not stated.
+  AVERAGE_POWER_GAIN: double;
+  /// Solid angle the average was taken over, steradians. 0 = not stated.
+  AVERAGE_SOLID_ANGLE_SR: double;
+  /// Radiated power over the power accepted at the feed, from 0 to 1.
+  /// 0 = not stated.
+  RADIATION_EFFICIENCY: double;
+  /// Radiated power over the power available from a source of
+  /// REFERENCE_IMPEDANCE_OHM, from 0 to 1: RADIATION_EFFICIENCY lowered by the
+  /// mismatch at the feed. 0 = not stated.
+  TOTAL_EFFICIENCY: double;
+  /// Resistance of the input impedance at the feed, ohms. Not stated when it
+  /// and INPUT_REACTANCE_OHM are both 0.
+  INPUT_RESISTANCE_OHM: double;
+  /// Reactance of the input impedance at the feed, ohms.
+  INPUT_REACTANCE_OHM: double;
+  /// Impedance the feed is matched against for TOTAL_EFFICIENCY and realized
+  /// gain, ohms. 0 = not stated.
+  REFERENCE_IMPEDANCE_OHM: double;
+}
+
+/// Antenna Gain Pattern
+table AGP {
+  AGP_ID: string (required);
+  /// Name of the antenna.
+  NAME: string;
+  /// The physical features that fix this record's frame: what +Z (cone angle
+  /// 0) and +X (clock angle 0) are on the antenna and its mounting. Required:
+  /// a gain grid with no stated frame cannot be pointed.
+  FRAME_DESCRIPTION: string (required);
+
+  // ---- How the pattern was made ----
+  // PROVENANCE.METHOD says which: MODELED for a solved pattern, MEASURED for a
+  // measured one. A solved record states SOLVER, DECK or GEOMETRY_REFERENCE,
+  // GROUND and SEGMENT_COUNT. A measured record states FACILITY and
+  // MEASUREMENT_REFERENCE.
+  /// The numerical method and program of a solved pattern, e.g. "NEC-2". The
+  /// producing module and its version are PROVENANCE.MODULE_ID and
+  /// PROVENANCE.MODULE_VERSION.
+  SOLVER: string;
+  /// The solver's input deck, complete, as text.
+  DECK: string;
+  /// Identifier or content hash of the solved geometry when DECK is absent.
+  GEOMETRY_REFERENCE: string;
+  /// Number of segments in the solved structure. 0 = not stated.
+  SEGMENT_COUNT: uint32;
+  /// The ground under the solved antenna.
+  GROUND: agpGround = UNSPECIFIED;
+  /// Relative permittivity of a finite ground. 0 = not stated.
+  GROUND_RELATIVE_PERMITTIVITY: double;
+  /// Conductivity of a finite ground, siemens per metre.
+  GROUND_CONDUCTIVITY_S_PER_M: double;
+  /// The range or chamber a measured pattern was taken in.
+  FACILITY: string;
+  /// The report or data set the measured values come from, with the gain
+  /// standard when the source names one.
+  MEASUREMENT_REFERENCE: string;
+
+  /// Unix ms this record was serialized.
+  COMPUTED_AT: uint64;
+  PRODUCER_ID: string (required);
+
+  // Every scalar, string and enum field of this table is above this line, so
+  // a catalog can filter on each of them; the nested fields follow.
+  /// One grid for each frequency, ascending by FREQUENCY_MHZ.
+  GRIDS: [AGPGrid] (required);
+  PROVENANCE: RFLProvenance (required);
+  /// Ed25519 signature over the size-prefixed FlatBuffer with both 64-byte
+  /// signature payloads zeroed while preserving their vectors and offsets.
+  SIGNATURE: [ubyte] (required);
+  /// Ed25519 signature over canonical JSON with IDL field order and
+  /// capitalization, no insignificant whitespace, and both signature fields
+  /// omitted.
+  CANONICAL_JSON_SIGNATURE: [ubyte] (required);
+}
+
+root_type AGP;
+file_identifier "$AGP";

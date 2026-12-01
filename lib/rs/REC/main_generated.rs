@@ -306,6 +306,7 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8810,11 +8811,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 306;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 307;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 52] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 53] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8867,6 +8868,7 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 52] = [
     RecordTypeExtended::RBF,
     RecordTypeExtended::RDE,
     RecordTypeExtended::AIS,
+    RecordTypeExtended::AGP,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -8934,9 +8936,10 @@ impl RecordTypeExtended {
     pub const RBF: Self = Self(304);
     pub const RDE: Self = Self(305);
     pub const AIS: Self = Self(306);
+    pub const AGP: Self = Self(307);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 306;
+    pub const ENUM_MAX: u16 = 307;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -8990,6 +8993,7 @@ impl RecordTypeExtended {
         Self::RBF,
         Self::RDE,
         Self::AIS,
+        Self::AGP,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9047,6 +9051,7 @@ impl RecordTypeExtended {
             Self::RBF => Some("RBF"),
             Self::RDE => Some("RDE"),
             Self::AIS => Some("AIS"),
+            Self::AGP => Some("AGP"),
             _ => None,
         }
     }

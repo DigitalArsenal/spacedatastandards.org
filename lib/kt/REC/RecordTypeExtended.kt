@@ -64,5 +64,6 @@ class RecordTypeExtended private constructor() {
         const val RBF: UShort = 304u
         const val RDE: UShort = 305u
         const val AIS: UShort = 306u
+        const val AGP: UShort = 307u
     }
 }

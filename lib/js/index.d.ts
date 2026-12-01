@@ -6,6 +6,7 @@ export * as ACR from './ACR/main.js';
 export * as ACT from './ACT/main.js';
 export * as ACW from './ACW/main.js';
 export * as AEM from './AEM/main.js';
+export * as AGP from './AGP/main.js';
 export * as AGR from './AGR/main.js';
 export * as AIS from './AIS/main.js';
 export * as ANI from './ANI/main.js';
