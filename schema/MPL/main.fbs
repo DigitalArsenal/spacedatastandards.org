@@ -99,7 +99,12 @@ enum mplProblem : ubyte {
   /// The plan's object brought down at a ground point by its own burn: the
   /// burn's epoch and impulse, or the flight of one burn (REQUEST.DEORBIT;
   /// the answer's DEORBIT).
-  Deorbit
+  Deorbit,
+  /// The plan's object coming down by itself, with no planned burn: its
+  /// reentry time window at stated confidence and the ground track over
+  /// the window (REQUEST.DECAY; the answer is $REM records, one per
+  /// confidence level).
+  Decay
 }
 
 /// The axes a delta-v, relative position or relative velocity is expressed
@@ -1005,6 +1010,50 @@ table mplDeorbitRequest {
   DISPERSION: mplDispersion;
 }
 
+/// An uncontrolled reentry (PROBLEM Decay): an object with no planned burn
+/// comes down by drag. The object's element sets ($OMM, its own GP history,
+/// each published at or before CUTOFF) come with the request; when
+/// DRAG_AREA_OVER_MASS_M2_KG is 0 the drag term is fitted from them. The
+/// nominal is COAST, the caller's propagation of the newest set with that
+/// drag term; the reentry window comes from dispersed decays (DISPERSION).
+/// PLAN_EPOCH_MS is the time COAST's offsets count from.
+table mplDecayRequest {
+  /// The caller's propagation of the object from its newest element set,
+  /// flown with the fitted (or stated) drag term: EarthFixed axes, offsets
+  /// from PLAN_EPOCH_MS, down to REENTRY_ALTITUDE_KM or as low as the
+  /// propagator goes (the rest is flown on from its last state). Absent:
+  /// the answer gives the fit and a nominal from the solver's own decay.
+  COAST: mplTrajectory;
+  /// The propagator and force model that made COAST. Required with COAST.
+  COAST_SOURCE: string;
+  /// Drag coefficient times area over mass (m^2/kg) when known; 0 = fitted
+  /// from the element sets.
+  DRAG_AREA_OVER_MASS_M2_KG: double;
+  /// Where DRAG_AREA_OVER_MASS_M2_KG comes from. Required when it is above 0.
+  DRAG_SOURCE: string;
+  /// Daily rows from the first element set's day through the reentry:
+  /// observed through CUTOFF, then forecast as issued by CUTOFF.
+  SPACE_WEATHER: [SPW];
+  /// Where SPACE_WEATHER comes from (observed and forecast products, and
+  /// when the forecast was issued). Required.
+  SPACE_WEATHER_SOURCE: string;
+  /// The latest time (UTC, ISO 8601) whose data the prediction uses: an
+  /// element set created after it is refused, and the space weather after
+  /// its day is a forecast. Empty = the newest element set's epoch.
+  CUTOFF: string;
+  /// Height above the WGS 84 ellipsoid (km) at which the reentry epoch is
+  /// stated (80 km: ESA's and the CCSDS reentry convention).
+  REENTRY_ALTITUDE_KM: double = 80;
+  /// Seconds between the ground track's points over each window.
+  GROUND_TRACK_STEP_S: double = 30;
+  /// The errors each dispersed decay draws (see mplDispersion): the
+  /// density's scale and altitude-varying part, the F10.7 and Ap forecast
+  /// factors (forecast days only), and the drag term (added to the fit's
+  /// own error); SAMPLES, SEED, CONFIDENCE_PERCENT. Burn, state, lift,
+  /// bank and wind errors do not apply and are refused.
+  DISPERSION: mplDispersion;
+}
+
 /// The question: which problem and its inputs. Only the sub-table matching
 /// PROBLEM is read.
 table mplRequest {
@@ -1039,6 +1088,7 @@ table mplRequest {
   RETURN_FLIGHT: mplReturnRequest;
   GROUND_PASS: mplGroundPassRequest;
   DEORBIT: mplDeorbitRequest;
+  DECAY: mplDecayRequest;
 }
 
 // ---------------------------------------------------------------------------
