@@ -63,4 +63,5 @@ public enum RecordTypeExtended : ushort
   RBF = 304,
   RDE = 305,
   AIS = 306,
+  AGP = 307,
 };

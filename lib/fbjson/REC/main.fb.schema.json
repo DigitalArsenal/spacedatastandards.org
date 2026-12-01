@@ -2262,6 +2262,95 @@
         }
       }
     },
+    "agpGainKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "POWER",
+        "DIRECTIVE",
+        "REALIZED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "POWER": {
+          "value": 1,
+          "description": "Radiation intensity against the power accepted at the feed, spread over the sphere: NEC's \"POWER GAINS\". Structure and network losses lower it."
+        },
+        "DIRECTIVE": {
+          "value": 2,
+          "description": "Radiation intensity against the radiated power, spread over the sphere: NEC's \"DIRECTIVE GAINS\" (directivity)."
+        },
+        "REALIZED": {
+          "value": 3,
+          "description": "Radiation intensity against the power available from a source of AGPGrid.REFERENCE_IMPEDANCE_OHM: power gain lowered by the mismatch."
+        }
+      }
+    },
+    "agpSense": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "LINEAR",
+        "RIGHT",
+        "LEFT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated. NEC prints a blank sense where the direction has no field."
+        },
+        "LINEAR": {
+          "value": 1
+        },
+        "RIGHT": {
+          "value": 2,
+          "description": "Right-hand elliptical or circular (NEC's \"RIGHT\")."
+        },
+        "LEFT": {
+          "value": 3,
+          "description": "Left-hand elliptical or circular (NEC's \"LEFT\")."
+        }
+      }
+    },
+    "agpGround": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FREE_SPACE",
+        "PERFECT",
+        "FINITE_REFLECTION_COEFFICIENT",
+        "FINITE_SOMMERFELD_NORTON"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "FREE_SPACE": {
+          "value": 1,
+          "description": "No ground: the antenna alone in free space."
+        },
+        "PERFECT": {
+          "value": 2,
+          "description": "A perfectly conducting plane at Z = 0."
+        },
+        "FINITE_REFLECTION_COEFFICIENT": {
+          "value": 3,
+          "description": "A finite ground at Z = 0 by the reflection-coefficient approximation."
+        },
+        "FINITE_SOMMERFELD_NORTON": {
+          "value": 4,
+          "description": "A finite ground at Z = 0 by the Sommerfeld/Norton solution."
+        }
+      }
+    },
     "agrKind": {
       "type": "string",
       "enum": [
@@ -33184,7 +33273,8 @@
         "DCO",
         "RBF",
         "RDE",
-        "AIS"
+        "AIS",
+        "AGP"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ushort",
@@ -33344,6 +33434,9 @@
         },
         "AIS": {
           "value": 306
+        },
+        "AGP": {
+          "value": 307
         }
       }
     },
@@ -42075,6 +42168,376 @@
           "x-flatbuffer-type": "string"
         }
       },
+      "additionalProperties": false
+    },
+    "AGPGrid": {
+      "type": "object",
+      "description": "The gains of one antenna at one frequency over a grid of directions.\n\nThe grid is the outer product of CONE_ANGLES_DEG and CLOCK_ANGLES_DEG.\nEvery per-direction vector is dense and row-major by cone angle: the value\nfor cone index i and clock index j is at i * (number of clock angles) + j,\nand its length is the number of cone angles times the number of clock\nangles. A vector that is absent or empty was not produced; any other has\nthat full length.\n\nGains are in dB against an isotropic radiator (dBi). Where a direction has\nno field, the gain carries NEC's printed floor, -999.99; a reader treats a\ngain at or below -999 as no radiation.\n\nNo field of this table has a NaN default. A scalar that reads 0 where the\nfield's comment says \"0 = not stated\" was not written.",
+      "properties": {
+        "FREQUENCY_MHZ": {
+          "type": "number",
+          "description": "Frequency of this grid, MHz. Always greater than 0.",
+          "x-flatbuffer-type": "double"
+        },
+        "CONE_ANGLES_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Cone angles of the grid, degrees from +Z, ascending, each from 0 to 180.\nA producer whose table runs through negative cone angles writes the\ndirection (-cone, clock) as (cone, clock + 180).",
+          "x-flatbuffer-type": "[double]",
+          "x-flatbuffer-required": true
+        },
+        "CLOCK_ANGLES_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Clock angles of the grid, degrees about +Z from +X toward +Y, ascending,\neach from 0 up to but not including 360.",
+          "x-flatbuffer-type": "[double]",
+          "x-flatbuffer-required": true
+        },
+        "GAIN_KIND": {
+          "$ref": "#/definitions/agpGainKind",
+          "description": "What the gains of this grid are referenced to.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "POWER": {
+              "value": 1,
+              "description": "Radiation intensity against the power accepted at the feed, spread over the sphere: NEC's \"POWER GAINS\". Structure and network losses lower it."
+            },
+            "DIRECTIVE": {
+              "value": 2,
+              "description": "Radiation intensity against the radiated power, spread over the sphere: NEC's \"DIRECTIVE GAINS\" (directivity)."
+            },
+            "REALIZED": {
+              "value": 3,
+              "description": "Radiation intensity against the power available from a source of AGPGrid.REFERENCE_IMPEDANCE_OHM: power gain lowered by the mismatch."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "TOTAL_GAIN_DBI": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Total gain in each direction, both polarizations together, dBi.",
+          "x-flatbuffer-type": "[double]",
+          "x-flatbuffer-required": true
+        },
+        "VERTICAL_GAIN_DBI": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Gain of the vertical component, dBi: the field along increasing cone\nangle (NEC's E(THETA), printed under \"VERT.\").",
+          "x-flatbuffer-type": "[double]"
+        },
+        "HORIZONTAL_GAIN_DBI": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Gain of the horizontal component, dBi: the field along increasing clock\nangle (NEC's E(PHI), printed under \"HOR.\").",
+          "x-flatbuffer-type": "[double]"
+        },
+        "MAJOR_AXIS_GAIN_DBI": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Gain along the major axis of the polarization ellipse, dBi (NEC's\n\"MAJOR AXIS\").",
+          "x-flatbuffer-type": "[double]"
+        },
+        "MINOR_AXIS_GAIN_DBI": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Gain along the minor axis of the polarization ellipse, dBi (NEC's\n\"MINOR AXIS\").",
+          "x-flatbuffer-type": "[double]"
+        },
+        "CO_POLAR_GAIN_DBI": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Gain in the polarization named by CO_POLARIZATION, dBi.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "CROSS_POLAR_GAIN_DBI": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Gain in the polarization orthogonal to CO_POLARIZATION, dBi.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "CO_POLARIZATION": {
+          "$ref": "#/definitions/rfPolarization",
+          "description": "The polarization CO_POLAR_GAIN_DBI is resolved against. UNKNOWN when the\nco- and cross-polar vectors are absent.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "LHCP": {
+              "value": 0
+            },
+            "RHCP": {
+              "value": 1
+            },
+            "LINEAR_H": {
+              "value": 2
+            },
+            "LINEAR_V": {
+              "value": 3
+            },
+            "DUAL": {
+              "value": 4
+            },
+            "CROSS": {
+              "value": 5
+            },
+            "UNKNOWN": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "AXIAL_RATIO": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Axial ratio of the polarization ellipse in each direction, as NEC prints\nit: minor axis over major axis of the field, a ratio and not dB. 0 is\nlinear and 1 is circular.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "TILT_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Tilt of the polarization ellipse in each direction, degrees: the angle of\nthe major axis from the vertical (increasing cone angle) direction toward\nthe horizontal (increasing clock angle) direction, as NEC prints it.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "SENSE": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/agpSense"
+          },
+          "description": "Sense of the polarization ellipse in each direction.",
+          "x-flatbuffer-type": "[agpSense]"
+        },
+        "PEAK_GAIN_DBI": {
+          "type": "number",
+          "description": "Largest value of TOTAL_GAIN_DBI on this grid, dBi. A producer always\nwrites it; 0 is a gain of 0 dBi, never \"not stated\".",
+          "x-flatbuffer-type": "double"
+        },
+        "PEAK_CONE_DEG": {
+          "type": "number",
+          "description": "Cone angle of the direction of PEAK_GAIN_DBI, degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "PEAK_CLOCK_DEG": {
+          "type": "number",
+          "description": "Clock angle of the direction of PEAK_GAIN_DBI, degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "AVERAGE_POWER_GAIN": {
+          "type": "number",
+          "description": "Power gain averaged over AVERAGE_SOLID_ANGLE_SR, a ratio and not dB, as\nNEC prints \"AVERAGE POWER GAIN\": 1 for a lossless antenna in free space\nover the whole sphere, 2 over the half space above a perfect ground.\n0 = not stated.",
+          "x-flatbuffer-type": "double"
+        },
+        "AVERAGE_SOLID_ANGLE_SR": {
+          "type": "number",
+          "description": "Solid angle the average was taken over, steradians. 0 = not stated.",
+          "x-flatbuffer-type": "double"
+        },
+        "RADIATION_EFFICIENCY": {
+          "type": "number",
+          "description": "Radiated power over the power accepted at the feed, from 0 to 1.\n0 = not stated.",
+          "x-flatbuffer-type": "double"
+        },
+        "TOTAL_EFFICIENCY": {
+          "type": "number",
+          "description": "Radiated power over the power available from a source of\nREFERENCE_IMPEDANCE_OHM, from 0 to 1: RADIATION_EFFICIENCY lowered by the\nmismatch at the feed. 0 = not stated.",
+          "x-flatbuffer-type": "double"
+        },
+        "INPUT_RESISTANCE_OHM": {
+          "type": "number",
+          "description": "Resistance of the input impedance at the feed, ohms. Not stated when it\nand INPUT_REACTANCE_OHM are both 0.",
+          "x-flatbuffer-type": "double"
+        },
+        "INPUT_REACTANCE_OHM": {
+          "type": "number",
+          "description": "Reactance of the input impedance at the feed, ohms.",
+          "x-flatbuffer-type": "double"
+        },
+        "REFERENCE_IMPEDANCE_OHM": {
+          "type": "number",
+          "description": "Impedance the feed is matched against for TOTAL_EFFICIENCY and realized\ngain, ohms. 0 = not stated.",
+          "x-flatbuffer-type": "double"
+        }
+      },
+      "required": [
+        "CONE_ANGLES_DEG",
+        "CLOCK_ANGLES_DEG",
+        "TOTAL_GAIN_DBI"
+      ],
+      "additionalProperties": false
+    },
+    "AGP": {
+      "type": "object",
+      "description": "Antenna Gain Pattern",
+      "properties": {
+        "AGP_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NAME": {
+          "type": "string",
+          "description": "Name of the antenna.",
+          "x-flatbuffer-type": "string"
+        },
+        "FRAME_DESCRIPTION": {
+          "type": "string",
+          "description": "The physical features that fix this record's frame: what +Z (cone angle\n0) and +X (clock angle 0) are on the antenna and its mounting. Required:\na gain grid with no stated frame cannot be pointed.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "SOLVER": {
+          "type": "string",
+          "description": "The numerical method and program of a solved pattern, e.g. \"NEC-2\". The\nproducing module and its version are PROVENANCE.MODULE_ID and\nPROVENANCE.MODULE_VERSION.",
+          "x-flatbuffer-type": "string"
+        },
+        "DECK": {
+          "type": "string",
+          "description": "The solver's input deck, complete, as text.",
+          "x-flatbuffer-type": "string"
+        },
+        "GEOMETRY_REFERENCE": {
+          "type": "string",
+          "description": "Identifier or content hash of the solved geometry when DECK is absent.",
+          "x-flatbuffer-type": "string"
+        },
+        "SEGMENT_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of segments in the solved structure. 0 = not stated.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "GROUND": {
+          "$ref": "#/definitions/agpGround",
+          "description": "The ground under the solved antenna.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "FREE_SPACE": {
+              "value": 1,
+              "description": "No ground: the antenna alone in free space."
+            },
+            "PERFECT": {
+              "value": 2,
+              "description": "A perfectly conducting plane at Z = 0."
+            },
+            "FINITE_REFLECTION_COEFFICIENT": {
+              "value": 3,
+              "description": "A finite ground at Z = 0 by the reflection-coefficient approximation."
+            },
+            "FINITE_SOMMERFELD_NORTON": {
+              "value": 4,
+              "description": "A finite ground at Z = 0 by the Sommerfeld/Norton solution."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "GROUND_RELATIVE_PERMITTIVITY": {
+          "type": "number",
+          "description": "Relative permittivity of a finite ground. 0 = not stated.",
+          "x-flatbuffer-type": "double"
+        },
+        "GROUND_CONDUCTIVITY_S_PER_M": {
+          "type": "number",
+          "description": "Conductivity of a finite ground, siemens per metre.",
+          "x-flatbuffer-type": "double"
+        },
+        "FACILITY": {
+          "type": "string",
+          "description": "The range or chamber a measured pattern was taken in.",
+          "x-flatbuffer-type": "string"
+        },
+        "MEASUREMENT_REFERENCE": {
+          "type": "string",
+          "description": "The report or data set the measured values come from, with the gain\nstandard when the source names one.",
+          "x-flatbuffer-type": "string"
+        },
+        "COMPUTED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix ms this record was serialized.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "PRODUCER_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "GRIDS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AGPGrid"
+          },
+          "description": "One grid for each frequency, ascending by FREQUENCY_MHZ.",
+          "x-flatbuffer-type": "[AGPGrid]",
+          "x-flatbuffer-required": true
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/RFLProvenance",
+          "x-flatbuffer-type": "RFLProvenance",
+          "x-flatbuffer-required": true
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Ed25519 signature over the size-prefixed FlatBuffer with both 64-byte\nsignature payloads zeroed while preserving their vectors and offsets.",
+          "x-flatbuffer-type": "[ubyte]",
+          "x-flatbuffer-required": true
+        },
+        "CANONICAL_JSON_SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Ed25519 signature over canonical JSON with IDL field order and\ncapitalization, no insignificant whitespace, and both signature fields\nomitted.",
+          "x-flatbuffer-type": "[ubyte]",
+          "x-flatbuffer-required": true
+        }
+      },
+      "required": [
+        "AGP_ID",
+        "FRAME_DESCRIPTION",
+        "PRODUCER_ID",
+        "GRIDS",
+        "PROVENANCE",
+        "SIGNATURE",
+        "CANONICAL_JSON_SIGNATURE"
+      ],
       "additionalProperties": false
     },
     "AGRBin": {
@@ -166025,6 +166488,9 @@
             },
             "AIS": {
               "value": 306
+            },
+            "AGP": {
+              "value": 307
             }
           },
           "x-flatbuffer-default": "NONE"

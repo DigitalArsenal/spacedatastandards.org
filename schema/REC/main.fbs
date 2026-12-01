@@ -1,5 +1,5 @@
-// Hash: af90f3ddcfca85cf353c3d9f91a3d27f5597605d8680310caa2aa02715500db9
-// Version: 1.44.95
+// Hash: 7ba3ecbaa0870a7897d214a8b3be363ea03a78d0e50b78e2613e839466c41ded
+// Version: 1.44.96
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACI/main.fbs";
@@ -9,6 +9,7 @@ include "../ACR/main.fbs";
 include "../ACT/main.fbs";
 include "../ACW/main.fbs";
 include "../AEM/main.fbs";
+include "../AGP/main.fbs";
 include "../AGR/main.fbs";
 include "../AIS/main.fbs";
 include "../ANI/main.fbs";
@@ -448,7 +449,8 @@ enum RecordTypeExtended : ushort {
   DCO = 303,
   RBF = 304,
   RDE = 305,
-  AIS = 306
+  AIS = 306,
+  AGP = 307
 }  // Wide record types
 
 /// Individual record wrapper for any standard type

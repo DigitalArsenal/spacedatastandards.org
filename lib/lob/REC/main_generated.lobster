@@ -8,6 +8,7 @@ import ACR.main_generated
 import ACT.main_generated
 import ACW.main_generated
 import AEM.main_generated
+import AGP.main_generated
 import AGR.main_generated
 import AIS.main_generated
 import ANI.main_generated
@@ -1018,6 +1019,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_RBF = 304
     RecordTypeExtended_RDE = 305
     RecordTypeExtended_AIS = 306
+    RecordTypeExtended_AGP = 307
 
 class Record
 

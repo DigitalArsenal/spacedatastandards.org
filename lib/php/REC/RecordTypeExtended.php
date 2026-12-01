@@ -62,6 +62,7 @@ class RecordTypeExtended
     const RBF = 304;
     const RDE = 305;
     const AIS = 306;
+    const AGP = 307;
 
     private static $names = array(
         RecordTypeExtended::NONE=>"NONE",
@@ -116,6 +117,7 @@ class RecordTypeExtended
         RecordTypeExtended::RBF=>"RBF",
         RecordTypeExtended::RDE=>"RDE",
         RecordTypeExtended::AIS=>"AIS",
+        RecordTypeExtended::AGP=>"AGP",
     );
 
     public static function Name($e)
