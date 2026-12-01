@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "cdsEntryPoint" : {
+      "type" : "string",
+      "enum": ["EVALUATE", "DESIGN"]
+    },
+    "cdsEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["REQUEST", "RESULT"]
+    },
+    "cdsRegionKind" : {
+      "type" : "string",
+      "enum": ["GLOBAL", "LATITUDE_BAND"]
+    },
+    "cdsPatternKind" : {
+      "type" : "string",
+      "enum": ["WALKER_DELTA", "WALKER_STAR", "EXPLICIT"]
+    },
+    "cdsResultState" : {
+      "type" : "string",
+      "enum": ["ANSWERED", "REFUSED"]
+    },
+    "cdsBoundKind" : {
+      "type" : "string",
+      "enum": ["FEJES_TOTH", "AREA"]
+    },
+    "CDSBody" : {
+      "type" : "object",
+      "description" : "The central body. The coverage angle is measured on a sphere of RADIUS_M.",
+      "properties" : {
+        "NAME" : {
+                "type" : "string",
+                "description" : "Name, for example \"Earth\"."
+              },
+        "RADIUS_M" : {
+                "type" : "number",
+                "description" : "Radius of the sphere the coverage is measured on, meters; for an\nellipsoid, its equatorial semi-axis (the $SCV ellipsoid SEMI_MAJOR_M).\nRequired, greater than zero."
+              },
+        "GM_M3_S2" : {
+                "type" : "number",
+                "description" : "Gravitational parameter, m^3 s^-2. Zero: no orbit period and no times in\nseconds are reported."
+              },
+        "SPIN_RATE_RAD_S" : {
+                "type" : "number",
+                "description" : "Rotation rate about the inertial +Z axis, rad/s. Used only to give the\nworst point's body-fixed longitude, with the prime meridian at right\nascension zero at the pattern epoch. Coverage of the whole body or of a\nlatitude band does not depend on it."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CDSGoal" : {
+      "type" : "object",
+      "description" : "The coverage goal.",
+      "properties" : {
+        "FOLD" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "n: every point of the region sees at least n satellites at all times."
+              },
+        "REGION_KIND" : {
+                "$ref" : "#/definitions/cdsRegionKind"
+              },
+        "MIN_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "LATITUDE_BAND: southern edge, degrees."
+              },
+        "MAX_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "LATITUDE_BAND: northern edge, degrees."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CDSSensor" : {
+      "type" : "object",
+      "description" : "What a satellite's footprint is bound by. With both, the tighter one binds.\nWith neither, the footprint is bound by the horizon (elevation zero).",
+      "properties" : {
+        "MIN_ELEVATION_DEG" : {
+                "type" : "number",
+                "description" : "Minimum elevation of a satellite seen from the ground, degrees."
+              },
+        "HAS_MIN_ELEVATION" : {
+                "type" : "boolean"
+              },
+        "NADIR_HALF_ANGLE_DEG" : {
+                "type" : "number",
+                "description" : "Half-angle of the sensor's nadir-pointed cone, degrees."
+              },
+        "HAS_NADIR_HALF_ANGLE" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CDSPattern" : {
+      "type" : "object",
+      "description" : "One pattern. At the pattern epoch satellite 0 is at its ascending node.",
+      "properties" : {
+        "KIND" : {
+                "$ref" : "#/definitions/cdsPatternKind"
+              },
+        "SATELLITES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of satellites T. EXPLICIT: the length of RAAN_DEG."
+              },
+        "PLANES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Walker: number of planes P, a divisor of SATELLITES."
+              },
+        "PHASING" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Walker: phasing F, from 0 to PLANES - 1."
+              },
+        "INCLINATION_DEG" : {
+                "type" : "number",
+                "description" : "Inclination, degrees, the same for every satellite."
+              },
+        "RAAN_DEG" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "EXPLICIT: right ascension of each satellite's ascending node, degrees."
+              },
+        "ARGUMENT_OF_LATITUDE_DEG" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "EXPLICIT: each satellite's argument of latitude at the pattern epoch,\ndegrees, in the same order as RAAN_DEG."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CDSSearch" : {
+      "type" : "object",
+      "description" : "The space DESIGN searches. Every satellite count, every pattern kind, every\nplane count dividing the satellite count and every phasing in it is\nsearched; nothing is sampled or capped.",
+      "properties" : {
+        "MIN_SATELLITES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Smallest satellite count T searched."
+              },
+        "MAX_SATELLITES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Largest satellite count T searched."
+              },
+        "PATTERN_KINDS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/cdsPatternKind"},
+                "description" : "Walker kinds searched. Empty: WALKER_DELTA and WALKER_STAR."
+              },
+        "EXPLICIT_PATTERNS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CDSPattern"},
+                "description" : "Explicit patterns searched beside the Walker kinds, each at its own\nsatellite count, with the inclination searched; their own\nINCLINATION_DEG is ignored."
+              },
+        "MIN_INCLINATION_DEG" : {
+                "type" : "number",
+                "description" : "Inclination range searched, degrees. A pattern at 180 - i covers as the\nsame pattern at i flown backward, so 0 to 90 covers every inclination."
+              },
+        "MAX_INCLINATION_DEG" : {
+                "type" : "number"
+              },
+        "MIN_ALTITUDE_M" : {
+                "type" : "number",
+                "description" : "Altitude range a design may fly at, meters above RADIUS_M. A design whose\nlowest altitude is above MAX_ALTITUDE_M is reported with FEASIBLE false."
+              },
+        "MAX_ALTITUDE_M" : {
+                "type" : "number"
+              },
+        "HAS_ALTITUDE_RANGE" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CDSDesign" : {
+      "type" : "object",
+      "description" : "One pattern's worst-case coverage geometry.",
+      "properties" : {
+        "PATTERN" : {
+                "$ref" : "#/definitions/CDSPattern",
+                "description" : "The pattern, inclination included."
+              },
+        "FOLD" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "RMAX_DEG" : {
+                "type" : "number",
+                "description" : "RMAX,n, degrees: a certified upper bound on the largest angle from any\npoint of the region to its n-th nearest sub-satellite point over all\ntimes. At most TOLERANCE_DEG above RMAX_LOWER_DEG."
+              },
+        "RMAX_LOWER_DEG" : {
+                "type" : "number",
+                "description" : "The largest angle actually found at one time and place, degrees."
+              },
+        "REPEAT_SPAN_DEG" : {
+                "type" : "number",
+                "description" : "The span of the reference satellite's argument of latitude that holds\nevery geometry of the pattern, degrees: 360/T for WALKER_DELTA, 360/S for\npatterns with S equally spaced satellites in each plane, else 360."
+              },
+        "WORST_PHASE_DEG" : {
+                "type" : "number",
+                "description" : "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees."
+              },
+        "WORST_TIME_SEC" : {
+                "type" : "number",
+                "description" : "The same, seconds after the pattern epoch; present when GM and an\naltitude are known."
+              },
+        "HAS_WORST_TIME" : {
+                "type" : "boolean"
+              },
+        "WORST_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Where the worst point is: latitude, degrees."
+              },
+        "WORST_RIGHT_ASCENSION_DEG" : {
+                "type" : "number",
+                "description" : "Inertial longitude (right ascension) of the worst point, degrees."
+              },
+        "WORST_LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Body-fixed longitude of the worst point, degrees; present when\nHAS_WORST_TIME."
+              },
+        "DMIN_DEG" : {
+                "type" : "number",
+                "description" : "DMin: the smallest angle between any two satellites over all times,\ndegrees, from the closed form of each pair's separation."
+              },
+        "COLLIDING" : {
+                "type" : "boolean",
+                "description" : "DMIN_DEG is below the request's MIN_SEPARATION_DEG."
+              },
+        "ALTITUDE_M" : {
+                "type" : "number",
+                "description" : "Lowest altitude above RADIUS_M at which the footprint reaches RMAX_DEG\nunder the sensor binding, meters: Walker's cos(d + e) / cos e = R / r for\nan elevation mask e, and R sin(eta + d) / sin(eta) = r for a nadir cone\nof half-angle eta. Absent when no altitude reaches it."
+              },
+        "HAS_ALTITUDE" : {
+                "type" : "boolean"
+              },
+        "PERIOD_SEC" : {
+                "type" : "number",
+                "description" : "Orbit period at ALTITUDE_M, seconds; present when GM and an altitude are\nknown."
+              },
+        "BOUND_SATELLITES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Proven lower bound on the satellite count of any constellation whose\nfootprints of angular radius RMAX_DEG meet the goal at one instant."
+              },
+        "BOUND_KIND" : {
+                "$ref" : "#/definitions/cdsBoundKind"
+              },
+        "GAP" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "SATELLITES - BOUND_SATELLITES."
+              },
+        "EVALUATIONS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of exact geometry evaluations (one pattern at one time) spent."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CDSSatelliteCount" : {
+      "type" : "object",
+      "description" : "DESIGN's answer for one satellite count.",
+      "properties" : {
+        "SATELLITES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "BEST" : {
+                "$ref" : "#/definitions/CDSDesign",
+                "description" : "The pattern with the smallest RMAX_DEG among those not COLLIDING;\nabsent when every pattern collides."
+              },
+        "SEARCH_LOWER_BOUND_DEG" : {
+                "type" : "number",
+                "description" : "Certified: every pattern of the search space at this satellite count that\nis not COLLIDING has RMAX,n at or above this, degrees. At most\nTOLERANCE_DEG below BEST.RMAX_DEG."
+              },
+        "PATTERNS_SEARCHED" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Patterns searched (each with its inclination range)."
+              },
+        "PATTERNS_COLLIDING" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Patterns excluded because they collide."
+              },
+        "BETTER_COLLIDING" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CDSDesign"},
+                "description" : "Colliding patterns whose RMAX_DEG is below BEST.RMAX_DEG, each at its\nown best inclination."
+              },
+        "FEASIBLE" : {
+                "type" : "boolean",
+                "description" : "BEST's altitude lies in the search's altitude range."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CDSRequest" : {
+      "type" : "object",
+      "properties" : {
+        "METHOD" : {
+                "$ref" : "#/definitions/cdsEntryPoint"
+              },
+        "BODY" : {
+                "$ref" : "#/definitions/CDSBody"
+              },
+        "GOAL" : {
+                "$ref" : "#/definitions/CDSGoal"
+              },
+        "SENSOR" : {
+                "$ref" : "#/definitions/CDSSensor"
+              },
+        "PATTERN" : {
+                "$ref" : "#/definitions/CDSPattern",
+                "description" : "EVALUATE: the pattern."
+              },
+        "SEARCH" : {
+                "$ref" : "#/definitions/CDSSearch",
+                "description" : "DESIGN: the space searched."
+              },
+        "MIN_SEPARATION_DEG" : {
+                "type" : "number",
+                "description" : "Satellites closer than this at any time collide, degrees of\nEarth-central angle. The default excludes exact collisions only."
+              },
+        "TOLERANCE_DEG" : {
+                "type" : "number",
+                "description" : "Certification tolerance on RMAX_DEG over time and on the design search\nover inclination, degrees."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CDSResult" : {
+      "type" : "object",
+      "properties" : {
+        "STATUS" : {
+                "$ref" : "#/definitions/cdsResultState"
+              },
+        "MESSAGE" : {
+                "type" : "string"
+              },
+        "EVALUATED" : {
+                "$ref" : "#/definitions/CDSDesign",
+                "description" : "EVALUATE: the pattern's geometry."
+              },
+        "COUNTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CDSSatelliteCount"},
+                "description" : "DESIGN: one entry per satellite count, in increasing order."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CDS" : {
+      "type" : "object",
+      "properties" : {
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/cdsEnvelopeKind"
+              },
+        "REQUEST" : {
+                "$ref" : "#/definitions/CDSRequest"
+              },
+        "RESULT" : {
+                "$ref" : "#/definitions/CDSResult"
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/CDS"
+}

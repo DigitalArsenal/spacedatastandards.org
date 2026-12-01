@@ -47,6 +47,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../CAT/main_generated.h"
 #include "../CCT/main_generated.h"
 #include "../CDM/main_generated.h"
+#include "../CDS/main_generated.h"
 #include "../CES/main_generated.h"
 #include "../CFP/main_generated.h"
 #include "../CHN/main_generated.h"
@@ -2223,11 +2224,12 @@ enum RecordTypeExtended : uint16_t {
   RecordTypeExtended_RDE = 305,
   RecordTypeExtended_AIS = 306,
   RecordTypeExtended_AGP = 307,
+  RecordTypeExtended_CDS = 308,
   RecordTypeExtended_MIN = RecordTypeExtended_NONE,
-  RecordTypeExtended_MAX = RecordTypeExtended_AGP
+  RecordTypeExtended_MAX = RecordTypeExtended_CDS
 };
 
-inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[53] {
+inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[54] {
   static const RecordTypeExtended values[] = {
     RecordTypeExtended_NONE,
     RecordTypeExtended_ABA,
@@ -2281,7 +2283,8 @@ inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[53] {
     RecordTypeExtended_RBF,
     RecordTypeExtended_RDE,
     RecordTypeExtended_AIS,
-    RecordTypeExtended_AGP
+    RecordTypeExtended_AGP,
+    RecordTypeExtended_CDS
   };
   return values;
 }
@@ -2341,6 +2344,7 @@ inline const char *EnumNameRecordTypeExtended(RecordTypeExtended e) {
     case RecordTypeExtended_RDE: return "RDE";
     case RecordTypeExtended_AIS: return "AIS";
     case RecordTypeExtended_AGP: return "AGP";
+    case RecordTypeExtended_CDS: return "CDS";
     default: return "";
   }
 }

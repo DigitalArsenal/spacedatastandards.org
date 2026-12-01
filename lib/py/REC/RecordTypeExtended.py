@@ -63,3 +63,4 @@ class RecordTypeExtended(object):
     RDE = 305
     AIS = 306
     AGP = 307
+    CDS = 308

@@ -32,6 +32,7 @@ export * as CAQ from './CAQ/main.js';
 export * as CAT from './CAT/main.js';
 export * as CCT from './CCT/main.js';
 export * as CDM from './CDM/main.js';
+export * as CDS from './CDS/main.js';
 export * as CES from './CES/main.js';
 export * as CFP from './CFP/main.js';
 export * as CHN from './CHN/main.js';

@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.313.0+1796091126566",
+  version: "1.314.0+1796094337527",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: 58396ab63fe33b2405c946f37774d457858d3b791a556e04cec3b67e62fb0cd8
@@ -16492,8 +16492,8 @@ file_identifier "$RND";`,
       ]
     },
     REC: {
-      IDL: `// Hash: 7ba3ecbaa0870a7897d214a8b3be363ea03a78d0e50b78e2613e839466c41ded
-// Version: 1.44.96
+      IDL: `// Hash: 2e402260ad76449dfc4284f94ce72145566bdb5d116250a171f12d84f6dd5a2e
+// Version: 1.44.97
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACI/main.fbs";
@@ -16529,6 +16529,7 @@ include "../CAQ/main.fbs";
 include "../CAT/main.fbs";
 include "../CCT/main.fbs";
 include "../CDM/main.fbs";
+include "../CDS/main.fbs";
 include "../CES/main.fbs";
 include "../CFP/main.fbs";
 include "../CHN/main.fbs";
@@ -16944,7 +16945,8 @@ enum RecordTypeExtended : ushort {
   RBF = 304,
   RDE = 305,
   AIS = 306,
-  AGP = 307
+  AGP = 307,
+  CDS = 308
 }  // Wide record types
 
 /// Individual record wrapper for any standard type
@@ -17207,6 +17209,287 @@ file_identifier "$FRM";`,
         "./dist/FRM/FRM.cpp.tar.gz",
         "./dist/FRM/FRM.kt.tar.gz",
         "./dist/FRM/FRM.ts.tar.gz"
+      ]
+    },
+    CDS: {
+      IDL: `// Hash: e37579215146fe01b0a3673328f9c36e9e4da8c003094671eb362d1d7ade6f16
+// Version: 1.312.0
+// -----------------------------------END_HEADER
+// Constellation Design (CDS)
+// Description
+// Request and result for the exact worst-case coverage angle of circular-orbit
+// satellite patterns and the certified search for the best pattern at each
+// satellite count. The angle is Walker's RMAX,n: the largest Earth-central angle
+// from any point of the goal region to its n-th nearest sub-satellite point,
+// over all times. It decides continuous n-fold coverage of the whole body or of
+// a latitude band, and it does not depend on altitude. The altitude a sensor
+// needs follows from it. EVALUATE answers one pattern; DESIGN searches a space
+// of patterns for each satellite count and reports the best one with the proven
+// lower bound on the satellite count and the gap to it.
+
+/// Which entry point a request is for.
+enum cdsEntryPoint : ubyte {
+  /// Evaluate the one pattern in CDSRequest.PATTERN.
+  EVALUATE = 0,
+  /// Search CDSRequest.SEARCH for the best pattern at each satellite count.
+  DESIGN = 1
+}
+
+/// Envelope content.
+enum cdsEnvelopeKind : ubyte {
+  REQUEST = 0,
+  RESULT = 1
+}
+
+/// Region the coverage goal applies to.
+enum cdsRegionKind : ubyte {
+  /// The whole body.
+  GLOBAL = 0,
+  /// Every point with latitude in [MIN_LATITUDE_DEG, MAX_LATITUDE_DEG].
+  LATITUDE_BAND = 1
+}
+
+/// How a pattern places its satellites. Every satellite of a pattern flies a
+/// circular orbit of one radius and one inclination.
+enum cdsPatternKind : ubyte {
+  /// Walker Delta T/P/F: P planes with ascending nodes 360/P degrees apart,
+  /// T/P satellites equally spaced in each, and satellites in adjacent planes
+  /// offset in argument of latitude by F * 360 / T degrees.
+  WALKER_DELTA = 0,
+  /// Walker Star T/P/F: as WALKER_DELTA with ascending nodes 180/P degrees
+  /// apart, so the planes span half a circle of node longitude.
+  WALKER_STAR = 1,
+  /// Ascending node and argument of latitude given for each satellite
+  /// (RAAN_DEG and ARGUMENT_OF_LATITUDE_DEG), for any circular pattern of one
+  /// radius and one inclination: polar streets of coverage, uneven plane spacing.
+  EXPLICIT = 2
+}
+
+/// Result state.
+enum cdsResultState : ubyte {
+  /// The request was answered.
+  ANSWERED = 0,
+  /// The request was refused; MESSAGE says why.
+  REFUSED = 1
+}
+
+/// Which proven bound gives CDSDesign.BOUND_SATELLITES.
+enum cdsBoundKind : ubyte {
+  /// Single global coverage: N equal caps of angular radius r cover the sphere
+  /// only if r >= arccos(cot(N pi / (6 (N - 2))) / sqrt 3) (Fejes Toth 1943,
+  /// as printed in Schutte 1955, inequality (1)).
+  FEJES_TOTH = 0,
+  /// n-fold coverage or a latitude band: the caps' total area is at least n
+  /// times the region's area, N >= n A_region / (2 pi (1 - cos r)).
+  AREA = 1
+}
+
+/// The central body. The coverage angle is measured on a sphere of RADIUS_M.
+table CDSBody {
+  /// Name, for example "Earth".
+  NAME:string;
+  /// Radius of the sphere the coverage is measured on, meters; for an
+  /// ellipsoid, its equatorial semi-axis (the $SCV ellipsoid SEMI_MAJOR_M).
+  /// Required, greater than zero.
+  RADIUS_M:double;
+  /// Gravitational parameter, m^3 s^-2. Zero: no orbit period and no times in
+  /// seconds are reported.
+  GM_M3_S2:double;
+  /// Rotation rate about the inertial +Z axis, rad/s. Used only to give the
+  /// worst point's body-fixed longitude, with the prime meridian at right
+  /// ascension zero at the pattern epoch. Coverage of the whole body or of a
+  /// latitude band does not depend on it.
+  SPIN_RATE_RAD_S:double;
+}
+
+/// The coverage goal.
+table CDSGoal {
+  /// n: every point of the region sees at least n satellites at all times.
+  FOLD:uint32 = 1;
+  REGION_KIND:cdsRegionKind;
+  /// LATITUDE_BAND: southern edge, degrees.
+  MIN_LATITUDE_DEG:double = -90;
+  /// LATITUDE_BAND: northern edge, degrees.
+  MAX_LATITUDE_DEG:double = 90;
+}
+
+/// What a satellite's footprint is bound by. With both, the tighter one binds.
+/// With neither, the footprint is bound by the horizon (elevation zero).
+table CDSSensor {
+  /// Minimum elevation of a satellite seen from the ground, degrees.
+  MIN_ELEVATION_DEG:double;
+  HAS_MIN_ELEVATION:bool;
+  /// Half-angle of the sensor's nadir-pointed cone, degrees.
+  NADIR_HALF_ANGLE_DEG:double;
+  HAS_NADIR_HALF_ANGLE:bool;
+}
+
+/// One pattern. At the pattern epoch satellite 0 is at its ascending node.
+table CDSPattern {
+  KIND:cdsPatternKind;
+  /// Number of satellites T. EXPLICIT: the length of RAAN_DEG.
+  SATELLITES:uint32;
+  /// Walker: number of planes P, a divisor of SATELLITES.
+  PLANES:uint32;
+  /// Walker: phasing F, from 0 to PLANES - 1.
+  PHASING:uint32;
+  /// Inclination, degrees, the same for every satellite.
+  INCLINATION_DEG:double;
+  /// EXPLICIT: right ascension of each satellite's ascending node, degrees.
+  RAAN_DEG:[double];
+  /// EXPLICIT: each satellite's argument of latitude at the pattern epoch,
+  /// degrees, in the same order as RAAN_DEG.
+  ARGUMENT_OF_LATITUDE_DEG:[double];
+}
+
+/// The space DESIGN searches. Every satellite count, every pattern kind, every
+/// plane count dividing the satellite count and every phasing in it is
+/// searched; nothing is sampled or capped.
+table CDSSearch {
+  /// Smallest satellite count T searched.
+  MIN_SATELLITES:uint32;
+  /// Largest satellite count T searched.
+  MAX_SATELLITES:uint32;
+  /// Walker kinds searched. Empty: WALKER_DELTA and WALKER_STAR.
+  PATTERN_KINDS:[cdsPatternKind];
+  /// Explicit patterns searched beside the Walker kinds, each at its own
+  /// satellite count, with the inclination searched; their own
+  /// INCLINATION_DEG is ignored.
+  EXPLICIT_PATTERNS:[CDSPattern];
+  /// Inclination range searched, degrees. A pattern at 180 - i covers as the
+  /// same pattern at i flown backward, so 0 to 90 covers every inclination.
+  MIN_INCLINATION_DEG:double = 0;
+  MAX_INCLINATION_DEG:double = 90;
+  /// Altitude range a design may fly at, meters above RADIUS_M. A design whose
+  /// lowest altitude is above MAX_ALTITUDE_M is reported with FEASIBLE false.
+  MIN_ALTITUDE_M:double;
+  MAX_ALTITUDE_M:double;
+  HAS_ALTITUDE_RANGE:bool;
+}
+
+/// One pattern's worst-case coverage geometry.
+table CDSDesign {
+  /// The pattern, inclination included.
+  PATTERN:CDSPattern;
+  FOLD:uint32;
+  /// RMAX,n, degrees: a certified upper bound on the largest angle from any
+  /// point of the region to its n-th nearest sub-satellite point over all
+  /// times. At most TOLERANCE_DEG above RMAX_LOWER_DEG.
+  RMAX_DEG:double;
+  /// The largest angle actually found at one time and place, degrees.
+  RMAX_LOWER_DEG:double;
+  /// The span of the reference satellite's argument of latitude that holds
+  /// every geometry of the pattern, degrees: 360/T for WALKER_DELTA, 360/S for
+  /// patterns with S equally spaced satellites in each plane, else 360.
+  REPEAT_SPAN_DEG:double;
+  /// When the worst point occurs: the argument of latitude satellite 0 has
+  /// moved through since the pattern epoch, degrees.
+  WORST_PHASE_DEG:double;
+  /// The same, seconds after the pattern epoch; present when GM and an
+  /// altitude are known.
+  WORST_TIME_SEC:double;
+  HAS_WORST_TIME:bool;
+  /// Where the worst point is: latitude, degrees.
+  WORST_LATITUDE_DEG:double;
+  /// Inertial longitude (right ascension) of the worst point, degrees.
+  WORST_RIGHT_ASCENSION_DEG:double;
+  /// Body-fixed longitude of the worst point, degrees; present when
+  /// HAS_WORST_TIME.
+  WORST_LONGITUDE_DEG:double;
+  /// DMin: the smallest angle between any two satellites over all times,
+  /// degrees, from the closed form of each pair's separation.
+  DMIN_DEG:double;
+  /// DMIN_DEG is below the request's MIN_SEPARATION_DEG.
+  COLLIDING:bool;
+  /// Lowest altitude above RADIUS_M at which the footprint reaches RMAX_DEG
+  /// under the sensor binding, meters: Walker's cos(d + e) / cos e = R / r for
+  /// an elevation mask e, and R sin(eta + d) / sin(eta) = r for a nadir cone
+  /// of half-angle eta. Absent when no altitude reaches it.
+  ALTITUDE_M:double;
+  HAS_ALTITUDE:bool;
+  /// Orbit period at ALTITUDE_M, seconds; present when GM and an altitude are
+  /// known.
+  PERIOD_SEC:double;
+  /// Proven lower bound on the satellite count of any constellation whose
+  /// footprints of angular radius RMAX_DEG meet the goal at one instant.
+  BOUND_SATELLITES:uint32;
+  BOUND_KIND:cdsBoundKind;
+  /// SATELLITES - BOUND_SATELLITES.
+  GAP:int32;
+  /// Number of exact geometry evaluations (one pattern at one time) spent.
+  EVALUATIONS:uint64;
+}
+
+/// DESIGN's answer for one satellite count.
+table CDSSatelliteCount {
+  SATELLITES:uint32;
+  /// The pattern with the smallest RMAX_DEG among those not COLLIDING;
+  /// absent when every pattern collides.
+  BEST:CDSDesign;
+  /// Certified: every pattern of the search space at this satellite count that
+  /// is not COLLIDING has RMAX,n at or above this, degrees. At most
+  /// TOLERANCE_DEG below BEST.RMAX_DEG.
+  SEARCH_LOWER_BOUND_DEG:double;
+  /// Patterns searched (each with its inclination range).
+  PATTERNS_SEARCHED:uint32;
+  /// Patterns excluded because they collide.
+  PATTERNS_COLLIDING:uint32;
+  /// Colliding patterns whose RMAX_DEG is below BEST.RMAX_DEG, each at its
+  /// own best inclination.
+  BETTER_COLLIDING:[CDSDesign];
+  /// BEST's altitude lies in the search's altitude range.
+  FEASIBLE:bool;
+}
+
+table CDSRequest {
+  METHOD:cdsEntryPoint;
+  BODY:CDSBody;
+  GOAL:CDSGoal;
+  SENSOR:CDSSensor;
+  /// EVALUATE: the pattern.
+  PATTERN:CDSPattern;
+  /// DESIGN: the space searched.
+  SEARCH:CDSSearch;
+  /// Satellites closer than this at any time collide, degrees of
+  /// Earth-central angle. The default excludes exact collisions only.
+  MIN_SEPARATION_DEG:double = 0.001;
+  /// Certification tolerance on RMAX_DEG over time and on the design search
+  /// over inclination, degrees.
+  TOLERANCE_DEG:double = 0.001;
+}
+
+table CDSResult {
+  STATUS:cdsResultState;
+  MESSAGE:string;
+  /// EVALUATE: the pattern's geometry.
+  EVALUATED:CDSDesign;
+  /// DESIGN: one entry per satellite count, in increasing order.
+  COUNTS:[CDSSatelliteCount];
+}
+
+table CDS {
+  ENVELOPE_KIND:cdsEnvelopeKind;
+  REQUEST:CDSRequest;
+  RESULT:CDSResult;
+}
+
+root_type CDS;
+file_identifier "$CDS";`,
+      files: [
+        "./dist/CDS/CDS.sw.tar.gz",
+        "./dist/CDS/CDS.py.tar.gz",
+        "./dist/CDS/CDS.lob.tar.gz",
+        "./dist/CDS/CDS.go.tar.gz",
+        "./dist/CDS/CDS.js.tar.gz",
+        "./dist/CDS/CDS.dart.tar.gz",
+        "./dist/CDS/CDS.cs.tar.gz",
+        "./dist/CDS/CDS.java.tar.gz",
+        "./dist/CDS/CDS.rs.tar.gz",
+        "./dist/CDS/CDS.php.tar.gz",
+        "./dist/CDS/CDS.json.tar.gz",
+        "./dist/CDS/CDS.cpp.tar.gz",
+        "./dist/CDS/CDS.kt.tar.gz",
+        "./dist/CDS/CDS.ts.tar.gz"
       ]
     },
     OBT: {
@@ -171820,6 +172103,49 @@ stated.`
             "NOT_APPLICABLE"
           ]
         },
+        cdsEntryPoint: {
+          type: "string",
+          enum: [
+            "EVALUATE",
+            "DESIGN"
+          ]
+        },
+        cdsEnvelopeKind: {
+          type: "string",
+          enum: [
+            "REQUEST",
+            "RESULT"
+          ]
+        },
+        cdsRegionKind: {
+          type: "string",
+          enum: [
+            "GLOBAL",
+            "LATITUDE_BAND"
+          ]
+        },
+        cdsPatternKind: {
+          type: "string",
+          enum: [
+            "WALKER_DELTA",
+            "WALKER_STAR",
+            "EXPLICIT"
+          ]
+        },
+        cdsResultState: {
+          type: "string",
+          enum: [
+            "ANSWERED",
+            "REFUSED"
+          ]
+        },
+        cdsBoundKind: {
+          type: "string",
+          enum: [
+            "FEJES_TOTH",
+            "AREA"
+          ]
+        },
         cesVectorEncoding: {
           type: "string",
           enum: [
@@ -180221,7 +180547,8 @@ stated.`
             "RBF",
             "RDE",
             "AIS",
-            "AGP"
+            "AGP",
+            "CDS"
           ]
         },
         ABA: {
@@ -191724,6 +192051,376 @@ compressed). Nothing hashes the payload before the protocol hash.`
             COMMENT: {
               type: "string",
               description: "COMMENT lines of the message header and of its relative metadata and data\n(CCSDS 508.0-B-1), in message order, joined by a line feed."
+            }
+          },
+          additionalProperties: false
+        },
+        CDSBody: {
+          type: "object",
+          description: "The central body. The coverage angle is measured on a sphere of RADIUS_M.",
+          properties: {
+            NAME: {
+              type: "string",
+              description: 'Name, for example "Earth".'
+            },
+            RADIUS_M: {
+              type: "number",
+              description: "Radius of the sphere the coverage is measured on, meters; for an\nellipsoid, its equatorial semi-axis (the $SCV ellipsoid SEMI_MAJOR_M).\nRequired, greater than zero."
+            },
+            GM_M3_S2: {
+              type: "number",
+              description: "Gravitational parameter, m^3 s^-2. Zero: no orbit period and no times in\nseconds are reported."
+            },
+            SPIN_RATE_RAD_S: {
+              type: "number",
+              description: "Rotation rate about the inertial +Z axis, rad/s. Used only to give the\nworst point's body-fixed longitude, with the prime meridian at right\nascension zero at the pattern epoch. Coverage of the whole body or of a\nlatitude band does not depend on it."
+            }
+          },
+          additionalProperties: false
+        },
+        CDSGoal: {
+          type: "object",
+          description: "The coverage goal.",
+          properties: {
+            FOLD: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "n: every point of the region sees at least n satellites at all times."
+            },
+            REGION_KIND: {
+              $ref: "#/definitions/cdsRegionKind"
+            },
+            MIN_LATITUDE_DEG: {
+              type: "number",
+              description: "LATITUDE_BAND: southern edge, degrees."
+            },
+            MAX_LATITUDE_DEG: {
+              type: "number",
+              description: "LATITUDE_BAND: northern edge, degrees."
+            }
+          },
+          additionalProperties: false
+        },
+        CDSSensor: {
+          type: "object",
+          description: "What a satellite's footprint is bound by. With both, the tighter one binds.\nWith neither, the footprint is bound by the horizon (elevation zero).",
+          properties: {
+            MIN_ELEVATION_DEG: {
+              type: "number",
+              description: "Minimum elevation of a satellite seen from the ground, degrees."
+            },
+            HAS_MIN_ELEVATION: {
+              type: "boolean"
+            },
+            NADIR_HALF_ANGLE_DEG: {
+              type: "number",
+              description: "Half-angle of the sensor's nadir-pointed cone, degrees."
+            },
+            HAS_NADIR_HALF_ANGLE: {
+              type: "boolean"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSPattern: {
+          type: "object",
+          description: "One pattern. At the pattern epoch satellite 0 is at its ascending node.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/cdsPatternKind"
+            },
+            SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of satellites T. EXPLICIT: the length of RAAN_DEG."
+            },
+            PLANES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Walker: number of planes P, a divisor of SATELLITES."
+            },
+            PHASING: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Walker: phasing F, from 0 to PLANES - 1."
+            },
+            INCLINATION_DEG: {
+              type: "number",
+              description: "Inclination, degrees, the same for every satellite."
+            },
+            RAAN_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "EXPLICIT: right ascension of each satellite's ascending node, degrees."
+            },
+            ARGUMENT_OF_LATITUDE_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "EXPLICIT: each satellite's argument of latitude at the pattern epoch,\ndegrees, in the same order as RAAN_DEG."
+            }
+          },
+          additionalProperties: false
+        },
+        CDSSearch: {
+          type: "object",
+          description: "The space DESIGN searches. Every satellite count, every pattern kind, every\nplane count dividing the satellite count and every phasing in it is\nsearched; nothing is sampled or capped.",
+          properties: {
+            MIN_SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Smallest satellite count T searched."
+            },
+            MAX_SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Largest satellite count T searched."
+            },
+            PATTERN_KINDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/cdsPatternKind"
+              },
+              description: "Walker kinds searched. Empty: WALKER_DELTA and WALKER_STAR."
+            },
+            EXPLICIT_PATTERNS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSPattern"
+              },
+              description: "Explicit patterns searched beside the Walker kinds, each at its own\nsatellite count, with the inclination searched; their own\nINCLINATION_DEG is ignored."
+            },
+            MIN_INCLINATION_DEG: {
+              type: "number",
+              description: "Inclination range searched, degrees. A pattern at 180 - i covers as the\nsame pattern at i flown backward, so 0 to 90 covers every inclination."
+            },
+            MAX_INCLINATION_DEG: {
+              type: "number"
+            },
+            MIN_ALTITUDE_M: {
+              type: "number",
+              description: "Altitude range a design may fly at, meters above RADIUS_M. A design whose\nlowest altitude is above MAX_ALTITUDE_M is reported with FEASIBLE false."
+            },
+            MAX_ALTITUDE_M: {
+              type: "number"
+            },
+            HAS_ALTITUDE_RANGE: {
+              type: "boolean"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSDesign: {
+          type: "object",
+          description: "One pattern's worst-case coverage geometry.",
+          properties: {
+            PATTERN: {
+              $ref: "#/definitions/CDSPattern",
+              description: "The pattern, inclination included."
+            },
+            FOLD: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            RMAX_DEG: {
+              type: "number",
+              description: "RMAX,n, degrees: a certified upper bound on the largest angle from any\npoint of the region to its n-th nearest sub-satellite point over all\ntimes. At most TOLERANCE_DEG above RMAX_LOWER_DEG."
+            },
+            RMAX_LOWER_DEG: {
+              type: "number",
+              description: "The largest angle actually found at one time and place, degrees."
+            },
+            REPEAT_SPAN_DEG: {
+              type: "number",
+              description: "The span of the reference satellite's argument of latitude that holds\nevery geometry of the pattern, degrees: 360/T for WALKER_DELTA, 360/S for\npatterns with S equally spaced satellites in each plane, else 360."
+            },
+            WORST_PHASE_DEG: {
+              type: "number",
+              description: "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees."
+            },
+            WORST_TIME_SEC: {
+              type: "number",
+              description: "The same, seconds after the pattern epoch; present when GM and an\naltitude are known."
+            },
+            HAS_WORST_TIME: {
+              type: "boolean"
+            },
+            WORST_LATITUDE_DEG: {
+              type: "number",
+              description: "Where the worst point is: latitude, degrees."
+            },
+            WORST_RIGHT_ASCENSION_DEG: {
+              type: "number",
+              description: "Inertial longitude (right ascension) of the worst point, degrees."
+            },
+            WORST_LONGITUDE_DEG: {
+              type: "number",
+              description: "Body-fixed longitude of the worst point, degrees; present when\nHAS_WORST_TIME."
+            },
+            DMIN_DEG: {
+              type: "number",
+              description: "DMin: the smallest angle between any two satellites over all times,\ndegrees, from the closed form of each pair's separation."
+            },
+            COLLIDING: {
+              type: "boolean",
+              description: "DMIN_DEG is below the request's MIN_SEPARATION_DEG."
+            },
+            ALTITUDE_M: {
+              type: "number",
+              description: "Lowest altitude above RADIUS_M at which the footprint reaches RMAX_DEG\nunder the sensor binding, meters: Walker's cos(d + e) / cos e = R / r for\nan elevation mask e, and R sin(eta + d) / sin(eta) = r for a nadir cone\nof half-angle eta. Absent when no altitude reaches it."
+            },
+            HAS_ALTITUDE: {
+              type: "boolean"
+            },
+            PERIOD_SEC: {
+              type: "number",
+              description: "Orbit period at ALTITUDE_M, seconds; present when GM and an altitude are\nknown."
+            },
+            BOUND_SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Proven lower bound on the satellite count of any constellation whose\nfootprints of angular radius RMAX_DEG meet the goal at one instant."
+            },
+            BOUND_KIND: {
+              $ref: "#/definitions/cdsBoundKind"
+            },
+            GAP: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "SATELLITES - BOUND_SATELLITES."
+            },
+            EVALUATIONS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of exact geometry evaluations (one pattern at one time) spent."
+            }
+          },
+          additionalProperties: false
+        },
+        CDSSatelliteCount: {
+          type: "object",
+          description: "DESIGN's answer for one satellite count.",
+          properties: {
+            SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            BEST: {
+              $ref: "#/definitions/CDSDesign",
+              description: "The pattern with the smallest RMAX_DEG among those not COLLIDING;\nabsent when every pattern collides."
+            },
+            SEARCH_LOWER_BOUND_DEG: {
+              type: "number",
+              description: "Certified: every pattern of the search space at this satellite count that\nis not COLLIDING has RMAX,n at or above this, degrees. At most\nTOLERANCE_DEG below BEST.RMAX_DEG."
+            },
+            PATTERNS_SEARCHED: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Patterns searched (each with its inclination range)."
+            },
+            PATTERNS_COLLIDING: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Patterns excluded because they collide."
+            },
+            BETTER_COLLIDING: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSDesign"
+              },
+              description: "Colliding patterns whose RMAX_DEG is below BEST.RMAX_DEG, each at its\nown best inclination."
+            },
+            FEASIBLE: {
+              type: "boolean",
+              description: "BEST's altitude lies in the search's altitude range."
+            }
+          },
+          additionalProperties: false
+        },
+        CDSRequest: {
+          type: "object",
+          properties: {
+            METHOD: {
+              $ref: "#/definitions/cdsEntryPoint"
+            },
+            BODY: {
+              $ref: "#/definitions/CDSBody"
+            },
+            GOAL: {
+              $ref: "#/definitions/CDSGoal"
+            },
+            SENSOR: {
+              $ref: "#/definitions/CDSSensor"
+            },
+            PATTERN: {
+              $ref: "#/definitions/CDSPattern",
+              description: "EVALUATE: the pattern."
+            },
+            SEARCH: {
+              $ref: "#/definitions/CDSSearch",
+              description: "DESIGN: the space searched."
+            },
+            MIN_SEPARATION_DEG: {
+              type: "number",
+              description: "Satellites closer than this at any time collide, degrees of\nEarth-central angle. The default excludes exact collisions only."
+            },
+            TOLERANCE_DEG: {
+              type: "number",
+              description: "Certification tolerance on RMAX_DEG over time and on the design search\nover inclination, degrees."
+            }
+          },
+          additionalProperties: false
+        },
+        CDSResult: {
+          type: "object",
+          properties: {
+            STATUS: {
+              $ref: "#/definitions/cdsResultState"
+            },
+            MESSAGE: {
+              type: "string"
+            },
+            EVALUATED: {
+              $ref: "#/definitions/CDSDesign",
+              description: "EVALUATE: the pattern's geometry."
+            },
+            COUNTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSSatelliteCount"
+              },
+              description: "DESIGN: one entry per satellite count, in increasing order."
+            }
+          },
+          additionalProperties: false
+        },
+        CDS: {
+          type: "object",
+          properties: {
+            ENVELOPE_KIND: {
+              $ref: "#/definitions/cdsEnvelopeKind"
+            },
+            REQUEST: {
+              $ref: "#/definitions/CDSRequest"
+            },
+            RESULT: {
+              $ref: "#/definitions/CDSResult"
             }
           },
           additionalProperties: false
@@ -262170,6 +262867,425 @@ balance service's own rate.`
         }
       },
       $ref: "#/definitions/FRM"
+    },
+    CDS: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        cdsEntryPoint: {
+          type: "string",
+          enum: [
+            "EVALUATE",
+            "DESIGN"
+          ]
+        },
+        cdsEnvelopeKind: {
+          type: "string",
+          enum: [
+            "REQUEST",
+            "RESULT"
+          ]
+        },
+        cdsRegionKind: {
+          type: "string",
+          enum: [
+            "GLOBAL",
+            "LATITUDE_BAND"
+          ]
+        },
+        cdsPatternKind: {
+          type: "string",
+          enum: [
+            "WALKER_DELTA",
+            "WALKER_STAR",
+            "EXPLICIT"
+          ]
+        },
+        cdsResultState: {
+          type: "string",
+          enum: [
+            "ANSWERED",
+            "REFUSED"
+          ]
+        },
+        cdsBoundKind: {
+          type: "string",
+          enum: [
+            "FEJES_TOTH",
+            "AREA"
+          ]
+        },
+        CDSBody: {
+          type: "object",
+          description: "The central body. The coverage angle is measured on a sphere of RADIUS_M.",
+          properties: {
+            NAME: {
+              type: "string",
+              description: 'Name, for example "Earth".'
+            },
+            RADIUS_M: {
+              type: "number",
+              description: "Radius of the sphere the coverage is measured on, meters; for an\nellipsoid, its equatorial semi-axis (the $SCV ellipsoid SEMI_MAJOR_M).\nRequired, greater than zero."
+            },
+            GM_M3_S2: {
+              type: "number",
+              description: "Gravitational parameter, m^3 s^-2. Zero: no orbit period and no times in\nseconds are reported."
+            },
+            SPIN_RATE_RAD_S: {
+              type: "number",
+              description: "Rotation rate about the inertial +Z axis, rad/s. Used only to give the\nworst point's body-fixed longitude, with the prime meridian at right\nascension zero at the pattern epoch. Coverage of the whole body or of a\nlatitude band does not depend on it."
+            }
+          },
+          additionalProperties: false
+        },
+        CDSGoal: {
+          type: "object",
+          description: "The coverage goal.",
+          properties: {
+            FOLD: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "n: every point of the region sees at least n satellites at all times."
+            },
+            REGION_KIND: {
+              $ref: "#/definitions/cdsRegionKind"
+            },
+            MIN_LATITUDE_DEG: {
+              type: "number",
+              description: "LATITUDE_BAND: southern edge, degrees."
+            },
+            MAX_LATITUDE_DEG: {
+              type: "number",
+              description: "LATITUDE_BAND: northern edge, degrees."
+            }
+          },
+          additionalProperties: false
+        },
+        CDSSensor: {
+          type: "object",
+          description: "What a satellite's footprint is bound by. With both, the tighter one binds.\nWith neither, the footprint is bound by the horizon (elevation zero).",
+          properties: {
+            MIN_ELEVATION_DEG: {
+              type: "number",
+              description: "Minimum elevation of a satellite seen from the ground, degrees."
+            },
+            HAS_MIN_ELEVATION: {
+              type: "boolean"
+            },
+            NADIR_HALF_ANGLE_DEG: {
+              type: "number",
+              description: "Half-angle of the sensor's nadir-pointed cone, degrees."
+            },
+            HAS_NADIR_HALF_ANGLE: {
+              type: "boolean"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSPattern: {
+          type: "object",
+          description: "One pattern. At the pattern epoch satellite 0 is at its ascending node.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/cdsPatternKind"
+            },
+            SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of satellites T. EXPLICIT: the length of RAAN_DEG."
+            },
+            PLANES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Walker: number of planes P, a divisor of SATELLITES."
+            },
+            PHASING: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Walker: phasing F, from 0 to PLANES - 1."
+            },
+            INCLINATION_DEG: {
+              type: "number",
+              description: "Inclination, degrees, the same for every satellite."
+            },
+            RAAN_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "EXPLICIT: right ascension of each satellite's ascending node, degrees."
+            },
+            ARGUMENT_OF_LATITUDE_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "EXPLICIT: each satellite's argument of latitude at the pattern epoch,\ndegrees, in the same order as RAAN_DEG."
+            }
+          },
+          additionalProperties: false
+        },
+        CDSSearch: {
+          type: "object",
+          description: "The space DESIGN searches. Every satellite count, every pattern kind, every\nplane count dividing the satellite count and every phasing in it is\nsearched; nothing is sampled or capped.",
+          properties: {
+            MIN_SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Smallest satellite count T searched."
+            },
+            MAX_SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Largest satellite count T searched."
+            },
+            PATTERN_KINDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/cdsPatternKind"
+              },
+              description: "Walker kinds searched. Empty: WALKER_DELTA and WALKER_STAR."
+            },
+            EXPLICIT_PATTERNS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSPattern"
+              },
+              description: "Explicit patterns searched beside the Walker kinds, each at its own\nsatellite count, with the inclination searched; their own\nINCLINATION_DEG is ignored."
+            },
+            MIN_INCLINATION_DEG: {
+              type: "number",
+              description: "Inclination range searched, degrees. A pattern at 180 - i covers as the\nsame pattern at i flown backward, so 0 to 90 covers every inclination."
+            },
+            MAX_INCLINATION_DEG: {
+              type: "number"
+            },
+            MIN_ALTITUDE_M: {
+              type: "number",
+              description: "Altitude range a design may fly at, meters above RADIUS_M. A design whose\nlowest altitude is above MAX_ALTITUDE_M is reported with FEASIBLE false."
+            },
+            MAX_ALTITUDE_M: {
+              type: "number"
+            },
+            HAS_ALTITUDE_RANGE: {
+              type: "boolean"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSDesign: {
+          type: "object",
+          description: "One pattern's worst-case coverage geometry.",
+          properties: {
+            PATTERN: {
+              $ref: "#/definitions/CDSPattern",
+              description: "The pattern, inclination included."
+            },
+            FOLD: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            RMAX_DEG: {
+              type: "number",
+              description: "RMAX,n, degrees: a certified upper bound on the largest angle from any\npoint of the region to its n-th nearest sub-satellite point over all\ntimes. At most TOLERANCE_DEG above RMAX_LOWER_DEG."
+            },
+            RMAX_LOWER_DEG: {
+              type: "number",
+              description: "The largest angle actually found at one time and place, degrees."
+            },
+            REPEAT_SPAN_DEG: {
+              type: "number",
+              description: "The span of the reference satellite's argument of latitude that holds\nevery geometry of the pattern, degrees: 360/T for WALKER_DELTA, 360/S for\npatterns with S equally spaced satellites in each plane, else 360."
+            },
+            WORST_PHASE_DEG: {
+              type: "number",
+              description: "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees."
+            },
+            WORST_TIME_SEC: {
+              type: "number",
+              description: "The same, seconds after the pattern epoch; present when GM and an\naltitude are known."
+            },
+            HAS_WORST_TIME: {
+              type: "boolean"
+            },
+            WORST_LATITUDE_DEG: {
+              type: "number",
+              description: "Where the worst point is: latitude, degrees."
+            },
+            WORST_RIGHT_ASCENSION_DEG: {
+              type: "number",
+              description: "Inertial longitude (right ascension) of the worst point, degrees."
+            },
+            WORST_LONGITUDE_DEG: {
+              type: "number",
+              description: "Body-fixed longitude of the worst point, degrees; present when\nHAS_WORST_TIME."
+            },
+            DMIN_DEG: {
+              type: "number",
+              description: "DMin: the smallest angle between any two satellites over all times,\ndegrees, from the closed form of each pair's separation."
+            },
+            COLLIDING: {
+              type: "boolean",
+              description: "DMIN_DEG is below the request's MIN_SEPARATION_DEG."
+            },
+            ALTITUDE_M: {
+              type: "number",
+              description: "Lowest altitude above RADIUS_M at which the footprint reaches RMAX_DEG\nunder the sensor binding, meters: Walker's cos(d + e) / cos e = R / r for\nan elevation mask e, and R sin(eta + d) / sin(eta) = r for a nadir cone\nof half-angle eta. Absent when no altitude reaches it."
+            },
+            HAS_ALTITUDE: {
+              type: "boolean"
+            },
+            PERIOD_SEC: {
+              type: "number",
+              description: "Orbit period at ALTITUDE_M, seconds; present when GM and an altitude are\nknown."
+            },
+            BOUND_SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Proven lower bound on the satellite count of any constellation whose\nfootprints of angular radius RMAX_DEG meet the goal at one instant."
+            },
+            BOUND_KIND: {
+              $ref: "#/definitions/cdsBoundKind"
+            },
+            GAP: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "SATELLITES - BOUND_SATELLITES."
+            },
+            EVALUATIONS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of exact geometry evaluations (one pattern at one time) spent."
+            }
+          },
+          additionalProperties: false
+        },
+        CDSSatelliteCount: {
+          type: "object",
+          description: "DESIGN's answer for one satellite count.",
+          properties: {
+            SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            BEST: {
+              $ref: "#/definitions/CDSDesign",
+              description: "The pattern with the smallest RMAX_DEG among those not COLLIDING;\nabsent when every pattern collides."
+            },
+            SEARCH_LOWER_BOUND_DEG: {
+              type: "number",
+              description: "Certified: every pattern of the search space at this satellite count that\nis not COLLIDING has RMAX,n at or above this, degrees. At most\nTOLERANCE_DEG below BEST.RMAX_DEG."
+            },
+            PATTERNS_SEARCHED: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Patterns searched (each with its inclination range)."
+            },
+            PATTERNS_COLLIDING: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Patterns excluded because they collide."
+            },
+            BETTER_COLLIDING: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSDesign"
+              },
+              description: "Colliding patterns whose RMAX_DEG is below BEST.RMAX_DEG, each at its\nown best inclination."
+            },
+            FEASIBLE: {
+              type: "boolean",
+              description: "BEST's altitude lies in the search's altitude range."
+            }
+          },
+          additionalProperties: false
+        },
+        CDSRequest: {
+          type: "object",
+          properties: {
+            METHOD: {
+              $ref: "#/definitions/cdsEntryPoint"
+            },
+            BODY: {
+              $ref: "#/definitions/CDSBody"
+            },
+            GOAL: {
+              $ref: "#/definitions/CDSGoal"
+            },
+            SENSOR: {
+              $ref: "#/definitions/CDSSensor"
+            },
+            PATTERN: {
+              $ref: "#/definitions/CDSPattern",
+              description: "EVALUATE: the pattern."
+            },
+            SEARCH: {
+              $ref: "#/definitions/CDSSearch",
+              description: "DESIGN: the space searched."
+            },
+            MIN_SEPARATION_DEG: {
+              type: "number",
+              description: "Satellites closer than this at any time collide, degrees of\nEarth-central angle. The default excludes exact collisions only."
+            },
+            TOLERANCE_DEG: {
+              type: "number",
+              description: "Certification tolerance on RMAX_DEG over time and on the design search\nover inclination, degrees."
+            }
+          },
+          additionalProperties: false
+        },
+        CDSResult: {
+          type: "object",
+          properties: {
+            STATUS: {
+              $ref: "#/definitions/cdsResultState"
+            },
+            MESSAGE: {
+              type: "string"
+            },
+            EVALUATED: {
+              $ref: "#/definitions/CDSDesign",
+              description: "EVALUATE: the pattern's geometry."
+            },
+            COUNTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSSatelliteCount"
+              },
+              description: "DESIGN: one entry per satellite count, in increasing order."
+            }
+          },
+          additionalProperties: false
+        },
+        CDS: {
+          type: "object",
+          properties: {
+            ENVELOPE_KIND: {
+              $ref: "#/definitions/cdsEnvelopeKind"
+            },
+            REQUEST: {
+              $ref: "#/definitions/CDSRequest"
+            },
+            RESULT: {
+              $ref: "#/definitions/CDSResult"
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/CDS"
     },
     OBT: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
@@ -718880,6 +719996,123 @@ stated.`,
             }
           }
         },
+        cdsEntryPoint: {
+          type: "string",
+          enum: [
+            "EVALUATE",
+            "DESIGN"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            EVALUATE: {
+              value: 0,
+              description: "Evaluate the one pattern in CDSRequest.PATTERN."
+            },
+            DESIGN: {
+              value: 1,
+              description: "Search CDSRequest.SEARCH for the best pattern at each satellite count."
+            }
+          }
+        },
+        cdsEnvelopeKind: {
+          type: "string",
+          enum: [
+            "REQUEST",
+            "RESULT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            REQUEST: {
+              value: 0
+            },
+            RESULT: {
+              value: 1
+            }
+          }
+        },
+        cdsRegionKind: {
+          type: "string",
+          enum: [
+            "GLOBAL",
+            "LATITUDE_BAND"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            GLOBAL: {
+              value: 0,
+              description: "The whole body."
+            },
+            LATITUDE_BAND: {
+              value: 1,
+              description: "Every point with latitude in [MIN_LATITUDE_DEG, MAX_LATITUDE_DEG]."
+            }
+          }
+        },
+        cdsPatternKind: {
+          type: "string",
+          enum: [
+            "WALKER_DELTA",
+            "WALKER_STAR",
+            "EXPLICIT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            WALKER_DELTA: {
+              value: 0,
+              description: "Walker Delta T/P/F: P planes with ascending nodes 360/P degrees apart, T/P satellites equally spaced in each, and satellites in adjacent planes offset in argument of latitude by F * 360 / T degrees."
+            },
+            WALKER_STAR: {
+              value: 1,
+              description: "Walker Star T/P/F: as WALKER_DELTA with ascending nodes 180/P degrees apart, so the planes span half a circle of node longitude."
+            },
+            EXPLICIT: {
+              value: 2,
+              description: "Ascending node and argument of latitude given for each satellite (RAAN_DEG and ARGUMENT_OF_LATITUDE_DEG), for any circular pattern of one radius and one inclination: polar streets of coverage, uneven plane spacing."
+            }
+          }
+        },
+        cdsResultState: {
+          type: "string",
+          enum: [
+            "ANSWERED",
+            "REFUSED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            ANSWERED: {
+              value: 0,
+              description: "The request was answered."
+            },
+            REFUSED: {
+              value: 1,
+              description: "The request was refused; MESSAGE says why."
+            }
+          }
+        },
+        cdsBoundKind: {
+          type: "string",
+          enum: [
+            "FEJES_TOTH",
+            "AREA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            FEJES_TOTH: {
+              value: 0,
+              description: "Single global coverage: N equal caps of angular radius r cover the sphere only if r >= arccos(cot(N pi / (6 (N - 2))) / sqrt 3) (Fejes Toth 1943, as printed in Schutte 1955, inequality (1))."
+            },
+            AREA: {
+              value: 1,
+              description: "n-fold coverage or a latitude band: the caps' total area is at least n times the region's area, N >= n A_region / (2 pi (1 - cos r))."
+            }
+          }
+        },
         cesVectorEncoding: {
           type: "string",
           enum: [
@@ -745368,7 +746601,8 @@ stated.`,
             "RBF",
             "RDE",
             "AIS",
-            "AGP"
+            "AGP",
+            "CDS"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ushort",
@@ -745531,6 +746765,9 @@ stated.`,
             },
             AGP: {
               value: 307
+            },
+            CDS: {
+              value: 308
             }
           }
         },
@@ -765925,6 +767162,521 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "string",
               description: "COMMENT lines of the message header and of its relative metadata and data\n(CCSDS 508.0-B-1), in message order, joined by a line feed.",
               "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSBody: {
+          type: "object",
+          description: "The central body. The coverage angle is measured on a sphere of RADIUS_M.",
+          properties: {
+            NAME: {
+              type: "string",
+              description: 'Name, for example "Earth".',
+              "x-flatbuffer-type": "string"
+            },
+            RADIUS_M: {
+              type: "number",
+              description: "Radius of the sphere the coverage is measured on, meters; for an\nellipsoid, its equatorial semi-axis (the $SCV ellipsoid SEMI_MAJOR_M).\nRequired, greater than zero.",
+              "x-flatbuffer-type": "double"
+            },
+            GM_M3_S2: {
+              type: "number",
+              description: "Gravitational parameter, m^3 s^-2. Zero: no orbit period and no times in\nseconds are reported.",
+              "x-flatbuffer-type": "double"
+            },
+            SPIN_RATE_RAD_S: {
+              type: "number",
+              description: "Rotation rate about the inertial +Z axis, rad/s. Used only to give the\nworst point's body-fixed longitude, with the prime meridian at right\nascension zero at the pattern epoch. Coverage of the whole body or of a\nlatitude band does not depend on it.",
+              "x-flatbuffer-type": "double"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSGoal: {
+          type: "object",
+          description: "The coverage goal.",
+          properties: {
+            FOLD: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "n: every point of the region sees at least n satellites at all times.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "1"
+            },
+            REGION_KIND: {
+              $ref: "#/definitions/cdsRegionKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                GLOBAL: {
+                  value: 0,
+                  description: "The whole body."
+                },
+                LATITUDE_BAND: {
+                  value: 1,
+                  description: "Every point with latitude in [MIN_LATITUDE_DEG, MAX_LATITUDE_DEG]."
+                }
+              }
+            },
+            MIN_LATITUDE_DEG: {
+              type: "number",
+              description: "LATITUDE_BAND: southern edge, degrees.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "-90"
+            },
+            MAX_LATITUDE_DEG: {
+              type: "number",
+              description: "LATITUDE_BAND: northern edge, degrees.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "90"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSSensor: {
+          type: "object",
+          description: "What a satellite's footprint is bound by. With both, the tighter one binds.\nWith neither, the footprint is bound by the horizon (elevation zero).",
+          properties: {
+            MIN_ELEVATION_DEG: {
+              type: "number",
+              description: "Minimum elevation of a satellite seen from the ground, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_MIN_ELEVATION: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool"
+            },
+            NADIR_HALF_ANGLE_DEG: {
+              type: "number",
+              description: "Half-angle of the sensor's nadir-pointed cone, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_NADIR_HALF_ANGLE: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSPattern: {
+          type: "object",
+          description: "One pattern. At the pattern epoch satellite 0 is at its ascending node.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/cdsPatternKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                WALKER_DELTA: {
+                  value: 0,
+                  description: "Walker Delta T/P/F: P planes with ascending nodes 360/P degrees apart, T/P satellites equally spaced in each, and satellites in adjacent planes offset in argument of latitude by F * 360 / T degrees."
+                },
+                WALKER_STAR: {
+                  value: 1,
+                  description: "Walker Star T/P/F: as WALKER_DELTA with ascending nodes 180/P degrees apart, so the planes span half a circle of node longitude."
+                },
+                EXPLICIT: {
+                  value: 2,
+                  description: "Ascending node and argument of latitude given for each satellite (RAAN_DEG and ARGUMENT_OF_LATITUDE_DEG), for any circular pattern of one radius and one inclination: polar streets of coverage, uneven plane spacing."
+                }
+              }
+            },
+            SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of satellites T. EXPLICIT: the length of RAAN_DEG.",
+              "x-flatbuffer-type": "uint32"
+            },
+            PLANES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Walker: number of planes P, a divisor of SATELLITES.",
+              "x-flatbuffer-type": "uint32"
+            },
+            PHASING: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Walker: phasing F, from 0 to PLANES - 1.",
+              "x-flatbuffer-type": "uint32"
+            },
+            INCLINATION_DEG: {
+              type: "number",
+              description: "Inclination, degrees, the same for every satellite.",
+              "x-flatbuffer-type": "double"
+            },
+            RAAN_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "EXPLICIT: right ascension of each satellite's ascending node, degrees.",
+              "x-flatbuffer-type": "[double]"
+            },
+            ARGUMENT_OF_LATITUDE_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "EXPLICIT: each satellite's argument of latitude at the pattern epoch,\ndegrees, in the same order as RAAN_DEG.",
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSSearch: {
+          type: "object",
+          description: "The space DESIGN searches. Every satellite count, every pattern kind, every\nplane count dividing the satellite count and every phasing in it is\nsearched; nothing is sampled or capped.",
+          properties: {
+            MIN_SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Smallest satellite count T searched.",
+              "x-flatbuffer-type": "uint32"
+            },
+            MAX_SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Largest satellite count T searched.",
+              "x-flatbuffer-type": "uint32"
+            },
+            PATTERN_KINDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/cdsPatternKind"
+              },
+              description: "Walker kinds searched. Empty: WALKER_DELTA and WALKER_STAR.",
+              "x-flatbuffer-type": "[cdsPatternKind]"
+            },
+            EXPLICIT_PATTERNS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSPattern"
+              },
+              description: "Explicit patterns searched beside the Walker kinds, each at its own\nsatellite count, with the inclination searched; their own\nINCLINATION_DEG is ignored.",
+              "x-flatbuffer-type": "[CDSPattern]"
+            },
+            MIN_INCLINATION_DEG: {
+              type: "number",
+              description: "Inclination range searched, degrees. A pattern at 180 - i covers as the\nsame pattern at i flown backward, so 0 to 90 covers every inclination.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            MAX_INCLINATION_DEG: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "90"
+            },
+            MIN_ALTITUDE_M: {
+              type: "number",
+              description: "Altitude range a design may fly at, meters above RADIUS_M. A design whose\nlowest altitude is above MAX_ALTITUDE_M is reported with FEASIBLE false.",
+              "x-flatbuffer-type": "double"
+            },
+            MAX_ALTITUDE_M: {
+              type: "number",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_ALTITUDE_RANGE: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSDesign: {
+          type: "object",
+          description: "One pattern's worst-case coverage geometry.",
+          properties: {
+            PATTERN: {
+              $ref: "#/definitions/CDSPattern",
+              description: "The pattern, inclination included.",
+              "x-flatbuffer-type": "CDSPattern"
+            },
+            FOLD: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint32"
+            },
+            RMAX_DEG: {
+              type: "number",
+              description: "RMAX,n, degrees: a certified upper bound on the largest angle from any\npoint of the region to its n-th nearest sub-satellite point over all\ntimes. At most TOLERANCE_DEG above RMAX_LOWER_DEG.",
+              "x-flatbuffer-type": "double"
+            },
+            RMAX_LOWER_DEG: {
+              type: "number",
+              description: "The largest angle actually found at one time and place, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            REPEAT_SPAN_DEG: {
+              type: "number",
+              description: "The span of the reference satellite's argument of latitude that holds\nevery geometry of the pattern, degrees: 360/T for WALKER_DELTA, 360/S for\npatterns with S equally spaced satellites in each plane, else 360.",
+              "x-flatbuffer-type": "double"
+            },
+            WORST_PHASE_DEG: {
+              type: "number",
+              description: "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            WORST_TIME_SEC: {
+              type: "number",
+              description: "The same, seconds after the pattern epoch; present when GM and an\naltitude are known.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_WORST_TIME: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool"
+            },
+            WORST_LATITUDE_DEG: {
+              type: "number",
+              description: "Where the worst point is: latitude, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            WORST_RIGHT_ASCENSION_DEG: {
+              type: "number",
+              description: "Inertial longitude (right ascension) of the worst point, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            WORST_LONGITUDE_DEG: {
+              type: "number",
+              description: "Body-fixed longitude of the worst point, degrees; present when\nHAS_WORST_TIME.",
+              "x-flatbuffer-type": "double"
+            },
+            DMIN_DEG: {
+              type: "number",
+              description: "DMin: the smallest angle between any two satellites over all times,\ndegrees, from the closed form of each pair's separation.",
+              "x-flatbuffer-type": "double"
+            },
+            COLLIDING: {
+              type: "boolean",
+              description: "DMIN_DEG is below the request's MIN_SEPARATION_DEG.",
+              "x-flatbuffer-type": "bool"
+            },
+            ALTITUDE_M: {
+              type: "number",
+              description: "Lowest altitude above RADIUS_M at which the footprint reaches RMAX_DEG\nunder the sensor binding, meters: Walker's cos(d + e) / cos e = R / r for\nan elevation mask e, and R sin(eta + d) / sin(eta) = r for a nadir cone\nof half-angle eta. Absent when no altitude reaches it.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_ALTITUDE: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool"
+            },
+            PERIOD_SEC: {
+              type: "number",
+              description: "Orbit period at ALTITUDE_M, seconds; present when GM and an altitude are\nknown.",
+              "x-flatbuffer-type": "double"
+            },
+            BOUND_SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Proven lower bound on the satellite count of any constellation whose\nfootprints of angular radius RMAX_DEG meet the goal at one instant.",
+              "x-flatbuffer-type": "uint32"
+            },
+            BOUND_KIND: {
+              $ref: "#/definitions/cdsBoundKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                FEJES_TOTH: {
+                  value: 0,
+                  description: "Single global coverage: N equal caps of angular radius r cover the sphere only if r >= arccos(cot(N pi / (6 (N - 2))) / sqrt 3) (Fejes Toth 1943, as printed in Schutte 1955, inequality (1))."
+                },
+                AREA: {
+                  value: 1,
+                  description: "n-fold coverage or a latitude band: the caps' total area is at least n times the region's area, N >= n A_region / (2 pi (1 - cos r))."
+                }
+              }
+            },
+            GAP: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "SATELLITES - BOUND_SATELLITES.",
+              "x-flatbuffer-type": "int32"
+            },
+            EVALUATIONS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of exact geometry evaluations (one pattern at one time) spent.",
+              "x-flatbuffer-type": "uint64"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSSatelliteCount: {
+          type: "object",
+          description: "DESIGN's answer for one satellite count.",
+          properties: {
+            SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint32"
+            },
+            BEST: {
+              $ref: "#/definitions/CDSDesign",
+              description: "The pattern with the smallest RMAX_DEG among those not COLLIDING;\nabsent when every pattern collides.",
+              "x-flatbuffer-type": "CDSDesign"
+            },
+            SEARCH_LOWER_BOUND_DEG: {
+              type: "number",
+              description: "Certified: every pattern of the search space at this satellite count that\nis not COLLIDING has RMAX,n at or above this, degrees. At most\nTOLERANCE_DEG below BEST.RMAX_DEG.",
+              "x-flatbuffer-type": "double"
+            },
+            PATTERNS_SEARCHED: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Patterns searched (each with its inclination range).",
+              "x-flatbuffer-type": "uint32"
+            },
+            PATTERNS_COLLIDING: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Patterns excluded because they collide.",
+              "x-flatbuffer-type": "uint32"
+            },
+            BETTER_COLLIDING: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSDesign"
+              },
+              description: "Colliding patterns whose RMAX_DEG is below BEST.RMAX_DEG, each at its\nown best inclination.",
+              "x-flatbuffer-type": "[CDSDesign]"
+            },
+            FEASIBLE: {
+              type: "boolean",
+              description: "BEST's altitude lies in the search's altitude range.",
+              "x-flatbuffer-type": "bool"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSRequest: {
+          type: "object",
+          properties: {
+            METHOD: {
+              $ref: "#/definitions/cdsEntryPoint",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                EVALUATE: {
+                  value: 0,
+                  description: "Evaluate the one pattern in CDSRequest.PATTERN."
+                },
+                DESIGN: {
+                  value: 1,
+                  description: "Search CDSRequest.SEARCH for the best pattern at each satellite count."
+                }
+              }
+            },
+            BODY: {
+              $ref: "#/definitions/CDSBody",
+              "x-flatbuffer-type": "CDSBody"
+            },
+            GOAL: {
+              $ref: "#/definitions/CDSGoal",
+              "x-flatbuffer-type": "CDSGoal"
+            },
+            SENSOR: {
+              $ref: "#/definitions/CDSSensor",
+              "x-flatbuffer-type": "CDSSensor"
+            },
+            PATTERN: {
+              $ref: "#/definitions/CDSPattern",
+              description: "EVALUATE: the pattern.",
+              "x-flatbuffer-type": "CDSPattern"
+            },
+            SEARCH: {
+              $ref: "#/definitions/CDSSearch",
+              description: "DESIGN: the space searched.",
+              "x-flatbuffer-type": "CDSSearch"
+            },
+            MIN_SEPARATION_DEG: {
+              type: "number",
+              description: "Satellites closer than this at any time collide, degrees of\nEarth-central angle. The default excludes exact collisions only.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0.001"
+            },
+            TOLERANCE_DEG: {
+              type: "number",
+              description: "Certification tolerance on RMAX_DEG over time and on the design search\nover inclination, degrees.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0.001"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSResult: {
+          type: "object",
+          properties: {
+            STATUS: {
+              $ref: "#/definitions/cdsResultState",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                ANSWERED: {
+                  value: 0,
+                  description: "The request was answered."
+                },
+                REFUSED: {
+                  value: 1,
+                  description: "The request was refused; MESSAGE says why."
+                }
+              }
+            },
+            MESSAGE: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            EVALUATED: {
+              $ref: "#/definitions/CDSDesign",
+              description: "EVALUATE: the pattern's geometry.",
+              "x-flatbuffer-type": "CDSDesign"
+            },
+            COUNTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSSatelliteCount"
+              },
+              description: "DESIGN: one entry per satellite count, in increasing order.",
+              "x-flatbuffer-type": "[CDSSatelliteCount]"
+            }
+          },
+          additionalProperties: false
+        },
+        CDS: {
+          type: "object",
+          properties: {
+            ENVELOPE_KIND: {
+              $ref: "#/definitions/cdsEnvelopeKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                REQUEST: {
+                  value: 0
+                },
+                RESULT: {
+                  value: 1
+                }
+              }
+            },
+            REQUEST: {
+              $ref: "#/definitions/CDSRequest",
+              "x-flatbuffer-type": "CDSRequest"
+            },
+            RESULT: {
+              $ref: "#/definitions/CDSResult",
+              "x-flatbuffer-type": "CDSResult"
             }
           },
           additionalProperties: false
@@ -878733,6 +880485,9 @@ balance service's own rate.`,
                 },
                 AGP: {
                   value: 307
+                },
+                CDS: {
+                  value: 308
                 }
               },
               "x-flatbuffer-default": "NONE"
@@ -881062,6 +882817,646 @@ balance service's own rate.`,
       $ref: "#/definitions/FRM",
       "x-flatbuffer-root-type": "FRM",
       "x-flatbuffer-file-identifier": "$FRM"
+    },
+    CDS: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        cdsEntryPoint: {
+          type: "string",
+          enum: [
+            "EVALUATE",
+            "DESIGN"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            EVALUATE: {
+              value: 0,
+              description: "Evaluate the one pattern in CDSRequest.PATTERN."
+            },
+            DESIGN: {
+              value: 1,
+              description: "Search CDSRequest.SEARCH for the best pattern at each satellite count."
+            }
+          }
+        },
+        cdsEnvelopeKind: {
+          type: "string",
+          enum: [
+            "REQUEST",
+            "RESULT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            REQUEST: {
+              value: 0
+            },
+            RESULT: {
+              value: 1
+            }
+          }
+        },
+        cdsRegionKind: {
+          type: "string",
+          enum: [
+            "GLOBAL",
+            "LATITUDE_BAND"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            GLOBAL: {
+              value: 0,
+              description: "The whole body."
+            },
+            LATITUDE_BAND: {
+              value: 1,
+              description: "Every point with latitude in [MIN_LATITUDE_DEG, MAX_LATITUDE_DEG]."
+            }
+          }
+        },
+        cdsPatternKind: {
+          type: "string",
+          enum: [
+            "WALKER_DELTA",
+            "WALKER_STAR",
+            "EXPLICIT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            WALKER_DELTA: {
+              value: 0,
+              description: "Walker Delta T/P/F: P planes with ascending nodes 360/P degrees apart, T/P satellites equally spaced in each, and satellites in adjacent planes offset in argument of latitude by F * 360 / T degrees."
+            },
+            WALKER_STAR: {
+              value: 1,
+              description: "Walker Star T/P/F: as WALKER_DELTA with ascending nodes 180/P degrees apart, so the planes span half a circle of node longitude."
+            },
+            EXPLICIT: {
+              value: 2,
+              description: "Ascending node and argument of latitude given for each satellite (RAAN_DEG and ARGUMENT_OF_LATITUDE_DEG), for any circular pattern of one radius and one inclination: polar streets of coverage, uneven plane spacing."
+            }
+          }
+        },
+        cdsResultState: {
+          type: "string",
+          enum: [
+            "ANSWERED",
+            "REFUSED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            ANSWERED: {
+              value: 0,
+              description: "The request was answered."
+            },
+            REFUSED: {
+              value: 1,
+              description: "The request was refused; MESSAGE says why."
+            }
+          }
+        },
+        cdsBoundKind: {
+          type: "string",
+          enum: [
+            "FEJES_TOTH",
+            "AREA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            FEJES_TOTH: {
+              value: 0,
+              description: "Single global coverage: N equal caps of angular radius r cover the sphere only if r >= arccos(cot(N pi / (6 (N - 2))) / sqrt 3) (Fejes Toth 1943, as printed in Schutte 1955, inequality (1))."
+            },
+            AREA: {
+              value: 1,
+              description: "n-fold coverage or a latitude band: the caps' total area is at least n times the region's area, N >= n A_region / (2 pi (1 - cos r))."
+            }
+          }
+        },
+        CDSBody: {
+          type: "object",
+          description: "The central body. The coverage angle is measured on a sphere of RADIUS_M.",
+          properties: {
+            NAME: {
+              type: "string",
+              description: 'Name, for example "Earth".',
+              "x-flatbuffer-type": "string"
+            },
+            RADIUS_M: {
+              type: "number",
+              description: "Radius of the sphere the coverage is measured on, meters; for an\nellipsoid, its equatorial semi-axis (the $SCV ellipsoid SEMI_MAJOR_M).\nRequired, greater than zero.",
+              "x-flatbuffer-type": "double"
+            },
+            GM_M3_S2: {
+              type: "number",
+              description: "Gravitational parameter, m^3 s^-2. Zero: no orbit period and no times in\nseconds are reported.",
+              "x-flatbuffer-type": "double"
+            },
+            SPIN_RATE_RAD_S: {
+              type: "number",
+              description: "Rotation rate about the inertial +Z axis, rad/s. Used only to give the\nworst point's body-fixed longitude, with the prime meridian at right\nascension zero at the pattern epoch. Coverage of the whole body or of a\nlatitude band does not depend on it.",
+              "x-flatbuffer-type": "double"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSGoal: {
+          type: "object",
+          description: "The coverage goal.",
+          properties: {
+            FOLD: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "n: every point of the region sees at least n satellites at all times.",
+              "x-flatbuffer-type": "uint32",
+              "x-flatbuffer-default": "1"
+            },
+            REGION_KIND: {
+              $ref: "#/definitions/cdsRegionKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                GLOBAL: {
+                  value: 0,
+                  description: "The whole body."
+                },
+                LATITUDE_BAND: {
+                  value: 1,
+                  description: "Every point with latitude in [MIN_LATITUDE_DEG, MAX_LATITUDE_DEG]."
+                }
+              }
+            },
+            MIN_LATITUDE_DEG: {
+              type: "number",
+              description: "LATITUDE_BAND: southern edge, degrees.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "-90"
+            },
+            MAX_LATITUDE_DEG: {
+              type: "number",
+              description: "LATITUDE_BAND: northern edge, degrees.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "90"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSSensor: {
+          type: "object",
+          description: "What a satellite's footprint is bound by. With both, the tighter one binds.\nWith neither, the footprint is bound by the horizon (elevation zero).",
+          properties: {
+            MIN_ELEVATION_DEG: {
+              type: "number",
+              description: "Minimum elevation of a satellite seen from the ground, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_MIN_ELEVATION: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool"
+            },
+            NADIR_HALF_ANGLE_DEG: {
+              type: "number",
+              description: "Half-angle of the sensor's nadir-pointed cone, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_NADIR_HALF_ANGLE: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSPattern: {
+          type: "object",
+          description: "One pattern. At the pattern epoch satellite 0 is at its ascending node.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/cdsPatternKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                WALKER_DELTA: {
+                  value: 0,
+                  description: "Walker Delta T/P/F: P planes with ascending nodes 360/P degrees apart, T/P satellites equally spaced in each, and satellites in adjacent planes offset in argument of latitude by F * 360 / T degrees."
+                },
+                WALKER_STAR: {
+                  value: 1,
+                  description: "Walker Star T/P/F: as WALKER_DELTA with ascending nodes 180/P degrees apart, so the planes span half a circle of node longitude."
+                },
+                EXPLICIT: {
+                  value: 2,
+                  description: "Ascending node and argument of latitude given for each satellite (RAAN_DEG and ARGUMENT_OF_LATITUDE_DEG), for any circular pattern of one radius and one inclination: polar streets of coverage, uneven plane spacing."
+                }
+              }
+            },
+            SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of satellites T. EXPLICIT: the length of RAAN_DEG.",
+              "x-flatbuffer-type": "uint32"
+            },
+            PLANES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Walker: number of planes P, a divisor of SATELLITES.",
+              "x-flatbuffer-type": "uint32"
+            },
+            PHASING: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Walker: phasing F, from 0 to PLANES - 1.",
+              "x-flatbuffer-type": "uint32"
+            },
+            INCLINATION_DEG: {
+              type: "number",
+              description: "Inclination, degrees, the same for every satellite.",
+              "x-flatbuffer-type": "double"
+            },
+            RAAN_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "EXPLICIT: right ascension of each satellite's ascending node, degrees.",
+              "x-flatbuffer-type": "[double]"
+            },
+            ARGUMENT_OF_LATITUDE_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "EXPLICIT: each satellite's argument of latitude at the pattern epoch,\ndegrees, in the same order as RAAN_DEG.",
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSSearch: {
+          type: "object",
+          description: "The space DESIGN searches. Every satellite count, every pattern kind, every\nplane count dividing the satellite count and every phasing in it is\nsearched; nothing is sampled or capped.",
+          properties: {
+            MIN_SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Smallest satellite count T searched.",
+              "x-flatbuffer-type": "uint32"
+            },
+            MAX_SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Largest satellite count T searched.",
+              "x-flatbuffer-type": "uint32"
+            },
+            PATTERN_KINDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/cdsPatternKind"
+              },
+              description: "Walker kinds searched. Empty: WALKER_DELTA and WALKER_STAR.",
+              "x-flatbuffer-type": "[cdsPatternKind]"
+            },
+            EXPLICIT_PATTERNS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSPattern"
+              },
+              description: "Explicit patterns searched beside the Walker kinds, each at its own\nsatellite count, with the inclination searched; their own\nINCLINATION_DEG is ignored.",
+              "x-flatbuffer-type": "[CDSPattern]"
+            },
+            MIN_INCLINATION_DEG: {
+              type: "number",
+              description: "Inclination range searched, degrees. A pattern at 180 - i covers as the\nsame pattern at i flown backward, so 0 to 90 covers every inclination.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0"
+            },
+            MAX_INCLINATION_DEG: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "90"
+            },
+            MIN_ALTITUDE_M: {
+              type: "number",
+              description: "Altitude range a design may fly at, meters above RADIUS_M. A design whose\nlowest altitude is above MAX_ALTITUDE_M is reported with FEASIBLE false.",
+              "x-flatbuffer-type": "double"
+            },
+            MAX_ALTITUDE_M: {
+              type: "number",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_ALTITUDE_RANGE: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSDesign: {
+          type: "object",
+          description: "One pattern's worst-case coverage geometry.",
+          properties: {
+            PATTERN: {
+              $ref: "#/definitions/CDSPattern",
+              description: "The pattern, inclination included.",
+              "x-flatbuffer-type": "CDSPattern"
+            },
+            FOLD: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint32"
+            },
+            RMAX_DEG: {
+              type: "number",
+              description: "RMAX,n, degrees: a certified upper bound on the largest angle from any\npoint of the region to its n-th nearest sub-satellite point over all\ntimes. At most TOLERANCE_DEG above RMAX_LOWER_DEG.",
+              "x-flatbuffer-type": "double"
+            },
+            RMAX_LOWER_DEG: {
+              type: "number",
+              description: "The largest angle actually found at one time and place, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            REPEAT_SPAN_DEG: {
+              type: "number",
+              description: "The span of the reference satellite's argument of latitude that holds\nevery geometry of the pattern, degrees: 360/T for WALKER_DELTA, 360/S for\npatterns with S equally spaced satellites in each plane, else 360.",
+              "x-flatbuffer-type": "double"
+            },
+            WORST_PHASE_DEG: {
+              type: "number",
+              description: "When the worst point occurs: the argument of latitude satellite 0 has\nmoved through since the pattern epoch, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            WORST_TIME_SEC: {
+              type: "number",
+              description: "The same, seconds after the pattern epoch; present when GM and an\naltitude are known.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_WORST_TIME: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool"
+            },
+            WORST_LATITUDE_DEG: {
+              type: "number",
+              description: "Where the worst point is: latitude, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            WORST_RIGHT_ASCENSION_DEG: {
+              type: "number",
+              description: "Inertial longitude (right ascension) of the worst point, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            WORST_LONGITUDE_DEG: {
+              type: "number",
+              description: "Body-fixed longitude of the worst point, degrees; present when\nHAS_WORST_TIME.",
+              "x-flatbuffer-type": "double"
+            },
+            DMIN_DEG: {
+              type: "number",
+              description: "DMin: the smallest angle between any two satellites over all times,\ndegrees, from the closed form of each pair's separation.",
+              "x-flatbuffer-type": "double"
+            },
+            COLLIDING: {
+              type: "boolean",
+              description: "DMIN_DEG is below the request's MIN_SEPARATION_DEG.",
+              "x-flatbuffer-type": "bool"
+            },
+            ALTITUDE_M: {
+              type: "number",
+              description: "Lowest altitude above RADIUS_M at which the footprint reaches RMAX_DEG\nunder the sensor binding, meters: Walker's cos(d + e) / cos e = R / r for\nan elevation mask e, and R sin(eta + d) / sin(eta) = r for a nadir cone\nof half-angle eta. Absent when no altitude reaches it.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_ALTITUDE: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool"
+            },
+            PERIOD_SEC: {
+              type: "number",
+              description: "Orbit period at ALTITUDE_M, seconds; present when GM and an altitude are\nknown.",
+              "x-flatbuffer-type": "double"
+            },
+            BOUND_SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Proven lower bound on the satellite count of any constellation whose\nfootprints of angular radius RMAX_DEG meet the goal at one instant.",
+              "x-flatbuffer-type": "uint32"
+            },
+            BOUND_KIND: {
+              $ref: "#/definitions/cdsBoundKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                FEJES_TOTH: {
+                  value: 0,
+                  description: "Single global coverage: N equal caps of angular radius r cover the sphere only if r >= arccos(cot(N pi / (6 (N - 2))) / sqrt 3) (Fejes Toth 1943, as printed in Schutte 1955, inequality (1))."
+                },
+                AREA: {
+                  value: 1,
+                  description: "n-fold coverage or a latitude band: the caps' total area is at least n times the region's area, N >= n A_region / (2 pi (1 - cos r))."
+                }
+              }
+            },
+            GAP: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "SATELLITES - BOUND_SATELLITES.",
+              "x-flatbuffer-type": "int32"
+            },
+            EVALUATIONS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of exact geometry evaluations (one pattern at one time) spent.",
+              "x-flatbuffer-type": "uint64"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSSatelliteCount: {
+          type: "object",
+          description: "DESIGN's answer for one satellite count.",
+          properties: {
+            SATELLITES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint32"
+            },
+            BEST: {
+              $ref: "#/definitions/CDSDesign",
+              description: "The pattern with the smallest RMAX_DEG among those not COLLIDING;\nabsent when every pattern collides.",
+              "x-flatbuffer-type": "CDSDesign"
+            },
+            SEARCH_LOWER_BOUND_DEG: {
+              type: "number",
+              description: "Certified: every pattern of the search space at this satellite count that\nis not COLLIDING has RMAX,n at or above this, degrees. At most\nTOLERANCE_DEG below BEST.RMAX_DEG.",
+              "x-flatbuffer-type": "double"
+            },
+            PATTERNS_SEARCHED: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Patterns searched (each with its inclination range).",
+              "x-flatbuffer-type": "uint32"
+            },
+            PATTERNS_COLLIDING: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Patterns excluded because they collide.",
+              "x-flatbuffer-type": "uint32"
+            },
+            BETTER_COLLIDING: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSDesign"
+              },
+              description: "Colliding patterns whose RMAX_DEG is below BEST.RMAX_DEG, each at its\nown best inclination.",
+              "x-flatbuffer-type": "[CDSDesign]"
+            },
+            FEASIBLE: {
+              type: "boolean",
+              description: "BEST's altitude lies in the search's altitude range.",
+              "x-flatbuffer-type": "bool"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSRequest: {
+          type: "object",
+          properties: {
+            METHOD: {
+              $ref: "#/definitions/cdsEntryPoint",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                EVALUATE: {
+                  value: 0,
+                  description: "Evaluate the one pattern in CDSRequest.PATTERN."
+                },
+                DESIGN: {
+                  value: 1,
+                  description: "Search CDSRequest.SEARCH for the best pattern at each satellite count."
+                }
+              }
+            },
+            BODY: {
+              $ref: "#/definitions/CDSBody",
+              "x-flatbuffer-type": "CDSBody"
+            },
+            GOAL: {
+              $ref: "#/definitions/CDSGoal",
+              "x-flatbuffer-type": "CDSGoal"
+            },
+            SENSOR: {
+              $ref: "#/definitions/CDSSensor",
+              "x-flatbuffer-type": "CDSSensor"
+            },
+            PATTERN: {
+              $ref: "#/definitions/CDSPattern",
+              description: "EVALUATE: the pattern.",
+              "x-flatbuffer-type": "CDSPattern"
+            },
+            SEARCH: {
+              $ref: "#/definitions/CDSSearch",
+              description: "DESIGN: the space searched.",
+              "x-flatbuffer-type": "CDSSearch"
+            },
+            MIN_SEPARATION_DEG: {
+              type: "number",
+              description: "Satellites closer than this at any time collide, degrees of\nEarth-central angle. The default excludes exact collisions only.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0.001"
+            },
+            TOLERANCE_DEG: {
+              type: "number",
+              description: "Certification tolerance on RMAX_DEG over time and on the design search\nover inclination, degrees.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "0.001"
+            }
+          },
+          additionalProperties: false
+        },
+        CDSResult: {
+          type: "object",
+          properties: {
+            STATUS: {
+              $ref: "#/definitions/cdsResultState",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                ANSWERED: {
+                  value: 0,
+                  description: "The request was answered."
+                },
+                REFUSED: {
+                  value: 1,
+                  description: "The request was refused; MESSAGE says why."
+                }
+              }
+            },
+            MESSAGE: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            EVALUATED: {
+              $ref: "#/definitions/CDSDesign",
+              description: "EVALUATE: the pattern's geometry.",
+              "x-flatbuffer-type": "CDSDesign"
+            },
+            COUNTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CDSSatelliteCount"
+              },
+              description: "DESIGN: one entry per satellite count, in increasing order.",
+              "x-flatbuffer-type": "[CDSSatelliteCount]"
+            }
+          },
+          additionalProperties: false
+        },
+        CDS: {
+          type: "object",
+          properties: {
+            ENVELOPE_KIND: {
+              $ref: "#/definitions/cdsEnvelopeKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                REQUEST: {
+                  value: 0
+                },
+                RESULT: {
+                  value: 1
+                }
+              }
+            },
+            REQUEST: {
+              $ref: "#/definitions/CDSRequest",
+              "x-flatbuffer-type": "CDSRequest"
+            },
+            RESULT: {
+              $ref: "#/definitions/CDSResult",
+              "x-flatbuffer-type": "CDSResult"
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/CDS",
+      "x-flatbuffer-root-type": "CDS",
+      "x-flatbuffer-file-identifier": "$CDS"
     },
     OBT: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
