@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.317.0+1796115688336",
+  version: "1.318.0+1796181015133",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: 58396ab63fe33b2405c946f37774d457858d3b791a556e04cec3b67e62fb0cd8
@@ -1462,8 +1462,8 @@ file_identifier "$PLK";`,
       ]
     },
     DTT: {
-      IDL: `// Hash: ac6c7610099a25322059064b5a706e6549dac6ecae1d8ffbc31dc8d69ff2f3c6
-// Version: 1.191.1
+      IDL: `// Hash: 549957be31927674878f175054a29954acf07678a9c2f4d76ebfd326d6ff496c
+// Version: 1.191.2
 // -----------------------------------END_HEADER
 /// Scheme that maps a LEVEL/X/Y address to a region of the ellipsoid. The
 /// scheme is stated, never inferred from tile counts. Ordinals are wire
@@ -1486,7 +1486,25 @@ enum dttTilingScheme : byte {
   /// CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180]
   /// degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any
   /// body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0.
-  GEOGRAPHIC_TWO_ROOT_BODY
+  GEOGRAPHIC_TWO_ROOT_BODY,
+  /// Square tiles in a polar stereographic plane on the reference sphere of
+  /// CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the
+  /// pole: the plane of the polar products a pole's relief is published in,
+  /// where a geographic tile is a sliver. A point at planetocentric latitude
+  /// phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2),
+  /// X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s
+  /// +1 on a north-pole plane and -1 on a south-pole one
+  /// (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0
+  /// PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y
+  /// axis, in the north down the -Y axis, as the polar products draw them).
+  /// The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M +
+  /// GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to
+  /// GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns
+  /// toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from
+  /// GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile
+  /// whose square holds no published relief is not published. Added in
+  /// 1.191.2.
+  POLAR_STEREOGRAPHIC_BODY
 }
 
 /// Encoding of the tile payload bytes. The format determines how a consumer
@@ -1508,7 +1526,14 @@ enum dttPayloadFormat : byte {
   /// Lossless RGB image raster whose channels encode elevation.
   RASTER_RGB_ENCODED,
   /// A format this enum does not model; the publisher states it out of band.
-  CUSTOM
+  CUSTOM,
+  /// Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian
+  /// posts, row-major from the north-west post (row 0 on the tile's north
+  /// edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie
+  /// on the tile's edges). A post v is the height MIN_HEIGHT_M + v
+  /// (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the
+  /// tile's own height range sets the step. Added in 1.191.2.
+  HEIGHTMAP_UINT16_TILE_RANGE
 }
 
 /// Surface the tile's heights are measured from. A DEM whose datum is unstated
@@ -1710,7 +1735,10 @@ table DTT {
   /// at the south edge.
   ROW_ORIGIN_NORTH:bool = false;
   /// Western extent of the tile, decimal degrees on CENTER_NAME's reference
-  /// body (WGS 84 for EARTH; planetocentric for any other body).
+  /// body (WGS 84 for EARTH; planetocentric for any other body). For a
+  /// POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+  /// longitude envelope: -180 to 180 when it holds the pole or crosses the
+  /// 180 degree meridian.
   WEST_DEG:double;
   /// Southern extent of the tile, decimal degrees on CENTER_NAME's reference
   /// body (planetocentric for any body other than EARTH).
@@ -1827,6 +1855,19 @@ table DTT {
   HORIZON_ELEVATIONS:DTTPayloadRef;
   /// Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).
   HORIZON_SECTORS:uint8;
+  /// Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+  /// decimal degrees: 90 or -90. Added in 1.191.2.
+  PROJECTION_ORIGIN_LATITUDE_DEG:double;
+  /// East longitude, decimal degrees, of the meridian along the plane's Y
+  /// axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+  PROJECTION_CENTRAL_MERIDIAN_DEG:double;
+  /// Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+  GRID_ORIGIN_X_M:double;
+  /// Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+  GRID_ORIGIN_Y_M:double;
+  /// Side of the level-0 tile's square in the plane, metres; a level-L tile's
+  /// side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+  GRID_ROOT_SIZE_M:double;
 }
 
 root_type DTT;
@@ -47396,7 +47437,8 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             "GEOGRAPHIC_SINGLE_ROOT",
             "WEB_MERCATOR",
             "CUSTOM",
-            "GEOGRAPHIC_TWO_ROOT_BODY"
+            "GEOGRAPHIC_TWO_ROOT_BODY",
+            "POLAR_STEREOGRAPHIC_BODY"
           ]
         },
         dttPayloadFormat: {
@@ -47408,7 +47450,8 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             "HEIGHTMAP_FLOAT32",
             "RASTER_GEOTIFF",
             "RASTER_RGB_ENCODED",
-            "CUSTOM"
+            "CUSTOM",
+            "HEIGHTMAP_UINT16_TILE_RANGE"
           ]
         },
         dttVerticalDatum: {
@@ -47604,7 +47647,7 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             },
             WEST_DEG: {
               type: "number",
-              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body)."
+              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian."
             },
             SOUTH_DEG: {
               type: "number",
@@ -47777,6 +47820,26 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
               minimum: 0,
               maximum: 255,
               description: "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent)."
+            },
+            PROJECTION_ORIGIN_LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2."
+            },
+            PROJECTION_CENTRAL_MERIDIAN_DEG: {
+              type: "number",
+              description: "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2."
+            },
+            GRID_ORIGIN_X_M: {
+              type: "number",
+              description: "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2."
+            },
+            GRID_ORIGIN_Y_M: {
+              type: "number",
+              description: "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2."
+            },
+            GRID_ROOT_SIZE_M: {
+              type: "number",
+              description: "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2."
             }
           },
           required: [
@@ -145518,7 +145581,8 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "GEOGRAPHIC_SINGLE_ROOT",
             "WEB_MERCATOR",
             "CUSTOM",
-            "GEOGRAPHIC_TWO_ROOT_BODY"
+            "GEOGRAPHIC_TWO_ROOT_BODY",
+            "POLAR_STEREOGRAPHIC_BODY"
           ]
         },
         dttPayloadFormat: {
@@ -145530,7 +145594,8 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "HEIGHTMAP_FLOAT32",
             "RASTER_GEOTIFF",
             "RASTER_RGB_ENCODED",
-            "CUSTOM"
+            "CUSTOM",
+            "HEIGHTMAP_UINT16_TILE_RANGE"
           ]
         },
         dttVerticalDatum: {
@@ -145766,7 +145831,7 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             },
             WEST_DEG: {
               type: "number",
-              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body)."
+              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian."
             },
             SOUTH_DEG: {
               type: "number",
@@ -145939,6 +146004,26 @@ the delta-v (rad). Applied as an impulse at the burn's middle
               minimum: 0,
               maximum: 255,
               description: "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent)."
+            },
+            PROJECTION_ORIGIN_LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2."
+            },
+            PROJECTION_CENTRAL_MERIDIAN_DEG: {
+              type: "number",
+              description: "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2."
+            },
+            GRID_ORIGIN_X_M: {
+              type: "number",
+              description: "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2."
+            },
+            GRID_ORIGIN_Y_M: {
+              type: "number",
+              description: "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2."
+            },
+            GRID_ROOT_SIZE_M: {
+              type: "number",
+              description: "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2."
             }
           },
           required: [
@@ -174510,7 +174595,8 @@ stated.`
             "GEOGRAPHIC_SINGLE_ROOT",
             "WEB_MERCATOR",
             "CUSTOM",
-            "GEOGRAPHIC_TWO_ROOT_BODY"
+            "GEOGRAPHIC_TWO_ROOT_BODY",
+            "POLAR_STEREOGRAPHIC_BODY"
           ]
         },
         dttPayloadFormat: {
@@ -174522,7 +174608,8 @@ stated.`
             "HEIGHTMAP_FLOAT32",
             "RASTER_GEOTIFF",
             "RASTER_RGB_ENCODED",
-            "CUSTOM"
+            "CUSTOM",
+            "HEIGHTMAP_UINT16_TILE_RANGE"
           ]
         },
         dttVerticalDatum: {
@@ -208672,7 +208759,7 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
             },
             WEST_DEG: {
               type: "number",
-              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body)."
+              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian."
             },
             SOUTH_DEG: {
               type: "number",
@@ -208845,6 +208932,26 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
               minimum: 0,
               maximum: 255,
               description: "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent)."
+            },
+            PROJECTION_ORIGIN_LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2."
+            },
+            PROJECTION_CENTRAL_MERIDIAN_DEG: {
+              type: "number",
+              description: "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2."
+            },
+            GRID_ORIGIN_X_M: {
+              type: "number",
+              description: "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2."
+            },
+            GRID_ORIGIN_Y_M: {
+              type: "number",
+              description: "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2."
+            },
+            GRID_ROOT_SIZE_M: {
+              type: "number",
+              description: "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2."
             }
           },
           required: [
@@ -423146,7 +423253,8 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             "GEOGRAPHIC_SINGLE_ROOT",
             "WEB_MERCATOR",
             "CUSTOM",
-            "GEOGRAPHIC_TWO_ROOT_BODY"
+            "GEOGRAPHIC_TWO_ROOT_BODY",
+            "POLAR_STEREOGRAPHIC_BODY"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -423174,6 +423282,10 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             GEOGRAPHIC_TWO_ROOT_BODY: {
               value: 5,
               description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+            },
+            POLAR_STEREOGRAPHIC_BODY: {
+              value: 6,
+              description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
             }
           }
         },
@@ -423186,7 +423298,8 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             "HEIGHTMAP_FLOAT32",
             "RASTER_GEOTIFF",
             "RASTER_RGB_ENCODED",
-            "CUSTOM"
+            "CUSTOM",
+            "HEIGHTMAP_UINT16_TILE_RANGE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -423218,6 +423331,10 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             CUSTOM: {
               value: 6,
               description: "A format this enum does not model; the publisher states it out of band."
+            },
+            HEIGHTMAP_UINT16_TILE_RANGE: {
+              value: 7,
+              description: "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
             }
           }
         },
@@ -423550,6 +423667,10 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
                 GEOGRAPHIC_TWO_ROOT_BODY: {
                   value: 5,
                   description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+                },
+                POLAR_STEREOGRAPHIC_BODY: {
+                  value: 6,
+                  description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -423583,7 +423704,7 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             },
             WEST_DEG: {
               type: "number",
-              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body).",
+              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian.",
               "x-flatbuffer-type": "double"
             },
             SOUTH_DEG: {
@@ -423644,6 +423765,10 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
                 CUSTOM: {
                   value: 6,
                   description: "A format this enum does not model; the publisher states it out of band."
+                },
+                HEIGHTMAP_UINT16_TILE_RANGE: {
+                  value: 7,
+                  description: "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -423934,6 +424059,31 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               maximum: 255,
               description: "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).",
               "x-flatbuffer-type": "uint8"
+            },
+            PROJECTION_ORIGIN_LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            PROJECTION_CENTRAL_MERIDIAN_DEG: {
+              type: "number",
+              description: "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ORIGIN_X_M: {
+              type: "number",
+              description: "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ORIGIN_Y_M: {
+              type: "number",
+              description: "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ROOT_SIZE_M: {
+              type: "number",
+              description: "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
             }
           },
           required: [
@@ -657059,7 +657209,8 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "GEOGRAPHIC_SINGLE_ROOT",
             "WEB_MERCATOR",
             "CUSTOM",
-            "GEOGRAPHIC_TWO_ROOT_BODY"
+            "GEOGRAPHIC_TWO_ROOT_BODY",
+            "POLAR_STEREOGRAPHIC_BODY"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -657087,6 +657238,10 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             GEOGRAPHIC_TWO_ROOT_BODY: {
               value: 5,
               description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+            },
+            POLAR_STEREOGRAPHIC_BODY: {
+              value: 6,
+              description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
             }
           }
         },
@@ -657099,7 +657254,8 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "HEIGHTMAP_FLOAT32",
             "RASTER_GEOTIFF",
             "RASTER_RGB_ENCODED",
-            "CUSTOM"
+            "CUSTOM",
+            "HEIGHTMAP_UINT16_TILE_RANGE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -657131,6 +657287,10 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             CUSTOM: {
               value: 6,
               description: "A format this enum does not model; the publisher states it out of band."
+            },
+            HEIGHTMAP_UINT16_TILE_RANGE: {
+              value: 7,
+              description: "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
             }
           }
         },
@@ -657588,6 +657748,10 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 GEOGRAPHIC_TWO_ROOT_BODY: {
                   value: 5,
                   description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+                },
+                POLAR_STEREOGRAPHIC_BODY: {
+                  value: 6,
+                  description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -657621,7 +657785,7 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             },
             WEST_DEG: {
               type: "number",
-              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body).",
+              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian.",
               "x-flatbuffer-type": "double"
             },
             SOUTH_DEG: {
@@ -657682,6 +657846,10 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 CUSTOM: {
                   value: 6,
                   description: "A format this enum does not model; the publisher states it out of band."
+                },
+                HEIGHTMAP_UINT16_TILE_RANGE: {
+                  value: 7,
+                  description: "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -657972,6 +658140,31 @@ the delta-v (rad). Applied as an impulse at the burn's middle
               maximum: 255,
               description: "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).",
               "x-flatbuffer-type": "uint8"
+            },
+            PROJECTION_ORIGIN_LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            PROJECTION_CENTRAL_MERIDIAN_DEG: {
+              type: "number",
+              description: "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ORIGIN_X_M: {
+              type: "number",
+              description: "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ORIGIN_Y_M: {
+              type: "number",
+              description: "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ROOT_SIZE_M: {
+              type: "number",
+              description: "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
             }
           },
           required: [
@@ -658197,6 +658390,10 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 GEOGRAPHIC_TWO_ROOT_BODY: {
                   value: 5,
                   description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+                },
+                POLAR_STEREOGRAPHIC_BODY: {
+                  value: 6,
+                  description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
                 }
               }
             },
@@ -729010,7 +729207,8 @@ stated.`,
             "GEOGRAPHIC_SINGLE_ROOT",
             "WEB_MERCATOR",
             "CUSTOM",
-            "GEOGRAPHIC_TWO_ROOT_BODY"
+            "GEOGRAPHIC_TWO_ROOT_BODY",
+            "POLAR_STEREOGRAPHIC_BODY"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -729038,6 +729236,10 @@ stated.`,
             GEOGRAPHIC_TWO_ROOT_BODY: {
               value: 5,
               description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+            },
+            POLAR_STEREOGRAPHIC_BODY: {
+              value: 6,
+              description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
             }
           }
         },
@@ -729050,7 +729252,8 @@ stated.`,
             "HEIGHTMAP_FLOAT32",
             "RASTER_GEOTIFF",
             "RASTER_RGB_ENCODED",
-            "CUSTOM"
+            "CUSTOM",
+            "HEIGHTMAP_UINT16_TILE_RANGE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -729082,6 +729285,10 @@ stated.`,
             CUSTOM: {
               value: 6,
               description: "A format this enum does not model; the publisher states it out of band."
+            },
+            HEIGHTMAP_UINT16_TILE_RANGE: {
+              value: 7,
+              description: "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
             }
           }
         },
@@ -799019,6 +799226,10 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
                 GEOGRAPHIC_TWO_ROOT_BODY: {
                   value: 5,
                   description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+                },
+                POLAR_STEREOGRAPHIC_BODY: {
+                  value: 6,
+                  description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -799052,7 +799263,7 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
             },
             WEST_DEG: {
               type: "number",
-              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body).",
+              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian.",
               "x-flatbuffer-type": "double"
             },
             SOUTH_DEG: {
@@ -799113,6 +799324,10 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
                 CUSTOM: {
                   value: 6,
                   description: "A format this enum does not model; the publisher states it out of band."
+                },
+                HEIGHTMAP_UINT16_TILE_RANGE: {
+                  value: 7,
+                  description: "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -799403,6 +799618,31 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
               maximum: 255,
               description: "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).",
               "x-flatbuffer-type": "uint8"
+            },
+            PROJECTION_ORIGIN_LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            PROJECTION_CENTRAL_MERIDIAN_DEG: {
+              type: "number",
+              description: "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ORIGIN_X_M: {
+              type: "number",
+              description: "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ORIGIN_Y_M: {
+              type: "number",
+              description: "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ROOT_SIZE_M: {
+              type: "number",
+              description: "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
             }
           },
           required: [
@@ -862799,6 +863039,10 @@ format class are named by $NCD's container format.`,
                 GEOGRAPHIC_TWO_ROOT_BODY: {
                   value: 5,
                   description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+                },
+                POLAR_STEREOGRAPHIC_BODY: {
+                  value: 6,
+                  description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
                 }
               }
             },

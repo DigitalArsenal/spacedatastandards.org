@@ -69,7 +69,10 @@ export declare class DTT implements flatbuffers.IUnpackableObject<DTTT> {
     ROW_ORIGIN_NORTH(): boolean;
     /**
      * Western extent of the tile, decimal degrees on CENTER_NAME's reference
-     * body (WGS 84 for EARTH; planetocentric for any other body).
+     * body (WGS 84 for EARTH; planetocentric for any other body). For a
+     * POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+     * longitude envelope: -180 to 180 when it holds the pole or crosses the
+     * 180 degree meridian.
      */
     WEST_DEG(): number;
     /**
@@ -273,6 +276,29 @@ export declare class DTT implements flatbuffers.IUnpackableObject<DTTT> {
      * Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).
      */
     HORIZON_SECTORS(): number;
+    /**
+     * Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+     * decimal degrees: 90 or -90. Added in 1.191.2.
+     */
+    PROJECTION_ORIGIN_LATITUDE_DEG(): number;
+    /**
+     * East longitude, decimal degrees, of the meridian along the plane's Y
+     * axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+     */
+    PROJECTION_CENTRAL_MERIDIAN_DEG(): number;
+    /**
+     * Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+     */
+    GRID_ORIGIN_X_M(): number;
+    /**
+     * Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+     */
+    GRID_ORIGIN_Y_M(): number;
+    /**
+     * Side of the level-0 tile's square in the plane, metres; a level-L tile's
+     * side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+     */
+    GRID_ROOT_SIZE_M(): number;
     static startDTT(builder: flatbuffers.Builder): void;
     static addTilesetId(builder: flatbuffers.Builder, TILESET_IDOffset: flatbuffers.Offset): void;
     static addTilesetName(builder: flatbuffers.Builder, TILESET_NAMEOffset: flatbuffers.Offset): void;
@@ -327,6 +353,11 @@ export declare class DTT implements flatbuffers.IUnpackableObject<DTTT> {
     static startReferenceRadiiMVector(builder: flatbuffers.Builder, numElems: number): void;
     static addHorizonElevations(builder: flatbuffers.Builder, HORIZON_ELEVATIONSOffset: flatbuffers.Offset): void;
     static addHorizonSectors(builder: flatbuffers.Builder, HORIZON_SECTORS: number): void;
+    static addProjectionOriginLatitudeDeg(builder: flatbuffers.Builder, PROJECTION_ORIGIN_LATITUDE_DEG: number): void;
+    static addProjectionCentralMeridianDeg(builder: flatbuffers.Builder, PROJECTION_CENTRAL_MERIDIAN_DEG: number): void;
+    static addGridOriginXM(builder: flatbuffers.Builder, GRID_ORIGIN_X_M: number): void;
+    static addGridOriginYM(builder: flatbuffers.Builder, GRID_ORIGIN_Y_M: number): void;
+    static addGridRootSizeM(builder: flatbuffers.Builder, GRID_ROOT_SIZE_M: number): void;
     static endDTT(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishDTTBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedDTTBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -381,7 +412,12 @@ export declare class DTTT implements flatbuffers.IGeneratedObject {
     REFERENCE_RADII_M: (number)[];
     HORIZON_ELEVATIONS: DTTPayloadRefT | null;
     HORIZON_SECTORS: number;
-    constructor(TILESET_ID?: string | Uint8Array | null, TILESET_NAME?: string | Uint8Array | null, TILING_SCHEME?: dttTilingScheme, LEVEL?: number, X?: number, Y?: number, ROW_ORIGIN_NORTH?: boolean, WEST_DEG?: number, SOUTH_DEG?: number, EAST_DEG?: number, NORTH_DEG?: number, MIN_HEIGHT_M?: number, MAX_HEIGHT_M?: number, PAYLOAD_FORMAT?: dttPayloadFormat, PAYLOAD_FORMAT_VERSION?: string | Uint8Array | null, PAYLOAD?: DTTPayloadRefT | null, GRID_WIDTH?: number, GRID_HEIGHT?: number, POST_SPACING_M?: number, SOURCE_POST_SPACING_M?: number, VERTICAL_DATUM?: dttVerticalDatum, VERTICAL_DATUM_NAME?: string | Uint8Array | null, HORIZONTAL_DATUM_NAME?: string | Uint8Array | null, VERTICAL_ACCURACY_M?: number, ACCURACY_CONFIDENCE?: number, HORIZONTAL_ACCURACY_M?: number, DATA_COVERAGE_FRACTION?: number, NO_DATA_VALUE?: number, WATER_MASK_KIND?: dttWaterMask, WATER_MASK?: DTTPayloadRefT | null, WATER_MASK_WIDTH?: number, WATER_MASK_HEIGHT?: number, WATER_MASK_PROVENANCE?: DTTProvenanceT | null, VERTEX_NORMALS?: DTTPayloadRefT | null, LAND_COVER?: DTTPayloadRefT | null, CHILD_AVAILABILITY?: number, MAX_LEVEL?: number, SOURCE_CLASS?: dttSourceClass, PROVENANCE?: DTTProvenanceT | null, EPOCH?: string | Uint8Array | null, ETAG?: string | Uint8Array | null, EXPIRES?: string | Uint8Array | null, REMARKS?: string | Uint8Array | null, CENTER_NAME?: string | Uint8Array | null, REFERENCE_RADII_M?: (number)[], HORIZON_ELEVATIONS?: DTTPayloadRefT | null, HORIZON_SECTORS?: number);
+    PROJECTION_ORIGIN_LATITUDE_DEG: number;
+    PROJECTION_CENTRAL_MERIDIAN_DEG: number;
+    GRID_ORIGIN_X_M: number;
+    GRID_ORIGIN_Y_M: number;
+    GRID_ROOT_SIZE_M: number;
+    constructor(TILESET_ID?: string | Uint8Array | null, TILESET_NAME?: string | Uint8Array | null, TILING_SCHEME?: dttTilingScheme, LEVEL?: number, X?: number, Y?: number, ROW_ORIGIN_NORTH?: boolean, WEST_DEG?: number, SOUTH_DEG?: number, EAST_DEG?: number, NORTH_DEG?: number, MIN_HEIGHT_M?: number, MAX_HEIGHT_M?: number, PAYLOAD_FORMAT?: dttPayloadFormat, PAYLOAD_FORMAT_VERSION?: string | Uint8Array | null, PAYLOAD?: DTTPayloadRefT | null, GRID_WIDTH?: number, GRID_HEIGHT?: number, POST_SPACING_M?: number, SOURCE_POST_SPACING_M?: number, VERTICAL_DATUM?: dttVerticalDatum, VERTICAL_DATUM_NAME?: string | Uint8Array | null, HORIZONTAL_DATUM_NAME?: string | Uint8Array | null, VERTICAL_ACCURACY_M?: number, ACCURACY_CONFIDENCE?: number, HORIZONTAL_ACCURACY_M?: number, DATA_COVERAGE_FRACTION?: number, NO_DATA_VALUE?: number, WATER_MASK_KIND?: dttWaterMask, WATER_MASK?: DTTPayloadRefT | null, WATER_MASK_WIDTH?: number, WATER_MASK_HEIGHT?: number, WATER_MASK_PROVENANCE?: DTTProvenanceT | null, VERTEX_NORMALS?: DTTPayloadRefT | null, LAND_COVER?: DTTPayloadRefT | null, CHILD_AVAILABILITY?: number, MAX_LEVEL?: number, SOURCE_CLASS?: dttSourceClass, PROVENANCE?: DTTProvenanceT | null, EPOCH?: string | Uint8Array | null, ETAG?: string | Uint8Array | null, EXPIRES?: string | Uint8Array | null, REMARKS?: string | Uint8Array | null, CENTER_NAME?: string | Uint8Array | null, REFERENCE_RADII_M?: (number)[], HORIZON_ELEVATIONS?: DTTPayloadRefT | null, HORIZON_SECTORS?: number, PROJECTION_ORIGIN_LATITUDE_DEG?: number, PROJECTION_CENTRAL_MERIDIAN_DEG?: number, GRID_ORIGIN_X_M?: number, GRID_ORIGIN_Y_M?: number, GRID_ROOT_SIZE_M?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=DTT.d.ts.map

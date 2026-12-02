@@ -127,7 +127,10 @@ class DTT extends Table
     }
 
     /// Western extent of the tile, decimal degrees on CENTER_NAME's reference
-    /// body (WGS 84 for EARTH; planetocentric for any other body).
+    /// body (WGS 84 for EARTH; planetocentric for any other body). For a
+    /// POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+    /// longitude envelope: -180 to 180 when it holds the pole or crosses the
+    /// 180 degree meridian.
     /**
      * @return double
      */
@@ -536,22 +539,75 @@ class DTT extends Table
         return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : 0;
     }
 
+    /// Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+    /// decimal degrees: 90 or -90. Added in 1.191.2.
+    /**
+     * @return double
+     */
+    public function getPROJECTION_ORIGIN_LATITUDE_DEG()
+    {
+        $o = $this->__offset(98);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// East longitude, decimal degrees, of the meridian along the plane's Y
+    /// axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+    /**
+     * @return double
+     */
+    public function getPROJECTION_CENTRAL_MERIDIAN_DEG()
+    {
+        $o = $this->__offset(100);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+    /**
+     * @return double
+     */
+    public function getGRID_ORIGIN_X_M()
+    {
+        $o = $this->__offset(102);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+    /**
+     * @return double
+     */
+    public function getGRID_ORIGIN_Y_M()
+    {
+        $o = $this->__offset(104);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Side of the level-0 tile's square in the plane, metres; a level-L tile's
+    /// side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+    /**
+     * @return double
+     */
+    public function getGRID_ROOT_SIZE_M()
+    {
+        $o = $this->__offset(106);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startDTT(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(47);
+        $builder->StartObject(52);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return DTT
      */
-    public static function createDTT(FlatBufferBuilder $builder, $TILESET_ID, $TILESET_NAME, $TILING_SCHEME, $LEVEL, $X, $Y, $ROW_ORIGIN_NORTH, $WEST_DEG, $SOUTH_DEG, $EAST_DEG, $NORTH_DEG, $MIN_HEIGHT_M, $MAX_HEIGHT_M, $PAYLOAD_FORMAT, $PAYLOAD_FORMAT_VERSION, $PAYLOAD, $GRID_WIDTH, $GRID_HEIGHT, $POST_SPACING_M, $SOURCE_POST_SPACING_M, $VERTICAL_DATUM, $VERTICAL_DATUM_NAME, $HORIZONTAL_DATUM_NAME, $VERTICAL_ACCURACY_M, $ACCURACY_CONFIDENCE, $HORIZONTAL_ACCURACY_M, $DATA_COVERAGE_FRACTION, $NO_DATA_VALUE, $WATER_MASK_KIND, $WATER_MASK, $WATER_MASK_WIDTH, $WATER_MASK_HEIGHT, $WATER_MASK_PROVENANCE, $VERTEX_NORMALS, $LAND_COVER, $CHILD_AVAILABILITY, $MAX_LEVEL, $SOURCE_CLASS, $PROVENANCE, $EPOCH, $ETAG, $EXPIRES, $REMARKS, $CENTER_NAME, $REFERENCE_RADII_M, $HORIZON_ELEVATIONS, $HORIZON_SECTORS)
+    public static function createDTT(FlatBufferBuilder $builder, $TILESET_ID, $TILESET_NAME, $TILING_SCHEME, $LEVEL, $X, $Y, $ROW_ORIGIN_NORTH, $WEST_DEG, $SOUTH_DEG, $EAST_DEG, $NORTH_DEG, $MIN_HEIGHT_M, $MAX_HEIGHT_M, $PAYLOAD_FORMAT, $PAYLOAD_FORMAT_VERSION, $PAYLOAD, $GRID_WIDTH, $GRID_HEIGHT, $POST_SPACING_M, $SOURCE_POST_SPACING_M, $VERTICAL_DATUM, $VERTICAL_DATUM_NAME, $HORIZONTAL_DATUM_NAME, $VERTICAL_ACCURACY_M, $ACCURACY_CONFIDENCE, $HORIZONTAL_ACCURACY_M, $DATA_COVERAGE_FRACTION, $NO_DATA_VALUE, $WATER_MASK_KIND, $WATER_MASK, $WATER_MASK_WIDTH, $WATER_MASK_HEIGHT, $WATER_MASK_PROVENANCE, $VERTEX_NORMALS, $LAND_COVER, $CHILD_AVAILABILITY, $MAX_LEVEL, $SOURCE_CLASS, $PROVENANCE, $EPOCH, $ETAG, $EXPIRES, $REMARKS, $CENTER_NAME, $REFERENCE_RADII_M, $HORIZON_ELEVATIONS, $HORIZON_SECTORS, $PROJECTION_ORIGIN_LATITUDE_DEG, $PROJECTION_CENTRAL_MERIDIAN_DEG, $GRID_ORIGIN_X_M, $GRID_ORIGIN_Y_M, $GRID_ROOT_SIZE_M)
     {
-        $builder->startObject(47);
+        $builder->startObject(52);
         self::addTILESET_ID($builder, $TILESET_ID);
         self::addTILESET_NAME($builder, $TILESET_NAME);
         self::addTILING_SCHEME($builder, $TILING_SCHEME);
@@ -599,6 +655,11 @@ class DTT extends Table
         self::addREFERENCE_RADII_M($builder, $REFERENCE_RADII_M);
         self::addHORIZON_ELEVATIONS($builder, $HORIZON_ELEVATIONS);
         self::addHORIZON_SECTORS($builder, $HORIZON_SECTORS);
+        self::addPROJECTION_ORIGIN_LATITUDE_DEG($builder, $PROJECTION_ORIGIN_LATITUDE_DEG);
+        self::addPROJECTION_CENTRAL_MERIDIAN_DEG($builder, $PROJECTION_CENTRAL_MERIDIAN_DEG);
+        self::addGRID_ORIGIN_X_M($builder, $GRID_ORIGIN_X_M);
+        self::addGRID_ORIGIN_Y_M($builder, $GRID_ORIGIN_Y_M);
+        self::addGRID_ROOT_SIZE_M($builder, $GRID_ROOT_SIZE_M);
         $o = $builder->endObject();
         $builder->required($o, 4);  // TILESET_ID
         $builder->required($o, 34);  // PAYLOAD
@@ -1098,6 +1159,56 @@ class DTT extends Table
     public static function addHORIZON_SECTORS(FlatBufferBuilder $builder, $HORIZON_SECTORS)
     {
         $builder->addByteX(46, $HORIZON_SECTORS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPROJECTION_ORIGIN_LATITUDE_DEG(FlatBufferBuilder $builder, $PROJECTION_ORIGIN_LATITUDE_DEG)
+    {
+        $builder->addDoubleX(47, $PROJECTION_ORIGIN_LATITUDE_DEG, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPROJECTION_CENTRAL_MERIDIAN_DEG(FlatBufferBuilder $builder, $PROJECTION_CENTRAL_MERIDIAN_DEG)
+    {
+        $builder->addDoubleX(48, $PROJECTION_CENTRAL_MERIDIAN_DEG, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addGRID_ORIGIN_X_M(FlatBufferBuilder $builder, $GRID_ORIGIN_X_M)
+    {
+        $builder->addDoubleX(49, $GRID_ORIGIN_X_M, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addGRID_ORIGIN_Y_M(FlatBufferBuilder $builder, $GRID_ORIGIN_Y_M)
+    {
+        $builder->addDoubleX(50, $GRID_ORIGIN_Y_M, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addGRID_ROOT_SIZE_M(FlatBufferBuilder $builder, $GRID_ROOT_SIZE_M)
+    {
+        $builder->addDoubleX(51, $GRID_ROOT_SIZE_M, 0.0);
     }
 
     /**

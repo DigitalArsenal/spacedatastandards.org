@@ -121,7 +121,10 @@ ROW_ORIGIN_NORTH():boolean {
 
 /**
  * Western extent of the tile, decimal degrees on CENTER_NAME's reference
- * body (WGS 84 for EARTH; planetocentric for any other body).
+ * body (WGS 84 for EARTH; planetocentric for any other body). For a
+ * POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+ * longitude envelope: -180 to 180 when it holds the pole or crosses the
+ * 180 degree meridian.
  */
 WEST_DEG():number {
   const offset = this.bb!.__offset(this.bb_pos, 18);
@@ -501,8 +504,51 @@ HORIZON_SECTORS():number {
   return offset ? this.bb!.readUint8(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+ * decimal degrees: 90 or -90. Added in 1.191.2.
+ */
+PROJECTION_ORIGIN_LATITUDE_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 98);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * East longitude, decimal degrees, of the meridian along the plane's Y
+ * axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+ */
+PROJECTION_CENTRAL_MERIDIAN_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 100);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+ */
+GRID_ORIGIN_X_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 102);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+ */
+GRID_ORIGIN_Y_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 104);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Side of the level-0 tile's square in the plane, metres; a level-L tile's
+ * side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+ */
+GRID_ROOT_SIZE_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 106);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
 static startDTT(builder:flatbuffers.Builder) {
-  builder.startObject(47);
+  builder.startObject(52);
 }
 
 static addTilesetId(builder:flatbuffers.Builder, TILESET_IDOffset:flatbuffers.Offset) {
@@ -710,6 +756,26 @@ static addHorizonSectors(builder:flatbuffers.Builder, HORIZON_SECTORS:number) {
   builder.addFieldInt8(46, HORIZON_SECTORS, 0);
 }
 
+static addProjectionOriginLatitudeDeg(builder:flatbuffers.Builder, PROJECTION_ORIGIN_LATITUDE_DEG:number) {
+  builder.addFieldFloat64(47, PROJECTION_ORIGIN_LATITUDE_DEG, 0.0);
+}
+
+static addProjectionCentralMeridianDeg(builder:flatbuffers.Builder, PROJECTION_CENTRAL_MERIDIAN_DEG:number) {
+  builder.addFieldFloat64(48, PROJECTION_CENTRAL_MERIDIAN_DEG, 0.0);
+}
+
+static addGridOriginXM(builder:flatbuffers.Builder, GRID_ORIGIN_X_M:number) {
+  builder.addFieldFloat64(49, GRID_ORIGIN_X_M, 0.0);
+}
+
+static addGridOriginYM(builder:flatbuffers.Builder, GRID_ORIGIN_Y_M:number) {
+  builder.addFieldFloat64(50, GRID_ORIGIN_Y_M, 0.0);
+}
+
+static addGridRootSizeM(builder:flatbuffers.Builder, GRID_ROOT_SIZE_M:number) {
+  builder.addFieldFloat64(51, GRID_ROOT_SIZE_M, 0.0);
+}
+
 static endDTT(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // TILESET_ID
@@ -775,7 +841,12 @@ unpack(): DTTT {
     this.CENTER_NAME(),
     this.bb!.createScalarList<number>(this.REFERENCE_RADII_M.bind(this), this.referenceRadiiMLength()),
     (this.HORIZON_ELEVATIONS() !== null ? this.HORIZON_ELEVATIONS()!.unpack() : null),
-    this.HORIZON_SECTORS()
+    this.HORIZON_SECTORS(),
+    this.PROJECTION_ORIGIN_LATITUDE_DEG(),
+    this.PROJECTION_CENTRAL_MERIDIAN_DEG(),
+    this.GRID_ORIGIN_X_M(),
+    this.GRID_ORIGIN_Y_M(),
+    this.GRID_ROOT_SIZE_M()
   );
 }
 
@@ -828,6 +899,11 @@ unpackTo(_o: DTTT): void {
   _o.REFERENCE_RADII_M = this.bb!.createScalarList<number>(this.REFERENCE_RADII_M.bind(this), this.referenceRadiiMLength());
   _o.HORIZON_ELEVATIONS = (this.HORIZON_ELEVATIONS() !== null ? this.HORIZON_ELEVATIONS()!.unpack() : null);
   _o.HORIZON_SECTORS = this.HORIZON_SECTORS();
+  _o.PROJECTION_ORIGIN_LATITUDE_DEG = this.PROJECTION_ORIGIN_LATITUDE_DEG();
+  _o.PROJECTION_CENTRAL_MERIDIAN_DEG = this.PROJECTION_CENTRAL_MERIDIAN_DEG();
+  _o.GRID_ORIGIN_X_M = this.GRID_ORIGIN_X_M();
+  _o.GRID_ORIGIN_Y_M = this.GRID_ORIGIN_Y_M();
+  _o.GRID_ROOT_SIZE_M = this.GRID_ROOT_SIZE_M();
 }
 }
 
@@ -879,7 +955,12 @@ constructor(
   public CENTER_NAME: string|Uint8Array|null = null,
   public REFERENCE_RADII_M: (number)[] = [],
   public HORIZON_ELEVATIONS: DTTPayloadRefT|null = null,
-  public HORIZON_SECTORS: number = 0
+  public HORIZON_SECTORS: number = 0,
+  public PROJECTION_ORIGIN_LATITUDE_DEG: number = 0.0,
+  public PROJECTION_CENTRAL_MERIDIAN_DEG: number = 0.0,
+  public GRID_ORIGIN_X_M: number = 0.0,
+  public GRID_ORIGIN_Y_M: number = 0.0,
+  public GRID_ROOT_SIZE_M: number = 0.0
 ){}
 
 
@@ -951,6 +1032,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   DTT.addReferenceRadiiM(builder, REFERENCE_RADII_M);
   DTT.addHorizonElevations(builder, HORIZON_ELEVATIONS);
   DTT.addHorizonSectors(builder, this.HORIZON_SECTORS);
+  DTT.addProjectionOriginLatitudeDeg(builder, this.PROJECTION_ORIGIN_LATITUDE_DEG);
+  DTT.addProjectionCentralMeridianDeg(builder, this.PROJECTION_CENTRAL_MERIDIAN_DEG);
+  DTT.addGridOriginXM(builder, this.GRID_ORIGIN_X_M);
+  DTT.addGridOriginYM(builder, this.GRID_ORIGIN_Y_M);
+  DTT.addGridRootSizeM(builder, this.GRID_ROOT_SIZE_M);
 
   return DTT.endDTT(builder);
 }

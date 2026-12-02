@@ -23,6 +23,24 @@ enum dttTilingScheme:
     /// degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any
     /// body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0.
     dttTilingScheme_GEOGRAPHIC_TWO_ROOT_BODY = 5
+    /// Square tiles in a polar stereographic plane on the reference sphere of
+    /// CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the
+    /// pole: the plane of the polar products a pole's relief is published in,
+    /// where a geographic tile is a sliver. A point at planetocentric latitude
+    /// phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2),
+    /// X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s
+    /// +1 on a north-pole plane and -1 on a south-pole one
+    /// (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0
+    /// PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y
+    /// axis, in the north down the -Y axis, as the polar products draw them).
+    /// The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M +
+    /// GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to
+    /// GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns
+    /// toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from
+    /// GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile
+    /// whose square holds no published relief is not published. Added in
+    /// 1.191.2.
+    dttTilingScheme_POLAR_STEREOGRAPHIC_BODY = 6
 
 /// Encoding of the tile payload bytes. The format determines how a consumer
 /// decodes heights; it is never guessed from the payload size or extension.
@@ -44,6 +62,13 @@ enum dttPayloadFormat:
     dttPayloadFormat_RASTER_RGB_ENCODED = 5
     /// A format this enum does not model; the publisher states it out of band.
     dttPayloadFormat_CUSTOM = 6
+    /// Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian
+    /// posts, row-major from the north-west post (row 0 on the tile's north
+    /// edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie
+    /// on the tile's edges). A post v is the height MIN_HEIGHT_M + v
+    /// (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the
+    /// tile's own height range sets the step. Added in 1.191.2.
+    dttPayloadFormat_HEIGHTMAP_UINT16_TILE_RANGE = 7
 
 /// Surface the tile's heights are measured from. A DEM whose datum is unstated
 /// cannot be compared with, or rendered against, one whose datum is known.
@@ -369,7 +394,10 @@ class DTT : flatbuffers.handle
     def ROW_ORIGIN_NORTH() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 16, 0))
     /// Western extent of the tile, decimal degrees on CENTER_NAME's reference
-    /// body (WGS 84 for EARTH; planetocentric for any other body).
+    /// body (WGS 84 for EARTH; planetocentric for any other body). For a
+    /// POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+    /// longitude envelope: -180 to 180 when it holds the pole or crosses the
+    /// 180 degree meridian.
     def WEST_DEG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 18, 0.0)
     /// Southern extent of the tile, decimal degrees on CENTER_NAME's reference
@@ -535,13 +563,31 @@ class DTT : flatbuffers.handle
     /// Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).
     def HORIZON_SECTORS() -> int:
         return flatbuffers.field_uint8(buf_, pos_, 96, 0)
+    /// Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+    /// decimal degrees: 90 or -90. Added in 1.191.2.
+    def PROJECTION_ORIGIN_LATITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 98, 0.0)
+    /// East longitude, decimal degrees, of the meridian along the plane's Y
+    /// axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+    def PROJECTION_CENTRAL_MERIDIAN_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 100, 0.0)
+    /// Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+    def GRID_ORIGIN_X_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 102, 0.0)
+    /// Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+    def GRID_ORIGIN_Y_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 104, 0.0)
+    /// Side of the level-0 tile's square in the plane, metres; a level-L tile's
+    /// side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+    def GRID_ROOT_SIZE_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 106, 0.0)
 
 def GetRootAsDTT(buf:string): return DTT { buf, flatbuffers.indirect(buf, 0) }
 
 struct DTTBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(47)
+        b_.StartObject(52)
         return this
     def add_TILESET_ID(TILESET_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, TILESET_ID)
@@ -683,6 +729,21 @@ struct DTTBuilder:
         return this
     def add_HORIZON_SECTORS(HORIZON_SECTORS:int):
         b_.PrependUint8Slot(46, HORIZON_SECTORS, 0)
+        return this
+    def add_PROJECTION_ORIGIN_LATITUDE_DEG(PROJECTION_ORIGIN_LATITUDE_DEG:float):
+        b_.PrependFloat64Slot(47, PROJECTION_ORIGIN_LATITUDE_DEG, 0.0)
+        return this
+    def add_PROJECTION_CENTRAL_MERIDIAN_DEG(PROJECTION_CENTRAL_MERIDIAN_DEG:float):
+        b_.PrependFloat64Slot(48, PROJECTION_CENTRAL_MERIDIAN_DEG, 0.0)
+        return this
+    def add_GRID_ORIGIN_X_M(GRID_ORIGIN_X_M:float):
+        b_.PrependFloat64Slot(49, GRID_ORIGIN_X_M, 0.0)
+        return this
+    def add_GRID_ORIGIN_Y_M(GRID_ORIGIN_Y_M:float):
+        b_.PrependFloat64Slot(50, GRID_ORIGIN_Y_M, 0.0)
+        return this
+    def add_GRID_ROOT_SIZE_M(GRID_ROOT_SIZE_M:float):
+        b_.PrependFloat64Slot(51, GRID_ROOT_SIZE_M, 0.0)
         return this
     def end():
         return b_.EndObject()

@@ -38,8 +38,28 @@ public final class dttTilingScheme {
    * body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0.
    */
   public static final byte GEOGRAPHIC_TWO_ROOT_BODY = 5;
+  /**
+   * Square tiles in a polar stereographic plane on the reference sphere of
+   * CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the
+   * pole: the plane of the polar products a pole's relief is published in,
+   * where a geographic tile is a sliver. A point at planetocentric latitude
+   * phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2),
+   * X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s
+   * +1 on a north-pole plane and -1 on a south-pole one
+   * (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0
+   * PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y
+   * axis, in the north down the -Y axis, as the polar products draw them).
+   * The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M +
+   * GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to
+   * GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns
+   * toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from
+   * GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile
+   * whose square holds no published relief is not published. Added in
+   * 1.191.2.
+   */
+  public static final byte POLAR_STEREOGRAPHIC_BODY = 6;
 
-  public static final String[] names = { "UNSPECIFIED", "GEOGRAPHIC_WGS84", "GEOGRAPHIC_SINGLE_ROOT", "WEB_MERCATOR", "CUSTOM", "GEOGRAPHIC_TWO_ROOT_BODY", };
+  public static final String[] names = { "UNSPECIFIED", "GEOGRAPHIC_WGS84", "GEOGRAPHIC_SINGLE_ROOT", "WEB_MERCATOR", "CUSTOM", "GEOGRAPHIC_TWO_ROOT_BODY", "POLAR_STEREOGRAPHIC_BODY", };
 
   public static String name(int e) { return names[e]; }
 }
