@@ -64,3 +64,4 @@ class RecordTypeExtended(object):
     AIS = 306
     AGP = 307
     CDS = 308
+    SCA = 309

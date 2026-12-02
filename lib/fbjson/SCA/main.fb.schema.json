@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "pvnSourceKind": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "ElementSet",
+        "Ephemeris",
+        "Observation",
+        "Reference"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "ElementSet": {
+          "value": 1,
+          "description": "Element sets of a catalog"
+        },
+        "Ephemeris": {
+          "value": 2,
+          "description": "Ephemerides: states over time, from an operator or a precise-orbit service"
+        },
+        "Observation": {
+          "value": 3,
+          "description": "Observations (ranges, angles, other measurements) that states are estimated from"
+        },
+        "Reference": {
+          "value": 4,
+          "description": "Reference registers of sites and facilities (status, dates, identity)"
+        }
+      }
+    },
+    "pvnLicenseClass": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "Reproducible",
+        "CiteOnly",
+        "ShareAlike",
+        "NonCommercial"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated. Never a grant: treated as CiteOnly."
+        },
+        "Reproducible": {
+          "value": 1,
+          "description": "The records may be republished, with the credit the terms ask."
+        },
+        "CiteOnly": {
+          "value": 2,
+          "description": "The records are computed on and cited, never republished."
+        },
+        "ShareAlike": {
+          "value": 3,
+          "description": "The records may be republished under the same terms, which every derived record carries."
+        },
+        "NonCommercial": {
+          "value": 4,
+          "description": "The records may be republished for non-commercial use only."
+        }
+      }
+    },
+    "PVN": {
+      "type": "object",
+      "description": "Product Provenance",
+      "properties": {
+        "SOURCE_ID": {
+          "type": "string",
+          "description": "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_KIND": {
+          "$ref": "#/definitions/pvnSourceKind",
+          "description": "What kind of data the source supplies.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "ElementSet": {
+              "value": 1,
+              "description": "Element sets of a catalog"
+            },
+            "Ephemeris": {
+              "value": 2,
+              "description": "Ephemerides: states over time, from an operator or a precise-orbit service"
+            },
+            "Observation": {
+              "value": 3,
+              "description": "Observations (ranges, angles, other measurements) that states are estimated from"
+            },
+            "Reference": {
+              "value": 4,
+              "description": "Reference registers of sites and facilities (status, dates, identity)"
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "ORIGINATOR": {
+          "type": "string",
+          "description": "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage.",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVIDER_ID": {
+          "type": "string",
+          "description": "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data.",
+          "x-flatbuffer-type": "string"
+        },
+        "PRODUCER": {
+          "type": "string",
+          "description": "Identifier of the software that made the product from the source data,\nwith its version when it has one.",
+          "x-flatbuffer-type": "string"
+        },
+        "LICENSE_CLASS": {
+          "$ref": "#/definitions/pvnLicenseClass",
+          "description": "What the source's terms permit for the product.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated. Never a grant: treated as CiteOnly."
+            },
+            "Reproducible": {
+              "value": 1,
+              "description": "The records may be republished, with the credit the terms ask."
+            },
+            "CiteOnly": {
+              "value": 2,
+              "description": "The records are computed on and cited, never republished."
+            },
+            "ShareAlike": {
+              "value": 3,
+              "description": "The records may be republished under the same terms, which every derived record carries."
+            },
+            "NonCommercial": {
+              "value": 4,
+              "description": "The records may be republished for non-commercial use only."
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "LICENSE_ID": {
+          "type": "string",
+          "description": "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register.",
+          "x-flatbuffer-type": "string"
+        },
+        "LINEAGE": {
+          "type": "string",
+          "description": "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL).",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_VERSION": {
+          "type": "string",
+          "description": "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp.",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC fixed-millisecond time the source material was retrieved.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_BYTES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "PRODUCER_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SCA": {
+      "type": "object",
+      "description": "Small-body Close Approach",
+      "properties": {
+        "DESIGNATION": {
+          "type": "string",
+          "description": "Primary designation of the small body as the source gives it: the number of a numbered body\n(e.g. \"99942\"), else its provisional designation (e.g. \"2026 WZ4\"), or the temporary\ndesignation of an unconfirmed candidate (e.g. \"P21xYzA\").",
+          "x-flatbuffer-type": "string"
+        },
+        "NUMBER": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Minor-planet number; 0 when the body is not numbered.",
+          "x-flatbuffer-type": "uint"
+        },
+        "FULL_NAME": {
+          "type": "string",
+          "description": "Full name as the source gives it (e.g. \"99942 Apophis (2004 MN4)\").",
+          "x-flatbuffer-type": "string"
+        },
+        "UNCONFIRMED": {
+          "type": "boolean",
+          "description": "True for a candidate that is not yet confirmed as a new object (no designation assigned, no\n$SBD). Its approach is the closest among the orbits that fit its observations, and it has no\ntime.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ORBIT_ID": {
+          "type": "string",
+          "description": "Orbit solution the approach was computed from, as the source names it (JPL: the SBDB orbit\nID, e.g. \"2\" for JPL#2).",
+          "x-flatbuffer-type": "string"
+        },
+        "BODY": {
+          "type": "string",
+          "description": "Body passed, as the source names it (e.g. \"Earth\", \"Moon\").",
+          "x-flatbuffer-type": "string"
+        },
+        "BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF integer ID of BODY (Earth 399, Moon 301); 0 when not stated.",
+          "x-flatbuffer-type": "int"
+        },
+        "TIME_SYSTEM": {
+          "type": "string",
+          "description": "Time system of TCA (CCSDS TIME_SYSTEM), e.g. \"TDB\".",
+          "x-flatbuffer-type": "string"
+        },
+        "TCA": {
+          "type": "string",
+          "description": "Time of closest approach, ISO 8601 in TIME_SYSTEM. Empty for an unconfirmed candidate.",
+          "x-flatbuffer-type": "string"
+        },
+        "TCA_JD": {
+          "type": "number",
+          "description": "Time of closest approach as a Julian date in TIME_SYSTEM, the source's own value (keeps the\nsource's precision).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TCA_UNCERTAINTY_3SIGMA": {
+          "type": "number",
+          "description": "Uncertainty of TCA at three sigma, s (CAD t_sigma_f).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TCA_UNCERTAINTY_IS_BOUND": {
+          "type": "boolean",
+          "description": "TCA_UNCERTAINTY_3SIGMA is an upper bound: the source states only that it is below that value\n(CAD \"< 00:01\": below one minute).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "NOMINAL_DISTANCE": {
+          "type": "number",
+          "description": "Nominal distance between the centres of the small body and BODY at TCA, km.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MIN_DISTANCE": {
+          "type": "number",
+          "description": "Minimum possible distance at TCA, km (CAD: the 3-sigma lower bound). For an unconfirmed\ncandidate, the closest approach among the orbits that fit its observations.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_DISTANCE": {
+          "type": "number",
+          "description": "Maximum possible distance at TCA, km (CAD: the 3-sigma upper bound).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RELATIVE_VELOCITY": {
+          "type": "number",
+          "description": "Speed of the small body relative to BODY at TCA, km/s.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "V_INFINITY": {
+          "type": "number",
+          "description": "Speed of the small body relative to a massless BODY (hyperbolic excess speed, v-infinity),\nkm/s.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ABSOLUTE_MAGNITUDE": {
+          "type": "number",
+          "description": "Absolute magnitude H.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DIAMETER": {
+          "type": "number",
+          "description": "Diameter, km, when the source gives a measured one.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DIAMETER_SIGMA": {
+          "type": "number",
+          "description": "One-sigma uncertainty of DIAMETER, km.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OBSERVATION_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Unconfirmed candidate: observations its orbits were fitted to.",
+          "x-flatbuffer-type": "uint"
+        },
+        "ORBIT_ARC": {
+          "type": "number",
+          "description": "Unconfirmed candidate: observed arc, days.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NEO_SCORE": {
+          "type": "number",
+          "description": "Unconfirmed candidate: score, 0 to 100, that it is a near-Earth object (JPL Scout neoScore).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PHA_SCORE": {
+          "type": "number",
+          "description": "Unconfirmed candidate: score, 0 to 100, that it is a potentially hazardous asteroid (JPL\nScout phaScore).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IMPACT_RATING": {
+          "type": "integer",
+          "minimum": -128,
+          "maximum": 127,
+          "description": "Unconfirmed candidate: impact rating, 0 (negligible) to 4 (JPL Scout rating); -1 when not\nstated.",
+          "x-flatbuffer-type": "byte",
+          "x-flatbuffer-default": "-1"
+        },
+        "SOLUTION_EPOCH": {
+          "type": "string",
+          "description": "Unconfirmed candidate: time the source last computed its orbits, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "description": "Where the record comes from and the terms it travels under.",
+          "x-flatbuffer-type": "PVN"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/SCA",
+  "x-flatbuffer-root-type": "SCA",
+  "x-flatbuffer-file-identifier": "$SCA"
+}

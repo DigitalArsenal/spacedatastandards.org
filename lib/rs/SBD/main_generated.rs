@@ -250,6 +250,8 @@ impl<'a> SBD<'a> {
     pub const VT_ORBIT_ARC: ::flatbuffers::VOffsetT = 60;
     pub const VT_OBSERVATION_COUNT: ::flatbuffers::VOffsetT = 62;
     pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 64;
+    pub const VT_ORBIT_ID: ::flatbuffers::VOffsetT = 66;
+    pub const VT_CONDITION_CODE: ::flatbuffers::VOffsetT = 68;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -279,6 +281,7 @@ impl<'a> SBD<'a> {
         builder.add_ECCENTRICITY(args.ECCENTRICITY);
         builder.add_SEMI_MAJOR_AXIS(args.SEMI_MAJOR_AXIS);
         builder.add_EARTH_MOID(args.EARTH_MOID);
+        if let Some(x) = args.ORBIT_ID { builder.add_ORBIT_ID(x); }
         if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
         builder.add_OBSERVATION_COUNT(args.OBSERVATION_COUNT);
         if let Some(x) = args.CEU_EPOCH { builder.add_CEU_EPOCH(x); }
@@ -290,6 +293,7 @@ impl<'a> SBD<'a> {
         if let Some(x) = args.NAME { builder.add_NAME(x); }
         if let Some(x) = args.DESIGNATION { builder.add_DESIGNATION(x); }
         builder.add_NUMBER(args.NUMBER);
+        builder.add_CONDITION_CODE(args.CONDITION_CODE);
         builder.add_PHA(args.PHA);
         builder.add_NEO(args.NEO);
         builder.add_ORBIT_CLASS(args.ORBIT_CLASS);
@@ -346,6 +350,10 @@ impl<'a> SBD<'a> {
         let PROVENANCE = self.PROVENANCE().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let ORBIT_ID = self.ORBIT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CONDITION_CODE = self.CONDITION_CODE();
         SBDT {
             NUMBER,
             DESIGNATION,
@@ -378,6 +386,8 @@ impl<'a> SBD<'a> {
             ORBIT_ARC,
             OBSERVATION_COUNT,
             PROVENANCE,
+            ORBIT_ID,
+            CONDITION_CODE,
         }
     }
 
@@ -663,6 +673,26 @@ impl<'a> SBD<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PVN>>(SBD::VT_PROVENANCE, None)}
     }
+
+    /// Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+    /// "JPL 11").
+    #[inline]
+    pub fn ORBIT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SBD::VT_ORBIT_ID, None)}
+    }
+
+    /// Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+    /// source gives none.
+    #[inline]
+    pub fn CONDITION_CODE(&self) -> i8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i8>(SBD::VT_CONDITION_CODE, Some(-1)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SBD<'_> {
@@ -702,6 +732,8 @@ impl ::flatbuffers::Verifiable for SBD<'_> {
             .visit_field::<f64>("ORBIT_ARC", Self::VT_ORBIT_ARC, false)?
             .visit_field::<u32>("OBSERVATION_COUNT", Self::VT_OBSERVATION_COUNT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<PVN>>("PROVENANCE", Self::VT_PROVENANCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ORBIT_ID", Self::VT_ORBIT_ID, false)?
+            .visit_field::<i8>("CONDITION_CODE", Self::VT_CONDITION_CODE, false)?
             .finish();
         Ok(())
     }
@@ -739,6 +771,8 @@ pub struct SBDArgs<'a> {
     pub ORBIT_ARC: f64,
     pub OBSERVATION_COUNT: u32,
     pub PROVENANCE: Option<::flatbuffers::WIPOffset<PVN<'a>>>,
+    pub ORBIT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CONDITION_CODE: i8,
 }
 
 impl<'a> Default for SBDArgs<'a> {
@@ -776,6 +810,8 @@ impl<'a> Default for SBDArgs<'a> {
             ORBIT_ARC: f64::NAN,
             OBSERVATION_COUNT: 0,
             PROVENANCE: None,
+            ORBIT_ID: None,
+            CONDITION_CODE: -1,
         }
     }
 }
@@ -942,6 +978,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SBDBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ORBIT_ID(&mut self, ORBIT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SBD::VT_ORBIT_ID, ORBIT_ID);
+    }
+
+    #[inline]
+    pub fn add_CONDITION_CODE(&mut self, CONDITION_CODE: i8) {
+        self.fbb_.push_slot::<i8>(SBD::VT_CONDITION_CODE, CONDITION_CODE, -1);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SBDBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SBDBuilder {
@@ -991,6 +1037,8 @@ impl ::core::fmt::Debug for SBD<'_> {
         ds.field("ORBIT_ARC", &self.ORBIT_ARC());
         ds.field("OBSERVATION_COUNT", &self.OBSERVATION_COUNT());
         ds.field("PROVENANCE", &self.PROVENANCE());
+        ds.field("ORBIT_ID", &self.ORBIT_ID());
+        ds.field("CONDITION_CODE", &self.CONDITION_CODE());
         ds.finish()
     }
 }
@@ -1029,6 +1077,8 @@ pub struct SBDT {
     pub ORBIT_ARC: f64,
     pub OBSERVATION_COUNT: u32,
     pub PROVENANCE: Option<alloc::boxed::Box<PVNT>>,
+    pub ORBIT_ID: Option<alloc::string::String>,
+    pub CONDITION_CODE: i8,
 }
 
 impl Default for SBDT {
@@ -1065,6 +1115,8 @@ impl Default for SBDT {
             ORBIT_ARC: f64::NAN,
             OBSERVATION_COUNT: 0,
             PROVENANCE: None,
+            ORBIT_ID: None,
+            CONDITION_CODE: -1,
         }
     }
 }
@@ -1123,6 +1175,10 @@ impl SBDT {
         let PROVENANCE = self.PROVENANCE.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let ORBIT_ID = self.ORBIT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CONDITION_CODE = self.CONDITION_CODE;
         SBD::create(_fbb, &SBDArgs{
             NUMBER,
             DESIGNATION,
@@ -1155,6 +1211,8 @@ impl SBDT {
             ORBIT_ARC,
             OBSERVATION_COUNT,
             PROVENANCE,
+            ORBIT_ID,
+            CONDITION_CODE,
         })
     }
 }

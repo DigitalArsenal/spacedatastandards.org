@@ -147,6 +147,17 @@ export declare class SBD implements flatbuffers.IUnpackableObject<SBDT> {
      * Where the record comes from and the terms it travels under.
      */
     PROVENANCE(obj?: PVN): PVN | null;
+    /**
+     * Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+     * "JPL 11").
+     */
+    ORBIT_ID(): string | null;
+    ORBIT_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+     * source gives none.
+     */
+    CONDITION_CODE(): number;
     static startSBD(builder: flatbuffers.Builder): void;
     static addNumber(builder: flatbuffers.Builder, NUMBER: number): void;
     static addDesignation(builder: flatbuffers.Builder, DESIGNATIONOffset: flatbuffers.Offset): void;
@@ -179,6 +190,8 @@ export declare class SBD implements flatbuffers.IUnpackableObject<SBDT> {
     static addOrbitArc(builder: flatbuffers.Builder, ORBIT_ARC: number): void;
     static addObservationCount(builder: flatbuffers.Builder, OBSERVATION_COUNT: number): void;
     static addProvenance(builder: flatbuffers.Builder, PROVENANCEOffset: flatbuffers.Offset): void;
+    static addOrbitId(builder: flatbuffers.Builder, ORBIT_IDOffset: flatbuffers.Offset): void;
+    static addConditionCode(builder: flatbuffers.Builder, CONDITION_CODE: number): void;
     static endSBD(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSBDBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSBDBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -217,7 +230,9 @@ export declare class SBDT implements flatbuffers.IGeneratedObject {
     ORBIT_ARC: number;
     OBSERVATION_COUNT: number;
     PROVENANCE: PVNT | null;
-    constructor(NUMBER?: number, DESIGNATION?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ORBIT_CLASS?: sbdOrbitClass, NEO?: boolean, PHA?: boolean, EARTH_MOID?: number, CENTER_NAME?: string | Uint8Array | null, REF_FRAME?: string | Uint8Array | null, TIME_SYSTEM?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, SEMI_MAJOR_AXIS?: number, ECCENTRICITY?: number, INCLINATION?: number, RA_OF_ASC_NODE?: number, ARG_OF_PERICENTER?: number, MEAN_ANOMALY?: number, GM?: number, PERICENTER_DISTANCE?: number, PERICENTER_EPOCH?: string | Uint8Array | null, ABSOLUTE_MAGNITUDE?: number, SLOPE_PARAMETER?: number, DIAMETER?: number, ALBEDO?: number, ROTATION_PERIOD?: number, CEU?: number, CEU_RATE?: number, CEU_EPOCH?: string | Uint8Array | null, ORBIT_ARC?: number, OBSERVATION_COUNT?: number, PROVENANCE?: PVNT | null);
+    ORBIT_ID: string | Uint8Array | null;
+    CONDITION_CODE: number;
+    constructor(NUMBER?: number, DESIGNATION?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ORBIT_CLASS?: sbdOrbitClass, NEO?: boolean, PHA?: boolean, EARTH_MOID?: number, CENTER_NAME?: string | Uint8Array | null, REF_FRAME?: string | Uint8Array | null, TIME_SYSTEM?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, SEMI_MAJOR_AXIS?: number, ECCENTRICITY?: number, INCLINATION?: number, RA_OF_ASC_NODE?: number, ARG_OF_PERICENTER?: number, MEAN_ANOMALY?: number, GM?: number, PERICENTER_DISTANCE?: number, PERICENTER_EPOCH?: string | Uint8Array | null, ABSOLUTE_MAGNITUDE?: number, SLOPE_PARAMETER?: number, DIAMETER?: number, ALBEDO?: number, ROTATION_PERIOD?: number, CEU?: number, CEU_RATE?: number, CEU_EPOCH?: string | Uint8Array | null, ORBIT_ARC?: number, OBSERVATION_COUNT?: number, PROVENANCE?: PVNT | null, ORBIT_ID?: string | Uint8Array | null, CONDITION_CODE?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SBD.d.ts.map

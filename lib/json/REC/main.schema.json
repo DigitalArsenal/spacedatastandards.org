@@ -3375,7 +3375,7 @@
     },
     "RecordTypeExtended" : {
       "type" : "string",
-      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS"]
+      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "SCA"]
     },
     "ABA" : {
       "type" : "object",
@@ -55194,6 +55194,14 @@
         "PROVENANCE" : {
                 "$ref" : "#/definitions/PVN",
                 "description" : "Where the record comes from and the terms it travels under."
+              },
+        "ORBIT_ID" : {
+                "type" : "string",
+                "description" : "Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. \"659\" or\n\"JPL 11\")."
+              },
+        "CONDITION_CODE" : {
+                "type" : "integer", "minimum" : -128, "maximum" : 127,
+                "description" : "Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the\nsource gives none."
               }
       },
       "additionalProperties" : false
@@ -55408,6 +55416,121 @@
         "COMMENT" : {
                 "type" : "string",
                 "description" : "Additional comments."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SCA" : {
+      "type" : "object",
+      "description" : "Small-body Close Approach",
+      "properties" : {
+        "DESIGNATION" : {
+                "type" : "string",
+                "description" : "Primary designation of the small body as the source gives it: the number of a numbered body\n(e.g. \"99942\"), else its provisional designation (e.g. \"2026 WZ4\"), or the temporary\ndesignation of an unconfirmed candidate (e.g. \"P21xYzA\")."
+              },
+        "NUMBER" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Minor-planet number; 0 when the body is not numbered."
+              },
+        "FULL_NAME" : {
+                "type" : "string",
+                "description" : "Full name as the source gives it (e.g. \"99942 Apophis (2004 MN4)\")."
+              },
+        "UNCONFIRMED" : {
+                "type" : "boolean",
+                "description" : "True for a candidate that is not yet confirmed as a new object (no designation assigned, no\n$SBD). Its approach is the closest among the orbits that fit its observations, and it has no\ntime."
+              },
+        "ORBIT_ID" : {
+                "type" : "string",
+                "description" : "Orbit solution the approach was computed from, as the source names it (JPL: the SBDB orbit\nID, e.g. \"2\" for JPL#2)."
+              },
+        "BODY" : {
+                "type" : "string",
+                "description" : "Body passed, as the source names it (e.g. \"Earth\", \"Moon\")."
+              },
+        "BODY_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF integer ID of BODY (Earth 399, Moon 301); 0 when not stated."
+              },
+        "TIME_SYSTEM" : {
+                "type" : "string",
+                "description" : "Time system of TCA (CCSDS TIME_SYSTEM), e.g. \"TDB\"."
+              },
+        "TCA" : {
+                "type" : "string",
+                "description" : "Time of closest approach, ISO 8601 in TIME_SYSTEM. Empty for an unconfirmed candidate."
+              },
+        "TCA_JD" : {
+                "type" : "number",
+                "description" : "Time of closest approach as a Julian date in TIME_SYSTEM, the source's own value (keeps the\nsource's precision)."
+              },
+        "TCA_UNCERTAINTY_3SIGMA" : {
+                "type" : "number",
+                "description" : "Uncertainty of TCA at three sigma, s (CAD t_sigma_f)."
+              },
+        "TCA_UNCERTAINTY_IS_BOUND" : {
+                "type" : "boolean",
+                "description" : "TCA_UNCERTAINTY_3SIGMA is an upper bound: the source states only that it is below that value\n(CAD \"< 00:01\": below one minute)."
+              },
+        "NOMINAL_DISTANCE" : {
+                "type" : "number",
+                "description" : "Nominal distance between the centres of the small body and BODY at TCA, km."
+              },
+        "MIN_DISTANCE" : {
+                "type" : "number",
+                "description" : "Minimum possible distance at TCA, km (CAD: the 3-sigma lower bound). For an unconfirmed\ncandidate, the closest approach among the orbits that fit its observations."
+              },
+        "MAX_DISTANCE" : {
+                "type" : "number",
+                "description" : "Maximum possible distance at TCA, km (CAD: the 3-sigma upper bound)."
+              },
+        "RELATIVE_VELOCITY" : {
+                "type" : "number",
+                "description" : "Speed of the small body relative to BODY at TCA, km/s."
+              },
+        "V_INFINITY" : {
+                "type" : "number",
+                "description" : "Speed of the small body relative to a massless BODY (hyperbolic excess speed, v-infinity),\nkm/s."
+              },
+        "ABSOLUTE_MAGNITUDE" : {
+                "type" : "number",
+                "description" : "Absolute magnitude H."
+              },
+        "DIAMETER" : {
+                "type" : "number",
+                "description" : "Diameter, km, when the source gives a measured one."
+              },
+        "DIAMETER_SIGMA" : {
+                "type" : "number",
+                "description" : "One-sigma uncertainty of DIAMETER, km."
+              },
+        "OBSERVATION_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Unconfirmed candidate: observations its orbits were fitted to."
+              },
+        "ORBIT_ARC" : {
+                "type" : "number",
+                "description" : "Unconfirmed candidate: observed arc, days."
+              },
+        "NEO_SCORE" : {
+                "type" : "number",
+                "description" : "Unconfirmed candidate: score, 0 to 100, that it is a near-Earth object (JPL Scout neoScore)."
+              },
+        "PHA_SCORE" : {
+                "type" : "number",
+                "description" : "Unconfirmed candidate: score, 0 to 100, that it is a potentially hazardous asteroid (JPL\nScout phaScore)."
+              },
+        "IMPACT_RATING" : {
+                "type" : "integer", "minimum" : -128, "maximum" : 127,
+                "description" : "Unconfirmed candidate: impact rating, 0 (negligible) to 4 (JPL Scout rating); -1 when not\nstated."
+              },
+        "SOLUTION_EPOCH" : {
+                "type" : "string",
+                "description" : "Unconfirmed candidate: time the source last computed its orbits, ISO 8601 UTC."
+              },
+        "PROVENANCE" : {
+                "$ref" : "#/definitions/PVN",
+                "description" : "Where the record comes from and the terms it travels under."
               }
       },
       "additionalProperties" : false

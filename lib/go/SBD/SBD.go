@@ -678,8 +678,48 @@ func (rcv *SBD) Provenance(obj *PVN) *PVN {
 }
 
 /// Where the record comes from and the terms it travels under.
+/// Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+/// "JPL 11").
+func (rcv *SBD) ORBIT_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SBD) OrbitId() []byte {
+	return rcv.ORBIT_ID()
+}
+
+/// Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+/// "JPL 11").
+/// Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+/// source gives none.
+func (rcv *SBD) CONDITION_CODE() int8 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.GetInt8(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *SBD) ConditionCode() int8 {
+	return rcv.CONDITION_CODE()
+}
+
+/// Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+/// source gives none.
+func (rcv *SBD) MutateCONDITION_CODE(n int8) bool {
+	return rcv._tab.MutateInt8Slot(68, n)
+}
+
+func (rcv *SBD) MutateConditionCode(n int8) bool {
+	return rcv.MutateCONDITION_CODE(n)
+}
+
 func SBDStart(builder *flatbuffers.Builder) {
-	builder.StartObject(31)
+	builder.StartObject(33)
 }
 func SBDAddNUMBER(builder *flatbuffers.Builder, NUMBER uint32) {
 	builder.PrependUint32Slot(0, NUMBER, 0)
@@ -866,6 +906,18 @@ func SBDAddPROVENANCE(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffs
 }
 func SBDAddProvenance(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
 	SBDAddPROVENANCE(builder, PROVENANCE)
+}
+func SBDAddORBIT_ID(builder *flatbuffers.Builder, ORBIT_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(31, flatbuffers.UOffsetT(ORBIT_ID), 0)
+}
+func SBDAddOrbitId(builder *flatbuffers.Builder, ORBIT_ID flatbuffers.UOffsetT) {
+	SBDAddORBIT_ID(builder, ORBIT_ID)
+}
+func SBDAddCONDITION_CODE(builder *flatbuffers.Builder, CONDITION_CODE int8) {
+	builder.PrependInt8Slot(32, CONDITION_CODE, -1)
+}
+func SBDAddConditionCode(builder *flatbuffers.Builder, CONDITION_CODE int8) {
+	SBDAddCONDITION_CODE(builder, CONDITION_CODE)
 }
 func SBDEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

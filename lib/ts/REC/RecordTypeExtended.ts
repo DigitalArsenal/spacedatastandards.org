@@ -65,5 +65,6 @@ export enum RecordTypeExtended {
   RDE = 305,
   AIS = 306,
   AGP = 307,
-  CDS = 308
+  CDS = 308,
+  SCA = 309
 }

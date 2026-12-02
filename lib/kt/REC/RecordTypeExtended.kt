@@ -66,5 +66,6 @@ class RecordTypeExtended private constructor() {
         const val AIS: UShort = 306u
         const val AGP: UShort = 307u
         const val CDS: UShort = 308u
+        const val SCA: UShort = 309u
     }
 }

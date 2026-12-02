@@ -301,8 +301,28 @@ PROVENANCE(obj?:PVN):PVN|null {
   return offset ? (obj || new PVN()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+ * "JPL 11").
+ */
+ORBIT_ID():string|null
+ORBIT_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ORBIT_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+ * source gives none.
+ */
+CONDITION_CODE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : -1;
+}
+
 static startSBD(builder:flatbuffers.Builder) {
-  builder.startObject(31);
+  builder.startObject(33);
 }
 
 static addNumber(builder:flatbuffers.Builder, NUMBER:number) {
@@ -429,6 +449,14 @@ static addProvenance(builder:flatbuffers.Builder, PROVENANCEOffset:flatbuffers.O
   builder.addFieldOffset(30, PROVENANCEOffset, 0);
 }
 
+static addOrbitId(builder:flatbuffers.Builder, ORBIT_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, ORBIT_IDOffset, 0);
+}
+
+static addConditionCode(builder:flatbuffers.Builder, CONDITION_CODE:number) {
+  builder.addFieldInt8(32, CONDITION_CODE, -1);
+}
+
 static endSBD(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -475,7 +503,9 @@ unpack(): SBDT {
     this.CEU_EPOCH(),
     this.ORBIT_ARC(),
     this.OBSERVATION_COUNT(),
-    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null)
+    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
+    this.ORBIT_ID(),
+    this.CONDITION_CODE()
   );
 }
 
@@ -512,6 +542,8 @@ unpackTo(_o: SBDT): void {
   _o.ORBIT_ARC = this.ORBIT_ARC();
   _o.OBSERVATION_COUNT = this.OBSERVATION_COUNT();
   _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
+  _o.ORBIT_ID = this.ORBIT_ID();
+  _o.CONDITION_CODE = this.CONDITION_CODE();
 }
 }
 
@@ -547,7 +579,9 @@ constructor(
   public CEU_EPOCH: string|Uint8Array|null = null,
   public ORBIT_ARC: number = NaN,
   public OBSERVATION_COUNT: number = 0,
-  public PROVENANCE: PVNT|null = null
+  public PROVENANCE: PVNT|null = null,
+  public ORBIT_ID: string|Uint8Array|null = null,
+  public CONDITION_CODE: number = -1
 ){}
 
 
@@ -561,6 +595,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PERICENTER_EPOCH = (this.PERICENTER_EPOCH !== null ? builder.createString(this.PERICENTER_EPOCH!) : 0);
   const CEU_EPOCH = (this.CEU_EPOCH !== null ? builder.createString(this.CEU_EPOCH!) : 0);
   const PROVENANCE = (this.PROVENANCE !== null ? this.PROVENANCE!.pack(builder) : 0);
+  const ORBIT_ID = (this.ORBIT_ID !== null ? builder.createString(this.ORBIT_ID!) : 0);
 
   SBD.startSBD(builder);
   SBD.addNumber(builder, this.NUMBER);
@@ -594,6 +629,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SBD.addOrbitArc(builder, this.ORBIT_ARC);
   SBD.addObservationCount(builder, this.OBSERVATION_COUNT);
   SBD.addProvenance(builder, PROVENANCE);
+  SBD.addOrbitId(builder, ORBIT_ID);
+  SBD.addConditionCode(builder, this.CONDITION_CODE);
 
   return SBD.endSBD(builder);
 }

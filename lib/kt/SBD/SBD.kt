@@ -333,6 +333,30 @@ class SBD : Table() {
             null
         }
     }
+    /**
+     * Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+     * "JPL 11").
+     */
+    val orbitId : String?
+        get() {
+            val o = __offset(66)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val orbitIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
+    fun orbitIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
+    /**
+     * Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+     * source gives none.
+     */
+    val conditionCode : Byte
+        get() {
+            val o = __offset(68)
+            return if(o != 0) bb.get(o + bb_pos) else -1
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSBD(_bb: ByteBuffer): SBD = getRootAsSBD(_bb, SBD())
@@ -341,8 +365,8 @@ class SBD : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SBDBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SBD")
-        fun createSBD(builder: FlatBufferBuilder, number: UInt, designationOffset: Int, nameOffset: Int, orbitClass: UByte, neo: Boolean, pha: Boolean, earthMoid: Double, centerNameOffset: Int, refFrameOffset: Int, timeSystemOffset: Int, epochOffset: Int, semiMajorAxis: Double, eccentricity: Double, inclination: Double, raOfAscNode: Double, argOfPericenter: Double, meanAnomaly: Double, gm: Double, pericenterDistance: Double, pericenterEpochOffset: Int, absoluteMagnitude: Double, slopeParameter: Double, diameter: Double, albedo: Double, rotationPeriod: Double, ceu: Double, ceuRate: Double, ceuEpochOffset: Int, orbitArc: Double, observationCount: UInt, provenanceOffset: Int) : Int {
-            builder.startTable(31)
+        fun createSBD(builder: FlatBufferBuilder, number: UInt, designationOffset: Int, nameOffset: Int, orbitClass: UByte, neo: Boolean, pha: Boolean, earthMoid: Double, centerNameOffset: Int, refFrameOffset: Int, timeSystemOffset: Int, epochOffset: Int, semiMajorAxis: Double, eccentricity: Double, inclination: Double, raOfAscNode: Double, argOfPericenter: Double, meanAnomaly: Double, gm: Double, pericenterDistance: Double, pericenterEpochOffset: Int, absoluteMagnitude: Double, slopeParameter: Double, diameter: Double, albedo: Double, rotationPeriod: Double, ceu: Double, ceuRate: Double, ceuEpochOffset: Int, orbitArc: Double, observationCount: UInt, provenanceOffset: Int, orbitIdOffset: Int, conditionCode: Byte) : Int {
+            builder.startTable(33)
             addORBITARC(builder, orbitArc)
             addCEURATE(builder, ceuRate)
             addCEU(builder, ceu)
@@ -360,6 +384,7 @@ class SBD : Table() {
             addECCENTRICITY(builder, eccentricity)
             addSEMIMAJORAXIS(builder, semiMajorAxis)
             addEARTHMOID(builder, earthMoid)
+            addORBITID(builder, orbitIdOffset)
             addPROVENANCE(builder, provenanceOffset)
             addOBSERVATIONCOUNT(builder, observationCount)
             addCEUEPOCH(builder, ceuEpochOffset)
@@ -371,12 +396,13 @@ class SBD : Table() {
             addNAME(builder, nameOffset)
             addDESIGNATION(builder, designationOffset)
             addNUMBER(builder, number)
+            addCONDITIONCODE(builder, conditionCode)
             addPHA(builder, pha)
             addNEO(builder, neo)
             addORBITCLASS(builder, orbitClass)
             return endSBD(builder)
         }
-        fun startSBD(builder: FlatBufferBuilder) = builder.startTable(31)
+        fun startSBD(builder: FlatBufferBuilder) = builder.startTable(33)
         fun addNUMBER(builder: FlatBufferBuilder, number: UInt) = builder.addInt(0, number.toInt(), 0)
         fun addDESIGNATION(builder: FlatBufferBuilder, designation: Int) = builder.addOffset(1, designation, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(2, name, 0)
@@ -408,6 +434,8 @@ class SBD : Table() {
         fun addORBITARC(builder: FlatBufferBuilder, orbitArc: Double) = builder.addDouble(28, orbitArc, Double.NaN)
         fun addOBSERVATIONCOUNT(builder: FlatBufferBuilder, observationCount: UInt) = builder.addInt(29, observationCount.toInt(), 0)
         fun addPROVENANCE(builder: FlatBufferBuilder, provenance: Int) = builder.addOffset(30, provenance, 0)
+        fun addORBITID(builder: FlatBufferBuilder, orbitId: Int) = builder.addOffset(31, orbitId, 0)
+        fun addCONDITIONCODE(builder: FlatBufferBuilder, conditionCode: Byte) = builder.addByte(32, conditionCode, -1)
         fun endSBD(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o
