@@ -33,8 +33,26 @@ public enum dttTilingScheme: Int8, FlatbuffersVectorInitializable, Enum, Verifia
   ///  degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any
   ///  body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0.
   case geographicTwoRootBody = 5
+  ///  Square tiles in a polar stereographic plane on the reference sphere of
+  ///  CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the
+  ///  pole: the plane of the polar products a pole's relief is published in,
+  ///  where a geographic tile is a sliver. A point at planetocentric latitude
+  ///  phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2),
+  ///  X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s
+  ///  +1 on a north-pole plane and -1 on a south-pole one
+  ///  (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0
+  ///  PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y
+  ///  axis, in the north down the -Y axis, as the polar products draw them).
+  ///  The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M +
+  ///  GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to
+  ///  GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns
+  ///  toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from
+  ///  GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile
+  ///  whose square holds no published relief is not published. Added in
+  ///  1.191.2.
+  case polarStereographicBody = 6
 
-  public static var max: dttTilingScheme { return .geographicTwoRootBody }
+  public static var max: dttTilingScheme { return .polarStereographicBody }
   public static var min: dttTilingScheme { return .unspecified }
 }
 
@@ -62,8 +80,15 @@ public enum dttPayloadFormat: Int8, FlatbuffersVectorInitializable, Enum, Verifi
   case rasterRgbEncoded = 5
   ///  A format this enum does not model; the publisher states it out of band.
   case custom = 6
+  ///  Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian
+  ///  posts, row-major from the north-west post (row 0 on the tile's north
+  ///  edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie
+  ///  on the tile's edges). A post v is the height MIN_HEIGHT_M + v
+  ///  (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the
+  ///  tile's own height range sets the step. Added in 1.191.2.
+  case heightmapUint16TileRange = 7
 
-  public static var max: dttPayloadFormat { return .custom }
+  public static var max: dttPayloadFormat { return .heightmapUint16TileRange }
   public static var min: dttPayloadFormat { return .unspecified }
 }
 
@@ -511,6 +536,11 @@ public struct DTT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let REFERENCE_RADII_M: VOffset = 92
     static let HORIZON_ELEVATIONS: VOffset = 94
     static let HORIZON_SECTORS: VOffset = 96
+    static let PROJECTION_ORIGIN_LATITUDE_DEG: VOffset = 98
+    static let PROJECTION_CENTRAL_MERIDIAN_DEG: VOffset = 100
+    static let GRID_ORIGIN_X_M: VOffset = 102
+    static let GRID_ORIGIN_Y_M: VOffset = 104
+    static let GRID_ROOT_SIZE_M: VOffset = 106
   }
 
   ///  Publisher-stable identifier for the tile pyramid (the tileset) this tile
@@ -533,7 +563,10 @@ public struct DTT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  at the south edge.
   public var ROW_ORIGIN_NORTH: Bool { let o = _accessor.offset(VT.ROW_ORIGIN_NORTH); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
   ///  Western extent of the tile, decimal degrees on CENTER_NAME's reference
-  ///  body (WGS 84 for EARTH; planetocentric for any other body).
+  ///  body (WGS 84 for EARTH; planetocentric for any other body). For a
+  ///  POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+  ///  longitude envelope: -180 to 180 when it holds the pole or crosses the
+  ///  180 degree meridian.
   public var WEST_DEG: Double { let o = _accessor.offset(VT.WEST_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Southern extent of the tile, decimal degrees on CENTER_NAME's reference
   ///  body (planetocentric for any body other than EARTH).
@@ -659,7 +692,20 @@ public struct DTT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var HORIZON_ELEVATIONS: DTTPayloadRef? { let o = _accessor.offset(VT.HORIZON_ELEVATIONS); return o == 0 ? nil : DTTPayloadRef(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   ///  Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).
   public var HORIZON_SECTORS: UInt8 { let o = _accessor.offset(VT.HORIZON_SECTORS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
-  public static func startDTT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 47) }
+  ///  Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+  ///  decimal degrees: 90 or -90. Added in 1.191.2.
+  public var PROJECTION_ORIGIN_LATITUDE_DEG: Double { let o = _accessor.offset(VT.PROJECTION_ORIGIN_LATITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  East longitude, decimal degrees, of the meridian along the plane's Y
+  ///  axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+  public var PROJECTION_CENTRAL_MERIDIAN_DEG: Double { let o = _accessor.offset(VT.PROJECTION_CENTRAL_MERIDIAN_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+  public var GRID_ORIGIN_X_M: Double { let o = _accessor.offset(VT.GRID_ORIGIN_X_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+  public var GRID_ORIGIN_Y_M: Double { let o = _accessor.offset(VT.GRID_ORIGIN_Y_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Side of the level-0 tile's square in the plane, metres; a level-L tile's
+  ///  side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+  public var GRID_ROOT_SIZE_M: Double { let o = _accessor.offset(VT.GRID_ROOT_SIZE_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startDTT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 52) }
   public static func add(TILESET_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TILESET_ID, at: VT.TILESET_ID) }
   public static func add(TILESET_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TILESET_NAME, at: VT.TILESET_NAME) }
   public static func add(TILING_SCHEME: dttTilingScheme, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TILING_SCHEME.rawValue, def: 0, at: VT.TILING_SCHEME) }
@@ -708,6 +754,11 @@ public struct DTT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(REFERENCE_RADII_M: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE_RADII_M, at: VT.REFERENCE_RADII_M) }
   public static func add(HORIZON_ELEVATIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HORIZON_ELEVATIONS, at: VT.HORIZON_ELEVATIONS) }
   public static func add(HORIZON_SECTORS: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HORIZON_SECTORS, def: 0, at: VT.HORIZON_SECTORS) }
+  public static func add(PROJECTION_ORIGIN_LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROJECTION_ORIGIN_LATITUDE_DEG, def: 0.0, at: VT.PROJECTION_ORIGIN_LATITUDE_DEG) }
+  public static func add(PROJECTION_CENTRAL_MERIDIAN_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROJECTION_CENTRAL_MERIDIAN_DEG, def: 0.0, at: VT.PROJECTION_CENTRAL_MERIDIAN_DEG) }
+  public static func add(GRID_ORIGIN_X_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRID_ORIGIN_X_M, def: 0.0, at: VT.GRID_ORIGIN_X_M) }
+  public static func add(GRID_ORIGIN_Y_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRID_ORIGIN_Y_M, def: 0.0, at: VT.GRID_ORIGIN_Y_M) }
+  public static func add(GRID_ROOT_SIZE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GRID_ROOT_SIZE_M, def: 0.0, at: VT.GRID_ROOT_SIZE_M) }
   public static func endDTT(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 34, 80]); return end }
   public static func createDTT(
     _ fbb: inout FlatBufferBuilder,
@@ -757,7 +808,12 @@ public struct DTT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CENTER_NAMEOffset CENTER_NAME: Offset = Offset(),
     REFERENCE_RADII_MVectorOffset REFERENCE_RADII_M: Offset = Offset(),
     HORIZON_ELEVATIONSOffset HORIZON_ELEVATIONS: Offset = Offset(),
-    HORIZON_SECTORS: UInt8 = 0
+    HORIZON_SECTORS: UInt8 = 0,
+    PROJECTION_ORIGIN_LATITUDE_DEG: Double = 0.0,
+    PROJECTION_CENTRAL_MERIDIAN_DEG: Double = 0.0,
+    GRID_ORIGIN_X_M: Double = 0.0,
+    GRID_ORIGIN_Y_M: Double = 0.0,
+    GRID_ROOT_SIZE_M: Double = 0.0
   ) -> Offset {
     let __start = DTT.startDTT(&fbb)
     DTT.add(TILESET_ID: TILESET_ID, &fbb)
@@ -807,6 +863,11 @@ public struct DTT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DTT.addVectorOf(REFERENCE_RADII_M: REFERENCE_RADII_M, &fbb)
     DTT.add(HORIZON_ELEVATIONS: HORIZON_ELEVATIONS, &fbb)
     DTT.add(HORIZON_SECTORS: HORIZON_SECTORS, &fbb)
+    DTT.add(PROJECTION_ORIGIN_LATITUDE_DEG: PROJECTION_ORIGIN_LATITUDE_DEG, &fbb)
+    DTT.add(PROJECTION_CENTRAL_MERIDIAN_DEG: PROJECTION_CENTRAL_MERIDIAN_DEG, &fbb)
+    DTT.add(GRID_ORIGIN_X_M: GRID_ORIGIN_X_M, &fbb)
+    DTT.add(GRID_ORIGIN_Y_M: GRID_ORIGIN_Y_M, &fbb)
+    DTT.add(GRID_ROOT_SIZE_M: GRID_ROOT_SIZE_M, &fbb)
     return DTT.endDTT(&fbb, start: __start)
   }
 
@@ -859,6 +920,11 @@ public struct DTT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.REFERENCE_RADII_M, fieldName: "REFERENCE_RADII_M", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.HORIZON_ELEVATIONS, fieldName: "HORIZON_ELEVATIONS", required: false, type: ForwardOffset<DTTPayloadRef>.self)
     try _v.visit(field: VT.HORIZON_SECTORS, fieldName: "HORIZON_SECTORS", required: false, type: UInt8.self)
+    try _v.visit(field: VT.PROJECTION_ORIGIN_LATITUDE_DEG, fieldName: "PROJECTION_ORIGIN_LATITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.PROJECTION_CENTRAL_MERIDIAN_DEG, fieldName: "PROJECTION_CENTRAL_MERIDIAN_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.GRID_ORIGIN_X_M, fieldName: "GRID_ORIGIN_X_M", required: false, type: Double.self)
+    try _v.visit(field: VT.GRID_ORIGIN_Y_M, fieldName: "GRID_ORIGIN_Y_M", required: false, type: Double.self)
+    try _v.visit(field: VT.GRID_ROOT_SIZE_M, fieldName: "GRID_ROOT_SIZE_M", required: false, type: Double.self)
     _v.finish()
   }
 }

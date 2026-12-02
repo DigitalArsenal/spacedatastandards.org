@@ -22,3 +22,10 @@ class dttPayloadFormat(object):
     RASTER_RGB_ENCODED = 5
     # A format this enum does not model; the publisher states it out of band.
     CUSTOM = 6
+    # Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian
+    # posts, row-major from the north-west post (row 0 on the tile's north
+    # edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie
+    # on the tile's edges). A post v is the height MIN_HEIGHT_M + v
+    # (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the
+    # tile's own height range sets the step. Added in 1.191.2.
+    HEIGHTMAP_UINT16_TILE_RANGE = 7

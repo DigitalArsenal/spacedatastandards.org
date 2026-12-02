@@ -120,7 +120,10 @@ class DTT : Table() {
         }
     /**
      * Western extent of the tile, decimal degrees on CENTER_NAME's reference
-     * body (WGS 84 for EARTH; planetocentric for any other body).
+     * body (WGS 84 for EARTH; planetocentric for any other body). For a
+     * POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+     * longitude envelope: -180 to 180 when it holds the pole or crosses the
+     * 180 degree meridian.
      */
     val westDeg : Double
         get() {
@@ -559,6 +562,49 @@ class DTT : Table() {
             val o = __offset(96)
             return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
         }
+    /**
+     * Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+     * decimal degrees: 90 or -90. Added in 1.191.2.
+     */
+    val projectionOriginLatitudeDeg : Double
+        get() {
+            val o = __offset(98)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * East longitude, decimal degrees, of the meridian along the plane's Y
+     * axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+     */
+    val projectionCentralMeridianDeg : Double
+        get() {
+            val o = __offset(100)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+     */
+    val gridOriginXM : Double
+        get() {
+            val o = __offset(102)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+     */
+    val gridOriginYM : Double
+        get() {
+            val o = __offset(104)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Side of the level-0 tile's square in the plane, metres; a level-L tile's
+     * side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+     */
+    val gridRootSizeM : Double
+        get() {
+            val o = __offset(106)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsDTT(_bb: ByteBuffer): DTT = getRootAsDTT(_bb, DTT())
@@ -567,8 +613,13 @@ class DTT : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun DTTBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$DTT")
-        fun createDTT(builder: FlatBufferBuilder, tilesetIdOffset: Int, tilesetNameOffset: Int, tilingScheme: Byte, level: UInt, x: UInt, y: UInt, rowOriginNorth: Boolean, westDeg: Double, southDeg: Double, eastDeg: Double, northDeg: Double, minHeightM: Double, maxHeightM: Double, payloadFormat: Byte, payloadFormatVersionOffset: Int, payloadOffset: Int, gridWidth: UInt, gridHeight: UInt, postSpacingM: Double, sourcePostSpacingM: Double, verticalDatum: Byte, verticalDatumNameOffset: Int, horizontalDatumNameOffset: Int, verticalAccuracyM: Double, accuracyConfidence: Double, horizontalAccuracyM: Double, dataCoverageFraction: Double, noDataValue: Double, waterMaskKind: Byte, waterMaskOffset: Int, waterMaskWidth: UInt, waterMaskHeight: UInt, waterMaskProvenanceOffset: Int, vertexNormalsOffset: Int, landCoverOffset: Int, childAvailability: UByte, maxLevel: UInt, sourceClass: Byte, provenanceOffset: Int, epochOffset: Int, etagOffset: Int, expiresOffset: Int, remarksOffset: Int, centerNameOffset: Int, referenceRadiiMOffset: Int, horizonElevationsOffset: Int, horizonSectors: UByte) : Int {
-            builder.startTable(47)
+        fun createDTT(builder: FlatBufferBuilder, tilesetIdOffset: Int, tilesetNameOffset: Int, tilingScheme: Byte, level: UInt, x: UInt, y: UInt, rowOriginNorth: Boolean, westDeg: Double, southDeg: Double, eastDeg: Double, northDeg: Double, minHeightM: Double, maxHeightM: Double, payloadFormat: Byte, payloadFormatVersionOffset: Int, payloadOffset: Int, gridWidth: UInt, gridHeight: UInt, postSpacingM: Double, sourcePostSpacingM: Double, verticalDatum: Byte, verticalDatumNameOffset: Int, horizontalDatumNameOffset: Int, verticalAccuracyM: Double, accuracyConfidence: Double, horizontalAccuracyM: Double, dataCoverageFraction: Double, noDataValue: Double, waterMaskKind: Byte, waterMaskOffset: Int, waterMaskWidth: UInt, waterMaskHeight: UInt, waterMaskProvenanceOffset: Int, vertexNormalsOffset: Int, landCoverOffset: Int, childAvailability: UByte, maxLevel: UInt, sourceClass: Byte, provenanceOffset: Int, epochOffset: Int, etagOffset: Int, expiresOffset: Int, remarksOffset: Int, centerNameOffset: Int, referenceRadiiMOffset: Int, horizonElevationsOffset: Int, horizonSectors: UByte, projectionOriginLatitudeDeg: Double, projectionCentralMeridianDeg: Double, gridOriginXM: Double, gridOriginYM: Double, gridRootSizeM: Double) : Int {
+            builder.startTable(52)
+            addGRIDROOTSIZEM(builder, gridRootSizeM)
+            addGRIDORIGINYM(builder, gridOriginYM)
+            addGRIDORIGINXM(builder, gridOriginXM)
+            addPROJECTIONCENTRALMERIDIANDEG(builder, projectionCentralMeridianDeg)
+            addPROJECTIONORIGINLATITUDEDEG(builder, projectionOriginLatitudeDeg)
             addNODATAVALUE(builder, noDataValue)
             addDATACOVERAGEFRACTION(builder, dataCoverageFraction)
             addHORIZONTALACCURACYM(builder, horizontalAccuracyM)
@@ -618,7 +669,7 @@ class DTT : Table() {
             addTILINGSCHEME(builder, tilingScheme)
             return endDTT(builder)
         }
-        fun startDTT(builder: FlatBufferBuilder) = builder.startTable(47)
+        fun startDTT(builder: FlatBufferBuilder) = builder.startTable(52)
         fun addTILESETID(builder: FlatBufferBuilder, tilesetId: Int) = builder.addOffset(0, tilesetId, 0)
         fun addTILESETNAME(builder: FlatBufferBuilder, tilesetName: Int) = builder.addOffset(1, tilesetName, 0)
         fun addTILINGSCHEME(builder: FlatBufferBuilder, tilingScheme: Byte) = builder.addByte(2, tilingScheme, 0)
@@ -674,6 +725,11 @@ class DTT : Table() {
         fun startReferenceRadiiMVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
         fun addHORIZONELEVATIONS(builder: FlatBufferBuilder, horizonElevations: Int) = builder.addOffset(45, horizonElevations, 0)
         fun addHORIZONSECTORS(builder: FlatBufferBuilder, horizonSectors: UByte) = builder.addByte(46, horizonSectors.toByte(), 0)
+        fun addPROJECTIONORIGINLATITUDEDEG(builder: FlatBufferBuilder, projectionOriginLatitudeDeg: Double) = builder.addDouble(47, projectionOriginLatitudeDeg, 0.0)
+        fun addPROJECTIONCENTRALMERIDIANDEG(builder: FlatBufferBuilder, projectionCentralMeridianDeg: Double) = builder.addDouble(48, projectionCentralMeridianDeg, 0.0)
+        fun addGRIDORIGINXM(builder: FlatBufferBuilder, gridOriginXM: Double) = builder.addDouble(49, gridOriginXM, 0.0)
+        fun addGRIDORIGINYM(builder: FlatBufferBuilder, gridOriginYM: Double) = builder.addDouble(50, gridOriginYM, 0.0)
+        fun addGRIDROOTSIZEM(builder: FlatBufferBuilder, gridRootSizeM: Double) = builder.addDouble(51, gridRootSizeM, 0.0)
         fun endDTT(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

@@ -107,7 +107,10 @@ class DTT(object):
         return False
 
     # Western extent of the tile, decimal degrees on CENTER_NAME's reference
-    # body (WGS 84 for EARTH; planetocentric for any other body).
+    # body (WGS 84 for EARTH; planetocentric for any other body). For a
+    # POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+    # longitude envelope: -180 to 180 when it holds the pole or crosses the
+    # 180 degree meridian.
     # DTT
     def WEST_DEG(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
@@ -512,8 +515,51 @@ class DTT(object):
             return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
         return 0
 
+    # Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+    # decimal degrees: 90 or -90. Added in 1.191.2.
+    # DTT
+    def PROJECTION_ORIGIN_LATITUDE_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # East longitude, decimal degrees, of the meridian along the plane's Y
+    # axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+    # DTT
+    def PROJECTION_CENTRAL_MERIDIAN_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+    # DTT
+    def GRID_ORIGIN_X_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+    # DTT
+    def GRID_ORIGIN_Y_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Side of the level-0 tile's square in the plane, metres; a level-L tile's
+    # side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+    # DTT
+    def GRID_ROOT_SIZE_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
 def DTTStart(builder):
-    builder.StartObject(47)
+    builder.StartObject(52)
 
 def Start(builder):
     DTTStart(builder)
@@ -816,6 +862,36 @@ def DTTAddHORIZON_SECTORS(builder, HORIZON_SECTORS):
 def AddHORIZON_SECTORS(builder, HORIZON_SECTORS):
     DTTAddHORIZON_SECTORS(builder, HORIZON_SECTORS)
 
+def DTTAddPROJECTION_ORIGIN_LATITUDE_DEG(builder, PROJECTION_ORIGIN_LATITUDE_DEG):
+    builder.PrependFloat64Slot(47, PROJECTION_ORIGIN_LATITUDE_DEG, 0.0)
+
+def AddPROJECTION_ORIGIN_LATITUDE_DEG(builder, PROJECTION_ORIGIN_LATITUDE_DEG):
+    DTTAddPROJECTION_ORIGIN_LATITUDE_DEG(builder, PROJECTION_ORIGIN_LATITUDE_DEG)
+
+def DTTAddPROJECTION_CENTRAL_MERIDIAN_DEG(builder, PROJECTION_CENTRAL_MERIDIAN_DEG):
+    builder.PrependFloat64Slot(48, PROJECTION_CENTRAL_MERIDIAN_DEG, 0.0)
+
+def AddPROJECTION_CENTRAL_MERIDIAN_DEG(builder, PROJECTION_CENTRAL_MERIDIAN_DEG):
+    DTTAddPROJECTION_CENTRAL_MERIDIAN_DEG(builder, PROJECTION_CENTRAL_MERIDIAN_DEG)
+
+def DTTAddGRID_ORIGIN_X_M(builder, GRID_ORIGIN_X_M):
+    builder.PrependFloat64Slot(49, GRID_ORIGIN_X_M, 0.0)
+
+def AddGRID_ORIGIN_X_M(builder, GRID_ORIGIN_X_M):
+    DTTAddGRID_ORIGIN_X_M(builder, GRID_ORIGIN_X_M)
+
+def DTTAddGRID_ORIGIN_Y_M(builder, GRID_ORIGIN_Y_M):
+    builder.PrependFloat64Slot(50, GRID_ORIGIN_Y_M, 0.0)
+
+def AddGRID_ORIGIN_Y_M(builder, GRID_ORIGIN_Y_M):
+    DTTAddGRID_ORIGIN_Y_M(builder, GRID_ORIGIN_Y_M)
+
+def DTTAddGRID_ROOT_SIZE_M(builder, GRID_ROOT_SIZE_M):
+    builder.PrependFloat64Slot(51, GRID_ROOT_SIZE_M, 0.0)
+
+def AddGRID_ROOT_SIZE_M(builder, GRID_ROOT_SIZE_M):
+    DTTAddGRID_ROOT_SIZE_M(builder, GRID_ROOT_SIZE_M)
+
 def DTTEnd(builder):
     return builder.EndObject()
 
@@ -881,6 +957,11 @@ class DTTT(object):
         REFERENCE_RADII_M = None,
         HORIZON_ELEVATIONS = None,
         HORIZON_SECTORS = 0,
+        PROJECTION_ORIGIN_LATITUDE_DEG = 0.0,
+        PROJECTION_CENTRAL_MERIDIAN_DEG = 0.0,
+        GRID_ORIGIN_X_M = 0.0,
+        GRID_ORIGIN_Y_M = 0.0,
+        GRID_ROOT_SIZE_M = 0.0,
     ):
         self.TILESET_ID = TILESET_ID  # type: Optional[str]
         self.TILESET_NAME = TILESET_NAME  # type: Optional[str]
@@ -929,6 +1010,11 @@ class DTTT(object):
         self.REFERENCE_RADII_M = REFERENCE_RADII_M  # type: Optional[List[float]]
         self.HORIZON_ELEVATIONS = HORIZON_ELEVATIONS  # type: Optional[DTTPayloadRef.DTTPayloadRefT]
         self.HORIZON_SECTORS = HORIZON_SECTORS  # type: int
+        self.PROJECTION_ORIGIN_LATITUDE_DEG = PROJECTION_ORIGIN_LATITUDE_DEG  # type: float
+        self.PROJECTION_CENTRAL_MERIDIAN_DEG = PROJECTION_CENTRAL_MERIDIAN_DEG  # type: float
+        self.GRID_ORIGIN_X_M = GRID_ORIGIN_X_M  # type: float
+        self.GRID_ORIGIN_Y_M = GRID_ORIGIN_Y_M  # type: float
+        self.GRID_ROOT_SIZE_M = GRID_ROOT_SIZE_M  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1011,6 +1097,11 @@ class DTTT(object):
         if DTT.HORIZON_ELEVATIONS() is not None:
             self.HORIZON_ELEVATIONS = DTTPayloadRef.DTTPayloadRefT.InitFromObj(DTT.HORIZON_ELEVATIONS())
         self.HORIZON_SECTORS = DTT.HORIZON_SECTORS()
+        self.PROJECTION_ORIGIN_LATITUDE_DEG = DTT.PROJECTION_ORIGIN_LATITUDE_DEG()
+        self.PROJECTION_CENTRAL_MERIDIAN_DEG = DTT.PROJECTION_CENTRAL_MERIDIAN_DEG()
+        self.GRID_ORIGIN_X_M = DTT.GRID_ORIGIN_X_M()
+        self.GRID_ORIGIN_Y_M = DTT.GRID_ORIGIN_Y_M()
+        self.GRID_ROOT_SIZE_M = DTT.GRID_ROOT_SIZE_M()
 
     # DTTT
     def Pack(self, builder):
@@ -1122,5 +1213,10 @@ class DTTT(object):
         if self.HORIZON_ELEVATIONS is not None:
             DTTAddHORIZON_ELEVATIONS(builder, HORIZON_ELEVATIONS)
         DTTAddHORIZON_SECTORS(builder, self.HORIZON_SECTORS)
+        DTTAddPROJECTION_ORIGIN_LATITUDE_DEG(builder, self.PROJECTION_ORIGIN_LATITUDE_DEG)
+        DTTAddPROJECTION_CENTRAL_MERIDIAN_DEG(builder, self.PROJECTION_CENTRAL_MERIDIAN_DEG)
+        DTTAddGRID_ORIGIN_X_M(builder, self.GRID_ORIGIN_X_M)
+        DTTAddGRID_ORIGIN_Y_M(builder, self.GRID_ORIGIN_Y_M)
+        DTTAddGRID_ROOT_SIZE_M(builder, self.GRID_ROOT_SIZE_M)
         DTT = DTTEnd(builder)
         return DTT

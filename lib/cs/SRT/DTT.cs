@@ -67,7 +67,10 @@ public struct DTT : IFlatbufferObject
   /// at the south edge.
   public bool ROW_ORIGIN_NORTH { get { int o = __p.__offset(16); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
   /// Western extent of the tile, decimal degrees on CENTER_NAME's reference
-  /// body (WGS 84 for EARTH; planetocentric for any other body).
+  /// body (WGS 84 for EARTH; planetocentric for any other body). For a
+  /// POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+  /// longitude envelope: -180 to 180 when it holds the pole or crosses the
+  /// 180 degree meridian.
   public double WEST_DEG { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Southern extent of the tile, decimal degrees on CENTER_NAME's reference
   /// body (planetocentric for any body other than EARTH).
@@ -239,6 +242,19 @@ public struct DTT : IFlatbufferObject
   public DTTPayloadRef? HORIZON_ELEVATIONS { get { int o = __p.__offset(94); return o != 0 ? (DTTPayloadRef?)(new DTTPayloadRef()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   /// Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).
   public byte HORIZON_SECTORS { get { int o = __p.__offset(96); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
+  /// Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+  /// decimal degrees: 90 or -90. Added in 1.191.2.
+  public double PROJECTION_ORIGIN_LATITUDE_DEG { get { int o = __p.__offset(98); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// East longitude, decimal degrees, of the meridian along the plane's Y
+  /// axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+  public double PROJECTION_CENTRAL_MERIDIAN_DEG { get { int o = __p.__offset(100); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+  public double GRID_ORIGIN_X_M { get { int o = __p.__offset(102); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+  public double GRID_ORIGIN_Y_M { get { int o = __p.__offset(104); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Side of the level-0 tile's square in the plane, metres; a level-L tile's
+  /// side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+  public double GRID_ROOT_SIZE_M { get { int o = __p.__offset(106); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
 
   public static Offset<DTT> CreateDTT(FlatBufferBuilder builder,
       StringOffset TILESET_IDOffset = default(StringOffset),
@@ -287,8 +303,18 @@ public struct DTT : IFlatbufferObject
       StringOffset CENTER_NAMEOffset = default(StringOffset),
       VectorOffset REFERENCE_RADII_MOffset = default(VectorOffset),
       Offset<DTTPayloadRef> HORIZON_ELEVATIONSOffset = default(Offset<DTTPayloadRef>),
-      byte HORIZON_SECTORS = 0) {
-    builder.StartTable(47);
+      byte HORIZON_SECTORS = 0,
+      double PROJECTION_ORIGIN_LATITUDE_DEG = 0.0,
+      double PROJECTION_CENTRAL_MERIDIAN_DEG = 0.0,
+      double GRID_ORIGIN_X_M = 0.0,
+      double GRID_ORIGIN_Y_M = 0.0,
+      double GRID_ROOT_SIZE_M = 0.0) {
+    builder.StartTable(52);
+    DTT.AddGRID_ROOT_SIZE_M(builder, GRID_ROOT_SIZE_M);
+    DTT.AddGRID_ORIGIN_Y_M(builder, GRID_ORIGIN_Y_M);
+    DTT.AddGRID_ORIGIN_X_M(builder, GRID_ORIGIN_X_M);
+    DTT.AddPROJECTION_CENTRAL_MERIDIAN_DEG(builder, PROJECTION_CENTRAL_MERIDIAN_DEG);
+    DTT.AddPROJECTION_ORIGIN_LATITUDE_DEG(builder, PROJECTION_ORIGIN_LATITUDE_DEG);
     DTT.AddNO_DATA_VALUE(builder, NO_DATA_VALUE);
     DTT.AddDATA_COVERAGE_FRACTION(builder, DATA_COVERAGE_FRACTION);
     DTT.AddHORIZONTAL_ACCURACY_M(builder, HORIZONTAL_ACCURACY_M);
@@ -339,7 +365,7 @@ public struct DTT : IFlatbufferObject
     return DTT.EndDTT(builder);
   }
 
-  public static void StartDTT(FlatBufferBuilder builder) { builder.StartTable(47); }
+  public static void StartDTT(FlatBufferBuilder builder) { builder.StartTable(52); }
   public static void AddTILESET_ID(FlatBufferBuilder builder, StringOffset TILESET_IDOffset) { builder.AddOffset(0, TILESET_IDOffset.Value, 0); }
   public static void AddTILESET_NAME(FlatBufferBuilder builder, StringOffset TILESET_NAMEOffset) { builder.AddOffset(1, TILESET_NAMEOffset.Value, 0); }
   public static void AddTILING_SCHEME(FlatBufferBuilder builder, dttTilingScheme TILING_SCHEME) { builder.AddSbyte(2, (sbyte)TILING_SCHEME, 0); }
@@ -392,6 +418,11 @@ public struct DTT : IFlatbufferObject
   public static void StartREFERENCE_RADII_MVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
   public static void AddHORIZON_ELEVATIONS(FlatBufferBuilder builder, Offset<DTTPayloadRef> HORIZON_ELEVATIONSOffset) { builder.AddOffset(45, HORIZON_ELEVATIONSOffset.Value, 0); }
   public static void AddHORIZON_SECTORS(FlatBufferBuilder builder, byte HORIZON_SECTORS) { builder.AddByte(46, HORIZON_SECTORS, 0); }
+  public static void AddPROJECTION_ORIGIN_LATITUDE_DEG(FlatBufferBuilder builder, double PROJECTION_ORIGIN_LATITUDE_DEG) { builder.AddDouble(47, PROJECTION_ORIGIN_LATITUDE_DEG, 0.0); }
+  public static void AddPROJECTION_CENTRAL_MERIDIAN_DEG(FlatBufferBuilder builder, double PROJECTION_CENTRAL_MERIDIAN_DEG) { builder.AddDouble(48, PROJECTION_CENTRAL_MERIDIAN_DEG, 0.0); }
+  public static void AddGRID_ORIGIN_X_M(FlatBufferBuilder builder, double GRID_ORIGIN_X_M) { builder.AddDouble(49, GRID_ORIGIN_X_M, 0.0); }
+  public static void AddGRID_ORIGIN_Y_M(FlatBufferBuilder builder, double GRID_ORIGIN_Y_M) { builder.AddDouble(50, GRID_ORIGIN_Y_M, 0.0); }
+  public static void AddGRID_ROOT_SIZE_M(FlatBufferBuilder builder, double GRID_ROOT_SIZE_M) { builder.AddDouble(51, GRID_ROOT_SIZE_M, 0.0); }
   public static Offset<DTT> EndDTT(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // TILESET_ID
@@ -455,6 +486,11 @@ public struct DTT : IFlatbufferObject
     for (var _j = 0; _j < this.REFERENCE_RADII_MLength; ++_j) {_o.REFERENCE_RADII_M.Add(this.REFERENCE_RADII_M(_j));}
     _o.HORIZON_ELEVATIONS = this.HORIZON_ELEVATIONS.HasValue ? this.HORIZON_ELEVATIONS.Value.UnPack() : null;
     _o.HORIZON_SECTORS = this.HORIZON_SECTORS;
+    _o.PROJECTION_ORIGIN_LATITUDE_DEG = this.PROJECTION_ORIGIN_LATITUDE_DEG;
+    _o.PROJECTION_CENTRAL_MERIDIAN_DEG = this.PROJECTION_CENTRAL_MERIDIAN_DEG;
+    _o.GRID_ORIGIN_X_M = this.GRID_ORIGIN_X_M;
+    _o.GRID_ORIGIN_Y_M = this.GRID_ORIGIN_Y_M;
+    _o.GRID_ROOT_SIZE_M = this.GRID_ROOT_SIZE_M;
   }
   public static Offset<DTT> Pack(FlatBufferBuilder builder, DTTT _o) {
     if (_o == null) return default(Offset<DTT>);
@@ -528,7 +564,12 @@ public struct DTT : IFlatbufferObject
       _CENTER_NAME,
       _REFERENCE_RADII_M,
       _HORIZON_ELEVATIONS,
-      _o.HORIZON_SECTORS);
+      _o.HORIZON_SECTORS,
+      _o.PROJECTION_ORIGIN_LATITUDE_DEG,
+      _o.PROJECTION_CENTRAL_MERIDIAN_DEG,
+      _o.GRID_ORIGIN_X_M,
+      _o.GRID_ORIGIN_Y_M,
+      _o.GRID_ROOT_SIZE_M);
   }
 }
 
@@ -581,6 +622,11 @@ public class DTTT
   public List<double> REFERENCE_RADII_M { get; set; }
   public DTTPayloadRefT HORIZON_ELEVATIONS { get; set; }
   public byte HORIZON_SECTORS { get; set; }
+  public double PROJECTION_ORIGIN_LATITUDE_DEG { get; set; }
+  public double PROJECTION_CENTRAL_MERIDIAN_DEG { get; set; }
+  public double GRID_ORIGIN_X_M { get; set; }
+  public double GRID_ORIGIN_Y_M { get; set; }
+  public double GRID_ROOT_SIZE_M { get; set; }
 
   public DTTT() {
     this.TILESET_ID = null;
@@ -630,6 +676,11 @@ public class DTTT
     this.REFERENCE_RADII_M = null;
     this.HORIZON_ELEVATIONS = null;
     this.HORIZON_SECTORS = 0;
+    this.PROJECTION_ORIGIN_LATITUDE_DEG = 0.0;
+    this.PROJECTION_CENTRAL_MERIDIAN_DEG = 0.0;
+    this.GRID_ORIGIN_X_M = 0.0;
+    this.GRID_ORIGIN_Y_M = 0.0;
+    this.GRID_ROOT_SIZE_M = 0.0;
   }
   public static DTTT DeserializeFromBinary(byte[] fbBuffer) {
     return DTT.GetRootAsDTT(new ByteBuffer(fbBuffer)).UnPack();
@@ -694,6 +745,11 @@ static public class DTTVerify
       && verifier.VerifyVectorOfData(tablePos, 92 /*REFERENCE_RADII_M*/, 8 /*double*/, false)
       && verifier.VerifyTable(tablePos, 94 /*HORIZON_ELEVATIONS*/, DTTPayloadRefVerify.Verify, false)
       && verifier.VerifyField(tablePos, 96 /*HORIZON_SECTORS*/, 1 /*byte*/, 1, false)
+      && verifier.VerifyField(tablePos, 98 /*PROJECTION_ORIGIN_LATITUDE_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 100 /*PROJECTION_CENTRAL_MERIDIAN_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 102 /*GRID_ORIGIN_X_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 104 /*GRID_ORIGIN_Y_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 106 /*GRID_ROOT_SIZE_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

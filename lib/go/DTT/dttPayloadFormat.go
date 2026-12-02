@@ -10,42 +10,51 @@ type dttPayloadFormat int8
 
 const (
 	/// The payload encoding is not stated. The tile is undecodable.
-	dttPayloadFormatUNSPECIFIED        dttPayloadFormat = 0
+	dttPayloadFormatUNSPECIFIED                 dttPayloadFormat = 0
 	/// Quantized triangle mesh with 16-bit normalized vertex coordinates and
 	/// an indexed triangle list, plus optional extension chunks.
-	dttPayloadFormatQUANTIZED_MESH     dttPayloadFormat = 1
+	dttPayloadFormatQUANTIZED_MESH              dttPayloadFormat = 1
 	/// Regular grid of 16-bit unsigned height posts with a stated child-tile
 	/// availability byte.
-	dttPayloadFormatHEIGHTMAP_UINT16   dttPayloadFormat = 2
+	dttPayloadFormatHEIGHTMAP_UINT16            dttPayloadFormat = 2
 	/// Regular grid of 32-bit float height posts, row-major from the
 	/// north-west post.
-	dttPayloadFormatHEIGHTMAP_FLOAT32  dttPayloadFormat = 3
+	dttPayloadFormatHEIGHTMAP_FLOAT32           dttPayloadFormat = 3
 	/// Tagged image raster carrying elevation samples with its own georeference.
-	dttPayloadFormatRASTER_GEOTIFF     dttPayloadFormat = 4
+	dttPayloadFormatRASTER_GEOTIFF              dttPayloadFormat = 4
 	/// Lossless RGB image raster whose channels encode elevation.
-	dttPayloadFormatRASTER_RGB_ENCODED dttPayloadFormat = 5
+	dttPayloadFormatRASTER_RGB_ENCODED          dttPayloadFormat = 5
 	/// A format this enum does not model; the publisher states it out of band.
-	dttPayloadFormatCUSTOM             dttPayloadFormat = 6
+	dttPayloadFormatCUSTOM                      dttPayloadFormat = 6
+	/// Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian
+	/// posts, row-major from the north-west post (row 0 on the tile's north
+	/// edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie
+	/// on the tile's edges). A post v is the height MIN_HEIGHT_M + v
+	/// (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the
+	/// tile's own height range sets the step. Added in 1.191.2.
+	dttPayloadFormatHEIGHTMAP_UINT16_TILE_RANGE dttPayloadFormat = 7
 )
 
 var EnumNamesdttPayloadFormat = map[dttPayloadFormat]string{
-	dttPayloadFormatUNSPECIFIED:        "UNSPECIFIED",
-	dttPayloadFormatQUANTIZED_MESH:     "QUANTIZED_MESH",
-	dttPayloadFormatHEIGHTMAP_UINT16:   "HEIGHTMAP_UINT16",
-	dttPayloadFormatHEIGHTMAP_FLOAT32:  "HEIGHTMAP_FLOAT32",
-	dttPayloadFormatRASTER_GEOTIFF:     "RASTER_GEOTIFF",
-	dttPayloadFormatRASTER_RGB_ENCODED: "RASTER_RGB_ENCODED",
-	dttPayloadFormatCUSTOM:             "CUSTOM",
+	dttPayloadFormatUNSPECIFIED:                 "UNSPECIFIED",
+	dttPayloadFormatQUANTIZED_MESH:              "QUANTIZED_MESH",
+	dttPayloadFormatHEIGHTMAP_UINT16:            "HEIGHTMAP_UINT16",
+	dttPayloadFormatHEIGHTMAP_FLOAT32:           "HEIGHTMAP_FLOAT32",
+	dttPayloadFormatRASTER_GEOTIFF:              "RASTER_GEOTIFF",
+	dttPayloadFormatRASTER_RGB_ENCODED:          "RASTER_RGB_ENCODED",
+	dttPayloadFormatCUSTOM:                      "CUSTOM",
+	dttPayloadFormatHEIGHTMAP_UINT16_TILE_RANGE: "HEIGHTMAP_UINT16_TILE_RANGE",
 }
 
 var EnumValuesdttPayloadFormat = map[string]dttPayloadFormat{
-	"UNSPECIFIED":        dttPayloadFormatUNSPECIFIED,
-	"QUANTIZED_MESH":     dttPayloadFormatQUANTIZED_MESH,
-	"HEIGHTMAP_UINT16":   dttPayloadFormatHEIGHTMAP_UINT16,
-	"HEIGHTMAP_FLOAT32":  dttPayloadFormatHEIGHTMAP_FLOAT32,
-	"RASTER_GEOTIFF":     dttPayloadFormatRASTER_GEOTIFF,
-	"RASTER_RGB_ENCODED": dttPayloadFormatRASTER_RGB_ENCODED,
-	"CUSTOM":             dttPayloadFormatCUSTOM,
+	"UNSPECIFIED":                 dttPayloadFormatUNSPECIFIED,
+	"QUANTIZED_MESH":              dttPayloadFormatQUANTIZED_MESH,
+	"HEIGHTMAP_UINT16":            dttPayloadFormatHEIGHTMAP_UINT16,
+	"HEIGHTMAP_FLOAT32":           dttPayloadFormatHEIGHTMAP_FLOAT32,
+	"RASTER_GEOTIFF":              dttPayloadFormatRASTER_GEOTIFF,
+	"RASTER_RGB_ENCODED":          dttPayloadFormatRASTER_RGB_ENCODED,
+	"CUSTOM":                      dttPayloadFormatCUSTOM,
+	"HEIGHTMAP_UINT16_TILE_RANGE": dttPayloadFormatHEIGHTMAP_UINT16_TILE_RANGE,
 }
 
 func (v dttPayloadFormat) String() string {

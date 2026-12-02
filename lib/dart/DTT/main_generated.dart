@@ -15,7 +15,8 @@ enum dttTilingScheme {
   GEOGRAPHIC_SINGLE_ROOT(2),
   WEB_MERCATOR(3),
   CUSTOM(4),
-  GEOGRAPHIC_TWO_ROOT_BODY(5);
+  GEOGRAPHIC_TWO_ROOT_BODY(5),
+  POLAR_STEREOGRAPHIC_BODY(6);
 
   final int value;
   const dttTilingScheme(this.value);
@@ -28,6 +29,7 @@ enum dttTilingScheme {
       case 3: return dttTilingScheme.WEB_MERCATOR;
       case 4: return dttTilingScheme.CUSTOM;
       case 5: return dttTilingScheme.GEOGRAPHIC_TWO_ROOT_BODY;
+      case 6: return dttTilingScheme.POLAR_STEREOGRAPHIC_BODY;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -36,7 +38,7 @@ enum dttTilingScheme {
       value == null ? null : dttTilingScheme.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 5;
+  static const int maxValue = 6;
   static const fb.Reader<dttTilingScheme> reader = _dttTilingSchemeReader();
 }
 
@@ -60,7 +62,8 @@ enum dttPayloadFormat {
   HEIGHTMAP_FLOAT32(3),
   RASTER_GEOTIFF(4),
   RASTER_RGB_ENCODED(5),
-  CUSTOM(6);
+  CUSTOM(6),
+  HEIGHTMAP_UINT16_TILE_RANGE(7);
 
   final int value;
   const dttPayloadFormat(this.value);
@@ -74,6 +77,7 @@ enum dttPayloadFormat {
       case 4: return dttPayloadFormat.RASTER_GEOTIFF;
       case 5: return dttPayloadFormat.RASTER_RGB_ENCODED;
       case 6: return dttPayloadFormat.CUSTOM;
+      case 7: return dttPayloadFormat.HEIGHTMAP_UINT16_TILE_RANGE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -82,7 +86,7 @@ enum dttPayloadFormat {
       value == null ? null : dttPayloadFormat.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 6;
+  static const int maxValue = 7;
   static const fb.Reader<dttPayloadFormat> reader = _dttPayloadFormatReader();
 }
 
@@ -749,7 +753,10 @@ class DTT {
   bool get ROW_ORIGIN_NORTH => const fb.BoolReader().vTableGet(_bc, _bcOffset, 16, false);
   bool get rowOriginNorth => ROW_ORIGIN_NORTH;
   ///  Western extent of the tile, decimal degrees on CENTER_NAME's reference
-  ///  body (WGS 84 for EARTH; planetocentric for any other body).
+  ///  body (WGS 84 for EARTH; planetocentric for any other body). For a
+  ///  POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+  ///  longitude envelope: -180 to 180 when it holds the pole or crosses the
+  ///  180 degree meridian.
   double get WEST_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
   double get westDeg => WEST_DEG;
   ///  Southern extent of the tile, decimal degrees on CENTER_NAME's reference
@@ -900,10 +907,28 @@ class DTT {
   ///  Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).
   int get HORIZON_SECTORS => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 96, 0);
   int get horizonSectors => HORIZON_SECTORS;
+  ///  Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+  ///  decimal degrees: 90 or -90. Added in 1.191.2.
+  double get PROJECTION_ORIGIN_LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 98, 0.0);
+  double get projectionOriginLatitudeDeg => PROJECTION_ORIGIN_LATITUDE_DEG;
+  ///  East longitude, decimal degrees, of the meridian along the plane's Y
+  ///  axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+  double get PROJECTION_CENTRAL_MERIDIAN_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 100, 0.0);
+  double get projectionCentralMeridianDeg => PROJECTION_CENTRAL_MERIDIAN_DEG;
+  ///  Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+  double get GRID_ORIGIN_X_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 102, 0.0);
+  double get gridOriginXM => GRID_ORIGIN_X_M;
+  ///  Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+  double get GRID_ORIGIN_Y_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 104, 0.0);
+  double get gridOriginYM => GRID_ORIGIN_Y_M;
+  ///  Side of the level-0 tile's square in the plane, metres; a level-L tile's
+  ///  side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+  double get GRID_ROOT_SIZE_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 106, 0.0);
+  double get gridRootSizeM => GRID_ROOT_SIZE_M;
 
   @override
   String toString() {
-    return 'DTT{tilesetId: ${tilesetId}, tilesetName: ${tilesetName}, tilingScheme: ${tilingScheme}, LEVEL: ${LEVEL}, X: ${X}, Y: ${Y}, rowOriginNorth: ${rowOriginNorth}, westDeg: ${westDeg}, southDeg: ${southDeg}, eastDeg: ${eastDeg}, northDeg: ${northDeg}, minHeightM: ${minHeightM}, maxHeightM: ${maxHeightM}, payloadFormat: ${payloadFormat}, payloadFormatVersion: ${payloadFormatVersion}, PAYLOAD: ${PAYLOAD}, gridWidth: ${gridWidth}, gridHeight: ${gridHeight}, postSpacingM: ${postSpacingM}, sourcePostSpacingM: ${sourcePostSpacingM}, verticalDatum: ${verticalDatum}, verticalDatumName: ${verticalDatumName}, horizontalDatumName: ${horizontalDatumName}, verticalAccuracyM: ${verticalAccuracyM}, accuracyConfidence: ${accuracyConfidence}, horizontalAccuracyM: ${horizontalAccuracyM}, dataCoverageFraction: ${dataCoverageFraction}, noDataValue: ${noDataValue}, waterMaskKind: ${waterMaskKind}, waterMask: ${waterMask}, waterMaskWidth: ${waterMaskWidth}, waterMaskHeight: ${waterMaskHeight}, waterMaskProvenance: ${waterMaskProvenance}, vertexNormals: ${vertexNormals}, landCover: ${landCover}, childAvailability: ${childAvailability}, maxLevel: ${maxLevel}, sourceClass: ${sourceClass}, PROVENANCE: ${PROVENANCE}, EPOCH: ${EPOCH}, ETAG: ${ETAG}, EXPIRES: ${EXPIRES}, REMARKS: ${REMARKS}, centerName: ${centerName}, referenceRadiiM: ${referenceRadiiM}, horizonElevations: ${horizonElevations}, horizonSectors: ${horizonSectors}}';
+    return 'DTT{tilesetId: ${tilesetId}, tilesetName: ${tilesetName}, tilingScheme: ${tilingScheme}, LEVEL: ${LEVEL}, X: ${X}, Y: ${Y}, rowOriginNorth: ${rowOriginNorth}, westDeg: ${westDeg}, southDeg: ${southDeg}, eastDeg: ${eastDeg}, northDeg: ${northDeg}, minHeightM: ${minHeightM}, maxHeightM: ${maxHeightM}, payloadFormat: ${payloadFormat}, payloadFormatVersion: ${payloadFormatVersion}, PAYLOAD: ${PAYLOAD}, gridWidth: ${gridWidth}, gridHeight: ${gridHeight}, postSpacingM: ${postSpacingM}, sourcePostSpacingM: ${sourcePostSpacingM}, verticalDatum: ${verticalDatum}, verticalDatumName: ${verticalDatumName}, horizontalDatumName: ${horizontalDatumName}, verticalAccuracyM: ${verticalAccuracyM}, accuracyConfidence: ${accuracyConfidence}, horizontalAccuracyM: ${horizontalAccuracyM}, dataCoverageFraction: ${dataCoverageFraction}, noDataValue: ${noDataValue}, waterMaskKind: ${waterMaskKind}, waterMask: ${waterMask}, waterMaskWidth: ${waterMaskWidth}, waterMaskHeight: ${waterMaskHeight}, waterMaskProvenance: ${waterMaskProvenance}, vertexNormals: ${vertexNormals}, landCover: ${landCover}, childAvailability: ${childAvailability}, maxLevel: ${maxLevel}, sourceClass: ${sourceClass}, PROVENANCE: ${PROVENANCE}, EPOCH: ${EPOCH}, ETAG: ${ETAG}, EXPIRES: ${EXPIRES}, REMARKS: ${REMARKS}, centerName: ${centerName}, referenceRadiiM: ${referenceRadiiM}, horizonElevations: ${horizonElevations}, horizonSectors: ${horizonSectors}, projectionOriginLatitudeDeg: ${projectionOriginLatitudeDeg}, projectionCentralMeridianDeg: ${projectionCentralMeridianDeg}, gridOriginXM: ${gridOriginXM}, gridOriginYM: ${gridOriginYM}, gridRootSizeM: ${gridRootSizeM}}';
   }
 }
 
@@ -921,7 +946,7 @@ class DTTBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(47);
+    fbBuilder.startTable(52);
   }
 
   int addTilesetIdOffset(int? offset) {
@@ -1112,6 +1137,26 @@ class DTTBuilder {
     fbBuilder.addUint8(46, HORIZON_SECTORS);
     return fbBuilder.offset;
   }
+  int addProjectionOriginLatitudeDeg(double? PROJECTION_ORIGIN_LATITUDE_DEG) {
+    fbBuilder.addFloat64(47, PROJECTION_ORIGIN_LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addProjectionCentralMeridianDeg(double? PROJECTION_CENTRAL_MERIDIAN_DEG) {
+    fbBuilder.addFloat64(48, PROJECTION_CENTRAL_MERIDIAN_DEG);
+    return fbBuilder.offset;
+  }
+  int addGridOriginXM(double? GRID_ORIGIN_X_M) {
+    fbBuilder.addFloat64(49, GRID_ORIGIN_X_M);
+    return fbBuilder.offset;
+  }
+  int addGridOriginYM(double? GRID_ORIGIN_Y_M) {
+    fbBuilder.addFloat64(50, GRID_ORIGIN_Y_M);
+    return fbBuilder.offset;
+  }
+  int addGridRootSizeM(double? GRID_ROOT_SIZE_M) {
+    fbBuilder.addFloat64(51, GRID_ROOT_SIZE_M);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1166,6 +1211,11 @@ class DTTObjectBuilder extends fb.ObjectBuilder {
   final List<double>? _REFERENCE_RADII_M;
   final DTTPayloadRefObjectBuilder? _HORIZON_ELEVATIONS;
   final int? _HORIZON_SECTORS;
+  final double? _PROJECTION_ORIGIN_LATITUDE_DEG;
+  final double? _PROJECTION_CENTRAL_MERIDIAN_DEG;
+  final double? _GRID_ORIGIN_X_M;
+  final double? _GRID_ORIGIN_Y_M;
+  final double? _GRID_ROOT_SIZE_M;
 
   DTTObjectBuilder({
     String? TILESET_ID,
@@ -1253,6 +1303,16 @@ class DTTObjectBuilder extends fb.ObjectBuilder {
     DTTPayloadRefObjectBuilder? horizonElevations,
     int? HORIZON_SECTORS,
     int? horizonSectors,
+    double? PROJECTION_ORIGIN_LATITUDE_DEG,
+    double? projectionOriginLatitudeDeg,
+    double? PROJECTION_CENTRAL_MERIDIAN_DEG,
+    double? projectionCentralMeridianDeg,
+    double? GRID_ORIGIN_X_M,
+    double? gridOriginXM,
+    double? GRID_ORIGIN_Y_M,
+    double? gridOriginYM,
+    double? GRID_ROOT_SIZE_M,
+    double? gridRootSizeM,
   })
       : _TILESET_ID = tilesetId ?? TILESET_ID,
         _TILESET_NAME = tilesetName ?? TILESET_NAME,
@@ -1300,7 +1360,12 @@ class DTTObjectBuilder extends fb.ObjectBuilder {
         _CENTER_NAME = centerName ?? CENTER_NAME,
         _REFERENCE_RADII_M = referenceRadiiM ?? REFERENCE_RADII_M,
         _HORIZON_ELEVATIONS = horizonElevations ?? HORIZON_ELEVATIONS,
-        _HORIZON_SECTORS = horizonSectors ?? HORIZON_SECTORS;
+        _HORIZON_SECTORS = horizonSectors ?? HORIZON_SECTORS,
+        _PROJECTION_ORIGIN_LATITUDE_DEG = projectionOriginLatitudeDeg ?? PROJECTION_ORIGIN_LATITUDE_DEG,
+        _PROJECTION_CENTRAL_MERIDIAN_DEG = projectionCentralMeridianDeg ?? PROJECTION_CENTRAL_MERIDIAN_DEG,
+        _GRID_ORIGIN_X_M = gridOriginXM ?? GRID_ORIGIN_X_M,
+        _GRID_ORIGIN_Y_M = gridOriginYM ?? GRID_ORIGIN_Y_M,
+        _GRID_ROOT_SIZE_M = gridRootSizeM ?? GRID_ROOT_SIZE_M;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1334,7 +1399,7 @@ class DTTObjectBuilder extends fb.ObjectBuilder {
     final int? REFERENCE_RADII_MOffset = _REFERENCE_RADII_M == null ? null
         : fbBuilder.writeListFloat64(_REFERENCE_RADII_M!);
     final int? HORIZON_ELEVATIONSOffset = _HORIZON_ELEVATIONS?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(47);
+    fbBuilder.startTable(52);
     fbBuilder.addOffset(0, TILESET_IDOffset);
     fbBuilder.addOffset(1, TILESET_NAMEOffset);
     fbBuilder.addInt8(2, _TILING_SCHEME?.value);
@@ -1382,6 +1447,11 @@ class DTTObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(44, REFERENCE_RADII_MOffset);
     fbBuilder.addOffset(45, HORIZON_ELEVATIONSOffset);
     fbBuilder.addUint8(46, _HORIZON_SECTORS);
+    fbBuilder.addFloat64(47, _PROJECTION_ORIGIN_LATITUDE_DEG);
+    fbBuilder.addFloat64(48, _PROJECTION_CENTRAL_MERIDIAN_DEG);
+    fbBuilder.addFloat64(49, _GRID_ORIGIN_X_M);
+    fbBuilder.addFloat64(50, _GRID_ORIGIN_Y_M);
+    fbBuilder.addFloat64(51, _GRID_ROOT_SIZE_M);
     return fbBuilder.endTable();
   }
 

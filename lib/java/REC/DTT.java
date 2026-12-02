@@ -83,7 +83,10 @@ public final class DTT extends com.google.flatbuffers.Table {
   public boolean ROW_ORIGIN_NORTH() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   /**
    * Western extent of the tile, decimal degrees on CENTER_NAME's reference
-   * body (WGS 84 for EARTH; planetocentric for any other body).
+   * body (WGS 84 for EARTH; planetocentric for any other body). For a
+   * POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+   * longitude envelope: -180 to 180 when it holds the pole or crosses the
+   * 180 degree meridian.
    */
   public double WEST_DEG() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
@@ -305,6 +308,29 @@ public final class DTT extends com.google.flatbuffers.Table {
    * Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).
    */
   public int HORIZON_SECTORS() { int o = __offset(96); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+   * decimal degrees: 90 or -90. Added in 1.191.2.
+   */
+  public double PROJECTION_ORIGIN_LATITUDE_DEG() { int o = __offset(98); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * East longitude, decimal degrees, of the meridian along the plane's Y
+   * axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+   */
+  public double PROJECTION_CENTRAL_MERIDIAN_DEG() { int o = __offset(100); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+   */
+  public double GRID_ORIGIN_X_M() { int o = __offset(102); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+   */
+  public double GRID_ORIGIN_Y_M() { int o = __offset(104); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Side of the level-0 tile's square in the plane, metres; a level-L tile's
+   * side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+   */
+  public double GRID_ROOT_SIZE_M() { int o = __offset(106); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
 
   public static int createDTT(FlatBufferBuilder builder,
       int TILESET_IDOffset,
@@ -353,8 +379,18 @@ public final class DTT extends com.google.flatbuffers.Table {
       int CENTER_NAMEOffset,
       int REFERENCE_RADII_MOffset,
       int HORIZON_ELEVATIONSOffset,
-      int HORIZON_SECTORS) {
-    builder.startTable(47);
+      int HORIZON_SECTORS,
+      double PROJECTION_ORIGIN_LATITUDE_DEG,
+      double PROJECTION_CENTRAL_MERIDIAN_DEG,
+      double GRID_ORIGIN_X_M,
+      double GRID_ORIGIN_Y_M,
+      double GRID_ROOT_SIZE_M) {
+    builder.startTable(52);
+    DTT.addGridRootSizeM(builder, GRID_ROOT_SIZE_M);
+    DTT.addGridOriginYM(builder, GRID_ORIGIN_Y_M);
+    DTT.addGridOriginXM(builder, GRID_ORIGIN_X_M);
+    DTT.addProjectionCentralMeridianDeg(builder, PROJECTION_CENTRAL_MERIDIAN_DEG);
+    DTT.addProjectionOriginLatitudeDeg(builder, PROJECTION_ORIGIN_LATITUDE_DEG);
     DTT.addNoDataValue(builder, NO_DATA_VALUE);
     DTT.addDataCoverageFraction(builder, DATA_COVERAGE_FRACTION);
     DTT.addHorizontalAccuracyM(builder, HORIZONTAL_ACCURACY_M);
@@ -405,7 +441,7 @@ public final class DTT extends com.google.flatbuffers.Table {
     return DTT.endDTT(builder);
   }
 
-  public static void startDTT(FlatBufferBuilder builder) { builder.startTable(47); }
+  public static void startDTT(FlatBufferBuilder builder) { builder.startTable(52); }
   public static void addTilesetId(FlatBufferBuilder builder, int TILESET_IDOffset) { builder.addOffset(0, TILESET_IDOffset, 0); }
   public static void addTilesetName(FlatBufferBuilder builder, int TILESET_NAMEOffset) { builder.addOffset(1, TILESET_NAMEOffset, 0); }
   public static void addTilingScheme(FlatBufferBuilder builder, byte TILING_SCHEME) { builder.addByte(2, TILING_SCHEME, 0); }
@@ -455,6 +491,11 @@ public final class DTT extends com.google.flatbuffers.Table {
   public static void startReferenceRadiiMVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
   public static void addHorizonElevations(FlatBufferBuilder builder, int HORIZON_ELEVATIONSOffset) { builder.addOffset(45, HORIZON_ELEVATIONSOffset, 0); }
   public static void addHorizonSectors(FlatBufferBuilder builder, int HORIZON_SECTORS) { builder.addByte(46, (byte) HORIZON_SECTORS, (byte) 0); }
+  public static void addProjectionOriginLatitudeDeg(FlatBufferBuilder builder, double PROJECTION_ORIGIN_LATITUDE_DEG) { builder.addDouble(47, PROJECTION_ORIGIN_LATITUDE_DEG, 0.0); }
+  public static void addProjectionCentralMeridianDeg(FlatBufferBuilder builder, double PROJECTION_CENTRAL_MERIDIAN_DEG) { builder.addDouble(48, PROJECTION_CENTRAL_MERIDIAN_DEG, 0.0); }
+  public static void addGridOriginXM(FlatBufferBuilder builder, double GRID_ORIGIN_X_M) { builder.addDouble(49, GRID_ORIGIN_X_M, 0.0); }
+  public static void addGridOriginYM(FlatBufferBuilder builder, double GRID_ORIGIN_Y_M) { builder.addDouble(50, GRID_ORIGIN_Y_M, 0.0); }
+  public static void addGridRootSizeM(FlatBufferBuilder builder, double GRID_ROOT_SIZE_M) { builder.addDouble(51, GRID_ROOT_SIZE_M, 0.0); }
   public static int endDTT(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // TILESET_ID

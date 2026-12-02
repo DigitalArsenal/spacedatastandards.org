@@ -3,11 +3,11 @@
   "definitions": {
     "dttTilingScheme" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "GEOGRAPHIC_WGS84", "GEOGRAPHIC_SINGLE_ROOT", "WEB_MERCATOR", "CUSTOM", "GEOGRAPHIC_TWO_ROOT_BODY"]
+      "enum": ["UNSPECIFIED", "GEOGRAPHIC_WGS84", "GEOGRAPHIC_SINGLE_ROOT", "WEB_MERCATOR", "CUSTOM", "GEOGRAPHIC_TWO_ROOT_BODY", "POLAR_STEREOGRAPHIC_BODY"]
     },
     "dttPayloadFormat" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "QUANTIZED_MESH", "HEIGHTMAP_UINT16", "HEIGHTMAP_FLOAT32", "RASTER_GEOTIFF", "RASTER_RGB_ENCODED", "CUSTOM"]
+      "enum": ["UNSPECIFIED", "QUANTIZED_MESH", "HEIGHTMAP_UINT16", "HEIGHTMAP_FLOAT32", "RASTER_GEOTIFF", "RASTER_RGB_ENCODED", "CUSTOM", "HEIGHTMAP_UINT16_TILE_RANGE"]
     },
     "dttVerticalDatum" : {
       "type" : "string",
@@ -174,7 +174,7 @@
               },
         "WEST_DEG" : {
                 "type" : "number",
-                "description" : "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body)."
+                "description" : "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian."
               },
         "SOUTH_DEG" : {
                 "type" : "number",
@@ -330,6 +330,26 @@
         "HORIZON_SECTORS" : {
                 "type" : "integer", "minimum" : 0, "maximum" :255,
                 "description" : "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent)."
+              },
+        "PROJECTION_ORIGIN_LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2."
+              },
+        "PROJECTION_CENTRAL_MERIDIAN_DEG" : {
+                "type" : "number",
+                "description" : "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2."
+              },
+        "GRID_ORIGIN_X_M" : {
+                "type" : "number",
+                "description" : "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2."
+              },
+        "GRID_ORIGIN_Y_M" : {
+                "type" : "number",
+                "description" : "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2."
+              },
+        "GRID_ROOT_SIZE_M" : {
+                "type" : "number",
+                "description" : "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2."
               }
       },
       "required" : ["TILESET_ID", "PAYLOAD", "PROVENANCE"],
