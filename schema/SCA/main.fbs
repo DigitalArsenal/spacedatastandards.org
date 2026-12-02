@@ -1,0 +1,94 @@
+// Hash: f8fd45d3532f88fc246a868e7150d31b40dd9a3234f791930d5c502a7bfede4b
+// Version: 1.317.0
+// -----------------------------------END_HEADER
+// Small-body Close Approach (SCA)
+// Description
+// One close approach of an asteroid or comet to a body of the solar system (the Earth, the Moon,
+// a planet), as a close-approach service computes it from one orbit solution of the small body
+// (JPL SBDB Close-Approach Data, CAD): when the approach is, how close it comes with its stated
+// uncertainty, and how fast. Or one candidate near-Earth object that is not yet confirmed (JPL
+// Scout, the Minor Planet Center's NEO Confirmation Page), whose approach is known only as the
+// closest distance among the orbits that still fit its few observations.
+//
+// Joins. DESIGNATION and NUMBER join to $SBD (the small body's orbit), and ORBIT_ID names the
+// orbit solution the approach was computed from. BODY names the body passed as the source names
+// it (CAD: "Earth", "Moon", "Venus", ...), BODY_NAIF_ID its NAIF integer ID. An unconfirmed
+// candidate (UNCONFIRMED) has no $SBD; its DESIGNATION is the temporary designation the
+// confirmation page gives it.
+//
+// Distances in km, speeds in km/s, times in TIME_SYSTEM (CAD: TDB). A value the source does not
+// give is NaN (or empty).
+
+include "../PVN/main.fbs";
+
+/// Small-body Close Approach
+table SCA {
+  /// Primary designation of the small body as the source gives it: the number of a numbered body
+  /// (e.g. "99942"), else its provisional designation (e.g. "2026 WZ4"), or the temporary
+  /// designation of an unconfirmed candidate (e.g. "P21xYzA").
+  DESIGNATION: string;
+  /// Minor-planet number; 0 when the body is not numbered.
+  NUMBER: uint;
+  /// Full name as the source gives it (e.g. "99942 Apophis (2004 MN4)").
+  FULL_NAME: string;
+  /// True for a candidate that is not yet confirmed as a new object (no designation assigned, no
+  /// $SBD). Its approach is the closest among the orbits that fit its observations, and it has no
+  /// time.
+  UNCONFIRMED: bool = false;
+  /// Orbit solution the approach was computed from, as the source names it (JPL: the SBDB orbit
+  /// ID, e.g. "2" for JPL#2).
+  ORBIT_ID: string;
+  /// Body passed, as the source names it (e.g. "Earth", "Moon").
+  BODY: string;
+  /// NAIF integer ID of BODY (Earth 399, Moon 301); 0 when not stated.
+  BODY_NAIF_ID: int;
+  /// Time system of TCA (CCSDS TIME_SYSTEM), e.g. "TDB".
+  TIME_SYSTEM: string;
+  /// Time of closest approach, ISO 8601 in TIME_SYSTEM. Empty for an unconfirmed candidate.
+  TCA: string;
+  /// Time of closest approach as a Julian date in TIME_SYSTEM, the source's own value (keeps the
+  /// source's precision).
+  TCA_JD: double = nan;
+  /// Uncertainty of TCA at three sigma, s (CAD t_sigma_f).
+  TCA_UNCERTAINTY_3SIGMA: double = nan;
+  /// TCA_UNCERTAINTY_3SIGMA is an upper bound: the source states only that it is below that value
+  /// (CAD "< 00:01": below one minute).
+  TCA_UNCERTAINTY_IS_BOUND: bool = false;
+  /// Nominal distance between the centres of the small body and BODY at TCA, km.
+  NOMINAL_DISTANCE: double = nan;
+  /// Minimum possible distance at TCA, km (CAD: the 3-sigma lower bound). For an unconfirmed
+  /// candidate, the closest approach among the orbits that fit its observations.
+  MIN_DISTANCE: double = nan;
+  /// Maximum possible distance at TCA, km (CAD: the 3-sigma upper bound).
+  MAX_DISTANCE: double = nan;
+  /// Speed of the small body relative to BODY at TCA, km/s.
+  RELATIVE_VELOCITY: double = nan;
+  /// Speed of the small body relative to a massless BODY (hyperbolic excess speed, v-infinity),
+  /// km/s.
+  V_INFINITY: double = nan;
+  /// Absolute magnitude H.
+  ABSOLUTE_MAGNITUDE: double = nan;
+  /// Diameter, km, when the source gives a measured one.
+  DIAMETER: double = nan;
+  /// One-sigma uncertainty of DIAMETER, km.
+  DIAMETER_SIGMA: double = nan;
+  /// Unconfirmed candidate: observations its orbits were fitted to.
+  OBSERVATION_COUNT: uint;
+  /// Unconfirmed candidate: observed arc, days.
+  ORBIT_ARC: double = nan;
+  /// Unconfirmed candidate: score, 0 to 100, that it is a near-Earth object (JPL Scout neoScore).
+  NEO_SCORE: double = nan;
+  /// Unconfirmed candidate: score, 0 to 100, that it is a potentially hazardous asteroid (JPL
+  /// Scout phaScore).
+  PHA_SCORE: double = nan;
+  /// Unconfirmed candidate: impact rating, 0 (negligible) to 4 (JPL Scout rating); -1 when not
+  /// stated.
+  IMPACT_RATING: byte = -1;
+  /// Unconfirmed candidate: time the source last computed its orbits, ISO 8601 UTC.
+  SOLUTION_EPOCH: string;
+  /// Where the record comes from and the terms it travels under.
+  PROVENANCE: PVN;
+}
+
+root_type SCA;
+file_identifier "$SCA";

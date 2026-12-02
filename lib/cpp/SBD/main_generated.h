@@ -165,7 +165,9 @@ struct SBD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CEU_EPOCH = 58,
     VT_ORBIT_ARC = 60,
     VT_OBSERVATION_COUNT = 62,
-    VT_PROVENANCE = 64
+    VT_PROVENANCE = 64,
+    VT_ORBIT_ID = 66,
+    VT_CONDITION_CODE = 68
   };
   /// Minor-planet number; 0 when the body is not numbered.
   uint32_t NUMBER() const {
@@ -295,6 +297,16 @@ struct SBD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const PVN *PROVENANCE() const {
     return GetPointer<const PVN *>(VT_PROVENANCE);
   }
+  /// Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+  /// "JPL 11").
+  const ::flatbuffers::String *ORBIT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ORBIT_ID);
+  }
+  /// Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+  /// source gives none.
+  int8_t CONDITION_CODE() const {
+    return GetField<int8_t>(VT_CONDITION_CODE, -1);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -338,6 +350,9 @@ struct SBD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint32_t>(verifier, VT_OBSERVATION_COUNT, 4) &&
            VerifyOffset(verifier, VT_PROVENANCE) &&
            verifier.VerifyTable(PROVENANCE()) &&
+           VerifyOffset(verifier, VT_ORBIT_ID) &&
+           verifier.VerifyString(ORBIT_ID()) &&
+           VerifyField<int8_t>(verifier, VT_CONDITION_CODE, 1) &&
            verifier.EndTable();
   }
 };
@@ -439,6 +454,12 @@ struct SBDBuilder {
   void add_PROVENANCE(::flatbuffers::Offset<PVN> PROVENANCE) {
     fbb_.AddOffset(SBD::VT_PROVENANCE, PROVENANCE);
   }
+  void add_ORBIT_ID(::flatbuffers::Offset<::flatbuffers::String> ORBIT_ID) {
+    fbb_.AddOffset(SBD::VT_ORBIT_ID, ORBIT_ID);
+  }
+  void add_CONDITION_CODE(int8_t CONDITION_CODE) {
+    fbb_.AddElement<int8_t>(SBD::VT_CONDITION_CODE, CONDITION_CODE, -1);
+  }
   explicit SBDBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -482,7 +503,9 @@ inline ::flatbuffers::Offset<SBD> CreateSBD(
     ::flatbuffers::Offset<::flatbuffers::String> CEU_EPOCH = 0,
     double ORBIT_ARC = std::numeric_limits<double>::quiet_NaN(),
     uint32_t OBSERVATION_COUNT = 0,
-    ::flatbuffers::Offset<PVN> PROVENANCE = 0) {
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ORBIT_ID = 0,
+    int8_t CONDITION_CODE = -1) {
   SBDBuilder builder_(_fbb);
   builder_.add_ORBIT_ARC(ORBIT_ARC);
   builder_.add_CEU_RATE(CEU_RATE);
@@ -501,6 +524,7 @@ inline ::flatbuffers::Offset<SBD> CreateSBD(
   builder_.add_ECCENTRICITY(ECCENTRICITY);
   builder_.add_SEMI_MAJOR_AXIS(SEMI_MAJOR_AXIS);
   builder_.add_EARTH_MOID(EARTH_MOID);
+  builder_.add_ORBIT_ID(ORBIT_ID);
   builder_.add_PROVENANCE(PROVENANCE);
   builder_.add_OBSERVATION_COUNT(OBSERVATION_COUNT);
   builder_.add_CEU_EPOCH(CEU_EPOCH);
@@ -512,6 +536,7 @@ inline ::flatbuffers::Offset<SBD> CreateSBD(
   builder_.add_NAME(NAME);
   builder_.add_DESIGNATION(DESIGNATION);
   builder_.add_NUMBER(NUMBER);
+  builder_.add_CONDITION_CODE(CONDITION_CODE);
   builder_.add_PHA(PHA);
   builder_.add_NEO(NEO);
   builder_.add_ORBIT_CLASS(ORBIT_CLASS);
@@ -550,7 +575,9 @@ inline ::flatbuffers::Offset<SBD> CreateSBDDirect(
     const char *CEU_EPOCH = nullptr,
     double ORBIT_ARC = std::numeric_limits<double>::quiet_NaN(),
     uint32_t OBSERVATION_COUNT = 0,
-    ::flatbuffers::Offset<PVN> PROVENANCE = 0) {
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    const char *ORBIT_ID = nullptr,
+    int8_t CONDITION_CODE = -1) {
   auto DESIGNATION__ = DESIGNATION ? _fbb.CreateString(DESIGNATION) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto CENTER_NAME__ = CENTER_NAME ? _fbb.CreateString(CENTER_NAME) : 0;
@@ -559,6 +586,7 @@ inline ::flatbuffers::Offset<SBD> CreateSBDDirect(
   auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
   auto PERICENTER_EPOCH__ = PERICENTER_EPOCH ? _fbb.CreateString(PERICENTER_EPOCH) : 0;
   auto CEU_EPOCH__ = CEU_EPOCH ? _fbb.CreateString(CEU_EPOCH) : 0;
+  auto ORBIT_ID__ = ORBIT_ID ? _fbb.CreateString(ORBIT_ID) : 0;
   return CreateSBD(
       _fbb,
       NUMBER,
@@ -591,7 +619,9 @@ inline ::flatbuffers::Offset<SBD> CreateSBDDirect(
       CEU_EPOCH__,
       ORBIT_ARC,
       OBSERVATION_COUNT,
-      PROVENANCE);
+      PROVENANCE,
+      ORBIT_ID__,
+      CONDITION_CODE);
 }
 
 inline const SBD *GetSBD(const void *buf) {

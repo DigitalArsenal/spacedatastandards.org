@@ -228,6 +228,7 @@ import SAR.main_generated
 import SBC.main_generated
 import SBD.main_generated
 import SBM.main_generated
+import SCA.main_generated
 import SCC.main_generated
 import SCM.main_generated
 import SCN.main_generated
@@ -1022,6 +1023,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_AIS = 306
     RecordTypeExtended_AGP = 307
     RecordTypeExtended_CDS = 308
+    RecordTypeExtended_SCA = 309
 
 class Record
 

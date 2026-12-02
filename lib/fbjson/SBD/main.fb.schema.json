@@ -588,6 +588,19 @@
           "$ref": "#/definitions/PVN",
           "description": "Where the record comes from and the terms it travels under.",
           "x-flatbuffer-type": "PVN"
+        },
+        "ORBIT_ID": {
+          "type": "string",
+          "description": "Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. \"659\" or\n\"JPL 11\").",
+          "x-flatbuffer-type": "string"
+        },
+        "CONDITION_CODE": {
+          "type": "integer",
+          "minimum": -128,
+          "maximum": 127,
+          "description": "Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the\nsource gives none.",
+          "x-flatbuffer-type": "byte",
+          "x-flatbuffer-default": "-1"
         }
       },
       "additionalProperties": false

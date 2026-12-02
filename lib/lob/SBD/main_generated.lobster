@@ -151,13 +151,21 @@ class SBD : flatbuffers.handle
     def PROVENANCE() -> PVN?:
         let o = flatbuffers.field_table(buf_, pos_, 64)
         return if o: PVN { buf_, o } else: nil
+    /// Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+    /// "JPL 11").
+    def ORBIT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 66)
+    /// Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+    /// source gives none.
+    def CONDITION_CODE() -> int:
+        return flatbuffers.field_int8(buf_, pos_, 68, -1)
 
 def GetRootAsSBD(buf:string): return SBD { buf, flatbuffers.indirect(buf, 0) }
 
 struct SBDBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(31)
+        b_.StartObject(33)
         return this
     def add_NUMBER(NUMBER:int):
         b_.PrependUint32Slot(0, NUMBER, 0)
@@ -251,6 +259,12 @@ struct SBDBuilder:
         return this
     def add_PROVENANCE(PROVENANCE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(30, PROVENANCE)
+        return this
+    def add_ORBIT_ID(ORBIT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(31, ORBIT_ID)
+        return this
+    def add_CONDITION_CODE(CONDITION_CODE:int):
+        b_.PrependInt8Slot(32, CONDITION_CODE, -1)
         return this
     def end():
         return b_.EndObject()

@@ -329,22 +329,41 @@ class SBD extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+    /// "JPL 11").
+    public function getORBIT_ID()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+    /// source gives none.
+    /**
+     * @return sbyte
+     */
+    public function getCONDITION_CODE()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : -1;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSBD(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(31);
+        $builder->StartObject(33);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SBD
      */
-    public static function createSBD(FlatBufferBuilder $builder, $NUMBER, $DESIGNATION, $NAME, $ORBIT_CLASS, $NEO, $PHA, $EARTH_MOID, $CENTER_NAME, $REF_FRAME, $TIME_SYSTEM, $EPOCH, $SEMI_MAJOR_AXIS, $ECCENTRICITY, $INCLINATION, $RA_OF_ASC_NODE, $ARG_OF_PERICENTER, $MEAN_ANOMALY, $GM, $PERICENTER_DISTANCE, $PERICENTER_EPOCH, $ABSOLUTE_MAGNITUDE, $SLOPE_PARAMETER, $DIAMETER, $ALBEDO, $ROTATION_PERIOD, $CEU, $CEU_RATE, $CEU_EPOCH, $ORBIT_ARC, $OBSERVATION_COUNT, $PROVENANCE)
+    public static function createSBD(FlatBufferBuilder $builder, $NUMBER, $DESIGNATION, $NAME, $ORBIT_CLASS, $NEO, $PHA, $EARTH_MOID, $CENTER_NAME, $REF_FRAME, $TIME_SYSTEM, $EPOCH, $SEMI_MAJOR_AXIS, $ECCENTRICITY, $INCLINATION, $RA_OF_ASC_NODE, $ARG_OF_PERICENTER, $MEAN_ANOMALY, $GM, $PERICENTER_DISTANCE, $PERICENTER_EPOCH, $ABSOLUTE_MAGNITUDE, $SLOPE_PARAMETER, $DIAMETER, $ALBEDO, $ROTATION_PERIOD, $CEU, $CEU_RATE, $CEU_EPOCH, $ORBIT_ARC, $OBSERVATION_COUNT, $PROVENANCE, $ORBIT_ID, $CONDITION_CODE)
     {
-        $builder->startObject(31);
+        $builder->startObject(33);
         self::addNUMBER($builder, $NUMBER);
         self::addDESIGNATION($builder, $DESIGNATION);
         self::addNAME($builder, $NAME);
@@ -376,6 +395,8 @@ class SBD extends Table
         self::addORBIT_ARC($builder, $ORBIT_ARC);
         self::addOBSERVATION_COUNT($builder, $OBSERVATION_COUNT);
         self::addPROVENANCE($builder, $PROVENANCE);
+        self::addORBIT_ID($builder, $ORBIT_ID);
+        self::addCONDITION_CODE($builder, $CONDITION_CODE);
         $o = $builder->endObject();
         return $o;
     }
@@ -688,6 +709,26 @@ class SBD extends Table
     public static function addPROVENANCE(FlatBufferBuilder $builder, $PROVENANCE)
     {
         $builder->addOffsetX(30, $PROVENANCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addORBIT_ID(FlatBufferBuilder $builder, $ORBIT_ID)
+    {
+        $builder->addOffsetX(31, $ORBIT_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addCONDITION_CODE(FlatBufferBuilder $builder, $CONDITION_CODE)
+    {
+        $builder->addSbyteX(32, $CONDITION_CODE, -1);
     }
 
     /**
