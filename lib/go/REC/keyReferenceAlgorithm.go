@@ -7,33 +7,83 @@ import "strconv"
 type keyReferenceAlgorithm int8
 
 const (
-	keyReferenceAlgorithmUnknown       keyReferenceAlgorithm = 0
-	keyReferenceAlgorithmEd25519Seed   keyReferenceAlgorithm = 1
-	keyReferenceAlgorithmEd25519Public keyReferenceAlgorithm = 2
-	keyReferenceAlgorithmX25519Private keyReferenceAlgorithm = 3
-	keyReferenceAlgorithmX25519Public  keyReferenceAlgorithm = 4
-	keyReferenceAlgorithmAes256Gcm     keyReferenceAlgorithm = 5
-	keyReferenceAlgorithmOpaque        keyReferenceAlgorithm = 6
+	keyReferenceAlgorithmUnknown                    keyReferenceAlgorithm = 0
+	keyReferenceAlgorithmEd25519Seed                keyReferenceAlgorithm = 1
+	keyReferenceAlgorithmEd25519Public              keyReferenceAlgorithm = 2
+	keyReferenceAlgorithmX25519Private              keyReferenceAlgorithm = 3
+	keyReferenceAlgorithmX25519Public               keyReferenceAlgorithm = 4
+	keyReferenceAlgorithmAes256Gcm                  keyReferenceAlgorithm = 5
+	keyReferenceAlgorithmOpaque                     keyReferenceAlgorithm = 6
+	/// ML-KEM-768 (FIPS 203) 64-byte seed (d || z).
+	keyReferenceAlgorithmMlKem768Seed               keyReferenceAlgorithm = 7
+	/// ML-KEM-768 encapsulation key, 1184 bytes.
+	keyReferenceAlgorithmMlKem768Public             keyReferenceAlgorithm = 8
+	/// ML-KEM-1024 (FIPS 203) 64-byte seed (d || z).
+	keyReferenceAlgorithmMlKem1024Seed              keyReferenceAlgorithm = 9
+	/// ML-KEM-1024 encapsulation key, 1568 bytes.
+	keyReferenceAlgorithmMlKem1024Public            keyReferenceAlgorithm = 10
+	/// ML-DSA-65 (FIPS 204) 32-byte seed (xi).
+	keyReferenceAlgorithmMlDsa65Seed                keyReferenceAlgorithm = 11
+	/// ML-DSA-65 verification key, 1952 bytes.
+	keyReferenceAlgorithmMlDsa65Public              keyReferenceAlgorithm = 12
+	/// ML-DSA-87 (FIPS 204) 32-byte seed (xi).
+	keyReferenceAlgorithmMlDsa87Seed                keyReferenceAlgorithm = 13
+	/// ML-DSA-87 verification key, 2592 bytes.
+	keyReferenceAlgorithmMlDsa87Public              keyReferenceAlgorithm = 14
+	/// Hybrid X25519 + ML-KEM-768 seed: 32-byte X25519 private key followed by
+	/// the 64-byte ML-KEM-768 seed.
+	keyReferenceAlgorithmHybridX25519MlKem768Seed   keyReferenceAlgorithm = 15
+	/// Hybrid X25519 + ML-KEM-768 public key: 32-byte X25519 public key
+	/// followed by the 1184-byte ML-KEM-768 encapsulation key (1216 bytes).
+	keyReferenceAlgorithmHybridX25519MlKem768Public keyReferenceAlgorithm = 16
+	/// SLH-DSA-SHA2-256s (FIPS 205) private seed material.
+	keyReferenceAlgorithmSlhDsaSha2256sSeed         keyReferenceAlgorithm = 17
+	/// SLH-DSA-SHA2-256s public key, 64 bytes.
+	keyReferenceAlgorithmSlhDsaSha2256sPublic       keyReferenceAlgorithm = 18
 )
 
 var EnumNameskeyReferenceAlgorithm = map[keyReferenceAlgorithm]string{
-	keyReferenceAlgorithmUnknown:       "Unknown",
-	keyReferenceAlgorithmEd25519Seed:   "Ed25519Seed",
-	keyReferenceAlgorithmEd25519Public: "Ed25519Public",
-	keyReferenceAlgorithmX25519Private: "X25519Private",
-	keyReferenceAlgorithmX25519Public:  "X25519Public",
-	keyReferenceAlgorithmAes256Gcm:     "Aes256Gcm",
-	keyReferenceAlgorithmOpaque:        "Opaque",
+	keyReferenceAlgorithmUnknown:                    "Unknown",
+	keyReferenceAlgorithmEd25519Seed:                "Ed25519Seed",
+	keyReferenceAlgorithmEd25519Public:              "Ed25519Public",
+	keyReferenceAlgorithmX25519Private:              "X25519Private",
+	keyReferenceAlgorithmX25519Public:               "X25519Public",
+	keyReferenceAlgorithmAes256Gcm:                  "Aes256Gcm",
+	keyReferenceAlgorithmOpaque:                     "Opaque",
+	keyReferenceAlgorithmMlKem768Seed:               "MlKem768Seed",
+	keyReferenceAlgorithmMlKem768Public:             "MlKem768Public",
+	keyReferenceAlgorithmMlKem1024Seed:              "MlKem1024Seed",
+	keyReferenceAlgorithmMlKem1024Public:            "MlKem1024Public",
+	keyReferenceAlgorithmMlDsa65Seed:                "MlDsa65Seed",
+	keyReferenceAlgorithmMlDsa65Public:              "MlDsa65Public",
+	keyReferenceAlgorithmMlDsa87Seed:                "MlDsa87Seed",
+	keyReferenceAlgorithmMlDsa87Public:              "MlDsa87Public",
+	keyReferenceAlgorithmHybridX25519MlKem768Seed:   "HybridX25519MlKem768Seed",
+	keyReferenceAlgorithmHybridX25519MlKem768Public: "HybridX25519MlKem768Public",
+	keyReferenceAlgorithmSlhDsaSha2256sSeed:         "SlhDsaSha2256sSeed",
+	keyReferenceAlgorithmSlhDsaSha2256sPublic:       "SlhDsaSha2256sPublic",
 }
 
 var EnumValueskeyReferenceAlgorithm = map[string]keyReferenceAlgorithm{
-	"Unknown":       keyReferenceAlgorithmUnknown,
-	"Ed25519Seed":   keyReferenceAlgorithmEd25519Seed,
-	"Ed25519Public": keyReferenceAlgorithmEd25519Public,
-	"X25519Private": keyReferenceAlgorithmX25519Private,
-	"X25519Public":  keyReferenceAlgorithmX25519Public,
-	"Aes256Gcm":     keyReferenceAlgorithmAes256Gcm,
-	"Opaque":        keyReferenceAlgorithmOpaque,
+	"Unknown":                    keyReferenceAlgorithmUnknown,
+	"Ed25519Seed":                keyReferenceAlgorithmEd25519Seed,
+	"Ed25519Public":              keyReferenceAlgorithmEd25519Public,
+	"X25519Private":              keyReferenceAlgorithmX25519Private,
+	"X25519Public":               keyReferenceAlgorithmX25519Public,
+	"Aes256Gcm":                  keyReferenceAlgorithmAes256Gcm,
+	"Opaque":                     keyReferenceAlgorithmOpaque,
+	"MlKem768Seed":               keyReferenceAlgorithmMlKem768Seed,
+	"MlKem768Public":             keyReferenceAlgorithmMlKem768Public,
+	"MlKem1024Seed":              keyReferenceAlgorithmMlKem1024Seed,
+	"MlKem1024Public":            keyReferenceAlgorithmMlKem1024Public,
+	"MlDsa65Seed":                keyReferenceAlgorithmMlDsa65Seed,
+	"MlDsa65Public":              keyReferenceAlgorithmMlDsa65Public,
+	"MlDsa87Seed":                keyReferenceAlgorithmMlDsa87Seed,
+	"MlDsa87Public":              keyReferenceAlgorithmMlDsa87Public,
+	"HybridX25519MlKem768Seed":   keyReferenceAlgorithmHybridX25519MlKem768Seed,
+	"HybridX25519MlKem768Public": keyReferenceAlgorithmHybridX25519MlKem768Public,
+	"SlhDsaSha2256sSeed":         keyReferenceAlgorithmSlhDsaSha2256sSeed,
+	"SlhDsaSha2256sPublic":       keyReferenceAlgorithmSlhDsaSha2256sPublic,
 }
 
 func (v keyReferenceAlgorithm) String() string {

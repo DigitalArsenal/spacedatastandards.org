@@ -69,11 +69,37 @@ enum keyReferenceAlgorithm : int8_t {
   keyReferenceAlgorithm_X25519Public = 4,
   keyReferenceAlgorithm_Aes256Gcm = 5,
   keyReferenceAlgorithm_Opaque = 6,
+  /// ML-KEM-768 (FIPS 203) 64-byte seed (d || z).
+  keyReferenceAlgorithm_MlKem768Seed = 7,
+  /// ML-KEM-768 encapsulation key, 1184 bytes.
+  keyReferenceAlgorithm_MlKem768Public = 8,
+  /// ML-KEM-1024 (FIPS 203) 64-byte seed (d || z).
+  keyReferenceAlgorithm_MlKem1024Seed = 9,
+  /// ML-KEM-1024 encapsulation key, 1568 bytes.
+  keyReferenceAlgorithm_MlKem1024Public = 10,
+  /// ML-DSA-65 (FIPS 204) 32-byte seed (xi).
+  keyReferenceAlgorithm_MlDsa65Seed = 11,
+  /// ML-DSA-65 verification key, 1952 bytes.
+  keyReferenceAlgorithm_MlDsa65Public = 12,
+  /// ML-DSA-87 (FIPS 204) 32-byte seed (xi).
+  keyReferenceAlgorithm_MlDsa87Seed = 13,
+  /// ML-DSA-87 verification key, 2592 bytes.
+  keyReferenceAlgorithm_MlDsa87Public = 14,
+  /// Hybrid X25519 + ML-KEM-768 seed: 32-byte X25519 private key followed by
+  /// the 64-byte ML-KEM-768 seed.
+  keyReferenceAlgorithm_HybridX25519MlKem768Seed = 15,
+  /// Hybrid X25519 + ML-KEM-768 public key: 32-byte X25519 public key
+  /// followed by the 1184-byte ML-KEM-768 encapsulation key (1216 bytes).
+  keyReferenceAlgorithm_HybridX25519MlKem768Public = 16,
+  /// SLH-DSA-SHA2-256s (FIPS 205) private seed material.
+  keyReferenceAlgorithm_SlhDsaSha2256sSeed = 17,
+  /// SLH-DSA-SHA2-256s public key, 64 bytes.
+  keyReferenceAlgorithm_SlhDsaSha2256sPublic = 18,
   keyReferenceAlgorithm_MIN = keyReferenceAlgorithm_Unknown,
-  keyReferenceAlgorithm_MAX = keyReferenceAlgorithm_Opaque
+  keyReferenceAlgorithm_MAX = keyReferenceAlgorithm_SlhDsaSha2256sPublic
 };
 
-inline const keyReferenceAlgorithm (&EnumValueskeyReferenceAlgorithm())[7] {
+inline const keyReferenceAlgorithm (&EnumValueskeyReferenceAlgorithm())[19] {
   static const keyReferenceAlgorithm values[] = {
     keyReferenceAlgorithm_Unknown,
     keyReferenceAlgorithm_Ed25519Seed,
@@ -81,13 +107,25 @@ inline const keyReferenceAlgorithm (&EnumValueskeyReferenceAlgorithm())[7] {
     keyReferenceAlgorithm_X25519Private,
     keyReferenceAlgorithm_X25519Public,
     keyReferenceAlgorithm_Aes256Gcm,
-    keyReferenceAlgorithm_Opaque
+    keyReferenceAlgorithm_Opaque,
+    keyReferenceAlgorithm_MlKem768Seed,
+    keyReferenceAlgorithm_MlKem768Public,
+    keyReferenceAlgorithm_MlKem1024Seed,
+    keyReferenceAlgorithm_MlKem1024Public,
+    keyReferenceAlgorithm_MlDsa65Seed,
+    keyReferenceAlgorithm_MlDsa65Public,
+    keyReferenceAlgorithm_MlDsa87Seed,
+    keyReferenceAlgorithm_MlDsa87Public,
+    keyReferenceAlgorithm_HybridX25519MlKem768Seed,
+    keyReferenceAlgorithm_HybridX25519MlKem768Public,
+    keyReferenceAlgorithm_SlhDsaSha2256sSeed,
+    keyReferenceAlgorithm_SlhDsaSha2256sPublic
   };
   return values;
 }
 
 inline const char * const *EnumNameskeyReferenceAlgorithm() {
-  static const char * const names[8] = {
+  static const char * const names[20] = {
     "Unknown",
     "Ed25519Seed",
     "Ed25519Public",
@@ -95,13 +133,25 @@ inline const char * const *EnumNameskeyReferenceAlgorithm() {
     "X25519Public",
     "Aes256Gcm",
     "Opaque",
+    "MlKem768Seed",
+    "MlKem768Public",
+    "MlKem1024Seed",
+    "MlKem1024Public",
+    "MlDsa65Seed",
+    "MlDsa65Public",
+    "MlDsa87Seed",
+    "MlDsa87Public",
+    "HybridX25519MlKem768Seed",
+    "HybridX25519MlKem768Public",
+    "SlhDsaSha2256sSeed",
+    "SlhDsaSha2256sPublic",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamekeyReferenceAlgorithm(keyReferenceAlgorithm e) {
-  if (::flatbuffers::IsOutRange(e, keyReferenceAlgorithm_Unknown, keyReferenceAlgorithm_Opaque)) return "";
+  if (::flatbuffers::IsOutRange(e, keyReferenceAlgorithm_Unknown, keyReferenceAlgorithm_SlhDsaSha2256sPublic)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameskeyReferenceAlgorithm()[index];
 }

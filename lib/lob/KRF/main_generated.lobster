@@ -18,6 +18,32 @@ enum keyReferenceAlgorithm:
     keyReferenceAlgorithm_X25519Public = 4
     keyReferenceAlgorithm_Aes256Gcm = 5
     keyReferenceAlgorithm_Opaque = 6
+    /// ML-KEM-768 (FIPS 203) 64-byte seed (d || z).
+    keyReferenceAlgorithm_MlKem768Seed = 7
+    /// ML-KEM-768 encapsulation key, 1184 bytes.
+    keyReferenceAlgorithm_MlKem768Public = 8
+    /// ML-KEM-1024 (FIPS 203) 64-byte seed (d || z).
+    keyReferenceAlgorithm_MlKem1024Seed = 9
+    /// ML-KEM-1024 encapsulation key, 1568 bytes.
+    keyReferenceAlgorithm_MlKem1024Public = 10
+    /// ML-DSA-65 (FIPS 204) 32-byte seed (xi).
+    keyReferenceAlgorithm_MlDsa65Seed = 11
+    /// ML-DSA-65 verification key, 1952 bytes.
+    keyReferenceAlgorithm_MlDsa65Public = 12
+    /// ML-DSA-87 (FIPS 204) 32-byte seed (xi).
+    keyReferenceAlgorithm_MlDsa87Seed = 13
+    /// ML-DSA-87 verification key, 2592 bytes.
+    keyReferenceAlgorithm_MlDsa87Public = 14
+    /// Hybrid X25519 + ML-KEM-768 seed: 32-byte X25519 private key followed by
+    /// the 64-byte ML-KEM-768 seed.
+    keyReferenceAlgorithm_HybridX25519MlKem768Seed = 15
+    /// Hybrid X25519 + ML-KEM-768 public key: 32-byte X25519 public key
+    /// followed by the 1184-byte ML-KEM-768 encapsulation key (1216 bytes).
+    keyReferenceAlgorithm_HybridX25519MlKem768Public = 16
+    /// SLH-DSA-SHA2-256s (FIPS 205) private seed material.
+    keyReferenceAlgorithm_SlhDsaSha2256sSeed = 17
+    /// SLH-DSA-SHA2-256s public key, 64 bytes.
+    keyReferenceAlgorithm_SlhDsaSha2256sPublic = 18
 
 class KRF
 

@@ -36298,7 +36298,19 @@
                         "X25519Private",
                         "X25519Public",
                         "Aes256Gcm",
-                        "Opaque"
+                        "Opaque",
+                        "MlKem768Seed",
+                        "MlKem768Public",
+                        "MlKem1024Seed",
+                        "MlKem1024Public",
+                        "MlDsa65Seed",
+                        "MlDsa65Public",
+                        "MlDsa87Seed",
+                        "MlDsa87Public",
+                        "HybridX25519MlKem768Seed",
+                        "HybridX25519MlKem768Public",
+                        "SlhDsaSha2256sSeed",
+                        "SlhDsaSha2256sPublic"
                     ]
                 },
                 "licensingConfigMessageType": {
@@ -82005,7 +82017,19 @@
                         "X25519Private",
                         "X25519Public",
                         "Aes256Gcm",
-                        "Opaque"
+                        "Opaque",
+                        "MlKem768Seed",
+                        "MlKem768Public",
+                        "MlKem1024Seed",
+                        "MlKem1024Public",
+                        "MlDsa65Seed",
+                        "MlDsa65Public",
+                        "MlDsa87Seed",
+                        "MlDsa87Public",
+                        "HybridX25519MlKem768Seed",
+                        "HybridX25519MlKem768Public",
+                        "SlhDsaSha2256sSeed",
+                        "SlhDsaSha2256sPublic"
                     ]
                 },
                 "KRF": {
@@ -138055,7 +138079,19 @@
                         "X25519Private",
                         "X25519Public",
                         "Aes256Gcm",
-                        "Opaque"
+                        "Opaque",
+                        "MlKem768Seed",
+                        "MlKem768Public",
+                        "MlKem1024Seed",
+                        "MlKem1024Public",
+                        "MlDsa65Seed",
+                        "MlDsa65Public",
+                        "MlDsa87Seed",
+                        "MlDsa87Public",
+                        "HybridX25519MlKem768Seed",
+                        "HybridX25519MlKem768Public",
+                        "SlhDsaSha2256sSeed",
+                        "SlhDsaSha2256sPublic"
                     ]
                 },
                 "SiteType": {

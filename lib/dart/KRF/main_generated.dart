@@ -57,7 +57,19 @@ enum keyReferenceAlgorithm {
   X25519Private(3),
   X25519Public(4),
   Aes256Gcm(5),
-  Opaque(6);
+  Opaque(6),
+  MlKem768Seed(7),
+  MlKem768Public(8),
+  MlKem1024Seed(9),
+  MlKem1024Public(10),
+  MlDsa65Seed(11),
+  MlDsa65Public(12),
+  MlDsa87Seed(13),
+  MlDsa87Public(14),
+  HybridX25519MlKem768Seed(15),
+  HybridX25519MlKem768Public(16),
+  SlhDsaSha2256sSeed(17),
+  SlhDsaSha2256sPublic(18);
 
   final int value;
   const keyReferenceAlgorithm(this.value);
@@ -71,6 +83,18 @@ enum keyReferenceAlgorithm {
       case 4: return keyReferenceAlgorithm.X25519Public;
       case 5: return keyReferenceAlgorithm.Aes256Gcm;
       case 6: return keyReferenceAlgorithm.Opaque;
+      case 7: return keyReferenceAlgorithm.MlKem768Seed;
+      case 8: return keyReferenceAlgorithm.MlKem768Public;
+      case 9: return keyReferenceAlgorithm.MlKem1024Seed;
+      case 10: return keyReferenceAlgorithm.MlKem1024Public;
+      case 11: return keyReferenceAlgorithm.MlDsa65Seed;
+      case 12: return keyReferenceAlgorithm.MlDsa65Public;
+      case 13: return keyReferenceAlgorithm.MlDsa87Seed;
+      case 14: return keyReferenceAlgorithm.MlDsa87Public;
+      case 15: return keyReferenceAlgorithm.HybridX25519MlKem768Seed;
+      case 16: return keyReferenceAlgorithm.HybridX25519MlKem768Public;
+      case 17: return keyReferenceAlgorithm.SlhDsaSha2256sSeed;
+      case 18: return keyReferenceAlgorithm.SlhDsaSha2256sPublic;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -79,7 +103,7 @@ enum keyReferenceAlgorithm {
       value == null ? null : keyReferenceAlgorithm.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 6;
+  static const int maxValue = 18;
   static const fb.Reader<keyReferenceAlgorithm> reader = _keyReferenceAlgorithmReader();
 }
 
