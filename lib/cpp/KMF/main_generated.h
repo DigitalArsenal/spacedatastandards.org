@@ -64,11 +64,37 @@ enum keyMaterialAlgorithm : int8_t {
   keyMaterialAlgorithm_Aes256Gcm = 5,
   keyMaterialAlgorithm_Opaque = 6,
   keyMaterialAlgorithm_Secp256k1Public = 7,
+  /// ML-KEM-768 (FIPS 203) 64-byte seed (d || z).
+  keyMaterialAlgorithm_MlKem768Seed = 8,
+  /// ML-KEM-768 encapsulation key, 1184 bytes.
+  keyMaterialAlgorithm_MlKem768Public = 9,
+  /// ML-KEM-1024 (FIPS 203) 64-byte seed (d || z).
+  keyMaterialAlgorithm_MlKem1024Seed = 10,
+  /// ML-KEM-1024 encapsulation key, 1568 bytes.
+  keyMaterialAlgorithm_MlKem1024Public = 11,
+  /// ML-DSA-65 (FIPS 204) 32-byte seed (xi).
+  keyMaterialAlgorithm_MlDsa65Seed = 12,
+  /// ML-DSA-65 verification key, 1952 bytes.
+  keyMaterialAlgorithm_MlDsa65Public = 13,
+  /// ML-DSA-87 (FIPS 204) 32-byte seed (xi).
+  keyMaterialAlgorithm_MlDsa87Seed = 14,
+  /// ML-DSA-87 verification key, 2592 bytes.
+  keyMaterialAlgorithm_MlDsa87Public = 15,
+  /// Hybrid X25519 + ML-KEM-768 seed: 32-byte X25519 private key followed by
+  /// the 64-byte ML-KEM-768 seed.
+  keyMaterialAlgorithm_HybridX25519MlKem768Seed = 16,
+  /// Hybrid X25519 + ML-KEM-768 public key: 32-byte X25519 public key
+  /// followed by the 1184-byte ML-KEM-768 encapsulation key (1216 bytes).
+  keyMaterialAlgorithm_HybridX25519MlKem768Public = 17,
+  /// SLH-DSA-SHA2-256s (FIPS 205) private seed material.
+  keyMaterialAlgorithm_SlhDsaSha2256sSeed = 18,
+  /// SLH-DSA-SHA2-256s public key, 64 bytes.
+  keyMaterialAlgorithm_SlhDsaSha2256sPublic = 19,
   keyMaterialAlgorithm_MIN = keyMaterialAlgorithm_Unknown,
-  keyMaterialAlgorithm_MAX = keyMaterialAlgorithm_Secp256k1Public
+  keyMaterialAlgorithm_MAX = keyMaterialAlgorithm_SlhDsaSha2256sPublic
 };
 
-inline const keyMaterialAlgorithm (&EnumValueskeyMaterialAlgorithm())[8] {
+inline const keyMaterialAlgorithm (&EnumValueskeyMaterialAlgorithm())[20] {
   static const keyMaterialAlgorithm values[] = {
     keyMaterialAlgorithm_Unknown,
     keyMaterialAlgorithm_Ed25519Seed,
@@ -77,13 +103,25 @@ inline const keyMaterialAlgorithm (&EnumValueskeyMaterialAlgorithm())[8] {
     keyMaterialAlgorithm_X25519Public,
     keyMaterialAlgorithm_Aes256Gcm,
     keyMaterialAlgorithm_Opaque,
-    keyMaterialAlgorithm_Secp256k1Public
+    keyMaterialAlgorithm_Secp256k1Public,
+    keyMaterialAlgorithm_MlKem768Seed,
+    keyMaterialAlgorithm_MlKem768Public,
+    keyMaterialAlgorithm_MlKem1024Seed,
+    keyMaterialAlgorithm_MlKem1024Public,
+    keyMaterialAlgorithm_MlDsa65Seed,
+    keyMaterialAlgorithm_MlDsa65Public,
+    keyMaterialAlgorithm_MlDsa87Seed,
+    keyMaterialAlgorithm_MlDsa87Public,
+    keyMaterialAlgorithm_HybridX25519MlKem768Seed,
+    keyMaterialAlgorithm_HybridX25519MlKem768Public,
+    keyMaterialAlgorithm_SlhDsaSha2256sSeed,
+    keyMaterialAlgorithm_SlhDsaSha2256sPublic
   };
   return values;
 }
 
 inline const char * const *EnumNameskeyMaterialAlgorithm() {
-  static const char * const names[9] = {
+  static const char * const names[21] = {
     "Unknown",
     "Ed25519Seed",
     "Ed25519Public",
@@ -92,13 +130,25 @@ inline const char * const *EnumNameskeyMaterialAlgorithm() {
     "Aes256Gcm",
     "Opaque",
     "Secp256k1Public",
+    "MlKem768Seed",
+    "MlKem768Public",
+    "MlKem1024Seed",
+    "MlKem1024Public",
+    "MlDsa65Seed",
+    "MlDsa65Public",
+    "MlDsa87Seed",
+    "MlDsa87Public",
+    "HybridX25519MlKem768Seed",
+    "HybridX25519MlKem768Public",
+    "SlhDsaSha2256sSeed",
+    "SlhDsaSha2256sPublic",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamekeyMaterialAlgorithm(keyMaterialAlgorithm e) {
-  if (::flatbuffers::IsOutRange(e, keyMaterialAlgorithm_Unknown, keyMaterialAlgorithm_Secp256k1Public)) return "";
+  if (::flatbuffers::IsOutRange(e, keyMaterialAlgorithm_Unknown, keyMaterialAlgorithm_SlhDsaSha2256sPublic)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameskeyMaterialAlgorithm()[index];
 }
@@ -108,33 +158,53 @@ enum keyMaterialEncoding : int8_t {
   keyMaterialEncoding_RawBytes = 1,
   keyMaterialEncoding_Seed32 = 2,
   keyMaterialEncoding_PublicKey32 = 3,
+  /// 64-byte seed (ML-KEM d || z).
+  keyMaterialEncoding_Seed64 = 4,
+  /// Raw ML-KEM encapsulation key (FIPS 203 byte encoding).
+  keyMaterialEncoding_MlKemPublic = 5,
+  /// Raw ML-DSA verification key (FIPS 204 byte encoding).
+  keyMaterialEncoding_MlDsaPublic = 6,
+  /// Hybrid public key: X25519 public key followed by the ML-KEM public key.
+  keyMaterialEncoding_HybridPublic = 7,
+  /// Raw SLH-DSA public key (FIPS 205 byte encoding).
+  keyMaterialEncoding_SlhDsaPublic = 8,
   keyMaterialEncoding_MIN = keyMaterialEncoding_Unknown,
-  keyMaterialEncoding_MAX = keyMaterialEncoding_PublicKey32
+  keyMaterialEncoding_MAX = keyMaterialEncoding_SlhDsaPublic
 };
 
-inline const keyMaterialEncoding (&EnumValueskeyMaterialEncoding())[4] {
+inline const keyMaterialEncoding (&EnumValueskeyMaterialEncoding())[9] {
   static const keyMaterialEncoding values[] = {
     keyMaterialEncoding_Unknown,
     keyMaterialEncoding_RawBytes,
     keyMaterialEncoding_Seed32,
-    keyMaterialEncoding_PublicKey32
+    keyMaterialEncoding_PublicKey32,
+    keyMaterialEncoding_Seed64,
+    keyMaterialEncoding_MlKemPublic,
+    keyMaterialEncoding_MlDsaPublic,
+    keyMaterialEncoding_HybridPublic,
+    keyMaterialEncoding_SlhDsaPublic
   };
   return values;
 }
 
 inline const char * const *EnumNameskeyMaterialEncoding() {
-  static const char * const names[5] = {
+  static const char * const names[10] = {
     "Unknown",
     "RawBytes",
     "Seed32",
     "PublicKey32",
+    "Seed64",
+    "MlKemPublic",
+    "MlDsaPublic",
+    "HybridPublic",
+    "SlhDsaPublic",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamekeyMaterialEncoding(keyMaterialEncoding e) {
-  if (::flatbuffers::IsOutRange(e, keyMaterialEncoding_Unknown, keyMaterialEncoding_PublicKey32)) return "";
+  if (::flatbuffers::IsOutRange(e, keyMaterialEncoding_Unknown, keyMaterialEncoding_SlhDsaPublic)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameskeyMaterialEncoding()[index];
 }

@@ -147,7 +147,7 @@ public final class EPM extends com.google.flatbuffers.Table {
   public byte ENTITY_TYPE() { int o = __offset(40); return o != 0 ? bb.get(o + bb_pos) : 0; }
   /**
    * Signature algorithm that produced SIGNATURE (e.g., "ed25519",
-   * "secp256k1"). ABSENT means ed25519 — this single default is what keeps
+   * "secp256k1", "ml-dsa-65", "ml-dsa-87", "slh-dsa-sha2-256s"). ABSENT means ed25519 — this single default is what keeps
    * every EPM signed before this field existed verifying unchanged, so the
    * field MUST NOT be made required. The signing key is the first CryptoKey
    * in KEYS with KEY_TYPE Signing whose ALGORITHM matches this declaration

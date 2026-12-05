@@ -2,19 +2,38 @@
 import flatbuffers
 
 /// Encryption Header for FlatBuffers field-level encryption
-/// Key exchange algorithm used to derive the shared secret
+/// Key exchange algorithm used to derive the shared secret.
+/// Ordinals are wire values: members are appended only.
 enum KeyExchange:
     KeyExchange_X25519 = 0
     KeyExchange_Secp256k1 = 1
     KeyExchange_P256 = 2
+    /// Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the
+    /// 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte
+    /// ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION.
+    KeyExchange_X25519_MLKEM768 = 3
+    /// Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector;
+    /// KEM_CIPHERTEXT carries the 1088-byte ciphertext.
+    KeyExchange_MLKEM768 = 4
+    /// Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector;
+    /// KEM_CIPHERTEXT carries the 1568-byte ciphertext.
+    KeyExchange_MLKEM1024 = 5
 
-/// Symmetric encryption algorithm
+/// Symmetric encryption algorithm.
+/// Ordinals are wire values: members are appended only.
 enum SymmetricAlgo:
     SymmetricAlgo_AES_256_CTR = 0
+    /// AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG.
+    SymmetricAlgo_AES_256_GCM = 1
 
-/// Key derivation function
+/// Key derivation function.
+/// Ordinals are wire values: members are appended only.
 enum KDF:
     KDF_HKDF_SHA256 = 0
+    /// HKDF (RFC 5869) over SHA-384.
+    KDF_HKDF_SHA384 = 1
+    /// SHAKE256 (FIPS 202) extendable-output function.
+    KDF_SHAKE256 = 2
 
 class ENC
 
@@ -32,7 +51,10 @@ class ENC : flatbuffers.handle
     /// Key derivation function used
     def KEY_DERIVATION() -> KDF:
         return KDF(flatbuffers.field_int8(buf_, pos_, 10, 0))
-    /// Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)
+    /// Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).
+    /// For X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For
+    /// the pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,
+    /// still written because the field is required.
     def EPHEMERAL_PUBLIC_KEY(i:int) -> int:
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 12) + i * 1)
     def EPHEMERAL_PUBLIC_KEY_length() -> int:
@@ -61,13 +83,26 @@ class ENC : flatbuffers.handle
     /// Optional Unix timestamp (milliseconds) when encryption was performed
     def TIMESTAMP() -> int:
         return flatbuffers.field_uint64(buf_, pos_, 24, 0)
+    /// ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:
+    /// 1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for
+    /// ML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.
+    def KEM_CIPHERTEXT(i:int) -> int:
+        return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 26) + i * 1)
+    def KEM_CIPHERTEXT_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 26)
+    /// AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for
+    /// AES_256_CTR, which is not authenticated.
+    def AUTH_TAG(i:int) -> int:
+        return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 28) + i * 1)
+    def AUTH_TAG_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 28)
 
 def GetRootAsENC(buf:string): return ENC { buf, flatbuffers.indirect(buf, 0) }
 
 struct ENCBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(11)
+        b_.StartObject(13)
         return this
     def add_VERSION(VERSION:int):
         b_.PrependUint8Slot(0, VERSION, 1)
@@ -102,6 +137,12 @@ struct ENCBuilder:
     def add_TIMESTAMP(TIMESTAMP:int):
         b_.PrependUint64Slot(10, TIMESTAMP, 0)
         return this
+    def add_KEM_CIPHERTEXT(KEM_CIPHERTEXT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, KEM_CIPHERTEXT)
+        return this
+    def add_AUTH_TAG(AUTH_TAG:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, AUTH_TAG)
+        return this
     def end():
         return b_.EndObject()
 
@@ -129,6 +170,20 @@ def ENCCreateRECIPIENTKEYIDVector(b_:flatbuffers.builder, v_:[int]):
 def ENCStartSCHEMAHASHVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(1, n_, 1)
 def ENCCreateSCHEMAHASHVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def ENCStartKEMCIPHERTEXTVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def ENCCreateKEMCIPHERTEXTVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def ENCStartAUTHTAGVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def ENCCreateAUTHTAGVector(b_:flatbuffers.builder, v_:[int]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependUint8(e_)
     return b_.EndVector(v_.length)

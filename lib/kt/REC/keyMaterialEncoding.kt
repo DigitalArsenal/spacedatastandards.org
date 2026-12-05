@@ -7,5 +7,25 @@ class keyMaterialEncoding private constructor() {
         const val RawBytes: Byte = 1
         const val Seed32: Byte = 2
         const val PublicKey32: Byte = 3
+        /**
+         * 64-byte seed (ML-KEM d || z).
+         */
+        const val Seed64: Byte = 4
+        /**
+         * Raw ML-KEM encapsulation key (FIPS 203 byte encoding).
+         */
+        const val MlKemPublic: Byte = 5
+        /**
+         * Raw ML-DSA verification key (FIPS 204 byte encoding).
+         */
+        const val MlDsaPublic: Byte = 6
+        /**
+         * Hybrid public key: X25519 public key followed by the ML-KEM public key.
+         */
+        const val HybridPublic: Byte = 7
+        /**
+         * Raw SLH-DSA public key (FIPS 205 byte encoding).
+         */
+        const val SlhDsaPublic: Byte = 8
     }
 }

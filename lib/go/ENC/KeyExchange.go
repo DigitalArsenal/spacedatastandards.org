@@ -5,25 +5,42 @@ package ENC
 import "strconv"
 
 /// Encryption Header for FlatBuffers field-level encryption
-/// Key exchange algorithm used to derive the shared secret
+/// Key exchange algorithm used to derive the shared secret.
+/// Ordinals are wire values: members are appended only.
 type KeyExchange int8
 
 const (
-	KeyExchangeX25519    KeyExchange = 0
-	KeyExchangeSecp256k1 KeyExchange = 1
-	KeyExchangeP256      KeyExchange = 2
+	KeyExchangeX25519          KeyExchange = 0
+	KeyExchangeSecp256k1       KeyExchange = 1
+	KeyExchangeP256            KeyExchange = 2
+	/// Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the
+	/// 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte
+	/// ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION.
+	KeyExchangeX25519_MLKEM768 KeyExchange = 3
+	/// Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector;
+	/// KEM_CIPHERTEXT carries the 1088-byte ciphertext.
+	KeyExchangeMLKEM768        KeyExchange = 4
+	/// Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector;
+	/// KEM_CIPHERTEXT carries the 1568-byte ciphertext.
+	KeyExchangeMLKEM1024       KeyExchange = 5
 )
 
 var EnumNamesKeyExchange = map[KeyExchange]string{
-	KeyExchangeX25519:    "X25519",
-	KeyExchangeSecp256k1: "Secp256k1",
-	KeyExchangeP256:      "P256",
+	KeyExchangeX25519:          "X25519",
+	KeyExchangeSecp256k1:       "Secp256k1",
+	KeyExchangeP256:            "P256",
+	KeyExchangeX25519_MLKEM768: "X25519_MLKEM768",
+	KeyExchangeMLKEM768:        "MLKEM768",
+	KeyExchangeMLKEM1024:       "MLKEM1024",
 }
 
 var EnumValuesKeyExchange = map[string]KeyExchange{
-	"X25519":    KeyExchangeX25519,
-	"Secp256k1": KeyExchangeSecp256k1,
-	"P256":      KeyExchangeP256,
+	"X25519":          KeyExchangeX25519,
+	"Secp256k1":       KeyExchangeSecp256k1,
+	"P256":            KeyExchangeP256,
+	"X25519_MLKEM768": KeyExchangeX25519_MLKEM768,
+	"MLKEM768":        KeyExchangeMLKEM768,
+	"MLKEM1024":       KeyExchangeMLKEM1024,
 }
 
 func (v KeyExchange) String() string {

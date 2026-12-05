@@ -7,24 +7,44 @@ import "strconv"
 type keyMaterialEncoding int8
 
 const (
-	keyMaterialEncodingUnknown     keyMaterialEncoding = 0
-	keyMaterialEncodingRawBytes    keyMaterialEncoding = 1
-	keyMaterialEncodingSeed32      keyMaterialEncoding = 2
-	keyMaterialEncodingPublicKey32 keyMaterialEncoding = 3
+	keyMaterialEncodingUnknown      keyMaterialEncoding = 0
+	keyMaterialEncodingRawBytes     keyMaterialEncoding = 1
+	keyMaterialEncodingSeed32       keyMaterialEncoding = 2
+	keyMaterialEncodingPublicKey32  keyMaterialEncoding = 3
+	/// 64-byte seed (ML-KEM d || z).
+	keyMaterialEncodingSeed64       keyMaterialEncoding = 4
+	/// Raw ML-KEM encapsulation key (FIPS 203 byte encoding).
+	keyMaterialEncodingMlKemPublic  keyMaterialEncoding = 5
+	/// Raw ML-DSA verification key (FIPS 204 byte encoding).
+	keyMaterialEncodingMlDsaPublic  keyMaterialEncoding = 6
+	/// Hybrid public key: X25519 public key followed by the ML-KEM public key.
+	keyMaterialEncodingHybridPublic keyMaterialEncoding = 7
+	/// Raw SLH-DSA public key (FIPS 205 byte encoding).
+	keyMaterialEncodingSlhDsaPublic keyMaterialEncoding = 8
 )
 
 var EnumNameskeyMaterialEncoding = map[keyMaterialEncoding]string{
-	keyMaterialEncodingUnknown:     "Unknown",
-	keyMaterialEncodingRawBytes:    "RawBytes",
-	keyMaterialEncodingSeed32:      "Seed32",
-	keyMaterialEncodingPublicKey32: "PublicKey32",
+	keyMaterialEncodingUnknown:      "Unknown",
+	keyMaterialEncodingRawBytes:     "RawBytes",
+	keyMaterialEncodingSeed32:       "Seed32",
+	keyMaterialEncodingPublicKey32:  "PublicKey32",
+	keyMaterialEncodingSeed64:       "Seed64",
+	keyMaterialEncodingMlKemPublic:  "MlKemPublic",
+	keyMaterialEncodingMlDsaPublic:  "MlDsaPublic",
+	keyMaterialEncodingHybridPublic: "HybridPublic",
+	keyMaterialEncodingSlhDsaPublic: "SlhDsaPublic",
 }
 
 var EnumValueskeyMaterialEncoding = map[string]keyMaterialEncoding{
-	"Unknown":     keyMaterialEncodingUnknown,
-	"RawBytes":    keyMaterialEncodingRawBytes,
-	"Seed32":      keyMaterialEncodingSeed32,
-	"PublicKey32": keyMaterialEncodingPublicKey32,
+	"Unknown":      keyMaterialEncodingUnknown,
+	"RawBytes":     keyMaterialEncodingRawBytes,
+	"Seed32":       keyMaterialEncodingSeed32,
+	"PublicKey32":  keyMaterialEncodingPublicKey32,
+	"Seed64":       keyMaterialEncodingSeed64,
+	"MlKemPublic":  keyMaterialEncodingMlKemPublic,
+	"MlDsaPublic":  keyMaterialEncodingMlDsaPublic,
+	"HybridPublic": keyMaterialEncodingHybridPublic,
+	"SlhDsaPublic": keyMaterialEncodingSlhDsaPublic,
 }
 
 func (v keyMaterialEncoding) String() string {

@@ -27,7 +27,10 @@ public struct ENC : IFlatbufferObject
   public SymmetricAlgo SYMMETRIC { get { int o = __p.__offset(8); return o != 0 ? (SymmetricAlgo)__p.bb.GetSbyte(o + __p.bb_pos) : SymmetricAlgo.AES_256_CTR; } }
   /// Key derivation function used
   public KDF KEY_DERIVATION { get { int o = __p.__offset(10); return o != 0 ? (KDF)__p.bb.GetSbyte(o + __p.bb_pos) : KDF.HKDF_SHA256; } }
-  /// Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)
+  /// Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).
+  /// For X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For
+  /// the pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,
+  /// still written because the field is required.
   public byte EPHEMERAL_PUBLIC_KEY(int j) { int o = __p.__offset(12); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
   public int EPHEMERAL_PUBLIC_KEYLength { get { int o = __p.__offset(12); return o != 0 ? __p.__vector_len(o) : 0; } }
 #if ENABLE_SPAN_T
@@ -81,6 +84,27 @@ public struct ENC : IFlatbufferObject
   public byte[] GetROOT_TYPEArray() { return __p.__vector_as_array<byte>(22); }
   /// Optional Unix timestamp (milliseconds) when encryption was performed
   public ulong TIMESTAMP { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:
+  /// 1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for
+  /// ML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.
+  public byte KEM_CIPHERTEXT(int j) { int o = __p.__offset(26); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
+  public int KEM_CIPHERTEXTLength { get { int o = __p.__offset(26); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetKEM_CIPHERTEXTBytes() { return __p.__vector_as_span<byte>(26, 1); }
+#else
+  public ArraySegment<byte>? GetKEM_CIPHERTEXTBytes() { return __p.__vector_as_arraysegment(26); }
+#endif
+  public byte[] GetKEM_CIPHERTEXTArray() { return __p.__vector_as_array<byte>(26); }
+  /// AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for
+  /// AES_256_CTR, which is not authenticated.
+  public byte AUTH_TAG(int j) { int o = __p.__offset(28); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
+  public int AUTH_TAGLength { get { int o = __p.__offset(28); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetAUTH_TAGBytes() { return __p.__vector_as_span<byte>(28, 1); }
+#else
+  public ArraySegment<byte>? GetAUTH_TAGBytes() { return __p.__vector_as_arraysegment(28); }
+#endif
+  public byte[] GetAUTH_TAGArray() { return __p.__vector_as_array<byte>(28); }
 
   public static Offset<ENC> CreateENC(FlatBufferBuilder builder,
       byte VERSION = 1,
@@ -93,9 +117,13 @@ public struct ENC : IFlatbufferObject
       StringOffset CONTEXTOffset = default(StringOffset),
       VectorOffset SCHEMA_HASHOffset = default(VectorOffset),
       StringOffset ROOT_TYPEOffset = default(StringOffset),
-      ulong TIMESTAMP = 0) {
-    builder.StartTable(11);
+      ulong TIMESTAMP = 0,
+      VectorOffset KEM_CIPHERTEXTOffset = default(VectorOffset),
+      VectorOffset AUTH_TAGOffset = default(VectorOffset)) {
+    builder.StartTable(13);
     ENC.AddTIMESTAMP(builder, TIMESTAMP);
+    ENC.AddAUTH_TAG(builder, AUTH_TAGOffset);
+    ENC.AddKEM_CIPHERTEXT(builder, KEM_CIPHERTEXTOffset);
     ENC.AddROOT_TYPE(builder, ROOT_TYPEOffset);
     ENC.AddSCHEMA_HASH(builder, SCHEMA_HASHOffset);
     ENC.AddCONTEXT(builder, CONTEXTOffset);
@@ -109,7 +137,7 @@ public struct ENC : IFlatbufferObject
     return ENC.EndENC(builder);
   }
 
-  public static void StartENC(FlatBufferBuilder builder) { builder.StartTable(11); }
+  public static void StartENC(FlatBufferBuilder builder) { builder.StartTable(13); }
   public static void AddVERSION(FlatBufferBuilder builder, byte VERSION) { builder.AddByte(0, VERSION, 1); }
   public static void AddKEY_EXCHANGE(FlatBufferBuilder builder, KeyExchange KEY_EXCHANGE) { builder.AddSbyte(1, (sbyte)KEY_EXCHANGE, 0); }
   public static void AddSYMMETRIC(FlatBufferBuilder builder, SymmetricAlgo SYMMETRIC) { builder.AddSbyte(2, (sbyte)SYMMETRIC, 0); }
@@ -141,6 +169,18 @@ public struct ENC : IFlatbufferObject
   public static void StartSCHEMA_HASHVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static void AddROOT_TYPE(FlatBufferBuilder builder, StringOffset ROOT_TYPEOffset) { builder.AddOffset(9, ROOT_TYPEOffset.Value, 0); }
   public static void AddTIMESTAMP(FlatBufferBuilder builder, ulong TIMESTAMP) { builder.AddUlong(10, TIMESTAMP, 0); }
+  public static void AddKEM_CIPHERTEXT(FlatBufferBuilder builder, VectorOffset KEM_CIPHERTEXTOffset) { builder.AddOffset(11, KEM_CIPHERTEXTOffset.Value, 0); }
+  public static VectorOffset CreateKEM_CIPHERTEXTVector(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddByte(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateKEM_CIPHERTEXTVectorBlock(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateKEM_CIPHERTEXTVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateKEM_CIPHERTEXTVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartKEM_CIPHERTEXTVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddAUTH_TAG(FlatBufferBuilder builder, VectorOffset AUTH_TAGOffset) { builder.AddOffset(12, AUTH_TAGOffset.Value, 0); }
+  public static VectorOffset CreateAUTH_TAGVector(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddByte(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateAUTH_TAGVectorBlock(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateAUTH_TAGVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateAUTH_TAGVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartAUTH_TAGVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static Offset<ENC> EndENC(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 12);  // EPHEMERAL_PUBLIC_KEY
@@ -170,6 +210,10 @@ public struct ENC : IFlatbufferObject
     for (var _j = 0; _j < this.SCHEMA_HASHLength; ++_j) {_o.SCHEMA_HASH.Add(this.SCHEMA_HASH(_j));}
     _o.ROOT_TYPE = this.ROOT_TYPE;
     _o.TIMESTAMP = this.TIMESTAMP;
+    _o.KEM_CIPHERTEXT = new List<byte>();
+    for (var _j = 0; _j < this.KEM_CIPHERTEXTLength; ++_j) {_o.KEM_CIPHERTEXT.Add(this.KEM_CIPHERTEXT(_j));}
+    _o.AUTH_TAG = new List<byte>();
+    for (var _j = 0; _j < this.AUTH_TAGLength; ++_j) {_o.AUTH_TAG.Add(this.AUTH_TAG(_j));}
   }
   public static Offset<ENC> Pack(FlatBufferBuilder builder, ENCT _o) {
     if (_o == null) return default(Offset<ENC>);
@@ -195,6 +239,16 @@ public struct ENC : IFlatbufferObject
       _SCHEMA_HASH = CreateSCHEMA_HASHVector(builder, __SCHEMA_HASH);
     }
     var _ROOT_TYPE = _o.ROOT_TYPE == null ? default(StringOffset) : builder.CreateString(_o.ROOT_TYPE);
+    var _KEM_CIPHERTEXT = default(VectorOffset);
+    if (_o.KEM_CIPHERTEXT != null) {
+      var __KEM_CIPHERTEXT = _o.KEM_CIPHERTEXT.ToArray();
+      _KEM_CIPHERTEXT = CreateKEM_CIPHERTEXTVector(builder, __KEM_CIPHERTEXT);
+    }
+    var _AUTH_TAG = default(VectorOffset);
+    if (_o.AUTH_TAG != null) {
+      var __AUTH_TAG = _o.AUTH_TAG.ToArray();
+      _AUTH_TAG = CreateAUTH_TAGVector(builder, __AUTH_TAG);
+    }
     return CreateENC(
       builder,
       _o.VERSION,
@@ -207,7 +261,9 @@ public struct ENC : IFlatbufferObject
       _CONTEXT,
       _SCHEMA_HASH,
       _ROOT_TYPE,
-      _o.TIMESTAMP);
+      _o.TIMESTAMP,
+      _KEM_CIPHERTEXT,
+      _AUTH_TAG);
   }
 }
 
@@ -224,6 +280,8 @@ public class ENCT
   public List<byte> SCHEMA_HASH { get; set; }
   public string ROOT_TYPE { get; set; }
   public ulong TIMESTAMP { get; set; }
+  public List<byte> KEM_CIPHERTEXT { get; set; }
+  public List<byte> AUTH_TAG { get; set; }
 
   public ENCT() {
     this.VERSION = 1;
@@ -237,6 +295,8 @@ public class ENCT
     this.SCHEMA_HASH = null;
     this.ROOT_TYPE = null;
     this.TIMESTAMP = 0;
+    this.KEM_CIPHERTEXT = null;
+    this.AUTH_TAG = null;
   }
   public static ENCT DeserializeFromBinary(byte[] fbBuffer) {
     return ENC.GetRootAsENC(new ByteBuffer(fbBuffer)).UnPack();
@@ -265,6 +325,8 @@ static public class ENCVerify
       && verifier.VerifyVectorOfData(tablePos, 20 /*SCHEMA_HASH*/, 1 /*byte*/, false)
       && verifier.VerifyString(tablePos, 22 /*ROOT_TYPE*/, false)
       && verifier.VerifyField(tablePos, 24 /*TIMESTAMP*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyVectorOfData(tablePos, 26 /*KEM_CIPHERTEXT*/, 1 /*byte*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 28 /*AUTH_TAG*/, 1 /*byte*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -826,7 +826,7 @@
               },
         "SIGNATURE" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
-                "description" : "Ed25519 signature from provider over manifest"
+                "description" : "Signature from provider over manifest, under SIGNATURE_ALGORITHM\n(absent = Ed25519)"
               },
         "INVOKE_SURFACES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/invokeSurfaceKind"},
@@ -887,6 +887,10 @@
         "CATEGORIES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/capabilityClass"},
                 "description" : "Every ratified $CCT category this module belongs to, for browse, filter\nand per-category counting. A module MAY carry several. If nonempty it\nMUST include PRIMARY_CATEGORY. Codes MUST NOT repeat. An empty list with\na set PRIMARY_CATEGORY means the module belongs to that one category."
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm of the manifest signature. ABSENT means legacy\n\"ed25519\", so every manifest signed before this field existed verifies\nunchanged. Post-quantum manifests name \"ml-dsa-65\" (FIPS 204, the\nprimary), \"ml-dsa-87\" or \"slh-dsa-sha2-256s\" (FIPS 205); see\nschema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers."
               }
       },
       "required" : ["PLUGIN_ID", "NAME", "VERSION"],

@@ -135,11 +135,11 @@
               },
         "SIGNATURE_TYPE" : {
                 "type" : "string",
-                "description" : "Type of Cryptographic Signature Used\nSpecifies the type of cryptographic signature used for the SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC."
+                "description" : "Type of Cryptographic Signature Used\nSpecifies the type of cryptographic signature used for the SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.\nPost-quantum signatures name the algorithm identifier of\nschema/EPM/CANONICAL_SERIALIZATION.md section 6: \"ml-dsa-65\" (FIPS 204,\nthe primary), \"ml-dsa-87\" or \"slh-dsa-sha2-256s\" (FIPS 205)."
               },
         "TIMESTAMP_SIGNATURE_TYPE" : {
                 "type" : "string",
-                "description" : "Type of Cryptographic Signature Used for Timestamp\nSpecifies the type of cryptographic signature used for the TIMESTAMP_SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC."
+                "description" : "Type of Cryptographic Signature Used for Timestamp\nSpecifies the type of cryptographic signature used for the TIMESTAMP_SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.\nTakes the same post-quantum identifiers as SIGNATURE_TYPE."
               }
       },
       "additionalProperties" : false
@@ -625,11 +625,11 @@
               },
         "ALGORITHM" : {
                 "type" : "string",
-                "description" : "Key algorithm/curve (e.g., \"ed25519\", \"secp256k1\"). ABSENT means\ned25519: every record published before this field existed verifies\nunchanged under that default. The verifier dispatches on ALGORITHM (not\non ADDRESS_TYPE, which is an address-format tag only)."
+                "description" : "Key algorithm/curve (e.g., \"ed25519\", \"secp256k1\"). ABSENT means\ned25519: every record published before this field existed verifies\nunchanged under that default. The verifier dispatches on ALGORITHM (not\non ADDRESS_TYPE, which is an address-format tag only).\nPost-quantum identifiers (CANONICAL_SERIALIZATION.md section 6):\n\"ml-dsa-65\"          FIPS 204 signing, the primary; 1952 B key, 3309 B signature\n\"ml-dsa-87\"          FIPS 204 signing; 2592 B key, 4627 B signature\n\"slh-dsa-sha2-256s\"  FIPS 205 signing; 64 B key, 29792 B signature\n\"x25519-ml-kem-768\"  hybrid KEM, the primary encryption key; 1216 B key\n(32 B X25519 || 1184 B ML-KEM-768)\n\"ml-kem-768\"         FIPS 203 KEM; 1184 B key\n\"ml-kem-1024\"        FIPS 203 KEM; 1568 B key"
               },
         "ENCODING" : {
                 "type" : "string",
-                "description" : "Signature encoding format produced by this key (e.g., \"raw-ed25519\",\n\"der\"). ABSENT means the canonical encoding of ALGORITHM: raw-ed25519\nfor ed25519 (64 bytes over the content itself); der for secp256k1, a\nstrict DER ECDSA signature over ONE SHA-256 of the canonical signing\ncontent (CANONICAL_SERIALIZATION.md section 4). The signer passes the\ncontent to a hashing signer, or its single SHA-256 to a digest signer,\nnever a digest to a hashing signer: ECDSA over SHA-256(SHA-256(content))\ndoes not verify. \"compact\" (65-byte header||r||s) is a ChainProof\nencoding only, never the EPM signature's"
+                "description" : "Signature encoding format produced by this key (e.g., \"raw-ed25519\",\n\"der\"). ABSENT means the canonical encoding of ALGORITHM: raw-ed25519\nfor ed25519 (64 bytes over the content itself); der for secp256k1, a\nstrict DER ECDSA signature over ONE SHA-256 of the canonical signing\ncontent (CANONICAL_SERIALIZATION.md section 4). The signer passes the\ncontent to a hashing signer, or its single SHA-256 to a digest signer,\nnever a digest to a hashing signer: ECDSA over SHA-256(SHA-256(content))\ndoes not verify. \"compact\" (65-byte header||r||s) is a ChainProof\nencoding only, never the EPM signature's. Post-quantum keys use\n\"raw-ml-dsa-65\", \"raw-ml-dsa-87\", \"raw-slh-dsa-sha2-256s\" (the FIPS 204 /\nFIPS 205 signature bytes over the content itself, empty context string)\nand \"raw-x25519-ml-kem-768\", \"raw-ml-kem-768\", \"raw-ml-kem-1024\" (the\nraw public key encoding of a KEM key)"
               }
       },
       "additionalProperties" : false
@@ -826,7 +826,7 @@
               },
         "SIGNATURE_ALGORITHM" : {
                 "type" : "string",
-                "description" : "Signature algorithm that produced SIGNATURE (e.g., \"ed25519\",\n\"secp256k1\"). ABSENT means ed25519 — this single default is what keeps\nevery EPM signed before this field existed verifying unchanged, so the\nfield MUST NOT be made required. The signing key is the first CryptoKey\nin KEYS with KEY_TYPE Signing whose ALGORITHM matches this declaration\n(an absent CryptoKey.ALGORITHM likewise means ed25519)"
+                "description" : "Signature algorithm that produced SIGNATURE (e.g., \"ed25519\",\n\"secp256k1\", \"ml-dsa-65\", \"ml-dsa-87\", \"slh-dsa-sha2-256s\"). ABSENT means ed25519 — this single default is what keeps\nevery EPM signed before this field existed verifying unchanged, so the\nfield MUST NOT be made required. The signing key is the first CryptoKey\nin KEYS with KEY_TYPE Signing whose ALGORITHM matches this declaration\n(an absent CryptoKey.ALGORITHM likewise means ed25519)"
               },
         "DOMAIN_PROOFS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/DomainProof"},

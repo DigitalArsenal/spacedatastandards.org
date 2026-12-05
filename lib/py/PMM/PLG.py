@@ -537,7 +537,8 @@ class PLG(object):
             return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
         return 0
 
-    # Ed25519 signature from provider over manifest
+    # Signature from provider over manifest, under SIGNATURE_ALGORITHM
+    # (absent = Ed25519)
     # PLG
     def SIGNATURE(self, j):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
@@ -967,8 +968,20 @@ class PLG(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(118))
         return o == 0
 
+    # Signature algorithm of the manifest signature. ABSENT means legacy
+    # "ed25519", so every manifest signed before this field existed verifies
+    # unchanged. Post-quantum manifests name "ml-dsa-65" (FIPS 204, the
+    # primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205); see
+    # schema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers.
+    # PLG
+    def SIGNATURE_ALGORITHM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(120))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def PLGStart(builder):
-    builder.StartObject(58)
+    builder.StartObject(59)
 
 def Start(builder):
     PLGStart(builder)
@@ -1653,6 +1666,12 @@ def PLGCreateCATEGORIESVector(builder, data):
 def CreateCATEGORIESVector(builder, data):
     return PLGCreateCATEGORIESVector(builder, data)
 
+def PLGAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    builder.PrependUOffsetTRelativeSlot(58, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE_ALGORITHM), 0)
+
+def AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    PLGAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+
 def PLGEnd(builder):
     return builder.EndObject()
 
@@ -1740,6 +1759,7 @@ class PLGT(object):
         FLOW_TRIGGER_BINDINGS = None,
         PRIMARY_CATEGORY = 0,
         CATEGORIES = None,
+        SIGNATURE_ALGORITHM = None,
     ):
         self.PLUGIN_ID = PLUGIN_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -1799,6 +1819,7 @@ class PLGT(object):
         self.FLOW_TRIGGER_BINDINGS = FLOW_TRIGGER_BINDINGS  # type: Optional[List[PLGFlowTriggerBinding.PLGFlowTriggerBindingT]]
         self.PRIMARY_CATEGORY = PRIMARY_CATEGORY  # type: int
         self.CATEGORIES = CATEGORIES  # type: Optional[List[int]]
+        self.SIGNATURE_ALGORITHM = SIGNATURE_ALGORITHM  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -2024,6 +2045,7 @@ class PLGT(object):
                     self.CATEGORIES.append(PLG.CATEGORIES(i))
             else:
                 self.CATEGORIES = PLG.CATEGORIESAsNumpy()
+        self.SIGNATURE_ALGORITHM = PLG.SIGNATURE_ALGORITHM()
 
     # PLGT
     def Pack(self, builder):
@@ -2273,6 +2295,8 @@ class PLGT(object):
                 for i in reversed(range(len(self.CATEGORIES))):
                     builder.PrependUint8(self.CATEGORIES[i])
                 CATEGORIES = builder.EndVector()
+        if self.SIGNATURE_ALGORITHM is not None:
+            SIGNATURE_ALGORITHM = builder.CreateString(self.SIGNATURE_ALGORITHM)
         PLGStart(builder)
         if self.PLUGIN_ID is not None:
             PLGAddPLUGIN_ID(builder, PLUGIN_ID)
@@ -2377,5 +2401,7 @@ class PLGT(object):
         PLGAddPRIMARY_CATEGORY(builder, self.PRIMARY_CATEGORY)
         if self.CATEGORIES is not None:
             PLGAddCATEGORIES(builder, CATEGORIES)
+        if self.SIGNATURE_ALGORITHM is not None:
+            PLGAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
         PLG = PLGEnd(builder)
         return PLG

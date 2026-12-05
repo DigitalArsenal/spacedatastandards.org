@@ -216,6 +216,14 @@ func (rcv *CryptoKey) KeyPath() []byte {
 /// ed25519: every record published before this field existed verifies
 /// unchanged under that default. The verifier dispatches on ALGORITHM (not
 /// on ADDRESS_TYPE, which is an address-format tag only).
+/// Post-quantum identifiers (CANONICAL_SERIALIZATION.md section 6):
+///   "ml-dsa-65"          FIPS 204 signing, the primary; 1952 B key, 3309 B signature
+///   "ml-dsa-87"          FIPS 204 signing; 2592 B key, 4627 B signature
+///   "slh-dsa-sha2-256s"  FIPS 205 signing; 64 B key, 29792 B signature
+///   "x25519-ml-kem-768"  hybrid KEM, the primary encryption key; 1216 B key
+///                        (32 B X25519 || 1184 B ML-KEM-768)
+///   "ml-kem-768"         FIPS 203 KEM; 1184 B key
+///   "ml-kem-1024"        FIPS 203 KEM; 1568 B key
 func (rcv *CryptoKey) ALGORITHM() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
 	if o != 0 {
@@ -232,6 +240,14 @@ func (rcv *CryptoKey) Algorithm() []byte {
 /// ed25519: every record published before this field existed verifies
 /// unchanged under that default. The verifier dispatches on ALGORITHM (not
 /// on ADDRESS_TYPE, which is an address-format tag only).
+/// Post-quantum identifiers (CANONICAL_SERIALIZATION.md section 6):
+///   "ml-dsa-65"          FIPS 204 signing, the primary; 1952 B key, 3309 B signature
+///   "ml-dsa-87"          FIPS 204 signing; 2592 B key, 4627 B signature
+///   "slh-dsa-sha2-256s"  FIPS 205 signing; 64 B key, 29792 B signature
+///   "x25519-ml-kem-768"  hybrid KEM, the primary encryption key; 1216 B key
+///                        (32 B X25519 || 1184 B ML-KEM-768)
+///   "ml-kem-768"         FIPS 203 KEM; 1184 B key
+///   "ml-kem-1024"        FIPS 203 KEM; 1568 B key
 /// Signature encoding format produced by this key (e.g., "raw-ed25519",
 /// "der"). ABSENT means the canonical encoding of ALGORITHM: raw-ed25519
 /// for ed25519 (64 bytes over the content itself); der for secp256k1, a
@@ -240,7 +256,11 @@ func (rcv *CryptoKey) Algorithm() []byte {
 /// content to a hashing signer, or its single SHA-256 to a digest signer,
 /// never a digest to a hashing signer: ECDSA over SHA-256(SHA-256(content))
 /// does not verify. "compact" (65-byte header||r||s) is a ChainProof
-/// encoding only, never the EPM signature's
+/// encoding only, never the EPM signature's. Post-quantum keys use
+/// "raw-ml-dsa-65", "raw-ml-dsa-87", "raw-slh-dsa-sha2-256s" (the FIPS 204 /
+/// FIPS 205 signature bytes over the content itself, empty context string)
+/// and "raw-x25519-ml-kem-768", "raw-ml-kem-768", "raw-ml-kem-1024" (the
+/// raw public key encoding of a KEM key)
 func (rcv *CryptoKey) ENCODING() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
 	if o != 0 {
@@ -261,7 +281,11 @@ func (rcv *CryptoKey) Encoding() []byte {
 /// content to a hashing signer, or its single SHA-256 to a digest signer,
 /// never a digest to a hashing signer: ECDSA over SHA-256(SHA-256(content))
 /// does not verify. "compact" (65-byte header||r||s) is a ChainProof
-/// encoding only, never the EPM signature's
+/// encoding only, never the EPM signature's. Post-quantum keys use
+/// "raw-ml-dsa-65", "raw-ml-dsa-87", "raw-slh-dsa-sha2-256s" (the FIPS 204 /
+/// FIPS 205 signature bytes over the content itself, empty context string)
+/// and "raw-x25519-ml-kem-768", "raw-ml-kem-768", "raw-ml-kem-1024" (the
+/// raw public key encoding of a KEM key)
 func CryptoKeyStart(builder *flatbuffers.Builder) {
 	builder.StartObject(10)
 }

@@ -7,36 +7,86 @@ import "strconv"
 type keyMaterialAlgorithm int8
 
 const (
-	keyMaterialAlgorithmUnknown         keyMaterialAlgorithm = 0
-	keyMaterialAlgorithmEd25519Seed     keyMaterialAlgorithm = 1
-	keyMaterialAlgorithmEd25519Public   keyMaterialAlgorithm = 2
-	keyMaterialAlgorithmX25519Private   keyMaterialAlgorithm = 3
-	keyMaterialAlgorithmX25519Public    keyMaterialAlgorithm = 4
-	keyMaterialAlgorithmAes256Gcm       keyMaterialAlgorithm = 5
-	keyMaterialAlgorithmOpaque          keyMaterialAlgorithm = 6
-	keyMaterialAlgorithmSecp256k1Public keyMaterialAlgorithm = 7
+	keyMaterialAlgorithmUnknown                    keyMaterialAlgorithm = 0
+	keyMaterialAlgorithmEd25519Seed                keyMaterialAlgorithm = 1
+	keyMaterialAlgorithmEd25519Public              keyMaterialAlgorithm = 2
+	keyMaterialAlgorithmX25519Private              keyMaterialAlgorithm = 3
+	keyMaterialAlgorithmX25519Public               keyMaterialAlgorithm = 4
+	keyMaterialAlgorithmAes256Gcm                  keyMaterialAlgorithm = 5
+	keyMaterialAlgorithmOpaque                     keyMaterialAlgorithm = 6
+	keyMaterialAlgorithmSecp256k1Public            keyMaterialAlgorithm = 7
+	/// ML-KEM-768 (FIPS 203) 64-byte seed (d || z).
+	keyMaterialAlgorithmMlKem768Seed               keyMaterialAlgorithm = 8
+	/// ML-KEM-768 encapsulation key, 1184 bytes.
+	keyMaterialAlgorithmMlKem768Public             keyMaterialAlgorithm = 9
+	/// ML-KEM-1024 (FIPS 203) 64-byte seed (d || z).
+	keyMaterialAlgorithmMlKem1024Seed              keyMaterialAlgorithm = 10
+	/// ML-KEM-1024 encapsulation key, 1568 bytes.
+	keyMaterialAlgorithmMlKem1024Public            keyMaterialAlgorithm = 11
+	/// ML-DSA-65 (FIPS 204) 32-byte seed (xi).
+	keyMaterialAlgorithmMlDsa65Seed                keyMaterialAlgorithm = 12
+	/// ML-DSA-65 verification key, 1952 bytes.
+	keyMaterialAlgorithmMlDsa65Public              keyMaterialAlgorithm = 13
+	/// ML-DSA-87 (FIPS 204) 32-byte seed (xi).
+	keyMaterialAlgorithmMlDsa87Seed                keyMaterialAlgorithm = 14
+	/// ML-DSA-87 verification key, 2592 bytes.
+	keyMaterialAlgorithmMlDsa87Public              keyMaterialAlgorithm = 15
+	/// Hybrid X25519 + ML-KEM-768 seed: 32-byte X25519 private key followed by
+	/// the 64-byte ML-KEM-768 seed.
+	keyMaterialAlgorithmHybridX25519MlKem768Seed   keyMaterialAlgorithm = 16
+	/// Hybrid X25519 + ML-KEM-768 public key: 32-byte X25519 public key
+	/// followed by the 1184-byte ML-KEM-768 encapsulation key (1216 bytes).
+	keyMaterialAlgorithmHybridX25519MlKem768Public keyMaterialAlgorithm = 17
+	/// SLH-DSA-SHA2-256s (FIPS 205) private seed material.
+	keyMaterialAlgorithmSlhDsaSha2256sSeed         keyMaterialAlgorithm = 18
+	/// SLH-DSA-SHA2-256s public key, 64 bytes.
+	keyMaterialAlgorithmSlhDsaSha2256sPublic       keyMaterialAlgorithm = 19
 )
 
 var EnumNameskeyMaterialAlgorithm = map[keyMaterialAlgorithm]string{
-	keyMaterialAlgorithmUnknown:         "Unknown",
-	keyMaterialAlgorithmEd25519Seed:     "Ed25519Seed",
-	keyMaterialAlgorithmEd25519Public:   "Ed25519Public",
-	keyMaterialAlgorithmX25519Private:   "X25519Private",
-	keyMaterialAlgorithmX25519Public:    "X25519Public",
-	keyMaterialAlgorithmAes256Gcm:       "Aes256Gcm",
-	keyMaterialAlgorithmOpaque:          "Opaque",
-	keyMaterialAlgorithmSecp256k1Public: "Secp256k1Public",
+	keyMaterialAlgorithmUnknown:                    "Unknown",
+	keyMaterialAlgorithmEd25519Seed:                "Ed25519Seed",
+	keyMaterialAlgorithmEd25519Public:              "Ed25519Public",
+	keyMaterialAlgorithmX25519Private:              "X25519Private",
+	keyMaterialAlgorithmX25519Public:               "X25519Public",
+	keyMaterialAlgorithmAes256Gcm:                  "Aes256Gcm",
+	keyMaterialAlgorithmOpaque:                     "Opaque",
+	keyMaterialAlgorithmSecp256k1Public:            "Secp256k1Public",
+	keyMaterialAlgorithmMlKem768Seed:               "MlKem768Seed",
+	keyMaterialAlgorithmMlKem768Public:             "MlKem768Public",
+	keyMaterialAlgorithmMlKem1024Seed:              "MlKem1024Seed",
+	keyMaterialAlgorithmMlKem1024Public:            "MlKem1024Public",
+	keyMaterialAlgorithmMlDsa65Seed:                "MlDsa65Seed",
+	keyMaterialAlgorithmMlDsa65Public:              "MlDsa65Public",
+	keyMaterialAlgorithmMlDsa87Seed:                "MlDsa87Seed",
+	keyMaterialAlgorithmMlDsa87Public:              "MlDsa87Public",
+	keyMaterialAlgorithmHybridX25519MlKem768Seed:   "HybridX25519MlKem768Seed",
+	keyMaterialAlgorithmHybridX25519MlKem768Public: "HybridX25519MlKem768Public",
+	keyMaterialAlgorithmSlhDsaSha2256sSeed:         "SlhDsaSha2256sSeed",
+	keyMaterialAlgorithmSlhDsaSha2256sPublic:       "SlhDsaSha2256sPublic",
 }
 
 var EnumValueskeyMaterialAlgorithm = map[string]keyMaterialAlgorithm{
-	"Unknown":         keyMaterialAlgorithmUnknown,
-	"Ed25519Seed":     keyMaterialAlgorithmEd25519Seed,
-	"Ed25519Public":   keyMaterialAlgorithmEd25519Public,
-	"X25519Private":   keyMaterialAlgorithmX25519Private,
-	"X25519Public":    keyMaterialAlgorithmX25519Public,
-	"Aes256Gcm":       keyMaterialAlgorithmAes256Gcm,
-	"Opaque":          keyMaterialAlgorithmOpaque,
-	"Secp256k1Public": keyMaterialAlgorithmSecp256k1Public,
+	"Unknown":                    keyMaterialAlgorithmUnknown,
+	"Ed25519Seed":                keyMaterialAlgorithmEd25519Seed,
+	"Ed25519Public":              keyMaterialAlgorithmEd25519Public,
+	"X25519Private":              keyMaterialAlgorithmX25519Private,
+	"X25519Public":               keyMaterialAlgorithmX25519Public,
+	"Aes256Gcm":                  keyMaterialAlgorithmAes256Gcm,
+	"Opaque":                     keyMaterialAlgorithmOpaque,
+	"Secp256k1Public":            keyMaterialAlgorithmSecp256k1Public,
+	"MlKem768Seed":               keyMaterialAlgorithmMlKem768Seed,
+	"MlKem768Public":             keyMaterialAlgorithmMlKem768Public,
+	"MlKem1024Seed":              keyMaterialAlgorithmMlKem1024Seed,
+	"MlKem1024Public":            keyMaterialAlgorithmMlKem1024Public,
+	"MlDsa65Seed":                keyMaterialAlgorithmMlDsa65Seed,
+	"MlDsa65Public":              keyMaterialAlgorithmMlDsa65Public,
+	"MlDsa87Seed":                keyMaterialAlgorithmMlDsa87Seed,
+	"MlDsa87Public":              keyMaterialAlgorithmMlDsa87Public,
+	"HybridX25519MlKem768Seed":   keyMaterialAlgorithmHybridX25519MlKem768Seed,
+	"HybridX25519MlKem768Public": keyMaterialAlgorithmHybridX25519MlKem768Public,
+	"SlhDsaSha2256sSeed":         keyMaterialAlgorithmSlhDsaSha2256sSeed,
+	"SlhDsaSha2256sPublic":       keyMaterialAlgorithmSlhDsaSha2256sPublic,
 }
 
 func (v keyMaterialAlgorithm) String() string {

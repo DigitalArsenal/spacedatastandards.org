@@ -6,18 +6,22 @@ extern crate alloc;
 pub const ENUM_MIN_KEY_EXCHANGE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_KEY_EXCHANGE: i8 = 2;
+pub const ENUM_MAX_KEY_EXCHANGE: i8 = 5;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_KEY_EXCHANGE: [KeyExchange; 3] = [
+pub const ENUM_VALUES_KEY_EXCHANGE: [KeyExchange; 6] = [
     KeyExchange::X25519,
     KeyExchange::Secp256k1,
     KeyExchange::P256,
+    KeyExchange::X25519_MLKEM768,
+    KeyExchange::MLKEM768,
+    KeyExchange::MLKEM1024,
 ];
 
 /// Encryption Header for FlatBuffers field-level encryption
-/// Key exchange algorithm used to derive the shared secret
+/// Key exchange algorithm used to derive the shared secret.
+/// Ordinals are wire values: members are appended only.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 #[repr(transparent)]
 pub struct KeyExchange(pub i8);
@@ -27,13 +31,26 @@ impl KeyExchange {
     pub const X25519: Self = Self(0);
     pub const Secp256k1: Self = Self(1);
     pub const P256: Self = Self(2);
+    /// Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the
+    /// 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte
+    /// ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION.
+    pub const X25519_MLKEM768: Self = Self(3);
+    /// Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector;
+    /// KEM_CIPHERTEXT carries the 1088-byte ciphertext.
+    pub const MLKEM768: Self = Self(4);
+    /// Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector;
+    /// KEM_CIPHERTEXT carries the 1568-byte ciphertext.
+    pub const MLKEM1024: Self = Self(5);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 2;
+    pub const ENUM_MAX: i8 = 5;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::X25519,
         Self::Secp256k1,
         Self::P256,
+        Self::X25519_MLKEM768,
+        Self::MLKEM768,
+        Self::MLKEM1024,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -42,6 +59,9 @@ impl KeyExchange {
             Self::X25519 => Some("X25519"),
             Self::Secp256k1 => Some("Secp256k1"),
             Self::P256 => Some("P256"),
+            Self::X25519_MLKEM768 => Some("X25519_MLKEM768"),
+            Self::MLKEM768 => Some("MLKEM768"),
+            Self::MLKEM1024 => Some("MLKEM1024"),
             _ => None,
         }
     }
@@ -107,15 +127,17 @@ impl ::flatbuffers::SimpleToVerifyInSlice for KeyExchange {}
 pub const ENUM_MIN_SYMMETRIC_ALGO: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SYMMETRIC_ALGO: i8 = 0;
+pub const ENUM_MAX_SYMMETRIC_ALGO: i8 = 1;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SYMMETRIC_ALGO: [SymmetricAlgo; 1] = [
+pub const ENUM_VALUES_SYMMETRIC_ALGO: [SymmetricAlgo; 2] = [
     SymmetricAlgo::AES_256_CTR,
+    SymmetricAlgo::AES_256_GCM,
 ];
 
-/// Symmetric encryption algorithm
+/// Symmetric encryption algorithm.
+/// Ordinals are wire values: members are appended only.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 #[repr(transparent)]
 pub struct SymmetricAlgo(pub i8);
@@ -123,17 +145,21 @@ pub struct SymmetricAlgo(pub i8);
 #[allow(non_upper_case_globals)]
 impl SymmetricAlgo {
     pub const AES_256_CTR: Self = Self(0);
+    /// AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG.
+    pub const AES_256_GCM: Self = Self(1);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 0;
+    pub const ENUM_MAX: i8 = 1;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::AES_256_CTR,
+        Self::AES_256_GCM,
     ];
 
     /// Returns the variant's name or "" if unknown.
     pub fn variant_name(self) -> Option<&'static str> {
         match self {
             Self::AES_256_CTR => Some("AES_256_CTR"),
+            Self::AES_256_GCM => Some("AES_256_GCM"),
             _ => None,
         }
     }
@@ -199,15 +225,18 @@ impl ::flatbuffers::SimpleToVerifyInSlice for SymmetricAlgo {}
 pub const ENUM_MIN_KDF: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_KDF: i8 = 0;
+pub const ENUM_MAX_KDF: i8 = 2;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_KDF: [KDF; 1] = [
+pub const ENUM_VALUES_KDF: [KDF; 3] = [
     KDF::HKDF_SHA256,
+    KDF::HKDF_SHA384,
+    KDF::SHAKE256,
 ];
 
-/// Key derivation function
+/// Key derivation function.
+/// Ordinals are wire values: members are appended only.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 #[repr(transparent)]
 pub struct KDF(pub i8);
@@ -215,17 +244,25 @@ pub struct KDF(pub i8);
 #[allow(non_upper_case_globals)]
 impl KDF {
     pub const HKDF_SHA256: Self = Self(0);
+    /// HKDF (RFC 5869) over SHA-384.
+    pub const HKDF_SHA384: Self = Self(1);
+    /// SHAKE256 (FIPS 202) extendable-output function.
+    pub const SHAKE256: Self = Self(2);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 0;
+    pub const ENUM_MAX: i8 = 2;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::HKDF_SHA256,
+        Self::HKDF_SHA384,
+        Self::SHAKE256,
     ];
 
     /// Returns the variant's name or "" if unknown.
     pub fn variant_name(self) -> Option<&'static str> {
         match self {
             Self::HKDF_SHA256 => Some("HKDF_SHA256"),
+            Self::HKDF_SHA384 => Some("HKDF_SHA384"),
+            Self::SHAKE256 => Some("SHAKE256"),
             _ => None,
         }
     }
@@ -316,6 +353,8 @@ impl<'a> ENC<'a> {
     pub const VT_SCHEMA_HASH: ::flatbuffers::VOffsetT = 20;
     pub const VT_ROOT_TYPE: ::flatbuffers::VOffsetT = 22;
     pub const VT_TIMESTAMP: ::flatbuffers::VOffsetT = 24;
+    pub const VT_KEM_CIPHERTEXT: ::flatbuffers::VOffsetT = 26;
+    pub const VT_AUTH_TAG: ::flatbuffers::VOffsetT = 28;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -329,6 +368,8 @@ impl<'a> ENC<'a> {
     ) -> ::flatbuffers::WIPOffset<ENC<'bldr>> {
         let mut builder = ENCBuilder::new(_fbb);
         builder.add_TIMESTAMP(args.TIMESTAMP);
+        if let Some(x) = args.AUTH_TAG { builder.add_AUTH_TAG(x); }
+        if let Some(x) = args.KEM_CIPHERTEXT { builder.add_KEM_CIPHERTEXT(x); }
         if let Some(x) = args.ROOT_TYPE { builder.add_ROOT_TYPE(x); }
         if let Some(x) = args.SCHEMA_HASH { builder.add_SCHEMA_HASH(x); }
         if let Some(x) = args.CONTEXT { builder.add_CONTEXT(x); }
@@ -368,6 +409,12 @@ impl<'a> ENC<'a> {
             alloc::string::ToString::to_string(x)
         });
         let TIMESTAMP = self.TIMESTAMP();
+        let KEM_CIPHERTEXT = self.KEM_CIPHERTEXT().map(|x| {
+            x.into_iter().collect()
+        });
+        let AUTH_TAG = self.AUTH_TAG().map(|x| {
+            x.into_iter().collect()
+        });
         ENCT {
             VERSION,
             KEY_EXCHANGE,
@@ -380,6 +427,8 @@ impl<'a> ENC<'a> {
             SCHEMA_HASH,
             ROOT_TYPE,
             TIMESTAMP,
+            KEM_CIPHERTEXT,
+            AUTH_TAG,
         }
     }
 
@@ -419,7 +468,10 @@ impl<'a> ENC<'a> {
         unsafe { self._tab.get::<KDF>(ENC::VT_KEY_DERIVATION, Some(KDF::HKDF_SHA256)).unwrap()}
     }
 
-    /// Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)
+    /// Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).
+    /// For X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For
+    /// the pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,
+    /// still written because the field is required.
     #[inline]
     pub fn EPHEMERAL_PUBLIC_KEY(&self) -> ::flatbuffers::Vector<'a, u8> {
         // Safety:
@@ -481,6 +533,27 @@ impl<'a> ENC<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u64>(ENC::VT_TIMESTAMP, Some(0)).unwrap()}
     }
+
+    /// ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:
+    /// 1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for
+    /// ML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.
+    #[inline]
+    pub fn KEM_CIPHERTEXT(&self) -> Option<::flatbuffers::Vector<'a, u8>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(ENC::VT_KEM_CIPHERTEXT, None)}
+    }
+
+    /// AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for
+    /// AES_256_CTR, which is not authenticated.
+    #[inline]
+    pub fn AUTH_TAG(&self) -> Option<::flatbuffers::Vector<'a, u8>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(ENC::VT_AUTH_TAG, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ENC<'_> {
@@ -500,6 +573,8 @@ impl ::flatbuffers::Verifiable for ENC<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("SCHEMA_HASH", Self::VT_SCHEMA_HASH, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ROOT_TYPE", Self::VT_ROOT_TYPE, false)?
             .visit_field::<u64>("TIMESTAMP", Self::VT_TIMESTAMP, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("KEM_CIPHERTEXT", Self::VT_KEM_CIPHERTEXT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("AUTH_TAG", Self::VT_AUTH_TAG, false)?
             .finish();
         Ok(())
     }
@@ -517,6 +592,8 @@ pub struct ENCArgs<'a> {
     pub SCHEMA_HASH: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
     pub ROOT_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub TIMESTAMP: u64,
+    pub KEM_CIPHERTEXT: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub AUTH_TAG: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
 }
 
 impl<'a> Default for ENCArgs<'a> {
@@ -534,6 +611,8 @@ impl<'a> Default for ENCArgs<'a> {
             SCHEMA_HASH: None,
             ROOT_TYPE: None,
             TIMESTAMP: 0,
+            KEM_CIPHERTEXT: None,
+            AUTH_TAG: None,
         }
     }
 }
@@ -600,6 +679,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ENCBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_KEM_CIPHERTEXT(&mut self, KEM_CIPHERTEXT: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u8>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ENC::VT_KEM_CIPHERTEXT, KEM_CIPHERTEXT);
+    }
+
+    #[inline]
+    pub fn add_AUTH_TAG(&mut self, AUTH_TAG: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u8>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ENC::VT_AUTH_TAG, AUTH_TAG);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ENCBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ENCBuilder {
@@ -631,6 +720,8 @@ impl ::core::fmt::Debug for ENC<'_> {
         ds.field("SCHEMA_HASH", &self.SCHEMA_HASH());
         ds.field("ROOT_TYPE", &self.ROOT_TYPE());
         ds.field("TIMESTAMP", &self.TIMESTAMP());
+        ds.field("KEM_CIPHERTEXT", &self.KEM_CIPHERTEXT());
+        ds.field("AUTH_TAG", &self.AUTH_TAG());
         ds.finish()
     }
 }
@@ -649,6 +740,8 @@ pub struct ENCT {
     pub SCHEMA_HASH: Option<alloc::vec::Vec<u8>>,
     pub ROOT_TYPE: Option<alloc::string::String>,
     pub TIMESTAMP: u64,
+    pub KEM_CIPHERTEXT: Option<alloc::vec::Vec<u8>>,
+    pub AUTH_TAG: Option<alloc::vec::Vec<u8>>,
 }
 
 impl Default for ENCT {
@@ -665,6 +758,8 @@ impl Default for ENCT {
             SCHEMA_HASH: None,
             ROOT_TYPE: None,
             TIMESTAMP: 0,
+            KEM_CIPHERTEXT: None,
+            AUTH_TAG: None,
         }
     }
 }
@@ -699,6 +794,12 @@ impl ENCT {
             _fbb.create_string(x)
         });
         let TIMESTAMP = self.TIMESTAMP;
+        let KEM_CIPHERTEXT = self.KEM_CIPHERTEXT.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let AUTH_TAG = self.AUTH_TAG.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
         ENC::create(_fbb, &ENCArgs{
             VERSION,
             KEY_EXCHANGE,
@@ -711,6 +812,8 @@ impl ENCT {
             SCHEMA_HASH,
             ROOT_TYPE,
             TIMESTAMP,
+            KEM_CIPHERTEXT,
+            AUTH_TAG,
         })
     }
 }

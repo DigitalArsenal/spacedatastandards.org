@@ -396,12 +396,48 @@ enum keyMaterialAlgorithm:
     keyMaterialAlgorithm_Aes256Gcm = 5
     keyMaterialAlgorithm_Opaque = 6
     keyMaterialAlgorithm_Secp256k1Public = 7
+    /// ML-KEM-768 (FIPS 203) 64-byte seed (d || z).
+    keyMaterialAlgorithm_MlKem768Seed = 8
+    /// ML-KEM-768 encapsulation key, 1184 bytes.
+    keyMaterialAlgorithm_MlKem768Public = 9
+    /// ML-KEM-1024 (FIPS 203) 64-byte seed (d || z).
+    keyMaterialAlgorithm_MlKem1024Seed = 10
+    /// ML-KEM-1024 encapsulation key, 1568 bytes.
+    keyMaterialAlgorithm_MlKem1024Public = 11
+    /// ML-DSA-65 (FIPS 204) 32-byte seed (xi).
+    keyMaterialAlgorithm_MlDsa65Seed = 12
+    /// ML-DSA-65 verification key, 1952 bytes.
+    keyMaterialAlgorithm_MlDsa65Public = 13
+    /// ML-DSA-87 (FIPS 204) 32-byte seed (xi).
+    keyMaterialAlgorithm_MlDsa87Seed = 14
+    /// ML-DSA-87 verification key, 2592 bytes.
+    keyMaterialAlgorithm_MlDsa87Public = 15
+    /// Hybrid X25519 + ML-KEM-768 seed: 32-byte X25519 private key followed by
+    /// the 64-byte ML-KEM-768 seed.
+    keyMaterialAlgorithm_HybridX25519MlKem768Seed = 16
+    /// Hybrid X25519 + ML-KEM-768 public key: 32-byte X25519 public key
+    /// followed by the 1184-byte ML-KEM-768 encapsulation key (1216 bytes).
+    keyMaterialAlgorithm_HybridX25519MlKem768Public = 17
+    /// SLH-DSA-SHA2-256s (FIPS 205) private seed material.
+    keyMaterialAlgorithm_SlhDsaSha2256sSeed = 18
+    /// SLH-DSA-SHA2-256s public key, 64 bytes.
+    keyMaterialAlgorithm_SlhDsaSha2256sPublic = 19
 
 enum keyMaterialEncoding:
     keyMaterialEncoding_Unknown = 0
     keyMaterialEncoding_RawBytes = 1
     keyMaterialEncoding_Seed32 = 2
     keyMaterialEncoding_PublicKey32 = 3
+    /// 64-byte seed (ML-KEM d || z).
+    keyMaterialEncoding_Seed64 = 4
+    /// Raw ML-KEM encapsulation key (FIPS 203 byte encoding).
+    keyMaterialEncoding_MlKemPublic = 5
+    /// Raw ML-DSA verification key (FIPS 204 byte encoding).
+    keyMaterialEncoding_MlDsaPublic = 6
+    /// Hybrid public key: X25519 public key followed by the ML-KEM public key.
+    keyMaterialEncoding_HybridPublic = 7
+    /// Raw SLH-DSA public key (FIPS 205 byte encoding).
+    keyMaterialEncoding_SlhDsaPublic = 8
 
 class KMF
 

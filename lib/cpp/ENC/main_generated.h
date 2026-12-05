@@ -17,92 +17,123 @@ struct ENC;
 struct ENCBuilder;
 
 /// Encryption Header for FlatBuffers field-level encryption
-/// Key exchange algorithm used to derive the shared secret
+/// Key exchange algorithm used to derive the shared secret.
+/// Ordinals are wire values: members are appended only.
 enum KeyExchange : int8_t {
   KeyExchange_X25519 = 0,
   KeyExchange_Secp256k1 = 1,
   KeyExchange_P256 = 2,
+  /// Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the
+  /// 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte
+  /// ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION.
+  KeyExchange_X25519_MLKEM768 = 3,
+  /// Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector;
+  /// KEM_CIPHERTEXT carries the 1088-byte ciphertext.
+  KeyExchange_MLKEM768 = 4,
+  /// Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector;
+  /// KEM_CIPHERTEXT carries the 1568-byte ciphertext.
+  KeyExchange_MLKEM1024 = 5,
   KeyExchange_MIN = KeyExchange_X25519,
-  KeyExchange_MAX = KeyExchange_P256
+  KeyExchange_MAX = KeyExchange_MLKEM1024
 };
 
-inline const KeyExchange (&EnumValuesKeyExchange())[3] {
+inline const KeyExchange (&EnumValuesKeyExchange())[6] {
   static const KeyExchange values[] = {
     KeyExchange_X25519,
     KeyExchange_Secp256k1,
-    KeyExchange_P256
+    KeyExchange_P256,
+    KeyExchange_X25519_MLKEM768,
+    KeyExchange_MLKEM768,
+    KeyExchange_MLKEM1024
   };
   return values;
 }
 
 inline const char * const *EnumNamesKeyExchange() {
-  static const char * const names[4] = {
+  static const char * const names[7] = {
     "X25519",
     "Secp256k1",
     "P256",
+    "X25519_MLKEM768",
+    "MLKEM768",
+    "MLKEM1024",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameKeyExchange(KeyExchange e) {
-  if (::flatbuffers::IsOutRange(e, KeyExchange_X25519, KeyExchange_P256)) return "";
+  if (::flatbuffers::IsOutRange(e, KeyExchange_X25519, KeyExchange_MLKEM1024)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesKeyExchange()[index];
 }
 
-/// Symmetric encryption algorithm
+/// Symmetric encryption algorithm.
+/// Ordinals are wire values: members are appended only.
 enum SymmetricAlgo : int8_t {
   SymmetricAlgo_AES_256_CTR = 0,
+  /// AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG.
+  SymmetricAlgo_AES_256_GCM = 1,
   SymmetricAlgo_MIN = SymmetricAlgo_AES_256_CTR,
-  SymmetricAlgo_MAX = SymmetricAlgo_AES_256_CTR
+  SymmetricAlgo_MAX = SymmetricAlgo_AES_256_GCM
 };
 
-inline const SymmetricAlgo (&EnumValuesSymmetricAlgo())[1] {
+inline const SymmetricAlgo (&EnumValuesSymmetricAlgo())[2] {
   static const SymmetricAlgo values[] = {
-    SymmetricAlgo_AES_256_CTR
+    SymmetricAlgo_AES_256_CTR,
+    SymmetricAlgo_AES_256_GCM
   };
   return values;
 }
 
 inline const char * const *EnumNamesSymmetricAlgo() {
-  static const char * const names[2] = {
+  static const char * const names[3] = {
     "AES_256_CTR",
+    "AES_256_GCM",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameSymmetricAlgo(SymmetricAlgo e) {
-  if (::flatbuffers::IsOutRange(e, SymmetricAlgo_AES_256_CTR, SymmetricAlgo_AES_256_CTR)) return "";
+  if (::flatbuffers::IsOutRange(e, SymmetricAlgo_AES_256_CTR, SymmetricAlgo_AES_256_GCM)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesSymmetricAlgo()[index];
 }
 
-/// Key derivation function
+/// Key derivation function.
+/// Ordinals are wire values: members are appended only.
 enum KDF : int8_t {
   KDF_HKDF_SHA256 = 0,
+  /// HKDF (RFC 5869) over SHA-384.
+  KDF_HKDF_SHA384 = 1,
+  /// SHAKE256 (FIPS 202) extendable-output function.
+  KDF_SHAKE256 = 2,
   KDF_MIN = KDF_HKDF_SHA256,
-  KDF_MAX = KDF_HKDF_SHA256
+  KDF_MAX = KDF_SHAKE256
 };
 
-inline const KDF (&EnumValuesKDF())[1] {
+inline const KDF (&EnumValuesKDF())[3] {
   static const KDF values[] = {
-    KDF_HKDF_SHA256
+    KDF_HKDF_SHA256,
+    KDF_HKDF_SHA384,
+    KDF_SHAKE256
   };
   return values;
 }
 
 inline const char * const *EnumNamesKDF() {
-  static const char * const names[2] = {
+  static const char * const names[4] = {
     "HKDF_SHA256",
+    "HKDF_SHA384",
+    "SHAKE256",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameKDF(KDF e) {
-  if (::flatbuffers::IsOutRange(e, KDF_HKDF_SHA256, KDF_HKDF_SHA256)) return "";
+  if (::flatbuffers::IsOutRange(e, KDF_HKDF_SHA256, KDF_SHAKE256)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesKDF()[index];
 }
@@ -121,7 +152,9 @@ struct ENC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CONTEXT = 18,
     VT_SCHEMA_HASH = 20,
     VT_ROOT_TYPE = 22,
-    VT_TIMESTAMP = 24
+    VT_TIMESTAMP = 24,
+    VT_KEM_CIPHERTEXT = 26,
+    VT_AUTH_TAG = 28
   };
   /// Schema version for forward compatibility
   uint8_t VERSION() const {
@@ -139,7 +172,10 @@ struct ENC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   KDF KEY_DERIVATION() const {
     return static_cast<KDF>(GetField<int8_t>(VT_KEY_DERIVATION, 0));
   }
-  /// Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)
+  /// Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).
+  /// For X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For
+  /// the pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,
+  /// still written because the field is required.
   const ::flatbuffers::Vector<uint8_t> *EPHEMERAL_PUBLIC_KEY() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_EPHEMERAL_PUBLIC_KEY);
   }
@@ -167,6 +203,17 @@ struct ENC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint64_t TIMESTAMP() const {
     return GetField<uint64_t>(VT_TIMESTAMP, 0);
   }
+  /// ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:
+  /// 1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for
+  /// ML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.
+  const ::flatbuffers::Vector<uint8_t> *KEM_CIPHERTEXT() const {
+    return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_KEM_CIPHERTEXT);
+  }
+  /// AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for
+  /// AES_256_CTR, which is not authenticated.
+  const ::flatbuffers::Vector<uint8_t> *AUTH_TAG() const {
+    return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_AUTH_TAG);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -187,6 +234,10 @@ struct ENC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_ROOT_TYPE) &&
            verifier.VerifyString(ROOT_TYPE()) &&
            VerifyField<uint64_t>(verifier, VT_TIMESTAMP, 8) &&
+           VerifyOffset(verifier, VT_KEM_CIPHERTEXT) &&
+           verifier.VerifyVector(KEM_CIPHERTEXT()) &&
+           VerifyOffset(verifier, VT_AUTH_TAG) &&
+           verifier.VerifyVector(AUTH_TAG()) &&
            verifier.EndTable();
   }
 };
@@ -228,6 +279,12 @@ struct ENCBuilder {
   void add_TIMESTAMP(uint64_t TIMESTAMP) {
     fbb_.AddElement<uint64_t>(ENC::VT_TIMESTAMP, TIMESTAMP, 0);
   }
+  void add_KEM_CIPHERTEXT(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> KEM_CIPHERTEXT) {
+    fbb_.AddOffset(ENC::VT_KEM_CIPHERTEXT, KEM_CIPHERTEXT);
+  }
+  void add_AUTH_TAG(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> AUTH_TAG) {
+    fbb_.AddOffset(ENC::VT_AUTH_TAG, AUTH_TAG);
+  }
   explicit ENCBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -253,9 +310,13 @@ inline ::flatbuffers::Offset<ENC> CreateENC(
     ::flatbuffers::Offset<::flatbuffers::String> CONTEXT = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SCHEMA_HASH = 0,
     ::flatbuffers::Offset<::flatbuffers::String> ROOT_TYPE = 0,
-    uint64_t TIMESTAMP = 0) {
+    uint64_t TIMESTAMP = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> KEM_CIPHERTEXT = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> AUTH_TAG = 0) {
   ENCBuilder builder_(_fbb);
   builder_.add_TIMESTAMP(TIMESTAMP);
+  builder_.add_AUTH_TAG(AUTH_TAG);
+  builder_.add_KEM_CIPHERTEXT(KEM_CIPHERTEXT);
   builder_.add_ROOT_TYPE(ROOT_TYPE);
   builder_.add_SCHEMA_HASH(SCHEMA_HASH);
   builder_.add_CONTEXT(CONTEXT);
@@ -281,13 +342,17 @@ inline ::flatbuffers::Offset<ENC> CreateENCDirect(
     const char *CONTEXT = nullptr,
     const std::vector<uint8_t> *SCHEMA_HASH = nullptr,
     const char *ROOT_TYPE = nullptr,
-    uint64_t TIMESTAMP = 0) {
+    uint64_t TIMESTAMP = 0,
+    const std::vector<uint8_t> *KEM_CIPHERTEXT = nullptr,
+    const std::vector<uint8_t> *AUTH_TAG = nullptr) {
   auto EPHEMERAL_PUBLIC_KEY__ = EPHEMERAL_PUBLIC_KEY ? _fbb.CreateVector<uint8_t>(*EPHEMERAL_PUBLIC_KEY) : 0;
   auto NONCE_START__ = NONCE_START ? _fbb.CreateVector<uint8_t>(*NONCE_START) : 0;
   auto RECIPIENT_KEY_ID__ = RECIPIENT_KEY_ID ? _fbb.CreateVector<uint8_t>(*RECIPIENT_KEY_ID) : 0;
   auto CONTEXT__ = CONTEXT ? _fbb.CreateString(CONTEXT) : 0;
   auto SCHEMA_HASH__ = SCHEMA_HASH ? _fbb.CreateVector<uint8_t>(*SCHEMA_HASH) : 0;
   auto ROOT_TYPE__ = ROOT_TYPE ? _fbb.CreateString(ROOT_TYPE) : 0;
+  auto KEM_CIPHERTEXT__ = KEM_CIPHERTEXT ? _fbb.CreateVector<uint8_t>(*KEM_CIPHERTEXT) : 0;
+  auto AUTH_TAG__ = AUTH_TAG ? _fbb.CreateVector<uint8_t>(*AUTH_TAG) : 0;
   return CreateENC(
       _fbb,
       VERSION,
@@ -300,7 +365,9 @@ inline ::flatbuffers::Offset<ENC> CreateENCDirect(
       CONTEXT__,
       SCHEMA_HASH__,
       ROOT_TYPE__,
-      TIMESTAMP);
+      TIMESTAMP,
+      KEM_CIPHERTEXT__,
+      AUTH_TAG__);
 }
 
 inline const ENC *GetENC(const void *buf) {

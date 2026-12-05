@@ -54,7 +54,19 @@ enum keyMaterialAlgorithm {
   X25519Public(4),
   Aes256Gcm(5),
   Opaque(6),
-  Secp256k1Public(7);
+  Secp256k1Public(7),
+  MlKem768Seed(8),
+  MlKem768Public(9),
+  MlKem1024Seed(10),
+  MlKem1024Public(11),
+  MlDsa65Seed(12),
+  MlDsa65Public(13),
+  MlDsa87Seed(14),
+  MlDsa87Public(15),
+  HybridX25519MlKem768Seed(16),
+  HybridX25519MlKem768Public(17),
+  SlhDsaSha2256sSeed(18),
+  SlhDsaSha2256sPublic(19);
 
   final int value;
   const keyMaterialAlgorithm(this.value);
@@ -69,6 +81,18 @@ enum keyMaterialAlgorithm {
       case 5: return keyMaterialAlgorithm.Aes256Gcm;
       case 6: return keyMaterialAlgorithm.Opaque;
       case 7: return keyMaterialAlgorithm.Secp256k1Public;
+      case 8: return keyMaterialAlgorithm.MlKem768Seed;
+      case 9: return keyMaterialAlgorithm.MlKem768Public;
+      case 10: return keyMaterialAlgorithm.MlKem1024Seed;
+      case 11: return keyMaterialAlgorithm.MlKem1024Public;
+      case 12: return keyMaterialAlgorithm.MlDsa65Seed;
+      case 13: return keyMaterialAlgorithm.MlDsa65Public;
+      case 14: return keyMaterialAlgorithm.MlDsa87Seed;
+      case 15: return keyMaterialAlgorithm.MlDsa87Public;
+      case 16: return keyMaterialAlgorithm.HybridX25519MlKem768Seed;
+      case 17: return keyMaterialAlgorithm.HybridX25519MlKem768Public;
+      case 18: return keyMaterialAlgorithm.SlhDsaSha2256sSeed;
+      case 19: return keyMaterialAlgorithm.SlhDsaSha2256sPublic;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -77,7 +101,7 @@ enum keyMaterialAlgorithm {
       value == null ? null : keyMaterialAlgorithm.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 7;
+  static const int maxValue = 19;
   static const fb.Reader<keyMaterialAlgorithm> reader = _keyMaterialAlgorithmReader();
 }
 
@@ -96,7 +120,12 @@ enum keyMaterialEncoding {
   Unknown(0),
   RawBytes(1),
   Seed32(2),
-  PublicKey32(3);
+  PublicKey32(3),
+  Seed64(4),
+  MlKemPublic(5),
+  MlDsaPublic(6),
+  HybridPublic(7),
+  SlhDsaPublic(8);
 
   final int value;
   const keyMaterialEncoding(this.value);
@@ -107,6 +136,11 @@ enum keyMaterialEncoding {
       case 1: return keyMaterialEncoding.RawBytes;
       case 2: return keyMaterialEncoding.Seed32;
       case 3: return keyMaterialEncoding.PublicKey32;
+      case 4: return keyMaterialEncoding.Seed64;
+      case 5: return keyMaterialEncoding.MlKemPublic;
+      case 6: return keyMaterialEncoding.MlDsaPublic;
+      case 7: return keyMaterialEncoding.HybridPublic;
+      case 8: return keyMaterialEncoding.SlhDsaPublic;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -115,7 +149,7 @@ enum keyMaterialEncoding {
       value == null ? null : keyMaterialEncoding.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 3;
+  static const int maxValue = 8;
   static const fb.Reader<keyMaterialEncoding> reader = _keyMaterialEncodingReader();
 }
 

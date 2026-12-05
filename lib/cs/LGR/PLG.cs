@@ -240,7 +240,8 @@ public struct PLG : IFlatbufferObject
   public int ACCEPTED_PAYMENT_METHODSLength { get { int o = __p.__offset(84); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// Storefront publication state for this manifest version
   public publicationState LISTING_STATUS { get { int o = __p.__offset(86); return o != 0 ? (publicationState)__p.bb.GetSbyte(o + __p.bb_pos) : publicationState.Public; } }
-  /// Ed25519 signature from provider over manifest
+  /// Signature from provider over manifest, under SIGNATURE_ALGORITHM
+  /// (absent = Ed25519)
   public byte SIGNATURE(int j) { int o = __p.__offset(88); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
   public int SIGNATURELength { get { int o = __p.__offset(88); return o != 0 ? __p.__vector_len(o) : 0; } }
 #if ENABLE_SPAN_T
@@ -341,6 +342,18 @@ public struct PLG : IFlatbufferObject
   public ArraySegment<byte>? GetCATEGORIESBytes() { return __p.__vector_as_arraysegment(118); }
 #endif
   public capabilityClass[] GetCATEGORIESArray() { int o = __p.__offset(118); if (o == 0) return null; int p = __p.__vector(o); int l = __p.__vector_len(o); capabilityClass[] a = new capabilityClass[l]; for (int i = 0; i < l; i++) { a[i] = (capabilityClass)__p.bb.Get(p + i * 1); } return a; }
+  /// Signature algorithm of the manifest signature. ABSENT means legacy
+  /// "ed25519", so every manifest signed before this field existed verifies
+  /// unchanged. Post-quantum manifests name "ml-dsa-65" (FIPS 204, the
+  /// primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205); see
+  /// schema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers.
+  public string SIGNATURE_ALGORITHM { get { int o = __p.__offset(120); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_span<byte>(120, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_arraysegment(120); }
+#endif
+  public byte[] GetSIGNATURE_ALGORITHMArray() { return __p.__vector_as_array<byte>(120); }
 
   public static Offset<PLG> CreatePLG(FlatBufferBuilder builder,
       StringOffset PLUGIN_IDOffset = default(StringOffset),
@@ -400,13 +413,15 @@ public struct PLG : IFlatbufferObject
       VectorOffset FLOW_TRIGGERSOffset = default(VectorOffset),
       VectorOffset FLOW_TRIGGER_BINDINGSOffset = default(VectorOffset),
       capabilityClass PRIMARY_CATEGORY = capabilityClass.UNSPECIFIED,
-      VectorOffset CATEGORIESOffset = default(VectorOffset)) {
-    builder.StartTable(58);
+      VectorOffset CATEGORIESOffset = default(VectorOffset),
+      StringOffset SIGNATURE_ALGORITHMOffset = default(StringOffset)) {
+    builder.StartTable(59);
     PLG.AddUPDATED_AT(builder, UPDATED_AT);
     PLG.AddCREATED_AT(builder, CREATED_AT);
     PLG.AddMAX_GRANT_TIMEOUT_MS(builder, MAX_GRANT_TIMEOUT_MS);
     PLG.AddENCRYPTED_WASM_SIZE(builder, ENCRYPTED_WASM_SIZE);
     PLG.AddWASM_SIZE(builder, WASM_SIZE);
+    PLG.AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHMOffset);
     PLG.AddCATEGORIES(builder, CATEGORIESOffset);
     PLG.AddFLOW_TRIGGER_BINDINGS(builder, FLOW_TRIGGER_BINDINGSOffset);
     PLG.AddFLOW_TRIGGERS(builder, FLOW_TRIGGERSOffset);
@@ -463,7 +478,7 @@ public struct PLG : IFlatbufferObject
     return PLG.EndPLG(builder);
   }
 
-  public static void StartPLG(FlatBufferBuilder builder) { builder.StartTable(58); }
+  public static void StartPLG(FlatBufferBuilder builder) { builder.StartTable(59); }
   public static void AddPLUGIN_ID(FlatBufferBuilder builder, StringOffset PLUGIN_IDOffset) { builder.AddOffset(0, PLUGIN_IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddVERSION(FlatBufferBuilder builder, StringOffset VERSIONOffset) { builder.AddOffset(2, VERSIONOffset.Value, 0); }
@@ -652,6 +667,7 @@ public struct PLG : IFlatbufferObject
   public static VectorOffset CreateCATEGORIESVectorBlock(FlatBufferBuilder builder, ArraySegment<capabilityClass> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateCATEGORIESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<capabilityClass>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartCATEGORIESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddSIGNATURE_ALGORITHM(FlatBufferBuilder builder, StringOffset SIGNATURE_ALGORITHMOffset) { builder.AddOffset(58, SIGNATURE_ALGORITHMOffset.Value, 0); }
   public static Offset<PLG> EndPLG(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // PLUGIN_ID
@@ -751,6 +767,7 @@ public struct PLG : IFlatbufferObject
     _o.PRIMARY_CATEGORY = this.PRIMARY_CATEGORY;
     _o.CATEGORIES = new List<capabilityClass>();
     for (var _j = 0; _j < this.CATEGORIESLength; ++_j) {_o.CATEGORIES.Add(this.CATEGORIES(_j));}
+    _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM;
   }
   public static Offset<PLG> Pack(FlatBufferBuilder builder, PLGT _o) {
     if (_o == null) return default(Offset<PLG>);
@@ -924,6 +941,7 @@ public struct PLG : IFlatbufferObject
       var __CATEGORIES = _o.CATEGORIES.ToArray();
       _CATEGORIES = CreateCATEGORIESVector(builder, __CATEGORIES);
     }
+    var _SIGNATURE_ALGORITHM = _o.SIGNATURE_ALGORITHM == null ? default(StringOffset) : builder.CreateString(_o.SIGNATURE_ALGORITHM);
     return CreatePLG(
       builder,
       _PLUGIN_ID,
@@ -983,7 +1001,8 @@ public struct PLG : IFlatbufferObject
       _FLOW_TRIGGERS,
       _FLOW_TRIGGER_BINDINGS,
       _o.PRIMARY_CATEGORY,
-      _CATEGORIES);
+      _CATEGORIES,
+      _SIGNATURE_ALGORITHM);
   }
 }
 
@@ -1047,6 +1066,7 @@ public class PLGT
   public List<PLGFlowTriggerBindingT> FLOW_TRIGGER_BINDINGS { get; set; }
   public capabilityClass PRIMARY_CATEGORY { get; set; }
   public List<capabilityClass> CATEGORIES { get; set; }
+  public string SIGNATURE_ALGORITHM { get; set; }
 
   public PLGT() {
     this.PLUGIN_ID = null;
@@ -1107,6 +1127,7 @@ public class PLGT
     this.FLOW_TRIGGER_BINDINGS = null;
     this.PRIMARY_CATEGORY = capabilityClass.UNSPECIFIED;
     this.CATEGORIES = null;
+    this.SIGNATURE_ALGORITHM = null;
   }
   public static PLGT DeserializeFromBinary(byte[] fbBuffer) {
     return PLG.GetRootAsPLG(new ByteBuffer(fbBuffer)).UnPack();
@@ -1182,6 +1203,7 @@ static public class PLGVerify
       && verifier.VerifyVectorOfTables(tablePos, 114 /*FLOW_TRIGGER_BINDINGS*/, PLGFlowTriggerBindingVerify.Verify, false)
       && verifier.VerifyField(tablePos, 116 /*PRIMARY_CATEGORY*/, 1 /*capabilityClass*/, 1, false)
       && verifier.VerifyVectorOfData(tablePos, 118 /*CATEGORIES*/, 1 /*capabilityClass*/, false)
+      && verifier.VerifyString(tablePos, 120 /*SIGNATURE_ALGORITHM*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

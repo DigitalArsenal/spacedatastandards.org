@@ -40,7 +40,19 @@
         "X25519Public",
         "Aes256Gcm",
         "Opaque",
-        "Secp256k1Public"
+        "Secp256k1Public",
+        "MlKem768Seed",
+        "MlKem768Public",
+        "MlKem1024Seed",
+        "MlKem1024Public",
+        "MlDsa65Seed",
+        "MlDsa65Public",
+        "MlDsa87Seed",
+        "MlDsa87Public",
+        "HybridX25519MlKem768Seed",
+        "HybridX25519MlKem768Public",
+        "SlhDsaSha2256sSeed",
+        "SlhDsaSha2256sPublic"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -68,6 +80,54 @@
         },
         "Secp256k1Public": {
           "value": 7
+        },
+        "MlKem768Seed": {
+          "value": 8,
+          "description": "ML-KEM-768 (FIPS 203) 64-byte seed (d || z)."
+        },
+        "MlKem768Public": {
+          "value": 9,
+          "description": "ML-KEM-768 encapsulation key, 1184 bytes."
+        },
+        "MlKem1024Seed": {
+          "value": 10,
+          "description": "ML-KEM-1024 (FIPS 203) 64-byte seed (d || z)."
+        },
+        "MlKem1024Public": {
+          "value": 11,
+          "description": "ML-KEM-1024 encapsulation key, 1568 bytes."
+        },
+        "MlDsa65Seed": {
+          "value": 12,
+          "description": "ML-DSA-65 (FIPS 204) 32-byte seed (xi)."
+        },
+        "MlDsa65Public": {
+          "value": 13,
+          "description": "ML-DSA-65 verification key, 1952 bytes."
+        },
+        "MlDsa87Seed": {
+          "value": 14,
+          "description": "ML-DSA-87 (FIPS 204) 32-byte seed (xi)."
+        },
+        "MlDsa87Public": {
+          "value": 15,
+          "description": "ML-DSA-87 verification key, 2592 bytes."
+        },
+        "HybridX25519MlKem768Seed": {
+          "value": 16,
+          "description": "Hybrid X25519 + ML-KEM-768 seed: 32-byte X25519 private key followed by the 64-byte ML-KEM-768 seed."
+        },
+        "HybridX25519MlKem768Public": {
+          "value": 17,
+          "description": "Hybrid X25519 + ML-KEM-768 public key: 32-byte X25519 public key followed by the 1184-byte ML-KEM-768 encapsulation key (1216 bytes)."
+        },
+        "SlhDsaSha2256sSeed": {
+          "value": 18,
+          "description": "SLH-DSA-SHA2-256s (FIPS 205) private seed material."
+        },
+        "SlhDsaSha2256sPublic": {
+          "value": 19,
+          "description": "SLH-DSA-SHA2-256s public key, 64 bytes."
         }
       }
     },
@@ -77,7 +137,12 @@
         "Unknown",
         "RawBytes",
         "Seed32",
-        "PublicKey32"
+        "PublicKey32",
+        "Seed64",
+        "MlKemPublic",
+        "MlDsaPublic",
+        "HybridPublic",
+        "SlhDsaPublic"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -93,6 +158,26 @@
         },
         "PublicKey32": {
           "value": 3
+        },
+        "Seed64": {
+          "value": 4,
+          "description": "64-byte seed (ML-KEM d || z)."
+        },
+        "MlKemPublic": {
+          "value": 5,
+          "description": "Raw ML-KEM encapsulation key (FIPS 203 byte encoding)."
+        },
+        "MlDsaPublic": {
+          "value": 6,
+          "description": "Raw ML-DSA verification key (FIPS 204 byte encoding)."
+        },
+        "HybridPublic": {
+          "value": 7,
+          "description": "Hybrid public key: X25519 public key followed by the ML-KEM public key."
+        },
+        "SlhDsaPublic": {
+          "value": 8,
+          "description": "Raw SLH-DSA public key (FIPS 205 byte encoding)."
         }
       }
     },
@@ -158,6 +243,54 @@
             },
             "Secp256k1Public": {
               "value": 7
+            },
+            "MlKem768Seed": {
+              "value": 8,
+              "description": "ML-KEM-768 (FIPS 203) 64-byte seed (d || z)."
+            },
+            "MlKem768Public": {
+              "value": 9,
+              "description": "ML-KEM-768 encapsulation key, 1184 bytes."
+            },
+            "MlKem1024Seed": {
+              "value": 10,
+              "description": "ML-KEM-1024 (FIPS 203) 64-byte seed (d || z)."
+            },
+            "MlKem1024Public": {
+              "value": 11,
+              "description": "ML-KEM-1024 encapsulation key, 1568 bytes."
+            },
+            "MlDsa65Seed": {
+              "value": 12,
+              "description": "ML-DSA-65 (FIPS 204) 32-byte seed (xi)."
+            },
+            "MlDsa65Public": {
+              "value": 13,
+              "description": "ML-DSA-65 verification key, 1952 bytes."
+            },
+            "MlDsa87Seed": {
+              "value": 14,
+              "description": "ML-DSA-87 (FIPS 204) 32-byte seed (xi)."
+            },
+            "MlDsa87Public": {
+              "value": 15,
+              "description": "ML-DSA-87 verification key, 2592 bytes."
+            },
+            "HybridX25519MlKem768Seed": {
+              "value": 16,
+              "description": "Hybrid X25519 + ML-KEM-768 seed: 32-byte X25519 private key followed by the 64-byte ML-KEM-768 seed."
+            },
+            "HybridX25519MlKem768Public": {
+              "value": 17,
+              "description": "Hybrid X25519 + ML-KEM-768 public key: 32-byte X25519 public key followed by the 1184-byte ML-KEM-768 encapsulation key (1216 bytes)."
+            },
+            "SlhDsaSha2256sSeed": {
+              "value": 18,
+              "description": "SLH-DSA-SHA2-256s (FIPS 205) private seed material."
+            },
+            "SlhDsaSha2256sPublic": {
+              "value": 19,
+              "description": "SLH-DSA-SHA2-256s public key, 64 bytes."
             }
           },
           "x-flatbuffer-default": "Unknown"
@@ -179,6 +312,26 @@
             },
             "PublicKey32": {
               "value": 3
+            },
+            "Seed64": {
+              "value": 4,
+              "description": "64-byte seed (ML-KEM d || z)."
+            },
+            "MlKemPublic": {
+              "value": 5,
+              "description": "Raw ML-KEM encapsulation key (FIPS 203 byte encoding)."
+            },
+            "MlDsaPublic": {
+              "value": 6,
+              "description": "Raw ML-DSA verification key (FIPS 204 byte encoding)."
+            },
+            "HybridPublic": {
+              "value": 7,
+              "description": "Hybrid public key: X25519 public key followed by the ML-KEM public key."
+            },
+            "SlhDsaPublic": {
+              "value": 8,
+              "description": "Raw SLH-DSA public key (FIPS 205 byte encoding)."
             }
           },
           "x-flatbuffer-default": "Unknown"

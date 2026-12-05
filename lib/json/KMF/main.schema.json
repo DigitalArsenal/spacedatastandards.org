@@ -7,11 +7,11 @@
     },
     "keyMaterialAlgorithm" : {
       "type" : "string",
-      "enum": ["Unknown", "Ed25519Seed", "Ed25519Public", "X25519Private", "X25519Public", "Aes256Gcm", "Opaque", "Secp256k1Public"]
+      "enum": ["Unknown", "Ed25519Seed", "Ed25519Public", "X25519Private", "X25519Public", "Aes256Gcm", "Opaque", "Secp256k1Public", "MlKem768Seed", "MlKem768Public", "MlKem1024Seed", "MlKem1024Public", "MlDsa65Seed", "MlDsa65Public", "MlDsa87Seed", "MlDsa87Public", "HybridX25519MlKem768Seed", "HybridX25519MlKem768Public", "SlhDsaSha2256sSeed", "SlhDsaSha2256sPublic"]
     },
     "keyMaterialEncoding" : {
       "type" : "string",
-      "enum": ["Unknown", "RawBytes", "Seed32", "PublicKey32"]
+      "enum": ["Unknown", "RawBytes", "Seed32", "PublicKey32", "Seed64", "MlKemPublic", "MlDsaPublic", "HybridPublic", "SlhDsaPublic"]
     },
     "KMF" : {
       "type" : "object",

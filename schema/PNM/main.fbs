@@ -1,5 +1,5 @@
-// Hash: 5960379ce415c874b886ddc31dd6b7e882e36e590682136409929b7ca3741298
-// Version: 1.0.6
+// Hash: cffe589e6ebb20f27c01854164a93d17eb74bf37068d05b8fa5a70e799c18c36
+// Version: 1.0.7
 // -----------------------------------END_HEADER
 /// Publish Notification Message.
 ///
@@ -62,10 +62,14 @@ table PNM {
 
   /// Type of Cryptographic Signature Used
   /// Specifies the type of cryptographic signature used for the SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.
+  /// Post-quantum signatures name the algorithm identifier of
+  /// schema/EPM/CANONICAL_SERIALIZATION.md section 6: "ml-dsa-65" (FIPS 204,
+  /// the primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205).
   SIGNATURE_TYPE: string;
 
   /// Type of Cryptographic Signature Used for Timestamp
   /// Specifies the type of cryptographic signature used for the TIMESTAMP_SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.
+  /// Takes the same post-quantum identifiers as SIGNATURE_TYPE.
   TIMESTAMP_SIGNATURE_TYPE: string;
 }
 

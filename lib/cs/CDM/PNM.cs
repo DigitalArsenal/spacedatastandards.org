@@ -113,6 +113,9 @@ public struct PNM : IFlatbufferObject
   public byte[] GetTIMESTAMP_SIGNATUREArray() { return __p.__vector_as_array<byte>(16); }
   /// Type of Cryptographic Signature Used
   /// Specifies the type of cryptographic signature used for the SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.
+  /// Post-quantum signatures name the algorithm identifier of
+  /// schema/EPM/CANONICAL_SERIALIZATION.md section 6: "ml-dsa-65" (FIPS 204,
+  /// the primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205).
   public string SIGNATURE_TYPE { get { int o = __p.__offset(18); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
 #if ENABLE_SPAN_T
   public Span<byte> GetSIGNATURE_TYPEBytes() { return __p.__vector_as_span<byte>(18, 1); }
@@ -122,6 +125,7 @@ public struct PNM : IFlatbufferObject
   public byte[] GetSIGNATURE_TYPEArray() { return __p.__vector_as_array<byte>(18); }
   /// Type of Cryptographic Signature Used for Timestamp
   /// Specifies the type of cryptographic signature used for the TIMESTAMP_SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.
+  /// Takes the same post-quantum identifiers as SIGNATURE_TYPE.
   public string TIMESTAMP_SIGNATURE_TYPE { get { int o = __p.__offset(20); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
 #if ENABLE_SPAN_T
   public Span<byte> GetTIMESTAMP_SIGNATURE_TYPEBytes() { return __p.__vector_as_span<byte>(20, 1); }

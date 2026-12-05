@@ -91,6 +91,9 @@ Both curves now verify the same way — against the published `PUBLIC_KEY`:
   secp256k1 verifying keys from `XPUB` + a non-hardened `KEY_PATH` is
   **retired**: the xpub and path are no longer published, so the published
   key is the only verification material, identical to the ed25519 path.
+- **ml-dsa-65 / ml-dsa-87 / slh-dsa-sha2-256s** — post-quantum signatures,
+  verified against the published `PUBLIC_KEY` exactly as above; see
+  section 6.
 
 `EPM.SIGNATURE_ALGORITHM` (1.174.0) names the curve; when absent, verifiers
 try ed25519 first, then secp256k1, against each `KEYS[]` entry with
@@ -109,5 +112,40 @@ Reconstruction-dependent changes are valid only against canonical-form
 records: removing the embedded `X-SDN-EPM-B64` blob from vCards, and any
 importer that rebuilds an EPM from a projected representation instead of
 carrying the original bytes.
+
+## 6. Post-quantum algorithm and encoding identifiers
+
+`CryptoKey.ALGORITHM`, `CryptoKey.ENCODING`, `EPM.SIGNATURE_ALGORITHM`,
+`PNM.SIGNATURE_TYPE` / `TIMESTAMP_SIGNATURE_TYPE` and
+`PLG.SIGNATURE_ALGORITHM` use these lowercase identifiers exactly. Sizes are
+the FIPS byte lengths of the raw encodings.
+
+| ALGORITHM | Standard | Use | Public key | Signature / ciphertext | ENCODING |
+| --- | --- | --- | --- | --- | --- |
+| `ml-dsa-65` | FIPS 204 | signing (primary) | 1952 B | 3309 B signature | `raw-ml-dsa-65` |
+| `ml-dsa-87` | FIPS 204 | signing | 2592 B | 4627 B signature | `raw-ml-dsa-87` |
+| `slh-dsa-sha2-256s` | FIPS 205 | signing | 64 B | 29792 B signature | `raw-slh-dsa-sha2-256s` |
+| `x25519-ml-kem-768` | RFC 7748 + FIPS 203 | encryption (primary) | 1216 B (32 B X25519 ‖ 1184 B ML-KEM-768) | 32 B ephemeral + 1088 B ciphertext | `raw-x25519-ml-kem-768` |
+| `ml-kem-768` | FIPS 203 | encryption | 1184 B | 1088 B ciphertext | `raw-ml-kem-768` |
+| `ml-kem-1024` | FIPS 203 | encryption | 1568 B | 1568 B ciphertext | `raw-ml-kem-1024` |
+
+`PUBLIC_KEY` is the hex of the raw public key bytes. `ENCODING` absent means
+the encoding in the table for the key's `ALGORITHM`.
+
+**Signing.** ML-DSA is used in its pure form (FIPS 204 `ML-DSA.Sign`, not
+HashML-DSA) with an EMPTY context string: the message is the UTF-8 bytes of
+the JCS preimage of section 1, signed directly with no pre-hash. SLH-DSA is
+likewise pure (FIPS 205 `slh_sign`, empty context) over the same bytes. The
+signature bytes are carried as hex in `SIGNATURE`. A verifier with
+`SIGNATURE_ALGORITHM` absent never tries a post-quantum algorithm: absent
+still means ed25519 (then secp256k1, section 4).
+
+**Key encapsulation.** For `x25519-ml-kem-768` the `$ENC` header carries the
+32-byte X25519 ephemeral public key in `EPHEMERAL_PUBLIC_KEY` and the
+1088-byte ML-KEM-768 ciphertext in `KEM_CIPHERTEXT`, with
+`KEY_EXCHANGE = X25519_MLKEM768`. For pure `ml-kem-768` / `ml-kem-1024`
+`EPHEMERAL_PUBLIC_KEY` is an empty vector and `KEM_CIPHERTEXT` carries the
+ciphertext (`KEY_EXCHANGE = MLKEM768` / `MLKEM1024`). With
+`SYMMETRIC = AES_256_GCM` the 16-byte tag is in `AUTH_TAG`.
 
 [RFC 8785 (JCS)]: https://www.rfc-editor.org/rfc/rfc8785

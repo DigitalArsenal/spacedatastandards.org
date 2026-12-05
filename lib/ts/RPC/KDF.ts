@@ -3,8 +3,19 @@
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
 /**
- * Key derivation function
+ * Key derivation function.
+ * Ordinals are wire values: members are appended only.
  */
 export enum KDF {
-  HKDF_SHA256 = 0
+  HKDF_SHA256 = 0,
+
+  /**
+   * HKDF (RFC 5869) over SHA-384.
+   */
+  HKDF_SHA384 = 1,
+
+  /**
+   * SHAKE256 (FIPS 202) extendable-output function.
+   */
+  SHAKE256 = 2
 }

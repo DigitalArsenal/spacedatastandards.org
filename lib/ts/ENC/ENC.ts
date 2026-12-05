@@ -67,7 +67,10 @@ KEY_DERIVATION():KDF {
 }
 
 /**
- * Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)
+ * Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).
+ * For X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For
+ * the pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,
+ * still written because the field is required.
  */
 EPHEMERAL_PUBLIC_KEY(index: number):number|null {
   const offset = this.bb!.__offset(this.bb_pos, 12);
@@ -166,8 +169,47 @@ TIMESTAMP():bigint {
   return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
 }
 
+/**
+ * ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:
+ * 1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for
+ * ML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.
+ */
+KEM_CIPHERTEXT(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index) : 0;
+}
+
+kemCiphertextLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+kemCiphertextArray():Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for
+ * AES_256_CTR, which is not authenticated.
+ */
+AUTH_TAG(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index) : 0;
+}
+
+authTagLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+authTagArray():Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
 static startENC(builder:flatbuffers.Builder) {
-  builder.startObject(11);
+  builder.startObject(13);
 }
 
 static addVersion(builder:flatbuffers.Builder, VERSION:number) {
@@ -262,6 +304,38 @@ static addTimestamp(builder:flatbuffers.Builder, TIMESTAMP:bigint) {
   builder.addFieldInt64(10, TIMESTAMP, BigInt('0'));
 }
 
+static addKemCiphertext(builder:flatbuffers.Builder, KEM_CIPHERTEXTOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(11, KEM_CIPHERTEXTOffset, 0);
+}
+
+static createKemCiphertextVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startKemCiphertextVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
+static addAuthTag(builder:flatbuffers.Builder, AUTH_TAGOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(12, AUTH_TAGOffset, 0);
+}
+
+static createAuthTagVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startAuthTagVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
 static endENC(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 12) // EPHEMERAL_PUBLIC_KEY
@@ -277,7 +351,7 @@ static finishSizePrefixedENCBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$ENC', true);
 }
 
-static createENC(builder:flatbuffers.Builder, VERSION:number, KEY_EXCHANGE:KeyExchange, SYMMETRIC:SymmetricAlgo, KEY_DERIVATION:KDF, EPHEMERAL_PUBLIC_KEYOffset:flatbuffers.Offset, NONCE_STARTOffset:flatbuffers.Offset, RECIPIENT_KEY_IDOffset:flatbuffers.Offset, CONTEXTOffset:flatbuffers.Offset, SCHEMA_HASHOffset:flatbuffers.Offset, ROOT_TYPEOffset:flatbuffers.Offset, TIMESTAMP:bigint):flatbuffers.Offset {
+static createENC(builder:flatbuffers.Builder, VERSION:number, KEY_EXCHANGE:KeyExchange, SYMMETRIC:SymmetricAlgo, KEY_DERIVATION:KDF, EPHEMERAL_PUBLIC_KEYOffset:flatbuffers.Offset, NONCE_STARTOffset:flatbuffers.Offset, RECIPIENT_KEY_IDOffset:flatbuffers.Offset, CONTEXTOffset:flatbuffers.Offset, SCHEMA_HASHOffset:flatbuffers.Offset, ROOT_TYPEOffset:flatbuffers.Offset, TIMESTAMP:bigint, KEM_CIPHERTEXTOffset:flatbuffers.Offset, AUTH_TAGOffset:flatbuffers.Offset):flatbuffers.Offset {
   ENC.startENC(builder);
   ENC.addVersion(builder, VERSION);
   ENC.addKeyExchange(builder, KEY_EXCHANGE);
@@ -290,6 +364,8 @@ static createENC(builder:flatbuffers.Builder, VERSION:number, KEY_EXCHANGE:KeyEx
   ENC.addSchemaHash(builder, SCHEMA_HASHOffset);
   ENC.addRootType(builder, ROOT_TYPEOffset);
   ENC.addTimestamp(builder, TIMESTAMP);
+  ENC.addKemCiphertext(builder, KEM_CIPHERTEXTOffset);
+  ENC.addAuthTag(builder, AUTH_TAGOffset);
   return ENC.endENC(builder);
 }
 
@@ -305,7 +381,9 @@ unpack(): ENCT {
     this.CONTEXT(),
     this.bb!.createScalarList<number>(this.SCHEMA_HASH.bind(this), this.schemaHashLength()),
     this.ROOT_TYPE(),
-    this.TIMESTAMP()
+    this.TIMESTAMP(),
+    this.bb!.createScalarList<number>(this.KEM_CIPHERTEXT.bind(this), this.kemCiphertextLength()),
+    this.bb!.createScalarList<number>(this.AUTH_TAG.bind(this), this.authTagLength())
   );
 }
 
@@ -322,6 +400,8 @@ unpackTo(_o: ENCT): void {
   _o.SCHEMA_HASH = this.bb!.createScalarList<number>(this.SCHEMA_HASH.bind(this), this.schemaHashLength());
   _o.ROOT_TYPE = this.ROOT_TYPE();
   _o.TIMESTAMP = this.TIMESTAMP();
+  _o.KEM_CIPHERTEXT = this.bb!.createScalarList<number>(this.KEM_CIPHERTEXT.bind(this), this.kemCiphertextLength());
+  _o.AUTH_TAG = this.bb!.createScalarList<number>(this.AUTH_TAG.bind(this), this.authTagLength());
 }
 }
 
@@ -337,7 +417,9 @@ constructor(
   public CONTEXT: string|Uint8Array|null = null,
   public SCHEMA_HASH: (number)[] = [],
   public ROOT_TYPE: string|Uint8Array|null = null,
-  public TIMESTAMP: bigint = BigInt('0')
+  public TIMESTAMP: bigint = BigInt('0'),
+  public KEM_CIPHERTEXT: (number)[] = [],
+  public AUTH_TAG: (number)[] = []
 ){}
 
 
@@ -348,6 +430,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const CONTEXT = (this.CONTEXT !== null ? builder.createString(this.CONTEXT!) : 0);
   const SCHEMA_HASH = ENC.createSchemaHashVector(builder, this.SCHEMA_HASH);
   const ROOT_TYPE = (this.ROOT_TYPE !== null ? builder.createString(this.ROOT_TYPE!) : 0);
+  const KEM_CIPHERTEXT = ENC.createKemCiphertextVector(builder, this.KEM_CIPHERTEXT);
+  const AUTH_TAG = ENC.createAuthTagVector(builder, this.AUTH_TAG);
 
   return ENC.createENC(builder,
     this.VERSION,
@@ -360,7 +444,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     CONTEXT,
     SCHEMA_HASH,
     ROOT_TYPE,
-    this.TIMESTAMP
+    this.TIMESTAMP,
+    KEM_CIPHERTEXT,
+    AUTH_TAG
   );
 }
 }

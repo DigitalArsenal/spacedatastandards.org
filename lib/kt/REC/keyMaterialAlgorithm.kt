@@ -11,5 +11,55 @@ class keyMaterialAlgorithm private constructor() {
         const val Aes256Gcm: Byte = 5
         const val Opaque: Byte = 6
         const val Secp256k1Public: Byte = 7
+        /**
+         * ML-KEM-768 (FIPS 203) 64-byte seed (d || z).
+         */
+        const val MlKem768Seed: Byte = 8
+        /**
+         * ML-KEM-768 encapsulation key, 1184 bytes.
+         */
+        const val MlKem768Public: Byte = 9
+        /**
+         * ML-KEM-1024 (FIPS 203) 64-byte seed (d || z).
+         */
+        const val MlKem1024Seed: Byte = 10
+        /**
+         * ML-KEM-1024 encapsulation key, 1568 bytes.
+         */
+        const val MlKem1024Public: Byte = 11
+        /**
+         * ML-DSA-65 (FIPS 204) 32-byte seed (xi).
+         */
+        const val MlDsa65Seed: Byte = 12
+        /**
+         * ML-DSA-65 verification key, 1952 bytes.
+         */
+        const val MlDsa65Public: Byte = 13
+        /**
+         * ML-DSA-87 (FIPS 204) 32-byte seed (xi).
+         */
+        const val MlDsa87Seed: Byte = 14
+        /**
+         * ML-DSA-87 verification key, 2592 bytes.
+         */
+        const val MlDsa87Public: Byte = 15
+        /**
+         * Hybrid X25519 + ML-KEM-768 seed: 32-byte X25519 private key followed by
+         * the 64-byte ML-KEM-768 seed.
+         */
+        const val HybridX25519MlKem768Seed: Byte = 16
+        /**
+         * Hybrid X25519 + ML-KEM-768 public key: 32-byte X25519 public key
+         * followed by the 1184-byte ML-KEM-768 encapsulation key (1216 bytes).
+         */
+        const val HybridX25519MlKem768Public: Byte = 17
+        /**
+         * SLH-DSA-SHA2-256s (FIPS 205) private seed material.
+         */
+        const val SlhDsaSha2256sSeed: Byte = 18
+        /**
+         * SLH-DSA-SHA2-256s public key, 64 bytes.
+         */
+        const val SlhDsaSha2256sPublic: Byte = 19
     }
 }

@@ -81,7 +81,10 @@ class ENC extends Table
         return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \KDF::HKDF_SHA256;
     }
 
-    /// Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)
+    /// Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).
+    /// For X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For
+    /// the pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,
+    /// still written because the field is required.
     /**
      * @param int offset
      * @return byte
@@ -217,22 +220,81 @@ class ENC extends Table
         return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
     }
 
+    /// ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:
+    /// 1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for
+    /// ML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.
+    /**
+     * @param int offset
+     * @return byte
+     */
+    public function getKEM_CIPHERTEXT($j)
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getByte($this->__vector($o) + $j * 1) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getKEM_CIPHERTEXTLength()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /**
+     * @return string
+     */
+    public function getKEM_CIPHERTEXTBytes()
+    {
+        return $this->__vector_as_bytes(26);
+    }
+
+    /// AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for
+    /// AES_256_CTR, which is not authenticated.
+    /**
+     * @param int offset
+     * @return byte
+     */
+    public function getAUTH_TAG($j)
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getByte($this->__vector($o) + $j * 1) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getAUTH_TAGLength()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /**
+     * @return string
+     */
+    public function getAUTH_TAGBytes()
+    {
+        return $this->__vector_as_bytes(28);
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startENC(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(11);
+        $builder->StartObject(13);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ENC
      */
-    public static function createENC(FlatBufferBuilder $builder, $VERSION, $KEY_EXCHANGE, $SYMMETRIC, $KEY_DERIVATION, $EPHEMERAL_PUBLIC_KEY, $NONCE_START, $RECIPIENT_KEY_ID, $CONTEXT, $SCHEMA_HASH, $ROOT_TYPE, $TIMESTAMP)
+    public static function createENC(FlatBufferBuilder $builder, $VERSION, $KEY_EXCHANGE, $SYMMETRIC, $KEY_DERIVATION, $EPHEMERAL_PUBLIC_KEY, $NONCE_START, $RECIPIENT_KEY_ID, $CONTEXT, $SCHEMA_HASH, $ROOT_TYPE, $TIMESTAMP, $KEM_CIPHERTEXT, $AUTH_TAG)
     {
-        $builder->startObject(11);
+        $builder->startObject(13);
         self::addVERSION($builder, $VERSION);
         self::addKEY_EXCHANGE($builder, $KEY_EXCHANGE);
         self::addSYMMETRIC($builder, $SYMMETRIC);
@@ -244,6 +306,8 @@ class ENC extends Table
         self::addSCHEMA_HASH($builder, $SCHEMA_HASH);
         self::addROOT_TYPE($builder, $ROOT_TYPE);
         self::addTIMESTAMP($builder, $TIMESTAMP);
+        self::addKEM_CIPHERTEXT($builder, $KEM_CIPHERTEXT);
+        self::addAUTH_TAG($builder, $AUTH_TAG);
         $o = $builder->endObject();
         $builder->required($o, 12);  // EPHEMERAL_PUBLIC_KEY
         $builder->required($o, 14);  // NONCE_START
@@ -454,6 +518,74 @@ class ENC extends Table
     public static function addTIMESTAMP(FlatBufferBuilder $builder, $TIMESTAMP)
     {
         $builder->addUlongX(10, $TIMESTAMP, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addKEM_CIPHERTEXT(FlatBufferBuilder $builder, $KEM_CIPHERTEXT)
+    {
+        $builder->addOffsetX(11, $KEM_CIPHERTEXT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createKEM_CIPHERTEXTVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putByte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startKEM_CIPHERTEXTVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addAUTH_TAG(FlatBufferBuilder $builder, $AUTH_TAG)
+    {
+        $builder->addOffsetX(12, $AUTH_TAG, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createAUTH_TAGVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putByte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startAUTH_TAGVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
     }
 
     /**

@@ -61,7 +61,10 @@ class ENC(object):
             return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
         return 0
 
-    # Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)
+    # Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).
+    # For X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For
+    # the pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,
+    # still written because the field is required.
     # ENC
     def EPHEMERAL_PUBLIC_KEY(self, j):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
@@ -197,8 +200,67 @@ class ENC(object):
             return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
         return 0
 
+    # ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:
+    # 1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for
+    # ML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.
+    # ENC
+    def KEM_CIPHERTEXT(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # ENC
+    def KEM_CIPHERTEXTAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Uint8Flags, o)
+        return 0
+
+    # ENC
+    def KEM_CIPHERTEXTLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ENC
+    def KEM_CIPHERTEXTIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        return o == 0
+
+    # AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for
+    # AES_256_CTR, which is not authenticated.
+    # ENC
+    def AUTH_TAG(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # ENC
+    def AUTH_TAGAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Uint8Flags, o)
+        return 0
+
+    # ENC
+    def AUTH_TAGLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ENC
+    def AUTH_TAGIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        return o == 0
+
 def ENCStart(builder):
-    builder.StartObject(11)
+    builder.StartObject(13)
 
 def Start(builder):
     ENCStart(builder)
@@ -333,6 +395,50 @@ def ENCAddTIMESTAMP(builder, TIMESTAMP):
 def AddTIMESTAMP(builder, TIMESTAMP):
     ENCAddTIMESTAMP(builder, TIMESTAMP)
 
+def ENCAddKEM_CIPHERTEXT(builder, KEM_CIPHERTEXT):
+    builder.PrependUOffsetTRelativeSlot(11, flatbuffers.number_types.UOffsetTFlags.py_type(KEM_CIPHERTEXT), 0)
+
+def AddKEM_CIPHERTEXT(builder, KEM_CIPHERTEXT):
+    ENCAddKEM_CIPHERTEXT(builder, KEM_CIPHERTEXT)
+
+def ENCStartKEM_CIPHERTEXTVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartKEM_CIPHERTEXTVector(builder, numElems):
+    return ENCStartKEM_CIPHERTEXTVector(builder, numElems)
+
+def ENCCreateKEM_CIPHERTEXTVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependUint8(item)
+    return builder.EndVector()
+
+def CreateKEM_CIPHERTEXTVector(builder, data):
+    return ENCCreateKEM_CIPHERTEXTVector(builder, data)
+
+def ENCAddAUTH_TAG(builder, AUTH_TAG):
+    builder.PrependUOffsetTRelativeSlot(12, flatbuffers.number_types.UOffsetTFlags.py_type(AUTH_TAG), 0)
+
+def AddAUTH_TAG(builder, AUTH_TAG):
+    ENCAddAUTH_TAG(builder, AUTH_TAG)
+
+def ENCStartAUTH_TAGVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartAUTH_TAGVector(builder, numElems):
+    return ENCStartAUTH_TAGVector(builder, numElems)
+
+def ENCCreateAUTH_TAGVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependUint8(item)
+    return builder.EndVector()
+
+def CreateAUTH_TAGVector(builder, data):
+    return ENCCreateAUTH_TAGVector(builder, data)
+
 def ENCEnd(builder):
     return builder.EndObject()
 
@@ -360,6 +466,8 @@ class ENCT(object):
         SCHEMA_HASH = None,
         ROOT_TYPE = None,
         TIMESTAMP = 0,
+        KEM_CIPHERTEXT = None,
+        AUTH_TAG = None,
     ):
         self.VERSION = VERSION  # type: int
         self.KEY_EXCHANGE = KEY_EXCHANGE  # type: int
@@ -372,6 +480,8 @@ class ENCT(object):
         self.SCHEMA_HASH = SCHEMA_HASH  # type: Optional[List[int]]
         self.ROOT_TYPE = ROOT_TYPE  # type: Optional[str]
         self.TIMESTAMP = TIMESTAMP  # type: int
+        self.KEM_CIPHERTEXT = KEM_CIPHERTEXT  # type: Optional[List[int]]
+        self.AUTH_TAG = AUTH_TAG  # type: Optional[List[int]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -429,6 +539,20 @@ class ENCT(object):
                 self.SCHEMA_HASH = ENC.SCHEMA_HASHAsNumpy()
         self.ROOT_TYPE = ENC.ROOT_TYPE()
         self.TIMESTAMP = ENC.TIMESTAMP()
+        if not ENC.KEM_CIPHERTEXTIsNone():
+            if np is None:
+                self.KEM_CIPHERTEXT = []
+                for i in range(ENC.KEM_CIPHERTEXTLength()):
+                    self.KEM_CIPHERTEXT.append(ENC.KEM_CIPHERTEXT(i))
+            else:
+                self.KEM_CIPHERTEXT = ENC.KEM_CIPHERTEXTAsNumpy()
+        if not ENC.AUTH_TAGIsNone():
+            if np is None:
+                self.AUTH_TAG = []
+                for i in range(ENC.AUTH_TAGLength()):
+                    self.AUTH_TAG.append(ENC.AUTH_TAG(i))
+            else:
+                self.AUTH_TAG = ENC.AUTH_TAGAsNumpy()
 
     # ENCT
     def Pack(self, builder):
@@ -468,6 +592,22 @@ class ENCT(object):
                 SCHEMA_HASH = builder.EndVector()
         if self.ROOT_TYPE is not None:
             ROOT_TYPE = builder.CreateString(self.ROOT_TYPE)
+        if self.KEM_CIPHERTEXT is not None:
+            if np is not None and type(self.KEM_CIPHERTEXT) is np.ndarray:
+                KEM_CIPHERTEXT = builder.CreateNumpyVector(self.KEM_CIPHERTEXT)
+            else:
+                ENCStartKEM_CIPHERTEXTVector(builder, len(self.KEM_CIPHERTEXT))
+                for i in reversed(range(len(self.KEM_CIPHERTEXT))):
+                    builder.PrependUint8(self.KEM_CIPHERTEXT[i])
+                KEM_CIPHERTEXT = builder.EndVector()
+        if self.AUTH_TAG is not None:
+            if np is not None and type(self.AUTH_TAG) is np.ndarray:
+                AUTH_TAG = builder.CreateNumpyVector(self.AUTH_TAG)
+            else:
+                ENCStartAUTH_TAGVector(builder, len(self.AUTH_TAG))
+                for i in reversed(range(len(self.AUTH_TAG))):
+                    builder.PrependUint8(self.AUTH_TAG[i])
+                AUTH_TAG = builder.EndVector()
         ENCStart(builder)
         ENCAddVERSION(builder, self.VERSION)
         ENCAddKEY_EXCHANGE(builder, self.KEY_EXCHANGE)
@@ -486,5 +626,9 @@ class ENCT(object):
         if self.ROOT_TYPE is not None:
             ENCAddROOT_TYPE(builder, ROOT_TYPE)
         ENCAddTIMESTAMP(builder, self.TIMESTAMP)
+        if self.KEM_CIPHERTEXT is not None:
+            ENCAddKEM_CIPHERTEXT(builder, KEM_CIPHERTEXT)
+        if self.AUTH_TAG is not None:
+            ENCAddAUTH_TAG(builder, AUTH_TAG)
         ENC = ENCEnd(builder)
         return ENC

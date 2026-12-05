@@ -16,6 +16,9 @@
  *     - PUBLIC_KEY present, hex-decodable, byte length matches curve:
  *         ed25519 → 32 bytes; secp256k1 → 33 (compressed) or 65 (uncompressed)
  *         ALGORITHM absent → ed25519 default (32 bytes)
+ *         post-quantum (CANONICAL_SERIALIZATION.md section 6): ml-dsa-65 → 1952;
+ *         ml-dsa-87 → 2592; slh-dsa-sha2-256s → 64; x25519-ml-kem-768 → 1216;
+ *         ml-kem-768 → 1184; ml-kem-1024 → 1568
  *     - XPUB, KEY_PATH, KEY_ADDRESS, XPRIV, PRIVATE_KEY all empty/absent
  *     - KEY_TYPE present (enum name: "Signing" or "Encryption")
  *   Record-level:
@@ -46,6 +49,12 @@ const PRIVATE_FIELDS = ["XPUB", "KEY_PATH", "KEY_ADDRESS", "XPRIV", "PRIVATE_KEY
 const CURVE_BYTES = {
   ed25519: [32],
   secp256k1: [33, 65],
+  "ml-dsa-65": [1952],
+  "ml-dsa-87": [2592],
+  "slh-dsa-sha2-256s": [64],
+  "x25519-ml-kem-768": [1216],
+  "ml-kem-768": [1184],
+  "ml-kem-1024": [1568],
 };
 
 /** Absent or empty-after-trim → the field is not published. */
@@ -133,7 +142,7 @@ export function checkPublishedEPM(record) {
         const curve = absent(key.ALGORITHM) ? "ed25519" : String(key.ALGORITHM).trim();
         const allowed = CURVE_BYTES[curve];
         if (!allowed) {
-          violations.push(`${ctx} ALGORITHM "${curve}" is not a recognized curve (ed25519 | secp256k1)`);
+          violations.push(`${ctx} ALGORITHM "${curve}" is not a recognized algorithm (${Object.keys(CURVE_BYTES).join(" | ")})`);
         } else if (!allowed.includes(blen)) {
           violations.push(
             `${ctx} PUBLIC_KEY is ${blen} bytes; ${curve} expects ${allowed.join(" or ")}`
@@ -232,6 +241,27 @@ function selfTest() {
         SIGNATURE_TIMESTAMP: 1700000000,
       },
       expectOk: true,
+    },
+    {
+      name: "conformant post-quantum keys (x25519-ml-kem-768 encryption, ml-dsa-65 signing)",
+      record: {
+        KEYS: [
+          { KEY_TYPE: "Encryption", PUBLIC_KEY: "c".repeat(2432), ALGORITHM: "x25519-ml-kem-768" },
+          { KEY_TYPE: "Signing", PUBLIC_KEY: "d".repeat(3904), ALGORITHM: "ml-dsa-65" },
+        ],
+        SIGNATURE: "deadbeef",
+        SIGNATURE_TIMESTAMP: 1700000000,
+      },
+      expectOk: true,
+    },
+    {
+      name: "ml-dsa-65 key with 32 bytes (wrong length)",
+      record: {
+        KEYS: [{ KEY_TYPE: "Signing", PUBLIC_KEY: "a".repeat(64), ALGORITHM: "ml-dsa-65" }],
+        SIGNATURE: "deadbeef",
+        SIGNATURE_TIMESTAMP: 1700000000,
+      },
+      expectOk: false,
     },
     {
       name: "XPUB present (violation)",
