@@ -1,5 +1,5 @@
-// Hash: a9832de154b4f864004b64e69608ed2a4592c2723979451cafe83a21f9bdd988
-// Version: 1.0.18
+// Hash: e0fe80d5fca20f7a32325bf27ae81f6650d8a307aab9db148999227eacfd69d5
+// Version: 1.0.19
 // -----------------------------------END_HEADER
 include "../TAB/main.fbs";
 include "../CCT/main.fbs";
@@ -514,7 +514,8 @@ table PLG {
   /// Storefront publication state for this manifest version
   LISTING_STATUS: publicationState = Public;
 
-  /// Ed25519 signature from provider over manifest
+  /// Signature from provider over manifest, under SIGNATURE_ALGORITHM
+  /// (absent = Ed25519)
   SIGNATURE: [ubyte];
 
   /// Canonical invoke surfaces this artifact exposes. A single plugin
@@ -585,6 +586,12 @@ table PLG {
   /// MUST include PRIMARY_CATEGORY. Codes MUST NOT repeat. An empty list with
   /// a set PRIMARY_CATEGORY means the module belongs to that one category.
   CATEGORIES: [capabilityClass];
+  /// Signature algorithm of the manifest signature. ABSENT means legacy
+  /// "ed25519", so every manifest signed before this field existed verifies
+  /// unchanged. Post-quantum manifests name "ml-dsa-65" (FIPS 204, the
+  /// primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205); see
+  /// schema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers.
+  SIGNATURE_ALGORITHM: string;
 }
 
 root_type PLG;

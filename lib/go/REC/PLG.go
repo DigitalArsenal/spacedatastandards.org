@@ -949,7 +949,8 @@ func (rcv *PLG) MutateListingStatus(n publicationState) bool {
 	return rcv.MutateLISTING_STATUS(n)
 }
 
-/// Ed25519 signature from provider over manifest
+/// Signature from provider over manifest, under SIGNATURE_ALGORITHM
+/// (absent = Ed25519)
 func (rcv *PLG) SIGNATURE(j int) byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
 	if o != 0 {
@@ -987,7 +988,8 @@ func (rcv *PLG) SignatureBytes() []byte {
 	return rcv.SIGNATUREBytes()
 }
 
-/// Ed25519 signature from provider over manifest
+/// Signature from provider over manifest, under SIGNATURE_ALGORITHM
+/// (absent = Ed25519)
 func (rcv *PLG) MutateSIGNATURE(j int, n byte) bool {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
 	if o != 0 {
@@ -1583,8 +1585,30 @@ func (rcv *PLG) MutateCategories(j int, n capabilityClass) bool {
 	return rcv.MutateCATEGORIES(j, n)
 }
 
+/// Signature algorithm of the manifest signature. ABSENT means legacy
+/// "ed25519", so every manifest signed before this field existed verifies
+/// unchanged. Post-quantum manifests name "ml-dsa-65" (FIPS 204, the
+/// primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205); see
+/// schema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers.
+func (rcv *PLG) SIGNATURE_ALGORITHM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(120))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PLG) SignatureAlgorithm() []byte {
+	return rcv.SIGNATURE_ALGORITHM()
+}
+
+/// Signature algorithm of the manifest signature. ABSENT means legacy
+/// "ed25519", so every manifest signed before this field existed verifies
+/// unchanged. Post-quantum manifests name "ml-dsa-65" (FIPS 204, the
+/// primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205); see
+/// schema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers.
 func PLGStart(builder *flatbuffers.Builder) {
-	builder.StartObject(58)
+	builder.StartObject(59)
 }
 func PLGAddPLUGIN_ID(builder *flatbuffers.Builder, PLUGIN_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PLUGIN_ID), 0)
@@ -2089,6 +2113,12 @@ func PLGStartCATEGORIESVector(builder *flatbuffers.Builder, numElems int) flatbu
 }
 func PLGStartCategoriesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return PLGStartCATEGORIESVector(builder, numElems)
+}
+func PLGAddSIGNATURE_ALGORITHM(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(58, flatbuffers.UOffsetT(SIGNATURE_ALGORITHM), 0)
+}
+func PLGAddSignatureAlgorithm(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	PLGAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
 }
 func PLGEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

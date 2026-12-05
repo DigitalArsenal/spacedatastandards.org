@@ -530,7 +530,8 @@ class PLG extends Table
         return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \publicationState::Public;
     }
 
-    /// Ed25519 signature from provider over manifest
+    /// Signature from provider over manifest, under SIGNATURE_ALGORITHM
+    /// (absent = Ed25519)
     /**
      * @param int offset
      * @return byte
@@ -900,22 +901,33 @@ class PLG extends Table
         return $this->__vector_as_bytes(118);
     }
 
+    /// Signature algorithm of the manifest signature. ABSENT means legacy
+    /// "ed25519", so every manifest signed before this field existed verifies
+    /// unchanged. Post-quantum manifests name "ml-dsa-65" (FIPS 204, the
+    /// primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205); see
+    /// schema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers.
+    public function getSIGNATURE_ALGORITHM()
+    {
+        $o = $this->__offset(120);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPLG(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(58);
+        $builder->StartObject(59);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PLG
      */
-    public static function createPLG(FlatBufferBuilder $builder, $PLUGIN_ID, $NAME, $VERSION, $DESCRIPTION, $TAGLINE, $PLUGIN_TYPE, $PUBLISHER_NAME, $PUBLISHER_HANDLE, $PUBLISHER_URL, $SUPPORT_URL, $TAGS, $FEATURES, $SCREENSHOT_URLS, $BANNER_URL, $ABI_VERSION, $WASM_HASH, $WASM_SIZE, $WASM_CID, $ENCRYPTED_WASM_HASH, $ENCRYPTED_WASM_SIZE, $ENTRY_FUNCTIONS, $REQUIRED_SCHEMAS, $DEPENDENCIES, $CAPABILITIES, $PROVIDER_PEER_ID, $PROVIDER_EPM_CID, $ENCRYPTED, $REQUIRED_SCOPE, $KEY_ID, $MAX_GRANT_TIMEOUT_MS, $MIN_PERMISSIONS, $CREATED_AT, $UPDATED_AT, $DOCUMENTATION_URL, $CHANGELOG_URL, $ICON_URL, $LICENSE, $PAYMENT_MODEL, $PRICE_USD_CENTS, $SUBSCRIPTION_PERIOD_DAYS, $ACCEPTED_PAYMENT_METHODS, $LISTING_STATUS, $SIGNATURE, $INVOKE_SURFACES, $METHODS, $HOST_CAPABILITIES, $TIMERS, $PROTOCOLS, $SCHEMAS_USED, $BUILD_ARTIFACTS, $RUNTIME_TARGETS, $ALLOWED_XPUBS, $FLOW_NODES, $FLOW_EDGES, $FLOW_TRIGGERS, $FLOW_TRIGGER_BINDINGS, $PRIMARY_CATEGORY, $CATEGORIES)
+    public static function createPLG(FlatBufferBuilder $builder, $PLUGIN_ID, $NAME, $VERSION, $DESCRIPTION, $TAGLINE, $PLUGIN_TYPE, $PUBLISHER_NAME, $PUBLISHER_HANDLE, $PUBLISHER_URL, $SUPPORT_URL, $TAGS, $FEATURES, $SCREENSHOT_URLS, $BANNER_URL, $ABI_VERSION, $WASM_HASH, $WASM_SIZE, $WASM_CID, $ENCRYPTED_WASM_HASH, $ENCRYPTED_WASM_SIZE, $ENTRY_FUNCTIONS, $REQUIRED_SCHEMAS, $DEPENDENCIES, $CAPABILITIES, $PROVIDER_PEER_ID, $PROVIDER_EPM_CID, $ENCRYPTED, $REQUIRED_SCOPE, $KEY_ID, $MAX_GRANT_TIMEOUT_MS, $MIN_PERMISSIONS, $CREATED_AT, $UPDATED_AT, $DOCUMENTATION_URL, $CHANGELOG_URL, $ICON_URL, $LICENSE, $PAYMENT_MODEL, $PRICE_USD_CENTS, $SUBSCRIPTION_PERIOD_DAYS, $ACCEPTED_PAYMENT_METHODS, $LISTING_STATUS, $SIGNATURE, $INVOKE_SURFACES, $METHODS, $HOST_CAPABILITIES, $TIMERS, $PROTOCOLS, $SCHEMAS_USED, $BUILD_ARTIFACTS, $RUNTIME_TARGETS, $ALLOWED_XPUBS, $FLOW_NODES, $FLOW_EDGES, $FLOW_TRIGGERS, $FLOW_TRIGGER_BINDINGS, $PRIMARY_CATEGORY, $CATEGORIES, $SIGNATURE_ALGORITHM)
     {
-        $builder->startObject(58);
+        $builder->startObject(59);
         self::addPLUGIN_ID($builder, $PLUGIN_ID);
         self::addNAME($builder, $NAME);
         self::addVERSION($builder, $VERSION);
@@ -974,6 +986,7 @@ class PLG extends Table
         self::addFLOW_TRIGGER_BINDINGS($builder, $FLOW_TRIGGER_BINDINGS);
         self::addPRIMARY_CATEGORY($builder, $PRIMARY_CATEGORY);
         self::addCATEGORIES($builder, $CATEGORIES);
+        self::addSIGNATURE_ALGORITHM($builder, $SIGNATURE_ALGORITHM);
         $o = $builder->endObject();
         $builder->required($o, 4);  // PLUGIN_ID
         $builder->required($o, 6);  // NAME
@@ -2183,6 +2196,16 @@ class PLG extends Table
     public static function startCATEGORIESVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSIGNATURE_ALGORITHM(FlatBufferBuilder $builder, $SIGNATURE_ALGORITHM)
+    {
+        $builder->addOffsetX(58, $SIGNATURE_ALGORITHM, 0);
     }
 
     /**

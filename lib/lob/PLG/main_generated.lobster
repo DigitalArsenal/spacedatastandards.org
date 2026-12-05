@@ -1132,7 +1132,8 @@ class PLG : flatbuffers.handle
     /// Storefront publication state for this manifest version
     def LISTING_STATUS() -> publicationState:
         return publicationState(flatbuffers.field_int8(buf_, pos_, 86, 0))
-    /// Ed25519 signature from provider over manifest
+    /// Signature from provider over manifest, under SIGNATURE_ALGORITHM
+    /// (absent = Ed25519)
     def SIGNATURE(i:int) -> int:
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 88) + i * 1)
     def SIGNATURE_length() -> int:
@@ -1246,13 +1247,20 @@ class PLG : flatbuffers.handle
         return capabilityClass(read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 118) + i * 1))
     def CATEGORIES_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 118)
+    /// Signature algorithm of the manifest signature. ABSENT means legacy
+    /// "ed25519", so every manifest signed before this field existed verifies
+    /// unchanged. Post-quantum manifests name "ml-dsa-65" (FIPS 204, the
+    /// primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205); see
+    /// schema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers.
+    def SIGNATURE_ALGORITHM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 120)
 
 def GetRootAsPLG(buf:string): return PLG { buf, flatbuffers.indirect(buf, 0) }
 
 struct PLGBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(58)
+        b_.StartObject(59)
         return this
     def add_PLUGIN_ID(PLUGIN_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, PLUGIN_ID)
@@ -1427,6 +1435,9 @@ struct PLGBuilder:
         return this
     def add_CATEGORIES(CATEGORIES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(57, CATEGORIES)
+        return this
+    def add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(58, SIGNATURE_ALGORITHM)
         return this
     def end():
         return b_.EndObject()

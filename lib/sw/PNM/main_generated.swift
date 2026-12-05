@@ -91,10 +91,14 @@ public struct PNM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var TIMESTAMP_SIGNATURESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TIMESTAMP_SIGNATURE) }
   ///  Type of Cryptographic Signature Used
   ///  Specifies the type of cryptographic signature used for the SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.
+  ///  Post-quantum signatures name the algorithm identifier of
+  ///  schema/EPM/CANONICAL_SERIALIZATION.md section 6: "ml-dsa-65" (FIPS 204,
+  ///  the primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205).
   public var SIGNATURE_TYPE: String? { let o = _accessor.offset(VT.SIGNATURE_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
   public var SIGNATURE_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_TYPE) }
   ///  Type of Cryptographic Signature Used for Timestamp
   ///  Specifies the type of cryptographic signature used for the TIMESTAMP_SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.
+  ///  Takes the same post-quantum identifiers as SIGNATURE_TYPE.
   public var TIMESTAMP_SIGNATURE_TYPE: String? { let o = _accessor.offset(VT.TIMESTAMP_SIGNATURE_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
   public var TIMESTAMP_SIGNATURE_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TIMESTAMP_SIGNATURE_TYPE) }
   public static func startPNM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }

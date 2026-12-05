@@ -9,7 +9,8 @@ import Common
 import FlatBuffers
 
 ///  Encryption Header for FlatBuffers field-level encryption
-///  Key exchange algorithm used to derive the shared secret
+///  Key exchange algorithm used to derive the shared secret.
+///  Ordinals are wire values: members are appended only.
 public enum KeyExchange: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = Int8
   public static var byteSize: Int { return MemoryLayout<Int8>.size }
@@ -17,32 +18,50 @@ public enum KeyExchange: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
   case x25519 = 0
   case secp256k1 = 1
   case p256 = 2
+  ///  Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the
+  ///  32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte
+  ///  ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION.
+  case x25519Mlkem768 = 3
+  ///  Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector;
+  ///  KEM_CIPHERTEXT carries the 1088-byte ciphertext.
+  case mlkem768 = 4
+  ///  Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector;
+  ///  KEM_CIPHERTEXT carries the 1568-byte ciphertext.
+  case mlkem1024 = 5
 
-  public static var max: KeyExchange { return .p256 }
+  public static var max: KeyExchange { return .mlkem1024 }
   public static var min: KeyExchange { return .x25519 }
 }
 
 
-///  Symmetric encryption algorithm
+///  Symmetric encryption algorithm.
+///  Ordinals are wire values: members are appended only.
 public enum SymmetricAlgo: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = Int8
   public static var byteSize: Int { return MemoryLayout<Int8>.size }
   public var value: Int8 { return self.rawValue }
   case aes256Ctr = 0
+  ///  AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG.
+  case aes256Gcm = 1
 
-  public static var max: SymmetricAlgo { return .aes256Ctr }
+  public static var max: SymmetricAlgo { return .aes256Gcm }
   public static var min: SymmetricAlgo { return .aes256Ctr }
 }
 
 
-///  Key derivation function
+///  Key derivation function.
+///  Ordinals are wire values: members are appended only.
 public enum KDF: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = Int8
   public static var byteSize: Int { return MemoryLayout<Int8>.size }
   public var value: Int8 { return self.rawValue }
   case hkdfSha256 = 0
+  ///  HKDF (RFC 5869) over SHA-384.
+  case hkdfSha384 = 1
+  ///  SHAKE256 (FIPS 202) extendable-output function.
+  case shake256 = 2
 
-  public static var max: KDF { return .hkdfSha256 }
+  public static var max: KDF { return .shake256 }
   public static var min: KDF { return .hkdfSha256 }
 }
 
@@ -71,6 +90,8 @@ public struct ENC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SCHEMA_HASH: VOffset = 20
     static let ROOT_TYPE: VOffset = 22
     static let TIMESTAMP: VOffset = 24
+    static let KEM_CIPHERTEXT: VOffset = 26
+    static let AUTH_TAG: VOffset = 28
   }
 
   ///  Schema version for forward compatibility
@@ -81,7 +102,10 @@ public struct ENC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var SYMMETRIC: SymmetricAlgo { let o = _accessor.offset(VT.SYMMETRIC); return o == 0 ? .aes256Ctr : SymmetricAlgo(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .aes256Ctr }
   ///  Key derivation function used
   public var KEY_DERIVATION: KDF { let o = _accessor.offset(VT.KEY_DERIVATION); return o == 0 ? .hkdfSha256 : KDF(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .hkdfSha256 }
-  ///  Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)
+  ///  Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).
+  ///  For X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For
+  ///  the pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,
+  ///  still written because the field is required.
   public var EPHEMERAL_PUBLIC_KEY: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.EPHEMERAL_PUBLIC_KEY, byteSize: 1) }
   public func withUnsafePointerToEphemeralPublicKey<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.EPHEMERAL_PUBLIC_KEY, body: body) }
   ///  Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces.
@@ -101,7 +125,16 @@ public struct ENC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var ROOT_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ROOT_TYPE) }
   ///  Optional Unix timestamp (milliseconds) when encryption was performed
   public var TIMESTAMP: UInt64 { let o = _accessor.offset(VT.TIMESTAMP); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
-  public static func startENC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  ///  ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:
+  ///  1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for
+  ///  ML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.
+  public var KEM_CIPHERTEXT: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.KEM_CIPHERTEXT, byteSize: 1) }
+  public func withUnsafePointerToKemCiphertext<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.KEM_CIPHERTEXT, body: body) }
+  ///  AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for
+  ///  AES_256_CTR, which is not authenticated.
+  public var AUTH_TAG: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.AUTH_TAG, byteSize: 1) }
+  public func withUnsafePointerToAuthTag<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.AUTH_TAG, body: body) }
+  public static func startENC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
   public static func add(VERSION: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VERSION, def: 1, at: VT.VERSION) }
   public static func add(KEY_EXCHANGE: KeyExchange, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KEY_EXCHANGE.rawValue, def: 0, at: VT.KEY_EXCHANGE) }
   public static func add(SYMMETRIC: SymmetricAlgo, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SYMMETRIC.rawValue, def: 0, at: VT.SYMMETRIC) }
@@ -113,6 +146,8 @@ public struct ENC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(SCHEMA_HASH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCHEMA_HASH, at: VT.SCHEMA_HASH) }
   public static func add(ROOT_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROOT_TYPE, at: VT.ROOT_TYPE) }
   public static func add(TIMESTAMP: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TIMESTAMP, def: 0, at: VT.TIMESTAMP) }
+  public static func addVectorOf(KEM_CIPHERTEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: KEM_CIPHERTEXT, at: VT.KEM_CIPHERTEXT) }
+  public static func addVectorOf(AUTH_TAG: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AUTH_TAG, at: VT.AUTH_TAG) }
   public static func endENC(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [12, 14]); return end }
   public static func createENC(
     _ fbb: inout FlatBufferBuilder,
@@ -126,7 +161,9 @@ public struct ENC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CONTEXTOffset CONTEXT: Offset = Offset(),
     SCHEMA_HASHVectorOffset SCHEMA_HASH: Offset = Offset(),
     ROOT_TYPEOffset ROOT_TYPE: Offset = Offset(),
-    TIMESTAMP: UInt64 = 0
+    TIMESTAMP: UInt64 = 0,
+    KEM_CIPHERTEXTVectorOffset KEM_CIPHERTEXT: Offset = Offset(),
+    AUTH_TAGVectorOffset AUTH_TAG: Offset = Offset()
   ) -> Offset {
     let __start = ENC.startENC(&fbb)
     ENC.add(VERSION: VERSION, &fbb)
@@ -140,6 +177,8 @@ public struct ENC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ENC.addVectorOf(SCHEMA_HASH: SCHEMA_HASH, &fbb)
     ENC.add(ROOT_TYPE: ROOT_TYPE, &fbb)
     ENC.add(TIMESTAMP: TIMESTAMP, &fbb)
+    ENC.addVectorOf(KEM_CIPHERTEXT: KEM_CIPHERTEXT, &fbb)
+    ENC.addVectorOf(AUTH_TAG: AUTH_TAG, &fbb)
     return ENC.endENC(&fbb, start: __start)
   }
 
@@ -156,6 +195,8 @@ public struct ENC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SCHEMA_HASH, fieldName: "SCHEMA_HASH", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     try _v.visit(field: VT.ROOT_TYPE, fieldName: "ROOT_TYPE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.TIMESTAMP, fieldName: "TIMESTAMP", required: false, type: UInt64.self)
+    try _v.visit(field: VT.KEM_CIPHERTEXT, fieldName: "KEM_CIPHERTEXT", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.AUTH_TAG, fieldName: "AUTH_TAG", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     _v.finish()
   }
 }

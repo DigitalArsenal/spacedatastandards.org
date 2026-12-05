@@ -2558,7 +2558,8 @@ class PLG {
   ///  Storefront publication state for this manifest version
   publicationState get LISTING_STATUS => publicationState.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 86, 0));
   publicationState get listingStatus => LISTING_STATUS;
-  ///  Ed25519 signature from provider over manifest
+  ///  Signature from provider over manifest, under SIGNATURE_ALGORITHM
+  ///  (absent = Ed25519)
   List<int>? get SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 88);
   ///  Canonical invoke surfaces this artifact exposes. A single plugin
   ///  MAY list both DIRECT and COMMAND when it supports both.
@@ -2637,10 +2638,17 @@ class PLG {
   ///  MUST include PRIMARY_CATEGORY. Codes MUST NOT repeat. An empty list with
   ///  a set PRIMARY_CATEGORY means the module belongs to that one category.
   List<capabilityClass>? get CATEGORIES => const fb.ListReader<capabilityClass>(capabilityClass.reader).vTableGetNullable(_bc, _bcOffset, 118);
+  ///  Signature algorithm of the manifest signature. ABSENT means legacy
+  ///  "ed25519", so every manifest signed before this field existed verifies
+  ///  unchanged. Post-quantum manifests name "ml-dsa-65" (FIPS 204, the
+  ///  primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205); see
+  ///  schema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers.
+  String? get SIGNATURE_ALGORITHM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 120);
+  String? get signatureAlgorithm => SIGNATURE_ALGORITHM;
 
   @override
   String toString() {
-    return 'PLG{pluginId: ${pluginId}, NAME: ${NAME}, VERSION: ${VERSION}, DESCRIPTION: ${DESCRIPTION}, TAGLINE: ${TAGLINE}, pluginType: ${pluginType}, publisherName: ${publisherName}, publisherHandle: ${publisherHandle}, publisherUrl: ${publisherUrl}, supportUrl: ${supportUrl}, TAGS: ${TAGS}, FEATURES: ${FEATURES}, screenshotUrls: ${screenshotUrls}, bannerUrl: ${bannerUrl}, abiVersion: ${abiVersion}, wasmHash: ${wasmHash}, wasmSize: ${wasmSize}, wasmCid: ${wasmCid}, encryptedWasmHash: ${encryptedWasmHash}, encryptedWasmSize: ${encryptedWasmSize}, entryFunctions: ${entryFunctions}, requiredSchemas: ${requiredSchemas}, DEPENDENCIES: ${DEPENDENCIES}, CAPABILITIES: ${CAPABILITIES}, providerPeerId: ${providerPeerId}, providerEpmCid: ${providerEpmCid}, ENCRYPTED: ${ENCRYPTED}, requiredScope: ${requiredScope}, keyId: ${keyId}, maxGrantTimeoutMs: ${maxGrantTimeoutMs}, minPermissions: ${minPermissions}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, documentationUrl: ${documentationUrl}, changelogUrl: ${changelogUrl}, iconUrl: ${iconUrl}, LICENSE: ${LICENSE}, paymentModel: ${paymentModel}, priceUsdCents: ${priceUsdCents}, subscriptionPeriodDays: ${subscriptionPeriodDays}, acceptedPaymentMethods: ${acceptedPaymentMethods}, listingStatus: ${listingStatus}, SIGNATURE: ${SIGNATURE}, invokeSurfaces: ${invokeSurfaces}, METHODS: ${METHODS}, hostCapabilities: ${hostCapabilities}, TIMERS: ${TIMERS}, PROTOCOLS: ${PROTOCOLS}, schemasUsed: ${schemasUsed}, buildArtifacts: ${buildArtifacts}, runtimeTargets: ${runtimeTargets}, allowedXpubs: ${allowedXpubs}, flowNodes: ${flowNodes}, flowEdges: ${flowEdges}, flowTriggers: ${flowTriggers}, flowTriggerBindings: ${flowTriggerBindings}, primaryCategory: ${primaryCategory}, CATEGORIES: ${CATEGORIES}}';
+    return 'PLG{pluginId: ${pluginId}, NAME: ${NAME}, VERSION: ${VERSION}, DESCRIPTION: ${DESCRIPTION}, TAGLINE: ${TAGLINE}, pluginType: ${pluginType}, publisherName: ${publisherName}, publisherHandle: ${publisherHandle}, publisherUrl: ${publisherUrl}, supportUrl: ${supportUrl}, TAGS: ${TAGS}, FEATURES: ${FEATURES}, screenshotUrls: ${screenshotUrls}, bannerUrl: ${bannerUrl}, abiVersion: ${abiVersion}, wasmHash: ${wasmHash}, wasmSize: ${wasmSize}, wasmCid: ${wasmCid}, encryptedWasmHash: ${encryptedWasmHash}, encryptedWasmSize: ${encryptedWasmSize}, entryFunctions: ${entryFunctions}, requiredSchemas: ${requiredSchemas}, DEPENDENCIES: ${DEPENDENCIES}, CAPABILITIES: ${CAPABILITIES}, providerPeerId: ${providerPeerId}, providerEpmCid: ${providerEpmCid}, ENCRYPTED: ${ENCRYPTED}, requiredScope: ${requiredScope}, keyId: ${keyId}, maxGrantTimeoutMs: ${maxGrantTimeoutMs}, minPermissions: ${minPermissions}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, documentationUrl: ${documentationUrl}, changelogUrl: ${changelogUrl}, iconUrl: ${iconUrl}, LICENSE: ${LICENSE}, paymentModel: ${paymentModel}, priceUsdCents: ${priceUsdCents}, subscriptionPeriodDays: ${subscriptionPeriodDays}, acceptedPaymentMethods: ${acceptedPaymentMethods}, listingStatus: ${listingStatus}, SIGNATURE: ${SIGNATURE}, invokeSurfaces: ${invokeSurfaces}, METHODS: ${METHODS}, hostCapabilities: ${hostCapabilities}, TIMERS: ${TIMERS}, PROTOCOLS: ${PROTOCOLS}, schemasUsed: ${schemasUsed}, buildArtifacts: ${buildArtifacts}, runtimeTargets: ${runtimeTargets}, allowedXpubs: ${allowedXpubs}, flowNodes: ${flowNodes}, flowEdges: ${flowEdges}, flowTriggers: ${flowTriggers}, flowTriggerBindings: ${flowTriggerBindings}, primaryCategory: ${primaryCategory}, CATEGORIES: ${CATEGORIES}, signatureAlgorithm: ${signatureAlgorithm}}';
   }
 }
 
@@ -2658,7 +2666,7 @@ class PLGBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(58);
+    fbBuilder.startTable(59);
   }
 
   int addPluginIdOffset(int? offset) {
@@ -2893,6 +2901,10 @@ class PLGBuilder {
     fbBuilder.addOffset(57, offset);
     return fbBuilder.offset;
   }
+  int addSignatureAlgorithmOffset(int? offset) {
+    fbBuilder.addOffset(58, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2958,6 +2970,7 @@ class PLGObjectBuilder extends fb.ObjectBuilder {
   final List<PLGFlowTriggerBindingObjectBuilder>? _FLOW_TRIGGER_BINDINGS;
   final capabilityClass? _PRIMARY_CATEGORY;
   final List<capabilityClass>? _CATEGORIES;
+  final String? _SIGNATURE_ALGORITHM;
 
   PLGObjectBuilder({
     String? PLUGIN_ID,
@@ -3061,6 +3074,8 @@ class PLGObjectBuilder extends fb.ObjectBuilder {
     capabilityClass? PRIMARY_CATEGORY,
     capabilityClass? primaryCategory,
     List<capabilityClass>? CATEGORIES,
+    String? SIGNATURE_ALGORITHM,
+    String? signatureAlgorithm,
   })
       : _PLUGIN_ID = pluginId ?? PLUGIN_ID,
         _NAME = NAME,
@@ -3119,7 +3134,8 @@ class PLGObjectBuilder extends fb.ObjectBuilder {
         _FLOW_TRIGGERS = flowTriggers ?? FLOW_TRIGGERS,
         _FLOW_TRIGGER_BINDINGS = flowTriggerBindings ?? FLOW_TRIGGER_BINDINGS,
         _PRIMARY_CATEGORY = primaryCategory ?? PRIMARY_CATEGORY,
-        _CATEGORIES = CATEGORIES;
+        _CATEGORIES = CATEGORIES,
+        _SIGNATURE_ALGORITHM = signatureAlgorithm ?? SIGNATURE_ALGORITHM;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3214,7 +3230,9 @@ class PLGObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_FLOW_TRIGGER_BINDINGS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? CATEGORIESOffset = _CATEGORIES == null ? null
         : fbBuilder.writeListUint8(_CATEGORIES!.map((f) => f.value).toList());
-    fbBuilder.startTable(58);
+    final int? SIGNATURE_ALGORITHMOffset = _SIGNATURE_ALGORITHM == null ? null
+        : fbBuilder.writeString(_SIGNATURE_ALGORITHM!);
+    fbBuilder.startTable(59);
     fbBuilder.addOffset(0, PLUGIN_IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, VERSIONOffset);
@@ -3273,6 +3291,7 @@ class PLGObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(55, FLOW_TRIGGER_BINDINGSOffset);
     fbBuilder.addUint8(56, _PRIMARY_CATEGORY?.value);
     fbBuilder.addOffset(57, CATEGORIESOffset);
+    fbBuilder.addOffset(58, SIGNATURE_ALGORITHMOffset);
     return fbBuilder.endTable();
   }
 

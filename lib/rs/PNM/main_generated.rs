@@ -195,6 +195,9 @@ impl<'a> PNM<'a> {
 
     /// Type of Cryptographic Signature Used
     /// Specifies the type of cryptographic signature used for the SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.
+    /// Post-quantum signatures name the algorithm identifier of
+    /// schema/EPM/CANONICAL_SERIALIZATION.md section 6: "ml-dsa-65" (FIPS 204,
+    /// the primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205).
     #[inline]
     pub fn SIGNATURE_TYPE(&self) -> Option<&'a str> {
         // Safety:
@@ -205,6 +208,7 @@ impl<'a> PNM<'a> {
 
     /// Type of Cryptographic Signature Used for Timestamp
     /// Specifies the type of cryptographic signature used for the TIMESTAMP_SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.
+    /// Takes the same post-quantum identifiers as SIGNATURE_TYPE.
     #[inline]
     pub fn TIMESTAMP_SIGNATURE_TYPE(&self) -> Option<&'a str> {
         // Safety:

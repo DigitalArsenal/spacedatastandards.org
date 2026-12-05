@@ -2422,7 +2422,8 @@ struct PLG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_FLOW_TRIGGERS = 112,
     VT_FLOW_TRIGGER_BINDINGS = 114,
     VT_PRIMARY_CATEGORY = 116,
-    VT_CATEGORIES = 118
+    VT_CATEGORIES = 118,
+    VT_SIGNATURE_ALGORITHM = 120
   };
   /// Unique identifier for the plugin
   const ::flatbuffers::String *PLUGIN_ID() const {
@@ -2592,7 +2593,8 @@ struct PLG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   publicationState LISTING_STATUS() const {
     return static_cast<publicationState>(GetField<int8_t>(VT_LISTING_STATUS, 0));
   }
-  /// Ed25519 signature from provider over manifest
+  /// Signature from provider over manifest, under SIGNATURE_ALGORITHM
+  /// (absent = Ed25519)
   const ::flatbuffers::Vector<uint8_t> *SIGNATURE() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_SIGNATURE);
   }
@@ -2691,6 +2693,14 @@ struct PLG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   /// a set PRIMARY_CATEGORY means the module belongs to that one category.
   const ::flatbuffers::Vector<uint8_t> *CATEGORIES() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_CATEGORIES);
+  }
+  /// Signature algorithm of the manifest signature. ABSENT means legacy
+  /// "ed25519", so every manifest signed before this field existed verifies
+  /// unchanged. Post-quantum manifests name "ml-dsa-65" (FIPS 204, the
+  /// primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205); see
+  /// schema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers.
+  const ::flatbuffers::String *SIGNATURE_ALGORITHM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_ALGORITHM);
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -2819,6 +2829,8 @@ struct PLG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_PRIMARY_CATEGORY, 1) &&
            VerifyOffset(verifier, VT_CATEGORIES) &&
            verifier.VerifyVector(CATEGORIES()) &&
+           VerifyOffset(verifier, VT_SIGNATURE_ALGORITHM) &&
+           verifier.VerifyString(SIGNATURE_ALGORITHM()) &&
            verifier.EndTable();
   }
 };
@@ -3001,6 +3013,9 @@ struct PLGBuilder {
   void add_CATEGORIES(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CATEGORIES) {
     fbb_.AddOffset(PLG::VT_CATEGORIES, CATEGORIES);
   }
+  void add_SIGNATURE_ALGORITHM(::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM) {
+    fbb_.AddOffset(PLG::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+  }
   explicit PLGBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3074,13 +3089,15 @@ inline ::flatbuffers::Offset<PLG> CreatePLG(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLGFlowTrigger>>> FLOW_TRIGGERS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PLGFlowTriggerBinding>>> FLOW_TRIGGER_BINDINGS = 0,
     capabilityClass PRIMARY_CATEGORY = capabilityClass_UNSPECIFIED,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CATEGORIES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CATEGORIES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM = 0) {
   PLGBuilder builder_(_fbb);
   builder_.add_UPDATED_AT(UPDATED_AT);
   builder_.add_CREATED_AT(CREATED_AT);
   builder_.add_MAX_GRANT_TIMEOUT_MS(MAX_GRANT_TIMEOUT_MS);
   builder_.add_ENCRYPTED_WASM_SIZE(ENCRYPTED_WASM_SIZE);
   builder_.add_WASM_SIZE(WASM_SIZE);
+  builder_.add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM);
   builder_.add_CATEGORIES(CATEGORIES);
   builder_.add_FLOW_TRIGGER_BINDINGS(FLOW_TRIGGER_BINDINGS);
   builder_.add_FLOW_TRIGGERS(FLOW_TRIGGERS);
@@ -3196,7 +3213,8 @@ inline ::flatbuffers::Offset<PLG> CreatePLGDirect(
     const std::vector<::flatbuffers::Offset<PLGFlowTrigger>> *FLOW_TRIGGERS = nullptr,
     const std::vector<::flatbuffers::Offset<PLGFlowTriggerBinding>> *FLOW_TRIGGER_BINDINGS = nullptr,
     capabilityClass PRIMARY_CATEGORY = capabilityClass_UNSPECIFIED,
-    const std::vector<uint8_t> *CATEGORIES = nullptr) {
+    const std::vector<uint8_t> *CATEGORIES = nullptr,
+    const char *SIGNATURE_ALGORITHM = nullptr) {
   auto PLUGIN_ID__ = PLUGIN_ID ? _fbb.CreateString(PLUGIN_ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto VERSION__ = VERSION ? _fbb.CreateString(VERSION) : 0;
@@ -3242,6 +3260,7 @@ inline ::flatbuffers::Offset<PLG> CreatePLGDirect(
   auto FLOW_TRIGGERS__ = FLOW_TRIGGERS ? _fbb.CreateVector<::flatbuffers::Offset<PLGFlowTrigger>>(*FLOW_TRIGGERS) : 0;
   auto FLOW_TRIGGER_BINDINGS__ = FLOW_TRIGGER_BINDINGS ? _fbb.CreateVector<::flatbuffers::Offset<PLGFlowTriggerBinding>>(*FLOW_TRIGGER_BINDINGS) : 0;
   auto CATEGORIES__ = CATEGORIES ? _fbb.CreateVector<uint8_t>(*CATEGORIES) : 0;
+  auto SIGNATURE_ALGORITHM__ = SIGNATURE_ALGORITHM ? _fbb.CreateString(SIGNATURE_ALGORITHM) : 0;
   return CreatePLG(
       _fbb,
       PLUGIN_ID__,
@@ -3301,7 +3320,8 @@ inline ::flatbuffers::Offset<PLG> CreatePLGDirect(
       FLOW_TRIGGERS__,
       FLOW_TRIGGER_BINDINGS__,
       PRIMARY_CATEGORY,
-      CATEGORIES__);
+      CATEGORIES__,
+      SIGNATURE_ALGORITHM__);
 }
 
 inline const PLG *GetPLG(const void *buf) {

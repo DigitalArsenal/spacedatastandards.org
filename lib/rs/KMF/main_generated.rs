@@ -571,11 +571,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for keyMaterialRole {}
 pub const ENUM_MIN_KEY_MATERIAL_ALGORITHM: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_KEY_MATERIAL_ALGORITHM: i8 = 7;
+pub const ENUM_MAX_KEY_MATERIAL_ALGORITHM: i8 = 19;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_KEY_MATERIAL_ALGORITHM: [keyMaterialAlgorithm; 8] = [
+pub const ENUM_VALUES_KEY_MATERIAL_ALGORITHM: [keyMaterialAlgorithm; 20] = [
     keyMaterialAlgorithm::Unknown,
     keyMaterialAlgorithm::Ed25519Seed,
     keyMaterialAlgorithm::Ed25519Public,
@@ -584,6 +584,18 @@ pub const ENUM_VALUES_KEY_MATERIAL_ALGORITHM: [keyMaterialAlgorithm; 8] = [
     keyMaterialAlgorithm::Aes256Gcm,
     keyMaterialAlgorithm::Opaque,
     keyMaterialAlgorithm::Secp256k1Public,
+    keyMaterialAlgorithm::MlKem768Seed,
+    keyMaterialAlgorithm::MlKem768Public,
+    keyMaterialAlgorithm::MlKem1024Seed,
+    keyMaterialAlgorithm::MlKem1024Public,
+    keyMaterialAlgorithm::MlDsa65Seed,
+    keyMaterialAlgorithm::MlDsa65Public,
+    keyMaterialAlgorithm::MlDsa87Seed,
+    keyMaterialAlgorithm::MlDsa87Public,
+    keyMaterialAlgorithm::HybridX25519MlKem768Seed,
+    keyMaterialAlgorithm::HybridX25519MlKem768Public,
+    keyMaterialAlgorithm::SlhDsaSha2256sSeed,
+    keyMaterialAlgorithm::SlhDsaSha2256sPublic,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -600,9 +612,35 @@ impl keyMaterialAlgorithm {
     pub const Aes256Gcm: Self = Self(5);
     pub const Opaque: Self = Self(6);
     pub const Secp256k1Public: Self = Self(7);
+    /// ML-KEM-768 (FIPS 203) 64-byte seed (d || z).
+    pub const MlKem768Seed: Self = Self(8);
+    /// ML-KEM-768 encapsulation key, 1184 bytes.
+    pub const MlKem768Public: Self = Self(9);
+    /// ML-KEM-1024 (FIPS 203) 64-byte seed (d || z).
+    pub const MlKem1024Seed: Self = Self(10);
+    /// ML-KEM-1024 encapsulation key, 1568 bytes.
+    pub const MlKem1024Public: Self = Self(11);
+    /// ML-DSA-65 (FIPS 204) 32-byte seed (xi).
+    pub const MlDsa65Seed: Self = Self(12);
+    /// ML-DSA-65 verification key, 1952 bytes.
+    pub const MlDsa65Public: Self = Self(13);
+    /// ML-DSA-87 (FIPS 204) 32-byte seed (xi).
+    pub const MlDsa87Seed: Self = Self(14);
+    /// ML-DSA-87 verification key, 2592 bytes.
+    pub const MlDsa87Public: Self = Self(15);
+    /// Hybrid X25519 + ML-KEM-768 seed: 32-byte X25519 private key followed by
+    /// the 64-byte ML-KEM-768 seed.
+    pub const HybridX25519MlKem768Seed: Self = Self(16);
+    /// Hybrid X25519 + ML-KEM-768 public key: 32-byte X25519 public key
+    /// followed by the 1184-byte ML-KEM-768 encapsulation key (1216 bytes).
+    pub const HybridX25519MlKem768Public: Self = Self(17);
+    /// SLH-DSA-SHA2-256s (FIPS 205) private seed material.
+    pub const SlhDsaSha2256sSeed: Self = Self(18);
+    /// SLH-DSA-SHA2-256s public key, 64 bytes.
+    pub const SlhDsaSha2256sPublic: Self = Self(19);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_MAX: i8 = 19;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unknown,
         Self::Ed25519Seed,
@@ -612,6 +650,18 @@ impl keyMaterialAlgorithm {
         Self::Aes256Gcm,
         Self::Opaque,
         Self::Secp256k1Public,
+        Self::MlKem768Seed,
+        Self::MlKem768Public,
+        Self::MlKem1024Seed,
+        Self::MlKem1024Public,
+        Self::MlDsa65Seed,
+        Self::MlDsa65Public,
+        Self::MlDsa87Seed,
+        Self::MlDsa87Public,
+        Self::HybridX25519MlKem768Seed,
+        Self::HybridX25519MlKem768Public,
+        Self::SlhDsaSha2256sSeed,
+        Self::SlhDsaSha2256sPublic,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -625,6 +675,18 @@ impl keyMaterialAlgorithm {
             Self::Aes256Gcm => Some("Aes256Gcm"),
             Self::Opaque => Some("Opaque"),
             Self::Secp256k1Public => Some("Secp256k1Public"),
+            Self::MlKem768Seed => Some("MlKem768Seed"),
+            Self::MlKem768Public => Some("MlKem768Public"),
+            Self::MlKem1024Seed => Some("MlKem1024Seed"),
+            Self::MlKem1024Public => Some("MlKem1024Public"),
+            Self::MlDsa65Seed => Some("MlDsa65Seed"),
+            Self::MlDsa65Public => Some("MlDsa65Public"),
+            Self::MlDsa87Seed => Some("MlDsa87Seed"),
+            Self::MlDsa87Public => Some("MlDsa87Public"),
+            Self::HybridX25519MlKem768Seed => Some("HybridX25519MlKem768Seed"),
+            Self::HybridX25519MlKem768Public => Some("HybridX25519MlKem768Public"),
+            Self::SlhDsaSha2256sSeed => Some("SlhDsaSha2256sSeed"),
+            Self::SlhDsaSha2256sPublic => Some("SlhDsaSha2256sPublic"),
             _ => None,
         }
     }
@@ -690,15 +752,20 @@ impl ::flatbuffers::SimpleToVerifyInSlice for keyMaterialAlgorithm {}
 pub const ENUM_MIN_KEY_MATERIAL_ENCODING: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_KEY_MATERIAL_ENCODING: i8 = 3;
+pub const ENUM_MAX_KEY_MATERIAL_ENCODING: i8 = 8;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_KEY_MATERIAL_ENCODING: [keyMaterialEncoding; 4] = [
+pub const ENUM_VALUES_KEY_MATERIAL_ENCODING: [keyMaterialEncoding; 9] = [
     keyMaterialEncoding::Unknown,
     keyMaterialEncoding::RawBytes,
     keyMaterialEncoding::Seed32,
     keyMaterialEncoding::PublicKey32,
+    keyMaterialEncoding::Seed64,
+    keyMaterialEncoding::MlKemPublic,
+    keyMaterialEncoding::MlDsaPublic,
+    keyMaterialEncoding::HybridPublic,
+    keyMaterialEncoding::SlhDsaPublic,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -711,14 +778,29 @@ impl keyMaterialEncoding {
     pub const RawBytes: Self = Self(1);
     pub const Seed32: Self = Self(2);
     pub const PublicKey32: Self = Self(3);
+    /// 64-byte seed (ML-KEM d || z).
+    pub const Seed64: Self = Self(4);
+    /// Raw ML-KEM encapsulation key (FIPS 203 byte encoding).
+    pub const MlKemPublic: Self = Self(5);
+    /// Raw ML-DSA verification key (FIPS 204 byte encoding).
+    pub const MlDsaPublic: Self = Self(6);
+    /// Hybrid public key: X25519 public key followed by the ML-KEM public key.
+    pub const HybridPublic: Self = Self(7);
+    /// Raw SLH-DSA public key (FIPS 205 byte encoding).
+    pub const SlhDsaPublic: Self = Self(8);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_MAX: i8 = 8;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unknown,
         Self::RawBytes,
         Self::Seed32,
         Self::PublicKey32,
+        Self::Seed64,
+        Self::MlKemPublic,
+        Self::MlDsaPublic,
+        Self::HybridPublic,
+        Self::SlhDsaPublic,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -728,6 +810,11 @@ impl keyMaterialEncoding {
             Self::RawBytes => Some("RawBytes"),
             Self::Seed32 => Some("Seed32"),
             Self::PublicKey32 => Some("PublicKey32"),
+            Self::Seed64 => Some("Seed64"),
+            Self::MlKemPublic => Some("MlKemPublic"),
+            Self::MlDsaPublic => Some("MlDsaPublic"),
+            Self::HybridPublic => Some("HybridPublic"),
+            Self::SlhDsaPublic => Some("SlhDsaPublic"),
             _ => None,
         }
     }

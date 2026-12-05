@@ -29,7 +29,10 @@ export declare class ENC implements flatbuffers.IUnpackableObject<ENCT> {
      */
     KEY_DERIVATION(): KDF;
     /**
-     * Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)
+     * Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).
+     * For X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For
+     * the pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,
+     * still written because the field is required.
      */
     EPHEMERAL_PUBLIC_KEY(index: number): number | null;
     ephemeralPublicKeyLength(): number;
@@ -66,6 +69,21 @@ export declare class ENC implements flatbuffers.IUnpackableObject<ENCT> {
      * Optional Unix timestamp (milliseconds) when encryption was performed
      */
     TIMESTAMP(): bigint;
+    /**
+     * ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:
+     * 1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for
+     * ML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.
+     */
+    KEM_CIPHERTEXT(index: number): number | null;
+    kemCiphertextLength(): number;
+    kemCiphertextArray(): Uint8Array | null;
+    /**
+     * AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for
+     * AES_256_CTR, which is not authenticated.
+     */
+    AUTH_TAG(index: number): number | null;
+    authTagLength(): number;
+    authTagArray(): Uint8Array | null;
     static startENC(builder: flatbuffers.Builder): void;
     static addVersion(builder: flatbuffers.Builder, VERSION: number): void;
     static addKeyExchange(builder: flatbuffers.Builder, KEY_EXCHANGE: KeyExchange): void;
@@ -86,10 +104,16 @@ export declare class ENC implements flatbuffers.IUnpackableObject<ENCT> {
     static startSchemaHashVector(builder: flatbuffers.Builder, numElems: number): void;
     static addRootType(builder: flatbuffers.Builder, ROOT_TYPEOffset: flatbuffers.Offset): void;
     static addTimestamp(builder: flatbuffers.Builder, TIMESTAMP: bigint): void;
+    static addKemCiphertext(builder: flatbuffers.Builder, KEM_CIPHERTEXTOffset: flatbuffers.Offset): void;
+    static createKemCiphertextVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startKemCiphertextVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addAuthTag(builder: flatbuffers.Builder, AUTH_TAGOffset: flatbuffers.Offset): void;
+    static createAuthTagVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startAuthTagVector(builder: flatbuffers.Builder, numElems: number): void;
     static endENC(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishENCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedENCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createENC(builder: flatbuffers.Builder, VERSION: number, KEY_EXCHANGE: KeyExchange, SYMMETRIC: SymmetricAlgo, KEY_DERIVATION: KDF, EPHEMERAL_PUBLIC_KEYOffset: flatbuffers.Offset, NONCE_STARTOffset: flatbuffers.Offset, RECIPIENT_KEY_IDOffset: flatbuffers.Offset, CONTEXTOffset: flatbuffers.Offset, SCHEMA_HASHOffset: flatbuffers.Offset, ROOT_TYPEOffset: flatbuffers.Offset, TIMESTAMP: bigint): flatbuffers.Offset;
+    static createENC(builder: flatbuffers.Builder, VERSION: number, KEY_EXCHANGE: KeyExchange, SYMMETRIC: SymmetricAlgo, KEY_DERIVATION: KDF, EPHEMERAL_PUBLIC_KEYOffset: flatbuffers.Offset, NONCE_STARTOffset: flatbuffers.Offset, RECIPIENT_KEY_IDOffset: flatbuffers.Offset, CONTEXTOffset: flatbuffers.Offset, SCHEMA_HASHOffset: flatbuffers.Offset, ROOT_TYPEOffset: flatbuffers.Offset, TIMESTAMP: bigint, KEM_CIPHERTEXTOffset: flatbuffers.Offset, AUTH_TAGOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): ENCT;
     unpackTo(_o: ENCT): void;
 }
@@ -105,7 +129,9 @@ export declare class ENCT implements flatbuffers.IGeneratedObject {
     SCHEMA_HASH: (number)[];
     ROOT_TYPE: string | Uint8Array | null;
     TIMESTAMP: bigint;
-    constructor(VERSION?: number, KEY_EXCHANGE?: KeyExchange, SYMMETRIC?: SymmetricAlgo, KEY_DERIVATION?: KDF, EPHEMERAL_PUBLIC_KEY?: (number)[], NONCE_START?: (number)[], RECIPIENT_KEY_ID?: (number)[], CONTEXT?: string | Uint8Array | null, SCHEMA_HASH?: (number)[], ROOT_TYPE?: string | Uint8Array | null, TIMESTAMP?: bigint);
+    KEM_CIPHERTEXT: (number)[];
+    AUTH_TAG: (number)[];
+    constructor(VERSION?: number, KEY_EXCHANGE?: KeyExchange, SYMMETRIC?: SymmetricAlgo, KEY_DERIVATION?: KDF, EPHEMERAL_PUBLIC_KEY?: (number)[], NONCE_START?: (number)[], RECIPIENT_KEY_ID?: (number)[], CONTEXT?: string | Uint8Array | null, SCHEMA_HASH?: (number)[], ROOT_TYPE?: string | Uint8Array | null, TIMESTAMP?: bigint, KEM_CIPHERTEXT?: (number)[], AUTH_TAG?: (number)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ENC.d.ts.map

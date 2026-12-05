@@ -35,8 +35,34 @@ public enum keyMaterialAlgorithm: Int8, FlatbuffersVectorInitializable, Enum, Ve
   case aes256gcm = 5
   case opaque = 6
   case secp256k1public = 7
+  ///  ML-KEM-768 (FIPS 203) 64-byte seed (d || z).
+  case mlkem768seed = 8
+  ///  ML-KEM-768 encapsulation key, 1184 bytes.
+  case mlkem768public = 9
+  ///  ML-KEM-1024 (FIPS 203) 64-byte seed (d || z).
+  case mlkem1024seed = 10
+  ///  ML-KEM-1024 encapsulation key, 1568 bytes.
+  case mlkem1024public = 11
+  ///  ML-DSA-65 (FIPS 204) 32-byte seed (xi).
+  case mldsa65seed = 12
+  ///  ML-DSA-65 verification key, 1952 bytes.
+  case mldsa65public = 13
+  ///  ML-DSA-87 (FIPS 204) 32-byte seed (xi).
+  case mldsa87seed = 14
+  ///  ML-DSA-87 verification key, 2592 bytes.
+  case mldsa87public = 15
+  ///  Hybrid X25519 + ML-KEM-768 seed: 32-byte X25519 private key followed by
+  ///  the 64-byte ML-KEM-768 seed.
+  case hybridx25519mlkem768seed = 16
+  ///  Hybrid X25519 + ML-KEM-768 public key: 32-byte X25519 public key
+  ///  followed by the 1184-byte ML-KEM-768 encapsulation key (1216 bytes).
+  case hybridx25519mlkem768public = 17
+  ///  SLH-DSA-SHA2-256s (FIPS 205) private seed material.
+  case slhdsasha2256sseed = 18
+  ///  SLH-DSA-SHA2-256s public key, 64 bytes.
+  case slhdsasha2256spublic = 19
 
-  public static var max: keyMaterialAlgorithm { return .secp256k1public }
+  public static var max: keyMaterialAlgorithm { return .slhdsasha2256spublic }
   public static var min: keyMaterialAlgorithm { return .unknown }
 }
 
@@ -49,8 +75,18 @@ public enum keyMaterialEncoding: Int8, FlatbuffersVectorInitializable, Enum, Ver
   case rawbytes = 1
   case seed32 = 2
   case publickey32 = 3
+  ///  64-byte seed (ML-KEM d || z).
+  case seed64 = 4
+  ///  Raw ML-KEM encapsulation key (FIPS 203 byte encoding).
+  case mlkempublic = 5
+  ///  Raw ML-DSA verification key (FIPS 204 byte encoding).
+  case mldsapublic = 6
+  ///  Hybrid public key: X25519 public key followed by the ML-KEM public key.
+  case hybridpublic = 7
+  ///  Raw SLH-DSA public key (FIPS 205 byte encoding).
+  case slhdsapublic = 8
 
-  public static var max: keyMaterialEncoding { return .publickey32 }
+  public static var max: keyMaterialEncoding { return .slhdsapublic }
   public static var min: keyMaterialEncoding { return .unknown }
 }
 

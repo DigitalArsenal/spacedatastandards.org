@@ -5265,6 +5265,7 @@ impl<'a> PLG<'a> {
     pub const VT_FLOW_TRIGGER_BINDINGS: ::flatbuffers::VOffsetT = 114;
     pub const VT_PRIMARY_CATEGORY: ::flatbuffers::VOffsetT = 116;
     pub const VT_CATEGORIES: ::flatbuffers::VOffsetT = 118;
+    pub const VT_SIGNATURE_ALGORITHM: ::flatbuffers::VOffsetT = 120;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5282,6 +5283,7 @@ impl<'a> PLG<'a> {
         builder.add_MAX_GRANT_TIMEOUT_MS(args.MAX_GRANT_TIMEOUT_MS);
         builder.add_ENCRYPTED_WASM_SIZE(args.ENCRYPTED_WASM_SIZE);
         builder.add_WASM_SIZE(args.WASM_SIZE);
+        if let Some(x) = args.SIGNATURE_ALGORITHM { builder.add_SIGNATURE_ALGORITHM(x); }
         if let Some(x) = args.CATEGORIES { builder.add_CATEGORIES(x); }
         if let Some(x) = args.FLOW_TRIGGER_BINDINGS { builder.add_FLOW_TRIGGER_BINDINGS(x); }
         if let Some(x) = args.FLOW_TRIGGERS { builder.add_FLOW_TRIGGERS(x); }
@@ -5490,6 +5492,9 @@ impl<'a> PLG<'a> {
         let CATEGORIES = self.CATEGORIES().map(|x| {
             x.into_iter().collect()
         });
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         PLGT {
             PLUGIN_ID,
             NAME,
@@ -5549,6 +5554,7 @@ impl<'a> PLG<'a> {
             FLOW_TRIGGER_BINDINGS,
             PRIMARY_CATEGORY,
             CATEGORIES,
+            SIGNATURE_ALGORITHM,
         }
     }
 
@@ -5930,7 +5936,8 @@ impl<'a> PLG<'a> {
         unsafe { self._tab.get::<publicationState>(PLG::VT_LISTING_STATUS, Some(publicationState::Public)).unwrap()}
     }
 
-    /// Ed25519 signature from provider over manifest
+    /// Signature from provider over manifest, under SIGNATURE_ALGORITHM
+    /// (absent = Ed25519)
     #[inline]
     pub fn SIGNATURE(&self) -> Option<::flatbuffers::Vector<'a, u8>> {
         // Safety:
@@ -6109,6 +6116,19 @@ impl<'a> PLG<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, capabilityClass>>>(PLG::VT_CATEGORIES, None)}
     }
+
+    /// Signature algorithm of the manifest signature. ABSENT means legacy
+    /// "ed25519", so every manifest signed before this field existed verifies
+    /// unchanged. Post-quantum manifests name "ml-dsa-65" (FIPS 204, the
+    /// primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205); see
+    /// schema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers.
+    #[inline]
+    pub fn SIGNATURE_ALGORITHM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PLG::VT_SIGNATURE_ALGORITHM, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PLG<'_> {
@@ -6175,6 +6195,7 @@ impl ::flatbuffers::Verifiable for PLG<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PLGFlowTriggerBinding>>>>("FLOW_TRIGGER_BINDINGS", Self::VT_FLOW_TRIGGER_BINDINGS, false)?
             .visit_field::<capabilityClass>("PRIMARY_CATEGORY", Self::VT_PRIMARY_CATEGORY, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, capabilityClass>>>("CATEGORIES", Self::VT_CATEGORIES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_ALGORITHM", Self::VT_SIGNATURE_ALGORITHM, false)?
             .finish();
         Ok(())
     }
@@ -6239,6 +6260,7 @@ pub struct PLGArgs<'a> {
     pub FLOW_TRIGGER_BINDINGS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PLGFlowTriggerBinding<'a>>>>>,
     pub PRIMARY_CATEGORY: capabilityClass,
     pub CATEGORIES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, capabilityClass>>>,
+    pub SIGNATURE_ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for PLGArgs<'a> {
@@ -6303,6 +6325,7 @@ impl<'a> Default for PLGArgs<'a> {
             FLOW_TRIGGER_BINDINGS: None,
             PRIMARY_CATEGORY: capabilityClass::UNSPECIFIED,
             CATEGORIES: None,
+            SIGNATURE_ALGORITHM: None,
         }
     }
 }
@@ -6604,6 +6627,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PLGBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SIGNATURE_ALGORITHM(&mut self, SIGNATURE_ALGORITHM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PLG::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PLGBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PLGBuilder {
@@ -6683,6 +6711,7 @@ impl ::core::fmt::Debug for PLG<'_> {
         ds.field("FLOW_TRIGGER_BINDINGS", &self.FLOW_TRIGGER_BINDINGS());
         ds.field("PRIMARY_CATEGORY", &self.PRIMARY_CATEGORY());
         ds.field("CATEGORIES", &self.CATEGORIES());
+        ds.field("SIGNATURE_ALGORITHM", &self.SIGNATURE_ALGORITHM());
         ds.finish()
     }
 }
@@ -6748,6 +6777,7 @@ pub struct PLGT {
     pub FLOW_TRIGGER_BINDINGS: Option<alloc::vec::Vec<PLGFlowTriggerBindingT>>,
     pub PRIMARY_CATEGORY: capabilityClass,
     pub CATEGORIES: Option<alloc::vec::Vec<capabilityClass>>,
+    pub SIGNATURE_ALGORITHM: Option<alloc::string::String>,
 }
 
 impl Default for PLGT {
@@ -6811,6 +6841,7 @@ impl Default for PLGT {
             FLOW_TRIGGER_BINDINGS: None,
             PRIMARY_CATEGORY: capabilityClass::UNSPECIFIED,
             CATEGORIES: None,
+            SIGNATURE_ALGORITHM: None,
         }
     }
 }
@@ -6971,6 +7002,9 @@ impl PLGT {
         let CATEGORIES = self.CATEGORIES.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         PLG::create(_fbb, &PLGArgs{
             PLUGIN_ID,
             NAME,
@@ -7030,6 +7064,7 @@ impl PLGT {
             FLOW_TRIGGER_BINDINGS,
             PRIMARY_CATEGORY,
             CATEGORIES,
+            SIGNATURE_ALGORITHM,
         })
     }
 }

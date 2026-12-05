@@ -1419,6 +1419,7 @@ public struct PLG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let FLOW_TRIGGER_BINDINGS: VOffset = 114
     static let PRIMARY_CATEGORY: VOffset = 116
     static let CATEGORIES: VOffset = 118
+    static let SIGNATURE_ALGORITHM: VOffset = 120
   }
 
   ///  Unique identifier for the plugin
@@ -1526,7 +1527,8 @@ public struct PLG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var ACCEPTED_PAYMENT_METHODS: FlatbufferVector<String?> { return _accessor.vector(at: VT.ACCEPTED_PAYMENT_METHODS, byteSize: 4) }
   ///  Storefront publication state for this manifest version
   public var LISTING_STATUS: publicationState { let o = _accessor.offset(VT.LISTING_STATUS); return o == 0 ? .public_ : publicationState(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .public_ }
-  ///  Ed25519 signature from provider over manifest
+  ///  Signature from provider over manifest, under SIGNATURE_ALGORITHM
+  ///  (absent = Ed25519)
   public var SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.SIGNATURE, byteSize: 1) }
   public func withUnsafePointerToSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SIGNATURE, body: body) }
   ///  Canonical invoke surfaces this artifact exposes. A single plugin
@@ -1595,7 +1597,14 @@ public struct PLG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  MUST include PRIMARY_CATEGORY. Codes MUST NOT repeat. An empty list with
   ///  a set PRIMARY_CATEGORY means the module belongs to that one category.
   public var CATEGORIES: FlatbufferVector<capabilityClass> { return _accessor.vector(at: VT.CATEGORIES, byteSize: 1) }
-  public static func startPLG(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 58) }
+  ///  Signature algorithm of the manifest signature. ABSENT means legacy
+  ///  "ed25519", so every manifest signed before this field existed verifies
+  ///  unchanged. Post-quantum manifests name "ml-dsa-65" (FIPS 204, the
+  ///  primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205); see
+  ///  schema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers.
+  public var SIGNATURE_ALGORITHM: String? { let o = _accessor.offset(VT.SIGNATURE_ALGORITHM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SIGNATURE_ALGORITHMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_ALGORITHM) }
+  public static func startPLG(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 59) }
   public static func add(PLUGIN_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLUGIN_ID, at: VT.PLUGIN_ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(VERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VERSION, at: VT.VERSION) }
@@ -1655,6 +1664,7 @@ public struct PLG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(FLOW_TRIGGER_BINDINGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FLOW_TRIGGER_BINDINGS, at: VT.FLOW_TRIGGER_BINDINGS) }
   public static func add(PRIMARY_CATEGORY: capabilityClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PRIMARY_CATEGORY.rawValue, def: 0, at: VT.PRIMARY_CATEGORY) }
   public static func addVectorOf(CATEGORIES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CATEGORIES, at: VT.CATEGORIES) }
+  public static func add(SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_ALGORITHM, at: VT.SIGNATURE_ALGORITHM) }
   public static func endPLG(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6, 8]); return end }
   public static func createPLG(
     _ fbb: inout FlatBufferBuilder,
@@ -1715,7 +1725,8 @@ public struct PLG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     FLOW_TRIGGERSVectorOffset FLOW_TRIGGERS: Offset = Offset(),
     FLOW_TRIGGER_BINDINGSVectorOffset FLOW_TRIGGER_BINDINGS: Offset = Offset(),
     PRIMARY_CATEGORY: capabilityClass = .unspecified,
-    CATEGORIESVectorOffset CATEGORIES: Offset = Offset()
+    CATEGORIESVectorOffset CATEGORIES: Offset = Offset(),
+    SIGNATURE_ALGORITHMOffset SIGNATURE_ALGORITHM: Offset = Offset()
   ) -> Offset {
     let __start = PLG.startPLG(&fbb)
     PLG.add(PLUGIN_ID: PLUGIN_ID, &fbb)
@@ -1776,6 +1787,7 @@ public struct PLG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PLG.addVectorOf(FLOW_TRIGGER_BINDINGS: FLOW_TRIGGER_BINDINGS, &fbb)
     PLG.add(PRIMARY_CATEGORY: PRIMARY_CATEGORY, &fbb)
     PLG.addVectorOf(CATEGORIES: CATEGORIES, &fbb)
+    PLG.add(SIGNATURE_ALGORITHM: SIGNATURE_ALGORITHM, &fbb)
     return PLG.endPLG(&fbb, start: __start)
   }
 
@@ -1839,6 +1851,7 @@ public struct PLG: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.FLOW_TRIGGER_BINDINGS, fieldName: "FLOW_TRIGGER_BINDINGS", required: false, type: ForwardOffset<Vector<ForwardOffset<PLGFlowTriggerBinding>, PLGFlowTriggerBinding>>.self)
     try _v.visit(field: VT.PRIMARY_CATEGORY, fieldName: "PRIMARY_CATEGORY", required: false, type: capabilityClass.self)
     try _v.visit(field: VT.CATEGORIES, fieldName: "CATEGORIES", required: false, type: ForwardOffset<Vector<capabilityClass, capabilityClass>>.self)
+    try _v.visit(field: VT.SIGNATURE_ALGORITHM, fieldName: "SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

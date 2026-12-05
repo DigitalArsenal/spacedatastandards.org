@@ -2,7 +2,8 @@
 
 /**
  * Encryption Header for FlatBuffers field-level encryption
- * Key exchange algorithm used to derive the shared secret
+ * Key exchange algorithm used to derive the shared secret.
+ * Ordinals are wire values: members are appended only.
  */
 @Suppress("unused")
 class KeyExchange private constructor() {
@@ -10,5 +11,21 @@ class KeyExchange private constructor() {
         const val X25519: Byte = 0
         const val Secp256k1: Byte = 1
         const val P256: Byte = 2
+        /**
+         * Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the
+         * 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte
+         * ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION.
+         */
+        const val X25519_MLKEM768: Byte = 3
+        /**
+         * Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector;
+         * KEM_CIPHERTEXT carries the 1088-byte ciphertext.
+         */
+        const val MLKEM768: Byte = 4
+        /**
+         * Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector;
+         * KEM_CIPHERTEXT carries the 1568-byte ciphertext.
+         */
+        const val MLKEM1024: Byte = 5
     }
 }

@@ -47,15 +47,15 @@
     },
     "KeyExchange" : {
       "type" : "string",
-      "enum": ["X25519", "Secp256k1", "P256"]
+      "enum": ["X25519", "Secp256k1", "P256", "X25519_MLKEM768", "MLKEM768", "MLKEM1024"]
     },
     "SymmetricAlgo" : {
       "type" : "string",
-      "enum": ["AES_256_CTR"]
+      "enum": ["AES_256_CTR", "AES_256_GCM"]
     },
     "KDF" : {
       "type" : "string",
-      "enum": ["HKDF_SHA256"]
+      "enum": ["HKDF_SHA256", "HKDF_SHA384", "SHAKE256"]
     },
     "licensingGrantMessageType" : {
       "type" : "string",
@@ -842,7 +842,7 @@
               },
         "SIGNATURE" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
-                "description" : "Ed25519 signature from provider over manifest"
+                "description" : "Signature from provider over manifest, under SIGNATURE_ALGORITHM\n(absent = Ed25519)"
               },
         "INVOKE_SURFACES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/invokeSurfaceKind"},
@@ -903,6 +903,10 @@
         "CATEGORIES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/capabilityClass"},
                 "description" : "Every ratified $CCT category this module belongs to, for browse, filter\nand per-category counting. A module MAY carry several. If nonempty it\nMUST include PRIMARY_CATEGORY. Codes MUST NOT repeat. An empty list with\na set PRIMARY_CATEGORY means the module belongs to that one category."
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm of the manifest signature. ABSENT means legacy\n\"ed25519\", so every manifest signed before this field existed verifies\nunchanged. Post-quantum manifests name \"ml-dsa-65\" (FIPS 204, the\nprimary), \"ml-dsa-87\" or \"slh-dsa-sha2-256s\" (FIPS 205); see\nschema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers."
               }
       },
       "required" : ["PLUGIN_ID", "NAME", "VERSION"],
@@ -930,7 +934,7 @@
               },
         "EPHEMERAL_PUBLIC_KEY" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
-                "description" : "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)"
+                "description" : "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required."
               },
         "NONCE_START" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
@@ -955,6 +959,14 @@
         "TIMESTAMP" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
                 "description" : "Optional Unix timestamp (milliseconds) when encryption was performed"
+              },
+        "KEM_CIPHERTEXT" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges."
+              },
+        "AUTH_TAG" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated."
               }
       },
       "required" : ["EPHEMERAL_PUBLIC_KEY", "NONCE_START"],

@@ -142,7 +142,10 @@ func (rcv *ENC) MutateKeyDerivation(n KDF) bool {
 	return rcv.MutateKEY_DERIVATION(n)
 }
 
-/// Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)
+/// Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).
+/// For X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For
+/// the pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,
+/// still written because the field is required.
 func (rcv *ENC) EPHEMERAL_PUBLIC_KEY(j int) byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
 	if o != 0 {
@@ -180,7 +183,10 @@ func (rcv *ENC) EphemeralPublicKeyBytes() []byte {
 	return rcv.EPHEMERAL_PUBLIC_KEYBytes()
 }
 
-/// Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)
+/// Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).
+/// For X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For
+/// the pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,
+/// still written because the field is required.
 func (rcv *ENC) MutateEPHEMERAL_PUBLIC_KEY(j int, n byte) bool {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
 	if o != 0 {
@@ -400,8 +406,118 @@ func (rcv *ENC) MutateTimestamp(n uint64) bool {
 	return rcv.MutateTIMESTAMP(n)
 }
 
+/// ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:
+/// 1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for
+/// ML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.
+func (rcv *ENC) KEM_CIPHERTEXT(j int) byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetByte(a + flatbuffers.UOffsetT(j*1))
+	}
+	return 0
+}
+
+func (rcv *ENC) KemCiphertext(j int) byte {
+	return rcv.KEM_CIPHERTEXT(j)
+}
+
+func (rcv *ENC) KEM_CIPHERTEXTLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ENC) KemCiphertextLength() int {
+	return rcv.KEM_CIPHERTEXTLength()
+}
+
+func (rcv *ENC) KEM_CIPHERTEXTBytes() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ENC) KemCiphertextBytes() []byte {
+	return rcv.KEM_CIPHERTEXTBytes()
+}
+
+/// ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:
+/// 1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for
+/// ML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.
+func (rcv *ENC) MutateKEM_CIPHERTEXT(j int, n byte) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateByte(a+flatbuffers.UOffsetT(j*1), n)
+	}
+	return false
+}
+
+func (rcv *ENC) MutateKemCiphertext(j int, n byte) bool {
+	return rcv.MutateKEM_CIPHERTEXT(j, n)
+}
+
+/// AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for
+/// AES_256_CTR, which is not authenticated.
+func (rcv *ENC) AUTH_TAG(j int) byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetByte(a + flatbuffers.UOffsetT(j*1))
+	}
+	return 0
+}
+
+func (rcv *ENC) AuthTag(j int) byte {
+	return rcv.AUTH_TAG(j)
+}
+
+func (rcv *ENC) AUTH_TAGLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ENC) AuthTagLength() int {
+	return rcv.AUTH_TAGLength()
+}
+
+func (rcv *ENC) AUTH_TAGBytes() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ENC) AuthTagBytes() []byte {
+	return rcv.AUTH_TAGBytes()
+}
+
+/// AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for
+/// AES_256_CTR, which is not authenticated.
+func (rcv *ENC) MutateAUTH_TAG(j int, n byte) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateByte(a+flatbuffers.UOffsetT(j*1), n)
+	}
+	return false
+}
+
+func (rcv *ENC) MutateAuthTag(j int, n byte) bool {
+	return rcv.MutateAUTH_TAG(j, n)
+}
+
 func ENCStart(builder *flatbuffers.Builder) {
-	builder.StartObject(11)
+	builder.StartObject(13)
 }
 func ENCAddVERSION(builder *flatbuffers.Builder, VERSION byte) {
 	builder.PrependByteSlot(0, VERSION, 1)
@@ -492,6 +608,30 @@ func ENCAddTIMESTAMP(builder *flatbuffers.Builder, TIMESTAMP uint64) {
 }
 func ENCAddTimestamp(builder *flatbuffers.Builder, TIMESTAMP uint64) {
 	ENCAddTIMESTAMP(builder, TIMESTAMP)
+}
+func ENCAddKEM_CIPHERTEXT(builder *flatbuffers.Builder, KEM_CIPHERTEXT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(11, flatbuffers.UOffsetT(KEM_CIPHERTEXT), 0)
+}
+func ENCAddKemCiphertext(builder *flatbuffers.Builder, KEM_CIPHERTEXT flatbuffers.UOffsetT) {
+	ENCAddKEM_CIPHERTEXT(builder, KEM_CIPHERTEXT)
+}
+func ENCStartKEM_CIPHERTEXTVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func ENCStartKemCiphertextVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ENCStartKEM_CIPHERTEXTVector(builder, numElems)
+}
+func ENCAddAUTH_TAG(builder *flatbuffers.Builder, AUTH_TAG flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(AUTH_TAG), 0)
+}
+func ENCAddAuthTag(builder *flatbuffers.Builder, AUTH_TAG flatbuffers.UOffsetT) {
+	ENCAddAUTH_TAG(builder, AUTH_TAG)
+}
+func ENCStartAUTH_TAGVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func ENCStartAuthTagVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ENCStartAUTH_TAGVector(builder, numElems)
 }
 func ENCEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

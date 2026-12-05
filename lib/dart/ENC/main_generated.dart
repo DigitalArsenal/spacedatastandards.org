@@ -7,11 +7,15 @@ import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
 ///  Encryption Header for FlatBuffers field-level encryption
-///  Key exchange algorithm used to derive the shared secret
+///  Key exchange algorithm used to derive the shared secret.
+///  Ordinals are wire values: members are appended only.
 enum KeyExchange {
   X25519(0),
   Secp256k1(1),
-  P256(2);
+  P256(2),
+  X25519_MLKEM768(3),
+  MLKEM768(4),
+  MLKEM1024(5);
 
   final int value;
   const KeyExchange(this.value);
@@ -21,6 +25,9 @@ enum KeyExchange {
       case 0: return KeyExchange.X25519;
       case 1: return KeyExchange.Secp256k1;
       case 2: return KeyExchange.P256;
+      case 3: return KeyExchange.X25519_MLKEM768;
+      case 4: return KeyExchange.MLKEM768;
+      case 5: return KeyExchange.MLKEM1024;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -29,7 +36,7 @@ enum KeyExchange {
       value == null ? null : KeyExchange.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 2;
+  static const int maxValue = 5;
   static const fb.Reader<KeyExchange> reader = _KeyExchangeReader();
 }
 
@@ -44,9 +51,11 @@ class _KeyExchangeReader extends fb.Reader<KeyExchange> {
       KeyExchange.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
-///  Symmetric encryption algorithm
+///  Symmetric encryption algorithm.
+///  Ordinals are wire values: members are appended only.
 enum SymmetricAlgo {
-  AES_256_CTR(0);
+  AES_256_CTR(0),
+  AES_256_GCM(1);
 
   final int value;
   const SymmetricAlgo(this.value);
@@ -54,6 +63,7 @@ enum SymmetricAlgo {
   factory SymmetricAlgo.fromValue(int value) {
     switch (value) {
       case 0: return SymmetricAlgo.AES_256_CTR;
+      case 1: return SymmetricAlgo.AES_256_GCM;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -62,7 +72,7 @@ enum SymmetricAlgo {
       value == null ? null : SymmetricAlgo.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 0;
+  static const int maxValue = 1;
   static const fb.Reader<SymmetricAlgo> reader = _SymmetricAlgoReader();
 }
 
@@ -77,9 +87,12 @@ class _SymmetricAlgoReader extends fb.Reader<SymmetricAlgo> {
       SymmetricAlgo.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
-///  Key derivation function
+///  Key derivation function.
+///  Ordinals are wire values: members are appended only.
 enum KDF {
-  HKDF_SHA256(0);
+  HKDF_SHA256(0),
+  HKDF_SHA384(1),
+  SHAKE256(2);
 
   final int value;
   const KDF(this.value);
@@ -87,6 +100,8 @@ enum KDF {
   factory KDF.fromValue(int value) {
     switch (value) {
       case 0: return KDF.HKDF_SHA256;
+      case 1: return KDF.HKDF_SHA384;
+      case 2: return KDF.SHAKE256;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -95,7 +110,7 @@ enum KDF {
       value == null ? null : KDF.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 0;
+  static const int maxValue = 2;
   static const fb.Reader<KDF> reader = _KDFReader();
 }
 
@@ -133,7 +148,10 @@ class ENC {
   ///  Key derivation function used
   KDF get KEY_DERIVATION => KDF.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 10, 0));
   KDF get keyDerivation => KEY_DERIVATION;
-  ///  Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)
+  ///  Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).
+  ///  For X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For
+  ///  the pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,
+  ///  still written because the field is required.
   List<int>? get EPHEMERAL_PUBLIC_KEY => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 12);
   List<int>? get ephemeralPublicKey => EPHEMERAL_PUBLIC_KEY;
   ///  Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces.
@@ -152,10 +170,19 @@ class ENC {
   String? get rootType => ROOT_TYPE;
   ///  Optional Unix timestamp (milliseconds) when encryption was performed
   int get TIMESTAMP => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 24, 0);
+  ///  ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:
+  ///  1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for
+  ///  ML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.
+  List<int>? get KEM_CIPHERTEXT => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 26);
+  List<int>? get kemCiphertext => KEM_CIPHERTEXT;
+  ///  AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for
+  ///  AES_256_CTR, which is not authenticated.
+  List<int>? get AUTH_TAG => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 28);
+  List<int>? get authTag => AUTH_TAG;
 
   @override
   String toString() {
-    return 'ENC{VERSION: ${VERSION}, keyExchange: ${keyExchange}, SYMMETRIC: ${SYMMETRIC}, keyDerivation: ${keyDerivation}, ephemeralPublicKey: ${ephemeralPublicKey}, nonceStart: ${nonceStart}, recipientKeyId: ${recipientKeyId}, CONTEXT: ${CONTEXT}, schemaHash: ${schemaHash}, rootType: ${rootType}, TIMESTAMP: ${TIMESTAMP}}';
+    return 'ENC{VERSION: ${VERSION}, keyExchange: ${keyExchange}, SYMMETRIC: ${SYMMETRIC}, keyDerivation: ${keyDerivation}, ephemeralPublicKey: ${ephemeralPublicKey}, nonceStart: ${nonceStart}, recipientKeyId: ${recipientKeyId}, CONTEXT: ${CONTEXT}, schemaHash: ${schemaHash}, rootType: ${rootType}, TIMESTAMP: ${TIMESTAMP}, kemCiphertext: ${kemCiphertext}, authTag: ${authTag}}';
   }
 }
 
@@ -173,7 +200,7 @@ class ENCBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(11);
+    fbBuilder.startTable(13);
   }
 
   int addVersion(int? VERSION) {
@@ -220,6 +247,14 @@ class ENCBuilder {
     fbBuilder.addUint64(10, TIMESTAMP);
     return fbBuilder.offset;
   }
+  int addKemCiphertextOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+  int addAuthTagOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -238,6 +273,8 @@ class ENCObjectBuilder extends fb.ObjectBuilder {
   final List<int>? _SCHEMA_HASH;
   final String? _ROOT_TYPE;
   final int? _TIMESTAMP;
+  final List<int>? _KEM_CIPHERTEXT;
+  final List<int>? _AUTH_TAG;
 
   ENCObjectBuilder({
     int? VERSION,
@@ -258,6 +295,10 @@ class ENCObjectBuilder extends fb.ObjectBuilder {
     String? ROOT_TYPE,
     String? rootType,
     int? TIMESTAMP,
+    List<int>? KEM_CIPHERTEXT,
+    List<int>? kemCiphertext,
+    List<int>? AUTH_TAG,
+    List<int>? authTag,
   })
       : _VERSION = VERSION,
         _KEY_EXCHANGE = keyExchange ?? KEY_EXCHANGE,
@@ -269,7 +310,9 @@ class ENCObjectBuilder extends fb.ObjectBuilder {
         _CONTEXT = CONTEXT,
         _SCHEMA_HASH = schemaHash ?? SCHEMA_HASH,
         _ROOT_TYPE = rootType ?? ROOT_TYPE,
-        _TIMESTAMP = TIMESTAMP;
+        _TIMESTAMP = TIMESTAMP,
+        _KEM_CIPHERTEXT = kemCiphertext ?? KEM_CIPHERTEXT,
+        _AUTH_TAG = authTag ?? AUTH_TAG;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -286,7 +329,11 @@ class ENCObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListUint8(_SCHEMA_HASH!);
     final int? ROOT_TYPEOffset = _ROOT_TYPE == null ? null
         : fbBuilder.writeString(_ROOT_TYPE!);
-    fbBuilder.startTable(11);
+    final int? KEM_CIPHERTEXTOffset = _KEM_CIPHERTEXT == null ? null
+        : fbBuilder.writeListUint8(_KEM_CIPHERTEXT!);
+    final int? AUTH_TAGOffset = _AUTH_TAG == null ? null
+        : fbBuilder.writeListUint8(_AUTH_TAG!);
+    fbBuilder.startTable(13);
     fbBuilder.addUint8(0, _VERSION);
     fbBuilder.addInt8(1, _KEY_EXCHANGE?.value);
     fbBuilder.addInt8(2, _SYMMETRIC?.value);
@@ -298,6 +345,8 @@ class ENCObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(8, SCHEMA_HASHOffset);
     fbBuilder.addOffset(9, ROOT_TYPEOffset);
     fbBuilder.addUint64(10, _TIMESTAMP);
+    fbBuilder.addOffset(11, KEM_CIPHERTEXTOffset);
+    fbBuilder.addOffset(12, AUTH_TAGOffset);
     return fbBuilder.endTable();
   }
 

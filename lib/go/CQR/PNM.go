@@ -213,6 +213,9 @@ func (rcv *PNM) TimestampSignature() []byte {
 /// Digital signature of the publish timestamp, using the specified cryptographic method for timestamp verification.
 /// Type of Cryptographic Signature Used
 /// Specifies the type of cryptographic signature used for the SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.
+/// Post-quantum signatures name the algorithm identifier of
+/// schema/EPM/CANONICAL_SERIALIZATION.md section 6: "ml-dsa-65" (FIPS 204,
+/// the primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205).
 func (rcv *PNM) SIGNATURE_TYPE() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
 	if o != 0 {
@@ -227,8 +230,12 @@ func (rcv *PNM) SignatureType() []byte {
 
 /// Type of Cryptographic Signature Used
 /// Specifies the type of cryptographic signature used for the SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.
+/// Post-quantum signatures name the algorithm identifier of
+/// schema/EPM/CANONICAL_SERIALIZATION.md section 6: "ml-dsa-65" (FIPS 204,
+/// the primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205).
 /// Type of Cryptographic Signature Used for Timestamp
 /// Specifies the type of cryptographic signature used for the TIMESTAMP_SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.
+/// Takes the same post-quantum identifiers as SIGNATURE_TYPE.
 func (rcv *PNM) TIMESTAMP_SIGNATURE_TYPE() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
 	if o != 0 {
@@ -243,6 +250,7 @@ func (rcv *PNM) TimestampSignatureType() []byte {
 
 /// Type of Cryptographic Signature Used for Timestamp
 /// Specifies the type of cryptographic signature used for the TIMESTAMP_SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.
+/// Takes the same post-quantum identifiers as SIGNATURE_TYPE.
 func PNMStart(builder *flatbuffers.Builder) {
 	builder.StartObject(9)
 }

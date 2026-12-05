@@ -7,12 +7,27 @@ class keyMaterialEncoding
     const RawBytes = 1;
     const Seed32 = 2;
     const PublicKey32 = 3;
+    /// 64-byte seed (ML-KEM d || z).
+    const Seed64 = 4;
+    /// Raw ML-KEM encapsulation key (FIPS 203 byte encoding).
+    const MlKemPublic = 5;
+    /// Raw ML-DSA verification key (FIPS 204 byte encoding).
+    const MlDsaPublic = 6;
+    /// Hybrid public key: X25519 public key followed by the ML-KEM public key.
+    const HybridPublic = 7;
+    /// Raw SLH-DSA public key (FIPS 205 byte encoding).
+    const SlhDsaPublic = 8;
 
     private static $names = array(
         keyMaterialEncoding::Unknown=>"Unknown",
         keyMaterialEncoding::RawBytes=>"RawBytes",
         keyMaterialEncoding::Seed32=>"Seed32",
         keyMaterialEncoding::PublicKey32=>"PublicKey32",
+        keyMaterialEncoding::Seed64=>"Seed64",
+        keyMaterialEncoding::MlKemPublic=>"MlKemPublic",
+        keyMaterialEncoding::MlDsaPublic=>"MlDsaPublic",
+        keyMaterialEncoding::HybridPublic=>"HybridPublic",
+        keyMaterialEncoding::SlhDsaPublic=>"SlhDsaPublic",
     );
 
     public static function Name($e)

@@ -35,11 +35,11 @@
               },
         "SIGNATURE_TYPE" : {
                 "type" : "string",
-                "description" : "Type of Cryptographic Signature Used\nSpecifies the type of cryptographic signature used for the SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC."
+                "description" : "Type of Cryptographic Signature Used\nSpecifies the type of cryptographic signature used for the SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.\nPost-quantum signatures name the algorithm identifier of\nschema/EPM/CANONICAL_SERIALIZATION.md section 6: \"ml-dsa-65\" (FIPS 204,\nthe primary), \"ml-dsa-87\" or \"slh-dsa-sha2-256s\" (FIPS 205)."
               },
         "TIMESTAMP_SIGNATURE_TYPE" : {
                 "type" : "string",
-                "description" : "Type of Cryptographic Signature Used for Timestamp\nSpecifies the type of cryptographic signature used for the TIMESTAMP_SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC."
+                "description" : "Type of Cryptographic Signature Used for Timestamp\nSpecifies the type of cryptographic signature used for the TIMESTAMP_SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.\nTakes the same post-quantum identifiers as SIGNATURE_TYPE."
               }
       },
       "additionalProperties" : false

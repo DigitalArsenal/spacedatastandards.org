@@ -275,7 +275,8 @@ public final class PLG extends com.google.flatbuffers.Table {
    */
   public byte LISTING_STATUS() { int o = __offset(86); return o != 0 ? bb.get(o + bb_pos) : 0; }
   /**
-   * Ed25519 signature from provider over manifest
+   * Signature from provider over manifest, under SIGNATURE_ALGORITHM
+   * (absent = Ed25519)
    */
   public int SIGNATURE(int j) { int o = __offset(88); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
   public int SIGNATURELength() { int o = __offset(88); return o != 0 ? __vector_len(o) : 0; }
@@ -435,6 +436,16 @@ public final class PLG extends com.google.flatbuffers.Table {
   public ByteVector categoriesVector(ByteVector obj) { int o = __offset(118); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer CATEGORIESAsByteBuffer() { return __vector_as_bytebuffer(118, 1); }
   public ByteBuffer CATEGORIESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 118, 1); }
+  /**
+   * Signature algorithm of the manifest signature. ABSENT means legacy
+   * "ed25519", so every manifest signed before this field existed verifies
+   * unchanged. Post-quantum manifests name "ml-dsa-65" (FIPS 204, the
+   * primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205); see
+   * schema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers.
+   */
+  public String SIGNATURE_ALGORITHM() { int o = __offset(120); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SIGNATURE_ALGORITHMAsByteBuffer() { return __vector_as_bytebuffer(120, 1); }
+  public ByteBuffer SIGNATURE_ALGORITHMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 120, 1); }
 
   public static int createPLG(FlatBufferBuilder builder,
       int PLUGIN_IDOffset,
@@ -494,13 +505,15 @@ public final class PLG extends com.google.flatbuffers.Table {
       int FLOW_TRIGGERSOffset,
       int FLOW_TRIGGER_BINDINGSOffset,
       int PRIMARY_CATEGORY,
-      int CATEGORIESOffset) {
-    builder.startTable(58);
+      int CATEGORIESOffset,
+      int SIGNATURE_ALGORITHMOffset) {
+    builder.startTable(59);
     PLG.addUpdatedAt(builder, UPDATED_AT);
     PLG.addCreatedAt(builder, CREATED_AT);
     PLG.addMaxGrantTimeoutMs(builder, MAX_GRANT_TIMEOUT_MS);
     PLG.addEncryptedWasmSize(builder, ENCRYPTED_WASM_SIZE);
     PLG.addWasmSize(builder, WASM_SIZE);
+    PLG.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
     PLG.addCategories(builder, CATEGORIESOffset);
     PLG.addFlowTriggerBindings(builder, FLOW_TRIGGER_BINDINGSOffset);
     PLG.addFlowTriggers(builder, FLOW_TRIGGERSOffset);
@@ -557,7 +570,7 @@ public final class PLG extends com.google.flatbuffers.Table {
     return PLG.endPLG(builder);
   }
 
-  public static void startPLG(FlatBufferBuilder builder) { builder.startTable(58); }
+  public static void startPLG(FlatBufferBuilder builder) { builder.startTable(59); }
   public static void addPluginId(FlatBufferBuilder builder, int PLUGIN_IDOffset) { builder.addOffset(0, PLUGIN_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addVersion(FlatBufferBuilder builder, int VERSIONOffset) { builder.addOffset(2, VERSIONOffset, 0); }
@@ -673,6 +686,7 @@ public final class PLG extends com.google.flatbuffers.Table {
   public static int createCategoriesVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createCategoriesVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startCategoriesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addSignatureAlgorithm(FlatBufferBuilder builder, int SIGNATURE_ALGORITHMOffset) { builder.addOffset(58, SIGNATURE_ALGORITHMOffset, 0); }
   public static int endPLG(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // PLUGIN_ID

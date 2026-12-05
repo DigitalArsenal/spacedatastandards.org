@@ -4,19 +4,28 @@ package RPC
 
 import "strconv"
 
-/// Key derivation function
+/// Key derivation function.
+/// Ordinals are wire values: members are appended only.
 type KDF int8
 
 const (
 	KDFHKDF_SHA256 KDF = 0
+	/// HKDF (RFC 5869) over SHA-384.
+	KDFHKDF_SHA384 KDF = 1
+	/// SHAKE256 (FIPS 202) extendable-output function.
+	KDFSHAKE256    KDF = 2
 )
 
 var EnumNamesKDF = map[KDF]string{
 	KDFHKDF_SHA256: "HKDF_SHA256",
+	KDFHKDF_SHA384: "HKDF_SHA384",
+	KDFSHAKE256:    "SHAKE256",
 }
 
 var EnumValuesKDF = map[string]KDF{
 	"HKDF_SHA256": KDFHKDF_SHA256,
+	"HKDF_SHA384": KDFHKDF_SHA384,
+	"SHAKE256":    KDFSHAKE256,
 }
 
 func (v KDF) String() string {

@@ -7,8 +7,28 @@ public final class keyMaterialEncoding {
   public static final byte RawBytes = 1;
   public static final byte Seed32 = 2;
   public static final byte PublicKey32 = 3;
+  /**
+   * 64-byte seed (ML-KEM d || z).
+   */
+  public static final byte Seed64 = 4;
+  /**
+   * Raw ML-KEM encapsulation key (FIPS 203 byte encoding).
+   */
+  public static final byte MlKemPublic = 5;
+  /**
+   * Raw ML-DSA verification key (FIPS 204 byte encoding).
+   */
+  public static final byte MlDsaPublic = 6;
+  /**
+   * Hybrid public key: X25519 public key followed by the ML-KEM public key.
+   */
+  public static final byte HybridPublic = 7;
+  /**
+   * Raw SLH-DSA public key (FIPS 205 byte encoding).
+   */
+  public static final byte SlhDsaPublic = 8;
 
-  public static final String[] names = { "Unknown", "RawBytes", "Seed32", "PublicKey32", };
+  public static final String[] names = { "Unknown", "RawBytes", "Seed32", "PublicKey32", "Seed64", "MlKemPublic", "MlDsaPublic", "HybridPublic", "SlhDsaPublic", };
 
   public static String name(int e) { return names[e]; }
 }

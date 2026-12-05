@@ -45,7 +45,10 @@ public final class ENC extends com.google.flatbuffers.Table {
    */
   public byte KEY_DERIVATION() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) : 0; }
   /**
-   * Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)
+   * Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).
+   * For X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For
+   * the pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,
+   * still written because the field is required.
    */
   public int EPHEMERAL_PUBLIC_KEY(int j) { int o = __offset(12); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
   public int EPHEMERAL_PUBLIC_KEYLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
@@ -96,6 +99,27 @@ public final class ENC extends com.google.flatbuffers.Table {
    * Optional Unix timestamp (milliseconds) when encryption was performed
    */
   public long TIMESTAMP() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:
+   * 1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for
+   * ML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.
+   */
+  public int KEM_CIPHERTEXT(int j) { int o = __offset(26); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int KEM_CIPHERTEXTLength() { int o = __offset(26); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector kemCiphertextVector() { return kemCiphertextVector(new ByteVector()); }
+  public ByteVector kemCiphertextVector(ByteVector obj) { int o = __offset(26); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer KEM_CIPHERTEXTAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer KEM_CIPHERTEXTInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
+  /**
+   * AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for
+   * AES_256_CTR, which is not authenticated.
+   */
+  public int AUTH_TAG(int j) { int o = __offset(28); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int AUTH_TAGLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector authTagVector() { return authTagVector(new ByteVector()); }
+  public ByteVector authTagVector(ByteVector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer AUTH_TAGAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
+  public ByteBuffer AUTH_TAGInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
 
   public static int createENC(FlatBufferBuilder builder,
       int VERSION,
@@ -108,9 +132,13 @@ public final class ENC extends com.google.flatbuffers.Table {
       int CONTEXTOffset,
       int SCHEMA_HASHOffset,
       int ROOT_TYPEOffset,
-      long TIMESTAMP) {
-    builder.startTable(11);
+      long TIMESTAMP,
+      int KEM_CIPHERTEXTOffset,
+      int AUTH_TAGOffset) {
+    builder.startTable(13);
     ENC.addTimestamp(builder, TIMESTAMP);
+    ENC.addAuthTag(builder, AUTH_TAGOffset);
+    ENC.addKemCiphertext(builder, KEM_CIPHERTEXTOffset);
     ENC.addRootType(builder, ROOT_TYPEOffset);
     ENC.addSchemaHash(builder, SCHEMA_HASHOffset);
     ENC.addContext(builder, CONTEXTOffset);
@@ -124,7 +152,7 @@ public final class ENC extends com.google.flatbuffers.Table {
     return ENC.endENC(builder);
   }
 
-  public static void startENC(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startENC(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addVersion(FlatBufferBuilder builder, int VERSION) { builder.addByte(0, (byte) VERSION, (byte) 1); }
   public static void addKeyExchange(FlatBufferBuilder builder, byte KEY_EXCHANGE) { builder.addByte(1, KEY_EXCHANGE, 0); }
   public static void addSymmetric(FlatBufferBuilder builder, byte SYMMETRIC) { builder.addByte(2, SYMMETRIC, 0); }
@@ -148,6 +176,14 @@ public final class ENC extends com.google.flatbuffers.Table {
   public static void startSchemaHashVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static void addRootType(FlatBufferBuilder builder, int ROOT_TYPEOffset) { builder.addOffset(9, ROOT_TYPEOffset, 0); }
   public static void addTimestamp(FlatBufferBuilder builder, long TIMESTAMP) { builder.addLong(10, TIMESTAMP, 0L); }
+  public static void addKemCiphertext(FlatBufferBuilder builder, int KEM_CIPHERTEXTOffset) { builder.addOffset(11, KEM_CIPHERTEXTOffset, 0); }
+  public static int createKemCiphertextVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createKemCiphertextVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startKemCiphertextVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addAuthTag(FlatBufferBuilder builder, int AUTH_TAGOffset) { builder.addOffset(12, AUTH_TAGOffset, 0); }
+  public static int createAuthTagVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createAuthTagVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startAuthTagVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static int endENC(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 12);  // EPHEMERAL_PUBLIC_KEY

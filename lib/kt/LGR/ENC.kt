@@ -62,7 +62,10 @@ class ENC : Table() {
             return if(o != 0) bb.get(o + bb_pos) else 0
         }
     /**
-     * Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm)
+     * Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).
+     * For X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For
+     * the pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,
+     * still written because the field is required.
      */
     fun ephemeralPublicKey(j: Int) : UByte {
         val o = __offset(12)
@@ -165,6 +168,43 @@ class ENC : Table() {
             val o = __offset(24)
             return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
         }
+    /**
+     * ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:
+     * 1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for
+     * ML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.
+     */
+    fun kemCiphertext(j: Int) : UByte {
+        val o = __offset(26)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1).toUByte()
+        } else {
+            0u
+        }
+    }
+    val kemCiphertextLength : Int
+        get() {
+            val o = __offset(26); return if (o != 0) __vector_len(o) else 0
+        }
+    val kemCiphertextAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(26, 1)
+    fun kemCiphertextInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 26, 1)
+    /**
+     * AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for
+     * AES_256_CTR, which is not authenticated.
+     */
+    fun authTag(j: Int) : UByte {
+        val o = __offset(28)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1).toUByte()
+        } else {
+            0u
+        }
+    }
+    val authTagLength : Int
+        get() {
+            val o = __offset(28); return if (o != 0) __vector_len(o) else 0
+        }
+    val authTagAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(28, 1)
+    fun authTagInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 28, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsENC(_bb: ByteBuffer): ENC = getRootAsENC(_bb, ENC())
@@ -173,9 +213,11 @@ class ENC : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun ENCBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ENC")
-        fun createENC(builder: FlatBufferBuilder, version: UByte, keyExchange: Byte, symmetric: Byte, keyDerivation: Byte, ephemeralPublicKeyOffset: Int, nonceStartOffset: Int, recipientKeyIdOffset: Int, contextOffset: Int, schemaHashOffset: Int, rootTypeOffset: Int, timestamp: ULong) : Int {
-            builder.startTable(11)
+        fun createENC(builder: FlatBufferBuilder, version: UByte, keyExchange: Byte, symmetric: Byte, keyDerivation: Byte, ephemeralPublicKeyOffset: Int, nonceStartOffset: Int, recipientKeyIdOffset: Int, contextOffset: Int, schemaHashOffset: Int, rootTypeOffset: Int, timestamp: ULong, kemCiphertextOffset: Int, authTagOffset: Int) : Int {
+            builder.startTable(13)
             addTIMESTAMP(builder, timestamp)
+            addAUTHTAG(builder, authTagOffset)
+            addKEMCIPHERTEXT(builder, kemCiphertextOffset)
             addROOTTYPE(builder, rootTypeOffset)
             addSCHEMAHASH(builder, schemaHashOffset)
             addCONTEXT(builder, contextOffset)
@@ -188,7 +230,7 @@ class ENC : Table() {
             addVERSION(builder, version)
             return endENC(builder)
         }
-        fun startENC(builder: FlatBufferBuilder) = builder.startTable(11)
+        fun startENC(builder: FlatBufferBuilder) = builder.startTable(13)
         fun addVERSION(builder: FlatBufferBuilder, version: UByte) = builder.addByte(0, version.toByte(), 1)
         fun addKEYEXCHANGE(builder: FlatBufferBuilder, keyExchange: Byte) = builder.addByte(1, keyExchange, 0)
         fun addSYMMETRIC(builder: FlatBufferBuilder, symmetric: Byte) = builder.addByte(2, symmetric, 0)
@@ -236,6 +278,26 @@ class ENC : Table() {
         fun startSchemaHashVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun addROOTTYPE(builder: FlatBufferBuilder, rootType: Int) = builder.addOffset(9, rootType, 0)
         fun addTIMESTAMP(builder: FlatBufferBuilder, timestamp: ULong) = builder.addLong(10, timestamp.toLong(), 0)
+        fun addKEMCIPHERTEXT(builder: FlatBufferBuilder, kemCiphertext: Int) = builder.addOffset(11, kemCiphertext, 0)
+        @kotlin.ExperimentalUnsignedTypes
+        fun createKemCiphertextVector(builder: FlatBufferBuilder, data: UByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i].toByte())
+            }
+            return builder.endVector()
+        }
+        fun startKemCiphertextVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addAUTHTAG(builder: FlatBufferBuilder, authTag: Int) = builder.addOffset(12, authTag, 0)
+        @kotlin.ExperimentalUnsignedTypes
+        fun createAuthTagVector(builder: FlatBufferBuilder, data: UByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i].toByte())
+            }
+            return builder.endVector()
+        }
+        fun startAuthTagVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun endENC(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 12)
