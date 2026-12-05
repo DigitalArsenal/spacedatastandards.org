@@ -121,11 +121,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for keyReferenceRole {}
 pub const ENUM_MIN_KEY_REFERENCE_ALGORITHM: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_KEY_REFERENCE_ALGORITHM: i8 = 6;
+pub const ENUM_MAX_KEY_REFERENCE_ALGORITHM: i8 = 18;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_KEY_REFERENCE_ALGORITHM: [keyReferenceAlgorithm; 7] = [
+pub const ENUM_VALUES_KEY_REFERENCE_ALGORITHM: [keyReferenceAlgorithm; 19] = [
     keyReferenceAlgorithm::Unknown,
     keyReferenceAlgorithm::Ed25519Seed,
     keyReferenceAlgorithm::Ed25519Public,
@@ -133,6 +133,18 @@ pub const ENUM_VALUES_KEY_REFERENCE_ALGORITHM: [keyReferenceAlgorithm; 7] = [
     keyReferenceAlgorithm::X25519Public,
     keyReferenceAlgorithm::Aes256Gcm,
     keyReferenceAlgorithm::Opaque,
+    keyReferenceAlgorithm::MlKem768Seed,
+    keyReferenceAlgorithm::MlKem768Public,
+    keyReferenceAlgorithm::MlKem1024Seed,
+    keyReferenceAlgorithm::MlKem1024Public,
+    keyReferenceAlgorithm::MlDsa65Seed,
+    keyReferenceAlgorithm::MlDsa65Public,
+    keyReferenceAlgorithm::MlDsa87Seed,
+    keyReferenceAlgorithm::MlDsa87Public,
+    keyReferenceAlgorithm::HybridX25519MlKem768Seed,
+    keyReferenceAlgorithm::HybridX25519MlKem768Public,
+    keyReferenceAlgorithm::SlhDsaSha2256sSeed,
+    keyReferenceAlgorithm::SlhDsaSha2256sPublic,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -148,9 +160,35 @@ impl keyReferenceAlgorithm {
     pub const X25519Public: Self = Self(4);
     pub const Aes256Gcm: Self = Self(5);
     pub const Opaque: Self = Self(6);
+    /// ML-KEM-768 (FIPS 203) 64-byte seed (d || z).
+    pub const MlKem768Seed: Self = Self(7);
+    /// ML-KEM-768 encapsulation key, 1184 bytes.
+    pub const MlKem768Public: Self = Self(8);
+    /// ML-KEM-1024 (FIPS 203) 64-byte seed (d || z).
+    pub const MlKem1024Seed: Self = Self(9);
+    /// ML-KEM-1024 encapsulation key, 1568 bytes.
+    pub const MlKem1024Public: Self = Self(10);
+    /// ML-DSA-65 (FIPS 204) 32-byte seed (xi).
+    pub const MlDsa65Seed: Self = Self(11);
+    /// ML-DSA-65 verification key, 1952 bytes.
+    pub const MlDsa65Public: Self = Self(12);
+    /// ML-DSA-87 (FIPS 204) 32-byte seed (xi).
+    pub const MlDsa87Seed: Self = Self(13);
+    /// ML-DSA-87 verification key, 2592 bytes.
+    pub const MlDsa87Public: Self = Self(14);
+    /// Hybrid X25519 + ML-KEM-768 seed: 32-byte X25519 private key followed by
+    /// the 64-byte ML-KEM-768 seed.
+    pub const HybridX25519MlKem768Seed: Self = Self(15);
+    /// Hybrid X25519 + ML-KEM-768 public key: 32-byte X25519 public key
+    /// followed by the 1184-byte ML-KEM-768 encapsulation key (1216 bytes).
+    pub const HybridX25519MlKem768Public: Self = Self(16);
+    /// SLH-DSA-SHA2-256s (FIPS 205) private seed material.
+    pub const SlhDsaSha2256sSeed: Self = Self(17);
+    /// SLH-DSA-SHA2-256s public key, 64 bytes.
+    pub const SlhDsaSha2256sPublic: Self = Self(18);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_MAX: i8 = 18;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unknown,
         Self::Ed25519Seed,
@@ -159,6 +197,18 @@ impl keyReferenceAlgorithm {
         Self::X25519Public,
         Self::Aes256Gcm,
         Self::Opaque,
+        Self::MlKem768Seed,
+        Self::MlKem768Public,
+        Self::MlKem1024Seed,
+        Self::MlKem1024Public,
+        Self::MlDsa65Seed,
+        Self::MlDsa65Public,
+        Self::MlDsa87Seed,
+        Self::MlDsa87Public,
+        Self::HybridX25519MlKem768Seed,
+        Self::HybridX25519MlKem768Public,
+        Self::SlhDsaSha2256sSeed,
+        Self::SlhDsaSha2256sPublic,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -171,6 +221,18 @@ impl keyReferenceAlgorithm {
             Self::X25519Public => Some("X25519Public"),
             Self::Aes256Gcm => Some("Aes256Gcm"),
             Self::Opaque => Some("Opaque"),
+            Self::MlKem768Seed => Some("MlKem768Seed"),
+            Self::MlKem768Public => Some("MlKem768Public"),
+            Self::MlKem1024Seed => Some("MlKem1024Seed"),
+            Self::MlKem1024Public => Some("MlKem1024Public"),
+            Self::MlDsa65Seed => Some("MlDsa65Seed"),
+            Self::MlDsa65Public => Some("MlDsa65Public"),
+            Self::MlDsa87Seed => Some("MlDsa87Seed"),
+            Self::MlDsa87Public => Some("MlDsa87Public"),
+            Self::HybridX25519MlKem768Seed => Some("HybridX25519MlKem768Seed"),
+            Self::HybridX25519MlKem768Public => Some("HybridX25519MlKem768Public"),
+            Self::SlhDsaSha2256sSeed => Some("SlhDsaSha2256sSeed"),
+            Self::SlhDsaSha2256sPublic => Some("SlhDsaSha2256sPublic"),
             _ => None,
         }
     }

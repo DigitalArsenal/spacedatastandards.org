@@ -7,7 +7,7 @@
     },
     "keyReferenceAlgorithm" : {
       "type" : "string",
-      "enum": ["Unknown", "Ed25519Seed", "Ed25519Public", "X25519Private", "X25519Public", "Aes256Gcm", "Opaque"]
+      "enum": ["Unknown", "Ed25519Seed", "Ed25519Public", "X25519Private", "X25519Public", "Aes256Gcm", "Opaque", "MlKem768Seed", "MlKem768Public", "MlKem1024Seed", "MlKem1024Public", "MlDsa65Seed", "MlDsa65Public", "MlDsa87Seed", "MlDsa87Public", "HybridX25519MlKem768Seed", "HybridX25519MlKem768Public", "SlhDsaSha2256sSeed", "SlhDsaSha2256sPublic"]
     },
     "KRF" : {
       "type" : "object",
