@@ -28,6 +28,14 @@ class avlVolumeType
     const MOA = 10;
     /// Air defense identification zone.
     const ADIZ = 11;
+    /// Temporary flight restriction.
+    const TFR = 12;
+    /// Space operations airspace: a launch, reentry, drop-zone, or orbital
+    /// hazard area.
+    const SPACE_OPERATIONS = 13;
+    /// Aeronautical or maritime broadcast hazard warning area (e.g. a
+    /// HYDROLANT, HYDROPAC, or NAVAREA warning).
+    const NAVIGATION_WARNING = 14;
 
     private static $names = array(
         avlVolumeType::UNSPECIFIED=>"UNSPECIFIED",
@@ -42,6 +50,9 @@ class avlVolumeType
         avlVolumeType::UIR=>"UIR",
         avlVolumeType::MOA=>"MOA",
         avlVolumeType::ADIZ=>"ADIZ",
+        avlVolumeType::TFR=>"TFR",
+        avlVolumeType::SPACE_OPERATIONS=>"SPACE_OPERATIONS",
+        avlVolumeType::NAVIGATION_WARNING=>"NAVIGATION_WARNING",
     );
 
     public static function Name($e)

@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { AVLProvenance, AVLProvenanceT } from './AVLProvenance.js';
 import { avlAirspaceClass } from './avlAirspaceClass.js';
+import { avlNotamType } from './avlNotamType.js';
 import { avlRingRole } from './avlRingRole.js';
 import { avlVerticalDatum } from './avlVerticalDatum.js';
 import { avlVolumeType } from './avlVolumeType.js';
@@ -288,8 +289,87 @@ SOURCE(obj?:AVLProvenance):AVLProvenance|null {
   return offset ? (obj || new AVLProvenance()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+ * HYDROPAC 1234/26).
+ */
+NOTAM_ID():string|null
+NOTAM_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+NOTAM_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * ICAO action of the notice.
+ */
+NOTAM_TYPE():avlNotamType {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : avlNotamType.UNSPECIFIED;
+}
+
+/**
+ * NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+ * when NOTAM_TYPE is REPLACE or CANCEL.
+ */
+SUPERSEDES_ID():string|null
+SUPERSEDES_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SUPERSEDES_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * ICAO Q-code of the notice, the five letters verbatim as published
+ * (e.g. QRTCA, QWMLW).
+ */
+Q_CODE():string|null
+Q_CODE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+Q_CODE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Four-letter ICAO flight information region or issuing facility of the
+ * notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+ */
+FIR():string|null
+FIR(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+FIR(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * The notice body verbatim: the ICAO E field or the source's advisory
+ * text. Never machine-summarized.
+ */
+RAW_TEXT():string|null
+RAW_TEXT(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+RAW_TEXT(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+ */
+EFFECTIVE_TO_ESTIMATED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+ */
+PERMANENT():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startAVL(builder:flatbuffers.Builder) {
-  builder.startObject(22);
+  builder.startObject(30);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -460,6 +540,38 @@ static addSource(builder:flatbuffers.Builder, SOURCEOffset:flatbuffers.Offset) {
   builder.addFieldOffset(21, SOURCEOffset, 0);
 }
 
+static addNotamId(builder:flatbuffers.Builder, NOTAM_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, NOTAM_IDOffset, 0);
+}
+
+static addNotamType(builder:flatbuffers.Builder, NOTAM_TYPE:avlNotamType) {
+  builder.addFieldInt8(23, NOTAM_TYPE, avlNotamType.UNSPECIFIED);
+}
+
+static addSupersedesId(builder:flatbuffers.Builder, SUPERSEDES_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, SUPERSEDES_IDOffset, 0);
+}
+
+static addQCode(builder:flatbuffers.Builder, Q_CODEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, Q_CODEOffset, 0);
+}
+
+static addFir(builder:flatbuffers.Builder, FIROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, FIROffset, 0);
+}
+
+static addRawText(builder:flatbuffers.Builder, RAW_TEXTOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(27, RAW_TEXTOffset, 0);
+}
+
+static addEffectiveToEstimated(builder:flatbuffers.Builder, EFFECTIVE_TO_ESTIMATED:boolean) {
+  builder.addFieldInt8(28, +EFFECTIVE_TO_ESTIMATED, +false);
+}
+
+static addPermanent(builder:flatbuffers.Builder, PERMANENT:boolean) {
+  builder.addFieldInt8(29, +PERMANENT, +false);
+}
+
 static endAVL(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -504,7 +616,15 @@ unpack(): AVLT {
     this.POLYGON_COUNT(),
     this.ARC_DENSIFIED(),
     this.DENSIFICATION_TOLERANCE_M(),
-    (this.SOURCE() !== null ? this.SOURCE()!.unpack() : null)
+    (this.SOURCE() !== null ? this.SOURCE()!.unpack() : null),
+    this.NOTAM_ID(),
+    this.NOTAM_TYPE(),
+    this.SUPERSEDES_ID(),
+    this.Q_CODE(),
+    this.FIR(),
+    this.RAW_TEXT(),
+    this.EFFECTIVE_TO_ESTIMATED(),
+    this.PERMANENT()
   );
 }
 
@@ -532,6 +652,14 @@ unpackTo(_o: AVLT): void {
   _o.ARC_DENSIFIED = this.ARC_DENSIFIED();
   _o.DENSIFICATION_TOLERANCE_M = this.DENSIFICATION_TOLERANCE_M();
   _o.SOURCE = (this.SOURCE() !== null ? this.SOURCE()!.unpack() : null);
+  _o.NOTAM_ID = this.NOTAM_ID();
+  _o.NOTAM_TYPE = this.NOTAM_TYPE();
+  _o.SUPERSEDES_ID = this.SUPERSEDES_ID();
+  _o.Q_CODE = this.Q_CODE();
+  _o.FIR = this.FIR();
+  _o.RAW_TEXT = this.RAW_TEXT();
+  _o.EFFECTIVE_TO_ESTIMATED = this.EFFECTIVE_TO_ESTIMATED();
+  _o.PERMANENT = this.PERMANENT();
 }
 }
 
@@ -558,7 +686,15 @@ constructor(
   public POLYGON_COUNT: number = 0,
   public ARC_DENSIFIED: boolean = false,
   public DENSIFICATION_TOLERANCE_M: number = 0.0,
-  public SOURCE: AVLProvenanceT|null = null
+  public SOURCE: AVLProvenanceT|null = null,
+  public NOTAM_ID: string|Uint8Array|null = null,
+  public NOTAM_TYPE: avlNotamType = avlNotamType.UNSPECIFIED,
+  public SUPERSEDES_ID: string|Uint8Array|null = null,
+  public Q_CODE: string|Uint8Array|null = null,
+  public FIR: string|Uint8Array|null = null,
+  public RAW_TEXT: string|Uint8Array|null = null,
+  public EFFECTIVE_TO_ESTIMATED: boolean = false,
+  public PERMANENT: boolean = false
 ){}
 
 
@@ -576,6 +712,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const RING_POLYGON_INDEXES = AVL.createRingPolygonIndexesVector(builder, this.RING_POLYGON_INDEXES);
   const RING_ROLES = AVL.createRingRolesVector(builder, this.RING_ROLES);
   const SOURCE = (this.SOURCE !== null ? this.SOURCE!.pack(builder) : 0);
+  const NOTAM_ID = (this.NOTAM_ID !== null ? builder.createString(this.NOTAM_ID!) : 0);
+  const SUPERSEDES_ID = (this.SUPERSEDES_ID !== null ? builder.createString(this.SUPERSEDES_ID!) : 0);
+  const Q_CODE = (this.Q_CODE !== null ? builder.createString(this.Q_CODE!) : 0);
+  const FIR = (this.FIR !== null ? builder.createString(this.FIR!) : 0);
+  const RAW_TEXT = (this.RAW_TEXT !== null ? builder.createString(this.RAW_TEXT!) : 0);
 
   AVL.startAVL(builder);
   AVL.addId(builder, ID);
@@ -600,6 +741,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   AVL.addArcDensified(builder, this.ARC_DENSIFIED);
   AVL.addDensificationToleranceM(builder, this.DENSIFICATION_TOLERANCE_M);
   AVL.addSource(builder, SOURCE);
+  AVL.addNotamId(builder, NOTAM_ID);
+  AVL.addNotamType(builder, this.NOTAM_TYPE);
+  AVL.addSupersedesId(builder, SUPERSEDES_ID);
+  AVL.addQCode(builder, Q_CODE);
+  AVL.addFir(builder, FIR);
+  AVL.addRawText(builder, RAW_TEXT);
+  AVL.addEffectiveToEstimated(builder, this.EFFECTIVE_TO_ESTIMATED);
+  AVL.addPermanent(builder, this.PERMANENT);
 
   return AVL.endAVL(builder);
 }

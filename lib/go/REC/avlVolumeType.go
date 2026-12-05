@@ -9,59 +9,73 @@ import "strconv"
 type avlVolumeType int8
 
 const (
-	avlVolumeTypeUNSPECIFIED avlVolumeType = 0
+	avlVolumeTypeUNSPECIFIED        avlVolumeType = 0
 	/// A controlled airspace volume not otherwise classified below.
-	avlVolumeTypeCONTROLLED  avlVolumeType = 1
+	avlVolumeTypeCONTROLLED         avlVolumeType = 1
 	/// Restricted area: entry restricted per published conditions.
-	avlVolumeTypeRESTRICTED  avlVolumeType = 2
+	avlVolumeTypeRESTRICTED         avlVolumeType = 2
 	/// Prohibited area: flight prohibited.
-	avlVolumeTypePROHIBITED  avlVolumeType = 3
+	avlVolumeTypePROHIBITED         avlVolumeType = 3
 	/// Danger area: activities hazardous to flight may exist.
-	avlVolumeTypeDANGER      avlVolumeType = 4
+	avlVolumeTypeDANGER             avlVolumeType = 4
 	/// Terminal control area.
-	avlVolumeTypeTMA         avlVolumeType = 5
+	avlVolumeTypeTMA                avlVolumeType = 5
 	/// Control zone.
-	avlVolumeTypeCTR         avlVolumeType = 6
+	avlVolumeTypeCTR                avlVolumeType = 6
 	/// Aerodrome traffic zone.
-	avlVolumeTypeATZ         avlVolumeType = 7
+	avlVolumeTypeATZ                avlVolumeType = 7
 	/// Flight information region.
-	avlVolumeTypeFIR         avlVolumeType = 8
+	avlVolumeTypeFIR                avlVolumeType = 8
 	/// Upper flight information region.
-	avlVolumeTypeUIR         avlVolumeType = 9
+	avlVolumeTypeUIR                avlVolumeType = 9
 	/// Military operations area.
-	avlVolumeTypeMOA         avlVolumeType = 10
+	avlVolumeTypeMOA                avlVolumeType = 10
 	/// Air defense identification zone.
-	avlVolumeTypeADIZ        avlVolumeType = 11
+	avlVolumeTypeADIZ               avlVolumeType = 11
+	/// Temporary flight restriction.
+	avlVolumeTypeTFR                avlVolumeType = 12
+	/// Space operations airspace: a launch, reentry, drop-zone, or orbital
+	/// hazard area.
+	avlVolumeTypeSPACE_OPERATIONS   avlVolumeType = 13
+	/// Aeronautical or maritime broadcast hazard warning area (e.g. a
+	/// HYDROLANT, HYDROPAC, or NAVAREA warning).
+	avlVolumeTypeNAVIGATION_WARNING avlVolumeType = 14
 )
 
 var EnumNamesavlVolumeType = map[avlVolumeType]string{
-	avlVolumeTypeUNSPECIFIED: "UNSPECIFIED",
-	avlVolumeTypeCONTROLLED:  "CONTROLLED",
-	avlVolumeTypeRESTRICTED:  "RESTRICTED",
-	avlVolumeTypePROHIBITED:  "PROHIBITED",
-	avlVolumeTypeDANGER:      "DANGER",
-	avlVolumeTypeTMA:         "TMA",
-	avlVolumeTypeCTR:         "CTR",
-	avlVolumeTypeATZ:         "ATZ",
-	avlVolumeTypeFIR:         "FIR",
-	avlVolumeTypeUIR:         "UIR",
-	avlVolumeTypeMOA:         "MOA",
-	avlVolumeTypeADIZ:        "ADIZ",
+	avlVolumeTypeUNSPECIFIED:        "UNSPECIFIED",
+	avlVolumeTypeCONTROLLED:         "CONTROLLED",
+	avlVolumeTypeRESTRICTED:         "RESTRICTED",
+	avlVolumeTypePROHIBITED:         "PROHIBITED",
+	avlVolumeTypeDANGER:             "DANGER",
+	avlVolumeTypeTMA:                "TMA",
+	avlVolumeTypeCTR:                "CTR",
+	avlVolumeTypeATZ:                "ATZ",
+	avlVolumeTypeFIR:                "FIR",
+	avlVolumeTypeUIR:                "UIR",
+	avlVolumeTypeMOA:                "MOA",
+	avlVolumeTypeADIZ:               "ADIZ",
+	avlVolumeTypeTFR:                "TFR",
+	avlVolumeTypeSPACE_OPERATIONS:   "SPACE_OPERATIONS",
+	avlVolumeTypeNAVIGATION_WARNING: "NAVIGATION_WARNING",
 }
 
 var EnumValuesavlVolumeType = map[string]avlVolumeType{
-	"UNSPECIFIED": avlVolumeTypeUNSPECIFIED,
-	"CONTROLLED":  avlVolumeTypeCONTROLLED,
-	"RESTRICTED":  avlVolumeTypeRESTRICTED,
-	"PROHIBITED":  avlVolumeTypePROHIBITED,
-	"DANGER":      avlVolumeTypeDANGER,
-	"TMA":         avlVolumeTypeTMA,
-	"CTR":         avlVolumeTypeCTR,
-	"ATZ":         avlVolumeTypeATZ,
-	"FIR":         avlVolumeTypeFIR,
-	"UIR":         avlVolumeTypeUIR,
-	"MOA":         avlVolumeTypeMOA,
-	"ADIZ":        avlVolumeTypeADIZ,
+	"UNSPECIFIED":        avlVolumeTypeUNSPECIFIED,
+	"CONTROLLED":         avlVolumeTypeCONTROLLED,
+	"RESTRICTED":         avlVolumeTypeRESTRICTED,
+	"PROHIBITED":         avlVolumeTypePROHIBITED,
+	"DANGER":             avlVolumeTypeDANGER,
+	"TMA":                avlVolumeTypeTMA,
+	"CTR":                avlVolumeTypeCTR,
+	"ATZ":                avlVolumeTypeATZ,
+	"FIR":                avlVolumeTypeFIR,
+	"UIR":                avlVolumeTypeUIR,
+	"MOA":                avlVolumeTypeMOA,
+	"ADIZ":               avlVolumeTypeADIZ,
+	"TFR":                avlVolumeTypeTFR,
+	"SPACE_OPERATIONS":   avlVolumeTypeSPACE_OPERATIONS,
+	"NAVIGATION_WARNING": avlVolumeTypeNAVIGATION_WARNING,
 }
 
 func (v avlVolumeType) String() string {

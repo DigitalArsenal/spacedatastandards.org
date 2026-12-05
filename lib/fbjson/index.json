@@ -329289,7 +329289,10 @@
                         "FIR",
                         "UIR",
                         "MOA",
-                        "ADIZ"
+                        "ADIZ",
+                        "TFR",
+                        "SPACE_OPERATIONS",
+                        "NAVIGATION_WARNING"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -329340,6 +329343,47 @@
                         "ADIZ": {
                             "value": 11,
                             "description": "Air defense identification zone."
+                        },
+                        "TFR": {
+                            "value": 12,
+                            "description": "Temporary flight restriction."
+                        },
+                        "SPACE_OPERATIONS": {
+                            "value": 13,
+                            "description": "Space operations airspace: a launch, reentry, drop-zone, or orbital hazard area."
+                        },
+                        "NAVIGATION_WARNING": {
+                            "value": 14,
+                            "description": "Aeronautical or maritime broadcast hazard warning area (e.g. a HYDROLANT, HYDROPAC, or NAVAREA warning)."
+                        }
+                    }
+                },
+                "avlNotamType": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NEW",
+                        "REPLACE",
+                        "CANCEL"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0,
+                            "description": "No notice action stated, or the volume was not published by a notice."
+                        },
+                        "NEW": {
+                            "value": 1,
+                            "description": "ICAO NOTAMN: a new notice."
+                        },
+                        "REPLACE": {
+                            "value": 2,
+                            "description": "ICAO NOTAMR: replaces the earlier notice named in SUPERSEDES_ID."
+                        },
+                        "CANCEL": {
+                            "value": 3,
+                            "description": "ICAO NOTAMC: cancels the earlier notice named in SUPERSEDES_ID."
                         }
                     }
                 },
@@ -372499,6 +372543,18 @@
                                 "ADIZ": {
                                     "value": 11,
                                     "description": "Air defense identification zone."
+                                },
+                                "TFR": {
+                                    "value": 12,
+                                    "description": "Temporary flight restriction."
+                                },
+                                "SPACE_OPERATIONS": {
+                                    "value": 13,
+                                    "description": "Space operations airspace: a launch, reentry, drop-zone, or orbital hazard area."
+                                },
+                                "NAVIGATION_WARNING": {
+                                    "value": 14,
+                                    "description": "Aeronautical or maritime broadcast hazard warning area (e.g. a HYDROLANT, HYDROPAC, or NAVAREA warning)."
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"
@@ -372679,6 +372735,68 @@
                             "description": "Dataset lineage and licence. Required.",
                             "x-flatbuffer-type": "AVLProvenance",
                             "x-flatbuffer-required": true
+                        },
+                        "NOTAM_ID": {
+                            "type": "string",
+                            "description": "Published notice identifier, verbatim (e.g. A5564/26, 6/1234,\nHYDROPAC 1234/26).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "NOTAM_TYPE": {
+                            "$ref": "#/definitions/avlNotamType",
+                            "description": "ICAO action of the notice.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0,
+                                    "description": "No notice action stated, or the volume was not published by a notice."
+                                },
+                                "NEW": {
+                                    "value": 1,
+                                    "description": "ICAO NOTAMN: a new notice."
+                                },
+                                "REPLACE": {
+                                    "value": 2,
+                                    "description": "ICAO NOTAMR: replaces the earlier notice named in SUPERSEDES_ID."
+                                },
+                                "CANCEL": {
+                                    "value": 3,
+                                    "description": "ICAO NOTAMC: cancels the earlier notice named in SUPERSEDES_ID."
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "SUPERSEDES_ID": {
+                            "type": "string",
+                            "description": "NOTAM_ID of the notice this one replaces or cancels, verbatim. Present\nwhen NOTAM_TYPE is REPLACE or CANCEL.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "Q_CODE": {
+                            "type": "string",
+                            "description": "ICAO Q-code of the notice, the five letters verbatim as published\n(e.g. QRTCA, QWMLW).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "FIR": {
+                            "type": "string",
+                            "description": "Four-letter ICAO flight information region or issuing facility of the\nnotice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "RAW_TEXT": {
+                            "type": "string",
+                            "description": "The notice body verbatim: the ICAO E field or the source's advisory\ntext. Never machine-summarized.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "EFFECTIVE_TO_ESTIMATED": {
+                            "type": "boolean",
+                            "description": "EFFECTIVE_TO is the notice's estimated end (ICAO EST).",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "PERMANENT": {
+                            "type": "boolean",
+                            "description": "The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "required": [
@@ -597869,7 +597987,10 @@
                         "FIR",
                         "UIR",
                         "MOA",
-                        "ADIZ"
+                        "ADIZ",
+                        "TFR",
+                        "SPACE_OPERATIONS",
+                        "NAVIGATION_WARNING"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -597920,6 +598041,47 @@
                         "ADIZ": {
                             "value": 11,
                             "description": "Air defense identification zone."
+                        },
+                        "TFR": {
+                            "value": 12,
+                            "description": "Temporary flight restriction."
+                        },
+                        "SPACE_OPERATIONS": {
+                            "value": 13,
+                            "description": "Space operations airspace: a launch, reentry, drop-zone, or orbital hazard area."
+                        },
+                        "NAVIGATION_WARNING": {
+                            "value": 14,
+                            "description": "Aeronautical or maritime broadcast hazard warning area (e.g. a HYDROLANT, HYDROPAC, or NAVAREA warning)."
+                        }
+                    }
+                },
+                "avlNotamType": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NEW",
+                        "REPLACE",
+                        "CANCEL"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0,
+                            "description": "No notice action stated, or the volume was not published by a notice."
+                        },
+                        "NEW": {
+                            "value": 1,
+                            "description": "ICAO NOTAMN: a new notice."
+                        },
+                        "REPLACE": {
+                            "value": 2,
+                            "description": "ICAO NOTAMR: replaces the earlier notice named in SUPERSEDES_ID."
+                        },
+                        "CANCEL": {
+                            "value": 3,
+                            "description": "ICAO NOTAMC: cancels the earlier notice named in SUPERSEDES_ID."
                         }
                     }
                 },
@@ -598169,6 +598331,18 @@
                                 "ADIZ": {
                                     "value": 11,
                                     "description": "Air defense identification zone."
+                                },
+                                "TFR": {
+                                    "value": 12,
+                                    "description": "Temporary flight restriction."
+                                },
+                                "SPACE_OPERATIONS": {
+                                    "value": 13,
+                                    "description": "Space operations airspace: a launch, reentry, drop-zone, or orbital hazard area."
+                                },
+                                "NAVIGATION_WARNING": {
+                                    "value": 14,
+                                    "description": "Aeronautical or maritime broadcast hazard warning area (e.g. a HYDROLANT, HYDROPAC, or NAVAREA warning)."
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"
@@ -598349,6 +598523,68 @@
                             "description": "Dataset lineage and licence. Required.",
                             "x-flatbuffer-type": "AVLProvenance",
                             "x-flatbuffer-required": true
+                        },
+                        "NOTAM_ID": {
+                            "type": "string",
+                            "description": "Published notice identifier, verbatim (e.g. A5564/26, 6/1234,\nHYDROPAC 1234/26).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "NOTAM_TYPE": {
+                            "$ref": "#/definitions/avlNotamType",
+                            "description": "ICAO action of the notice.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0,
+                                    "description": "No notice action stated, or the volume was not published by a notice."
+                                },
+                                "NEW": {
+                                    "value": 1,
+                                    "description": "ICAO NOTAMN: a new notice."
+                                },
+                                "REPLACE": {
+                                    "value": 2,
+                                    "description": "ICAO NOTAMR: replaces the earlier notice named in SUPERSEDES_ID."
+                                },
+                                "CANCEL": {
+                                    "value": 3,
+                                    "description": "ICAO NOTAMC: cancels the earlier notice named in SUPERSEDES_ID."
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "SUPERSEDES_ID": {
+                            "type": "string",
+                            "description": "NOTAM_ID of the notice this one replaces or cancels, verbatim. Present\nwhen NOTAM_TYPE is REPLACE or CANCEL.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "Q_CODE": {
+                            "type": "string",
+                            "description": "ICAO Q-code of the notice, the five letters verbatim as published\n(e.g. QRTCA, QWMLW).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "FIR": {
+                            "type": "string",
+                            "description": "Four-letter ICAO flight information region or issuing facility of the\nnotice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "RAW_TEXT": {
+                            "type": "string",
+                            "description": "The notice body verbatim: the ICAO E field or the source's advisory\ntext. Never machine-summarized.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "EFFECTIVE_TO_ESTIMATED": {
+                            "type": "boolean",
+                            "description": "EFFECTIVE_TO is the notice's estimated end (ICAO EST).",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "PERMANENT": {
+                            "type": "boolean",
+                            "description": "The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "required": [

@@ -300,22 +300,92 @@ class AVL extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+    /// HYDROPAC 1234/26).
+    public function getNOTAM_ID()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// ICAO action of the notice.
+    /**
+     * @return sbyte
+     */
+    public function getNOTAM_TYPE()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \avlNotamType::UNSPECIFIED;
+    }
+
+    /// NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+    /// when NOTAM_TYPE is REPLACE or CANCEL.
+    public function getSUPERSEDES_ID()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// ICAO Q-code of the notice, the five letters verbatim as published
+    /// (e.g. QRTCA, QWMLW).
+    public function getQ_CODE()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Four-letter ICAO flight information region or issuing facility of the
+    /// notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+    public function getFIR()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// The notice body verbatim: the ICAO E field or the source's advisory
+    /// text. Never machine-summarized.
+    public function getRAW_TEXT()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+    /**
+     * @return bool
+     */
+    public function getEFFECTIVE_TO_ESTIMATED()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+    /**
+     * @return bool
+     */
+    public function getPERMANENT()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startAVL(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(22);
+        $builder->StartObject(30);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return AVL
      */
-    public static function createAVL(FlatBufferBuilder $builder, $ID, $DESIGNATOR, $NAME, $AIRSPACE_CLASS, $VOLUME_TYPE, $COUNTRY_CODE, $FLOOR_VALUE, $FLOOR_DATUM, $CEILING_VALUE, $CEILING_DATUM, $EFFECTIVE_FROM, $EFFECTIVE_TO, $TIME_OF_ACTIVITY, $VERTEX_LONGITUDE_DEG, $VERTEX_LATITUDE_DEG, $RING_OFFSETS, $RING_POLYGON_INDEXES, $RING_ROLES, $POLYGON_COUNT, $ARC_DENSIFIED, $DENSIFICATION_TOLERANCE_M, $SOURCE)
+    public static function createAVL(FlatBufferBuilder $builder, $ID, $DESIGNATOR, $NAME, $AIRSPACE_CLASS, $VOLUME_TYPE, $COUNTRY_CODE, $FLOOR_VALUE, $FLOOR_DATUM, $CEILING_VALUE, $CEILING_DATUM, $EFFECTIVE_FROM, $EFFECTIVE_TO, $TIME_OF_ACTIVITY, $VERTEX_LONGITUDE_DEG, $VERTEX_LATITUDE_DEG, $RING_OFFSETS, $RING_POLYGON_INDEXES, $RING_ROLES, $POLYGON_COUNT, $ARC_DENSIFIED, $DENSIFICATION_TOLERANCE_M, $SOURCE, $NOTAM_ID, $NOTAM_TYPE, $SUPERSEDES_ID, $Q_CODE, $FIR, $RAW_TEXT, $EFFECTIVE_TO_ESTIMATED, $PERMANENT)
     {
-        $builder->startObject(22);
+        $builder->startObject(30);
         self::addID($builder, $ID);
         self::addDESIGNATOR($builder, $DESIGNATOR);
         self::addNAME($builder, $NAME);
@@ -338,6 +408,14 @@ class AVL extends Table
         self::addARC_DENSIFIED($builder, $ARC_DENSIFIED);
         self::addDENSIFICATION_TOLERANCE_M($builder, $DENSIFICATION_TOLERANCE_M);
         self::addSOURCE($builder, $SOURCE);
+        self::addNOTAM_ID($builder, $NOTAM_ID);
+        self::addNOTAM_TYPE($builder, $NOTAM_TYPE);
+        self::addSUPERSEDES_ID($builder, $SUPERSEDES_ID);
+        self::addQ_CODE($builder, $Q_CODE);
+        self::addFIR($builder, $FIR);
+        self::addRAW_TEXT($builder, $RAW_TEXT);
+        self::addEFFECTIVE_TO_ESTIMATED($builder, $EFFECTIVE_TO_ESTIMATED);
+        self::addPERMANENT($builder, $PERMANENT);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         $builder->required($o, 30);  // VERTEX_LONGITUDE_DEG
@@ -687,6 +765,86 @@ class AVL extends Table
     public static function addSOURCE(FlatBufferBuilder $builder, $SOURCE)
     {
         $builder->addOffsetX(21, $SOURCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addNOTAM_ID(FlatBufferBuilder $builder, $NOTAM_ID)
+    {
+        $builder->addOffsetX(22, $NOTAM_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addNOTAM_TYPE(FlatBufferBuilder $builder, $NOTAM_TYPE)
+    {
+        $builder->addSbyteX(23, $NOTAM_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSUPERSEDES_ID(FlatBufferBuilder $builder, $SUPERSEDES_ID)
+    {
+        $builder->addOffsetX(24, $SUPERSEDES_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addQ_CODE(FlatBufferBuilder $builder, $Q_CODE)
+    {
+        $builder->addOffsetX(25, $Q_CODE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addFIR(FlatBufferBuilder $builder, $FIR)
+    {
+        $builder->addOffsetX(26, $FIR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addRAW_TEXT(FlatBufferBuilder $builder, $RAW_TEXT)
+    {
+        $builder->addOffsetX(27, $RAW_TEXT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addEFFECTIVE_TO_ESTIMATED(FlatBufferBuilder $builder, $EFFECTIVE_TO_ESTIMATED)
+    {
+        $builder->addBoolX(28, $EFFECTIVE_TO_ESTIMATED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addPERMANENT(FlatBufferBuilder $builder, $PERMANENT)
+    {
+        $builder->addBoolX(29, $PERMANENT, false);
     }
 
     /**

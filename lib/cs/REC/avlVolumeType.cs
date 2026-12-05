@@ -29,4 +29,12 @@ public enum avlVolumeType : sbyte
   MOA = 10,
   /// Air defense identification zone.
   ADIZ = 11,
+  /// Temporary flight restriction.
+  TFR = 12,
+  /// Space operations airspace: a launch, reentry, drop-zone, or orbital
+  /// hazard area.
+  SPACE_OPERATIONS = 13,
+  /// Aeronautical or maritime broadcast hazard warning area (e.g. a
+  /// HYDROLANT, HYDROPAC, or NAVAREA warning).
+  NAVIGATION_WARNING = 14,
 };

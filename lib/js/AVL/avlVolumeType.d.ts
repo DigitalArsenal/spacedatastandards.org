@@ -47,6 +47,20 @@ export declare enum avlVolumeType {
     /**
      * Air defense identification zone.
      */
-    ADIZ = 11
+    ADIZ = 11,
+    /**
+     * Temporary flight restriction.
+     */
+    TFR = 12,
+    /**
+     * Space operations airspace: a launch, reentry, drop-zone, or orbital
+     * hazard area.
+     */
+    SPACE_OPERATIONS = 13,
+    /**
+     * Aeronautical or maritime broadcast hazard warning area (e.g. a
+     * HYDROLANT, HYDROPAC, or NAVAREA warning).
+     */
+    NAVIGATION_WARNING = 14
 }
 //# sourceMappingURL=avlVolumeType.d.ts.map

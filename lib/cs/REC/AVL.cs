@@ -152,6 +152,57 @@ public struct AVL : IFlatbufferObject
   public double DENSIFICATION_TOLERANCE_M { get { int o = __p.__offset(44); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Dataset lineage and licence. Required.
   public AVLProvenance? SOURCE { get { int o = __p.__offset(46); return o != 0 ? (AVLProvenance?)(new AVLProvenance()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+  /// HYDROPAC 1234/26).
+  public string NOTAM_ID { get { int o = __p.__offset(48); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetNOTAM_IDBytes() { return __p.__vector_as_span<byte>(48, 1); }
+#else
+  public ArraySegment<byte>? GetNOTAM_IDBytes() { return __p.__vector_as_arraysegment(48); }
+#endif
+  public byte[] GetNOTAM_IDArray() { return __p.__vector_as_array<byte>(48); }
+  /// ICAO action of the notice.
+  public avlNotamType NOTAM_TYPE { get { int o = __p.__offset(50); return o != 0 ? (avlNotamType)__p.bb.GetSbyte(o + __p.bb_pos) : avlNotamType.UNSPECIFIED; } }
+  /// NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+  /// when NOTAM_TYPE is REPLACE or CANCEL.
+  public string SUPERSEDES_ID { get { int o = __p.__offset(52); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSUPERSEDES_IDBytes() { return __p.__vector_as_span<byte>(52, 1); }
+#else
+  public ArraySegment<byte>? GetSUPERSEDES_IDBytes() { return __p.__vector_as_arraysegment(52); }
+#endif
+  public byte[] GetSUPERSEDES_IDArray() { return __p.__vector_as_array<byte>(52); }
+  /// ICAO Q-code of the notice, the five letters verbatim as published
+  /// (e.g. QRTCA, QWMLW).
+  public string Q_CODE { get { int o = __p.__offset(54); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetQ_CODEBytes() { return __p.__vector_as_span<byte>(54, 1); }
+#else
+  public ArraySegment<byte>? GetQ_CODEBytes() { return __p.__vector_as_arraysegment(54); }
+#endif
+  public byte[] GetQ_CODEArray() { return __p.__vector_as_array<byte>(54); }
+  /// Four-letter ICAO flight information region or issuing facility of the
+  /// notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+  public string FIR { get { int o = __p.__offset(56); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFIRBytes() { return __p.__vector_as_span<byte>(56, 1); }
+#else
+  public ArraySegment<byte>? GetFIRBytes() { return __p.__vector_as_arraysegment(56); }
+#endif
+  public byte[] GetFIRArray() { return __p.__vector_as_array<byte>(56); }
+  /// The notice body verbatim: the ICAO E field or the source's advisory
+  /// text. Never machine-summarized.
+  public string RAW_TEXT { get { int o = __p.__offset(58); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetRAW_TEXTBytes() { return __p.__vector_as_span<byte>(58, 1); }
+#else
+  public ArraySegment<byte>? GetRAW_TEXTBytes() { return __p.__vector_as_arraysegment(58); }
+#endif
+  public byte[] GetRAW_TEXTArray() { return __p.__vector_as_array<byte>(58); }
+  /// EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+  public bool EFFECTIVE_TO_ESTIMATED { get { int o = __p.__offset(60); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+  public bool PERMANENT { get { int o = __p.__offset(62); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<AVL> CreateAVL(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -175,11 +226,24 @@ public struct AVL : IFlatbufferObject
       uint POLYGON_COUNT = 0,
       bool ARC_DENSIFIED = false,
       double DENSIFICATION_TOLERANCE_M = 0.0,
-      Offset<AVLProvenance> SOURCEOffset = default(Offset<AVLProvenance>)) {
-    builder.StartTable(22);
+      Offset<AVLProvenance> SOURCEOffset = default(Offset<AVLProvenance>),
+      StringOffset NOTAM_IDOffset = default(StringOffset),
+      avlNotamType NOTAM_TYPE = avlNotamType.UNSPECIFIED,
+      StringOffset SUPERSEDES_IDOffset = default(StringOffset),
+      StringOffset Q_CODEOffset = default(StringOffset),
+      StringOffset FIROffset = default(StringOffset),
+      StringOffset RAW_TEXTOffset = default(StringOffset),
+      bool EFFECTIVE_TO_ESTIMATED = false,
+      bool PERMANENT = false) {
+    builder.StartTable(30);
     AVL.AddDENSIFICATION_TOLERANCE_M(builder, DENSIFICATION_TOLERANCE_M);
     AVL.AddCEILING_VALUE(builder, CEILING_VALUE);
     AVL.AddFLOOR_VALUE(builder, FLOOR_VALUE);
+    AVL.AddRAW_TEXT(builder, RAW_TEXTOffset);
+    AVL.AddFIR(builder, FIROffset);
+    AVL.AddQ_CODE(builder, Q_CODEOffset);
+    AVL.AddSUPERSEDES_ID(builder, SUPERSEDES_IDOffset);
+    AVL.AddNOTAM_ID(builder, NOTAM_IDOffset);
     AVL.AddSOURCE(builder, SOURCEOffset);
     AVL.AddPOLYGON_COUNT(builder, POLYGON_COUNT);
     AVL.AddRING_ROLES(builder, RING_ROLESOffset);
@@ -194,6 +258,9 @@ public struct AVL : IFlatbufferObject
     AVL.AddNAME(builder, NAMEOffset);
     AVL.AddDESIGNATOR(builder, DESIGNATOROffset);
     AVL.AddID(builder, IDOffset);
+    AVL.AddPERMANENT(builder, PERMANENT);
+    AVL.AddEFFECTIVE_TO_ESTIMATED(builder, EFFECTIVE_TO_ESTIMATED);
+    AVL.AddNOTAM_TYPE(builder, NOTAM_TYPE);
     AVL.AddARC_DENSIFIED(builder, ARC_DENSIFIED);
     AVL.AddCEILING_DATUM(builder, CEILING_DATUM);
     AVL.AddFLOOR_DATUM(builder, FLOOR_DATUM);
@@ -202,7 +269,7 @@ public struct AVL : IFlatbufferObject
     return AVL.EndAVL(builder);
   }
 
-  public static void StartAVL(FlatBufferBuilder builder) { builder.StartTable(22); }
+  public static void StartAVL(FlatBufferBuilder builder) { builder.StartTable(30); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddDESIGNATOR(FlatBufferBuilder builder, StringOffset DESIGNATOROffset) { builder.AddOffset(1, DESIGNATOROffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(2, NAMEOffset.Value, 0); }
@@ -250,6 +317,14 @@ public struct AVL : IFlatbufferObject
   public static void AddARC_DENSIFIED(FlatBufferBuilder builder, bool ARC_DENSIFIED) { builder.AddBool(19, ARC_DENSIFIED, false); }
   public static void AddDENSIFICATION_TOLERANCE_M(FlatBufferBuilder builder, double DENSIFICATION_TOLERANCE_M) { builder.AddDouble(20, DENSIFICATION_TOLERANCE_M, 0.0); }
   public static void AddSOURCE(FlatBufferBuilder builder, Offset<AVLProvenance> SOURCEOffset) { builder.AddOffset(21, SOURCEOffset.Value, 0); }
+  public static void AddNOTAM_ID(FlatBufferBuilder builder, StringOffset NOTAM_IDOffset) { builder.AddOffset(22, NOTAM_IDOffset.Value, 0); }
+  public static void AddNOTAM_TYPE(FlatBufferBuilder builder, avlNotamType NOTAM_TYPE) { builder.AddSbyte(23, (sbyte)NOTAM_TYPE, 0); }
+  public static void AddSUPERSEDES_ID(FlatBufferBuilder builder, StringOffset SUPERSEDES_IDOffset) { builder.AddOffset(24, SUPERSEDES_IDOffset.Value, 0); }
+  public static void AddQ_CODE(FlatBufferBuilder builder, StringOffset Q_CODEOffset) { builder.AddOffset(25, Q_CODEOffset.Value, 0); }
+  public static void AddFIR(FlatBufferBuilder builder, StringOffset FIROffset) { builder.AddOffset(26, FIROffset.Value, 0); }
+  public static void AddRAW_TEXT(FlatBufferBuilder builder, StringOffset RAW_TEXTOffset) { builder.AddOffset(27, RAW_TEXTOffset.Value, 0); }
+  public static void AddEFFECTIVE_TO_ESTIMATED(FlatBufferBuilder builder, bool EFFECTIVE_TO_ESTIMATED) { builder.AddBool(28, EFFECTIVE_TO_ESTIMATED, false); }
+  public static void AddPERMANENT(FlatBufferBuilder builder, bool PERMANENT) { builder.AddBool(29, PERMANENT, false); }
   public static Offset<AVL> EndAVL(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -296,6 +371,14 @@ public struct AVL : IFlatbufferObject
     _o.ARC_DENSIFIED = this.ARC_DENSIFIED;
     _o.DENSIFICATION_TOLERANCE_M = this.DENSIFICATION_TOLERANCE_M;
     _o.SOURCE = this.SOURCE.HasValue ? this.SOURCE.Value.UnPack() : null;
+    _o.NOTAM_ID = this.NOTAM_ID;
+    _o.NOTAM_TYPE = this.NOTAM_TYPE;
+    _o.SUPERSEDES_ID = this.SUPERSEDES_ID;
+    _o.Q_CODE = this.Q_CODE;
+    _o.FIR = this.FIR;
+    _o.RAW_TEXT = this.RAW_TEXT;
+    _o.EFFECTIVE_TO_ESTIMATED = this.EFFECTIVE_TO_ESTIMATED;
+    _o.PERMANENT = this.PERMANENT;
   }
   public static Offset<AVL> Pack(FlatBufferBuilder builder, AVLT _o) {
     if (_o == null) return default(Offset<AVL>);
@@ -332,6 +415,11 @@ public struct AVL : IFlatbufferObject
       _RING_ROLES = CreateRING_ROLESVector(builder, __RING_ROLES);
     }
     var _SOURCE = _o.SOURCE == null ? default(Offset<AVLProvenance>) : AVLProvenance.Pack(builder, _o.SOURCE);
+    var _NOTAM_ID = _o.NOTAM_ID == null ? default(StringOffset) : builder.CreateString(_o.NOTAM_ID);
+    var _SUPERSEDES_ID = _o.SUPERSEDES_ID == null ? default(StringOffset) : builder.CreateString(_o.SUPERSEDES_ID);
+    var _Q_CODE = _o.Q_CODE == null ? default(StringOffset) : builder.CreateString(_o.Q_CODE);
+    var _FIR = _o.FIR == null ? default(StringOffset) : builder.CreateString(_o.FIR);
+    var _RAW_TEXT = _o.RAW_TEXT == null ? default(StringOffset) : builder.CreateString(_o.RAW_TEXT);
     return CreateAVL(
       builder,
       _ID,
@@ -355,7 +443,15 @@ public struct AVL : IFlatbufferObject
       _o.POLYGON_COUNT,
       _o.ARC_DENSIFIED,
       _o.DENSIFICATION_TOLERANCE_M,
-      _SOURCE);
+      _SOURCE,
+      _NOTAM_ID,
+      _o.NOTAM_TYPE,
+      _SUPERSEDES_ID,
+      _Q_CODE,
+      _FIR,
+      _RAW_TEXT,
+      _o.EFFECTIVE_TO_ESTIMATED,
+      _o.PERMANENT);
   }
 }
 
@@ -383,6 +479,14 @@ public class AVLT
   public bool ARC_DENSIFIED { get; set; }
   public double DENSIFICATION_TOLERANCE_M { get; set; }
   public AVLProvenanceT SOURCE { get; set; }
+  public string NOTAM_ID { get; set; }
+  public avlNotamType NOTAM_TYPE { get; set; }
+  public string SUPERSEDES_ID { get; set; }
+  public string Q_CODE { get; set; }
+  public string FIR { get; set; }
+  public string RAW_TEXT { get; set; }
+  public bool EFFECTIVE_TO_ESTIMATED { get; set; }
+  public bool PERMANENT { get; set; }
 
   public AVLT() {
     this.ID = null;
@@ -407,6 +511,14 @@ public class AVLT
     this.ARC_DENSIFIED = false;
     this.DENSIFICATION_TOLERANCE_M = 0.0;
     this.SOURCE = null;
+    this.NOTAM_ID = null;
+    this.NOTAM_TYPE = avlNotamType.UNSPECIFIED;
+    this.SUPERSEDES_ID = null;
+    this.Q_CODE = null;
+    this.FIR = null;
+    this.RAW_TEXT = null;
+    this.EFFECTIVE_TO_ESTIMATED = false;
+    this.PERMANENT = false;
   }
   public static AVLT DeserializeFromBinary(byte[] fbBuffer) {
     return AVL.GetRootAsAVL(new ByteBuffer(fbBuffer)).UnPack();
@@ -446,6 +558,14 @@ static public class AVLVerify
       && verifier.VerifyField(tablePos, 42 /*ARC_DENSIFIED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 44 /*DENSIFICATION_TOLERANCE_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyTable(tablePos, 46 /*SOURCE*/, AVLProvenanceVerify.Verify, true)
+      && verifier.VerifyString(tablePos, 48 /*NOTAM_ID*/, false)
+      && verifier.VerifyField(tablePos, 50 /*NOTAM_TYPE*/, 1 /*avlNotamType*/, 1, false)
+      && verifier.VerifyString(tablePos, 52 /*SUPERSEDES_ID*/, false)
+      && verifier.VerifyString(tablePos, 54 /*Q_CODE*/, false)
+      && verifier.VerifyString(tablePos, 56 /*FIR*/, false)
+      && verifier.VerifyString(tablePos, 58 /*RAW_TEXT*/, false)
+      && verifier.VerifyField(tablePos, 60 /*EFFECTIVE_TO_ESTIMATED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 62 /*PERMANENT*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

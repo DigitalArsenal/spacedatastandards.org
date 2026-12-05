@@ -132,11 +132,19 @@ enum avlVolumeType : int8_t {
   avlVolumeType_MOA = 10,
   /// Air defense identification zone.
   avlVolumeType_ADIZ = 11,
+  /// Temporary flight restriction.
+  avlVolumeType_TFR = 12,
+  /// Space operations airspace: a launch, reentry, drop-zone, or orbital
+  /// hazard area.
+  avlVolumeType_SPACE_OPERATIONS = 13,
+  /// Aeronautical or maritime broadcast hazard warning area (e.g. a
+  /// HYDROLANT, HYDROPAC, or NAVAREA warning).
+  avlVolumeType_NAVIGATION_WARNING = 14,
   avlVolumeType_MIN = avlVolumeType_UNSPECIFIED,
-  avlVolumeType_MAX = avlVolumeType_ADIZ
+  avlVolumeType_MAX = avlVolumeType_NAVIGATION_WARNING
 };
 
-inline const avlVolumeType (&EnumValuesavlVolumeType())[12] {
+inline const avlVolumeType (&EnumValuesavlVolumeType())[15] {
   static const avlVolumeType values[] = {
     avlVolumeType_UNSPECIFIED,
     avlVolumeType_CONTROLLED,
@@ -149,13 +157,16 @@ inline const avlVolumeType (&EnumValuesavlVolumeType())[12] {
     avlVolumeType_FIR,
     avlVolumeType_UIR,
     avlVolumeType_MOA,
-    avlVolumeType_ADIZ
+    avlVolumeType_ADIZ,
+    avlVolumeType_TFR,
+    avlVolumeType_SPACE_OPERATIONS,
+    avlVolumeType_NAVIGATION_WARNING
   };
   return values;
 }
 
 inline const char * const *EnumNamesavlVolumeType() {
-  static const char * const names[13] = {
+  static const char * const names[16] = {
     "UNSPECIFIED",
     "CONTROLLED",
     "RESTRICTED",
@@ -168,15 +179,60 @@ inline const char * const *EnumNamesavlVolumeType() {
     "UIR",
     "MOA",
     "ADIZ",
+    "TFR",
+    "SPACE_OPERATIONS",
+    "NAVIGATION_WARNING",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameavlVolumeType(avlVolumeType e) {
-  if (::flatbuffers::IsOutRange(e, avlVolumeType_UNSPECIFIED, avlVolumeType_ADIZ)) return "";
+  if (::flatbuffers::IsOutRange(e, avlVolumeType_UNSPECIFIED, avlVolumeType_NAVIGATION_WARNING)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesavlVolumeType()[index];
+}
+
+/// The ICAO action of the notice this volume was published by.
+/// Ordinals are wire values: append only; never reorder or reuse.
+enum avlNotamType : int8_t {
+  /// No notice action stated, or the volume was not published by a notice.
+  avlNotamType_UNSPECIFIED = 0,
+  /// ICAO NOTAMN: a new notice.
+  avlNotamType_NEW = 1,
+  /// ICAO NOTAMR: replaces the earlier notice named in SUPERSEDES_ID.
+  avlNotamType_REPLACE = 2,
+  /// ICAO NOTAMC: cancels the earlier notice named in SUPERSEDES_ID.
+  avlNotamType_CANCEL = 3,
+  avlNotamType_MIN = avlNotamType_UNSPECIFIED,
+  avlNotamType_MAX = avlNotamType_CANCEL
+};
+
+inline const avlNotamType (&EnumValuesavlNotamType())[4] {
+  static const avlNotamType values[] = {
+    avlNotamType_UNSPECIFIED,
+    avlNotamType_NEW,
+    avlNotamType_REPLACE,
+    avlNotamType_CANCEL
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesavlNotamType() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "NEW",
+    "REPLACE",
+    "CANCEL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameavlNotamType(avlNotamType e) {
+  if (::flatbuffers::IsOutRange(e, avlNotamType_UNSPECIFIED, avlNotamType_CANCEL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesavlNotamType()[index];
 }
 
 /// The reference a vertical boundary value is stated against. Datum rides
@@ -540,7 +596,15 @@ struct AVL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_POLYGON_COUNT = 40,
     VT_ARC_DENSIFIED = 42,
     VT_DENSIFICATION_TOLERANCE_M = 44,
-    VT_SOURCE = 46
+    VT_SOURCE = 46,
+    VT_NOTAM_ID = 48,
+    VT_NOTAM_TYPE = 50,
+    VT_SUPERSEDES_ID = 52,
+    VT_Q_CODE = 54,
+    VT_FIR = 56,
+    VT_RAW_TEXT = 58,
+    VT_EFFECTIVE_TO_ESTIMATED = 60,
+    VT_PERMANENT = 62
   };
   /// Publisher-stable identifier for this volume record. Never the source's
   /// own identifier, which rides verbatim in SOURCE.NATIVE_ID.
@@ -642,6 +706,43 @@ struct AVL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const AVLProvenance *SOURCE() const {
     return GetPointer<const AVLProvenance *>(VT_SOURCE);
   }
+  /// Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+  /// HYDROPAC 1234/26).
+  const ::flatbuffers::String *NOTAM_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NOTAM_ID);
+  }
+  /// ICAO action of the notice.
+  avlNotamType NOTAM_TYPE() const {
+    return static_cast<avlNotamType>(GetField<int8_t>(VT_NOTAM_TYPE, 0));
+  }
+  /// NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+  /// when NOTAM_TYPE is REPLACE or CANCEL.
+  const ::flatbuffers::String *SUPERSEDES_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SUPERSEDES_ID);
+  }
+  /// ICAO Q-code of the notice, the five letters verbatim as published
+  /// (e.g. QRTCA, QWMLW).
+  const ::flatbuffers::String *Q_CODE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_Q_CODE);
+  }
+  /// Four-letter ICAO flight information region or issuing facility of the
+  /// notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+  const ::flatbuffers::String *FIR() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FIR);
+  }
+  /// The notice body verbatim: the ICAO E field or the source's advisory
+  /// text. Never machine-summarized.
+  const ::flatbuffers::String *RAW_TEXT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RAW_TEXT);
+  }
+  /// EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+  bool EFFECTIVE_TO_ESTIMATED() const {
+    return GetField<uint8_t>(VT_EFFECTIVE_TO_ESTIMATED, 0) != 0;
+  }
+  /// The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+  bool PERMANENT() const {
+    return GetField<uint8_t>(VT_PERMANENT, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -680,6 +781,19 @@ struct AVL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_DENSIFICATION_TOLERANCE_M, 8) &&
            VerifyOffsetRequired(verifier, VT_SOURCE) &&
            verifier.VerifyTable(SOURCE()) &&
+           VerifyOffset(verifier, VT_NOTAM_ID) &&
+           verifier.VerifyString(NOTAM_ID()) &&
+           VerifyField<int8_t>(verifier, VT_NOTAM_TYPE, 1) &&
+           VerifyOffset(verifier, VT_SUPERSEDES_ID) &&
+           verifier.VerifyString(SUPERSEDES_ID()) &&
+           VerifyOffset(verifier, VT_Q_CODE) &&
+           verifier.VerifyString(Q_CODE()) &&
+           VerifyOffset(verifier, VT_FIR) &&
+           verifier.VerifyString(FIR()) &&
+           VerifyOffset(verifier, VT_RAW_TEXT) &&
+           verifier.VerifyString(RAW_TEXT()) &&
+           VerifyField<uint8_t>(verifier, VT_EFFECTIVE_TO_ESTIMATED, 1) &&
+           VerifyField<uint8_t>(verifier, VT_PERMANENT, 1) &&
            verifier.EndTable();
   }
 };
@@ -754,6 +868,30 @@ struct AVLBuilder {
   void add_SOURCE(::flatbuffers::Offset<AVLProvenance> SOURCE) {
     fbb_.AddOffset(AVL::VT_SOURCE, SOURCE);
   }
+  void add_NOTAM_ID(::flatbuffers::Offset<::flatbuffers::String> NOTAM_ID) {
+    fbb_.AddOffset(AVL::VT_NOTAM_ID, NOTAM_ID);
+  }
+  void add_NOTAM_TYPE(avlNotamType NOTAM_TYPE) {
+    fbb_.AddElement<int8_t>(AVL::VT_NOTAM_TYPE, static_cast<int8_t>(NOTAM_TYPE), 0);
+  }
+  void add_SUPERSEDES_ID(::flatbuffers::Offset<::flatbuffers::String> SUPERSEDES_ID) {
+    fbb_.AddOffset(AVL::VT_SUPERSEDES_ID, SUPERSEDES_ID);
+  }
+  void add_Q_CODE(::flatbuffers::Offset<::flatbuffers::String> Q_CODE) {
+    fbb_.AddOffset(AVL::VT_Q_CODE, Q_CODE);
+  }
+  void add_FIR(::flatbuffers::Offset<::flatbuffers::String> FIR) {
+    fbb_.AddOffset(AVL::VT_FIR, FIR);
+  }
+  void add_RAW_TEXT(::flatbuffers::Offset<::flatbuffers::String> RAW_TEXT) {
+    fbb_.AddOffset(AVL::VT_RAW_TEXT, RAW_TEXT);
+  }
+  void add_EFFECTIVE_TO_ESTIMATED(bool EFFECTIVE_TO_ESTIMATED) {
+    fbb_.AddElement<uint8_t>(AVL::VT_EFFECTIVE_TO_ESTIMATED, static_cast<uint8_t>(EFFECTIVE_TO_ESTIMATED), 0);
+  }
+  void add_PERMANENT(bool PERMANENT) {
+    fbb_.AddElement<uint8_t>(AVL::VT_PERMANENT, static_cast<uint8_t>(PERMANENT), 0);
+  }
   explicit AVLBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -795,11 +933,24 @@ inline ::flatbuffers::Offset<AVL> CreateAVL(
     uint32_t POLYGON_COUNT = 0,
     bool ARC_DENSIFIED = false,
     double DENSIFICATION_TOLERANCE_M = 0.0,
-    ::flatbuffers::Offset<AVLProvenance> SOURCE = 0) {
+    ::flatbuffers::Offset<AVLProvenance> SOURCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> NOTAM_ID = 0,
+    avlNotamType NOTAM_TYPE = avlNotamType_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> SUPERSEDES_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> Q_CODE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FIR = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> RAW_TEXT = 0,
+    bool EFFECTIVE_TO_ESTIMATED = false,
+    bool PERMANENT = false) {
   AVLBuilder builder_(_fbb);
   builder_.add_DENSIFICATION_TOLERANCE_M(DENSIFICATION_TOLERANCE_M);
   builder_.add_CEILING_VALUE(CEILING_VALUE);
   builder_.add_FLOOR_VALUE(FLOOR_VALUE);
+  builder_.add_RAW_TEXT(RAW_TEXT);
+  builder_.add_FIR(FIR);
+  builder_.add_Q_CODE(Q_CODE);
+  builder_.add_SUPERSEDES_ID(SUPERSEDES_ID);
+  builder_.add_NOTAM_ID(NOTAM_ID);
   builder_.add_SOURCE(SOURCE);
   builder_.add_POLYGON_COUNT(POLYGON_COUNT);
   builder_.add_RING_ROLES(RING_ROLES);
@@ -814,6 +965,9 @@ inline ::flatbuffers::Offset<AVL> CreateAVL(
   builder_.add_NAME(NAME);
   builder_.add_DESIGNATOR(DESIGNATOR);
   builder_.add_ID(ID);
+  builder_.add_PERMANENT(PERMANENT);
+  builder_.add_EFFECTIVE_TO_ESTIMATED(EFFECTIVE_TO_ESTIMATED);
+  builder_.add_NOTAM_TYPE(NOTAM_TYPE);
   builder_.add_ARC_DENSIFIED(ARC_DENSIFIED);
   builder_.add_CEILING_DATUM(CEILING_DATUM);
   builder_.add_FLOOR_DATUM(FLOOR_DATUM);
@@ -845,7 +999,15 @@ inline ::flatbuffers::Offset<AVL> CreateAVLDirect(
     uint32_t POLYGON_COUNT = 0,
     bool ARC_DENSIFIED = false,
     double DENSIFICATION_TOLERANCE_M = 0.0,
-    ::flatbuffers::Offset<AVLProvenance> SOURCE = 0) {
+    ::flatbuffers::Offset<AVLProvenance> SOURCE = 0,
+    const char *NOTAM_ID = nullptr,
+    avlNotamType NOTAM_TYPE = avlNotamType_UNSPECIFIED,
+    const char *SUPERSEDES_ID = nullptr,
+    const char *Q_CODE = nullptr,
+    const char *FIR = nullptr,
+    const char *RAW_TEXT = nullptr,
+    bool EFFECTIVE_TO_ESTIMATED = false,
+    bool PERMANENT = false) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto DESIGNATOR__ = DESIGNATOR ? _fbb.CreateString(DESIGNATOR) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
@@ -858,6 +1020,11 @@ inline ::flatbuffers::Offset<AVL> CreateAVLDirect(
   auto RING_OFFSETS__ = RING_OFFSETS ? _fbb.CreateVector<uint32_t>(*RING_OFFSETS) : 0;
   auto RING_POLYGON_INDEXES__ = RING_POLYGON_INDEXES ? _fbb.CreateVector<uint32_t>(*RING_POLYGON_INDEXES) : 0;
   auto RING_ROLES__ = RING_ROLES ? _fbb.CreateVector<int8_t>(*RING_ROLES) : 0;
+  auto NOTAM_ID__ = NOTAM_ID ? _fbb.CreateString(NOTAM_ID) : 0;
+  auto SUPERSEDES_ID__ = SUPERSEDES_ID ? _fbb.CreateString(SUPERSEDES_ID) : 0;
+  auto Q_CODE__ = Q_CODE ? _fbb.CreateString(Q_CODE) : 0;
+  auto FIR__ = FIR ? _fbb.CreateString(FIR) : 0;
+  auto RAW_TEXT__ = RAW_TEXT ? _fbb.CreateString(RAW_TEXT) : 0;
   return CreateAVL(
       _fbb,
       ID__,
@@ -881,7 +1048,15 @@ inline ::flatbuffers::Offset<AVL> CreateAVLDirect(
       POLYGON_COUNT,
       ARC_DENSIFIED,
       DENSIFICATION_TOLERANCE_M,
-      SOURCE);
+      SOURCE,
+      NOTAM_ID__,
+      NOTAM_TYPE,
+      SUPERSEDES_ID__,
+      Q_CODE__,
+      FIR__,
+      RAW_TEXT__,
+      EFFECTIVE_TO_ESTIMATED,
+      PERMANENT);
 }
 
 inline const AVL *GetAVL(const void *buf) {

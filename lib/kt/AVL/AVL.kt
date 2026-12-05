@@ -308,6 +308,105 @@ class AVL : Table() {
             throw AssertionError("No value for (required) field source")
         }
     }
+    /**
+     * Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+     * HYDROPAC 1234/26).
+     */
+    val notamId : String?
+        get() {
+            val o = __offset(48)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val notamIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(48, 1)
+    fun notamIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 48, 1)
+    /**
+     * ICAO action of the notice.
+     */
+    val notamType : Byte
+        get() {
+            val o = __offset(50)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+     * when NOTAM_TYPE is REPLACE or CANCEL.
+     */
+    val supersedesId : String?
+        get() {
+            val o = __offset(52)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val supersedesIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(52, 1)
+    fun supersedesIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 52, 1)
+    /**
+     * ICAO Q-code of the notice, the five letters verbatim as published
+     * (e.g. QRTCA, QWMLW).
+     */
+    val qCode : String?
+        get() {
+            val o = __offset(54)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val qCodeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(54, 1)
+    fun qCodeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 54, 1)
+    /**
+     * Four-letter ICAO flight information region or issuing facility of the
+     * notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+     */
+    val fir : String?
+        get() {
+            val o = __offset(56)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val firAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(56, 1)
+    fun firInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 56, 1)
+    /**
+     * The notice body verbatim: the ICAO E field or the source's advisory
+     * text. Never machine-summarized.
+     */
+    val rawText : String?
+        get() {
+            val o = __offset(58)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val rawTextAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(58, 1)
+    fun rawTextInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 58, 1)
+    /**
+     * EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+     */
+    val effectiveToEstimated : Boolean
+        get() {
+            val o = __offset(60)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+     */
+    val permanent : Boolean
+        get() {
+            val o = __offset(62)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsAVL(_bb: ByteBuffer): AVL = getRootAsAVL(_bb, AVL())
@@ -316,11 +415,16 @@ class AVL : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun AVLBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$AVL")
-        fun createAVL(builder: FlatBufferBuilder, idOffset: Int, designatorOffset: Int, nameOffset: Int, airspaceClass: Byte, volumeType: Byte, countryCodeOffset: Int, floorValue: Double, floorDatum: Byte, ceilingValue: Double, ceilingDatum: Byte, effectiveFromOffset: Int, effectiveToOffset: Int, timeOfActivityOffset: Int, vertexLongitudeDegOffset: Int, vertexLatitudeDegOffset: Int, ringOffsetsOffset: Int, ringPolygonIndexesOffset: Int, ringRolesOffset: Int, polygonCount: UInt, arcDensified: Boolean, densificationToleranceM: Double, sourceOffset: Int) : Int {
-            builder.startTable(22)
+        fun createAVL(builder: FlatBufferBuilder, idOffset: Int, designatorOffset: Int, nameOffset: Int, airspaceClass: Byte, volumeType: Byte, countryCodeOffset: Int, floorValue: Double, floorDatum: Byte, ceilingValue: Double, ceilingDatum: Byte, effectiveFromOffset: Int, effectiveToOffset: Int, timeOfActivityOffset: Int, vertexLongitudeDegOffset: Int, vertexLatitudeDegOffset: Int, ringOffsetsOffset: Int, ringPolygonIndexesOffset: Int, ringRolesOffset: Int, polygonCount: UInt, arcDensified: Boolean, densificationToleranceM: Double, sourceOffset: Int, notamIdOffset: Int, notamType: Byte, supersedesIdOffset: Int, qCodeOffset: Int, firOffset: Int, rawTextOffset: Int, effectiveToEstimated: Boolean, permanent: Boolean) : Int {
+            builder.startTable(30)
             addDENSIFICATIONTOLERANCEM(builder, densificationToleranceM)
             addCEILINGVALUE(builder, ceilingValue)
             addFLOORVALUE(builder, floorValue)
+            addRAWTEXT(builder, rawTextOffset)
+            addFIR(builder, firOffset)
+            addQCODE(builder, qCodeOffset)
+            addSUPERSEDESID(builder, supersedesIdOffset)
+            addNOTAMID(builder, notamIdOffset)
             addSOURCE(builder, sourceOffset)
             addPOLYGONCOUNT(builder, polygonCount)
             addRINGROLES(builder, ringRolesOffset)
@@ -335,6 +439,9 @@ class AVL : Table() {
             addNAME(builder, nameOffset)
             addDESIGNATOR(builder, designatorOffset)
             addID(builder, idOffset)
+            addPERMANENT(builder, permanent)
+            addEFFECTIVETOESTIMATED(builder, effectiveToEstimated)
+            addNOTAMTYPE(builder, notamType)
             addARCDENSIFIED(builder, arcDensified)
             addCEILINGDATUM(builder, ceilingDatum)
             addFLOORDATUM(builder, floorDatum)
@@ -342,7 +449,7 @@ class AVL : Table() {
             addAIRSPACECLASS(builder, airspaceClass)
             return endAVL(builder)
         }
-        fun startAVL(builder: FlatBufferBuilder) = builder.startTable(22)
+        fun startAVL(builder: FlatBufferBuilder) = builder.startTable(30)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addDESIGNATOR(builder: FlatBufferBuilder, designator: Int) = builder.addOffset(1, designator, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(2, name, 0)
@@ -407,6 +514,14 @@ class AVL : Table() {
         fun addARCDENSIFIED(builder: FlatBufferBuilder, arcDensified: Boolean) = builder.addBoolean(19, arcDensified, false)
         fun addDENSIFICATIONTOLERANCEM(builder: FlatBufferBuilder, densificationToleranceM: Double) = builder.addDouble(20, densificationToleranceM, 0.0)
         fun addSOURCE(builder: FlatBufferBuilder, source: Int) = builder.addOffset(21, source, 0)
+        fun addNOTAMID(builder: FlatBufferBuilder, notamId: Int) = builder.addOffset(22, notamId, 0)
+        fun addNOTAMTYPE(builder: FlatBufferBuilder, notamType: Byte) = builder.addByte(23, notamType, 0)
+        fun addSUPERSEDESID(builder: FlatBufferBuilder, supersedesId: Int) = builder.addOffset(24, supersedesId, 0)
+        fun addQCODE(builder: FlatBufferBuilder, qCode: Int) = builder.addOffset(25, qCode, 0)
+        fun addFIR(builder: FlatBufferBuilder, fir: Int) = builder.addOffset(26, fir, 0)
+        fun addRAWTEXT(builder: FlatBufferBuilder, rawText: Int) = builder.addOffset(27, rawText, 0)
+        fun addEFFECTIVETOESTIMATED(builder: FlatBufferBuilder, effectiveToEstimated: Boolean) = builder.addBoolean(28, effectiveToEstimated, false)
+        fun addPERMANENT(builder: FlatBufferBuilder, permanent: Boolean) = builder.addBoolean(29, permanent, false)
         fun endAVL(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { AVLProvenance, AVLProvenanceT } from './AVLProvenance.js';
 import { avlAirspaceClass } from './avlAirspaceClass.js';
+import { avlNotamType } from './avlNotamType.js';
 import { avlRingRole } from './avlRingRole.js';
 import { avlVerticalDatum } from './avlVerticalDatum.js';
 import { avlVolumeType } from './avlVolumeType.js';
@@ -131,6 +132,48 @@ export declare class AVL implements flatbuffers.IUnpackableObject<AVLT> {
      * Dataset lineage and licence. Required.
      */
     SOURCE(obj?: AVLProvenance): AVLProvenance | null;
+    /**
+     * Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+     * HYDROPAC 1234/26).
+     */
+    NOTAM_ID(): string | null;
+    NOTAM_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * ICAO action of the notice.
+     */
+    NOTAM_TYPE(): avlNotamType;
+    /**
+     * NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+     * when NOTAM_TYPE is REPLACE or CANCEL.
+     */
+    SUPERSEDES_ID(): string | null;
+    SUPERSEDES_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * ICAO Q-code of the notice, the five letters verbatim as published
+     * (e.g. QRTCA, QWMLW).
+     */
+    Q_CODE(): string | null;
+    Q_CODE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Four-letter ICAO flight information region or issuing facility of the
+     * notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+     */
+    FIR(): string | null;
+    FIR(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * The notice body verbatim: the ICAO E field or the source's advisory
+     * text. Never machine-summarized.
+     */
+    RAW_TEXT(): string | null;
+    RAW_TEXT(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+     */
+    EFFECTIVE_TO_ESTIMATED(): boolean;
+    /**
+     * The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+     */
+    PERMANENT(): boolean;
     static startAVL(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addDesignator(builder: flatbuffers.Builder, DESIGNATOROffset: flatbuffers.Offset): void;
@@ -180,6 +223,14 @@ export declare class AVL implements flatbuffers.IUnpackableObject<AVLT> {
     static addArcDensified(builder: flatbuffers.Builder, ARC_DENSIFIED: boolean): void;
     static addDensificationToleranceM(builder: flatbuffers.Builder, DENSIFICATION_TOLERANCE_M: number): void;
     static addSource(builder: flatbuffers.Builder, SOURCEOffset: flatbuffers.Offset): void;
+    static addNotamId(builder: flatbuffers.Builder, NOTAM_IDOffset: flatbuffers.Offset): void;
+    static addNotamType(builder: flatbuffers.Builder, NOTAM_TYPE: avlNotamType): void;
+    static addSupersedesId(builder: flatbuffers.Builder, SUPERSEDES_IDOffset: flatbuffers.Offset): void;
+    static addQCode(builder: flatbuffers.Builder, Q_CODEOffset: flatbuffers.Offset): void;
+    static addFir(builder: flatbuffers.Builder, FIROffset: flatbuffers.Offset): void;
+    static addRawText(builder: flatbuffers.Builder, RAW_TEXTOffset: flatbuffers.Offset): void;
+    static addEffectiveToEstimated(builder: flatbuffers.Builder, EFFECTIVE_TO_ESTIMATED: boolean): void;
+    static addPermanent(builder: flatbuffers.Builder, PERMANENT: boolean): void;
     static endAVL(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishAVLBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedAVLBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -209,7 +260,15 @@ export declare class AVLT implements flatbuffers.IGeneratedObject {
     ARC_DENSIFIED: boolean;
     DENSIFICATION_TOLERANCE_M: number;
     SOURCE: AVLProvenanceT | null;
-    constructor(ID?: string | Uint8Array | null, DESIGNATOR?: string | Uint8Array | null, NAME?: string | Uint8Array | null, AIRSPACE_CLASS?: avlAirspaceClass, VOLUME_TYPE?: avlVolumeType, COUNTRY_CODE?: string | Uint8Array | null, FLOOR_VALUE?: number, FLOOR_DATUM?: avlVerticalDatum, CEILING_VALUE?: number, CEILING_DATUM?: avlVerticalDatum, EFFECTIVE_FROM?: string | Uint8Array | null, EFFECTIVE_TO?: string | Uint8Array | null, TIME_OF_ACTIVITY?: string | Uint8Array | null, VERTEX_LONGITUDE_DEG?: (number)[], VERTEX_LATITUDE_DEG?: (number)[], RING_OFFSETS?: (number)[], RING_POLYGON_INDEXES?: (number)[], RING_ROLES?: (avlRingRole)[], POLYGON_COUNT?: number, ARC_DENSIFIED?: boolean, DENSIFICATION_TOLERANCE_M?: number, SOURCE?: AVLProvenanceT | null);
+    NOTAM_ID: string | Uint8Array | null;
+    NOTAM_TYPE: avlNotamType;
+    SUPERSEDES_ID: string | Uint8Array | null;
+    Q_CODE: string | Uint8Array | null;
+    FIR: string | Uint8Array | null;
+    RAW_TEXT: string | Uint8Array | null;
+    EFFECTIVE_TO_ESTIMATED: boolean;
+    PERMANENT: boolean;
+    constructor(ID?: string | Uint8Array | null, DESIGNATOR?: string | Uint8Array | null, NAME?: string | Uint8Array | null, AIRSPACE_CLASS?: avlAirspaceClass, VOLUME_TYPE?: avlVolumeType, COUNTRY_CODE?: string | Uint8Array | null, FLOOR_VALUE?: number, FLOOR_DATUM?: avlVerticalDatum, CEILING_VALUE?: number, CEILING_DATUM?: avlVerticalDatum, EFFECTIVE_FROM?: string | Uint8Array | null, EFFECTIVE_TO?: string | Uint8Array | null, TIME_OF_ACTIVITY?: string | Uint8Array | null, VERTEX_LONGITUDE_DEG?: (number)[], VERTEX_LATITUDE_DEG?: (number)[], RING_OFFSETS?: (number)[], RING_POLYGON_INDEXES?: (number)[], RING_ROLES?: (avlRingRole)[], POLYGON_COUNT?: number, ARC_DENSIFIED?: boolean, DENSIFICATION_TOLERANCE_M?: number, SOURCE?: AVLProvenanceT | null, NOTAM_ID?: string | Uint8Array | null, NOTAM_TYPE?: avlNotamType, SUPERSEDES_ID?: string | Uint8Array | null, Q_CODE?: string | Uint8Array | null, FIR?: string | Uint8Array | null, RAW_TEXT?: string | Uint8Array | null, EFFECTIVE_TO_ESTIMATED?: boolean, PERMANENT?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=AVL.d.ts.map

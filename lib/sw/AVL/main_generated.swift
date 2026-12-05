@@ -74,9 +74,37 @@ public enum avlVolumeType: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
   case moa = 10
   ///  Air defense identification zone.
   case adiz = 11
+  ///  Temporary flight restriction.
+  case tfr = 12
+  ///  Space operations airspace: a launch, reentry, drop-zone, or orbital
+  ///  hazard area.
+  case spaceOperations = 13
+  ///  Aeronautical or maritime broadcast hazard warning area (e.g. a
+  ///  HYDROLANT, HYDROPAC, or NAVAREA warning).
+  case navigationWarning = 14
 
-  public static var max: avlVolumeType { return .adiz }
+  public static var max: avlVolumeType { return .navigationWarning }
   public static var min: avlVolumeType { return .unspecified }
+}
+
+
+///  The ICAO action of the notice this volume was published by.
+///  Ordinals are wire values: append only; never reorder or reuse.
+public enum avlNotamType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  No notice action stated, or the volume was not published by a notice.
+  case unspecified = 0
+  ///  ICAO NOTAMN: a new notice.
+  case new = 1
+  ///  ICAO NOTAMR: replaces the earlier notice named in SUPERSEDES_ID.
+  case replace = 2
+  ///  ICAO NOTAMC: cancels the earlier notice named in SUPERSEDES_ID.
+  case cancel = 3
+
+  public static var max: avlNotamType { return .cancel }
+  public static var min: avlNotamType { return .unspecified }
 }
 
 
@@ -308,6 +336,14 @@ public struct AVL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ARC_DENSIFIED: VOffset = 42
     static let DENSIFICATION_TOLERANCE_M: VOffset = 44
     static let SOURCE: VOffset = 46
+    static let NOTAM_ID: VOffset = 48
+    static let NOTAM_TYPE: VOffset = 50
+    static let SUPERSEDES_ID: VOffset = 52
+    static let Q_CODE: VOffset = 54
+    static let FIR: VOffset = 56
+    static let RAW_TEXT: VOffset = 58
+    static let EFFECTIVE_TO_ESTIMATED: VOffset = 60
+    static let PERMANENT: VOffset = 62
   }
 
   ///  Publisher-stable identifier for this volume record. Never the source's
@@ -377,7 +413,33 @@ public struct AVL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var DENSIFICATION_TOLERANCE_M: Double { let o = _accessor.offset(VT.DENSIFICATION_TOLERANCE_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Dataset lineage and licence. Required.
   public var SOURCE: AVLProvenance! { let o = _accessor.offset(VT.SOURCE); return AVLProvenance(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startAVL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
+  ///  Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+  ///  HYDROPAC 1234/26).
+  public var NOTAM_ID: String? { let o = _accessor.offset(VT.NOTAM_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NOTAM_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTAM_ID) }
+  ///  ICAO action of the notice.
+  public var NOTAM_TYPE: avlNotamType { let o = _accessor.offset(VT.NOTAM_TYPE); return o == 0 ? .unspecified : avlNotamType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+  ///  when NOTAM_TYPE is REPLACE or CANCEL.
+  public var SUPERSEDES_ID: String? { let o = _accessor.offset(VT.SUPERSEDES_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SUPERSEDES_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SUPERSEDES_ID) }
+  ///  ICAO Q-code of the notice, the five letters verbatim as published
+  ///  (e.g. QRTCA, QWMLW).
+  public var Q_CODE: String? { let o = _accessor.offset(VT.Q_CODE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var Q_CODESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.Q_CODE) }
+  ///  Four-letter ICAO flight information region or issuing facility of the
+  ///  notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+  public var FIR: String? { let o = _accessor.offset(VT.FIR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FIRSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FIR) }
+  ///  The notice body verbatim: the ICAO E field or the source's advisory
+  ///  text. Never machine-summarized.
+  public var RAW_TEXT: String? { let o = _accessor.offset(VT.RAW_TEXT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RAW_TEXTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RAW_TEXT) }
+  ///  EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+  public var EFFECTIVE_TO_ESTIMATED: Bool { let o = _accessor.offset(VT.EFFECTIVE_TO_ESTIMATED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+  public var PERMANENT: Bool { let o = _accessor.offset(VT.PERMANENT); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startAVL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(DESIGNATOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DESIGNATOR, at: VT.DESIGNATOR) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
@@ -401,6 +463,16 @@ public struct AVL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
    at: VT.ARC_DENSIFIED) }
   public static func add(DENSIFICATION_TOLERANCE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DENSIFICATION_TOLERANCE_M, def: 0.0, at: VT.DENSIFICATION_TOLERANCE_M) }
   public static func add(SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE, at: VT.SOURCE) }
+  public static func add(NOTAM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTAM_ID, at: VT.NOTAM_ID) }
+  public static func add(NOTAM_TYPE: avlNotamType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NOTAM_TYPE.rawValue, def: 0, at: VT.NOTAM_TYPE) }
+  public static func add(SUPERSEDES_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUPERSEDES_ID, at: VT.SUPERSEDES_ID) }
+  public static func add(Q_CODE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: Q_CODE, at: VT.Q_CODE) }
+  public static func add(FIR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FIR, at: VT.FIR) }
+  public static func add(RAW_TEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RAW_TEXT, at: VT.RAW_TEXT) }
+  public static func add(EFFECTIVE_TO_ESTIMATED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EFFECTIVE_TO_ESTIMATED, def: false,
+   at: VT.EFFECTIVE_TO_ESTIMATED) }
+  public static func add(PERMANENT: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PERMANENT, def: false,
+   at: VT.PERMANENT) }
   public static func endAVL(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 30, 32, 34, 36, 38, 46]); return end }
   public static func createAVL(
     _ fbb: inout FlatBufferBuilder,
@@ -425,7 +497,15 @@ public struct AVL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     POLYGON_COUNT: UInt32 = 0,
     ARC_DENSIFIED: Bool = false,
     DENSIFICATION_TOLERANCE_M: Double = 0.0,
-    SOURCEOffset SOURCE: Offset
+    SOURCEOffset SOURCE: Offset,
+    NOTAM_IDOffset NOTAM_ID: Offset = Offset(),
+    NOTAM_TYPE: avlNotamType = .unspecified,
+    SUPERSEDES_IDOffset SUPERSEDES_ID: Offset = Offset(),
+    Q_CODEOffset Q_CODE: Offset = Offset(),
+    FIROffset FIR: Offset = Offset(),
+    RAW_TEXTOffset RAW_TEXT: Offset = Offset(),
+    EFFECTIVE_TO_ESTIMATED: Bool = false,
+    PERMANENT: Bool = false
   ) -> Offset {
     let __start = AVL.startAVL(&fbb)
     AVL.add(ID: ID, &fbb)
@@ -450,6 +530,14 @@ public struct AVL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     AVL.add(ARC_DENSIFIED: ARC_DENSIFIED, &fbb)
     AVL.add(DENSIFICATION_TOLERANCE_M: DENSIFICATION_TOLERANCE_M, &fbb)
     AVL.add(SOURCE: SOURCE, &fbb)
+    AVL.add(NOTAM_ID: NOTAM_ID, &fbb)
+    AVL.add(NOTAM_TYPE: NOTAM_TYPE, &fbb)
+    AVL.add(SUPERSEDES_ID: SUPERSEDES_ID, &fbb)
+    AVL.add(Q_CODE: Q_CODE, &fbb)
+    AVL.add(FIR: FIR, &fbb)
+    AVL.add(RAW_TEXT: RAW_TEXT, &fbb)
+    AVL.add(EFFECTIVE_TO_ESTIMATED: EFFECTIVE_TO_ESTIMATED, &fbb)
+    AVL.add(PERMANENT: PERMANENT, &fbb)
     return AVL.endAVL(&fbb, start: __start)
   }
 
@@ -477,6 +565,14 @@ public struct AVL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ARC_DENSIFIED, fieldName: "ARC_DENSIFIED", required: false, type: Bool.self)
     try _v.visit(field: VT.DENSIFICATION_TOLERANCE_M, fieldName: "DENSIFICATION_TOLERANCE_M", required: false, type: Double.self)
     try _v.visit(field: VT.SOURCE, fieldName: "SOURCE", required: true, type: ForwardOffset<AVLProvenance>.self)
+    try _v.visit(field: VT.NOTAM_ID, fieldName: "NOTAM_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.NOTAM_TYPE, fieldName: "NOTAM_TYPE", required: false, type: avlNotamType.self)
+    try _v.visit(field: VT.SUPERSEDES_ID, fieldName: "SUPERSEDES_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.Q_CODE, fieldName: "Q_CODE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FIR, fieldName: "FIR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RAW_TEXT, fieldName: "RAW_TEXT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EFFECTIVE_TO_ESTIMATED, fieldName: "EFFECTIVE_TO_ESTIMATED", required: false, type: Bool.self)
+    try _v.visit(field: VT.PERMANENT, fieldName: "PERMANENT", required: false, type: Bool.self)
     _v.finish()
   }
 }

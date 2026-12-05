@@ -48,6 +48,26 @@ enum avlVolumeType:
     avlVolumeType_MOA = 10
     /// Air defense identification zone.
     avlVolumeType_ADIZ = 11
+    /// Temporary flight restriction.
+    avlVolumeType_TFR = 12
+    /// Space operations airspace: a launch, reentry, drop-zone, or orbital
+    /// hazard area.
+    avlVolumeType_SPACE_OPERATIONS = 13
+    /// Aeronautical or maritime broadcast hazard warning area (e.g. a
+    /// HYDROLANT, HYDROPAC, or NAVAREA warning).
+    avlVolumeType_NAVIGATION_WARNING = 14
+
+/// The ICAO action of the notice this volume was published by.
+/// Ordinals are wire values: append only; never reorder or reuse.
+enum avlNotamType:
+    /// No notice action stated, or the volume was not published by a notice.
+    avlNotamType_UNSPECIFIED = 0
+    /// ICAO NOTAMN: a new notice.
+    avlNotamType_NEW = 1
+    /// ICAO NOTAMR: replaces the earlier notice named in SUPERSEDES_ID.
+    avlNotamType_REPLACE = 2
+    /// ICAO NOTAMC: cancels the earlier notice named in SUPERSEDES_ID.
+    avlNotamType_CANCEL = 3
 
 /// The reference a vertical boundary value is stated against. Datum rides
 /// PER BOUNDARY, never once for the volume: a floor of 1200 ft AGL under a
@@ -282,13 +302,42 @@ class AVL : flatbuffers.handle
     def SOURCE() -> AVLProvenance:
         let o = flatbuffers.field_table(buf_, pos_, 46)
         return AVLProvenance { buf_, assert o }
+    /// Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+    /// HYDROPAC 1234/26).
+    def NOTAM_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 48)
+    /// ICAO action of the notice.
+    def NOTAM_TYPE() -> avlNotamType:
+        return avlNotamType(flatbuffers.field_int8(buf_, pos_, 50, 0))
+    /// NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+    /// when NOTAM_TYPE is REPLACE or CANCEL.
+    def SUPERSEDES_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 52)
+    /// ICAO Q-code of the notice, the five letters verbatim as published
+    /// (e.g. QRTCA, QWMLW).
+    def Q_CODE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 54)
+    /// Four-letter ICAO flight information region or issuing facility of the
+    /// notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+    def FIR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 56)
+    /// The notice body verbatim: the ICAO E field or the source's advisory
+    /// text. Never machine-summarized.
+    def RAW_TEXT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 58)
+    /// EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+    def EFFECTIVE_TO_ESTIMATED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 60, 0))
+    /// The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+    def PERMANENT() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 62, 0))
 
 def GetRootAsAVL(buf:string): return AVL { buf, flatbuffers.indirect(buf, 0) }
 
 struct AVLBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(22)
+        b_.StartObject(30)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -355,6 +404,30 @@ struct AVLBuilder:
         return this
     def add_SOURCE(SOURCE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(21, SOURCE)
+        return this
+    def add_NOTAM_ID(NOTAM_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, NOTAM_ID)
+        return this
+    def add_NOTAM_TYPE(NOTAM_TYPE:avlNotamType):
+        b_.PrependInt8Slot(23, NOTAM_TYPE, 0)
+        return this
+    def add_SUPERSEDES_ID(SUPERSEDES_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, SUPERSEDES_ID)
+        return this
+    def add_Q_CODE(Q_CODE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, Q_CODE)
+        return this
+    def add_FIR(FIR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, FIR)
+        return this
+    def add_RAW_TEXT(RAW_TEXT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(27, RAW_TEXT)
+        return this
+    def add_EFFECTIVE_TO_ESTIMATED(EFFECTIVE_TO_ESTIMATED:bool):
+        b_.PrependBoolSlot(28, EFFECTIVE_TO_ESTIMATED, 0)
+        return this
+    def add_PERMANENT(PERMANENT:bool):
+        b_.PrependBoolSlot(29, PERMANENT, 0)
         return this
     def end():
         return b_.EndObject()
