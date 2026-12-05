@@ -1,5 +1,5 @@
-// Hash: 94ad604b9b9ecc6feaea2d9f3e6f9f90489cd5e0397b1c51543b48918a01226b
-// Version: 1.191.0
+// Hash: 946ce5aef61365f2ea4a81ebea7fb47fdf9df5f077209dd6c90aa82a282d66cc
+// Version: 1.191.1
 // -----------------------------------END_HEADER
 // Airspace Volume (AVL)
 // Description
@@ -89,7 +89,28 @@ enum avlVolumeType : byte {
   /// Military operations area.
   MOA,
   /// Air defense identification zone.
-  ADIZ
+  ADIZ,
+  /// Temporary flight restriction.
+  TFR,
+  /// Space operations airspace: a launch, reentry, drop-zone, or orbital
+  /// hazard area.
+  SPACE_OPERATIONS,
+  /// Aeronautical or maritime broadcast hazard warning area (e.g. a
+  /// HYDROLANT, HYDROPAC, or NAVAREA warning).
+  NAVIGATION_WARNING
+}
+
+/// The ICAO action of the notice this volume was published by.
+/// Ordinals are wire values: append only; never reorder or reuse.
+enum avlNotamType : byte {
+  /// No notice action stated, or the volume was not published by a notice.
+  UNSPECIFIED = 0,
+  /// ICAO NOTAMN: a new notice.
+  NEW,
+  /// ICAO NOTAMR: replaces the earlier notice named in SUPERSEDES_ID.
+  REPLACE,
+  /// ICAO NOTAMC: cancels the earlier notice named in SUPERSEDES_ID.
+  CANCEL
 }
 
 /// The reference a vertical boundary value is stated against. Datum rides
@@ -229,6 +250,30 @@ table AVL {
 
   /// Dataset lineage and licence. Required.
   SOURCE:AVLProvenance (required);
+
+  // ---- Notice metadata: present when the volume was published by a
+  // ---- NOTAM or a navigation warning; absent otherwise ----
+  /// Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+  /// HYDROPAC 1234/26).
+  NOTAM_ID:string;
+  /// ICAO action of the notice.
+  NOTAM_TYPE:avlNotamType = UNSPECIFIED;
+  /// NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+  /// when NOTAM_TYPE is REPLACE or CANCEL.
+  SUPERSEDES_ID:string;
+  /// ICAO Q-code of the notice, the five letters verbatim as published
+  /// (e.g. QRTCA, QWMLW).
+  Q_CODE:string;
+  /// Four-letter ICAO flight information region or issuing facility of the
+  /// notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+  FIR:string;
+  /// The notice body verbatim: the ICAO E field or the source's advisory
+  /// text. Never machine-summarized.
+  RAW_TEXT:string;
+  /// EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+  EFFECTIVE_TO_ESTIMATED:bool = false;
+  /// The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+  PERMANENT:bool = false;
 }
 
 root_type AVL;

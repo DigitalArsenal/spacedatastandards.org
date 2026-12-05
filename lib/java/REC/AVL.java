@@ -168,6 +168,53 @@ public final class AVL extends com.google.flatbuffers.Table {
    */
   public AVLProvenance SOURCE() { return SOURCE(new AVLProvenance()); }
   public AVLProvenance SOURCE(AVLProvenance obj) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+   * HYDROPAC 1234/26).
+   */
+  public String NOTAM_ID() { int o = __offset(48); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer NOTAM_IDAsByteBuffer() { return __vector_as_bytebuffer(48, 1); }
+  public ByteBuffer NOTAM_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 1); }
+  /**
+   * ICAO action of the notice.
+   */
+  public byte NOTAM_TYPE() { int o = __offset(50); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+   * when NOTAM_TYPE is REPLACE or CANCEL.
+   */
+  public String SUPERSEDES_ID() { int o = __offset(52); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SUPERSEDES_IDAsByteBuffer() { return __vector_as_bytebuffer(52, 1); }
+  public ByteBuffer SUPERSEDES_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 52, 1); }
+  /**
+   * ICAO Q-code of the notice, the five letters verbatim as published
+   * (e.g. QRTCA, QWMLW).
+   */
+  public String Q_CODE() { int o = __offset(54); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer Q_CODEAsByteBuffer() { return __vector_as_bytebuffer(54, 1); }
+  public ByteBuffer Q_CODEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 54, 1); }
+  /**
+   * Four-letter ICAO flight information region or issuing facility of the
+   * notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+   */
+  public String FIR() { int o = __offset(56); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FIRAsByteBuffer() { return __vector_as_bytebuffer(56, 1); }
+  public ByteBuffer FIRInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 56, 1); }
+  /**
+   * The notice body verbatim: the ICAO E field or the source's advisory
+   * text. Never machine-summarized.
+   */
+  public String RAW_TEXT() { int o = __offset(58); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer RAW_TEXTAsByteBuffer() { return __vector_as_bytebuffer(58, 1); }
+  public ByteBuffer RAW_TEXTInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 58, 1); }
+  /**
+   * EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+   */
+  public boolean EFFECTIVE_TO_ESTIMATED() { int o = __offset(60); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+   */
+  public boolean PERMANENT() { int o = __offset(62); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createAVL(FlatBufferBuilder builder,
       int IDOffset,
@@ -191,11 +238,24 @@ public final class AVL extends com.google.flatbuffers.Table {
       long POLYGON_COUNT,
       boolean ARC_DENSIFIED,
       double DENSIFICATION_TOLERANCE_M,
-      int SOURCEOffset) {
-    builder.startTable(22);
+      int SOURCEOffset,
+      int NOTAM_IDOffset,
+      byte NOTAM_TYPE,
+      int SUPERSEDES_IDOffset,
+      int Q_CODEOffset,
+      int FIROffset,
+      int RAW_TEXTOffset,
+      boolean EFFECTIVE_TO_ESTIMATED,
+      boolean PERMANENT) {
+    builder.startTable(30);
     AVL.addDensificationToleranceM(builder, DENSIFICATION_TOLERANCE_M);
     AVL.addCeilingValue(builder, CEILING_VALUE);
     AVL.addFloorValue(builder, FLOOR_VALUE);
+    AVL.addRawText(builder, RAW_TEXTOffset);
+    AVL.addFir(builder, FIROffset);
+    AVL.addQCode(builder, Q_CODEOffset);
+    AVL.addSupersedesId(builder, SUPERSEDES_IDOffset);
+    AVL.addNotamId(builder, NOTAM_IDOffset);
     AVL.addSource(builder, SOURCEOffset);
     AVL.addPolygonCount(builder, POLYGON_COUNT);
     AVL.addRingRoles(builder, RING_ROLESOffset);
@@ -210,6 +270,9 @@ public final class AVL extends com.google.flatbuffers.Table {
     AVL.addName(builder, NAMEOffset);
     AVL.addDesignator(builder, DESIGNATOROffset);
     AVL.addId(builder, IDOffset);
+    AVL.addPermanent(builder, PERMANENT);
+    AVL.addEffectiveToEstimated(builder, EFFECTIVE_TO_ESTIMATED);
+    AVL.addNotamType(builder, NOTAM_TYPE);
     AVL.addArcDensified(builder, ARC_DENSIFIED);
     AVL.addCeilingDatum(builder, CEILING_DATUM);
     AVL.addFloorDatum(builder, FLOOR_DATUM);
@@ -218,7 +281,7 @@ public final class AVL extends com.google.flatbuffers.Table {
     return AVL.endAVL(builder);
   }
 
-  public static void startAVL(FlatBufferBuilder builder) { builder.startTable(22); }
+  public static void startAVL(FlatBufferBuilder builder) { builder.startTable(30); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addDesignator(FlatBufferBuilder builder, int DESIGNATOROffset) { builder.addOffset(1, DESIGNATOROffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(2, NAMEOffset, 0); }
@@ -252,6 +315,14 @@ public final class AVL extends com.google.flatbuffers.Table {
   public static void addArcDensified(FlatBufferBuilder builder, boolean ARC_DENSIFIED) { builder.addBoolean(19, ARC_DENSIFIED, false); }
   public static void addDensificationToleranceM(FlatBufferBuilder builder, double DENSIFICATION_TOLERANCE_M) { builder.addDouble(20, DENSIFICATION_TOLERANCE_M, 0.0); }
   public static void addSource(FlatBufferBuilder builder, int SOURCEOffset) { builder.addOffset(21, SOURCEOffset, 0); }
+  public static void addNotamId(FlatBufferBuilder builder, int NOTAM_IDOffset) { builder.addOffset(22, NOTAM_IDOffset, 0); }
+  public static void addNotamType(FlatBufferBuilder builder, byte NOTAM_TYPE) { builder.addByte(23, NOTAM_TYPE, 0); }
+  public static void addSupersedesId(FlatBufferBuilder builder, int SUPERSEDES_IDOffset) { builder.addOffset(24, SUPERSEDES_IDOffset, 0); }
+  public static void addQCode(FlatBufferBuilder builder, int Q_CODEOffset) { builder.addOffset(25, Q_CODEOffset, 0); }
+  public static void addFir(FlatBufferBuilder builder, int FIROffset) { builder.addOffset(26, FIROffset, 0); }
+  public static void addRawText(FlatBufferBuilder builder, int RAW_TEXTOffset) { builder.addOffset(27, RAW_TEXTOffset, 0); }
+  public static void addEffectiveToEstimated(FlatBufferBuilder builder, boolean EFFECTIVE_TO_ESTIMATED) { builder.addBoolean(28, EFFECTIVE_TO_ESTIMATED, false); }
+  public static void addPermanent(FlatBufferBuilder builder, boolean PERMANENT) { builder.addBoolean(29, PERMANENT, false); }
   public static int endAVL(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

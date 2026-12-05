@@ -52,5 +52,19 @@ class avlVolumeType private constructor() {
          * Air defense identification zone.
          */
         const val ADIZ: Byte = 11
+        /**
+         * Temporary flight restriction.
+         */
+        const val TFR: Byte = 12
+        /**
+         * Space operations airspace: a launch, reentry, drop-zone, or orbital
+         * hazard area.
+         */
+        const val SPACE_OPERATIONS: Byte = 13
+        /**
+         * Aeronautical or maritime broadcast hazard warning area (e.g. a
+         * HYDROLANT, HYDROPAC, or NAVAREA warning).
+         */
+        const val NAVIGATION_WARNING: Byte = 14
     }
 }

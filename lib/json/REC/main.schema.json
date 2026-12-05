@@ -351,7 +351,11 @@
     },
     "avlVolumeType" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "CONTROLLED", "RESTRICTED", "PROHIBITED", "DANGER", "TMA", "CTR", "ATZ", "FIR", "UIR", "MOA", "ADIZ"]
+      "enum": ["UNSPECIFIED", "CONTROLLED", "RESTRICTED", "PROHIBITED", "DANGER", "TMA", "CTR", "ATZ", "FIR", "UIR", "MOA", "ADIZ", "TFR", "SPACE_OPERATIONS", "NAVIGATION_WARNING"]
+    },
+    "avlNotamType" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "NEW", "REPLACE", "CANCEL"]
     },
     "avlVerticalDatum" : {
       "type" : "string",
@@ -10145,6 +10149,38 @@
         "SOURCE" : {
                 "$ref" : "#/definitions/AVLProvenance",
                 "description" : "Dataset lineage and licence. Required."
+              },
+        "NOTAM_ID" : {
+                "type" : "string",
+                "description" : "Published notice identifier, verbatim (e.g. A5564/26, 6/1234,\nHYDROPAC 1234/26)."
+              },
+        "NOTAM_TYPE" : {
+                "$ref" : "#/definitions/avlNotamType",
+                "description" : "ICAO action of the notice."
+              },
+        "SUPERSEDES_ID" : {
+                "type" : "string",
+                "description" : "NOTAM_ID of the notice this one replaces or cancels, verbatim. Present\nwhen NOTAM_TYPE is REPLACE or CANCEL."
+              },
+        "Q_CODE" : {
+                "type" : "string",
+                "description" : "ICAO Q-code of the notice, the five letters verbatim as published\n(e.g. QRTCA, QWMLW)."
+              },
+        "FIR" : {
+                "type" : "string",
+                "description" : "Four-letter ICAO flight information region or issuing facility of the\nnotice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX)."
+              },
+        "RAW_TEXT" : {
+                "type" : "string",
+                "description" : "The notice body verbatim: the ICAO E field or the source's advisory\ntext. Never machine-summarized."
+              },
+        "EFFECTIVE_TO_ESTIMATED" : {
+                "type" : "boolean",
+                "description" : "EFFECTIVE_TO is the notice's estimated end (ICAO EST)."
+              },
+        "PERMANENT" : {
+                "type" : "boolean",
+                "description" : "The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent."
               }
       },
       "required" : ["ID", "VERTEX_LONGITUDE_DEG", "VERTEX_LATITUDE_DEG", "RING_OFFSETS", "RING_POLYGON_INDEXES", "RING_ROLES", "SOURCE"],

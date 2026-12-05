@@ -230,11 +230,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for avlAirspaceClass {}
 pub const ENUM_MIN_AVL_VOLUME_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_AVL_VOLUME_TYPE: i8 = 11;
+pub const ENUM_MAX_AVL_VOLUME_TYPE: i8 = 14;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_AVL_VOLUME_TYPE: [avlVolumeType; 12] = [
+pub const ENUM_VALUES_AVL_VOLUME_TYPE: [avlVolumeType; 15] = [
     avlVolumeType::UNSPECIFIED,
     avlVolumeType::CONTROLLED,
     avlVolumeType::RESTRICTED,
@@ -247,6 +247,9 @@ pub const ENUM_VALUES_AVL_VOLUME_TYPE: [avlVolumeType; 12] = [
     avlVolumeType::UIR,
     avlVolumeType::MOA,
     avlVolumeType::ADIZ,
+    avlVolumeType::TFR,
+    avlVolumeType::SPACE_OPERATIONS,
+    avlVolumeType::NAVIGATION_WARNING,
 ];
 
 /// The kind of volume this record describes, as the source publishes it.
@@ -280,9 +283,17 @@ impl avlVolumeType {
     pub const MOA: Self = Self(10);
     /// Air defense identification zone.
     pub const ADIZ: Self = Self(11);
+    /// Temporary flight restriction.
+    pub const TFR: Self = Self(12);
+    /// Space operations airspace: a launch, reentry, drop-zone, or orbital
+    /// hazard area.
+    pub const SPACE_OPERATIONS: Self = Self(13);
+    /// Aeronautical or maritime broadcast hazard warning area (e.g. a
+    /// HYDROLANT, HYDROPAC, or NAVAREA warning).
+    pub const NAVIGATION_WARNING: Self = Self(14);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 11;
+    pub const ENUM_MAX: i8 = 14;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::CONTROLLED,
@@ -296,6 +307,9 @@ impl avlVolumeType {
         Self::UIR,
         Self::MOA,
         Self::ADIZ,
+        Self::TFR,
+        Self::SPACE_OPERATIONS,
+        Self::NAVIGATION_WARNING,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -313,6 +327,9 @@ impl avlVolumeType {
             Self::UIR => Some("UIR"),
             Self::MOA => Some("MOA"),
             Self::ADIZ => Some("ADIZ"),
+            Self::TFR => Some("TFR"),
+            Self::SPACE_OPERATIONS => Some("SPACE_OPERATIONS"),
+            Self::NAVIGATION_WARNING => Some("NAVIGATION_WARNING"),
             _ => None,
         }
     }
@@ -373,6 +390,115 @@ impl<'a> ::flatbuffers::Verifiable for avlVolumeType {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for avlVolumeType {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_AVL_NOTAM_TYPE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_AVL_NOTAM_TYPE: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_AVL_NOTAM_TYPE: [avlNotamType; 4] = [
+    avlNotamType::UNSPECIFIED,
+    avlNotamType::NEW,
+    avlNotamType::REPLACE,
+    avlNotamType::CANCEL,
+];
+
+/// The ICAO action of the notice this volume was published by.
+/// Ordinals are wire values: append only; never reorder or reuse.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct avlNotamType(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl avlNotamType {
+    /// No notice action stated, or the volume was not published by a notice.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// ICAO NOTAMN: a new notice.
+    pub const NEW: Self = Self(1);
+    /// ICAO NOTAMR: replaces the earlier notice named in SUPERSEDES_ID.
+    pub const REPLACE: Self = Self(2);
+    /// ICAO NOTAMC: cancels the earlier notice named in SUPERSEDES_ID.
+    pub const CANCEL: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::NEW,
+        Self::REPLACE,
+        Self::CANCEL,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::NEW => Some("NEW"),
+            Self::REPLACE => Some("REPLACE"),
+            Self::CANCEL => Some("CANCEL"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for avlNotamType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for avlNotamType {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for avlNotamType {
+    type Output = avlNotamType;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for avlNotamType {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for avlNotamType {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for avlNotamType {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_AVL_VERTICAL_DATUM: i8 = 0;
@@ -1124,6 +1250,14 @@ impl<'a> AVL<'a> {
     pub const VT_ARC_DENSIFIED: ::flatbuffers::VOffsetT = 42;
     pub const VT_DENSIFICATION_TOLERANCE_M: ::flatbuffers::VOffsetT = 44;
     pub const VT_SOURCE: ::flatbuffers::VOffsetT = 46;
+    pub const VT_NOTAM_ID: ::flatbuffers::VOffsetT = 48;
+    pub const VT_NOTAM_TYPE: ::flatbuffers::VOffsetT = 50;
+    pub const VT_SUPERSEDES_ID: ::flatbuffers::VOffsetT = 52;
+    pub const VT_Q_CODE: ::flatbuffers::VOffsetT = 54;
+    pub const VT_FIR: ::flatbuffers::VOffsetT = 56;
+    pub const VT_RAW_TEXT: ::flatbuffers::VOffsetT = 58;
+    pub const VT_EFFECTIVE_TO_ESTIMATED: ::flatbuffers::VOffsetT = 60;
+    pub const VT_PERMANENT: ::flatbuffers::VOffsetT = 62;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1139,6 +1273,11 @@ impl<'a> AVL<'a> {
         builder.add_DENSIFICATION_TOLERANCE_M(args.DENSIFICATION_TOLERANCE_M);
         builder.add_CEILING_VALUE(args.CEILING_VALUE);
         builder.add_FLOOR_VALUE(args.FLOOR_VALUE);
+        if let Some(x) = args.RAW_TEXT { builder.add_RAW_TEXT(x); }
+        if let Some(x) = args.FIR { builder.add_FIR(x); }
+        if let Some(x) = args.Q_CODE { builder.add_Q_CODE(x); }
+        if let Some(x) = args.SUPERSEDES_ID { builder.add_SUPERSEDES_ID(x); }
+        if let Some(x) = args.NOTAM_ID { builder.add_NOTAM_ID(x); }
         if let Some(x) = args.SOURCE { builder.add_SOURCE(x); }
         builder.add_POLYGON_COUNT(args.POLYGON_COUNT);
         if let Some(x) = args.RING_ROLES { builder.add_RING_ROLES(x); }
@@ -1153,6 +1292,9 @@ impl<'a> AVL<'a> {
         if let Some(x) = args.NAME { builder.add_NAME(x); }
         if let Some(x) = args.DESIGNATOR { builder.add_DESIGNATOR(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_PERMANENT(args.PERMANENT);
+        builder.add_EFFECTIVE_TO_ESTIMATED(args.EFFECTIVE_TO_ESTIMATED);
+        builder.add_NOTAM_TYPE(args.NOTAM_TYPE);
         builder.add_ARC_DENSIFIED(args.ARC_DENSIFIED);
         builder.add_CEILING_DATUM(args.CEILING_DATUM);
         builder.add_FLOOR_DATUM(args.FLOOR_DATUM);
@@ -1217,6 +1359,24 @@ impl<'a> AVL<'a> {
             let x = self.SOURCE();
             alloc::boxed::Box::new(x.unpack())
         };
+        let NOTAM_ID = self.NOTAM_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let NOTAM_TYPE = self.NOTAM_TYPE();
+        let SUPERSEDES_ID = self.SUPERSEDES_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let Q_CODE = self.Q_CODE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FIR = self.FIR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let RAW_TEXT = self.RAW_TEXT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EFFECTIVE_TO_ESTIMATED = self.EFFECTIVE_TO_ESTIMATED();
+        let PERMANENT = self.PERMANENT();
         AVLT {
             ID,
             DESIGNATOR,
@@ -1240,6 +1400,14 @@ impl<'a> AVL<'a> {
             ARC_DENSIFIED,
             DENSIFICATION_TOLERANCE_M,
             SOURCE,
+            NOTAM_ID,
+            NOTAM_TYPE,
+            SUPERSEDES_ID,
+            Q_CODE,
+            FIR,
+            RAW_TEXT,
+            EFFECTIVE_TO_ESTIMATED,
+            PERMANENT,
         }
     }
 
@@ -1452,6 +1620,83 @@ impl<'a> AVL<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<AVLProvenance>>(AVL::VT_SOURCE, None).unwrap()}
     }
+
+    /// Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+    /// HYDROPAC 1234/26).
+    #[inline]
+    pub fn NOTAM_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(AVL::VT_NOTAM_ID, None)}
+    }
+
+    /// ICAO action of the notice.
+    #[inline]
+    pub fn NOTAM_TYPE(&self) -> avlNotamType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<avlNotamType>(AVL::VT_NOTAM_TYPE, Some(avlNotamType::UNSPECIFIED)).unwrap()}
+    }
+
+    /// NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+    /// when NOTAM_TYPE is REPLACE or CANCEL.
+    #[inline]
+    pub fn SUPERSEDES_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(AVL::VT_SUPERSEDES_ID, None)}
+    }
+
+    /// ICAO Q-code of the notice, the five letters verbatim as published
+    /// (e.g. QRTCA, QWMLW).
+    #[inline]
+    pub fn Q_CODE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(AVL::VT_Q_CODE, None)}
+    }
+
+    /// Four-letter ICAO flight information region or issuing facility of the
+    /// notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+    #[inline]
+    pub fn FIR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(AVL::VT_FIR, None)}
+    }
+
+    /// The notice body verbatim: the ICAO E field or the source's advisory
+    /// text. Never machine-summarized.
+    #[inline]
+    pub fn RAW_TEXT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(AVL::VT_RAW_TEXT, None)}
+    }
+
+    /// EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+    #[inline]
+    pub fn EFFECTIVE_TO_ESTIMATED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(AVL::VT_EFFECTIVE_TO_ESTIMATED, Some(false)).unwrap()}
+    }
+
+    /// The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+    #[inline]
+    pub fn PERMANENT(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(AVL::VT_PERMANENT, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for AVL<'_> {
@@ -1482,6 +1727,14 @@ impl ::flatbuffers::Verifiable for AVL<'_> {
             .visit_field::<bool>("ARC_DENSIFIED", Self::VT_ARC_DENSIFIED, false)?
             .visit_field::<f64>("DENSIFICATION_TOLERANCE_M", Self::VT_DENSIFICATION_TOLERANCE_M, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<AVLProvenance>>("SOURCE", Self::VT_SOURCE, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTAM_ID", Self::VT_NOTAM_ID, false)?
+            .visit_field::<avlNotamType>("NOTAM_TYPE", Self::VT_NOTAM_TYPE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SUPERSEDES_ID", Self::VT_SUPERSEDES_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("Q_CODE", Self::VT_Q_CODE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FIR", Self::VT_FIR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RAW_TEXT", Self::VT_RAW_TEXT, false)?
+            .visit_field::<bool>("EFFECTIVE_TO_ESTIMATED", Self::VT_EFFECTIVE_TO_ESTIMATED, false)?
+            .visit_field::<bool>("PERMANENT", Self::VT_PERMANENT, false)?
             .finish();
         Ok(())
     }
@@ -1510,6 +1763,14 @@ pub struct AVLArgs<'a> {
     pub ARC_DENSIFIED: bool,
     pub DENSIFICATION_TOLERANCE_M: f64,
     pub SOURCE: Option<::flatbuffers::WIPOffset<AVLProvenance<'a>>>,
+    pub NOTAM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub NOTAM_TYPE: avlNotamType,
+    pub SUPERSEDES_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub Q_CODE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FIR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RAW_TEXT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EFFECTIVE_TO_ESTIMATED: bool,
+    pub PERMANENT: bool,
 }
 
 impl<'a> Default for AVLArgs<'a> {
@@ -1538,6 +1799,14 @@ impl<'a> Default for AVLArgs<'a> {
             ARC_DENSIFIED: false,
             DENSIFICATION_TOLERANCE_M: 0.0,
             SOURCE: None, // required field
+            NOTAM_ID: None,
+            NOTAM_TYPE: avlNotamType::UNSPECIFIED,
+            SUPERSEDES_ID: None,
+            Q_CODE: None,
+            FIR: None,
+            RAW_TEXT: None,
+            EFFECTIVE_TO_ESTIMATED: false,
+            PERMANENT: false,
         }
     }
 }
@@ -1659,6 +1928,46 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> AVLBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_NOTAM_ID(&mut self, NOTAM_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(AVL::VT_NOTAM_ID, NOTAM_ID);
+    }
+
+    #[inline]
+    pub fn add_NOTAM_TYPE(&mut self, NOTAM_TYPE: avlNotamType) {
+        self.fbb_.push_slot::<avlNotamType>(AVL::VT_NOTAM_TYPE, NOTAM_TYPE, avlNotamType::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_SUPERSEDES_ID(&mut self, SUPERSEDES_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(AVL::VT_SUPERSEDES_ID, SUPERSEDES_ID);
+    }
+
+    #[inline]
+    pub fn add_Q_CODE(&mut self, Q_CODE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(AVL::VT_Q_CODE, Q_CODE);
+    }
+
+    #[inline]
+    pub fn add_FIR(&mut self, FIR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(AVL::VT_FIR, FIR);
+    }
+
+    #[inline]
+    pub fn add_RAW_TEXT(&mut self, RAW_TEXT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(AVL::VT_RAW_TEXT, RAW_TEXT);
+    }
+
+    #[inline]
+    pub fn add_EFFECTIVE_TO_ESTIMATED(&mut self, EFFECTIVE_TO_ESTIMATED: bool) {
+        self.fbb_.push_slot::<bool>(AVL::VT_EFFECTIVE_TO_ESTIMATED, EFFECTIVE_TO_ESTIMATED, false);
+    }
+
+    #[inline]
+    pub fn add_PERMANENT(&mut self, PERMANENT: bool) {
+        self.fbb_.push_slot::<bool>(AVL::VT_PERMANENT, PERMANENT, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> AVLBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         AVLBuilder {
@@ -1706,6 +2015,14 @@ impl ::core::fmt::Debug for AVL<'_> {
         ds.field("ARC_DENSIFIED", &self.ARC_DENSIFIED());
         ds.field("DENSIFICATION_TOLERANCE_M", &self.DENSIFICATION_TOLERANCE_M());
         ds.field("SOURCE", &self.SOURCE());
+        ds.field("NOTAM_ID", &self.NOTAM_ID());
+        ds.field("NOTAM_TYPE", &self.NOTAM_TYPE());
+        ds.field("SUPERSEDES_ID", &self.SUPERSEDES_ID());
+        ds.field("Q_CODE", &self.Q_CODE());
+        ds.field("FIR", &self.FIR());
+        ds.field("RAW_TEXT", &self.RAW_TEXT());
+        ds.field("EFFECTIVE_TO_ESTIMATED", &self.EFFECTIVE_TO_ESTIMATED());
+        ds.field("PERMANENT", &self.PERMANENT());
         ds.finish()
     }
 }
@@ -1735,6 +2052,14 @@ pub struct AVLT {
     pub ARC_DENSIFIED: bool,
     pub DENSIFICATION_TOLERANCE_M: f64,
     pub SOURCE: alloc::boxed::Box<AVLProvenanceT>,
+    pub NOTAM_ID: Option<alloc::string::String>,
+    pub NOTAM_TYPE: avlNotamType,
+    pub SUPERSEDES_ID: Option<alloc::string::String>,
+    pub Q_CODE: Option<alloc::string::String>,
+    pub FIR: Option<alloc::string::String>,
+    pub RAW_TEXT: Option<alloc::string::String>,
+    pub EFFECTIVE_TO_ESTIMATED: bool,
+    pub PERMANENT: bool,
 }
 
 impl Default for AVLT {
@@ -1762,6 +2087,14 @@ impl Default for AVLT {
             ARC_DENSIFIED: false,
             DENSIFICATION_TOLERANCE_M: 0.0,
             SOURCE: Default::default(),
+            NOTAM_ID: None,
+            NOTAM_TYPE: avlNotamType::UNSPECIFIED,
+            SUPERSEDES_ID: None,
+            Q_CODE: None,
+            FIR: None,
+            RAW_TEXT: None,
+            EFFECTIVE_TO_ESTIMATED: false,
+            PERMANENT: false,
         }
     }
 }
@@ -1826,6 +2159,24 @@ impl AVLT {
             let x = &self.SOURCE;
             x.pack(_fbb)
         });
+        let NOTAM_ID = self.NOTAM_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let NOTAM_TYPE = self.NOTAM_TYPE;
+        let SUPERSEDES_ID = self.SUPERSEDES_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let Q_CODE = self.Q_CODE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FIR = self.FIR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let RAW_TEXT = self.RAW_TEXT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EFFECTIVE_TO_ESTIMATED = self.EFFECTIVE_TO_ESTIMATED;
+        let PERMANENT = self.PERMANENT;
         AVL::create(_fbb, &AVLArgs{
             ID,
             DESIGNATOR,
@@ -1849,6 +2200,14 @@ impl AVLT {
             ARC_DENSIFIED,
             DENSIFICATION_TOLERANCE_M,
             SOURCE,
+            NOTAM_ID,
+            NOTAM_TYPE,
+            SUPERSEDES_ID,
+            Q_CODE,
+            FIR,
+            RAW_TEXT,
+            EFFECTIVE_TO_ESTIMATED,
+            PERMANENT,
         })
     }
 }

@@ -321,8 +321,77 @@ class AVL(object):
             return obj
         return None
 
+    # Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+    # HYDROPAC 1234/26).
+    # AVL
+    def NOTAM_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # ICAO action of the notice.
+    # AVL
+    def NOTAM_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+    # when NOTAM_TYPE is REPLACE or CANCEL.
+    # AVL
+    def SUPERSEDES_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # ICAO Q-code of the notice, the five letters verbatim as published
+    # (e.g. QRTCA, QWMLW).
+    # AVL
+    def Q_CODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Four-letter ICAO flight information region or issuing facility of the
+    # notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+    # AVL
+    def FIR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # The notice body verbatim: the ICAO E field or the source's advisory
+    # text. Never machine-summarized.
+    # AVL
+    def RAW_TEXT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+    # AVL
+    def EFFECTIVE_TO_ESTIMATED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+    # AVL
+    def PERMANENT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def AVLStart(builder):
-    builder.StartObject(22)
+    builder.StartObject(30)
 
 def Start(builder):
     AVLStart(builder)
@@ -539,6 +608,54 @@ def AVLAddSOURCE(builder, SOURCE):
 def AddSOURCE(builder, SOURCE):
     AVLAddSOURCE(builder, SOURCE)
 
+def AVLAddNOTAM_ID(builder, NOTAM_ID):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(NOTAM_ID), 0)
+
+def AddNOTAM_ID(builder, NOTAM_ID):
+    AVLAddNOTAM_ID(builder, NOTAM_ID)
+
+def AVLAddNOTAM_TYPE(builder, NOTAM_TYPE):
+    builder.PrependInt8Slot(23, NOTAM_TYPE, 0)
+
+def AddNOTAM_TYPE(builder, NOTAM_TYPE):
+    AVLAddNOTAM_TYPE(builder, NOTAM_TYPE)
+
+def AVLAddSUPERSEDES_ID(builder, SUPERSEDES_ID):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(SUPERSEDES_ID), 0)
+
+def AddSUPERSEDES_ID(builder, SUPERSEDES_ID):
+    AVLAddSUPERSEDES_ID(builder, SUPERSEDES_ID)
+
+def AVLAddQ_CODE(builder, Q_CODE):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(Q_CODE), 0)
+
+def AddQ_CODE(builder, Q_CODE):
+    AVLAddQ_CODE(builder, Q_CODE)
+
+def AVLAddFIR(builder, FIR):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(FIR), 0)
+
+def AddFIR(builder, FIR):
+    AVLAddFIR(builder, FIR)
+
+def AVLAddRAW_TEXT(builder, RAW_TEXT):
+    builder.PrependUOffsetTRelativeSlot(27, flatbuffers.number_types.UOffsetTFlags.py_type(RAW_TEXT), 0)
+
+def AddRAW_TEXT(builder, RAW_TEXT):
+    AVLAddRAW_TEXT(builder, RAW_TEXT)
+
+def AVLAddEFFECTIVE_TO_ESTIMATED(builder, EFFECTIVE_TO_ESTIMATED):
+    builder.PrependBoolSlot(28, EFFECTIVE_TO_ESTIMATED, 0)
+
+def AddEFFECTIVE_TO_ESTIMATED(builder, EFFECTIVE_TO_ESTIMATED):
+    AVLAddEFFECTIVE_TO_ESTIMATED(builder, EFFECTIVE_TO_ESTIMATED)
+
+def AVLAddPERMANENT(builder, PERMANENT):
+    builder.PrependBoolSlot(29, PERMANENT, 0)
+
+def AddPERMANENT(builder, PERMANENT):
+    AVLAddPERMANENT(builder, PERMANENT)
+
 def AVLEnd(builder):
     return builder.EndObject()
 
@@ -578,6 +695,14 @@ class AVLT(object):
         ARC_DENSIFIED = False,
         DENSIFICATION_TOLERANCE_M = 0.0,
         SOURCE = None,
+        NOTAM_ID = None,
+        NOTAM_TYPE = 0,
+        SUPERSEDES_ID = None,
+        Q_CODE = None,
+        FIR = None,
+        RAW_TEXT = None,
+        EFFECTIVE_TO_ESTIMATED = False,
+        PERMANENT = False,
     ):
         self.ID = ID  # type: Optional[str]
         self.DESIGNATOR = DESIGNATOR  # type: Optional[str]
@@ -601,6 +726,14 @@ class AVLT(object):
         self.ARC_DENSIFIED = ARC_DENSIFIED  # type: bool
         self.DENSIFICATION_TOLERANCE_M = DENSIFICATION_TOLERANCE_M  # type: float
         self.SOURCE = SOURCE  # type: Optional[AVLProvenance.AVLProvenanceT]
+        self.NOTAM_ID = NOTAM_ID  # type: Optional[str]
+        self.NOTAM_TYPE = NOTAM_TYPE  # type: int
+        self.SUPERSEDES_ID = SUPERSEDES_ID  # type: Optional[str]
+        self.Q_CODE = Q_CODE  # type: Optional[str]
+        self.FIR = FIR  # type: Optional[str]
+        self.RAW_TEXT = RAW_TEXT  # type: Optional[str]
+        self.EFFECTIVE_TO_ESTIMATED = EFFECTIVE_TO_ESTIMATED  # type: bool
+        self.PERMANENT = PERMANENT  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -676,6 +809,14 @@ class AVLT(object):
         self.DENSIFICATION_TOLERANCE_M = AVL.DENSIFICATION_TOLERANCE_M()
         if AVL.SOURCE() is not None:
             self.SOURCE = AVLProvenance.AVLProvenanceT.InitFromObj(AVL.SOURCE())
+        self.NOTAM_ID = AVL.NOTAM_ID()
+        self.NOTAM_TYPE = AVL.NOTAM_TYPE()
+        self.SUPERSEDES_ID = AVL.SUPERSEDES_ID()
+        self.Q_CODE = AVL.Q_CODE()
+        self.FIR = AVL.FIR()
+        self.RAW_TEXT = AVL.RAW_TEXT()
+        self.EFFECTIVE_TO_ESTIMATED = AVL.EFFECTIVE_TO_ESTIMATED()
+        self.PERMANENT = AVL.PERMANENT()
 
     # AVLT
     def Pack(self, builder):
@@ -735,6 +876,16 @@ class AVLT(object):
                 RING_ROLES = builder.EndVector()
         if self.SOURCE is not None:
             SOURCE = self.SOURCE.Pack(builder)
+        if self.NOTAM_ID is not None:
+            NOTAM_ID = builder.CreateString(self.NOTAM_ID)
+        if self.SUPERSEDES_ID is not None:
+            SUPERSEDES_ID = builder.CreateString(self.SUPERSEDES_ID)
+        if self.Q_CODE is not None:
+            Q_CODE = builder.CreateString(self.Q_CODE)
+        if self.FIR is not None:
+            FIR = builder.CreateString(self.FIR)
+        if self.RAW_TEXT is not None:
+            RAW_TEXT = builder.CreateString(self.RAW_TEXT)
         AVLStart(builder)
         if self.ID is not None:
             AVLAddID(builder, ID)
@@ -771,5 +922,18 @@ class AVLT(object):
         AVLAddDENSIFICATION_TOLERANCE_M(builder, self.DENSIFICATION_TOLERANCE_M)
         if self.SOURCE is not None:
             AVLAddSOURCE(builder, SOURCE)
+        if self.NOTAM_ID is not None:
+            AVLAddNOTAM_ID(builder, NOTAM_ID)
+        AVLAddNOTAM_TYPE(builder, self.NOTAM_TYPE)
+        if self.SUPERSEDES_ID is not None:
+            AVLAddSUPERSEDES_ID(builder, SUPERSEDES_ID)
+        if self.Q_CODE is not None:
+            AVLAddQ_CODE(builder, Q_CODE)
+        if self.FIR is not None:
+            AVLAddFIR(builder, FIR)
+        if self.RAW_TEXT is not None:
+            AVLAddRAW_TEXT(builder, RAW_TEXT)
+        AVLAddEFFECTIVE_TO_ESTIMATED(builder, self.EFFECTIVE_TO_ESTIMATED)
+        AVLAddPERMANENT(builder, self.PERMANENT)
         AVL = AVLEnd(builder)
         return AVL

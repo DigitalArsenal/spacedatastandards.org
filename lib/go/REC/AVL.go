@@ -593,8 +593,154 @@ func (rcv *AVL) Source(obj *AVLProvenance) *AVLProvenance {
 }
 
 /// Dataset lineage and licence. Required.
+/// Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+/// HYDROPAC 1234/26).
+func (rcv *AVL) NOTAM_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *AVL) NotamId() []byte {
+	return rcv.NOTAM_ID()
+}
+
+/// Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+/// HYDROPAC 1234/26).
+/// ICAO action of the notice.
+func (rcv *AVL) NOTAM_TYPE() avlNotamType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return avlNotamType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *AVL) NotamType() avlNotamType {
+	return rcv.NOTAM_TYPE()
+}
+
+/// ICAO action of the notice.
+func (rcv *AVL) MutateNOTAM_TYPE(n avlNotamType) bool {
+	return rcv._tab.MutateInt8Slot(50, int8(n))
+}
+
+func (rcv *AVL) MutateNotamType(n avlNotamType) bool {
+	return rcv.MutateNOTAM_TYPE(n)
+}
+
+/// NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+/// when NOTAM_TYPE is REPLACE or CANCEL.
+func (rcv *AVL) SUPERSEDES_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *AVL) SupersedesId() []byte {
+	return rcv.SUPERSEDES_ID()
+}
+
+/// NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+/// when NOTAM_TYPE is REPLACE or CANCEL.
+/// ICAO Q-code of the notice, the five letters verbatim as published
+/// (e.g. QRTCA, QWMLW).
+func (rcv *AVL) Q_CODE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *AVL) QCode() []byte {
+	return rcv.Q_CODE()
+}
+
+/// ICAO Q-code of the notice, the five letters verbatim as published
+/// (e.g. QRTCA, QWMLW).
+/// Four-letter ICAO flight information region or issuing facility of the
+/// notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+func (rcv *AVL) FIR() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *AVL) Fir() []byte {
+	return rcv.FIR()
+}
+
+/// Four-letter ICAO flight information region or issuing facility of the
+/// notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+/// The notice body verbatim: the ICAO E field or the source's advisory
+/// text. Never machine-summarized.
+func (rcv *AVL) RAW_TEXT() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *AVL) RawText() []byte {
+	return rcv.RAW_TEXT()
+}
+
+/// The notice body verbatim: the ICAO E field or the source's advisory
+/// text. Never machine-summarized.
+/// EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+func (rcv *AVL) EFFECTIVE_TO_ESTIMATED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *AVL) EffectiveToEstimated() bool {
+	return rcv.EFFECTIVE_TO_ESTIMATED()
+}
+
+/// EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+func (rcv *AVL) MutateEFFECTIVE_TO_ESTIMATED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(60, n)
+}
+
+func (rcv *AVL) MutateEffectiveToEstimated(n bool) bool {
+	return rcv.MutateEFFECTIVE_TO_ESTIMATED(n)
+}
+
+/// The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+func (rcv *AVL) PERMANENT() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *AVL) Permanent() bool {
+	return rcv.PERMANENT()
+}
+
+/// The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+func (rcv *AVL) MutatePERMANENT(n bool) bool {
+	return rcv._tab.MutateBoolSlot(62, n)
+}
+
+func (rcv *AVL) MutatePermanent(n bool) bool {
+	return rcv.MutatePERMANENT(n)
+}
+
 func AVLStart(builder *flatbuffers.Builder) {
-	builder.StartObject(22)
+	builder.StartObject(30)
 }
 func AVLAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -757,6 +903,54 @@ func AVLAddSOURCE(builder *flatbuffers.Builder, SOURCE flatbuffers.UOffsetT) {
 }
 func AVLAddSource(builder *flatbuffers.Builder, SOURCE flatbuffers.UOffsetT) {
 	AVLAddSOURCE(builder, SOURCE)
+}
+func AVLAddNOTAM_ID(builder *flatbuffers.Builder, NOTAM_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(NOTAM_ID), 0)
+}
+func AVLAddNotamId(builder *flatbuffers.Builder, NOTAM_ID flatbuffers.UOffsetT) {
+	AVLAddNOTAM_ID(builder, NOTAM_ID)
+}
+func AVLAddNOTAM_TYPE(builder *flatbuffers.Builder, NOTAM_TYPE avlNotamType) {
+	builder.PrependInt8Slot(23, int8(NOTAM_TYPE), 0)
+}
+func AVLAddNotamType(builder *flatbuffers.Builder, NOTAM_TYPE avlNotamType) {
+	AVLAddNOTAM_TYPE(builder, NOTAM_TYPE)
+}
+func AVLAddSUPERSEDES_ID(builder *flatbuffers.Builder, SUPERSEDES_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(SUPERSEDES_ID), 0)
+}
+func AVLAddSupersedesId(builder *flatbuffers.Builder, SUPERSEDES_ID flatbuffers.UOffsetT) {
+	AVLAddSUPERSEDES_ID(builder, SUPERSEDES_ID)
+}
+func AVLAddQ_CODE(builder *flatbuffers.Builder, Q_CODE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(Q_CODE), 0)
+}
+func AVLAddQCode(builder *flatbuffers.Builder, Q_CODE flatbuffers.UOffsetT) {
+	AVLAddQ_CODE(builder, Q_CODE)
+}
+func AVLAddFIR(builder *flatbuffers.Builder, FIR flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(FIR), 0)
+}
+func AVLAddFir(builder *flatbuffers.Builder, FIR flatbuffers.UOffsetT) {
+	AVLAddFIR(builder, FIR)
+}
+func AVLAddRAW_TEXT(builder *flatbuffers.Builder, RAW_TEXT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(27, flatbuffers.UOffsetT(RAW_TEXT), 0)
+}
+func AVLAddRawText(builder *flatbuffers.Builder, RAW_TEXT flatbuffers.UOffsetT) {
+	AVLAddRAW_TEXT(builder, RAW_TEXT)
+}
+func AVLAddEFFECTIVE_TO_ESTIMATED(builder *flatbuffers.Builder, EFFECTIVE_TO_ESTIMATED bool) {
+	builder.PrependBoolSlot(28, EFFECTIVE_TO_ESTIMATED, false)
+}
+func AVLAddEffectiveToEstimated(builder *flatbuffers.Builder, EFFECTIVE_TO_ESTIMATED bool) {
+	AVLAddEFFECTIVE_TO_ESTIMATED(builder, EFFECTIVE_TO_ESTIMATED)
+}
+func AVLAddPERMANENT(builder *flatbuffers.Builder, PERMANENT bool) {
+	builder.PrependBoolSlot(29, PERMANENT, false)
+}
+func AVLAddPermanent(builder *flatbuffers.Builder, PERMANENT bool) {
+	AVLAddPERMANENT(builder, PERMANENT)
 }
 func AVLEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

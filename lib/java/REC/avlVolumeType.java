@@ -52,8 +52,22 @@ public final class avlVolumeType {
    * Air defense identification zone.
    */
   public static final byte ADIZ = 11;
+  /**
+   * Temporary flight restriction.
+   */
+  public static final byte TFR = 12;
+  /**
+   * Space operations airspace: a launch, reentry, drop-zone, or orbital
+   * hazard area.
+   */
+  public static final byte SPACE_OPERATIONS = 13;
+  /**
+   * Aeronautical or maritime broadcast hazard warning area (e.g. a
+   * HYDROLANT, HYDROPAC, or NAVAREA warning).
+   */
+  public static final byte NAVIGATION_WARNING = 14;
 
-  public static final String[] names = { "UNSPECIFIED", "CONTROLLED", "RESTRICTED", "PROHIBITED", "DANGER", "TMA", "CTR", "ATZ", "FIR", "UIR", "MOA", "ADIZ", };
+  public static final String[] names = { "UNSPECIFIED", "CONTROLLED", "RESTRICTED", "PROHIBITED", "DANGER", "TMA", "CTR", "ATZ", "FIR", "UIR", "MOA", "ADIZ", "TFR", "SPACE_OPERATIONS", "NAVIGATION_WARNING", };
 
   public static String name(int e) { return names[e]; }
 }

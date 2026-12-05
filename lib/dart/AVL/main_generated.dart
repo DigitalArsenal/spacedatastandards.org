@@ -107,7 +107,10 @@ enum avlVolumeType {
   FIR(8),
   UIR(9),
   MOA(10),
-  ADIZ(11);
+  ADIZ(11),
+  TFR(12),
+  SPACE_OPERATIONS(13),
+  NAVIGATION_WARNING(14);
 
   final int value;
   const avlVolumeType(this.value);
@@ -126,6 +129,9 @@ enum avlVolumeType {
       case 9: return avlVolumeType.UIR;
       case 10: return avlVolumeType.MOA;
       case 11: return avlVolumeType.ADIZ;
+      case 12: return avlVolumeType.TFR;
+      case 13: return avlVolumeType.SPACE_OPERATIONS;
+      case 14: return avlVolumeType.NAVIGATION_WARNING;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -134,7 +140,7 @@ enum avlVolumeType {
       value == null ? null : avlVolumeType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 11;
+  static const int maxValue = 14;
   static const fb.Reader<avlVolumeType> reader = _avlVolumeTypeReader();
 }
 
@@ -147,6 +153,46 @@ class _avlVolumeTypeReader extends fb.Reader<avlVolumeType> {
   @override
   avlVolumeType read(fb.BufferContext bc, int offset) =>
       avlVolumeType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  The ICAO action of the notice this volume was published by.
+///  Ordinals are wire values: append only; never reorder or reuse.
+enum avlNotamType {
+  UNSPECIFIED(0),
+  NEW(1),
+  REPLACE(2),
+  CANCEL(3);
+
+  final int value;
+  const avlNotamType(this.value);
+
+  factory avlNotamType.fromValue(int value) {
+    switch (value) {
+      case 0: return avlNotamType.UNSPECIFIED;
+      case 1: return avlNotamType.NEW;
+      case 2: return avlNotamType.REPLACE;
+      case 3: return avlNotamType.CANCEL;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static avlNotamType? _createOrNull(int? value) =>
+      value == null ? null : avlNotamType.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<avlNotamType> reader = _avlNotamTypeReader();
+}
+
+class _avlNotamTypeReader extends fb.Reader<avlNotamType> {
+  const _avlNotamTypeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  avlNotamType read(fb.BufferContext bc, int offset) =>
+      avlNotamType.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  The reference a vertical boundary value is stated against. Datum rides
@@ -561,10 +607,37 @@ class AVL {
   double get densificationToleranceM => DENSIFICATION_TOLERANCE_M;
   ///  Dataset lineage and licence. Required.
   AVLProvenance? get SOURCE => AVLProvenance.reader.vTableGetNullable(_bc, _bcOffset, 46);
+  ///  Published notice identifier, verbatim (e.g. A5564/26, 6/1234,
+  ///  HYDROPAC 1234/26).
+  String? get NOTAM_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 48);
+  String? get notamId => NOTAM_ID;
+  ///  ICAO action of the notice.
+  avlNotamType get NOTAM_TYPE => avlNotamType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 50, 0));
+  avlNotamType get notamType => NOTAM_TYPE;
+  ///  NOTAM_ID of the notice this one replaces or cancels, verbatim. Present
+  ///  when NOTAM_TYPE is REPLACE or CANCEL.
+  String? get SUPERSEDES_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 52);
+  String? get supersedesId => SUPERSEDES_ID;
+  ///  ICAO Q-code of the notice, the five letters verbatim as published
+  ///  (e.g. QRTCA, QWMLW).
+  String? get Q_CODE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 54);
+  String? get qCode => Q_CODE;
+  ///  Four-letter ICAO flight information region or issuing facility of the
+  ///  notice, verbatim (e.g. ZLHW, ZUUU, ZWUQ, KZJX).
+  String? get FIR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 56);
+  ///  The notice body verbatim: the ICAO E field or the source's advisory
+  ///  text. Never machine-summarized.
+  String? get RAW_TEXT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 58);
+  String? get rawText => RAW_TEXT;
+  ///  EFFECTIVE_TO is the notice's estimated end (ICAO EST).
+  bool get EFFECTIVE_TO_ESTIMATED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 60, false);
+  bool get effectiveToEstimated => EFFECTIVE_TO_ESTIMATED;
+  ///  The notice is permanent (ICAO PERM); EFFECTIVE_TO is absent.
+  bool get PERMANENT => const fb.BoolReader().vTableGet(_bc, _bcOffset, 62, false);
 
   @override
   String toString() {
-    return 'AVL{ID: ${ID}, DESIGNATOR: ${DESIGNATOR}, NAME: ${NAME}, airspaceClass: ${airspaceClass}, volumeType: ${volumeType}, countryCode: ${countryCode}, floorValue: ${floorValue}, floorDatum: ${floorDatum}, ceilingValue: ${ceilingValue}, ceilingDatum: ${ceilingDatum}, effectiveFrom: ${effectiveFrom}, effectiveTo: ${effectiveTo}, timeOfActivity: ${timeOfActivity}, vertexLongitudeDeg: ${vertexLongitudeDeg}, vertexLatitudeDeg: ${vertexLatitudeDeg}, ringOffsets: ${ringOffsets}, ringPolygonIndexes: ${ringPolygonIndexes}, ringRoles: ${ringRoles}, polygonCount: ${polygonCount}, arcDensified: ${arcDensified}, densificationToleranceM: ${densificationToleranceM}, SOURCE: ${SOURCE}}';
+    return 'AVL{ID: ${ID}, DESIGNATOR: ${DESIGNATOR}, NAME: ${NAME}, airspaceClass: ${airspaceClass}, volumeType: ${volumeType}, countryCode: ${countryCode}, floorValue: ${floorValue}, floorDatum: ${floorDatum}, ceilingValue: ${ceilingValue}, ceilingDatum: ${ceilingDatum}, effectiveFrom: ${effectiveFrom}, effectiveTo: ${effectiveTo}, timeOfActivity: ${timeOfActivity}, vertexLongitudeDeg: ${vertexLongitudeDeg}, vertexLatitudeDeg: ${vertexLatitudeDeg}, ringOffsets: ${ringOffsets}, ringPolygonIndexes: ${ringPolygonIndexes}, ringRoles: ${ringRoles}, polygonCount: ${polygonCount}, arcDensified: ${arcDensified}, densificationToleranceM: ${densificationToleranceM}, SOURCE: ${SOURCE}, notamId: ${notamId}, notamType: ${notamType}, supersedesId: ${supersedesId}, qCode: ${qCode}, FIR: ${FIR}, rawText: ${rawText}, effectiveToEstimated: ${effectiveToEstimated}, PERMANENT: ${PERMANENT}}';
   }
 }
 
@@ -582,7 +655,7 @@ class AVLBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(22);
+    fbBuilder.startTable(30);
   }
 
   int addIdOffset(int? offset) {
@@ -673,6 +746,38 @@ class AVLBuilder {
     fbBuilder.addOffset(21, offset);
     return fbBuilder.offset;
   }
+  int addNotamIdOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addNotamType(avlNotamType? NOTAM_TYPE) {
+    fbBuilder.addInt8(23, NOTAM_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addSupersedesIdOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
+  int addQCodeOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
+  int addFirOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
+  int addRawTextOffset(int? offset) {
+    fbBuilder.addOffset(27, offset);
+    return fbBuilder.offset;
+  }
+  int addEffectiveToEstimated(bool? EFFECTIVE_TO_ESTIMATED) {
+    fbBuilder.addBool(28, EFFECTIVE_TO_ESTIMATED);
+    return fbBuilder.offset;
+  }
+  int addPermanent(bool? PERMANENT) {
+    fbBuilder.addBool(29, PERMANENT);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -702,6 +807,14 @@ class AVLObjectBuilder extends fb.ObjectBuilder {
   final bool? _ARC_DENSIFIED;
   final double? _DENSIFICATION_TOLERANCE_M;
   final AVLProvenanceObjectBuilder? _SOURCE;
+  final String? _NOTAM_ID;
+  final avlNotamType? _NOTAM_TYPE;
+  final String? _SUPERSEDES_ID;
+  final String? _Q_CODE;
+  final String? _FIR;
+  final String? _RAW_TEXT;
+  final bool? _EFFECTIVE_TO_ESTIMATED;
+  final bool? _PERMANENT;
 
   AVLObjectBuilder({
     String? ID,
@@ -744,6 +857,20 @@ class AVLObjectBuilder extends fb.ObjectBuilder {
     double? DENSIFICATION_TOLERANCE_M,
     double? densificationToleranceM,
     AVLProvenanceObjectBuilder? SOURCE,
+    String? NOTAM_ID,
+    String? notamId,
+    avlNotamType? NOTAM_TYPE,
+    avlNotamType? notamType,
+    String? SUPERSEDES_ID,
+    String? supersedesId,
+    String? Q_CODE,
+    String? qCode,
+    String? FIR,
+    String? RAW_TEXT,
+    String? rawText,
+    bool? EFFECTIVE_TO_ESTIMATED,
+    bool? effectiveToEstimated,
+    bool? PERMANENT,
   })
       : _ID = ID,
         _DESIGNATOR = DESIGNATOR,
@@ -766,7 +893,15 @@ class AVLObjectBuilder extends fb.ObjectBuilder {
         _POLYGON_COUNT = polygonCount ?? POLYGON_COUNT,
         _ARC_DENSIFIED = arcDensified ?? ARC_DENSIFIED,
         _DENSIFICATION_TOLERANCE_M = densificationToleranceM ?? DENSIFICATION_TOLERANCE_M,
-        _SOURCE = SOURCE;
+        _SOURCE = SOURCE,
+        _NOTAM_ID = notamId ?? NOTAM_ID,
+        _NOTAM_TYPE = notamType ?? NOTAM_TYPE,
+        _SUPERSEDES_ID = supersedesId ?? SUPERSEDES_ID,
+        _Q_CODE = qCode ?? Q_CODE,
+        _FIR = FIR,
+        _RAW_TEXT = rawText ?? RAW_TEXT,
+        _EFFECTIVE_TO_ESTIMATED = effectiveToEstimated ?? EFFECTIVE_TO_ESTIMATED,
+        _PERMANENT = PERMANENT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -796,7 +931,17 @@ class AVLObjectBuilder extends fb.ObjectBuilder {
     final int? RING_ROLESOffset = _RING_ROLES == null ? null
         : fbBuilder.writeListInt8(_RING_ROLES!.map((f) => f.value).toList());
     final int? SOURCEOffset = _SOURCE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(22);
+    final int? NOTAM_IDOffset = _NOTAM_ID == null ? null
+        : fbBuilder.writeString(_NOTAM_ID!);
+    final int? SUPERSEDES_IDOffset = _SUPERSEDES_ID == null ? null
+        : fbBuilder.writeString(_SUPERSEDES_ID!);
+    final int? Q_CODEOffset = _Q_CODE == null ? null
+        : fbBuilder.writeString(_Q_CODE!);
+    final int? FIROffset = _FIR == null ? null
+        : fbBuilder.writeString(_FIR!);
+    final int? RAW_TEXTOffset = _RAW_TEXT == null ? null
+        : fbBuilder.writeString(_RAW_TEXT!);
+    fbBuilder.startTable(30);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, DESIGNATOROffset);
     fbBuilder.addOffset(2, NAMEOffset);
@@ -819,6 +964,14 @@ class AVLObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addBool(19, _ARC_DENSIFIED);
     fbBuilder.addFloat64(20, _DENSIFICATION_TOLERANCE_M);
     fbBuilder.addOffset(21, SOURCEOffset);
+    fbBuilder.addOffset(22, NOTAM_IDOffset);
+    fbBuilder.addInt8(23, _NOTAM_TYPE?.value);
+    fbBuilder.addOffset(24, SUPERSEDES_IDOffset);
+    fbBuilder.addOffset(25, Q_CODEOffset);
+    fbBuilder.addOffset(26, FIROffset);
+    fbBuilder.addOffset(27, RAW_TEXTOffset);
+    fbBuilder.addBool(28, _EFFECTIVE_TO_ESTIMATED);
+    fbBuilder.addBool(29, _PERMANENT);
     return fbBuilder.endTable();
   }
 
