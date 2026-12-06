@@ -60,6 +60,10 @@ public struct PCFEpochStore : IFlatbufferObject
   /// The fallback also answers inside the window while the propagator's own row
   /// for the requested time is not built yet. Default false.
   public bool FALLBACK_WHILE_PENDING { get { int o = __p.__offset(24); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Memory, megabytes, that the per-set caches of the stored sets may hold
+  /// together; a cap, not a reservation. Default 0: the receiving module's
+  /// own budget.
+  public uint CACHE_BUDGET_MB { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
 
   public static Offset<PCFEpochStore> CreatePCFEpochStore(FlatBufferBuilder builder,
       double CACHE_DAYS = 7.0,
@@ -72,12 +76,14 @@ public struct PCFEpochStore : IFlatbufferObject
       double WINDOW_AFTER_DAYS = -1.0,
       pcfFallbackPropagator FALLBACK_PROPAGATOR = pcfFallbackPropagator.NONE,
       bool FALLBACK_ON_REFUSAL = false,
-      bool FALLBACK_WHILE_PENDING = false) {
-    builder.StartTable(11);
+      bool FALLBACK_WHILE_PENDING = false,
+      uint CACHE_BUDGET_MB = 0) {
+    builder.StartTable(12);
     PCFEpochStore.AddWINDOW_AFTER_DAYS(builder, WINDOW_AFTER_DAYS);
     PCFEpochStore.AddWINDOW_BEFORE_DAYS(builder, WINDOW_BEFORE_DAYS);
     PCFEpochStore.AddBLEND_WINDOW_SECONDS(builder, BLEND_WINDOW_SECONDS);
     PCFEpochStore.AddCACHE_DAYS(builder, CACHE_DAYS);
+    PCFEpochStore.AddCACHE_BUDGET_MB(builder, CACHE_BUDGET_MB);
     PCFEpochStore.AddTHEORIES(builder, THEORIESOffset);
     PCFEpochStore.AddMAX_SETS_PER_OBJECT(builder, MAX_SETS_PER_OBJECT);
     PCFEpochStore.AddFALLBACK_WHILE_PENDING(builder, FALLBACK_WHILE_PENDING);
@@ -88,7 +94,7 @@ public struct PCFEpochStore : IFlatbufferObject
     return PCFEpochStore.EndPCFEpochStore(builder);
   }
 
-  public static void StartPCFEpochStore(FlatBufferBuilder builder) { builder.StartTable(11); }
+  public static void StartPCFEpochStore(FlatBufferBuilder builder) { builder.StartTable(12); }
   public static void AddCACHE_DAYS(FlatBufferBuilder builder, double CACHE_DAYS) { builder.AddDouble(0, CACHE_DAYS, 7.0); }
   public static void AddMAX_SETS_PER_OBJECT(FlatBufferBuilder builder, uint MAX_SETS_PER_OBJECT) { builder.AddUint(1, MAX_SETS_PER_OBJECT, 0); }
   public static void AddSELECTION(FlatBufferBuilder builder, pcfEpochSelection SELECTION) { builder.AddByte(2, (byte)SELECTION, 0); }
@@ -105,6 +111,7 @@ public struct PCFEpochStore : IFlatbufferObject
   public static void AddFALLBACK_PROPAGATOR(FlatBufferBuilder builder, pcfFallbackPropagator FALLBACK_PROPAGATOR) { builder.AddByte(8, (byte)FALLBACK_PROPAGATOR, 0); }
   public static void AddFALLBACK_ON_REFUSAL(FlatBufferBuilder builder, bool FALLBACK_ON_REFUSAL) { builder.AddBool(9, FALLBACK_ON_REFUSAL, false); }
   public static void AddFALLBACK_WHILE_PENDING(FlatBufferBuilder builder, bool FALLBACK_WHILE_PENDING) { builder.AddBool(10, FALLBACK_WHILE_PENDING, false); }
+  public static void AddCACHE_BUDGET_MB(FlatBufferBuilder builder, uint CACHE_BUDGET_MB) { builder.AddUint(11, CACHE_BUDGET_MB, 0); }
   public static Offset<PCFEpochStore> EndPCFEpochStore(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PCFEpochStore>(o);
@@ -127,6 +134,7 @@ public struct PCFEpochStore : IFlatbufferObject
     _o.FALLBACK_PROPAGATOR = this.FALLBACK_PROPAGATOR;
     _o.FALLBACK_ON_REFUSAL = this.FALLBACK_ON_REFUSAL;
     _o.FALLBACK_WHILE_PENDING = this.FALLBACK_WHILE_PENDING;
+    _o.CACHE_BUDGET_MB = this.CACHE_BUDGET_MB;
   }
   public static Offset<PCFEpochStore> Pack(FlatBufferBuilder builder, PCFEpochStoreT _o) {
     if (_o == null) return default(Offset<PCFEpochStore>);
@@ -147,7 +155,8 @@ public struct PCFEpochStore : IFlatbufferObject
       _o.WINDOW_AFTER_DAYS,
       _o.FALLBACK_PROPAGATOR,
       _o.FALLBACK_ON_REFUSAL,
-      _o.FALLBACK_WHILE_PENDING);
+      _o.FALLBACK_WHILE_PENDING,
+      _o.CACHE_BUDGET_MB);
   }
 }
 
@@ -164,6 +173,7 @@ public class PCFEpochStoreT
   public pcfFallbackPropagator FALLBACK_PROPAGATOR { get; set; }
   public bool FALLBACK_ON_REFUSAL { get; set; }
   public bool FALLBACK_WHILE_PENDING { get; set; }
+  public uint CACHE_BUDGET_MB { get; set; }
 
   public PCFEpochStoreT() {
     this.CACHE_DAYS = 7.0;
@@ -177,6 +187,7 @@ public class PCFEpochStoreT
     this.FALLBACK_PROPAGATOR = pcfFallbackPropagator.NONE;
     this.FALLBACK_ON_REFUSAL = false;
     this.FALLBACK_WHILE_PENDING = false;
+    this.CACHE_BUDGET_MB = 0;
   }
 }
 
@@ -197,6 +208,7 @@ static public class PCFEpochStoreVerify
       && verifier.VerifyField(tablePos, 20 /*FALLBACK_PROPAGATOR*/, 1 /*pcfFallbackPropagator*/, 1, false)
       && verifier.VerifyField(tablePos, 22 /*FALLBACK_ON_REFUSAL*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 24 /*FALLBACK_WHILE_PENDING*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 26 /*CACHE_BUDGET_MB*/, 4 /*uint*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

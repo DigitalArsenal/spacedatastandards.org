@@ -7023,6 +7023,7 @@ impl<'a> PCFEpochStore<'a> {
     pub const VT_FALLBACK_PROPAGATOR: ::flatbuffers::VOffsetT = 20;
     pub const VT_FALLBACK_ON_REFUSAL: ::flatbuffers::VOffsetT = 22;
     pub const VT_FALLBACK_WHILE_PENDING: ::flatbuffers::VOffsetT = 24;
+    pub const VT_CACHE_BUDGET_MB: ::flatbuffers::VOffsetT = 26;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -7039,6 +7040,7 @@ impl<'a> PCFEpochStore<'a> {
         builder.add_WINDOW_BEFORE_DAYS(args.WINDOW_BEFORE_DAYS);
         builder.add_BLEND_WINDOW_SECONDS(args.BLEND_WINDOW_SECONDS);
         builder.add_CACHE_DAYS(args.CACHE_DAYS);
+        builder.add_CACHE_BUDGET_MB(args.CACHE_BUDGET_MB);
         if let Some(x) = args.THEORIES { builder.add_THEORIES(x); }
         builder.add_MAX_SETS_PER_OBJECT(args.MAX_SETS_PER_OBJECT);
         builder.add_FALLBACK_WHILE_PENDING(args.FALLBACK_WHILE_PENDING);
@@ -7063,6 +7065,7 @@ impl<'a> PCFEpochStore<'a> {
         let FALLBACK_PROPAGATOR = self.FALLBACK_PROPAGATOR();
         let FALLBACK_ON_REFUSAL = self.FALLBACK_ON_REFUSAL();
         let FALLBACK_WHILE_PENDING = self.FALLBACK_WHILE_PENDING();
+        let CACHE_BUDGET_MB = self.CACHE_BUDGET_MB();
         PCFEpochStoreT {
             CACHE_DAYS,
             MAX_SETS_PER_OBJECT,
@@ -7075,6 +7078,7 @@ impl<'a> PCFEpochStore<'a> {
             FALLBACK_PROPAGATOR,
             FALLBACK_ON_REFUSAL,
             FALLBACK_WHILE_PENDING,
+            CACHE_BUDGET_MB,
         }
     }
 
@@ -7188,6 +7192,17 @@ impl<'a> PCFEpochStore<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(PCFEpochStore::VT_FALLBACK_WHILE_PENDING, Some(false)).unwrap()}
     }
+
+    /// Memory, megabytes, that the per-set caches of the stored sets may hold
+    /// together; a cap, not a reservation. Default 0: the receiving module's
+    /// own budget.
+    #[inline]
+    pub fn CACHE_BUDGET_MB(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(PCFEpochStore::VT_CACHE_BUDGET_MB, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PCFEpochStore<'_> {
@@ -7207,6 +7222,7 @@ impl ::flatbuffers::Verifiable for PCFEpochStore<'_> {
             .visit_field::<pcfFallbackPropagator>("FALLBACK_PROPAGATOR", Self::VT_FALLBACK_PROPAGATOR, false)?
             .visit_field::<bool>("FALLBACK_ON_REFUSAL", Self::VT_FALLBACK_ON_REFUSAL, false)?
             .visit_field::<bool>("FALLBACK_WHILE_PENDING", Self::VT_FALLBACK_WHILE_PENDING, false)?
+            .visit_field::<u32>("CACHE_BUDGET_MB", Self::VT_CACHE_BUDGET_MB, false)?
             .finish();
         Ok(())
     }
@@ -7224,6 +7240,7 @@ pub struct PCFEpochStoreArgs<'a> {
     pub FALLBACK_PROPAGATOR: pcfFallbackPropagator,
     pub FALLBACK_ON_REFUSAL: bool,
     pub FALLBACK_WHILE_PENDING: bool,
+    pub CACHE_BUDGET_MB: u32,
 }
 
 impl<'a> Default for PCFEpochStoreArgs<'a> {
@@ -7241,6 +7258,7 @@ impl<'a> Default for PCFEpochStoreArgs<'a> {
             FALLBACK_PROPAGATOR: pcfFallbackPropagator::NONE,
             FALLBACK_ON_REFUSAL: false,
             FALLBACK_WHILE_PENDING: false,
+            CACHE_BUDGET_MB: 0,
         }
     }
 }
@@ -7307,6 +7325,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PCFEpochStoreBuilder<'a, 'b, 
     }
 
     #[inline]
+    pub fn add_CACHE_BUDGET_MB(&mut self, CACHE_BUDGET_MB: u32) {
+        self.fbb_.push_slot::<u32>(PCFEpochStore::VT_CACHE_BUDGET_MB, CACHE_BUDGET_MB, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PCFEpochStoreBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PCFEpochStoreBuilder {
@@ -7336,6 +7359,7 @@ impl ::core::fmt::Debug for PCFEpochStore<'_> {
         ds.field("FALLBACK_PROPAGATOR", &self.FALLBACK_PROPAGATOR());
         ds.field("FALLBACK_ON_REFUSAL", &self.FALLBACK_ON_REFUSAL());
         ds.field("FALLBACK_WHILE_PENDING", &self.FALLBACK_WHILE_PENDING());
+        ds.field("CACHE_BUDGET_MB", &self.CACHE_BUDGET_MB());
         ds.finish()
     }
 }
@@ -7354,6 +7378,7 @@ pub struct PCFEpochStoreT {
     pub FALLBACK_PROPAGATOR: pcfFallbackPropagator,
     pub FALLBACK_ON_REFUSAL: bool,
     pub FALLBACK_WHILE_PENDING: bool,
+    pub CACHE_BUDGET_MB: u32,
 }
 
 impl Default for PCFEpochStoreT {
@@ -7370,6 +7395,7 @@ impl Default for PCFEpochStoreT {
             FALLBACK_PROPAGATOR: pcfFallbackPropagator::NONE,
             FALLBACK_ON_REFUSAL: false,
             FALLBACK_WHILE_PENDING: false,
+            CACHE_BUDGET_MB: 0,
         }
     }
 }
@@ -7392,6 +7418,7 @@ impl PCFEpochStoreT {
         let FALLBACK_PROPAGATOR = self.FALLBACK_PROPAGATOR;
         let FALLBACK_ON_REFUSAL = self.FALLBACK_ON_REFUSAL;
         let FALLBACK_WHILE_PENDING = self.FALLBACK_WHILE_PENDING;
+        let CACHE_BUDGET_MB = self.CACHE_BUDGET_MB;
         PCFEpochStore::create(_fbb, &PCFEpochStoreArgs{
             CACHE_DAYS,
             MAX_SETS_PER_OBJECT,
@@ -7404,6 +7431,7 @@ impl PCFEpochStoreT {
             FALLBACK_PROPAGATOR,
             FALLBACK_ON_REFUSAL,
             FALLBACK_WHILE_PENDING,
+            CACHE_BUDGET_MB,
         })
     }
 }

@@ -143,8 +143,18 @@ FALLBACK_WHILE_PENDING():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * Memory, megabytes, that the per-set caches of the stored sets may hold
+ * together; a cap, not a reservation. Default 0: the receiving module's
+ * own budget.
+ */
+CACHE_BUDGET_MB():number {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
 static startPCFEpochStore(builder:flatbuffers.Builder) {
-  builder.startObject(11);
+  builder.startObject(12);
 }
 
 static addCacheDays(builder:flatbuffers.Builder, CACHE_DAYS:number) {
@@ -203,12 +213,16 @@ static addFallbackWhilePending(builder:flatbuffers.Builder, FALLBACK_WHILE_PENDI
   builder.addFieldInt8(10, +FALLBACK_WHILE_PENDING, +false);
 }
 
+static addCacheBudgetMb(builder:flatbuffers.Builder, CACHE_BUDGET_MB:number) {
+  builder.addFieldInt32(11, CACHE_BUDGET_MB, 0);
+}
+
 static endPCFEpochStore(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createPCFEpochStore(builder:flatbuffers.Builder, CACHE_DAYS:number, MAX_SETS_PER_OBJECT:number, SELECTION:pcfEpochSelection, BLEND_WINDOW_SECONDS:number, BLEND_SHAPE:pcfBlendShape, THEORIESOffset:flatbuffers.Offset, WINDOW_BEFORE_DAYS:number, WINDOW_AFTER_DAYS:number, FALLBACK_PROPAGATOR:pcfFallbackPropagator, FALLBACK_ON_REFUSAL:boolean, FALLBACK_WHILE_PENDING:boolean):flatbuffers.Offset {
+static createPCFEpochStore(builder:flatbuffers.Builder, CACHE_DAYS:number, MAX_SETS_PER_OBJECT:number, SELECTION:pcfEpochSelection, BLEND_WINDOW_SECONDS:number, BLEND_SHAPE:pcfBlendShape, THEORIESOffset:flatbuffers.Offset, WINDOW_BEFORE_DAYS:number, WINDOW_AFTER_DAYS:number, FALLBACK_PROPAGATOR:pcfFallbackPropagator, FALLBACK_ON_REFUSAL:boolean, FALLBACK_WHILE_PENDING:boolean, CACHE_BUDGET_MB:number):flatbuffers.Offset {
   PCFEpochStore.startPCFEpochStore(builder);
   PCFEpochStore.addCacheDays(builder, CACHE_DAYS);
   PCFEpochStore.addMaxSetsPerObject(builder, MAX_SETS_PER_OBJECT);
@@ -221,6 +235,7 @@ static createPCFEpochStore(builder:flatbuffers.Builder, CACHE_DAYS:number, MAX_S
   PCFEpochStore.addFallbackPropagator(builder, FALLBACK_PROPAGATOR);
   PCFEpochStore.addFallbackOnRefusal(builder, FALLBACK_ON_REFUSAL);
   PCFEpochStore.addFallbackWhilePending(builder, FALLBACK_WHILE_PENDING);
+  PCFEpochStore.addCacheBudgetMb(builder, CACHE_BUDGET_MB);
   return PCFEpochStore.endPCFEpochStore(builder);
 }
 
@@ -236,7 +251,8 @@ unpack(): PCFEpochStoreT {
     this.WINDOW_AFTER_DAYS(),
     this.FALLBACK_PROPAGATOR(),
     this.FALLBACK_ON_REFUSAL(),
-    this.FALLBACK_WHILE_PENDING()
+    this.FALLBACK_WHILE_PENDING(),
+    this.CACHE_BUDGET_MB()
   );
 }
 
@@ -253,6 +269,7 @@ unpackTo(_o: PCFEpochStoreT): void {
   _o.FALLBACK_PROPAGATOR = this.FALLBACK_PROPAGATOR();
   _o.FALLBACK_ON_REFUSAL = this.FALLBACK_ON_REFUSAL();
   _o.FALLBACK_WHILE_PENDING = this.FALLBACK_WHILE_PENDING();
+  _o.CACHE_BUDGET_MB = this.CACHE_BUDGET_MB();
 }
 }
 
@@ -268,7 +285,8 @@ constructor(
   public WINDOW_AFTER_DAYS: number = -1.0,
   public FALLBACK_PROPAGATOR: pcfFallbackPropagator = pcfFallbackPropagator.NONE,
   public FALLBACK_ON_REFUSAL: boolean = false,
-  public FALLBACK_WHILE_PENDING: boolean = false
+  public FALLBACK_WHILE_PENDING: boolean = false,
+  public CACHE_BUDGET_MB: number = 0
 ){}
 
 
@@ -286,7 +304,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.WINDOW_AFTER_DAYS,
     this.FALLBACK_PROPAGATOR,
     this.FALLBACK_ON_REFUSAL,
-    this.FALLBACK_WHILE_PENDING
+    this.FALLBACK_WHILE_PENDING,
+    this.CACHE_BUDGET_MB
   );
 }
 }

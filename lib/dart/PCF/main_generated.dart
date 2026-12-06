@@ -3127,10 +3127,15 @@ class PCFEpochStore {
   ///  for the requested time is not built yet. Default false.
   bool get FALLBACK_WHILE_PENDING => const fb.BoolReader().vTableGet(_bc, _bcOffset, 24, false);
   bool get fallbackWhilePending => FALLBACK_WHILE_PENDING;
+  ///  Memory, megabytes, that the per-set caches of the stored sets may hold
+  ///  together; a cap, not a reservation. Default 0: the receiving module's
+  ///  own budget.
+  int get CACHE_BUDGET_MB => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 26, 0);
+  int get cacheBudgetMb => CACHE_BUDGET_MB;
 
   @override
   String toString() {
-    return 'PCFEpochStore{cacheDays: ${cacheDays}, maxSetsPerObject: ${maxSetsPerObject}, SELECTION: ${SELECTION}, blendWindowSeconds: ${blendWindowSeconds}, blendShape: ${blendShape}, THEORIES: ${THEORIES}, windowBeforeDays: ${windowBeforeDays}, windowAfterDays: ${windowAfterDays}, fallbackPropagator: ${fallbackPropagator}, fallbackOnRefusal: ${fallbackOnRefusal}, fallbackWhilePending: ${fallbackWhilePending}}';
+    return 'PCFEpochStore{cacheDays: ${cacheDays}, maxSetsPerObject: ${maxSetsPerObject}, SELECTION: ${SELECTION}, blendWindowSeconds: ${blendWindowSeconds}, blendShape: ${blendShape}, THEORIES: ${THEORIES}, windowBeforeDays: ${windowBeforeDays}, windowAfterDays: ${windowAfterDays}, fallbackPropagator: ${fallbackPropagator}, fallbackOnRefusal: ${fallbackOnRefusal}, fallbackWhilePending: ${fallbackWhilePending}, cacheBudgetMb: ${cacheBudgetMb}}';
   }
 }
 
@@ -3148,7 +3153,7 @@ class PCFEpochStoreBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(11);
+    fbBuilder.startTable(12);
   }
 
   int addCacheDays(double? CACHE_DAYS) {
@@ -3195,6 +3200,10 @@ class PCFEpochStoreBuilder {
     fbBuilder.addBool(10, FALLBACK_WHILE_PENDING);
     return fbBuilder.offset;
   }
+  int addCacheBudgetMb(int? CACHE_BUDGET_MB) {
+    fbBuilder.addUint32(11, CACHE_BUDGET_MB);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3213,6 +3222,7 @@ class PCFEpochStoreObjectBuilder extends fb.ObjectBuilder {
   final pcfFallbackPropagator? _FALLBACK_PROPAGATOR;
   final bool? _FALLBACK_ON_REFUSAL;
   final bool? _FALLBACK_WHILE_PENDING;
+  final int? _CACHE_BUDGET_MB;
 
   PCFEpochStoreObjectBuilder({
     double? CACHE_DAYS,
@@ -3235,6 +3245,8 @@ class PCFEpochStoreObjectBuilder extends fb.ObjectBuilder {
     bool? fallbackOnRefusal,
     bool? FALLBACK_WHILE_PENDING,
     bool? fallbackWhilePending,
+    int? CACHE_BUDGET_MB,
+    int? cacheBudgetMb,
   })
       : _CACHE_DAYS = cacheDays ?? CACHE_DAYS,
         _MAX_SETS_PER_OBJECT = maxSetsPerObject ?? MAX_SETS_PER_OBJECT,
@@ -3246,14 +3258,15 @@ class PCFEpochStoreObjectBuilder extends fb.ObjectBuilder {
         _WINDOW_AFTER_DAYS = windowAfterDays ?? WINDOW_AFTER_DAYS,
         _FALLBACK_PROPAGATOR = fallbackPropagator ?? FALLBACK_PROPAGATOR,
         _FALLBACK_ON_REFUSAL = fallbackOnRefusal ?? FALLBACK_ON_REFUSAL,
-        _FALLBACK_WHILE_PENDING = fallbackWhilePending ?? FALLBACK_WHILE_PENDING;
+        _FALLBACK_WHILE_PENDING = fallbackWhilePending ?? FALLBACK_WHILE_PENDING,
+        _CACHE_BUDGET_MB = cacheBudgetMb ?? CACHE_BUDGET_MB;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? THEORIESOffset = _THEORIES == null ? null
         : fbBuilder.writeListUint8(_THEORIES!.map((f) => f.value).toList());
-    fbBuilder.startTable(11);
+    fbBuilder.startTable(12);
     fbBuilder.addFloat64(0, _CACHE_DAYS);
     fbBuilder.addUint32(1, _MAX_SETS_PER_OBJECT);
     fbBuilder.addUint8(2, _SELECTION?.value);
@@ -3265,6 +3278,7 @@ class PCFEpochStoreObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint8(8, _FALLBACK_PROPAGATOR?.value);
     fbBuilder.addBool(9, _FALLBACK_ON_REFUSAL);
     fbBuilder.addBool(10, _FALLBACK_WHILE_PENDING);
+    fbBuilder.addUint32(11, _CACHE_BUDGET_MB);
     return fbBuilder.endTable();
   }
 

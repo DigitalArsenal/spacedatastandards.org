@@ -183,22 +183,34 @@ class PCFEpochStore extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// Memory, megabytes, that the per-set caches of the stored sets may hold
+    /// together; a cap, not a reservation. Default 0: the receiving module's
+    /// own budget.
+    /**
+     * @return uint
+     */
+    public function getCACHE_BUDGET_MB()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPCFEpochStore(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(11);
+        $builder->StartObject(12);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PCFEpochStore
      */
-    public static function createPCFEpochStore(FlatBufferBuilder $builder, $CACHE_DAYS, $MAX_SETS_PER_OBJECT, $SELECTION, $BLEND_WINDOW_SECONDS, $BLEND_SHAPE, $THEORIES, $WINDOW_BEFORE_DAYS, $WINDOW_AFTER_DAYS, $FALLBACK_PROPAGATOR, $FALLBACK_ON_REFUSAL, $FALLBACK_WHILE_PENDING)
+    public static function createPCFEpochStore(FlatBufferBuilder $builder, $CACHE_DAYS, $MAX_SETS_PER_OBJECT, $SELECTION, $BLEND_WINDOW_SECONDS, $BLEND_SHAPE, $THEORIES, $WINDOW_BEFORE_DAYS, $WINDOW_AFTER_DAYS, $FALLBACK_PROPAGATOR, $FALLBACK_ON_REFUSAL, $FALLBACK_WHILE_PENDING, $CACHE_BUDGET_MB)
     {
-        $builder->startObject(11);
+        $builder->startObject(12);
         self::addCACHE_DAYS($builder, $CACHE_DAYS);
         self::addMAX_SETS_PER_OBJECT($builder, $MAX_SETS_PER_OBJECT);
         self::addSELECTION($builder, $SELECTION);
@@ -210,6 +222,7 @@ class PCFEpochStore extends Table
         self::addFALLBACK_PROPAGATOR($builder, $FALLBACK_PROPAGATOR);
         self::addFALLBACK_ON_REFUSAL($builder, $FALLBACK_ON_REFUSAL);
         self::addFALLBACK_WHILE_PENDING($builder, $FALLBACK_WHILE_PENDING);
+        self::addCACHE_BUDGET_MB($builder, $CACHE_BUDGET_MB);
         $o = $builder->endObject();
         return $o;
     }
@@ -346,6 +359,16 @@ class PCFEpochStore extends Table
     public static function addFALLBACK_WHILE_PENDING(FlatBufferBuilder $builder, $FALLBACK_WHILE_PENDING)
     {
         $builder->addBoolX(10, $FALLBACK_WHILE_PENDING, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addCACHE_BUDGET_MB(FlatBufferBuilder $builder, $CACHE_BUDGET_MB)
+    {
+        $builder->addUintX(11, $CACHE_BUDGET_MB, 0);
     }
 
     /**

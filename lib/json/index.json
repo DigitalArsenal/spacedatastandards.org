@@ -3225,6 +3225,12 @@
                         "FALLBACK_WHILE_PENDING": {
                             "type": "boolean",
                             "description": "The fallback also answers inside the window while the propagator's own row\nfor the requested time is not built yet. Default false."
+                        },
+                        "CACHE_BUDGET_MB": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Memory, megabytes, that the per-set caches of the stored sets may hold\ntogether; a cap, not a reservation. Default 0: the receiving module's\nown budget."
                         }
                     },
                     "additionalProperties": false
@@ -26582,6 +26588,12 @@
                         "FALLBACK_WHILE_PENDING": {
                             "type": "boolean",
                             "description": "The fallback also answers inside the window while the propagator's own row\nfor the requested time is not built yet. Default false."
+                        },
+                        "CACHE_BUDGET_MB": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Memory, megabytes, that the per-set caches of the stored sets may hold\ntogether; a cap, not a reservation. Default 0: the receiving module's\nown budget."
                         }
                     },
                     "additionalProperties": false
@@ -43832,6 +43844,12 @@
                         "FALLBACK_WHILE_PENDING": {
                             "type": "boolean",
                             "description": "The fallback also answers inside the window while the propagator's own row\nfor the requested time is not built yet. Default false."
+                        },
+                        "CACHE_BUDGET_MB": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Memory, megabytes, that the per-set caches of the stored sets may hold\ntogether; a cap, not a reservation. Default 0: the receiving module's\nown budget."
                         }
                     },
                     "additionalProperties": false
@@ -57089,6 +57107,12 @@
                         "FALLBACK_WHILE_PENDING": {
                             "type": "boolean",
                             "description": "The fallback also answers inside the window while the propagator's own row\nfor the requested time is not built yet. Default false."
+                        },
+                        "CACHE_BUDGET_MB": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Memory, megabytes, that the per-set caches of the stored sets may hold\ntogether; a cap, not a reservation. Default 0: the receiving module's\nown budget."
                         }
                     },
                     "additionalProperties": false
@@ -75399,6 +75423,12 @@
                         "FALLBACK_WHILE_PENDING": {
                             "type": "boolean",
                             "description": "The fallback also answers inside the window while the propagator's own row\nfor the requested time is not built yet. Default false."
+                        },
+                        "CACHE_BUDGET_MB": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Memory, megabytes, that the per-set caches of the stored sets may hold\ntogether; a cap, not a reservation. Default 0: the receiving module's\nown budget."
                         }
                     },
                     "additionalProperties": false
@@ -123770,6 +123800,12 @@
                         "FALLBACK_WHILE_PENDING": {
                             "type": "boolean",
                             "description": "The fallback also answers inside the window while the propagator's own row\nfor the requested time is not built yet. Default false."
+                        },
+                        "CACHE_BUDGET_MB": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Memory, megabytes, that the per-set caches of the stored sets may hold\ntogether; a cap, not a reservation. Default 0: the receiving module's\nown budget."
                         }
                     },
                     "additionalProperties": false
@@ -159623,6 +159659,12 @@
                         "FALLBACK_WHILE_PENDING": {
                             "type": "boolean",
                             "description": "The fallback also answers inside the window while the propagator's own row\nfor the requested time is not built yet. Default false."
+                        },
+                        "CACHE_BUDGET_MB": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Memory, megabytes, that the per-set caches of the stored sets may hold\ntogether; a cap, not a reservation. Default 0: the receiving module's\nown budget."
                         }
                     },
                     "additionalProperties": false
@@ -251904,6 +251946,12 @@
                         "FALLBACK_WHILE_PENDING": {
                             "type": "boolean",
                             "description": "The fallback also answers inside the window while the propagator's own row\nfor the requested time is not built yet. Default false."
+                        },
+                        "CACHE_BUDGET_MB": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Memory, megabytes, that the per-set caches of the stored sets may hold\ntogether; a cap, not a reservation. Default 0: the receiving module's\nown budget."
                         }
                     },
                     "additionalProperties": false
@@ -292987,6 +293035,12 @@
                         "FALLBACK_WHILE_PENDING": {
                             "type": "boolean",
                             "description": "The fallback also answers inside the window while the propagator's own row\nfor the requested time is not built yet. Default false."
+                        },
+                        "CACHE_BUDGET_MB": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Memory, megabytes, that the per-set caches of the stored sets may hold\ntogether; a cap, not a reservation. Default 0: the receiving module's\nown budget."
                         }
                     },
                     "additionalProperties": false
@@ -322545,6 +322599,12 @@
                         "FALLBACK_WHILE_PENDING": {
                             "type": "boolean",
                             "description": "The fallback also answers inside the window while the propagator's own row\nfor the requested time is not built yet. Default false."
+                        },
+                        "CACHE_BUDGET_MB": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Memory, megabytes, that the per-set caches of the stored sets may hold\ntogether; a cap, not a reservation. Default 0: the receiving module's\nown budget."
                         }
                     },
                     "additionalProperties": false
@@ -346858,6 +346918,12 @@
                         "FALLBACK_WHILE_PENDING": {
                             "type": "boolean",
                             "description": "The fallback also answers inside the window while the propagator's own row\nfor the requested time is not built yet. Default false."
+                        },
+                        "CACHE_BUDGET_MB": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Memory, megabytes, that the per-set caches of the stored sets may hold\ntogether; a cap, not a reservation. Default 0: the receiving module's\nown budget."
                         }
                     },
                     "additionalProperties": false

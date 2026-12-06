@@ -1770,6 +1770,7 @@ public struct PCFEpochStore: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     static let FALLBACK_PROPAGATOR: VOffset = 20
     static let FALLBACK_ON_REFUSAL: VOffset = 22
     static let FALLBACK_WHILE_PENDING: VOffset = 24
+    static let CACHE_BUDGET_MB: VOffset = 26
   }
 
   ///  Days of element sets kept, counted back from now by epoch. Default 7.
@@ -1806,7 +1807,11 @@ public struct PCFEpochStore: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   ///  The fallback also answers inside the window while the propagator's own row
   ///  for the requested time is not built yet. Default false.
   public var FALLBACK_WHILE_PENDING: Bool { let o = _accessor.offset(VT.FALLBACK_WHILE_PENDING); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startPCFEpochStore(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  ///  Memory, megabytes, that the per-set caches of the stored sets may hold
+  ///  together; a cap, not a reservation. Default 0: the receiving module's
+  ///  own budget.
+  public var CACHE_BUDGET_MB: UInt32 { let o = _accessor.offset(VT.CACHE_BUDGET_MB); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startPCFEpochStore(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
   public static func add(CACHE_DAYS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CACHE_DAYS, def: 7.0, at: VT.CACHE_DAYS) }
   public static func add(MAX_SETS_PER_OBJECT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_SETS_PER_OBJECT, def: 0, at: VT.MAX_SETS_PER_OBJECT) }
   public static func add(SELECTION: pcfEpochSelection, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SELECTION.rawValue, def: 0, at: VT.SELECTION) }
@@ -1820,6 +1825,7 @@ public struct PCFEpochStore: FlatBufferVerifiableTable, FlatbuffersVectorInitial
    at: VT.FALLBACK_ON_REFUSAL) }
   public static func add(FALLBACK_WHILE_PENDING: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FALLBACK_WHILE_PENDING, def: false,
    at: VT.FALLBACK_WHILE_PENDING) }
+  public static func add(CACHE_BUDGET_MB: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CACHE_BUDGET_MB, def: 0, at: VT.CACHE_BUDGET_MB) }
   public static func endPCFEpochStore(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPCFEpochStore(
     _ fbb: inout FlatBufferBuilder,
@@ -1833,7 +1839,8 @@ public struct PCFEpochStore: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     WINDOW_AFTER_DAYS: Double = -1.0,
     FALLBACK_PROPAGATOR: pcfFallbackPropagator = .none_,
     FALLBACK_ON_REFUSAL: Bool = false,
-    FALLBACK_WHILE_PENDING: Bool = false
+    FALLBACK_WHILE_PENDING: Bool = false,
+    CACHE_BUDGET_MB: UInt32 = 0
   ) -> Offset {
     let __start = PCFEpochStore.startPCFEpochStore(&fbb)
     PCFEpochStore.add(CACHE_DAYS: CACHE_DAYS, &fbb)
@@ -1847,6 +1854,7 @@ public struct PCFEpochStore: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     PCFEpochStore.add(FALLBACK_PROPAGATOR: FALLBACK_PROPAGATOR, &fbb)
     PCFEpochStore.add(FALLBACK_ON_REFUSAL: FALLBACK_ON_REFUSAL, &fbb)
     PCFEpochStore.add(FALLBACK_WHILE_PENDING: FALLBACK_WHILE_PENDING, &fbb)
+    PCFEpochStore.add(CACHE_BUDGET_MB: CACHE_BUDGET_MB, &fbb)
     return PCFEpochStore.endPCFEpochStore(&fbb, start: __start)
   }
 
@@ -1863,6 +1871,7 @@ public struct PCFEpochStore: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     try _v.visit(field: VT.FALLBACK_PROPAGATOR, fieldName: "FALLBACK_PROPAGATOR", required: false, type: pcfFallbackPropagator.self)
     try _v.visit(field: VT.FALLBACK_ON_REFUSAL, fieldName: "FALLBACK_ON_REFUSAL", required: false, type: Bool.self)
     try _v.visit(field: VT.FALLBACK_WHILE_PENDING, fieldName: "FALLBACK_WHILE_PENDING", required: false, type: Bool.self)
+    try _v.visit(field: VT.CACHE_BUDGET_MB, fieldName: "CACHE_BUDGET_MB", required: false, type: UInt32.self)
     _v.finish()
   }
 }
