@@ -6,6 +6,11 @@ import json
 import sys
 import re
 
+# Importing lib/py/SCM below must not leave bytecode caches next to the
+# sources: they went into the published Python archives with the build
+# machine's path in them (stack #849). The archives skip them anyway.
+sys.dont_write_bytecode = True
+
 # Set the path for the FlatBuffers schema files
 script_dir = os.path.dirname(os.path.abspath(__file__))
 SRC_DIR = os.path.abspath(os.path.join(script_dir, "..", "lib", "py", "SCM"))
@@ -112,11 +117,20 @@ def collect_schema_dependencies(schema_name, schema_dir, visited=None):
     return dependencies
 
 
+def without_bytecode(member):
+    """Leave Python bytecode caches out of an archive: they are build-machine
+    artifacts that embed its local paths (stack #849)."""
+    parts = member.name.split("/")
+    if "__pycache__" in parts or member.name.endswith((".pyc", ".pyo")):
+        return None
+    return member
+
+
 def create_tar_gz_of_directories(directories, output_dir):
     """Create a tar.gz file from one or more generated standard directories."""
     with tarfile.open(output_dir, "w:gz") as tar:
         for directory in directories:
-            tar.add(directory, arcname=os.path.basename(directory))
+            tar.add(directory, arcname=os.path.basename(directory), filter=without_bytecode)
 
 
 def main():
