@@ -90,6 +90,12 @@ public final class PCFEpochStore extends com.google.flatbuffers.Table {
    * for the requested time is not built yet. Default false.
    */
   public boolean FALLBACK_WHILE_PENDING() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Memory, megabytes, that the per-set caches of the stored sets may hold
+   * together; a cap, not a reservation. Default 0: the receiving module's
+   * own budget.
+   */
+  public long CACHE_BUDGET_MB() { int o = __offset(26); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createPCFEpochStore(FlatBufferBuilder builder,
       double CACHE_DAYS,
@@ -102,12 +108,14 @@ public final class PCFEpochStore extends com.google.flatbuffers.Table {
       double WINDOW_AFTER_DAYS,
       int FALLBACK_PROPAGATOR,
       boolean FALLBACK_ON_REFUSAL,
-      boolean FALLBACK_WHILE_PENDING) {
-    builder.startTable(11);
+      boolean FALLBACK_WHILE_PENDING,
+      long CACHE_BUDGET_MB) {
+    builder.startTable(12);
     PCFEpochStore.addWindowAfterDays(builder, WINDOW_AFTER_DAYS);
     PCFEpochStore.addWindowBeforeDays(builder, WINDOW_BEFORE_DAYS);
     PCFEpochStore.addBlendWindowSeconds(builder, BLEND_WINDOW_SECONDS);
     PCFEpochStore.addCacheDays(builder, CACHE_DAYS);
+    PCFEpochStore.addCacheBudgetMb(builder, CACHE_BUDGET_MB);
     PCFEpochStore.addTheories(builder, THEORIESOffset);
     PCFEpochStore.addMaxSetsPerObject(builder, MAX_SETS_PER_OBJECT);
     PCFEpochStore.addFallbackWhilePending(builder, FALLBACK_WHILE_PENDING);
@@ -118,7 +126,7 @@ public final class PCFEpochStore extends com.google.flatbuffers.Table {
     return PCFEpochStore.endPCFEpochStore(builder);
   }
 
-  public static void startPCFEpochStore(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startPCFEpochStore(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addCacheDays(FlatBufferBuilder builder, double CACHE_DAYS) { builder.addDouble(0, CACHE_DAYS, 7.0); }
   public static void addMaxSetsPerObject(FlatBufferBuilder builder, long MAX_SETS_PER_OBJECT) { builder.addInt(1, (int) MAX_SETS_PER_OBJECT, (int) 0L); }
   public static void addSelection(FlatBufferBuilder builder, int SELECTION) { builder.addByte(2, (byte) SELECTION, (byte) 0); }
@@ -133,6 +141,7 @@ public final class PCFEpochStore extends com.google.flatbuffers.Table {
   public static void addFallbackPropagator(FlatBufferBuilder builder, int FALLBACK_PROPAGATOR) { builder.addByte(8, (byte) FALLBACK_PROPAGATOR, (byte) 0); }
   public static void addFallbackOnRefusal(FlatBufferBuilder builder, boolean FALLBACK_ON_REFUSAL) { builder.addBoolean(9, FALLBACK_ON_REFUSAL, false); }
   public static void addFallbackWhilePending(FlatBufferBuilder builder, boolean FALLBACK_WHILE_PENDING) { builder.addBoolean(10, FALLBACK_WHILE_PENDING, false); }
+  public static void addCacheBudgetMb(FlatBufferBuilder builder, long CACHE_BUDGET_MB) { builder.addInt(11, (int) CACHE_BUDGET_MB, (int) 0L); }
   public static int endPCFEpochStore(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

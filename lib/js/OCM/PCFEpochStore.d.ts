@@ -72,6 +72,12 @@ export declare class PCFEpochStore implements flatbuffers.IUnpackableObject<PCFE
      * for the requested time is not built yet. Default false.
      */
     FALLBACK_WHILE_PENDING(): boolean;
+    /**
+     * Memory, megabytes, that the per-set caches of the stored sets may hold
+     * together; a cap, not a reservation. Default 0: the receiving module's
+     * own budget.
+     */
+    CACHE_BUDGET_MB(): number;
     static startPCFEpochStore(builder: flatbuffers.Builder): void;
     static addCacheDays(builder: flatbuffers.Builder, CACHE_DAYS: number): void;
     static addMaxSetsPerObject(builder: flatbuffers.Builder, MAX_SETS_PER_OBJECT: number): void;
@@ -86,8 +92,9 @@ export declare class PCFEpochStore implements flatbuffers.IUnpackableObject<PCFE
     static addFallbackPropagator(builder: flatbuffers.Builder, FALLBACK_PROPAGATOR: pcfFallbackPropagator): void;
     static addFallbackOnRefusal(builder: flatbuffers.Builder, FALLBACK_ON_REFUSAL: boolean): void;
     static addFallbackWhilePending(builder: flatbuffers.Builder, FALLBACK_WHILE_PENDING: boolean): void;
+    static addCacheBudgetMb(builder: flatbuffers.Builder, CACHE_BUDGET_MB: number): void;
     static endPCFEpochStore(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createPCFEpochStore(builder: flatbuffers.Builder, CACHE_DAYS: number, MAX_SETS_PER_OBJECT: number, SELECTION: pcfEpochSelection, BLEND_WINDOW_SECONDS: number, BLEND_SHAPE: pcfBlendShape, THEORIESOffset: flatbuffers.Offset, WINDOW_BEFORE_DAYS: number, WINDOW_AFTER_DAYS: number, FALLBACK_PROPAGATOR: pcfFallbackPropagator, FALLBACK_ON_REFUSAL: boolean, FALLBACK_WHILE_PENDING: boolean): flatbuffers.Offset;
+    static createPCFEpochStore(builder: flatbuffers.Builder, CACHE_DAYS: number, MAX_SETS_PER_OBJECT: number, SELECTION: pcfEpochSelection, BLEND_WINDOW_SECONDS: number, BLEND_SHAPE: pcfBlendShape, THEORIESOffset: flatbuffers.Offset, WINDOW_BEFORE_DAYS: number, WINDOW_AFTER_DAYS: number, FALLBACK_PROPAGATOR: pcfFallbackPropagator, FALLBACK_ON_REFUSAL: boolean, FALLBACK_WHILE_PENDING: boolean, CACHE_BUDGET_MB: number): flatbuffers.Offset;
     unpack(): PCFEpochStoreT;
     unpackTo(_o: PCFEpochStoreT): void;
 }
@@ -103,7 +110,8 @@ export declare class PCFEpochStoreT implements flatbuffers.IGeneratedObject {
     FALLBACK_PROPAGATOR: pcfFallbackPropagator;
     FALLBACK_ON_REFUSAL: boolean;
     FALLBACK_WHILE_PENDING: boolean;
-    constructor(CACHE_DAYS?: number, MAX_SETS_PER_OBJECT?: number, SELECTION?: pcfEpochSelection, BLEND_WINDOW_SECONDS?: number, BLEND_SHAPE?: pcfBlendShape, THEORIES?: (pcfTheory)[], WINDOW_BEFORE_DAYS?: number, WINDOW_AFTER_DAYS?: number, FALLBACK_PROPAGATOR?: pcfFallbackPropagator, FALLBACK_ON_REFUSAL?: boolean, FALLBACK_WHILE_PENDING?: boolean);
+    CACHE_BUDGET_MB: number;
+    constructor(CACHE_DAYS?: number, MAX_SETS_PER_OBJECT?: number, SELECTION?: pcfEpochSelection, BLEND_WINDOW_SECONDS?: number, BLEND_SHAPE?: pcfBlendShape, THEORIES?: (pcfTheory)[], WINDOW_BEFORE_DAYS?: number, WINDOW_AFTER_DAYS?: number, FALLBACK_PROPAGATOR?: pcfFallbackPropagator, FALLBACK_ON_REFUSAL?: boolean, FALLBACK_WHILE_PENDING?: boolean, CACHE_BUDGET_MB?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PCFEpochStore.d.ts.map

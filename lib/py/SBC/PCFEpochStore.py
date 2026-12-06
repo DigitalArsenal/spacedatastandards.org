@@ -151,8 +151,18 @@ class PCFEpochStore(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # Memory, megabytes, that the per-set caches of the stored sets may hold
+    # together; a cap, not a reservation. Default 0: the receiving module's
+    # own budget.
+    # PCFEpochStore
+    def CACHE_BUDGET_MB(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
 def PCFEpochStoreStart(builder):
-    builder.StartObject(11)
+    builder.StartObject(12)
 
 def Start(builder):
     PCFEpochStoreStart(builder)
@@ -239,6 +249,12 @@ def PCFEpochStoreAddFALLBACK_WHILE_PENDING(builder, FALLBACK_WHILE_PENDING):
 def AddFALLBACK_WHILE_PENDING(builder, FALLBACK_WHILE_PENDING):
     PCFEpochStoreAddFALLBACK_WHILE_PENDING(builder, FALLBACK_WHILE_PENDING)
 
+def PCFEpochStoreAddCACHE_BUDGET_MB(builder, CACHE_BUDGET_MB):
+    builder.PrependUint32Slot(11, CACHE_BUDGET_MB, 0)
+
+def AddCACHE_BUDGET_MB(builder, CACHE_BUDGET_MB):
+    PCFEpochStoreAddCACHE_BUDGET_MB(builder, CACHE_BUDGET_MB)
+
 def PCFEpochStoreEnd(builder):
     return builder.EndObject()
 
@@ -266,6 +282,7 @@ class PCFEpochStoreT(object):
         FALLBACK_PROPAGATOR = 0,
         FALLBACK_ON_REFUSAL = False,
         FALLBACK_WHILE_PENDING = False,
+        CACHE_BUDGET_MB = 0,
     ):
         self.CACHE_DAYS = CACHE_DAYS  # type: float
         self.MAX_SETS_PER_OBJECT = MAX_SETS_PER_OBJECT  # type: int
@@ -278,6 +295,7 @@ class PCFEpochStoreT(object):
         self.FALLBACK_PROPAGATOR = FALLBACK_PROPAGATOR  # type: int
         self.FALLBACK_ON_REFUSAL = FALLBACK_ON_REFUSAL  # type: bool
         self.FALLBACK_WHILE_PENDING = FALLBACK_WHILE_PENDING  # type: bool
+        self.CACHE_BUDGET_MB = CACHE_BUDGET_MB  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -317,6 +335,7 @@ class PCFEpochStoreT(object):
         self.FALLBACK_PROPAGATOR = PCFEpochStore.FALLBACK_PROPAGATOR()
         self.FALLBACK_ON_REFUSAL = PCFEpochStore.FALLBACK_ON_REFUSAL()
         self.FALLBACK_WHILE_PENDING = PCFEpochStore.FALLBACK_WHILE_PENDING()
+        self.CACHE_BUDGET_MB = PCFEpochStore.CACHE_BUDGET_MB()
 
     # PCFEpochStoreT
     def Pack(self, builder):
@@ -341,5 +360,6 @@ class PCFEpochStoreT(object):
         PCFEpochStoreAddFALLBACK_PROPAGATOR(builder, self.FALLBACK_PROPAGATOR)
         PCFEpochStoreAddFALLBACK_ON_REFUSAL(builder, self.FALLBACK_ON_REFUSAL)
         PCFEpochStoreAddFALLBACK_WHILE_PENDING(builder, self.FALLBACK_WHILE_PENDING)
+        PCFEpochStoreAddCACHE_BUDGET_MB(builder, self.CACHE_BUDGET_MB)
         PCFEpochStore = PCFEpochStoreEnd(builder)
         return PCFEpochStore

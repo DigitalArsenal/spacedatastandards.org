@@ -3099,7 +3099,8 @@ struct PCFEpochStore FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_WINDOW_AFTER_DAYS = 18,
     VT_FALLBACK_PROPAGATOR = 20,
     VT_FALLBACK_ON_REFUSAL = 22,
-    VT_FALLBACK_WHILE_PENDING = 24
+    VT_FALLBACK_WHILE_PENDING = 24,
+    VT_CACHE_BUDGET_MB = 26
   };
   /// Days of element sets kept, counted back from now by epoch. Default 7.
   double CACHE_DAYS() const {
@@ -3157,6 +3158,12 @@ struct PCFEpochStore FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   bool FALLBACK_WHILE_PENDING() const {
     return GetField<uint8_t>(VT_FALLBACK_WHILE_PENDING, 0) != 0;
   }
+  /// Memory, megabytes, that the per-set caches of the stored sets may hold
+  /// together; a cap, not a reservation. Default 0: the receiving module's
+  /// own budget.
+  uint32_t CACHE_BUDGET_MB() const {
+    return GetField<uint32_t>(VT_CACHE_BUDGET_MB, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3172,6 +3179,7 @@ struct PCFEpochStore FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_FALLBACK_PROPAGATOR, 1) &&
            VerifyField<uint8_t>(verifier, VT_FALLBACK_ON_REFUSAL, 1) &&
            VerifyField<uint8_t>(verifier, VT_FALLBACK_WHILE_PENDING, 1) &&
+           VerifyField<uint32_t>(verifier, VT_CACHE_BUDGET_MB, 4) &&
            verifier.EndTable();
   }
 };
@@ -3213,6 +3221,9 @@ struct PCFEpochStoreBuilder {
   void add_FALLBACK_WHILE_PENDING(bool FALLBACK_WHILE_PENDING) {
     fbb_.AddElement<uint8_t>(PCFEpochStore::VT_FALLBACK_WHILE_PENDING, static_cast<uint8_t>(FALLBACK_WHILE_PENDING), 0);
   }
+  void add_CACHE_BUDGET_MB(uint32_t CACHE_BUDGET_MB) {
+    fbb_.AddElement<uint32_t>(PCFEpochStore::VT_CACHE_BUDGET_MB, CACHE_BUDGET_MB, 0);
+  }
   explicit PCFEpochStoreBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3236,12 +3247,14 @@ inline ::flatbuffers::Offset<PCFEpochStore> CreatePCFEpochStore(
     double WINDOW_AFTER_DAYS = -1.0,
     pcfFallbackPropagator FALLBACK_PROPAGATOR = pcfFallbackPropagator_NONE,
     bool FALLBACK_ON_REFUSAL = false,
-    bool FALLBACK_WHILE_PENDING = false) {
+    bool FALLBACK_WHILE_PENDING = false,
+    uint32_t CACHE_BUDGET_MB = 0) {
   PCFEpochStoreBuilder builder_(_fbb);
   builder_.add_WINDOW_AFTER_DAYS(WINDOW_AFTER_DAYS);
   builder_.add_WINDOW_BEFORE_DAYS(WINDOW_BEFORE_DAYS);
   builder_.add_BLEND_WINDOW_SECONDS(BLEND_WINDOW_SECONDS);
   builder_.add_CACHE_DAYS(CACHE_DAYS);
+  builder_.add_CACHE_BUDGET_MB(CACHE_BUDGET_MB);
   builder_.add_THEORIES(THEORIES);
   builder_.add_MAX_SETS_PER_OBJECT(MAX_SETS_PER_OBJECT);
   builder_.add_FALLBACK_WHILE_PENDING(FALLBACK_WHILE_PENDING);
@@ -3264,7 +3277,8 @@ inline ::flatbuffers::Offset<PCFEpochStore> CreatePCFEpochStoreDirect(
     double WINDOW_AFTER_DAYS = -1.0,
     pcfFallbackPropagator FALLBACK_PROPAGATOR = pcfFallbackPropagator_NONE,
     bool FALLBACK_ON_REFUSAL = false,
-    bool FALLBACK_WHILE_PENDING = false) {
+    bool FALLBACK_WHILE_PENDING = false,
+    uint32_t CACHE_BUDGET_MB = 0) {
   auto THEORIES__ = THEORIES ? _fbb.CreateVector<uint8_t>(*THEORIES) : 0;
   return CreatePCFEpochStore(
       _fbb,
@@ -3278,7 +3292,8 @@ inline ::flatbuffers::Offset<PCFEpochStore> CreatePCFEpochStoreDirect(
       WINDOW_AFTER_DAYS,
       FALLBACK_PROPAGATOR,
       FALLBACK_ON_REFUSAL,
-      FALLBACK_WHILE_PENDING);
+      FALLBACK_WHILE_PENDING,
+      CACHE_BUDGET_MB);
 }
 
 /// Propagation Configuration ($PCF 1.0): one FlatBuffer message that configures

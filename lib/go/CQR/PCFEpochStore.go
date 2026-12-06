@@ -340,8 +340,34 @@ func (rcv *PCFEpochStore) MutateFallbackWhilePending(n bool) bool {
 	return rcv.MutateFALLBACK_WHILE_PENDING(n)
 }
 
+/// Memory, megabytes, that the per-set caches of the stored sets may hold
+/// together; a cap, not a reservation. Default 0: the receiving module's
+/// own budget.
+func (rcv *PCFEpochStore) CACHE_BUDGET_MB() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *PCFEpochStore) CacheBudgetMb() uint32 {
+	return rcv.CACHE_BUDGET_MB()
+}
+
+/// Memory, megabytes, that the per-set caches of the stored sets may hold
+/// together; a cap, not a reservation. Default 0: the receiving module's
+/// own budget.
+func (rcv *PCFEpochStore) MutateCACHE_BUDGET_MB(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(26, n)
+}
+
+func (rcv *PCFEpochStore) MutateCacheBudgetMb(n uint32) bool {
+	return rcv.MutateCACHE_BUDGET_MB(n)
+}
+
 func PCFEpochStoreStart(builder *flatbuffers.Builder) {
-	builder.StartObject(11)
+	builder.StartObject(12)
 }
 func PCFEpochStoreAddCACHE_DAYS(builder *flatbuffers.Builder, CACHE_DAYS float64) {
 	builder.PrependFloat64Slot(0, CACHE_DAYS, 7.0)
@@ -414,6 +440,12 @@ func PCFEpochStoreAddFALLBACK_WHILE_PENDING(builder *flatbuffers.Builder, FALLBA
 }
 func PCFEpochStoreAddFallbackWhilePending(builder *flatbuffers.Builder, FALLBACK_WHILE_PENDING bool) {
 	PCFEpochStoreAddFALLBACK_WHILE_PENDING(builder, FALLBACK_WHILE_PENDING)
+}
+func PCFEpochStoreAddCACHE_BUDGET_MB(builder *flatbuffers.Builder, CACHE_BUDGET_MB uint32) {
+	builder.PrependUint32Slot(11, CACHE_BUDGET_MB, 0)
+}
+func PCFEpochStoreAddCacheBudgetMb(builder *flatbuffers.Builder, CACHE_BUDGET_MB uint32) {
+	PCFEpochStoreAddCACHE_BUDGET_MB(builder, CACHE_BUDGET_MB)
 }
 func PCFEpochStoreEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

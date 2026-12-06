@@ -1369,13 +1369,18 @@ class PCFEpochStore : flatbuffers.handle
     /// for the requested time is not built yet. Default false.
     def FALLBACK_WHILE_PENDING() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 24, 0))
+    /// Memory, megabytes, that the per-set caches of the stored sets may hold
+    /// together; a cap, not a reservation. Default 0: the receiving module's
+    /// own budget.
+    def CACHE_BUDGET_MB() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 26, 0)
 
 def GetRootAsPCFEpochStore(buf:string): return PCFEpochStore { buf, flatbuffers.indirect(buf, 0) }
 
 struct PCFEpochStoreBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(11)
+        b_.StartObject(12)
         return this
     def add_CACHE_DAYS(CACHE_DAYS:float):
         b_.PrependFloat64Slot(0, CACHE_DAYS, 7.0)
@@ -1409,6 +1414,9 @@ struct PCFEpochStoreBuilder:
         return this
     def add_FALLBACK_WHILE_PENDING(FALLBACK_WHILE_PENDING:bool):
         b_.PrependBoolSlot(10, FALLBACK_WHILE_PENDING, 0)
+        return this
+    def add_CACHE_BUDGET_MB(CACHE_BUDGET_MB:int):
+        b_.PrependUint32Slot(11, CACHE_BUDGET_MB, 0)
         return this
     def end():
         return b_.EndObject()

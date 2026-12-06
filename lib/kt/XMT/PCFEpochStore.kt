@@ -140,6 +140,16 @@ class PCFEpochStore : Table() {
             val o = __offset(24)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * Memory, megabytes, that the per-set caches of the stored sets may hold
+     * together; a cap, not a reservation. Default 0: the receiving module's
+     * own budget.
+     */
+    val cacheBudgetMb : UInt
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPCFEpochStore(_bb: ByteBuffer): PCFEpochStore = getRootAsPCFEpochStore(_bb, PCFEpochStore())
@@ -147,12 +157,13 @@ class PCFEpochStore : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPCFEpochStore(builder: FlatBufferBuilder, cacheDays: Double, maxSetsPerObject: UInt, selection: UByte, blendWindowSeconds: Double, blendShape: UByte, theoriesOffset: Int, windowBeforeDays: Double, windowAfterDays: Double, fallbackPropagator: UByte, fallbackOnRefusal: Boolean, fallbackWhilePending: Boolean) : Int {
-            builder.startTable(11)
+        fun createPCFEpochStore(builder: FlatBufferBuilder, cacheDays: Double, maxSetsPerObject: UInt, selection: UByte, blendWindowSeconds: Double, blendShape: UByte, theoriesOffset: Int, windowBeforeDays: Double, windowAfterDays: Double, fallbackPropagator: UByte, fallbackOnRefusal: Boolean, fallbackWhilePending: Boolean, cacheBudgetMb: UInt) : Int {
+            builder.startTable(12)
             addWINDOWAFTERDAYS(builder, windowAfterDays)
             addWINDOWBEFOREDAYS(builder, windowBeforeDays)
             addBLENDWINDOWSECONDS(builder, blendWindowSeconds)
             addCACHEDAYS(builder, cacheDays)
+            addCACHEBUDGETMB(builder, cacheBudgetMb)
             addTHEORIES(builder, theoriesOffset)
             addMAXSETSPEROBJECT(builder, maxSetsPerObject)
             addFALLBACKWHILEPENDING(builder, fallbackWhilePending)
@@ -162,7 +173,7 @@ class PCFEpochStore : Table() {
             addSELECTION(builder, selection)
             return endPCFEpochStore(builder)
         }
-        fun startPCFEpochStore(builder: FlatBufferBuilder) = builder.startTable(11)
+        fun startPCFEpochStore(builder: FlatBufferBuilder) = builder.startTable(12)
         fun addCACHEDAYS(builder: FlatBufferBuilder, cacheDays: Double) = builder.addDouble(0, cacheDays, 7.0)
         fun addMAXSETSPEROBJECT(builder: FlatBufferBuilder, maxSetsPerObject: UInt) = builder.addInt(1, maxSetsPerObject.toInt(), 0)
         fun addSELECTION(builder: FlatBufferBuilder, selection: UByte) = builder.addByte(2, selection.toByte(), 0)
@@ -183,6 +194,7 @@ class PCFEpochStore : Table() {
         fun addFALLBACKPROPAGATOR(builder: FlatBufferBuilder, fallbackPropagator: UByte) = builder.addByte(8, fallbackPropagator.toByte(), 0)
         fun addFALLBACKONREFUSAL(builder: FlatBufferBuilder, fallbackOnRefusal: Boolean) = builder.addBoolean(9, fallbackOnRefusal, false)
         fun addFALLBACKWHILEPENDING(builder: FlatBufferBuilder, fallbackWhilePending: Boolean) = builder.addBoolean(10, fallbackWhilePending, false)
+        fun addCACHEBUDGETMB(builder: FlatBufferBuilder, cacheBudgetMb: UInt) = builder.addInt(11, cacheBudgetMb.toInt(), 0)
         fun endPCFEpochStore(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

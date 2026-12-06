@@ -1,5 +1,5 @@
-// Hash: 58396ab63fe33b2405c946f37774d457858d3b791a556e04cec3b67e62fb0cd8
-// Version: 1.0.10
+// Hash: ca32eaad1aafc8b8c90f72bf1a3c9e5f3bf0906a0b6097d79626021e7ce5e75f
+// Version: 1.0.11
 // -----------------------------------END_HEADER
 include "../FRM/main.fbs";
 include "../TIM/main.fbs";
@@ -733,6 +733,10 @@ table PCFEpochStore {
   /// The fallback also answers inside the window while the propagator's own row
   /// for the requested time is not built yet. Default false.
   FALLBACK_WHILE_PENDING:bool = false;
+  /// Memory, megabytes, that the per-set caches of the stored sets may hold
+  /// together; a cap, not a reservation. Default 0: the receiving module's
+  /// own budget.
+  CACHE_BUDGET_MB:uint = 0;
 }
 
 /// Propagation Configuration ($PCF 1.0): one FlatBuffer message that configures
