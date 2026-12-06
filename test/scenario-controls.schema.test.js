@@ -17,6 +17,12 @@ function escapedTokenRegex(token) {
   return new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 }
 
+// A field name as a whole identifier: LONGITUDE_DEG, not the tail of
+// CUTAWAY_LONGITUDE_DEG (a separate SCNSceneSettings field, v1.305.0).
+function fieldNameRegex(name) {
+  return new RegExp(`(?<![A-Za-z0-9_])${escapedTokenRegex(name).source}(?![A-Za-z0-9_])`);
+}
+
 function assertFieldDescriptions(schema, definitionNames) {
   for (const definitionName of definitionNames) {
     const properties = schema.definitions?.[definitionName]?.properties;
@@ -109,8 +115,8 @@ function assertNoScenarioUnitSuffixFields(label, source) {
   for (const fieldName of prohibitedFields) {
     assert.doesNotMatch(
       source,
-      escapedTokenRegex(fieldName),
-      `${label} should use CCSDS-derived concept names without unit suffixes`,
+      fieldNameRegex(fieldName),
+      `${label} should use CCSDS-derived concept names without unit suffixes (${fieldName})`,
     );
   }
 }
