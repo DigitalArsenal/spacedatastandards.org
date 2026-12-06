@@ -22,6 +22,11 @@
  *                        (dist/static-assets release files of record) exists
  *                        with its pinned sha256 (2026-10-18: an SDS release
  *                        build deleted them). Runs in every mode.
+ *   R6 archive-bytecode  no candidate dist/<CODE>/<name>.tar.gz holds a __pycache__
+ *                        entry, a *.pyc / *.pyo file, or a build tree's
+ *                        absolute path (…/lib/py/…). The Python archives
+ *                        carried bytecode caches compiled on the release
+ *                        machine from v1.133.0 to v1.288.0 (stack #849).
  *
  * Modes (which files are candidates):
  *   --all            every tracked file          (release / deploy / CI gate)
@@ -38,6 +43,7 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { gunzipSync } from "node:zlib";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -425,6 +431,74 @@ function checkStaticAssets(mode, failures, notes) {
   }
 }
 
+function tarText(buf, from, length) {
+  const field = buf.subarray(from, from + length);
+  const end = field.indexOf(0);
+  return field.subarray(0, end < 0 ? field.length : end).toString("utf8");
+}
+
+/** Entry names of a tar stream (ustar, pax `x` path records, GNU `L` long names). */
+function tarEntryNames(tar) {
+  const names = [];
+  let next = null;
+  for (let at = 0; at + 512 <= tar.length; ) {
+    const header = tar.subarray(at, at + 512);
+    if (header.every((b) => b === 0)) break;
+    const size = parseInt(tarText(header, 124, 12).trim() || "0", 8);
+    const type = String.fromCharCode(header[156] || 48);
+    const body = tar.subarray(at + 512, at + 512 + size);
+    at += 512 + Math.ceil(size / 512) * 512;
+    if (type === "x") {
+      const path = /(?:^|\n)\d+ path=([^\n]*)\n/.exec(body.toString("utf8"));
+      if (path) next = path[1];
+      continue;
+    }
+    if (type === "L") {
+      next = tarText(body, 0, body.length);
+      continue;
+    }
+    if (type === "g") continue;
+    const prefix = tarText(header, 345, 155);
+    names.push(next ?? (prefix ? `${prefix}/${tarText(header, 0, 100)}` : tarText(header, 0, 100)));
+    next = null;
+  }
+  return names;
+}
+
+// A build tree's absolute path, as a bytecode cache embeds it.
+const BUILD_TREE_PATH = /(?:\/|[A-Za-z]:\\)[^\0\s"']*[\/\\]lib[\/\\]py[\/\\]/;
+
+function checkArchiveBytecode(mode, candidates, failures, notes) {
+  const archives = candidates.filter((file) => file.startsWith("dist/") && file.endsWith(".tar.gz"));
+  if (archives.length === 0) return;
+  const offenders = [];
+  for (const file of archives) {
+    const bytes = readBytes(file, mode);
+    if (!bytes) continue;  // a deletion: nothing ships
+    let tar;
+    try {
+      tar = gunzipSync(bytes);
+    } catch (error) {
+      offenders.push(`${file}: not gzip (${error.message})`);
+      continue;
+    }
+    for (const name of tarEntryNames(tar)) {
+      if (name.split("/").includes("__pycache__") || /\.py[co]$/.test(name)) offenders.push(`${file}: ${name}`);
+    }
+    const path = BUILD_TREE_PATH.exec(tar.toString("latin1"));
+    if (path) offenders.push(`${file}: holds a build path ${path[0]}`);
+  }
+  if (offenders.length > 0) {
+    failures.push({
+      rule: "archive-bytecode",
+      detail: "archives hold Python bytecode caches or a build machine's path (rebuild them with scripts/generateArchives.py)",
+      offenders,
+    });
+  } else {
+    notes.push(`archive-bytecode OK: ${archives.length} archives, no bytecode and no build path`);
+  }
+}
+
 function manifestIsRelevant(mode, candidates) {
   if (mode === "all" || mode === "rev") return true;
   return candidates.some(
@@ -461,6 +535,7 @@ function main() {
   checkJsonParse(candidates, failures);
   if (manifestIsRelevant(options.mode, candidates)) checkManifest(failures, notes);
   checkStaticAssets(options.mode, failures, notes);
+  checkArchiveBytecode(options.mode, candidates, failures, notes);
 
   const report = {
     mode: options.mode,
