@@ -7221,6 +7221,213 @@
         }
       }
     },
+    "KeyExchange": {
+      "type": "string",
+      "enum": [
+        "X25519",
+        "Secp256k1",
+        "P256",
+        "X25519_MLKEM768",
+        "MLKEM768",
+        "MLKEM1024"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "X25519": {
+          "value": 0
+        },
+        "Secp256k1": {
+          "value": 1
+        },
+        "P256": {
+          "value": 2
+        },
+        "X25519_MLKEM768": {
+          "value": 3,
+          "description": "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
+        },
+        "MLKEM768": {
+          "value": 4,
+          "description": "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
+        },
+        "MLKEM1024": {
+          "value": 5,
+          "description": "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
+        }
+      }
+    },
+    "SymmetricAlgo": {
+      "type": "string",
+      "enum": [
+        "AES_256_CTR",
+        "AES_256_GCM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "AES_256_CTR": {
+          "value": 0
+        },
+        "AES_256_GCM": {
+          "value": 1,
+          "description": "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
+        }
+      }
+    },
+    "KDF": {
+      "type": "string",
+      "enum": [
+        "HKDF_SHA256",
+        "HKDF_SHA384",
+        "SHAKE256"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "HKDF_SHA256": {
+          "value": 0
+        },
+        "HKDF_SHA384": {
+          "value": 1,
+          "description": "HKDF (RFC 5869) over SHA-384."
+        },
+        "SHAKE256": {
+          "value": 2,
+          "description": "SHAKE256 (FIPS 202) extendable-output function."
+        }
+      }
+    },
+    "GJNGeometryType": {
+      "type": "string",
+      "enum": [
+        "POINT",
+        "MULTI_POINT",
+        "LINE_STRING",
+        "MULTI_LINE_STRING",
+        "POLYGON",
+        "MULTI_POLYGON",
+        "GEOMETRY_COLLECTION"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "POINT": {
+          "value": 0
+        },
+        "MULTI_POINT": {
+          "value": 1
+        },
+        "LINE_STRING": {
+          "value": 2
+        },
+        "MULTI_LINE_STRING": {
+          "value": 3
+        },
+        "POLYGON": {
+          "value": 4
+        },
+        "MULTI_POLYGON": {
+          "value": 5
+        },
+        "GEOMETRY_COLLECTION": {
+          "value": 6
+        }
+      }
+    },
+    "chtMessageKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "TEXT",
+        "SCENARIO_REVISION",
+        "ANNOTATION_PIN",
+        "REACTION",
+        "EDIT",
+        "TOMBSTONE",
+        "SYSTEM_EVENT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Message kind not specified."
+        },
+        "TEXT": {
+          "value": 1,
+          "description": "Standard text or markdown chat message."
+        },
+        "SCENARIO_REVISION": {
+          "value": 2,
+          "description": "Announces a newly pushed signed scenario revision ($REC CID and change summary)."
+        },
+        "ANNOTATION_PIN": {
+          "value": 3,
+          "description": "Spatial or temporal annotation pinned to a catalog object, surface coordinate, or epoch."
+        },
+        "REACTION": {
+          "value": 4,
+          "description": "Reaction attached to TARGET_MESSAGE_ID."
+        },
+        "EDIT": {
+          "value": 5,
+          "description": "Edit replacing the body of TARGET_MESSAGE_ID (must match original AUTHOR_PUBKEY)."
+        },
+        "TOMBSTONE": {
+          "value": 6,
+          "description": "Signed deletion or moderator redaction of TARGET_MESSAGE_ID."
+        },
+        "SYSTEM_EVENT": {
+          "value": 7,
+          "description": "System membership or key-rotation event notice."
+        }
+      }
+    },
+    "chtMentionKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CATALOG_OBJECT",
+        "SITE_OR_SENSOR",
+        "EPOCH",
+        "USER",
+        "ROOM",
+        "SCENARIO_CID"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Mention kind not specified."
+        },
+        "CATALOG_OBJECT": {
+          "value": 1,
+          "description": "Catalog satellite or space object (NORAD_CAT_ID or OBJECT_ID)."
+        },
+        "SITE_OR_SENSOR": {
+          "value": 2,
+          "description": "Ground site or sensor ($SIT / $SNR)."
+        },
+        "EPOCH": {
+          "value": 3,
+          "description": "Scenario epoch or UTC timestamp jump target."
+        },
+        "USER": {
+          "value": 4,
+          "description": "User or entity profile ($EPM signing public key)."
+        },
+        "ROOM": {
+          "value": 5,
+          "description": "Room reference ($SRM.ROOM_ID)."
+        },
+        "SCENARIO_CID": {
+          "value": 6,
+          "description": "Scenario revision reference ($REC CID)."
+        }
+      }
+    },
     "clmObjectKind": {
       "type": "string",
       "enum": [
@@ -14727,83 +14934,6 @@
         }
       }
     },
-    "KeyExchange": {
-      "type": "string",
-      "enum": [
-        "X25519",
-        "Secp256k1",
-        "P256",
-        "X25519_MLKEM768",
-        "MLKEM768",
-        "MLKEM1024"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "X25519": {
-          "value": 0
-        },
-        "Secp256k1": {
-          "value": 1
-        },
-        "P256": {
-          "value": 2
-        },
-        "X25519_MLKEM768": {
-          "value": 3,
-          "description": "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
-        },
-        "MLKEM768": {
-          "value": 4,
-          "description": "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
-        },
-        "MLKEM1024": {
-          "value": 5,
-          "description": "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
-        }
-      }
-    },
-    "SymmetricAlgo": {
-      "type": "string",
-      "enum": [
-        "AES_256_CTR",
-        "AES_256_GCM"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "AES_256_CTR": {
-          "value": 0
-        },
-        "AES_256_GCM": {
-          "value": 1,
-          "description": "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
-        }
-      }
-    },
-    "KDF": {
-      "type": "string",
-      "enum": [
-        "HKDF_SHA256",
-        "HKDF_SHA384",
-        "SHAKE256"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "HKDF_SHA256": {
-          "value": 0
-        },
-        "HKDF_SHA384": {
-          "value": 1,
-          "description": "HKDF (RFC 5869) over SHA-384."
-        },
-        "SHAKE256": {
-          "value": 2,
-          "description": "SHAKE256 (FIPS 202) extendable-output function."
-        }
-      }
-    },
     "entitlementLifecycleStatus": {
       "type": "string",
       "enum": [
@@ -16025,6 +16155,64 @@
         },
         "BLAKE3": {
           "value": 3
+        }
+      }
+    },
+    "flwTargetKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "USER",
+        "PROVIDER_NODE",
+        "ROOM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Target kind not specified."
+        },
+        "USER": {
+          "value": 1,
+          "description": "Individual user or organization identified by $EPM signing public key hex."
+        },
+        "PROVIDER_NODE": {
+          "value": 2,
+          "description": "SDN data or service provider node identified by libp2p PeerID."
+        },
+        "ROOM": {
+          "value": 3,
+          "description": "Social or scenario collaboration room identified by $SRM.ROOM_ID."
+        }
+      }
+    },
+    "flwRelation": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FOLLOW",
+        "MUTE",
+        "BLOCK"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Relationship not specified."
+        },
+        "FOLLOW": {
+          "value": 1,
+          "description": "Subscribe to updates and highlight content from the target."
+        },
+        "MUTE": {
+          "value": 2,
+          "description": "Suppress notifications and feed visibility for the target locally."
+        },
+        "BLOCK": {
+          "value": 3,
+          "description": "Reject direct messages and suppress all content from the target locally."
         }
       }
     },
@@ -17353,43 +17541,6 @@
         },
         "NEITHER": {
           "value": 2
-        }
-      }
-    },
-    "GJNGeometryType": {
-      "type": "string",
-      "enum": [
-        "POINT",
-        "MULTI_POINT",
-        "LINE_STRING",
-        "MULTI_LINE_STRING",
-        "POLYGON",
-        "MULTI_POLYGON",
-        "GEOMETRY_COLLECTION"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "POINT": {
-          "value": 0
-        },
-        "MULTI_POINT": {
-          "value": 1
-        },
-        "LINE_STRING": {
-          "value": 2
-        },
-        "MULTI_LINE_STRING": {
-          "value": 3
-        },
-        "POLYGON": {
-          "value": 4
-        },
-        "MULTI_POLYGON": {
-          "value": 5
-        },
-        "GEOMETRY_COLLECTION": {
-          "value": 6
         }
       }
     },
@@ -23403,6 +23554,106 @@
         }
       }
     },
+    "viewerMapMode": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "GEOGRAPHICAL_DAY_NIGHT",
+        "GEOGRAPHICAL_CONSTANT",
+        "POLITICAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0
+        },
+        "GEOGRAPHICAL_DAY_NIGHT": {
+          "value": 1
+        },
+        "GEOGRAPHICAL_CONSTANT": {
+          "value": 2
+        },
+        "POLITICAL": {
+          "value": 3
+        }
+      }
+    },
+    "viewerCameraFrameMode": {
+      "type": "string",
+      "enum": [
+        "DEFAULT",
+        "RADIAL_INTRACK",
+        "CROSSTRACK_INTRACK",
+        "RADIAL_CROSSTRACK"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "DEFAULT": {
+          "value": 0
+        },
+        "RADIAL_INTRACK": {
+          "value": 1
+        },
+        "CROSSTRACK_INTRACK": {
+          "value": 2
+        },
+        "RADIAL_CROSSTRACK": {
+          "value": 3
+        }
+      }
+    },
+    "viewerSatelliteAlignmentMode": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "ORBITAL",
+        "NADIR"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0
+        },
+        "ORBITAL": {
+          "value": 1
+        },
+        "NADIR": {
+          "value": 2
+        }
+      }
+    },
+    "prsActivity": {
+      "type": "string",
+      "enum": [
+        "OFFLINE",
+        "ONLINE",
+        "TYPING",
+        "PRESENTING"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "OFFLINE": {
+          "value": 0,
+          "description": "Collaborator disconnected or explicitly went offline."
+        },
+        "ONLINE": {
+          "value": 1,
+          "description": "Collaborator is active in the room."
+        },
+        "TYPING": {
+          "value": 2,
+          "description": "Collaborator is actively composing a chat message."
+        },
+        "PRESENTING": {
+          "value": 3,
+          "description": "Collaborator is broadcasting live scenario clock, focus, and camera state."
+        }
+      }
+    },
     "pssSolutionStatus": {
       "type": "string",
       "enum": [
@@ -25546,77 +25797,6 @@
         },
         "INSPECTION": {
           "value": 6
-        }
-      }
-    },
-    "viewerMapMode": {
-      "type": "string",
-      "enum": [
-        "UNKNOWN",
-        "GEOGRAPHICAL_DAY_NIGHT",
-        "GEOGRAPHICAL_CONSTANT",
-        "POLITICAL"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "UNKNOWN": {
-          "value": 0
-        },
-        "GEOGRAPHICAL_DAY_NIGHT": {
-          "value": 1
-        },
-        "GEOGRAPHICAL_CONSTANT": {
-          "value": 2
-        },
-        "POLITICAL": {
-          "value": 3
-        }
-      }
-    },
-    "viewerCameraFrameMode": {
-      "type": "string",
-      "enum": [
-        "DEFAULT",
-        "RADIAL_INTRACK",
-        "CROSSTRACK_INTRACK",
-        "RADIAL_CROSSTRACK"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "DEFAULT": {
-          "value": 0
-        },
-        "RADIAL_INTRACK": {
-          "value": 1
-        },
-        "CROSSTRACK_INTRACK": {
-          "value": 2
-        },
-        "RADIAL_CROSSTRACK": {
-          "value": 3
-        }
-      }
-    },
-    "viewerSatelliteAlignmentMode": {
-      "type": "string",
-      "enum": [
-        "UNKNOWN",
-        "ORBITAL",
-        "NADIR"
-      ],
-      "x-flatbuffer-type": "enum",
-      "x-flatbuffer-enum-type": "byte",
-      "x-flatbuffer-enum-values": {
-        "UNKNOWN": {
-          "value": 0
-        },
-        "ORBITAL": {
-          "value": 1
-        },
-        "NADIR": {
-          "value": 2
         }
       }
     },
@@ -28282,6 +28462,74 @@
         "Failed": {
           "value": 9,
           "description": "Retrieval failed (NOTE says why)."
+        }
+      }
+    },
+    "srmVisibility": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "PUBLIC",
+        "PRIVATE_E2EE",
+        "INVITE_LINK_E2EE",
+        "DIRECT_MESSAGE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Visibility not specified."
+        },
+        "PUBLIC": {
+          "value": 1,
+          "description": "Public room readable signed-out; posting requires a valid author signature."
+        },
+        "PRIVATE_E2EE": {
+          "value": 2,
+          "description": "End-to-end encrypted room; content key wrapped per member via $ENC/$KMF envelopes."
+        },
+        "INVITE_LINK_E2EE": {
+          "value": 3,
+          "description": "End-to-end encrypted room keyed from a shared invite secret carried in a URL fragment."
+        },
+        "DIRECT_MESSAGE": {
+          "value": 4,
+          "description": "Immutable 1:1 encrypted direct message room between two fixed participants."
+        }
+      }
+    },
+    "srmMemberRole": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "VIEWER",
+        "COLLABORATOR",
+        "MODERATOR",
+        "OWNER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Role not specified."
+        },
+        "VIEWER": {
+          "value": 1,
+          "description": "Read-only room participant."
+        },
+        "COLLABORATOR": {
+          "value": 2,
+          "description": "Participant permitted to send messages, annotations, and scenario revisions."
+        },
+        "MODERATOR": {
+          "value": 3,
+          "description": "Participant permitted to moderate messages and manage non-owner members."
+        },
+        "OWNER": {
+          "value": 4,
+          "description": "Room owner with full membership, key-rotation, and archival authority."
         }
       }
     },
@@ -33646,7 +33894,11 @@
         "RDE",
         "AIS",
         "AGP",
-        "CDS"
+        "CDS",
+        "CHT",
+        "FLW",
+        "PRS",
+        "SRM"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ushort",
@@ -33812,6 +34064,18 @@
         },
         "CDS": {
           "value": 308
+        },
+        "CHT": {
+          "value": 309
+        },
+        "FLW": {
+          "value": 310
+        },
+        "PRS": {
+          "value": 311
+        },
+        "SRM": {
+          "value": 312
         }
       }
     },
@@ -55902,6 +56166,857 @@
           "x-flatbuffer-type": "string"
         }
       },
+      "additionalProperties": false
+    },
+    "ENC": {
+      "type": "object",
+      "description": "Encryption Header containing all parameters needed for decryption",
+      "properties": {
+        "VERSION": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Schema version for forward compatibility",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "1"
+        },
+        "KEY_EXCHANGE": {
+          "$ref": "#/definitions/KeyExchange",
+          "description": "Key exchange algorithm used",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "X25519": {
+              "value": 0
+            },
+            "Secp256k1": {
+              "value": 1
+            },
+            "P256": {
+              "value": 2
+            },
+            "X25519_MLKEM768": {
+              "value": 3,
+              "description": "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
+            },
+            "MLKEM768": {
+              "value": 4,
+              "description": "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
+            },
+            "MLKEM1024": {
+              "value": 5,
+              "description": "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
+            }
+          },
+          "x-flatbuffer-default": "X25519"
+        },
+        "SYMMETRIC": {
+          "$ref": "#/definitions/SymmetricAlgo",
+          "description": "Symmetric encryption algorithm used",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "AES_256_CTR": {
+              "value": 0
+            },
+            "AES_256_GCM": {
+              "value": 1,
+              "description": "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
+            }
+          },
+          "x-flatbuffer-default": "AES_256_CTR"
+        },
+        "KEY_DERIVATION": {
+          "$ref": "#/definitions/KDF",
+          "description": "Key derivation function used",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "HKDF_SHA256": {
+              "value": 0
+            },
+            "HKDF_SHA384": {
+              "value": 1,
+              "description": "HKDF (RFC 5869) over SHA-384."
+            },
+            "SHAKE256": {
+              "value": 2,
+              "description": "SHAKE256 (FIPS 202) extendable-output function."
+            }
+          },
+          "x-flatbuffer-default": "HKDF_SHA256"
+        },
+        "EPHEMERAL_PUBLIC_KEY": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required.",
+          "x-flatbuffer-type": "[ubyte]",
+          "x-flatbuffer-required": true
+        },
+        "NONCE_START": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces.",
+          "x-flatbuffer-type": "[ubyte]",
+          "x-flatbuffer-required": true
+        },
+        "RECIPIENT_KEY_ID": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Optional identifier for the recipient's public key (up to 32 bytes)",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "CONTEXT": {
+          "type": "string",
+          "description": "Optional domain separation context string",
+          "x-flatbuffer-type": "string"
+        },
+        "SCHEMA_HASH": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "ROOT_TYPE": {
+          "type": "string",
+          "description": "Optional root type name from the schema",
+          "x-flatbuffer-type": "string"
+        },
+        "TIMESTAMP": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Optional Unix timestamp (milliseconds) when encryption was performed",
+          "x-flatbuffer-type": "uint64"
+        },
+        "KEM_CIPHERTEXT": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "AUTH_TAG": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated.",
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "required": [
+        "EPHEMERAL_PUBLIC_KEY",
+        "NONCE_START"
+      ],
+      "additionalProperties": false
+    },
+    "GJNPosition": {
+      "type": "object",
+      "description": "A single position (longitude, latitude, optional altitude)",
+      "properties": {
+        "LONGITUDE": {
+          "type": "number",
+          "description": "Longitude in decimal degrees (WGS84)",
+          "x-flatbuffer-type": "double"
+        },
+        "LATITUDE": {
+          "type": "number",
+          "description": "Latitude in decimal degrees (WGS84)",
+          "x-flatbuffer-type": "double"
+        },
+        "ALTITUDE": {
+          "type": "number",
+          "description": "Altitude in meters above WGS84 ellipsoid (optional)",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_ALTITUDE": {
+          "type": "boolean",
+          "description": "True if altitude was explicitly provided (distinguishes 0 from absent)",
+          "x-flatbuffer-type": "bool"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNLinearRing": {
+      "type": "object",
+      "description": "A linear ring is a closed LineString with 4+ positions (first = last)",
+      "properties": {
+        "POSITIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNPosition"
+          },
+          "description": "Ordered positions forming the ring",
+          "x-flatbuffer-type": "[GJNPosition]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNPolygonRings": {
+      "type": "object",
+      "description": "A polygon represented as an array of rings (outer boundary + holes)",
+      "properties": {
+        "RINGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNLinearRing"
+          },
+          "description": "Rings: first is outer boundary, rest are holes",
+          "x-flatbuffer-type": "[GJNLinearRing]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNGeometry": {
+      "type": "object",
+      "description": "GeoJSON Geometry object",
+      "properties": {
+        "TYPE": {
+          "$ref": "#/definitions/GJNGeometryType",
+          "description": "Geometry type",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "POINT": {
+              "value": 0
+            },
+            "MULTI_POINT": {
+              "value": 1
+            },
+            "LINE_STRING": {
+              "value": 2
+            },
+            "MULTI_LINE_STRING": {
+              "value": 3
+            },
+            "POLYGON": {
+              "value": 4
+            },
+            "MULTI_POLYGON": {
+              "value": 5
+            },
+            "GEOMETRY_COLLECTION": {
+              "value": 6
+            }
+          }
+        },
+        "POINT": {
+          "$ref": "#/definitions/GJNPosition",
+          "description": "Single position (for Point)",
+          "x-flatbuffer-type": "GJNPosition"
+        },
+        "POSITIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNPosition"
+          },
+          "description": "Array of positions (for MultiPoint, LineString)",
+          "x-flatbuffer-type": "[GJNPosition]"
+        },
+        "RINGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNLinearRing"
+          },
+          "description": "Array of position arrays (for MultiLineString, Polygon rings)",
+          "x-flatbuffer-type": "[GJNLinearRing]"
+        },
+        "POLYGON_RINGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNPolygonRings"
+          },
+          "description": "Array of polygons each as array of rings (for MultiPolygon)",
+          "x-flatbuffer-type": "[GJNPolygonRings]"
+        },
+        "GEOMETRIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNGeometry"
+          },
+          "description": "Child geometries (for GeometryCollection)",
+          "x-flatbuffer-type": "[GJNGeometry]"
+        },
+        "BBOX": {
+          "$ref": "#/definitions/GJNBoundingBox",
+          "description": "Bounding box (optional, per RFC 7946 Section 5)",
+          "x-flatbuffer-type": "GJNBoundingBox"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNProperty": {
+      "type": "object",
+      "description": "A key-value property entry for Feature properties",
+      "properties": {
+        "KEY": {
+          "type": "string",
+          "description": "Property key",
+          "x-flatbuffer-type": "string"
+        },
+        "VALUE": {
+          "type": "string",
+          "description": "Property value as string",
+          "x-flatbuffer-type": "string"
+        },
+        "NUM_VALUE": {
+          "type": "number",
+          "description": "Property value as number (use if numeric)",
+          "x-flatbuffer-type": "double"
+        },
+        "IS_NUMERIC": {
+          "type": "boolean",
+          "description": "True if NUM_VALUE should be used instead of VALUE",
+          "x-flatbuffer-type": "bool"
+        },
+        "IS_BOOL": {
+          "type": "boolean",
+          "description": "True if this property value is a boolean",
+          "x-flatbuffer-type": "bool"
+        },
+        "BOOL_VALUE": {
+          "type": "boolean",
+          "description": "Boolean value (use when IS_BOOL is true)",
+          "x-flatbuffer-type": "bool"
+        },
+        "IS_NULL": {
+          "type": "boolean",
+          "description": "True if this property value is JSON null",
+          "x-flatbuffer-type": "bool"
+        },
+        "JSON_VALUE": {
+          "type": "string",
+          "description": "Raw JSON string for complex values (objects, arrays)",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNFeature": {
+      "type": "object",
+      "description": "GeoJSON Feature object",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Feature identifier (optional, string form)",
+          "x-flatbuffer-type": "string"
+        },
+        "GEOMETRY": {
+          "$ref": "#/definitions/GJNGeometry",
+          "description": "Geometry of the feature",
+          "x-flatbuffer-type": "GJNGeometry"
+        },
+        "PROPERTIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNProperty"
+          },
+          "description": "Properties as key-value pairs",
+          "x-flatbuffer-type": "[GJNProperty]"
+        },
+        "NUM_ID": {
+          "type": "number",
+          "description": "Numeric feature identifier (use when ID_IS_NUMERIC is true)",
+          "x-flatbuffer-type": "double"
+        },
+        "ID_IS_NUMERIC": {
+          "type": "boolean",
+          "description": "True if the feature id is numeric rather than string",
+          "x-flatbuffer-type": "bool"
+        },
+        "HAS_GEOMETRY": {
+          "type": "boolean",
+          "description": "True if the feature has a geometry (false means geometry was JSON null)",
+          "x-flatbuffer-type": "bool"
+        },
+        "PROPERTIES_IS_NULL": {
+          "type": "boolean",
+          "description": "True if properties was JSON null (vs empty object)",
+          "x-flatbuffer-type": "bool"
+        },
+        "BBOX": {
+          "$ref": "#/definitions/GJNBoundingBox",
+          "description": "Bounding box (optional, per RFC 7946 Section 5)",
+          "x-flatbuffer-type": "GJNBoundingBox"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJNBoundingBox": {
+      "type": "object",
+      "description": "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
+      "properties": {
+        "WEST": {
+          "type": "number",
+          "description": "Western longitude",
+          "x-flatbuffer-type": "double"
+        },
+        "SOUTH": {
+          "type": "number",
+          "description": "Southern latitude",
+          "x-flatbuffer-type": "double"
+        },
+        "EAST": {
+          "type": "number",
+          "description": "Eastern longitude",
+          "x-flatbuffer-type": "double"
+        },
+        "NORTH": {
+          "type": "number",
+          "description": "Northern latitude",
+          "x-flatbuffer-type": "double"
+        },
+        "MIN_ALTITUDE": {
+          "type": "number",
+          "description": "Minimum altitude (optional)",
+          "x-flatbuffer-type": "double"
+        },
+        "MAX_ALTITUDE": {
+          "type": "number",
+          "description": "Maximum altitude (optional)",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_ALTITUDE": {
+          "type": "boolean",
+          "description": "True if the bbox includes altitude (6 values vs 4)",
+          "x-flatbuffer-type": "bool"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GJN": {
+      "type": "object",
+      "description": "GeoJSON FeatureCollection",
+      "properties": {
+        "FEATURES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GJNFeature"
+          },
+          "description": "Features in the collection",
+          "x-flatbuffer-type": "[GJNFeature]"
+        },
+        "BBOX": {
+          "$ref": "#/definitions/GJNBoundingBox",
+          "description": "Bounding box (optional)",
+          "x-flatbuffer-type": "GJNBoundingBox"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CHTMention": {
+      "type": "object",
+      "description": "Clickable deep-link mention embedded in a chat message.",
+      "properties": {
+        "KIND": {
+          "$ref": "#/definitions/chtMentionKind",
+          "description": "Category of entity referenced by this mention.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Mention kind not specified."
+            },
+            "CATALOG_OBJECT": {
+              "value": 1,
+              "description": "Catalog satellite or space object (NORAD_CAT_ID or OBJECT_ID)."
+            },
+            "SITE_OR_SENSOR": {
+              "value": 2,
+              "description": "Ground site or sensor ($SIT / $SNR)."
+            },
+            "EPOCH": {
+              "value": 3,
+              "description": "Scenario epoch or UTC timestamp jump target."
+            },
+            "USER": {
+              "value": 4,
+              "description": "User or entity profile ($EPM signing public key)."
+            },
+            "ROOM": {
+              "value": 5,
+              "description": "Room reference ($SRM.ROOM_ID)."
+            },
+            "SCENARIO_CID": {
+              "value": 6,
+              "description": "Scenario revision reference ($REC CID)."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LABEL": {
+          "type": "string",
+          "description": "Display token as written in the message (e.g., \"@ISS\", \"@2026-12-07T14:30Z\").",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_ID": {
+          "type": "string",
+          "description": "Canonical target identifier (NORAD ID, ISO-8601 UTC, pubkey hex, room ID, or CID).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NORAD_CAT_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Optional numeric NORAD catalog ID for direct catalog selection lookup.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "EPOCH_UTC": {
+          "type": "string",
+          "description": "Optional ISO-8601 UTC epoch for combined object and time navigation.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "TARGET_ID"
+      ],
+      "additionalProperties": false
+    },
+    "CHTRevisionSummary": {
+      "type": "object",
+      "description": "Compact change summary attached to a SCENARIO_REVISION message.",
+      "properties": {
+        "SCENARIO_CID": {
+          "type": "string",
+          "description": "IPFS CID of the new signed $REC scenario bundle.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PARENT_CID": {
+          "type": "string",
+          "description": "IPFS CID of the parent scenario revision (empty for initial revision).",
+          "x-flatbuffer-type": "string"
+        },
+        "SCENARIO_ID": {
+          "type": "string",
+          "description": "Canonical scenario identifier ($SCN.SCENARIO_ID).",
+          "x-flatbuffer-type": "string"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Monotonic revision sequence number within the scenario lineage.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "ENCRYPTED_WITH_ROOM_KEY": {
+          "type": "boolean",
+          "description": "True when the scenario $REC payload is encrypted under the room content key.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "OBJECTS_ADDED": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Count of catalog objects added compared to PARENT_CID.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "OBJECTS_REMOVED": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Count of catalog objects removed compared to PARENT_CID.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "GROUPS_CHANGED": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Count of entity groups added, removed, or modified.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "MANEUVERS_CHANGED": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Count of maneuver plans added, removed, or modified.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "SENSORS_CHANGED": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Count of sensors or ground sites added, removed, or modified.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "VIEW_OR_CLOCK_CHANGED": {
+          "type": "boolean",
+          "description": "True when camera view, central body, or simulation clock settings changed.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "required": [
+        "SCENARIO_CID"
+      ],
+      "additionalProperties": false
+    },
+    "CHTAnnotationAnchor": {
+      "type": "object",
+      "description": "Spatial and temporal anchor for an ANNOTATION_PIN message.",
+      "properties": {
+        "NORAD_CAT_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Optional NORAD catalog ID of the spacecraft this annotation attaches to.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "REFERENCE_ID": {
+          "type": "string",
+          "description": "Optional scenario reference identifier.",
+          "x-flatbuffer-type": "string"
+        },
+        "POSITION": {
+          "$ref": "#/definitions/GJNPosition",
+          "description": "Optional fixed surface geodetic position (longitude, latitude, altitude).",
+          "x-flatbuffer-type": "GJNPosition"
+        },
+        "CENTER_BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Central body NAIF identifier (399 Earth, 301 Moon, 499 Mars).",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "399"
+        },
+        "EPOCH_UTC": {
+          "type": "string",
+          "description": "Relevant ISO-8601 UTC epoch for this annotation.",
+          "x-flatbuffer-type": "string"
+        },
+        "WINDOW_SECONDS": {
+          "type": "number",
+          "description": "Visibility half-window in seconds around EPOCH_UTC (0 means always visible).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0"
+        },
+        "COLOR": {
+          "type": "string",
+          "description": "Display accent color token (e.g., \"#38bdf8\").",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CHTBody": {
+      "type": "object",
+      "description": "Plaintext or decrypted payload of a $CHT message.",
+      "properties": {
+        "TEXT": {
+          "type": "string",
+          "description": "UTF-8 message body text (up to 8192 bytes).",
+          "x-flatbuffer-type": "string"
+        },
+        "MENTIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CHTMention"
+          },
+          "description": "Clickable mentions embedded in TEXT.",
+          "x-flatbuffer-type": "[CHTMention]"
+        },
+        "REVISION": {
+          "$ref": "#/definitions/CHTRevisionSummary",
+          "description": "Optional scenario revision metadata when KIND is SCENARIO_REVISION.",
+          "x-flatbuffer-type": "CHTRevisionSummary"
+        },
+        "ANNOTATION": {
+          "$ref": "#/definitions/CHTAnnotationAnchor",
+          "description": "Optional spatial/temporal pin anchor when KIND is ANNOTATION_PIN.",
+          "x-flatbuffer-type": "CHTAnnotationAnchor"
+        },
+        "REACTION_EMOJI": {
+          "type": "string",
+          "description": "Emoji shortcode or UTF-8 grapheme when KIND is REACTION.",
+          "x-flatbuffer-type": "string"
+        },
+        "ATTACHMENT_CIDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional attached IPFS CIDs (e.g., $RPT reports or $FIL artifacts).",
+          "x-flatbuffer-type": "[string]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CHT": {
+      "type": "object",
+      "description": "Social Chat & Collaboration Message ($CHT)",
+      "properties": {
+        "MESSAGE_ID": {
+          "type": "string",
+          "description": "Author-scoped unique message identifier: \"<16-hex-prefix-of-AUTHOR_PUBKEY>:<ULID>\".\nPrevents cross-author identifier collisions and ensures idempotent deduplication.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "ROOM_ID": {
+          "type": "string",
+          "description": "Room identifier ($SRM.ROOM_ID) this message belongs to.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "AUTHOR_PUBKEY": {
+          "type": "string",
+          "description": "Author signing public key hex.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "AUTHOR_EPM_CID": {
+          "type": "string",
+          "description": "Optional IPFS CID of the author's $EPM profile snapshot at publish time.",
+          "x-flatbuffer-type": "string"
+        },
+        "KIND": {
+          "$ref": "#/definitions/chtMessageKind",
+          "description": "Kind of chat message or collaboration event.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Message kind not specified."
+            },
+            "TEXT": {
+              "value": 1,
+              "description": "Standard text or markdown chat message."
+            },
+            "SCENARIO_REVISION": {
+              "value": 2,
+              "description": "Announces a newly pushed signed scenario revision ($REC CID and change summary)."
+            },
+            "ANNOTATION_PIN": {
+              "value": 3,
+              "description": "Spatial or temporal annotation pinned to a catalog object, surface coordinate, or epoch."
+            },
+            "REACTION": {
+              "value": 4,
+              "description": "Reaction attached to TARGET_MESSAGE_ID."
+            },
+            "EDIT": {
+              "value": 5,
+              "description": "Edit replacing the body of TARGET_MESSAGE_ID (must match original AUTHOR_PUBKEY)."
+            },
+            "TOMBSTONE": {
+              "value": 6,
+              "description": "Signed deletion or moderator redaction of TARGET_MESSAGE_ID."
+            },
+            "SYSTEM_EVENT": {
+              "value": 7,
+              "description": "System membership or key-rotation event notice."
+            }
+          },
+          "x-flatbuffer-default": "TEXT"
+        },
+        "THREAD_ROOT_ID": {
+          "type": "string",
+          "description": "Parent root message identifier for threaded replies (empty for top-level messages).",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_MESSAGE_ID": {
+          "type": "string",
+          "description": "Referenced message identifier for REACTION, EDIT, or TOMBSTONE.",
+          "x-flatbuffer-type": "string"
+        },
+        "KEY_EPOCH": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Room content-key epoch used for encryption (0 for public plaintext rooms).",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "LAMPORT_CLOCK": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonic Lamport logical clock for deterministic total ordering across peers.",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "CREATED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when the message was authored.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm identifier (\"ed25519\", \"ml-dsa-65\"). Empty defaults to \"ed25519\".",
+          "x-flatbuffer-type": "string"
+        },
+        "PREV_MESSAGE_CIDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Up to 4 causal parent message CIDs (latest known room heads when authored)\nfor Merkle-DAG completeness checks and IPFS Bitswap gap-filling.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "BODY": {
+          "$ref": "#/definitions/CHTBody",
+          "description": "Plaintext message payload (PUBLIC rooms only).",
+          "x-flatbuffer-type": "CHTBody"
+        },
+        "ENCRYPTION_HEADER": {
+          "$ref": "#/definitions/ENC",
+          "description": "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for E2EE rooms.",
+          "x-flatbuffer-type": "ENC"
+        },
+        "CIPHERTEXT": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "AES-256-GCM ciphertext of serialized CHTBody with ENCRYPTION_HEADER as AAD.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Author signature over \"$CHT\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.",
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "required": [
+        "MESSAGE_ID",
+        "ROOM_ID",
+        "AUTHOR_PUBKEY"
+      ],
       "additionalProperties": false
     },
     "CLMCountersignature": {
@@ -86252,170 +87367,6 @@
       },
       "additionalProperties": false
     },
-    "ENC": {
-      "type": "object",
-      "description": "Encryption Header containing all parameters needed for decryption",
-      "properties": {
-        "VERSION": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 255,
-          "description": "Schema version for forward compatibility",
-          "x-flatbuffer-type": "ubyte",
-          "x-flatbuffer-default": "1"
-        },
-        "KEY_EXCHANGE": {
-          "$ref": "#/definitions/KeyExchange",
-          "description": "Key exchange algorithm used",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "X25519": {
-              "value": 0
-            },
-            "Secp256k1": {
-              "value": 1
-            },
-            "P256": {
-              "value": 2
-            },
-            "X25519_MLKEM768": {
-              "value": 3,
-              "description": "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
-            },
-            "MLKEM768": {
-              "value": 4,
-              "description": "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
-            },
-            "MLKEM1024": {
-              "value": 5,
-              "description": "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
-            }
-          },
-          "x-flatbuffer-default": "X25519"
-        },
-        "SYMMETRIC": {
-          "$ref": "#/definitions/SymmetricAlgo",
-          "description": "Symmetric encryption algorithm used",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "AES_256_CTR": {
-              "value": 0
-            },
-            "AES_256_GCM": {
-              "value": 1,
-              "description": "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
-            }
-          },
-          "x-flatbuffer-default": "AES_256_CTR"
-        },
-        "KEY_DERIVATION": {
-          "$ref": "#/definitions/KDF",
-          "description": "Key derivation function used",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "HKDF_SHA256": {
-              "value": 0
-            },
-            "HKDF_SHA384": {
-              "value": 1,
-              "description": "HKDF (RFC 5869) over SHA-384."
-            },
-            "SHAKE256": {
-              "value": 2,
-              "description": "SHAKE256 (FIPS 202) extendable-output function."
-            }
-          },
-          "x-flatbuffer-default": "HKDF_SHA256"
-        },
-        "EPHEMERAL_PUBLIC_KEY": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 255
-          },
-          "description": "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required.",
-          "x-flatbuffer-type": "[ubyte]",
-          "x-flatbuffer-required": true
-        },
-        "NONCE_START": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 255
-          },
-          "description": "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces.",
-          "x-flatbuffer-type": "[ubyte]",
-          "x-flatbuffer-required": true
-        },
-        "RECIPIENT_KEY_ID": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 255
-          },
-          "description": "Optional identifier for the recipient's public key (up to 32 bytes)",
-          "x-flatbuffer-type": "[ubyte]"
-        },
-        "CONTEXT": {
-          "type": "string",
-          "description": "Optional domain separation context string",
-          "x-flatbuffer-type": "string"
-        },
-        "SCHEMA_HASH": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 255
-          },
-          "description": "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)",
-          "x-flatbuffer-type": "[ubyte]"
-        },
-        "ROOT_TYPE": {
-          "type": "string",
-          "description": "Optional root type name from the schema",
-          "x-flatbuffer-type": "string"
-        },
-        "TIMESTAMP": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 18446744073709551615,
-          "description": "Optional Unix timestamp (milliseconds) when encryption was performed",
-          "x-flatbuffer-type": "uint64"
-        },
-        "KEM_CIPHERTEXT": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 255
-          },
-          "description": "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.",
-          "x-flatbuffer-type": "[ubyte]"
-        },
-        "AUTH_TAG": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 255
-          },
-          "description": "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated.",
-          "x-flatbuffer-type": "[ubyte]"
-        }
-      },
-      "required": [
-        "EPHEMERAL_PUBLIC_KEY",
-        "NONCE_START"
-      ],
-      "additionalProperties": false
-    },
     "ENT": {
       "type": "object",
       "description": "Entitlement - Provider subscription or account entitlement state.\n\nThis is durable operational state for a provider account, not a plugin\nlicense key. It records the current authoritative entitlement for an SDN\naccount identity and can be projected into subscription, billing, and\naccess-control surfaces.",
@@ -94150,6 +95101,126 @@
       },
       "additionalProperties": false
     },
+    "FLW": {
+      "type": "object",
+      "description": "Social Follow & Relationship Attestation ($FLW)",
+      "properties": {
+        "EDGE_ID": {
+          "type": "string",
+          "description": "Stable deterministic edge identifier: \"<FOLLOWER_PUBKEY>:<TARGET_KIND>:<TARGET_ID>\".",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "FOLLOWER_PUBKEY": {
+          "type": "string",
+          "description": "Author signing public key hex.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "TARGET_KIND": {
+          "$ref": "#/definitions/flwTargetKind",
+          "description": "Category of the referenced target.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Target kind not specified."
+            },
+            "USER": {
+              "value": 1,
+              "description": "Individual user or organization identified by $EPM signing public key hex."
+            },
+            "PROVIDER_NODE": {
+              "value": 2,
+              "description": "SDN data or service provider node identified by libp2p PeerID."
+            },
+            "ROOM": {
+              "value": 3,
+              "description": "Social or scenario collaboration room identified by $SRM.ROOM_ID."
+            }
+          },
+          "x-flatbuffer-default": "USER"
+        },
+        "TARGET_ID": {
+          "type": "string",
+          "description": "Target signing public key hex, provider PeerID, or room identifier.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "RELATION": {
+          "$ref": "#/definitions/flwRelation",
+          "description": "Relationship asserted toward TARGET_ID.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Relationship not specified."
+            },
+            "FOLLOW": {
+              "value": 1,
+              "description": "Subscribe to updates and highlight content from the target."
+            },
+            "MUTE": {
+              "value": 2,
+              "description": "Suppress notifications and feed visibility for the target locally."
+            },
+            "BLOCK": {
+              "value": 3,
+              "description": "Reject direct messages and suppress all content from the target locally."
+            }
+          },
+          "x-flatbuffer-default": "FOLLOW"
+        },
+        "CREATED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when the edge was first created.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "UPDATED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds of this signed revision (strictly increasing per EDGE_ID).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "DELETED": {
+          "type": "boolean",
+          "description": "True revokes the relationship (unfollow, unmute, or unblock).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm identifier (\"ed25519\", \"ml-dsa-65\"). Empty defaults to \"ed25519\".",
+          "x-flatbuffer-type": "string"
+        },
+        "NOTE": {
+          "type": "string",
+          "description": "Optional short personal label or note for this relationship.",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Author signature over \"$FLW\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.",
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "required": [
+        "EDGE_ID",
+        "FOLLOWER_PUBKEY",
+        "TARGET_ID"
+      ],
+      "additionalProperties": false
+    },
     "FMBRow": {
       "type": "object",
       "description": "One delivery of one record to the feed; its rid is SEQ << 16 | ROW_J.\n40 bytes. Epoch and object key are not stored: they are re-extracted from\nthe record bytes (sealed rows carry theirs in FMBSealed).",
@@ -98246,300 +99317,6 @@
           "type": "string",
           "description": "Reference to raw data file",
           "x-flatbuffer-type": "string"
-        }
-      },
-      "additionalProperties": false
-    },
-    "GJNPosition": {
-      "type": "object",
-      "description": "A single position (longitude, latitude, optional altitude)",
-      "properties": {
-        "LONGITUDE": {
-          "type": "number",
-          "description": "Longitude in decimal degrees (WGS84)",
-          "x-flatbuffer-type": "double"
-        },
-        "LATITUDE": {
-          "type": "number",
-          "description": "Latitude in decimal degrees (WGS84)",
-          "x-flatbuffer-type": "double"
-        },
-        "ALTITUDE": {
-          "type": "number",
-          "description": "Altitude in meters above WGS84 ellipsoid (optional)",
-          "x-flatbuffer-type": "double"
-        },
-        "HAS_ALTITUDE": {
-          "type": "boolean",
-          "description": "True if altitude was explicitly provided (distinguishes 0 from absent)",
-          "x-flatbuffer-type": "bool"
-        }
-      },
-      "additionalProperties": false
-    },
-    "GJNLinearRing": {
-      "type": "object",
-      "description": "A linear ring is a closed LineString with 4+ positions (first = last)",
-      "properties": {
-        "POSITIONS": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/GJNPosition"
-          },
-          "description": "Ordered positions forming the ring",
-          "x-flatbuffer-type": "[GJNPosition]"
-        }
-      },
-      "additionalProperties": false
-    },
-    "GJNPolygonRings": {
-      "type": "object",
-      "description": "A polygon represented as an array of rings (outer boundary + holes)",
-      "properties": {
-        "RINGS": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/GJNLinearRing"
-          },
-          "description": "Rings: first is outer boundary, rest are holes",
-          "x-flatbuffer-type": "[GJNLinearRing]"
-        }
-      },
-      "additionalProperties": false
-    },
-    "GJNGeometry": {
-      "type": "object",
-      "description": "GeoJSON Geometry object",
-      "properties": {
-        "TYPE": {
-          "$ref": "#/definitions/GJNGeometryType",
-          "description": "Geometry type",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "POINT": {
-              "value": 0
-            },
-            "MULTI_POINT": {
-              "value": 1
-            },
-            "LINE_STRING": {
-              "value": 2
-            },
-            "MULTI_LINE_STRING": {
-              "value": 3
-            },
-            "POLYGON": {
-              "value": 4
-            },
-            "MULTI_POLYGON": {
-              "value": 5
-            },
-            "GEOMETRY_COLLECTION": {
-              "value": 6
-            }
-          }
-        },
-        "POINT": {
-          "$ref": "#/definitions/GJNPosition",
-          "description": "Single position (for Point)",
-          "x-flatbuffer-type": "GJNPosition"
-        },
-        "POSITIONS": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/GJNPosition"
-          },
-          "description": "Array of positions (for MultiPoint, LineString)",
-          "x-flatbuffer-type": "[GJNPosition]"
-        },
-        "RINGS": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/GJNLinearRing"
-          },
-          "description": "Array of position arrays (for MultiLineString, Polygon rings)",
-          "x-flatbuffer-type": "[GJNLinearRing]"
-        },
-        "POLYGON_RINGS": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/GJNPolygonRings"
-          },
-          "description": "Array of polygons each as array of rings (for MultiPolygon)",
-          "x-flatbuffer-type": "[GJNPolygonRings]"
-        },
-        "GEOMETRIES": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/GJNGeometry"
-          },
-          "description": "Child geometries (for GeometryCollection)",
-          "x-flatbuffer-type": "[GJNGeometry]"
-        },
-        "BBOX": {
-          "$ref": "#/definitions/GJNBoundingBox",
-          "description": "Bounding box (optional, per RFC 7946 Section 5)",
-          "x-flatbuffer-type": "GJNBoundingBox"
-        }
-      },
-      "additionalProperties": false
-    },
-    "GJNProperty": {
-      "type": "object",
-      "description": "A key-value property entry for Feature properties",
-      "properties": {
-        "KEY": {
-          "type": "string",
-          "description": "Property key",
-          "x-flatbuffer-type": "string"
-        },
-        "VALUE": {
-          "type": "string",
-          "description": "Property value as string",
-          "x-flatbuffer-type": "string"
-        },
-        "NUM_VALUE": {
-          "type": "number",
-          "description": "Property value as number (use if numeric)",
-          "x-flatbuffer-type": "double"
-        },
-        "IS_NUMERIC": {
-          "type": "boolean",
-          "description": "True if NUM_VALUE should be used instead of VALUE",
-          "x-flatbuffer-type": "bool"
-        },
-        "IS_BOOL": {
-          "type": "boolean",
-          "description": "True if this property value is a boolean",
-          "x-flatbuffer-type": "bool"
-        },
-        "BOOL_VALUE": {
-          "type": "boolean",
-          "description": "Boolean value (use when IS_BOOL is true)",
-          "x-flatbuffer-type": "bool"
-        },
-        "IS_NULL": {
-          "type": "boolean",
-          "description": "True if this property value is JSON null",
-          "x-flatbuffer-type": "bool"
-        },
-        "JSON_VALUE": {
-          "type": "string",
-          "description": "Raw JSON string for complex values (objects, arrays)",
-          "x-flatbuffer-type": "string"
-        }
-      },
-      "additionalProperties": false
-    },
-    "GJNFeature": {
-      "type": "object",
-      "description": "GeoJSON Feature object",
-      "properties": {
-        "ID": {
-          "type": "string",
-          "description": "Feature identifier (optional, string form)",
-          "x-flatbuffer-type": "string"
-        },
-        "GEOMETRY": {
-          "$ref": "#/definitions/GJNGeometry",
-          "description": "Geometry of the feature",
-          "x-flatbuffer-type": "GJNGeometry"
-        },
-        "PROPERTIES": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/GJNProperty"
-          },
-          "description": "Properties as key-value pairs",
-          "x-flatbuffer-type": "[GJNProperty]"
-        },
-        "NUM_ID": {
-          "type": "number",
-          "description": "Numeric feature identifier (use when ID_IS_NUMERIC is true)",
-          "x-flatbuffer-type": "double"
-        },
-        "ID_IS_NUMERIC": {
-          "type": "boolean",
-          "description": "True if the feature id is numeric rather than string",
-          "x-flatbuffer-type": "bool"
-        },
-        "HAS_GEOMETRY": {
-          "type": "boolean",
-          "description": "True if the feature has a geometry (false means geometry was JSON null)",
-          "x-flatbuffer-type": "bool"
-        },
-        "PROPERTIES_IS_NULL": {
-          "type": "boolean",
-          "description": "True if properties was JSON null (vs empty object)",
-          "x-flatbuffer-type": "bool"
-        },
-        "BBOX": {
-          "$ref": "#/definitions/GJNBoundingBox",
-          "description": "Bounding box (optional, per RFC 7946 Section 5)",
-          "x-flatbuffer-type": "GJNBoundingBox"
-        }
-      },
-      "additionalProperties": false
-    },
-    "GJNBoundingBox": {
-      "type": "object",
-      "description": "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
-      "properties": {
-        "WEST": {
-          "type": "number",
-          "description": "Western longitude",
-          "x-flatbuffer-type": "double"
-        },
-        "SOUTH": {
-          "type": "number",
-          "description": "Southern latitude",
-          "x-flatbuffer-type": "double"
-        },
-        "EAST": {
-          "type": "number",
-          "description": "Eastern longitude",
-          "x-flatbuffer-type": "double"
-        },
-        "NORTH": {
-          "type": "number",
-          "description": "Northern latitude",
-          "x-flatbuffer-type": "double"
-        },
-        "MIN_ALTITUDE": {
-          "type": "number",
-          "description": "Minimum altitude (optional)",
-          "x-flatbuffer-type": "double"
-        },
-        "MAX_ALTITUDE": {
-          "type": "number",
-          "description": "Maximum altitude (optional)",
-          "x-flatbuffer-type": "double"
-        },
-        "HAS_ALTITUDE": {
-          "type": "boolean",
-          "description": "True if the bbox includes altitude (6 values vs 4)",
-          "x-flatbuffer-type": "bool"
-        }
-      },
-      "additionalProperties": false
-    },
-    "GJN": {
-      "type": "object",
-      "description": "GeoJSON FeatureCollection",
-      "properties": {
-        "FEATURES": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/GJNFeature"
-          },
-          "description": "Features in the collection",
-          "x-flatbuffer-type": "[GJNFeature]"
-        },
-        "BBOX": {
-          "$ref": "#/definitions/GJNBoundingBox",
-          "description": "Bounding box (optional)",
-          "x-flatbuffer-type": "GJNBoundingBox"
         }
       },
       "additionalProperties": false
@@ -125908,6 +126685,387 @@
       },
       "additionalProperties": false
     },
+    "VSTCameraRotation": {
+      "type": "object",
+      "description": "Camera rotation offset. Quaternions are preferred when present; Euler\nangles are retained for import of older scenario JSON.",
+      "properties": {
+        "YAW": {
+          "type": "number",
+          "description": "Yaw angle in degrees for Euler-angle camera imports.",
+          "x-flatbuffer-type": "double"
+        },
+        "PITCH": {
+          "type": "number",
+          "description": "Pitch angle in degrees for Euler-angle camera imports.",
+          "x-flatbuffer-type": "double"
+        },
+        "ROLL": {
+          "type": "number",
+          "description": "Roll angle in degrees for Euler-angle camera imports.",
+          "x-flatbuffer-type": "double"
+        },
+        "QUATERNION_X": {
+          "type": "number",
+          "description": "Quaternion x component for camera orientation.",
+          "x-flatbuffer-type": "double"
+        },
+        "QUATERNION_Y": {
+          "type": "number",
+          "description": "Quaternion y component for camera orientation.",
+          "x-flatbuffer-type": "double"
+        },
+        "QUATERNION_Z": {
+          "type": "number",
+          "description": "Quaternion z component for camera orientation.",
+          "x-flatbuffer-type": "double"
+        },
+        "QUATERNION_W": {
+          "type": "number",
+          "description": "Quaternion w component for camera orientation.",
+          "x-flatbuffer-type": "double"
+        },
+        "USES_QUATERNION": {
+          "type": "boolean",
+          "description": "True when quaternion fields define the authoritative rotation.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        }
+      },
+      "additionalProperties": false
+    },
+    "VSTDisplaySettings": {
+      "type": "object",
+      "description": "App display toggles for a scenario viewer.",
+      "properties": {
+        "MAP_MODE": {
+          "$ref": "#/definitions/viewerMapMode",
+          "description": "Active map rendering mode for the scenario viewer.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0
+            },
+            "GEOGRAPHICAL_DAY_NIGHT": {
+              "value": 1
+            },
+            "GEOGRAPHICAL_CONSTANT": {
+              "value": 2
+            },
+            "POLITICAL": {
+              "value": 3
+            }
+          }
+        },
+        "SHOW_GEO_BELT_MARKERS": {
+          "type": "boolean",
+          "description": "Show geosynchronous belt reference markers.",
+          "x-flatbuffer-type": "bool"
+        },
+        "SHOW_CIS_LUNAR": {
+          "type": "boolean",
+          "description": "Show cislunar reference content.",
+          "x-flatbuffer-type": "bool"
+        },
+        "SHOW_EQUATOR": {
+          "type": "boolean",
+          "description": "Show the equator overlay.",
+          "x-flatbuffer-type": "bool"
+        },
+        "SHOW_LATITUDE": {
+          "type": "boolean",
+          "description": "Show latitude grid lines.",
+          "x-flatbuffer-type": "bool"
+        },
+        "SHOW_LONGITUDE": {
+          "type": "boolean",
+          "description": "Show longitude grid lines.",
+          "x-flatbuffer-type": "bool"
+        },
+        "SHOW_SHADOW_CONES": {
+          "type": "boolean",
+          "description": "Show body shadow-cone overlays.",
+          "x-flatbuffer-type": "bool"
+        },
+        "SHOW_GIF_CONTROLS": {
+          "type": "boolean",
+          "description": "Show animated capture or GIF export controls.",
+          "x-flatbuffer-type": "bool"
+        },
+        "SHOW_ATMOSPHERE": {
+          "type": "boolean",
+          "description": "Render the atmospheric shell around the central body.",
+          "x-flatbuffer-type": "bool"
+        },
+        "SHOW_SUN_DIRECTION_INDICATOR": {
+          "type": "boolean",
+          "description": "Show the sun-direction indicator overlay.",
+          "x-flatbuffer-type": "bool"
+        },
+        "USE_STARFIELD": {
+          "type": "boolean",
+          "description": "Render the starfield background.",
+          "x-flatbuffer-type": "bool"
+        },
+        "USE_STITCHED_ORBIT": {
+          "type": "boolean",
+          "description": "Render orbits as stitched continuous paths.",
+          "x-flatbuffer-type": "bool"
+        }
+      },
+      "additionalProperties": false
+    },
+    "VSTCameraOptions": {
+      "type": "object",
+      "description": "Camera options for a space-domain scenario viewer.",
+      "properties": {
+        "CAMERA_FRAME_MODE": {
+          "$ref": "#/definitions/viewerCameraFrameMode",
+          "description": "Camera frame relative to the focused target or default scene.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "DEFAULT": {
+              "value": 0
+            },
+            "RADIAL_INTRACK": {
+              "value": 1
+            },
+            "CROSSTRACK_INTRACK": {
+              "value": 2
+            },
+            "RADIAL_CROSSTRACK": {
+              "value": 3
+            }
+          }
+        },
+        "SATELLITE_ALIGNMENT": {
+          "$ref": "#/definitions/viewerSatelliteAlignmentMode",
+          "description": "Satellite body alignment mode when focused on a satellite.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0
+            },
+            "ORBITAL": {
+              "value": 1
+            },
+            "NADIR": {
+              "value": 2
+            }
+          }
+        },
+        "DISTANCE_FROM_TARGET": {
+          "type": "number",
+          "description": "Camera distance from the current target in kilometers.",
+          "x-flatbuffer-type": "double"
+        },
+        "ROTATION": {
+          "$ref": "#/definitions/VSTCameraRotation",
+          "description": "Camera orientation offset.",
+          "x-flatbuffer-type": "VSTCameraRotation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "VST": {
+      "type": "object",
+      "description": "Viewer State - display and camera state associated with a scenario.",
+      "properties": {
+        "CAMERA": {
+          "$ref": "#/definitions/VSTCameraOptions",
+          "description": "Camera settings for the current viewer state.",
+          "x-flatbuffer-type": "VSTCameraOptions"
+        },
+        "DISPLAY_SETTINGS": {
+          "$ref": "#/definitions/VSTDisplaySettings",
+          "description": "Display toggles and map style for the current viewer state.",
+          "x-flatbuffer-type": "VSTDisplaySettings"
+        },
+        "FOCUSED_REFERENCE_ID": {
+          "type": "string",
+          "description": "Reference id of the currently focused scenario object.",
+          "x-flatbuffer-type": "string"
+        },
+        "FOCUSED_REFERENCE_INDEX": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Zero-based focused reference index, or -1 when no index is focused.",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
+        },
+        "CENTER_BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "399"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PRSPayload": {
+      "type": "object",
+      "description": "Plaintext or decrypted presence and presenter co-view payload.",
+      "properties": {
+        "ACTIVITY": {
+          "$ref": "#/definitions/prsActivity",
+          "description": "Current collaborator activity state.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "OFFLINE": {
+              "value": 0,
+              "description": "Collaborator disconnected or explicitly went offline."
+            },
+            "ONLINE": {
+              "value": 1,
+              "description": "Collaborator is active in the room."
+            },
+            "TYPING": {
+              "value": 2,
+              "description": "Collaborator is actively composing a chat message."
+            },
+            "PRESENTING": {
+              "value": 3,
+              "description": "Collaborator is broadcasting live scenario clock, focus, and camera state."
+            }
+          },
+          "x-flatbuffer-default": "ONLINE"
+        },
+        "EPOCH": {
+          "type": "string",
+          "description": "Active scenario epoch as an ISO-8601 UTC timestamp when PRESENTING.",
+          "x-flatbuffer-type": "string"
+        },
+        "SIM_SPEED": {
+          "type": "number",
+          "description": "Simulation time-rate multiplier when HAS_SIM_SPEED is true.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0"
+        },
+        "HAS_SIM_SPEED": {
+          "type": "boolean",
+          "description": "True when SIM_SPEED carries an explicit presenter simulation rate.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ANIMATING": {
+          "type": "boolean",
+          "description": "True when the presenter's simulation clock is running.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "CENTER_BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Active central body NAIF identifier (399 Earth, 301 Moon, 499 Mars).",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "399"
+        },
+        "FOCUSED_REFERENCE_ID": {
+          "type": "string",
+          "description": "Currently focused catalog object or scenario reference identifier.",
+          "x-flatbuffer-type": "string"
+        },
+        "VIEW_STATE": {
+          "$ref": "#/definitions/VST",
+          "description": "Presenter camera and viewer display state ($VST).",
+          "x-flatbuffer-type": "VST"
+        },
+        "LOADED_SCENARIO_CID": {
+          "type": "string",
+          "description": "IPFS CID of the scenario revision currently loaded by the collaborator.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PRS": {
+      "type": "object",
+      "description": "Ephemeral Room Presence & Presenter State ($PRS)",
+      "properties": {
+        "ROOM_ID": {
+          "type": "string",
+          "description": "Room identifier ($SRM.ROOM_ID).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "AUTHOR_PUBKEY": {
+          "type": "string",
+          "description": "Author signing public key hex.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "KEY_EPOCH": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Room content-key epoch used for encryption (0 for public plaintext rooms).",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "TIMESTAMP_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when this presence frame was emitted.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "TTL_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Expiration window in milliseconds after TIMESTAMP_MS (default 15000 ms).",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "15000"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm identifier (\"ed25519\", \"ml-dsa-65\"). Empty defaults to \"ed25519\".",
+          "x-flatbuffer-type": "string"
+        },
+        "PAYLOAD": {
+          "$ref": "#/definitions/PRSPayload",
+          "description": "Plaintext presence payload (PUBLIC rooms only).",
+          "x-flatbuffer-type": "PRSPayload"
+        },
+        "ENCRYPTION_HEADER": {
+          "$ref": "#/definitions/ENC",
+          "description": "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for E2EE rooms.",
+          "x-flatbuffer-type": "ENC"
+        },
+        "CIPHERTEXT": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "AES-256-GCM ciphertext of serialized PRSPayload with ENCRYPTION_HEADER as AAD.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Author signature over \"$PRS\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.",
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "required": [
+        "ROOM_ID",
+        "AUTHOR_PUBKEY"
+      ],
+      "additionalProperties": false
+    },
     "PSSVariableValue": {
       "type": "object",
       "properties": {
@@ -133648,220 +134806,6 @@
       },
       "additionalProperties": false
     },
-    "VSTCameraRotation": {
-      "type": "object",
-      "description": "Camera rotation offset. Quaternions are preferred when present; Euler\nangles are retained for import of older scenario JSON.",
-      "properties": {
-        "YAW": {
-          "type": "number",
-          "description": "Yaw angle in degrees for Euler-angle camera imports.",
-          "x-flatbuffer-type": "double"
-        },
-        "PITCH": {
-          "type": "number",
-          "description": "Pitch angle in degrees for Euler-angle camera imports.",
-          "x-flatbuffer-type": "double"
-        },
-        "ROLL": {
-          "type": "number",
-          "description": "Roll angle in degrees for Euler-angle camera imports.",
-          "x-flatbuffer-type": "double"
-        },
-        "QUATERNION_X": {
-          "type": "number",
-          "description": "Quaternion x component for camera orientation.",
-          "x-flatbuffer-type": "double"
-        },
-        "QUATERNION_Y": {
-          "type": "number",
-          "description": "Quaternion y component for camera orientation.",
-          "x-flatbuffer-type": "double"
-        },
-        "QUATERNION_Z": {
-          "type": "number",
-          "description": "Quaternion z component for camera orientation.",
-          "x-flatbuffer-type": "double"
-        },
-        "QUATERNION_W": {
-          "type": "number",
-          "description": "Quaternion w component for camera orientation.",
-          "x-flatbuffer-type": "double"
-        },
-        "USES_QUATERNION": {
-          "type": "boolean",
-          "description": "True when quaternion fields define the authoritative rotation.",
-          "x-flatbuffer-type": "bool",
-          "x-flatbuffer-default": "true"
-        }
-      },
-      "additionalProperties": false
-    },
-    "VSTDisplaySettings": {
-      "type": "object",
-      "description": "App display toggles for a scenario viewer.",
-      "properties": {
-        "MAP_MODE": {
-          "$ref": "#/definitions/viewerMapMode",
-          "description": "Active map rendering mode for the scenario viewer.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "UNKNOWN": {
-              "value": 0
-            },
-            "GEOGRAPHICAL_DAY_NIGHT": {
-              "value": 1
-            },
-            "GEOGRAPHICAL_CONSTANT": {
-              "value": 2
-            },
-            "POLITICAL": {
-              "value": 3
-            }
-          }
-        },
-        "SHOW_GEO_BELT_MARKERS": {
-          "type": "boolean",
-          "description": "Show geosynchronous belt reference markers.",
-          "x-flatbuffer-type": "bool"
-        },
-        "SHOW_CIS_LUNAR": {
-          "type": "boolean",
-          "description": "Show cislunar reference content.",
-          "x-flatbuffer-type": "bool"
-        },
-        "SHOW_EQUATOR": {
-          "type": "boolean",
-          "description": "Show the equator overlay.",
-          "x-flatbuffer-type": "bool"
-        },
-        "SHOW_LATITUDE": {
-          "type": "boolean",
-          "description": "Show latitude grid lines.",
-          "x-flatbuffer-type": "bool"
-        },
-        "SHOW_LONGITUDE": {
-          "type": "boolean",
-          "description": "Show longitude grid lines.",
-          "x-flatbuffer-type": "bool"
-        },
-        "SHOW_SHADOW_CONES": {
-          "type": "boolean",
-          "description": "Show body shadow-cone overlays.",
-          "x-flatbuffer-type": "bool"
-        },
-        "SHOW_GIF_CONTROLS": {
-          "type": "boolean",
-          "description": "Show animated capture or GIF export controls.",
-          "x-flatbuffer-type": "bool"
-        },
-        "SHOW_ATMOSPHERE": {
-          "type": "boolean",
-          "description": "Render the atmospheric shell around the central body.",
-          "x-flatbuffer-type": "bool"
-        },
-        "SHOW_SUN_DIRECTION_INDICATOR": {
-          "type": "boolean",
-          "description": "Show the sun-direction indicator overlay.",
-          "x-flatbuffer-type": "bool"
-        },
-        "USE_STARFIELD": {
-          "type": "boolean",
-          "description": "Render the starfield background.",
-          "x-flatbuffer-type": "bool"
-        },
-        "USE_STITCHED_ORBIT": {
-          "type": "boolean",
-          "description": "Render orbits as stitched continuous paths.",
-          "x-flatbuffer-type": "bool"
-        }
-      },
-      "additionalProperties": false
-    },
-    "VSTCameraOptions": {
-      "type": "object",
-      "description": "Camera options for a space-domain scenario viewer.",
-      "properties": {
-        "CAMERA_FRAME_MODE": {
-          "$ref": "#/definitions/viewerCameraFrameMode",
-          "description": "Camera frame relative to the focused target or default scene.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "DEFAULT": {
-              "value": 0
-            },
-            "RADIAL_INTRACK": {
-              "value": 1
-            },
-            "CROSSTRACK_INTRACK": {
-              "value": 2
-            },
-            "RADIAL_CROSSTRACK": {
-              "value": 3
-            }
-          }
-        },
-        "SATELLITE_ALIGNMENT": {
-          "$ref": "#/definitions/viewerSatelliteAlignmentMode",
-          "description": "Satellite body alignment mode when focused on a satellite.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "UNKNOWN": {
-              "value": 0
-            },
-            "ORBITAL": {
-              "value": 1
-            },
-            "NADIR": {
-              "value": 2
-            }
-          }
-        },
-        "DISTANCE_FROM_TARGET": {
-          "type": "number",
-          "description": "Camera distance from the current target in kilometers.",
-          "x-flatbuffer-type": "double"
-        },
-        "ROTATION": {
-          "$ref": "#/definitions/VSTCameraRotation",
-          "description": "Camera orientation offset.",
-          "x-flatbuffer-type": "VSTCameraRotation"
-        }
-      },
-      "additionalProperties": false
-    },
-    "VST": {
-      "type": "object",
-      "description": "Viewer State - display and camera state associated with a scenario.",
-      "properties": {
-        "CAMERA": {
-          "$ref": "#/definitions/VSTCameraOptions",
-          "description": "Camera settings for the current viewer state.",
-          "x-flatbuffer-type": "VSTCameraOptions"
-        },
-        "DISPLAY_SETTINGS": {
-          "$ref": "#/definitions/VSTDisplaySettings",
-          "description": "Display toggles and map style for the current viewer state.",
-          "x-flatbuffer-type": "VSTDisplaySettings"
-        },
-        "FOCUSED_REFERENCE_ID": {
-          "type": "string",
-          "description": "Reference id of the currently focused scenario object.",
-          "x-flatbuffer-type": "string"
-        },
-        "FOCUSED_REFERENCE_INDEX": {
-          "type": "integer",
-          "minimum": -2147483648,
-          "maximum": 2147483647,
-          "description": "Zero-based focused reference index, or -1 when no index is focused.",
-          "x-flatbuffer-type": "int",
-          "x-flatbuffer-default": "-1"
-        }
-      },
-      "additionalProperties": false
-    },
     "SCNDisplayStyle": {
       "type": "object",
       "description": "Typed display customization for a scenario reference (object, group, or\ntop-level folder). Unset strings are null, unset numeric fields are NaN,\nand unset switches are UNSET.",
@@ -135396,6 +136340,45 @@
           "$ref": "#/definitions/SCNSceneSettings",
           "description": "The solar system's and the globe's display while this scenario is the\nopen one.",
           "x-flatbuffer-type": "SCNSceneSettings"
+        },
+        "PARENT_CID": {
+          "type": "string",
+          "description": "IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).",
+          "x-flatbuffer-type": "string"
+        },
+        "ROOM_ID": {
+          "type": "string",
+          "description": "Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.",
+          "x-flatbuffer-type": "string"
+        },
+        "TITLE": {
+          "type": "string",
+          "description": "Human-readable title for the scenario.",
+          "x-flatbuffer-type": "string"
+        },
+        "DESCRIPTION": {
+          "type": "string",
+          "description": "Human-readable summary or mission brief for the scenario.",
+          "x-flatbuffer-type": "string"
+        },
+        "REVISION_NOTE": {
+          "type": "string",
+          "description": "Short commit note describing changes introduced in this scenario revision.",
+          "x-flatbuffer-type": "string"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Monotonic revision sequence number within the scenario lineage.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "CREATED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when this scenario revision was authored.",
+          "x-flatbuffer-type": "uint64"
         }
       },
       "additionalProperties": false
@@ -147679,6 +148662,349 @@
           "x-flatbuffer-type": "string"
         }
       },
+      "additionalProperties": false
+    },
+    "SRMMember": {
+      "type": "object",
+      "description": "One room member and their wrapped copy of the current epoch content key.",
+      "properties": {
+        "MEMBER_ID": {
+          "type": "string",
+          "description": "Stable member identifier (canonical signing public key hex or libp2p PeerID).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "EPM_CID": {
+          "type": "string",
+          "description": "Optional IPFS CID of the member's $EPM profile snapshot.",
+          "x-flatbuffer-type": "string"
+        },
+        "ROLE": {
+          "$ref": "#/definitions/srmMemberRole",
+          "description": "Assigned room role.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Role not specified."
+            },
+            "VIEWER": {
+              "value": 1,
+              "description": "Read-only room participant."
+            },
+            "COLLABORATOR": {
+              "value": 2,
+              "description": "Participant permitted to send messages, annotations, and scenario revisions."
+            },
+            "MODERATOR": {
+              "value": 3,
+              "description": "Participant permitted to moderate messages and manage non-owner members."
+            },
+            "OWNER": {
+              "value": 4,
+              "description": "Room owner with full membership, key-rotation, and archival authority."
+            }
+          },
+          "x-flatbuffer-default": "COLLABORATOR"
+        },
+        "ENCRYPTION_PUBKEY": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Member encryption public key bytes (X25519 32B, secp256k1 33B, or hybrid X25519||ML-KEM-768 1216B).",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "ENCRYPTION_ALGORITHM": {
+          "type": "string",
+          "description": "Key exchange algorithm matching ENCRYPTION_PUBKEY (\"x25519\", \"secp256k1\", \"x25519-ml-kem-768\").",
+          "x-flatbuffer-type": "string"
+        },
+        "KEY_WRAP_ENC": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Verbatim serialized standalone $ENC FlatBuffer header bytes for KEY_EPOCH\n(direct input to ecies.Unwrap / ChannelKeys.unwrapForMember; empty for PUBLIC/INVITE_LINK_E2EE).",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "KEY_WRAP_KMF": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Verbatim serialized standalone $KMF FlatBuffer payload bytes (KEY_BYTES encrypted in place)\nfor KEY_EPOCH (direct input to ecies.Unwrap / ChannelKeys.unwrapForMember; empty for PUBLIC/INVITE_LINK_E2EE).",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "JOINED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when the member joined or was updated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REMOVED": {
+          "type": "boolean",
+          "description": "True when the member has been removed or banned (triggers KEY_EPOCH rotation on E2EE rooms).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "required": [
+        "MEMBER_ID"
+      ],
+      "additionalProperties": false
+    },
+    "SRMMetadata": {
+      "type": "object",
+      "description": "Encrypted room metadata payload for E2EE rooms so SDN relay/storage nodes\nnever observe private room titles, descriptions, tags, or source lists.",
+      "properties": {
+        "TITLE": {
+          "type": "string",
+          "description": "Private room title.",
+          "x-flatbuffer-type": "string"
+        },
+        "DESCRIPTION": {
+          "type": "string",
+          "description": "Private room description or mission brief.",
+          "x-flatbuffer-type": "string"
+        },
+        "TAGS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Private discovery or classification tags.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "AVATAR_CID": {
+          "type": "string",
+          "description": "Optional IPFS CID of room cover or avatar image.",
+          "x-flatbuffer-type": "string"
+        },
+        "RECOMMENDED_SOURCES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Recommended SDN data source keys pinned for this room's scenario.",
+          "x-flatbuffer-type": "[string]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SRM": {
+      "type": "object",
+      "description": "Social Room Manifest ($SRM)",
+      "properties": {
+        "ROOM_ID": {
+          "type": "string",
+          "description": "Globally unique room identifier (opaque UUIDv4 for public/private rooms,\nor deterministic hash of sorted participants and nonce for DIRECT_MESSAGE).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PREV_MANIFEST_CID": {
+          "type": "string",
+          "description": "CID of the immediately preceding $SRM manifest revision (empty for genesis).\nForms a verifiable hash-chained ACL; DIRECT_MESSAGE rooms are immutable.",
+          "x-flatbuffer-type": "string"
+        },
+        "TITLE": {
+          "type": "string",
+          "description": "Human-readable room title (PUBLIC rooms only; empty for E2EE rooms where\ntitle lives inside ENCRYPTED_METADATA).",
+          "x-flatbuffer-type": "string"
+        },
+        "VISIBILITY": {
+          "$ref": "#/definitions/srmVisibility",
+          "description": "Room visibility and encryption posture.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Visibility not specified."
+            },
+            "PUBLIC": {
+              "value": 1,
+              "description": "Public room readable signed-out; posting requires a valid author signature."
+            },
+            "PRIVATE_E2EE": {
+              "value": 2,
+              "description": "End-to-end encrypted room; content key wrapped per member via $ENC/$KMF envelopes."
+            },
+            "INVITE_LINK_E2EE": {
+              "value": 3,
+              "description": "End-to-end encrypted room keyed from a shared invite secret carried in a URL fragment."
+            },
+            "DIRECT_MESSAGE": {
+              "value": 4,
+              "description": "Immutable 1:1 encrypted direct message room between two fixed participants."
+            }
+          },
+          "x-flatbuffer-default": "PUBLIC"
+        },
+        "SCENARIO_ID": {
+          "type": "string",
+          "description": "Linked canonical scenario identifier ($SCN.SCENARIO_ID), empty for general or DM rooms.",
+          "x-flatbuffer-type": "string"
+        },
+        "HEAD_SCENARIO_CID": {
+          "type": "string",
+          "description": "Latest pinned scenario $REC CID promoted as the room's canonical head revision.",
+          "x-flatbuffer-type": "string"
+        },
+        "CREATOR_PUBKEY": {
+          "type": "string",
+          "description": "Room creator signing public key hex.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "ISSUER_PEER_ID": {
+          "type": "string",
+          "description": "Optional libp2p PeerID of the issuing node.",
+          "x-flatbuffer-type": "string"
+        },
+        "KEY_EPOCH": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing content-key rotation epoch (starts at 1; increments on rekey).",
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "1"
+        },
+        "CREATED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when the room was first created.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "UPDATED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds of this signed manifest revision (strictly increasing per ROOM_ID).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "DELETED": {
+          "type": "boolean",
+          "description": "True tombstones or archives the room (forbidden on DIRECT_MESSAGE).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SHARE_HISTORY_ON_JOIN": {
+          "type": "boolean",
+          "description": "When true, key rotations emit PREV_KEY_CIPHERTEXT so newly added members can\ndecrypt prior epochs. Defaults to false (join-forward history only).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm identifier (\"ed25519\", \"ml-dsa-65\"). Empty defaults to \"ed25519\".",
+          "x-flatbuffer-type": "string"
+        },
+        "DESCRIPTION": {
+          "type": "string",
+          "description": "Public room description or mission brief (empty for E2EE rooms).",
+          "x-flatbuffer-type": "string"
+        },
+        "TAGS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Public discovery tags (empty for E2EE rooms).",
+          "x-flatbuffer-type": "[string]"
+        },
+        "AVATAR_CID": {
+          "type": "string",
+          "description": "Public room cover or avatar IPFS CID (empty for E2EE rooms).",
+          "x-flatbuffer-type": "string"
+        },
+        "RECOMMENDED_SOURCES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Public recommended SDN data source keys (empty for E2EE rooms).",
+          "x-flatbuffer-type": "[string]"
+        },
+        "KEY_COMMITMENT": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "32-byte SHA-256 key commitment over (\"SDN-SRM-KEY\\0\" || ROOM_ID || be64(KEY_EPOCH) || contentKey).\nBound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "ENCRYPTED_METADATA_ENC": {
+          "$ref": "#/definitions/ENC",
+          "description": "AES-256-GCM encryption header ($ENC) for ENCRYPTED_METADATA in E2EE rooms.",
+          "x-flatbuffer-type": "ENC"
+        },
+        "ENCRYPTED_METADATA": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "AES-256-GCM ciphertext of serialized SRMMetadata in E2EE rooms.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "PREV_KEY_ENC": {
+          "$ref": "#/definitions/ENC",
+          "description": "Encryption header ($ENC) for PREV_KEY_CIPHERTEXT when SHARE_HISTORY_ON_JOIN is enabled.",
+          "x-flatbuffer-type": "ENC"
+        },
+        "PREV_KEY_CIPHERTEXT": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Previous-epoch 32-byte content key encrypted under the current KEY_EPOCH key.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "MEMBERS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SRMMember"
+          },
+          "description": "Active and tombstoned room members with per-epoch wrapped content keys.",
+          "x-flatbuffer-type": "[SRMMember]"
+        },
+        "SIGNER_PUBKEY": {
+          "type": "string",
+          "description": "Signing public key hex of the owner or moderator who signed this manifest revision.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Signature over \"$SRM\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.",
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "required": [
+        "ROOM_ID",
+        "CREATOR_PUBKEY",
+        "SIGNER_PUBKEY"
+      ],
       "additionalProperties": false
     },
     "SRO": {
@@ -167879,6 +169205,18 @@
             },
             "CDS": {
               "value": 308
+            },
+            "CHT": {
+              "value": 309
+            },
+            "FLW": {
+              "value": 310
+            },
+            "PRS": {
+              "value": 311
+            },
+            "SRM": {
+              "value": 312
             }
           },
           "x-flatbuffer-default": "NONE"

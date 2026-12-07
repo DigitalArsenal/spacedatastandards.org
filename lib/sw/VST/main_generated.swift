@@ -340,6 +340,7 @@ public struct VST: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let DISPLAY_SETTINGS: VOffset = 6
     static let FOCUSED_REFERENCE_ID: VOffset = 8
     static let FOCUSED_REFERENCE_INDEX: VOffset = 10
+    static let CENTER_BODY_NAIF_ID: VOffset = 12
   }
 
   ///  Camera settings for the current viewer state.
@@ -351,24 +352,29 @@ public struct VST: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var FOCUSED_REFERENCE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FOCUSED_REFERENCE_ID) }
   ///  Zero-based focused reference index, or -1 when no index is focused.
   public var FOCUSED_REFERENCE_INDEX: Int32 { let o = _accessor.offset(VT.FOCUSED_REFERENCE_INDEX); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
-  public static func startVST(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  ///  NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+  public var CENTER_BODY_NAIF_ID: Int32 { let o = _accessor.offset(VT.CENTER_BODY_NAIF_ID); return o == 0 ? 399 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public static func startVST(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
   public static func add(CAMERA: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CAMERA, at: VT.CAMERA) }
   public static func add(DISPLAY_SETTINGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DISPLAY_SETTINGS, at: VT.DISPLAY_SETTINGS) }
   public static func add(FOCUSED_REFERENCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FOCUSED_REFERENCE_ID, at: VT.FOCUSED_REFERENCE_ID) }
   public static func add(FOCUSED_REFERENCE_INDEX: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FOCUSED_REFERENCE_INDEX, def: -1, at: VT.FOCUSED_REFERENCE_INDEX) }
+  public static func add(CENTER_BODY_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_BODY_NAIF_ID, def: 399, at: VT.CENTER_BODY_NAIF_ID) }
   public static func endVST(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createVST(
     _ fbb: inout FlatBufferBuilder,
     CAMERAOffset CAMERA: Offset = Offset(),
     DISPLAY_SETTINGSOffset DISPLAY_SETTINGS: Offset = Offset(),
     FOCUSED_REFERENCE_IDOffset FOCUSED_REFERENCE_ID: Offset = Offset(),
-    FOCUSED_REFERENCE_INDEX: Int32 = -1
+    FOCUSED_REFERENCE_INDEX: Int32 = -1,
+    CENTER_BODY_NAIF_ID: Int32 = 399
   ) -> Offset {
     let __start = VST.startVST(&fbb)
     VST.add(CAMERA: CAMERA, &fbb)
     VST.add(DISPLAY_SETTINGS: DISPLAY_SETTINGS, &fbb)
     VST.add(FOCUSED_REFERENCE_ID: FOCUSED_REFERENCE_ID, &fbb)
     VST.add(FOCUSED_REFERENCE_INDEX: FOCUSED_REFERENCE_INDEX, &fbb)
+    VST.add(CENTER_BODY_NAIF_ID: CENTER_BODY_NAIF_ID, &fbb)
     return VST.endVST(&fbb, start: __start)
   }
 
@@ -378,6 +384,7 @@ public struct VST: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.DISPLAY_SETTINGS, fieldName: "DISPLAY_SETTINGS", required: false, type: ForwardOffset<VSTDisplaySettings>.self)
     try _v.visit(field: VT.FOCUSED_REFERENCE_ID, fieldName: "FOCUSED_REFERENCE_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.FOCUSED_REFERENCE_INDEX, fieldName: "FOCUSED_REFERENCE_INDEX", required: false, type: Int32.self)
+    try _v.visit(field: VT.CENTER_BODY_NAIF_ID, fieldName: "CENTER_BODY_NAIF_ID", required: false, type: Int32.self)
     _v.finish()
   }
 }

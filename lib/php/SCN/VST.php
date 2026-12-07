@@ -74,26 +74,37 @@ class VST extends Table
         return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : -1;
     }
 
+    /// NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+    /**
+     * @return int
+     */
+    public function getCENTER_BODY_NAIF_ID()
+    {
+        $o = $this->__offset(12);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : 399;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startVST(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(4);
+        $builder->StartObject(5);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return VST
      */
-    public static function createVST(FlatBufferBuilder $builder, $CAMERA, $DISPLAY_SETTINGS, $FOCUSED_REFERENCE_ID, $FOCUSED_REFERENCE_INDEX)
+    public static function createVST(FlatBufferBuilder $builder, $CAMERA, $DISPLAY_SETTINGS, $FOCUSED_REFERENCE_ID, $FOCUSED_REFERENCE_INDEX, $CENTER_BODY_NAIF_ID)
     {
-        $builder->startObject(4);
+        $builder->startObject(5);
         self::addCAMERA($builder, $CAMERA);
         self::addDISPLAY_SETTINGS($builder, $DISPLAY_SETTINGS);
         self::addFOCUSED_REFERENCE_ID($builder, $FOCUSED_REFERENCE_ID);
         self::addFOCUSED_REFERENCE_INDEX($builder, $FOCUSED_REFERENCE_INDEX);
+        self::addCENTER_BODY_NAIF_ID($builder, $CENTER_BODY_NAIF_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -136,6 +147,16 @@ class VST extends Table
     public static function addFOCUSED_REFERENCE_INDEX(FlatBufferBuilder $builder, $FOCUSED_REFERENCE_INDEX)
     {
         $builder->addIntX(3, $FOCUSED_REFERENCE_INDEX, -1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addCENTER_BODY_NAIF_ID(FlatBufferBuilder $builder, $CENTER_BODY_NAIF_ID)
+    {
+        $builder->addIntX(4, $CENTER_BODY_NAIF_ID, 399);
     }
 
     /**

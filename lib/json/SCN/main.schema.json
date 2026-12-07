@@ -3120,6 +3120,10 @@
         "FOCUSED_REFERENCE_INDEX" : {
                 "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
                 "description" : "Zero-based focused reference index, or -1 when no index is focused."
+              },
+        "CENTER_BODY_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun)."
               }
       },
       "additionalProperties" : false
@@ -3911,6 +3915,34 @@
         "SCENE_SETTINGS" : {
                 "$ref" : "#/definitions/SCNSceneSettings",
                 "description" : "The solar system's and the globe's display while this scenario is the\nopen one."
+              },
+        "PARENT_CID" : {
+                "type" : "string",
+                "description" : "IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario)."
+              },
+        "ROOM_ID" : {
+                "type" : "string",
+                "description" : "Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room."
+              },
+        "TITLE" : {
+                "type" : "string",
+                "description" : "Human-readable title for the scenario."
+              },
+        "DESCRIPTION" : {
+                "type" : "string",
+                "description" : "Human-readable summary or mission brief for the scenario."
+              },
+        "REVISION_NOTE" : {
+                "type" : "string",
+                "description" : "Short commit note describing changes introduced in this scenario revision."
+              },
+        "REVISION_SEQ" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Monotonic revision sequence number within the scenario lineage."
+              },
+        "CREATED_AT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds when this scenario revision was authored."
               }
       },
       "additionalProperties" : false

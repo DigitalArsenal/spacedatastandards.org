@@ -33,13 +33,17 @@ public struct VST : IFlatbufferObject
   public byte[] GetFOCUSED_REFERENCE_IDArray() { return __p.__vector_as_array<byte>(8); }
   /// Zero-based focused reference index, or -1 when no index is focused.
   public int FOCUSED_REFERENCE_INDEX { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)-1; } }
+  /// NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+  public int CENTER_BODY_NAIF_ID { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)399; } }
 
   public static Offset<VST> CreateVST(FlatBufferBuilder builder,
       Offset<VSTCameraOptions> CAMERAOffset = default(Offset<VSTCameraOptions>),
       Offset<VSTDisplaySettings> DISPLAY_SETTINGSOffset = default(Offset<VSTDisplaySettings>),
       StringOffset FOCUSED_REFERENCE_IDOffset = default(StringOffset),
-      int FOCUSED_REFERENCE_INDEX = -1) {
-    builder.StartTable(4);
+      int FOCUSED_REFERENCE_INDEX = -1,
+      int CENTER_BODY_NAIF_ID = 399) {
+    builder.StartTable(5);
+    VST.AddCENTER_BODY_NAIF_ID(builder, CENTER_BODY_NAIF_ID);
     VST.AddFOCUSED_REFERENCE_INDEX(builder, FOCUSED_REFERENCE_INDEX);
     VST.AddFOCUSED_REFERENCE_ID(builder, FOCUSED_REFERENCE_IDOffset);
     VST.AddDISPLAY_SETTINGS(builder, DISPLAY_SETTINGSOffset);
@@ -47,11 +51,12 @@ public struct VST : IFlatbufferObject
     return VST.EndVST(builder);
   }
 
-  public static void StartVST(FlatBufferBuilder builder) { builder.StartTable(4); }
+  public static void StartVST(FlatBufferBuilder builder) { builder.StartTable(5); }
   public static void AddCAMERA(FlatBufferBuilder builder, Offset<VSTCameraOptions> CAMERAOffset) { builder.AddOffset(0, CAMERAOffset.Value, 0); }
   public static void AddDISPLAY_SETTINGS(FlatBufferBuilder builder, Offset<VSTDisplaySettings> DISPLAY_SETTINGSOffset) { builder.AddOffset(1, DISPLAY_SETTINGSOffset.Value, 0); }
   public static void AddFOCUSED_REFERENCE_ID(FlatBufferBuilder builder, StringOffset FOCUSED_REFERENCE_IDOffset) { builder.AddOffset(2, FOCUSED_REFERENCE_IDOffset.Value, 0); }
   public static void AddFOCUSED_REFERENCE_INDEX(FlatBufferBuilder builder, int FOCUSED_REFERENCE_INDEX) { builder.AddInt(3, FOCUSED_REFERENCE_INDEX, -1); }
+  public static void AddCENTER_BODY_NAIF_ID(FlatBufferBuilder builder, int CENTER_BODY_NAIF_ID) { builder.AddInt(4, CENTER_BODY_NAIF_ID, 399); }
   public static Offset<VST> EndVST(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<VST>(o);
@@ -68,6 +73,7 @@ public struct VST : IFlatbufferObject
     _o.DISPLAY_SETTINGS = this.DISPLAY_SETTINGS.HasValue ? this.DISPLAY_SETTINGS.Value.UnPack() : null;
     _o.FOCUSED_REFERENCE_ID = this.FOCUSED_REFERENCE_ID;
     _o.FOCUSED_REFERENCE_INDEX = this.FOCUSED_REFERENCE_INDEX;
+    _o.CENTER_BODY_NAIF_ID = this.CENTER_BODY_NAIF_ID;
   }
   public static Offset<VST> Pack(FlatBufferBuilder builder, VSTT _o) {
     if (_o == null) return default(Offset<VST>);
@@ -79,7 +85,8 @@ public struct VST : IFlatbufferObject
       _CAMERA,
       _DISPLAY_SETTINGS,
       _FOCUSED_REFERENCE_ID,
-      _o.FOCUSED_REFERENCE_INDEX);
+      _o.FOCUSED_REFERENCE_INDEX,
+      _o.CENTER_BODY_NAIF_ID);
   }
 }
 
@@ -89,12 +96,14 @@ public class VSTT
   public VSTDisplaySettingsT DISPLAY_SETTINGS { get; set; }
   public string FOCUSED_REFERENCE_ID { get; set; }
   public int FOCUSED_REFERENCE_INDEX { get; set; }
+  public int CENTER_BODY_NAIF_ID { get; set; }
 
   public VSTT() {
     this.CAMERA = null;
     this.DISPLAY_SETTINGS = null;
     this.FOCUSED_REFERENCE_ID = null;
     this.FOCUSED_REFERENCE_INDEX = -1;
+    this.CENTER_BODY_NAIF_ID = 399;
   }
   public static VSTT DeserializeFromBinary(byte[] fbBuffer) {
     return VST.GetRootAsVST(new ByteBuffer(fbBuffer)).UnPack();
@@ -116,6 +125,7 @@ static public class VSTVerify
       && verifier.VerifyTable(tablePos, 6 /*DISPLAY_SETTINGS*/, VSTDisplaySettingsVerify.Verify, false)
       && verifier.VerifyString(tablePos, 8 /*FOCUSED_REFERENCE_ID*/, false)
       && verifier.VerifyField(tablePos, 10 /*FOCUSED_REFERENCE_INDEX*/, 4 /*int*/, 4, false)
+      && verifier.VerifyField(tablePos, 12 /*CENTER_BODY_NAIF_ID*/, 4 /*int*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

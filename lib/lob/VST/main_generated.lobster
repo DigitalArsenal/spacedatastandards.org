@@ -230,13 +230,16 @@ class VST : flatbuffers.handle
     /// Zero-based focused reference index, or -1 when no index is focused.
     def FOCUSED_REFERENCE_INDEX() -> int:
         return flatbuffers.field_int32(buf_, pos_, 10, -1)
+    /// NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+    def CENTER_BODY_NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 12, 399)
 
 def GetRootAsVST(buf:string): return VST { buf, flatbuffers.indirect(buf, 0) }
 
 struct VSTBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(4)
+        b_.StartObject(5)
         return this
     def add_CAMERA(CAMERA:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, CAMERA)
@@ -249,6 +252,9 @@ struct VSTBuilder:
         return this
     def add_FOCUSED_REFERENCE_INDEX(FOCUSED_REFERENCE_INDEX:int):
         b_.PrependInt32Slot(3, FOCUSED_REFERENCE_INDEX, -1)
+        return this
+    def add_CENTER_BODY_NAIF_ID(CENTER_BODY_NAIF_ID:int):
+        b_.PrependInt32Slot(4, CENTER_BODY_NAIF_ID, 399)
         return this
     def end():
         return b_.EndObject()

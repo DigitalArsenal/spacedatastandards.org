@@ -128,8 +128,30 @@ func (rcv *VST) MutateFocusedReferenceIndex(n int32) bool {
 	return rcv.MutateFOCUSED_REFERENCE_INDEX(n)
 }
 
+/// NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+func (rcv *VST) CENTER_BODY_NAIF_ID() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return 399
+}
+
+func (rcv *VST) CenterBodyNaifId() int32 {
+	return rcv.CENTER_BODY_NAIF_ID()
+}
+
+/// NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+func (rcv *VST) MutateCENTER_BODY_NAIF_ID(n int32) bool {
+	return rcv._tab.MutateInt32Slot(12, n)
+}
+
+func (rcv *VST) MutateCenterBodyNaifId(n int32) bool {
+	return rcv.MutateCENTER_BODY_NAIF_ID(n)
+}
+
 func VSTStart(builder *flatbuffers.Builder) {
-	builder.StartObject(4)
+	builder.StartObject(5)
 }
 func VSTAddCAMERA(builder *flatbuffers.Builder, CAMERA flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(CAMERA), 0)
@@ -154,6 +176,12 @@ func VSTAddFOCUSED_REFERENCE_INDEX(builder *flatbuffers.Builder, FOCUSED_REFEREN
 }
 func VSTAddFocusedReferenceIndex(builder *flatbuffers.Builder, FOCUSED_REFERENCE_INDEX int32) {
 	VSTAddFOCUSED_REFERENCE_INDEX(builder, FOCUSED_REFERENCE_INDEX)
+}
+func VSTAddCENTER_BODY_NAIF_ID(builder *flatbuffers.Builder, CENTER_BODY_NAIF_ID int32) {
+	builder.PrependInt32Slot(4, CENTER_BODY_NAIF_ID, 399)
+}
+func VSTAddCenterBodyNaifId(builder *flatbuffers.Builder, CENTER_BODY_NAIF_ID int32) {
+	VSTAddCENTER_BODY_NAIF_ID(builder, CENTER_BODY_NAIF_ID)
 }
 func VSTEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -1297,6 +1297,7 @@ impl<'a> VST<'a> {
     pub const VT_DISPLAY_SETTINGS: ::flatbuffers::VOffsetT = 6;
     pub const VT_FOCUSED_REFERENCE_ID: ::flatbuffers::VOffsetT = 8;
     pub const VT_FOCUSED_REFERENCE_INDEX: ::flatbuffers::VOffsetT = 10;
+    pub const VT_CENTER_BODY_NAIF_ID: ::flatbuffers::VOffsetT = 12;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1309,6 +1310,7 @@ impl<'a> VST<'a> {
         args: &'args VSTArgs<'args>
     ) -> ::flatbuffers::WIPOffset<VST<'bldr>> {
         let mut builder = VSTBuilder::new(_fbb);
+        builder.add_CENTER_BODY_NAIF_ID(args.CENTER_BODY_NAIF_ID);
         builder.add_FOCUSED_REFERENCE_INDEX(args.FOCUSED_REFERENCE_INDEX);
         if let Some(x) = args.FOCUSED_REFERENCE_ID { builder.add_FOCUSED_REFERENCE_ID(x); }
         if let Some(x) = args.DISPLAY_SETTINGS { builder.add_DISPLAY_SETTINGS(x); }
@@ -1327,11 +1329,13 @@ impl<'a> VST<'a> {
             alloc::string::ToString::to_string(x)
         });
         let FOCUSED_REFERENCE_INDEX = self.FOCUSED_REFERENCE_INDEX();
+        let CENTER_BODY_NAIF_ID = self.CENTER_BODY_NAIF_ID();
         VSTT {
             CAMERA,
             DISPLAY_SETTINGS,
             FOCUSED_REFERENCE_ID,
             FOCUSED_REFERENCE_INDEX,
+            CENTER_BODY_NAIF_ID,
         }
     }
 
@@ -1370,6 +1374,15 @@ impl<'a> VST<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<i32>(VST::VT_FOCUSED_REFERENCE_INDEX, Some(-1)).unwrap()}
     }
+
+    /// NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+    #[inline]
+    pub fn CENTER_BODY_NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(VST::VT_CENTER_BODY_NAIF_ID, Some(399)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for VST<'_> {
@@ -1382,6 +1395,7 @@ impl ::flatbuffers::Verifiable for VST<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<VSTDisplaySettings>>("DISPLAY_SETTINGS", Self::VT_DISPLAY_SETTINGS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FOCUSED_REFERENCE_ID", Self::VT_FOCUSED_REFERENCE_ID, false)?
             .visit_field::<i32>("FOCUSED_REFERENCE_INDEX", Self::VT_FOCUSED_REFERENCE_INDEX, false)?
+            .visit_field::<i32>("CENTER_BODY_NAIF_ID", Self::VT_CENTER_BODY_NAIF_ID, false)?
             .finish();
         Ok(())
     }
@@ -1392,6 +1406,7 @@ pub struct VSTArgs<'a> {
     pub DISPLAY_SETTINGS: Option<::flatbuffers::WIPOffset<VSTDisplaySettings<'a>>>,
     pub FOCUSED_REFERENCE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub FOCUSED_REFERENCE_INDEX: i32,
+    pub CENTER_BODY_NAIF_ID: i32,
 }
 
 impl<'a> Default for VSTArgs<'a> {
@@ -1402,6 +1417,7 @@ impl<'a> Default for VSTArgs<'a> {
             DISPLAY_SETTINGS: None,
             FOCUSED_REFERENCE_ID: None,
             FOCUSED_REFERENCE_INDEX: -1,
+            CENTER_BODY_NAIF_ID: 399,
         }
     }
 }
@@ -1433,6 +1449,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VSTBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_CENTER_BODY_NAIF_ID(&mut self, CENTER_BODY_NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(VST::VT_CENTER_BODY_NAIF_ID, CENTER_BODY_NAIF_ID, 399);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VSTBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         VSTBuilder {
@@ -1455,6 +1476,7 @@ impl ::core::fmt::Debug for VST<'_> {
         ds.field("DISPLAY_SETTINGS", &self.DISPLAY_SETTINGS());
         ds.field("FOCUSED_REFERENCE_ID", &self.FOCUSED_REFERENCE_ID());
         ds.field("FOCUSED_REFERENCE_INDEX", &self.FOCUSED_REFERENCE_INDEX());
+        ds.field("CENTER_BODY_NAIF_ID", &self.CENTER_BODY_NAIF_ID());
         ds.finish()
     }
 }
@@ -1466,6 +1488,7 @@ pub struct VSTT {
     pub DISPLAY_SETTINGS: Option<alloc::boxed::Box<VSTDisplaySettingsT>>,
     pub FOCUSED_REFERENCE_ID: Option<alloc::string::String>,
     pub FOCUSED_REFERENCE_INDEX: i32,
+    pub CENTER_BODY_NAIF_ID: i32,
 }
 
 impl Default for VSTT {
@@ -1475,6 +1498,7 @@ impl Default for VSTT {
             DISPLAY_SETTINGS: None,
             FOCUSED_REFERENCE_ID: None,
             FOCUSED_REFERENCE_INDEX: -1,
+            CENTER_BODY_NAIF_ID: 399,
         }
     }
 }
@@ -1494,11 +1518,13 @@ impl VSTT {
             _fbb.create_string(x)
         });
         let FOCUSED_REFERENCE_INDEX = self.FOCUSED_REFERENCE_INDEX;
+        let CENTER_BODY_NAIF_ID = self.CENTER_BODY_NAIF_ID;
         VST::create(_fbb, &VSTArgs{
             CAMERA,
             DISPLAY_SETTINGS,
             FOCUSED_REFERENCE_ID,
             FOCUSED_REFERENCE_INDEX,
+            CENTER_BODY_NAIF_ID,
         })
     }
 }

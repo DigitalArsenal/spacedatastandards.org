@@ -165,6 +165,44 @@ public final class SCN extends com.google.flatbuffers.Table {
    */
   public SCNSceneSettings SCENE_SETTINGS() { return SCENE_SETTINGS(new SCNSceneSettings()); }
   public SCNSceneSettings SCENE_SETTINGS(SCNSceneSettings obj) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).
+   */
+  public String PARENT_CID() { int o = __offset(48); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PARENT_CIDAsByteBuffer() { return __vector_as_bytebuffer(48, 1); }
+  public ByteBuffer PARENT_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 1); }
+  /**
+   * Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.
+   */
+  public String ROOM_ID() { int o = __offset(50); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ROOM_IDAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
+  public ByteBuffer ROOM_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
+  /**
+   * Human-readable title for the scenario.
+   */
+  public String TITLE() { int o = __offset(52); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer TITLEAsByteBuffer() { return __vector_as_bytebuffer(52, 1); }
+  public ByteBuffer TITLEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 52, 1); }
+  /**
+   * Human-readable summary or mission brief for the scenario.
+   */
+  public String DESCRIPTION() { int o = __offset(54); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer DESCRIPTIONAsByteBuffer() { return __vector_as_bytebuffer(54, 1); }
+  public ByteBuffer DESCRIPTIONInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 54, 1); }
+  /**
+   * Short commit note describing changes introduced in this scenario revision.
+   */
+  public String REVISION_NOTE() { int o = __offset(56); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer REVISION_NOTEAsByteBuffer() { return __vector_as_bytebuffer(56, 1); }
+  public ByteBuffer REVISION_NOTEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 56, 1); }
+  /**
+   * Monotonic revision sequence number within the scenario lineage.
+   */
+  public long REVISION_SEQ() { int o = __offset(58); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * Unix timestamp in milliseconds when this scenario revision was authored.
+   */
+  public long CREATED_AT() { int o = __offset(60); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createSCN(FlatBufferBuilder builder,
       int SCENARIO_IDOffset,
@@ -188,9 +226,23 @@ public final class SCN extends com.google.flatbuffers.Table {
       int PINNED_ROWSOffset,
       int SIGNATUREOffset,
       int RIC_BOXOffset,
-      int SCENE_SETTINGSOffset) {
-    builder.startTable(22);
+      int SCENE_SETTINGSOffset,
+      int PARENT_CIDOffset,
+      int ROOM_IDOffset,
+      int TITLEOffset,
+      int DESCRIPTIONOffset,
+      int REVISION_NOTEOffset,
+      long REVISION_SEQ,
+      long CREATED_AT) {
+    builder.startTable(29);
+    SCN.addCreatedAt(builder, CREATED_AT);
     SCN.addSimSpeed(builder, SIM_SPEED);
+    SCN.addRevisionSeq(builder, REVISION_SEQ);
+    SCN.addRevisionNote(builder, REVISION_NOTEOffset);
+    SCN.addDescription(builder, DESCRIPTIONOffset);
+    SCN.addTitle(builder, TITLEOffset);
+    SCN.addRoomId(builder, ROOM_IDOffset);
+    SCN.addParentCid(builder, PARENT_CIDOffset);
     SCN.addSceneSettings(builder, SCENE_SETTINGSOffset);
     SCN.addRicBox(builder, RIC_BOXOffset);
     SCN.addSignature(builder, SIGNATUREOffset);
@@ -215,7 +267,7 @@ public final class SCN extends com.google.flatbuffers.Table {
     return SCN.endSCN(builder);
   }
 
-  public static void startSCN(FlatBufferBuilder builder) { builder.startTable(22); }
+  public static void startSCN(FlatBufferBuilder builder) { builder.startTable(29); }
   public static void addScenarioId(FlatBufferBuilder builder, int SCENARIO_IDOffset) { builder.addOffset(0, SCENARIO_IDOffset, 0); }
   public static void addReferences(FlatBufferBuilder builder, int REFERENCESOffset) { builder.addOffset(1, REFERENCESOffset, 0); }
   public static int createReferencesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
@@ -245,6 +297,13 @@ public final class SCN extends com.google.flatbuffers.Table {
   public static void startSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static void addRicBox(FlatBufferBuilder builder, int RIC_BOXOffset) { builder.addOffset(20, RIC_BOXOffset, 0); }
   public static void addSceneSettings(FlatBufferBuilder builder, int SCENE_SETTINGSOffset) { builder.addOffset(21, SCENE_SETTINGSOffset, 0); }
+  public static void addParentCid(FlatBufferBuilder builder, int PARENT_CIDOffset) { builder.addOffset(22, PARENT_CIDOffset, 0); }
+  public static void addRoomId(FlatBufferBuilder builder, int ROOM_IDOffset) { builder.addOffset(23, ROOM_IDOffset, 0); }
+  public static void addTitle(FlatBufferBuilder builder, int TITLEOffset) { builder.addOffset(24, TITLEOffset, 0); }
+  public static void addDescription(FlatBufferBuilder builder, int DESCRIPTIONOffset) { builder.addOffset(25, DESCRIPTIONOffset, 0); }
+  public static void addRevisionNote(FlatBufferBuilder builder, int REVISION_NOTEOffset) { builder.addOffset(26, REVISION_NOTEOffset, 0); }
+  public static void addRevisionSeq(FlatBufferBuilder builder, long REVISION_SEQ) { builder.addInt(27, (int) REVISION_SEQ, (int) 0L); }
+  public static void addCreatedAt(FlatBufferBuilder builder, long CREATED_AT) { builder.addLong(28, CREATED_AT, 0L); }
   public static int endSCN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

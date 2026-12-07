@@ -1,0 +1,61 @@
+// Hash: 3511da08b26e07ae7b991be93311ababdcd3f5b7aeb8705da0cf2c82e0a3feba
+// Version: 1.321.0
+// -----------------------------------END_HEADER
+// Social Follow & Relationship Attestation (FLW)
+// User-signed directed social graph edge (follow, mute, or block) targeting
+// another user ($EPM signing public key), an SDN provider node (PeerID), or a
+// room ($SRM.ROOM_ID). Consumers project the latest valid record per EDGE_ID
+// using UPDATED_AT, with DELETED=true acting as a signed tombstone.
+
+/// Category of target referenced by a social relationship edge. Append new values only.
+enum flwTargetKind : byte {
+  /// Target kind not specified.
+  UNSPECIFIED = 0,
+  /// Individual user or organization identified by $EPM signing public key hex.
+  USER = 1,
+  /// SDN data or service provider node identified by libp2p PeerID.
+  PROVIDER_NODE = 2,
+  /// Social or scenario collaboration room identified by $SRM.ROOM_ID.
+  ROOM = 3
+}
+
+/// Directed relationship asserted by the follower toward the target. Append new values only.
+enum flwRelation : byte {
+  /// Relationship not specified.
+  UNSPECIFIED = 0,
+  /// Subscribe to updates and highlight content from the target.
+  FOLLOW = 1,
+  /// Suppress notifications and feed visibility for the target locally.
+  MUTE = 2,
+  /// Reject direct messages and suppress all content from the target locally.
+  BLOCK = 3
+}
+
+/// Social Follow & Relationship Attestation ($FLW)
+table FLW {
+  /// Stable deterministic edge identifier: "<FOLLOWER_PUBKEY>:<TARGET_KIND>:<TARGET_ID>".
+  EDGE_ID: string (required);
+  /// Author signing public key hex.
+  FOLLOWER_PUBKEY: string (required);
+  /// Category of the referenced target.
+  TARGET_KIND: flwTargetKind = USER;
+  /// Target signing public key hex, provider PeerID, or room identifier.
+  TARGET_ID: string (required);
+  /// Relationship asserted toward TARGET_ID.
+  RELATION: flwRelation = FOLLOW;
+  /// Unix timestamp in milliseconds when the edge was first created.
+  CREATED_AT: uint64;
+  /// Unix timestamp in milliseconds of this signed revision (strictly increasing per EDGE_ID).
+  UPDATED_AT: uint64;
+  /// True revokes the relationship (unfollow, unmute, or unblock).
+  DELETED: bool = false;
+  /// Signature algorithm identifier ("ed25519", "ml-dsa-65"). Empty defaults to "ed25519".
+  SIGNATURE_ALGORITHM: string;
+  /// Optional short personal label or note for this relationship.
+  NOTE: string;
+  /// Author signature over "$FLW\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  SIGNATURE: [ubyte];
+}
+
+root_type FLW;
+file_identifier "$FLW";

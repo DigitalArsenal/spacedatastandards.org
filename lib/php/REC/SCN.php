@@ -277,22 +277,77 @@ class SCN extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).
+    public function getPARENT_CID()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.
+    public function getROOM_ID()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Human-readable title for the scenario.
+    public function getTITLE()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Human-readable summary or mission brief for the scenario.
+    public function getDESCRIPTION()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Short commit note describing changes introduced in this scenario revision.
+    public function getREVISION_NOTE()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Monotonic revision sequence number within the scenario lineage.
+    /**
+     * @return uint
+     */
+    public function getREVISION_SEQ()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
+    /// Unix timestamp in milliseconds when this scenario revision was authored.
+    /**
+     * @return ulong
+     */
+    public function getCREATED_AT()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(22);
+        $builder->StartObject(29);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCN
      */
-    public static function createSCN(FlatBufferBuilder $builder, $SCENARIO_ID, $REFERENCES, $EVENT, $FOCUSED_REFERENCE_INDEX, $FOCUSED_REFERENCE_ID, $EPOCH, $SIM_SPEED, $USE_BODY_FIXED_FRAME, $REFERENCE_FRAME, $ACTION, $VIEW_STATE, $ASSETS_CHANGED, $START_EPOCH, $STOP_EPOCH, $ANIMATING, $WINDOW_START, $WINDOW_STOP, $PROPAGATOR_MODULE_ID, $PINNED_ROWS, $SIGNATURE, $RIC_BOX, $SCENE_SETTINGS)
+    public static function createSCN(FlatBufferBuilder $builder, $SCENARIO_ID, $REFERENCES, $EVENT, $FOCUSED_REFERENCE_INDEX, $FOCUSED_REFERENCE_ID, $EPOCH, $SIM_SPEED, $USE_BODY_FIXED_FRAME, $REFERENCE_FRAME, $ACTION, $VIEW_STATE, $ASSETS_CHANGED, $START_EPOCH, $STOP_EPOCH, $ANIMATING, $WINDOW_START, $WINDOW_STOP, $PROPAGATOR_MODULE_ID, $PINNED_ROWS, $SIGNATURE, $RIC_BOX, $SCENE_SETTINGS, $PARENT_CID, $ROOM_ID, $TITLE, $DESCRIPTION, $REVISION_NOTE, $REVISION_SEQ, $CREATED_AT)
     {
-        $builder->startObject(22);
+        $builder->startObject(29);
         self::addSCENARIO_ID($builder, $SCENARIO_ID);
         self::addREFERENCES($builder, $REFERENCES);
         self::addEVENT($builder, $EVENT);
@@ -315,6 +370,13 @@ class SCN extends Table
         self::addSIGNATURE($builder, $SIGNATURE);
         self::addRIC_BOX($builder, $RIC_BOX);
         self::addSCENE_SETTINGS($builder, $SCENE_SETTINGS);
+        self::addPARENT_CID($builder, $PARENT_CID);
+        self::addROOM_ID($builder, $ROOM_ID);
+        self::addTITLE($builder, $TITLE);
+        self::addDESCRIPTION($builder, $DESCRIPTION);
+        self::addREVISION_NOTE($builder, $REVISION_NOTE);
+        self::addREVISION_SEQ($builder, $REVISION_SEQ);
+        self::addCREATED_AT($builder, $CREATED_AT);
         $o = $builder->endObject();
         return $o;
     }
@@ -609,6 +671,76 @@ class SCN extends Table
     public static function addSCENE_SETTINGS(FlatBufferBuilder $builder, $SCENE_SETTINGS)
     {
         $builder->addOffsetX(21, $SCENE_SETTINGS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPARENT_CID(FlatBufferBuilder $builder, $PARENT_CID)
+    {
+        $builder->addOffsetX(22, $PARENT_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addROOM_ID(FlatBufferBuilder $builder, $ROOM_ID)
+    {
+        $builder->addOffsetX(23, $ROOM_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTITLE(FlatBufferBuilder $builder, $TITLE)
+    {
+        $builder->addOffsetX(24, $TITLE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addDESCRIPTION(FlatBufferBuilder $builder, $DESCRIPTION)
+    {
+        $builder->addOffsetX(25, $DESCRIPTION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addREVISION_NOTE(FlatBufferBuilder $builder, $REVISION_NOTE)
+    {
+        $builder->addOffsetX(26, $REVISION_NOTE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addREVISION_SEQ(FlatBufferBuilder $builder, $REVISION_SEQ)
+    {
+        $builder->addUintX(27, $REVISION_SEQ, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addCREATED_AT(FlatBufferBuilder $builder, $CREATED_AT)
+    {
+        $builder->addUlongX(28, $CREATED_AT, 0);
     }
 
     /**

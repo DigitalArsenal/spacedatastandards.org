@@ -69,8 +69,16 @@ class VST(object):
             return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
         return -1
 
+    # NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+    # VST
+    def CENTER_BODY_NAIF_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return 399
+
 def VSTStart(builder):
-    builder.StartObject(4)
+    builder.StartObject(5)
 
 def Start(builder):
     VSTStart(builder)
@@ -99,6 +107,12 @@ def VSTAddFOCUSED_REFERENCE_INDEX(builder, FOCUSED_REFERENCE_INDEX):
 def AddFOCUSED_REFERENCE_INDEX(builder, FOCUSED_REFERENCE_INDEX):
     VSTAddFOCUSED_REFERENCE_INDEX(builder, FOCUSED_REFERENCE_INDEX)
 
+def VSTAddCENTER_BODY_NAIF_ID(builder, CENTER_BODY_NAIF_ID):
+    builder.PrependInt32Slot(4, CENTER_BODY_NAIF_ID, 399)
+
+def AddCENTER_BODY_NAIF_ID(builder, CENTER_BODY_NAIF_ID):
+    VSTAddCENTER_BODY_NAIF_ID(builder, CENTER_BODY_NAIF_ID)
+
 def VSTEnd(builder):
     return builder.EndObject()
 
@@ -121,11 +135,13 @@ class VSTT(object):
         DISPLAY_SETTINGS = None,
         FOCUSED_REFERENCE_ID = None,
         FOCUSED_REFERENCE_INDEX = -1,
+        CENTER_BODY_NAIF_ID = 399,
     ):
         self.CAMERA = CAMERA  # type: Optional[VSTCameraOptions.VSTCameraOptionsT]
         self.DISPLAY_SETTINGS = DISPLAY_SETTINGS  # type: Optional[VSTDisplaySettings.VSTDisplaySettingsT]
         self.FOCUSED_REFERENCE_ID = FOCUSED_REFERENCE_ID  # type: Optional[str]
         self.FOCUSED_REFERENCE_INDEX = FOCUSED_REFERENCE_INDEX  # type: int
+        self.CENTER_BODY_NAIF_ID = CENTER_BODY_NAIF_ID  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -154,6 +170,7 @@ class VSTT(object):
             self.DISPLAY_SETTINGS = VSTDisplaySettings.VSTDisplaySettingsT.InitFromObj(VST.DISPLAY_SETTINGS())
         self.FOCUSED_REFERENCE_ID = VST.FOCUSED_REFERENCE_ID()
         self.FOCUSED_REFERENCE_INDEX = VST.FOCUSED_REFERENCE_INDEX()
+        self.CENTER_BODY_NAIF_ID = VST.CENTER_BODY_NAIF_ID()
 
     # VSTT
     def Pack(self, builder):
@@ -171,5 +188,6 @@ class VSTT(object):
         if self.FOCUSED_REFERENCE_ID is not None:
             VSTAddFOCUSED_REFERENCE_ID(builder, FOCUSED_REFERENCE_ID)
         VSTAddFOCUSED_REFERENCE_INDEX(builder, self.FOCUSED_REFERENCE_INDEX)
+        VSTAddCENTER_BODY_NAIF_ID(builder, self.CENTER_BODY_NAIF_ID)
         VST = VSTEnd(builder)
         return VST

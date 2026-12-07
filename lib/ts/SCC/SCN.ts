@@ -266,8 +266,74 @@ SCENE_SETTINGS(obj?:SCNSceneSettings):SCNSceneSettings|null {
   return offset ? (obj || new SCNSceneSettings()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).
+ */
+PARENT_CID():string|null
+PARENT_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PARENT_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.
+ */
+ROOM_ID():string|null
+ROOM_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ROOM_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Human-readable title for the scenario.
+ */
+TITLE():string|null
+TITLE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TITLE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Human-readable summary or mission brief for the scenario.
+ */
+DESCRIPTION():string|null
+DESCRIPTION(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+DESCRIPTION(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Short commit note describing changes introduced in this scenario revision.
+ */
+REVISION_NOTE():string|null
+REVISION_NOTE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+REVISION_NOTE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Monotonic revision sequence number within the scenario lineage.
+ */
+REVISION_SEQ():number {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Unix timestamp in milliseconds when this scenario revision was authored.
+ */
+CREATED_AT():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
 static startSCN(builder:flatbuffers.Builder) {
-  builder.startObject(22);
+  builder.startObject(29);
 }
 
 static addScenarioId(builder:flatbuffers.Builder, SCENARIO_IDOffset:flatbuffers.Offset) {
@@ -394,6 +460,34 @@ static addSceneSettings(builder:flatbuffers.Builder, SCENE_SETTINGSOffset:flatbu
   builder.addFieldOffset(21, SCENE_SETTINGSOffset, 0);
 }
 
+static addParentCid(builder:flatbuffers.Builder, PARENT_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, PARENT_CIDOffset, 0);
+}
+
+static addRoomId(builder:flatbuffers.Builder, ROOM_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, ROOM_IDOffset, 0);
+}
+
+static addTitle(builder:flatbuffers.Builder, TITLEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, TITLEOffset, 0);
+}
+
+static addDescription(builder:flatbuffers.Builder, DESCRIPTIONOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, DESCRIPTIONOffset, 0);
+}
+
+static addRevisionNote(builder:flatbuffers.Builder, REVISION_NOTEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, REVISION_NOTEOffset, 0);
+}
+
+static addRevisionSeq(builder:flatbuffers.Builder, REVISION_SEQ:number) {
+  builder.addFieldInt32(27, REVISION_SEQ, 0);
+}
+
+static addCreatedAt(builder:flatbuffers.Builder, CREATED_AT:bigint) {
+  builder.addFieldInt64(28, CREATED_AT, BigInt('0'));
+}
+
 static endSCN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -431,7 +525,14 @@ unpack(): SCNT {
     this.bb!.createObjList<SCNPinnedRow, SCNPinnedRowT>(this.PINNED_ROWS.bind(this), this.pinnedRowsLength()),
     this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength()),
     (this.RIC_BOX() !== null ? this.RIC_BOX()!.unpack() : null),
-    (this.SCENE_SETTINGS() !== null ? this.SCENE_SETTINGS()!.unpack() : null)
+    (this.SCENE_SETTINGS() !== null ? this.SCENE_SETTINGS()!.unpack() : null),
+    this.PARENT_CID(),
+    this.ROOM_ID(),
+    this.TITLE(),
+    this.DESCRIPTION(),
+    this.REVISION_NOTE(),
+    this.REVISION_SEQ(),
+    this.CREATED_AT()
   );
 }
 
@@ -459,6 +560,13 @@ unpackTo(_o: SCNT): void {
   _o.SIGNATURE = this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength());
   _o.RIC_BOX = (this.RIC_BOX() !== null ? this.RIC_BOX()!.unpack() : null);
   _o.SCENE_SETTINGS = (this.SCENE_SETTINGS() !== null ? this.SCENE_SETTINGS()!.unpack() : null);
+  _o.PARENT_CID = this.PARENT_CID();
+  _o.ROOM_ID = this.ROOM_ID();
+  _o.TITLE = this.TITLE();
+  _o.DESCRIPTION = this.DESCRIPTION();
+  _o.REVISION_NOTE = this.REVISION_NOTE();
+  _o.REVISION_SEQ = this.REVISION_SEQ();
+  _o.CREATED_AT = this.CREATED_AT();
 }
 }
 
@@ -485,7 +593,14 @@ constructor(
   public PINNED_ROWS: (SCNPinnedRowT)[] = [],
   public SIGNATURE: (number)[] = [],
   public RIC_BOX: SCNRicBoxT|null = null,
-  public SCENE_SETTINGS: SCNSceneSettingsT|null = null
+  public SCENE_SETTINGS: SCNSceneSettingsT|null = null,
+  public PARENT_CID: string|Uint8Array|null = null,
+  public ROOM_ID: string|Uint8Array|null = null,
+  public TITLE: string|Uint8Array|null = null,
+  public DESCRIPTION: string|Uint8Array|null = null,
+  public REVISION_NOTE: string|Uint8Array|null = null,
+  public REVISION_SEQ: number = 0,
+  public CREATED_AT: bigint = BigInt('0')
 ){}
 
 
@@ -507,6 +622,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SIGNATURE = SCN.createSignatureVector(builder, this.SIGNATURE);
   const RIC_BOX = (this.RIC_BOX !== null ? this.RIC_BOX!.pack(builder) : 0);
   const SCENE_SETTINGS = (this.SCENE_SETTINGS !== null ? this.SCENE_SETTINGS!.pack(builder) : 0);
+  const PARENT_CID = (this.PARENT_CID !== null ? builder.createString(this.PARENT_CID!) : 0);
+  const ROOM_ID = (this.ROOM_ID !== null ? builder.createString(this.ROOM_ID!) : 0);
+  const TITLE = (this.TITLE !== null ? builder.createString(this.TITLE!) : 0);
+  const DESCRIPTION = (this.DESCRIPTION !== null ? builder.createString(this.DESCRIPTION!) : 0);
+  const REVISION_NOTE = (this.REVISION_NOTE !== null ? builder.createString(this.REVISION_NOTE!) : 0);
 
   SCN.startSCN(builder);
   SCN.addScenarioId(builder, SCENARIO_ID);
@@ -531,6 +651,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SCN.addSignature(builder, SIGNATURE);
   SCN.addRicBox(builder, RIC_BOX);
   SCN.addSceneSettings(builder, SCENE_SETTINGS);
+  SCN.addParentCid(builder, PARENT_CID);
+  SCN.addRoomId(builder, ROOM_ID);
+  SCN.addTitle(builder, TITLE);
+  SCN.addDescription(builder, DESCRIPTION);
+  SCN.addRevisionNote(builder, REVISION_NOTE);
+  SCN.addRevisionSeq(builder, this.REVISION_SEQ);
+  SCN.addCreatedAt(builder, this.CREATED_AT);
 
   return SCN.endSCN(builder);
 }

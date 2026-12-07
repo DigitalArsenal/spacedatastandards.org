@@ -3090,10 +3090,29 @@ class SCN {
   ///  open one.
   SCNSceneSettings? get SCENE_SETTINGS => SCNSceneSettings.reader.vTableGetNullable(_bc, _bcOffset, 46);
   SCNSceneSettings? get sceneSettings => SCENE_SETTINGS;
+  ///  IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).
+  String? get PARENT_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 48);
+  String? get parentCid => PARENT_CID;
+  ///  Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.
+  String? get ROOM_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 50);
+  String? get roomId => ROOM_ID;
+  ///  Human-readable title for the scenario.
+  String? get TITLE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 52);
+  ///  Human-readable summary or mission brief for the scenario.
+  String? get DESCRIPTION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 54);
+  ///  Short commit note describing changes introduced in this scenario revision.
+  String? get REVISION_NOTE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 56);
+  String? get revisionNote => REVISION_NOTE;
+  ///  Monotonic revision sequence number within the scenario lineage.
+  int get REVISION_SEQ => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 58, 0);
+  int get revisionSeq => REVISION_SEQ;
+  ///  Unix timestamp in milliseconds when this scenario revision was authored.
+  int get CREATED_AT => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 60, 0);
+  int get createdAt => CREATED_AT;
 
   @override
   String toString() {
-    return 'SCN{scenarioId: ${scenarioId}, REFERENCES: ${REFERENCES}, EVENT: ${EVENT}, focusedReferenceIndex: ${focusedReferenceIndex}, focusedReferenceId: ${focusedReferenceId}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, useBodyFixedFrame: ${useBodyFixedFrame}, referenceFrame: ${referenceFrame}, ACTION: ${ACTION}, viewState: ${viewState}, assetsChanged: ${assetsChanged}, startEpoch: ${startEpoch}, stopEpoch: ${stopEpoch}, ANIMATING: ${ANIMATING}, windowStart: ${windowStart}, windowStop: ${windowStop}, propagatorModuleId: ${propagatorModuleId}, pinnedRows: ${pinnedRows}, SIGNATURE: ${SIGNATURE}, ricBox: ${ricBox}, sceneSettings: ${sceneSettings}}';
+    return 'SCN{scenarioId: ${scenarioId}, REFERENCES: ${REFERENCES}, EVENT: ${EVENT}, focusedReferenceIndex: ${focusedReferenceIndex}, focusedReferenceId: ${focusedReferenceId}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, useBodyFixedFrame: ${useBodyFixedFrame}, referenceFrame: ${referenceFrame}, ACTION: ${ACTION}, viewState: ${viewState}, assetsChanged: ${assetsChanged}, startEpoch: ${startEpoch}, stopEpoch: ${stopEpoch}, ANIMATING: ${ANIMATING}, windowStart: ${windowStart}, windowStop: ${windowStop}, propagatorModuleId: ${propagatorModuleId}, pinnedRows: ${pinnedRows}, SIGNATURE: ${SIGNATURE}, ricBox: ${ricBox}, sceneSettings: ${sceneSettings}, parentCid: ${parentCid}, roomId: ${roomId}, TITLE: ${TITLE}, DESCRIPTION: ${DESCRIPTION}, revisionNote: ${revisionNote}, revisionSeq: ${revisionSeq}, createdAt: ${createdAt}}';
   }
 }
 
@@ -3111,7 +3130,7 @@ class SCNBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(22);
+    fbBuilder.startTable(29);
   }
 
   int addScenarioIdOffset(int? offset) {
@@ -3202,6 +3221,34 @@ class SCNBuilder {
     fbBuilder.addOffset(21, offset);
     return fbBuilder.offset;
   }
+  int addParentCidOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addRoomIdOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
+  int addTitleOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
+  int addDescriptionOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
+  int addRevisionNoteOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
+  int addRevisionSeq(int? REVISION_SEQ) {
+    fbBuilder.addUint32(27, REVISION_SEQ);
+    return fbBuilder.offset;
+  }
+  int addCreatedAt(int? CREATED_AT) {
+    fbBuilder.addUint64(28, CREATED_AT);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3231,6 +3278,13 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
   final List<int>? _SIGNATURE;
   final SCNRicBoxObjectBuilder? _RIC_BOX;
   final SCNSceneSettingsObjectBuilder? _SCENE_SETTINGS;
+  final String? _PARENT_CID;
+  final String? _ROOM_ID;
+  final String? _TITLE;
+  final String? _DESCRIPTION;
+  final String? _REVISION_NOTE;
+  final int? _REVISION_SEQ;
+  final int? _CREATED_AT;
 
   SCNObjectBuilder({
     String? SCENARIO_ID,
@@ -3271,6 +3325,18 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
     SCNRicBoxObjectBuilder? ricBox,
     SCNSceneSettingsObjectBuilder? SCENE_SETTINGS,
     SCNSceneSettingsObjectBuilder? sceneSettings,
+    String? PARENT_CID,
+    String? parentCid,
+    String? ROOM_ID,
+    String? roomId,
+    String? TITLE,
+    String? DESCRIPTION,
+    String? REVISION_NOTE,
+    String? revisionNote,
+    int? REVISION_SEQ,
+    int? revisionSeq,
+    int? CREATED_AT,
+    int? createdAt,
   })
       : _SCENARIO_ID = scenarioId ?? SCENARIO_ID,
         _REFERENCES = REFERENCES,
@@ -3293,7 +3359,14 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
         _PINNED_ROWS = pinnedRows ?? PINNED_ROWS,
         _SIGNATURE = SIGNATURE,
         _RIC_BOX = ricBox ?? RIC_BOX,
-        _SCENE_SETTINGS = sceneSettings ?? SCENE_SETTINGS;
+        _SCENE_SETTINGS = sceneSettings ?? SCENE_SETTINGS,
+        _PARENT_CID = parentCid ?? PARENT_CID,
+        _ROOM_ID = roomId ?? ROOM_ID,
+        _TITLE = TITLE,
+        _DESCRIPTION = DESCRIPTION,
+        _REVISION_NOTE = revisionNote ?? REVISION_NOTE,
+        _REVISION_SEQ = revisionSeq ?? REVISION_SEQ,
+        _CREATED_AT = createdAt ?? CREATED_AT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3326,7 +3399,17 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListUint8(_SIGNATURE!);
     final int? RIC_BOXOffset = _RIC_BOX?.getOrCreateOffset(fbBuilder);
     final int? SCENE_SETTINGSOffset = _SCENE_SETTINGS?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(22);
+    final int? PARENT_CIDOffset = _PARENT_CID == null ? null
+        : fbBuilder.writeString(_PARENT_CID!);
+    final int? ROOM_IDOffset = _ROOM_ID == null ? null
+        : fbBuilder.writeString(_ROOM_ID!);
+    final int? TITLEOffset = _TITLE == null ? null
+        : fbBuilder.writeString(_TITLE!);
+    final int? DESCRIPTIONOffset = _DESCRIPTION == null ? null
+        : fbBuilder.writeString(_DESCRIPTION!);
+    final int? REVISION_NOTEOffset = _REVISION_NOTE == null ? null
+        : fbBuilder.writeString(_REVISION_NOTE!);
+    fbBuilder.startTable(29);
     fbBuilder.addOffset(0, SCENARIO_IDOffset);
     fbBuilder.addOffset(1, REFERENCESOffset);
     fbBuilder.addOffset(2, EVENTOffset);
@@ -3349,6 +3432,13 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(19, SIGNATUREOffset);
     fbBuilder.addOffset(20, RIC_BOXOffset);
     fbBuilder.addOffset(21, SCENE_SETTINGSOffset);
+    fbBuilder.addOffset(22, PARENT_CIDOffset);
+    fbBuilder.addOffset(23, ROOM_IDOffset);
+    fbBuilder.addOffset(24, TITLEOffset);
+    fbBuilder.addOffset(25, DESCRIPTIONOffset);
+    fbBuilder.addOffset(26, REVISION_NOTEOffset);
+    fbBuilder.addUint32(27, _REVISION_SEQ);
+    fbBuilder.addUint64(28, _CREATED_AT);
     return fbBuilder.endTable();
   }
 

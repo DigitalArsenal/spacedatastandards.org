@@ -66,4 +66,8 @@ public final class RecordTypeExtended {
   public static final int AIS = 306;
   public static final int AGP = 307;
   public static final int CDS = 308;
+  public static final int CHT = 309;
+  public static final int FLW = 310;
+  public static final int PRS = 311;
+  public static final int SRM = 312;
 }

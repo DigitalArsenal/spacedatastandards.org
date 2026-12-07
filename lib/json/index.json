@@ -17935,6 +17935,673 @@
             },
             "$ref": "#/definitions/CME"
         },
+        "CHT": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "KeyExchange": {
+                    "type": "string",
+                    "enum": [
+                        "X25519",
+                        "Secp256k1",
+                        "P256",
+                        "X25519_MLKEM768",
+                        "MLKEM768",
+                        "MLKEM1024"
+                    ]
+                },
+                "SymmetricAlgo": {
+                    "type": "string",
+                    "enum": [
+                        "AES_256_CTR",
+                        "AES_256_GCM"
+                    ]
+                },
+                "KDF": {
+                    "type": "string",
+                    "enum": [
+                        "HKDF_SHA256",
+                        "HKDF_SHA384",
+                        "SHAKE256"
+                    ]
+                },
+                "GJNGeometryType": {
+                    "type": "string",
+                    "enum": [
+                        "POINT",
+                        "MULTI_POINT",
+                        "LINE_STRING",
+                        "MULTI_LINE_STRING",
+                        "POLYGON",
+                        "MULTI_POLYGON",
+                        "GEOMETRY_COLLECTION"
+                    ]
+                },
+                "chtMessageKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "TEXT",
+                        "SCENARIO_REVISION",
+                        "ANNOTATION_PIN",
+                        "REACTION",
+                        "EDIT",
+                        "TOMBSTONE",
+                        "SYSTEM_EVENT"
+                    ]
+                },
+                "chtMentionKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CATALOG_OBJECT",
+                        "SITE_OR_SENSOR",
+                        "EPOCH",
+                        "USER",
+                        "ROOM",
+                        "SCENARIO_CID"
+                    ]
+                },
+                "ENC": {
+                    "type": "object",
+                    "description": "Encryption Header containing all parameters needed for decryption",
+                    "properties": {
+                        "VERSION": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Schema version for forward compatibility"
+                        },
+                        "KEY_EXCHANGE": {
+                            "$ref": "#/definitions/KeyExchange",
+                            "description": "Key exchange algorithm used"
+                        },
+                        "SYMMETRIC": {
+                            "$ref": "#/definitions/SymmetricAlgo",
+                            "description": "Symmetric encryption algorithm used"
+                        },
+                        "KEY_DERIVATION": {
+                            "$ref": "#/definitions/KDF",
+                            "description": "Key derivation function used"
+                        },
+                        "EPHEMERAL_PUBLIC_KEY": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required."
+                        },
+                        "NONCE_START": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces."
+                        },
+                        "RECIPIENT_KEY_ID": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Optional identifier for the recipient's public key (up to 32 bytes)"
+                        },
+                        "CONTEXT": {
+                            "type": "string",
+                            "description": "Optional domain separation context string"
+                        },
+                        "SCHEMA_HASH": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)"
+                        },
+                        "ROOT_TYPE": {
+                            "type": "string",
+                            "description": "Optional root type name from the schema"
+                        },
+                        "TIMESTAMP": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Optional Unix timestamp (milliseconds) when encryption was performed"
+                        },
+                        "KEM_CIPHERTEXT": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges."
+                        },
+                        "AUTH_TAG": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated."
+                        }
+                    },
+                    "required": [
+                        "EPHEMERAL_PUBLIC_KEY",
+                        "NONCE_START"
+                    ],
+                    "additionalProperties": false
+                },
+                "GJNPosition": {
+                    "type": "object",
+                    "description": "A single position (longitude, latitude, optional altitude)",
+                    "properties": {
+                        "LONGITUDE": {
+                            "type": "number",
+                            "description": "Longitude in decimal degrees (WGS84)"
+                        },
+                        "LATITUDE": {
+                            "type": "number",
+                            "description": "Latitude in decimal degrees (WGS84)"
+                        },
+                        "ALTITUDE": {
+                            "type": "number",
+                            "description": "Altitude in meters above WGS84 ellipsoid (optional)"
+                        },
+                        "HAS_ALTITUDE": {
+                            "type": "boolean",
+                            "description": "True if altitude was explicitly provided (distinguishes 0 from absent)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNLinearRing": {
+                    "type": "object",
+                    "description": "A linear ring is a closed LineString with 4+ positions (first = last)",
+                    "properties": {
+                        "POSITIONS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNPosition"
+                            },
+                            "description": "Ordered positions forming the ring"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNPolygonRings": {
+                    "type": "object",
+                    "description": "A polygon represented as an array of rings (outer boundary + holes)",
+                    "properties": {
+                        "RINGS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNLinearRing"
+                            },
+                            "description": "Rings: first is outer boundary, rest are holes"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNGeometry": {
+                    "type": "object",
+                    "description": "GeoJSON Geometry object",
+                    "properties": {
+                        "TYPE": {
+                            "$ref": "#/definitions/GJNGeometryType",
+                            "description": "Geometry type"
+                        },
+                        "POINT": {
+                            "$ref": "#/definitions/GJNPosition",
+                            "description": "Single position (for Point)"
+                        },
+                        "POSITIONS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNPosition"
+                            },
+                            "description": "Array of positions (for MultiPoint, LineString)"
+                        },
+                        "RINGS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNLinearRing"
+                            },
+                            "description": "Array of position arrays (for MultiLineString, Polygon rings)"
+                        },
+                        "POLYGON_RINGS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNPolygonRings"
+                            },
+                            "description": "Array of polygons each as array of rings (for MultiPolygon)"
+                        },
+                        "GEOMETRIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNGeometry"
+                            },
+                            "description": "Child geometries (for GeometryCollection)"
+                        },
+                        "BBOX": {
+                            "$ref": "#/definitions/GJNBoundingBox",
+                            "description": "Bounding box (optional, per RFC 7946 Section 5)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNProperty": {
+                    "type": "object",
+                    "description": "A key-value property entry for Feature properties",
+                    "properties": {
+                        "KEY": {
+                            "type": "string",
+                            "description": "Property key"
+                        },
+                        "VALUE": {
+                            "type": "string",
+                            "description": "Property value as string"
+                        },
+                        "NUM_VALUE": {
+                            "type": "number",
+                            "description": "Property value as number (use if numeric)"
+                        },
+                        "IS_NUMERIC": {
+                            "type": "boolean",
+                            "description": "True if NUM_VALUE should be used instead of VALUE"
+                        },
+                        "IS_BOOL": {
+                            "type": "boolean",
+                            "description": "True if this property value is a boolean"
+                        },
+                        "BOOL_VALUE": {
+                            "type": "boolean",
+                            "description": "Boolean value (use when IS_BOOL is true)"
+                        },
+                        "IS_NULL": {
+                            "type": "boolean",
+                            "description": "True if this property value is JSON null"
+                        },
+                        "JSON_VALUE": {
+                            "type": "string",
+                            "description": "Raw JSON string for complex values (objects, arrays)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNFeature": {
+                    "type": "object",
+                    "description": "GeoJSON Feature object",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Feature identifier (optional, string form)"
+                        },
+                        "GEOMETRY": {
+                            "$ref": "#/definitions/GJNGeometry",
+                            "description": "Geometry of the feature"
+                        },
+                        "PROPERTIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNProperty"
+                            },
+                            "description": "Properties as key-value pairs"
+                        },
+                        "NUM_ID": {
+                            "type": "number",
+                            "description": "Numeric feature identifier (use when ID_IS_NUMERIC is true)"
+                        },
+                        "ID_IS_NUMERIC": {
+                            "type": "boolean",
+                            "description": "True if the feature id is numeric rather than string"
+                        },
+                        "HAS_GEOMETRY": {
+                            "type": "boolean",
+                            "description": "True if the feature has a geometry (false means geometry was JSON null)"
+                        },
+                        "PROPERTIES_IS_NULL": {
+                            "type": "boolean",
+                            "description": "True if properties was JSON null (vs empty object)"
+                        },
+                        "BBOX": {
+                            "$ref": "#/definitions/GJNBoundingBox",
+                            "description": "Bounding box (optional, per RFC 7946 Section 5)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNBoundingBox": {
+                    "type": "object",
+                    "description": "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
+                    "properties": {
+                        "WEST": {
+                            "type": "number",
+                            "description": "Western longitude"
+                        },
+                        "SOUTH": {
+                            "type": "number",
+                            "description": "Southern latitude"
+                        },
+                        "EAST": {
+                            "type": "number",
+                            "description": "Eastern longitude"
+                        },
+                        "NORTH": {
+                            "type": "number",
+                            "description": "Northern latitude"
+                        },
+                        "MIN_ALTITUDE": {
+                            "type": "number",
+                            "description": "Minimum altitude (optional)"
+                        },
+                        "MAX_ALTITUDE": {
+                            "type": "number",
+                            "description": "Maximum altitude (optional)"
+                        },
+                        "HAS_ALTITUDE": {
+                            "type": "boolean",
+                            "description": "True if the bbox includes altitude (6 values vs 4)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJN": {
+                    "type": "object",
+                    "description": "GeoJSON FeatureCollection",
+                    "properties": {
+                        "FEATURES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNFeature"
+                            },
+                            "description": "Features in the collection"
+                        },
+                        "BBOX": {
+                            "$ref": "#/definitions/GJNBoundingBox",
+                            "description": "Bounding box (optional)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CHTMention": {
+                    "type": "object",
+                    "description": "Clickable deep-link mention embedded in a chat message.",
+                    "properties": {
+                        "KIND": {
+                            "$ref": "#/definitions/chtMentionKind",
+                            "description": "Category of entity referenced by this mention."
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "Display token as written in the message (e.g., \"@ISS\", \"@2026-12-07T14:30Z\")."
+                        },
+                        "TARGET_ID": {
+                            "type": "string",
+                            "description": "Canonical target identifier (NORAD ID, ISO-8601 UTC, pubkey hex, room ID, or CID)."
+                        },
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Optional numeric NORAD catalog ID for direct catalog selection lookup."
+                        },
+                        "EPOCH_UTC": {
+                            "type": "string",
+                            "description": "Optional ISO-8601 UTC epoch for combined object and time navigation."
+                        }
+                    },
+                    "required": [
+                        "TARGET_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "CHTRevisionSummary": {
+                    "type": "object",
+                    "description": "Compact change summary attached to a SCENARIO_REVISION message.",
+                    "properties": {
+                        "SCENARIO_CID": {
+                            "type": "string",
+                            "description": "IPFS CID of the new signed $REC scenario bundle."
+                        },
+                        "PARENT_CID": {
+                            "type": "string",
+                            "description": "IPFS CID of the parent scenario revision (empty for initial revision)."
+                        },
+                        "SCENARIO_ID": {
+                            "type": "string",
+                            "description": "Canonical scenario identifier ($SCN.SCENARIO_ID)."
+                        },
+                        "REVISION_SEQ": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Monotonic revision sequence number within the scenario lineage."
+                        },
+                        "ENCRYPTED_WITH_ROOM_KEY": {
+                            "type": "boolean",
+                            "description": "True when the scenario $REC payload is encrypted under the room content key."
+                        },
+                        "OBJECTS_ADDED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Count of catalog objects added compared to PARENT_CID."
+                        },
+                        "OBJECTS_REMOVED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Count of catalog objects removed compared to PARENT_CID."
+                        },
+                        "GROUPS_CHANGED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Count of entity groups added, removed, or modified."
+                        },
+                        "MANEUVERS_CHANGED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Count of maneuver plans added, removed, or modified."
+                        },
+                        "SENSORS_CHANGED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Count of sensors or ground sites added, removed, or modified."
+                        },
+                        "VIEW_OR_CLOCK_CHANGED": {
+                            "type": "boolean",
+                            "description": "True when camera view, central body, or simulation clock settings changed."
+                        }
+                    },
+                    "required": [
+                        "SCENARIO_CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "CHTAnnotationAnchor": {
+                    "type": "object",
+                    "description": "Spatial and temporal anchor for an ANNOTATION_PIN message.",
+                    "properties": {
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Optional NORAD catalog ID of the spacecraft this annotation attaches to."
+                        },
+                        "REFERENCE_ID": {
+                            "type": "string",
+                            "description": "Optional scenario reference identifier."
+                        },
+                        "POSITION": {
+                            "$ref": "#/definitions/GJNPosition",
+                            "description": "Optional fixed surface geodetic position (longitude, latitude, altitude)."
+                        },
+                        "CENTER_BODY_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Central body NAIF identifier (399 Earth, 301 Moon, 499 Mars)."
+                        },
+                        "EPOCH_UTC": {
+                            "type": "string",
+                            "description": "Relevant ISO-8601 UTC epoch for this annotation."
+                        },
+                        "WINDOW_SECONDS": {
+                            "type": "number",
+                            "description": "Visibility half-window in seconds around EPOCH_UTC (0 means always visible)."
+                        },
+                        "COLOR": {
+                            "type": "string",
+                            "description": "Display accent color token (e.g., \"#38bdf8\")."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CHTBody": {
+                    "type": "object",
+                    "description": "Plaintext or decrypted payload of a $CHT message.",
+                    "properties": {
+                        "TEXT": {
+                            "type": "string",
+                            "description": "UTF-8 message body text (up to 8192 bytes)."
+                        },
+                        "MENTIONS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CHTMention"
+                            },
+                            "description": "Clickable mentions embedded in TEXT."
+                        },
+                        "REVISION": {
+                            "$ref": "#/definitions/CHTRevisionSummary",
+                            "description": "Optional scenario revision metadata when KIND is SCENARIO_REVISION."
+                        },
+                        "ANNOTATION": {
+                            "$ref": "#/definitions/CHTAnnotationAnchor",
+                            "description": "Optional spatial/temporal pin anchor when KIND is ANNOTATION_PIN."
+                        },
+                        "REACTION_EMOJI": {
+                            "type": "string",
+                            "description": "Emoji shortcode or UTF-8 grapheme when KIND is REACTION."
+                        },
+                        "ATTACHMENT_CIDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Optional attached IPFS CIDs (e.g., $RPT reports or $FIL artifacts)."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CHT": {
+                    "type": "object",
+                    "description": "Social Chat & Collaboration Message ($CHT)",
+                    "properties": {
+                        "MESSAGE_ID": {
+                            "type": "string",
+                            "description": "Author-scoped unique message identifier: \"<16-hex-prefix-of-AUTHOR_PUBKEY>:<ULID>\".\nPrevents cross-author identifier collisions and ensures idempotent deduplication."
+                        },
+                        "ROOM_ID": {
+                            "type": "string",
+                            "description": "Room identifier ($SRM.ROOM_ID) this message belongs to."
+                        },
+                        "AUTHOR_PUBKEY": {
+                            "type": "string",
+                            "description": "Author signing public key hex."
+                        },
+                        "AUTHOR_EPM_CID": {
+                            "type": "string",
+                            "description": "Optional IPFS CID of the author's $EPM profile snapshot at publish time."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/chtMessageKind",
+                            "description": "Kind of chat message or collaboration event."
+                        },
+                        "THREAD_ROOT_ID": {
+                            "type": "string",
+                            "description": "Parent root message identifier for threaded replies (empty for top-level messages)."
+                        },
+                        "TARGET_MESSAGE_ID": {
+                            "type": "string",
+                            "description": "Referenced message identifier for REACTION, EDIT, or TOMBSTONE."
+                        },
+                        "KEY_EPOCH": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Room content-key epoch used for encryption (0 for public plaintext rooms)."
+                        },
+                        "LAMPORT_CLOCK": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Monotonic Lamport logical clock for deterministic total ordering across peers."
+                        },
+                        "CREATED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds when the message was authored."
+                        },
+                        "SIGNATURE_ALGORITHM": {
+                            "type": "string",
+                            "description": "Signature algorithm identifier (\"ed25519\", \"ml-dsa-65\"). Empty defaults to \"ed25519\"."
+                        },
+                        "PREV_MESSAGE_CIDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Up to 4 causal parent message CIDs (latest known room heads when authored)\nfor Merkle-DAG completeness checks and IPFS Bitswap gap-filling."
+                        },
+                        "BODY": {
+                            "$ref": "#/definitions/CHTBody",
+                            "description": "Plaintext message payload (PUBLIC rooms only)."
+                        },
+                        "ENCRYPTION_HEADER": {
+                            "$ref": "#/definitions/ENC",
+                            "description": "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for E2EE rooms."
+                        },
+                        "CIPHERTEXT": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "AES-256-GCM ciphertext of serialized CHTBody with ENCRYPTION_HEADER as AAD."
+                        },
+                        "SIGNATURE": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Author signature over \"$CHT\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed."
+                        }
+                    },
+                    "required": [
+                        "MESSAGE_ID",
+                        "ROOM_ID",
+                        "AUTHOR_PUBKEY"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/CHT"
+        },
         "GNP": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -21536,6 +22203,430 @@
                 }
             },
             "$ref": "#/definitions/GST"
+        },
+        "PRS": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "KeyExchange": {
+                    "type": "string",
+                    "enum": [
+                        "X25519",
+                        "Secp256k1",
+                        "P256",
+                        "X25519_MLKEM768",
+                        "MLKEM768",
+                        "MLKEM1024"
+                    ]
+                },
+                "SymmetricAlgo": {
+                    "type": "string",
+                    "enum": [
+                        "AES_256_CTR",
+                        "AES_256_GCM"
+                    ]
+                },
+                "KDF": {
+                    "type": "string",
+                    "enum": [
+                        "HKDF_SHA256",
+                        "HKDF_SHA384",
+                        "SHAKE256"
+                    ]
+                },
+                "viewerMapMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNKNOWN",
+                        "GEOGRAPHICAL_DAY_NIGHT",
+                        "GEOGRAPHICAL_CONSTANT",
+                        "POLITICAL"
+                    ]
+                },
+                "viewerCameraFrameMode": {
+                    "type": "string",
+                    "enum": [
+                        "DEFAULT",
+                        "RADIAL_INTRACK",
+                        "CROSSTRACK_INTRACK",
+                        "RADIAL_CROSSTRACK"
+                    ]
+                },
+                "viewerSatelliteAlignmentMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNKNOWN",
+                        "ORBITAL",
+                        "NADIR"
+                    ]
+                },
+                "prsActivity": {
+                    "type": "string",
+                    "enum": [
+                        "OFFLINE",
+                        "ONLINE",
+                        "TYPING",
+                        "PRESENTING"
+                    ]
+                },
+                "ENC": {
+                    "type": "object",
+                    "description": "Encryption Header containing all parameters needed for decryption",
+                    "properties": {
+                        "VERSION": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Schema version for forward compatibility"
+                        },
+                        "KEY_EXCHANGE": {
+                            "$ref": "#/definitions/KeyExchange",
+                            "description": "Key exchange algorithm used"
+                        },
+                        "SYMMETRIC": {
+                            "$ref": "#/definitions/SymmetricAlgo",
+                            "description": "Symmetric encryption algorithm used"
+                        },
+                        "KEY_DERIVATION": {
+                            "$ref": "#/definitions/KDF",
+                            "description": "Key derivation function used"
+                        },
+                        "EPHEMERAL_PUBLIC_KEY": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required."
+                        },
+                        "NONCE_START": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces."
+                        },
+                        "RECIPIENT_KEY_ID": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Optional identifier for the recipient's public key (up to 32 bytes)"
+                        },
+                        "CONTEXT": {
+                            "type": "string",
+                            "description": "Optional domain separation context string"
+                        },
+                        "SCHEMA_HASH": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)"
+                        },
+                        "ROOT_TYPE": {
+                            "type": "string",
+                            "description": "Optional root type name from the schema"
+                        },
+                        "TIMESTAMP": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Optional Unix timestamp (milliseconds) when encryption was performed"
+                        },
+                        "KEM_CIPHERTEXT": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges."
+                        },
+                        "AUTH_TAG": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated."
+                        }
+                    },
+                    "required": [
+                        "EPHEMERAL_PUBLIC_KEY",
+                        "NONCE_START"
+                    ],
+                    "additionalProperties": false
+                },
+                "VSTCameraRotation": {
+                    "type": "object",
+                    "description": "Camera rotation offset. Quaternions are preferred when present; Euler\nangles are retained for import of older scenario JSON.",
+                    "properties": {
+                        "YAW": {
+                            "type": "number",
+                            "description": "Yaw angle in degrees for Euler-angle camera imports."
+                        },
+                        "PITCH": {
+                            "type": "number",
+                            "description": "Pitch angle in degrees for Euler-angle camera imports."
+                        },
+                        "ROLL": {
+                            "type": "number",
+                            "description": "Roll angle in degrees for Euler-angle camera imports."
+                        },
+                        "QUATERNION_X": {
+                            "type": "number",
+                            "description": "Quaternion x component for camera orientation."
+                        },
+                        "QUATERNION_Y": {
+                            "type": "number",
+                            "description": "Quaternion y component for camera orientation."
+                        },
+                        "QUATERNION_Z": {
+                            "type": "number",
+                            "description": "Quaternion z component for camera orientation."
+                        },
+                        "QUATERNION_W": {
+                            "type": "number",
+                            "description": "Quaternion w component for camera orientation."
+                        },
+                        "USES_QUATERNION": {
+                            "type": "boolean",
+                            "description": "True when quaternion fields define the authoritative rotation."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "VSTDisplaySettings": {
+                    "type": "object",
+                    "description": "App display toggles for a scenario viewer.",
+                    "properties": {
+                        "MAP_MODE": {
+                            "$ref": "#/definitions/viewerMapMode",
+                            "description": "Active map rendering mode for the scenario viewer."
+                        },
+                        "SHOW_GEO_BELT_MARKERS": {
+                            "type": "boolean",
+                            "description": "Show geosynchronous belt reference markers."
+                        },
+                        "SHOW_CIS_LUNAR": {
+                            "type": "boolean",
+                            "description": "Show cislunar reference content."
+                        },
+                        "SHOW_EQUATOR": {
+                            "type": "boolean",
+                            "description": "Show the equator overlay."
+                        },
+                        "SHOW_LATITUDE": {
+                            "type": "boolean",
+                            "description": "Show latitude grid lines."
+                        },
+                        "SHOW_LONGITUDE": {
+                            "type": "boolean",
+                            "description": "Show longitude grid lines."
+                        },
+                        "SHOW_SHADOW_CONES": {
+                            "type": "boolean",
+                            "description": "Show body shadow-cone overlays."
+                        },
+                        "SHOW_GIF_CONTROLS": {
+                            "type": "boolean",
+                            "description": "Show animated capture or GIF export controls."
+                        },
+                        "SHOW_ATMOSPHERE": {
+                            "type": "boolean",
+                            "description": "Render the atmospheric shell around the central body."
+                        },
+                        "SHOW_SUN_DIRECTION_INDICATOR": {
+                            "type": "boolean",
+                            "description": "Show the sun-direction indicator overlay."
+                        },
+                        "USE_STARFIELD": {
+                            "type": "boolean",
+                            "description": "Render the starfield background."
+                        },
+                        "USE_STITCHED_ORBIT": {
+                            "type": "boolean",
+                            "description": "Render orbits as stitched continuous paths."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "VSTCameraOptions": {
+                    "type": "object",
+                    "description": "Camera options for a space-domain scenario viewer.",
+                    "properties": {
+                        "CAMERA_FRAME_MODE": {
+                            "$ref": "#/definitions/viewerCameraFrameMode",
+                            "description": "Camera frame relative to the focused target or default scene."
+                        },
+                        "SATELLITE_ALIGNMENT": {
+                            "$ref": "#/definitions/viewerSatelliteAlignmentMode",
+                            "description": "Satellite body alignment mode when focused on a satellite."
+                        },
+                        "DISTANCE_FROM_TARGET": {
+                            "type": "number",
+                            "description": "Camera distance from the current target in kilometers."
+                        },
+                        "ROTATION": {
+                            "$ref": "#/definitions/VSTCameraRotation",
+                            "description": "Camera orientation offset."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "VST": {
+                    "type": "object",
+                    "description": "Viewer State - display and camera state associated with a scenario.",
+                    "properties": {
+                        "CAMERA": {
+                            "$ref": "#/definitions/VSTCameraOptions",
+                            "description": "Camera settings for the current viewer state."
+                        },
+                        "DISPLAY_SETTINGS": {
+                            "$ref": "#/definitions/VSTDisplaySettings",
+                            "description": "Display toggles and map style for the current viewer state."
+                        },
+                        "FOCUSED_REFERENCE_ID": {
+                            "type": "string",
+                            "description": "Reference id of the currently focused scenario object."
+                        },
+                        "FOCUSED_REFERENCE_INDEX": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Zero-based focused reference index, or -1 when no index is focused."
+                        },
+                        "CENTER_BODY_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun)."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "PRSPayload": {
+                    "type": "object",
+                    "description": "Plaintext or decrypted presence and presenter co-view payload.",
+                    "properties": {
+                        "ACTIVITY": {
+                            "$ref": "#/definitions/prsActivity",
+                            "description": "Current collaborator activity state."
+                        },
+                        "EPOCH": {
+                            "type": "string",
+                            "description": "Active scenario epoch as an ISO-8601 UTC timestamp when PRESENTING."
+                        },
+                        "SIM_SPEED": {
+                            "type": "number",
+                            "description": "Simulation time-rate multiplier when HAS_SIM_SPEED is true."
+                        },
+                        "HAS_SIM_SPEED": {
+                            "type": "boolean",
+                            "description": "True when SIM_SPEED carries an explicit presenter simulation rate."
+                        },
+                        "ANIMATING": {
+                            "type": "boolean",
+                            "description": "True when the presenter's simulation clock is running."
+                        },
+                        "CENTER_BODY_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Active central body NAIF identifier (399 Earth, 301 Moon, 499 Mars)."
+                        },
+                        "FOCUSED_REFERENCE_ID": {
+                            "type": "string",
+                            "description": "Currently focused catalog object or scenario reference identifier."
+                        },
+                        "VIEW_STATE": {
+                            "$ref": "#/definitions/VST",
+                            "description": "Presenter camera and viewer display state ($VST)."
+                        },
+                        "LOADED_SCENARIO_CID": {
+                            "type": "string",
+                            "description": "IPFS CID of the scenario revision currently loaded by the collaborator."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "PRS": {
+                    "type": "object",
+                    "description": "Ephemeral Room Presence & Presenter State ($PRS)",
+                    "properties": {
+                        "ROOM_ID": {
+                            "type": "string",
+                            "description": "Room identifier ($SRM.ROOM_ID)."
+                        },
+                        "AUTHOR_PUBKEY": {
+                            "type": "string",
+                            "description": "Author signing public key hex."
+                        },
+                        "KEY_EPOCH": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Room content-key epoch used for encryption (0 for public plaintext rooms)."
+                        },
+                        "TIMESTAMP_MS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds when this presence frame was emitted."
+                        },
+                        "TTL_MS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Expiration window in milliseconds after TIMESTAMP_MS (default 15000 ms)."
+                        },
+                        "SIGNATURE_ALGORITHM": {
+                            "type": "string",
+                            "description": "Signature algorithm identifier (\"ed25519\", \"ml-dsa-65\"). Empty defaults to \"ed25519\"."
+                        },
+                        "PAYLOAD": {
+                            "$ref": "#/definitions/PRSPayload",
+                            "description": "Plaintext presence payload (PUBLIC rooms only)."
+                        },
+                        "ENCRYPTION_HEADER": {
+                            "$ref": "#/definitions/ENC",
+                            "description": "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for E2EE rooms."
+                        },
+                        "CIPHERTEXT": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "AES-256-GCM ciphertext of serialized PRSPayload with ENCRYPTION_HEADER as AAD."
+                        },
+                        "SIGNATURE": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Author signature over \"$PRS\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed."
+                        }
+                    },
+                    "required": [
+                        "ROOM_ID",
+                        "AUTHOR_PUBKEY"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/PRS"
         },
         "TRN": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
@@ -60251,6 +61342,95 @@
             },
             "$ref": "#/definitions/DCL"
         },
+        "FLW": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "flwTargetKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "USER",
+                        "PROVIDER_NODE",
+                        "ROOM"
+                    ]
+                },
+                "flwRelation": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FOLLOW",
+                        "MUTE",
+                        "BLOCK"
+                    ]
+                },
+                "FLW": {
+                    "type": "object",
+                    "description": "Social Follow & Relationship Attestation ($FLW)",
+                    "properties": {
+                        "EDGE_ID": {
+                            "type": "string",
+                            "description": "Stable deterministic edge identifier: \"<FOLLOWER_PUBKEY>:<TARGET_KIND>:<TARGET_ID>\"."
+                        },
+                        "FOLLOWER_PUBKEY": {
+                            "type": "string",
+                            "description": "Author signing public key hex."
+                        },
+                        "TARGET_KIND": {
+                            "$ref": "#/definitions/flwTargetKind",
+                            "description": "Category of the referenced target."
+                        },
+                        "TARGET_ID": {
+                            "type": "string",
+                            "description": "Target signing public key hex, provider PeerID, or room identifier."
+                        },
+                        "RELATION": {
+                            "$ref": "#/definitions/flwRelation",
+                            "description": "Relationship asserted toward TARGET_ID."
+                        },
+                        "CREATED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds when the edge was first created."
+                        },
+                        "UPDATED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds of this signed revision (strictly increasing per EDGE_ID)."
+                        },
+                        "DELETED": {
+                            "type": "boolean",
+                            "description": "True revokes the relationship (unfollow, unmute, or unblock)."
+                        },
+                        "SIGNATURE_ALGORITHM": {
+                            "type": "string",
+                            "description": "Signature algorithm identifier (\"ed25519\", \"ml-dsa-65\"). Empty defaults to \"ed25519\"."
+                        },
+                        "NOTE": {
+                            "type": "string",
+                            "description": "Optional short personal label or note for this relationship."
+                        },
+                        "SIGNATURE": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Author signature over \"$FLW\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed."
+                        }
+                    },
+                    "required": [
+                        "EDGE_ID",
+                        "FOLLOWER_PUBKEY",
+                        "TARGET_ID"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/FLW"
+        },
         "DFH": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -66310,6 +67490,12 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "Zero-based focused reference index, or -1 when no index is focused."
+                        },
+                        "CENTER_BODY_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun)."
                         }
                     },
                     "additionalProperties": false
@@ -88452,6 +89638,12 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "Zero-based focused reference index, or -1 when no index is focused."
+                        },
+                        "CENTER_BODY_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun)."
                         }
                     },
                     "additionalProperties": false
@@ -89339,6 +90531,38 @@
                         "SCENE_SETTINGS": {
                             "$ref": "#/definitions/SCNSceneSettings",
                             "description": "The solar system's and the globe's display while this scenario is the\nopen one."
+                        },
+                        "PARENT_CID": {
+                            "type": "string",
+                            "description": "IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario)."
+                        },
+                        "ROOM_ID": {
+                            "type": "string",
+                            "description": "Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room."
+                        },
+                        "TITLE": {
+                            "type": "string",
+                            "description": "Human-readable title for the scenario."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable summary or mission brief for the scenario."
+                        },
+                        "REVISION_NOTE": {
+                            "type": "string",
+                            "description": "Short commit note describing changes introduced in this scenario revision."
+                        },
+                        "REVISION_SEQ": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Monotonic revision sequence number within the scenario lineage."
+                        },
+                        "CREATED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds when this scenario revision was authored."
                         }
                     },
                     "additionalProperties": false
@@ -134461,6 +135685,69 @@
                         "UNACKNOWLEDGED"
                     ]
                 },
+                "KeyExchange": {
+                    "type": "string",
+                    "enum": [
+                        "X25519",
+                        "Secp256k1",
+                        "P256",
+                        "X25519_MLKEM768",
+                        "MLKEM768",
+                        "MLKEM1024"
+                    ]
+                },
+                "SymmetricAlgo": {
+                    "type": "string",
+                    "enum": [
+                        "AES_256_CTR",
+                        "AES_256_GCM"
+                    ]
+                },
+                "KDF": {
+                    "type": "string",
+                    "enum": [
+                        "HKDF_SHA256",
+                        "HKDF_SHA384",
+                        "SHAKE256"
+                    ]
+                },
+                "GJNGeometryType": {
+                    "type": "string",
+                    "enum": [
+                        "POINT",
+                        "MULTI_POINT",
+                        "LINE_STRING",
+                        "MULTI_LINE_STRING",
+                        "POLYGON",
+                        "MULTI_POLYGON",
+                        "GEOMETRY_COLLECTION"
+                    ]
+                },
+                "chtMessageKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "TEXT",
+                        "SCENARIO_REVISION",
+                        "ANNOTATION_PIN",
+                        "REACTION",
+                        "EDIT",
+                        "TOMBSTONE",
+                        "SYSTEM_EVENT"
+                    ]
+                },
+                "chtMentionKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CATALOG_OBJECT",
+                        "SITE_OR_SENSOR",
+                        "EPOCH",
+                        "USER",
+                        "ROOM",
+                        "SCENARIO_CID"
+                    ]
+                },
                 "clmObjectKind": {
                     "type": "string",
                     "enum": [
@@ -136709,32 +137996,6 @@
                         "NOT_APPLICABLE"
                     ]
                 },
-                "KeyExchange": {
-                    "type": "string",
-                    "enum": [
-                        "X25519",
-                        "Secp256k1",
-                        "P256",
-                        "X25519_MLKEM768",
-                        "MLKEM768",
-                        "MLKEM1024"
-                    ]
-                },
-                "SymmetricAlgo": {
-                    "type": "string",
-                    "enum": [
-                        "AES_256_CTR",
-                        "AES_256_GCM"
-                    ]
-                },
-                "KDF": {
-                    "type": "string",
-                    "enum": [
-                        "HKDF_SHA256",
-                        "HKDF_SHA384",
-                        "SHAKE256"
-                    ]
-                },
                 "entitlementLifecycleStatus": {
                     "type": "string",
                     "enum": [
@@ -137133,6 +138394,24 @@
                         "BLAKE3"
                     ]
                 },
+                "flwTargetKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "USER",
+                        "PROVIDER_NODE",
+                        "ROOM"
+                    ]
+                },
+                "flwRelation": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FOLLOW",
+                        "MUTE",
+                        "BLOCK"
+                    ]
+                },
                 "fmbDictKind": {
                     "type": "string",
                     "enum": [
@@ -137523,18 +138802,6 @@
                         "EAST",
                         "WEST",
                         "NEITHER"
-                    ]
-                },
-                "GJNGeometryType": {
-                    "type": "string",
-                    "enum": [
-                        "POINT",
-                        "MULTI_POINT",
-                        "LINE_STRING",
-                        "MULTI_LINE_STRING",
-                        "POLYGON",
-                        "MULTI_POLYGON",
-                        "GEOMETRY_COLLECTION"
                     ]
                 },
                 "glxDistanceTechnique": {
@@ -139432,6 +140699,41 @@
                         "Failed"
                     ]
                 },
+                "viewerMapMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNKNOWN",
+                        "GEOGRAPHICAL_DAY_NIGHT",
+                        "GEOGRAPHICAL_CONSTANT",
+                        "POLITICAL"
+                    ]
+                },
+                "viewerCameraFrameMode": {
+                    "type": "string",
+                    "enum": [
+                        "DEFAULT",
+                        "RADIAL_INTRACK",
+                        "CROSSTRACK_INTRACK",
+                        "RADIAL_CROSSTRACK"
+                    ]
+                },
+                "viewerSatelliteAlignmentMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNKNOWN",
+                        "ORBITAL",
+                        "NADIR"
+                    ]
+                },
+                "prsActivity": {
+                    "type": "string",
+                    "enum": [
+                        "OFFLINE",
+                        "ONLINE",
+                        "TYPING",
+                        "PRESENTING"
+                    ]
+                },
                 "pssSolutionStatus": {
                     "type": "string",
                     "enum": [
@@ -140068,32 +141370,6 @@
                         "CALIBRATION",
                         "UPGRADE",
                         "INSPECTION"
-                    ]
-                },
-                "viewerMapMode": {
-                    "type": "string",
-                    "enum": [
-                        "UNKNOWN",
-                        "GEOGRAPHICAL_DAY_NIGHT",
-                        "GEOGRAPHICAL_CONSTANT",
-                        "POLITICAL"
-                    ]
-                },
-                "viewerCameraFrameMode": {
-                    "type": "string",
-                    "enum": [
-                        "DEFAULT",
-                        "RADIAL_INTRACK",
-                        "CROSSTRACK_INTRACK",
-                        "RADIAL_CROSSTRACK"
-                    ]
-                },
-                "viewerSatelliteAlignmentMode": {
-                    "type": "string",
-                    "enum": [
-                        "UNKNOWN",
-                        "ORBITAL",
-                        "NADIR"
                     ]
                 },
                 "scenarioReferenceKind": {
@@ -140961,6 +142237,26 @@
                         "ArchiveBudgetReached",
                         "ProviderPageOnly",
                         "Failed"
+                    ]
+                },
+                "srmVisibility": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "PUBLIC",
+                        "PRIVATE_E2EE",
+                        "INVITE_LINK_E2EE",
+                        "DIRECT_MESSAGE"
+                    ]
+                },
+                "srmMemberRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "VIEWER",
+                        "COLLABORATOR",
+                        "MODERATOR",
+                        "OWNER"
                     ]
                 },
                 "sroRegionKind": {
@@ -142814,7 +144110,11 @@
                         "RDE",
                         "AIS",
                         "AGP",
-                        "CDS"
+                        "CDS",
+                        "CHT",
+                        "FLW",
+                        "PRS",
+                        "SRM"
                     ]
                 },
                 "ABA": {
@@ -155377,6 +156677,604 @@
                             "type": "string"
                         }
                     },
+                    "additionalProperties": false
+                },
+                "ENC": {
+                    "type": "object",
+                    "description": "Encryption Header containing all parameters needed for decryption",
+                    "properties": {
+                        "VERSION": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Schema version for forward compatibility"
+                        },
+                        "KEY_EXCHANGE": {
+                            "$ref": "#/definitions/KeyExchange",
+                            "description": "Key exchange algorithm used"
+                        },
+                        "SYMMETRIC": {
+                            "$ref": "#/definitions/SymmetricAlgo",
+                            "description": "Symmetric encryption algorithm used"
+                        },
+                        "KEY_DERIVATION": {
+                            "$ref": "#/definitions/KDF",
+                            "description": "Key derivation function used"
+                        },
+                        "EPHEMERAL_PUBLIC_KEY": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required."
+                        },
+                        "NONCE_START": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces."
+                        },
+                        "RECIPIENT_KEY_ID": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Optional identifier for the recipient's public key (up to 32 bytes)"
+                        },
+                        "CONTEXT": {
+                            "type": "string",
+                            "description": "Optional domain separation context string"
+                        },
+                        "SCHEMA_HASH": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)"
+                        },
+                        "ROOT_TYPE": {
+                            "type": "string",
+                            "description": "Optional root type name from the schema"
+                        },
+                        "TIMESTAMP": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Optional Unix timestamp (milliseconds) when encryption was performed"
+                        },
+                        "KEM_CIPHERTEXT": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges."
+                        },
+                        "AUTH_TAG": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated."
+                        }
+                    },
+                    "required": [
+                        "EPHEMERAL_PUBLIC_KEY",
+                        "NONCE_START"
+                    ],
+                    "additionalProperties": false
+                },
+                "GJNPosition": {
+                    "type": "object",
+                    "description": "A single position (longitude, latitude, optional altitude)",
+                    "properties": {
+                        "LONGITUDE": {
+                            "type": "number",
+                            "description": "Longitude in decimal degrees (WGS84)"
+                        },
+                        "LATITUDE": {
+                            "type": "number",
+                            "description": "Latitude in decimal degrees (WGS84)"
+                        },
+                        "ALTITUDE": {
+                            "type": "number",
+                            "description": "Altitude in meters above WGS84 ellipsoid (optional)"
+                        },
+                        "HAS_ALTITUDE": {
+                            "type": "boolean",
+                            "description": "True if altitude was explicitly provided (distinguishes 0 from absent)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNLinearRing": {
+                    "type": "object",
+                    "description": "A linear ring is a closed LineString with 4+ positions (first = last)",
+                    "properties": {
+                        "POSITIONS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNPosition"
+                            },
+                            "description": "Ordered positions forming the ring"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNPolygonRings": {
+                    "type": "object",
+                    "description": "A polygon represented as an array of rings (outer boundary + holes)",
+                    "properties": {
+                        "RINGS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNLinearRing"
+                            },
+                            "description": "Rings: first is outer boundary, rest are holes"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNGeometry": {
+                    "type": "object",
+                    "description": "GeoJSON Geometry object",
+                    "properties": {
+                        "TYPE": {
+                            "$ref": "#/definitions/GJNGeometryType",
+                            "description": "Geometry type"
+                        },
+                        "POINT": {
+                            "$ref": "#/definitions/GJNPosition",
+                            "description": "Single position (for Point)"
+                        },
+                        "POSITIONS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNPosition"
+                            },
+                            "description": "Array of positions (for MultiPoint, LineString)"
+                        },
+                        "RINGS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNLinearRing"
+                            },
+                            "description": "Array of position arrays (for MultiLineString, Polygon rings)"
+                        },
+                        "POLYGON_RINGS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNPolygonRings"
+                            },
+                            "description": "Array of polygons each as array of rings (for MultiPolygon)"
+                        },
+                        "GEOMETRIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNGeometry"
+                            },
+                            "description": "Child geometries (for GeometryCollection)"
+                        },
+                        "BBOX": {
+                            "$ref": "#/definitions/GJNBoundingBox",
+                            "description": "Bounding box (optional, per RFC 7946 Section 5)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNProperty": {
+                    "type": "object",
+                    "description": "A key-value property entry for Feature properties",
+                    "properties": {
+                        "KEY": {
+                            "type": "string",
+                            "description": "Property key"
+                        },
+                        "VALUE": {
+                            "type": "string",
+                            "description": "Property value as string"
+                        },
+                        "NUM_VALUE": {
+                            "type": "number",
+                            "description": "Property value as number (use if numeric)"
+                        },
+                        "IS_NUMERIC": {
+                            "type": "boolean",
+                            "description": "True if NUM_VALUE should be used instead of VALUE"
+                        },
+                        "IS_BOOL": {
+                            "type": "boolean",
+                            "description": "True if this property value is a boolean"
+                        },
+                        "BOOL_VALUE": {
+                            "type": "boolean",
+                            "description": "Boolean value (use when IS_BOOL is true)"
+                        },
+                        "IS_NULL": {
+                            "type": "boolean",
+                            "description": "True if this property value is JSON null"
+                        },
+                        "JSON_VALUE": {
+                            "type": "string",
+                            "description": "Raw JSON string for complex values (objects, arrays)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNFeature": {
+                    "type": "object",
+                    "description": "GeoJSON Feature object",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Feature identifier (optional, string form)"
+                        },
+                        "GEOMETRY": {
+                            "$ref": "#/definitions/GJNGeometry",
+                            "description": "Geometry of the feature"
+                        },
+                        "PROPERTIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNProperty"
+                            },
+                            "description": "Properties as key-value pairs"
+                        },
+                        "NUM_ID": {
+                            "type": "number",
+                            "description": "Numeric feature identifier (use when ID_IS_NUMERIC is true)"
+                        },
+                        "ID_IS_NUMERIC": {
+                            "type": "boolean",
+                            "description": "True if the feature id is numeric rather than string"
+                        },
+                        "HAS_GEOMETRY": {
+                            "type": "boolean",
+                            "description": "True if the feature has a geometry (false means geometry was JSON null)"
+                        },
+                        "PROPERTIES_IS_NULL": {
+                            "type": "boolean",
+                            "description": "True if properties was JSON null (vs empty object)"
+                        },
+                        "BBOX": {
+                            "$ref": "#/definitions/GJNBoundingBox",
+                            "description": "Bounding box (optional, per RFC 7946 Section 5)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJNBoundingBox": {
+                    "type": "object",
+                    "description": "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
+                    "properties": {
+                        "WEST": {
+                            "type": "number",
+                            "description": "Western longitude"
+                        },
+                        "SOUTH": {
+                            "type": "number",
+                            "description": "Southern latitude"
+                        },
+                        "EAST": {
+                            "type": "number",
+                            "description": "Eastern longitude"
+                        },
+                        "NORTH": {
+                            "type": "number",
+                            "description": "Northern latitude"
+                        },
+                        "MIN_ALTITUDE": {
+                            "type": "number",
+                            "description": "Minimum altitude (optional)"
+                        },
+                        "MAX_ALTITUDE": {
+                            "type": "number",
+                            "description": "Maximum altitude (optional)"
+                        },
+                        "HAS_ALTITUDE": {
+                            "type": "boolean",
+                            "description": "True if the bbox includes altitude (6 values vs 4)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GJN": {
+                    "type": "object",
+                    "description": "GeoJSON FeatureCollection",
+                    "properties": {
+                        "FEATURES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GJNFeature"
+                            },
+                            "description": "Features in the collection"
+                        },
+                        "BBOX": {
+                            "$ref": "#/definitions/GJNBoundingBox",
+                            "description": "Bounding box (optional)"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CHTMention": {
+                    "type": "object",
+                    "description": "Clickable deep-link mention embedded in a chat message.",
+                    "properties": {
+                        "KIND": {
+                            "$ref": "#/definitions/chtMentionKind",
+                            "description": "Category of entity referenced by this mention."
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "Display token as written in the message (e.g., \"@ISS\", \"@2026-12-07T14:30Z\")."
+                        },
+                        "TARGET_ID": {
+                            "type": "string",
+                            "description": "Canonical target identifier (NORAD ID, ISO-8601 UTC, pubkey hex, room ID, or CID)."
+                        },
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Optional numeric NORAD catalog ID for direct catalog selection lookup."
+                        },
+                        "EPOCH_UTC": {
+                            "type": "string",
+                            "description": "Optional ISO-8601 UTC epoch for combined object and time navigation."
+                        }
+                    },
+                    "required": [
+                        "TARGET_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "CHTRevisionSummary": {
+                    "type": "object",
+                    "description": "Compact change summary attached to a SCENARIO_REVISION message.",
+                    "properties": {
+                        "SCENARIO_CID": {
+                            "type": "string",
+                            "description": "IPFS CID of the new signed $REC scenario bundle."
+                        },
+                        "PARENT_CID": {
+                            "type": "string",
+                            "description": "IPFS CID of the parent scenario revision (empty for initial revision)."
+                        },
+                        "SCENARIO_ID": {
+                            "type": "string",
+                            "description": "Canonical scenario identifier ($SCN.SCENARIO_ID)."
+                        },
+                        "REVISION_SEQ": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Monotonic revision sequence number within the scenario lineage."
+                        },
+                        "ENCRYPTED_WITH_ROOM_KEY": {
+                            "type": "boolean",
+                            "description": "True when the scenario $REC payload is encrypted under the room content key."
+                        },
+                        "OBJECTS_ADDED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Count of catalog objects added compared to PARENT_CID."
+                        },
+                        "OBJECTS_REMOVED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Count of catalog objects removed compared to PARENT_CID."
+                        },
+                        "GROUPS_CHANGED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Count of entity groups added, removed, or modified."
+                        },
+                        "MANEUVERS_CHANGED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Count of maneuver plans added, removed, or modified."
+                        },
+                        "SENSORS_CHANGED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Count of sensors or ground sites added, removed, or modified."
+                        },
+                        "VIEW_OR_CLOCK_CHANGED": {
+                            "type": "boolean",
+                            "description": "True when camera view, central body, or simulation clock settings changed."
+                        }
+                    },
+                    "required": [
+                        "SCENARIO_CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "CHTAnnotationAnchor": {
+                    "type": "object",
+                    "description": "Spatial and temporal anchor for an ANNOTATION_PIN message.",
+                    "properties": {
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Optional NORAD catalog ID of the spacecraft this annotation attaches to."
+                        },
+                        "REFERENCE_ID": {
+                            "type": "string",
+                            "description": "Optional scenario reference identifier."
+                        },
+                        "POSITION": {
+                            "$ref": "#/definitions/GJNPosition",
+                            "description": "Optional fixed surface geodetic position (longitude, latitude, altitude)."
+                        },
+                        "CENTER_BODY_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Central body NAIF identifier (399 Earth, 301 Moon, 499 Mars)."
+                        },
+                        "EPOCH_UTC": {
+                            "type": "string",
+                            "description": "Relevant ISO-8601 UTC epoch for this annotation."
+                        },
+                        "WINDOW_SECONDS": {
+                            "type": "number",
+                            "description": "Visibility half-window in seconds around EPOCH_UTC (0 means always visible)."
+                        },
+                        "COLOR": {
+                            "type": "string",
+                            "description": "Display accent color token (e.g., \"#38bdf8\")."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CHTBody": {
+                    "type": "object",
+                    "description": "Plaintext or decrypted payload of a $CHT message.",
+                    "properties": {
+                        "TEXT": {
+                            "type": "string",
+                            "description": "UTF-8 message body text (up to 8192 bytes)."
+                        },
+                        "MENTIONS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CHTMention"
+                            },
+                            "description": "Clickable mentions embedded in TEXT."
+                        },
+                        "REVISION": {
+                            "$ref": "#/definitions/CHTRevisionSummary",
+                            "description": "Optional scenario revision metadata when KIND is SCENARIO_REVISION."
+                        },
+                        "ANNOTATION": {
+                            "$ref": "#/definitions/CHTAnnotationAnchor",
+                            "description": "Optional spatial/temporal pin anchor when KIND is ANNOTATION_PIN."
+                        },
+                        "REACTION_EMOJI": {
+                            "type": "string",
+                            "description": "Emoji shortcode or UTF-8 grapheme when KIND is REACTION."
+                        },
+                        "ATTACHMENT_CIDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Optional attached IPFS CIDs (e.g., $RPT reports or $FIL artifacts)."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CHT": {
+                    "type": "object",
+                    "description": "Social Chat & Collaboration Message ($CHT)",
+                    "properties": {
+                        "MESSAGE_ID": {
+                            "type": "string",
+                            "description": "Author-scoped unique message identifier: \"<16-hex-prefix-of-AUTHOR_PUBKEY>:<ULID>\".\nPrevents cross-author identifier collisions and ensures idempotent deduplication."
+                        },
+                        "ROOM_ID": {
+                            "type": "string",
+                            "description": "Room identifier ($SRM.ROOM_ID) this message belongs to."
+                        },
+                        "AUTHOR_PUBKEY": {
+                            "type": "string",
+                            "description": "Author signing public key hex."
+                        },
+                        "AUTHOR_EPM_CID": {
+                            "type": "string",
+                            "description": "Optional IPFS CID of the author's $EPM profile snapshot at publish time."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/chtMessageKind",
+                            "description": "Kind of chat message or collaboration event."
+                        },
+                        "THREAD_ROOT_ID": {
+                            "type": "string",
+                            "description": "Parent root message identifier for threaded replies (empty for top-level messages)."
+                        },
+                        "TARGET_MESSAGE_ID": {
+                            "type": "string",
+                            "description": "Referenced message identifier for REACTION, EDIT, or TOMBSTONE."
+                        },
+                        "KEY_EPOCH": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Room content-key epoch used for encryption (0 for public plaintext rooms)."
+                        },
+                        "LAMPORT_CLOCK": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Monotonic Lamport logical clock for deterministic total ordering across peers."
+                        },
+                        "CREATED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds when the message was authored."
+                        },
+                        "SIGNATURE_ALGORITHM": {
+                            "type": "string",
+                            "description": "Signature algorithm identifier (\"ed25519\", \"ml-dsa-65\"). Empty defaults to \"ed25519\"."
+                        },
+                        "PREV_MESSAGE_CIDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Up to 4 causal parent message CIDs (latest known room heads when authored)\nfor Merkle-DAG completeness checks and IPFS Bitswap gap-filling."
+                        },
+                        "BODY": {
+                            "$ref": "#/definitions/CHTBody",
+                            "description": "Plaintext message payload (PUBLIC rooms only)."
+                        },
+                        "ENCRYPTION_HEADER": {
+                            "$ref": "#/definitions/ENC",
+                            "description": "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for E2EE rooms."
+                        },
+                        "CIPHERTEXT": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "AES-256-GCM ciphertext of serialized CHTBody with ENCRYPTION_HEADER as AAD."
+                        },
+                        "SIGNATURE": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Author signature over \"$CHT\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed."
+                        }
+                    },
+                    "required": [
+                        "MESSAGE_ID",
+                        "ROOM_ID",
+                        "AUTHOR_PUBKEY"
+                    ],
                     "additionalProperties": false
                 },
                 "CLMCountersignature": {
@@ -171786,103 +173684,6 @@
                     },
                     "additionalProperties": false
                 },
-                "ENC": {
-                    "type": "object",
-                    "description": "Encryption Header containing all parameters needed for decryption",
-                    "properties": {
-                        "VERSION": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 255,
-                            "description": "Schema version for forward compatibility"
-                        },
-                        "KEY_EXCHANGE": {
-                            "$ref": "#/definitions/KeyExchange",
-                            "description": "Key exchange algorithm used"
-                        },
-                        "SYMMETRIC": {
-                            "$ref": "#/definitions/SymmetricAlgo",
-                            "description": "Symmetric encryption algorithm used"
-                        },
-                        "KEY_DERIVATION": {
-                            "$ref": "#/definitions/KDF",
-                            "description": "Key derivation function used"
-                        },
-                        "EPHEMERAL_PUBLIC_KEY": {
-                            "type": "array",
-                            "items": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 255
-                            },
-                            "description": "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required."
-                        },
-                        "NONCE_START": {
-                            "type": "array",
-                            "items": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 255
-                            },
-                            "description": "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces."
-                        },
-                        "RECIPIENT_KEY_ID": {
-                            "type": "array",
-                            "items": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 255
-                            },
-                            "description": "Optional identifier for the recipient's public key (up to 32 bytes)"
-                        },
-                        "CONTEXT": {
-                            "type": "string",
-                            "description": "Optional domain separation context string"
-                        },
-                        "SCHEMA_HASH": {
-                            "type": "array",
-                            "items": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 255
-                            },
-                            "description": "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)"
-                        },
-                        "ROOT_TYPE": {
-                            "type": "string",
-                            "description": "Optional root type name from the schema"
-                        },
-                        "TIMESTAMP": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 18446744073709551615,
-                            "description": "Optional Unix timestamp (milliseconds) when encryption was performed"
-                        },
-                        "KEM_CIPHERTEXT": {
-                            "type": "array",
-                            "items": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 255
-                            },
-                            "description": "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges."
-                        },
-                        "AUTH_TAG": {
-                            "type": "array",
-                            "items": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 255
-                            },
-                            "description": "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated."
-                        }
-                    },
-                    "required": [
-                        "EPHEMERAL_PUBLIC_KEY",
-                        "NONCE_START"
-                    ],
-                    "additionalProperties": false
-                },
                 "ENT": {
                     "type": "object",
                     "description": "Entitlement - Provider subscription or account entitlement state.\n\nThis is durable operational state for a provider account, not a plugin\nlicense key. It records the current authoritative entitlement for an SDN\naccount identity and can be projected into subscription, billing, and\naccess-control surfaces.",
@@ -177576,6 +179377,71 @@
                     },
                     "additionalProperties": false
                 },
+                "FLW": {
+                    "type": "object",
+                    "description": "Social Follow & Relationship Attestation ($FLW)",
+                    "properties": {
+                        "EDGE_ID": {
+                            "type": "string",
+                            "description": "Stable deterministic edge identifier: \"<FOLLOWER_PUBKEY>:<TARGET_KIND>:<TARGET_ID>\"."
+                        },
+                        "FOLLOWER_PUBKEY": {
+                            "type": "string",
+                            "description": "Author signing public key hex."
+                        },
+                        "TARGET_KIND": {
+                            "$ref": "#/definitions/flwTargetKind",
+                            "description": "Category of the referenced target."
+                        },
+                        "TARGET_ID": {
+                            "type": "string",
+                            "description": "Target signing public key hex, provider PeerID, or room identifier."
+                        },
+                        "RELATION": {
+                            "$ref": "#/definitions/flwRelation",
+                            "description": "Relationship asserted toward TARGET_ID."
+                        },
+                        "CREATED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds when the edge was first created."
+                        },
+                        "UPDATED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds of this signed revision (strictly increasing per EDGE_ID)."
+                        },
+                        "DELETED": {
+                            "type": "boolean",
+                            "description": "True revokes the relationship (unfollow, unmute, or unblock)."
+                        },
+                        "SIGNATURE_ALGORITHM": {
+                            "type": "string",
+                            "description": "Signature algorithm identifier (\"ed25519\", \"ml-dsa-65\"). Empty defaults to \"ed25519\"."
+                        },
+                        "NOTE": {
+                            "type": "string",
+                            "description": "Optional short personal label or note for this relationship."
+                        },
+                        "SIGNATURE": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Author signature over \"$FLW\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed."
+                        }
+                    },
+                    "required": [
+                        "EDGE_ID",
+                        "FOLLOWER_PUBKEY",
+                        "TARGET_ID"
+                    ],
+                    "additionalProperties": false
+                },
                 "FMBRow": {
                     "type": "object",
                     "description": "One delivery of one record to the feed; its rid is SEQ << 16 | ROW_J.\n40 bytes. Epoch and object key are not stored: they are re-extracted from\nthe record bytes (sealed rows carry theirs in FMBSealed).",
@@ -180211,238 +182077,6 @@
                         "RAW_FILE_URI": {
                             "type": "string",
                             "description": "Reference to raw data file"
-                        }
-                    },
-                    "additionalProperties": false
-                },
-                "GJNPosition": {
-                    "type": "object",
-                    "description": "A single position (longitude, latitude, optional altitude)",
-                    "properties": {
-                        "LONGITUDE": {
-                            "type": "number",
-                            "description": "Longitude in decimal degrees (WGS84)"
-                        },
-                        "LATITUDE": {
-                            "type": "number",
-                            "description": "Latitude in decimal degrees (WGS84)"
-                        },
-                        "ALTITUDE": {
-                            "type": "number",
-                            "description": "Altitude in meters above WGS84 ellipsoid (optional)"
-                        },
-                        "HAS_ALTITUDE": {
-                            "type": "boolean",
-                            "description": "True if altitude was explicitly provided (distinguishes 0 from absent)"
-                        }
-                    },
-                    "additionalProperties": false
-                },
-                "GJNLinearRing": {
-                    "type": "object",
-                    "description": "A linear ring is a closed LineString with 4+ positions (first = last)",
-                    "properties": {
-                        "POSITIONS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/GJNPosition"
-                            },
-                            "description": "Ordered positions forming the ring"
-                        }
-                    },
-                    "additionalProperties": false
-                },
-                "GJNPolygonRings": {
-                    "type": "object",
-                    "description": "A polygon represented as an array of rings (outer boundary + holes)",
-                    "properties": {
-                        "RINGS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/GJNLinearRing"
-                            },
-                            "description": "Rings: first is outer boundary, rest are holes"
-                        }
-                    },
-                    "additionalProperties": false
-                },
-                "GJNGeometry": {
-                    "type": "object",
-                    "description": "GeoJSON Geometry object",
-                    "properties": {
-                        "TYPE": {
-                            "$ref": "#/definitions/GJNGeometryType",
-                            "description": "Geometry type"
-                        },
-                        "POINT": {
-                            "$ref": "#/definitions/GJNPosition",
-                            "description": "Single position (for Point)"
-                        },
-                        "POSITIONS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/GJNPosition"
-                            },
-                            "description": "Array of positions (for MultiPoint, LineString)"
-                        },
-                        "RINGS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/GJNLinearRing"
-                            },
-                            "description": "Array of position arrays (for MultiLineString, Polygon rings)"
-                        },
-                        "POLYGON_RINGS": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/GJNPolygonRings"
-                            },
-                            "description": "Array of polygons each as array of rings (for MultiPolygon)"
-                        },
-                        "GEOMETRIES": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/GJNGeometry"
-                            },
-                            "description": "Child geometries (for GeometryCollection)"
-                        },
-                        "BBOX": {
-                            "$ref": "#/definitions/GJNBoundingBox",
-                            "description": "Bounding box (optional, per RFC 7946 Section 5)"
-                        }
-                    },
-                    "additionalProperties": false
-                },
-                "GJNProperty": {
-                    "type": "object",
-                    "description": "A key-value property entry for Feature properties",
-                    "properties": {
-                        "KEY": {
-                            "type": "string",
-                            "description": "Property key"
-                        },
-                        "VALUE": {
-                            "type": "string",
-                            "description": "Property value as string"
-                        },
-                        "NUM_VALUE": {
-                            "type": "number",
-                            "description": "Property value as number (use if numeric)"
-                        },
-                        "IS_NUMERIC": {
-                            "type": "boolean",
-                            "description": "True if NUM_VALUE should be used instead of VALUE"
-                        },
-                        "IS_BOOL": {
-                            "type": "boolean",
-                            "description": "True if this property value is a boolean"
-                        },
-                        "BOOL_VALUE": {
-                            "type": "boolean",
-                            "description": "Boolean value (use when IS_BOOL is true)"
-                        },
-                        "IS_NULL": {
-                            "type": "boolean",
-                            "description": "True if this property value is JSON null"
-                        },
-                        "JSON_VALUE": {
-                            "type": "string",
-                            "description": "Raw JSON string for complex values (objects, arrays)"
-                        }
-                    },
-                    "additionalProperties": false
-                },
-                "GJNFeature": {
-                    "type": "object",
-                    "description": "GeoJSON Feature object",
-                    "properties": {
-                        "ID": {
-                            "type": "string",
-                            "description": "Feature identifier (optional, string form)"
-                        },
-                        "GEOMETRY": {
-                            "$ref": "#/definitions/GJNGeometry",
-                            "description": "Geometry of the feature"
-                        },
-                        "PROPERTIES": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/GJNProperty"
-                            },
-                            "description": "Properties as key-value pairs"
-                        },
-                        "NUM_ID": {
-                            "type": "number",
-                            "description": "Numeric feature identifier (use when ID_IS_NUMERIC is true)"
-                        },
-                        "ID_IS_NUMERIC": {
-                            "type": "boolean",
-                            "description": "True if the feature id is numeric rather than string"
-                        },
-                        "HAS_GEOMETRY": {
-                            "type": "boolean",
-                            "description": "True if the feature has a geometry (false means geometry was JSON null)"
-                        },
-                        "PROPERTIES_IS_NULL": {
-                            "type": "boolean",
-                            "description": "True if properties was JSON null (vs empty object)"
-                        },
-                        "BBOX": {
-                            "$ref": "#/definitions/GJNBoundingBox",
-                            "description": "Bounding box (optional, per RFC 7946 Section 5)"
-                        }
-                    },
-                    "additionalProperties": false
-                },
-                "GJNBoundingBox": {
-                    "type": "object",
-                    "description": "GeoJSON Bounding Box [west, south, east, north] or [west, south, min-alt, east, north, max-alt]",
-                    "properties": {
-                        "WEST": {
-                            "type": "number",
-                            "description": "Western longitude"
-                        },
-                        "SOUTH": {
-                            "type": "number",
-                            "description": "Southern latitude"
-                        },
-                        "EAST": {
-                            "type": "number",
-                            "description": "Eastern longitude"
-                        },
-                        "NORTH": {
-                            "type": "number",
-                            "description": "Northern latitude"
-                        },
-                        "MIN_ALTITUDE": {
-                            "type": "number",
-                            "description": "Minimum altitude (optional)"
-                        },
-                        "MAX_ALTITUDE": {
-                            "type": "number",
-                            "description": "Maximum altitude (optional)"
-                        },
-                        "HAS_ALTITUDE": {
-                            "type": "boolean",
-                            "description": "True if the bbox includes altitude (6 values vs 4)"
-                        }
-                    },
-                    "additionalProperties": false
-                },
-                "GJN": {
-                    "type": "object",
-                    "description": "GeoJSON FeatureCollection",
-                    "properties": {
-                        "FEATURES": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/GJNFeature"
-                            },
-                            "description": "Features in the collection"
-                        },
-                        "BBOX": {
-                            "$ref": "#/definitions/GJNBoundingBox",
-                            "description": "Bounding box (optional)"
                         }
                     },
                     "additionalProperties": false
@@ -198931,6 +200565,266 @@
                     },
                     "additionalProperties": false
                 },
+                "VSTCameraRotation": {
+                    "type": "object",
+                    "description": "Camera rotation offset. Quaternions are preferred when present; Euler\nangles are retained for import of older scenario JSON.",
+                    "properties": {
+                        "YAW": {
+                            "type": "number",
+                            "description": "Yaw angle in degrees for Euler-angle camera imports."
+                        },
+                        "PITCH": {
+                            "type": "number",
+                            "description": "Pitch angle in degrees for Euler-angle camera imports."
+                        },
+                        "ROLL": {
+                            "type": "number",
+                            "description": "Roll angle in degrees for Euler-angle camera imports."
+                        },
+                        "QUATERNION_X": {
+                            "type": "number",
+                            "description": "Quaternion x component for camera orientation."
+                        },
+                        "QUATERNION_Y": {
+                            "type": "number",
+                            "description": "Quaternion y component for camera orientation."
+                        },
+                        "QUATERNION_Z": {
+                            "type": "number",
+                            "description": "Quaternion z component for camera orientation."
+                        },
+                        "QUATERNION_W": {
+                            "type": "number",
+                            "description": "Quaternion w component for camera orientation."
+                        },
+                        "USES_QUATERNION": {
+                            "type": "boolean",
+                            "description": "True when quaternion fields define the authoritative rotation."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "VSTDisplaySettings": {
+                    "type": "object",
+                    "description": "App display toggles for a scenario viewer.",
+                    "properties": {
+                        "MAP_MODE": {
+                            "$ref": "#/definitions/viewerMapMode",
+                            "description": "Active map rendering mode for the scenario viewer."
+                        },
+                        "SHOW_GEO_BELT_MARKERS": {
+                            "type": "boolean",
+                            "description": "Show geosynchronous belt reference markers."
+                        },
+                        "SHOW_CIS_LUNAR": {
+                            "type": "boolean",
+                            "description": "Show cislunar reference content."
+                        },
+                        "SHOW_EQUATOR": {
+                            "type": "boolean",
+                            "description": "Show the equator overlay."
+                        },
+                        "SHOW_LATITUDE": {
+                            "type": "boolean",
+                            "description": "Show latitude grid lines."
+                        },
+                        "SHOW_LONGITUDE": {
+                            "type": "boolean",
+                            "description": "Show longitude grid lines."
+                        },
+                        "SHOW_SHADOW_CONES": {
+                            "type": "boolean",
+                            "description": "Show body shadow-cone overlays."
+                        },
+                        "SHOW_GIF_CONTROLS": {
+                            "type": "boolean",
+                            "description": "Show animated capture or GIF export controls."
+                        },
+                        "SHOW_ATMOSPHERE": {
+                            "type": "boolean",
+                            "description": "Render the atmospheric shell around the central body."
+                        },
+                        "SHOW_SUN_DIRECTION_INDICATOR": {
+                            "type": "boolean",
+                            "description": "Show the sun-direction indicator overlay."
+                        },
+                        "USE_STARFIELD": {
+                            "type": "boolean",
+                            "description": "Render the starfield background."
+                        },
+                        "USE_STITCHED_ORBIT": {
+                            "type": "boolean",
+                            "description": "Render orbits as stitched continuous paths."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "VSTCameraOptions": {
+                    "type": "object",
+                    "description": "Camera options for a space-domain scenario viewer.",
+                    "properties": {
+                        "CAMERA_FRAME_MODE": {
+                            "$ref": "#/definitions/viewerCameraFrameMode",
+                            "description": "Camera frame relative to the focused target or default scene."
+                        },
+                        "SATELLITE_ALIGNMENT": {
+                            "$ref": "#/definitions/viewerSatelliteAlignmentMode",
+                            "description": "Satellite body alignment mode when focused on a satellite."
+                        },
+                        "DISTANCE_FROM_TARGET": {
+                            "type": "number",
+                            "description": "Camera distance from the current target in kilometers."
+                        },
+                        "ROTATION": {
+                            "$ref": "#/definitions/VSTCameraRotation",
+                            "description": "Camera orientation offset."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "VST": {
+                    "type": "object",
+                    "description": "Viewer State - display and camera state associated with a scenario.",
+                    "properties": {
+                        "CAMERA": {
+                            "$ref": "#/definitions/VSTCameraOptions",
+                            "description": "Camera settings for the current viewer state."
+                        },
+                        "DISPLAY_SETTINGS": {
+                            "$ref": "#/definitions/VSTDisplaySettings",
+                            "description": "Display toggles and map style for the current viewer state."
+                        },
+                        "FOCUSED_REFERENCE_ID": {
+                            "type": "string",
+                            "description": "Reference id of the currently focused scenario object."
+                        },
+                        "FOCUSED_REFERENCE_INDEX": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Zero-based focused reference index, or -1 when no index is focused."
+                        },
+                        "CENTER_BODY_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun)."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "PRSPayload": {
+                    "type": "object",
+                    "description": "Plaintext or decrypted presence and presenter co-view payload.",
+                    "properties": {
+                        "ACTIVITY": {
+                            "$ref": "#/definitions/prsActivity",
+                            "description": "Current collaborator activity state."
+                        },
+                        "EPOCH": {
+                            "type": "string",
+                            "description": "Active scenario epoch as an ISO-8601 UTC timestamp when PRESENTING."
+                        },
+                        "SIM_SPEED": {
+                            "type": "number",
+                            "description": "Simulation time-rate multiplier when HAS_SIM_SPEED is true."
+                        },
+                        "HAS_SIM_SPEED": {
+                            "type": "boolean",
+                            "description": "True when SIM_SPEED carries an explicit presenter simulation rate."
+                        },
+                        "ANIMATING": {
+                            "type": "boolean",
+                            "description": "True when the presenter's simulation clock is running."
+                        },
+                        "CENTER_BODY_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Active central body NAIF identifier (399 Earth, 301 Moon, 499 Mars)."
+                        },
+                        "FOCUSED_REFERENCE_ID": {
+                            "type": "string",
+                            "description": "Currently focused catalog object or scenario reference identifier."
+                        },
+                        "VIEW_STATE": {
+                            "$ref": "#/definitions/VST",
+                            "description": "Presenter camera and viewer display state ($VST)."
+                        },
+                        "LOADED_SCENARIO_CID": {
+                            "type": "string",
+                            "description": "IPFS CID of the scenario revision currently loaded by the collaborator."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "PRS": {
+                    "type": "object",
+                    "description": "Ephemeral Room Presence & Presenter State ($PRS)",
+                    "properties": {
+                        "ROOM_ID": {
+                            "type": "string",
+                            "description": "Room identifier ($SRM.ROOM_ID)."
+                        },
+                        "AUTHOR_PUBKEY": {
+                            "type": "string",
+                            "description": "Author signing public key hex."
+                        },
+                        "KEY_EPOCH": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Room content-key epoch used for encryption (0 for public plaintext rooms)."
+                        },
+                        "TIMESTAMP_MS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds when this presence frame was emitted."
+                        },
+                        "TTL_MS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Expiration window in milliseconds after TIMESTAMP_MS (default 15000 ms)."
+                        },
+                        "SIGNATURE_ALGORITHM": {
+                            "type": "string",
+                            "description": "Signature algorithm identifier (\"ed25519\", \"ml-dsa-65\"). Empty defaults to \"ed25519\"."
+                        },
+                        "PAYLOAD": {
+                            "$ref": "#/definitions/PRSPayload",
+                            "description": "Plaintext presence payload (PUBLIC rooms only)."
+                        },
+                        "ENCRYPTION_HEADER": {
+                            "$ref": "#/definitions/ENC",
+                            "description": "Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for E2EE rooms."
+                        },
+                        "CIPHERTEXT": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "AES-256-GCM ciphertext of serialized PRSPayload with ENCRYPTION_HEADER as AAD."
+                        },
+                        "SIGNATURE": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Author signature over \"$PRS\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed."
+                        }
+                    },
+                    "required": [
+                        "ROOM_ID",
+                        "AUTHOR_PUBKEY"
+                    ],
+                    "additionalProperties": false
+                },
                 "PSSVariableValue": {
                     "type": "object",
                     "properties": {
@@ -203972,148 +205866,6 @@
                     },
                     "additionalProperties": false
                 },
-                "VSTCameraRotation": {
-                    "type": "object",
-                    "description": "Camera rotation offset. Quaternions are preferred when present; Euler\nangles are retained for import of older scenario JSON.",
-                    "properties": {
-                        "YAW": {
-                            "type": "number",
-                            "description": "Yaw angle in degrees for Euler-angle camera imports."
-                        },
-                        "PITCH": {
-                            "type": "number",
-                            "description": "Pitch angle in degrees for Euler-angle camera imports."
-                        },
-                        "ROLL": {
-                            "type": "number",
-                            "description": "Roll angle in degrees for Euler-angle camera imports."
-                        },
-                        "QUATERNION_X": {
-                            "type": "number",
-                            "description": "Quaternion x component for camera orientation."
-                        },
-                        "QUATERNION_Y": {
-                            "type": "number",
-                            "description": "Quaternion y component for camera orientation."
-                        },
-                        "QUATERNION_Z": {
-                            "type": "number",
-                            "description": "Quaternion z component for camera orientation."
-                        },
-                        "QUATERNION_W": {
-                            "type": "number",
-                            "description": "Quaternion w component for camera orientation."
-                        },
-                        "USES_QUATERNION": {
-                            "type": "boolean",
-                            "description": "True when quaternion fields define the authoritative rotation."
-                        }
-                    },
-                    "additionalProperties": false
-                },
-                "VSTDisplaySettings": {
-                    "type": "object",
-                    "description": "App display toggles for a scenario viewer.",
-                    "properties": {
-                        "MAP_MODE": {
-                            "$ref": "#/definitions/viewerMapMode",
-                            "description": "Active map rendering mode for the scenario viewer."
-                        },
-                        "SHOW_GEO_BELT_MARKERS": {
-                            "type": "boolean",
-                            "description": "Show geosynchronous belt reference markers."
-                        },
-                        "SHOW_CIS_LUNAR": {
-                            "type": "boolean",
-                            "description": "Show cislunar reference content."
-                        },
-                        "SHOW_EQUATOR": {
-                            "type": "boolean",
-                            "description": "Show the equator overlay."
-                        },
-                        "SHOW_LATITUDE": {
-                            "type": "boolean",
-                            "description": "Show latitude grid lines."
-                        },
-                        "SHOW_LONGITUDE": {
-                            "type": "boolean",
-                            "description": "Show longitude grid lines."
-                        },
-                        "SHOW_SHADOW_CONES": {
-                            "type": "boolean",
-                            "description": "Show body shadow-cone overlays."
-                        },
-                        "SHOW_GIF_CONTROLS": {
-                            "type": "boolean",
-                            "description": "Show animated capture or GIF export controls."
-                        },
-                        "SHOW_ATMOSPHERE": {
-                            "type": "boolean",
-                            "description": "Render the atmospheric shell around the central body."
-                        },
-                        "SHOW_SUN_DIRECTION_INDICATOR": {
-                            "type": "boolean",
-                            "description": "Show the sun-direction indicator overlay."
-                        },
-                        "USE_STARFIELD": {
-                            "type": "boolean",
-                            "description": "Render the starfield background."
-                        },
-                        "USE_STITCHED_ORBIT": {
-                            "type": "boolean",
-                            "description": "Render orbits as stitched continuous paths."
-                        }
-                    },
-                    "additionalProperties": false
-                },
-                "VSTCameraOptions": {
-                    "type": "object",
-                    "description": "Camera options for a space-domain scenario viewer.",
-                    "properties": {
-                        "CAMERA_FRAME_MODE": {
-                            "$ref": "#/definitions/viewerCameraFrameMode",
-                            "description": "Camera frame relative to the focused target or default scene."
-                        },
-                        "SATELLITE_ALIGNMENT": {
-                            "$ref": "#/definitions/viewerSatelliteAlignmentMode",
-                            "description": "Satellite body alignment mode when focused on a satellite."
-                        },
-                        "DISTANCE_FROM_TARGET": {
-                            "type": "number",
-                            "description": "Camera distance from the current target in kilometers."
-                        },
-                        "ROTATION": {
-                            "$ref": "#/definitions/VSTCameraRotation",
-                            "description": "Camera orientation offset."
-                        }
-                    },
-                    "additionalProperties": false
-                },
-                "VST": {
-                    "type": "object",
-                    "description": "Viewer State - display and camera state associated with a scenario.",
-                    "properties": {
-                        "CAMERA": {
-                            "$ref": "#/definitions/VSTCameraOptions",
-                            "description": "Camera settings for the current viewer state."
-                        },
-                        "DISPLAY_SETTINGS": {
-                            "$ref": "#/definitions/VSTDisplaySettings",
-                            "description": "Display toggles and map style for the current viewer state."
-                        },
-                        "FOCUSED_REFERENCE_ID": {
-                            "type": "string",
-                            "description": "Reference id of the currently focused scenario object."
-                        },
-                        "FOCUSED_REFERENCE_INDEX": {
-                            "type": "integer",
-                            "minimum": -2147483648,
-                            "maximum": 2147483647,
-                            "description": "Zero-based focused reference index, or -1 when no index is focused."
-                        }
-                    },
-                    "additionalProperties": false
-                },
                 "SCNDisplayStyle": {
                     "type": "object",
                     "description": "Typed display customization for a scenario reference (object, group, or\ntop-level folder). Unset strings are null, unset numeric fields are NaN,\nand unset switches are UNSET.",
@@ -204997,6 +206749,38 @@
                         "SCENE_SETTINGS": {
                             "$ref": "#/definitions/SCNSceneSettings",
                             "description": "The solar system's and the globe's display while this scenario is the\nopen one."
+                        },
+                        "PARENT_CID": {
+                            "type": "string",
+                            "description": "IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario)."
+                        },
+                        "ROOM_ID": {
+                            "type": "string",
+                            "description": "Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room."
+                        },
+                        "TITLE": {
+                            "type": "string",
+                            "description": "Human-readable title for the scenario."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable summary or mission brief for the scenario."
+                        },
+                        "REVISION_NOTE": {
+                            "type": "string",
+                            "description": "Short commit note describing changes introduced in this scenario revision."
+                        },
+                        "REVISION_SEQ": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Monotonic revision sequence number within the scenario lineage."
+                        },
+                        "CREATED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds when this scenario revision was authored."
                         }
                     },
                     "additionalProperties": false
@@ -211142,6 +212926,253 @@
                             "type": "string"
                         }
                     },
+                    "additionalProperties": false
+                },
+                "SRMMember": {
+                    "type": "object",
+                    "description": "One room member and their wrapped copy of the current epoch content key.",
+                    "properties": {
+                        "MEMBER_ID": {
+                            "type": "string",
+                            "description": "Stable member identifier (canonical signing public key hex or libp2p PeerID)."
+                        },
+                        "EPM_CID": {
+                            "type": "string",
+                            "description": "Optional IPFS CID of the member's $EPM profile snapshot."
+                        },
+                        "ROLE": {
+                            "$ref": "#/definitions/srmMemberRole",
+                            "description": "Assigned room role."
+                        },
+                        "ENCRYPTION_PUBKEY": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Member encryption public key bytes (X25519 32B, secp256k1 33B, or hybrid X25519||ML-KEM-768 1216B)."
+                        },
+                        "ENCRYPTION_ALGORITHM": {
+                            "type": "string",
+                            "description": "Key exchange algorithm matching ENCRYPTION_PUBKEY (\"x25519\", \"secp256k1\", \"x25519-ml-kem-768\")."
+                        },
+                        "KEY_WRAP_ENC": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Verbatim serialized standalone $ENC FlatBuffer header bytes for KEY_EPOCH\n(direct input to ecies.Unwrap / ChannelKeys.unwrapForMember; empty for PUBLIC/INVITE_LINK_E2EE)."
+                        },
+                        "KEY_WRAP_KMF": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Verbatim serialized standalone $KMF FlatBuffer payload bytes (KEY_BYTES encrypted in place)\nfor KEY_EPOCH (direct input to ecies.Unwrap / ChannelKeys.unwrapForMember; empty for PUBLIC/INVITE_LINK_E2EE)."
+                        },
+                        "JOINED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds when the member joined or was updated."
+                        },
+                        "REMOVED": {
+                            "type": "boolean",
+                            "description": "True when the member has been removed or banned (triggers KEY_EPOCH rotation on E2EE rooms)."
+                        }
+                    },
+                    "required": [
+                        "MEMBER_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "SRMMetadata": {
+                    "type": "object",
+                    "description": "Encrypted room metadata payload for E2EE rooms so SDN relay/storage nodes\nnever observe private room titles, descriptions, tags, or source lists.",
+                    "properties": {
+                        "TITLE": {
+                            "type": "string",
+                            "description": "Private room title."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Private room description or mission brief."
+                        },
+                        "TAGS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Private discovery or classification tags."
+                        },
+                        "AVATAR_CID": {
+                            "type": "string",
+                            "description": "Optional IPFS CID of room cover or avatar image."
+                        },
+                        "RECOMMENDED_SOURCES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Recommended SDN data source keys pinned for this room's scenario."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SRM": {
+                    "type": "object",
+                    "description": "Social Room Manifest ($SRM)",
+                    "properties": {
+                        "ROOM_ID": {
+                            "type": "string",
+                            "description": "Globally unique room identifier (opaque UUIDv4 for public/private rooms,\nor deterministic hash of sorted participants and nonce for DIRECT_MESSAGE)."
+                        },
+                        "PREV_MANIFEST_CID": {
+                            "type": "string",
+                            "description": "CID of the immediately preceding $SRM manifest revision (empty for genesis).\nForms a verifiable hash-chained ACL; DIRECT_MESSAGE rooms are immutable."
+                        },
+                        "TITLE": {
+                            "type": "string",
+                            "description": "Human-readable room title (PUBLIC rooms only; empty for E2EE rooms where\ntitle lives inside ENCRYPTED_METADATA)."
+                        },
+                        "VISIBILITY": {
+                            "$ref": "#/definitions/srmVisibility",
+                            "description": "Room visibility and encryption posture."
+                        },
+                        "SCENARIO_ID": {
+                            "type": "string",
+                            "description": "Linked canonical scenario identifier ($SCN.SCENARIO_ID), empty for general or DM rooms."
+                        },
+                        "HEAD_SCENARIO_CID": {
+                            "type": "string",
+                            "description": "Latest pinned scenario $REC CID promoted as the room's canonical head revision."
+                        },
+                        "CREATOR_PUBKEY": {
+                            "type": "string",
+                            "description": "Room creator signing public key hex."
+                        },
+                        "ISSUER_PEER_ID": {
+                            "type": "string",
+                            "description": "Optional libp2p PeerID of the issuing node."
+                        },
+                        "KEY_EPOCH": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Monotonically increasing content-key rotation epoch (starts at 1; increments on rekey)."
+                        },
+                        "CREATED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds when the room was first created."
+                        },
+                        "UPDATED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds of this signed manifest revision (strictly increasing per ROOM_ID)."
+                        },
+                        "DELETED": {
+                            "type": "boolean",
+                            "description": "True tombstones or archives the room (forbidden on DIRECT_MESSAGE)."
+                        },
+                        "SHARE_HISTORY_ON_JOIN": {
+                            "type": "boolean",
+                            "description": "When true, key rotations emit PREV_KEY_CIPHERTEXT so newly added members can\ndecrypt prior epochs. Defaults to false (join-forward history only)."
+                        },
+                        "SIGNATURE_ALGORITHM": {
+                            "type": "string",
+                            "description": "Signature algorithm identifier (\"ed25519\", \"ml-dsa-65\"). Empty defaults to \"ed25519\"."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Public room description or mission brief (empty for E2EE rooms)."
+                        },
+                        "TAGS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Public discovery tags (empty for E2EE rooms)."
+                        },
+                        "AVATAR_CID": {
+                            "type": "string",
+                            "description": "Public room cover or avatar IPFS CID (empty for E2EE rooms)."
+                        },
+                        "RECOMMENDED_SOURCES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Public recommended SDN data source keys (empty for E2EE rooms)."
+                        },
+                        "KEY_COMMITMENT": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "32-byte SHA-256 key commitment over (\"SDN-SRM-KEY\\0\" || ROOM_ID || be64(KEY_EPOCH) || contentKey).\nBound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks."
+                        },
+                        "ENCRYPTED_METADATA_ENC": {
+                            "$ref": "#/definitions/ENC",
+                            "description": "AES-256-GCM encryption header ($ENC) for ENCRYPTED_METADATA in E2EE rooms."
+                        },
+                        "ENCRYPTED_METADATA": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "AES-256-GCM ciphertext of serialized SRMMetadata in E2EE rooms."
+                        },
+                        "PREV_KEY_ENC": {
+                            "$ref": "#/definitions/ENC",
+                            "description": "Encryption header ($ENC) for PREV_KEY_CIPHERTEXT when SHARE_HISTORY_ON_JOIN is enabled."
+                        },
+                        "PREV_KEY_CIPHERTEXT": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Previous-epoch 32-byte content key encrypted under the current KEY_EPOCH key."
+                        },
+                        "MEMBERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SRMMember"
+                            },
+                            "description": "Active and tombstoned room members with per-epoch wrapped content keys."
+                        },
+                        "SIGNER_PUBKEY": {
+                            "type": "string",
+                            "description": "Signing public key hex of the owner or moderator who signed this manifest revision."
+                        },
+                        "SIGNATURE": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Signature over \"$SRM\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed."
+                        }
+                    },
+                    "required": [
+                        "ROOM_ID",
+                        "CREATOR_PUBKEY",
+                        "SIGNER_PUBKEY"
+                    ],
                     "additionalProperties": false
                 },
                 "SRO": {
@@ -307861,6 +309892,12 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "Zero-based focused reference index, or -1 when no index is focused."
+                        },
+                        "CENTER_BODY_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun)."
                         }
                     },
                     "additionalProperties": false
@@ -308748,6 +310785,38 @@
                         "SCENE_SETTINGS": {
                             "$ref": "#/definitions/SCNSceneSettings",
                             "description": "The solar system's and the globe's display while this scenario is the\nopen one."
+                        },
+                        "PARENT_CID": {
+                            "type": "string",
+                            "description": "IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario)."
+                        },
+                        "ROOM_ID": {
+                            "type": "string",
+                            "description": "Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room."
+                        },
+                        "TITLE": {
+                            "type": "string",
+                            "description": "Human-readable title for the scenario."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable summary or mission brief for the scenario."
+                        },
+                        "REVISION_NOTE": {
+                            "type": "string",
+                            "description": "Short commit note describing changes introduced in this scenario revision."
+                        },
+                        "REVISION_SEQ": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Monotonic revision sequence number within the scenario lineage."
+                        },
+                        "CREATED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds when this scenario revision was authored."
                         }
                     },
                     "additionalProperties": false
@@ -339858,6 +341927,402 @@
                 }
             },
             "$ref": "#/definitions/MFE"
+        },
+        "SRM": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "KeyExchange": {
+                    "type": "string",
+                    "enum": [
+                        "X25519",
+                        "Secp256k1",
+                        "P256",
+                        "X25519_MLKEM768",
+                        "MLKEM768",
+                        "MLKEM1024"
+                    ]
+                },
+                "SymmetricAlgo": {
+                    "type": "string",
+                    "enum": [
+                        "AES_256_CTR",
+                        "AES_256_GCM"
+                    ]
+                },
+                "KDF": {
+                    "type": "string",
+                    "enum": [
+                        "HKDF_SHA256",
+                        "HKDF_SHA384",
+                        "SHAKE256"
+                    ]
+                },
+                "srmVisibility": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "PUBLIC",
+                        "PRIVATE_E2EE",
+                        "INVITE_LINK_E2EE",
+                        "DIRECT_MESSAGE"
+                    ]
+                },
+                "srmMemberRole": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "VIEWER",
+                        "COLLABORATOR",
+                        "MODERATOR",
+                        "OWNER"
+                    ]
+                },
+                "ENC": {
+                    "type": "object",
+                    "description": "Encryption Header containing all parameters needed for decryption",
+                    "properties": {
+                        "VERSION": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Schema version for forward compatibility"
+                        },
+                        "KEY_EXCHANGE": {
+                            "$ref": "#/definitions/KeyExchange",
+                            "description": "Key exchange algorithm used"
+                        },
+                        "SYMMETRIC": {
+                            "$ref": "#/definitions/SymmetricAlgo",
+                            "description": "Symmetric encryption algorithm used"
+                        },
+                        "KEY_DERIVATION": {
+                            "$ref": "#/definitions/KDF",
+                            "description": "Key derivation function used"
+                        },
+                        "EPHEMERAL_PUBLIC_KEY": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required."
+                        },
+                        "NONCE_START": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces."
+                        },
+                        "RECIPIENT_KEY_ID": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Optional identifier for the recipient's public key (up to 32 bytes)"
+                        },
+                        "CONTEXT": {
+                            "type": "string",
+                            "description": "Optional domain separation context string"
+                        },
+                        "SCHEMA_HASH": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)"
+                        },
+                        "ROOT_TYPE": {
+                            "type": "string",
+                            "description": "Optional root type name from the schema"
+                        },
+                        "TIMESTAMP": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Optional Unix timestamp (milliseconds) when encryption was performed"
+                        },
+                        "KEM_CIPHERTEXT": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges."
+                        },
+                        "AUTH_TAG": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated."
+                        }
+                    },
+                    "required": [
+                        "EPHEMERAL_PUBLIC_KEY",
+                        "NONCE_START"
+                    ],
+                    "additionalProperties": false
+                },
+                "SRMMember": {
+                    "type": "object",
+                    "description": "One room member and their wrapped copy of the current epoch content key.",
+                    "properties": {
+                        "MEMBER_ID": {
+                            "type": "string",
+                            "description": "Stable member identifier (canonical signing public key hex or libp2p PeerID)."
+                        },
+                        "EPM_CID": {
+                            "type": "string",
+                            "description": "Optional IPFS CID of the member's $EPM profile snapshot."
+                        },
+                        "ROLE": {
+                            "$ref": "#/definitions/srmMemberRole",
+                            "description": "Assigned room role."
+                        },
+                        "ENCRYPTION_PUBKEY": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Member encryption public key bytes (X25519 32B, secp256k1 33B, or hybrid X25519||ML-KEM-768 1216B)."
+                        },
+                        "ENCRYPTION_ALGORITHM": {
+                            "type": "string",
+                            "description": "Key exchange algorithm matching ENCRYPTION_PUBKEY (\"x25519\", \"secp256k1\", \"x25519-ml-kem-768\")."
+                        },
+                        "KEY_WRAP_ENC": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Verbatim serialized standalone $ENC FlatBuffer header bytes for KEY_EPOCH\n(direct input to ecies.Unwrap / ChannelKeys.unwrapForMember; empty for PUBLIC/INVITE_LINK_E2EE)."
+                        },
+                        "KEY_WRAP_KMF": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Verbatim serialized standalone $KMF FlatBuffer payload bytes (KEY_BYTES encrypted in place)\nfor KEY_EPOCH (direct input to ecies.Unwrap / ChannelKeys.unwrapForMember; empty for PUBLIC/INVITE_LINK_E2EE)."
+                        },
+                        "JOINED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds when the member joined or was updated."
+                        },
+                        "REMOVED": {
+                            "type": "boolean",
+                            "description": "True when the member has been removed or banned (triggers KEY_EPOCH rotation on E2EE rooms)."
+                        }
+                    },
+                    "required": [
+                        "MEMBER_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "SRMMetadata": {
+                    "type": "object",
+                    "description": "Encrypted room metadata payload for E2EE rooms so SDN relay/storage nodes\nnever observe private room titles, descriptions, tags, or source lists.",
+                    "properties": {
+                        "TITLE": {
+                            "type": "string",
+                            "description": "Private room title."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Private room description or mission brief."
+                        },
+                        "TAGS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Private discovery or classification tags."
+                        },
+                        "AVATAR_CID": {
+                            "type": "string",
+                            "description": "Optional IPFS CID of room cover or avatar image."
+                        },
+                        "RECOMMENDED_SOURCES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Recommended SDN data source keys pinned for this room's scenario."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SRM": {
+                    "type": "object",
+                    "description": "Social Room Manifest ($SRM)",
+                    "properties": {
+                        "ROOM_ID": {
+                            "type": "string",
+                            "description": "Globally unique room identifier (opaque UUIDv4 for public/private rooms,\nor deterministic hash of sorted participants and nonce for DIRECT_MESSAGE)."
+                        },
+                        "PREV_MANIFEST_CID": {
+                            "type": "string",
+                            "description": "CID of the immediately preceding $SRM manifest revision (empty for genesis).\nForms a verifiable hash-chained ACL; DIRECT_MESSAGE rooms are immutable."
+                        },
+                        "TITLE": {
+                            "type": "string",
+                            "description": "Human-readable room title (PUBLIC rooms only; empty for E2EE rooms where\ntitle lives inside ENCRYPTED_METADATA)."
+                        },
+                        "VISIBILITY": {
+                            "$ref": "#/definitions/srmVisibility",
+                            "description": "Room visibility and encryption posture."
+                        },
+                        "SCENARIO_ID": {
+                            "type": "string",
+                            "description": "Linked canonical scenario identifier ($SCN.SCENARIO_ID), empty for general or DM rooms."
+                        },
+                        "HEAD_SCENARIO_CID": {
+                            "type": "string",
+                            "description": "Latest pinned scenario $REC CID promoted as the room's canonical head revision."
+                        },
+                        "CREATOR_PUBKEY": {
+                            "type": "string",
+                            "description": "Room creator signing public key hex."
+                        },
+                        "ISSUER_PEER_ID": {
+                            "type": "string",
+                            "description": "Optional libp2p PeerID of the issuing node."
+                        },
+                        "KEY_EPOCH": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Monotonically increasing content-key rotation epoch (starts at 1; increments on rekey)."
+                        },
+                        "CREATED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds when the room was first created."
+                        },
+                        "UPDATED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Unix timestamp in milliseconds of this signed manifest revision (strictly increasing per ROOM_ID)."
+                        },
+                        "DELETED": {
+                            "type": "boolean",
+                            "description": "True tombstones or archives the room (forbidden on DIRECT_MESSAGE)."
+                        },
+                        "SHARE_HISTORY_ON_JOIN": {
+                            "type": "boolean",
+                            "description": "When true, key rotations emit PREV_KEY_CIPHERTEXT so newly added members can\ndecrypt prior epochs. Defaults to false (join-forward history only)."
+                        },
+                        "SIGNATURE_ALGORITHM": {
+                            "type": "string",
+                            "description": "Signature algorithm identifier (\"ed25519\", \"ml-dsa-65\"). Empty defaults to \"ed25519\"."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Public room description or mission brief (empty for E2EE rooms)."
+                        },
+                        "TAGS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Public discovery tags (empty for E2EE rooms)."
+                        },
+                        "AVATAR_CID": {
+                            "type": "string",
+                            "description": "Public room cover or avatar IPFS CID (empty for E2EE rooms)."
+                        },
+                        "RECOMMENDED_SOURCES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Public recommended SDN data source keys (empty for E2EE rooms)."
+                        },
+                        "KEY_COMMITMENT": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "32-byte SHA-256 key commitment over (\"SDN-SRM-KEY\\0\" || ROOM_ID || be64(KEY_EPOCH) || contentKey).\nBound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks."
+                        },
+                        "ENCRYPTED_METADATA_ENC": {
+                            "$ref": "#/definitions/ENC",
+                            "description": "AES-256-GCM encryption header ($ENC) for ENCRYPTED_METADATA in E2EE rooms."
+                        },
+                        "ENCRYPTED_METADATA": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "AES-256-GCM ciphertext of serialized SRMMetadata in E2EE rooms."
+                        },
+                        "PREV_KEY_ENC": {
+                            "$ref": "#/definitions/ENC",
+                            "description": "Encryption header ($ENC) for PREV_KEY_CIPHERTEXT when SHARE_HISTORY_ON_JOIN is enabled."
+                        },
+                        "PREV_KEY_CIPHERTEXT": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Previous-epoch 32-byte content key encrypted under the current KEY_EPOCH key."
+                        },
+                        "MEMBERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SRMMember"
+                            },
+                            "description": "Active and tombstoned room members with per-epoch wrapped content keys."
+                        },
+                        "SIGNER_PUBKEY": {
+                            "type": "string",
+                            "description": "Signing public key hex of the owner or moderator who signed this manifest revision."
+                        },
+                        "SIGNATURE": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Signature over \"$SRM\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed."
+                        }
+                    },
+                    "required": [
+                        "ROOM_ID",
+                        "CREATOR_PUBKEY",
+                        "SIGNER_PUBKEY"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/SRM"
         },
         "ACM": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",

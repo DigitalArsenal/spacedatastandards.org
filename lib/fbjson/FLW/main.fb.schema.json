@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "flwTargetKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "USER",
+        "PROVIDER_NODE",
+        "ROOM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Target kind not specified."
+        },
+        "USER": {
+          "value": 1,
+          "description": "Individual user or organization identified by $EPM signing public key hex."
+        },
+        "PROVIDER_NODE": {
+          "value": 2,
+          "description": "SDN data or service provider node identified by libp2p PeerID."
+        },
+        "ROOM": {
+          "value": 3,
+          "description": "Social or scenario collaboration room identified by $SRM.ROOM_ID."
+        }
+      }
+    },
+    "flwRelation": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FOLLOW",
+        "MUTE",
+        "BLOCK"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Relationship not specified."
+        },
+        "FOLLOW": {
+          "value": 1,
+          "description": "Subscribe to updates and highlight content from the target."
+        },
+        "MUTE": {
+          "value": 2,
+          "description": "Suppress notifications and feed visibility for the target locally."
+        },
+        "BLOCK": {
+          "value": 3,
+          "description": "Reject direct messages and suppress all content from the target locally."
+        }
+      }
+    },
+    "FLW": {
+      "type": "object",
+      "description": "Social Follow & Relationship Attestation ($FLW)",
+      "properties": {
+        "EDGE_ID": {
+          "type": "string",
+          "description": "Stable deterministic edge identifier: \"<FOLLOWER_PUBKEY>:<TARGET_KIND>:<TARGET_ID>\".",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "FOLLOWER_PUBKEY": {
+          "type": "string",
+          "description": "Author signing public key hex.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "TARGET_KIND": {
+          "$ref": "#/definitions/flwTargetKind",
+          "description": "Category of the referenced target.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Target kind not specified."
+            },
+            "USER": {
+              "value": 1,
+              "description": "Individual user or organization identified by $EPM signing public key hex."
+            },
+            "PROVIDER_NODE": {
+              "value": 2,
+              "description": "SDN data or service provider node identified by libp2p PeerID."
+            },
+            "ROOM": {
+              "value": 3,
+              "description": "Social or scenario collaboration room identified by $SRM.ROOM_ID."
+            }
+          },
+          "x-flatbuffer-default": "USER"
+        },
+        "TARGET_ID": {
+          "type": "string",
+          "description": "Target signing public key hex, provider PeerID, or room identifier.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "RELATION": {
+          "$ref": "#/definitions/flwRelation",
+          "description": "Relationship asserted toward TARGET_ID.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Relationship not specified."
+            },
+            "FOLLOW": {
+              "value": 1,
+              "description": "Subscribe to updates and highlight content from the target."
+            },
+            "MUTE": {
+              "value": 2,
+              "description": "Suppress notifications and feed visibility for the target locally."
+            },
+            "BLOCK": {
+              "value": 3,
+              "description": "Reject direct messages and suppress all content from the target locally."
+            }
+          },
+          "x-flatbuffer-default": "FOLLOW"
+        },
+        "CREATED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when the edge was first created.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "UPDATED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds of this signed revision (strictly increasing per EDGE_ID).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "DELETED": {
+          "type": "boolean",
+          "description": "True revokes the relationship (unfollow, unmute, or unblock).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm identifier (\"ed25519\", \"ml-dsa-65\"). Empty defaults to \"ed25519\".",
+          "x-flatbuffer-type": "string"
+        },
+        "NOTE": {
+          "type": "string",
+          "description": "Optional short personal label or note for this relationship.",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Author signature over \"$FLW\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.",
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "required": [
+        "EDGE_ID",
+        "FOLLOWER_PUBKEY",
+        "TARGET_ID"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/FLW",
+  "x-flatbuffer-root-type": "FLW",
+  "x-flatbuffer-file-identifier": "$FLW"
+}

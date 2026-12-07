@@ -38,6 +38,7 @@ import CDS.main_generated
 import CES.main_generated
 import CFP.main_generated
 import CHN.main_generated
+import CHT.main_generated
 import CLM.main_generated
 import CLT.main_generated
 import CME.main_generated
@@ -89,6 +90,7 @@ import EXO.main_generated
 import FCK.main_generated
 import FCS.main_generated
 import FIL.main_generated
+import FLW.main_generated
 import FMB.main_generated
 import FPC.main_generated
 import FRM.main_generated
@@ -198,6 +200,7 @@ import PPE.main_generated
 import PPS.main_generated
 import PRG.main_generated
 import PRR.main_generated
+import PRS.main_generated
 import PRW.main_generated
 import PSS.main_generated
 import PUR.main_generated
@@ -259,6 +262,7 @@ import SPP.main_generated
 import SPW.main_generated
 import SRG.main_generated
 import SRI.main_generated
+import SRM.main_generated
 import SRO.main_generated
 import SRT.main_generated
 import SSY.main_generated
@@ -1022,6 +1026,10 @@ enum RecordTypeExtended:
     RecordTypeExtended_AIS = 306
     RecordTypeExtended_AGP = 307
     RecordTypeExtended_CDS = 308
+    RecordTypeExtended_CHT = 309
+    RecordTypeExtended_FLW = 310
+    RecordTypeExtended_PRS = 311
+    RecordTypeExtended_SRM = 312
 
 class Record
 

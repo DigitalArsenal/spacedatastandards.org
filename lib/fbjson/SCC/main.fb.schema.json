@@ -8312,6 +8312,14 @@
           "description": "Zero-based focused reference index, or -1 when no index is focused.",
           "x-flatbuffer-type": "int",
           "x-flatbuffer-default": "-1"
+        },
+        "CENTER_BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "399"
         }
       },
       "additionalProperties": false
@@ -9850,6 +9858,45 @@
           "$ref": "#/definitions/SCNSceneSettings",
           "description": "The solar system's and the globe's display while this scenario is the\nopen one.",
           "x-flatbuffer-type": "SCNSceneSettings"
+        },
+        "PARENT_CID": {
+          "type": "string",
+          "description": "IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).",
+          "x-flatbuffer-type": "string"
+        },
+        "ROOM_ID": {
+          "type": "string",
+          "description": "Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.",
+          "x-flatbuffer-type": "string"
+        },
+        "TITLE": {
+          "type": "string",
+          "description": "Human-readable title for the scenario.",
+          "x-flatbuffer-type": "string"
+        },
+        "DESCRIPTION": {
+          "type": "string",
+          "description": "Human-readable summary or mission brief for the scenario.",
+          "x-flatbuffer-type": "string"
+        },
+        "REVISION_NOTE": {
+          "type": "string",
+          "description": "Short commit note describing changes introduced in this scenario revision.",
+          "x-flatbuffer-type": "string"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Monotonic revision sequence number within the scenario lineage.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "CREATED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when this scenario revision was authored.",
+          "x-flatbuffer-type": "uint64"
         }
       },
       "additionalProperties": false

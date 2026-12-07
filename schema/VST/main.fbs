@@ -1,5 +1,5 @@
-// Hash: 335b5ccbd87f226d6628c8055022a6973dc7f82e91339f25a3dfddfbe42a4731
-// Version: 1.136.2
+// Hash: db3c1f08ce87616a459412ccd5858af2c0063524201b46a50d32aeb9407ce850
+// Version: 1.136.3
 // -----------------------------------END_HEADER
 /// Viewer map style for scenario display.
 enum viewerMapMode : byte {
@@ -95,6 +95,8 @@ table VST {
   FOCUSED_REFERENCE_ID:string;
   /// Zero-based focused reference index, or -1 when no index is focused.
   FOCUSED_REFERENCE_INDEX:int = -1;
+  /// NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+  CENTER_BODY_NAIF_ID:int = 399;
 }
 
 root_type VST;

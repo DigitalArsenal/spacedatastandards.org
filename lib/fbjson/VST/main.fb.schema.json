@@ -282,6 +282,14 @@
           "description": "Zero-based focused reference index, or -1 when no index is focused.",
           "x-flatbuffer-type": "int",
           "x-flatbuffer-default": "-1"
+        },
+        "CENTER_BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "399"
         }
       },
       "additionalProperties": false

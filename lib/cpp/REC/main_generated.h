@@ -51,6 +51,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../CES/main_generated.h"
 #include "../CFP/main_generated.h"
 #include "../CHN/main_generated.h"
+#include "../CHT/main_generated.h"
 #include "../CLM/main_generated.h"
 #include "../CLT/main_generated.h"
 #include "../CME/main_generated.h"
@@ -102,6 +103,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../FCK/main_generated.h"
 #include "../FCS/main_generated.h"
 #include "../FIL/main_generated.h"
+#include "../FLW/main_generated.h"
 #include "../FMB/main_generated.h"
 #include "../FPC/main_generated.h"
 #include "../FRM/main_generated.h"
@@ -211,6 +213,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../PPS/main_generated.h"
 #include "../PRG/main_generated.h"
 #include "../PRR/main_generated.h"
+#include "../PRS/main_generated.h"
 #include "../PRW/main_generated.h"
 #include "../PSS/main_generated.h"
 #include "../PUR/main_generated.h"
@@ -272,6 +275,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../SPW/main_generated.h"
 #include "../SRG/main_generated.h"
 #include "../SRI/main_generated.h"
+#include "../SRM/main_generated.h"
 #include "../SRO/main_generated.h"
 #include "../SRT/main_generated.h"
 #include "../SSY/main_generated.h"
@@ -2225,11 +2229,15 @@ enum RecordTypeExtended : uint16_t {
   RecordTypeExtended_AIS = 306,
   RecordTypeExtended_AGP = 307,
   RecordTypeExtended_CDS = 308,
+  RecordTypeExtended_CHT = 309,
+  RecordTypeExtended_FLW = 310,
+  RecordTypeExtended_PRS = 311,
+  RecordTypeExtended_SRM = 312,
   RecordTypeExtended_MIN = RecordTypeExtended_NONE,
-  RecordTypeExtended_MAX = RecordTypeExtended_CDS
+  RecordTypeExtended_MAX = RecordTypeExtended_SRM
 };
 
-inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[54] {
+inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[58] {
   static const RecordTypeExtended values[] = {
     RecordTypeExtended_NONE,
     RecordTypeExtended_ABA,
@@ -2284,7 +2292,11 @@ inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[54] {
     RecordTypeExtended_RDE,
     RecordTypeExtended_AIS,
     RecordTypeExtended_AGP,
-    RecordTypeExtended_CDS
+    RecordTypeExtended_CDS,
+    RecordTypeExtended_CHT,
+    RecordTypeExtended_FLW,
+    RecordTypeExtended_PRS,
+    RecordTypeExtended_SRM
   };
   return values;
 }
@@ -2345,6 +2357,10 @@ inline const char *EnumNameRecordTypeExtended(RecordTypeExtended e) {
     case RecordTypeExtended_AIS: return "AIS";
     case RecordTypeExtended_AGP: return "AGP";
     case RecordTypeExtended_CDS: return "CDS";
+    case RecordTypeExtended_CHT: return "CHT";
+    case RecordTypeExtended_FLW: return "FLW";
+    case RecordTypeExtended_PRS: return "PRS";
+    case RecordTypeExtended_SRM: return "SRM";
     default: return "";
   }
 }

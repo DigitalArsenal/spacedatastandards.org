@@ -1,0 +1,71 @@
+// Hash: 0de45a4cee0c2c7a979a405f130d6323163bfd93648049a772c4754e3935234d
+// Version: 1.321.0
+// -----------------------------------END_HEADER
+// Ephemeral Room Presence & Presenter State (PRS)
+// Ephemeral pubsub-only frame (never persisted to FlatSQL) carrying live
+// collaborator activity and optional presenter co-view state (clock, central
+// body, focused entity, and camera view). Encrypted under the room content key
+// in E2EE rooms using ENCRYPTION_HEADER and CIPHERTEXT.
+include "../ENC/main.fbs";
+include "../VST/main.fbs";
+
+/// Live collaborator activity state in a room. Append new values only.
+enum prsActivity : byte {
+  /// Collaborator disconnected or explicitly went offline.
+  OFFLINE = 0,
+  /// Collaborator is active in the room.
+  ONLINE = 1,
+  /// Collaborator is actively composing a chat message.
+  TYPING = 2,
+  /// Collaborator is broadcasting live scenario clock, focus, and camera state.
+  PRESENTING = 3
+}
+
+/// Plaintext or decrypted presence and presenter co-view payload.
+table PRSPayload {
+  /// Current collaborator activity state.
+  ACTIVITY: prsActivity = ONLINE;
+  /// Active scenario epoch as an ISO-8601 UTC timestamp when PRESENTING.
+  EPOCH: string;
+  /// Simulation time-rate multiplier when HAS_SIM_SPEED is true.
+  SIM_SPEED: double = 0;
+  /// True when SIM_SPEED carries an explicit presenter simulation rate.
+  HAS_SIM_SPEED: bool = false;
+  /// True when the presenter's simulation clock is running.
+  ANIMATING: bool = false;
+  /// Active central body NAIF identifier (399 Earth, 301 Moon, 499 Mars).
+  CENTER_BODY_NAIF_ID: int = 399;
+  /// Currently focused catalog object or scenario reference identifier.
+  FOCUSED_REFERENCE_ID: string;
+  /// Presenter camera and viewer display state ($VST).
+  VIEW_STATE: VST;
+  /// IPFS CID of the scenario revision currently loaded by the collaborator.
+  LOADED_SCENARIO_CID: string;
+}
+
+/// Ephemeral Room Presence & Presenter State ($PRS)
+table PRS {
+  /// Room identifier ($SRM.ROOM_ID).
+  ROOM_ID: string (required);
+  /// Author signing public key hex.
+  AUTHOR_PUBKEY: string (required);
+  /// Room content-key epoch used for encryption (0 for public plaintext rooms).
+  KEY_EPOCH: uint64 = 0;
+  /// Unix timestamp in milliseconds when this presence frame was emitted.
+  TIMESTAMP_MS: uint64;
+  /// Expiration window in milliseconds after TIMESTAMP_MS (default 15000 ms).
+  TTL_MS: uint32 = 15000;
+  /// Signature algorithm identifier ("ed25519", "ml-dsa-65"). Empty defaults to "ed25519".
+  SIGNATURE_ALGORITHM: string;
+  /// Plaintext presence payload (PUBLIC rooms only).
+  PAYLOAD: PRSPayload;
+  /// Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for E2EE rooms.
+  ENCRYPTION_HEADER: ENC;
+  /// AES-256-GCM ciphertext of serialized PRSPayload with ENCRYPTION_HEADER as AAD.
+  CIPHERTEXT: [ubyte];
+  /// Author signature over "$PRS\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  SIGNATURE: [ubyte];
+}
+
+root_type PRS;
+file_identifier "$PRS";
