@@ -67,8 +67,16 @@ FOCUSED_REFERENCE_INDEX():number {
   return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
 }
 
+/**
+ * NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+ */
+CENTER_BODY_NAIF_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 12);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : 399;
+}
+
 static startVST(builder:flatbuffers.Builder) {
-  builder.startObject(4);
+  builder.startObject(5);
 }
 
 static addCamera(builder:flatbuffers.Builder, CAMERAOffset:flatbuffers.Offset) {
@@ -85,6 +93,10 @@ static addFocusedReferenceId(builder:flatbuffers.Builder, FOCUSED_REFERENCE_IDOf
 
 static addFocusedReferenceIndex(builder:flatbuffers.Builder, FOCUSED_REFERENCE_INDEX:number) {
   builder.addFieldInt32(3, FOCUSED_REFERENCE_INDEX, -1);
+}
+
+static addCenterBodyNaifId(builder:flatbuffers.Builder, CENTER_BODY_NAIF_ID:number) {
+  builder.addFieldInt32(4, CENTER_BODY_NAIF_ID, 399);
 }
 
 static endVST(builder:flatbuffers.Builder):flatbuffers.Offset {
@@ -106,7 +118,8 @@ unpack(): VSTT {
     (this.CAMERA() !== null ? this.CAMERA()!.unpack() : null),
     (this.DISPLAY_SETTINGS() !== null ? this.DISPLAY_SETTINGS()!.unpack() : null),
     this.FOCUSED_REFERENCE_ID(),
-    this.FOCUSED_REFERENCE_INDEX()
+    this.FOCUSED_REFERENCE_INDEX(),
+    this.CENTER_BODY_NAIF_ID()
   );
 }
 
@@ -116,6 +129,7 @@ unpackTo(_o: VSTT): void {
   _o.DISPLAY_SETTINGS = (this.DISPLAY_SETTINGS() !== null ? this.DISPLAY_SETTINGS()!.unpack() : null);
   _o.FOCUSED_REFERENCE_ID = this.FOCUSED_REFERENCE_ID();
   _o.FOCUSED_REFERENCE_INDEX = this.FOCUSED_REFERENCE_INDEX();
+  _o.CENTER_BODY_NAIF_ID = this.CENTER_BODY_NAIF_ID();
 }
 }
 
@@ -124,7 +138,8 @@ constructor(
   public CAMERA: VSTCameraOptionsT|null = null,
   public DISPLAY_SETTINGS: VSTDisplaySettingsT|null = null,
   public FOCUSED_REFERENCE_ID: string|Uint8Array|null = null,
-  public FOCUSED_REFERENCE_INDEX: number = -1
+  public FOCUSED_REFERENCE_INDEX: number = -1,
+  public CENTER_BODY_NAIF_ID: number = 399
 ){}
 
 
@@ -138,6 +153,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   VST.addDisplaySettings(builder, DISPLAY_SETTINGS);
   VST.addFocusedReferenceId(builder, FOCUSED_REFERENCE_ID);
   VST.addFocusedReferenceIndex(builder, this.FOCUSED_REFERENCE_INDEX);
+  VST.addCenterBodyNaifId(builder, this.CENTER_BODY_NAIF_ID);
 
   return VST.endVST(builder);
 }

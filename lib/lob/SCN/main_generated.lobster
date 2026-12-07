@@ -1537,13 +1537,34 @@ class SCN : flatbuffers.handle
     def SCENE_SETTINGS() -> SCNSceneSettings?:
         let o = flatbuffers.field_table(buf_, pos_, 46)
         return if o: SCNSceneSettings { buf_, o } else: nil
+    /// IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).
+    def PARENT_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 48)
+    /// Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.
+    def ROOM_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 50)
+    /// Human-readable title for the scenario.
+    def TITLE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 52)
+    /// Human-readable summary or mission brief for the scenario.
+    def DESCRIPTION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 54)
+    /// Short commit note describing changes introduced in this scenario revision.
+    def REVISION_NOTE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 56)
+    /// Monotonic revision sequence number within the scenario lineage.
+    def REVISION_SEQ() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 58, 0)
+    /// Unix timestamp in milliseconds when this scenario revision was authored.
+    def CREATED_AT() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 60, 0)
 
 def GetRootAsSCN(buf:string): return SCN { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(22)
+        b_.StartObject(29)
         return this
     def add_SCENARIO_ID(SCENARIO_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SCENARIO_ID)
@@ -1610,6 +1631,27 @@ struct SCNBuilder:
         return this
     def add_SCENE_SETTINGS(SCENE_SETTINGS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(21, SCENE_SETTINGS)
+        return this
+    def add_PARENT_CID(PARENT_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, PARENT_CID)
+        return this
+    def add_ROOM_ID(ROOM_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, ROOM_ID)
+        return this
+    def add_TITLE(TITLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, TITLE)
+        return this
+    def add_DESCRIPTION(DESCRIPTION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, DESCRIPTION)
+        return this
+    def add_REVISION_NOTE(REVISION_NOTE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, REVISION_NOTE)
+        return this
+    def add_REVISION_SEQ(REVISION_SEQ:int):
+        b_.PrependUint32Slot(27, REVISION_SEQ, 0)
+        return this
+    def add_CREATED_AT(CREATED_AT:int):
+        b_.PrependUint64Slot(28, CREATED_AT, 0)
         return this
     def end():
         return b_.EndObject()

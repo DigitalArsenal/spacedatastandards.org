@@ -316,6 +316,92 @@ class SCN : Table() {
             null
         }
     }
+    /**
+     * IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).
+     */
+    val parentCid : String?
+        get() {
+            val o = __offset(48)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val parentCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(48, 1)
+    fun parentCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 48, 1)
+    /**
+     * Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.
+     */
+    val roomId : String?
+        get() {
+            val o = __offset(50)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val roomIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(50, 1)
+    fun roomIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 50, 1)
+    /**
+     * Human-readable title for the scenario.
+     */
+    val title : String?
+        get() {
+            val o = __offset(52)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val titleAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(52, 1)
+    fun titleInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 52, 1)
+    /**
+     * Human-readable summary or mission brief for the scenario.
+     */
+    val description : String?
+        get() {
+            val o = __offset(54)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val descriptionAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(54, 1)
+    fun descriptionInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 54, 1)
+    /**
+     * Short commit note describing changes introduced in this scenario revision.
+     */
+    val revisionNote : String?
+        get() {
+            val o = __offset(56)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val revisionNoteAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(56, 1)
+    fun revisionNoteInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 56, 1)
+    /**
+     * Monotonic revision sequence number within the scenario lineage.
+     */
+    val revisionSeq : UInt
+        get() {
+            val o = __offset(58)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
+    /**
+     * Unix timestamp in milliseconds when this scenario revision was authored.
+     */
+    val createdAt : ULong
+        get() {
+            val o = __offset(60)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCN(_bb: ByteBuffer): SCN = getRootAsSCN(_bb, SCN())
@@ -324,9 +410,16 @@ class SCN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SCNBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SCN")
-        fun createSCN(builder: FlatBufferBuilder, scenarioIdOffset: Int, referencesOffset: Int, eventOffset: Int, focusedReferenceIndex: Int, focusedReferenceIdOffset: Int, epochOffset: Int, simSpeed: Double, useBodyFixedFrame: Boolean, referenceFrameOffset: Int, action: Byte, viewStateOffset: Int, assetsChangedOffset: Int, startEpochOffset: Int, stopEpochOffset: Int, animating: Boolean, windowStartOffset: Int, windowStopOffset: Int, propagatorModuleIdOffset: Int, pinnedRowsOffset: Int, signatureOffset: Int, ricBoxOffset: Int, sceneSettingsOffset: Int) : Int {
-            builder.startTable(22)
+        fun createSCN(builder: FlatBufferBuilder, scenarioIdOffset: Int, referencesOffset: Int, eventOffset: Int, focusedReferenceIndex: Int, focusedReferenceIdOffset: Int, epochOffset: Int, simSpeed: Double, useBodyFixedFrame: Boolean, referenceFrameOffset: Int, action: Byte, viewStateOffset: Int, assetsChangedOffset: Int, startEpochOffset: Int, stopEpochOffset: Int, animating: Boolean, windowStartOffset: Int, windowStopOffset: Int, propagatorModuleIdOffset: Int, pinnedRowsOffset: Int, signatureOffset: Int, ricBoxOffset: Int, sceneSettingsOffset: Int, parentCidOffset: Int, roomIdOffset: Int, titleOffset: Int, descriptionOffset: Int, revisionNoteOffset: Int, revisionSeq: UInt, createdAt: ULong) : Int {
+            builder.startTable(29)
+            addCREATEDAT(builder, createdAt)
             addSIMSPEED(builder, simSpeed)
+            addREVISIONSEQ(builder, revisionSeq)
+            addREVISIONNOTE(builder, revisionNoteOffset)
+            addDESCRIPTION(builder, descriptionOffset)
+            addTITLE(builder, titleOffset)
+            addROOMID(builder, roomIdOffset)
+            addPARENTCID(builder, parentCidOffset)
             addSCENESETTINGS(builder, sceneSettingsOffset)
             addRICBOX(builder, ricBoxOffset)
             addSIGNATURE(builder, signatureOffset)
@@ -350,7 +443,7 @@ class SCN : Table() {
             addUSEBODYFIXEDFRAME(builder, useBodyFixedFrame)
             return endSCN(builder)
         }
-        fun startSCN(builder: FlatBufferBuilder) = builder.startTable(22)
+        fun startSCN(builder: FlatBufferBuilder) = builder.startTable(29)
         fun addSCENARIOID(builder: FlatBufferBuilder, scenarioId: Int) = builder.addOffset(0, scenarioId, 0)
         fun addREFERENCES(builder: FlatBufferBuilder, references: Int) = builder.addOffset(1, references, 0)
         fun createReferencesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
@@ -398,6 +491,13 @@ class SCN : Table() {
         fun startSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun addRICBOX(builder: FlatBufferBuilder, ricBox: Int) = builder.addOffset(20, ricBox, 0)
         fun addSCENESETTINGS(builder: FlatBufferBuilder, sceneSettings: Int) = builder.addOffset(21, sceneSettings, 0)
+        fun addPARENTCID(builder: FlatBufferBuilder, parentCid: Int) = builder.addOffset(22, parentCid, 0)
+        fun addROOMID(builder: FlatBufferBuilder, roomId: Int) = builder.addOffset(23, roomId, 0)
+        fun addTITLE(builder: FlatBufferBuilder, title: Int) = builder.addOffset(24, title, 0)
+        fun addDESCRIPTION(builder: FlatBufferBuilder, description: Int) = builder.addOffset(25, description, 0)
+        fun addREVISIONNOTE(builder: FlatBufferBuilder, revisionNote: Int) = builder.addOffset(26, revisionNote, 0)
+        fun addREVISIONSEQ(builder: FlatBufferBuilder, revisionSeq: UInt) = builder.addInt(27, revisionSeq.toInt(), 0)
+        fun addCREATEDAT(builder: FlatBufferBuilder, createdAt: ULong) = builder.addLong(28, createdAt.toLong(), 0)
         fun endSCN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

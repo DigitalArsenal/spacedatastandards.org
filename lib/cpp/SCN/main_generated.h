@@ -3030,7 +3030,14 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PINNED_ROWS = 40,
     VT_SIGNATURE = 42,
     VT_RIC_BOX = 44,
-    VT_SCENE_SETTINGS = 46
+    VT_SCENE_SETTINGS = 46,
+    VT_PARENT_CID = 48,
+    VT_ROOM_ID = 50,
+    VT_TITLE = 52,
+    VT_DESCRIPTION = 54,
+    VT_REVISION_NOTE = 56,
+    VT_REVISION_SEQ = 58,
+    VT_CREATED_AT = 60
   };
   /// Stable id for the scenario.
   const ::flatbuffers::String *SCENARIO_ID() const {
@@ -3127,6 +3134,34 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const SCNSceneSettings *SCENE_SETTINGS() const {
     return GetPointer<const SCNSceneSettings *>(VT_SCENE_SETTINGS);
   }
+  /// IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).
+  const ::flatbuffers::String *PARENT_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PARENT_CID);
+  }
+  /// Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.
+  const ::flatbuffers::String *ROOM_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ROOM_ID);
+  }
+  /// Human-readable title for the scenario.
+  const ::flatbuffers::String *TITLE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TITLE);
+  }
+  /// Human-readable summary or mission brief for the scenario.
+  const ::flatbuffers::String *DESCRIPTION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DESCRIPTION);
+  }
+  /// Short commit note describing changes introduced in this scenario revision.
+  const ::flatbuffers::String *REVISION_NOTE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REVISION_NOTE);
+  }
+  /// Monotonic revision sequence number within the scenario lineage.
+  uint32_t REVISION_SEQ() const {
+    return GetField<uint32_t>(VT_REVISION_SEQ, 0);
+  }
+  /// Unix timestamp in milliseconds when this scenario revision was authored.
+  uint64_t CREATED_AT() const {
+    return GetField<uint64_t>(VT_CREATED_AT, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3171,6 +3206,18 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(RIC_BOX()) &&
            VerifyOffset(verifier, VT_SCENE_SETTINGS) &&
            verifier.VerifyTable(SCENE_SETTINGS()) &&
+           VerifyOffset(verifier, VT_PARENT_CID) &&
+           verifier.VerifyString(PARENT_CID()) &&
+           VerifyOffset(verifier, VT_ROOM_ID) &&
+           verifier.VerifyString(ROOM_ID()) &&
+           VerifyOffset(verifier, VT_TITLE) &&
+           verifier.VerifyString(TITLE()) &&
+           VerifyOffset(verifier, VT_DESCRIPTION) &&
+           verifier.VerifyString(DESCRIPTION()) &&
+           VerifyOffset(verifier, VT_REVISION_NOTE) &&
+           verifier.VerifyString(REVISION_NOTE()) &&
+           VerifyField<uint32_t>(verifier, VT_REVISION_SEQ, 4) &&
+           VerifyField<uint64_t>(verifier, VT_CREATED_AT, 8) &&
            verifier.EndTable();
   }
 };
@@ -3245,6 +3292,27 @@ struct SCNBuilder {
   void add_SCENE_SETTINGS(::flatbuffers::Offset<SCNSceneSettings> SCENE_SETTINGS) {
     fbb_.AddOffset(SCN::VT_SCENE_SETTINGS, SCENE_SETTINGS);
   }
+  void add_PARENT_CID(::flatbuffers::Offset<::flatbuffers::String> PARENT_CID) {
+    fbb_.AddOffset(SCN::VT_PARENT_CID, PARENT_CID);
+  }
+  void add_ROOM_ID(::flatbuffers::Offset<::flatbuffers::String> ROOM_ID) {
+    fbb_.AddOffset(SCN::VT_ROOM_ID, ROOM_ID);
+  }
+  void add_TITLE(::flatbuffers::Offset<::flatbuffers::String> TITLE) {
+    fbb_.AddOffset(SCN::VT_TITLE, TITLE);
+  }
+  void add_DESCRIPTION(::flatbuffers::Offset<::flatbuffers::String> DESCRIPTION) {
+    fbb_.AddOffset(SCN::VT_DESCRIPTION, DESCRIPTION);
+  }
+  void add_REVISION_NOTE(::flatbuffers::Offset<::flatbuffers::String> REVISION_NOTE) {
+    fbb_.AddOffset(SCN::VT_REVISION_NOTE, REVISION_NOTE);
+  }
+  void add_REVISION_SEQ(uint32_t REVISION_SEQ) {
+    fbb_.AddElement<uint32_t>(SCN::VT_REVISION_SEQ, REVISION_SEQ, 0);
+  }
+  void add_CREATED_AT(uint64_t CREATED_AT) {
+    fbb_.AddElement<uint64_t>(SCN::VT_CREATED_AT, CREATED_AT, 0);
+  }
   explicit SCNBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3279,9 +3347,23 @@ inline ::flatbuffers::Offset<SCN> CreateSCN(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SCNPinnedRow>>> PINNED_ROWS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE = 0,
     ::flatbuffers::Offset<SCNRicBox> RIC_BOX = 0,
-    ::flatbuffers::Offset<SCNSceneSettings> SCENE_SETTINGS = 0) {
+    ::flatbuffers::Offset<SCNSceneSettings> SCENE_SETTINGS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PARENT_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ROOM_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TITLE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> DESCRIPTION = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> REVISION_NOTE = 0,
+    uint32_t REVISION_SEQ = 0,
+    uint64_t CREATED_AT = 0) {
   SCNBuilder builder_(_fbb);
+  builder_.add_CREATED_AT(CREATED_AT);
   builder_.add_SIM_SPEED(SIM_SPEED);
+  builder_.add_REVISION_SEQ(REVISION_SEQ);
+  builder_.add_REVISION_NOTE(REVISION_NOTE);
+  builder_.add_DESCRIPTION(DESCRIPTION);
+  builder_.add_TITLE(TITLE);
+  builder_.add_ROOM_ID(ROOM_ID);
+  builder_.add_PARENT_CID(PARENT_CID);
   builder_.add_SCENE_SETTINGS(SCENE_SETTINGS);
   builder_.add_RIC_BOX(RIC_BOX);
   builder_.add_SIGNATURE(SIGNATURE);
@@ -3329,7 +3411,14 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
     const std::vector<::flatbuffers::Offset<SCNPinnedRow>> *PINNED_ROWS = nullptr,
     const std::vector<uint8_t> *SIGNATURE = nullptr,
     ::flatbuffers::Offset<SCNRicBox> RIC_BOX = 0,
-    ::flatbuffers::Offset<SCNSceneSettings> SCENE_SETTINGS = 0) {
+    ::flatbuffers::Offset<SCNSceneSettings> SCENE_SETTINGS = 0,
+    const char *PARENT_CID = nullptr,
+    const char *ROOM_ID = nullptr,
+    const char *TITLE = nullptr,
+    const char *DESCRIPTION = nullptr,
+    const char *REVISION_NOTE = nullptr,
+    uint32_t REVISION_SEQ = 0,
+    uint64_t CREATED_AT = 0) {
   auto SCENARIO_ID__ = SCENARIO_ID ? _fbb.CreateString(SCENARIO_ID) : 0;
   auto REFERENCES__ = REFERENCES ? _fbb.CreateVector<::flatbuffers::Offset<SCNReference>>(*REFERENCES) : 0;
   auto FOCUSED_REFERENCE_ID__ = FOCUSED_REFERENCE_ID ? _fbb.CreateString(FOCUSED_REFERENCE_ID) : 0;
@@ -3341,6 +3430,11 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
   auto PROPAGATOR_MODULE_ID__ = PROPAGATOR_MODULE_ID ? _fbb.CreateString(PROPAGATOR_MODULE_ID) : 0;
   auto PINNED_ROWS__ = PINNED_ROWS ? _fbb.CreateVector<::flatbuffers::Offset<SCNPinnedRow>>(*PINNED_ROWS) : 0;
   auto SIGNATURE__ = SIGNATURE ? _fbb.CreateVector<uint8_t>(*SIGNATURE) : 0;
+  auto PARENT_CID__ = PARENT_CID ? _fbb.CreateString(PARENT_CID) : 0;
+  auto ROOM_ID__ = ROOM_ID ? _fbb.CreateString(ROOM_ID) : 0;
+  auto TITLE__ = TITLE ? _fbb.CreateString(TITLE) : 0;
+  auto DESCRIPTION__ = DESCRIPTION ? _fbb.CreateString(DESCRIPTION) : 0;
+  auto REVISION_NOTE__ = REVISION_NOTE ? _fbb.CreateString(REVISION_NOTE) : 0;
   return CreateSCN(
       _fbb,
       SCENARIO_ID__,
@@ -3364,7 +3458,14 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
       PINNED_ROWS__,
       SIGNATURE__,
       RIC_BOX,
-      SCENE_SETTINGS);
+      SCENE_SETTINGS,
+      PARENT_CID__,
+      ROOM_ID__,
+      TITLE__,
+      DESCRIPTION__,
+      REVISION_NOTE__,
+      REVISION_SEQ,
+      CREATED_AT);
 }
 
 inline const SCN *GetSCN(const void *buf) {

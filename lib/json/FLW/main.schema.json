@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "flwTargetKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "USER", "PROVIDER_NODE", "ROOM"]
+    },
+    "flwRelation" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "FOLLOW", "MUTE", "BLOCK"]
+    },
+    "FLW" : {
+      "type" : "object",
+      "description" : "Social Follow & Relationship Attestation ($FLW)",
+      "properties" : {
+        "EDGE_ID" : {
+                "type" : "string",
+                "description" : "Stable deterministic edge identifier: \"<FOLLOWER_PUBKEY>:<TARGET_KIND>:<TARGET_ID>\"."
+              },
+        "FOLLOWER_PUBKEY" : {
+                "type" : "string",
+                "description" : "Author signing public key hex."
+              },
+        "TARGET_KIND" : {
+                "$ref" : "#/definitions/flwTargetKind",
+                "description" : "Category of the referenced target."
+              },
+        "TARGET_ID" : {
+                "type" : "string",
+                "description" : "Target signing public key hex, provider PeerID, or room identifier."
+              },
+        "RELATION" : {
+                "$ref" : "#/definitions/flwRelation",
+                "description" : "Relationship asserted toward TARGET_ID."
+              },
+        "CREATED_AT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds when the edge was first created."
+              },
+        "UPDATED_AT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds of this signed revision (strictly increasing per EDGE_ID)."
+              },
+        "DELETED" : {
+                "type" : "boolean",
+                "description" : "True revokes the relationship (unfollow, unmute, or unblock)."
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm identifier (\"ed25519\", \"ml-dsa-65\"). Empty defaults to \"ed25519\"."
+              },
+        "NOTE" : {
+                "type" : "string",
+                "description" : "Optional short personal label or note for this relationship."
+              },
+        "SIGNATURE" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Author signature over \"$FLW\\0\" followed by canonical FlatBuffer bytes with SIGNATURE zeroed."
+              }
+      },
+      "required" : ["EDGE_ID", "FOLLOWER_PUBKEY", "TARGET_ID"],
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/FLW"
+}

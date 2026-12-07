@@ -1,5 +1,5 @@
-// Hash: 323687db22513d5b57a47c3be40eec8d35e91bc510fb14dbab2ee456ea878bc4
-// Version: 1.136.10
+// Hash: 3e6adecddd41f51ad7a963688ea76daf5b7b0cab42ff14ee3225bcf06b3c9d6c
+// Version: 1.136.11
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -486,6 +486,20 @@ table SCN {
   /// The solar system's and the globe's display while this scenario is the
   /// open one.
   SCENE_SETTINGS:SCNSceneSettings;
+  /// IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).
+  PARENT_CID:string;
+  /// Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.
+  ROOM_ID:string;
+  /// Human-readable title for the scenario.
+  TITLE:string;
+  /// Human-readable summary or mission brief for the scenario.
+  DESCRIPTION:string;
+  /// Short commit note describing changes introduced in this scenario revision.
+  REVISION_NOTE:string;
+  /// Monotonic revision sequence number within the scenario lineage.
+  REVISION_SEQ:uint32;
+  /// Unix timestamp in milliseconds when this scenario revision was authored.
+  CREATED_AT:uint64;
 }
 
 root_type SCN;

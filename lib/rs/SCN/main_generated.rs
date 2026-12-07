@@ -6459,6 +6459,13 @@ impl<'a> SCN<'a> {
     pub const VT_SIGNATURE: ::flatbuffers::VOffsetT = 42;
     pub const VT_RIC_BOX: ::flatbuffers::VOffsetT = 44;
     pub const VT_SCENE_SETTINGS: ::flatbuffers::VOffsetT = 46;
+    pub const VT_PARENT_CID: ::flatbuffers::VOffsetT = 48;
+    pub const VT_ROOM_ID: ::flatbuffers::VOffsetT = 50;
+    pub const VT_TITLE: ::flatbuffers::VOffsetT = 52;
+    pub const VT_DESCRIPTION: ::flatbuffers::VOffsetT = 54;
+    pub const VT_REVISION_NOTE: ::flatbuffers::VOffsetT = 56;
+    pub const VT_REVISION_SEQ: ::flatbuffers::VOffsetT = 58;
+    pub const VT_CREATED_AT: ::flatbuffers::VOffsetT = 60;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -6471,7 +6478,14 @@ impl<'a> SCN<'a> {
         args: &'args SCNArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SCN<'bldr>> {
         let mut builder = SCNBuilder::new(_fbb);
+        builder.add_CREATED_AT(args.CREATED_AT);
         builder.add_SIM_SPEED(args.SIM_SPEED);
+        builder.add_REVISION_SEQ(args.REVISION_SEQ);
+        if let Some(x) = args.REVISION_NOTE { builder.add_REVISION_NOTE(x); }
+        if let Some(x) = args.DESCRIPTION { builder.add_DESCRIPTION(x); }
+        if let Some(x) = args.TITLE { builder.add_TITLE(x); }
+        if let Some(x) = args.ROOM_ID { builder.add_ROOM_ID(x); }
+        if let Some(x) = args.PARENT_CID { builder.add_PARENT_CID(x); }
         if let Some(x) = args.SCENE_SETTINGS { builder.add_SCENE_SETTINGS(x); }
         if let Some(x) = args.RIC_BOX { builder.add_RIC_BOX(x); }
         if let Some(x) = args.SIGNATURE { builder.add_SIGNATURE(x); }
@@ -6553,6 +6567,23 @@ impl<'a> SCN<'a> {
         let SCENE_SETTINGS = self.SCENE_SETTINGS().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let PARENT_CID = self.PARENT_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ROOM_ID = self.ROOM_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TITLE = self.TITLE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DESCRIPTION = self.DESCRIPTION().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REVISION_NOTE = self.REVISION_NOTE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REVISION_SEQ = self.REVISION_SEQ();
+        let CREATED_AT = self.CREATED_AT();
         SCNT {
             SCENARIO_ID,
             REFERENCES,
@@ -6576,6 +6607,13 @@ impl<'a> SCN<'a> {
             SIGNATURE,
             RIC_BOX,
             SCENE_SETTINGS,
+            PARENT_CID,
+            ROOM_ID,
+            TITLE,
+            DESCRIPTION,
+            REVISION_NOTE,
+            REVISION_SEQ,
+            CREATED_AT,
         }
     }
 
@@ -6783,6 +6821,69 @@ impl<'a> SCN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SCNSceneSettings>>(SCN::VT_SCENE_SETTINGS, None)}
     }
+
+    /// IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).
+    #[inline]
+    pub fn PARENT_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCN::VT_PARENT_CID, None)}
+    }
+
+    /// Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.
+    #[inline]
+    pub fn ROOM_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCN::VT_ROOM_ID, None)}
+    }
+
+    /// Human-readable title for the scenario.
+    #[inline]
+    pub fn TITLE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCN::VT_TITLE, None)}
+    }
+
+    /// Human-readable summary or mission brief for the scenario.
+    #[inline]
+    pub fn DESCRIPTION(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCN::VT_DESCRIPTION, None)}
+    }
+
+    /// Short commit note describing changes introduced in this scenario revision.
+    #[inline]
+    pub fn REVISION_NOTE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCN::VT_REVISION_NOTE, None)}
+    }
+
+    /// Monotonic revision sequence number within the scenario lineage.
+    #[inline]
+    pub fn REVISION_SEQ(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(SCN::VT_REVISION_SEQ, Some(0)).unwrap()}
+    }
+
+    /// Unix timestamp in milliseconds when this scenario revision was authored.
+    #[inline]
+    pub fn CREATED_AT(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(SCN::VT_CREATED_AT, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCN<'_> {
@@ -6813,6 +6914,13 @@ impl ::flatbuffers::Verifiable for SCN<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("SIGNATURE", Self::VT_SIGNATURE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<SCNRicBox>>("RIC_BOX", Self::VT_RIC_BOX, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<SCNSceneSettings>>("SCENE_SETTINGS", Self::VT_SCENE_SETTINGS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PARENT_CID", Self::VT_PARENT_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ROOM_ID", Self::VT_ROOM_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TITLE", Self::VT_TITLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DESCRIPTION", Self::VT_DESCRIPTION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REVISION_NOTE", Self::VT_REVISION_NOTE, false)?
+            .visit_field::<u32>("REVISION_SEQ", Self::VT_REVISION_SEQ, false)?
+            .visit_field::<u64>("CREATED_AT", Self::VT_CREATED_AT, false)?
             .finish();
         Ok(())
     }
@@ -6841,6 +6949,13 @@ pub struct SCNArgs<'a> {
     pub SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
     pub RIC_BOX: Option<::flatbuffers::WIPOffset<SCNRicBox<'a>>>,
     pub SCENE_SETTINGS: Option<::flatbuffers::WIPOffset<SCNSceneSettings<'a>>>,
+    pub PARENT_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ROOM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TITLE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DESCRIPTION: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REVISION_NOTE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REVISION_SEQ: u32,
+    pub CREATED_AT: u64,
 }
 
 impl<'a> Default for SCNArgs<'a> {
@@ -6869,6 +6984,13 @@ impl<'a> Default for SCNArgs<'a> {
             SIGNATURE: None,
             RIC_BOX: None,
             SCENE_SETTINGS: None,
+            PARENT_CID: None,
+            ROOM_ID: None,
+            TITLE: None,
+            DESCRIPTION: None,
+            REVISION_NOTE: None,
+            REVISION_SEQ: 0,
+            CREATED_AT: 0,
         }
     }
 }
@@ -6990,6 +7112,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PARENT_CID(&mut self, PARENT_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCN::VT_PARENT_CID, PARENT_CID);
+    }
+
+    #[inline]
+    pub fn add_ROOM_ID(&mut self, ROOM_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCN::VT_ROOM_ID, ROOM_ID);
+    }
+
+    #[inline]
+    pub fn add_TITLE(&mut self, TITLE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCN::VT_TITLE, TITLE);
+    }
+
+    #[inline]
+    pub fn add_DESCRIPTION(&mut self, DESCRIPTION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCN::VT_DESCRIPTION, DESCRIPTION);
+    }
+
+    #[inline]
+    pub fn add_REVISION_NOTE(&mut self, REVISION_NOTE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCN::VT_REVISION_NOTE, REVISION_NOTE);
+    }
+
+    #[inline]
+    pub fn add_REVISION_SEQ(&mut self, REVISION_SEQ: u32) {
+        self.fbb_.push_slot::<u32>(SCN::VT_REVISION_SEQ, REVISION_SEQ, 0);
+    }
+
+    #[inline]
+    pub fn add_CREATED_AT(&mut self, CREATED_AT: u64) {
+        self.fbb_.push_slot::<u64>(SCN::VT_CREATED_AT, CREATED_AT, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNBuilder {
@@ -7030,6 +7187,13 @@ impl ::core::fmt::Debug for SCN<'_> {
         ds.field("SIGNATURE", &self.SIGNATURE());
         ds.field("RIC_BOX", &self.RIC_BOX());
         ds.field("SCENE_SETTINGS", &self.SCENE_SETTINGS());
+        ds.field("PARENT_CID", &self.PARENT_CID());
+        ds.field("ROOM_ID", &self.ROOM_ID());
+        ds.field("TITLE", &self.TITLE());
+        ds.field("DESCRIPTION", &self.DESCRIPTION());
+        ds.field("REVISION_NOTE", &self.REVISION_NOTE());
+        ds.field("REVISION_SEQ", &self.REVISION_SEQ());
+        ds.field("CREATED_AT", &self.CREATED_AT());
         ds.finish()
     }
 }
@@ -7059,6 +7223,13 @@ pub struct SCNT {
     pub SIGNATURE: Option<alloc::vec::Vec<u8>>,
     pub RIC_BOX: Option<alloc::boxed::Box<SCNRicBoxT>>,
     pub SCENE_SETTINGS: Option<alloc::boxed::Box<SCNSceneSettingsT>>,
+    pub PARENT_CID: Option<alloc::string::String>,
+    pub ROOM_ID: Option<alloc::string::String>,
+    pub TITLE: Option<alloc::string::String>,
+    pub DESCRIPTION: Option<alloc::string::String>,
+    pub REVISION_NOTE: Option<alloc::string::String>,
+    pub REVISION_SEQ: u32,
+    pub CREATED_AT: u64,
 }
 
 impl Default for SCNT {
@@ -7086,6 +7257,13 @@ impl Default for SCNT {
             SIGNATURE: None,
             RIC_BOX: None,
             SCENE_SETTINGS: None,
+            PARENT_CID: None,
+            ROOM_ID: None,
+            TITLE: None,
+            DESCRIPTION: None,
+            REVISION_NOTE: None,
+            REVISION_SEQ: 0,
+            CREATED_AT: 0,
         }
     }
 }
@@ -7151,6 +7329,23 @@ impl SCNT {
         let SCENE_SETTINGS = self.SCENE_SETTINGS.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let PARENT_CID = self.PARENT_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ROOM_ID = self.ROOM_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TITLE = self.TITLE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DESCRIPTION = self.DESCRIPTION.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REVISION_NOTE = self.REVISION_NOTE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REVISION_SEQ = self.REVISION_SEQ;
+        let CREATED_AT = self.CREATED_AT;
         SCN::create(_fbb, &SCNArgs{
             SCENARIO_ID,
             REFERENCES,
@@ -7174,6 +7369,13 @@ impl SCNT {
             SIGNATURE,
             RIC_BOX,
             SCENE_SETTINGS,
+            PARENT_CID,
+            ROOM_ID,
+            TITLE,
+            DESCRIPTION,
+            REVISION_NOTE,
+            REVISION_SEQ,
+            CREATED_AT,
         })
     }
 }

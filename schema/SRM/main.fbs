@@ -1,0 +1,140 @@
+// Hash: 0fd2db062bbba61bf46429fe77c8139bf842ade62e4074179d8518eeddd7c82a
+// Version: 1.321.0
+// -----------------------------------END_HEADER
+// Social Room Manifest (SRM)
+// Versioned, append-only room and ad-hoc group manifest for SDN social and
+// collaborative scenario rooms. Consumers project the latest valid signed
+// revision per ROOM_ID along the PREV_MANIFEST_CID hash chain using
+// (KEY_EPOCH, UPDATED_AT), with DELETED=true acting as a signed tombstone.
+include "../ENC/main.fbs";
+
+/// Room visibility and encryption mode. Append new values only.
+enum srmVisibility : byte {
+  /// Visibility not specified.
+  UNSPECIFIED = 0,
+  /// Public room readable signed-out; posting requires a valid author signature.
+  PUBLIC = 1,
+  /// End-to-end encrypted room; content key wrapped per member via $ENC/$KMF envelopes.
+  PRIVATE_E2EE = 2,
+  /// End-to-end encrypted room keyed from a shared invite secret carried in a URL fragment.
+  INVITE_LINK_E2EE = 3,
+  /// Immutable 1:1 encrypted direct message room between two fixed participants.
+  DIRECT_MESSAGE = 4
+}
+
+/// Member role inside a social or scenario room. Append new values only.
+enum srmMemberRole : byte {
+  /// Role not specified.
+  UNSPECIFIED = 0,
+  /// Read-only room participant.
+  VIEWER = 1,
+  /// Participant permitted to send messages, annotations, and scenario revisions.
+  COLLABORATOR = 2,
+  /// Participant permitted to moderate messages and manage non-owner members.
+  MODERATOR = 3,
+  /// Room owner with full membership, key-rotation, and archival authority.
+  OWNER = 4
+}
+
+/// One room member and their wrapped copy of the current epoch content key.
+table SRMMember {
+  /// Stable member identifier (canonical signing public key hex or libp2p PeerID).
+  MEMBER_ID: string (required);
+  /// Optional IPFS CID of the member's $EPM profile snapshot.
+  EPM_CID: string;
+  /// Assigned room role.
+  ROLE: srmMemberRole = COLLABORATOR;
+  /// Member encryption public key bytes (X25519 32B, secp256k1 33B, or hybrid X25519||ML-KEM-768 1216B).
+  ENCRYPTION_PUBKEY: [ubyte];
+  /// Key exchange algorithm matching ENCRYPTION_PUBKEY ("x25519", "secp256k1", "x25519-ml-kem-768").
+  ENCRYPTION_ALGORITHM: string;
+  /// Verbatim serialized standalone $ENC FlatBuffer header bytes for KEY_EPOCH
+  /// (direct input to ecies.Unwrap / ChannelKeys.unwrapForMember; empty for PUBLIC/INVITE_LINK_E2EE).
+  KEY_WRAP_ENC: [ubyte];
+  /// Verbatim serialized standalone $KMF FlatBuffer payload bytes (KEY_BYTES encrypted in place)
+  /// for KEY_EPOCH (direct input to ecies.Unwrap / ChannelKeys.unwrapForMember; empty for PUBLIC/INVITE_LINK_E2EE).
+  KEY_WRAP_KMF: [ubyte];
+  /// Unix timestamp in milliseconds when the member joined or was updated.
+  JOINED_AT: uint64;
+  /// True when the member has been removed or banned (triggers KEY_EPOCH rotation on E2EE rooms).
+  REMOVED: bool = false;
+}
+
+/// Encrypted room metadata payload for E2EE rooms so SDN relay/storage nodes
+/// never observe private room titles, descriptions, tags, or source lists.
+table SRMMetadata {
+  /// Private room title.
+  TITLE: string;
+  /// Private room description or mission brief.
+  DESCRIPTION: string;
+  /// Private discovery or classification tags.
+  TAGS: [string];
+  /// Optional IPFS CID of room cover or avatar image.
+  AVATAR_CID: string;
+  /// Recommended SDN data source keys pinned for this room's scenario.
+  RECOMMENDED_SOURCES: [string];
+}
+
+/// Social Room Manifest ($SRM)
+table SRM {
+  /// Globally unique room identifier (opaque UUIDv4 for public/private rooms,
+  /// or deterministic hash of sorted participants and nonce for DIRECT_MESSAGE).
+  ROOM_ID: string (required);
+  /// CID of the immediately preceding $SRM manifest revision (empty for genesis).
+  /// Forms a verifiable hash-chained ACL; DIRECT_MESSAGE rooms are immutable.
+  PREV_MANIFEST_CID: string;
+  /// Human-readable room title (PUBLIC rooms only; empty for E2EE rooms where
+  /// title lives inside ENCRYPTED_METADATA).
+  TITLE: string;
+  /// Room visibility and encryption posture.
+  VISIBILITY: srmVisibility = PUBLIC;
+  /// Linked canonical scenario identifier ($SCN.SCENARIO_ID), empty for general or DM rooms.
+  SCENARIO_ID: string;
+  /// Latest pinned scenario $REC CID promoted as the room's canonical head revision.
+  HEAD_SCENARIO_CID: string;
+  /// Room creator signing public key hex.
+  CREATOR_PUBKEY: string (required);
+  /// Optional libp2p PeerID of the issuing node.
+  ISSUER_PEER_ID: string;
+  /// Monotonically increasing content-key rotation epoch (starts at 1; increments on rekey).
+  KEY_EPOCH: uint64 = 1;
+  /// Unix timestamp in milliseconds when the room was first created.
+  CREATED_AT: uint64;
+  /// Unix timestamp in milliseconds of this signed manifest revision (strictly increasing per ROOM_ID).
+  UPDATED_AT: uint64;
+  /// True tombstones or archives the room (forbidden on DIRECT_MESSAGE).
+  DELETED: bool = false;
+  /// When true, key rotations emit PREV_KEY_CIPHERTEXT so newly added members can
+  /// decrypt prior epochs. Defaults to false (join-forward history only).
+  SHARE_HISTORY_ON_JOIN: bool = false;
+  /// Signature algorithm identifier ("ed25519", "ml-dsa-65"). Empty defaults to "ed25519".
+  SIGNATURE_ALGORITHM: string;
+  /// Public room description or mission brief (empty for E2EE rooms).
+  DESCRIPTION: string;
+  /// Public discovery tags (empty for E2EE rooms).
+  TAGS: [string];
+  /// Public room cover or avatar IPFS CID (empty for E2EE rooms).
+  AVATAR_CID: string;
+  /// Public recommended SDN data source keys (empty for E2EE rooms).
+  RECOMMENDED_SOURCES: [string];
+  /// 32-byte SHA-256 key commitment over ("SDN-SRM-KEY\0" || ROOM_ID || be64(KEY_EPOCH) || contentKey).
+  /// Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.
+  KEY_COMMITMENT: [ubyte];
+  /// AES-256-GCM encryption header ($ENC) for ENCRYPTED_METADATA in E2EE rooms.
+  ENCRYPTED_METADATA_ENC: ENC;
+  /// AES-256-GCM ciphertext of serialized SRMMetadata in E2EE rooms.
+  ENCRYPTED_METADATA: [ubyte];
+  /// Encryption header ($ENC) for PREV_KEY_CIPHERTEXT when SHARE_HISTORY_ON_JOIN is enabled.
+  PREV_KEY_ENC: ENC;
+  /// Previous-epoch 32-byte content key encrypted under the current KEY_EPOCH key.
+  PREV_KEY_CIPHERTEXT: [ubyte];
+  /// Active and tombstoned room members with per-epoch wrapped content keys.
+  MEMBERS: [SRMMember];
+  /// Signing public key hex of the owner or moderator who signed this manifest revision.
+  SIGNER_PUBKEY: string (required);
+  /// Signature over "$SRM\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  SIGNATURE: [ubyte];
+}
+
+root_type SRM;
+file_identifier "$SRM";

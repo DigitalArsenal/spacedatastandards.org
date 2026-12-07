@@ -75,6 +75,14 @@ class VST : Table() {
             val o = __offset(10)
             return if(o != 0) bb.getInt(o + bb_pos) else -1
         }
+    /**
+     * NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+     */
+    val centerBodyNaifId : Int
+        get() {
+            val o = __offset(12)
+            return if(o != 0) bb.getInt(o + bb_pos) else 399
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsVST(_bb: ByteBuffer): VST = getRootAsVST(_bb, VST())
@@ -83,19 +91,21 @@ class VST : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun VSTBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$VST")
-        fun createVST(builder: FlatBufferBuilder, cameraOffset: Int, displaySettingsOffset: Int, focusedReferenceIdOffset: Int, focusedReferenceIndex: Int) : Int {
-            builder.startTable(4)
+        fun createVST(builder: FlatBufferBuilder, cameraOffset: Int, displaySettingsOffset: Int, focusedReferenceIdOffset: Int, focusedReferenceIndex: Int, centerBodyNaifId: Int) : Int {
+            builder.startTable(5)
+            addCENTERBODYNAIFID(builder, centerBodyNaifId)
             addFOCUSEDREFERENCEINDEX(builder, focusedReferenceIndex)
             addFOCUSEDREFERENCEID(builder, focusedReferenceIdOffset)
             addDISPLAYSETTINGS(builder, displaySettingsOffset)
             addCAMERA(builder, cameraOffset)
             return endVST(builder)
         }
-        fun startVST(builder: FlatBufferBuilder) = builder.startTable(4)
+        fun startVST(builder: FlatBufferBuilder) = builder.startTable(5)
         fun addCAMERA(builder: FlatBufferBuilder, camera: Int) = builder.addOffset(0, camera, 0)
         fun addDISPLAYSETTINGS(builder: FlatBufferBuilder, displaySettings: Int) = builder.addOffset(1, displaySettings, 0)
         fun addFOCUSEDREFERENCEID(builder: FlatBufferBuilder, focusedReferenceId: Int) = builder.addOffset(2, focusedReferenceId, 0)
         fun addFOCUSEDREFERENCEINDEX(builder: FlatBufferBuilder, focusedReferenceIndex: Int) = builder.addInt(3, focusedReferenceIndex, -1)
+        fun addCENTERBODYNAIFID(builder: FlatBufferBuilder, centerBodyNaifId: Int) = builder.addInt(4, centerBodyNaifId, 399)
         fun endVST(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

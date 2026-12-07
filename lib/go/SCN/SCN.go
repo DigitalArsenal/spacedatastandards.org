@@ -529,8 +529,122 @@ func (rcv *SCN) SceneSettings(obj *SCNSceneSettings) *SCNSceneSettings {
 
 /// The solar system's and the globe's display while this scenario is the
 /// open one.
+/// IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).
+func (rcv *SCN) PARENT_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCN) ParentCid() []byte {
+	return rcv.PARENT_CID()
+}
+
+/// IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).
+/// Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.
+func (rcv *SCN) ROOM_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCN) RoomId() []byte {
+	return rcv.ROOM_ID()
+}
+
+/// Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.
+/// Human-readable title for the scenario.
+func (rcv *SCN) TITLE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCN) Title() []byte {
+	return rcv.TITLE()
+}
+
+/// Human-readable title for the scenario.
+/// Human-readable summary or mission brief for the scenario.
+func (rcv *SCN) DESCRIPTION() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCN) Description() []byte {
+	return rcv.DESCRIPTION()
+}
+
+/// Human-readable summary or mission brief for the scenario.
+/// Short commit note describing changes introduced in this scenario revision.
+func (rcv *SCN) REVISION_NOTE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCN) RevisionNote() []byte {
+	return rcv.REVISION_NOTE()
+}
+
+/// Short commit note describing changes introduced in this scenario revision.
+/// Monotonic revision sequence number within the scenario lineage.
+func (rcv *SCN) REVISION_SEQ() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *SCN) RevisionSeq() uint32 {
+	return rcv.REVISION_SEQ()
+}
+
+/// Monotonic revision sequence number within the scenario lineage.
+func (rcv *SCN) MutateREVISION_SEQ(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(58, n)
+}
+
+func (rcv *SCN) MutateRevisionSeq(n uint32) bool {
+	return rcv.MutateREVISION_SEQ(n)
+}
+
+/// Unix timestamp in milliseconds when this scenario revision was authored.
+func (rcv *SCN) CREATED_AT() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *SCN) CreatedAt() uint64 {
+	return rcv.CREATED_AT()
+}
+
+/// Unix timestamp in milliseconds when this scenario revision was authored.
+func (rcv *SCN) MutateCREATED_AT(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(60, n)
+}
+
+func (rcv *SCN) MutateCreatedAt(n uint64) bool {
+	return rcv.MutateCREATED_AT(n)
+}
+
 func SCNStart(builder *flatbuffers.Builder) {
-	builder.StartObject(22)
+	builder.StartObject(29)
 }
 func SCNAddSCENARIO_ID(builder *flatbuffers.Builder, SCENARIO_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SCENARIO_ID), 0)
@@ -681,6 +795,48 @@ func SCNAddSCENE_SETTINGS(builder *flatbuffers.Builder, SCENE_SETTINGS flatbuffe
 }
 func SCNAddSceneSettings(builder *flatbuffers.Builder, SCENE_SETTINGS flatbuffers.UOffsetT) {
 	SCNAddSCENE_SETTINGS(builder, SCENE_SETTINGS)
+}
+func SCNAddPARENT_CID(builder *flatbuffers.Builder, PARENT_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(PARENT_CID), 0)
+}
+func SCNAddParentCid(builder *flatbuffers.Builder, PARENT_CID flatbuffers.UOffsetT) {
+	SCNAddPARENT_CID(builder, PARENT_CID)
+}
+func SCNAddROOM_ID(builder *flatbuffers.Builder, ROOM_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(ROOM_ID), 0)
+}
+func SCNAddRoomId(builder *flatbuffers.Builder, ROOM_ID flatbuffers.UOffsetT) {
+	SCNAddROOM_ID(builder, ROOM_ID)
+}
+func SCNAddTITLE(builder *flatbuffers.Builder, TITLE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(TITLE), 0)
+}
+func SCNAddTitle(builder *flatbuffers.Builder, TITLE flatbuffers.UOffsetT) {
+	SCNAddTITLE(builder, TITLE)
+}
+func SCNAddDESCRIPTION(builder *flatbuffers.Builder, DESCRIPTION flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(DESCRIPTION), 0)
+}
+func SCNAddDescription(builder *flatbuffers.Builder, DESCRIPTION flatbuffers.UOffsetT) {
+	SCNAddDESCRIPTION(builder, DESCRIPTION)
+}
+func SCNAddREVISION_NOTE(builder *flatbuffers.Builder, REVISION_NOTE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(REVISION_NOTE), 0)
+}
+func SCNAddRevisionNote(builder *flatbuffers.Builder, REVISION_NOTE flatbuffers.UOffsetT) {
+	SCNAddREVISION_NOTE(builder, REVISION_NOTE)
+}
+func SCNAddREVISION_SEQ(builder *flatbuffers.Builder, REVISION_SEQ uint32) {
+	builder.PrependUint32Slot(27, REVISION_SEQ, 0)
+}
+func SCNAddRevisionSeq(builder *flatbuffers.Builder, REVISION_SEQ uint32) {
+	SCNAddREVISION_SEQ(builder, REVISION_SEQ)
+}
+func SCNAddCREATED_AT(builder *flatbuffers.Builder, CREATED_AT uint64) {
+	builder.PrependUint64Slot(28, CREATED_AT, 0)
+}
+func SCNAddCreatedAt(builder *flatbuffers.Builder, CREATED_AT uint64) {
+	SCNAddCREATED_AT(builder, CREATED_AT)
 }
 func SCNEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

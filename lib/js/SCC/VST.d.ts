@@ -28,11 +28,16 @@ export declare class VST implements flatbuffers.IUnpackableObject<VSTT> {
      * Zero-based focused reference index, or -1 when no index is focused.
      */
     FOCUSED_REFERENCE_INDEX(): number;
+    /**
+     * NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+     */
+    CENTER_BODY_NAIF_ID(): number;
     static startVST(builder: flatbuffers.Builder): void;
     static addCamera(builder: flatbuffers.Builder, CAMERAOffset: flatbuffers.Offset): void;
     static addDisplaySettings(builder: flatbuffers.Builder, DISPLAY_SETTINGSOffset: flatbuffers.Offset): void;
     static addFocusedReferenceId(builder: flatbuffers.Builder, FOCUSED_REFERENCE_IDOffset: flatbuffers.Offset): void;
     static addFocusedReferenceIndex(builder: flatbuffers.Builder, FOCUSED_REFERENCE_INDEX: number): void;
+    static addCenterBodyNaifId(builder: flatbuffers.Builder, CENTER_BODY_NAIF_ID: number): void;
     static endVST(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishVSTBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedVSTBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -44,7 +49,8 @@ export declare class VSTT implements flatbuffers.IGeneratedObject {
     DISPLAY_SETTINGS: VSTDisplaySettingsT | null;
     FOCUSED_REFERENCE_ID: string | Uint8Array | null;
     FOCUSED_REFERENCE_INDEX: number;
-    constructor(CAMERA?: VSTCameraOptionsT | null, DISPLAY_SETTINGS?: VSTDisplaySettingsT | null, FOCUSED_REFERENCE_ID?: string | Uint8Array | null, FOCUSED_REFERENCE_INDEX?: number);
+    CENTER_BODY_NAIF_ID: number;
+    constructor(CAMERA?: VSTCameraOptionsT | null, DISPLAY_SETTINGS?: VSTDisplaySettingsT | null, FOCUSED_REFERENCE_ID?: string | Uint8Array | null, FOCUSED_REFERENCE_INDEX?: number, CENTER_BODY_NAIF_ID?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=VST.d.ts.map

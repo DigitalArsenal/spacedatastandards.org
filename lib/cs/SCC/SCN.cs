@@ -134,6 +134,50 @@ public struct SCN : IFlatbufferObject
   /// The solar system's and the globe's display while this scenario is the
   /// open one.
   public SCNSceneSettings? SCENE_SETTINGS { get { int o = __p.__offset(46); return o != 0 ? (SCNSceneSettings?)(new SCNSceneSettings()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).
+  public string PARENT_CID { get { int o = __p.__offset(48); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPARENT_CIDBytes() { return __p.__vector_as_span<byte>(48, 1); }
+#else
+  public ArraySegment<byte>? GetPARENT_CIDBytes() { return __p.__vector_as_arraysegment(48); }
+#endif
+  public byte[] GetPARENT_CIDArray() { return __p.__vector_as_array<byte>(48); }
+  /// Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.
+  public string ROOM_ID { get { int o = __p.__offset(50); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetROOM_IDBytes() { return __p.__vector_as_span<byte>(50, 1); }
+#else
+  public ArraySegment<byte>? GetROOM_IDBytes() { return __p.__vector_as_arraysegment(50); }
+#endif
+  public byte[] GetROOM_IDArray() { return __p.__vector_as_array<byte>(50); }
+  /// Human-readable title for the scenario.
+  public string TITLE { get { int o = __p.__offset(52); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTITLEBytes() { return __p.__vector_as_span<byte>(52, 1); }
+#else
+  public ArraySegment<byte>? GetTITLEBytes() { return __p.__vector_as_arraysegment(52); }
+#endif
+  public byte[] GetTITLEArray() { return __p.__vector_as_array<byte>(52); }
+  /// Human-readable summary or mission brief for the scenario.
+  public string DESCRIPTION { get { int o = __p.__offset(54); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetDESCRIPTIONBytes() { return __p.__vector_as_span<byte>(54, 1); }
+#else
+  public ArraySegment<byte>? GetDESCRIPTIONBytes() { return __p.__vector_as_arraysegment(54); }
+#endif
+  public byte[] GetDESCRIPTIONArray() { return __p.__vector_as_array<byte>(54); }
+  /// Short commit note describing changes introduced in this scenario revision.
+  public string REVISION_NOTE { get { int o = __p.__offset(56); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetREVISION_NOTEBytes() { return __p.__vector_as_span<byte>(56, 1); }
+#else
+  public ArraySegment<byte>? GetREVISION_NOTEBytes() { return __p.__vector_as_arraysegment(56); }
+#endif
+  public byte[] GetREVISION_NOTEArray() { return __p.__vector_as_array<byte>(56); }
+  /// Monotonic revision sequence number within the scenario lineage.
+  public uint REVISION_SEQ { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// Unix timestamp in milliseconds when this scenario revision was authored.
+  public ulong CREATED_AT { get { int o = __p.__offset(60); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
 
   public static Offset<SCN> CreateSCN(FlatBufferBuilder builder,
       StringOffset SCENARIO_IDOffset = default(StringOffset),
@@ -157,9 +201,23 @@ public struct SCN : IFlatbufferObject
       VectorOffset PINNED_ROWSOffset = default(VectorOffset),
       VectorOffset SIGNATUREOffset = default(VectorOffset),
       Offset<SCNRicBox> RIC_BOXOffset = default(Offset<SCNRicBox>),
-      Offset<SCNSceneSettings> SCENE_SETTINGSOffset = default(Offset<SCNSceneSettings>)) {
-    builder.StartTable(22);
+      Offset<SCNSceneSettings> SCENE_SETTINGSOffset = default(Offset<SCNSceneSettings>),
+      StringOffset PARENT_CIDOffset = default(StringOffset),
+      StringOffset ROOM_IDOffset = default(StringOffset),
+      StringOffset TITLEOffset = default(StringOffset),
+      StringOffset DESCRIPTIONOffset = default(StringOffset),
+      StringOffset REVISION_NOTEOffset = default(StringOffset),
+      uint REVISION_SEQ = 0,
+      ulong CREATED_AT = 0) {
+    builder.StartTable(29);
+    SCN.AddCREATED_AT(builder, CREATED_AT);
     SCN.AddSIM_SPEED(builder, SIM_SPEED);
+    SCN.AddREVISION_SEQ(builder, REVISION_SEQ);
+    SCN.AddREVISION_NOTE(builder, REVISION_NOTEOffset);
+    SCN.AddDESCRIPTION(builder, DESCRIPTIONOffset);
+    SCN.AddTITLE(builder, TITLEOffset);
+    SCN.AddROOM_ID(builder, ROOM_IDOffset);
+    SCN.AddPARENT_CID(builder, PARENT_CIDOffset);
     SCN.AddSCENE_SETTINGS(builder, SCENE_SETTINGSOffset);
     SCN.AddRIC_BOX(builder, RIC_BOXOffset);
     SCN.AddSIGNATURE(builder, SIGNATUREOffset);
@@ -184,7 +242,7 @@ public struct SCN : IFlatbufferObject
     return SCN.EndSCN(builder);
   }
 
-  public static void StartSCN(FlatBufferBuilder builder) { builder.StartTable(22); }
+  public static void StartSCN(FlatBufferBuilder builder) { builder.StartTable(29); }
   public static void AddSCENARIO_ID(FlatBufferBuilder builder, StringOffset SCENARIO_IDOffset) { builder.AddOffset(0, SCENARIO_IDOffset.Value, 0); }
   public static void AddREFERENCES(FlatBufferBuilder builder, VectorOffset REFERENCESOffset) { builder.AddOffset(1, REFERENCESOffset.Value, 0); }
   public static VectorOffset CreateREFERENCESVector(FlatBufferBuilder builder, Offset<SCNReference>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
@@ -222,6 +280,13 @@ public struct SCN : IFlatbufferObject
   public static void StartSIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static void AddRIC_BOX(FlatBufferBuilder builder, Offset<SCNRicBox> RIC_BOXOffset) { builder.AddOffset(20, RIC_BOXOffset.Value, 0); }
   public static void AddSCENE_SETTINGS(FlatBufferBuilder builder, Offset<SCNSceneSettings> SCENE_SETTINGSOffset) { builder.AddOffset(21, SCENE_SETTINGSOffset.Value, 0); }
+  public static void AddPARENT_CID(FlatBufferBuilder builder, StringOffset PARENT_CIDOffset) { builder.AddOffset(22, PARENT_CIDOffset.Value, 0); }
+  public static void AddROOM_ID(FlatBufferBuilder builder, StringOffset ROOM_IDOffset) { builder.AddOffset(23, ROOM_IDOffset.Value, 0); }
+  public static void AddTITLE(FlatBufferBuilder builder, StringOffset TITLEOffset) { builder.AddOffset(24, TITLEOffset.Value, 0); }
+  public static void AddDESCRIPTION(FlatBufferBuilder builder, StringOffset DESCRIPTIONOffset) { builder.AddOffset(25, DESCRIPTIONOffset.Value, 0); }
+  public static void AddREVISION_NOTE(FlatBufferBuilder builder, StringOffset REVISION_NOTEOffset) { builder.AddOffset(26, REVISION_NOTEOffset.Value, 0); }
+  public static void AddREVISION_SEQ(FlatBufferBuilder builder, uint REVISION_SEQ) { builder.AddUint(27, REVISION_SEQ, 0); }
+  public static void AddCREATED_AT(FlatBufferBuilder builder, ulong CREATED_AT) { builder.AddUlong(28, CREATED_AT, 0); }
   public static Offset<SCN> EndSCN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCN>(o);
@@ -259,6 +324,13 @@ public struct SCN : IFlatbufferObject
     for (var _j = 0; _j < this.SIGNATURELength; ++_j) {_o.SIGNATURE.Add(this.SIGNATURE(_j));}
     _o.RIC_BOX = this.RIC_BOX.HasValue ? this.RIC_BOX.Value.UnPack() : null;
     _o.SCENE_SETTINGS = this.SCENE_SETTINGS.HasValue ? this.SCENE_SETTINGS.Value.UnPack() : null;
+    _o.PARENT_CID = this.PARENT_CID;
+    _o.ROOM_ID = this.ROOM_ID;
+    _o.TITLE = this.TITLE;
+    _o.DESCRIPTION = this.DESCRIPTION;
+    _o.REVISION_NOTE = this.REVISION_NOTE;
+    _o.REVISION_SEQ = this.REVISION_SEQ;
+    _o.CREATED_AT = this.CREATED_AT;
   }
   public static Offset<SCN> Pack(FlatBufferBuilder builder, SCNT _o) {
     if (_o == null) return default(Offset<SCN>);
@@ -293,6 +365,11 @@ public struct SCN : IFlatbufferObject
     }
     var _RIC_BOX = _o.RIC_BOX == null ? default(Offset<SCNRicBox>) : SCNRicBox.Pack(builder, _o.RIC_BOX);
     var _SCENE_SETTINGS = _o.SCENE_SETTINGS == null ? default(Offset<SCNSceneSettings>) : SCNSceneSettings.Pack(builder, _o.SCENE_SETTINGS);
+    var _PARENT_CID = _o.PARENT_CID == null ? default(StringOffset) : builder.CreateString(_o.PARENT_CID);
+    var _ROOM_ID = _o.ROOM_ID == null ? default(StringOffset) : builder.CreateString(_o.ROOM_ID);
+    var _TITLE = _o.TITLE == null ? default(StringOffset) : builder.CreateString(_o.TITLE);
+    var _DESCRIPTION = _o.DESCRIPTION == null ? default(StringOffset) : builder.CreateString(_o.DESCRIPTION);
+    var _REVISION_NOTE = _o.REVISION_NOTE == null ? default(StringOffset) : builder.CreateString(_o.REVISION_NOTE);
     return CreateSCN(
       builder,
       _SCENARIO_ID,
@@ -316,7 +393,14 @@ public struct SCN : IFlatbufferObject
       _PINNED_ROWS,
       _SIGNATURE,
       _RIC_BOX,
-      _SCENE_SETTINGS);
+      _SCENE_SETTINGS,
+      _PARENT_CID,
+      _ROOM_ID,
+      _TITLE,
+      _DESCRIPTION,
+      _REVISION_NOTE,
+      _o.REVISION_SEQ,
+      _o.CREATED_AT);
   }
 }
 
@@ -344,6 +428,13 @@ public class SCNT
   public List<byte> SIGNATURE { get; set; }
   public SCNRicBoxT RIC_BOX { get; set; }
   public SCNSceneSettingsT SCENE_SETTINGS { get; set; }
+  public string PARENT_CID { get; set; }
+  public string ROOM_ID { get; set; }
+  public string TITLE { get; set; }
+  public string DESCRIPTION { get; set; }
+  public string REVISION_NOTE { get; set; }
+  public uint REVISION_SEQ { get; set; }
+  public ulong CREATED_AT { get; set; }
 
   public SCNT() {
     this.SCENARIO_ID = null;
@@ -368,6 +459,13 @@ public class SCNT
     this.SIGNATURE = null;
     this.RIC_BOX = null;
     this.SCENE_SETTINGS = null;
+    this.PARENT_CID = null;
+    this.ROOM_ID = null;
+    this.TITLE = null;
+    this.DESCRIPTION = null;
+    this.REVISION_NOTE = null;
+    this.REVISION_SEQ = 0;
+    this.CREATED_AT = 0;
   }
   public static SCNT DeserializeFromBinary(byte[] fbBuffer) {
     return SCN.GetRootAsSCN(new ByteBuffer(fbBuffer)).UnPack();
@@ -407,6 +505,13 @@ static public class SCNVerify
       && verifier.VerifyVectorOfData(tablePos, 42 /*SIGNATURE*/, 1 /*byte*/, false)
       && verifier.VerifyTable(tablePos, 44 /*RIC_BOX*/, SCNRicBoxVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 46 /*SCENE_SETTINGS*/, SCNSceneSettingsVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 48 /*PARENT_CID*/, false)
+      && verifier.VerifyString(tablePos, 50 /*ROOM_ID*/, false)
+      && verifier.VerifyString(tablePos, 52 /*TITLE*/, false)
+      && verifier.VerifyString(tablePos, 54 /*DESCRIPTION*/, false)
+      && verifier.VerifyString(tablePos, 56 /*REVISION_NOTE*/, false)
+      && verifier.VerifyField(tablePos, 58 /*REVISION_SEQ*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 60 /*CREATED_AT*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

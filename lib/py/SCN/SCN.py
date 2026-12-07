@@ -299,8 +299,64 @@ class SCN(object):
             return obj
         return None
 
+    # IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).
+    # SCN
+    def PARENT_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.
+    # SCN
+    def ROOM_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Human-readable title for the scenario.
+    # SCN
+    def TITLE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Human-readable summary or mission brief for the scenario.
+    # SCN
+    def DESCRIPTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Short commit note describing changes introduced in this scenario revision.
+    # SCN
+    def REVISION_NOTE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Monotonic revision sequence number within the scenario lineage.
+    # SCN
+    def REVISION_SEQ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
+    # Unix timestamp in milliseconds when this scenario revision was authored.
+    # SCN
+    def CREATED_AT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
 def SCNStart(builder):
-    builder.StartObject(22)
+    builder.StartObject(29)
 
 def Start(builder):
     SCNStart(builder)
@@ -477,6 +533,48 @@ def SCNAddSCENE_SETTINGS(builder, SCENE_SETTINGS):
 def AddSCENE_SETTINGS(builder, SCENE_SETTINGS):
     SCNAddSCENE_SETTINGS(builder, SCENE_SETTINGS)
 
+def SCNAddPARENT_CID(builder, PARENT_CID):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(PARENT_CID), 0)
+
+def AddPARENT_CID(builder, PARENT_CID):
+    SCNAddPARENT_CID(builder, PARENT_CID)
+
+def SCNAddROOM_ID(builder, ROOM_ID):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(ROOM_ID), 0)
+
+def AddROOM_ID(builder, ROOM_ID):
+    SCNAddROOM_ID(builder, ROOM_ID)
+
+def SCNAddTITLE(builder, TITLE):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(TITLE), 0)
+
+def AddTITLE(builder, TITLE):
+    SCNAddTITLE(builder, TITLE)
+
+def SCNAddDESCRIPTION(builder, DESCRIPTION):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(DESCRIPTION), 0)
+
+def AddDESCRIPTION(builder, DESCRIPTION):
+    SCNAddDESCRIPTION(builder, DESCRIPTION)
+
+def SCNAddREVISION_NOTE(builder, REVISION_NOTE):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(REVISION_NOTE), 0)
+
+def AddREVISION_NOTE(builder, REVISION_NOTE):
+    SCNAddREVISION_NOTE(builder, REVISION_NOTE)
+
+def SCNAddREVISION_SEQ(builder, REVISION_SEQ):
+    builder.PrependUint32Slot(27, REVISION_SEQ, 0)
+
+def AddREVISION_SEQ(builder, REVISION_SEQ):
+    SCNAddREVISION_SEQ(builder, REVISION_SEQ)
+
+def SCNAddCREATED_AT(builder, CREATED_AT):
+    builder.PrependUint64Slot(28, CREATED_AT, 0)
+
+def AddCREATED_AT(builder, CREATED_AT):
+    SCNAddCREATED_AT(builder, CREATED_AT)
+
 def SCNEnd(builder):
     return builder.EndObject()
 
@@ -523,6 +621,13 @@ class SCNT(object):
         SIGNATURE = None,
         RIC_BOX = None,
         SCENE_SETTINGS = None,
+        PARENT_CID = None,
+        ROOM_ID = None,
+        TITLE = None,
+        DESCRIPTION = None,
+        REVISION_NOTE = None,
+        REVISION_SEQ = 0,
+        CREATED_AT = 0,
     ):
         self.SCENARIO_ID = SCENARIO_ID  # type: Optional[str]
         self.REFERENCES = REFERENCES  # type: Optional[List[SCNReference.SCNReferenceT]]
@@ -546,6 +651,13 @@ class SCNT(object):
         self.SIGNATURE = SIGNATURE  # type: Optional[List[int]]
         self.RIC_BOX = RIC_BOX  # type: Optional[SCNRicBox.SCNRicBoxT]
         self.SCENE_SETTINGS = SCENE_SETTINGS  # type: Optional[SCNSceneSettings.SCNSceneSettingsT]
+        self.PARENT_CID = PARENT_CID  # type: Optional[str]
+        self.ROOM_ID = ROOM_ID  # type: Optional[str]
+        self.TITLE = TITLE  # type: Optional[str]
+        self.DESCRIPTION = DESCRIPTION  # type: Optional[str]
+        self.REVISION_NOTE = REVISION_NOTE  # type: Optional[str]
+        self.REVISION_SEQ = REVISION_SEQ  # type: int
+        self.CREATED_AT = CREATED_AT  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -616,6 +728,13 @@ class SCNT(object):
             self.RIC_BOX = SCNRicBox.SCNRicBoxT.InitFromObj(SCN.RIC_BOX())
         if SCN.SCENE_SETTINGS() is not None:
             self.SCENE_SETTINGS = SCNSceneSettings.SCNSceneSettingsT.InitFromObj(SCN.SCENE_SETTINGS())
+        self.PARENT_CID = SCN.PARENT_CID()
+        self.ROOM_ID = SCN.ROOM_ID()
+        self.TITLE = SCN.TITLE()
+        self.DESCRIPTION = SCN.DESCRIPTION()
+        self.REVISION_NOTE = SCN.REVISION_NOTE()
+        self.REVISION_SEQ = SCN.REVISION_SEQ()
+        self.CREATED_AT = SCN.CREATED_AT()
 
     # SCNT
     def Pack(self, builder):
@@ -671,6 +790,16 @@ class SCNT(object):
             RIC_BOX = self.RIC_BOX.Pack(builder)
         if self.SCENE_SETTINGS is not None:
             SCENE_SETTINGS = self.SCENE_SETTINGS.Pack(builder)
+        if self.PARENT_CID is not None:
+            PARENT_CID = builder.CreateString(self.PARENT_CID)
+        if self.ROOM_ID is not None:
+            ROOM_ID = builder.CreateString(self.ROOM_ID)
+        if self.TITLE is not None:
+            TITLE = builder.CreateString(self.TITLE)
+        if self.DESCRIPTION is not None:
+            DESCRIPTION = builder.CreateString(self.DESCRIPTION)
+        if self.REVISION_NOTE is not None:
+            REVISION_NOTE = builder.CreateString(self.REVISION_NOTE)
         SCNStart(builder)
         if self.SCENARIO_ID is not None:
             SCNAddSCENARIO_ID(builder, SCENARIO_ID)
@@ -711,5 +840,17 @@ class SCNT(object):
             SCNAddRIC_BOX(builder, RIC_BOX)
         if self.SCENE_SETTINGS is not None:
             SCNAddSCENE_SETTINGS(builder, SCENE_SETTINGS)
+        if self.PARENT_CID is not None:
+            SCNAddPARENT_CID(builder, PARENT_CID)
+        if self.ROOM_ID is not None:
+            SCNAddROOM_ID(builder, ROOM_ID)
+        if self.TITLE is not None:
+            SCNAddTITLE(builder, TITLE)
+        if self.DESCRIPTION is not None:
+            SCNAddDESCRIPTION(builder, DESCRIPTION)
+        if self.REVISION_NOTE is not None:
+            SCNAddREVISION_NOTE(builder, REVISION_NOTE)
+        SCNAddREVISION_SEQ(builder, self.REVISION_SEQ)
+        SCNAddCREATED_AT(builder, self.CREATED_AT)
         SCN = SCNEnd(builder)
         return SCN

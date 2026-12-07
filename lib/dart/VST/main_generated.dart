@@ -616,10 +616,13 @@ class VST {
   ///  Zero-based focused reference index, or -1 when no index is focused.
   int get FOCUSED_REFERENCE_INDEX => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 10, -1);
   int get focusedReferenceIndex => FOCUSED_REFERENCE_INDEX;
+  ///  NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+  int get CENTER_BODY_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 12, 399);
+  int get centerBodyNaifId => CENTER_BODY_NAIF_ID;
 
   @override
   String toString() {
-    return 'VST{CAMERA: ${CAMERA}, displaySettings: ${displaySettings}, focusedReferenceId: ${focusedReferenceId}, focusedReferenceIndex: ${focusedReferenceIndex}}';
+    return 'VST{CAMERA: ${CAMERA}, displaySettings: ${displaySettings}, focusedReferenceId: ${focusedReferenceId}, focusedReferenceIndex: ${focusedReferenceIndex}, centerBodyNaifId: ${centerBodyNaifId}}';
   }
 }
 
@@ -637,7 +640,7 @@ class VSTBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(4);
+    fbBuilder.startTable(5);
   }
 
   int addCameraOffset(int? offset) {
@@ -656,6 +659,10 @@ class VSTBuilder {
     fbBuilder.addInt32(3, FOCUSED_REFERENCE_INDEX);
     return fbBuilder.offset;
   }
+  int addCenterBodyNaifId(int? CENTER_BODY_NAIF_ID) {
+    fbBuilder.addInt32(4, CENTER_BODY_NAIF_ID);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -667,6 +674,7 @@ class VSTObjectBuilder extends fb.ObjectBuilder {
   final VSTDisplaySettingsObjectBuilder? _DISPLAY_SETTINGS;
   final String? _FOCUSED_REFERENCE_ID;
   final int? _FOCUSED_REFERENCE_INDEX;
+  final int? _CENTER_BODY_NAIF_ID;
 
   VSTObjectBuilder({
     VSTCameraOptionsObjectBuilder? CAMERA,
@@ -676,11 +684,14 @@ class VSTObjectBuilder extends fb.ObjectBuilder {
     String? focusedReferenceId,
     int? FOCUSED_REFERENCE_INDEX,
     int? focusedReferenceIndex,
+    int? CENTER_BODY_NAIF_ID,
+    int? centerBodyNaifId,
   })
       : _CAMERA = CAMERA,
         _DISPLAY_SETTINGS = displaySettings ?? DISPLAY_SETTINGS,
         _FOCUSED_REFERENCE_ID = focusedReferenceId ?? FOCUSED_REFERENCE_ID,
-        _FOCUSED_REFERENCE_INDEX = focusedReferenceIndex ?? FOCUSED_REFERENCE_INDEX;
+        _FOCUSED_REFERENCE_INDEX = focusedReferenceIndex ?? FOCUSED_REFERENCE_INDEX,
+        _CENTER_BODY_NAIF_ID = centerBodyNaifId ?? CENTER_BODY_NAIF_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -689,11 +700,12 @@ class VSTObjectBuilder extends fb.ObjectBuilder {
     final int? DISPLAY_SETTINGSOffset = _DISPLAY_SETTINGS?.getOrCreateOffset(fbBuilder);
     final int? FOCUSED_REFERENCE_IDOffset = _FOCUSED_REFERENCE_ID == null ? null
         : fbBuilder.writeString(_FOCUSED_REFERENCE_ID!);
-    fbBuilder.startTable(4);
+    fbBuilder.startTable(5);
     fbBuilder.addOffset(0, CAMERAOffset);
     fbBuilder.addOffset(1, DISPLAY_SETTINGSOffset);
     fbBuilder.addOffset(2, FOCUSED_REFERENCE_IDOffset);
     fbBuilder.addInt32(3, _FOCUSED_REFERENCE_INDEX);
+    fbBuilder.addInt32(4, _CENTER_BODY_NAIF_ID);
     return fbBuilder.endTable();
   }
 

@@ -48,13 +48,19 @@ public final class VST extends com.google.flatbuffers.Table {
    * Zero-based focused reference index, or -1 when no index is focused.
    */
   public int FOCUSED_REFERENCE_INDEX() { int o = __offset(10); return o != 0 ? bb.getInt(o + bb_pos) : -1; }
+  /**
+   * NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+   */
+  public int CENTER_BODY_NAIF_ID() { int o = __offset(12); return o != 0 ? bb.getInt(o + bb_pos) : 399; }
 
   public static int createVST(FlatBufferBuilder builder,
       int CAMERAOffset,
       int DISPLAY_SETTINGSOffset,
       int FOCUSED_REFERENCE_IDOffset,
-      int FOCUSED_REFERENCE_INDEX) {
-    builder.startTable(4);
+      int FOCUSED_REFERENCE_INDEX,
+      int CENTER_BODY_NAIF_ID) {
+    builder.startTable(5);
+    VST.addCenterBodyNaifId(builder, CENTER_BODY_NAIF_ID);
     VST.addFocusedReferenceIndex(builder, FOCUSED_REFERENCE_INDEX);
     VST.addFocusedReferenceId(builder, FOCUSED_REFERENCE_IDOffset);
     VST.addDisplaySettings(builder, DISPLAY_SETTINGSOffset);
@@ -62,11 +68,12 @@ public final class VST extends com.google.flatbuffers.Table {
     return VST.endVST(builder);
   }
 
-  public static void startVST(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startVST(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addCamera(FlatBufferBuilder builder, int CAMERAOffset) { builder.addOffset(0, CAMERAOffset, 0); }
   public static void addDisplaySettings(FlatBufferBuilder builder, int DISPLAY_SETTINGSOffset) { builder.addOffset(1, DISPLAY_SETTINGSOffset, 0); }
   public static void addFocusedReferenceId(FlatBufferBuilder builder, int FOCUSED_REFERENCE_IDOffset) { builder.addOffset(2, FOCUSED_REFERENCE_IDOffset, 0); }
   public static void addFocusedReferenceIndex(FlatBufferBuilder builder, int FOCUSED_REFERENCE_INDEX) { builder.addInt(3, FOCUSED_REFERENCE_INDEX, -1); }
+  public static void addCenterBodyNaifId(FlatBufferBuilder builder, int CENTER_BODY_NAIF_ID) { builder.addInt(4, CENTER_BODY_NAIF_ID, 399); }
   public static int endVST(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

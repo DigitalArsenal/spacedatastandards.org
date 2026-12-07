@@ -1668,6 +1668,13 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SIGNATURE: VOffset = 42
     static let RIC_BOX: VOffset = 44
     static let SCENE_SETTINGS: VOffset = 46
+    static let PARENT_CID: VOffset = 48
+    static let ROOM_ID: VOffset = 50
+    static let TITLE: VOffset = 52
+    static let DESCRIPTION: VOffset = 54
+    static let REVISION_NOTE: VOffset = 56
+    static let REVISION_SEQ: VOffset = 58
+    static let CREATED_AT: VOffset = 60
   }
 
   ///  Stable id for the scenario.
@@ -1730,7 +1737,26 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  The solar system's and the globe's display while this scenario is the
   ///  open one.
   public var SCENE_SETTINGS: SCNSceneSettings? { let o = _accessor.offset(VT.SCENE_SETTINGS); return o == 0 ? nil : SCNSceneSettings(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startSCN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
+  ///  IPFS CID of the parent scenario $REC this revision derives from (empty for an initial scenario).
+  public var PARENT_CID: String? { let o = _accessor.offset(VT.PARENT_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PARENT_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PARENT_CID) }
+  ///  Social room identifier ($SRM.ROOM_ID) when the scenario is bound to a collaborative room.
+  public var ROOM_ID: String? { let o = _accessor.offset(VT.ROOM_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ROOM_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ROOM_ID) }
+  ///  Human-readable title for the scenario.
+  public var TITLE: String? { let o = _accessor.offset(VT.TITLE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TITLESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TITLE) }
+  ///  Human-readable summary or mission brief for the scenario.
+  public var DESCRIPTION: String? { let o = _accessor.offset(VT.DESCRIPTION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DESCRIPTIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DESCRIPTION) }
+  ///  Short commit note describing changes introduced in this scenario revision.
+  public var REVISION_NOTE: String? { let o = _accessor.offset(VT.REVISION_NOTE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REVISION_NOTESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REVISION_NOTE) }
+  ///  Monotonic revision sequence number within the scenario lineage.
+  public var REVISION_SEQ: UInt32 { let o = _accessor.offset(VT.REVISION_SEQ); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Unix timestamp in milliseconds when this scenario revision was authored.
+  public var CREATED_AT: UInt64 { let o = _accessor.offset(VT.CREATED_AT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  public static func startSCN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 29) }
   public static func add(SCENARIO_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCENARIO_ID, at: VT.SCENARIO_ID) }
   public static func addVectorOf(REFERENCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCES, at: VT.REFERENCES) }
   public static func add(EVENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT, at: VT.EVENT) }
@@ -1755,6 +1781,13 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE, at: VT.SIGNATURE) }
   public static func add(RIC_BOX: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RIC_BOX, at: VT.RIC_BOX) }
   public static func add(SCENE_SETTINGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCENE_SETTINGS, at: VT.SCENE_SETTINGS) }
+  public static func add(PARENT_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARENT_CID, at: VT.PARENT_CID) }
+  public static func add(ROOM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROOM_ID, at: VT.ROOM_ID) }
+  public static func add(TITLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TITLE, at: VT.TITLE) }
+  public static func add(DESCRIPTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DESCRIPTION, at: VT.DESCRIPTION) }
+  public static func add(REVISION_NOTE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REVISION_NOTE, at: VT.REVISION_NOTE) }
+  public static func add(REVISION_SEQ: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVISION_SEQ, def: 0, at: VT.REVISION_SEQ) }
+  public static func add(CREATED_AT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CREATED_AT, def: 0, at: VT.CREATED_AT) }
   public static func endSCN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCN(
     _ fbb: inout FlatBufferBuilder,
@@ -1779,7 +1812,14 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PINNED_ROWSVectorOffset PINNED_ROWS: Offset = Offset(),
     SIGNATUREVectorOffset SIGNATURE: Offset = Offset(),
     RIC_BOXOffset RIC_BOX: Offset = Offset(),
-    SCENE_SETTINGSOffset SCENE_SETTINGS: Offset = Offset()
+    SCENE_SETTINGSOffset SCENE_SETTINGS: Offset = Offset(),
+    PARENT_CIDOffset PARENT_CID: Offset = Offset(),
+    ROOM_IDOffset ROOM_ID: Offset = Offset(),
+    TITLEOffset TITLE: Offset = Offset(),
+    DESCRIPTIONOffset DESCRIPTION: Offset = Offset(),
+    REVISION_NOTEOffset REVISION_NOTE: Offset = Offset(),
+    REVISION_SEQ: UInt32 = 0,
+    CREATED_AT: UInt64 = 0
   ) -> Offset {
     let __start = SCN.startSCN(&fbb)
     SCN.add(SCENARIO_ID: SCENARIO_ID, &fbb)
@@ -1804,6 +1844,13 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SCN.addVectorOf(SIGNATURE: SIGNATURE, &fbb)
     SCN.add(RIC_BOX: RIC_BOX, &fbb)
     SCN.add(SCENE_SETTINGS: SCENE_SETTINGS, &fbb)
+    SCN.add(PARENT_CID: PARENT_CID, &fbb)
+    SCN.add(ROOM_ID: ROOM_ID, &fbb)
+    SCN.add(TITLE: TITLE, &fbb)
+    SCN.add(DESCRIPTION: DESCRIPTION, &fbb)
+    SCN.add(REVISION_NOTE: REVISION_NOTE, &fbb)
+    SCN.add(REVISION_SEQ: REVISION_SEQ, &fbb)
+    SCN.add(CREATED_AT: CREATED_AT, &fbb)
     return SCN.endSCN(&fbb, start: __start)
   }
 
@@ -1831,6 +1878,13 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SIGNATURE, fieldName: "SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     try _v.visit(field: VT.RIC_BOX, fieldName: "RIC_BOX", required: false, type: ForwardOffset<SCNRicBox>.self)
     try _v.visit(field: VT.SCENE_SETTINGS, fieldName: "SCENE_SETTINGS", required: false, type: ForwardOffset<SCNSceneSettings>.self)
+    try _v.visit(field: VT.PARENT_CID, fieldName: "PARENT_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ROOM_ID, fieldName: "ROOM_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TITLE, fieldName: "TITLE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DESCRIPTION, fieldName: "DESCRIPTION", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REVISION_NOTE, fieldName: "REVISION_NOTE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REVISION_SEQ, fieldName: "REVISION_SEQ", required: false, type: UInt32.self)
+    try _v.visit(field: VT.CREATED_AT, fieldName: "CREATED_AT", required: false, type: UInt64.self)
     _v.finish()
   }
 }

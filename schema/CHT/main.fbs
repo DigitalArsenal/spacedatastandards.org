@@ -1,0 +1,163 @@
+// Hash: 94652e42f291918bf895adaffaf84c635435a47eac8f4d5ae5b5df74356811f4
+// Version: 1.321.0
+// -----------------------------------END_HEADER
+// Social Chat & Collaboration Message (CHT)
+// Signed social message, threaded reply, reaction, globe annotation pin, or
+// scenario revision announcement. In E2EE rooms, CHTBody is AES-256-GCM
+// encrypted into CIPHERTEXT with ENCRYPTION_HEADER as AAD so relay and storage
+// nodes never observe message plaintext, mentions, or annotations.
+include "../ENC/main.fbs";
+include "../GJN/main.fbs";
+
+/// Kind of social message or scenario collaboration event. Append new values only.
+enum chtMessageKind : byte {
+  /// Message kind not specified.
+  UNSPECIFIED = 0,
+  /// Standard text or markdown chat message.
+  TEXT = 1,
+  /// Announces a newly pushed signed scenario revision ($REC CID and change summary).
+  SCENARIO_REVISION = 2,
+  /// Spatial or temporal annotation pinned to a catalog object, surface coordinate, or epoch.
+  ANNOTATION_PIN = 3,
+  /// Reaction attached to TARGET_MESSAGE_ID.
+  REACTION = 4,
+  /// Edit replacing the body of TARGET_MESSAGE_ID (must match original AUTHOR_PUBKEY).
+  EDIT = 5,
+  /// Signed deletion or moderator redaction of TARGET_MESSAGE_ID.
+  TOMBSTONE = 6,
+  /// System membership or key-rotation event notice.
+  SYSTEM_EVENT = 7
+}
+
+/// Entity reference kind for clickable in-chat deep-link mentions. Append new values only.
+enum chtMentionKind : byte {
+  /// Mention kind not specified.
+  UNSPECIFIED = 0,
+  /// Catalog satellite or space object (NORAD_CAT_ID or OBJECT_ID).
+  CATALOG_OBJECT = 1,
+  /// Ground site or sensor ($SIT / $SNR).
+  SITE_OR_SENSOR = 2,
+  /// Scenario epoch or UTC timestamp jump target.
+  EPOCH = 3,
+  /// User or entity profile ($EPM signing public key).
+  USER = 4,
+  /// Room reference ($SRM.ROOM_ID).
+  ROOM = 5,
+  /// Scenario revision reference ($REC CID).
+  SCENARIO_CID = 6
+}
+
+/// Clickable deep-link mention embedded in a chat message.
+table CHTMention {
+  /// Category of entity referenced by this mention.
+  KIND: chtMentionKind = UNSPECIFIED;
+  /// Display token as written in the message (e.g., "@ISS", "@2026-12-07T14:30Z").
+  LABEL: string;
+  /// Canonical target identifier (NORAD ID, ISO-8601 UTC, pubkey hex, room ID, or CID).
+  TARGET_ID: string (required);
+  /// Optional numeric NORAD catalog ID for direct catalog selection lookup.
+  NORAD_CAT_ID: uint32;
+  /// Optional ISO-8601 UTC epoch for combined object and time navigation.
+  EPOCH_UTC: string;
+}
+
+/// Compact change summary attached to a SCENARIO_REVISION message.
+table CHTRevisionSummary {
+  /// IPFS CID of the new signed $REC scenario bundle.
+  SCENARIO_CID: string (required);
+  /// IPFS CID of the parent scenario revision (empty for initial revision).
+  PARENT_CID: string;
+  /// Canonical scenario identifier ($SCN.SCENARIO_ID).
+  SCENARIO_ID: string;
+  /// Monotonic revision sequence number within the scenario lineage.
+  REVISION_SEQ: uint32;
+  /// True when the scenario $REC payload is encrypted under the room content key.
+  ENCRYPTED_WITH_ROOM_KEY: bool = false;
+  /// Count of catalog objects added compared to PARENT_CID.
+  OBJECTS_ADDED: uint32;
+  /// Count of catalog objects removed compared to PARENT_CID.
+  OBJECTS_REMOVED: uint32;
+  /// Count of entity groups added, removed, or modified.
+  GROUPS_CHANGED: uint32;
+  /// Count of maneuver plans added, removed, or modified.
+  MANEUVERS_CHANGED: uint32;
+  /// Count of sensors or ground sites added, removed, or modified.
+  SENSORS_CHANGED: uint32;
+  /// True when camera view, central body, or simulation clock settings changed.
+  VIEW_OR_CLOCK_CHANGED: bool = false;
+}
+
+/// Spatial and temporal anchor for an ANNOTATION_PIN message.
+table CHTAnnotationAnchor {
+  /// Optional NORAD catalog ID of the spacecraft this annotation attaches to.
+  NORAD_CAT_ID: uint32;
+  /// Optional scenario reference identifier.
+  REFERENCE_ID: string;
+  /// Optional fixed surface geodetic position (longitude, latitude, altitude).
+  POSITION: GJNPosition;
+  /// Central body NAIF identifier (399 Earth, 301 Moon, 499 Mars).
+  CENTER_BODY_NAIF_ID: int = 399;
+  /// Relevant ISO-8601 UTC epoch for this annotation.
+  EPOCH_UTC: string;
+  /// Visibility half-window in seconds around EPOCH_UTC (0 means always visible).
+  WINDOW_SECONDS: double = 0;
+  /// Display accent color token (e.g., "#38bdf8").
+  COLOR: string;
+}
+
+/// Plaintext or decrypted payload of a $CHT message.
+table CHTBody {
+  /// UTF-8 message body text (up to 8192 bytes).
+  TEXT: string;
+  /// Clickable mentions embedded in TEXT.
+  MENTIONS: [CHTMention];
+  /// Optional scenario revision metadata when KIND is SCENARIO_REVISION.
+  REVISION: CHTRevisionSummary;
+  /// Optional spatial/temporal pin anchor when KIND is ANNOTATION_PIN.
+  ANNOTATION: CHTAnnotationAnchor;
+  /// Emoji shortcode or UTF-8 grapheme when KIND is REACTION.
+  REACTION_EMOJI: string;
+  /// Optional attached IPFS CIDs (e.g., $RPT reports or $FIL artifacts).
+  ATTACHMENT_CIDS: [string];
+}
+
+/// Social Chat & Collaboration Message ($CHT)
+table CHT {
+  /// Author-scoped unique message identifier: "<16-hex-prefix-of-AUTHOR_PUBKEY>:<ULID>".
+  /// Prevents cross-author identifier collisions and ensures idempotent deduplication.
+  MESSAGE_ID: string (required);
+  /// Room identifier ($SRM.ROOM_ID) this message belongs to.
+  ROOM_ID: string (required);
+  /// Author signing public key hex.
+  AUTHOR_PUBKEY: string (required);
+  /// Optional IPFS CID of the author's $EPM profile snapshot at publish time.
+  AUTHOR_EPM_CID: string;
+  /// Kind of chat message or collaboration event.
+  KIND: chtMessageKind = TEXT;
+  /// Parent root message identifier for threaded replies (empty for top-level messages).
+  THREAD_ROOT_ID: string;
+  /// Referenced message identifier for REACTION, EDIT, or TOMBSTONE.
+  TARGET_MESSAGE_ID: string;
+  /// Room content-key epoch used for encryption (0 for public plaintext rooms).
+  KEY_EPOCH: uint64 = 0;
+  /// Monotonic Lamport logical clock for deterministic total ordering across peers.
+  LAMPORT_CLOCK: uint64 = 0;
+  /// Unix timestamp in milliseconds when the message was authored.
+  CREATED_AT: uint64;
+  /// Signature algorithm identifier ("ed25519", "ml-dsa-65"). Empty defaults to "ed25519".
+  SIGNATURE_ALGORITHM: string;
+  /// Up to 4 causal parent message CIDs (latest known room heads when authored)
+  /// for Merkle-DAG completeness checks and IPFS Bitswap gap-filling.
+  PREV_MESSAGE_CIDS: [string];
+  /// Plaintext message payload (PUBLIC rooms only).
+  BODY: CHTBody;
+  /// Encryption header ($ENC with SYMMETRIC=AES_256_GCM) for E2EE rooms.
+  ENCRYPTION_HEADER: ENC;
+  /// AES-256-GCM ciphertext of serialized CHTBody with ENCRYPTION_HEADER as AAD.
+  CIPHERTEXT: [ubyte];
+  /// Author signature over "$CHT\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.
+  SIGNATURE: [ubyte];
+}
+
+root_type CHT;
+file_identifier "$CHT";

@@ -505,7 +505,8 @@ struct VST FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CAMERA = 4,
     VT_DISPLAY_SETTINGS = 6,
     VT_FOCUSED_REFERENCE_ID = 8,
-    VT_FOCUSED_REFERENCE_INDEX = 10
+    VT_FOCUSED_REFERENCE_INDEX = 10,
+    VT_CENTER_BODY_NAIF_ID = 12
   };
   /// Camera settings for the current viewer state.
   const VSTCameraOptions *CAMERA() const {
@@ -523,6 +524,10 @@ struct VST FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   int32_t FOCUSED_REFERENCE_INDEX() const {
     return GetField<int32_t>(VT_FOCUSED_REFERENCE_INDEX, -1);
   }
+  /// NAIF identifier of the central body this view state is centered on (399 Earth, 301 Moon, 499 Mars, 10 Sun).
+  int32_t CENTER_BODY_NAIF_ID() const {
+    return GetField<int32_t>(VT_CENTER_BODY_NAIF_ID, 399);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -533,6 +538,7 @@ struct VST FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_FOCUSED_REFERENCE_ID) &&
            verifier.VerifyString(FOCUSED_REFERENCE_ID()) &&
            VerifyField<int32_t>(verifier, VT_FOCUSED_REFERENCE_INDEX, 4) &&
+           VerifyField<int32_t>(verifier, VT_CENTER_BODY_NAIF_ID, 4) &&
            verifier.EndTable();
   }
 };
@@ -553,6 +559,9 @@ struct VSTBuilder {
   void add_FOCUSED_REFERENCE_INDEX(int32_t FOCUSED_REFERENCE_INDEX) {
     fbb_.AddElement<int32_t>(VST::VT_FOCUSED_REFERENCE_INDEX, FOCUSED_REFERENCE_INDEX, -1);
   }
+  void add_CENTER_BODY_NAIF_ID(int32_t CENTER_BODY_NAIF_ID) {
+    fbb_.AddElement<int32_t>(VST::VT_CENTER_BODY_NAIF_ID, CENTER_BODY_NAIF_ID, 399);
+  }
   explicit VSTBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -569,8 +578,10 @@ inline ::flatbuffers::Offset<VST> CreateVST(
     ::flatbuffers::Offset<VSTCameraOptions> CAMERA = 0,
     ::flatbuffers::Offset<VSTDisplaySettings> DISPLAY_SETTINGS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> FOCUSED_REFERENCE_ID = 0,
-    int32_t FOCUSED_REFERENCE_INDEX = -1) {
+    int32_t FOCUSED_REFERENCE_INDEX = -1,
+    int32_t CENTER_BODY_NAIF_ID = 399) {
   VSTBuilder builder_(_fbb);
+  builder_.add_CENTER_BODY_NAIF_ID(CENTER_BODY_NAIF_ID);
   builder_.add_FOCUSED_REFERENCE_INDEX(FOCUSED_REFERENCE_INDEX);
   builder_.add_FOCUSED_REFERENCE_ID(FOCUSED_REFERENCE_ID);
   builder_.add_DISPLAY_SETTINGS(DISPLAY_SETTINGS);
@@ -583,14 +594,16 @@ inline ::flatbuffers::Offset<VST> CreateVSTDirect(
     ::flatbuffers::Offset<VSTCameraOptions> CAMERA = 0,
     ::flatbuffers::Offset<VSTDisplaySettings> DISPLAY_SETTINGS = 0,
     const char *FOCUSED_REFERENCE_ID = nullptr,
-    int32_t FOCUSED_REFERENCE_INDEX = -1) {
+    int32_t FOCUSED_REFERENCE_INDEX = -1,
+    int32_t CENTER_BODY_NAIF_ID = 399) {
   auto FOCUSED_REFERENCE_ID__ = FOCUSED_REFERENCE_ID ? _fbb.CreateString(FOCUSED_REFERENCE_ID) : 0;
   return CreateVST(
       _fbb,
       CAMERA,
       DISPLAY_SETTINGS,
       FOCUSED_REFERENCE_ID__,
-      FOCUSED_REFERENCE_INDEX);
+      FOCUSED_REFERENCE_INDEX,
+      CENTER_BODY_NAIF_ID);
 }
 
 inline const VST *GetVST(const void *buf) {
