@@ -428,22 +428,72 @@ class CDMObject extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
+    /// 1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+    /**
+     * @return double
+     */
+    public function getDENSITY_FORECAST_UNCERTAINTY()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getDCP_SENSITIVITY_VECTOR_POSITION($j)
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getDCP_SENSITIVITY_VECTOR_POSITIONLength()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getDCP_SENSITIVITY_VECTOR_VELOCITY($j)
+    {
+        $o = $this->__offset(90);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getDCP_SENSITIVITY_VECTOR_VELOCITYLength()
+    {
+        $o = $this->__offset(90);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCDMObject(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(41);
+        $builder->StartObject(44);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CDMObject
      */
-    public static function createCDMObject(FlatBufferBuilder $builder, $COMMENT, $OBJECT, $POC, $OPERATOR_CONTACT_POSITION, $OPERATOR_ORGANIZATION, $EPHEMERIS_NAME, $COVARIANCE_METHOD, $REFERENCE_FRAME, $GRAVITY_MODEL, $ATMOSPHERIC_MODEL, $N_BODY_PERTURBATIONS, $SOLAR_RAD_PRESSURE, $EARTH_TIDES, $INTRACK_THRUST, $TIME_LASTOB_START, $TIME_LASTOB_END, $RECOMMENDED_OD_SPAN, $ACTUAL_OD_SPAN, $OBS_AVAILABLE, $OBS_USED, $TRACKS_AVAILABLE, $TRACKS_USED, $RESIDUALS_ACCEPTED, $WEIGHTED_RMS, $AREA_PC, $AREA_DRG, $AREA_SRP, $CR_AREA_OVER_MASS, $THRUST_ACCELERATION, $SEDR, $X, $Y, $Z, $X_DOT, $Y_DOT, $Z_DOT, $COVARIANCE, $OBJECT_DESIGNATOR, $CATALOG_NAME, $MANEUVERABLE, $CD_AREA_OVER_MASS)
+    public static function createCDMObject(FlatBufferBuilder $builder, $COMMENT, $OBJECT, $POC, $OPERATOR_CONTACT_POSITION, $OPERATOR_ORGANIZATION, $EPHEMERIS_NAME, $COVARIANCE_METHOD, $REFERENCE_FRAME, $GRAVITY_MODEL, $ATMOSPHERIC_MODEL, $N_BODY_PERTURBATIONS, $SOLAR_RAD_PRESSURE, $EARTH_TIDES, $INTRACK_THRUST, $TIME_LASTOB_START, $TIME_LASTOB_END, $RECOMMENDED_OD_SPAN, $ACTUAL_OD_SPAN, $OBS_AVAILABLE, $OBS_USED, $TRACKS_AVAILABLE, $TRACKS_USED, $RESIDUALS_ACCEPTED, $WEIGHTED_RMS, $AREA_PC, $AREA_DRG, $AREA_SRP, $CR_AREA_OVER_MASS, $THRUST_ACCELERATION, $SEDR, $X, $Y, $Z, $X_DOT, $Y_DOT, $Z_DOT, $COVARIANCE, $OBJECT_DESIGNATOR, $CATALOG_NAME, $MANEUVERABLE, $CD_AREA_OVER_MASS, $DENSITY_FORECAST_UNCERTAINTY, $DCP_SENSITIVITY_VECTOR_POSITION, $DCP_SENSITIVITY_VECTOR_VELOCITY)
     {
-        $builder->startObject(41);
+        $builder->startObject(44);
         self::addCOMMENT($builder, $COMMENT);
         self::addOBJECT($builder, $OBJECT);
         self::addPOC($builder, $POC);
@@ -485,6 +535,9 @@ class CDMObject extends Table
         self::addCATALOG_NAME($builder, $CATALOG_NAME);
         self::addMANEUVERABLE($builder, $MANEUVERABLE);
         self::addCD_AREA_OVER_MASS($builder, $CD_AREA_OVER_MASS);
+        self::addDENSITY_FORECAST_UNCERTAINTY($builder, $DENSITY_FORECAST_UNCERTAINTY);
+        self::addDCP_SENSITIVITY_VECTOR_POSITION($builder, $DCP_SENSITIVITY_VECTOR_POSITION);
+        self::addDCP_SENSITIVITY_VECTOR_VELOCITY($builder, $DCP_SENSITIVITY_VECTOR_VELOCITY);
         $o = $builder->endObject();
         return $o;
     }
@@ -921,6 +974,84 @@ class CDMObject extends Table
     public static function addCD_AREA_OVER_MASS(FlatBufferBuilder $builder, $CD_AREA_OVER_MASS)
     {
         $builder->addDoubleX(40, $CD_AREA_OVER_MASS, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDENSITY_FORECAST_UNCERTAINTY(FlatBufferBuilder $builder, $DENSITY_FORECAST_UNCERTAINTY)
+    {
+        $builder->addDoubleX(41, $DENSITY_FORECAST_UNCERTAINTY, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addDCP_SENSITIVITY_VECTOR_POSITION(FlatBufferBuilder $builder, $DCP_SENSITIVITY_VECTOR_POSITION)
+    {
+        $builder->addOffsetX(42, $DCP_SENSITIVITY_VECTOR_POSITION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createDCP_SENSITIVITY_VECTOR_POSITIONVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startDCP_SENSITIVITY_VECTOR_POSITIONVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addDCP_SENSITIVITY_VECTOR_VELOCITY(FlatBufferBuilder $builder, $DCP_SENSITIVITY_VECTOR_VELOCITY)
+    {
+        $builder->addOffsetX(43, $DCP_SENSITIVITY_VECTOR_VELOCITY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createDCP_SENSITIVITY_VECTOR_VELOCITYVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startDCP_SENSITIVITY_VECTOR_VELOCITYVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
     }
 
     /**

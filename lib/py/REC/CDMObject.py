@@ -395,8 +395,72 @@ class CDMObject(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
+    # 1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+    # CDMObject
+    def DENSITY_FORECAST_UNCERTAINTY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+    # CDMObject
+    def DCP_SENSITIVITY_VECTOR_POSITION(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # CDMObject
+    def DCP_SENSITIVITY_VECTOR_POSITIONAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # CDMObject
+    def DCP_SENSITIVITY_VECTOR_POSITIONLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # CDMObject
+    def DCP_SENSITIVITY_VECTOR_POSITIONIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        return o == 0
+
+    # Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+    # CDMObject
+    def DCP_SENSITIVITY_VECTOR_VELOCITY(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # CDMObject
+    def DCP_SENSITIVITY_VECTOR_VELOCITYAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # CDMObject
+    def DCP_SENSITIVITY_VECTOR_VELOCITYLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # CDMObject
+    def DCP_SENSITIVITY_VECTOR_VELOCITYIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        return o == 0
+
 def CDMObjectStart(builder):
-    builder.StartObject(41)
+    builder.StartObject(44)
 
 def Start(builder):
     CDMObjectStart(builder)
@@ -663,6 +727,56 @@ def CDMObjectAddCD_AREA_OVER_MASS(builder, CD_AREA_OVER_MASS):
 def AddCD_AREA_OVER_MASS(builder, CD_AREA_OVER_MASS):
     CDMObjectAddCD_AREA_OVER_MASS(builder, CD_AREA_OVER_MASS)
 
+def CDMObjectAddDENSITY_FORECAST_UNCERTAINTY(builder, DENSITY_FORECAST_UNCERTAINTY):
+    builder.PrependFloat64Slot(41, DENSITY_FORECAST_UNCERTAINTY, 0.0)
+
+def AddDENSITY_FORECAST_UNCERTAINTY(builder, DENSITY_FORECAST_UNCERTAINTY):
+    CDMObjectAddDENSITY_FORECAST_UNCERTAINTY(builder, DENSITY_FORECAST_UNCERTAINTY)
+
+def CDMObjectAddDCP_SENSITIVITY_VECTOR_POSITION(builder, DCP_SENSITIVITY_VECTOR_POSITION):
+    builder.PrependUOffsetTRelativeSlot(42, flatbuffers.number_types.UOffsetTFlags.py_type(DCP_SENSITIVITY_VECTOR_POSITION), 0)
+
+def AddDCP_SENSITIVITY_VECTOR_POSITION(builder, DCP_SENSITIVITY_VECTOR_POSITION):
+    CDMObjectAddDCP_SENSITIVITY_VECTOR_POSITION(builder, DCP_SENSITIVITY_VECTOR_POSITION)
+
+def CDMObjectStartDCP_SENSITIVITY_VECTOR_POSITIONVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartDCP_SENSITIVITY_VECTOR_POSITIONVector(builder, numElems):
+    return CDMObjectStartDCP_SENSITIVITY_VECTOR_POSITIONVector(builder, numElems)
+
+def CDMObjectCreateDCP_SENSITIVITY_VECTOR_POSITIONVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateDCP_SENSITIVITY_VECTOR_POSITIONVector(builder, data):
+    return CDMObjectCreateDCP_SENSITIVITY_VECTOR_POSITIONVector(builder, data)
+
+def CDMObjectAddDCP_SENSITIVITY_VECTOR_VELOCITY(builder, DCP_SENSITIVITY_VECTOR_VELOCITY):
+    builder.PrependUOffsetTRelativeSlot(43, flatbuffers.number_types.UOffsetTFlags.py_type(DCP_SENSITIVITY_VECTOR_VELOCITY), 0)
+
+def AddDCP_SENSITIVITY_VECTOR_VELOCITY(builder, DCP_SENSITIVITY_VECTOR_VELOCITY):
+    CDMObjectAddDCP_SENSITIVITY_VECTOR_VELOCITY(builder, DCP_SENSITIVITY_VECTOR_VELOCITY)
+
+def CDMObjectStartDCP_SENSITIVITY_VECTOR_VELOCITYVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartDCP_SENSITIVITY_VECTOR_VELOCITYVector(builder, numElems):
+    return CDMObjectStartDCP_SENSITIVITY_VECTOR_VELOCITYVector(builder, numElems)
+
+def CDMObjectCreateDCP_SENSITIVITY_VECTOR_VELOCITYVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateDCP_SENSITIVITY_VECTOR_VELOCITYVector(builder, data):
+    return CDMObjectCreateDCP_SENSITIVITY_VECTOR_VELOCITYVector(builder, data)
+
 def CDMObjectEnd(builder):
     return builder.EndObject()
 
@@ -723,6 +837,9 @@ class CDMObjectT(object):
         CATALOG_NAME = None,
         MANEUVERABLE = 0,
         CD_AREA_OVER_MASS = 0.0,
+        DENSITY_FORECAST_UNCERTAINTY = 0.0,
+        DCP_SENSITIVITY_VECTOR_POSITION = None,
+        DCP_SENSITIVITY_VECTOR_VELOCITY = None,
     ):
         self.COMMENT = COMMENT  # type: Optional[str]
         self.OBJECT = OBJECT  # type: Optional[CAT.CATT]
@@ -765,6 +882,9 @@ class CDMObjectT(object):
         self.CATALOG_NAME = CATALOG_NAME  # type: Optional[str]
         self.MANEUVERABLE = MANEUVERABLE  # type: int
         self.CD_AREA_OVER_MASS = CD_AREA_OVER_MASS  # type: float
+        self.DENSITY_FORECAST_UNCERTAINTY = DENSITY_FORECAST_UNCERTAINTY  # type: float
+        self.DCP_SENSITIVITY_VECTOR_POSITION = DCP_SENSITIVITY_VECTOR_POSITION  # type: Optional[List[float]]
+        self.DCP_SENSITIVITY_VECTOR_VELOCITY = DCP_SENSITIVITY_VECTOR_VELOCITY  # type: Optional[List[float]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -837,6 +957,21 @@ class CDMObjectT(object):
         self.CATALOG_NAME = CDMObject.CATALOG_NAME()
         self.MANEUVERABLE = CDMObject.MANEUVERABLE()
         self.CD_AREA_OVER_MASS = CDMObject.CD_AREA_OVER_MASS()
+        self.DENSITY_FORECAST_UNCERTAINTY = CDMObject.DENSITY_FORECAST_UNCERTAINTY()
+        if not CDMObject.DCP_SENSITIVITY_VECTOR_POSITIONIsNone():
+            if np is None:
+                self.DCP_SENSITIVITY_VECTOR_POSITION = []
+                for i in range(CDMObject.DCP_SENSITIVITY_VECTOR_POSITIONLength()):
+                    self.DCP_SENSITIVITY_VECTOR_POSITION.append(CDMObject.DCP_SENSITIVITY_VECTOR_POSITION(i))
+            else:
+                self.DCP_SENSITIVITY_VECTOR_POSITION = CDMObject.DCP_SENSITIVITY_VECTOR_POSITIONAsNumpy()
+        if not CDMObject.DCP_SENSITIVITY_VECTOR_VELOCITYIsNone():
+            if np is None:
+                self.DCP_SENSITIVITY_VECTOR_VELOCITY = []
+                for i in range(CDMObject.DCP_SENSITIVITY_VECTOR_VELOCITYLength()):
+                    self.DCP_SENSITIVITY_VECTOR_VELOCITY.append(CDMObject.DCP_SENSITIVITY_VECTOR_VELOCITY(i))
+            else:
+                self.DCP_SENSITIVITY_VECTOR_VELOCITY = CDMObject.DCP_SENSITIVITY_VECTOR_VELOCITYAsNumpy()
 
     # CDMObjectT
     def Pack(self, builder):
@@ -876,6 +1011,22 @@ class CDMObjectT(object):
             OBJECT_DESIGNATOR = builder.CreateString(self.OBJECT_DESIGNATOR)
         if self.CATALOG_NAME is not None:
             CATALOG_NAME = builder.CreateString(self.CATALOG_NAME)
+        if self.DCP_SENSITIVITY_VECTOR_POSITION is not None:
+            if np is not None and type(self.DCP_SENSITIVITY_VECTOR_POSITION) is np.ndarray:
+                DCP_SENSITIVITY_VECTOR_POSITION = builder.CreateNumpyVector(self.DCP_SENSITIVITY_VECTOR_POSITION)
+            else:
+                CDMObjectStartDCP_SENSITIVITY_VECTOR_POSITIONVector(builder, len(self.DCP_SENSITIVITY_VECTOR_POSITION))
+                for i in reversed(range(len(self.DCP_SENSITIVITY_VECTOR_POSITION))):
+                    builder.PrependFloat64(self.DCP_SENSITIVITY_VECTOR_POSITION[i])
+                DCP_SENSITIVITY_VECTOR_POSITION = builder.EndVector()
+        if self.DCP_SENSITIVITY_VECTOR_VELOCITY is not None:
+            if np is not None and type(self.DCP_SENSITIVITY_VECTOR_VELOCITY) is np.ndarray:
+                DCP_SENSITIVITY_VECTOR_VELOCITY = builder.CreateNumpyVector(self.DCP_SENSITIVITY_VECTOR_VELOCITY)
+            else:
+                CDMObjectStartDCP_SENSITIVITY_VECTOR_VELOCITYVector(builder, len(self.DCP_SENSITIVITY_VECTOR_VELOCITY))
+                for i in reversed(range(len(self.DCP_SENSITIVITY_VECTOR_VELOCITY))):
+                    builder.PrependFloat64(self.DCP_SENSITIVITY_VECTOR_VELOCITY[i])
+                DCP_SENSITIVITY_VECTOR_VELOCITY = builder.EndVector()
         CDMObjectStart(builder)
         if self.COMMENT is not None:
             CDMObjectAddCOMMENT(builder, COMMENT)
@@ -933,5 +1084,10 @@ class CDMObjectT(object):
             CDMObjectAddCATALOG_NAME(builder, CATALOG_NAME)
         CDMObjectAddMANEUVERABLE(builder, self.MANEUVERABLE)
         CDMObjectAddCD_AREA_OVER_MASS(builder, self.CD_AREA_OVER_MASS)
+        CDMObjectAddDENSITY_FORECAST_UNCERTAINTY(builder, self.DENSITY_FORECAST_UNCERTAINTY)
+        if self.DCP_SENSITIVITY_VECTOR_POSITION is not None:
+            CDMObjectAddDCP_SENSITIVITY_VECTOR_POSITION(builder, DCP_SENSITIVITY_VECTOR_POSITION)
+        if self.DCP_SENSITIVITY_VECTOR_VELOCITY is not None:
+            CDMObjectAddDCP_SENSITIVITY_VECTOR_VELOCITY(builder, DCP_SENSITIVITY_VECTOR_VELOCITY)
         CDMObject = CDMObjectEnd(builder)
         return CDMObject

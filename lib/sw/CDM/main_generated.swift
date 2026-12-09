@@ -101,6 +101,9 @@ public struct CDMObject: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     static let CATALOG_NAME: VOffset = 80
     static let MANEUVERABLE: VOffset = 82
     static let CD_AREA_OVER_MASS: VOffset = 84
+    static let DENSITY_FORECAST_UNCERTAINTY: VOffset = 86
+    static let DCP_SENSITIVITY_VECTOR_POSITION: VOffset = 88
+    static let DCP_SENSITIVITY_VECTOR_VELOCITY: VOffset = 90
   }
 
   ///  A comment
@@ -204,7 +207,15 @@ public struct CDMObject: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public var MANEUVERABLE: cdmManeuverable { let o = _accessor.offset(VT.MANEUVERABLE); return o == 0 ? .unspecified : cdmManeuverable(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
   ///  CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg.
   public var CD_AREA_OVER_MASS: Double { let o = _accessor.offset(VT.CD_AREA_OVER_MASS); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startCDMObject(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 41) }
+  ///  1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+  public var DENSITY_FORECAST_UNCERTAINTY: Double { let o = _accessor.offset(VT.DENSITY_FORECAST_UNCERTAINTY); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+  public var DCP_SENSITIVITY_VECTOR_POSITION: FlatbufferVector<Double> { return _accessor.vector(at: VT.DCP_SENSITIVITY_VECTOR_POSITION, byteSize: 8) }
+  public func withUnsafePointerToDcpSensitivityVectorPosition<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.DCP_SENSITIVITY_VECTOR_POSITION, body: body) }
+  ///  Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+  public var DCP_SENSITIVITY_VECTOR_VELOCITY: FlatbufferVector<Double> { return _accessor.vector(at: VT.DCP_SENSITIVITY_VECTOR_VELOCITY, byteSize: 8) }
+  public func withUnsafePointerToDcpSensitivityVectorVelocity<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.DCP_SENSITIVITY_VECTOR_VELOCITY, body: body) }
+  public static func startCDMObject(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 44) }
   public static func add(COMMENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMMENT, at: VT.COMMENT) }
   public static func add(OBJECT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT, at: VT.OBJECT) }
   public static func add(POC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: POC, at: VT.POC) }
@@ -249,6 +260,9 @@ public struct CDMObject: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public static func add(CATALOG_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CATALOG_NAME, at: VT.CATALOG_NAME) }
   public static func add(MANEUVERABLE: cdmManeuverable, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MANEUVERABLE.rawValue, def: 0, at: VT.MANEUVERABLE) }
   public static func add(CD_AREA_OVER_MASS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CD_AREA_OVER_MASS, def: 0.0, at: VT.CD_AREA_OVER_MASS) }
+  public static func add(DENSITY_FORECAST_UNCERTAINTY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DENSITY_FORECAST_UNCERTAINTY, def: 0.0, at: VT.DENSITY_FORECAST_UNCERTAINTY) }
+  public static func addVectorOf(DCP_SENSITIVITY_VECTOR_POSITION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DCP_SENSITIVITY_VECTOR_POSITION, at: VT.DCP_SENSITIVITY_VECTOR_POSITION) }
+  public static func addVectorOf(DCP_SENSITIVITY_VECTOR_VELOCITY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DCP_SENSITIVITY_VECTOR_VELOCITY, at: VT.DCP_SENSITIVITY_VECTOR_VELOCITY) }
   public static func endCDMObject(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCDMObject(
     _ fbb: inout FlatBufferBuilder,
@@ -292,7 +306,10 @@ public struct CDMObject: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     OBJECT_DESIGNATOROffset OBJECT_DESIGNATOR: Offset = Offset(),
     CATALOG_NAMEOffset CATALOG_NAME: Offset = Offset(),
     MANEUVERABLE: cdmManeuverable = .unspecified,
-    CD_AREA_OVER_MASS: Double = 0.0
+    CD_AREA_OVER_MASS: Double = 0.0,
+    DENSITY_FORECAST_UNCERTAINTY: Double = 0.0,
+    DCP_SENSITIVITY_VECTOR_POSITIONVectorOffset DCP_SENSITIVITY_VECTOR_POSITION: Offset = Offset(),
+    DCP_SENSITIVITY_VECTOR_VELOCITYVectorOffset DCP_SENSITIVITY_VECTOR_VELOCITY: Offset = Offset()
   ) -> Offset {
     let __start = CDMObject.startCDMObject(&fbb)
     CDMObject.add(COMMENT: COMMENT, &fbb)
@@ -336,6 +353,9 @@ public struct CDMObject: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     CDMObject.add(CATALOG_NAME: CATALOG_NAME, &fbb)
     CDMObject.add(MANEUVERABLE: MANEUVERABLE, &fbb)
     CDMObject.add(CD_AREA_OVER_MASS: CD_AREA_OVER_MASS, &fbb)
+    CDMObject.add(DENSITY_FORECAST_UNCERTAINTY: DENSITY_FORECAST_UNCERTAINTY, &fbb)
+    CDMObject.addVectorOf(DCP_SENSITIVITY_VECTOR_POSITION: DCP_SENSITIVITY_VECTOR_POSITION, &fbb)
+    CDMObject.addVectorOf(DCP_SENSITIVITY_VECTOR_VELOCITY: DCP_SENSITIVITY_VECTOR_VELOCITY, &fbb)
     return CDMObject.endCDMObject(&fbb, start: __start)
   }
 
@@ -382,6 +402,9 @@ public struct CDMObject: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     try _v.visit(field: VT.CATALOG_NAME, fieldName: "CATALOG_NAME", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.MANEUVERABLE, fieldName: "MANEUVERABLE", required: false, type: cdmManeuverable.self)
     try _v.visit(field: VT.CD_AREA_OVER_MASS, fieldName: "CD_AREA_OVER_MASS", required: false, type: Double.self)
+    try _v.visit(field: VT.DENSITY_FORECAST_UNCERTAINTY, fieldName: "DENSITY_FORECAST_UNCERTAINTY", required: false, type: Double.self)
+    try _v.visit(field: VT.DCP_SENSITIVITY_VECTOR_POSITION, fieldName: "DCP_SENSITIVITY_VECTOR_POSITION", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.DCP_SENSITIVITY_VECTOR_VELOCITY, fieldName: "DCP_SENSITIVITY_VECTOR_VELOCITY", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     _v.finish()
   }
 }

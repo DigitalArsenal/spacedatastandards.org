@@ -254,10 +254,19 @@ class CDMObject {
   ///  CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg.
   double get CD_AREA_OVER_MASS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 84, 0.0);
   double get cdAreaOverMass => CD_AREA_OVER_MASS;
+  ///  1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+  double get DENSITY_FORECAST_UNCERTAINTY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 86, 0.0);
+  double get densityForecastUncertainty => DENSITY_FORECAST_UNCERTAINTY;
+  ///  Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+  List<double>? get DCP_SENSITIVITY_VECTOR_POSITION => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 88);
+  List<double>? get dcpSensitivityVectorPosition => DCP_SENSITIVITY_VECTOR_POSITION;
+  ///  Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+  List<double>? get DCP_SENSITIVITY_VECTOR_VELOCITY => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 90);
+  List<double>? get dcpSensitivityVectorVelocity => DCP_SENSITIVITY_VECTOR_VELOCITY;
 
   @override
   String toString() {
-    return 'CDMObject{COMMENT: ${COMMENT}, OBJECT: ${OBJECT}, POC: ${POC}, operatorContactPosition: ${operatorContactPosition}, operatorOrganization: ${operatorOrganization}, ephemerisName: ${ephemerisName}, covarianceMethod: ${covarianceMethod}, referenceFrame: ${referenceFrame}, gravityModel: ${gravityModel}, atmosphericModel: ${atmosphericModel}, nBodyPerturbations: ${nBodyPerturbations}, solarRadPressure: ${solarRadPressure}, earthTides: ${earthTides}, intrackThrust: ${intrackThrust}, timeLastobStart: ${timeLastobStart}, timeLastobEnd: ${timeLastobEnd}, recommendedOdSpan: ${recommendedOdSpan}, actualOdSpan: ${actualOdSpan}, obsAvailable: ${obsAvailable}, obsUsed: ${obsUsed}, tracksAvailable: ${tracksAvailable}, tracksUsed: ${tracksUsed}, residualsAccepted: ${residualsAccepted}, weightedRms: ${weightedRms}, areaPc: ${areaPc}, areaDrg: ${areaDrg}, areaSrp: ${areaSrp}, crAreaOverMass: ${crAreaOverMass}, thrustAcceleration: ${thrustAcceleration}, SEDR: ${SEDR}, X: ${X}, Y: ${Y}, Z: ${Z}, xDot: ${xDot}, yDot: ${yDot}, zDot: ${zDot}, COVARIANCE: ${COVARIANCE}, objectDesignator: ${objectDesignator}, catalogName: ${catalogName}, MANEUVERABLE: ${MANEUVERABLE}, cdAreaOverMass: ${cdAreaOverMass}}';
+    return 'CDMObject{COMMENT: ${COMMENT}, OBJECT: ${OBJECT}, POC: ${POC}, operatorContactPosition: ${operatorContactPosition}, operatorOrganization: ${operatorOrganization}, ephemerisName: ${ephemerisName}, covarianceMethod: ${covarianceMethod}, referenceFrame: ${referenceFrame}, gravityModel: ${gravityModel}, atmosphericModel: ${atmosphericModel}, nBodyPerturbations: ${nBodyPerturbations}, solarRadPressure: ${solarRadPressure}, earthTides: ${earthTides}, intrackThrust: ${intrackThrust}, timeLastobStart: ${timeLastobStart}, timeLastobEnd: ${timeLastobEnd}, recommendedOdSpan: ${recommendedOdSpan}, actualOdSpan: ${actualOdSpan}, obsAvailable: ${obsAvailable}, obsUsed: ${obsUsed}, tracksAvailable: ${tracksAvailable}, tracksUsed: ${tracksUsed}, residualsAccepted: ${residualsAccepted}, weightedRms: ${weightedRms}, areaPc: ${areaPc}, areaDrg: ${areaDrg}, areaSrp: ${areaSrp}, crAreaOverMass: ${crAreaOverMass}, thrustAcceleration: ${thrustAcceleration}, SEDR: ${SEDR}, X: ${X}, Y: ${Y}, Z: ${Z}, xDot: ${xDot}, yDot: ${yDot}, zDot: ${zDot}, COVARIANCE: ${COVARIANCE}, objectDesignator: ${objectDesignator}, catalogName: ${catalogName}, MANEUVERABLE: ${MANEUVERABLE}, cdAreaOverMass: ${cdAreaOverMass}, densityForecastUncertainty: ${densityForecastUncertainty}, dcpSensitivityVectorPosition: ${dcpSensitivityVectorPosition}, dcpSensitivityVectorVelocity: ${dcpSensitivityVectorVelocity}}';
   }
 }
 
@@ -275,7 +284,7 @@ class CDMObjectBuilder_ {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(41);
+    fbBuilder.startTable(44);
   }
 
   int addCommentOffset(int? offset) {
@@ -442,6 +451,18 @@ class CDMObjectBuilder_ {
     fbBuilder.addFloat64(40, CD_AREA_OVER_MASS);
     return fbBuilder.offset;
   }
+  int addDensityForecastUncertainty(double? DENSITY_FORECAST_UNCERTAINTY) {
+    fbBuilder.addFloat64(41, DENSITY_FORECAST_UNCERTAINTY);
+    return fbBuilder.offset;
+  }
+  int addDcpSensitivityVectorPositionOffset(int? offset) {
+    fbBuilder.addOffset(42, offset);
+    return fbBuilder.offset;
+  }
+  int addDcpSensitivityVectorVelocityOffset(int? offset) {
+    fbBuilder.addOffset(43, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -490,6 +511,9 @@ class CDMObjectObjectBuilder extends fb.ObjectBuilder {
   final String? _CATALOG_NAME;
   final cdmManeuverable? _MANEUVERABLE;
   final double? _CD_AREA_OVER_MASS;
+  final double? _DENSITY_FORECAST_UNCERTAINTY;
+  final List<double>? _DCP_SENSITIVITY_VECTOR_POSITION;
+  final List<double>? _DCP_SENSITIVITY_VECTOR_VELOCITY;
 
   CDMObjectObjectBuilder({
     String? COMMENT,
@@ -565,6 +589,12 @@ class CDMObjectObjectBuilder extends fb.ObjectBuilder {
     cdmManeuverable? MANEUVERABLE,
     double? CD_AREA_OVER_MASS,
     double? cdAreaOverMass,
+    double? DENSITY_FORECAST_UNCERTAINTY,
+    double? densityForecastUncertainty,
+    List<double>? DCP_SENSITIVITY_VECTOR_POSITION,
+    List<double>? dcpSensitivityVectorPosition,
+    List<double>? DCP_SENSITIVITY_VECTOR_VELOCITY,
+    List<double>? dcpSensitivityVectorVelocity,
   })
       : _COMMENT = COMMENT,
         _OBJECT = OBJECT,
@@ -606,7 +636,10 @@ class CDMObjectObjectBuilder extends fb.ObjectBuilder {
         _OBJECT_DESIGNATOR = objectDesignator ?? OBJECT_DESIGNATOR,
         _CATALOG_NAME = catalogName ?? CATALOG_NAME,
         _MANEUVERABLE = MANEUVERABLE,
-        _CD_AREA_OVER_MASS = cdAreaOverMass ?? CD_AREA_OVER_MASS;
+        _CD_AREA_OVER_MASS = cdAreaOverMass ?? CD_AREA_OVER_MASS,
+        _DENSITY_FORECAST_UNCERTAINTY = densityForecastUncertainty ?? DENSITY_FORECAST_UNCERTAINTY,
+        _DCP_SENSITIVITY_VECTOR_POSITION = dcpSensitivityVectorPosition ?? DCP_SENSITIVITY_VECTOR_POSITION,
+        _DCP_SENSITIVITY_VECTOR_VELOCITY = dcpSensitivityVectorVelocity ?? DCP_SENSITIVITY_VECTOR_VELOCITY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -638,7 +671,11 @@ class CDMObjectObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_OBJECT_DESIGNATOR!);
     final int? CATALOG_NAMEOffset = _CATALOG_NAME == null ? null
         : fbBuilder.writeString(_CATALOG_NAME!);
-    fbBuilder.startTable(41);
+    final int? DCP_SENSITIVITY_VECTOR_POSITIONOffset = _DCP_SENSITIVITY_VECTOR_POSITION == null ? null
+        : fbBuilder.writeListFloat64(_DCP_SENSITIVITY_VECTOR_POSITION!);
+    final int? DCP_SENSITIVITY_VECTOR_VELOCITYOffset = _DCP_SENSITIVITY_VECTOR_VELOCITY == null ? null
+        : fbBuilder.writeListFloat64(_DCP_SENSITIVITY_VECTOR_VELOCITY!);
+    fbBuilder.startTable(44);
     fbBuilder.addOffset(0, COMMENTOffset);
     fbBuilder.addOffset(1, OBJECTOffset);
     fbBuilder.addOffset(2, POCOffset);
@@ -680,6 +717,9 @@ class CDMObjectObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(38, CATALOG_NAMEOffset);
     fbBuilder.addInt8(39, _MANEUVERABLE?.value);
     fbBuilder.addFloat64(40, _CD_AREA_OVER_MASS);
+    fbBuilder.addFloat64(41, _DENSITY_FORECAST_UNCERTAINTY);
+    fbBuilder.addOffset(42, DCP_SENSITIVITY_VECTOR_POSITIONOffset);
+    fbBuilder.addOffset(43, DCP_SENSITIVITY_VECTOR_VELOCITYOffset);
     return fbBuilder.endTable();
   }
 

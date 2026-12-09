@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.322.0+1796641358991",
+  version: "1.323.0+1796791101900",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: ca32eaad1aafc8b8c90f72bf1a3c9e5f3bf0906a0b6097d79626021e7ce5e75f
@@ -2527,8 +2527,8 @@ file_identifier "$MNV";`,
       ]
     },
     CDM: {
-      IDL: `// Hash: f60012b5d307a70a9cdd1ebcdb6c1d08f112da858810b248f14409ea49fcceb6
-// Version: 2.0.3
+      IDL: `// Hash: d923ab075f5bdb8f62843402962b7e5ad16fe5b366755ff045a0b92f5776ef62
+// Version: 2.0.4
 // -----------------------------------END_HEADER
 include "../PNM/main.fbs";
 include "../CAT/main.fbs";
@@ -2646,6 +2646,12 @@ table CDMObject {
   MANEUVERABLE:cdmManeuverable;
   /// CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg.
   CD_AREA_OVER_MASS:double;
+  /// 1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+  DENSITY_FORECAST_UNCERTAINTY:double;
+  /// Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+  DCP_SENSITIVITY_VECTOR_POSITION:[double];
+  /// Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+  DCP_SENSITIVITY_VECTOR_VELOCITY:[double];
 }
 
 /// Conjunction Data Message
@@ -52147,6 +52153,24 @@ compressed). Nothing hashes the payload before the protocol hash.`
             CD_AREA_OVER_MASS: {
               type: "number",
               description: "CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg."
+            },
+            DENSITY_FORECAST_UNCERTAINTY: {
+              type: "number",
+              description: "1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)"
+            },
+            DCP_SENSITIVITY_VECTOR_POSITION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)"
+            },
+            DCP_SENSITIVITY_VECTOR_VELOCITY: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)"
             }
           },
           additionalProperties: false
@@ -143183,6 +143207,24 @@ compressed). Nothing hashes the payload before the protocol hash.`
             CD_AREA_OVER_MASS: {
               type: "number",
               description: "CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg."
+            },
+            DENSITY_FORECAST_UNCERTAINTY: {
+              type: "number",
+              description: "1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)"
+            },
+            DCP_SENSITIVITY_VECTOR_POSITION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)"
+            },
+            DCP_SENSITIVITY_VECTOR_VELOCITY: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)"
             }
           },
           additionalProperties: false
@@ -194199,6 +194241,24 @@ compressed). Nothing hashes the payload before the protocol hash.`
             CD_AREA_OVER_MASS: {
               type: "number",
               description: "CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg."
+            },
+            DENSITY_FORECAST_UNCERTAINTY: {
+              type: "number",
+              description: "1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)"
+            },
+            DCP_SENSITIVITY_VECTOR_POSITION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)"
+            },
+            DCP_SENSITIVITY_VECTOR_VELOCITY: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)"
             }
           },
           additionalProperties: false
@@ -304274,6 +304334,24 @@ compressed). Nothing hashes the payload before the protocol hash.`
             CD_AREA_OVER_MASS: {
               type: "number",
               description: "CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg."
+            },
+            DENSITY_FORECAST_UNCERTAINTY: {
+              type: "number",
+              description: "1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)"
+            },
+            DCP_SENSITIVITY_VECTOR_POSITION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)"
+            },
+            DCP_SENSITIVITY_VECTOR_VELOCITY: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)"
             }
           },
           additionalProperties: false
@@ -338950,6 +339028,24 @@ compressed). Nothing hashes the payload before the protocol hash.`
             CD_AREA_OVER_MASS: {
               type: "number",
               description: "CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg."
+            },
+            DENSITY_FORECAST_UNCERTAINTY: {
+              type: "number",
+              description: "1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)"
+            },
+            DCP_SENSITIVITY_VECTOR_POSITION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)"
+            },
+            DCP_SENSITIVITY_VECTOR_VELOCITY: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)"
             }
           },
           additionalProperties: false
@@ -436130,6 +436226,27 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "number",
               description: "CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg.",
               "x-flatbuffer-type": "double"
+            },
+            DENSITY_FORECAST_UNCERTAINTY: {
+              type: "number",
+              description: "1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)",
+              "x-flatbuffer-type": "double"
+            },
+            DCP_SENSITIVITY_VECTOR_POSITION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)",
+              "x-flatbuffer-type": "[double]"
+            },
+            DCP_SENSITIVITY_VECTOR_VELOCITY: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)",
+              "x-flatbuffer-type": "[double]"
             }
           },
           additionalProperties: false
@@ -656266,6 +656383,27 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "number",
               description: "CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg.",
               "x-flatbuffer-type": "double"
+            },
+            DENSITY_FORECAST_UNCERTAINTY: {
+              type: "number",
+              description: "1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)",
+              "x-flatbuffer-type": "double"
+            },
+            DCP_SENSITIVITY_VECTOR_POSITION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)",
+              "x-flatbuffer-type": "[double]"
+            },
+            DCP_SENSITIVITY_VECTOR_VELOCITY: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)",
+              "x-flatbuffer-type": "[double]"
             }
           },
           additionalProperties: false
@@ -775406,6 +775544,27 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "number",
               description: "CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg.",
               "x-flatbuffer-type": "double"
+            },
+            DENSITY_FORECAST_UNCERTAINTY: {
+              type: "number",
+              description: "1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)",
+              "x-flatbuffer-type": "double"
+            },
+            DCP_SENSITIVITY_VECTOR_POSITION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)",
+              "x-flatbuffer-type": "[double]"
+            },
+            DCP_SENSITIVITY_VECTOR_VELOCITY: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)",
+              "x-flatbuffer-type": "[double]"
             }
           },
           additionalProperties: false
@@ -990458,6 +990617,27 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "number",
               description: "CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg.",
               "x-flatbuffer-type": "double"
+            },
+            DENSITY_FORECAST_UNCERTAINTY: {
+              type: "number",
+              description: "1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)",
+              "x-flatbuffer-type": "double"
+            },
+            DCP_SENSITIVITY_VECTOR_POSITION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)",
+              "x-flatbuffer-type": "[double]"
+            },
+            DCP_SENSITIVITY_VECTOR_VELOCITY: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)",
+              "x-flatbuffer-type": "[double]"
             }
           },
           additionalProperties: false
@@ -1066843,6 +1067023,27 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "number",
               description: "CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg.",
               "x-flatbuffer-type": "double"
+            },
+            DENSITY_FORECAST_UNCERTAINTY: {
+              type: "number",
+              description: "1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)",
+              "x-flatbuffer-type": "double"
+            },
+            DCP_SENSITIVITY_VECTOR_POSITION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)",
+              "x-flatbuffer-type": "[double]"
+            },
+            DCP_SENSITIVITY_VECTOR_VELOCITY: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)",
+              "x-flatbuffer-type": "[double]"
             }
           },
           additionalProperties: false

@@ -223,6 +223,28 @@ public final class CDMObject extends com.google.flatbuffers.Table {
    * CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg.
    */
   public double CD_AREA_OVER_MASS() { int o = __offset(84); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * 1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+   */
+  public double DENSITY_FORECAST_UNCERTAINTY() { int o = __offset(86); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+   */
+  public double DCP_SENSITIVITY_VECTOR_POSITION(int j) { int o = __offset(88); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int DCP_SENSITIVITY_VECTOR_POSITIONLength() { int o = __offset(88); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector dcpSensitivityVectorPositionVector() { return dcpSensitivityVectorPositionVector(new DoubleVector()); }
+  public DoubleVector dcpSensitivityVectorPositionVector(DoubleVector obj) { int o = __offset(88); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer DCP_SENSITIVITY_VECTOR_POSITIONAsByteBuffer() { return __vector_as_bytebuffer(88, 8); }
+  public ByteBuffer DCP_SENSITIVITY_VECTOR_POSITIONInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 88, 8); }
+  /**
+   * Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+   */
+  public double DCP_SENSITIVITY_VECTOR_VELOCITY(int j) { int o = __offset(90); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int DCP_SENSITIVITY_VECTOR_VELOCITYLength() { int o = __offset(90); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector dcpSensitivityVectorVelocityVector() { return dcpSensitivityVectorVelocityVector(new DoubleVector()); }
+  public DoubleVector dcpSensitivityVectorVelocityVector(DoubleVector obj) { int o = __offset(90); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer DCP_SENSITIVITY_VECTOR_VELOCITYAsByteBuffer() { return __vector_as_bytebuffer(90, 8); }
+  public ByteBuffer DCP_SENSITIVITY_VECTOR_VELOCITYInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 90, 8); }
 
   public static int createCDMObject(FlatBufferBuilder builder,
       int COMMENTOffset,
@@ -265,8 +287,12 @@ public final class CDMObject extends com.google.flatbuffers.Table {
       int OBJECT_DESIGNATOROffset,
       int CATALOG_NAMEOffset,
       byte MANEUVERABLE,
-      double CD_AREA_OVER_MASS) {
-    builder.startTable(41);
+      double CD_AREA_OVER_MASS,
+      double DENSITY_FORECAST_UNCERTAINTY,
+      int DCP_SENSITIVITY_VECTOR_POSITIONOffset,
+      int DCP_SENSITIVITY_VECTOR_VELOCITYOffset) {
+    builder.startTable(44);
+    CDMObject.addDensityForecastUncertainty(builder, DENSITY_FORECAST_UNCERTAINTY);
     CDMObject.addCdAreaOverMass(builder, CD_AREA_OVER_MASS);
     CDMObject.addZDot(builder, Z_DOT);
     CDMObject.addYDot(builder, Y_DOT);
@@ -284,6 +310,8 @@ public final class CDMObject extends com.google.flatbuffers.Table {
     CDMObject.addResidualsAccepted(builder, RESIDUALS_ACCEPTED);
     CDMObject.addActualOdSpan(builder, ACTUAL_OD_SPAN);
     CDMObject.addRecommendedOdSpan(builder, RECOMMENDED_OD_SPAN);
+    CDMObject.addDcpSensitivityVectorVelocity(builder, DCP_SENSITIVITY_VECTOR_VELOCITYOffset);
+    CDMObject.addDcpSensitivityVectorPosition(builder, DCP_SENSITIVITY_VECTOR_POSITIONOffset);
     CDMObject.addCatalogName(builder, CATALOG_NAMEOffset);
     CDMObject.addObjectDesignator(builder, OBJECT_DESIGNATOROffset);
     CDMObject.addCovariance(builder, COVARIANCEOffset);
@@ -311,7 +339,7 @@ public final class CDMObject extends com.google.flatbuffers.Table {
     return CDMObject.endCDMObject(builder);
   }
 
-  public static void startCDMObject(FlatBufferBuilder builder) { builder.startTable(41); }
+  public static void startCDMObject(FlatBufferBuilder builder) { builder.startTable(44); }
   public static void addComment(FlatBufferBuilder builder, int COMMENTOffset) { builder.addOffset(0, COMMENTOffset, 0); }
   public static void addObject(FlatBufferBuilder builder, int OBJECTOffset) { builder.addOffset(1, OBJECTOffset, 0); }
   public static void addPoc(FlatBufferBuilder builder, int POCOffset) { builder.addOffset(2, POCOffset, 0); }
@@ -355,6 +383,13 @@ public final class CDMObject extends com.google.flatbuffers.Table {
   public static void addCatalogName(FlatBufferBuilder builder, int CATALOG_NAMEOffset) { builder.addOffset(38, CATALOG_NAMEOffset, 0); }
   public static void addManeuverable(FlatBufferBuilder builder, byte MANEUVERABLE) { builder.addByte(39, MANEUVERABLE, 0); }
   public static void addCdAreaOverMass(FlatBufferBuilder builder, double CD_AREA_OVER_MASS) { builder.addDouble(40, CD_AREA_OVER_MASS, 0.0); }
+  public static void addDensityForecastUncertainty(FlatBufferBuilder builder, double DENSITY_FORECAST_UNCERTAINTY) { builder.addDouble(41, DENSITY_FORECAST_UNCERTAINTY, 0.0); }
+  public static void addDcpSensitivityVectorPosition(FlatBufferBuilder builder, int DCP_SENSITIVITY_VECTOR_POSITIONOffset) { builder.addOffset(42, DCP_SENSITIVITY_VECTOR_POSITIONOffset, 0); }
+  public static int createDcpSensitivityVectorPositionVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startDcpSensitivityVectorPositionVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addDcpSensitivityVectorVelocity(FlatBufferBuilder builder, int DCP_SENSITIVITY_VECTOR_VELOCITYOffset) { builder.addOffset(43, DCP_SENSITIVITY_VECTOR_VELOCITYOffset, 0); }
+  public static int createDcpSensitivityVectorVelocityVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startDcpSensitivityVectorVelocityVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
   public static int endCDMObject(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

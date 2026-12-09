@@ -178,6 +178,26 @@ public struct CDMObject : IFlatbufferObject
   public cdmManeuverable MANEUVERABLE { get { int o = __p.__offset(82); return o != 0 ? (cdmManeuverable)__p.bb.GetSbyte(o + __p.bb_pos) : cdmManeuverable.UNSPECIFIED; } }
   /// CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg.
   public double CD_AREA_OVER_MASS { get { int o = __p.__offset(84); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// 1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+  public double DENSITY_FORECAST_UNCERTAINTY { get { int o = __p.__offset(86); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+  public double DCP_SENSITIVITY_VECTOR_POSITION(int j) { int o = __p.__offset(88); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int DCP_SENSITIVITY_VECTOR_POSITIONLength { get { int o = __p.__offset(88); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetDCP_SENSITIVITY_VECTOR_POSITIONBytes() { return __p.__vector_as_span<double>(88, 8); }
+#else
+  public ArraySegment<byte>? GetDCP_SENSITIVITY_VECTOR_POSITIONBytes() { return __p.__vector_as_arraysegment(88); }
+#endif
+  public double[] GetDCP_SENSITIVITY_VECTOR_POSITIONArray() { return __p.__vector_as_array<double>(88); }
+  /// Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+  public double DCP_SENSITIVITY_VECTOR_VELOCITY(int j) { int o = __p.__offset(90); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int DCP_SENSITIVITY_VECTOR_VELOCITYLength { get { int o = __p.__offset(90); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetDCP_SENSITIVITY_VECTOR_VELOCITYBytes() { return __p.__vector_as_span<double>(90, 8); }
+#else
+  public ArraySegment<byte>? GetDCP_SENSITIVITY_VECTOR_VELOCITYBytes() { return __p.__vector_as_arraysegment(90); }
+#endif
+  public double[] GetDCP_SENSITIVITY_VECTOR_VELOCITYArray() { return __p.__vector_as_array<double>(90); }
 
   public static Offset<CDMObject> CreateCDMObject(FlatBufferBuilder builder,
       StringOffset COMMENTOffset = default(StringOffset),
@@ -220,8 +240,12 @@ public struct CDMObject : IFlatbufferObject
       StringOffset OBJECT_DESIGNATOROffset = default(StringOffset),
       StringOffset CATALOG_NAMEOffset = default(StringOffset),
       cdmManeuverable MANEUVERABLE = cdmManeuverable.UNSPECIFIED,
-      double CD_AREA_OVER_MASS = 0.0) {
-    builder.StartTable(41);
+      double CD_AREA_OVER_MASS = 0.0,
+      double DENSITY_FORECAST_UNCERTAINTY = 0.0,
+      VectorOffset DCP_SENSITIVITY_VECTOR_POSITIONOffset = default(VectorOffset),
+      VectorOffset DCP_SENSITIVITY_VECTOR_VELOCITYOffset = default(VectorOffset)) {
+    builder.StartTable(44);
+    CDMObject.AddDENSITY_FORECAST_UNCERTAINTY(builder, DENSITY_FORECAST_UNCERTAINTY);
     CDMObject.AddCD_AREA_OVER_MASS(builder, CD_AREA_OVER_MASS);
     CDMObject.AddZ_DOT(builder, Z_DOT);
     CDMObject.AddY_DOT(builder, Y_DOT);
@@ -239,6 +263,8 @@ public struct CDMObject : IFlatbufferObject
     CDMObject.AddRESIDUALS_ACCEPTED(builder, RESIDUALS_ACCEPTED);
     CDMObject.AddACTUAL_OD_SPAN(builder, ACTUAL_OD_SPAN);
     CDMObject.AddRECOMMENDED_OD_SPAN(builder, RECOMMENDED_OD_SPAN);
+    CDMObject.AddDCP_SENSITIVITY_VECTOR_VELOCITY(builder, DCP_SENSITIVITY_VECTOR_VELOCITYOffset);
+    CDMObject.AddDCP_SENSITIVITY_VECTOR_POSITION(builder, DCP_SENSITIVITY_VECTOR_POSITIONOffset);
     CDMObject.AddCATALOG_NAME(builder, CATALOG_NAMEOffset);
     CDMObject.AddOBJECT_DESIGNATOR(builder, OBJECT_DESIGNATOROffset);
     CDMObject.AddCOVARIANCE(builder, COVARIANCEOffset);
@@ -266,7 +292,7 @@ public struct CDMObject : IFlatbufferObject
     return CDMObject.EndCDMObject(builder);
   }
 
-  public static void StartCDMObject(FlatBufferBuilder builder) { builder.StartTable(41); }
+  public static void StartCDMObject(FlatBufferBuilder builder) { builder.StartTable(44); }
   public static void AddCOMMENT(FlatBufferBuilder builder, StringOffset COMMENTOffset) { builder.AddOffset(0, COMMENTOffset.Value, 0); }
   public static void AddOBJECT(FlatBufferBuilder builder, Offset<CAT> OBJECTOffset) { builder.AddOffset(1, OBJECTOffset.Value, 0); }
   public static void AddPOC(FlatBufferBuilder builder, Offset<EPM> POCOffset) { builder.AddOffset(2, POCOffset.Value, 0); }
@@ -313,6 +339,19 @@ public struct CDMObject : IFlatbufferObject
   public static void AddCATALOG_NAME(FlatBufferBuilder builder, StringOffset CATALOG_NAMEOffset) { builder.AddOffset(38, CATALOG_NAMEOffset.Value, 0); }
   public static void AddMANEUVERABLE(FlatBufferBuilder builder, cdmManeuverable MANEUVERABLE) { builder.AddSbyte(39, (sbyte)MANEUVERABLE, 0); }
   public static void AddCD_AREA_OVER_MASS(FlatBufferBuilder builder, double CD_AREA_OVER_MASS) { builder.AddDouble(40, CD_AREA_OVER_MASS, 0.0); }
+  public static void AddDENSITY_FORECAST_UNCERTAINTY(FlatBufferBuilder builder, double DENSITY_FORECAST_UNCERTAINTY) { builder.AddDouble(41, DENSITY_FORECAST_UNCERTAINTY, 0.0); }
+  public static void AddDCP_SENSITIVITY_VECTOR_POSITION(FlatBufferBuilder builder, VectorOffset DCP_SENSITIVITY_VECTOR_POSITIONOffset) { builder.AddOffset(42, DCP_SENSITIVITY_VECTOR_POSITIONOffset.Value, 0); }
+  public static VectorOffset CreateDCP_SENSITIVITY_VECTOR_POSITIONVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateDCP_SENSITIVITY_VECTOR_POSITIONVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateDCP_SENSITIVITY_VECTOR_POSITIONVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateDCP_SENSITIVITY_VECTOR_POSITIONVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartDCP_SENSITIVITY_VECTOR_POSITIONVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddDCP_SENSITIVITY_VECTOR_VELOCITY(FlatBufferBuilder builder, VectorOffset DCP_SENSITIVITY_VECTOR_VELOCITYOffset) { builder.AddOffset(43, DCP_SENSITIVITY_VECTOR_VELOCITYOffset.Value, 0); }
+  public static VectorOffset CreateDCP_SENSITIVITY_VECTOR_VELOCITYVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateDCP_SENSITIVITY_VECTOR_VELOCITYVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateDCP_SENSITIVITY_VECTOR_VELOCITYVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateDCP_SENSITIVITY_VECTOR_VELOCITYVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartDCP_SENSITIVITY_VECTOR_VELOCITYVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
   public static Offset<CDMObject> EndCDMObject(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<CDMObject>(o);
@@ -365,6 +404,11 @@ public struct CDMObject : IFlatbufferObject
     _o.CATALOG_NAME = this.CATALOG_NAME;
     _o.MANEUVERABLE = this.MANEUVERABLE;
     _o.CD_AREA_OVER_MASS = this.CD_AREA_OVER_MASS;
+    _o.DENSITY_FORECAST_UNCERTAINTY = this.DENSITY_FORECAST_UNCERTAINTY;
+    _o.DCP_SENSITIVITY_VECTOR_POSITION = new List<double>();
+    for (var _j = 0; _j < this.DCP_SENSITIVITY_VECTOR_POSITIONLength; ++_j) {_o.DCP_SENSITIVITY_VECTOR_POSITION.Add(this.DCP_SENSITIVITY_VECTOR_POSITION(_j));}
+    _o.DCP_SENSITIVITY_VECTOR_VELOCITY = new List<double>();
+    for (var _j = 0; _j < this.DCP_SENSITIVITY_VECTOR_VELOCITYLength; ++_j) {_o.DCP_SENSITIVITY_VECTOR_VELOCITY.Add(this.DCP_SENSITIVITY_VECTOR_VELOCITY(_j));}
   }
   public static Offset<CDMObject> Pack(FlatBufferBuilder builder, CDMObjectT _o) {
     if (_o == null) return default(Offset<CDMObject>);
@@ -387,6 +431,16 @@ public struct CDMObject : IFlatbufferObject
     }
     var _OBJECT_DESIGNATOR = _o.OBJECT_DESIGNATOR == null ? default(StringOffset) : builder.CreateString(_o.OBJECT_DESIGNATOR);
     var _CATALOG_NAME = _o.CATALOG_NAME == null ? default(StringOffset) : builder.CreateString(_o.CATALOG_NAME);
+    var _DCP_SENSITIVITY_VECTOR_POSITION = default(VectorOffset);
+    if (_o.DCP_SENSITIVITY_VECTOR_POSITION != null) {
+      var __DCP_SENSITIVITY_VECTOR_POSITION = _o.DCP_SENSITIVITY_VECTOR_POSITION.ToArray();
+      _DCP_SENSITIVITY_VECTOR_POSITION = CreateDCP_SENSITIVITY_VECTOR_POSITIONVector(builder, __DCP_SENSITIVITY_VECTOR_POSITION);
+    }
+    var _DCP_SENSITIVITY_VECTOR_VELOCITY = default(VectorOffset);
+    if (_o.DCP_SENSITIVITY_VECTOR_VELOCITY != null) {
+      var __DCP_SENSITIVITY_VECTOR_VELOCITY = _o.DCP_SENSITIVITY_VECTOR_VELOCITY.ToArray();
+      _DCP_SENSITIVITY_VECTOR_VELOCITY = CreateDCP_SENSITIVITY_VECTOR_VELOCITYVector(builder, __DCP_SENSITIVITY_VECTOR_VELOCITY);
+    }
     return CreateCDMObject(
       builder,
       _COMMENT,
@@ -429,7 +483,10 @@ public struct CDMObject : IFlatbufferObject
       _OBJECT_DESIGNATOR,
       _CATALOG_NAME,
       _o.MANEUVERABLE,
-      _o.CD_AREA_OVER_MASS);
+      _o.CD_AREA_OVER_MASS,
+      _o.DENSITY_FORECAST_UNCERTAINTY,
+      _DCP_SENSITIVITY_VECTOR_POSITION,
+      _DCP_SENSITIVITY_VECTOR_VELOCITY);
   }
 }
 
@@ -476,6 +533,9 @@ public class CDMObjectT
   public string CATALOG_NAME { get; set; }
   public cdmManeuverable MANEUVERABLE { get; set; }
   public double CD_AREA_OVER_MASS { get; set; }
+  public double DENSITY_FORECAST_UNCERTAINTY { get; set; }
+  public List<double> DCP_SENSITIVITY_VECTOR_POSITION { get; set; }
+  public List<double> DCP_SENSITIVITY_VECTOR_VELOCITY { get; set; }
 
   public CDMObjectT() {
     this.COMMENT = null;
@@ -519,6 +579,9 @@ public class CDMObjectT
     this.CATALOG_NAME = null;
     this.MANEUVERABLE = cdmManeuverable.UNSPECIFIED;
     this.CD_AREA_OVER_MASS = 0.0;
+    this.DENSITY_FORECAST_UNCERTAINTY = 0.0;
+    this.DCP_SENSITIVITY_VECTOR_POSITION = null;
+    this.DCP_SENSITIVITY_VECTOR_VELOCITY = null;
   }
 }
 
@@ -569,6 +632,9 @@ static public class CDMObjectVerify
       && verifier.VerifyString(tablePos, 80 /*CATALOG_NAME*/, false)
       && verifier.VerifyField(tablePos, 82 /*MANEUVERABLE*/, 1 /*cdmManeuverable*/, 1, false)
       && verifier.VerifyField(tablePos, 84 /*CD_AREA_OVER_MASS*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 86 /*DENSITY_FORECAST_UNCERTAINTY*/, 8 /*double*/, 8, false)
+      && verifier.VerifyVectorOfData(tablePos, 88 /*DCP_SENSITIVITY_VECTOR_POSITION*/, 8 /*double*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 90 /*DCP_SENSITIVITY_VECTOR_VELOCITY*/, 8 /*double*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

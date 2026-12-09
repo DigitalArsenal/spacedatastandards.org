@@ -165,7 +165,10 @@ struct CDMObject FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_OBJECT_DESIGNATOR = 78,
     VT_CATALOG_NAME = 80,
     VT_MANEUVERABLE = 82,
-    VT_CD_AREA_OVER_MASS = 84
+    VT_CD_AREA_OVER_MASS = 84,
+    VT_DENSITY_FORECAST_UNCERTAINTY = 86,
+    VT_DCP_SENSITIVITY_VECTOR_POSITION = 88,
+    VT_DCP_SENSITIVITY_VECTOR_VELOCITY = 90
   };
   /// A comment
   const ::flatbuffers::String *COMMENT() const {
@@ -338,6 +341,18 @@ struct CDMObject FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double CD_AREA_OVER_MASS() const {
     return GetField<double>(VT_CD_AREA_OVER_MASS, 0.0);
   }
+  /// 1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+  double DENSITY_FORECAST_UNCERTAINTY() const {
+    return GetField<double>(VT_DENSITY_FORECAST_UNCERTAINTY, 0.0);
+  }
+  /// Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+  const ::flatbuffers::Vector<double> *DCP_SENSITIVITY_VECTOR_POSITION() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_DCP_SENSITIVITY_VECTOR_POSITION);
+  }
+  /// Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+  const ::flatbuffers::Vector<double> *DCP_SENSITIVITY_VECTOR_VELOCITY() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_DCP_SENSITIVITY_VECTOR_VELOCITY);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -397,6 +412,11 @@ struct CDMObject FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(CATALOG_NAME()) &&
            VerifyField<int8_t>(verifier, VT_MANEUVERABLE, 1) &&
            VerifyField<double>(verifier, VT_CD_AREA_OVER_MASS, 8) &&
+           VerifyField<double>(verifier, VT_DENSITY_FORECAST_UNCERTAINTY, 8) &&
+           VerifyOffset(verifier, VT_DCP_SENSITIVITY_VECTOR_POSITION) &&
+           verifier.VerifyVector(DCP_SENSITIVITY_VECTOR_POSITION()) &&
+           VerifyOffset(verifier, VT_DCP_SENSITIVITY_VECTOR_VELOCITY) &&
+           verifier.VerifyVector(DCP_SENSITIVITY_VECTOR_VELOCITY()) &&
            verifier.EndTable();
   }
 };
@@ -528,6 +548,15 @@ struct CDMObjectBuilder {
   void add_CD_AREA_OVER_MASS(double CD_AREA_OVER_MASS) {
     fbb_.AddElement<double>(CDMObject::VT_CD_AREA_OVER_MASS, CD_AREA_OVER_MASS, 0.0);
   }
+  void add_DENSITY_FORECAST_UNCERTAINTY(double DENSITY_FORECAST_UNCERTAINTY) {
+    fbb_.AddElement<double>(CDMObject::VT_DENSITY_FORECAST_UNCERTAINTY, DENSITY_FORECAST_UNCERTAINTY, 0.0);
+  }
+  void add_DCP_SENSITIVITY_VECTOR_POSITION(::flatbuffers::Offset<::flatbuffers::Vector<double>> DCP_SENSITIVITY_VECTOR_POSITION) {
+    fbb_.AddOffset(CDMObject::VT_DCP_SENSITIVITY_VECTOR_POSITION, DCP_SENSITIVITY_VECTOR_POSITION);
+  }
+  void add_DCP_SENSITIVITY_VECTOR_VELOCITY(::flatbuffers::Offset<::flatbuffers::Vector<double>> DCP_SENSITIVITY_VECTOR_VELOCITY) {
+    fbb_.AddOffset(CDMObject::VT_DCP_SENSITIVITY_VECTOR_VELOCITY, DCP_SENSITIVITY_VECTOR_VELOCITY);
+  }
   explicit CDMObjectBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -581,8 +610,12 @@ inline ::flatbuffers::Offset<CDMObject> CreateCDMObject(
     ::flatbuffers::Offset<::flatbuffers::String> OBJECT_DESIGNATOR = 0,
     ::flatbuffers::Offset<::flatbuffers::String> CATALOG_NAME = 0,
     cdmManeuverable MANEUVERABLE = cdmManeuverable_UNSPECIFIED,
-    double CD_AREA_OVER_MASS = 0.0) {
+    double CD_AREA_OVER_MASS = 0.0,
+    double DENSITY_FORECAST_UNCERTAINTY = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> DCP_SENSITIVITY_VECTOR_POSITION = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> DCP_SENSITIVITY_VECTOR_VELOCITY = 0) {
   CDMObjectBuilder builder_(_fbb);
+  builder_.add_DENSITY_FORECAST_UNCERTAINTY(DENSITY_FORECAST_UNCERTAINTY);
   builder_.add_CD_AREA_OVER_MASS(CD_AREA_OVER_MASS);
   builder_.add_Z_DOT(Z_DOT);
   builder_.add_Y_DOT(Y_DOT);
@@ -600,6 +633,8 @@ inline ::flatbuffers::Offset<CDMObject> CreateCDMObject(
   builder_.add_RESIDUALS_ACCEPTED(RESIDUALS_ACCEPTED);
   builder_.add_ACTUAL_OD_SPAN(ACTUAL_OD_SPAN);
   builder_.add_RECOMMENDED_OD_SPAN(RECOMMENDED_OD_SPAN);
+  builder_.add_DCP_SENSITIVITY_VECTOR_VELOCITY(DCP_SENSITIVITY_VECTOR_VELOCITY);
+  builder_.add_DCP_SENSITIVITY_VECTOR_POSITION(DCP_SENSITIVITY_VECTOR_POSITION);
   builder_.add_CATALOG_NAME(CATALOG_NAME);
   builder_.add_OBJECT_DESIGNATOR(OBJECT_DESIGNATOR);
   builder_.add_COVARIANCE(COVARIANCE);
@@ -669,7 +704,10 @@ inline ::flatbuffers::Offset<CDMObject> CreateCDMObjectDirect(
     const char *OBJECT_DESIGNATOR = nullptr,
     const char *CATALOG_NAME = nullptr,
     cdmManeuverable MANEUVERABLE = cdmManeuverable_UNSPECIFIED,
-    double CD_AREA_OVER_MASS = 0.0) {
+    double CD_AREA_OVER_MASS = 0.0,
+    double DENSITY_FORECAST_UNCERTAINTY = 0.0,
+    const std::vector<double> *DCP_SENSITIVITY_VECTOR_POSITION = nullptr,
+    const std::vector<double> *DCP_SENSITIVITY_VECTOR_VELOCITY = nullptr) {
   auto COMMENT__ = COMMENT ? _fbb.CreateString(COMMENT) : 0;
   auto OPERATOR_CONTACT_POSITION__ = OPERATOR_CONTACT_POSITION ? _fbb.CreateString(OPERATOR_CONTACT_POSITION) : 0;
   auto OPERATOR_ORGANIZATION__ = OPERATOR_ORGANIZATION ? _fbb.CreateString(OPERATOR_ORGANIZATION) : 0;
@@ -682,6 +720,8 @@ inline ::flatbuffers::Offset<CDMObject> CreateCDMObjectDirect(
   auto COVARIANCE__ = COVARIANCE ? _fbb.CreateVector<double>(*COVARIANCE) : 0;
   auto OBJECT_DESIGNATOR__ = OBJECT_DESIGNATOR ? _fbb.CreateString(OBJECT_DESIGNATOR) : 0;
   auto CATALOG_NAME__ = CATALOG_NAME ? _fbb.CreateString(CATALOG_NAME) : 0;
+  auto DCP_SENSITIVITY_VECTOR_POSITION__ = DCP_SENSITIVITY_VECTOR_POSITION ? _fbb.CreateVector<double>(*DCP_SENSITIVITY_VECTOR_POSITION) : 0;
+  auto DCP_SENSITIVITY_VECTOR_VELOCITY__ = DCP_SENSITIVITY_VECTOR_VELOCITY ? _fbb.CreateVector<double>(*DCP_SENSITIVITY_VECTOR_VELOCITY) : 0;
   return CreateCDMObject(
       _fbb,
       COMMENT__,
@@ -724,7 +764,10 @@ inline ::flatbuffers::Offset<CDMObject> CreateCDMObjectDirect(
       OBJECT_DESIGNATOR__,
       CATALOG_NAME__,
       MANEUVERABLE,
-      CD_AREA_OVER_MASS);
+      CD_AREA_OVER_MASS,
+      DENSITY_FORECAST_UNCERTAINTY,
+      DCP_SENSITIVITY_VECTOR_POSITION__,
+      DCP_SENSITIVITY_VECTOR_VELOCITY__);
 }
 
 /// Conjunction Data Message

@@ -164,13 +164,26 @@ class CDMObject : flatbuffers.handle
     /// CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg.
     def CD_AREA_OVER_MASS() -> float:
         return flatbuffers.field_float64(buf_, pos_, 84, 0.0)
+    /// 1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+    def DENSITY_FORECAST_UNCERTAINTY() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 86, 0.0)
+    /// Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+    def DCP_SENSITIVITY_VECTOR_POSITION(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 88) + i * 8)
+    def DCP_SENSITIVITY_VECTOR_POSITION_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 88)
+    /// Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+    def DCP_SENSITIVITY_VECTOR_VELOCITY(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 90) + i * 8)
+    def DCP_SENSITIVITY_VECTOR_VELOCITY_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 90)
 
 def GetRootAsCDMObject(buf:string): return CDMObject { buf, flatbuffers.indirect(buf, 0) }
 
 struct CDMObjectBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(41)
+        b_.StartObject(44)
         return this
     def add_COMMENT(COMMENT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, COMMENT)
@@ -295,12 +308,35 @@ struct CDMObjectBuilder:
     def add_CD_AREA_OVER_MASS(CD_AREA_OVER_MASS:float):
         b_.PrependFloat64Slot(40, CD_AREA_OVER_MASS, 0.0)
         return this
+    def add_DENSITY_FORECAST_UNCERTAINTY(DENSITY_FORECAST_UNCERTAINTY:float):
+        b_.PrependFloat64Slot(41, DENSITY_FORECAST_UNCERTAINTY, 0.0)
+        return this
+    def add_DCP_SENSITIVITY_VECTOR_POSITION(DCP_SENSITIVITY_VECTOR_POSITION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(42, DCP_SENSITIVITY_VECTOR_POSITION)
+        return this
+    def add_DCP_SENSITIVITY_VECTOR_VELOCITY(DCP_SENSITIVITY_VECTOR_VELOCITY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(43, DCP_SENSITIVITY_VECTOR_VELOCITY)
+        return this
     def end():
         return b_.EndObject()
 
 def CDMObjectStartCOVARIANCEVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(8, n_, 8)
 def CDMObjectCreateCOVARIANCEVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def CDMObjectStartDCPSENSITIVITYVECTORPOSITIONVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def CDMObjectCreateDCPSENSITIVITYVECTORPOSITIONVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def CDMObjectStartDCPSENSITIVITYVECTORVELOCITYVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def CDMObjectCreateDCPSENSITIVITYVECTORVELOCITYVector(b_:flatbuffers.builder, v_:[float]):
     b_.StartVector(8, v_.length, 8)
     reverse(v_) e_: b_.PrependFloat64(e_)
     return b_.EndVector(v_.length)
