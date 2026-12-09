@@ -1,5 +1,5 @@
-// Hash: fde38da59c7b363a4ae15d6c465113abc7eb2b53065cc9dd0b229784a986e807
-// Version: 1.272.0
+// Hash: cd57ee53d05ad3aada1f9ec816fdda172a69d4eb95b209580a6cb58c695b3a00
+// Version: 1.272.1
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 include "../RFM/main.fbs";
@@ -88,7 +88,19 @@ enum swsQuantity : ushort {
   F107Observed,
   F107Adjusted,
   /// Hemispheric auroral power, GW.
-  HemisphericPower
+  HemisphericPower,
+  /// NOAA SWPC daily sunspot number (public domain), dimensionless.
+  SwpcSunspotNumber,
+  /// 24-hour C-class solar flare probability, percent (0..100).
+  FlareProbC24h,
+  /// 24-hour M-class solar flare probability, percent (0..100).
+  FlareProbM24h,
+  /// 24-hour X-class solar flare probability, percent (0..100).
+  FlareProbX24h,
+  /// 24-hour M-class or greater (>=M) solar flare probability, percent (0..100).
+  FlareProbMPlus24h,
+  /// 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
+  ProtonProbS1_24h
 }
 
 /// How final a value is. Append only.

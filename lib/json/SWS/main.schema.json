@@ -47,7 +47,7 @@
     },
     "swsQuantity" : {
       "type" : "string",
-      "enum": ["Unspecified", "ImfMagnitude", "ImfX", "ImfY", "ImfZ", "ImfLongitude", "ImfLatitude", "ProtonSpeed", "ProtonVelocityX", "ProtonVelocityY", "ProtonVelocityZ", "ProtonDensity", "ProtonTemperature", "AlphaSpeed", "AlphaDensity", "AlphaTemperature", "FlowPressure", "ElectricField", "PlasmaBeta", "AlfvenMachNumber", "Kp", "Ap", "Hpo", "Apo", "Dst", "SymH", "SymD", "AsyH", "AsyD", "Ae", "Al", "Au", "Ao", "PcNorth", "PcSouth", "XrayFlux", "XrayFluxUncorrected", "ProtonIntegralFlux", "ElectronIntegralFlux", "ProtonDifferentialFlux", "F107Observed", "F107Adjusted", "HemisphericPower"]
+      "enum": ["Unspecified", "ImfMagnitude", "ImfX", "ImfY", "ImfZ", "ImfLongitude", "ImfLatitude", "ProtonSpeed", "ProtonVelocityX", "ProtonVelocityY", "ProtonVelocityZ", "ProtonDensity", "ProtonTemperature", "AlphaSpeed", "AlphaDensity", "AlphaTemperature", "FlowPressure", "ElectricField", "PlasmaBeta", "AlfvenMachNumber", "Kp", "Ap", "Hpo", "Apo", "Dst", "SymH", "SymD", "AsyH", "AsyD", "Ae", "Al", "Au", "Ao", "PcNorth", "PcSouth", "XrayFlux", "XrayFluxUncorrected", "ProtonIntegralFlux", "ElectronIntegralFlux", "ProtonDifferentialFlux", "F107Observed", "F107Adjusted", "HemisphericPower", "SwpcSunspotNumber", "FlareProbC24h", "FlareProbM24h", "FlareProbX24h", "FlareProbMPlus24h", "ProtonProbS1_24h"]
     },
     "swsValueStatus" : {
       "type" : "string",

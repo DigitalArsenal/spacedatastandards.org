@@ -13,6 +13,21 @@ enum sroRegionKind:
     /// A kind this enum does not model.
     sroRegionKind_CUSTOM = 3
 
+/// Lifecycle status of an active region on the visible solar disk. Append new values only.
+enum sroRegionLifecycle:
+    /// Lifecycle status not stated.
+    sroRegionLifecycle_UNSPECIFIED = 0
+    /// Newly emerged or newly numbered region (e.g., within 24 hours of first_date).
+    sroRegionLifecycle_NEW = 1
+    /// Established active region on the visible disk.
+    sroRegionLifecycle_ACTIVE = 2
+    /// Decayed region or recently unnumbered plage remnant (e.g., parenthesized label).
+    sroRegionLifecycle_DECAYED = 3
+    /// Region rotating onto the east solar limb.
+    sroRegionLifecycle_LIMB_ROTATING_IN = 4
+    /// Region rotating off the west solar limb.
+    sroRegionLifecycle_LIMB_ROTATING_OUT = 5
+
 class SRO
 
 class SROCOLLECTION
@@ -81,13 +96,41 @@ class SRO : flatbuffers.handle
     /// When the source bytes were retrieved, RFC 3339 UTC.
     def RETRIEVED_AT() -> string:
         return flatbuffers.field_string(buf_, pos_, 42)
+    /// Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+    def REGION_STATUS() -> sroRegionLifecycle:
+        return sroRegionLifecycle(flatbuffers.field_int8(buf_, pos_, 44, 0))
+    /// When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+    def FIRST_SEEN_AT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 46)
+    /// Optional Carrington longitude vertices of the active region outline contour, degrees.
+    def BOUNDARY_LON_DEG(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 48) + i * 8)
+    def BOUNDARY_LON_DEG_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 48)
+    /// Optional heliographic latitude vertices of the active region outline contour, degrees.
+    def BOUNDARY_LAT_DEG(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 50) + i * 8)
+    def BOUNDARY_LAT_DEG_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 50)
+    /// Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+    def C_FLARE_PROB_PCT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 52, nan)
+    /// Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+    def M_FLARE_PROB_PCT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 54, nan)
+    /// Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+    def X_FLARE_PROB_PCT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 56, nan)
+    /// Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+    def PROTON_PROB_PCT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 58, nan)
 
 def GetRootAsSRO(buf:string): return SRO { buf, flatbuffers.indirect(buf, 0) }
 
 struct SROBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(20)
+        b_.StartObject(28)
         return this
     def add_REGION_NUMBER(REGION_NUMBER:int):
         b_.PrependUint32Slot(0, REGION_NUMBER, 0)
@@ -149,8 +192,46 @@ struct SROBuilder:
     def add_RETRIEVED_AT(RETRIEVED_AT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(19, RETRIEVED_AT)
         return this
+    def add_REGION_STATUS(REGION_STATUS:sroRegionLifecycle):
+        b_.PrependInt8Slot(20, REGION_STATUS, 0)
+        return this
+    def add_FIRST_SEEN_AT(FIRST_SEEN_AT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, FIRST_SEEN_AT)
+        return this
+    def add_BOUNDARY_LON_DEG(BOUNDARY_LON_DEG:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, BOUNDARY_LON_DEG)
+        return this
+    def add_BOUNDARY_LAT_DEG(BOUNDARY_LAT_DEG:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, BOUNDARY_LAT_DEG)
+        return this
+    def add_C_FLARE_PROB_PCT(C_FLARE_PROB_PCT:float):
+        b_.PrependFloat64Slot(24, C_FLARE_PROB_PCT, nan)
+        return this
+    def add_M_FLARE_PROB_PCT(M_FLARE_PROB_PCT:float):
+        b_.PrependFloat64Slot(25, M_FLARE_PROB_PCT, nan)
+        return this
+    def add_X_FLARE_PROB_PCT(X_FLARE_PROB_PCT:float):
+        b_.PrependFloat64Slot(26, X_FLARE_PROB_PCT, nan)
+        return this
+    def add_PROTON_PROB_PCT(PROTON_PROB_PCT:float):
+        b_.PrependFloat64Slot(27, PROTON_PROB_PCT, nan)
+        return this
     def end():
         return b_.EndObject()
+
+def SROStartBOUNDARYLONDEGVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def SROCreateBOUNDARYLONDEGVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def SROStartBOUNDARYLATDEGVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def SROCreateBOUNDARYLATDEGVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
 
 class SROCOLLECTION : flatbuffers.handle
     def RECORDS(i:int) -> SRO:

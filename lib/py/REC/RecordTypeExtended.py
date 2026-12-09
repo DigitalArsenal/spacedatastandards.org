@@ -68,3 +68,5 @@ class RecordTypeExtended(object):
     FLW = 310
     PRS = 311
     SRM = 312
+    BFT = 313
+    SSF = 314

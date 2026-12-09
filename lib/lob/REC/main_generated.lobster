@@ -25,6 +25,7 @@ import ATM.main_generated
 import AVL.main_generated
 import BAL.main_generated
 import BEM.main_generated
+import BFT.main_generated
 import BMC.main_generated
 import BOV.main_generated
 import BPF.main_generated
@@ -265,6 +266,7 @@ import SRI.main_generated
 import SRM.main_generated
 import SRO.main_generated
 import SRT.main_generated
+import SSF.main_generated
 import SSY.main_generated
 import STF.main_generated
 import STO.main_generated
@@ -1030,6 +1032,8 @@ enum RecordTypeExtended:
     RecordTypeExtended_FLW = 310
     RecordTypeExtended_PRS = 311
     RecordTypeExtended_SRM = 312
+    RecordTypeExtended_BFT = 313
+    RecordTypeExtended_SSF = 314
 
 class Record
 

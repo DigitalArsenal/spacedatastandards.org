@@ -30,6 +30,7 @@ import '../ATM/main_generated.dart';
 import '../AVL/main_generated.dart';
 import '../BAL/main_generated.dart';
 import '../BEM/main_generated.dart';
+import '../BFT/main_generated.dart';
 import '../BMC/main_generated.dart';
 import '../BOV/main_generated.dart';
 import '../BPF/main_generated.dart';
@@ -270,6 +271,7 @@ import '../SRI/main_generated.dart';
 import '../SRM/main_generated.dart';
 import '../SRO/main_generated.dart';
 import '../SRT/main_generated.dart';
+import '../SSF/main_generated.dart';
 import '../SSY/main_generated.dart';
 import '../STF/main_generated.dart';
 import '../STO/main_generated.dart';
@@ -939,7 +941,9 @@ enum RecordTypeExtended {
   CHT(309),
   FLW(310),
   PRS(311),
-  SRM(312);
+  SRM(312),
+  BFT(313),
+  SSF(314);
 
   final int value;
   const RecordTypeExtended(this.value);
@@ -1004,6 +1008,8 @@ enum RecordTypeExtended {
       case 310: return RecordTypeExtended.FLW;
       case 311: return RecordTypeExtended.PRS;
       case 312: return RecordTypeExtended.SRM;
+      case 313: return RecordTypeExtended.BFT;
+      case 314: return RecordTypeExtended.SSF;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -1012,7 +1018,7 @@ enum RecordTypeExtended {
       value == null ? null : RecordTypeExtended.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 312;
+  static const int maxValue = 314;
   static const fb.Reader<RecordTypeExtended> reader = _RecordTypeExtendedReader();
 }
 

@@ -111,6 +111,124 @@ impl<'a> ::flatbuffers::Verifiable for sroRegionKind {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for sroRegionKind {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SRO_REGION_LIFECYCLE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SRO_REGION_LIFECYCLE: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SRO_REGION_LIFECYCLE: [sroRegionLifecycle; 6] = [
+    sroRegionLifecycle::UNSPECIFIED,
+    sroRegionLifecycle::NEW,
+    sroRegionLifecycle::ACTIVE,
+    sroRegionLifecycle::DECAYED,
+    sroRegionLifecycle::LIMB_ROTATING_IN,
+    sroRegionLifecycle::LIMB_ROTATING_OUT,
+];
+
+/// Lifecycle status of an active region on the visible solar disk. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct sroRegionLifecycle(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl sroRegionLifecycle {
+    /// Lifecycle status not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Newly emerged or newly numbered region (e.g., within 24 hours of first_date).
+    pub const NEW: Self = Self(1);
+    /// Established active region on the visible disk.
+    pub const ACTIVE: Self = Self(2);
+    /// Decayed region or recently unnumbered plage remnant (e.g., parenthesized label).
+    pub const DECAYED: Self = Self(3);
+    /// Region rotating onto the east solar limb.
+    pub const LIMB_ROTATING_IN: Self = Self(4);
+    /// Region rotating off the west solar limb.
+    pub const LIMB_ROTATING_OUT: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::NEW,
+        Self::ACTIVE,
+        Self::DECAYED,
+        Self::LIMB_ROTATING_IN,
+        Self::LIMB_ROTATING_OUT,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::NEW => Some("NEW"),
+            Self::ACTIVE => Some("ACTIVE"),
+            Self::DECAYED => Some("DECAYED"),
+            Self::LIMB_ROTATING_IN => Some("LIMB_ROTATING_IN"),
+            Self::LIMB_ROTATING_OUT => Some("LIMB_ROTATING_OUT"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for sroRegionLifecycle {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for sroRegionLifecycle {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for sroRegionLifecycle {
+    type Output = sroRegionLifecycle;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for sroRegionLifecycle {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for sroRegionLifecycle {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for sroRegionLifecycle {}
+
 pub enum SROOffset {}
 
 /// Solar Region Observation
@@ -149,6 +267,14 @@ impl<'a> SRO<'a> {
     pub const VT_SOURCE_CID: ::flatbuffers::VOffsetT = 38;
     pub const VT_SOURCE_DIGEST: ::flatbuffers::VOffsetT = 40;
     pub const VT_RETRIEVED_AT: ::flatbuffers::VOffsetT = 42;
+    pub const VT_REGION_STATUS: ::flatbuffers::VOffsetT = 44;
+    pub const VT_FIRST_SEEN_AT: ::flatbuffers::VOffsetT = 46;
+    pub const VT_BOUNDARY_LON_DEG: ::flatbuffers::VOffsetT = 48;
+    pub const VT_BOUNDARY_LAT_DEG: ::flatbuffers::VOffsetT = 50;
+    pub const VT_C_FLARE_PROB_PCT: ::flatbuffers::VOffsetT = 52;
+    pub const VT_M_FLARE_PROB_PCT: ::flatbuffers::VOffsetT = 54;
+    pub const VT_X_FLARE_PROB_PCT: ::flatbuffers::VOffsetT = 56;
+    pub const VT_PROTON_PROB_PCT: ::flatbuffers::VOffsetT = 58;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -161,11 +287,18 @@ impl<'a> SRO<'a> {
         args: &'args SROArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SRO<'bldr>> {
         let mut builder = SROBuilder::new(_fbb);
+        builder.add_PROTON_PROB_PCT(args.PROTON_PROB_PCT);
+        builder.add_X_FLARE_PROB_PCT(args.X_FLARE_PROB_PCT);
+        builder.add_M_FLARE_PROB_PCT(args.M_FLARE_PROB_PCT);
+        builder.add_C_FLARE_PROB_PCT(args.C_FLARE_PROB_PCT);
         builder.add_LONGITUDINAL_EXTENT_DEG(args.LONGITUDINAL_EXTENT_DEG);
         builder.add_AREA_MSH(args.AREA_MSH);
         builder.add_CARRINGTON_LONGITUDE_DEG(args.CARRINGTON_LONGITUDE_DEG);
         builder.add_HG_LONGITUDE_DEG(args.HG_LONGITUDE_DEG);
         builder.add_HG_LATITUDE_DEG(args.HG_LATITUDE_DEG);
+        if let Some(x) = args.BOUNDARY_LAT_DEG { builder.add_BOUNDARY_LAT_DEG(x); }
+        if let Some(x) = args.BOUNDARY_LON_DEG { builder.add_BOUNDARY_LON_DEG(x); }
+        if let Some(x) = args.FIRST_SEEN_AT { builder.add_FIRST_SEEN_AT(x); }
         if let Some(x) = args.RETRIEVED_AT { builder.add_RETRIEVED_AT(x); }
         if let Some(x) = args.SOURCE_DIGEST { builder.add_SOURCE_DIGEST(x); }
         if let Some(x) = args.SOURCE_CID { builder.add_SOURCE_CID(x); }
@@ -179,6 +312,7 @@ impl<'a> SRO<'a> {
         if let Some(x) = args.ISSUED_AT { builder.add_ISSUED_AT(x); }
         if let Some(x) = args.REGION_AUTHORITY { builder.add_REGION_AUTHORITY(x); }
         builder.add_REGION_NUMBER(args.REGION_NUMBER);
+        builder.add_REGION_STATUS(args.REGION_STATUS);
         builder.add_HAS_SPOT_COUNT(args.HAS_SPOT_COUNT);
         builder.add_REGION_KIND(args.REGION_KIND);
         builder.finish()
@@ -229,6 +363,20 @@ impl<'a> SRO<'a> {
         let RETRIEVED_AT = self.RETRIEVED_AT().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let REGION_STATUS = self.REGION_STATUS();
+        let FIRST_SEEN_AT = self.FIRST_SEEN_AT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BOUNDARY_LON_DEG = self.BOUNDARY_LON_DEG().map(|x| {
+            x.into_iter().collect()
+        });
+        let BOUNDARY_LAT_DEG = self.BOUNDARY_LAT_DEG().map(|x| {
+            x.into_iter().collect()
+        });
+        let C_FLARE_PROB_PCT = self.C_FLARE_PROB_PCT();
+        let M_FLARE_PROB_PCT = self.M_FLARE_PROB_PCT();
+        let X_FLARE_PROB_PCT = self.X_FLARE_PROB_PCT();
+        let PROTON_PROB_PCT = self.PROTON_PROB_PCT();
         SROT {
             REGION_NUMBER,
             REGION_AUTHORITY,
@@ -250,6 +398,14 @@ impl<'a> SRO<'a> {
             SOURCE_CID,
             SOURCE_DIGEST,
             RETRIEVED_AT,
+            REGION_STATUS,
+            FIRST_SEEN_AT,
+            BOUNDARY_LON_DEG,
+            BOUNDARY_LAT_DEG,
+            C_FLARE_PROB_PCT,
+            M_FLARE_PROB_PCT,
+            X_FLARE_PROB_PCT,
+            PROTON_PROB_PCT,
         }
     }
 
@@ -433,6 +589,78 @@ impl<'a> SRO<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SRO::VT_RETRIEVED_AT, None)}
     }
+
+    /// Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+    #[inline]
+    pub fn REGION_STATUS(&self) -> sroRegionLifecycle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<sroRegionLifecycle>(SRO::VT_REGION_STATUS, Some(sroRegionLifecycle::UNSPECIFIED)).unwrap()}
+    }
+
+    /// When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+    #[inline]
+    pub fn FIRST_SEEN_AT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SRO::VT_FIRST_SEEN_AT, None)}
+    }
+
+    /// Optional Carrington longitude vertices of the active region outline contour, degrees.
+    #[inline]
+    pub fn BOUNDARY_LON_DEG(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(SRO::VT_BOUNDARY_LON_DEG, None)}
+    }
+
+    /// Optional heliographic latitude vertices of the active region outline contour, degrees.
+    #[inline]
+    pub fn BOUNDARY_LAT_DEG(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(SRO::VT_BOUNDARY_LAT_DEG, None)}
+    }
+
+    /// Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+    #[inline]
+    pub fn C_FLARE_PROB_PCT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SRO::VT_C_FLARE_PROB_PCT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+    #[inline]
+    pub fn M_FLARE_PROB_PCT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SRO::VT_M_FLARE_PROB_PCT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+    #[inline]
+    pub fn X_FLARE_PROB_PCT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SRO::VT_X_FLARE_PROB_PCT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+    #[inline]
+    pub fn PROTON_PROB_PCT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SRO::VT_PROTON_PROB_PCT, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SRO<'_> {
@@ -461,6 +689,14 @@ impl ::flatbuffers::Verifiable for SRO<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_CID", Self::VT_SOURCE_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_DIGEST", Self::VT_SOURCE_DIGEST, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RETRIEVED_AT", Self::VT_RETRIEVED_AT, false)?
+            .visit_field::<sroRegionLifecycle>("REGION_STATUS", Self::VT_REGION_STATUS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FIRST_SEEN_AT", Self::VT_FIRST_SEEN_AT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("BOUNDARY_LON_DEG", Self::VT_BOUNDARY_LON_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("BOUNDARY_LAT_DEG", Self::VT_BOUNDARY_LAT_DEG, false)?
+            .visit_field::<f64>("C_FLARE_PROB_PCT", Self::VT_C_FLARE_PROB_PCT, false)?
+            .visit_field::<f64>("M_FLARE_PROB_PCT", Self::VT_M_FLARE_PROB_PCT, false)?
+            .visit_field::<f64>("X_FLARE_PROB_PCT", Self::VT_X_FLARE_PROB_PCT, false)?
+            .visit_field::<f64>("PROTON_PROB_PCT", Self::VT_PROTON_PROB_PCT, false)?
             .finish();
         Ok(())
     }
@@ -487,6 +723,14 @@ pub struct SROArgs<'a> {
     pub SOURCE_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SOURCE_DIGEST: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub RETRIEVED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REGION_STATUS: sroRegionLifecycle,
+    pub FIRST_SEEN_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BOUNDARY_LON_DEG: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub BOUNDARY_LAT_DEG: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub C_FLARE_PROB_PCT: f64,
+    pub M_FLARE_PROB_PCT: f64,
+    pub X_FLARE_PROB_PCT: f64,
+    pub PROTON_PROB_PCT: f64,
 }
 
 impl<'a> Default for SROArgs<'a> {
@@ -513,6 +757,14 @@ impl<'a> Default for SROArgs<'a> {
             SOURCE_CID: None,
             SOURCE_DIGEST: None,
             RETRIEVED_AT: None,
+            REGION_STATUS: sroRegionLifecycle::UNSPECIFIED,
+            FIRST_SEEN_AT: None,
+            BOUNDARY_LON_DEG: None,
+            BOUNDARY_LAT_DEG: None,
+            C_FLARE_PROB_PCT: f64::NAN,
+            M_FLARE_PROB_PCT: f64::NAN,
+            X_FLARE_PROB_PCT: f64::NAN,
+            PROTON_PROB_PCT: f64::NAN,
         }
     }
 }
@@ -624,6 +876,46 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SROBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_REGION_STATUS(&mut self, REGION_STATUS: sroRegionLifecycle) {
+        self.fbb_.push_slot::<sroRegionLifecycle>(SRO::VT_REGION_STATUS, REGION_STATUS, sroRegionLifecycle::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_FIRST_SEEN_AT(&mut self, FIRST_SEEN_AT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SRO::VT_FIRST_SEEN_AT, FIRST_SEEN_AT);
+    }
+
+    #[inline]
+    pub fn add_BOUNDARY_LON_DEG(&mut self, BOUNDARY_LON_DEG: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SRO::VT_BOUNDARY_LON_DEG, BOUNDARY_LON_DEG);
+    }
+
+    #[inline]
+    pub fn add_BOUNDARY_LAT_DEG(&mut self, BOUNDARY_LAT_DEG: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SRO::VT_BOUNDARY_LAT_DEG, BOUNDARY_LAT_DEG);
+    }
+
+    #[inline]
+    pub fn add_C_FLARE_PROB_PCT(&mut self, C_FLARE_PROB_PCT: f64) {
+        self.fbb_.push_slot::<f64>(SRO::VT_C_FLARE_PROB_PCT, C_FLARE_PROB_PCT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_M_FLARE_PROB_PCT(&mut self, M_FLARE_PROB_PCT: f64) {
+        self.fbb_.push_slot::<f64>(SRO::VT_M_FLARE_PROB_PCT, M_FLARE_PROB_PCT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_X_FLARE_PROB_PCT(&mut self, X_FLARE_PROB_PCT: f64) {
+        self.fbb_.push_slot::<f64>(SRO::VT_X_FLARE_PROB_PCT, X_FLARE_PROB_PCT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PROTON_PROB_PCT(&mut self, PROTON_PROB_PCT: f64) {
+        self.fbb_.push_slot::<f64>(SRO::VT_PROTON_PROB_PCT, PROTON_PROB_PCT, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SROBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SROBuilder {
@@ -664,6 +956,14 @@ impl ::core::fmt::Debug for SRO<'_> {
         ds.field("SOURCE_CID", &self.SOURCE_CID());
         ds.field("SOURCE_DIGEST", &self.SOURCE_DIGEST());
         ds.field("RETRIEVED_AT", &self.RETRIEVED_AT());
+        ds.field("REGION_STATUS", &self.REGION_STATUS());
+        ds.field("FIRST_SEEN_AT", &self.FIRST_SEEN_AT());
+        ds.field("BOUNDARY_LON_DEG", &self.BOUNDARY_LON_DEG());
+        ds.field("BOUNDARY_LAT_DEG", &self.BOUNDARY_LAT_DEG());
+        ds.field("C_FLARE_PROB_PCT", &self.C_FLARE_PROB_PCT());
+        ds.field("M_FLARE_PROB_PCT", &self.M_FLARE_PROB_PCT());
+        ds.field("X_FLARE_PROB_PCT", &self.X_FLARE_PROB_PCT());
+        ds.field("PROTON_PROB_PCT", &self.PROTON_PROB_PCT());
         ds.finish()
     }
 }
@@ -691,6 +991,14 @@ pub struct SROT {
     pub SOURCE_CID: Option<alloc::string::String>,
     pub SOURCE_DIGEST: Option<alloc::string::String>,
     pub RETRIEVED_AT: Option<alloc::string::String>,
+    pub REGION_STATUS: sroRegionLifecycle,
+    pub FIRST_SEEN_AT: Option<alloc::string::String>,
+    pub BOUNDARY_LON_DEG: Option<alloc::vec::Vec<f64>>,
+    pub BOUNDARY_LAT_DEG: Option<alloc::vec::Vec<f64>>,
+    pub C_FLARE_PROB_PCT: f64,
+    pub M_FLARE_PROB_PCT: f64,
+    pub X_FLARE_PROB_PCT: f64,
+    pub PROTON_PROB_PCT: f64,
 }
 
 impl Default for SROT {
@@ -716,6 +1024,14 @@ impl Default for SROT {
             SOURCE_CID: None,
             SOURCE_DIGEST: None,
             RETRIEVED_AT: None,
+            REGION_STATUS: sroRegionLifecycle::UNSPECIFIED,
+            FIRST_SEEN_AT: None,
+            BOUNDARY_LON_DEG: None,
+            BOUNDARY_LAT_DEG: None,
+            C_FLARE_PROB_PCT: f64::NAN,
+            M_FLARE_PROB_PCT: f64::NAN,
+            X_FLARE_PROB_PCT: f64::NAN,
+            PROTON_PROB_PCT: f64::NAN,
         }
     }
 }
@@ -769,6 +1085,20 @@ impl SROT {
         let RETRIEVED_AT = self.RETRIEVED_AT.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let REGION_STATUS = self.REGION_STATUS;
+        let FIRST_SEEN_AT = self.FIRST_SEEN_AT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BOUNDARY_LON_DEG = self.BOUNDARY_LON_DEG.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let BOUNDARY_LAT_DEG = self.BOUNDARY_LAT_DEG.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let C_FLARE_PROB_PCT = self.C_FLARE_PROB_PCT;
+        let M_FLARE_PROB_PCT = self.M_FLARE_PROB_PCT;
+        let X_FLARE_PROB_PCT = self.X_FLARE_PROB_PCT;
+        let PROTON_PROB_PCT = self.PROTON_PROB_PCT;
         SRO::create(_fbb, &SROArgs{
             REGION_NUMBER,
             REGION_AUTHORITY,
@@ -790,6 +1120,14 @@ impl SROT {
             SOURCE_CID,
             SOURCE_DIGEST,
             RETRIEVED_AT,
+            REGION_STATUS,
+            FIRST_SEEN_AT,
+            BOUNDARY_LON_DEG,
+            BOUNDARY_LAT_DEG,
+            C_FLARE_PROB_PCT,
+            M_FLARE_PROB_PCT,
+            X_FLARE_PROB_PCT,
+            PROTON_PROB_PCT,
         })
     }
 }

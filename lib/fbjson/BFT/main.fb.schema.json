@@ -1,0 +1,857 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "pvnSourceKind": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "ElementSet",
+        "Ephemeris",
+        "Observation",
+        "Reference"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "ElementSet": {
+          "value": 1,
+          "description": "Element sets of a catalog"
+        },
+        "Ephemeris": {
+          "value": 2,
+          "description": "Ephemerides: states over time, from an operator or a precise-orbit service"
+        },
+        "Observation": {
+          "value": 3,
+          "description": "Observations (ranges, angles, other measurements) that states are estimated from"
+        },
+        "Reference": {
+          "value": 4,
+          "description": "Reference registers of sites and facilities (status, dates, identity)"
+        }
+      }
+    },
+    "pvnLicenseClass": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "Reproducible",
+        "CiteOnly",
+        "ShareAlike",
+        "NonCommercial"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated. Never a grant: treated as CiteOnly."
+        },
+        "Reproducible": {
+          "value": 1,
+          "description": "The records may be republished, with the credit the terms ask."
+        },
+        "CiteOnly": {
+          "value": 2,
+          "description": "The records are computed on and cited, never republished."
+        },
+        "ShareAlike": {
+          "value": 3,
+          "description": "The records may be republished under the same terms, which every derived record carries."
+        },
+        "NonCommercial": {
+          "value": 4,
+          "description": "The records may be republished for non-commercial use only."
+        }
+      }
+    },
+    "bftFeatureClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CRATER",
+        "MARE",
+        "BASIN",
+        "MONS",
+        "VALLIS",
+        "PLANITIA",
+        "PLANUM",
+        "LANDING_SITE",
+        "POLAR_REGION",
+        "STORM",
+        "ATMOSPHERIC_BAND",
+        "RING_FEATURE",
+        "LANDFORM",
+        "SPACE_ENVIRONMENT",
+        "FACILITY",
+        "CUSTOM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Feature class not stated."
+        },
+        "CRATER": {
+          "value": 1,
+          "description": "Impact crater."
+        },
+        "MARE": {
+          "value": 2,
+          "description": "Lunar or planetary mare / dark basaltic plain."
+        },
+        "BASIN": {
+          "value": 3,
+          "description": "Large impact basin or structural depression."
+        },
+        "MONS": {
+          "value": 4,
+          "description": "Mountain, peak, or volcanic edifice (Mons / Montes / Tholus / Patera)."
+        },
+        "VALLIS": {
+          "value": 5,
+          "description": "Canyon, valley, rille, or chasm (Vallis / Chasma / Rima)."
+        },
+        "PLANITIA": {
+          "value": 6,
+          "description": "Low plain or lowland (Planitia)."
+        },
+        "PLANUM": {
+          "value": 7,
+          "description": "Plateau or high plain (Planum / Terra / Regio)."
+        },
+        "LANDING_SITE": {
+          "value": 8,
+          "description": "Spacecraft landing site, rover site, or artificial impact site."
+        },
+        "POLAR_REGION": {
+          "value": 9,
+          "description": "Polar ice cap, pole, or permanently shadowed region (PSR)."
+        },
+        "STORM": {
+          "value": 10,
+          "description": "Long-lived or tracked atmospheric storm (Great Red Spot, Oval BA, cyclone)."
+        },
+        "ATMOSPHERIC_BAND": {
+          "value": 11,
+          "description": "Planetary atmospheric belt, zone, or polar jet/hexagon."
+        },
+        "RING_FEATURE": {
+          "value": 12,
+          "description": "Planetary ring division, gap, or ring band (Cassini, Encke, A/B/C/E)."
+        },
+        "LANDFORM": {
+          "value": 13,
+          "description": "Major terrestrial or planetary landform (continent, ocean, trench, ridge)."
+        },
+        "SPACE_ENVIRONMENT": {
+          "value": 14,
+          "description": "Space-environment surface footprint (South Atlantic Anomaly, auroral oval)."
+        },
+        "FACILITY": {
+          "value": 15,
+          "description": "Major spaceport or surface facility."
+        },
+        "CUSTOM": {
+          "value": 16,
+          "description": "A body feature class this enum does not model."
+        }
+      }
+    },
+    "bftImportanceTier": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "MAJOR",
+        "REGIONAL",
+        "CATALOG"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Importance tier not stated."
+        },
+        "MAJOR": {
+          "value": 1,
+          "description": "Tier-1 major feature hydrated immediately when MAJOR FEATURES is enabled."
+        },
+        "REGIONAL": {
+          "value": 2,
+          "description": "Tier-2 regional feature hydrated on zoom or search."
+        },
+        "CATALOG": {
+          "value": 3,
+          "description": "Tier-3 full gazetteer catalog entry."
+        }
+      }
+    },
+    "bftCoordinateFrame": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "PLANETOCENTRIC_EAST",
+        "PLANETOGRAPHIC_WEST",
+        "WGS84",
+        "MOON_ME",
+        "SYSTEM_II",
+        "SYSTEM_III",
+        "RING_PLANE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Coordinate frame not stated."
+        },
+        "PLANETOCENTRIC_EAST": {
+          "value": 1,
+          "description": "IAU planetocentric latitude and east longitude (0..360 deg)."
+        },
+        "PLANETOGRAPHIC_WEST": {
+          "value": 2,
+          "description": "IAU planetographic latitude and west longitude (0..360 deg)."
+        },
+        "WGS84": {
+          "value": 3,
+          "description": "WGS84 geodetic latitude (-90..90 deg) and east longitude (-180..180 deg)."
+        },
+        "MOON_ME": {
+          "value": 4,
+          "description": "Lunar Mean Earth / Polar Axis frame (LRO/LOLA east longitude)."
+        },
+        "SYSTEM_II": {
+          "value": 5,
+          "description": "Jupiter System II atmospheric rotation frame."
+        },
+        "SYSTEM_III": {
+          "value": 6,
+          "description": "Gas giant System III magnetic rotation frame."
+        },
+        "RING_PLANE": {
+          "value": 7,
+          "description": "Equatorial ring plane radial/azimuthal coordinates."
+        }
+      }
+    },
+    "bftGeometryType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "POINT",
+        "POLYLINE",
+        "POLYGON",
+        "CIRCLE",
+        "ANNULUS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Geometry type not stated."
+        },
+        "POINT": {
+          "value": 1,
+          "description": "Point anchor at (LATITUDE_DEG, LONGITUDE_DEG)."
+        },
+        "POLYLINE": {
+          "value": 2,
+          "description": "Open polyline or multi-polyline in LONGITUDES_DEG / LATITUDES_DEG."
+        },
+        "POLYGON": {
+          "value": 3,
+          "description": "Closed polygon or multi-ring polygon in LONGITUDES_DEG / LATITUDES_DEG."
+        },
+        "CIRCLE": {
+          "value": 4,
+          "description": "Surface circle centered at (LATITUDE_DEG, LONGITUDE_DEG) with diameter DIAMETER_KM."
+        },
+        "ANNULUS": {
+          "value": 5,
+          "description": "Equatorial ring annulus bounded by INNER_RADIUS_KM and OUTER_RADIUS_KM."
+        }
+      }
+    },
+    "bftTemporalMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "STATIC",
+        "EVOLVING"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Temporal mode not stated."
+        },
+        "STATIC": {
+          "value": 1,
+          "description": "Geologically static surface feature."
+        },
+        "EVOLVING": {
+          "value": 2,
+          "description": "Time-evolving or drifting feature (storms, auroras, cyclones)."
+        }
+      }
+    },
+    "PVN": {
+      "type": "object",
+      "description": "Product Provenance",
+      "properties": {
+        "SOURCE_ID": {
+          "type": "string",
+          "description": "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_KIND": {
+          "$ref": "#/definitions/pvnSourceKind",
+          "description": "What kind of data the source supplies.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "ElementSet": {
+              "value": 1,
+              "description": "Element sets of a catalog"
+            },
+            "Ephemeris": {
+              "value": 2,
+              "description": "Ephemerides: states over time, from an operator or a precise-orbit service"
+            },
+            "Observation": {
+              "value": 3,
+              "description": "Observations (ranges, angles, other measurements) that states are estimated from"
+            },
+            "Reference": {
+              "value": 4,
+              "description": "Reference registers of sites and facilities (status, dates, identity)"
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "ORIGINATOR": {
+          "type": "string",
+          "description": "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage.",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVIDER_ID": {
+          "type": "string",
+          "description": "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data.",
+          "x-flatbuffer-type": "string"
+        },
+        "PRODUCER": {
+          "type": "string",
+          "description": "Identifier of the software that made the product from the source data,\nwith its version when it has one.",
+          "x-flatbuffer-type": "string"
+        },
+        "LICENSE_CLASS": {
+          "$ref": "#/definitions/pvnLicenseClass",
+          "description": "What the source's terms permit for the product.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated. Never a grant: treated as CiteOnly."
+            },
+            "Reproducible": {
+              "value": 1,
+              "description": "The records may be republished, with the credit the terms ask."
+            },
+            "CiteOnly": {
+              "value": 2,
+              "description": "The records are computed on and cited, never republished."
+            },
+            "ShareAlike": {
+              "value": 3,
+              "description": "The records may be republished under the same terms, which every derived record carries."
+            },
+            "NonCommercial": {
+              "value": 4,
+              "description": "The records may be republished for non-commercial use only."
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "LICENSE_ID": {
+          "type": "string",
+          "description": "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register.",
+          "x-flatbuffer-type": "string"
+        },
+        "LINEAGE": {
+          "type": "string",
+          "description": "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL).",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_VERSION": {
+          "type": "string",
+          "description": "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp.",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC fixed-millisecond time the source material was retrieved.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_BYTES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "PRODUCER_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BFT": {
+      "type": "object",
+      "description": "Body Feature",
+      "properties": {
+        "FEATURE_ID": {
+          "type": "string",
+          "description": "Canonical unique identifier (e.g., \"iau:301:tycho\", \"iau:499:olympus-mons\", \"juno:599:grs\").",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF integer code of the central body (e.g., 399 Earth, 301 Moon, 499 Mars, 599 Jupiter).",
+          "x-flatbuffer-type": "int32"
+        },
+        "BODY_NAME": {
+          "type": "string",
+          "description": "Human-readable body name (e.g., \"Moon\", \"Mars\", \"Jupiter\").",
+          "x-flatbuffer-type": "string"
+        },
+        "NAME": {
+          "type": "string",
+          "description": "Canonical display name of the feature (e.g., \"Tycho\", \"Olympus Mons\", \"Great Red Spot\").",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "CATEGORY_LABEL": {
+          "type": "string",
+          "description": "UI category grouping under MAJOR FEATURES (e.g., \"MARIA & BASINS\", \"MAJOR CRATERS\", \"LANDING SITES\").",
+          "x-flatbuffer-type": "string"
+        },
+        "FEATURE_CLASS": {
+          "$ref": "#/definitions/bftFeatureClass",
+          "description": "Semantic class of this feature.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Feature class not stated."
+            },
+            "CRATER": {
+              "value": 1,
+              "description": "Impact crater."
+            },
+            "MARE": {
+              "value": 2,
+              "description": "Lunar or planetary mare / dark basaltic plain."
+            },
+            "BASIN": {
+              "value": 3,
+              "description": "Large impact basin or structural depression."
+            },
+            "MONS": {
+              "value": 4,
+              "description": "Mountain, peak, or volcanic edifice (Mons / Montes / Tholus / Patera)."
+            },
+            "VALLIS": {
+              "value": 5,
+              "description": "Canyon, valley, rille, or chasm (Vallis / Chasma / Rima)."
+            },
+            "PLANITIA": {
+              "value": 6,
+              "description": "Low plain or lowland (Planitia)."
+            },
+            "PLANUM": {
+              "value": 7,
+              "description": "Plateau or high plain (Planum / Terra / Regio)."
+            },
+            "LANDING_SITE": {
+              "value": 8,
+              "description": "Spacecraft landing site, rover site, or artificial impact site."
+            },
+            "POLAR_REGION": {
+              "value": 9,
+              "description": "Polar ice cap, pole, or permanently shadowed region (PSR)."
+            },
+            "STORM": {
+              "value": 10,
+              "description": "Long-lived or tracked atmospheric storm (Great Red Spot, Oval BA, cyclone)."
+            },
+            "ATMOSPHERIC_BAND": {
+              "value": 11,
+              "description": "Planetary atmospheric belt, zone, or polar jet/hexagon."
+            },
+            "RING_FEATURE": {
+              "value": 12,
+              "description": "Planetary ring division, gap, or ring band (Cassini, Encke, A/B/C/E)."
+            },
+            "LANDFORM": {
+              "value": 13,
+              "description": "Major terrestrial or planetary landform (continent, ocean, trench, ridge)."
+            },
+            "SPACE_ENVIRONMENT": {
+              "value": 14,
+              "description": "Space-environment surface footprint (South Atlantic Anomaly, auroral oval)."
+            },
+            "FACILITY": {
+              "value": 15,
+              "description": "Major spaceport or surface facility."
+            },
+            "CUSTOM": {
+              "value": 16,
+              "description": "A body feature class this enum does not model."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "TIER": {
+          "$ref": "#/definitions/bftImportanceTier",
+          "description": "Display importance tier for LOD hydration.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Importance tier not stated."
+            },
+            "MAJOR": {
+              "value": 1,
+              "description": "Tier-1 major feature hydrated immediately when MAJOR FEATURES is enabled."
+            },
+            "REGIONAL": {
+              "value": 2,
+              "description": "Tier-2 regional feature hydrated on zoom or search."
+            },
+            "CATALOG": {
+              "value": 3,
+              "description": "Tier-3 full gazetteer catalog entry."
+            }
+          },
+          "x-flatbuffer-default": "MAJOR"
+        },
+        "COORDINATE_SYSTEM": {
+          "$ref": "#/definitions/bftCoordinateFrame",
+          "description": "Body-fixed coordinate frame for anchor and vertex coordinates.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Coordinate frame not stated."
+            },
+            "PLANETOCENTRIC_EAST": {
+              "value": 1,
+              "description": "IAU planetocentric latitude and east longitude (0..360 deg)."
+            },
+            "PLANETOGRAPHIC_WEST": {
+              "value": 2,
+              "description": "IAU planetographic latitude and west longitude (0..360 deg)."
+            },
+            "WGS84": {
+              "value": 3,
+              "description": "WGS84 geodetic latitude (-90..90 deg) and east longitude (-180..180 deg)."
+            },
+            "MOON_ME": {
+              "value": 4,
+              "description": "Lunar Mean Earth / Polar Axis frame (LRO/LOLA east longitude)."
+            },
+            "SYSTEM_II": {
+              "value": 5,
+              "description": "Jupiter System II atmospheric rotation frame."
+            },
+            "SYSTEM_III": {
+              "value": 6,
+              "description": "Gas giant System III magnetic rotation frame."
+            },
+            "RING_PLANE": {
+              "value": 7,
+              "description": "Equatorial ring plane radial/azimuthal coordinates."
+            }
+          },
+          "x-flatbuffer-default": "PLANETOCENTRIC_EAST"
+        },
+        "GEOMETRY_KIND": {
+          "$ref": "#/definitions/bftGeometryType",
+          "description": "Geometric representation for surface rendering.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Geometry type not stated."
+            },
+            "POINT": {
+              "value": 1,
+              "description": "Point anchor at (LATITUDE_DEG, LONGITUDE_DEG)."
+            },
+            "POLYLINE": {
+              "value": 2,
+              "description": "Open polyline or multi-polyline in LONGITUDES_DEG / LATITUDES_DEG."
+            },
+            "POLYGON": {
+              "value": 3,
+              "description": "Closed polygon or multi-ring polygon in LONGITUDES_DEG / LATITUDES_DEG."
+            },
+            "CIRCLE": {
+              "value": 4,
+              "description": "Surface circle centered at (LATITUDE_DEG, LONGITUDE_DEG) with diameter DIAMETER_KM."
+            },
+            "ANNULUS": {
+              "value": 5,
+              "description": "Equatorial ring annulus bounded by INNER_RADIUS_KM and OUTER_RADIUS_KM."
+            }
+          },
+          "x-flatbuffer-default": "POINT"
+        },
+        "TEMPORAL_MODE": {
+          "$ref": "#/definitions/bftTemporalMode",
+          "description": "Static or time-evolving lifecycle.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Temporal mode not stated."
+            },
+            "STATIC": {
+              "value": 1,
+              "description": "Geologically static surface feature."
+            },
+            "EVOLVING": {
+              "value": 2,
+              "description": "Time-evolving or drifting feature (storms, auroras, cyclones)."
+            }
+          },
+          "x-flatbuffer-default": "STATIC"
+        },
+        "LATITUDE_DEG": {
+          "type": "number",
+          "description": "Center or anchor latitude in COORDINATE_SYSTEM, degrees north positive.",
+          "x-flatbuffer-type": "double"
+        },
+        "LONGITUDE_DEG": {
+          "type": "number",
+          "description": "Center or anchor longitude in COORDINATE_SYSTEM, degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "ALTITUDE_M": {
+          "type": "number",
+          "description": "Center or anchor altitude above body reference ellipsoid, meters; meaningful when HAS_ALTITUDE_M.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_ALTITUDE_M": {
+          "type": "boolean",
+          "description": "True when ALTITUDE_M is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "DIAMETER_KM": {
+          "type": "number",
+          "description": "Feature diameter or characteristic span, kilometers; meaningful when HAS_DIAMETER_KM.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_DIAMETER_KM": {
+          "type": "boolean",
+          "description": "True when DIAMETER_KM is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "AREA_KM2": {
+          "type": "number",
+          "description": "Feature surface area, square kilometers; meaningful when HAS_AREA_KM2.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_AREA_KM2": {
+          "type": "boolean",
+          "description": "True when AREA_KM2 is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "INNER_RADIUS_KM": {
+          "type": "number",
+          "description": "Inner radius for ANNULUS ring features, kilometers.",
+          "x-flatbuffer-type": "double"
+        },
+        "OUTER_RADIUS_KM": {
+          "type": "number",
+          "description": "Outer radius for ANNULUS ring features, kilometers.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_ANNULUS_RADII_KM": {
+          "type": "boolean",
+          "description": "True when INNER_RADIUS_KM and OUTER_RADIUS_KM are populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "DRIFT_RATE_DEG_DAY": {
+          "type": "number",
+          "description": "Longitudinal drift rate for evolving atmospheric features, degrees per day.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_DRIFT_RATE": {
+          "type": "boolean",
+          "description": "True when DRIFT_RATE_DEG_DAY is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "EPOCH": {
+          "type": "string",
+          "description": "Reference epoch for evolving or observed features, RFC 3339 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "VALID_FROM": {
+          "type": "string",
+          "description": "Start of validity window for evolving features, RFC 3339 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "VALID_UNTIL": {
+          "type": "string",
+          "description": "End of validity window for evolving features, RFC 3339 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "DEFAULT_COLOR_HEX": {
+          "type": "string",
+          "description": "Optional suggested display accent hex color (e.g., \"#ff9a52\").",
+          "x-flatbuffer-type": "string"
+        },
+        "PAIRED_IMAGERY_ID": {
+          "type": "string",
+          "description": "Optional paired raster product or imagery lane identifier for COMPOSITE Atlas mode.",
+          "x-flatbuffer-type": "string"
+        },
+        "IAU_DESCRIPTOR": {
+          "type": "string",
+          "description": "Verbatim IAU/USGS feature descriptor or mission class token (e.g., \"Crater\", \"Crewed landing site\").",
+          "x-flatbuffer-type": "string"
+        },
+        "DESCRIPTION": {
+          "type": "string",
+          "description": "Concise provenance-backed summary shown in the feature inspector.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_CID": {
+          "type": "string",
+          "description": "CID of the original source bytes this record was derived from.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_DIGEST": {
+          "type": "string",
+          "description": "SHA-256 of the original source bytes, lowercase hex.",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "When the source bytes were retrieved, RFC 3339 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "ALIASES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Alternative names and mission aliases for search matching.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "LONGITUDES_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Optional explicit polygon or polyline vertex longitudes in COORDINATE_SYSTEM, degrees.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "LATITUDES_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Optional explicit polygon or polyline vertex latitudes in COORDINATE_SYSTEM, degrees.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "ALTITUDES_M": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Optional per-vertex altitudes above reference ellipsoid, meters.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "RING_OFFSETS": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "description": "Starting vertex index of each ring or segment; empty means a single ring/segment from 0.",
+          "x-flatbuffer-type": "[uint32]"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "description": "Per-record source, provider, software, license terms, and lineage.",
+          "x-flatbuffer-type": "PVN",
+          "x-flatbuffer-required": true
+        }
+      },
+      "required": [
+        "FEATURE_ID",
+        "NAME",
+        "PROVENANCE"
+      ],
+      "additionalProperties": false
+    },
+    "BFTCOLLECTION": {
+      "type": "object",
+      "properties": {
+        "RECORDS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BFT"
+          },
+          "x-flatbuffer-type": "[BFT]"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/BFT",
+  "x-flatbuffer-root-type": "BFT",
+  "x-flatbuffer-file-identifier": "$BFT"
+}

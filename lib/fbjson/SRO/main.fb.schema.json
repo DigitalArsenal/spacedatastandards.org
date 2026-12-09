@@ -98,6 +98,45 @@
         }
       }
     },
+    "sroRegionLifecycle": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "NEW",
+        "ACTIVE",
+        "DECAYED",
+        "LIMB_ROTATING_IN",
+        "LIMB_ROTATING_OUT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Lifecycle status not stated."
+        },
+        "NEW": {
+          "value": 1,
+          "description": "Newly emerged or newly numbered region (e.g., within 24 hours of first_date)."
+        },
+        "ACTIVE": {
+          "value": 2,
+          "description": "Established active region on the visible disk."
+        },
+        "DECAYED": {
+          "value": 3,
+          "description": "Decayed region or recently unnumbered plage remnant (e.g., parenthesized label)."
+        },
+        "LIMB_ROTATING_IN": {
+          "value": 4,
+          "description": "Region rotating onto the east solar limb."
+        },
+        "LIMB_ROTATING_OUT": {
+          "value": 5,
+          "description": "Region rotating off the west solar limb."
+        }
+      }
+    },
     "PVN": {
       "type": "object",
       "description": "Product Provenance",
@@ -359,6 +398,84 @@
           "type": "string",
           "description": "When the source bytes were retrieved, RFC 3339 UTC.",
           "x-flatbuffer-type": "string"
+        },
+        "REGION_STATUS": {
+          "$ref": "#/definitions/sroRegionLifecycle",
+          "description": "Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Lifecycle status not stated."
+            },
+            "NEW": {
+              "value": 1,
+              "description": "Newly emerged or newly numbered region (e.g., within 24 hours of first_date)."
+            },
+            "ACTIVE": {
+              "value": 2,
+              "description": "Established active region on the visible disk."
+            },
+            "DECAYED": {
+              "value": 3,
+              "description": "Decayed region or recently unnumbered plage remnant (e.g., parenthesized label)."
+            },
+            "LIMB_ROTATING_IN": {
+              "value": 4,
+              "description": "Region rotating onto the east solar limb."
+            },
+            "LIMB_ROTATING_OUT": {
+              "value": 5,
+              "description": "Region rotating off the west solar limb."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "FIRST_SEEN_AT": {
+          "type": "string",
+          "description": "When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).",
+          "x-flatbuffer-type": "string"
+        },
+        "BOUNDARY_LON_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Optional Carrington longitude vertices of the active region outline contour, degrees.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "BOUNDARY_LAT_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Optional heliographic latitude vertices of the active region outline contour, degrees.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "C_FLARE_PROB_PCT": {
+          "type": "number",
+          "description": "Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "M_FLARE_PROB_PCT": {
+          "type": "number",
+          "description": "Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "X_FLARE_PROB_PCT": {
+          "type": "number",
+          "description": "Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROTON_PROB_PCT": {
+          "type": "number",
+          "description": "Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "required": [

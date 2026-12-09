@@ -1,0 +1,198 @@
+// Hash: a32a0cbf4ad7d5b9497401cc84e5e85a620fc51b1a4325c50e200ed8b226bd67
+// Version: 1.323.0
+// -----------------------------------END_HEADER
+include "../PVN/main.fbs";
+// Body Feature (BFT)
+//
+// One named surface, atmospheric, ring, or space-environment feature on any
+// solar system body (Earth, Moon, Mars, Jupiter, Saturn, Mercury, Venus,
+// natural moons, dwarf planets, and asteroids). Feeds the hybrid Interactive
+// Atlas Layer ("Major Features") with tiered LOD hydration, bounding-extent
+// framing, optional paired raster imagery, and per-feature entity selection.
+// All filterable scalar, string, and enum fields precede vector and nested
+// fields so FlatSQL projects every query column.
+
+/// Semantic class of a planetary or small-body feature. Append new values only.
+enum bftFeatureClass : byte {
+  /// Feature class not stated.
+  UNSPECIFIED = 0,
+  /// Impact crater.
+  CRATER = 1,
+  /// Lunar or planetary mare / dark basaltic plain.
+  MARE = 2,
+  /// Large impact basin or structural depression.
+  BASIN = 3,
+  /// Mountain, peak, or volcanic edifice (Mons / Montes / Tholus / Patera).
+  MONS = 4,
+  /// Canyon, valley, rille, or chasm (Vallis / Chasma / Rima).
+  VALLIS = 5,
+  /// Low plain or lowland (Planitia).
+  PLANITIA = 6,
+  /// Plateau or high plain (Planum / Terra / Regio).
+  PLANUM = 7,
+  /// Spacecraft landing site, rover site, or artificial impact site.
+  LANDING_SITE = 8,
+  /// Polar ice cap, pole, or permanently shadowed region (PSR).
+  POLAR_REGION = 9,
+  /// Long-lived or tracked atmospheric storm (Great Red Spot, Oval BA, cyclone).
+  STORM = 10,
+  /// Planetary atmospheric belt, zone, or polar jet/hexagon.
+  ATMOSPHERIC_BAND = 11,
+  /// Planetary ring division, gap, or ring band (Cassini, Encke, A/B/C/E).
+  RING_FEATURE = 12,
+  /// Major terrestrial or planetary landform (continent, ocean, trench, ridge).
+  LANDFORM = 13,
+  /// Space-environment surface footprint (South Atlantic Anomaly, auroral oval).
+  SPACE_ENVIRONMENT = 14,
+  /// Major spaceport or surface facility.
+  FACILITY = 15,
+  /// A body feature class this enum does not model.
+  CUSTOM = 16
+}
+
+/// Display importance tier for Interactive Atlas Layer LOD hydration. Append new values only.
+enum bftImportanceTier : byte {
+  /// Importance tier not stated.
+  UNSPECIFIED = 0,
+  /// Tier-1 major feature hydrated immediately when MAJOR FEATURES is enabled.
+  MAJOR = 1,
+  /// Tier-2 regional feature hydrated on zoom or search.
+  REGIONAL = 2,
+  /// Tier-3 full gazetteer catalog entry.
+  CATALOG = 3
+}
+
+/// Body-fixed coordinate convention for BFT coordinates. Append new values only.
+enum bftCoordinateFrame : byte {
+  /// Coordinate frame not stated.
+  UNSPECIFIED = 0,
+  /// IAU planetocentric latitude and east longitude (0..360 deg).
+  PLANETOCENTRIC_EAST = 1,
+  /// IAU planetographic latitude and west longitude (0..360 deg).
+  PLANETOGRAPHIC_WEST = 2,
+  /// WGS84 geodetic latitude (-90..90 deg) and east longitude (-180..180 deg).
+  WGS84 = 3,
+  /// Lunar Mean Earth / Polar Axis frame (LRO/LOLA east longitude).
+  MOON_ME = 4,
+  /// Jupiter System II atmospheric rotation frame.
+  SYSTEM_II = 5,
+  /// Gas giant System III magnetic rotation frame.
+  SYSTEM_III = 6,
+  /// Equatorial ring plane radial/azimuthal coordinates.
+  RING_PLANE = 7
+}
+
+/// Geometric shape representation for BFT features. Append new values only.
+enum bftGeometryType : byte {
+  /// Geometry type not stated.
+  UNSPECIFIED = 0,
+  /// Point anchor at (LATITUDE_DEG, LONGITUDE_DEG).
+  POINT = 1,
+  /// Open polyline or multi-polyline in LONGITUDES_DEG / LATITUDES_DEG.
+  POLYLINE = 2,
+  /// Closed polygon or multi-ring polygon in LONGITUDES_DEG / LATITUDES_DEG.
+  POLYGON = 3,
+  /// Surface circle centered at (LATITUDE_DEG, LONGITUDE_DEG) with diameter DIAMETER_KM.
+  CIRCLE = 4,
+  /// Equatorial ring annulus bounded by INNER_RADIUS_KM and OUTER_RADIUS_KM.
+  ANNULUS = 5
+}
+
+/// Temporal lifecycle of the body feature. Append new values only.
+enum bftTemporalMode : byte {
+  /// Temporal mode not stated.
+  UNSPECIFIED = 0,
+  /// Geologically static surface feature.
+  STATIC = 1,
+  /// Time-evolving or drifting feature (storms, auroras, cyclones).
+  EVOLVING = 2
+}
+
+/// Body Feature
+table BFT {
+  /// Canonical unique identifier (e.g., "iau:301:tycho", "iau:499:olympus-mons", "juno:599:grs").
+  FEATURE_ID: string (required);
+  /// NAIF integer code of the central body (e.g., 399 Earth, 301 Moon, 499 Mars, 599 Jupiter).
+  NAIF_ID: int32;
+  /// Human-readable body name (e.g., "Moon", "Mars", "Jupiter").
+  BODY_NAME: string;
+  /// Canonical display name of the feature (e.g., "Tycho", "Olympus Mons", "Great Red Spot").
+  NAME: string (required);
+  /// UI category grouping under MAJOR FEATURES (e.g., "MARIA & BASINS", "MAJOR CRATERS", "LANDING SITES").
+  CATEGORY_LABEL: string;
+  /// Semantic class of this feature.
+  FEATURE_CLASS: bftFeatureClass = UNSPECIFIED;
+  /// Display importance tier for LOD hydration.
+  TIER: bftImportanceTier = MAJOR;
+  /// Body-fixed coordinate frame for anchor and vertex coordinates.
+  COORDINATE_SYSTEM: bftCoordinateFrame = PLANETOCENTRIC_EAST;
+  /// Geometric representation for surface rendering.
+  GEOMETRY_KIND: bftGeometryType = POINT;
+  /// Static or time-evolving lifecycle.
+  TEMPORAL_MODE: bftTemporalMode = STATIC;
+  /// Center or anchor latitude in COORDINATE_SYSTEM, degrees north positive.
+  LATITUDE_DEG: double;
+  /// Center or anchor longitude in COORDINATE_SYSTEM, degrees.
+  LONGITUDE_DEG: double;
+  /// Center or anchor altitude above body reference ellipsoid, meters; meaningful when HAS_ALTITUDE_M.
+  ALTITUDE_M: double;
+  /// True when ALTITUDE_M is populated.
+  HAS_ALTITUDE_M: bool = false;
+  /// Feature diameter or characteristic span, kilometers; meaningful when HAS_DIAMETER_KM.
+  DIAMETER_KM: double;
+  /// True when DIAMETER_KM is populated.
+  HAS_DIAMETER_KM: bool = false;
+  /// Feature surface area, square kilometers; meaningful when HAS_AREA_KM2.
+  AREA_KM2: double;
+  /// True when AREA_KM2 is populated.
+  HAS_AREA_KM2: bool = false;
+  /// Inner radius for ANNULUS ring features, kilometers.
+  INNER_RADIUS_KM: double;
+  /// Outer radius for ANNULUS ring features, kilometers.
+  OUTER_RADIUS_KM: double;
+  /// True when INNER_RADIUS_KM and OUTER_RADIUS_KM are populated.
+  HAS_ANNULUS_RADII_KM: bool = false;
+  /// Longitudinal drift rate for evolving atmospheric features, degrees per day.
+  DRIFT_RATE_DEG_DAY: double;
+  /// True when DRIFT_RATE_DEG_DAY is populated.
+  HAS_DRIFT_RATE: bool = false;
+  /// Reference epoch for evolving or observed features, RFC 3339 UTC.
+  EPOCH: string;
+  /// Start of validity window for evolving features, RFC 3339 UTC.
+  VALID_FROM: string;
+  /// End of validity window for evolving features, RFC 3339 UTC.
+  VALID_UNTIL: string;
+  /// Optional suggested display accent hex color (e.g., "#ff9a52").
+  DEFAULT_COLOR_HEX: string;
+  /// Optional paired raster product or imagery lane identifier for COMPOSITE Atlas mode.
+  PAIRED_IMAGERY_ID: string;
+  /// Verbatim IAU/USGS feature descriptor or mission class token (e.g., "Crater", "Crewed landing site").
+  IAU_DESCRIPTOR: string;
+  /// Concise provenance-backed summary shown in the feature inspector.
+  DESCRIPTION: string;
+  /// CID of the original source bytes this record was derived from.
+  SOURCE_CID: string;
+  /// SHA-256 of the original source bytes, lowercase hex.
+  SOURCE_DIGEST: string;
+  /// When the source bytes were retrieved, RFC 3339 UTC.
+  RETRIEVED_AT: string;
+  /// Alternative names and mission aliases for search matching.
+  ALIASES: [string];
+  /// Optional explicit polygon or polyline vertex longitudes in COORDINATE_SYSTEM, degrees.
+  LONGITUDES_DEG: [double];
+  /// Optional explicit polygon or polyline vertex latitudes in COORDINATE_SYSTEM, degrees.
+  LATITUDES_DEG: [double];
+  /// Optional per-vertex altitudes above reference ellipsoid, meters.
+  ALTITUDES_M: [double];
+  /// Starting vertex index of each ring or segment; empty means a single ring/segment from 0.
+  RING_OFFSETS: [uint32];
+  /// Per-record source, provider, software, license terms, and lineage.
+  PROVENANCE: PVN (required);
+}
+
+table BFTCOLLECTION {
+  RECORDS: [BFT];
+}
+
+root_type BFT;
+file_identifier "$BFT";

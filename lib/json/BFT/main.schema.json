@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "pvnSourceKind" : {
+      "type" : "string",
+      "enum": ["Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference"]
+    },
+    "pvnLicenseClass" : {
+      "type" : "string",
+      "enum": ["Unspecified", "Reproducible", "CiteOnly", "ShareAlike", "NonCommercial"]
+    },
+    "bftFeatureClass" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CRATER", "MARE", "BASIN", "MONS", "VALLIS", "PLANITIA", "PLANUM", "LANDING_SITE", "POLAR_REGION", "STORM", "ATMOSPHERIC_BAND", "RING_FEATURE", "LANDFORM", "SPACE_ENVIRONMENT", "FACILITY", "CUSTOM"]
+    },
+    "bftImportanceTier" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "MAJOR", "REGIONAL", "CATALOG"]
+    },
+    "bftCoordinateFrame" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "PLANETOCENTRIC_EAST", "PLANETOGRAPHIC_WEST", "WGS84", "MOON_ME", "SYSTEM_II", "SYSTEM_III", "RING_PLANE"]
+    },
+    "bftGeometryType" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "POINT", "POLYLINE", "POLYGON", "CIRCLE", "ANNULUS"]
+    },
+    "bftTemporalMode" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "STATIC", "EVOLVING"]
+    },
+    "PVN" : {
+      "type" : "object",
+      "description" : "Product Provenance",
+      "properties" : {
+        "SOURCE_ID" : {
+                "type" : "string",
+                "description" : "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+              },
+        "SOURCE_KIND" : {
+                "$ref" : "#/definitions/pvnSourceKind",
+                "description" : "What kind of data the source supplies."
+              },
+        "ORIGINATOR" : {
+                "type" : "string",
+                "description" : "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+              },
+        "PROVIDER_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+              },
+        "PRODUCER" : {
+                "type" : "string",
+                "description" : "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+              },
+        "LICENSE_CLASS" : {
+                "$ref" : "#/definitions/pvnLicenseClass",
+                "description" : "What the source's terms permit for the product."
+              },
+        "LICENSE_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+              },
+        "LINEAGE" : {
+                "type" : "string",
+                "description" : "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+              },
+        "SOURCE_VERSION" : {
+                "type" : "string",
+                "description" : "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC fixed-millisecond time the source material was retrieved."
+              },
+        "SOURCE_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+              },
+        "SOURCE_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+              },
+        "PRODUCER_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "BFT" : {
+      "type" : "object",
+      "description" : "Body Feature",
+      "properties" : {
+        "FEATURE_ID" : {
+                "type" : "string",
+                "description" : "Canonical unique identifier (e.g., \"iau:301:tycho\", \"iau:499:olympus-mons\", \"juno:599:grs\")."
+              },
+        "NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF integer code of the central body (e.g., 399 Earth, 301 Moon, 499 Mars, 599 Jupiter)."
+              },
+        "BODY_NAME" : {
+                "type" : "string",
+                "description" : "Human-readable body name (e.g., \"Moon\", \"Mars\", \"Jupiter\")."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Canonical display name of the feature (e.g., \"Tycho\", \"Olympus Mons\", \"Great Red Spot\")."
+              },
+        "CATEGORY_LABEL" : {
+                "type" : "string",
+                "description" : "UI category grouping under MAJOR FEATURES (e.g., \"MARIA & BASINS\", \"MAJOR CRATERS\", \"LANDING SITES\")."
+              },
+        "FEATURE_CLASS" : {
+                "$ref" : "#/definitions/bftFeatureClass",
+                "description" : "Semantic class of this feature."
+              },
+        "TIER" : {
+                "$ref" : "#/definitions/bftImportanceTier",
+                "description" : "Display importance tier for LOD hydration."
+              },
+        "COORDINATE_SYSTEM" : {
+                "$ref" : "#/definitions/bftCoordinateFrame",
+                "description" : "Body-fixed coordinate frame for anchor and vertex coordinates."
+              },
+        "GEOMETRY_KIND" : {
+                "$ref" : "#/definitions/bftGeometryType",
+                "description" : "Geometric representation for surface rendering."
+              },
+        "TEMPORAL_MODE" : {
+                "$ref" : "#/definitions/bftTemporalMode",
+                "description" : "Static or time-evolving lifecycle."
+              },
+        "LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Center or anchor latitude in COORDINATE_SYSTEM, degrees north positive."
+              },
+        "LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Center or anchor longitude in COORDINATE_SYSTEM, degrees."
+              },
+        "ALTITUDE_M" : {
+                "type" : "number",
+                "description" : "Center or anchor altitude above body reference ellipsoid, meters; meaningful when HAS_ALTITUDE_M."
+              },
+        "HAS_ALTITUDE_M" : {
+                "type" : "boolean",
+                "description" : "True when ALTITUDE_M is populated."
+              },
+        "DIAMETER_KM" : {
+                "type" : "number",
+                "description" : "Feature diameter or characteristic span, kilometers; meaningful when HAS_DIAMETER_KM."
+              },
+        "HAS_DIAMETER_KM" : {
+                "type" : "boolean",
+                "description" : "True when DIAMETER_KM is populated."
+              },
+        "AREA_KM2" : {
+                "type" : "number",
+                "description" : "Feature surface area, square kilometers; meaningful when HAS_AREA_KM2."
+              },
+        "HAS_AREA_KM2" : {
+                "type" : "boolean",
+                "description" : "True when AREA_KM2 is populated."
+              },
+        "INNER_RADIUS_KM" : {
+                "type" : "number",
+                "description" : "Inner radius for ANNULUS ring features, kilometers."
+              },
+        "OUTER_RADIUS_KM" : {
+                "type" : "number",
+                "description" : "Outer radius for ANNULUS ring features, kilometers."
+              },
+        "HAS_ANNULUS_RADII_KM" : {
+                "type" : "boolean",
+                "description" : "True when INNER_RADIUS_KM and OUTER_RADIUS_KM are populated."
+              },
+        "DRIFT_RATE_DEG_DAY" : {
+                "type" : "number",
+                "description" : "Longitudinal drift rate for evolving atmospheric features, degrees per day."
+              },
+        "HAS_DRIFT_RATE" : {
+                "type" : "boolean",
+                "description" : "True when DRIFT_RATE_DEG_DAY is populated."
+              },
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "Reference epoch for evolving or observed features, RFC 3339 UTC."
+              },
+        "VALID_FROM" : {
+                "type" : "string",
+                "description" : "Start of validity window for evolving features, RFC 3339 UTC."
+              },
+        "VALID_UNTIL" : {
+                "type" : "string",
+                "description" : "End of validity window for evolving features, RFC 3339 UTC."
+              },
+        "DEFAULT_COLOR_HEX" : {
+                "type" : "string",
+                "description" : "Optional suggested display accent hex color (e.g., \"#ff9a52\")."
+              },
+        "PAIRED_IMAGERY_ID" : {
+                "type" : "string",
+                "description" : "Optional paired raster product or imagery lane identifier for COMPOSITE Atlas mode."
+              },
+        "IAU_DESCRIPTOR" : {
+                "type" : "string",
+                "description" : "Verbatim IAU/USGS feature descriptor or mission class token (e.g., \"Crater\", \"Crewed landing site\")."
+              },
+        "DESCRIPTION" : {
+                "type" : "string",
+                "description" : "Concise provenance-backed summary shown in the feature inspector."
+              },
+        "SOURCE_CID" : {
+                "type" : "string",
+                "description" : "CID of the original source bytes this record was derived from."
+              },
+        "SOURCE_DIGEST" : {
+                "type" : "string",
+                "description" : "SHA-256 of the original source bytes, lowercase hex."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "When the source bytes were retrieved, RFC 3339 UTC."
+              },
+        "ALIASES" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Alternative names and mission aliases for search matching."
+              },
+        "LONGITUDES_DEG" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Optional explicit polygon or polyline vertex longitudes in COORDINATE_SYSTEM, degrees."
+              },
+        "LATITUDES_DEG" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Optional explicit polygon or polyline vertex latitudes in COORDINATE_SYSTEM, degrees."
+              },
+        "ALTITUDES_M" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Optional per-vertex altitudes above reference ellipsoid, meters."
+              },
+        "RING_OFFSETS" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" : 4294967295},
+                "description" : "Starting vertex index of each ring or segment; empty means a single ring/segment from 0."
+              },
+        "PROVENANCE" : {
+                "$ref" : "#/definitions/PVN",
+                "description" : "Per-record source, provider, software, license terms, and lineage."
+              }
+      },
+      "required" : ["FEATURE_ID", "NAME", "PROVENANCE"],
+      "additionalProperties" : false
+    },
+    "BFTCOLLECTION" : {
+      "type" : "object",
+      "properties" : {
+        "RECORDS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/BFT"}
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/BFT"
+}

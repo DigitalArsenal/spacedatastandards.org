@@ -1,0 +1,731 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "pvnSourceKind": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "ElementSet",
+        "Ephemeris",
+        "Observation",
+        "Reference"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "ElementSet": {
+          "value": 1,
+          "description": "Element sets of a catalog"
+        },
+        "Ephemeris": {
+          "value": 2,
+          "description": "Ephemerides: states over time, from an operator or a precise-orbit service"
+        },
+        "Observation": {
+          "value": 3,
+          "description": "Observations (ranges, angles, other measurements) that states are estimated from"
+        },
+        "Reference": {
+          "value": 4,
+          "description": "Reference registers of sites and facilities (status, dates, identity)"
+        }
+      }
+    },
+    "pvnLicenseClass": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "Reproducible",
+        "CiteOnly",
+        "ShareAlike",
+        "NonCommercial"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated. Never a grant: treated as CiteOnly."
+        },
+        "Reproducible": {
+          "value": 1,
+          "description": "The records may be republished, with the credit the terms ask."
+        },
+        "CiteOnly": {
+          "value": 2,
+          "description": "The records are computed on and cited, never republished."
+        },
+        "ShareAlike": {
+          "value": 3,
+          "description": "The records may be republished under the same terms, which every derived record carries."
+        },
+        "NonCommercial": {
+          "value": 4,
+          "description": "The records may be republished for non-commercial use only."
+        }
+      }
+    },
+    "ssfFeatureType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CORONAL_HOLE",
+        "FILAMENT",
+        "PROMINENCE",
+        "NEUTRAL_LINE",
+        "HELIOSPHERIC_CURRENT_SHEET",
+        "POLARITY_SECTOR_MARKER",
+        "ACTIVE_REGION_OUTLINE",
+        "SIGMOID",
+        "CUSTOM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated. Ordinal 0 so an unset field is never read as a real kind."
+        },
+        "CORONAL_HOLE": {
+          "value": 1,
+          "description": "Coronal hole polygon (equatorial or polar open-field region)."
+        },
+        "FILAMENT": {
+          "value": 2,
+          "description": "Active or quiescent chromospheric filament (H-alpha / EUV absorption)."
+        },
+        "PROMINENCE": {
+          "value": 3,
+          "description": "Off-limb solar prominence extending above the photosphere."
+        },
+        "NEUTRAL_LINE": {
+          "value": 4,
+          "description": "Photospheric magnetic neutral line (polarity inversion line, PIL)."
+        },
+        "HELIOSPHERIC_CURRENT_SHEET": {
+          "value": 5,
+          "description": "Heliospheric current sheet (PFSS source-surface neutral line, HCS)."
+        },
+        "POLARITY_SECTOR_MARKER": {
+          "value": 6,
+          "description": "Large-scale magnetic polarity sector marker (+ or -)."
+        },
+        "ACTIVE_REGION_OUTLINE": {
+          "value": 7,
+          "description": "Active region or sunspot group contour outline."
+        },
+        "SIGMOID": {
+          "value": 8,
+          "description": "Coronal X-ray / EUV sigmoid structure."
+        },
+        "CUSTOM": {
+          "value": 9,
+          "description": "A solar feature kind this enum does not model."
+        }
+      }
+    },
+    "ssfPolarity": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "POSITIVE",
+        "NEGATIVE",
+        "MIXED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Polarity not stated or not applicable."
+        },
+        "POSITIVE": {
+          "value": 1,
+          "description": "Outward / positive radial magnetic polarity (+)."
+        },
+        "NEGATIVE": {
+          "value": 2,
+          "description": "Inward / negative radial magnetic polarity (-)."
+        },
+        "MIXED": {
+          "value": 3,
+          "description": "Mixed or bipolar magnetic polarity."
+        }
+      }
+    },
+    "ssfCoordinateFrame": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CARRINGTON",
+        "STONYHURST"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Coordinate frame not stated."
+        },
+        "CARRINGTON": {
+          "value": 1,
+          "description": "Heliographic Carrington longitude (0..360 deg) and latitude (-90..90 deg)."
+        },
+        "STONYHURST": {
+          "value": 2,
+          "description": "Heliographic Stonyhurst longitude (-180..180 deg, west positive) and latitude (-90..90 deg)."
+        }
+      }
+    },
+    "ssfGeometryType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "POINT",
+        "POLYLINE",
+        "POLYGON"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Geometry kind not stated."
+        },
+        "POINT": {
+          "value": 1,
+          "description": "Single or multi-point marker."
+        },
+        "POLYLINE": {
+          "value": 2,
+          "description": "Open polyline or multi-polyline (separated by RING_OFFSETS)."
+        },
+        "POLYGON": {
+          "value": 3,
+          "description": "Closed polygon or multi-ring polygon (separated by RING_OFFSETS)."
+        }
+      }
+    },
+    "ssfImportanceTier": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "MAJOR",
+        "REGIONAL",
+        "CATALOG"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Importance tier not stated."
+        },
+        "MAJOR": {
+          "value": 1,
+          "description": "Tier-1 major synoptic feature hydrated immediately when MAJOR FEATURES is enabled."
+        },
+        "REGIONAL": {
+          "value": 2,
+          "description": "Tier-2 regional feature hydrated on zoom or search."
+        },
+        "CATALOG": {
+          "value": 3,
+          "description": "Tier-3 full catalog feature."
+        }
+      }
+    },
+    "PVN": {
+      "type": "object",
+      "description": "Product Provenance",
+      "properties": {
+        "SOURCE_ID": {
+          "type": "string",
+          "description": "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_KIND": {
+          "$ref": "#/definitions/pvnSourceKind",
+          "description": "What kind of data the source supplies.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "ElementSet": {
+              "value": 1,
+              "description": "Element sets of a catalog"
+            },
+            "Ephemeris": {
+              "value": 2,
+              "description": "Ephemerides: states over time, from an operator or a precise-orbit service"
+            },
+            "Observation": {
+              "value": 3,
+              "description": "Observations (ranges, angles, other measurements) that states are estimated from"
+            },
+            "Reference": {
+              "value": 4,
+              "description": "Reference registers of sites and facilities (status, dates, identity)"
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "ORIGINATOR": {
+          "type": "string",
+          "description": "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage.",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVIDER_ID": {
+          "type": "string",
+          "description": "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data.",
+          "x-flatbuffer-type": "string"
+        },
+        "PRODUCER": {
+          "type": "string",
+          "description": "Identifier of the software that made the product from the source data,\nwith its version when it has one.",
+          "x-flatbuffer-type": "string"
+        },
+        "LICENSE_CLASS": {
+          "$ref": "#/definitions/pvnLicenseClass",
+          "description": "What the source's terms permit for the product.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated. Never a grant: treated as CiteOnly."
+            },
+            "Reproducible": {
+              "value": 1,
+              "description": "The records may be republished, with the credit the terms ask."
+            },
+            "CiteOnly": {
+              "value": 2,
+              "description": "The records are computed on and cited, never republished."
+            },
+            "ShareAlike": {
+              "value": 3,
+              "description": "The records may be republished under the same terms, which every derived record carries."
+            },
+            "NonCommercial": {
+              "value": 4,
+              "description": "The records may be republished for non-commercial use only."
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "LICENSE_ID": {
+          "type": "string",
+          "description": "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register.",
+          "x-flatbuffer-type": "string"
+        },
+        "LINEAGE": {
+          "type": "string",
+          "description": "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL).",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_VERSION": {
+          "type": "string",
+          "description": "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp.",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC fixed-millisecond time the source material was retrieved.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_BYTES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "PRODUCER_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SSF": {
+      "type": "object",
+      "description": "Solar Synoptic Feature",
+      "properties": {
+        "FEATURE_ID": {
+          "type": "string",
+          "description": "Stable synoptic identifier (e.g., \"CH09-\", \"Polar CH+\", \"HCS-CR2318\", \"FIL-20261209-01\").",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "DISPLAY_NAME": {
+          "type": "string",
+          "description": "Human-readable display label shown on the map and in the Entities tree.",
+          "x-flatbuffer-type": "string"
+        },
+        "CATEGORY_LABEL": {
+          "type": "string",
+          "description": "Display category grouping under Major Features (e.g., \"CORONAL HOLES\", \"ACTIVE FILAMENTS\").",
+          "x-flatbuffer-type": "string"
+        },
+        "FEATURE_KIND": {
+          "$ref": "#/definitions/ssfFeatureType",
+          "description": "Kind of solar synoptic feature.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated. Ordinal 0 so an unset field is never read as a real kind."
+            },
+            "CORONAL_HOLE": {
+              "value": 1,
+              "description": "Coronal hole polygon (equatorial or polar open-field region)."
+            },
+            "FILAMENT": {
+              "value": 2,
+              "description": "Active or quiescent chromospheric filament (H-alpha / EUV absorption)."
+            },
+            "PROMINENCE": {
+              "value": 3,
+              "description": "Off-limb solar prominence extending above the photosphere."
+            },
+            "NEUTRAL_LINE": {
+              "value": 4,
+              "description": "Photospheric magnetic neutral line (polarity inversion line, PIL)."
+            },
+            "HELIOSPHERIC_CURRENT_SHEET": {
+              "value": 5,
+              "description": "Heliospheric current sheet (PFSS source-surface neutral line, HCS)."
+            },
+            "POLARITY_SECTOR_MARKER": {
+              "value": 6,
+              "description": "Large-scale magnetic polarity sector marker (+ or -)."
+            },
+            "ACTIVE_REGION_OUTLINE": {
+              "value": 7,
+              "description": "Active region or sunspot group contour outline."
+            },
+            "SIGMOID": {
+              "value": 8,
+              "description": "Coronal X-ray / EUV sigmoid structure."
+            },
+            "CUSTOM": {
+              "value": 9,
+              "description": "A solar feature kind this enum does not model."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "POLARITY_KIND": {
+          "$ref": "#/definitions/ssfPolarity",
+          "description": "Magnetic polarity classification (+ / - / mixed).",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Polarity not stated or not applicable."
+            },
+            "POSITIVE": {
+              "value": 1,
+              "description": "Outward / positive radial magnetic polarity (+)."
+            },
+            "NEGATIVE": {
+              "value": 2,
+              "description": "Inward / negative radial magnetic polarity (-)."
+            },
+            "MIXED": {
+              "value": 3,
+              "description": "Mixed or bipolar magnetic polarity."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "COORDINATE_SYSTEM": {
+          "$ref": "#/definitions/ssfCoordinateFrame",
+          "description": "Heliographic coordinate frame for longitudes and latitudes.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Coordinate frame not stated."
+            },
+            "CARRINGTON": {
+              "value": 1,
+              "description": "Heliographic Carrington longitude (0..360 deg) and latitude (-90..90 deg)."
+            },
+            "STONYHURST": {
+              "value": 2,
+              "description": "Heliographic Stonyhurst longitude (-180..180 deg, west positive) and latitude (-90..90 deg)."
+            }
+          },
+          "x-flatbuffer-default": "CARRINGTON"
+        },
+        "GEOMETRY_KIND": {
+          "$ref": "#/definitions/ssfGeometryType",
+          "description": "Geometric representation of LONGITUDES_DEG and LATITUDES_DEG.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Geometry kind not stated."
+            },
+            "POINT": {
+              "value": 1,
+              "description": "Single or multi-point marker."
+            },
+            "POLYLINE": {
+              "value": 2,
+              "description": "Open polyline or multi-polyline (separated by RING_OFFSETS)."
+            },
+            "POLYGON": {
+              "value": 3,
+              "description": "Closed polygon or multi-ring polygon (separated by RING_OFFSETS)."
+            }
+          },
+          "x-flatbuffer-default": "POLYGON"
+        },
+        "TIER": {
+          "$ref": "#/definitions/ssfImportanceTier",
+          "description": "Display importance tier for Interactive Atlas Layer LOD hydration.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Importance tier not stated."
+            },
+            "MAJOR": {
+              "value": 1,
+              "description": "Tier-1 major synoptic feature hydrated immediately when MAJOR FEATURES is enabled."
+            },
+            "REGIONAL": {
+              "value": 2,
+              "description": "Tier-2 regional feature hydrated on zoom or search."
+            },
+            "CATALOG": {
+              "value": 3,
+              "description": "Tier-3 full catalog feature."
+            }
+          },
+          "x-flatbuffer-default": "MAJOR"
+        },
+        "OBSERVED_AT": {
+          "type": "string",
+          "description": "Observation epoch of the underlying solar data, RFC 3339 UTC.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "VALID_FROM": {
+          "type": "string",
+          "description": "Start of the synoptic validity window, RFC 3339 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "VALID_UNTIL": {
+          "type": "string",
+          "description": "End of the synoptic validity window, RFC 3339 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "CARRINGTON_ROTATION": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Carrington rotation number (e.g., 2318); meaningful when HAS_CARRINGTON_ROTATION.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "HAS_CARRINGTON_ROTATION": {
+          "type": "boolean",
+          "description": "True when CARRINGTON_ROTATION is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "REGION_NUMBER": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Associated NOAA active region number when explicitly stated; meaningful when HAS_REGION_NUMBER.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "HAS_REGION_NUMBER": {
+          "type": "boolean",
+          "description": "True when REGION_NUMBER is explicitly stated by the source.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "IS_POLAR": {
+          "type": "boolean",
+          "description": "True when the feature is a polar coronal hole (e.g., |latitude| >= 60 deg).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "CENTROID_LON_DEG": {
+          "type": "number",
+          "description": "Centroid longitude in COORDINATE_SYSTEM, degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "CENTROID_LAT_DEG": {
+          "type": "number",
+          "description": "Centroid latitude in COORDINATE_SYSTEM, degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_CENTROID": {
+          "type": "boolean",
+          "description": "True when CENTROID_LON_DEG and CENTROID_LAT_DEG are populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "BOUNDING_RADIUS_DEG": {
+          "type": "number",
+          "description": "Angular bounding radius from centroid for camera framing, degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "AREA_MSH": {
+          "type": "number",
+          "description": "Surface area in millionths of the solar hemisphere (MSH); meaningful when HAS_AREA_MSH.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_AREA_MSH": {
+          "type": "boolean",
+          "description": "True when AREA_MSH is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "MEAN_BR_GAUSS": {
+          "type": "number",
+          "description": "Area-weighted mean photospheric radial magnetic field Br, Gauss.",
+          "x-flatbuffer-type": "double"
+        },
+        "MAX_BR_GAUSS": {
+          "type": "number",
+          "description": "Peak radial magnetic field magnitude |Br| inside the feature, Gauss.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_MAGNETIC_STATS": {
+          "type": "boolean",
+          "description": "True when MEAN_BR_GAUSS and MAX_BR_GAUSS are populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SOURCE_SURFACE_RSUN": {
+          "type": "number",
+          "description": "PFSS source-surface radius in solar radii (e.g., 2.5 for HCS); meaningful when HAS_SOURCE_SURFACE_RSUN.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_SOURCE_SURFACE_RSUN": {
+          "type": "boolean",
+          "description": "True when SOURCE_SURFACE_RSUN is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "CHIRALITY": {
+          "type": "string",
+          "description": "Filament chirality token when stated (e.g., \"dextral\", \"sinistral\").",
+          "x-flatbuffer-type": "string"
+        },
+        "DESCRIPTION": {
+          "type": "string",
+          "description": "Concise provenance-backed summary shown in the feature inspector.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_CID": {
+          "type": "string",
+          "description": "CID of the original source bytes this record was derived from.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_DIGEST": {
+          "type": "string",
+          "description": "SHA-256 of the original source bytes, lowercase hex.",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "When the source bytes were retrieved, RFC 3339 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "LONGITUDES_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Flattened vertex longitudes in COORDINATE_SYSTEM, degrees.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "LATITUDES_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Flattened vertex latitudes in COORDINATE_SYSTEM, degrees (index-aligned to LONGITUDES_DEG).",
+          "x-flatbuffer-type": "[double]"
+        },
+        "ALTITUDE_RSUN": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Optional per-vertex radial altitude in solar radii (1.0 surface, >1.0 prominences/HCS); empty means 1.0.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "RING_OFFSETS": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "description": "Starting vertex index of each ring or polyline segment; empty means a single ring/segment from 0.",
+          "x-flatbuffer-type": "[uint32]"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "description": "Per-record source, provider, software, license terms, and lineage.",
+          "x-flatbuffer-type": "PVN",
+          "x-flatbuffer-required": true
+        }
+      },
+      "required": [
+        "FEATURE_ID",
+        "OBSERVED_AT",
+        "PROVENANCE"
+      ],
+      "additionalProperties": false
+    },
+    "SSFCOLLECTION": {
+      "type": "object",
+      "properties": {
+        "RECORDS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SSF"
+          },
+          "x-flatbuffer-type": "[SSF]"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/SSF",
+  "x-flatbuffer-root-type": "SSF",
+  "x-flatbuffer-file-identifier": "$SSF"
+}

@@ -1,0 +1,169 @@
+// Hash: 8e207946f4d7f5db37ad80d051d436ed58a19d0406e5c377591e8a7b8a0aaec7
+// Version: 1.323.0
+// -----------------------------------END_HEADER
+include "../PVN/main.fbs";
+// Solar Synoptic Feature (SSF)
+//
+// One cataloged solar synoptic feature in heliographic coordinates (coronal
+// hole, H-alpha active filament, limb prominence, photospheric polarity
+// inversion line, PFSS heliospheric current sheet, large-scale magnetic
+// polarity sector marker, active region outline, or sigmoid). All filterable
+// scalar, string, and enum fields precede vector and nested fields so FlatSQL
+// projects every query column. Geometry vertices are carried as flat
+// index-aligned degree arrays with optional per-vertex radial altitudes in
+// solar radii and ring offsets for multi-ring polygons or multi-segment lines.
+
+/// Kind of solar synoptic feature. Append new values only.
+enum ssfFeatureType : byte {
+  /// Not stated. Ordinal 0 so an unset field is never read as a real kind.
+  UNSPECIFIED = 0,
+  /// Coronal hole polygon (equatorial or polar open-field region).
+  CORONAL_HOLE = 1,
+  /// Active or quiescent chromospheric filament (H-alpha / EUV absorption).
+  FILAMENT = 2,
+  /// Off-limb solar prominence extending above the photosphere.
+  PROMINENCE = 3,
+  /// Photospheric magnetic neutral line (polarity inversion line, PIL).
+  NEUTRAL_LINE = 4,
+  /// Heliospheric current sheet (PFSS source-surface neutral line, HCS).
+  HELIOSPHERIC_CURRENT_SHEET = 5,
+  /// Large-scale magnetic polarity sector marker (+ or -).
+  POLARITY_SECTOR_MARKER = 6,
+  /// Active region or sunspot group contour outline.
+  ACTIVE_REGION_OUTLINE = 7,
+  /// Coronal X-ray / EUV sigmoid structure.
+  SIGMOID = 8,
+  /// A solar feature kind this enum does not model.
+  CUSTOM = 9
+}
+
+/// Magnetic polarity classification of a solar feature. Append new values only.
+enum ssfPolarity : byte {
+  /// Polarity not stated or not applicable.
+  UNSPECIFIED = 0,
+  /// Outward / positive radial magnetic polarity (+).
+  POSITIVE = 1,
+  /// Inward / negative radial magnetic polarity (-).
+  NEGATIVE = 2,
+  /// Mixed or bipolar magnetic polarity.
+  MIXED = 3
+}
+
+/// Heliographic coordinate system for SSF vertex coordinates. Append new values only.
+enum ssfCoordinateFrame : byte {
+  /// Coordinate frame not stated.
+  UNSPECIFIED = 0,
+  /// Heliographic Carrington longitude (0..360 deg) and latitude (-90..90 deg).
+  CARRINGTON = 1,
+  /// Heliographic Stonyhurst longitude (-180..180 deg, west positive) and latitude (-90..90 deg).
+  STONYHURST = 2
+}
+
+/// Geometric representation of the feature vertices. Append new values only.
+enum ssfGeometryType : byte {
+  /// Geometry kind not stated.
+  UNSPECIFIED = 0,
+  /// Single or multi-point marker.
+  POINT = 1,
+  /// Open polyline or multi-polyline (separated by RING_OFFSETS).
+  POLYLINE = 2,
+  /// Closed polygon or multi-ring polygon (separated by RING_OFFSETS).
+  POLYGON = 3
+}
+
+/// Display importance tier for hybrid Interactive Atlas Layer LOD hydration. Append new values only.
+enum ssfImportanceTier : byte {
+  /// Importance tier not stated.
+  UNSPECIFIED = 0,
+  /// Tier-1 major synoptic feature hydrated immediately when MAJOR FEATURES is enabled.
+  MAJOR = 1,
+  /// Tier-2 regional feature hydrated on zoom or search.
+  REGIONAL = 2,
+  /// Tier-3 full catalog feature.
+  CATALOG = 3
+}
+
+/// Solar Synoptic Feature
+table SSF {
+  /// Stable synoptic identifier (e.g., "CH09-", "Polar CH+", "HCS-CR2318", "FIL-20261209-01").
+  FEATURE_ID: string (required);
+  /// Human-readable display label shown on the map and in the Entities tree.
+  DISPLAY_NAME: string;
+  /// Display category grouping under Major Features (e.g., "CORONAL HOLES", "ACTIVE FILAMENTS").
+  CATEGORY_LABEL: string;
+  /// Kind of solar synoptic feature.
+  FEATURE_KIND: ssfFeatureType = UNSPECIFIED;
+  /// Magnetic polarity classification (+ / - / mixed).
+  POLARITY_KIND: ssfPolarity = UNSPECIFIED;
+  /// Heliographic coordinate frame for longitudes and latitudes.
+  COORDINATE_SYSTEM: ssfCoordinateFrame = CARRINGTON;
+  /// Geometric representation of LONGITUDES_DEG and LATITUDES_DEG.
+  GEOMETRY_KIND: ssfGeometryType = POLYGON;
+  /// Display importance tier for Interactive Atlas Layer LOD hydration.
+  TIER: ssfImportanceTier = MAJOR;
+  /// Observation epoch of the underlying solar data, RFC 3339 UTC.
+  OBSERVED_AT: string (required);
+  /// Start of the synoptic validity window, RFC 3339 UTC.
+  VALID_FROM: string;
+  /// End of the synoptic validity window, RFC 3339 UTC.
+  VALID_UNTIL: string;
+  /// Carrington rotation number (e.g., 2318); meaningful when HAS_CARRINGTON_ROTATION.
+  CARRINGTON_ROTATION: uint32;
+  /// True when CARRINGTON_ROTATION is populated.
+  HAS_CARRINGTON_ROTATION: bool = false;
+  /// Associated NOAA active region number when explicitly stated; meaningful when HAS_REGION_NUMBER.
+  REGION_NUMBER: uint32;
+  /// True when REGION_NUMBER is explicitly stated by the source.
+  HAS_REGION_NUMBER: bool = false;
+  /// True when the feature is a polar coronal hole (e.g., |latitude| >= 60 deg).
+  IS_POLAR: bool = false;
+  /// Centroid longitude in COORDINATE_SYSTEM, degrees.
+  CENTROID_LON_DEG: double;
+  /// Centroid latitude in COORDINATE_SYSTEM, degrees.
+  CENTROID_LAT_DEG: double;
+  /// True when CENTROID_LON_DEG and CENTROID_LAT_DEG are populated.
+  HAS_CENTROID: bool = false;
+  /// Angular bounding radius from centroid for camera framing, degrees.
+  BOUNDING_RADIUS_DEG: double;
+  /// Surface area in millionths of the solar hemisphere (MSH); meaningful when HAS_AREA_MSH.
+  AREA_MSH: double;
+  /// True when AREA_MSH is populated.
+  HAS_AREA_MSH: bool = false;
+  /// Area-weighted mean photospheric radial magnetic field Br, Gauss.
+  MEAN_BR_GAUSS: double;
+  /// Peak radial magnetic field magnitude |Br| inside the feature, Gauss.
+  MAX_BR_GAUSS: double;
+  /// True when MEAN_BR_GAUSS and MAX_BR_GAUSS are populated.
+  HAS_MAGNETIC_STATS: bool = false;
+  /// PFSS source-surface radius in solar radii (e.g., 2.5 for HCS); meaningful when HAS_SOURCE_SURFACE_RSUN.
+  SOURCE_SURFACE_RSUN: double;
+  /// True when SOURCE_SURFACE_RSUN is populated.
+  HAS_SOURCE_SURFACE_RSUN: bool = false;
+  /// Filament chirality token when stated (e.g., "dextral", "sinistral").
+  CHIRALITY: string;
+  /// Concise provenance-backed summary shown in the feature inspector.
+  DESCRIPTION: string;
+  /// CID of the original source bytes this record was derived from.
+  SOURCE_CID: string;
+  /// SHA-256 of the original source bytes, lowercase hex.
+  SOURCE_DIGEST: string;
+  /// When the source bytes were retrieved, RFC 3339 UTC.
+  RETRIEVED_AT: string;
+  /// Flattened vertex longitudes in COORDINATE_SYSTEM, degrees.
+  LONGITUDES_DEG: [double];
+  /// Flattened vertex latitudes in COORDINATE_SYSTEM, degrees (index-aligned to LONGITUDES_DEG).
+  LATITUDES_DEG: [double];
+  /// Optional per-vertex radial altitude in solar radii (1.0 surface, >1.0 prominences/HCS); empty means 1.0.
+  ALTITUDE_RSUN: [double];
+  /// Starting vertex index of each ring or polyline segment; empty means a single ring/segment from 0.
+  RING_OFFSETS: [uint32];
+  /// Per-record source, provider, software, license terms, and lineage.
+  PROVENANCE: PVN (required);
+}
+
+table SSFCOLLECTION {
+  RECORDS: [SSF];
+}
+
+root_type SSF;
+file_identifier "$SSF";

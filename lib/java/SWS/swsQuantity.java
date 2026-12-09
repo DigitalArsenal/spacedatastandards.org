@@ -137,8 +137,32 @@ public final class swsQuantity {
    * Hemispheric auroral power, GW.
    */
   public static final int HemisphericPower = 42;
+  /**
+   * NOAA SWPC daily sunspot number (public domain), dimensionless.
+   */
+  public static final int SwpcSunspotNumber = 43;
+  /**
+   * 24-hour C-class solar flare probability, percent (0..100).
+   */
+  public static final int FlareProbC24h = 44;
+  /**
+   * 24-hour M-class solar flare probability, percent (0..100).
+   */
+  public static final int FlareProbM24h = 45;
+  /**
+   * 24-hour X-class solar flare probability, percent (0..100).
+   */
+  public static final int FlareProbX24h = 46;
+  /**
+   * 24-hour M-class or greater (>=M) solar flare probability, percent (0..100).
+   */
+  public static final int FlareProbMPlus24h = 47;
+  /**
+   * 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
+   */
+  public static final int ProtonProbS1_24h = 48;
 
-  public static final String[] names = { "Unspecified", "ImfMagnitude", "ImfX", "ImfY", "ImfZ", "ImfLongitude", "ImfLatitude", "ProtonSpeed", "ProtonVelocityX", "ProtonVelocityY", "ProtonVelocityZ", "ProtonDensity", "ProtonTemperature", "AlphaSpeed", "AlphaDensity", "AlphaTemperature", "FlowPressure", "ElectricField", "PlasmaBeta", "AlfvenMachNumber", "Kp", "Ap", "Hpo", "Apo", "Dst", "SymH", "SymD", "AsyH", "AsyD", "Ae", "Al", "Au", "Ao", "PcNorth", "PcSouth", "XrayFlux", "XrayFluxUncorrected", "ProtonIntegralFlux", "ElectronIntegralFlux", "ProtonDifferentialFlux", "F107Observed", "F107Adjusted", "HemisphericPower", };
+  public static final String[] names = { "Unspecified", "ImfMagnitude", "ImfX", "ImfY", "ImfZ", "ImfLongitude", "ImfLatitude", "ProtonSpeed", "ProtonVelocityX", "ProtonVelocityY", "ProtonVelocityZ", "ProtonDensity", "ProtonTemperature", "AlphaSpeed", "AlphaDensity", "AlphaTemperature", "FlowPressure", "ElectricField", "PlasmaBeta", "AlfvenMachNumber", "Kp", "Ap", "Hpo", "Apo", "Dst", "SymH", "SymD", "AsyH", "AsyD", "Ae", "Al", "Au", "Ao", "PcNorth", "PcSouth", "XrayFlux", "XrayFluxUncorrected", "ProtonIntegralFlux", "ElectronIntegralFlux", "ProtonDifferentialFlux", "F107Observed", "F107Adjusted", "HemisphericPower", "SwpcSunspotNumber", "FlareProbC24h", "FlareProbM24h", "FlareProbX24h", "FlareProbMPlus24h", "ProtonProbS1_24h", };
 
   public static String name(int e) { return names[e]; }
 }

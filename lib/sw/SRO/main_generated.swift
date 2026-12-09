@@ -27,6 +27,29 @@ public enum sroRegionKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
 }
 
 
+///  Lifecycle status of an active region on the visible solar disk. Append new values only.
+public enum sroRegionLifecycle: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Lifecycle status not stated.
+  case unspecified = 0
+  ///  Newly emerged or newly numbered region (e.g., within 24 hours of first_date).
+  case new = 1
+  ///  Established active region on the visible disk.
+  case active = 2
+  ///  Decayed region or recently unnumbered plage remnant (e.g., parenthesized label).
+  case decayed = 3
+  ///  Region rotating onto the east solar limb.
+  case limbRotatingIn = 4
+  ///  Region rotating off the west solar limb.
+  case limbRotatingOut = 5
+
+  public static var max: sroRegionLifecycle { return .limbRotatingOut }
+  public static var min: sroRegionLifecycle { return .unspecified }
+}
+
+
 ///  Solar Region Observation
 public struct SRO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -60,6 +83,14 @@ public struct SRO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SOURCE_CID: VOffset = 38
     static let SOURCE_DIGEST: VOffset = 40
     static let RETRIEVED_AT: VOffset = 42
+    static let REGION_STATUS: VOffset = 44
+    static let FIRST_SEEN_AT: VOffset = 46
+    static let BOUNDARY_LON_DEG: VOffset = 48
+    static let BOUNDARY_LAT_DEG: VOffset = 50
+    static let C_FLARE_PROB_PCT: VOffset = 52
+    static let M_FLARE_PROB_PCT: VOffset = 54
+    static let X_FLARE_PROB_PCT: VOffset = 56
+    static let PROTON_PROB_PCT: VOffset = 58
   }
 
   ///  Region number, verbatim, with no solar cycle prefix added or removed.
@@ -113,7 +144,26 @@ public struct SRO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  When the source bytes were retrieved, RFC 3339 UTC.
   public var RETRIEVED_AT: String? { let o = _accessor.offset(VT.RETRIEVED_AT); return o == 0 ? nil : _accessor.string(at: o) }
   public var RETRIEVED_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RETRIEVED_AT) }
-  public static func startSRO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 20) }
+  ///  Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+  public var REGION_STATUS: sroRegionLifecycle { let o = _accessor.offset(VT.REGION_STATUS); return o == 0 ? .unspecified : sroRegionLifecycle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+  public var FIRST_SEEN_AT: String? { let o = _accessor.offset(VT.FIRST_SEEN_AT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FIRST_SEEN_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FIRST_SEEN_AT) }
+  ///  Optional Carrington longitude vertices of the active region outline contour, degrees.
+  public var BOUNDARY_LON_DEG: FlatbufferVector<Double> { return _accessor.vector(at: VT.BOUNDARY_LON_DEG, byteSize: 8) }
+  public func withUnsafePointerToBoundaryLonDeg<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.BOUNDARY_LON_DEG, body: body) }
+  ///  Optional heliographic latitude vertices of the active region outline contour, degrees.
+  public var BOUNDARY_LAT_DEG: FlatbufferVector<Double> { return _accessor.vector(at: VT.BOUNDARY_LAT_DEG, byteSize: 8) }
+  public func withUnsafePointerToBoundaryLatDeg<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.BOUNDARY_LAT_DEG, body: body) }
+  ///  Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+  public var C_FLARE_PROB_PCT: Double { let o = _accessor.offset(VT.C_FLARE_PROB_PCT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+  public var M_FLARE_PROB_PCT: Double { let o = _accessor.offset(VT.M_FLARE_PROB_PCT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+  public var X_FLARE_PROB_PCT: Double { let o = _accessor.offset(VT.X_FLARE_PROB_PCT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+  public var PROTON_PROB_PCT: Double { let o = _accessor.offset(VT.PROTON_PROB_PCT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSRO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 28) }
   public static func add(REGION_NUMBER: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REGION_NUMBER, def: 0, at: VT.REGION_NUMBER) }
   public static func add(REGION_AUTHORITY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REGION_AUTHORITY, at: VT.REGION_AUTHORITY) }
   public static func add(ISSUED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ISSUED_AT, at: VT.ISSUED_AT) }
@@ -135,6 +185,14 @@ public struct SRO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(SOURCE_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_CID, at: VT.SOURCE_CID) }
   public static func add(SOURCE_DIGEST: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_DIGEST, at: VT.SOURCE_DIGEST) }
   public static func add(RETRIEVED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETRIEVED_AT, at: VT.RETRIEVED_AT) }
+  public static func add(REGION_STATUS: sroRegionLifecycle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REGION_STATUS.rawValue, def: 0, at: VT.REGION_STATUS) }
+  public static func add(FIRST_SEEN_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FIRST_SEEN_AT, at: VT.FIRST_SEEN_AT) }
+  public static func addVectorOf(BOUNDARY_LON_DEG: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BOUNDARY_LON_DEG, at: VT.BOUNDARY_LON_DEG) }
+  public static func addVectorOf(BOUNDARY_LAT_DEG: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BOUNDARY_LAT_DEG, at: VT.BOUNDARY_LAT_DEG) }
+  public static func add(C_FLARE_PROB_PCT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: C_FLARE_PROB_PCT, def: .nan, at: VT.C_FLARE_PROB_PCT) }
+  public static func add(M_FLARE_PROB_PCT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: M_FLARE_PROB_PCT, def: .nan, at: VT.M_FLARE_PROB_PCT) }
+  public static func add(X_FLARE_PROB_PCT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: X_FLARE_PROB_PCT, def: .nan, at: VT.X_FLARE_PROB_PCT) }
+  public static func add(PROTON_PROB_PCT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROTON_PROB_PCT, def: .nan, at: VT.PROTON_PROB_PCT) }
   public static func endSRO(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [12, 36]); return end }
   public static func createSRO(
     _ fbb: inout FlatBufferBuilder,
@@ -157,7 +215,15 @@ public struct SRO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PROVENANCEOffset PROVENANCE: Offset,
     SOURCE_CIDOffset SOURCE_CID: Offset = Offset(),
     SOURCE_DIGESTOffset SOURCE_DIGEST: Offset = Offset(),
-    RETRIEVED_ATOffset RETRIEVED_AT: Offset = Offset()
+    RETRIEVED_ATOffset RETRIEVED_AT: Offset = Offset(),
+    REGION_STATUS: sroRegionLifecycle = .unspecified,
+    FIRST_SEEN_ATOffset FIRST_SEEN_AT: Offset = Offset(),
+    BOUNDARY_LON_DEGVectorOffset BOUNDARY_LON_DEG: Offset = Offset(),
+    BOUNDARY_LAT_DEGVectorOffset BOUNDARY_LAT_DEG: Offset = Offset(),
+    C_FLARE_PROB_PCT: Double = .nan,
+    M_FLARE_PROB_PCT: Double = .nan,
+    X_FLARE_PROB_PCT: Double = .nan,
+    PROTON_PROB_PCT: Double = .nan
   ) -> Offset {
     let __start = SRO.startSRO(&fbb)
     SRO.add(REGION_NUMBER: REGION_NUMBER, &fbb)
@@ -180,6 +246,14 @@ public struct SRO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SRO.add(SOURCE_CID: SOURCE_CID, &fbb)
     SRO.add(SOURCE_DIGEST: SOURCE_DIGEST, &fbb)
     SRO.add(RETRIEVED_AT: RETRIEVED_AT, &fbb)
+    SRO.add(REGION_STATUS: REGION_STATUS, &fbb)
+    SRO.add(FIRST_SEEN_AT: FIRST_SEEN_AT, &fbb)
+    SRO.addVectorOf(BOUNDARY_LON_DEG: BOUNDARY_LON_DEG, &fbb)
+    SRO.addVectorOf(BOUNDARY_LAT_DEG: BOUNDARY_LAT_DEG, &fbb)
+    SRO.add(C_FLARE_PROB_PCT: C_FLARE_PROB_PCT, &fbb)
+    SRO.add(M_FLARE_PROB_PCT: M_FLARE_PROB_PCT, &fbb)
+    SRO.add(X_FLARE_PROB_PCT: X_FLARE_PROB_PCT, &fbb)
+    SRO.add(PROTON_PROB_PCT: PROTON_PROB_PCT, &fbb)
     return SRO.endSRO(&fbb, start: __start)
   }
 
@@ -205,6 +279,14 @@ public struct SRO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SOURCE_CID, fieldName: "SOURCE_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SOURCE_DIGEST, fieldName: "SOURCE_DIGEST", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.RETRIEVED_AT, fieldName: "RETRIEVED_AT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REGION_STATUS, fieldName: "REGION_STATUS", required: false, type: sroRegionLifecycle.self)
+    try _v.visit(field: VT.FIRST_SEEN_AT, fieldName: "FIRST_SEEN_AT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BOUNDARY_LON_DEG, fieldName: "BOUNDARY_LON_DEG", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.BOUNDARY_LAT_DEG, fieldName: "BOUNDARY_LAT_DEG", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.C_FLARE_PROB_PCT, fieldName: "C_FLARE_PROB_PCT", required: false, type: Double.self)
+    try _v.visit(field: VT.M_FLARE_PROB_PCT, fieldName: "M_FLARE_PROB_PCT", required: false, type: Double.self)
+    try _v.visit(field: VT.X_FLARE_PROB_PCT, fieldName: "X_FLARE_PROB_PCT", required: false, type: Double.self)
+    try _v.visit(field: VT.PROTON_PROB_PCT, fieldName: "PROTON_PROB_PCT", required: false, type: Double.self)
     _v.finish()
   }
 }
