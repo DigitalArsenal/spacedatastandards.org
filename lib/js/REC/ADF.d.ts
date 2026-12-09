@@ -4,6 +4,7 @@ import { ADFMediaRef, ADFMediaRefT } from './ADFMediaRef.js';
 import { ADFReproFile, ADFReproFileT } from './ADFReproFile.js';
 import { ADFSummaryRow, ADFSummaryRowT } from './ADFSummaryRow.js';
 import { ADFVettingCheck, ADFVettingCheckT } from './ADFVettingCheck.js';
+import { ADFViewerData, ADFViewerDataT } from './ADFViewerData.js';
 import { PVN, PVNT } from './PVN.js';
 import { adfClaimType } from './adfClaimType.js';
 import { adfStatus } from './adfStatus.js';
@@ -246,11 +247,6 @@ export declare class ADF implements flatbuffers.IUnpackableObject<ADFT> {
     CORRECTIONS(): string | null;
     CORRECTIONS(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     /**
-     * Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
-     */
-    VIEWER_PAYLOAD_JSON(): string | null;
-    VIEWER_PAYLOAD_JSON(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
-    /**
      * Extracted lowercase GitHub/owner handles authorized to update this finding.
      */
     DISCOVERER_HANDLES(index: number): string;
@@ -277,6 +273,10 @@ export declare class ADF implements flatbuffers.IUnpackableObject<ADFT> {
      * Optional heliocentric Keplerian orbit solution for Solar System findings.
      */
     ORBIT(obj?: ADFHeliocentricOrbit): ADFHeliocentricOrbit | null;
+    /**
+     * Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+     */
+    VIEWER_DATA(obj?: ADFViewerData): ADFViewerData | null;
     /**
      * Cutout plates and figure media references.
      */
@@ -351,7 +351,6 @@ export declare class ADF implements flatbuffers.IUnpackableObject<ADFT> {
     static addLeftOut(builder: flatbuffers.Builder, LEFT_OUTOffset: flatbuffers.Offset): void;
     static addOpenQuestions(builder: flatbuffers.Builder, OPEN_QUESTIONSOffset: flatbuffers.Offset): void;
     static addCorrections(builder: flatbuffers.Builder, CORRECTIONSOffset: flatbuffers.Offset): void;
-    static addViewerPayloadJson(builder: flatbuffers.Builder, VIEWER_PAYLOAD_JSONOffset: flatbuffers.Offset): void;
     static addDiscovererHandles(builder: flatbuffers.Builder, DISCOVERER_HANDLESOffset: flatbuffers.Offset): void;
     static createDiscovererHandlesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startDiscovererHandlesVector(builder: flatbuffers.Builder, numElems: number): void;
@@ -365,6 +364,7 @@ export declare class ADF implements flatbuffers.IUnpackableObject<ADFT> {
     static createSummaryRowsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startSummaryRowsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addOrbit(builder: flatbuffers.Builder, ORBITOffset: flatbuffers.Offset): void;
+    static addViewerData(builder: flatbuffers.Builder, VIEWER_DATAOffset: flatbuffers.Offset): void;
     static addImages(builder: flatbuffers.Builder, IMAGESOffset: flatbuffers.Offset): void;
     static createImagesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startImagesVector(builder: flatbuffers.Builder, numElems: number): void;
@@ -433,18 +433,18 @@ export declare class ADFT implements flatbuffers.IGeneratedObject {
     LEFT_OUT: string | Uint8Array | null;
     OPEN_QUESTIONS: string | Uint8Array | null;
     CORRECTIONS: string | Uint8Array | null;
-    VIEWER_PAYLOAD_JSON: string | Uint8Array | null;
     DISCOVERER_HANDLES: (string)[];
     IDENTIFIERS: (string)[];
     KNOWN_CHECK_SOURCES: (string)[];
     SUMMARY_ROWS: (ADFSummaryRowT)[];
     ORBIT: ADFHeliocentricOrbitT | null;
+    VIEWER_DATA: ADFViewerDataT | null;
     IMAGES: (ADFMediaRefT)[];
     REPRODUCE_FILES: (ADFReproFileT)[];
     VETTING_CHECKS: (ADFVettingCheckT)[];
     HARD_ERRORS: (string)[];
     PROVENANCE: PVNT | null;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, SHORT_DESCRIPTION?: string | Uint8Array | null, SUBTITLE?: string | Uint8Array | null, CLAIM?: string | Uint8Array | null, CLAIM_KIND?: adfClaimType, CLAIM_TYPE_TEXT?: string | Uint8Array | null, LIFECYCLE_STATUS?: adfStatus, STATUS_TEXT?: string | Uint8Array | null, KIND?: string | Uint8Array | null, MOVING?: boolean, KNOWN_HOST?: boolean, BATCH_COUNT?: number, VIEWER_KIND?: adfViewerKind, RA_DEG?: number, DEC_DEG?: number, HAS_COORDS?: boolean, EPOCH_MJD?: number, HAS_EPOCH_MJD?: boolean, DISCOVERER?: string | Uint8Array | null, DISCOVERED_DATE?: string | Uint8Array | null, OBSERVED_BY?: string | Uint8Array | null, MEASURED_BY?: string | Uint8Array | null, FOUND_BY?: string | Uint8Array | null, SURVEY?: string | Uint8Array | null, DATA_RELEASE?: string | Uint8Array | null, USAGE_RULES?: string | Uint8Array | null, KNOWN_CHECK_DATE?: string | Uint8Array | null, KNOWN_CHECK_RESULT?: string | Uint8Array | null, REPORTED_TO?: string | Uint8Array | null, REGISTRY_NAME?: string | Uint8Array | null, SOURCE_REPO?: string | Uint8Array | null, SOURCE_URL?: string | Uint8Array | null, PREVIEW_URL?: string | Uint8Array | null, PR_NUMBER?: number, COMMIT_SHA?: string | Uint8Array | null, CONTENT_SHA256?: string | Uint8Array | null, PUBLISHED_AT_MS?: bigint, REPRODUCE_COMMAND?: string | Uint8Array | null, REPRODUCE_REPO?: string | Uint8Array | null, DATA_INPUTS?: string | Uint8Array | null, EVIDENCE?: string | Uint8Array | null, MEASURED?: string | Uint8Array | null, INFERRED?: string | Uint8Array | null, CONFIDENCE?: string | Uint8Array | null, LEFT_OUT?: string | Uint8Array | null, OPEN_QUESTIONS?: string | Uint8Array | null, CORRECTIONS?: string | Uint8Array | null, VIEWER_PAYLOAD_JSON?: string | Uint8Array | null, DISCOVERER_HANDLES?: (string)[], IDENTIFIERS?: (string)[], KNOWN_CHECK_SOURCES?: (string)[], SUMMARY_ROWS?: (ADFSummaryRowT)[], ORBIT?: ADFHeliocentricOrbitT | null, IMAGES?: (ADFMediaRefT)[], REPRODUCE_FILES?: (ADFReproFileT)[], VETTING_CHECKS?: (ADFVettingCheckT)[], HARD_ERRORS?: (string)[], PROVENANCE?: PVNT | null);
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, SHORT_DESCRIPTION?: string | Uint8Array | null, SUBTITLE?: string | Uint8Array | null, CLAIM?: string | Uint8Array | null, CLAIM_KIND?: adfClaimType, CLAIM_TYPE_TEXT?: string | Uint8Array | null, LIFECYCLE_STATUS?: adfStatus, STATUS_TEXT?: string | Uint8Array | null, KIND?: string | Uint8Array | null, MOVING?: boolean, KNOWN_HOST?: boolean, BATCH_COUNT?: number, VIEWER_KIND?: adfViewerKind, RA_DEG?: number, DEC_DEG?: number, HAS_COORDS?: boolean, EPOCH_MJD?: number, HAS_EPOCH_MJD?: boolean, DISCOVERER?: string | Uint8Array | null, DISCOVERED_DATE?: string | Uint8Array | null, OBSERVED_BY?: string | Uint8Array | null, MEASURED_BY?: string | Uint8Array | null, FOUND_BY?: string | Uint8Array | null, SURVEY?: string | Uint8Array | null, DATA_RELEASE?: string | Uint8Array | null, USAGE_RULES?: string | Uint8Array | null, KNOWN_CHECK_DATE?: string | Uint8Array | null, KNOWN_CHECK_RESULT?: string | Uint8Array | null, REPORTED_TO?: string | Uint8Array | null, REGISTRY_NAME?: string | Uint8Array | null, SOURCE_REPO?: string | Uint8Array | null, SOURCE_URL?: string | Uint8Array | null, PREVIEW_URL?: string | Uint8Array | null, PR_NUMBER?: number, COMMIT_SHA?: string | Uint8Array | null, CONTENT_SHA256?: string | Uint8Array | null, PUBLISHED_AT_MS?: bigint, REPRODUCE_COMMAND?: string | Uint8Array | null, REPRODUCE_REPO?: string | Uint8Array | null, DATA_INPUTS?: string | Uint8Array | null, EVIDENCE?: string | Uint8Array | null, MEASURED?: string | Uint8Array | null, INFERRED?: string | Uint8Array | null, CONFIDENCE?: string | Uint8Array | null, LEFT_OUT?: string | Uint8Array | null, OPEN_QUESTIONS?: string | Uint8Array | null, CORRECTIONS?: string | Uint8Array | null, DISCOVERER_HANDLES?: (string)[], IDENTIFIERS?: (string)[], KNOWN_CHECK_SOURCES?: (string)[], SUMMARY_ROWS?: (ADFSummaryRowT)[], ORBIT?: ADFHeliocentricOrbitT | null, VIEWER_DATA?: ADFViewerDataT | null, IMAGES?: (ADFMediaRefT)[], REPRODUCE_FILES?: (ADFReproFileT)[], VETTING_CHECKS?: (ADFVettingCheckT)[], HARD_ERRORS?: (string)[], PROVENANCE?: PVNT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ADF.d.ts.map

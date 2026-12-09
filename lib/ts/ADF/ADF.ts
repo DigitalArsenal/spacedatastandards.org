@@ -9,6 +9,7 @@ import { ADFMediaRef, ADFMediaRefT } from './ADFMediaRef.js';
 import { ADFReproFile, ADFReproFileT } from './ADFReproFile.js';
 import { ADFSummaryRow, ADFSummaryRowT } from './ADFSummaryRow.js';
 import { ADFVettingCheck, ADFVettingCheckT } from './ADFVettingCheck.js';
+import { ADFViewerData, ADFViewerDataT } from './ADFViewerData.js';
 import { PVN, PVNT } from './PVN.js';
 import { adfClaimType } from './adfClaimType.js';
 import { adfStatus } from './adfStatus.js';
@@ -495,27 +496,17 @@ CORRECTIONS(optionalEncoding?:any):string|Uint8Array|null {
 }
 
 /**
- * Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
- */
-VIEWER_PAYLOAD_JSON():string|null
-VIEWER_PAYLOAD_JSON(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
-VIEWER_PAYLOAD_JSON(optionalEncoding?:any):string|Uint8Array|null {
-  const offset = this.bb!.__offset(this.bb_pos, 100);
-  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
-}
-
-/**
  * Extracted lowercase GitHub/owner handles authorized to update this finding.
  */
 DISCOVERER_HANDLES(index: number):string
 DISCOVERER_HANDLES(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
 DISCOVERER_HANDLES(index: number,optionalEncoding?:any):string|Uint8Array|null {
-  const offset = this.bb!.__offset(this.bb_pos, 102);
+  const offset = this.bb!.__offset(this.bb_pos, 100);
   return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
 }
 
 discovererHandlesLength():number {
-  const offset = this.bb!.__offset(this.bb_pos, 102);
+  const offset = this.bb!.__offset(this.bb_pos, 100);
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
@@ -525,12 +516,12 @@ discovererHandlesLength():number {
 IDENTIFIERS(index: number):string
 IDENTIFIERS(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
 IDENTIFIERS(index: number,optionalEncoding?:any):string|Uint8Array|null {
-  const offset = this.bb!.__offset(this.bb_pos, 104);
+  const offset = this.bb!.__offset(this.bb_pos, 102);
   return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
 }
 
 identifiersLength():number {
-  const offset = this.bb!.__offset(this.bb_pos, 104);
+  const offset = this.bb!.__offset(this.bb_pos, 102);
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
@@ -540,12 +531,12 @@ identifiersLength():number {
 KNOWN_CHECK_SOURCES(index: number):string
 KNOWN_CHECK_SOURCES(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
 KNOWN_CHECK_SOURCES(index: number,optionalEncoding?:any):string|Uint8Array|null {
-  const offset = this.bb!.__offset(this.bb_pos, 106);
+  const offset = this.bb!.__offset(this.bb_pos, 104);
   return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
 }
 
 knownCheckSourcesLength():number {
-  const offset = this.bb!.__offset(this.bb_pos, 106);
+  const offset = this.bb!.__offset(this.bb_pos, 104);
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
@@ -553,12 +544,12 @@ knownCheckSourcesLength():number {
  * Compact key/value ledger summary rows.
  */
 SUMMARY_ROWS(index: number, obj?:ADFSummaryRow):ADFSummaryRow|null {
-  const offset = this.bb!.__offset(this.bb_pos, 108);
+  const offset = this.bb!.__offset(this.bb_pos, 106);
   return offset ? (obj || new ADFSummaryRow()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
 }
 
 summaryRowsLength():number {
-  const offset = this.bb!.__offset(this.bb_pos, 108);
+  const offset = this.bb!.__offset(this.bb_pos, 106);
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
@@ -566,8 +557,16 @@ summaryRowsLength():number {
  * Optional heliocentric Keplerian orbit solution for Solar System findings.
  */
 ORBIT(obj?:ADFHeliocentricOrbit):ADFHeliocentricOrbit|null {
-  const offset = this.bb!.__offset(this.bb_pos, 110);
+  const offset = this.bb!.__offset(this.bb_pos, 108);
   return offset ? (obj || new ADFHeliocentricOrbit()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+ */
+VIEWER_DATA(obj?:ADFViewerData):ADFViewerData|null {
+  const offset = this.bb!.__offset(this.bb_pos, 110);
+  return offset ? (obj || new ADFViewerData()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
 /**
@@ -828,12 +827,8 @@ static addCorrections(builder:flatbuffers.Builder, CORRECTIONSOffset:flatbuffers
   builder.addFieldOffset(47, CORRECTIONSOffset, 0);
 }
 
-static addViewerPayloadJson(builder:flatbuffers.Builder, VIEWER_PAYLOAD_JSONOffset:flatbuffers.Offset) {
-  builder.addFieldOffset(48, VIEWER_PAYLOAD_JSONOffset, 0);
-}
-
 static addDiscovererHandles(builder:flatbuffers.Builder, DISCOVERER_HANDLESOffset:flatbuffers.Offset) {
-  builder.addFieldOffset(49, DISCOVERER_HANDLESOffset, 0);
+  builder.addFieldOffset(48, DISCOVERER_HANDLESOffset, 0);
 }
 
 static createDiscovererHandlesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
@@ -849,7 +844,7 @@ static startDiscovererHandlesVector(builder:flatbuffers.Builder, numElems:number
 }
 
 static addIdentifiers(builder:flatbuffers.Builder, IDENTIFIERSOffset:flatbuffers.Offset) {
-  builder.addFieldOffset(50, IDENTIFIERSOffset, 0);
+  builder.addFieldOffset(49, IDENTIFIERSOffset, 0);
 }
 
 static createIdentifiersVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
@@ -865,7 +860,7 @@ static startIdentifiersVector(builder:flatbuffers.Builder, numElems:number) {
 }
 
 static addKnownCheckSources(builder:flatbuffers.Builder, KNOWN_CHECK_SOURCESOffset:flatbuffers.Offset) {
-  builder.addFieldOffset(51, KNOWN_CHECK_SOURCESOffset, 0);
+  builder.addFieldOffset(50, KNOWN_CHECK_SOURCESOffset, 0);
 }
 
 static createKnownCheckSourcesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
@@ -881,7 +876,7 @@ static startKnownCheckSourcesVector(builder:flatbuffers.Builder, numElems:number
 }
 
 static addSummaryRows(builder:flatbuffers.Builder, SUMMARY_ROWSOffset:flatbuffers.Offset) {
-  builder.addFieldOffset(52, SUMMARY_ROWSOffset, 0);
+  builder.addFieldOffset(51, SUMMARY_ROWSOffset, 0);
 }
 
 static createSummaryRowsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
@@ -897,7 +892,11 @@ static startSummaryRowsVector(builder:flatbuffers.Builder, numElems:number) {
 }
 
 static addOrbit(builder:flatbuffers.Builder, ORBITOffset:flatbuffers.Offset) {
-  builder.addFieldOffset(53, ORBITOffset, 0);
+  builder.addFieldOffset(52, ORBITOffset, 0);
+}
+
+static addViewerData(builder:flatbuffers.Builder, VIEWER_DATAOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(53, VIEWER_DATAOffset, 0);
 }
 
 static addImages(builder:flatbuffers.Builder, IMAGESOffset:flatbuffers.Offset) {
@@ -1033,12 +1032,12 @@ unpack(): ADFT {
     this.LEFT_OUT(),
     this.OPEN_QUESTIONS(),
     this.CORRECTIONS(),
-    this.VIEWER_PAYLOAD_JSON(),
     this.bb!.createScalarList<string>(this.DISCOVERER_HANDLES.bind(this), this.discovererHandlesLength()),
     this.bb!.createScalarList<string>(this.IDENTIFIERS.bind(this), this.identifiersLength()),
     this.bb!.createScalarList<string>(this.KNOWN_CHECK_SOURCES.bind(this), this.knownCheckSourcesLength()),
     this.bb!.createObjList<ADFSummaryRow, ADFSummaryRowT>(this.SUMMARY_ROWS.bind(this), this.summaryRowsLength()),
     (this.ORBIT() !== null ? this.ORBIT()!.unpack() : null),
+    (this.VIEWER_DATA() !== null ? this.VIEWER_DATA()!.unpack() : null),
     this.bb!.createObjList<ADFMediaRef, ADFMediaRefT>(this.IMAGES.bind(this), this.imagesLength()),
     this.bb!.createObjList<ADFReproFile, ADFReproFileT>(this.REPRODUCE_FILES.bind(this), this.reproduceFilesLength()),
     this.bb!.createObjList<ADFVettingCheck, ADFVettingCheckT>(this.VETTING_CHECKS.bind(this), this.vettingChecksLength()),
@@ -1097,12 +1096,12 @@ unpackTo(_o: ADFT): void {
   _o.LEFT_OUT = this.LEFT_OUT();
   _o.OPEN_QUESTIONS = this.OPEN_QUESTIONS();
   _o.CORRECTIONS = this.CORRECTIONS();
-  _o.VIEWER_PAYLOAD_JSON = this.VIEWER_PAYLOAD_JSON();
   _o.DISCOVERER_HANDLES = this.bb!.createScalarList<string>(this.DISCOVERER_HANDLES.bind(this), this.discovererHandlesLength());
   _o.IDENTIFIERS = this.bb!.createScalarList<string>(this.IDENTIFIERS.bind(this), this.identifiersLength());
   _o.KNOWN_CHECK_SOURCES = this.bb!.createScalarList<string>(this.KNOWN_CHECK_SOURCES.bind(this), this.knownCheckSourcesLength());
   _o.SUMMARY_ROWS = this.bb!.createObjList<ADFSummaryRow, ADFSummaryRowT>(this.SUMMARY_ROWS.bind(this), this.summaryRowsLength());
   _o.ORBIT = (this.ORBIT() !== null ? this.ORBIT()!.unpack() : null);
+  _o.VIEWER_DATA = (this.VIEWER_DATA() !== null ? this.VIEWER_DATA()!.unpack() : null);
   _o.IMAGES = this.bb!.createObjList<ADFMediaRef, ADFMediaRefT>(this.IMAGES.bind(this), this.imagesLength());
   _o.REPRODUCE_FILES = this.bb!.createObjList<ADFReproFile, ADFReproFileT>(this.REPRODUCE_FILES.bind(this), this.reproduceFilesLength());
   _o.VETTING_CHECKS = this.bb!.createObjList<ADFVettingCheck, ADFVettingCheckT>(this.VETTING_CHECKS.bind(this), this.vettingChecksLength());
@@ -1161,12 +1160,12 @@ constructor(
   public LEFT_OUT: string|Uint8Array|null = null,
   public OPEN_QUESTIONS: string|Uint8Array|null = null,
   public CORRECTIONS: string|Uint8Array|null = null,
-  public VIEWER_PAYLOAD_JSON: string|Uint8Array|null = null,
   public DISCOVERER_HANDLES: (string)[] = [],
   public IDENTIFIERS: (string)[] = [],
   public KNOWN_CHECK_SOURCES: (string)[] = [],
   public SUMMARY_ROWS: (ADFSummaryRowT)[] = [],
   public ORBIT: ADFHeliocentricOrbitT|null = null,
+  public VIEWER_DATA: ADFViewerDataT|null = null,
   public IMAGES: (ADFMediaRefT)[] = [],
   public REPRODUCE_FILES: (ADFReproFileT)[] = [],
   public VETTING_CHECKS: (ADFVettingCheckT)[] = [],
@@ -1211,12 +1210,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const LEFT_OUT = (this.LEFT_OUT !== null ? builder.createString(this.LEFT_OUT!) : 0);
   const OPEN_QUESTIONS = (this.OPEN_QUESTIONS !== null ? builder.createString(this.OPEN_QUESTIONS!) : 0);
   const CORRECTIONS = (this.CORRECTIONS !== null ? builder.createString(this.CORRECTIONS!) : 0);
-  const VIEWER_PAYLOAD_JSON = (this.VIEWER_PAYLOAD_JSON !== null ? builder.createString(this.VIEWER_PAYLOAD_JSON!) : 0);
   const DISCOVERER_HANDLES = ADF.createDiscovererHandlesVector(builder, builder.createObjectOffsetList(this.DISCOVERER_HANDLES));
   const IDENTIFIERS = ADF.createIdentifiersVector(builder, builder.createObjectOffsetList(this.IDENTIFIERS));
   const KNOWN_CHECK_SOURCES = ADF.createKnownCheckSourcesVector(builder, builder.createObjectOffsetList(this.KNOWN_CHECK_SOURCES));
   const SUMMARY_ROWS = ADF.createSummaryRowsVector(builder, builder.createObjectOffsetList(this.SUMMARY_ROWS));
   const ORBIT = (this.ORBIT !== null ? this.ORBIT!.pack(builder) : 0);
+  const VIEWER_DATA = (this.VIEWER_DATA !== null ? this.VIEWER_DATA!.pack(builder) : 0);
   const IMAGES = ADF.createImagesVector(builder, builder.createObjectOffsetList(this.IMAGES));
   const REPRODUCE_FILES = ADF.createReproduceFilesVector(builder, builder.createObjectOffsetList(this.REPRODUCE_FILES));
   const VETTING_CHECKS = ADF.createVettingChecksVector(builder, builder.createObjectOffsetList(this.VETTING_CHECKS));
@@ -1272,12 +1271,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   ADF.addLeftOut(builder, LEFT_OUT);
   ADF.addOpenQuestions(builder, OPEN_QUESTIONS);
   ADF.addCorrections(builder, CORRECTIONS);
-  ADF.addViewerPayloadJson(builder, VIEWER_PAYLOAD_JSON);
   ADF.addDiscovererHandles(builder, DISCOVERER_HANDLES);
   ADF.addIdentifiers(builder, IDENTIFIERS);
   ADF.addKnownCheckSources(builder, KNOWN_CHECK_SOURCES);
   ADF.addSummaryRows(builder, SUMMARY_ROWS);
   ADF.addOrbit(builder, ORBIT);
+  ADF.addViewerData(builder, VIEWER_DATA);
   ADF.addImages(builder, IMAGES);
   ADF.addReproduceFiles(builder, REPRODUCE_FILES);
   ADF.addVettingChecks(builder, VETTING_CHECKS);

@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.325.0+1796846344071",
+  version: "1.326.0+1796850407901",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: ca32eaad1aafc8b8c90f72bf1a3c9e5f3bf0906a0b6097d79626021e7ce5e75f
@@ -1285,8 +1285,8 @@ file_identifier "$CAT";`,
       ]
     },
     ADF: {
-      IDL: `// Hash: b38c805dbe779c8956bc1ffb5073d5bf89433cc151eac466ba46ad6d644577dc
-// Version: 1.324.0
+      IDL: `// Hash: 1216bcacdf4f5fe221a51d739e52293f706955b79deea26b644b09783fc432c6
+// Version: 1.324.1
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 // Astronomical Discovery Finding (ADF)
@@ -1405,6 +1405,120 @@ table ADFHeliocentricOrbit {
   EPOCH_JD: double;
   /// Observation epoch Julian Dates associated with the orbit solution.
   OBSERVATION_JDS: [double];
+}
+
+/// One observing night entry for a Solar System orbit finding viewer.
+table ADFObsNight {
+  /// Observation epoch, Julian Date (UTC/TT).
+  EPOCH_JD: double;
+  /// True when this night belongs to the discovery/confirmation epoch set rather than archival precovery.
+  IS_DISCOVERY: bool = false;
+  /// Observatory MPC site code or telescope identifier (e.g., "W84", "X05").
+  SITE_CODE: string;
+}
+
+/// Text callout annotation anchored on a 2D finding data plot.
+table ADFPlotAnnotation {
+  /// Horizontal data coordinate of the annotation anchor.
+  X: double;
+  /// Vertical data coordinate of the annotation anchor.
+  Y: double;
+  /// Annotation caption text.
+  TEXT: string;
+  /// Horizontal text alignment hint (e.g., "left", "center", "right").
+  ALIGN: string;
+  /// Display color hint (e.g., "#1d4ed8").
+  COLOR: string;
+}
+
+/// One plotted series of real measured or fitted points for a data-plot finding viewer.
+table ADFPlotSeries {
+  /// Legend label for this series.
+  LABEL: string;
+  /// Display color hint (e.g., "#1d4ed8").
+  COLOR: string;
+  /// Rendering style hint (e.g., "points", "line", "errorbars", "bars").
+  STYLE: string;
+  /// Parallel horizontal coordinates (same length as Y_VALUES).
+  X_VALUES: [double];
+  /// Parallel vertical coordinates (same length as X_VALUES).
+  Y_VALUES: [double];
+  /// Optional vertical 1-sigma uncertainties (empty or same length as Y_VALUES).
+  Y_ERRORS: [double];
+}
+
+/// Sky-coordinate marker for sky-map, cutout, or unlinked-detection finding viewers.
+table ADFSkyMarker {
+  /// Marker caption or designation.
+  LABEL: string;
+  /// ICRS Right Ascension, degrees [0, 360].
+  RA_DEG: double;
+  /// ICRS Declination, degrees [-90, +90].
+  DEC_DEG: double;
+  /// Optional observation epoch Julian Date; meaningful when HAS_EPOCH_JD.
+  EPOCH_JD: double;
+  /// True when EPOCH_JD is populated.
+  HAS_EPOCH_JD: bool = false;
+  /// Display color hint.
+  COLOR: string;
+}
+
+/// Typed interactive viewer specification for a finding card (orbit nights, 2D data plots, sky maps).
+table ADFViewerData {
+  /// Compact banner pill summary shown on exported cards (e.g., "a = 55.26 AU \xB7 78.6 AU now \xB7 ~600 km").
+  EXPORT_PILL: string;
+  /// Plot rendering mode (e.g., "scatter", "timeseries", "histogram").
+  PLOT_MODE: string;
+  /// Plot title string.
+  TITLE: string;
+  /// Horizontal axis label.
+  X_LABEL: string;
+  /// Vertical axis label.
+  Y_LABEL: string;
+  /// Optional vertical tick/value suffix (e.g., "%").
+  Y_SUFFIX: string;
+  /// Legend placement hint (e.g., "bottom-left", "top-right").
+  LEGEND_POS: string;
+  /// True when equal X/Y scale aspect ratio should be enforced.
+  EQUAL_ASPECT: bool = false;
+  /// True when horizontal axis increases right-to-left (astronomical sky-plane convention).
+  INVERT_X: bool = false;
+  /// True when vertical axis increases top-to-bottom (magnitude convention).
+  INVERT_Y: bool = false;
+  /// Optional minimum X axis bound; meaningful when HAS_X_MIN.
+  X_MIN: double;
+  /// True when X_MIN is populated.
+  HAS_X_MIN: bool = false;
+  /// Optional maximum X axis bound; meaningful when HAS_X_MAX.
+  X_MAX: double;
+  /// True when X_MAX is populated.
+  HAS_X_MAX: bool = false;
+  /// Optional minimum Y axis bound; meaningful when HAS_Y_MIN.
+  Y_MIN: double;
+  /// True when Y_MIN is populated.
+  HAS_Y_MIN: bool = false;
+  /// Optional maximum Y axis bound; meaningful when HAS_Y_MAX.
+  Y_MAX: double;
+  /// True when Y_MAX is populated.
+  HAS_Y_MAX: bool = false;
+  /// Optional vertical reference line coordinate; meaningful when HAS_X_REF.
+  X_REF: double;
+  /// True when X_REF is populated.
+  HAS_X_REF: bool = false;
+  /// Optional horizontal reference line coordinate; meaningful when HAS_Y_REF.
+  Y_REF: double;
+  /// True when Y_REF is populated.
+  HAS_Y_REF: bool = false;
+  /// Observing nights associated with a Solar System orbit viewer.
+  NIGHTS: [ADFObsNight];
+  /// Plotted real-data series for a data-plot viewer.
+  SERIES: [ADFPlotSeries];
+  /// Callout annotations anchored to data coordinates.
+  ANNOTATIONS: [ADFPlotAnnotation];
+  /// Survey identifiers referenced by a sky-map or cutout viewer.
+  SURVEYS: [string];
+  /// Sky markers for sky-map or unlinked detection viewers.
+  MARKERS: [ADFSkyMarker];
 }
 
 /// Detection cutout plate or static figure asset referenced by a finding.
@@ -1545,8 +1659,6 @@ table ADF {
   OPEN_QUESTIONS: string;
   /// Markdown Corrections section text (dated updates or withdrawal notes).
   CORRECTIONS: string;
-  /// Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
-  VIEWER_PAYLOAD_JSON: string;
   /// Extracted lowercase GitHub/owner handles authorized to update this finding.
   DISCOVERER_HANDLES: [string];
   /// Catalog identifiers, designations, and aliases (e.g., "Gaia DR4 ...", "2017 HT119").
@@ -1557,6 +1669,8 @@ table ADF {
   SUMMARY_ROWS: [ADFSummaryRow];
   /// Optional heliocentric Keplerian orbit solution for Solar System findings.
   ORBIT: ADFHeliocentricOrbit;
+  /// Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+  VIEWER_DATA: ADFViewerData;
   /// Cutout plates and figure media references.
   IMAGES: [ADFMediaRef];
   /// Attached reproducible code, astrometry, and derived result files.
@@ -43899,6 +44013,253 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
           },
           additionalProperties: false
         },
+        ADFObsNight: {
+          type: "object",
+          description: "One observing night entry for a Solar System orbit finding viewer.",
+          properties: {
+            EPOCH_JD: {
+              type: "number",
+              description: "Observation epoch, Julian Date (UTC/TT)."
+            },
+            IS_DISCOVERY: {
+              type: "boolean",
+              description: "True when this night belongs to the discovery/confirmation epoch set rather than archival precovery."
+            },
+            SITE_CODE: {
+              type: "string",
+              description: 'Observatory MPC site code or telescope identifier (e.g., "W84", "X05").'
+            }
+          },
+          additionalProperties: false
+        },
+        ADFPlotAnnotation: {
+          type: "object",
+          description: "Text callout annotation anchored on a 2D finding data plot.",
+          properties: {
+            X: {
+              type: "number",
+              description: "Horizontal data coordinate of the annotation anchor."
+            },
+            Y: {
+              type: "number",
+              description: "Vertical data coordinate of the annotation anchor."
+            },
+            TEXT: {
+              type: "string",
+              description: "Annotation caption text."
+            },
+            ALIGN: {
+              type: "string",
+              description: 'Horizontal text alignment hint (e.g., "left", "center", "right").'
+            },
+            COLOR: {
+              type: "string",
+              description: 'Display color hint (e.g., "#1d4ed8").'
+            }
+          },
+          additionalProperties: false
+        },
+        ADFPlotSeries: {
+          type: "object",
+          description: "One plotted series of real measured or fitted points for a data-plot finding viewer.",
+          properties: {
+            LABEL: {
+              type: "string",
+              description: "Legend label for this series."
+            },
+            COLOR: {
+              type: "string",
+              description: 'Display color hint (e.g., "#1d4ed8").'
+            },
+            STYLE: {
+              type: "string",
+              description: 'Rendering style hint (e.g., "points", "line", "errorbars", "bars").'
+            },
+            X_VALUES: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Parallel horizontal coordinates (same length as Y_VALUES)."
+            },
+            Y_VALUES: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Parallel vertical coordinates (same length as X_VALUES)."
+            },
+            Y_ERRORS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional vertical 1-sigma uncertainties (empty or same length as Y_VALUES)."
+            }
+          },
+          additionalProperties: false
+        },
+        ADFSkyMarker: {
+          type: "object",
+          description: "Sky-coordinate marker for sky-map, cutout, or unlinked-detection finding viewers.",
+          properties: {
+            LABEL: {
+              type: "string",
+              description: "Marker caption or designation."
+            },
+            RA_DEG: {
+              type: "number",
+              description: "ICRS Right Ascension, degrees [0, 360]."
+            },
+            DEC_DEG: {
+              type: "number",
+              description: "ICRS Declination, degrees [-90, +90]."
+            },
+            EPOCH_JD: {
+              type: "number",
+              description: "Optional observation epoch Julian Date; meaningful when HAS_EPOCH_JD."
+            },
+            HAS_EPOCH_JD: {
+              type: "boolean",
+              description: "True when EPOCH_JD is populated."
+            },
+            COLOR: {
+              type: "string",
+              description: "Display color hint."
+            }
+          },
+          additionalProperties: false
+        },
+        ADFViewerData: {
+          type: "object",
+          description: "Typed interactive viewer specification for a finding card (orbit nights, 2D data plots, sky maps).",
+          properties: {
+            EXPORT_PILL: {
+              type: "string",
+              description: 'Compact banner pill summary shown on exported cards (e.g., "a = 55.26 AU \xB7 78.6 AU now \xB7 ~600 km").'
+            },
+            PLOT_MODE: {
+              type: "string",
+              description: 'Plot rendering mode (e.g., "scatter", "timeseries", "histogram").'
+            },
+            TITLE: {
+              type: "string",
+              description: "Plot title string."
+            },
+            X_LABEL: {
+              type: "string",
+              description: "Horizontal axis label."
+            },
+            Y_LABEL: {
+              type: "string",
+              description: "Vertical axis label."
+            },
+            Y_SUFFIX: {
+              type: "string",
+              description: 'Optional vertical tick/value suffix (e.g., "%").'
+            },
+            LEGEND_POS: {
+              type: "string",
+              description: 'Legend placement hint (e.g., "bottom-left", "top-right").'
+            },
+            EQUAL_ASPECT: {
+              type: "boolean",
+              description: "True when equal X/Y scale aspect ratio should be enforced."
+            },
+            INVERT_X: {
+              type: "boolean",
+              description: "True when horizontal axis increases right-to-left (astronomical sky-plane convention)."
+            },
+            INVERT_Y: {
+              type: "boolean",
+              description: "True when vertical axis increases top-to-bottom (magnitude convention)."
+            },
+            X_MIN: {
+              type: "number",
+              description: "Optional minimum X axis bound; meaningful when HAS_X_MIN."
+            },
+            HAS_X_MIN: {
+              type: "boolean",
+              description: "True when X_MIN is populated."
+            },
+            X_MAX: {
+              type: "number",
+              description: "Optional maximum X axis bound; meaningful when HAS_X_MAX."
+            },
+            HAS_X_MAX: {
+              type: "boolean",
+              description: "True when X_MAX is populated."
+            },
+            Y_MIN: {
+              type: "number",
+              description: "Optional minimum Y axis bound; meaningful when HAS_Y_MIN."
+            },
+            HAS_Y_MIN: {
+              type: "boolean",
+              description: "True when Y_MIN is populated."
+            },
+            Y_MAX: {
+              type: "number",
+              description: "Optional maximum Y axis bound; meaningful when HAS_Y_MAX."
+            },
+            HAS_Y_MAX: {
+              type: "boolean",
+              description: "True when Y_MAX is populated."
+            },
+            X_REF: {
+              type: "number",
+              description: "Optional vertical reference line coordinate; meaningful when HAS_X_REF."
+            },
+            HAS_X_REF: {
+              type: "boolean",
+              description: "True when X_REF is populated."
+            },
+            Y_REF: {
+              type: "number",
+              description: "Optional horizontal reference line coordinate; meaningful when HAS_Y_REF."
+            },
+            HAS_Y_REF: {
+              type: "boolean",
+              description: "True when Y_REF is populated."
+            },
+            NIGHTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFObsNight"
+              },
+              description: "Observing nights associated with a Solar System orbit viewer."
+            },
+            SERIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFPlotSeries"
+              },
+              description: "Plotted real-data series for a data-plot viewer."
+            },
+            ANNOTATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFPlotAnnotation"
+              },
+              description: "Callout annotations anchored to data coordinates."
+            },
+            SURVEYS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Survey identifiers referenced by a sky-map or cutout viewer."
+            },
+            MARKERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFSkyMarker"
+              },
+              description: "Sky markers for sky-map or unlinked detection viewers."
+            }
+          },
+          additionalProperties: false
+        },
         ADFMediaRef: {
           type: "object",
           description: "Detection cutout plate or static figure asset referenced by a finding.",
@@ -44180,10 +44541,6 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
               type: "string",
               description: "Markdown Corrections section text (dated updates or withdrawal notes)."
             },
-            VIEWER_PAYLOAD_JSON: {
-              type: "string",
-              description: "Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill)."
-            },
             DISCOVERER_HANDLES: {
               type: "array",
               items: {
@@ -44215,6 +44572,10 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             ORBIT: {
               $ref: "#/definitions/ADFHeliocentricOrbit",
               description: "Optional heliocentric Keplerian orbit solution for Solar System findings."
+            },
+            VIEWER_DATA: {
+              $ref: "#/definitions/ADFViewerData",
+              description: "Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers)."
             },
             IMAGES: {
               type: "array",
@@ -188875,6 +189236,253 @@ stated.`
           },
           additionalProperties: false
         },
+        ADFObsNight: {
+          type: "object",
+          description: "One observing night entry for a Solar System orbit finding viewer.",
+          properties: {
+            EPOCH_JD: {
+              type: "number",
+              description: "Observation epoch, Julian Date (UTC/TT)."
+            },
+            IS_DISCOVERY: {
+              type: "boolean",
+              description: "True when this night belongs to the discovery/confirmation epoch set rather than archival precovery."
+            },
+            SITE_CODE: {
+              type: "string",
+              description: 'Observatory MPC site code or telescope identifier (e.g., "W84", "X05").'
+            }
+          },
+          additionalProperties: false
+        },
+        ADFPlotAnnotation: {
+          type: "object",
+          description: "Text callout annotation anchored on a 2D finding data plot.",
+          properties: {
+            X: {
+              type: "number",
+              description: "Horizontal data coordinate of the annotation anchor."
+            },
+            Y: {
+              type: "number",
+              description: "Vertical data coordinate of the annotation anchor."
+            },
+            TEXT: {
+              type: "string",
+              description: "Annotation caption text."
+            },
+            ALIGN: {
+              type: "string",
+              description: 'Horizontal text alignment hint (e.g., "left", "center", "right").'
+            },
+            COLOR: {
+              type: "string",
+              description: 'Display color hint (e.g., "#1d4ed8").'
+            }
+          },
+          additionalProperties: false
+        },
+        ADFPlotSeries: {
+          type: "object",
+          description: "One plotted series of real measured or fitted points for a data-plot finding viewer.",
+          properties: {
+            LABEL: {
+              type: "string",
+              description: "Legend label for this series."
+            },
+            COLOR: {
+              type: "string",
+              description: 'Display color hint (e.g., "#1d4ed8").'
+            },
+            STYLE: {
+              type: "string",
+              description: 'Rendering style hint (e.g., "points", "line", "errorbars", "bars").'
+            },
+            X_VALUES: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Parallel horizontal coordinates (same length as Y_VALUES)."
+            },
+            Y_VALUES: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Parallel vertical coordinates (same length as X_VALUES)."
+            },
+            Y_ERRORS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional vertical 1-sigma uncertainties (empty or same length as Y_VALUES)."
+            }
+          },
+          additionalProperties: false
+        },
+        ADFSkyMarker: {
+          type: "object",
+          description: "Sky-coordinate marker for sky-map, cutout, or unlinked-detection finding viewers.",
+          properties: {
+            LABEL: {
+              type: "string",
+              description: "Marker caption or designation."
+            },
+            RA_DEG: {
+              type: "number",
+              description: "ICRS Right Ascension, degrees [0, 360]."
+            },
+            DEC_DEG: {
+              type: "number",
+              description: "ICRS Declination, degrees [-90, +90]."
+            },
+            EPOCH_JD: {
+              type: "number",
+              description: "Optional observation epoch Julian Date; meaningful when HAS_EPOCH_JD."
+            },
+            HAS_EPOCH_JD: {
+              type: "boolean",
+              description: "True when EPOCH_JD is populated."
+            },
+            COLOR: {
+              type: "string",
+              description: "Display color hint."
+            }
+          },
+          additionalProperties: false
+        },
+        ADFViewerData: {
+          type: "object",
+          description: "Typed interactive viewer specification for a finding card (orbit nights, 2D data plots, sky maps).",
+          properties: {
+            EXPORT_PILL: {
+              type: "string",
+              description: 'Compact banner pill summary shown on exported cards (e.g., "a = 55.26 AU \xB7 78.6 AU now \xB7 ~600 km").'
+            },
+            PLOT_MODE: {
+              type: "string",
+              description: 'Plot rendering mode (e.g., "scatter", "timeseries", "histogram").'
+            },
+            TITLE: {
+              type: "string",
+              description: "Plot title string."
+            },
+            X_LABEL: {
+              type: "string",
+              description: "Horizontal axis label."
+            },
+            Y_LABEL: {
+              type: "string",
+              description: "Vertical axis label."
+            },
+            Y_SUFFIX: {
+              type: "string",
+              description: 'Optional vertical tick/value suffix (e.g., "%").'
+            },
+            LEGEND_POS: {
+              type: "string",
+              description: 'Legend placement hint (e.g., "bottom-left", "top-right").'
+            },
+            EQUAL_ASPECT: {
+              type: "boolean",
+              description: "True when equal X/Y scale aspect ratio should be enforced."
+            },
+            INVERT_X: {
+              type: "boolean",
+              description: "True when horizontal axis increases right-to-left (astronomical sky-plane convention)."
+            },
+            INVERT_Y: {
+              type: "boolean",
+              description: "True when vertical axis increases top-to-bottom (magnitude convention)."
+            },
+            X_MIN: {
+              type: "number",
+              description: "Optional minimum X axis bound; meaningful when HAS_X_MIN."
+            },
+            HAS_X_MIN: {
+              type: "boolean",
+              description: "True when X_MIN is populated."
+            },
+            X_MAX: {
+              type: "number",
+              description: "Optional maximum X axis bound; meaningful when HAS_X_MAX."
+            },
+            HAS_X_MAX: {
+              type: "boolean",
+              description: "True when X_MAX is populated."
+            },
+            Y_MIN: {
+              type: "number",
+              description: "Optional minimum Y axis bound; meaningful when HAS_Y_MIN."
+            },
+            HAS_Y_MIN: {
+              type: "boolean",
+              description: "True when Y_MIN is populated."
+            },
+            Y_MAX: {
+              type: "number",
+              description: "Optional maximum Y axis bound; meaningful when HAS_Y_MAX."
+            },
+            HAS_Y_MAX: {
+              type: "boolean",
+              description: "True when Y_MAX is populated."
+            },
+            X_REF: {
+              type: "number",
+              description: "Optional vertical reference line coordinate; meaningful when HAS_X_REF."
+            },
+            HAS_X_REF: {
+              type: "boolean",
+              description: "True when X_REF is populated."
+            },
+            Y_REF: {
+              type: "number",
+              description: "Optional horizontal reference line coordinate; meaningful when HAS_Y_REF."
+            },
+            HAS_Y_REF: {
+              type: "boolean",
+              description: "True when Y_REF is populated."
+            },
+            NIGHTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFObsNight"
+              },
+              description: "Observing nights associated with a Solar System orbit viewer."
+            },
+            SERIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFPlotSeries"
+              },
+              description: "Plotted real-data series for a data-plot viewer."
+            },
+            ANNOTATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFPlotAnnotation"
+              },
+              description: "Callout annotations anchored to data coordinates."
+            },
+            SURVEYS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Survey identifiers referenced by a sky-map or cutout viewer."
+            },
+            MARKERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFSkyMarker"
+              },
+              description: "Sky markers for sky-map or unlinked detection viewers."
+            }
+          },
+          additionalProperties: false
+        },
         ADFMediaRef: {
           type: "object",
           description: "Detection cutout plate or static figure asset referenced by a finding.",
@@ -189156,10 +189764,6 @@ stated.`
               type: "string",
               description: "Markdown Corrections section text (dated updates or withdrawal notes)."
             },
-            VIEWER_PAYLOAD_JSON: {
-              type: "string",
-              description: "Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill)."
-            },
             DISCOVERER_HANDLES: {
               type: "array",
               items: {
@@ -189191,6 +189795,10 @@ stated.`
             ORBIT: {
               $ref: "#/definitions/ADFHeliocentricOrbit",
               description: "Optional heliocentric Keplerian orbit solution for Solar System findings."
+            },
+            VIEWER_DATA: {
+              $ref: "#/definitions/ADFViewerData",
+              description: "Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers)."
             },
             IMAGES: {
               type: "array",
@@ -414492,6 +415100,311 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
           },
           additionalProperties: false
         },
+        ADFObsNight: {
+          type: "object",
+          description: "One observing night entry for a Solar System orbit finding viewer.",
+          properties: {
+            EPOCH_JD: {
+              type: "number",
+              description: "Observation epoch, Julian Date (UTC/TT).",
+              "x-flatbuffer-type": "double"
+            },
+            IS_DISCOVERY: {
+              type: "boolean",
+              description: "True when this night belongs to the discovery/confirmation epoch set rather than archival precovery.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            SITE_CODE: {
+              type: "string",
+              description: 'Observatory MPC site code or telescope identifier (e.g., "W84", "X05").',
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ADFPlotAnnotation: {
+          type: "object",
+          description: "Text callout annotation anchored on a 2D finding data plot.",
+          properties: {
+            X: {
+              type: "number",
+              description: "Horizontal data coordinate of the annotation anchor.",
+              "x-flatbuffer-type": "double"
+            },
+            Y: {
+              type: "number",
+              description: "Vertical data coordinate of the annotation anchor.",
+              "x-flatbuffer-type": "double"
+            },
+            TEXT: {
+              type: "string",
+              description: "Annotation caption text.",
+              "x-flatbuffer-type": "string"
+            },
+            ALIGN: {
+              type: "string",
+              description: 'Horizontal text alignment hint (e.g., "left", "center", "right").',
+              "x-flatbuffer-type": "string"
+            },
+            COLOR: {
+              type: "string",
+              description: 'Display color hint (e.g., "#1d4ed8").',
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ADFPlotSeries: {
+          type: "object",
+          description: "One plotted series of real measured or fitted points for a data-plot finding viewer.",
+          properties: {
+            LABEL: {
+              type: "string",
+              description: "Legend label for this series.",
+              "x-flatbuffer-type": "string"
+            },
+            COLOR: {
+              type: "string",
+              description: 'Display color hint (e.g., "#1d4ed8").',
+              "x-flatbuffer-type": "string"
+            },
+            STYLE: {
+              type: "string",
+              description: 'Rendering style hint (e.g., "points", "line", "errorbars", "bars").',
+              "x-flatbuffer-type": "string"
+            },
+            X_VALUES: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Parallel horizontal coordinates (same length as Y_VALUES).",
+              "x-flatbuffer-type": "[double]"
+            },
+            Y_VALUES: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Parallel vertical coordinates (same length as X_VALUES).",
+              "x-flatbuffer-type": "[double]"
+            },
+            Y_ERRORS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional vertical 1-sigma uncertainties (empty or same length as Y_VALUES).",
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        ADFSkyMarker: {
+          type: "object",
+          description: "Sky-coordinate marker for sky-map, cutout, or unlinked-detection finding viewers.",
+          properties: {
+            LABEL: {
+              type: "string",
+              description: "Marker caption or designation.",
+              "x-flatbuffer-type": "string"
+            },
+            RA_DEG: {
+              type: "number",
+              description: "ICRS Right Ascension, degrees [0, 360].",
+              "x-flatbuffer-type": "double"
+            },
+            DEC_DEG: {
+              type: "number",
+              description: "ICRS Declination, degrees [-90, +90].",
+              "x-flatbuffer-type": "double"
+            },
+            EPOCH_JD: {
+              type: "number",
+              description: "Optional observation epoch Julian Date; meaningful when HAS_EPOCH_JD.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_EPOCH_JD: {
+              type: "boolean",
+              description: "True when EPOCH_JD is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            COLOR: {
+              type: "string",
+              description: "Display color hint.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ADFViewerData: {
+          type: "object",
+          description: "Typed interactive viewer specification for a finding card (orbit nights, 2D data plots, sky maps).",
+          properties: {
+            EXPORT_PILL: {
+              type: "string",
+              description: 'Compact banner pill summary shown on exported cards (e.g., "a = 55.26 AU \xB7 78.6 AU now \xB7 ~600 km").',
+              "x-flatbuffer-type": "string"
+            },
+            PLOT_MODE: {
+              type: "string",
+              description: 'Plot rendering mode (e.g., "scatter", "timeseries", "histogram").',
+              "x-flatbuffer-type": "string"
+            },
+            TITLE: {
+              type: "string",
+              description: "Plot title string.",
+              "x-flatbuffer-type": "string"
+            },
+            X_LABEL: {
+              type: "string",
+              description: "Horizontal axis label.",
+              "x-flatbuffer-type": "string"
+            },
+            Y_LABEL: {
+              type: "string",
+              description: "Vertical axis label.",
+              "x-flatbuffer-type": "string"
+            },
+            Y_SUFFIX: {
+              type: "string",
+              description: 'Optional vertical tick/value suffix (e.g., "%").',
+              "x-flatbuffer-type": "string"
+            },
+            LEGEND_POS: {
+              type: "string",
+              description: 'Legend placement hint (e.g., "bottom-left", "top-right").',
+              "x-flatbuffer-type": "string"
+            },
+            EQUAL_ASPECT: {
+              type: "boolean",
+              description: "True when equal X/Y scale aspect ratio should be enforced.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            INVERT_X: {
+              type: "boolean",
+              description: "True when horizontal axis increases right-to-left (astronomical sky-plane convention).",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            INVERT_Y: {
+              type: "boolean",
+              description: "True when vertical axis increases top-to-bottom (magnitude convention).",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            X_MIN: {
+              type: "number",
+              description: "Optional minimum X axis bound; meaningful when HAS_X_MIN.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_X_MIN: {
+              type: "boolean",
+              description: "True when X_MIN is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            X_MAX: {
+              type: "number",
+              description: "Optional maximum X axis bound; meaningful when HAS_X_MAX.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_X_MAX: {
+              type: "boolean",
+              description: "True when X_MAX is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            Y_MIN: {
+              type: "number",
+              description: "Optional minimum Y axis bound; meaningful when HAS_Y_MIN.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_Y_MIN: {
+              type: "boolean",
+              description: "True when Y_MIN is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            Y_MAX: {
+              type: "number",
+              description: "Optional maximum Y axis bound; meaningful when HAS_Y_MAX.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_Y_MAX: {
+              type: "boolean",
+              description: "True when Y_MAX is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            X_REF: {
+              type: "number",
+              description: "Optional vertical reference line coordinate; meaningful when HAS_X_REF.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_X_REF: {
+              type: "boolean",
+              description: "True when X_REF is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            Y_REF: {
+              type: "number",
+              description: "Optional horizontal reference line coordinate; meaningful when HAS_Y_REF.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_Y_REF: {
+              type: "boolean",
+              description: "True when Y_REF is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            NIGHTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFObsNight"
+              },
+              description: "Observing nights associated with a Solar System orbit viewer.",
+              "x-flatbuffer-type": "[ADFObsNight]"
+            },
+            SERIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFPlotSeries"
+              },
+              description: "Plotted real-data series for a data-plot viewer.",
+              "x-flatbuffer-type": "[ADFPlotSeries]"
+            },
+            ANNOTATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFPlotAnnotation"
+              },
+              description: "Callout annotations anchored to data coordinates.",
+              "x-flatbuffer-type": "[ADFPlotAnnotation]"
+            },
+            SURVEYS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Survey identifiers referenced by a sky-map or cutout viewer.",
+              "x-flatbuffer-type": "[string]"
+            },
+            MARKERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFSkyMarker"
+              },
+              description: "Sky markers for sky-map or unlinked detection viewers.",
+              "x-flatbuffer-type": "[ADFSkyMarker]"
+            }
+          },
+          additionalProperties: false
+        },
         ADFMediaRef: {
           type: "object",
           description: "Detection cutout plate or static figure asset referenced by a finding.",
@@ -414980,11 +415893,6 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               description: "Markdown Corrections section text (dated updates or withdrawal notes).",
               "x-flatbuffer-type": "string"
             },
-            VIEWER_PAYLOAD_JSON: {
-              type: "string",
-              description: "Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).",
-              "x-flatbuffer-type": "string"
-            },
             DISCOVERER_HANDLES: {
               type: "array",
               items: {
@@ -415021,6 +415929,11 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               $ref: "#/definitions/ADFHeliocentricOrbit",
               description: "Optional heliocentric Keplerian orbit solution for Solar System findings.",
               "x-flatbuffer-type": "ADFHeliocentricOrbit"
+            },
+            VIEWER_DATA: {
+              $ref: "#/definitions/ADFViewerData",
+              description: "Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).",
+              "x-flatbuffer-type": "ADFViewerData"
             },
             IMAGES: {
               type: "array",
@@ -768342,6 +769255,311 @@ stated.`,
           },
           additionalProperties: false
         },
+        ADFObsNight: {
+          type: "object",
+          description: "One observing night entry for a Solar System orbit finding viewer.",
+          properties: {
+            EPOCH_JD: {
+              type: "number",
+              description: "Observation epoch, Julian Date (UTC/TT).",
+              "x-flatbuffer-type": "double"
+            },
+            IS_DISCOVERY: {
+              type: "boolean",
+              description: "True when this night belongs to the discovery/confirmation epoch set rather than archival precovery.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            SITE_CODE: {
+              type: "string",
+              description: 'Observatory MPC site code or telescope identifier (e.g., "W84", "X05").',
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ADFPlotAnnotation: {
+          type: "object",
+          description: "Text callout annotation anchored on a 2D finding data plot.",
+          properties: {
+            X: {
+              type: "number",
+              description: "Horizontal data coordinate of the annotation anchor.",
+              "x-flatbuffer-type": "double"
+            },
+            Y: {
+              type: "number",
+              description: "Vertical data coordinate of the annotation anchor.",
+              "x-flatbuffer-type": "double"
+            },
+            TEXT: {
+              type: "string",
+              description: "Annotation caption text.",
+              "x-flatbuffer-type": "string"
+            },
+            ALIGN: {
+              type: "string",
+              description: 'Horizontal text alignment hint (e.g., "left", "center", "right").',
+              "x-flatbuffer-type": "string"
+            },
+            COLOR: {
+              type: "string",
+              description: 'Display color hint (e.g., "#1d4ed8").',
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ADFPlotSeries: {
+          type: "object",
+          description: "One plotted series of real measured or fitted points for a data-plot finding viewer.",
+          properties: {
+            LABEL: {
+              type: "string",
+              description: "Legend label for this series.",
+              "x-flatbuffer-type": "string"
+            },
+            COLOR: {
+              type: "string",
+              description: 'Display color hint (e.g., "#1d4ed8").',
+              "x-flatbuffer-type": "string"
+            },
+            STYLE: {
+              type: "string",
+              description: 'Rendering style hint (e.g., "points", "line", "errorbars", "bars").',
+              "x-flatbuffer-type": "string"
+            },
+            X_VALUES: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Parallel horizontal coordinates (same length as Y_VALUES).",
+              "x-flatbuffer-type": "[double]"
+            },
+            Y_VALUES: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Parallel vertical coordinates (same length as X_VALUES).",
+              "x-flatbuffer-type": "[double]"
+            },
+            Y_ERRORS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional vertical 1-sigma uncertainties (empty or same length as Y_VALUES).",
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        ADFSkyMarker: {
+          type: "object",
+          description: "Sky-coordinate marker for sky-map, cutout, or unlinked-detection finding viewers.",
+          properties: {
+            LABEL: {
+              type: "string",
+              description: "Marker caption or designation.",
+              "x-flatbuffer-type": "string"
+            },
+            RA_DEG: {
+              type: "number",
+              description: "ICRS Right Ascension, degrees [0, 360].",
+              "x-flatbuffer-type": "double"
+            },
+            DEC_DEG: {
+              type: "number",
+              description: "ICRS Declination, degrees [-90, +90].",
+              "x-flatbuffer-type": "double"
+            },
+            EPOCH_JD: {
+              type: "number",
+              description: "Optional observation epoch Julian Date; meaningful when HAS_EPOCH_JD.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_EPOCH_JD: {
+              type: "boolean",
+              description: "True when EPOCH_JD is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            COLOR: {
+              type: "string",
+              description: "Display color hint.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ADFViewerData: {
+          type: "object",
+          description: "Typed interactive viewer specification for a finding card (orbit nights, 2D data plots, sky maps).",
+          properties: {
+            EXPORT_PILL: {
+              type: "string",
+              description: 'Compact banner pill summary shown on exported cards (e.g., "a = 55.26 AU \xB7 78.6 AU now \xB7 ~600 km").',
+              "x-flatbuffer-type": "string"
+            },
+            PLOT_MODE: {
+              type: "string",
+              description: 'Plot rendering mode (e.g., "scatter", "timeseries", "histogram").',
+              "x-flatbuffer-type": "string"
+            },
+            TITLE: {
+              type: "string",
+              description: "Plot title string.",
+              "x-flatbuffer-type": "string"
+            },
+            X_LABEL: {
+              type: "string",
+              description: "Horizontal axis label.",
+              "x-flatbuffer-type": "string"
+            },
+            Y_LABEL: {
+              type: "string",
+              description: "Vertical axis label.",
+              "x-flatbuffer-type": "string"
+            },
+            Y_SUFFIX: {
+              type: "string",
+              description: 'Optional vertical tick/value suffix (e.g., "%").',
+              "x-flatbuffer-type": "string"
+            },
+            LEGEND_POS: {
+              type: "string",
+              description: 'Legend placement hint (e.g., "bottom-left", "top-right").',
+              "x-flatbuffer-type": "string"
+            },
+            EQUAL_ASPECT: {
+              type: "boolean",
+              description: "True when equal X/Y scale aspect ratio should be enforced.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            INVERT_X: {
+              type: "boolean",
+              description: "True when horizontal axis increases right-to-left (astronomical sky-plane convention).",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            INVERT_Y: {
+              type: "boolean",
+              description: "True when vertical axis increases top-to-bottom (magnitude convention).",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            X_MIN: {
+              type: "number",
+              description: "Optional minimum X axis bound; meaningful when HAS_X_MIN.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_X_MIN: {
+              type: "boolean",
+              description: "True when X_MIN is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            X_MAX: {
+              type: "number",
+              description: "Optional maximum X axis bound; meaningful when HAS_X_MAX.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_X_MAX: {
+              type: "boolean",
+              description: "True when X_MAX is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            Y_MIN: {
+              type: "number",
+              description: "Optional minimum Y axis bound; meaningful when HAS_Y_MIN.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_Y_MIN: {
+              type: "boolean",
+              description: "True when Y_MIN is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            Y_MAX: {
+              type: "number",
+              description: "Optional maximum Y axis bound; meaningful when HAS_Y_MAX.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_Y_MAX: {
+              type: "boolean",
+              description: "True when Y_MAX is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            X_REF: {
+              type: "number",
+              description: "Optional vertical reference line coordinate; meaningful when HAS_X_REF.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_X_REF: {
+              type: "boolean",
+              description: "True when X_REF is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            Y_REF: {
+              type: "number",
+              description: "Optional horizontal reference line coordinate; meaningful when HAS_Y_REF.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_Y_REF: {
+              type: "boolean",
+              description: "True when Y_REF is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            NIGHTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFObsNight"
+              },
+              description: "Observing nights associated with a Solar System orbit viewer.",
+              "x-flatbuffer-type": "[ADFObsNight]"
+            },
+            SERIES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFPlotSeries"
+              },
+              description: "Plotted real-data series for a data-plot viewer.",
+              "x-flatbuffer-type": "[ADFPlotSeries]"
+            },
+            ANNOTATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFPlotAnnotation"
+              },
+              description: "Callout annotations anchored to data coordinates.",
+              "x-flatbuffer-type": "[ADFPlotAnnotation]"
+            },
+            SURVEYS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Survey identifiers referenced by a sky-map or cutout viewer.",
+              "x-flatbuffer-type": "[string]"
+            },
+            MARKERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ADFSkyMarker"
+              },
+              description: "Sky markers for sky-map or unlinked detection viewers.",
+              "x-flatbuffer-type": "[ADFSkyMarker]"
+            }
+          },
+          additionalProperties: false
+        },
         ADFMediaRef: {
           type: "object",
           description: "Detection cutout plate or static figure asset referenced by a finding.",
@@ -768830,11 +770048,6 @@ stated.`,
               description: "Markdown Corrections section text (dated updates or withdrawal notes).",
               "x-flatbuffer-type": "string"
             },
-            VIEWER_PAYLOAD_JSON: {
-              type: "string",
-              description: "Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).",
-              "x-flatbuffer-type": "string"
-            },
             DISCOVERER_HANDLES: {
               type: "array",
               items: {
@@ -768871,6 +770084,11 @@ stated.`,
               $ref: "#/definitions/ADFHeliocentricOrbit",
               description: "Optional heliocentric Keplerian orbit solution for Solar System findings.",
               "x-flatbuffer-type": "ADFHeliocentricOrbit"
+            },
+            VIEWER_DATA: {
+              $ref: "#/definitions/ADFViewerData",
+              description: "Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).",
+              "x-flatbuffer-type": "ADFViewerData"
             },
             IMAGES: {
               type: "array",

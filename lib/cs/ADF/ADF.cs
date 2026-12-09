@@ -325,28 +325,22 @@ public struct ADF : IFlatbufferObject
   public ArraySegment<byte>? GetCORRECTIONSBytes() { return __p.__vector_as_arraysegment(98); }
 #endif
   public byte[] GetCORRECTIONSArray() { return __p.__vector_as_array<byte>(98); }
-  /// Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
-  public string VIEWER_PAYLOAD_JSON { get { int o = __p.__offset(100); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
-#if ENABLE_SPAN_T
-  public Span<byte> GetVIEWER_PAYLOAD_JSONBytes() { return __p.__vector_as_span<byte>(100, 1); }
-#else
-  public ArraySegment<byte>? GetVIEWER_PAYLOAD_JSONBytes() { return __p.__vector_as_arraysegment(100); }
-#endif
-  public byte[] GetVIEWER_PAYLOAD_JSONArray() { return __p.__vector_as_array<byte>(100); }
   /// Extracted lowercase GitHub/owner handles authorized to update this finding.
-  public string DISCOVERER_HANDLES(int j) { int o = __p.__offset(102); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
-  public int DISCOVERER_HANDLESLength { get { int o = __p.__offset(102); return o != 0 ? __p.__vector_len(o) : 0; } }
+  public string DISCOVERER_HANDLES(int j) { int o = __p.__offset(100); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
+  public int DISCOVERER_HANDLESLength { get { int o = __p.__offset(100); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// Catalog identifiers, designations, and aliases (e.g., "Gaia DR4 ...", "2017 HT119").
-  public string IDENTIFIERS(int j) { int o = __p.__offset(104); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
-  public int IDENTIFIERSLength { get { int o = __p.__offset(104); return o != 0 ? __p.__vector_len(o) : 0; } }
+  public string IDENTIFIERS(int j) { int o = __p.__offset(102); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
+  public int IDENTIFIERSLength { get { int o = __p.__offset(102); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// Known-object catalog sources checked by the discoverer.
-  public string KNOWN_CHECK_SOURCES(int j) { int o = __p.__offset(106); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
-  public int KNOWN_CHECK_SOURCESLength { get { int o = __p.__offset(106); return o != 0 ? __p.__vector_len(o) : 0; } }
+  public string KNOWN_CHECK_SOURCES(int j) { int o = __p.__offset(104); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
+  public int KNOWN_CHECK_SOURCESLength { get { int o = __p.__offset(104); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// Compact key/value ledger summary rows.
-  public ADFSummaryRow? SUMMARY_ROWS(int j) { int o = __p.__offset(108); return o != 0 ? (ADFSummaryRow?)(new ADFSummaryRow()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
-  public int SUMMARY_ROWSLength { get { int o = __p.__offset(108); return o != 0 ? __p.__vector_len(o) : 0; } }
+  public ADFSummaryRow? SUMMARY_ROWS(int j) { int o = __p.__offset(106); return o != 0 ? (ADFSummaryRow?)(new ADFSummaryRow()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int SUMMARY_ROWSLength { get { int o = __p.__offset(106); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// Optional heliocentric Keplerian orbit solution for Solar System findings.
-  public ADFHeliocentricOrbit? ORBIT { get { int o = __p.__offset(110); return o != 0 ? (ADFHeliocentricOrbit?)(new ADFHeliocentricOrbit()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  public ADFHeliocentricOrbit? ORBIT { get { int o = __p.__offset(108); return o != 0 ? (ADFHeliocentricOrbit?)(new ADFHeliocentricOrbit()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+  public ADFViewerData? VIEWER_DATA { get { int o = __p.__offset(110); return o != 0 ? (ADFViewerData?)(new ADFViewerData()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   /// Cutout plates and figure media references.
   public ADFMediaRef? IMAGES(int j) { int o = __p.__offset(112); return o != 0 ? (ADFMediaRef?)(new ADFMediaRef()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int IMAGESLength { get { int o = __p.__offset(112); return o != 0 ? __p.__vector_len(o) : 0; } }
@@ -411,12 +405,12 @@ public struct ADF : IFlatbufferObject
       StringOffset LEFT_OUTOffset = default(StringOffset),
       StringOffset OPEN_QUESTIONSOffset = default(StringOffset),
       StringOffset CORRECTIONSOffset = default(StringOffset),
-      StringOffset VIEWER_PAYLOAD_JSONOffset = default(StringOffset),
       VectorOffset DISCOVERER_HANDLESOffset = default(VectorOffset),
       VectorOffset IDENTIFIERSOffset = default(VectorOffset),
       VectorOffset KNOWN_CHECK_SOURCESOffset = default(VectorOffset),
       VectorOffset SUMMARY_ROWSOffset = default(VectorOffset),
       Offset<ADFHeliocentricOrbit> ORBITOffset = default(Offset<ADFHeliocentricOrbit>),
+      Offset<ADFViewerData> VIEWER_DATAOffset = default(Offset<ADFViewerData>),
       VectorOffset IMAGESOffset = default(VectorOffset),
       VectorOffset REPRODUCE_FILESOffset = default(VectorOffset),
       VectorOffset VETTING_CHECKSOffset = default(VectorOffset),
@@ -432,12 +426,12 @@ public struct ADF : IFlatbufferObject
     ADF.AddVETTING_CHECKS(builder, VETTING_CHECKSOffset);
     ADF.AddREPRODUCE_FILES(builder, REPRODUCE_FILESOffset);
     ADF.AddIMAGES(builder, IMAGESOffset);
+    ADF.AddVIEWER_DATA(builder, VIEWER_DATAOffset);
     ADF.AddORBIT(builder, ORBITOffset);
     ADF.AddSUMMARY_ROWS(builder, SUMMARY_ROWSOffset);
     ADF.AddKNOWN_CHECK_SOURCES(builder, KNOWN_CHECK_SOURCESOffset);
     ADF.AddIDENTIFIERS(builder, IDENTIFIERSOffset);
     ADF.AddDISCOVERER_HANDLES(builder, DISCOVERER_HANDLESOffset);
-    ADF.AddVIEWER_PAYLOAD_JSON(builder, VIEWER_PAYLOAD_JSONOffset);
     ADF.AddCORRECTIONS(builder, CORRECTIONSOffset);
     ADF.AddOPEN_QUESTIONS(builder, OPEN_QUESTIONSOffset);
     ADF.AddLEFT_OUT(builder, LEFT_OUTOffset);
@@ -534,32 +528,32 @@ public struct ADF : IFlatbufferObject
   public static void AddLEFT_OUT(FlatBufferBuilder builder, StringOffset LEFT_OUTOffset) { builder.AddOffset(45, LEFT_OUTOffset.Value, 0); }
   public static void AddOPEN_QUESTIONS(FlatBufferBuilder builder, StringOffset OPEN_QUESTIONSOffset) { builder.AddOffset(46, OPEN_QUESTIONSOffset.Value, 0); }
   public static void AddCORRECTIONS(FlatBufferBuilder builder, StringOffset CORRECTIONSOffset) { builder.AddOffset(47, CORRECTIONSOffset.Value, 0); }
-  public static void AddVIEWER_PAYLOAD_JSON(FlatBufferBuilder builder, StringOffset VIEWER_PAYLOAD_JSONOffset) { builder.AddOffset(48, VIEWER_PAYLOAD_JSONOffset.Value, 0); }
-  public static void AddDISCOVERER_HANDLES(FlatBufferBuilder builder, VectorOffset DISCOVERER_HANDLESOffset) { builder.AddOffset(49, DISCOVERER_HANDLESOffset.Value, 0); }
+  public static void AddDISCOVERER_HANDLES(FlatBufferBuilder builder, VectorOffset DISCOVERER_HANDLESOffset) { builder.AddOffset(48, DISCOVERER_HANDLESOffset.Value, 0); }
   public static VectorOffset CreateDISCOVERER_HANDLESVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
   public static VectorOffset CreateDISCOVERER_HANDLESVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateDISCOVERER_HANDLESVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateDISCOVERER_HANDLESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartDISCOVERER_HANDLESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
-  public static void AddIDENTIFIERS(FlatBufferBuilder builder, VectorOffset IDENTIFIERSOffset) { builder.AddOffset(50, IDENTIFIERSOffset.Value, 0); }
+  public static void AddIDENTIFIERS(FlatBufferBuilder builder, VectorOffset IDENTIFIERSOffset) { builder.AddOffset(49, IDENTIFIERSOffset.Value, 0); }
   public static VectorOffset CreateIDENTIFIERSVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
   public static VectorOffset CreateIDENTIFIERSVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateIDENTIFIERSVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateIDENTIFIERSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartIDENTIFIERSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
-  public static void AddKNOWN_CHECK_SOURCES(FlatBufferBuilder builder, VectorOffset KNOWN_CHECK_SOURCESOffset) { builder.AddOffset(51, KNOWN_CHECK_SOURCESOffset.Value, 0); }
+  public static void AddKNOWN_CHECK_SOURCES(FlatBufferBuilder builder, VectorOffset KNOWN_CHECK_SOURCESOffset) { builder.AddOffset(50, KNOWN_CHECK_SOURCESOffset.Value, 0); }
   public static VectorOffset CreateKNOWN_CHECK_SOURCESVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
   public static VectorOffset CreateKNOWN_CHECK_SOURCESVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateKNOWN_CHECK_SOURCESVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateKNOWN_CHECK_SOURCESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartKNOWN_CHECK_SOURCESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
-  public static void AddSUMMARY_ROWS(FlatBufferBuilder builder, VectorOffset SUMMARY_ROWSOffset) { builder.AddOffset(52, SUMMARY_ROWSOffset.Value, 0); }
+  public static void AddSUMMARY_ROWS(FlatBufferBuilder builder, VectorOffset SUMMARY_ROWSOffset) { builder.AddOffset(51, SUMMARY_ROWSOffset.Value, 0); }
   public static VectorOffset CreateSUMMARY_ROWSVector(FlatBufferBuilder builder, Offset<ADFSummaryRow>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
   public static VectorOffset CreateSUMMARY_ROWSVectorBlock(FlatBufferBuilder builder, Offset<ADFSummaryRow>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateSUMMARY_ROWSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ADFSummaryRow>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateSUMMARY_ROWSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ADFSummaryRow>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSUMMARY_ROWSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
-  public static void AddORBIT(FlatBufferBuilder builder, Offset<ADFHeliocentricOrbit> ORBITOffset) { builder.AddOffset(53, ORBITOffset.Value, 0); }
+  public static void AddORBIT(FlatBufferBuilder builder, Offset<ADFHeliocentricOrbit> ORBITOffset) { builder.AddOffset(52, ORBITOffset.Value, 0); }
+  public static void AddVIEWER_DATA(FlatBufferBuilder builder, Offset<ADFViewerData> VIEWER_DATAOffset) { builder.AddOffset(53, VIEWER_DATAOffset.Value, 0); }
   public static void AddIMAGES(FlatBufferBuilder builder, VectorOffset IMAGESOffset) { builder.AddOffset(54, IMAGESOffset.Value, 0); }
   public static VectorOffset CreateIMAGESVector(FlatBufferBuilder builder, Offset<ADFMediaRef>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
   public static VectorOffset CreateIMAGESVectorBlock(FlatBufferBuilder builder, Offset<ADFMediaRef>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
@@ -646,7 +640,6 @@ public struct ADF : IFlatbufferObject
     _o.LEFT_OUT = this.LEFT_OUT;
     _o.OPEN_QUESTIONS = this.OPEN_QUESTIONS;
     _o.CORRECTIONS = this.CORRECTIONS;
-    _o.VIEWER_PAYLOAD_JSON = this.VIEWER_PAYLOAD_JSON;
     _o.DISCOVERER_HANDLES = new List<string>();
     for (var _j = 0; _j < this.DISCOVERER_HANDLESLength; ++_j) {_o.DISCOVERER_HANDLES.Add(this.DISCOVERER_HANDLES(_j));}
     _o.IDENTIFIERS = new List<string>();
@@ -656,6 +649,7 @@ public struct ADF : IFlatbufferObject
     _o.SUMMARY_ROWS = new List<ADFSummaryRowT>();
     for (var _j = 0; _j < this.SUMMARY_ROWSLength; ++_j) {_o.SUMMARY_ROWS.Add(this.SUMMARY_ROWS(_j).HasValue ? this.SUMMARY_ROWS(_j).Value.UnPack() : null);}
     _o.ORBIT = this.ORBIT.HasValue ? this.ORBIT.Value.UnPack() : null;
+    _o.VIEWER_DATA = this.VIEWER_DATA.HasValue ? this.VIEWER_DATA.Value.UnPack() : null;
     _o.IMAGES = new List<ADFMediaRefT>();
     for (var _j = 0; _j < this.IMAGESLength; ++_j) {_o.IMAGES.Add(this.IMAGES(_j).HasValue ? this.IMAGES(_j).Value.UnPack() : null);}
     _o.REPRODUCE_FILES = new List<ADFReproFileT>();
@@ -703,7 +697,6 @@ public struct ADF : IFlatbufferObject
     var _LEFT_OUT = _o.LEFT_OUT == null ? default(StringOffset) : builder.CreateString(_o.LEFT_OUT);
     var _OPEN_QUESTIONS = _o.OPEN_QUESTIONS == null ? default(StringOffset) : builder.CreateString(_o.OPEN_QUESTIONS);
     var _CORRECTIONS = _o.CORRECTIONS == null ? default(StringOffset) : builder.CreateString(_o.CORRECTIONS);
-    var _VIEWER_PAYLOAD_JSON = _o.VIEWER_PAYLOAD_JSON == null ? default(StringOffset) : builder.CreateString(_o.VIEWER_PAYLOAD_JSON);
     var _DISCOVERER_HANDLES = default(VectorOffset);
     if (_o.DISCOVERER_HANDLES != null) {
       var __DISCOVERER_HANDLES = new StringOffset[_o.DISCOVERER_HANDLES.Count];
@@ -729,6 +722,7 @@ public struct ADF : IFlatbufferObject
       _SUMMARY_ROWS = CreateSUMMARY_ROWSVector(builder, __SUMMARY_ROWS);
     }
     var _ORBIT = _o.ORBIT == null ? default(Offset<ADFHeliocentricOrbit>) : ADFHeliocentricOrbit.Pack(builder, _o.ORBIT);
+    var _VIEWER_DATA = _o.VIEWER_DATA == null ? default(Offset<ADFViewerData>) : ADFViewerData.Pack(builder, _o.VIEWER_DATA);
     var _IMAGES = default(VectorOffset);
     if (_o.IMAGES != null) {
       var __IMAGES = new Offset<ADFMediaRef>[_o.IMAGES.Count];
@@ -804,12 +798,12 @@ public struct ADF : IFlatbufferObject
       _LEFT_OUT,
       _OPEN_QUESTIONS,
       _CORRECTIONS,
-      _VIEWER_PAYLOAD_JSON,
       _DISCOVERER_HANDLES,
       _IDENTIFIERS,
       _KNOWN_CHECK_SOURCES,
       _SUMMARY_ROWS,
       _ORBIT,
+      _VIEWER_DATA,
       _IMAGES,
       _REPRODUCE_FILES,
       _VETTING_CHECKS,
@@ -868,12 +862,12 @@ public class ADFT
   public string LEFT_OUT { get; set; }
   public string OPEN_QUESTIONS { get; set; }
   public string CORRECTIONS { get; set; }
-  public string VIEWER_PAYLOAD_JSON { get; set; }
   public List<string> DISCOVERER_HANDLES { get; set; }
   public List<string> IDENTIFIERS { get; set; }
   public List<string> KNOWN_CHECK_SOURCES { get; set; }
   public List<ADFSummaryRowT> SUMMARY_ROWS { get; set; }
   public ADFHeliocentricOrbitT ORBIT { get; set; }
+  public ADFViewerDataT VIEWER_DATA { get; set; }
   public List<ADFMediaRefT> IMAGES { get; set; }
   public List<ADFReproFileT> REPRODUCE_FILES { get; set; }
   public List<ADFVettingCheckT> VETTING_CHECKS { get; set; }
@@ -929,12 +923,12 @@ public class ADFT
     this.LEFT_OUT = null;
     this.OPEN_QUESTIONS = null;
     this.CORRECTIONS = null;
-    this.VIEWER_PAYLOAD_JSON = null;
     this.DISCOVERER_HANDLES = null;
     this.IDENTIFIERS = null;
     this.KNOWN_CHECK_SOURCES = null;
     this.SUMMARY_ROWS = null;
     this.ORBIT = null;
+    this.VIEWER_DATA = null;
     this.IMAGES = null;
     this.REPRODUCE_FILES = null;
     this.VETTING_CHECKS = null;
@@ -1005,12 +999,12 @@ static public class ADFVerify
       && verifier.VerifyString(tablePos, 94 /*LEFT_OUT*/, false)
       && verifier.VerifyString(tablePos, 96 /*OPEN_QUESTIONS*/, false)
       && verifier.VerifyString(tablePos, 98 /*CORRECTIONS*/, false)
-      && verifier.VerifyString(tablePos, 100 /*VIEWER_PAYLOAD_JSON*/, false)
-      && verifier.VerifyVectorOfStrings(tablePos, 102 /*DISCOVERER_HANDLES*/, false)
-      && verifier.VerifyVectorOfStrings(tablePos, 104 /*IDENTIFIERS*/, false)
-      && verifier.VerifyVectorOfStrings(tablePos, 106 /*KNOWN_CHECK_SOURCES*/, false)
-      && verifier.VerifyVectorOfTables(tablePos, 108 /*SUMMARY_ROWS*/, ADFSummaryRowVerify.Verify, false)
-      && verifier.VerifyTable(tablePos, 110 /*ORBIT*/, ADFHeliocentricOrbitVerify.Verify, false)
+      && verifier.VerifyVectorOfStrings(tablePos, 100 /*DISCOVERER_HANDLES*/, false)
+      && verifier.VerifyVectorOfStrings(tablePos, 102 /*IDENTIFIERS*/, false)
+      && verifier.VerifyVectorOfStrings(tablePos, 104 /*KNOWN_CHECK_SOURCES*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 106 /*SUMMARY_ROWS*/, ADFSummaryRowVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 108 /*ORBIT*/, ADFHeliocentricOrbitVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 110 /*VIEWER_DATA*/, ADFViewerDataVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 112 /*IMAGES*/, ADFMediaRefVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 114 /*REPRODUCE_FILES*/, ADFReproFileVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 116 /*VETTING_CHECKS*/, ADFVettingCheckVerify.Verify, false)

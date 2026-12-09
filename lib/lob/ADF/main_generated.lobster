@@ -78,6 +78,16 @@ class ADFSummaryRow
 
 class ADFHeliocentricOrbit
 
+class ADFObsNight
+
+class ADFPlotAnnotation
+
+class ADFPlotSeries
+
+class ADFSkyMarker
+
+class ADFViewerData
+
 class ADFMediaRef
 
 class ADFReproFile
@@ -199,6 +209,425 @@ def ADFHeliocentricOrbitStartOBSERVATIONJDSVector(b_:flatbuffers.builder, n_:int
 def ADFHeliocentricOrbitCreateOBSERVATIONJDSVector(b_:flatbuffers.builder, v_:[float]):
     b_.StartVector(8, v_.length, 8)
     reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+/// One observing night entry for a Solar System orbit finding viewer.
+class ADFObsNight : flatbuffers.handle
+    /// Observation epoch, Julian Date (UTC/TT).
+    def EPOCH_JD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    /// True when this night belongs to the discovery/confirmation epoch set rather than archival precovery.
+    def IS_DISCOVERY() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// Observatory MPC site code or telescope identifier (e.g., "W84", "X05").
+    def SITE_CODE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+
+def GetRootAsADFObsNight(buf:string): return ADFObsNight { buf, flatbuffers.indirect(buf, 0) }
+
+struct ADFObsNightBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(3)
+        return this
+    def add_EPOCH_JD(EPOCH_JD:float):
+        b_.PrependFloat64Slot(0, EPOCH_JD, 0.0)
+        return this
+    def add_IS_DISCOVERY(IS_DISCOVERY:bool):
+        b_.PrependBoolSlot(1, IS_DISCOVERY, 0)
+        return this
+    def add_SITE_CODE(SITE_CODE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, SITE_CODE)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Text callout annotation anchored on a 2D finding data plot.
+class ADFPlotAnnotation : flatbuffers.handle
+    /// Horizontal data coordinate of the annotation anchor.
+    def X() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    /// Vertical data coordinate of the annotation anchor.
+    def Y() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+    /// Annotation caption text.
+    def TEXT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Horizontal text alignment hint (e.g., "left", "center", "right").
+    def ALIGN() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Display color hint (e.g., "#1d4ed8").
+    def COLOR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+
+def GetRootAsADFPlotAnnotation(buf:string): return ADFPlotAnnotation { buf, flatbuffers.indirect(buf, 0) }
+
+struct ADFPlotAnnotationBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_X(X:float):
+        b_.PrependFloat64Slot(0, X, 0.0)
+        return this
+    def add_Y(Y:float):
+        b_.PrependFloat64Slot(1, Y, 0.0)
+        return this
+    def add_TEXT(TEXT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, TEXT)
+        return this
+    def add_ALIGN(ALIGN:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, ALIGN)
+        return this
+    def add_COLOR(COLOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, COLOR)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One plotted series of real measured or fitted points for a data-plot finding viewer.
+class ADFPlotSeries : flatbuffers.handle
+    /// Legend label for this series.
+    def LABEL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Display color hint (e.g., "#1d4ed8").
+    def COLOR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Rendering style hint (e.g., "points", "line", "errorbars", "bars").
+    def STYLE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Parallel horizontal coordinates (same length as Y_VALUES).
+    def X_VALUES(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 10) + i * 8)
+    def X_VALUES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 10)
+    /// Parallel vertical coordinates (same length as X_VALUES).
+    def Y_VALUES(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 12) + i * 8)
+    def Y_VALUES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 12)
+    /// Optional vertical 1-sigma uncertainties (empty or same length as Y_VALUES).
+    def Y_ERRORS(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 14) + i * 8)
+    def Y_ERRORS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 14)
+
+def GetRootAsADFPlotSeries(buf:string): return ADFPlotSeries { buf, flatbuffers.indirect(buf, 0) }
+
+struct ADFPlotSeriesBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_LABEL(LABEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, LABEL)
+        return this
+    def add_COLOR(COLOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, COLOR)
+        return this
+    def add_STYLE(STYLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, STYLE)
+        return this
+    def add_X_VALUES(X_VALUES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, X_VALUES)
+        return this
+    def add_Y_VALUES(Y_VALUES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, Y_VALUES)
+        return this
+    def add_Y_ERRORS(Y_ERRORS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, Y_ERRORS)
+        return this
+    def end():
+        return b_.EndObject()
+
+def ADFPlotSeriesStartXVALUESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def ADFPlotSeriesCreateXVALUESVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def ADFPlotSeriesStartYVALUESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def ADFPlotSeriesCreateYVALUESVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def ADFPlotSeriesStartYERRORSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def ADFPlotSeriesCreateYERRORSVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+/// Sky-coordinate marker for sky-map, cutout, or unlinked-detection finding viewers.
+class ADFSkyMarker : flatbuffers.handle
+    /// Marker caption or designation.
+    def LABEL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// ICRS Right Ascension, degrees [0, 360].
+    def RA_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+    /// ICRS Declination, degrees [-90, +90].
+    def DEC_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    /// Optional observation epoch Julian Date; meaningful when HAS_EPOCH_JD.
+    def EPOCH_JD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    /// True when EPOCH_JD is populated.
+    def HAS_EPOCH_JD() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 12, 0))
+    /// Display color hint.
+    def COLOR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+
+def GetRootAsADFSkyMarker(buf:string): return ADFSkyMarker { buf, flatbuffers.indirect(buf, 0) }
+
+struct ADFSkyMarkerBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_LABEL(LABEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, LABEL)
+        return this
+    def add_RA_DEG(RA_DEG:float):
+        b_.PrependFloat64Slot(1, RA_DEG, 0.0)
+        return this
+    def add_DEC_DEG(DEC_DEG:float):
+        b_.PrependFloat64Slot(2, DEC_DEG, 0.0)
+        return this
+    def add_EPOCH_JD(EPOCH_JD:float):
+        b_.PrependFloat64Slot(3, EPOCH_JD, 0.0)
+        return this
+    def add_HAS_EPOCH_JD(HAS_EPOCH_JD:bool):
+        b_.PrependBoolSlot(4, HAS_EPOCH_JD, 0)
+        return this
+    def add_COLOR(COLOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, COLOR)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Typed interactive viewer specification for a finding card (orbit nights, 2D data plots, sky maps).
+class ADFViewerData : flatbuffers.handle
+    /// Compact banner pill summary shown on exported cards (e.g., "a = 55.26 AU · 78.6 AU now · ~600 km").
+    def EXPORT_PILL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Plot rendering mode (e.g., "scatter", "timeseries", "histogram").
+    def PLOT_MODE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Plot title string.
+    def TITLE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Horizontal axis label.
+    def X_LABEL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Vertical axis label.
+    def Y_LABEL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Optional vertical tick/value suffix (e.g., "%").
+    def Y_SUFFIX() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// Legend placement hint (e.g., "bottom-left", "top-right").
+    def LEGEND_POS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// True when equal X/Y scale aspect ratio should be enforced.
+    def EQUAL_ASPECT() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 18, 0))
+    /// True when horizontal axis increases right-to-left (astronomical sky-plane convention).
+    def INVERT_X() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 20, 0))
+    /// True when vertical axis increases top-to-bottom (magnitude convention).
+    def INVERT_Y() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 22, 0))
+    /// Optional minimum X axis bound; meaningful when HAS_X_MIN.
+    def X_MIN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, 0.0)
+    /// True when X_MIN is populated.
+    def HAS_X_MIN() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 26, 0))
+    /// Optional maximum X axis bound; meaningful when HAS_X_MAX.
+    def X_MAX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, 0.0)
+    /// True when X_MAX is populated.
+    def HAS_X_MAX() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 30, 0))
+    /// Optional minimum Y axis bound; meaningful when HAS_Y_MIN.
+    def Y_MIN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 32, 0.0)
+    /// True when Y_MIN is populated.
+    def HAS_Y_MIN() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 34, 0))
+    /// Optional maximum Y axis bound; meaningful when HAS_Y_MAX.
+    def Y_MAX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, 0.0)
+    /// True when Y_MAX is populated.
+    def HAS_Y_MAX() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 38, 0))
+    /// Optional vertical reference line coordinate; meaningful when HAS_X_REF.
+    def X_REF() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 40, 0.0)
+    /// True when X_REF is populated.
+    def HAS_X_REF() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 42, 0))
+    /// Optional horizontal reference line coordinate; meaningful when HAS_Y_REF.
+    def Y_REF() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 44, 0.0)
+    /// True when Y_REF is populated.
+    def HAS_Y_REF() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 46, 0))
+    /// Observing nights associated with a Solar System orbit viewer.
+    def NIGHTS(i:int) -> ADFObsNight:
+        return ADFObsNight { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 48) + i * 4) }
+    def NIGHTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 48)
+    /// Plotted real-data series for a data-plot viewer.
+    def SERIES(i:int) -> ADFPlotSeries:
+        return ADFPlotSeries { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 50) + i * 4) }
+    def SERIES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 50)
+    /// Callout annotations anchored to data coordinates.
+    def ANNOTATIONS(i:int) -> ADFPlotAnnotation:
+        return ADFPlotAnnotation { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 52) + i * 4) }
+    def ANNOTATIONS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 52)
+    /// Survey identifiers referenced by a sky-map or cutout viewer.
+    def SURVEYS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 54) + i * 4)
+    def SURVEYS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 54)
+    /// Sky markers for sky-map or unlinked detection viewers.
+    def MARKERS(i:int) -> ADFSkyMarker:
+        return ADFSkyMarker { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 56) + i * 4) }
+    def MARKERS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 56)
+
+def GetRootAsADFViewerData(buf:string): return ADFViewerData { buf, flatbuffers.indirect(buf, 0) }
+
+struct ADFViewerDataBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(27)
+        return this
+    def add_EXPORT_PILL(EXPORT_PILL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, EXPORT_PILL)
+        return this
+    def add_PLOT_MODE(PLOT_MODE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, PLOT_MODE)
+        return this
+    def add_TITLE(TITLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, TITLE)
+        return this
+    def add_X_LABEL(X_LABEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, X_LABEL)
+        return this
+    def add_Y_LABEL(Y_LABEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, Y_LABEL)
+        return this
+    def add_Y_SUFFIX(Y_SUFFIX:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, Y_SUFFIX)
+        return this
+    def add_LEGEND_POS(LEGEND_POS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, LEGEND_POS)
+        return this
+    def add_EQUAL_ASPECT(EQUAL_ASPECT:bool):
+        b_.PrependBoolSlot(7, EQUAL_ASPECT, 0)
+        return this
+    def add_INVERT_X(INVERT_X:bool):
+        b_.PrependBoolSlot(8, INVERT_X, 0)
+        return this
+    def add_INVERT_Y(INVERT_Y:bool):
+        b_.PrependBoolSlot(9, INVERT_Y, 0)
+        return this
+    def add_X_MIN(X_MIN:float):
+        b_.PrependFloat64Slot(10, X_MIN, 0.0)
+        return this
+    def add_HAS_X_MIN(HAS_X_MIN:bool):
+        b_.PrependBoolSlot(11, HAS_X_MIN, 0)
+        return this
+    def add_X_MAX(X_MAX:float):
+        b_.PrependFloat64Slot(12, X_MAX, 0.0)
+        return this
+    def add_HAS_X_MAX(HAS_X_MAX:bool):
+        b_.PrependBoolSlot(13, HAS_X_MAX, 0)
+        return this
+    def add_Y_MIN(Y_MIN:float):
+        b_.PrependFloat64Slot(14, Y_MIN, 0.0)
+        return this
+    def add_HAS_Y_MIN(HAS_Y_MIN:bool):
+        b_.PrependBoolSlot(15, HAS_Y_MIN, 0)
+        return this
+    def add_Y_MAX(Y_MAX:float):
+        b_.PrependFloat64Slot(16, Y_MAX, 0.0)
+        return this
+    def add_HAS_Y_MAX(HAS_Y_MAX:bool):
+        b_.PrependBoolSlot(17, HAS_Y_MAX, 0)
+        return this
+    def add_X_REF(X_REF:float):
+        b_.PrependFloat64Slot(18, X_REF, 0.0)
+        return this
+    def add_HAS_X_REF(HAS_X_REF:bool):
+        b_.PrependBoolSlot(19, HAS_X_REF, 0)
+        return this
+    def add_Y_REF(Y_REF:float):
+        b_.PrependFloat64Slot(20, Y_REF, 0.0)
+        return this
+    def add_HAS_Y_REF(HAS_Y_REF:bool):
+        b_.PrependBoolSlot(21, HAS_Y_REF, 0)
+        return this
+    def add_NIGHTS(NIGHTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, NIGHTS)
+        return this
+    def add_SERIES(SERIES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, SERIES)
+        return this
+    def add_ANNOTATIONS(ANNOTATIONS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, ANNOTATIONS)
+        return this
+    def add_SURVEYS(SURVEYS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, SURVEYS)
+        return this
+    def add_MARKERS(MARKERS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, MARKERS)
+        return this
+    def end():
+        return b_.EndObject()
+
+def ADFViewerDataStartNIGHTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ADFViewerDataCreateNIGHTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ADFViewerDataStartSERIESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ADFViewerDataCreateSERIESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ADFViewerDataStartANNOTATIONSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ADFViewerDataCreateANNOTATIONSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ADFViewerDataStartSURVEYSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ADFViewerDataCreateSURVEYSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ADFViewerDataStartMARKERSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ADFViewerDataCreateMARKERSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
 /// Detection cutout plate or static figure asset referenced by a finding.
@@ -470,33 +899,34 @@ class ADF : flatbuffers.handle
     /// Markdown Corrections section text (dated updates or withdrawal notes).
     def CORRECTIONS() -> string:
         return flatbuffers.field_string(buf_, pos_, 98)
-    /// Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
-    def VIEWER_PAYLOAD_JSON() -> string:
-        return flatbuffers.field_string(buf_, pos_, 100)
     /// Extracted lowercase GitHub/owner handles authorized to update this finding.
     def DISCOVERER_HANDLES(i:int) -> string:
-        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 102) + i * 4)
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 100) + i * 4)
     def DISCOVERER_HANDLES_length() -> int:
-        return flatbuffers.field_vector_len(buf_, pos_, 102)
+        return flatbuffers.field_vector_len(buf_, pos_, 100)
     /// Catalog identifiers, designations, and aliases (e.g., "Gaia DR4 ...", "2017 HT119").
     def IDENTIFIERS(i:int) -> string:
-        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 104) + i * 4)
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 102) + i * 4)
     def IDENTIFIERS_length() -> int:
-        return flatbuffers.field_vector_len(buf_, pos_, 104)
+        return flatbuffers.field_vector_len(buf_, pos_, 102)
     /// Known-object catalog sources checked by the discoverer.
     def KNOWN_CHECK_SOURCES(i:int) -> string:
-        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 106) + i * 4)
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 104) + i * 4)
     def KNOWN_CHECK_SOURCES_length() -> int:
-        return flatbuffers.field_vector_len(buf_, pos_, 106)
+        return flatbuffers.field_vector_len(buf_, pos_, 104)
     /// Compact key/value ledger summary rows.
     def SUMMARY_ROWS(i:int) -> ADFSummaryRow:
-        return ADFSummaryRow { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 108) + i * 4) }
+        return ADFSummaryRow { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 106) + i * 4) }
     def SUMMARY_ROWS_length() -> int:
-        return flatbuffers.field_vector_len(buf_, pos_, 108)
+        return flatbuffers.field_vector_len(buf_, pos_, 106)
     /// Optional heliocentric Keplerian orbit solution for Solar System findings.
     def ORBIT() -> ADFHeliocentricOrbit?:
-        let o = flatbuffers.field_table(buf_, pos_, 110)
+        let o = flatbuffers.field_table(buf_, pos_, 108)
         return if o: ADFHeliocentricOrbit { buf_, o } else: nil
+    /// Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+    def VIEWER_DATA() -> ADFViewerData?:
+        let o = flatbuffers.field_table(buf_, pos_, 110)
+        return if o: ADFViewerData { buf_, o } else: nil
     /// Cutout plates and figure media references.
     def IMAGES(i:int) -> ADFMediaRef:
         return ADFMediaRef { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 112) + i * 4) }
@@ -673,23 +1103,23 @@ struct ADFBuilder:
     def add_CORRECTIONS(CORRECTIONS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(47, CORRECTIONS)
         return this
-    def add_VIEWER_PAYLOAD_JSON(VIEWER_PAYLOAD_JSON:flatbuffers.offset):
-        b_.PrependUOffsetTRelativeSlot(48, VIEWER_PAYLOAD_JSON)
-        return this
     def add_DISCOVERER_HANDLES(DISCOVERER_HANDLES:flatbuffers.offset):
-        b_.PrependUOffsetTRelativeSlot(49, DISCOVERER_HANDLES)
+        b_.PrependUOffsetTRelativeSlot(48, DISCOVERER_HANDLES)
         return this
     def add_IDENTIFIERS(IDENTIFIERS:flatbuffers.offset):
-        b_.PrependUOffsetTRelativeSlot(50, IDENTIFIERS)
+        b_.PrependUOffsetTRelativeSlot(49, IDENTIFIERS)
         return this
     def add_KNOWN_CHECK_SOURCES(KNOWN_CHECK_SOURCES:flatbuffers.offset):
-        b_.PrependUOffsetTRelativeSlot(51, KNOWN_CHECK_SOURCES)
+        b_.PrependUOffsetTRelativeSlot(50, KNOWN_CHECK_SOURCES)
         return this
     def add_SUMMARY_ROWS(SUMMARY_ROWS:flatbuffers.offset):
-        b_.PrependUOffsetTRelativeSlot(52, SUMMARY_ROWS)
+        b_.PrependUOffsetTRelativeSlot(51, SUMMARY_ROWS)
         return this
     def add_ORBIT(ORBIT:flatbuffers.offset):
-        b_.PrependUOffsetTRelativeSlot(53, ORBIT)
+        b_.PrependUOffsetTRelativeSlot(52, ORBIT)
+        return this
+    def add_VIEWER_DATA(VIEWER_DATA:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(53, VIEWER_DATA)
         return this
     def add_IMAGES(IMAGES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(54, IMAGES)

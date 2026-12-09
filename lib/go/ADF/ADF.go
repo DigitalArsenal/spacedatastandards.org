@@ -830,23 +830,9 @@ func (rcv *ADF) Corrections() []byte {
 }
 
 /// Markdown Corrections section text (dated updates or withdrawal notes).
-/// Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
-func (rcv *ADF) VIEWER_PAYLOAD_JSON() []byte {
-	o := flatbuffers.UOffsetT(rcv._tab.Offset(100))
-	if o != 0 {
-		return rcv._tab.ByteVector(o + rcv._tab.Pos)
-	}
-	return nil
-}
-
-func (rcv *ADF) ViewerPayloadJson() []byte {
-	return rcv.VIEWER_PAYLOAD_JSON()
-}
-
-/// Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
 /// Extracted lowercase GitHub/owner handles authorized to update this finding.
 func (rcv *ADF) DISCOVERER_HANDLES(j int) []byte {
-	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(100))
 	if o != 0 {
 		a := rcv._tab.Vector(o)
 		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
@@ -859,7 +845,7 @@ func (rcv *ADF) DiscovererHandles(j int) []byte {
 }
 
 func (rcv *ADF) DISCOVERER_HANDLESLength() int {
-	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(100))
 	if o != 0 {
 		return rcv._tab.VectorLen(o)
 	}
@@ -873,7 +859,7 @@ func (rcv *ADF) DiscovererHandlesLength() int {
 /// Extracted lowercase GitHub/owner handles authorized to update this finding.
 /// Catalog identifiers, designations, and aliases (e.g., "Gaia DR4 ...", "2017 HT119").
 func (rcv *ADF) IDENTIFIERS(j int) []byte {
-	o := flatbuffers.UOffsetT(rcv._tab.Offset(104))
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
 	if o != 0 {
 		a := rcv._tab.Vector(o)
 		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
@@ -886,7 +872,7 @@ func (rcv *ADF) Identifiers(j int) []byte {
 }
 
 func (rcv *ADF) IDENTIFIERSLength() int {
-	o := flatbuffers.UOffsetT(rcv._tab.Offset(104))
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
 	if o != 0 {
 		return rcv._tab.VectorLen(o)
 	}
@@ -900,7 +886,7 @@ func (rcv *ADF) IdentifiersLength() int {
 /// Catalog identifiers, designations, and aliases (e.g., "Gaia DR4 ...", "2017 HT119").
 /// Known-object catalog sources checked by the discoverer.
 func (rcv *ADF) KNOWN_CHECK_SOURCES(j int) []byte {
-	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(104))
 	if o != 0 {
 		a := rcv._tab.Vector(o)
 		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
@@ -913,7 +899,7 @@ func (rcv *ADF) KnownCheckSources(j int) []byte {
 }
 
 func (rcv *ADF) KNOWN_CHECK_SOURCESLength() int {
-	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(104))
 	if o != 0 {
 		return rcv._tab.VectorLen(o)
 	}
@@ -927,7 +913,7 @@ func (rcv *ADF) KnownCheckSourcesLength() int {
 /// Known-object catalog sources checked by the discoverer.
 /// Compact key/value ledger summary rows.
 func (rcv *ADF) SUMMARY_ROWS(obj *ADFSummaryRow, j int) bool {
-	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
 	if o != 0 {
 		x := rcv._tab.Vector(o)
 		x += flatbuffers.UOffsetT(j) * 4
@@ -946,7 +932,7 @@ func (rcv *ADF) SummaryRows(obj *ADFSummaryRow, j int) bool {
 }
 
 func (rcv *ADF) SUMMARY_ROWSLength() int {
-	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
 	if o != 0 {
 		return rcv._tab.VectorLen(o)
 	}
@@ -960,7 +946,7 @@ func (rcv *ADF) SummaryRowsLength() int {
 /// Compact key/value ledger summary rows.
 /// Optional heliocentric Keplerian orbit solution for Solar System findings.
 func (rcv *ADF) ORBIT(obj *ADFHeliocentricOrbit) *ADFHeliocentricOrbit {
-	o := flatbuffers.UOffsetT(rcv._tab.Offset(110))
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
 	if o != 0 {
 		x := rcv._tab.Indirect(o + rcv._tab.Pos)
 		if obj == nil {
@@ -977,6 +963,25 @@ func (rcv *ADF) Orbit(obj *ADFHeliocentricOrbit) *ADFHeliocentricOrbit {
 }
 
 /// Optional heliocentric Keplerian orbit solution for Solar System findings.
+/// Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+func (rcv *ADF) VIEWER_DATA(obj *ADFViewerData) *ADFViewerData {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(110))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(ADFViewerData)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *ADF) ViewerData(obj *ADFViewerData) *ADFViewerData {
+	return rcv.VIEWER_DATA(obj)
+}
+
+/// Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
 /// Cutout plates and figure media references.
 func (rcv *ADF) IMAGES(obj *ADFMediaRef, j int) bool {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(112))
@@ -1413,14 +1418,8 @@ func ADFAddCORRECTIONS(builder *flatbuffers.Builder, CORRECTIONS flatbuffers.UOf
 func ADFAddCorrections(builder *flatbuffers.Builder, CORRECTIONS flatbuffers.UOffsetT) {
 	ADFAddCORRECTIONS(builder, CORRECTIONS)
 }
-func ADFAddVIEWER_PAYLOAD_JSON(builder *flatbuffers.Builder, VIEWER_PAYLOAD_JSON flatbuffers.UOffsetT) {
-	builder.PrependUOffsetTSlot(48, flatbuffers.UOffsetT(VIEWER_PAYLOAD_JSON), 0)
-}
-func ADFAddViewerPayloadJson(builder *flatbuffers.Builder, VIEWER_PAYLOAD_JSON flatbuffers.UOffsetT) {
-	ADFAddVIEWER_PAYLOAD_JSON(builder, VIEWER_PAYLOAD_JSON)
-}
 func ADFAddDISCOVERER_HANDLES(builder *flatbuffers.Builder, DISCOVERER_HANDLES flatbuffers.UOffsetT) {
-	builder.PrependUOffsetTSlot(49, flatbuffers.UOffsetT(DISCOVERER_HANDLES), 0)
+	builder.PrependUOffsetTSlot(48, flatbuffers.UOffsetT(DISCOVERER_HANDLES), 0)
 }
 func ADFAddDiscovererHandles(builder *flatbuffers.Builder, DISCOVERER_HANDLES flatbuffers.UOffsetT) {
 	ADFAddDISCOVERER_HANDLES(builder, DISCOVERER_HANDLES)
@@ -1432,7 +1431,7 @@ func ADFStartDiscovererHandlesVector(builder *flatbuffers.Builder, numElems int)
 	return ADFStartDISCOVERER_HANDLESVector(builder, numElems)
 }
 func ADFAddIDENTIFIERS(builder *flatbuffers.Builder, IDENTIFIERS flatbuffers.UOffsetT) {
-	builder.PrependUOffsetTSlot(50, flatbuffers.UOffsetT(IDENTIFIERS), 0)
+	builder.PrependUOffsetTSlot(49, flatbuffers.UOffsetT(IDENTIFIERS), 0)
 }
 func ADFAddIdentifiers(builder *flatbuffers.Builder, IDENTIFIERS flatbuffers.UOffsetT) {
 	ADFAddIDENTIFIERS(builder, IDENTIFIERS)
@@ -1444,7 +1443,7 @@ func ADFStartIdentifiersVector(builder *flatbuffers.Builder, numElems int) flatb
 	return ADFStartIDENTIFIERSVector(builder, numElems)
 }
 func ADFAddKNOWN_CHECK_SOURCES(builder *flatbuffers.Builder, KNOWN_CHECK_SOURCES flatbuffers.UOffsetT) {
-	builder.PrependUOffsetTSlot(51, flatbuffers.UOffsetT(KNOWN_CHECK_SOURCES), 0)
+	builder.PrependUOffsetTSlot(50, flatbuffers.UOffsetT(KNOWN_CHECK_SOURCES), 0)
 }
 func ADFAddKnownCheckSources(builder *flatbuffers.Builder, KNOWN_CHECK_SOURCES flatbuffers.UOffsetT) {
 	ADFAddKNOWN_CHECK_SOURCES(builder, KNOWN_CHECK_SOURCES)
@@ -1456,7 +1455,7 @@ func ADFStartKnownCheckSourcesVector(builder *flatbuffers.Builder, numElems int)
 	return ADFStartKNOWN_CHECK_SOURCESVector(builder, numElems)
 }
 func ADFAddSUMMARY_ROWS(builder *flatbuffers.Builder, SUMMARY_ROWS flatbuffers.UOffsetT) {
-	builder.PrependUOffsetTSlot(52, flatbuffers.UOffsetT(SUMMARY_ROWS), 0)
+	builder.PrependUOffsetTSlot(51, flatbuffers.UOffsetT(SUMMARY_ROWS), 0)
 }
 func ADFAddSummaryRows(builder *flatbuffers.Builder, SUMMARY_ROWS flatbuffers.UOffsetT) {
 	ADFAddSUMMARY_ROWS(builder, SUMMARY_ROWS)
@@ -1468,10 +1467,16 @@ func ADFStartSummaryRowsVector(builder *flatbuffers.Builder, numElems int) flatb
 	return ADFStartSUMMARY_ROWSVector(builder, numElems)
 }
 func ADFAddORBIT(builder *flatbuffers.Builder, ORBIT flatbuffers.UOffsetT) {
-	builder.PrependUOffsetTSlot(53, flatbuffers.UOffsetT(ORBIT), 0)
+	builder.PrependUOffsetTSlot(52, flatbuffers.UOffsetT(ORBIT), 0)
 }
 func ADFAddOrbit(builder *flatbuffers.Builder, ORBIT flatbuffers.UOffsetT) {
 	ADFAddORBIT(builder, ORBIT)
+}
+func ADFAddVIEWER_DATA(builder *flatbuffers.Builder, VIEWER_DATA flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(53, flatbuffers.UOffsetT(VIEWER_DATA), 0)
+}
+func ADFAddViewerData(builder *flatbuffers.Builder, VIEWER_DATA flatbuffers.UOffsetT) {
+	ADFAddVIEWER_DATA(builder, VIEWER_DATA)
 }
 func ADFAddIMAGES(builder *flatbuffers.Builder, IMAGES flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(54, flatbuffers.UOffsetT(IMAGES), 0)

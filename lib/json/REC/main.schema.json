@@ -7576,6 +7576,229 @@
       },
       "additionalProperties" : false
     },
+    "ADFObsNight" : {
+      "type" : "object",
+      "description" : "One observing night entry for a Solar System orbit finding viewer.",
+      "properties" : {
+        "EPOCH_JD" : {
+                "type" : "number",
+                "description" : "Observation epoch, Julian Date (UTC/TT)."
+              },
+        "IS_DISCOVERY" : {
+                "type" : "boolean",
+                "description" : "True when this night belongs to the discovery/confirmation epoch set rather than archival precovery."
+              },
+        "SITE_CODE" : {
+                "type" : "string",
+                "description" : "Observatory MPC site code or telescope identifier (e.g., \"W84\", \"X05\")."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ADFPlotAnnotation" : {
+      "type" : "object",
+      "description" : "Text callout annotation anchored on a 2D finding data plot.",
+      "properties" : {
+        "X" : {
+                "type" : "number",
+                "description" : "Horizontal data coordinate of the annotation anchor."
+              },
+        "Y" : {
+                "type" : "number",
+                "description" : "Vertical data coordinate of the annotation anchor."
+              },
+        "TEXT" : {
+                "type" : "string",
+                "description" : "Annotation caption text."
+              },
+        "ALIGN" : {
+                "type" : "string",
+                "description" : "Horizontal text alignment hint (e.g., \"left\", \"center\", \"right\")."
+              },
+        "COLOR" : {
+                "type" : "string",
+                "description" : "Display color hint (e.g., \"#1d4ed8\")."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ADFPlotSeries" : {
+      "type" : "object",
+      "description" : "One plotted series of real measured or fitted points for a data-plot finding viewer.",
+      "properties" : {
+        "LABEL" : {
+                "type" : "string",
+                "description" : "Legend label for this series."
+              },
+        "COLOR" : {
+                "type" : "string",
+                "description" : "Display color hint (e.g., \"#1d4ed8\")."
+              },
+        "STYLE" : {
+                "type" : "string",
+                "description" : "Rendering style hint (e.g., \"points\", \"line\", \"errorbars\", \"bars\")."
+              },
+        "X_VALUES" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Parallel horizontal coordinates (same length as Y_VALUES)."
+              },
+        "Y_VALUES" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Parallel vertical coordinates (same length as X_VALUES)."
+              },
+        "Y_ERRORS" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Optional vertical 1-sigma uncertainties (empty or same length as Y_VALUES)."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ADFSkyMarker" : {
+      "type" : "object",
+      "description" : "Sky-coordinate marker for sky-map, cutout, or unlinked-detection finding viewers.",
+      "properties" : {
+        "LABEL" : {
+                "type" : "string",
+                "description" : "Marker caption or designation."
+              },
+        "RA_DEG" : {
+                "type" : "number",
+                "description" : "ICRS Right Ascension, degrees [0, 360]."
+              },
+        "DEC_DEG" : {
+                "type" : "number",
+                "description" : "ICRS Declination, degrees [-90, +90]."
+              },
+        "EPOCH_JD" : {
+                "type" : "number",
+                "description" : "Optional observation epoch Julian Date; meaningful when HAS_EPOCH_JD."
+              },
+        "HAS_EPOCH_JD" : {
+                "type" : "boolean",
+                "description" : "True when EPOCH_JD is populated."
+              },
+        "COLOR" : {
+                "type" : "string",
+                "description" : "Display color hint."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ADFViewerData" : {
+      "type" : "object",
+      "description" : "Typed interactive viewer specification for a finding card (orbit nights, 2D data plots, sky maps).",
+      "properties" : {
+        "EXPORT_PILL" : {
+                "type" : "string",
+                "description" : "Compact banner pill summary shown on exported cards (e.g., \"a = 55.26 AU · 78.6 AU now · ~600 km\")."
+              },
+        "PLOT_MODE" : {
+                "type" : "string",
+                "description" : "Plot rendering mode (e.g., \"scatter\", \"timeseries\", \"histogram\")."
+              },
+        "TITLE" : {
+                "type" : "string",
+                "description" : "Plot title string."
+              },
+        "X_LABEL" : {
+                "type" : "string",
+                "description" : "Horizontal axis label."
+              },
+        "Y_LABEL" : {
+                "type" : "string",
+                "description" : "Vertical axis label."
+              },
+        "Y_SUFFIX" : {
+                "type" : "string",
+                "description" : "Optional vertical tick/value suffix (e.g., \"%\")."
+              },
+        "LEGEND_POS" : {
+                "type" : "string",
+                "description" : "Legend placement hint (e.g., \"bottom-left\", \"top-right\")."
+              },
+        "EQUAL_ASPECT" : {
+                "type" : "boolean",
+                "description" : "True when equal X/Y scale aspect ratio should be enforced."
+              },
+        "INVERT_X" : {
+                "type" : "boolean",
+                "description" : "True when horizontal axis increases right-to-left (astronomical sky-plane convention)."
+              },
+        "INVERT_Y" : {
+                "type" : "boolean",
+                "description" : "True when vertical axis increases top-to-bottom (magnitude convention)."
+              },
+        "X_MIN" : {
+                "type" : "number",
+                "description" : "Optional minimum X axis bound; meaningful when HAS_X_MIN."
+              },
+        "HAS_X_MIN" : {
+                "type" : "boolean",
+                "description" : "True when X_MIN is populated."
+              },
+        "X_MAX" : {
+                "type" : "number",
+                "description" : "Optional maximum X axis bound; meaningful when HAS_X_MAX."
+              },
+        "HAS_X_MAX" : {
+                "type" : "boolean",
+                "description" : "True when X_MAX is populated."
+              },
+        "Y_MIN" : {
+                "type" : "number",
+                "description" : "Optional minimum Y axis bound; meaningful when HAS_Y_MIN."
+              },
+        "HAS_Y_MIN" : {
+                "type" : "boolean",
+                "description" : "True when Y_MIN is populated."
+              },
+        "Y_MAX" : {
+                "type" : "number",
+                "description" : "Optional maximum Y axis bound; meaningful when HAS_Y_MAX."
+              },
+        "HAS_Y_MAX" : {
+                "type" : "boolean",
+                "description" : "True when Y_MAX is populated."
+              },
+        "X_REF" : {
+                "type" : "number",
+                "description" : "Optional vertical reference line coordinate; meaningful when HAS_X_REF."
+              },
+        "HAS_X_REF" : {
+                "type" : "boolean",
+                "description" : "True when X_REF is populated."
+              },
+        "Y_REF" : {
+                "type" : "number",
+                "description" : "Optional horizontal reference line coordinate; meaningful when HAS_Y_REF."
+              },
+        "HAS_Y_REF" : {
+                "type" : "boolean",
+                "description" : "True when Y_REF is populated."
+              },
+        "NIGHTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ADFObsNight"},
+                "description" : "Observing nights associated with a Solar System orbit viewer."
+              },
+        "SERIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ADFPlotSeries"},
+                "description" : "Plotted real-data series for a data-plot viewer."
+              },
+        "ANNOTATIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ADFPlotAnnotation"},
+                "description" : "Callout annotations anchored to data coordinates."
+              },
+        "SURVEYS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Survey identifiers referenced by a sky-map or cutout viewer."
+              },
+        "MARKERS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ADFSkyMarker"},
+                "description" : "Sky markers for sky-map or unlinked detection viewers."
+              }
+      },
+      "additionalProperties" : false
+    },
     "ADFMediaRef" : {
       "type" : "object",
       "description" : "Detection cutout plate or static figure asset referenced by a finding.",
@@ -7849,10 +8072,6 @@
                 "type" : "string",
                 "description" : "Markdown Corrections section text (dated updates or withdrawal notes)."
               },
-        "VIEWER_PAYLOAD_JSON" : {
-                "type" : "string",
-                "description" : "Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill)."
-              },
         "DISCOVERER_HANDLES" : {
                 "type" : "array", "items" : {"type" : "string"},
                 "description" : "Extracted lowercase GitHub/owner handles authorized to update this finding."
@@ -7872,6 +8091,10 @@
         "ORBIT" : {
                 "$ref" : "#/definitions/ADFHeliocentricOrbit",
                 "description" : "Optional heliocentric Keplerian orbit solution for Solar System findings."
+              },
+        "VIEWER_DATA" : {
+                "$ref" : "#/definitions/ADFViewerData",
+                "description" : "Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers)."
               },
         "IMAGES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/ADFMediaRef"},

@@ -55,6 +55,7 @@ try {
   assert.match(rawIdl, /file_identifier "\$ADF";/);
   assert.match(rawIdl, /root_type ADF;/);
   assert.ok(!/=\s*[-+]?nan\b/i.test(rawIdl), 'ADF: no = nan default');
+  assert.ok(!/JSON/i.test(rawIdl), 'ADF: zero JSON fields in canonical FlatBuffer schema');
 
   const model = parseIdl(schemaRoot, 'ADF');
   assert.equal(model.root, 'ADF');
@@ -151,7 +152,6 @@ try {
     LEFT_OUT: 'None.',
     OPEN_QUESTIONS: 'Albedo and rotational light curve.',
     CORRECTIONS: '',
-    VIEWER_PAYLOAD_JSON: '{"export_pill":"a = 55.26 AU · 78.6 AU now · ~600 km"}',
     DISCOVERER_HANDLES: ['woshuajolk'],
     IDENTIFIERS: ['2017 HT119', 'JWLAA', 'AP3258', 'MGR-DP2-A'],
     KNOWN_CHECK_SOURCES: ['MPChecker', 'IMCCE SkyBoT', 'SIMBAD'],
@@ -170,6 +170,64 @@ try {
       HAS_MEAN_MOTION: true,
       EPOCH_JD: 2460868.23578,
       OBSERVATION_JDS: [2456391.11781, 2457083.85833, 2460868.6],
+    }),
+    VIEWER_DATA: T(ADF.ADFViewerDataT, {
+      EXPORT_PILL: 'a = 55.26 AU · 78.6 AU now · ~600 km',
+      PLOT_MODE: 'scatter',
+      TITLE: '2017 HT119 astrometric arc',
+      X_LABEL: 'Epoch (JD)',
+      Y_LABEL: 'Residual (arcsec)',
+      Y_SUFFIX: '"',
+      LEGEND_POS: 'bottom-left',
+      EQUAL_ASPECT: false,
+      INVERT_X: false,
+      INVERT_Y: false,
+      X_MIN: 2456390.0,
+      HAS_X_MIN: true,
+      X_MAX: 2460880.0,
+      HAS_X_MAX: true,
+      Y_MIN: -0.5,
+      HAS_Y_MIN: true,
+      Y_MAX: 0.5,
+      HAS_Y_MAX: true,
+      X_REF: 2460868.23578,
+      HAS_X_REF: true,
+      Y_REF: 0.0,
+      HAS_Y_REF: true,
+      NIGHTS: [
+        T(ADF.ADFObsNightT, { EPOCH_JD: 2456391.11781, IS_DISCOVERY: false, SITE_CODE: 'W84' }),
+        T(ADF.ADFObsNightT, { EPOCH_JD: 2460868.6, IS_DISCOVERY: true, SITE_CODE: 'X05' }),
+      ],
+      SERIES: [
+        T(ADF.ADFPlotSeriesT, {
+          LABEL: 'CFHT/DECam/Rubin residuals',
+          COLOR: '#1d4ed8',
+          STYLE: 'points',
+          X_VALUES: [2456391.11781, 2460868.6],
+          Y_VALUES: [0.04, -0.02],
+          Y_ERRORS: [0.05, 0.03],
+        }),
+      ],
+      ANNOTATIONS: [
+        T(ADF.ADFPlotAnnotationT, {
+          X: 2460868.6,
+          Y: -0.02,
+          TEXT: 'Rubin X05 recovery',
+          ALIGN: 'right',
+          COLOR: '#1d4ed8',
+        }),
+      ],
+      SURVEYS: ['cfht', 'decam', 'rubin'],
+      MARKERS: [
+        T(ADF.ADFSkyMarkerT, {
+          LABEL: '2017 HT119 @ X05',
+          RA_DEG: 251.589,
+          DEC_DEG: -32.005,
+          EPOCH_JD: 2460868.6,
+          HAS_EPOCH_JD: true,
+          COLOR: '#1d4ed8',
+        }),
+      ],
     }),
     IMAGES: [
       T(ADF.ADFMediaRefT, {
