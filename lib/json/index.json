@@ -4910,6 +4910,583 @@
             },
             "$ref": "#/definitions/CAT"
         },
+        "ADF": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "pvnSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "Unspecified",
+                        "ElementSet",
+                        "Ephemeris",
+                        "Observation",
+                        "Reference"
+                    ]
+                },
+                "pvnLicenseClass": {
+                    "type": "string",
+                    "enum": [
+                        "Unspecified",
+                        "Reproducible",
+                        "CiteOnly",
+                        "ShareAlike",
+                        "NonCommercial"
+                    ]
+                },
+                "adfClaimType": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NEW_DISCOVERY",
+                        "LINK",
+                        "RECOVERY",
+                        "PRECOVERY",
+                        "CONFIRMATION",
+                        "NULL_RESULT",
+                        "REFUTATION",
+                        "OTHER"
+                    ]
+                },
+                "adfStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CANDIDATE",
+                        "REPORTED",
+                        "DESIGNATED",
+                        "CONFIRMED",
+                        "WITHDRAWN",
+                        "DISPUTED"
+                    ]
+                },
+                "adfViewerKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "SOLAR_ORBIT",
+                        "DATA_PLOT",
+                        "SKY_CUTOUT",
+                        "SKY_MAP",
+                        "FIGURE"
+                    ]
+                },
+                "adfCheckResult": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CLEAR",
+                        "HOST_CATALOGUED",
+                        "MATCH_FOUND",
+                        "WARN",
+                        "FAIL",
+                        "UNAVAILABLE",
+                        "SKIPPED"
+                    ]
+                },
+                "PVN": {
+                    "type": "object",
+                    "description": "Product Provenance",
+                    "properties": {
+                        "SOURCE_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/pvnSourceKind",
+                            "description": "What kind of data the source supplies."
+                        },
+                        "ORIGINATOR": {
+                            "type": "string",
+                            "description": "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+                        },
+                        "PROVIDER_ID": {
+                            "type": "string",
+                            "description": "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+                        },
+                        "PRODUCER": {
+                            "type": "string",
+                            "description": "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+                        },
+                        "LICENSE_CLASS": {
+                            "$ref": "#/definitions/pvnLicenseClass",
+                            "description": "What the source's terms permit for the product."
+                        },
+                        "LICENSE_ID": {
+                            "type": "string",
+                            "description": "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+                        },
+                        "LINEAGE": {
+                            "type": "string",
+                            "description": "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+                        },
+                        "SOURCE_VERSION": {
+                            "type": "string",
+                            "description": "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC fixed-millisecond time the source material was retrieved."
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+                        },
+                        "SOURCE_BYTES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+                        },
+                        "PRODUCER_SHA256": {
+                            "type": "string",
+                            "description": "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ADFSummaryRow": {
+                    "type": "object",
+                    "description": "Compact key/value display row on a finding ledger card.",
+                    "properties": {
+                        "LABEL": {
+                            "type": "string",
+                            "description": "Row label (e.g., \"orbit\", \"size\", \"mass fn\", \"arc\")."
+                        },
+                        "VALUE": {
+                            "type": "string",
+                            "description": "Primary formatted value string (e.g., \"~600 km\", \"P 1501.0 d\")."
+                        },
+                        "DETAIL": {
+                            "type": "string",
+                            "description": "Secondary uncertainty or contextual detail string."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ADFHeliocentricOrbit": {
+                    "type": "object",
+                    "description": "Heliocentric osculating Keplerian elements for a Solar System finding viewer.",
+                    "properties": {
+                        "SEMI_MAJOR_AXIS_AU": {
+                            "type": "number",
+                            "description": "Semi-major axis, astronomical units."
+                        },
+                        "ECCENTRICITY": {
+                            "type": "number",
+                            "description": "Orbital eccentricity (dimensionless)."
+                        },
+                        "INCLINATION_DEG": {
+                            "type": "number",
+                            "description": "Orbital inclination to the ecliptic, degrees."
+                        },
+                        "ASCENDING_NODE_DEG": {
+                            "type": "number",
+                            "description": "Longitude of the ascending node, degrees."
+                        },
+                        "ARG_OF_PERIHELION_DEG": {
+                            "type": "number",
+                            "description": "Argument of perihelion, degrees."
+                        },
+                        "MEAN_ANOMALY_DEG": {
+                            "type": "number",
+                            "description": "Mean anomaly at EPOCH_JD, degrees."
+                        },
+                        "MEAN_MOTION_DEG_DAY": {
+                            "type": "number",
+                            "description": "Mean daily motion, degrees per day; meaningful when HAS_MEAN_MOTION."
+                        },
+                        "HAS_MEAN_MOTION": {
+                            "type": "boolean",
+                            "description": "True when MEAN_MOTION_DEG_DAY is populated."
+                        },
+                        "EPOCH_JD": {
+                            "type": "number",
+                            "description": "Osculating element epoch, Julian Date (TT/TDB)."
+                        },
+                        "OBSERVATION_JDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Observation epoch Julian Dates associated with the orbit solution."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ADFMediaRef": {
+                    "type": "object",
+                    "description": "Detection cutout plate or static figure asset referenced by a finding.",
+                    "properties": {
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this media asset (\"cutout\", \"cutout_frame\", \"figure\")."
+                        },
+                        "PATH": {
+                            "type": "string",
+                            "description": "Repository-relative path or URL to the compressed image asset."
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "Caption or observation metadata label (telescope, band, UTC timestamp)."
+                        },
+                        "SURVEY": {
+                            "type": "string",
+                            "description": "Public imaging survey identifier (\"auto\", \"ps1\", \"legacy\", \"dss2\", \"unwise\")."
+                        },
+                        "FOV_ARCSEC": {
+                            "type": "number",
+                            "description": "Angular field of view width of the cutout, arcseconds; meaningful when HAS_FOV_ARCSEC."
+                        },
+                        "HAS_FOV_ARCSEC": {
+                            "type": "boolean",
+                            "description": "True when FOV_ARCSEC is populated."
+                        },
+                        "SCALE_LABEL": {
+                            "type": "string",
+                            "description": "Optional scale bar caption (e.g., '10\" (~14,000 AU)')."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ADFReproFile": {
+                    "type": "object",
+                    "description": "Reproducible analysis script, notebook, astrometry, or derived table attached to a finding.",
+                    "properties": {
+                        "PATH": {
+                            "type": "string",
+                            "description": "Repository-relative path or pinned URL to the attached artifact."
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "Human-readable description of what this artifact computes or contains."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase hex SHA-256 content digest, when known."
+                        },
+                        "SIZE_BYTES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Artifact file size in bytes, when known."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ADFVettingCheck": {
+                    "type": "object",
+                    "description": "Result row of one offline or external-catalog vetting check on a finding.",
+                    "properties": {
+                        "CHECK_NAME": {
+                            "type": "string",
+                            "description": "Name of the check or external catalog (e.g., \"SIMBAD\", \"Gaia DR4 BH candidates\")."
+                        },
+                        "OUTCOME": {
+                            "$ref": "#/definitions/adfCheckResult",
+                            "description": "Structured check verdict."
+                        },
+                        "DETAIL": {
+                            "type": "string",
+                            "description": "Concise human-readable explanation, match summary, or error detail."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ADF": {
+                    "type": "object",
+                    "description": "Astronomical Discovery Finding (ADF)",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Stable lowercase slug identifier (e.g., \"2017-ht119\", \"gaia-bh-4041396\")."
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "Human-readable title or designation of the object or finding."
+                        },
+                        "SHORT_DESCRIPTION": {
+                            "type": "string",
+                            "description": "Plain-English one-liner shown under the title (<= 120 chars for Skydex)."
+                        },
+                        "SUBTITLE": {
+                            "type": "string",
+                            "description": "Optional secondary headline subtitle."
+                        },
+                        "CLAIM": {
+                            "type": "string",
+                            "description": "One-sentence scientific claim stated by the discoverer."
+                        },
+                        "CLAIM_KIND": {
+                            "$ref": "#/definitions/adfClaimType",
+                            "description": "Structured claim classification."
+                        },
+                        "CLAIM_TYPE_TEXT": {
+                            "type": "string",
+                            "description": "Verbatim claim_type string preserved from the source document."
+                        },
+                        "LIFECYCLE_STATUS": {
+                            "$ref": "#/definitions/adfStatus",
+                            "description": "Structured publication lifecycle status."
+                        },
+                        "STATUS_TEXT": {
+                            "type": "string",
+                            "description": "Verbatim status string preserved from the source document."
+                        },
+                        "KIND": {
+                            "type": "string",
+                            "description": "Open-ended astronomical object or phenomenon kind (e.g., \"dwarf-planet-candidate\")."
+                        },
+                        "MOVING": {
+                            "type": "boolean",
+                            "description": "True for moving Solar System bodies requiring epoch-dependent cone/SkyBoT checks."
+                        },
+                        "KNOWN_HOST": {
+                            "type": "boolean",
+                            "description": "True when the finding concerns a companion, dip, or signal on a known cataloged host star."
+                        },
+                        "BATCH_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Number of candidates in a multi-object batch finding (0 for single-object findings, >= 2 for batches)."
+                        },
+                        "VIEWER_KIND": {
+                            "$ref": "#/definitions/adfViewerKind",
+                            "description": "Interactive viewer panel kind declared for the finding card."
+                        },
+                        "RA_DEG": {
+                            "type": "number",
+                            "description": "ICRS Right Ascension in degrees [0, 360]; meaningful when HAS_COORDS."
+                        },
+                        "DEC_DEG": {
+                            "type": "number",
+                            "description": "ICRS Declination in degrees [-90, +90]; meaningful when HAS_COORDS."
+                        },
+                        "HAS_COORDS": {
+                            "type": "boolean",
+                            "description": "True when RA_DEG and DEC_DEG are populated."
+                        },
+                        "EPOCH_MJD": {
+                            "type": "number",
+                            "description": "Observation Modified Julian Date; meaningful when HAS_EPOCH_MJD."
+                        },
+                        "HAS_EPOCH_MJD": {
+                            "type": "boolean",
+                            "description": "True when EPOCH_MJD is populated."
+                        },
+                        "DISCOVERER": {
+                            "type": "string",
+                            "description": "Discoverer attribution line (e.g., \"Name (@github-handle)\")."
+                        },
+                        "DISCOVERED_DATE": {
+                            "type": "string",
+                            "description": "Discovery or submission calendar date (ISO YYYY-MM-DD)."
+                        },
+                        "OBSERVED_BY": {
+                            "type": "string",
+                            "description": "Credit: telescope / observatory / team that acquired the data."
+                        },
+                        "MEASURED_BY": {
+                            "type": "string",
+                            "description": "Credit: pipeline or person who reduced measurements."
+                        },
+                        "FOUND_BY": {
+                            "type": "string",
+                            "description": "Credit: discoverer(s) credited for identifying the finding."
+                        },
+                        "SURVEY": {
+                            "type": "string",
+                            "description": "Primary survey or archive name (e.g., \"Rubin DP2\", \"Gaia DR4\")."
+                        },
+                        "DATA_RELEASE": {
+                            "type": "string",
+                            "description": "Survey data release identifier."
+                        },
+                        "USAGE_RULES": {
+                            "type": "string",
+                            "description": "Data usage and redistribution rules stated by the survey."
+                        },
+                        "KNOWN_CHECK_DATE": {
+                            "type": "string",
+                            "description": "Date the discoverer ran known-object checks (ISO YYYY-MM-DD)."
+                        },
+                        "KNOWN_CHECK_RESULT": {
+                            "type": "string",
+                            "description": "Summary of the discoverer's known-object check outcome."
+                        },
+                        "REPORTED_TO": {
+                            "type": "string",
+                            "description": "Official clearing-house submission status or receipt (\"not yet\", MPC/TNS/VSX ID)."
+                        },
+                        "REGISTRY_NAME": {
+                            "type": "string",
+                            "description": "Registry identifier (e.g., \"skydex\")."
+                        },
+                        "SOURCE_REPO": {
+                            "type": "string",
+                            "description": "Canonical repository slug backing the registry (e.g., \"macrogrants/skydex\")."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Canonical public permalink URL (e.g., \"https://skydex.org/2017-ht119\")."
+                        },
+                        "PREVIEW_URL": {
+                            "type": "string",
+                            "description": "Optional pull-request preview URL (e.g., \"https://skydex.org/pr/42\")."
+                        },
+                        "PR_NUMBER": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Pull request number in SOURCE_REPO, when opened or merged (0 if unset)."
+                        },
+                        "COMMIT_SHA": {
+                            "type": "string",
+                            "description": "Git commit SHA timestamping this finding revision, when known."
+                        },
+                        "CONTENT_SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 digest of the canonical finding Markdown bytes."
+                        },
+                        "PUBLISHED_AT_MS": {
+                            "type": "integer",
+                            "minimum": -9223372036854775808,
+                            "maximum": 9223372036854775807,
+                            "description": "Publication or ingestion timestamp, Unix milliseconds UTC."
+                        },
+                        "REPRODUCE_COMMAND": {
+                            "type": "string",
+                            "description": "Command line that reproduces the core calculation and figures."
+                        },
+                        "REPRODUCE_REPO": {
+                            "type": "string",
+                            "description": "Optional external code repository URL pinned to a commit or tag."
+                        },
+                        "DATA_INPUTS": {
+                            "type": "string",
+                            "description": "Description of public archive or TAP query inputs for large raw datasets."
+                        },
+                        "EVIDENCE": {
+                            "type": "string",
+                            "description": "Markdown Evidence section text."
+                        },
+                        "MEASURED": {
+                            "type": "string",
+                            "description": "Markdown Measured section text."
+                        },
+                        "INFERRED": {
+                            "type": "string",
+                            "description": "Markdown Inferred section text."
+                        },
+                        "CONFIDENCE": {
+                            "type": "string",
+                            "description": "Markdown Confidence section text."
+                        },
+                        "LEFT_OUT": {
+                            "type": "string",
+                            "description": "Markdown Left out section text."
+                        },
+                        "OPEN_QUESTIONS": {
+                            "type": "string",
+                            "description": "Markdown Open questions section text."
+                        },
+                        "CORRECTIONS": {
+                            "type": "string",
+                            "description": "Markdown Corrections section text (dated updates or withdrawal notes)."
+                        },
+                        "VIEWER_PAYLOAD_JSON": {
+                            "type": "string",
+                            "description": "Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill)."
+                        },
+                        "DISCOVERER_HANDLES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Extracted lowercase GitHub/owner handles authorized to update this finding."
+                        },
+                        "IDENTIFIERS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Catalog identifiers, designations, and aliases (e.g., \"Gaia DR4 ...\", \"2017 HT119\")."
+                        },
+                        "KNOWN_CHECK_SOURCES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Known-object catalog sources checked by the discoverer."
+                        },
+                        "SUMMARY_ROWS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ADFSummaryRow"
+                            },
+                            "description": "Compact key/value ledger summary rows."
+                        },
+                        "ORBIT": {
+                            "$ref": "#/definitions/ADFHeliocentricOrbit",
+                            "description": "Optional heliocentric Keplerian orbit solution for Solar System findings."
+                        },
+                        "IMAGES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ADFMediaRef"
+                            },
+                            "description": "Cutout plates and figure media references."
+                        },
+                        "REPRODUCE_FILES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ADFReproFile"
+                            },
+                            "description": "Attached reproducible code, astrometry, and derived result files."
+                        },
+                        "VETTING_CHECKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ADFVettingCheck"
+                            },
+                            "description": "Automated hygiene, deduplication, PR policy, and external catalog vetting checks."
+                        },
+                        "HARD_ERRORS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Hard validation failure messages that must be fixed before publication."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Per-record source, provider, software, license terms, and lineage."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "ADFCOLLECTION": {
+                    "type": "object",
+                    "properties": {
+                        "RECORDS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ADF"
+                            }
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/ADF"
+        },
         "RFS": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -134376,6 +134953,56 @@
                         "LASER_RANGING"
                     ]
                 },
+                "adfClaimType": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NEW_DISCOVERY",
+                        "LINK",
+                        "RECOVERY",
+                        "PRECOVERY",
+                        "CONFIRMATION",
+                        "NULL_RESULT",
+                        "REFUTATION",
+                        "OTHER"
+                    ]
+                },
+                "adfStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CANDIDATE",
+                        "REPORTED",
+                        "DESIGNATED",
+                        "CONFIRMED",
+                        "WITHDRAWN",
+                        "DISPUTED"
+                    ]
+                },
+                "adfViewerKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "SOLAR_ORBIT",
+                        "DATA_PLOT",
+                        "SKY_CUTOUT",
+                        "SKY_MAP",
+                        "FIGURE"
+                    ]
+                },
+                "adfCheckResult": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CLEAR",
+                        "HOST_CATALOGUED",
+                        "MATCH_FOUND",
+                        "WARN",
+                        "FAIL",
+                        "UNAVAILABLE",
+                        "SKIPPED"
+                    ]
+                },
                 "agpGainKind": {
                     "type": "string",
                     "enum": [
@@ -144331,7 +144958,8 @@
                         "PRS",
                         "SRM",
                         "BFT",
-                        "SSF"
+                        "SSF",
+                        "ADF"
                     ]
                 },
                 "ABA": {
@@ -149103,6 +149731,442 @@
                         },
                         "RESULT": {
                             "$ref": "#/definitions/ACWResult"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ADFSummaryRow": {
+                    "type": "object",
+                    "description": "Compact key/value display row on a finding ledger card.",
+                    "properties": {
+                        "LABEL": {
+                            "type": "string",
+                            "description": "Row label (e.g., \"orbit\", \"size\", \"mass fn\", \"arc\")."
+                        },
+                        "VALUE": {
+                            "type": "string",
+                            "description": "Primary formatted value string (e.g., \"~600 km\", \"P 1501.0 d\")."
+                        },
+                        "DETAIL": {
+                            "type": "string",
+                            "description": "Secondary uncertainty or contextual detail string."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ADFHeliocentricOrbit": {
+                    "type": "object",
+                    "description": "Heliocentric osculating Keplerian elements for a Solar System finding viewer.",
+                    "properties": {
+                        "SEMI_MAJOR_AXIS_AU": {
+                            "type": "number",
+                            "description": "Semi-major axis, astronomical units."
+                        },
+                        "ECCENTRICITY": {
+                            "type": "number",
+                            "description": "Orbital eccentricity (dimensionless)."
+                        },
+                        "INCLINATION_DEG": {
+                            "type": "number",
+                            "description": "Orbital inclination to the ecliptic, degrees."
+                        },
+                        "ASCENDING_NODE_DEG": {
+                            "type": "number",
+                            "description": "Longitude of the ascending node, degrees."
+                        },
+                        "ARG_OF_PERIHELION_DEG": {
+                            "type": "number",
+                            "description": "Argument of perihelion, degrees."
+                        },
+                        "MEAN_ANOMALY_DEG": {
+                            "type": "number",
+                            "description": "Mean anomaly at EPOCH_JD, degrees."
+                        },
+                        "MEAN_MOTION_DEG_DAY": {
+                            "type": "number",
+                            "description": "Mean daily motion, degrees per day; meaningful when HAS_MEAN_MOTION."
+                        },
+                        "HAS_MEAN_MOTION": {
+                            "type": "boolean",
+                            "description": "True when MEAN_MOTION_DEG_DAY is populated."
+                        },
+                        "EPOCH_JD": {
+                            "type": "number",
+                            "description": "Osculating element epoch, Julian Date (TT/TDB)."
+                        },
+                        "OBSERVATION_JDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Observation epoch Julian Dates associated with the orbit solution."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ADFMediaRef": {
+                    "type": "object",
+                    "description": "Detection cutout plate or static figure asset referenced by a finding.",
+                    "properties": {
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this media asset (\"cutout\", \"cutout_frame\", \"figure\")."
+                        },
+                        "PATH": {
+                            "type": "string",
+                            "description": "Repository-relative path or URL to the compressed image asset."
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "Caption or observation metadata label (telescope, band, UTC timestamp)."
+                        },
+                        "SURVEY": {
+                            "type": "string",
+                            "description": "Public imaging survey identifier (\"auto\", \"ps1\", \"legacy\", \"dss2\", \"unwise\")."
+                        },
+                        "FOV_ARCSEC": {
+                            "type": "number",
+                            "description": "Angular field of view width of the cutout, arcseconds; meaningful when HAS_FOV_ARCSEC."
+                        },
+                        "HAS_FOV_ARCSEC": {
+                            "type": "boolean",
+                            "description": "True when FOV_ARCSEC is populated."
+                        },
+                        "SCALE_LABEL": {
+                            "type": "string",
+                            "description": "Optional scale bar caption (e.g., '10\" (~14,000 AU)')."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ADFReproFile": {
+                    "type": "object",
+                    "description": "Reproducible analysis script, notebook, astrometry, or derived table attached to a finding.",
+                    "properties": {
+                        "PATH": {
+                            "type": "string",
+                            "description": "Repository-relative path or pinned URL to the attached artifact."
+                        },
+                        "LABEL": {
+                            "type": "string",
+                            "description": "Human-readable description of what this artifact computes or contains."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase hex SHA-256 content digest, when known."
+                        },
+                        "SIZE_BYTES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Artifact file size in bytes, when known."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ADFVettingCheck": {
+                    "type": "object",
+                    "description": "Result row of one offline or external-catalog vetting check on a finding.",
+                    "properties": {
+                        "CHECK_NAME": {
+                            "type": "string",
+                            "description": "Name of the check or external catalog (e.g., \"SIMBAD\", \"Gaia DR4 BH candidates\")."
+                        },
+                        "OUTCOME": {
+                            "$ref": "#/definitions/adfCheckResult",
+                            "description": "Structured check verdict."
+                        },
+                        "DETAIL": {
+                            "type": "string",
+                            "description": "Concise human-readable explanation, match summary, or error detail."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ADF": {
+                    "type": "object",
+                    "description": "Astronomical Discovery Finding (ADF)",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Stable lowercase slug identifier (e.g., \"2017-ht119\", \"gaia-bh-4041396\")."
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "Human-readable title or designation of the object or finding."
+                        },
+                        "SHORT_DESCRIPTION": {
+                            "type": "string",
+                            "description": "Plain-English one-liner shown under the title (<= 120 chars for Skydex)."
+                        },
+                        "SUBTITLE": {
+                            "type": "string",
+                            "description": "Optional secondary headline subtitle."
+                        },
+                        "CLAIM": {
+                            "type": "string",
+                            "description": "One-sentence scientific claim stated by the discoverer."
+                        },
+                        "CLAIM_KIND": {
+                            "$ref": "#/definitions/adfClaimType",
+                            "description": "Structured claim classification."
+                        },
+                        "CLAIM_TYPE_TEXT": {
+                            "type": "string",
+                            "description": "Verbatim claim_type string preserved from the source document."
+                        },
+                        "LIFECYCLE_STATUS": {
+                            "$ref": "#/definitions/adfStatus",
+                            "description": "Structured publication lifecycle status."
+                        },
+                        "STATUS_TEXT": {
+                            "type": "string",
+                            "description": "Verbatim status string preserved from the source document."
+                        },
+                        "KIND": {
+                            "type": "string",
+                            "description": "Open-ended astronomical object or phenomenon kind (e.g., \"dwarf-planet-candidate\")."
+                        },
+                        "MOVING": {
+                            "type": "boolean",
+                            "description": "True for moving Solar System bodies requiring epoch-dependent cone/SkyBoT checks."
+                        },
+                        "KNOWN_HOST": {
+                            "type": "boolean",
+                            "description": "True when the finding concerns a companion, dip, or signal on a known cataloged host star."
+                        },
+                        "BATCH_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Number of candidates in a multi-object batch finding (0 for single-object findings, >= 2 for batches)."
+                        },
+                        "VIEWER_KIND": {
+                            "$ref": "#/definitions/adfViewerKind",
+                            "description": "Interactive viewer panel kind declared for the finding card."
+                        },
+                        "RA_DEG": {
+                            "type": "number",
+                            "description": "ICRS Right Ascension in degrees [0, 360]; meaningful when HAS_COORDS."
+                        },
+                        "DEC_DEG": {
+                            "type": "number",
+                            "description": "ICRS Declination in degrees [-90, +90]; meaningful when HAS_COORDS."
+                        },
+                        "HAS_COORDS": {
+                            "type": "boolean",
+                            "description": "True when RA_DEG and DEC_DEG are populated."
+                        },
+                        "EPOCH_MJD": {
+                            "type": "number",
+                            "description": "Observation Modified Julian Date; meaningful when HAS_EPOCH_MJD."
+                        },
+                        "HAS_EPOCH_MJD": {
+                            "type": "boolean",
+                            "description": "True when EPOCH_MJD is populated."
+                        },
+                        "DISCOVERER": {
+                            "type": "string",
+                            "description": "Discoverer attribution line (e.g., \"Name (@github-handle)\")."
+                        },
+                        "DISCOVERED_DATE": {
+                            "type": "string",
+                            "description": "Discovery or submission calendar date (ISO YYYY-MM-DD)."
+                        },
+                        "OBSERVED_BY": {
+                            "type": "string",
+                            "description": "Credit: telescope / observatory / team that acquired the data."
+                        },
+                        "MEASURED_BY": {
+                            "type": "string",
+                            "description": "Credit: pipeline or person who reduced measurements."
+                        },
+                        "FOUND_BY": {
+                            "type": "string",
+                            "description": "Credit: discoverer(s) credited for identifying the finding."
+                        },
+                        "SURVEY": {
+                            "type": "string",
+                            "description": "Primary survey or archive name (e.g., \"Rubin DP2\", \"Gaia DR4\")."
+                        },
+                        "DATA_RELEASE": {
+                            "type": "string",
+                            "description": "Survey data release identifier."
+                        },
+                        "USAGE_RULES": {
+                            "type": "string",
+                            "description": "Data usage and redistribution rules stated by the survey."
+                        },
+                        "KNOWN_CHECK_DATE": {
+                            "type": "string",
+                            "description": "Date the discoverer ran known-object checks (ISO YYYY-MM-DD)."
+                        },
+                        "KNOWN_CHECK_RESULT": {
+                            "type": "string",
+                            "description": "Summary of the discoverer's known-object check outcome."
+                        },
+                        "REPORTED_TO": {
+                            "type": "string",
+                            "description": "Official clearing-house submission status or receipt (\"not yet\", MPC/TNS/VSX ID)."
+                        },
+                        "REGISTRY_NAME": {
+                            "type": "string",
+                            "description": "Registry identifier (e.g., \"skydex\")."
+                        },
+                        "SOURCE_REPO": {
+                            "type": "string",
+                            "description": "Canonical repository slug backing the registry (e.g., \"macrogrants/skydex\")."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Canonical public permalink URL (e.g., \"https://skydex.org/2017-ht119\")."
+                        },
+                        "PREVIEW_URL": {
+                            "type": "string",
+                            "description": "Optional pull-request preview URL (e.g., \"https://skydex.org/pr/42\")."
+                        },
+                        "PR_NUMBER": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Pull request number in SOURCE_REPO, when opened or merged (0 if unset)."
+                        },
+                        "COMMIT_SHA": {
+                            "type": "string",
+                            "description": "Git commit SHA timestamping this finding revision, when known."
+                        },
+                        "CONTENT_SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 digest of the canonical finding Markdown bytes."
+                        },
+                        "PUBLISHED_AT_MS": {
+                            "type": "integer",
+                            "minimum": -9223372036854775808,
+                            "maximum": 9223372036854775807,
+                            "description": "Publication or ingestion timestamp, Unix milliseconds UTC."
+                        },
+                        "REPRODUCE_COMMAND": {
+                            "type": "string",
+                            "description": "Command line that reproduces the core calculation and figures."
+                        },
+                        "REPRODUCE_REPO": {
+                            "type": "string",
+                            "description": "Optional external code repository URL pinned to a commit or tag."
+                        },
+                        "DATA_INPUTS": {
+                            "type": "string",
+                            "description": "Description of public archive or TAP query inputs for large raw datasets."
+                        },
+                        "EVIDENCE": {
+                            "type": "string",
+                            "description": "Markdown Evidence section text."
+                        },
+                        "MEASURED": {
+                            "type": "string",
+                            "description": "Markdown Measured section text."
+                        },
+                        "INFERRED": {
+                            "type": "string",
+                            "description": "Markdown Inferred section text."
+                        },
+                        "CONFIDENCE": {
+                            "type": "string",
+                            "description": "Markdown Confidence section text."
+                        },
+                        "LEFT_OUT": {
+                            "type": "string",
+                            "description": "Markdown Left out section text."
+                        },
+                        "OPEN_QUESTIONS": {
+                            "type": "string",
+                            "description": "Markdown Open questions section text."
+                        },
+                        "CORRECTIONS": {
+                            "type": "string",
+                            "description": "Markdown Corrections section text (dated updates or withdrawal notes)."
+                        },
+                        "VIEWER_PAYLOAD_JSON": {
+                            "type": "string",
+                            "description": "Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill)."
+                        },
+                        "DISCOVERER_HANDLES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Extracted lowercase GitHub/owner handles authorized to update this finding."
+                        },
+                        "IDENTIFIERS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Catalog identifiers, designations, and aliases (e.g., \"Gaia DR4 ...\", \"2017 HT119\")."
+                        },
+                        "KNOWN_CHECK_SOURCES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Known-object catalog sources checked by the discoverer."
+                        },
+                        "SUMMARY_ROWS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ADFSummaryRow"
+                            },
+                            "description": "Compact key/value ledger summary rows."
+                        },
+                        "ORBIT": {
+                            "$ref": "#/definitions/ADFHeliocentricOrbit",
+                            "description": "Optional heliocentric Keplerian orbit solution for Solar System findings."
+                        },
+                        "IMAGES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ADFMediaRef"
+                            },
+                            "description": "Cutout plates and figure media references."
+                        },
+                        "REPRODUCE_FILES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ADFReproFile"
+                            },
+                            "description": "Attached reproducible code, astrometry, and derived result files."
+                        },
+                        "VETTING_CHECKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ADFVettingCheck"
+                            },
+                            "description": "Automated hygiene, deduplication, PR policy, and external catalog vetting checks."
+                        },
+                        "HARD_ERRORS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Hard validation failure messages that must be fixed before publication."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Per-record source, provider, software, license terms, and lineage."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "ADFCOLLECTION": {
+                    "type": "object",
+                    "properties": {
+                        "RECORDS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ADF"
+                            }
                         }
                     },
                     "additionalProperties": false
