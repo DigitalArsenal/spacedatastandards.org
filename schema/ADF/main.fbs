@@ -1,5 +1,5 @@
-// Hash: b38c805dbe779c8956bc1ffb5073d5bf89433cc151eac466ba46ad6d644577dc
-// Version: 1.324.0
+// Hash: 1216bcacdf4f5fe221a51d739e52293f706955b79deea26b644b09783fc432c6
+// Version: 1.324.1
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 // Astronomical Discovery Finding (ADF)
@@ -118,6 +118,120 @@ table ADFHeliocentricOrbit {
   EPOCH_JD: double;
   /// Observation epoch Julian Dates associated with the orbit solution.
   OBSERVATION_JDS: [double];
+}
+
+/// One observing night entry for a Solar System orbit finding viewer.
+table ADFObsNight {
+  /// Observation epoch, Julian Date (UTC/TT).
+  EPOCH_JD: double;
+  /// True when this night belongs to the discovery/confirmation epoch set rather than archival precovery.
+  IS_DISCOVERY: bool = false;
+  /// Observatory MPC site code or telescope identifier (e.g., "W84", "X05").
+  SITE_CODE: string;
+}
+
+/// Text callout annotation anchored on a 2D finding data plot.
+table ADFPlotAnnotation {
+  /// Horizontal data coordinate of the annotation anchor.
+  X: double;
+  /// Vertical data coordinate of the annotation anchor.
+  Y: double;
+  /// Annotation caption text.
+  TEXT: string;
+  /// Horizontal text alignment hint (e.g., "left", "center", "right").
+  ALIGN: string;
+  /// Display color hint (e.g., "#1d4ed8").
+  COLOR: string;
+}
+
+/// One plotted series of real measured or fitted points for a data-plot finding viewer.
+table ADFPlotSeries {
+  /// Legend label for this series.
+  LABEL: string;
+  /// Display color hint (e.g., "#1d4ed8").
+  COLOR: string;
+  /// Rendering style hint (e.g., "points", "line", "errorbars", "bars").
+  STYLE: string;
+  /// Parallel horizontal coordinates (same length as Y_VALUES).
+  X_VALUES: [double];
+  /// Parallel vertical coordinates (same length as X_VALUES).
+  Y_VALUES: [double];
+  /// Optional vertical 1-sigma uncertainties (empty or same length as Y_VALUES).
+  Y_ERRORS: [double];
+}
+
+/// Sky-coordinate marker for sky-map, cutout, or unlinked-detection finding viewers.
+table ADFSkyMarker {
+  /// Marker caption or designation.
+  LABEL: string;
+  /// ICRS Right Ascension, degrees [0, 360].
+  RA_DEG: double;
+  /// ICRS Declination, degrees [-90, +90].
+  DEC_DEG: double;
+  /// Optional observation epoch Julian Date; meaningful when HAS_EPOCH_JD.
+  EPOCH_JD: double;
+  /// True when EPOCH_JD is populated.
+  HAS_EPOCH_JD: bool = false;
+  /// Display color hint.
+  COLOR: string;
+}
+
+/// Typed interactive viewer specification for a finding card (orbit nights, 2D data plots, sky maps).
+table ADFViewerData {
+  /// Compact banner pill summary shown on exported cards (e.g., "a = 55.26 AU · 78.6 AU now · ~600 km").
+  EXPORT_PILL: string;
+  /// Plot rendering mode (e.g., "scatter", "timeseries", "histogram").
+  PLOT_MODE: string;
+  /// Plot title string.
+  TITLE: string;
+  /// Horizontal axis label.
+  X_LABEL: string;
+  /// Vertical axis label.
+  Y_LABEL: string;
+  /// Optional vertical tick/value suffix (e.g., "%").
+  Y_SUFFIX: string;
+  /// Legend placement hint (e.g., "bottom-left", "top-right").
+  LEGEND_POS: string;
+  /// True when equal X/Y scale aspect ratio should be enforced.
+  EQUAL_ASPECT: bool = false;
+  /// True when horizontal axis increases right-to-left (astronomical sky-plane convention).
+  INVERT_X: bool = false;
+  /// True when vertical axis increases top-to-bottom (magnitude convention).
+  INVERT_Y: bool = false;
+  /// Optional minimum X axis bound; meaningful when HAS_X_MIN.
+  X_MIN: double;
+  /// True when X_MIN is populated.
+  HAS_X_MIN: bool = false;
+  /// Optional maximum X axis bound; meaningful when HAS_X_MAX.
+  X_MAX: double;
+  /// True when X_MAX is populated.
+  HAS_X_MAX: bool = false;
+  /// Optional minimum Y axis bound; meaningful when HAS_Y_MIN.
+  Y_MIN: double;
+  /// True when Y_MIN is populated.
+  HAS_Y_MIN: bool = false;
+  /// Optional maximum Y axis bound; meaningful when HAS_Y_MAX.
+  Y_MAX: double;
+  /// True when Y_MAX is populated.
+  HAS_Y_MAX: bool = false;
+  /// Optional vertical reference line coordinate; meaningful when HAS_X_REF.
+  X_REF: double;
+  /// True when X_REF is populated.
+  HAS_X_REF: bool = false;
+  /// Optional horizontal reference line coordinate; meaningful when HAS_Y_REF.
+  Y_REF: double;
+  /// True when Y_REF is populated.
+  HAS_Y_REF: bool = false;
+  /// Observing nights associated with a Solar System orbit viewer.
+  NIGHTS: [ADFObsNight];
+  /// Plotted real-data series for a data-plot viewer.
+  SERIES: [ADFPlotSeries];
+  /// Callout annotations anchored to data coordinates.
+  ANNOTATIONS: [ADFPlotAnnotation];
+  /// Survey identifiers referenced by a sky-map or cutout viewer.
+  SURVEYS: [string];
+  /// Sky markers for sky-map or unlinked detection viewers.
+  MARKERS: [ADFSkyMarker];
 }
 
 /// Detection cutout plate or static figure asset referenced by a finding.
@@ -258,8 +372,6 @@ table ADF {
   OPEN_QUESTIONS: string;
   /// Markdown Corrections section text (dated updates or withdrawal notes).
   CORRECTIONS: string;
-  /// Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
-  VIEWER_PAYLOAD_JSON: string;
   /// Extracted lowercase GitHub/owner handles authorized to update this finding.
   DISCOVERER_HANDLES: [string];
   /// Catalog identifiers, designations, and aliases (e.g., "Gaia DR4 ...", "2017 HT119").
@@ -270,6 +382,8 @@ table ADF {
   SUMMARY_ROWS: [ADFSummaryRow];
   /// Optional heliocentric Keplerian orbit solution for Solar System findings.
   ORBIT: ADFHeliocentricOrbit;
+  /// Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+  VIEWER_DATA: ADFViewerData;
   /// Cutout plates and figure media references.
   IMAGES: [ADFMediaRef];
   /// Attached reproducible code, astrometry, and derived result files.

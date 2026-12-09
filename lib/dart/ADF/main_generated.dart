@@ -473,6 +473,901 @@ class ADFHeliocentricOrbitObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One observing night entry for a Solar System orbit finding viewer.
+class ADFObsNight {
+  ADFObsNight._(this._bc, this._bcOffset);
+  factory ADFObsNight(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ADFObsNight> reader = _ADFObsNightReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Observation epoch, Julian Date (UTC/TT).
+  double get EPOCH_JD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get epochJd => EPOCH_JD;
+  ///  True when this night belongs to the discovery/confirmation epoch set rather than archival precovery.
+  bool get IS_DISCOVERY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 6, false);
+  bool get isDiscovery => IS_DISCOVERY;
+  ///  Observatory MPC site code or telescope identifier (e.g., "W84", "X05").
+  String? get SITE_CODE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get siteCode => SITE_CODE;
+
+  @override
+  String toString() {
+    return 'ADFObsNight{epochJd: ${epochJd}, isDiscovery: ${isDiscovery}, siteCode: ${siteCode}}';
+  }
+}
+
+class _ADFObsNightReader extends fb.TableReader<ADFObsNight> {
+  const _ADFObsNightReader();
+
+  @override
+  ADFObsNight createObject(fb.BufferContext bc, int offset) =>
+    ADFObsNight._(bc, offset);
+}
+
+class ADFObsNightBuilder {
+  ADFObsNightBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(3);
+  }
+
+  int addEpochJd(double? EPOCH_JD) {
+    fbBuilder.addFloat64(0, EPOCH_JD);
+    return fbBuilder.offset;
+  }
+  int addIsDiscovery(bool? IS_DISCOVERY) {
+    fbBuilder.addBool(1, IS_DISCOVERY);
+    return fbBuilder.offset;
+  }
+  int addSiteCodeOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ADFObsNightObjectBuilder extends fb.ObjectBuilder {
+  final double? _EPOCH_JD;
+  final bool? _IS_DISCOVERY;
+  final String? _SITE_CODE;
+
+  ADFObsNightObjectBuilder({
+    double? EPOCH_JD,
+    double? epochJd,
+    bool? IS_DISCOVERY,
+    bool? isDiscovery,
+    String? SITE_CODE,
+    String? siteCode,
+  })
+      : _EPOCH_JD = epochJd ?? EPOCH_JD,
+        _IS_DISCOVERY = isDiscovery ?? IS_DISCOVERY,
+        _SITE_CODE = siteCode ?? SITE_CODE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? SITE_CODEOffset = _SITE_CODE == null ? null
+        : fbBuilder.writeString(_SITE_CODE!);
+    fbBuilder.startTable(3);
+    fbBuilder.addFloat64(0, _EPOCH_JD);
+    fbBuilder.addBool(1, _IS_DISCOVERY);
+    fbBuilder.addOffset(2, SITE_CODEOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Text callout annotation anchored on a 2D finding data plot.
+class ADFPlotAnnotation {
+  ADFPlotAnnotation._(this._bc, this._bcOffset);
+  factory ADFPlotAnnotation(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ADFPlotAnnotation> reader = _ADFPlotAnnotationReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Horizontal data coordinate of the annotation anchor.
+  double get X => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  ///  Vertical data coordinate of the annotation anchor.
+  double get Y => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  ///  Annotation caption text.
+  String? get TEXT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  Horizontal text alignment hint (e.g., "left", "center", "right").
+  String? get ALIGN => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  ///  Display color hint (e.g., "#1d4ed8").
+  String? get COLOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+
+  @override
+  String toString() {
+    return 'ADFPlotAnnotation{X: ${X}, Y: ${Y}, TEXT: ${TEXT}, ALIGN: ${ALIGN}, COLOR: ${COLOR}}';
+  }
+}
+
+class _ADFPlotAnnotationReader extends fb.TableReader<ADFPlotAnnotation> {
+  const _ADFPlotAnnotationReader();
+
+  @override
+  ADFPlotAnnotation createObject(fb.BufferContext bc, int offset) =>
+    ADFPlotAnnotation._(bc, offset);
+}
+
+class ADFPlotAnnotationBuilder {
+  ADFPlotAnnotationBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addX(double? X) {
+    fbBuilder.addFloat64(0, X);
+    return fbBuilder.offset;
+  }
+  int addY(double? Y) {
+    fbBuilder.addFloat64(1, Y);
+    return fbBuilder.offset;
+  }
+  int addTextOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addAlignOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addColorOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ADFPlotAnnotationObjectBuilder extends fb.ObjectBuilder {
+  final double? _X;
+  final double? _Y;
+  final String? _TEXT;
+  final String? _ALIGN;
+  final String? _COLOR;
+
+  ADFPlotAnnotationObjectBuilder({
+    double? X,
+    double? Y,
+    String? TEXT,
+    String? ALIGN,
+    String? COLOR,
+  })
+      : _X = X,
+        _Y = Y,
+        _TEXT = TEXT,
+        _ALIGN = ALIGN,
+        _COLOR = COLOR;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? TEXTOffset = _TEXT == null ? null
+        : fbBuilder.writeString(_TEXT!);
+    final int? ALIGNOffset = _ALIGN == null ? null
+        : fbBuilder.writeString(_ALIGN!);
+    final int? COLOROffset = _COLOR == null ? null
+        : fbBuilder.writeString(_COLOR!);
+    fbBuilder.startTable(5);
+    fbBuilder.addFloat64(0, _X);
+    fbBuilder.addFloat64(1, _Y);
+    fbBuilder.addOffset(2, TEXTOffset);
+    fbBuilder.addOffset(3, ALIGNOffset);
+    fbBuilder.addOffset(4, COLOROffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One plotted series of real measured or fitted points for a data-plot finding viewer.
+class ADFPlotSeries {
+  ADFPlotSeries._(this._bc, this._bcOffset);
+  factory ADFPlotSeries(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ADFPlotSeries> reader = _ADFPlotSeriesReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Legend label for this series.
+  String? get LABEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Display color hint (e.g., "#1d4ed8").
+  String? get COLOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  ///  Rendering style hint (e.g., "points", "line", "errorbars", "bars").
+  String? get STYLE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  Parallel horizontal coordinates (same length as Y_VALUES).
+  List<double>? get X_VALUES => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 10);
+  List<double>? get xValues => X_VALUES;
+  ///  Parallel vertical coordinates (same length as X_VALUES).
+  List<double>? get Y_VALUES => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 12);
+  List<double>? get yValues => Y_VALUES;
+  ///  Optional vertical 1-sigma uncertainties (empty or same length as Y_VALUES).
+  List<double>? get Y_ERRORS => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 14);
+  List<double>? get yErrors => Y_ERRORS;
+
+  @override
+  String toString() {
+    return 'ADFPlotSeries{LABEL: ${LABEL}, COLOR: ${COLOR}, STYLE: ${STYLE}, xValues: ${xValues}, yValues: ${yValues}, yErrors: ${yErrors}}';
+  }
+}
+
+class _ADFPlotSeriesReader extends fb.TableReader<ADFPlotSeries> {
+  const _ADFPlotSeriesReader();
+
+  @override
+  ADFPlotSeries createObject(fb.BufferContext bc, int offset) =>
+    ADFPlotSeries._(bc, offset);
+}
+
+class ADFPlotSeriesBuilder {
+  ADFPlotSeriesBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addLabelOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addColorOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addStyleOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addXValuesOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addYValuesOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addYErrorsOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ADFPlotSeriesObjectBuilder extends fb.ObjectBuilder {
+  final String? _LABEL;
+  final String? _COLOR;
+  final String? _STYLE;
+  final List<double>? _X_VALUES;
+  final List<double>? _Y_VALUES;
+  final List<double>? _Y_ERRORS;
+
+  ADFPlotSeriesObjectBuilder({
+    String? LABEL,
+    String? COLOR,
+    String? STYLE,
+    List<double>? X_VALUES,
+    List<double>? xValues,
+    List<double>? Y_VALUES,
+    List<double>? yValues,
+    List<double>? Y_ERRORS,
+    List<double>? yErrors,
+  })
+      : _LABEL = LABEL,
+        _COLOR = COLOR,
+        _STYLE = STYLE,
+        _X_VALUES = xValues ?? X_VALUES,
+        _Y_VALUES = yValues ?? Y_VALUES,
+        _Y_ERRORS = yErrors ?? Y_ERRORS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? LABELOffset = _LABEL == null ? null
+        : fbBuilder.writeString(_LABEL!);
+    final int? COLOROffset = _COLOR == null ? null
+        : fbBuilder.writeString(_COLOR!);
+    final int? STYLEOffset = _STYLE == null ? null
+        : fbBuilder.writeString(_STYLE!);
+    final int? X_VALUESOffset = _X_VALUES == null ? null
+        : fbBuilder.writeListFloat64(_X_VALUES!);
+    final int? Y_VALUESOffset = _Y_VALUES == null ? null
+        : fbBuilder.writeListFloat64(_Y_VALUES!);
+    final int? Y_ERRORSOffset = _Y_ERRORS == null ? null
+        : fbBuilder.writeListFloat64(_Y_ERRORS!);
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, LABELOffset);
+    fbBuilder.addOffset(1, COLOROffset);
+    fbBuilder.addOffset(2, STYLEOffset);
+    fbBuilder.addOffset(3, X_VALUESOffset);
+    fbBuilder.addOffset(4, Y_VALUESOffset);
+    fbBuilder.addOffset(5, Y_ERRORSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Sky-coordinate marker for sky-map, cutout, or unlinked-detection finding viewers.
+class ADFSkyMarker {
+  ADFSkyMarker._(this._bc, this._bcOffset);
+  factory ADFSkyMarker(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ADFSkyMarker> reader = _ADFSkyMarkerReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Marker caption or designation.
+  String? get LABEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  ICRS Right Ascension, degrees [0, 360].
+  double get RA_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get raDeg => RA_DEG;
+  ///  ICRS Declination, degrees [-90, +90].
+  double get DEC_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get decDeg => DEC_DEG;
+  ///  Optional observation epoch Julian Date; meaningful when HAS_EPOCH_JD.
+  double get EPOCH_JD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get epochJd => EPOCH_JD;
+  ///  True when EPOCH_JD is populated.
+  bool get HAS_EPOCH_JD => const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, false);
+  bool get hasEpochJd => HAS_EPOCH_JD;
+  ///  Display color hint.
+  String? get COLOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+
+  @override
+  String toString() {
+    return 'ADFSkyMarker{LABEL: ${LABEL}, raDeg: ${raDeg}, decDeg: ${decDeg}, epochJd: ${epochJd}, hasEpochJd: ${hasEpochJd}, COLOR: ${COLOR}}';
+  }
+}
+
+class _ADFSkyMarkerReader extends fb.TableReader<ADFSkyMarker> {
+  const _ADFSkyMarkerReader();
+
+  @override
+  ADFSkyMarker createObject(fb.BufferContext bc, int offset) =>
+    ADFSkyMarker._(bc, offset);
+}
+
+class ADFSkyMarkerBuilder {
+  ADFSkyMarkerBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addLabelOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addRaDeg(double? RA_DEG) {
+    fbBuilder.addFloat64(1, RA_DEG);
+    return fbBuilder.offset;
+  }
+  int addDecDeg(double? DEC_DEG) {
+    fbBuilder.addFloat64(2, DEC_DEG);
+    return fbBuilder.offset;
+  }
+  int addEpochJd(double? EPOCH_JD) {
+    fbBuilder.addFloat64(3, EPOCH_JD);
+    return fbBuilder.offset;
+  }
+  int addHasEpochJd(bool? HAS_EPOCH_JD) {
+    fbBuilder.addBool(4, HAS_EPOCH_JD);
+    return fbBuilder.offset;
+  }
+  int addColorOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ADFSkyMarkerObjectBuilder extends fb.ObjectBuilder {
+  final String? _LABEL;
+  final double? _RA_DEG;
+  final double? _DEC_DEG;
+  final double? _EPOCH_JD;
+  final bool? _HAS_EPOCH_JD;
+  final String? _COLOR;
+
+  ADFSkyMarkerObjectBuilder({
+    String? LABEL,
+    double? RA_DEG,
+    double? raDeg,
+    double? DEC_DEG,
+    double? decDeg,
+    double? EPOCH_JD,
+    double? epochJd,
+    bool? HAS_EPOCH_JD,
+    bool? hasEpochJd,
+    String? COLOR,
+  })
+      : _LABEL = LABEL,
+        _RA_DEG = raDeg ?? RA_DEG,
+        _DEC_DEG = decDeg ?? DEC_DEG,
+        _EPOCH_JD = epochJd ?? EPOCH_JD,
+        _HAS_EPOCH_JD = hasEpochJd ?? HAS_EPOCH_JD,
+        _COLOR = COLOR;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? LABELOffset = _LABEL == null ? null
+        : fbBuilder.writeString(_LABEL!);
+    final int? COLOROffset = _COLOR == null ? null
+        : fbBuilder.writeString(_COLOR!);
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, LABELOffset);
+    fbBuilder.addFloat64(1, _RA_DEG);
+    fbBuilder.addFloat64(2, _DEC_DEG);
+    fbBuilder.addFloat64(3, _EPOCH_JD);
+    fbBuilder.addBool(4, _HAS_EPOCH_JD);
+    fbBuilder.addOffset(5, COLOROffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Typed interactive viewer specification for a finding card (orbit nights, 2D data plots, sky maps).
+class ADFViewerData {
+  ADFViewerData._(this._bc, this._bcOffset);
+  factory ADFViewerData(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ADFViewerData> reader = _ADFViewerDataReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Compact banner pill summary shown on exported cards (e.g., "a = 55.26 AU · 78.6 AU now · ~600 km").
+  String? get EXPORT_PILL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get exportPill => EXPORT_PILL;
+  ///  Plot rendering mode (e.g., "scatter", "timeseries", "histogram").
+  String? get PLOT_MODE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get plotMode => PLOT_MODE;
+  ///  Plot title string.
+  String? get TITLE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  Horizontal axis label.
+  String? get X_LABEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get xLabel => X_LABEL;
+  ///  Vertical axis label.
+  String? get Y_LABEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get yLabel => Y_LABEL;
+  ///  Optional vertical tick/value suffix (e.g., "%").
+  String? get Y_SUFFIX => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get ySuffix => Y_SUFFIX;
+  ///  Legend placement hint (e.g., "bottom-left", "top-right").
+  String? get LEGEND_POS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get legendPos => LEGEND_POS;
+  ///  True when equal X/Y scale aspect ratio should be enforced.
+  bool get EQUAL_ASPECT => const fb.BoolReader().vTableGet(_bc, _bcOffset, 18, false);
+  bool get equalAspect => EQUAL_ASPECT;
+  ///  True when horizontal axis increases right-to-left (astronomical sky-plane convention).
+  bool get INVERT_X => const fb.BoolReader().vTableGet(_bc, _bcOffset, 20, false);
+  bool get invertX => INVERT_X;
+  ///  True when vertical axis increases top-to-bottom (magnitude convention).
+  bool get INVERT_Y => const fb.BoolReader().vTableGet(_bc, _bcOffset, 22, false);
+  bool get invertY => INVERT_Y;
+  ///  Optional minimum X axis bound; meaningful when HAS_X_MIN.
+  double get X_MIN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, 0.0);
+  double get xMin => X_MIN;
+  ///  True when X_MIN is populated.
+  bool get HAS_X_MIN => const fb.BoolReader().vTableGet(_bc, _bcOffset, 26, false);
+  bool get hasXMin => HAS_X_MIN;
+  ///  Optional maximum X axis bound; meaningful when HAS_X_MAX.
+  double get X_MAX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, 0.0);
+  double get xMax => X_MAX;
+  ///  True when X_MAX is populated.
+  bool get HAS_X_MAX => const fb.BoolReader().vTableGet(_bc, _bcOffset, 30, false);
+  bool get hasXMax => HAS_X_MAX;
+  ///  Optional minimum Y axis bound; meaningful when HAS_Y_MIN.
+  double get Y_MIN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, 0.0);
+  double get yMin => Y_MIN;
+  ///  True when Y_MIN is populated.
+  bool get HAS_Y_MIN => const fb.BoolReader().vTableGet(_bc, _bcOffset, 34, false);
+  bool get hasYMin => HAS_Y_MIN;
+  ///  Optional maximum Y axis bound; meaningful when HAS_Y_MAX.
+  double get Y_MAX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, 0.0);
+  double get yMax => Y_MAX;
+  ///  True when Y_MAX is populated.
+  bool get HAS_Y_MAX => const fb.BoolReader().vTableGet(_bc, _bcOffset, 38, false);
+  bool get hasYMax => HAS_Y_MAX;
+  ///  Optional vertical reference line coordinate; meaningful when HAS_X_REF.
+  double get X_REF => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 40, 0.0);
+  double get xRef => X_REF;
+  ///  True when X_REF is populated.
+  bool get HAS_X_REF => const fb.BoolReader().vTableGet(_bc, _bcOffset, 42, false);
+  bool get hasXRef => HAS_X_REF;
+  ///  Optional horizontal reference line coordinate; meaningful when HAS_Y_REF.
+  double get Y_REF => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 44, 0.0);
+  double get yRef => Y_REF;
+  ///  True when Y_REF is populated.
+  bool get HAS_Y_REF => const fb.BoolReader().vTableGet(_bc, _bcOffset, 46, false);
+  bool get hasYRef => HAS_Y_REF;
+  ///  Observing nights associated with a Solar System orbit viewer.
+  List<ADFObsNight>? get NIGHTS => const fb.ListReader<ADFObsNight>(ADFObsNight.reader).vTableGetNullable(_bc, _bcOffset, 48);
+  ///  Plotted real-data series for a data-plot viewer.
+  List<ADFPlotSeries>? get SERIES => const fb.ListReader<ADFPlotSeries>(ADFPlotSeries.reader).vTableGetNullable(_bc, _bcOffset, 50);
+  ///  Callout annotations anchored to data coordinates.
+  List<ADFPlotAnnotation>? get ANNOTATIONS => const fb.ListReader<ADFPlotAnnotation>(ADFPlotAnnotation.reader).vTableGetNullable(_bc, _bcOffset, 52);
+  ///  Survey identifiers referenced by a sky-map or cutout viewer.
+  List<String>? get SURVEYS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 54);
+  ///  Sky markers for sky-map or unlinked detection viewers.
+  List<ADFSkyMarker>? get MARKERS => const fb.ListReader<ADFSkyMarker>(ADFSkyMarker.reader).vTableGetNullable(_bc, _bcOffset, 56);
+
+  @override
+  String toString() {
+    return 'ADFViewerData{exportPill: ${exportPill}, plotMode: ${plotMode}, TITLE: ${TITLE}, xLabel: ${xLabel}, yLabel: ${yLabel}, ySuffix: ${ySuffix}, legendPos: ${legendPos}, equalAspect: ${equalAspect}, invertX: ${invertX}, invertY: ${invertY}, xMin: ${xMin}, hasXMin: ${hasXMin}, xMax: ${xMax}, hasXMax: ${hasXMax}, yMin: ${yMin}, hasYMin: ${hasYMin}, yMax: ${yMax}, hasYMax: ${hasYMax}, xRef: ${xRef}, hasXRef: ${hasXRef}, yRef: ${yRef}, hasYRef: ${hasYRef}, NIGHTS: ${NIGHTS}, SERIES: ${SERIES}, ANNOTATIONS: ${ANNOTATIONS}, SURVEYS: ${SURVEYS}, MARKERS: ${MARKERS}}';
+  }
+}
+
+class _ADFViewerDataReader extends fb.TableReader<ADFViewerData> {
+  const _ADFViewerDataReader();
+
+  @override
+  ADFViewerData createObject(fb.BufferContext bc, int offset) =>
+    ADFViewerData._(bc, offset);
+}
+
+class ADFViewerDataBuilder {
+  ADFViewerDataBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(27);
+  }
+
+  int addExportPillOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addPlotModeOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addTitleOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addXLabelOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addYLabelOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addYSuffixOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addLegendPosOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addEqualAspect(bool? EQUAL_ASPECT) {
+    fbBuilder.addBool(7, EQUAL_ASPECT);
+    return fbBuilder.offset;
+  }
+  int addInvertX(bool? INVERT_X) {
+    fbBuilder.addBool(8, INVERT_X);
+    return fbBuilder.offset;
+  }
+  int addInvertY(bool? INVERT_Y) {
+    fbBuilder.addBool(9, INVERT_Y);
+    return fbBuilder.offset;
+  }
+  int addXMin(double? X_MIN) {
+    fbBuilder.addFloat64(10, X_MIN);
+    return fbBuilder.offset;
+  }
+  int addHasXMin(bool? HAS_X_MIN) {
+    fbBuilder.addBool(11, HAS_X_MIN);
+    return fbBuilder.offset;
+  }
+  int addXMax(double? X_MAX) {
+    fbBuilder.addFloat64(12, X_MAX);
+    return fbBuilder.offset;
+  }
+  int addHasXMax(bool? HAS_X_MAX) {
+    fbBuilder.addBool(13, HAS_X_MAX);
+    return fbBuilder.offset;
+  }
+  int addYMin(double? Y_MIN) {
+    fbBuilder.addFloat64(14, Y_MIN);
+    return fbBuilder.offset;
+  }
+  int addHasYMin(bool? HAS_Y_MIN) {
+    fbBuilder.addBool(15, HAS_Y_MIN);
+    return fbBuilder.offset;
+  }
+  int addYMax(double? Y_MAX) {
+    fbBuilder.addFloat64(16, Y_MAX);
+    return fbBuilder.offset;
+  }
+  int addHasYMax(bool? HAS_Y_MAX) {
+    fbBuilder.addBool(17, HAS_Y_MAX);
+    return fbBuilder.offset;
+  }
+  int addXRef(double? X_REF) {
+    fbBuilder.addFloat64(18, X_REF);
+    return fbBuilder.offset;
+  }
+  int addHasXRef(bool? HAS_X_REF) {
+    fbBuilder.addBool(19, HAS_X_REF);
+    return fbBuilder.offset;
+  }
+  int addYRef(double? Y_REF) {
+    fbBuilder.addFloat64(20, Y_REF);
+    return fbBuilder.offset;
+  }
+  int addHasYRef(bool? HAS_Y_REF) {
+    fbBuilder.addBool(21, HAS_Y_REF);
+    return fbBuilder.offset;
+  }
+  int addNightsOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addSeriesOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
+  int addAnnotationsOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
+  int addSurveysOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
+  int addMarkersOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ADFViewerDataObjectBuilder extends fb.ObjectBuilder {
+  final String? _EXPORT_PILL;
+  final String? _PLOT_MODE;
+  final String? _TITLE;
+  final String? _X_LABEL;
+  final String? _Y_LABEL;
+  final String? _Y_SUFFIX;
+  final String? _LEGEND_POS;
+  final bool? _EQUAL_ASPECT;
+  final bool? _INVERT_X;
+  final bool? _INVERT_Y;
+  final double? _X_MIN;
+  final bool? _HAS_X_MIN;
+  final double? _X_MAX;
+  final bool? _HAS_X_MAX;
+  final double? _Y_MIN;
+  final bool? _HAS_Y_MIN;
+  final double? _Y_MAX;
+  final bool? _HAS_Y_MAX;
+  final double? _X_REF;
+  final bool? _HAS_X_REF;
+  final double? _Y_REF;
+  final bool? _HAS_Y_REF;
+  final List<ADFObsNightObjectBuilder>? _NIGHTS;
+  final List<ADFPlotSeriesObjectBuilder>? _SERIES;
+  final List<ADFPlotAnnotationObjectBuilder>? _ANNOTATIONS;
+  final List<String>? _SURVEYS;
+  final List<ADFSkyMarkerObjectBuilder>? _MARKERS;
+
+  ADFViewerDataObjectBuilder({
+    String? EXPORT_PILL,
+    String? exportPill,
+    String? PLOT_MODE,
+    String? plotMode,
+    String? TITLE,
+    String? X_LABEL,
+    String? xLabel,
+    String? Y_LABEL,
+    String? yLabel,
+    String? Y_SUFFIX,
+    String? ySuffix,
+    String? LEGEND_POS,
+    String? legendPos,
+    bool? EQUAL_ASPECT,
+    bool? equalAspect,
+    bool? INVERT_X,
+    bool? invertX,
+    bool? INVERT_Y,
+    bool? invertY,
+    double? X_MIN,
+    double? xMin,
+    bool? HAS_X_MIN,
+    bool? hasXMin,
+    double? X_MAX,
+    double? xMax,
+    bool? HAS_X_MAX,
+    bool? hasXMax,
+    double? Y_MIN,
+    double? yMin,
+    bool? HAS_Y_MIN,
+    bool? hasYMin,
+    double? Y_MAX,
+    double? yMax,
+    bool? HAS_Y_MAX,
+    bool? hasYMax,
+    double? X_REF,
+    double? xRef,
+    bool? HAS_X_REF,
+    bool? hasXRef,
+    double? Y_REF,
+    double? yRef,
+    bool? HAS_Y_REF,
+    bool? hasYRef,
+    List<ADFObsNightObjectBuilder>? NIGHTS,
+    List<ADFPlotSeriesObjectBuilder>? SERIES,
+    List<ADFPlotAnnotationObjectBuilder>? ANNOTATIONS,
+    List<String>? SURVEYS,
+    List<ADFSkyMarkerObjectBuilder>? MARKERS,
+  })
+      : _EXPORT_PILL = exportPill ?? EXPORT_PILL,
+        _PLOT_MODE = plotMode ?? PLOT_MODE,
+        _TITLE = TITLE,
+        _X_LABEL = xLabel ?? X_LABEL,
+        _Y_LABEL = yLabel ?? Y_LABEL,
+        _Y_SUFFIX = ySuffix ?? Y_SUFFIX,
+        _LEGEND_POS = legendPos ?? LEGEND_POS,
+        _EQUAL_ASPECT = equalAspect ?? EQUAL_ASPECT,
+        _INVERT_X = invertX ?? INVERT_X,
+        _INVERT_Y = invertY ?? INVERT_Y,
+        _X_MIN = xMin ?? X_MIN,
+        _HAS_X_MIN = hasXMin ?? HAS_X_MIN,
+        _X_MAX = xMax ?? X_MAX,
+        _HAS_X_MAX = hasXMax ?? HAS_X_MAX,
+        _Y_MIN = yMin ?? Y_MIN,
+        _HAS_Y_MIN = hasYMin ?? HAS_Y_MIN,
+        _Y_MAX = yMax ?? Y_MAX,
+        _HAS_Y_MAX = hasYMax ?? HAS_Y_MAX,
+        _X_REF = xRef ?? X_REF,
+        _HAS_X_REF = hasXRef ?? HAS_X_REF,
+        _Y_REF = yRef ?? Y_REF,
+        _HAS_Y_REF = hasYRef ?? HAS_Y_REF,
+        _NIGHTS = NIGHTS,
+        _SERIES = SERIES,
+        _ANNOTATIONS = ANNOTATIONS,
+        _SURVEYS = SURVEYS,
+        _MARKERS = MARKERS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? EXPORT_PILLOffset = _EXPORT_PILL == null ? null
+        : fbBuilder.writeString(_EXPORT_PILL!);
+    final int? PLOT_MODEOffset = _PLOT_MODE == null ? null
+        : fbBuilder.writeString(_PLOT_MODE!);
+    final int? TITLEOffset = _TITLE == null ? null
+        : fbBuilder.writeString(_TITLE!);
+    final int? X_LABELOffset = _X_LABEL == null ? null
+        : fbBuilder.writeString(_X_LABEL!);
+    final int? Y_LABELOffset = _Y_LABEL == null ? null
+        : fbBuilder.writeString(_Y_LABEL!);
+    final int? Y_SUFFIXOffset = _Y_SUFFIX == null ? null
+        : fbBuilder.writeString(_Y_SUFFIX!);
+    final int? LEGEND_POSOffset = _LEGEND_POS == null ? null
+        : fbBuilder.writeString(_LEGEND_POS!);
+    final int? NIGHTSOffset = _NIGHTS == null ? null
+        : fbBuilder.writeList(_NIGHTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? SERIESOffset = _SERIES == null ? null
+        : fbBuilder.writeList(_SERIES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? ANNOTATIONSOffset = _ANNOTATIONS == null ? null
+        : fbBuilder.writeList(_ANNOTATIONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? SURVEYSOffset = _SURVEYS == null ? null
+        : fbBuilder.writeList(_SURVEYS!.map(fbBuilder.writeString).toList());
+    final int? MARKERSOffset = _MARKERS == null ? null
+        : fbBuilder.writeList(_MARKERS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(27);
+    fbBuilder.addOffset(0, EXPORT_PILLOffset);
+    fbBuilder.addOffset(1, PLOT_MODEOffset);
+    fbBuilder.addOffset(2, TITLEOffset);
+    fbBuilder.addOffset(3, X_LABELOffset);
+    fbBuilder.addOffset(4, Y_LABELOffset);
+    fbBuilder.addOffset(5, Y_SUFFIXOffset);
+    fbBuilder.addOffset(6, LEGEND_POSOffset);
+    fbBuilder.addBool(7, _EQUAL_ASPECT);
+    fbBuilder.addBool(8, _INVERT_X);
+    fbBuilder.addBool(9, _INVERT_Y);
+    fbBuilder.addFloat64(10, _X_MIN);
+    fbBuilder.addBool(11, _HAS_X_MIN);
+    fbBuilder.addFloat64(12, _X_MAX);
+    fbBuilder.addBool(13, _HAS_X_MAX);
+    fbBuilder.addFloat64(14, _Y_MIN);
+    fbBuilder.addBool(15, _HAS_Y_MIN);
+    fbBuilder.addFloat64(16, _Y_MAX);
+    fbBuilder.addBool(17, _HAS_Y_MAX);
+    fbBuilder.addFloat64(18, _X_REF);
+    fbBuilder.addBool(19, _HAS_X_REF);
+    fbBuilder.addFloat64(20, _Y_REF);
+    fbBuilder.addBool(21, _HAS_Y_REF);
+    fbBuilder.addOffset(22, NIGHTSOffset);
+    fbBuilder.addOffset(23, SERIESOffset);
+    fbBuilder.addOffset(24, ANNOTATIONSOffset);
+    fbBuilder.addOffset(25, SURVEYSOffset);
+    fbBuilder.addOffset(26, MARKERSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Detection cutout plate or static figure asset referenced by a finding.
 class ADFMediaRef {
   ADFMediaRef._(this._bc, this._bcOffset);
@@ -976,22 +1871,22 @@ class ADF {
   String? get openQuestions => OPEN_QUESTIONS;
   ///  Markdown Corrections section text (dated updates or withdrawal notes).
   String? get CORRECTIONS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 98);
-  ///  Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
-  String? get VIEWER_PAYLOAD_JSON => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 100);
-  String? get viewerPayloadJson => VIEWER_PAYLOAD_JSON;
   ///  Extracted lowercase GitHub/owner handles authorized to update this finding.
-  List<String>? get DISCOVERER_HANDLES => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 102);
+  List<String>? get DISCOVERER_HANDLES => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 100);
   List<String>? get discovererHandles => DISCOVERER_HANDLES;
   ///  Catalog identifiers, designations, and aliases (e.g., "Gaia DR4 ...", "2017 HT119").
-  List<String>? get IDENTIFIERS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 104);
+  List<String>? get IDENTIFIERS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 102);
   ///  Known-object catalog sources checked by the discoverer.
-  List<String>? get KNOWN_CHECK_SOURCES => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 106);
+  List<String>? get KNOWN_CHECK_SOURCES => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 104);
   List<String>? get knownCheckSources => KNOWN_CHECK_SOURCES;
   ///  Compact key/value ledger summary rows.
-  List<ADFSummaryRow>? get SUMMARY_ROWS => const fb.ListReader<ADFSummaryRow>(ADFSummaryRow.reader).vTableGetNullable(_bc, _bcOffset, 108);
+  List<ADFSummaryRow>? get SUMMARY_ROWS => const fb.ListReader<ADFSummaryRow>(ADFSummaryRow.reader).vTableGetNullable(_bc, _bcOffset, 106);
   List<ADFSummaryRow>? get summaryRows => SUMMARY_ROWS;
   ///  Optional heliocentric Keplerian orbit solution for Solar System findings.
-  ADFHeliocentricOrbit? get ORBIT => ADFHeliocentricOrbit.reader.vTableGetNullable(_bc, _bcOffset, 110);
+  ADFHeliocentricOrbit? get ORBIT => ADFHeliocentricOrbit.reader.vTableGetNullable(_bc, _bcOffset, 108);
+  ///  Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+  ADFViewerData? get VIEWER_DATA => ADFViewerData.reader.vTableGetNullable(_bc, _bcOffset, 110);
+  ADFViewerData? get viewerData => VIEWER_DATA;
   ///  Cutout plates and figure media references.
   List<ADFMediaRef>? get IMAGES => const fb.ListReader<ADFMediaRef>(ADFMediaRef.reader).vTableGetNullable(_bc, _bcOffset, 112);
   ///  Attached reproducible code, astrometry, and derived result files.
@@ -1008,7 +1903,7 @@ class ADF {
 
   @override
   String toString() {
-    return 'ADF{ID: ${ID}, NAME: ${NAME}, shortDescription: ${shortDescription}, SUBTITLE: ${SUBTITLE}, CLAIM: ${CLAIM}, claimKind: ${claimKind}, claimTypeText: ${claimTypeText}, lifecycleStatus: ${lifecycleStatus}, statusText: ${statusText}, KIND: ${KIND}, MOVING: ${MOVING}, knownHost: ${knownHost}, batchCount: ${batchCount}, viewerKind: ${viewerKind}, raDeg: ${raDeg}, decDeg: ${decDeg}, hasCoords: ${hasCoords}, epochMjd: ${epochMjd}, hasEpochMjd: ${hasEpochMjd}, DISCOVERER: ${DISCOVERER}, discoveredDate: ${discoveredDate}, observedBy: ${observedBy}, measuredBy: ${measuredBy}, foundBy: ${foundBy}, SURVEY: ${SURVEY}, dataRelease: ${dataRelease}, usageRules: ${usageRules}, knownCheckDate: ${knownCheckDate}, knownCheckResult: ${knownCheckResult}, reportedTo: ${reportedTo}, registryName: ${registryName}, sourceRepo: ${sourceRepo}, sourceUrl: ${sourceUrl}, previewUrl: ${previewUrl}, prNumber: ${prNumber}, commitSha: ${commitSha}, contentSha256: ${contentSha256}, publishedAtMs: ${publishedAtMs}, reproduceCommand: ${reproduceCommand}, reproduceRepo: ${reproduceRepo}, dataInputs: ${dataInputs}, EVIDENCE: ${EVIDENCE}, MEASURED: ${MEASURED}, INFERRED: ${INFERRED}, CONFIDENCE: ${CONFIDENCE}, leftOut: ${leftOut}, openQuestions: ${openQuestions}, CORRECTIONS: ${CORRECTIONS}, viewerPayloadJson: ${viewerPayloadJson}, discovererHandles: ${discovererHandles}, IDENTIFIERS: ${IDENTIFIERS}, knownCheckSources: ${knownCheckSources}, summaryRows: ${summaryRows}, ORBIT: ${ORBIT}, IMAGES: ${IMAGES}, reproduceFiles: ${reproduceFiles}, vettingChecks: ${vettingChecks}, hardErrors: ${hardErrors}, PROVENANCE: ${PROVENANCE}}';
+    return 'ADF{ID: ${ID}, NAME: ${NAME}, shortDescription: ${shortDescription}, SUBTITLE: ${SUBTITLE}, CLAIM: ${CLAIM}, claimKind: ${claimKind}, claimTypeText: ${claimTypeText}, lifecycleStatus: ${lifecycleStatus}, statusText: ${statusText}, KIND: ${KIND}, MOVING: ${MOVING}, knownHost: ${knownHost}, batchCount: ${batchCount}, viewerKind: ${viewerKind}, raDeg: ${raDeg}, decDeg: ${decDeg}, hasCoords: ${hasCoords}, epochMjd: ${epochMjd}, hasEpochMjd: ${hasEpochMjd}, DISCOVERER: ${DISCOVERER}, discoveredDate: ${discoveredDate}, observedBy: ${observedBy}, measuredBy: ${measuredBy}, foundBy: ${foundBy}, SURVEY: ${SURVEY}, dataRelease: ${dataRelease}, usageRules: ${usageRules}, knownCheckDate: ${knownCheckDate}, knownCheckResult: ${knownCheckResult}, reportedTo: ${reportedTo}, registryName: ${registryName}, sourceRepo: ${sourceRepo}, sourceUrl: ${sourceUrl}, previewUrl: ${previewUrl}, prNumber: ${prNumber}, commitSha: ${commitSha}, contentSha256: ${contentSha256}, publishedAtMs: ${publishedAtMs}, reproduceCommand: ${reproduceCommand}, reproduceRepo: ${reproduceRepo}, dataInputs: ${dataInputs}, EVIDENCE: ${EVIDENCE}, MEASURED: ${MEASURED}, INFERRED: ${INFERRED}, CONFIDENCE: ${CONFIDENCE}, leftOut: ${leftOut}, openQuestions: ${openQuestions}, CORRECTIONS: ${CORRECTIONS}, discovererHandles: ${discovererHandles}, IDENTIFIERS: ${IDENTIFIERS}, knownCheckSources: ${knownCheckSources}, summaryRows: ${summaryRows}, ORBIT: ${ORBIT}, viewerData: ${viewerData}, IMAGES: ${IMAGES}, reproduceFiles: ${reproduceFiles}, vettingChecks: ${vettingChecks}, hardErrors: ${hardErrors}, PROVENANCE: ${PROVENANCE}}';
   }
 }
 
@@ -1221,27 +2116,27 @@ class ADFBuilder {
     fbBuilder.addOffset(47, offset);
     return fbBuilder.offset;
   }
-  int addViewerPayloadJsonOffset(int? offset) {
+  int addDiscovererHandlesOffset(int? offset) {
     fbBuilder.addOffset(48, offset);
     return fbBuilder.offset;
   }
-  int addDiscovererHandlesOffset(int? offset) {
+  int addIdentifiersOffset(int? offset) {
     fbBuilder.addOffset(49, offset);
     return fbBuilder.offset;
   }
-  int addIdentifiersOffset(int? offset) {
+  int addKnownCheckSourcesOffset(int? offset) {
     fbBuilder.addOffset(50, offset);
     return fbBuilder.offset;
   }
-  int addKnownCheckSourcesOffset(int? offset) {
+  int addSummaryRowsOffset(int? offset) {
     fbBuilder.addOffset(51, offset);
     return fbBuilder.offset;
   }
-  int addSummaryRowsOffset(int? offset) {
+  int addOrbitOffset(int? offset) {
     fbBuilder.addOffset(52, offset);
     return fbBuilder.offset;
   }
-  int addOrbitOffset(int? offset) {
+  int addViewerDataOffset(int? offset) {
     fbBuilder.addOffset(53, offset);
     return fbBuilder.offset;
   }
@@ -1320,12 +2215,12 @@ class ADFObjectBuilder extends fb.ObjectBuilder {
   final String? _LEFT_OUT;
   final String? _OPEN_QUESTIONS;
   final String? _CORRECTIONS;
-  final String? _VIEWER_PAYLOAD_JSON;
   final List<String>? _DISCOVERER_HANDLES;
   final List<String>? _IDENTIFIERS;
   final List<String>? _KNOWN_CHECK_SOURCES;
   final List<ADFSummaryRowObjectBuilder>? _SUMMARY_ROWS;
   final ADFHeliocentricOrbitObjectBuilder? _ORBIT;
+  final ADFViewerDataObjectBuilder? _VIEWER_DATA;
   final List<ADFMediaRefObjectBuilder>? _IMAGES;
   final List<ADFReproFileObjectBuilder>? _REPRODUCE_FILES;
   final List<ADFVettingCheckObjectBuilder>? _VETTING_CHECKS;
@@ -1416,8 +2311,6 @@ class ADFObjectBuilder extends fb.ObjectBuilder {
     String? OPEN_QUESTIONS,
     String? openQuestions,
     String? CORRECTIONS,
-    String? VIEWER_PAYLOAD_JSON,
-    String? viewerPayloadJson,
     List<String>? DISCOVERER_HANDLES,
     List<String>? discovererHandles,
     List<String>? IDENTIFIERS,
@@ -1426,6 +2319,8 @@ class ADFObjectBuilder extends fb.ObjectBuilder {
     List<ADFSummaryRowObjectBuilder>? SUMMARY_ROWS,
     List<ADFSummaryRowObjectBuilder>? summaryRows,
     ADFHeliocentricOrbitObjectBuilder? ORBIT,
+    ADFViewerDataObjectBuilder? VIEWER_DATA,
+    ADFViewerDataObjectBuilder? viewerData,
     List<ADFMediaRefObjectBuilder>? IMAGES,
     List<ADFReproFileObjectBuilder>? REPRODUCE_FILES,
     List<ADFReproFileObjectBuilder>? reproduceFiles,
@@ -1483,12 +2378,12 @@ class ADFObjectBuilder extends fb.ObjectBuilder {
         _LEFT_OUT = leftOut ?? LEFT_OUT,
         _OPEN_QUESTIONS = openQuestions ?? OPEN_QUESTIONS,
         _CORRECTIONS = CORRECTIONS,
-        _VIEWER_PAYLOAD_JSON = viewerPayloadJson ?? VIEWER_PAYLOAD_JSON,
         _DISCOVERER_HANDLES = discovererHandles ?? DISCOVERER_HANDLES,
         _IDENTIFIERS = IDENTIFIERS,
         _KNOWN_CHECK_SOURCES = knownCheckSources ?? KNOWN_CHECK_SOURCES,
         _SUMMARY_ROWS = summaryRows ?? SUMMARY_ROWS,
         _ORBIT = ORBIT,
+        _VIEWER_DATA = viewerData ?? VIEWER_DATA,
         _IMAGES = IMAGES,
         _REPRODUCE_FILES = reproduceFiles ?? REPRODUCE_FILES,
         _VETTING_CHECKS = vettingChecks ?? VETTING_CHECKS,
@@ -1568,8 +2463,6 @@ class ADFObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_OPEN_QUESTIONS!);
     final int? CORRECTIONSOffset = _CORRECTIONS == null ? null
         : fbBuilder.writeString(_CORRECTIONS!);
-    final int? VIEWER_PAYLOAD_JSONOffset = _VIEWER_PAYLOAD_JSON == null ? null
-        : fbBuilder.writeString(_VIEWER_PAYLOAD_JSON!);
     final int? DISCOVERER_HANDLESOffset = _DISCOVERER_HANDLES == null ? null
         : fbBuilder.writeList(_DISCOVERER_HANDLES!.map(fbBuilder.writeString).toList());
     final int? IDENTIFIERSOffset = _IDENTIFIERS == null ? null
@@ -1579,6 +2472,7 @@ class ADFObjectBuilder extends fb.ObjectBuilder {
     final int? SUMMARY_ROWSOffset = _SUMMARY_ROWS == null ? null
         : fbBuilder.writeList(_SUMMARY_ROWS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? ORBITOffset = _ORBIT?.getOrCreateOffset(fbBuilder);
+    final int? VIEWER_DATAOffset = _VIEWER_DATA?.getOrCreateOffset(fbBuilder);
     final int? IMAGESOffset = _IMAGES == null ? null
         : fbBuilder.writeList(_IMAGES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? REPRODUCE_FILESOffset = _REPRODUCE_FILES == null ? null
@@ -1637,12 +2531,12 @@ class ADFObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(45, LEFT_OUTOffset);
     fbBuilder.addOffset(46, OPEN_QUESTIONSOffset);
     fbBuilder.addOffset(47, CORRECTIONSOffset);
-    fbBuilder.addOffset(48, VIEWER_PAYLOAD_JSONOffset);
-    fbBuilder.addOffset(49, DISCOVERER_HANDLESOffset);
-    fbBuilder.addOffset(50, IDENTIFIERSOffset);
-    fbBuilder.addOffset(51, KNOWN_CHECK_SOURCESOffset);
-    fbBuilder.addOffset(52, SUMMARY_ROWSOffset);
-    fbBuilder.addOffset(53, ORBITOffset);
+    fbBuilder.addOffset(48, DISCOVERER_HANDLESOffset);
+    fbBuilder.addOffset(49, IDENTIFIERSOffset);
+    fbBuilder.addOffset(50, KNOWN_CHECK_SOURCESOffset);
+    fbBuilder.addOffset(51, SUMMARY_ROWSOffset);
+    fbBuilder.addOffset(52, ORBITOffset);
+    fbBuilder.addOffset(53, VIEWER_DATAOffset);
     fbBuilder.addOffset(54, IMAGESOffset);
     fbBuilder.addOffset(55, REPRODUCE_FILESOffset);
     fbBuilder.addOffset(56, VETTING_CHECKSOffset);

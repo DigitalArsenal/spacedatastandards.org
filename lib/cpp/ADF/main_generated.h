@@ -21,6 +21,21 @@ struct ADFSummaryRowBuilder;
 struct ADFHeliocentricOrbit;
 struct ADFHeliocentricOrbitBuilder;
 
+struct ADFObsNight;
+struct ADFObsNightBuilder;
+
+struct ADFPlotAnnotation;
+struct ADFPlotAnnotationBuilder;
+
+struct ADFPlotSeries;
+struct ADFPlotSeriesBuilder;
+
+struct ADFSkyMarker;
+struct ADFSkyMarkerBuilder;
+
+struct ADFViewerData;
+struct ADFViewerDataBuilder;
+
 struct ADFMediaRef;
 struct ADFMediaRefBuilder;
 
@@ -511,6 +526,865 @@ inline ::flatbuffers::Offset<ADFHeliocentricOrbit> CreateADFHeliocentricOrbitDir
       OBSERVATION_JDS__);
 }
 
+/// One observing night entry for a Solar System orbit finding viewer.
+struct ADFObsNight FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ADFObsNightBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_EPOCH_JD = 4,
+    VT_IS_DISCOVERY = 6,
+    VT_SITE_CODE = 8
+  };
+  /// Observation epoch, Julian Date (UTC/TT).
+  double EPOCH_JD() const {
+    return GetField<double>(VT_EPOCH_JD, 0.0);
+  }
+  /// True when this night belongs to the discovery/confirmation epoch set rather than archival precovery.
+  bool IS_DISCOVERY() const {
+    return GetField<uint8_t>(VT_IS_DISCOVERY, 0) != 0;
+  }
+  /// Observatory MPC site code or telescope identifier (e.g., "W84", "X05").
+  const ::flatbuffers::String *SITE_CODE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SITE_CODE);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_EPOCH_JD, 8) &&
+           VerifyField<uint8_t>(verifier, VT_IS_DISCOVERY, 1) &&
+           VerifyOffset(verifier, VT_SITE_CODE) &&
+           verifier.VerifyString(SITE_CODE()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ADFObsNightBuilder {
+  typedef ADFObsNight Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_EPOCH_JD(double EPOCH_JD) {
+    fbb_.AddElement<double>(ADFObsNight::VT_EPOCH_JD, EPOCH_JD, 0.0);
+  }
+  void add_IS_DISCOVERY(bool IS_DISCOVERY) {
+    fbb_.AddElement<uint8_t>(ADFObsNight::VT_IS_DISCOVERY, static_cast<uint8_t>(IS_DISCOVERY), 0);
+  }
+  void add_SITE_CODE(::flatbuffers::Offset<::flatbuffers::String> SITE_CODE) {
+    fbb_.AddOffset(ADFObsNight::VT_SITE_CODE, SITE_CODE);
+  }
+  explicit ADFObsNightBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ADFObsNight> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ADFObsNight>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ADFObsNight> CreateADFObsNight(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double EPOCH_JD = 0.0,
+    bool IS_DISCOVERY = false,
+    ::flatbuffers::Offset<::flatbuffers::String> SITE_CODE = 0) {
+  ADFObsNightBuilder builder_(_fbb);
+  builder_.add_EPOCH_JD(EPOCH_JD);
+  builder_.add_SITE_CODE(SITE_CODE);
+  builder_.add_IS_DISCOVERY(IS_DISCOVERY);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ADFObsNight> CreateADFObsNightDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double EPOCH_JD = 0.0,
+    bool IS_DISCOVERY = false,
+    const char *SITE_CODE = nullptr) {
+  auto SITE_CODE__ = SITE_CODE ? _fbb.CreateString(SITE_CODE) : 0;
+  return CreateADFObsNight(
+      _fbb,
+      EPOCH_JD,
+      IS_DISCOVERY,
+      SITE_CODE__);
+}
+
+/// Text callout annotation anchored on a 2D finding data plot.
+struct ADFPlotAnnotation FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ADFPlotAnnotationBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_X = 4,
+    VT_Y = 6,
+    VT_TEXT = 8,
+    VT_ALIGN = 10,
+    VT_COLOR = 12
+  };
+  /// Horizontal data coordinate of the annotation anchor.
+  double X() const {
+    return GetField<double>(VT_X, 0.0);
+  }
+  /// Vertical data coordinate of the annotation anchor.
+  double Y() const {
+    return GetField<double>(VT_Y, 0.0);
+  }
+  /// Annotation caption text.
+  const ::flatbuffers::String *TEXT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TEXT);
+  }
+  /// Horizontal text alignment hint (e.g., "left", "center", "right").
+  const ::flatbuffers::String *ALIGN() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ALIGN);
+  }
+  /// Display color hint (e.g., "#1d4ed8").
+  const ::flatbuffers::String *COLOR() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_COLOR);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_X, 8) &&
+           VerifyField<double>(verifier, VT_Y, 8) &&
+           VerifyOffset(verifier, VT_TEXT) &&
+           verifier.VerifyString(TEXT()) &&
+           VerifyOffset(verifier, VT_ALIGN) &&
+           verifier.VerifyString(ALIGN()) &&
+           VerifyOffset(verifier, VT_COLOR) &&
+           verifier.VerifyString(COLOR()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ADFPlotAnnotationBuilder {
+  typedef ADFPlotAnnotation Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_X(double X) {
+    fbb_.AddElement<double>(ADFPlotAnnotation::VT_X, X, 0.0);
+  }
+  void add_Y(double Y) {
+    fbb_.AddElement<double>(ADFPlotAnnotation::VT_Y, Y, 0.0);
+  }
+  void add_TEXT(::flatbuffers::Offset<::flatbuffers::String> TEXT) {
+    fbb_.AddOffset(ADFPlotAnnotation::VT_TEXT, TEXT);
+  }
+  void add_ALIGN(::flatbuffers::Offset<::flatbuffers::String> ALIGN) {
+    fbb_.AddOffset(ADFPlotAnnotation::VT_ALIGN, ALIGN);
+  }
+  void add_COLOR(::flatbuffers::Offset<::flatbuffers::String> COLOR) {
+    fbb_.AddOffset(ADFPlotAnnotation::VT_COLOR, COLOR);
+  }
+  explicit ADFPlotAnnotationBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ADFPlotAnnotation> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ADFPlotAnnotation>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ADFPlotAnnotation> CreateADFPlotAnnotation(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double X = 0.0,
+    double Y = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> TEXT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ALIGN = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> COLOR = 0) {
+  ADFPlotAnnotationBuilder builder_(_fbb);
+  builder_.add_Y(Y);
+  builder_.add_X(X);
+  builder_.add_COLOR(COLOR);
+  builder_.add_ALIGN(ALIGN);
+  builder_.add_TEXT(TEXT);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ADFPlotAnnotation> CreateADFPlotAnnotationDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double X = 0.0,
+    double Y = 0.0,
+    const char *TEXT = nullptr,
+    const char *ALIGN = nullptr,
+    const char *COLOR = nullptr) {
+  auto TEXT__ = TEXT ? _fbb.CreateString(TEXT) : 0;
+  auto ALIGN__ = ALIGN ? _fbb.CreateString(ALIGN) : 0;
+  auto COLOR__ = COLOR ? _fbb.CreateString(COLOR) : 0;
+  return CreateADFPlotAnnotation(
+      _fbb,
+      X,
+      Y,
+      TEXT__,
+      ALIGN__,
+      COLOR__);
+}
+
+/// One plotted series of real measured or fitted points for a data-plot finding viewer.
+struct ADFPlotSeries FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ADFPlotSeriesBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_LABEL = 4,
+    VT_COLOR = 6,
+    VT_STYLE = 8,
+    VT_X_VALUES = 10,
+    VT_Y_VALUES = 12,
+    VT_Y_ERRORS = 14
+  };
+  /// Legend label for this series.
+  const ::flatbuffers::String *LABEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LABEL);
+  }
+  /// Display color hint (e.g., "#1d4ed8").
+  const ::flatbuffers::String *COLOR() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_COLOR);
+  }
+  /// Rendering style hint (e.g., "points", "line", "errorbars", "bars").
+  const ::flatbuffers::String *STYLE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STYLE);
+  }
+  /// Parallel horizontal coordinates (same length as Y_VALUES).
+  const ::flatbuffers::Vector<double> *X_VALUES() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_X_VALUES);
+  }
+  /// Parallel vertical coordinates (same length as X_VALUES).
+  const ::flatbuffers::Vector<double> *Y_VALUES() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_Y_VALUES);
+  }
+  /// Optional vertical 1-sigma uncertainties (empty or same length as Y_VALUES).
+  const ::flatbuffers::Vector<double> *Y_ERRORS() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_Y_ERRORS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_LABEL) &&
+           verifier.VerifyString(LABEL()) &&
+           VerifyOffset(verifier, VT_COLOR) &&
+           verifier.VerifyString(COLOR()) &&
+           VerifyOffset(verifier, VT_STYLE) &&
+           verifier.VerifyString(STYLE()) &&
+           VerifyOffset(verifier, VT_X_VALUES) &&
+           verifier.VerifyVector(X_VALUES()) &&
+           VerifyOffset(verifier, VT_Y_VALUES) &&
+           verifier.VerifyVector(Y_VALUES()) &&
+           VerifyOffset(verifier, VT_Y_ERRORS) &&
+           verifier.VerifyVector(Y_ERRORS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ADFPlotSeriesBuilder {
+  typedef ADFPlotSeries Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_LABEL(::flatbuffers::Offset<::flatbuffers::String> LABEL) {
+    fbb_.AddOffset(ADFPlotSeries::VT_LABEL, LABEL);
+  }
+  void add_COLOR(::flatbuffers::Offset<::flatbuffers::String> COLOR) {
+    fbb_.AddOffset(ADFPlotSeries::VT_COLOR, COLOR);
+  }
+  void add_STYLE(::flatbuffers::Offset<::flatbuffers::String> STYLE) {
+    fbb_.AddOffset(ADFPlotSeries::VT_STYLE, STYLE);
+  }
+  void add_X_VALUES(::flatbuffers::Offset<::flatbuffers::Vector<double>> X_VALUES) {
+    fbb_.AddOffset(ADFPlotSeries::VT_X_VALUES, X_VALUES);
+  }
+  void add_Y_VALUES(::flatbuffers::Offset<::flatbuffers::Vector<double>> Y_VALUES) {
+    fbb_.AddOffset(ADFPlotSeries::VT_Y_VALUES, Y_VALUES);
+  }
+  void add_Y_ERRORS(::flatbuffers::Offset<::flatbuffers::Vector<double>> Y_ERRORS) {
+    fbb_.AddOffset(ADFPlotSeries::VT_Y_ERRORS, Y_ERRORS);
+  }
+  explicit ADFPlotSeriesBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ADFPlotSeries> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ADFPlotSeries>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ADFPlotSeries> CreateADFPlotSeries(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> LABEL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> COLOR = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> STYLE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> X_VALUES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> Y_VALUES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> Y_ERRORS = 0) {
+  ADFPlotSeriesBuilder builder_(_fbb);
+  builder_.add_Y_ERRORS(Y_ERRORS);
+  builder_.add_Y_VALUES(Y_VALUES);
+  builder_.add_X_VALUES(X_VALUES);
+  builder_.add_STYLE(STYLE);
+  builder_.add_COLOR(COLOR);
+  builder_.add_LABEL(LABEL);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ADFPlotSeries> CreateADFPlotSeriesDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *LABEL = nullptr,
+    const char *COLOR = nullptr,
+    const char *STYLE = nullptr,
+    const std::vector<double> *X_VALUES = nullptr,
+    const std::vector<double> *Y_VALUES = nullptr,
+    const std::vector<double> *Y_ERRORS = nullptr) {
+  auto LABEL__ = LABEL ? _fbb.CreateString(LABEL) : 0;
+  auto COLOR__ = COLOR ? _fbb.CreateString(COLOR) : 0;
+  auto STYLE__ = STYLE ? _fbb.CreateString(STYLE) : 0;
+  auto X_VALUES__ = X_VALUES ? _fbb.CreateVector<double>(*X_VALUES) : 0;
+  auto Y_VALUES__ = Y_VALUES ? _fbb.CreateVector<double>(*Y_VALUES) : 0;
+  auto Y_ERRORS__ = Y_ERRORS ? _fbb.CreateVector<double>(*Y_ERRORS) : 0;
+  return CreateADFPlotSeries(
+      _fbb,
+      LABEL__,
+      COLOR__,
+      STYLE__,
+      X_VALUES__,
+      Y_VALUES__,
+      Y_ERRORS__);
+}
+
+/// Sky-coordinate marker for sky-map, cutout, or unlinked-detection finding viewers.
+struct ADFSkyMarker FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ADFSkyMarkerBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_LABEL = 4,
+    VT_RA_DEG = 6,
+    VT_DEC_DEG = 8,
+    VT_EPOCH_JD = 10,
+    VT_HAS_EPOCH_JD = 12,
+    VT_COLOR = 14
+  };
+  /// Marker caption or designation.
+  const ::flatbuffers::String *LABEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LABEL);
+  }
+  /// ICRS Right Ascension, degrees [0, 360].
+  double RA_DEG() const {
+    return GetField<double>(VT_RA_DEG, 0.0);
+  }
+  /// ICRS Declination, degrees [-90, +90].
+  double DEC_DEG() const {
+    return GetField<double>(VT_DEC_DEG, 0.0);
+  }
+  /// Optional observation epoch Julian Date; meaningful when HAS_EPOCH_JD.
+  double EPOCH_JD() const {
+    return GetField<double>(VT_EPOCH_JD, 0.0);
+  }
+  /// True when EPOCH_JD is populated.
+  bool HAS_EPOCH_JD() const {
+    return GetField<uint8_t>(VT_HAS_EPOCH_JD, 0) != 0;
+  }
+  /// Display color hint.
+  const ::flatbuffers::String *COLOR() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_COLOR);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_LABEL) &&
+           verifier.VerifyString(LABEL()) &&
+           VerifyField<double>(verifier, VT_RA_DEG, 8) &&
+           VerifyField<double>(verifier, VT_DEC_DEG, 8) &&
+           VerifyField<double>(verifier, VT_EPOCH_JD, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_EPOCH_JD, 1) &&
+           VerifyOffset(verifier, VT_COLOR) &&
+           verifier.VerifyString(COLOR()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ADFSkyMarkerBuilder {
+  typedef ADFSkyMarker Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_LABEL(::flatbuffers::Offset<::flatbuffers::String> LABEL) {
+    fbb_.AddOffset(ADFSkyMarker::VT_LABEL, LABEL);
+  }
+  void add_RA_DEG(double RA_DEG) {
+    fbb_.AddElement<double>(ADFSkyMarker::VT_RA_DEG, RA_DEG, 0.0);
+  }
+  void add_DEC_DEG(double DEC_DEG) {
+    fbb_.AddElement<double>(ADFSkyMarker::VT_DEC_DEG, DEC_DEG, 0.0);
+  }
+  void add_EPOCH_JD(double EPOCH_JD) {
+    fbb_.AddElement<double>(ADFSkyMarker::VT_EPOCH_JD, EPOCH_JD, 0.0);
+  }
+  void add_HAS_EPOCH_JD(bool HAS_EPOCH_JD) {
+    fbb_.AddElement<uint8_t>(ADFSkyMarker::VT_HAS_EPOCH_JD, static_cast<uint8_t>(HAS_EPOCH_JD), 0);
+  }
+  void add_COLOR(::flatbuffers::Offset<::flatbuffers::String> COLOR) {
+    fbb_.AddOffset(ADFSkyMarker::VT_COLOR, COLOR);
+  }
+  explicit ADFSkyMarkerBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ADFSkyMarker> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ADFSkyMarker>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ADFSkyMarker> CreateADFSkyMarker(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> LABEL = 0,
+    double RA_DEG = 0.0,
+    double DEC_DEG = 0.0,
+    double EPOCH_JD = 0.0,
+    bool HAS_EPOCH_JD = false,
+    ::flatbuffers::Offset<::flatbuffers::String> COLOR = 0) {
+  ADFSkyMarkerBuilder builder_(_fbb);
+  builder_.add_EPOCH_JD(EPOCH_JD);
+  builder_.add_DEC_DEG(DEC_DEG);
+  builder_.add_RA_DEG(RA_DEG);
+  builder_.add_COLOR(COLOR);
+  builder_.add_LABEL(LABEL);
+  builder_.add_HAS_EPOCH_JD(HAS_EPOCH_JD);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ADFSkyMarker> CreateADFSkyMarkerDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *LABEL = nullptr,
+    double RA_DEG = 0.0,
+    double DEC_DEG = 0.0,
+    double EPOCH_JD = 0.0,
+    bool HAS_EPOCH_JD = false,
+    const char *COLOR = nullptr) {
+  auto LABEL__ = LABEL ? _fbb.CreateString(LABEL) : 0;
+  auto COLOR__ = COLOR ? _fbb.CreateString(COLOR) : 0;
+  return CreateADFSkyMarker(
+      _fbb,
+      LABEL__,
+      RA_DEG,
+      DEC_DEG,
+      EPOCH_JD,
+      HAS_EPOCH_JD,
+      COLOR__);
+}
+
+/// Typed interactive viewer specification for a finding card (orbit nights, 2D data plots, sky maps).
+struct ADFViewerData FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ADFViewerDataBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_EXPORT_PILL = 4,
+    VT_PLOT_MODE = 6,
+    VT_TITLE = 8,
+    VT_X_LABEL = 10,
+    VT_Y_LABEL = 12,
+    VT_Y_SUFFIX = 14,
+    VT_LEGEND_POS = 16,
+    VT_EQUAL_ASPECT = 18,
+    VT_INVERT_X = 20,
+    VT_INVERT_Y = 22,
+    VT_X_MIN = 24,
+    VT_HAS_X_MIN = 26,
+    VT_X_MAX = 28,
+    VT_HAS_X_MAX = 30,
+    VT_Y_MIN = 32,
+    VT_HAS_Y_MIN = 34,
+    VT_Y_MAX = 36,
+    VT_HAS_Y_MAX = 38,
+    VT_X_REF = 40,
+    VT_HAS_X_REF = 42,
+    VT_Y_REF = 44,
+    VT_HAS_Y_REF = 46,
+    VT_NIGHTS = 48,
+    VT_SERIES = 50,
+    VT_ANNOTATIONS = 52,
+    VT_SURVEYS = 54,
+    VT_MARKERS = 56
+  };
+  /// Compact banner pill summary shown on exported cards (e.g., "a = 55.26 AU · 78.6 AU now · ~600 km").
+  const ::flatbuffers::String *EXPORT_PILL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EXPORT_PILL);
+  }
+  /// Plot rendering mode (e.g., "scatter", "timeseries", "histogram").
+  const ::flatbuffers::String *PLOT_MODE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PLOT_MODE);
+  }
+  /// Plot title string.
+  const ::flatbuffers::String *TITLE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TITLE);
+  }
+  /// Horizontal axis label.
+  const ::flatbuffers::String *X_LABEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_X_LABEL);
+  }
+  /// Vertical axis label.
+  const ::flatbuffers::String *Y_LABEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_Y_LABEL);
+  }
+  /// Optional vertical tick/value suffix (e.g., "%").
+  const ::flatbuffers::String *Y_SUFFIX() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_Y_SUFFIX);
+  }
+  /// Legend placement hint (e.g., "bottom-left", "top-right").
+  const ::flatbuffers::String *LEGEND_POS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LEGEND_POS);
+  }
+  /// True when equal X/Y scale aspect ratio should be enforced.
+  bool EQUAL_ASPECT() const {
+    return GetField<uint8_t>(VT_EQUAL_ASPECT, 0) != 0;
+  }
+  /// True when horizontal axis increases right-to-left (astronomical sky-plane convention).
+  bool INVERT_X() const {
+    return GetField<uint8_t>(VT_INVERT_X, 0) != 0;
+  }
+  /// True when vertical axis increases top-to-bottom (magnitude convention).
+  bool INVERT_Y() const {
+    return GetField<uint8_t>(VT_INVERT_Y, 0) != 0;
+  }
+  /// Optional minimum X axis bound; meaningful when HAS_X_MIN.
+  double X_MIN() const {
+    return GetField<double>(VT_X_MIN, 0.0);
+  }
+  /// True when X_MIN is populated.
+  bool HAS_X_MIN() const {
+    return GetField<uint8_t>(VT_HAS_X_MIN, 0) != 0;
+  }
+  /// Optional maximum X axis bound; meaningful when HAS_X_MAX.
+  double X_MAX() const {
+    return GetField<double>(VT_X_MAX, 0.0);
+  }
+  /// True when X_MAX is populated.
+  bool HAS_X_MAX() const {
+    return GetField<uint8_t>(VT_HAS_X_MAX, 0) != 0;
+  }
+  /// Optional minimum Y axis bound; meaningful when HAS_Y_MIN.
+  double Y_MIN() const {
+    return GetField<double>(VT_Y_MIN, 0.0);
+  }
+  /// True when Y_MIN is populated.
+  bool HAS_Y_MIN() const {
+    return GetField<uint8_t>(VT_HAS_Y_MIN, 0) != 0;
+  }
+  /// Optional maximum Y axis bound; meaningful when HAS_Y_MAX.
+  double Y_MAX() const {
+    return GetField<double>(VT_Y_MAX, 0.0);
+  }
+  /// True when Y_MAX is populated.
+  bool HAS_Y_MAX() const {
+    return GetField<uint8_t>(VT_HAS_Y_MAX, 0) != 0;
+  }
+  /// Optional vertical reference line coordinate; meaningful when HAS_X_REF.
+  double X_REF() const {
+    return GetField<double>(VT_X_REF, 0.0);
+  }
+  /// True when X_REF is populated.
+  bool HAS_X_REF() const {
+    return GetField<uint8_t>(VT_HAS_X_REF, 0) != 0;
+  }
+  /// Optional horizontal reference line coordinate; meaningful when HAS_Y_REF.
+  double Y_REF() const {
+    return GetField<double>(VT_Y_REF, 0.0);
+  }
+  /// True when Y_REF is populated.
+  bool HAS_Y_REF() const {
+    return GetField<uint8_t>(VT_HAS_Y_REF, 0) != 0;
+  }
+  /// Observing nights associated with a Solar System orbit viewer.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ADFObsNight>> *NIGHTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ADFObsNight>> *>(VT_NIGHTS);
+  }
+  /// Plotted real-data series for a data-plot viewer.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ADFPlotSeries>> *SERIES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ADFPlotSeries>> *>(VT_SERIES);
+  }
+  /// Callout annotations anchored to data coordinates.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ADFPlotAnnotation>> *ANNOTATIONS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ADFPlotAnnotation>> *>(VT_ANNOTATIONS);
+  }
+  /// Survey identifiers referenced by a sky-map or cutout viewer.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *SURVEYS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_SURVEYS);
+  }
+  /// Sky markers for sky-map or unlinked detection viewers.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ADFSkyMarker>> *MARKERS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ADFSkyMarker>> *>(VT_MARKERS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_EXPORT_PILL) &&
+           verifier.VerifyString(EXPORT_PILL()) &&
+           VerifyOffset(verifier, VT_PLOT_MODE) &&
+           verifier.VerifyString(PLOT_MODE()) &&
+           VerifyOffset(verifier, VT_TITLE) &&
+           verifier.VerifyString(TITLE()) &&
+           VerifyOffset(verifier, VT_X_LABEL) &&
+           verifier.VerifyString(X_LABEL()) &&
+           VerifyOffset(verifier, VT_Y_LABEL) &&
+           verifier.VerifyString(Y_LABEL()) &&
+           VerifyOffset(verifier, VT_Y_SUFFIX) &&
+           verifier.VerifyString(Y_SUFFIX()) &&
+           VerifyOffset(verifier, VT_LEGEND_POS) &&
+           verifier.VerifyString(LEGEND_POS()) &&
+           VerifyField<uint8_t>(verifier, VT_EQUAL_ASPECT, 1) &&
+           VerifyField<uint8_t>(verifier, VT_INVERT_X, 1) &&
+           VerifyField<uint8_t>(verifier, VT_INVERT_Y, 1) &&
+           VerifyField<double>(verifier, VT_X_MIN, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_X_MIN, 1) &&
+           VerifyField<double>(verifier, VT_X_MAX, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_X_MAX, 1) &&
+           VerifyField<double>(verifier, VT_Y_MIN, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_Y_MIN, 1) &&
+           VerifyField<double>(verifier, VT_Y_MAX, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_Y_MAX, 1) &&
+           VerifyField<double>(verifier, VT_X_REF, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_X_REF, 1) &&
+           VerifyField<double>(verifier, VT_Y_REF, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_Y_REF, 1) &&
+           VerifyOffset(verifier, VT_NIGHTS) &&
+           verifier.VerifyVector(NIGHTS()) &&
+           verifier.VerifyVectorOfTables(NIGHTS()) &&
+           VerifyOffset(verifier, VT_SERIES) &&
+           verifier.VerifyVector(SERIES()) &&
+           verifier.VerifyVectorOfTables(SERIES()) &&
+           VerifyOffset(verifier, VT_ANNOTATIONS) &&
+           verifier.VerifyVector(ANNOTATIONS()) &&
+           verifier.VerifyVectorOfTables(ANNOTATIONS()) &&
+           VerifyOffset(verifier, VT_SURVEYS) &&
+           verifier.VerifyVector(SURVEYS()) &&
+           verifier.VerifyVectorOfStrings(SURVEYS()) &&
+           VerifyOffset(verifier, VT_MARKERS) &&
+           verifier.VerifyVector(MARKERS()) &&
+           verifier.VerifyVectorOfTables(MARKERS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ADFViewerDataBuilder {
+  typedef ADFViewerData Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_EXPORT_PILL(::flatbuffers::Offset<::flatbuffers::String> EXPORT_PILL) {
+    fbb_.AddOffset(ADFViewerData::VT_EXPORT_PILL, EXPORT_PILL);
+  }
+  void add_PLOT_MODE(::flatbuffers::Offset<::flatbuffers::String> PLOT_MODE) {
+    fbb_.AddOffset(ADFViewerData::VT_PLOT_MODE, PLOT_MODE);
+  }
+  void add_TITLE(::flatbuffers::Offset<::flatbuffers::String> TITLE) {
+    fbb_.AddOffset(ADFViewerData::VT_TITLE, TITLE);
+  }
+  void add_X_LABEL(::flatbuffers::Offset<::flatbuffers::String> X_LABEL) {
+    fbb_.AddOffset(ADFViewerData::VT_X_LABEL, X_LABEL);
+  }
+  void add_Y_LABEL(::flatbuffers::Offset<::flatbuffers::String> Y_LABEL) {
+    fbb_.AddOffset(ADFViewerData::VT_Y_LABEL, Y_LABEL);
+  }
+  void add_Y_SUFFIX(::flatbuffers::Offset<::flatbuffers::String> Y_SUFFIX) {
+    fbb_.AddOffset(ADFViewerData::VT_Y_SUFFIX, Y_SUFFIX);
+  }
+  void add_LEGEND_POS(::flatbuffers::Offset<::flatbuffers::String> LEGEND_POS) {
+    fbb_.AddOffset(ADFViewerData::VT_LEGEND_POS, LEGEND_POS);
+  }
+  void add_EQUAL_ASPECT(bool EQUAL_ASPECT) {
+    fbb_.AddElement<uint8_t>(ADFViewerData::VT_EQUAL_ASPECT, static_cast<uint8_t>(EQUAL_ASPECT), 0);
+  }
+  void add_INVERT_X(bool INVERT_X) {
+    fbb_.AddElement<uint8_t>(ADFViewerData::VT_INVERT_X, static_cast<uint8_t>(INVERT_X), 0);
+  }
+  void add_INVERT_Y(bool INVERT_Y) {
+    fbb_.AddElement<uint8_t>(ADFViewerData::VT_INVERT_Y, static_cast<uint8_t>(INVERT_Y), 0);
+  }
+  void add_X_MIN(double X_MIN) {
+    fbb_.AddElement<double>(ADFViewerData::VT_X_MIN, X_MIN, 0.0);
+  }
+  void add_HAS_X_MIN(bool HAS_X_MIN) {
+    fbb_.AddElement<uint8_t>(ADFViewerData::VT_HAS_X_MIN, static_cast<uint8_t>(HAS_X_MIN), 0);
+  }
+  void add_X_MAX(double X_MAX) {
+    fbb_.AddElement<double>(ADFViewerData::VT_X_MAX, X_MAX, 0.0);
+  }
+  void add_HAS_X_MAX(bool HAS_X_MAX) {
+    fbb_.AddElement<uint8_t>(ADFViewerData::VT_HAS_X_MAX, static_cast<uint8_t>(HAS_X_MAX), 0);
+  }
+  void add_Y_MIN(double Y_MIN) {
+    fbb_.AddElement<double>(ADFViewerData::VT_Y_MIN, Y_MIN, 0.0);
+  }
+  void add_HAS_Y_MIN(bool HAS_Y_MIN) {
+    fbb_.AddElement<uint8_t>(ADFViewerData::VT_HAS_Y_MIN, static_cast<uint8_t>(HAS_Y_MIN), 0);
+  }
+  void add_Y_MAX(double Y_MAX) {
+    fbb_.AddElement<double>(ADFViewerData::VT_Y_MAX, Y_MAX, 0.0);
+  }
+  void add_HAS_Y_MAX(bool HAS_Y_MAX) {
+    fbb_.AddElement<uint8_t>(ADFViewerData::VT_HAS_Y_MAX, static_cast<uint8_t>(HAS_Y_MAX), 0);
+  }
+  void add_X_REF(double X_REF) {
+    fbb_.AddElement<double>(ADFViewerData::VT_X_REF, X_REF, 0.0);
+  }
+  void add_HAS_X_REF(bool HAS_X_REF) {
+    fbb_.AddElement<uint8_t>(ADFViewerData::VT_HAS_X_REF, static_cast<uint8_t>(HAS_X_REF), 0);
+  }
+  void add_Y_REF(double Y_REF) {
+    fbb_.AddElement<double>(ADFViewerData::VT_Y_REF, Y_REF, 0.0);
+  }
+  void add_HAS_Y_REF(bool HAS_Y_REF) {
+    fbb_.AddElement<uint8_t>(ADFViewerData::VT_HAS_Y_REF, static_cast<uint8_t>(HAS_Y_REF), 0);
+  }
+  void add_NIGHTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFObsNight>>> NIGHTS) {
+    fbb_.AddOffset(ADFViewerData::VT_NIGHTS, NIGHTS);
+  }
+  void add_SERIES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFPlotSeries>>> SERIES) {
+    fbb_.AddOffset(ADFViewerData::VT_SERIES, SERIES);
+  }
+  void add_ANNOTATIONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFPlotAnnotation>>> ANNOTATIONS) {
+    fbb_.AddOffset(ADFViewerData::VT_ANNOTATIONS, ANNOTATIONS);
+  }
+  void add_SURVEYS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SURVEYS) {
+    fbb_.AddOffset(ADFViewerData::VT_SURVEYS, SURVEYS);
+  }
+  void add_MARKERS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFSkyMarker>>> MARKERS) {
+    fbb_.AddOffset(ADFViewerData::VT_MARKERS, MARKERS);
+  }
+  explicit ADFViewerDataBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ADFViewerData> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ADFViewerData>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ADFViewerData> CreateADFViewerData(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> EXPORT_PILL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PLOT_MODE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TITLE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> X_LABEL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> Y_LABEL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> Y_SUFFIX = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> LEGEND_POS = 0,
+    bool EQUAL_ASPECT = false,
+    bool INVERT_X = false,
+    bool INVERT_Y = false,
+    double X_MIN = 0.0,
+    bool HAS_X_MIN = false,
+    double X_MAX = 0.0,
+    bool HAS_X_MAX = false,
+    double Y_MIN = 0.0,
+    bool HAS_Y_MIN = false,
+    double Y_MAX = 0.0,
+    bool HAS_Y_MAX = false,
+    double X_REF = 0.0,
+    bool HAS_X_REF = false,
+    double Y_REF = 0.0,
+    bool HAS_Y_REF = false,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFObsNight>>> NIGHTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFPlotSeries>>> SERIES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFPlotAnnotation>>> ANNOTATIONS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SURVEYS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFSkyMarker>>> MARKERS = 0) {
+  ADFViewerDataBuilder builder_(_fbb);
+  builder_.add_Y_REF(Y_REF);
+  builder_.add_X_REF(X_REF);
+  builder_.add_Y_MAX(Y_MAX);
+  builder_.add_Y_MIN(Y_MIN);
+  builder_.add_X_MAX(X_MAX);
+  builder_.add_X_MIN(X_MIN);
+  builder_.add_MARKERS(MARKERS);
+  builder_.add_SURVEYS(SURVEYS);
+  builder_.add_ANNOTATIONS(ANNOTATIONS);
+  builder_.add_SERIES(SERIES);
+  builder_.add_NIGHTS(NIGHTS);
+  builder_.add_LEGEND_POS(LEGEND_POS);
+  builder_.add_Y_SUFFIX(Y_SUFFIX);
+  builder_.add_Y_LABEL(Y_LABEL);
+  builder_.add_X_LABEL(X_LABEL);
+  builder_.add_TITLE(TITLE);
+  builder_.add_PLOT_MODE(PLOT_MODE);
+  builder_.add_EXPORT_PILL(EXPORT_PILL);
+  builder_.add_HAS_Y_REF(HAS_Y_REF);
+  builder_.add_HAS_X_REF(HAS_X_REF);
+  builder_.add_HAS_Y_MAX(HAS_Y_MAX);
+  builder_.add_HAS_Y_MIN(HAS_Y_MIN);
+  builder_.add_HAS_X_MAX(HAS_X_MAX);
+  builder_.add_HAS_X_MIN(HAS_X_MIN);
+  builder_.add_INVERT_Y(INVERT_Y);
+  builder_.add_INVERT_X(INVERT_X);
+  builder_.add_EQUAL_ASPECT(EQUAL_ASPECT);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ADFViewerData> CreateADFViewerDataDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *EXPORT_PILL = nullptr,
+    const char *PLOT_MODE = nullptr,
+    const char *TITLE = nullptr,
+    const char *X_LABEL = nullptr,
+    const char *Y_LABEL = nullptr,
+    const char *Y_SUFFIX = nullptr,
+    const char *LEGEND_POS = nullptr,
+    bool EQUAL_ASPECT = false,
+    bool INVERT_X = false,
+    bool INVERT_Y = false,
+    double X_MIN = 0.0,
+    bool HAS_X_MIN = false,
+    double X_MAX = 0.0,
+    bool HAS_X_MAX = false,
+    double Y_MIN = 0.0,
+    bool HAS_Y_MIN = false,
+    double Y_MAX = 0.0,
+    bool HAS_Y_MAX = false,
+    double X_REF = 0.0,
+    bool HAS_X_REF = false,
+    double Y_REF = 0.0,
+    bool HAS_Y_REF = false,
+    const std::vector<::flatbuffers::Offset<ADFObsNight>> *NIGHTS = nullptr,
+    const std::vector<::flatbuffers::Offset<ADFPlotSeries>> *SERIES = nullptr,
+    const std::vector<::flatbuffers::Offset<ADFPlotAnnotation>> *ANNOTATIONS = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *SURVEYS = nullptr,
+    const std::vector<::flatbuffers::Offset<ADFSkyMarker>> *MARKERS = nullptr) {
+  auto EXPORT_PILL__ = EXPORT_PILL ? _fbb.CreateString(EXPORT_PILL) : 0;
+  auto PLOT_MODE__ = PLOT_MODE ? _fbb.CreateString(PLOT_MODE) : 0;
+  auto TITLE__ = TITLE ? _fbb.CreateString(TITLE) : 0;
+  auto X_LABEL__ = X_LABEL ? _fbb.CreateString(X_LABEL) : 0;
+  auto Y_LABEL__ = Y_LABEL ? _fbb.CreateString(Y_LABEL) : 0;
+  auto Y_SUFFIX__ = Y_SUFFIX ? _fbb.CreateString(Y_SUFFIX) : 0;
+  auto LEGEND_POS__ = LEGEND_POS ? _fbb.CreateString(LEGEND_POS) : 0;
+  auto NIGHTS__ = NIGHTS ? _fbb.CreateVector<::flatbuffers::Offset<ADFObsNight>>(*NIGHTS) : 0;
+  auto SERIES__ = SERIES ? _fbb.CreateVector<::flatbuffers::Offset<ADFPlotSeries>>(*SERIES) : 0;
+  auto ANNOTATIONS__ = ANNOTATIONS ? _fbb.CreateVector<::flatbuffers::Offset<ADFPlotAnnotation>>(*ANNOTATIONS) : 0;
+  auto SURVEYS__ = SURVEYS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*SURVEYS) : 0;
+  auto MARKERS__ = MARKERS ? _fbb.CreateVector<::flatbuffers::Offset<ADFSkyMarker>>(*MARKERS) : 0;
+  return CreateADFViewerData(
+      _fbb,
+      EXPORT_PILL__,
+      PLOT_MODE__,
+      TITLE__,
+      X_LABEL__,
+      Y_LABEL__,
+      Y_SUFFIX__,
+      LEGEND_POS__,
+      EQUAL_ASPECT,
+      INVERT_X,
+      INVERT_Y,
+      X_MIN,
+      HAS_X_MIN,
+      X_MAX,
+      HAS_X_MAX,
+      Y_MIN,
+      HAS_Y_MIN,
+      Y_MAX,
+      HAS_Y_MAX,
+      X_REF,
+      HAS_X_REF,
+      Y_REF,
+      HAS_Y_REF,
+      NIGHTS__,
+      SERIES__,
+      ANNOTATIONS__,
+      SURVEYS__,
+      MARKERS__);
+}
+
 /// Detection cutout plate or static figure asset referenced by a finding.
 struct ADFMediaRef FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef ADFMediaRefBuilder Builder;
@@ -882,12 +1756,12 @@ struct ADF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_LEFT_OUT = 94,
     VT_OPEN_QUESTIONS = 96,
     VT_CORRECTIONS = 98,
-    VT_VIEWER_PAYLOAD_JSON = 100,
-    VT_DISCOVERER_HANDLES = 102,
-    VT_IDENTIFIERS = 104,
-    VT_KNOWN_CHECK_SOURCES = 106,
-    VT_SUMMARY_ROWS = 108,
-    VT_ORBIT = 110,
+    VT_DISCOVERER_HANDLES = 100,
+    VT_IDENTIFIERS = 102,
+    VT_KNOWN_CHECK_SOURCES = 104,
+    VT_SUMMARY_ROWS = 106,
+    VT_ORBIT = 108,
+    VT_VIEWER_DATA = 110,
     VT_IMAGES = 112,
     VT_REPRODUCE_FILES = 114,
     VT_VETTING_CHECKS = 116,
@@ -1086,10 +1960,6 @@ struct ADF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *CORRECTIONS() const {
     return GetPointer<const ::flatbuffers::String *>(VT_CORRECTIONS);
   }
-  /// Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
-  const ::flatbuffers::String *VIEWER_PAYLOAD_JSON() const {
-    return GetPointer<const ::flatbuffers::String *>(VT_VIEWER_PAYLOAD_JSON);
-  }
   /// Extracted lowercase GitHub/owner handles authorized to update this finding.
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *DISCOVERER_HANDLES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_DISCOVERER_HANDLES);
@@ -1109,6 +1979,10 @@ struct ADF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   /// Optional heliocentric Keplerian orbit solution for Solar System findings.
   const ADFHeliocentricOrbit *ORBIT() const {
     return GetPointer<const ADFHeliocentricOrbit *>(VT_ORBIT);
+  }
+  /// Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+  const ADFViewerData *VIEWER_DATA() const {
+    return GetPointer<const ADFViewerData *>(VT_VIEWER_DATA);
   }
   /// Cutout plates and figure media references.
   const ::flatbuffers::Vector<::flatbuffers::Offset<ADFMediaRef>> *IMAGES() const {
@@ -1216,8 +2090,6 @@ struct ADF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(OPEN_QUESTIONS()) &&
            VerifyOffset(verifier, VT_CORRECTIONS) &&
            verifier.VerifyString(CORRECTIONS()) &&
-           VerifyOffset(verifier, VT_VIEWER_PAYLOAD_JSON) &&
-           verifier.VerifyString(VIEWER_PAYLOAD_JSON()) &&
            VerifyOffset(verifier, VT_DISCOVERER_HANDLES) &&
            verifier.VerifyVector(DISCOVERER_HANDLES()) &&
            verifier.VerifyVectorOfStrings(DISCOVERER_HANDLES()) &&
@@ -1232,6 +2104,8 @@ struct ADF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(SUMMARY_ROWS()) &&
            VerifyOffset(verifier, VT_ORBIT) &&
            verifier.VerifyTable(ORBIT()) &&
+           VerifyOffset(verifier, VT_VIEWER_DATA) &&
+           verifier.VerifyTable(VIEWER_DATA()) &&
            VerifyOffset(verifier, VT_IMAGES) &&
            verifier.VerifyVector(IMAGES()) &&
            verifier.VerifyVectorOfTables(IMAGES()) &&
@@ -1398,9 +2272,6 @@ struct ADFBuilder {
   void add_CORRECTIONS(::flatbuffers::Offset<::flatbuffers::String> CORRECTIONS) {
     fbb_.AddOffset(ADF::VT_CORRECTIONS, CORRECTIONS);
   }
-  void add_VIEWER_PAYLOAD_JSON(::flatbuffers::Offset<::flatbuffers::String> VIEWER_PAYLOAD_JSON) {
-    fbb_.AddOffset(ADF::VT_VIEWER_PAYLOAD_JSON, VIEWER_PAYLOAD_JSON);
-  }
   void add_DISCOVERER_HANDLES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> DISCOVERER_HANDLES) {
     fbb_.AddOffset(ADF::VT_DISCOVERER_HANDLES, DISCOVERER_HANDLES);
   }
@@ -1415,6 +2286,9 @@ struct ADFBuilder {
   }
   void add_ORBIT(::flatbuffers::Offset<ADFHeliocentricOrbit> ORBIT) {
     fbb_.AddOffset(ADF::VT_ORBIT, ORBIT);
+  }
+  void add_VIEWER_DATA(::flatbuffers::Offset<ADFViewerData> VIEWER_DATA) {
+    fbb_.AddOffset(ADF::VT_VIEWER_DATA, VIEWER_DATA);
   }
   void add_IMAGES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFMediaRef>>> IMAGES) {
     fbb_.AddOffset(ADF::VT_IMAGES, IMAGES);
@@ -1493,12 +2367,12 @@ inline ::flatbuffers::Offset<ADF> CreateADF(
     ::flatbuffers::Offset<::flatbuffers::String> LEFT_OUT = 0,
     ::flatbuffers::Offset<::flatbuffers::String> OPEN_QUESTIONS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> CORRECTIONS = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> VIEWER_PAYLOAD_JSON = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> DISCOVERER_HANDLES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> IDENTIFIERS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> KNOWN_CHECK_SOURCES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFSummaryRow>>> SUMMARY_ROWS = 0,
     ::flatbuffers::Offset<ADFHeliocentricOrbit> ORBIT = 0,
+    ::flatbuffers::Offset<ADFViewerData> VIEWER_DATA = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFMediaRef>>> IMAGES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFReproFile>>> REPRODUCE_FILES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ADFVettingCheck>>> VETTING_CHECKS = 0,
@@ -1514,12 +2388,12 @@ inline ::flatbuffers::Offset<ADF> CreateADF(
   builder_.add_VETTING_CHECKS(VETTING_CHECKS);
   builder_.add_REPRODUCE_FILES(REPRODUCE_FILES);
   builder_.add_IMAGES(IMAGES);
+  builder_.add_VIEWER_DATA(VIEWER_DATA);
   builder_.add_ORBIT(ORBIT);
   builder_.add_SUMMARY_ROWS(SUMMARY_ROWS);
   builder_.add_KNOWN_CHECK_SOURCES(KNOWN_CHECK_SOURCES);
   builder_.add_IDENTIFIERS(IDENTIFIERS);
   builder_.add_DISCOVERER_HANDLES(DISCOVERER_HANDLES);
-  builder_.add_VIEWER_PAYLOAD_JSON(VIEWER_PAYLOAD_JSON);
   builder_.add_CORRECTIONS(CORRECTIONS);
   builder_.add_OPEN_QUESTIONS(OPEN_QUESTIONS);
   builder_.add_LEFT_OUT(LEFT_OUT);
@@ -1617,12 +2491,12 @@ inline ::flatbuffers::Offset<ADF> CreateADFDirect(
     const char *LEFT_OUT = nullptr,
     const char *OPEN_QUESTIONS = nullptr,
     const char *CORRECTIONS = nullptr,
-    const char *VIEWER_PAYLOAD_JSON = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *DISCOVERER_HANDLES = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *IDENTIFIERS = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *KNOWN_CHECK_SOURCES = nullptr,
     const std::vector<::flatbuffers::Offset<ADFSummaryRow>> *SUMMARY_ROWS = nullptr,
     ::flatbuffers::Offset<ADFHeliocentricOrbit> ORBIT = 0,
+    ::flatbuffers::Offset<ADFViewerData> VIEWER_DATA = 0,
     const std::vector<::flatbuffers::Offset<ADFMediaRef>> *IMAGES = nullptr,
     const std::vector<::flatbuffers::Offset<ADFReproFile>> *REPRODUCE_FILES = nullptr,
     const std::vector<::flatbuffers::Offset<ADFVettingCheck>> *VETTING_CHECKS = nullptr,
@@ -1663,7 +2537,6 @@ inline ::flatbuffers::Offset<ADF> CreateADFDirect(
   auto LEFT_OUT__ = LEFT_OUT ? _fbb.CreateString(LEFT_OUT) : 0;
   auto OPEN_QUESTIONS__ = OPEN_QUESTIONS ? _fbb.CreateString(OPEN_QUESTIONS) : 0;
   auto CORRECTIONS__ = CORRECTIONS ? _fbb.CreateString(CORRECTIONS) : 0;
-  auto VIEWER_PAYLOAD_JSON__ = VIEWER_PAYLOAD_JSON ? _fbb.CreateString(VIEWER_PAYLOAD_JSON) : 0;
   auto DISCOVERER_HANDLES__ = DISCOVERER_HANDLES ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*DISCOVERER_HANDLES) : 0;
   auto IDENTIFIERS__ = IDENTIFIERS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*IDENTIFIERS) : 0;
   auto KNOWN_CHECK_SOURCES__ = KNOWN_CHECK_SOURCES ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*KNOWN_CHECK_SOURCES) : 0;
@@ -1722,12 +2595,12 @@ inline ::flatbuffers::Offset<ADF> CreateADFDirect(
       LEFT_OUT__,
       OPEN_QUESTIONS__,
       CORRECTIONS__,
-      VIEWER_PAYLOAD_JSON__,
       DISCOVERER_HANDLES__,
       IDENTIFIERS__,
       KNOWN_CHECK_SOURCES__,
       SUMMARY_ROWS__,
       ORBIT,
+      VIEWER_DATA,
       IMAGES__,
       REPRODUCE_FILES__,
       VETTING_CHECKS__,

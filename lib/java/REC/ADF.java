@@ -291,45 +291,44 @@ public final class ADF extends com.google.flatbuffers.Table {
   public ByteBuffer CORRECTIONSAsByteBuffer() { return __vector_as_bytebuffer(98, 1); }
   public ByteBuffer CORRECTIONSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 98, 1); }
   /**
-   * Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
-   */
-  public String VIEWER_PAYLOAD_JSON() { int o = __offset(100); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer VIEWER_PAYLOAD_JSONAsByteBuffer() { return __vector_as_bytebuffer(100, 1); }
-  public ByteBuffer VIEWER_PAYLOAD_JSONInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 100, 1); }
-  /**
    * Extracted lowercase GitHub/owner handles authorized to update this finding.
    */
-  public String DISCOVERER_HANDLES(int j) { int o = __offset(102); return o != 0 ? __string(__vector(o) + j * 4) : null; }
-  public int DISCOVERER_HANDLESLength() { int o = __offset(102); return o != 0 ? __vector_len(o) : 0; }
+  public String DISCOVERER_HANDLES(int j) { int o = __offset(100); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int DISCOVERER_HANDLESLength() { int o = __offset(100); return o != 0 ? __vector_len(o) : 0; }
   public StringVector discovererHandlesVector() { return discovererHandlesVector(new StringVector()); }
-  public StringVector discovererHandlesVector(StringVector obj) { int o = __offset(102); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public StringVector discovererHandlesVector(StringVector obj) { int o = __offset(100); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   /**
    * Catalog identifiers, designations, and aliases (e.g., "Gaia DR4 ...", "2017 HT119").
    */
-  public String IDENTIFIERS(int j) { int o = __offset(104); return o != 0 ? __string(__vector(o) + j * 4) : null; }
-  public int IDENTIFIERSLength() { int o = __offset(104); return o != 0 ? __vector_len(o) : 0; }
+  public String IDENTIFIERS(int j) { int o = __offset(102); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int IDENTIFIERSLength() { int o = __offset(102); return o != 0 ? __vector_len(o) : 0; }
   public StringVector identifiersVector() { return identifiersVector(new StringVector()); }
-  public StringVector identifiersVector(StringVector obj) { int o = __offset(104); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public StringVector identifiersVector(StringVector obj) { int o = __offset(102); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   /**
    * Known-object catalog sources checked by the discoverer.
    */
-  public String KNOWN_CHECK_SOURCES(int j) { int o = __offset(106); return o != 0 ? __string(__vector(o) + j * 4) : null; }
-  public int KNOWN_CHECK_SOURCESLength() { int o = __offset(106); return o != 0 ? __vector_len(o) : 0; }
+  public String KNOWN_CHECK_SOURCES(int j) { int o = __offset(104); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int KNOWN_CHECK_SOURCESLength() { int o = __offset(104); return o != 0 ? __vector_len(o) : 0; }
   public StringVector knownCheckSourcesVector() { return knownCheckSourcesVector(new StringVector()); }
-  public StringVector knownCheckSourcesVector(StringVector obj) { int o = __offset(106); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public StringVector knownCheckSourcesVector(StringVector obj) { int o = __offset(104); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   /**
    * Compact key/value ledger summary rows.
    */
   public ADFSummaryRow SUMMARY_ROWS(int j) { return SUMMARY_ROWS(new ADFSummaryRow(), j); }
-  public ADFSummaryRow SUMMARY_ROWS(ADFSummaryRow obj, int j) { int o = __offset(108); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int SUMMARY_ROWSLength() { int o = __offset(108); return o != 0 ? __vector_len(o) : 0; }
+  public ADFSummaryRow SUMMARY_ROWS(ADFSummaryRow obj, int j) { int o = __offset(106); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int SUMMARY_ROWSLength() { int o = __offset(106); return o != 0 ? __vector_len(o) : 0; }
   public ADFSummaryRow.Vector summaryRowsVector() { return summaryRowsVector(new ADFSummaryRow.Vector()); }
-  public ADFSummaryRow.Vector summaryRowsVector(ADFSummaryRow.Vector obj) { int o = __offset(108); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public ADFSummaryRow.Vector summaryRowsVector(ADFSummaryRow.Vector obj) { int o = __offset(106); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   /**
    * Optional heliocentric Keplerian orbit solution for Solar System findings.
    */
   public ADFHeliocentricOrbit ORBIT() { return ORBIT(new ADFHeliocentricOrbit()); }
-  public ADFHeliocentricOrbit ORBIT(ADFHeliocentricOrbit obj) { int o = __offset(110); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public ADFHeliocentricOrbit ORBIT(ADFHeliocentricOrbit obj) { int o = __offset(108); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+   */
+  public ADFViewerData VIEWER_DATA() { return VIEWER_DATA(new ADFViewerData()); }
+  public ADFViewerData VIEWER_DATA(ADFViewerData obj) { int o = __offset(110); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   /**
    * Cutout plates and figure media references.
    */
@@ -416,12 +415,12 @@ public final class ADF extends com.google.flatbuffers.Table {
       int LEFT_OUTOffset,
       int OPEN_QUESTIONSOffset,
       int CORRECTIONSOffset,
-      int VIEWER_PAYLOAD_JSONOffset,
       int DISCOVERER_HANDLESOffset,
       int IDENTIFIERSOffset,
       int KNOWN_CHECK_SOURCESOffset,
       int SUMMARY_ROWSOffset,
       int ORBITOffset,
+      int VIEWER_DATAOffset,
       int IMAGESOffset,
       int REPRODUCE_FILESOffset,
       int VETTING_CHECKSOffset,
@@ -437,12 +436,12 @@ public final class ADF extends com.google.flatbuffers.Table {
     ADF.addVettingChecks(builder, VETTING_CHECKSOffset);
     ADF.addReproduceFiles(builder, REPRODUCE_FILESOffset);
     ADF.addImages(builder, IMAGESOffset);
+    ADF.addViewerData(builder, VIEWER_DATAOffset);
     ADF.addOrbit(builder, ORBITOffset);
     ADF.addSummaryRows(builder, SUMMARY_ROWSOffset);
     ADF.addKnownCheckSources(builder, KNOWN_CHECK_SOURCESOffset);
     ADF.addIdentifiers(builder, IDENTIFIERSOffset);
     ADF.addDiscovererHandles(builder, DISCOVERER_HANDLESOffset);
-    ADF.addViewerPayloadJson(builder, VIEWER_PAYLOAD_JSONOffset);
     ADF.addCorrections(builder, CORRECTIONSOffset);
     ADF.addOpenQuestions(builder, OPEN_QUESTIONSOffset);
     ADF.addLeftOut(builder, LEFT_OUTOffset);
@@ -539,20 +538,20 @@ public final class ADF extends com.google.flatbuffers.Table {
   public static void addLeftOut(FlatBufferBuilder builder, int LEFT_OUTOffset) { builder.addOffset(45, LEFT_OUTOffset, 0); }
   public static void addOpenQuestions(FlatBufferBuilder builder, int OPEN_QUESTIONSOffset) { builder.addOffset(46, OPEN_QUESTIONSOffset, 0); }
   public static void addCorrections(FlatBufferBuilder builder, int CORRECTIONSOffset) { builder.addOffset(47, CORRECTIONSOffset, 0); }
-  public static void addViewerPayloadJson(FlatBufferBuilder builder, int VIEWER_PAYLOAD_JSONOffset) { builder.addOffset(48, VIEWER_PAYLOAD_JSONOffset, 0); }
-  public static void addDiscovererHandles(FlatBufferBuilder builder, int DISCOVERER_HANDLESOffset) { builder.addOffset(49, DISCOVERER_HANDLESOffset, 0); }
+  public static void addDiscovererHandles(FlatBufferBuilder builder, int DISCOVERER_HANDLESOffset) { builder.addOffset(48, DISCOVERER_HANDLESOffset, 0); }
   public static int createDiscovererHandlesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startDiscovererHandlesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addIdentifiers(FlatBufferBuilder builder, int IDENTIFIERSOffset) { builder.addOffset(50, IDENTIFIERSOffset, 0); }
+  public static void addIdentifiers(FlatBufferBuilder builder, int IDENTIFIERSOffset) { builder.addOffset(49, IDENTIFIERSOffset, 0); }
   public static int createIdentifiersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startIdentifiersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addKnownCheckSources(FlatBufferBuilder builder, int KNOWN_CHECK_SOURCESOffset) { builder.addOffset(51, KNOWN_CHECK_SOURCESOffset, 0); }
+  public static void addKnownCheckSources(FlatBufferBuilder builder, int KNOWN_CHECK_SOURCESOffset) { builder.addOffset(50, KNOWN_CHECK_SOURCESOffset, 0); }
   public static int createKnownCheckSourcesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startKnownCheckSourcesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addSummaryRows(FlatBufferBuilder builder, int SUMMARY_ROWSOffset) { builder.addOffset(52, SUMMARY_ROWSOffset, 0); }
+  public static void addSummaryRows(FlatBufferBuilder builder, int SUMMARY_ROWSOffset) { builder.addOffset(51, SUMMARY_ROWSOffset, 0); }
   public static int createSummaryRowsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSummaryRowsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addOrbit(FlatBufferBuilder builder, int ORBITOffset) { builder.addOffset(53, ORBITOffset, 0); }
+  public static void addOrbit(FlatBufferBuilder builder, int ORBITOffset) { builder.addOffset(52, ORBITOffset, 0); }
+  public static void addViewerData(FlatBufferBuilder builder, int VIEWER_DATAOffset) { builder.addOffset(53, VIEWER_DATAOffset, 0); }
   public static void addImages(FlatBufferBuilder builder, int IMAGESOffset) { builder.addOffset(54, IMAGESOffset, 0); }
   public static int createImagesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startImagesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }

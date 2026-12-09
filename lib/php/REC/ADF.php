@@ -416,13 +416,6 @@ class ADF extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
-    /// Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
-    public function getVIEWER_PAYLOAD_JSON()
-    {
-        $o = $this->__offset(100);
-        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
-    }
-
     /// Extracted lowercase GitHub/owner handles authorized to update this finding.
     /**
      * @param int offset
@@ -430,7 +423,7 @@ class ADF extends Table
      */
     public function getDISCOVERER_HANDLES($j)
     {
-        $o = $this->__offset(102);
+        $o = $this->__offset(100);
         return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
     }
 
@@ -439,7 +432,7 @@ class ADF extends Table
      */
     public function getDISCOVERER_HANDLESLength()
     {
-        $o = $this->__offset(102);
+        $o = $this->__offset(100);
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
@@ -450,7 +443,7 @@ class ADF extends Table
      */
     public function getIDENTIFIERS($j)
     {
-        $o = $this->__offset(104);
+        $o = $this->__offset(102);
         return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
     }
 
@@ -459,7 +452,7 @@ class ADF extends Table
      */
     public function getIDENTIFIERSLength()
     {
-        $o = $this->__offset(104);
+        $o = $this->__offset(102);
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
@@ -470,7 +463,7 @@ class ADF extends Table
      */
     public function getKNOWN_CHECK_SOURCES($j)
     {
-        $o = $this->__offset(106);
+        $o = $this->__offset(104);
         return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
     }
 
@@ -479,7 +472,7 @@ class ADF extends Table
      */
     public function getKNOWN_CHECK_SOURCESLength()
     {
-        $o = $this->__offset(106);
+        $o = $this->__offset(104);
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
@@ -489,7 +482,7 @@ class ADF extends Table
      */
     public function getSUMMARY_ROWS($j)
     {
-        $o = $this->__offset(108);
+        $o = $this->__offset(106);
         $obj = new ADFSummaryRow();
         return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
     }
@@ -499,7 +492,7 @@ class ADF extends Table
      */
     public function getSUMMARY_ROWSLength()
     {
-        $o = $this->__offset(108);
+        $o = $this->__offset(106);
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
@@ -507,6 +500,14 @@ class ADF extends Table
     public function getORBIT()
     {
         $obj = new ADFHeliocentricOrbit();
+        $o = $this->__offset(108);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+    public function getVIEWER_DATA()
+    {
+        $obj = new ADFViewerData();
         $o = $this->__offset(110);
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
@@ -612,7 +613,7 @@ class ADF extends Table
      * @param FlatBufferBuilder $builder
      * @return ADF
      */
-    public static function createADF(FlatBufferBuilder $builder, $ID, $NAME, $SHORT_DESCRIPTION, $SUBTITLE, $CLAIM, $CLAIM_KIND, $CLAIM_TYPE_TEXT, $LIFECYCLE_STATUS, $STATUS_TEXT, $KIND, $MOVING, $KNOWN_HOST, $BATCH_COUNT, $VIEWER_KIND, $RA_DEG, $DEC_DEG, $HAS_COORDS, $EPOCH_MJD, $HAS_EPOCH_MJD, $DISCOVERER, $DISCOVERED_DATE, $OBSERVED_BY, $MEASURED_BY, $FOUND_BY, $SURVEY, $DATA_RELEASE, $USAGE_RULES, $KNOWN_CHECK_DATE, $KNOWN_CHECK_RESULT, $REPORTED_TO, $REGISTRY_NAME, $SOURCE_REPO, $SOURCE_URL, $PREVIEW_URL, $PR_NUMBER, $COMMIT_SHA, $CONTENT_SHA256, $PUBLISHED_AT_MS, $REPRODUCE_COMMAND, $REPRODUCE_REPO, $DATA_INPUTS, $EVIDENCE, $MEASURED, $INFERRED, $CONFIDENCE, $LEFT_OUT, $OPEN_QUESTIONS, $CORRECTIONS, $VIEWER_PAYLOAD_JSON, $DISCOVERER_HANDLES, $IDENTIFIERS, $KNOWN_CHECK_SOURCES, $SUMMARY_ROWS, $ORBIT, $IMAGES, $REPRODUCE_FILES, $VETTING_CHECKS, $HARD_ERRORS, $PROVENANCE)
+    public static function createADF(FlatBufferBuilder $builder, $ID, $NAME, $SHORT_DESCRIPTION, $SUBTITLE, $CLAIM, $CLAIM_KIND, $CLAIM_TYPE_TEXT, $LIFECYCLE_STATUS, $STATUS_TEXT, $KIND, $MOVING, $KNOWN_HOST, $BATCH_COUNT, $VIEWER_KIND, $RA_DEG, $DEC_DEG, $HAS_COORDS, $EPOCH_MJD, $HAS_EPOCH_MJD, $DISCOVERER, $DISCOVERED_DATE, $OBSERVED_BY, $MEASURED_BY, $FOUND_BY, $SURVEY, $DATA_RELEASE, $USAGE_RULES, $KNOWN_CHECK_DATE, $KNOWN_CHECK_RESULT, $REPORTED_TO, $REGISTRY_NAME, $SOURCE_REPO, $SOURCE_URL, $PREVIEW_URL, $PR_NUMBER, $COMMIT_SHA, $CONTENT_SHA256, $PUBLISHED_AT_MS, $REPRODUCE_COMMAND, $REPRODUCE_REPO, $DATA_INPUTS, $EVIDENCE, $MEASURED, $INFERRED, $CONFIDENCE, $LEFT_OUT, $OPEN_QUESTIONS, $CORRECTIONS, $DISCOVERER_HANDLES, $IDENTIFIERS, $KNOWN_CHECK_SOURCES, $SUMMARY_ROWS, $ORBIT, $VIEWER_DATA, $IMAGES, $REPRODUCE_FILES, $VETTING_CHECKS, $HARD_ERRORS, $PROVENANCE)
     {
         $builder->startObject(59);
         self::addID($builder, $ID);
@@ -663,12 +664,12 @@ class ADF extends Table
         self::addLEFT_OUT($builder, $LEFT_OUT);
         self::addOPEN_QUESTIONS($builder, $OPEN_QUESTIONS);
         self::addCORRECTIONS($builder, $CORRECTIONS);
-        self::addVIEWER_PAYLOAD_JSON($builder, $VIEWER_PAYLOAD_JSON);
         self::addDISCOVERER_HANDLES($builder, $DISCOVERER_HANDLES);
         self::addIDENTIFIERS($builder, $IDENTIFIERS);
         self::addKNOWN_CHECK_SOURCES($builder, $KNOWN_CHECK_SOURCES);
         self::addSUMMARY_ROWS($builder, $SUMMARY_ROWS);
         self::addORBIT($builder, $ORBIT);
+        self::addVIEWER_DATA($builder, $VIEWER_DATA);
         self::addIMAGES($builder, $IMAGES);
         self::addREPRODUCE_FILES($builder, $REPRODUCE_FILES);
         self::addVETTING_CHECKS($builder, $VETTING_CHECKS);
@@ -1161,22 +1162,12 @@ class ADF extends Table
 
     /**
      * @param FlatBufferBuilder $builder
-     * @param StringOffset
-     * @return void
-     */
-    public static function addVIEWER_PAYLOAD_JSON(FlatBufferBuilder $builder, $VIEWER_PAYLOAD_JSON)
-    {
-        $builder->addOffsetX(48, $VIEWER_PAYLOAD_JSON, 0);
-    }
-
-    /**
-     * @param FlatBufferBuilder $builder
      * @param VectorOffset
      * @return void
      */
     public static function addDISCOVERER_HANDLES(FlatBufferBuilder $builder, $DISCOVERER_HANDLES)
     {
-        $builder->addOffsetX(49, $DISCOVERER_HANDLES, 0);
+        $builder->addOffsetX(48, $DISCOVERER_HANDLES, 0);
     }
 
     /**
@@ -1210,7 +1201,7 @@ class ADF extends Table
      */
     public static function addIDENTIFIERS(FlatBufferBuilder $builder, $IDENTIFIERS)
     {
-        $builder->addOffsetX(50, $IDENTIFIERS, 0);
+        $builder->addOffsetX(49, $IDENTIFIERS, 0);
     }
 
     /**
@@ -1244,7 +1235,7 @@ class ADF extends Table
      */
     public static function addKNOWN_CHECK_SOURCES(FlatBufferBuilder $builder, $KNOWN_CHECK_SOURCES)
     {
-        $builder->addOffsetX(51, $KNOWN_CHECK_SOURCES, 0);
+        $builder->addOffsetX(50, $KNOWN_CHECK_SOURCES, 0);
     }
 
     /**
@@ -1278,7 +1269,7 @@ class ADF extends Table
      */
     public static function addSUMMARY_ROWS(FlatBufferBuilder $builder, $SUMMARY_ROWS)
     {
-        $builder->addOffsetX(52, $SUMMARY_ROWS, 0);
+        $builder->addOffsetX(51, $SUMMARY_ROWS, 0);
     }
 
     /**
@@ -1312,7 +1303,17 @@ class ADF extends Table
      */
     public static function addORBIT(FlatBufferBuilder $builder, $ORBIT)
     {
-        $builder->addOffsetX(53, $ORBIT, 0);
+        $builder->addOffsetX(52, $ORBIT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addVIEWER_DATA(FlatBufferBuilder $builder, $VIEWER_DATA)
+    {
+        $builder->addOffsetX(53, $VIEWER_DATA, 0);
     }
 
     /**

@@ -1083,6 +1083,1884 @@ impl ADFHeliocentricOrbitT {
     }
 }
 
+pub enum ADFObsNightOffset {}
+
+/// One observing night entry for a Solar System orbit finding viewer.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ADFObsNight<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ADFObsNight<'a> {
+    type Inner = ADFObsNight<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ADFObsNight<'a> {
+    pub const VT_EPOCH_JD: ::flatbuffers::VOffsetT = 4;
+    pub const VT_IS_DISCOVERY: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SITE_CODE: ::flatbuffers::VOffsetT = 8;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ADFObsNight { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ADFObsNightArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ADFObsNight<'bldr>> {
+        let mut builder = ADFObsNightBuilder::new(_fbb);
+        builder.add_EPOCH_JD(args.EPOCH_JD);
+        if let Some(x) = args.SITE_CODE { builder.add_SITE_CODE(x); }
+        builder.add_IS_DISCOVERY(args.IS_DISCOVERY);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ADFObsNightT {
+        let EPOCH_JD = self.EPOCH_JD();
+        let IS_DISCOVERY = self.IS_DISCOVERY();
+        let SITE_CODE = self.SITE_CODE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        ADFObsNightT {
+            EPOCH_JD,
+            IS_DISCOVERY,
+            SITE_CODE,
+        }
+    }
+
+    /// Observation epoch, Julian Date (UTC/TT).
+    #[inline]
+    pub fn EPOCH_JD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ADFObsNight::VT_EPOCH_JD, Some(0.0)).unwrap()}
+    }
+
+    /// True when this night belongs to the discovery/confirmation epoch set rather than archival precovery.
+    #[inline]
+    pub fn IS_DISCOVERY(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ADFObsNight::VT_IS_DISCOVERY, Some(false)).unwrap()}
+    }
+
+    /// Observatory MPC site code or telescope identifier (e.g., "W84", "X05").
+    #[inline]
+    pub fn SITE_CODE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFObsNight::VT_SITE_CODE, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ADFObsNight<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("EPOCH_JD", Self::VT_EPOCH_JD, false)?
+            .visit_field::<bool>("IS_DISCOVERY", Self::VT_IS_DISCOVERY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SITE_CODE", Self::VT_SITE_CODE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ADFObsNightArgs<'a> {
+    pub EPOCH_JD: f64,
+    pub IS_DISCOVERY: bool,
+    pub SITE_CODE: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for ADFObsNightArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ADFObsNightArgs {
+            EPOCH_JD: 0.0,
+            IS_DISCOVERY: false,
+            SITE_CODE: None,
+        }
+    }
+}
+
+pub struct ADFObsNightBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ADFObsNightBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_EPOCH_JD(&mut self, EPOCH_JD: f64) {
+        self.fbb_.push_slot::<f64>(ADFObsNight::VT_EPOCH_JD, EPOCH_JD, 0.0);
+    }
+
+    #[inline]
+    pub fn add_IS_DISCOVERY(&mut self, IS_DISCOVERY: bool) {
+        self.fbb_.push_slot::<bool>(ADFObsNight::VT_IS_DISCOVERY, IS_DISCOVERY, false);
+    }
+
+    #[inline]
+    pub fn add_SITE_CODE(&mut self, SITE_CODE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFObsNight::VT_SITE_CODE, SITE_CODE);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ADFObsNightBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ADFObsNightBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ADFObsNight<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ADFObsNight<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ADFObsNight");
+        ds.field("EPOCH_JD", &self.EPOCH_JD());
+        ds.field("IS_DISCOVERY", &self.IS_DISCOVERY());
+        ds.field("SITE_CODE", &self.SITE_CODE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ADFObsNightT {
+    pub EPOCH_JD: f64,
+    pub IS_DISCOVERY: bool,
+    pub SITE_CODE: Option<alloc::string::String>,
+}
+
+impl Default for ADFObsNightT {
+    fn default() -> Self {
+        Self {
+            EPOCH_JD: 0.0,
+            IS_DISCOVERY: false,
+            SITE_CODE: None,
+        }
+    }
+}
+
+impl ADFObsNightT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ADFObsNight<'b>> {
+        let EPOCH_JD = self.EPOCH_JD;
+        let IS_DISCOVERY = self.IS_DISCOVERY;
+        let SITE_CODE = self.SITE_CODE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        ADFObsNight::create(_fbb, &ADFObsNightArgs{
+            EPOCH_JD,
+            IS_DISCOVERY,
+            SITE_CODE,
+        })
+    }
+}
+
+pub enum ADFPlotAnnotationOffset {}
+
+/// Text callout annotation anchored on a 2D finding data plot.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ADFPlotAnnotation<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ADFPlotAnnotation<'a> {
+    type Inner = ADFPlotAnnotation<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ADFPlotAnnotation<'a> {
+    pub const VT_X: ::flatbuffers::VOffsetT = 4;
+    pub const VT_Y: ::flatbuffers::VOffsetT = 6;
+    pub const VT_TEXT: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ALIGN: ::flatbuffers::VOffsetT = 10;
+    pub const VT_COLOR: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ADFPlotAnnotation { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ADFPlotAnnotationArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ADFPlotAnnotation<'bldr>> {
+        let mut builder = ADFPlotAnnotationBuilder::new(_fbb);
+        builder.add_Y(args.Y);
+        builder.add_X(args.X);
+        if let Some(x) = args.COLOR { builder.add_COLOR(x); }
+        if let Some(x) = args.ALIGN { builder.add_ALIGN(x); }
+        if let Some(x) = args.TEXT { builder.add_TEXT(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ADFPlotAnnotationT {
+        let X = self.X();
+        let Y = self.Y();
+        let TEXT = self.TEXT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ALIGN = self.ALIGN().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let COLOR = self.COLOR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        ADFPlotAnnotationT {
+            X,
+            Y,
+            TEXT,
+            ALIGN,
+            COLOR,
+        }
+    }
+
+    /// Horizontal data coordinate of the annotation anchor.
+    #[inline]
+    pub fn X(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ADFPlotAnnotation::VT_X, Some(0.0)).unwrap()}
+    }
+
+    /// Vertical data coordinate of the annotation anchor.
+    #[inline]
+    pub fn Y(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ADFPlotAnnotation::VT_Y, Some(0.0)).unwrap()}
+    }
+
+    /// Annotation caption text.
+    #[inline]
+    pub fn TEXT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFPlotAnnotation::VT_TEXT, None)}
+    }
+
+    /// Horizontal text alignment hint (e.g., "left", "center", "right").
+    #[inline]
+    pub fn ALIGN(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFPlotAnnotation::VT_ALIGN, None)}
+    }
+
+    /// Display color hint (e.g., "#1d4ed8").
+    #[inline]
+    pub fn COLOR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFPlotAnnotation::VT_COLOR, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ADFPlotAnnotation<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("X", Self::VT_X, false)?
+            .visit_field::<f64>("Y", Self::VT_Y, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TEXT", Self::VT_TEXT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ALIGN", Self::VT_ALIGN, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COLOR", Self::VT_COLOR, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ADFPlotAnnotationArgs<'a> {
+    pub X: f64,
+    pub Y: f64,
+    pub TEXT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ALIGN: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub COLOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for ADFPlotAnnotationArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ADFPlotAnnotationArgs {
+            X: 0.0,
+            Y: 0.0,
+            TEXT: None,
+            ALIGN: None,
+            COLOR: None,
+        }
+    }
+}
+
+pub struct ADFPlotAnnotationBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ADFPlotAnnotationBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_X(&mut self, X: f64) {
+        self.fbb_.push_slot::<f64>(ADFPlotAnnotation::VT_X, X, 0.0);
+    }
+
+    #[inline]
+    pub fn add_Y(&mut self, Y: f64) {
+        self.fbb_.push_slot::<f64>(ADFPlotAnnotation::VT_Y, Y, 0.0);
+    }
+
+    #[inline]
+    pub fn add_TEXT(&mut self, TEXT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFPlotAnnotation::VT_TEXT, TEXT);
+    }
+
+    #[inline]
+    pub fn add_ALIGN(&mut self, ALIGN: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFPlotAnnotation::VT_ALIGN, ALIGN);
+    }
+
+    #[inline]
+    pub fn add_COLOR(&mut self, COLOR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFPlotAnnotation::VT_COLOR, COLOR);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ADFPlotAnnotationBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ADFPlotAnnotationBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ADFPlotAnnotation<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ADFPlotAnnotation<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ADFPlotAnnotation");
+        ds.field("X", &self.X());
+        ds.field("Y", &self.Y());
+        ds.field("TEXT", &self.TEXT());
+        ds.field("ALIGN", &self.ALIGN());
+        ds.field("COLOR", &self.COLOR());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ADFPlotAnnotationT {
+    pub X: f64,
+    pub Y: f64,
+    pub TEXT: Option<alloc::string::String>,
+    pub ALIGN: Option<alloc::string::String>,
+    pub COLOR: Option<alloc::string::String>,
+}
+
+impl Default for ADFPlotAnnotationT {
+    fn default() -> Self {
+        Self {
+            X: 0.0,
+            Y: 0.0,
+            TEXT: None,
+            ALIGN: None,
+            COLOR: None,
+        }
+    }
+}
+
+impl ADFPlotAnnotationT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ADFPlotAnnotation<'b>> {
+        let X = self.X;
+        let Y = self.Y;
+        let TEXT = self.TEXT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ALIGN = self.ALIGN.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let COLOR = self.COLOR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        ADFPlotAnnotation::create(_fbb, &ADFPlotAnnotationArgs{
+            X,
+            Y,
+            TEXT,
+            ALIGN,
+            COLOR,
+        })
+    }
+}
+
+pub enum ADFPlotSeriesOffset {}
+
+/// One plotted series of real measured or fitted points for a data-plot finding viewer.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ADFPlotSeries<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ADFPlotSeries<'a> {
+    type Inner = ADFPlotSeries<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ADFPlotSeries<'a> {
+    pub const VT_LABEL: ::flatbuffers::VOffsetT = 4;
+    pub const VT_COLOR: ::flatbuffers::VOffsetT = 6;
+    pub const VT_STYLE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_X_VALUES: ::flatbuffers::VOffsetT = 10;
+    pub const VT_Y_VALUES: ::flatbuffers::VOffsetT = 12;
+    pub const VT_Y_ERRORS: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ADFPlotSeries { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ADFPlotSeriesArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ADFPlotSeries<'bldr>> {
+        let mut builder = ADFPlotSeriesBuilder::new(_fbb);
+        if let Some(x) = args.Y_ERRORS { builder.add_Y_ERRORS(x); }
+        if let Some(x) = args.Y_VALUES { builder.add_Y_VALUES(x); }
+        if let Some(x) = args.X_VALUES { builder.add_X_VALUES(x); }
+        if let Some(x) = args.STYLE { builder.add_STYLE(x); }
+        if let Some(x) = args.COLOR { builder.add_COLOR(x); }
+        if let Some(x) = args.LABEL { builder.add_LABEL(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ADFPlotSeriesT {
+        let LABEL = self.LABEL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let COLOR = self.COLOR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STYLE = self.STYLE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let X_VALUES = self.X_VALUES().map(|x| {
+            x.into_iter().collect()
+        });
+        let Y_VALUES = self.Y_VALUES().map(|x| {
+            x.into_iter().collect()
+        });
+        let Y_ERRORS = self.Y_ERRORS().map(|x| {
+            x.into_iter().collect()
+        });
+        ADFPlotSeriesT {
+            LABEL,
+            COLOR,
+            STYLE,
+            X_VALUES,
+            Y_VALUES,
+            Y_ERRORS,
+        }
+    }
+
+    /// Legend label for this series.
+    #[inline]
+    pub fn LABEL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFPlotSeries::VT_LABEL, None)}
+    }
+
+    /// Display color hint (e.g., "#1d4ed8").
+    #[inline]
+    pub fn COLOR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFPlotSeries::VT_COLOR, None)}
+    }
+
+    /// Rendering style hint (e.g., "points", "line", "errorbars", "bars").
+    #[inline]
+    pub fn STYLE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFPlotSeries::VT_STYLE, None)}
+    }
+
+    /// Parallel horizontal coordinates (same length as Y_VALUES).
+    #[inline]
+    pub fn X_VALUES(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(ADFPlotSeries::VT_X_VALUES, None)}
+    }
+
+    /// Parallel vertical coordinates (same length as X_VALUES).
+    #[inline]
+    pub fn Y_VALUES(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(ADFPlotSeries::VT_Y_VALUES, None)}
+    }
+
+    /// Optional vertical 1-sigma uncertainties (empty or same length as Y_VALUES).
+    #[inline]
+    pub fn Y_ERRORS(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(ADFPlotSeries::VT_Y_ERRORS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ADFPlotSeries<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LABEL", Self::VT_LABEL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COLOR", Self::VT_COLOR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STYLE", Self::VT_STYLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("X_VALUES", Self::VT_X_VALUES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("Y_VALUES", Self::VT_Y_VALUES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("Y_ERRORS", Self::VT_Y_ERRORS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ADFPlotSeriesArgs<'a> {
+    pub LABEL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub COLOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STYLE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub X_VALUES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub Y_VALUES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub Y_ERRORS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+}
+
+impl<'a> Default for ADFPlotSeriesArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ADFPlotSeriesArgs {
+            LABEL: None,
+            COLOR: None,
+            STYLE: None,
+            X_VALUES: None,
+            Y_VALUES: None,
+            Y_ERRORS: None,
+        }
+    }
+}
+
+pub struct ADFPlotSeriesBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ADFPlotSeriesBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_LABEL(&mut self, LABEL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFPlotSeries::VT_LABEL, LABEL);
+    }
+
+    #[inline]
+    pub fn add_COLOR(&mut self, COLOR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFPlotSeries::VT_COLOR, COLOR);
+    }
+
+    #[inline]
+    pub fn add_STYLE(&mut self, STYLE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFPlotSeries::VT_STYLE, STYLE);
+    }
+
+    #[inline]
+    pub fn add_X_VALUES(&mut self, X_VALUES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFPlotSeries::VT_X_VALUES, X_VALUES);
+    }
+
+    #[inline]
+    pub fn add_Y_VALUES(&mut self, Y_VALUES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFPlotSeries::VT_Y_VALUES, Y_VALUES);
+    }
+
+    #[inline]
+    pub fn add_Y_ERRORS(&mut self, Y_ERRORS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFPlotSeries::VT_Y_ERRORS, Y_ERRORS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ADFPlotSeriesBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ADFPlotSeriesBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ADFPlotSeries<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ADFPlotSeries<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ADFPlotSeries");
+        ds.field("LABEL", &self.LABEL());
+        ds.field("COLOR", &self.COLOR());
+        ds.field("STYLE", &self.STYLE());
+        ds.field("X_VALUES", &self.X_VALUES());
+        ds.field("Y_VALUES", &self.Y_VALUES());
+        ds.field("Y_ERRORS", &self.Y_ERRORS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ADFPlotSeriesT {
+    pub LABEL: Option<alloc::string::String>,
+    pub COLOR: Option<alloc::string::String>,
+    pub STYLE: Option<alloc::string::String>,
+    pub X_VALUES: Option<alloc::vec::Vec<f64>>,
+    pub Y_VALUES: Option<alloc::vec::Vec<f64>>,
+    pub Y_ERRORS: Option<alloc::vec::Vec<f64>>,
+}
+
+impl Default for ADFPlotSeriesT {
+    fn default() -> Self {
+        Self {
+            LABEL: None,
+            COLOR: None,
+            STYLE: None,
+            X_VALUES: None,
+            Y_VALUES: None,
+            Y_ERRORS: None,
+        }
+    }
+}
+
+impl ADFPlotSeriesT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ADFPlotSeries<'b>> {
+        let LABEL = self.LABEL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let COLOR = self.COLOR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STYLE = self.STYLE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let X_VALUES = self.X_VALUES.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let Y_VALUES = self.Y_VALUES.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let Y_ERRORS = self.Y_ERRORS.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        ADFPlotSeries::create(_fbb, &ADFPlotSeriesArgs{
+            LABEL,
+            COLOR,
+            STYLE,
+            X_VALUES,
+            Y_VALUES,
+            Y_ERRORS,
+        })
+    }
+}
+
+pub enum ADFSkyMarkerOffset {}
+
+/// Sky-coordinate marker for sky-map, cutout, or unlinked-detection finding viewers.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ADFSkyMarker<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ADFSkyMarker<'a> {
+    type Inner = ADFSkyMarker<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ADFSkyMarker<'a> {
+    pub const VT_LABEL: ::flatbuffers::VOffsetT = 4;
+    pub const VT_RA_DEG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_DEC_DEG: ::flatbuffers::VOffsetT = 8;
+    pub const VT_EPOCH_JD: ::flatbuffers::VOffsetT = 10;
+    pub const VT_HAS_EPOCH_JD: ::flatbuffers::VOffsetT = 12;
+    pub const VT_COLOR: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ADFSkyMarker { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ADFSkyMarkerArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ADFSkyMarker<'bldr>> {
+        let mut builder = ADFSkyMarkerBuilder::new(_fbb);
+        builder.add_EPOCH_JD(args.EPOCH_JD);
+        builder.add_DEC_DEG(args.DEC_DEG);
+        builder.add_RA_DEG(args.RA_DEG);
+        if let Some(x) = args.COLOR { builder.add_COLOR(x); }
+        if let Some(x) = args.LABEL { builder.add_LABEL(x); }
+        builder.add_HAS_EPOCH_JD(args.HAS_EPOCH_JD);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ADFSkyMarkerT {
+        let LABEL = self.LABEL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let RA_DEG = self.RA_DEG();
+        let DEC_DEG = self.DEC_DEG();
+        let EPOCH_JD = self.EPOCH_JD();
+        let HAS_EPOCH_JD = self.HAS_EPOCH_JD();
+        let COLOR = self.COLOR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        ADFSkyMarkerT {
+            LABEL,
+            RA_DEG,
+            DEC_DEG,
+            EPOCH_JD,
+            HAS_EPOCH_JD,
+            COLOR,
+        }
+    }
+
+    /// Marker caption or designation.
+    #[inline]
+    pub fn LABEL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFSkyMarker::VT_LABEL, None)}
+    }
+
+    /// ICRS Right Ascension, degrees [0, 360].
+    #[inline]
+    pub fn RA_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ADFSkyMarker::VT_RA_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// ICRS Declination, degrees [-90, +90].
+    #[inline]
+    pub fn DEC_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ADFSkyMarker::VT_DEC_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Optional observation epoch Julian Date; meaningful when HAS_EPOCH_JD.
+    #[inline]
+    pub fn EPOCH_JD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ADFSkyMarker::VT_EPOCH_JD, Some(0.0)).unwrap()}
+    }
+
+    /// True when EPOCH_JD is populated.
+    #[inline]
+    pub fn HAS_EPOCH_JD(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ADFSkyMarker::VT_HAS_EPOCH_JD, Some(false)).unwrap()}
+    }
+
+    /// Display color hint.
+    #[inline]
+    pub fn COLOR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFSkyMarker::VT_COLOR, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ADFSkyMarker<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LABEL", Self::VT_LABEL, false)?
+            .visit_field::<f64>("RA_DEG", Self::VT_RA_DEG, false)?
+            .visit_field::<f64>("DEC_DEG", Self::VT_DEC_DEG, false)?
+            .visit_field::<f64>("EPOCH_JD", Self::VT_EPOCH_JD, false)?
+            .visit_field::<bool>("HAS_EPOCH_JD", Self::VT_HAS_EPOCH_JD, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COLOR", Self::VT_COLOR, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ADFSkyMarkerArgs<'a> {
+    pub LABEL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RA_DEG: f64,
+    pub DEC_DEG: f64,
+    pub EPOCH_JD: f64,
+    pub HAS_EPOCH_JD: bool,
+    pub COLOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for ADFSkyMarkerArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ADFSkyMarkerArgs {
+            LABEL: None,
+            RA_DEG: 0.0,
+            DEC_DEG: 0.0,
+            EPOCH_JD: 0.0,
+            HAS_EPOCH_JD: false,
+            COLOR: None,
+        }
+    }
+}
+
+pub struct ADFSkyMarkerBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ADFSkyMarkerBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_LABEL(&mut self, LABEL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFSkyMarker::VT_LABEL, LABEL);
+    }
+
+    #[inline]
+    pub fn add_RA_DEG(&mut self, RA_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ADFSkyMarker::VT_RA_DEG, RA_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DEC_DEG(&mut self, DEC_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ADFSkyMarker::VT_DEC_DEG, DEC_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_EPOCH_JD(&mut self, EPOCH_JD: f64) {
+        self.fbb_.push_slot::<f64>(ADFSkyMarker::VT_EPOCH_JD, EPOCH_JD, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HAS_EPOCH_JD(&mut self, HAS_EPOCH_JD: bool) {
+        self.fbb_.push_slot::<bool>(ADFSkyMarker::VT_HAS_EPOCH_JD, HAS_EPOCH_JD, false);
+    }
+
+    #[inline]
+    pub fn add_COLOR(&mut self, COLOR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFSkyMarker::VT_COLOR, COLOR);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ADFSkyMarkerBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ADFSkyMarkerBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ADFSkyMarker<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ADFSkyMarker<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ADFSkyMarker");
+        ds.field("LABEL", &self.LABEL());
+        ds.field("RA_DEG", &self.RA_DEG());
+        ds.field("DEC_DEG", &self.DEC_DEG());
+        ds.field("EPOCH_JD", &self.EPOCH_JD());
+        ds.field("HAS_EPOCH_JD", &self.HAS_EPOCH_JD());
+        ds.field("COLOR", &self.COLOR());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ADFSkyMarkerT {
+    pub LABEL: Option<alloc::string::String>,
+    pub RA_DEG: f64,
+    pub DEC_DEG: f64,
+    pub EPOCH_JD: f64,
+    pub HAS_EPOCH_JD: bool,
+    pub COLOR: Option<alloc::string::String>,
+}
+
+impl Default for ADFSkyMarkerT {
+    fn default() -> Self {
+        Self {
+            LABEL: None,
+            RA_DEG: 0.0,
+            DEC_DEG: 0.0,
+            EPOCH_JD: 0.0,
+            HAS_EPOCH_JD: false,
+            COLOR: None,
+        }
+    }
+}
+
+impl ADFSkyMarkerT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ADFSkyMarker<'b>> {
+        let LABEL = self.LABEL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let RA_DEG = self.RA_DEG;
+        let DEC_DEG = self.DEC_DEG;
+        let EPOCH_JD = self.EPOCH_JD;
+        let HAS_EPOCH_JD = self.HAS_EPOCH_JD;
+        let COLOR = self.COLOR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        ADFSkyMarker::create(_fbb, &ADFSkyMarkerArgs{
+            LABEL,
+            RA_DEG,
+            DEC_DEG,
+            EPOCH_JD,
+            HAS_EPOCH_JD,
+            COLOR,
+        })
+    }
+}
+
+pub enum ADFViewerDataOffset {}
+
+/// Typed interactive viewer specification for a finding card (orbit nights, 2D data plots, sky maps).
+#[derive(Copy, Clone, PartialEq)]
+pub struct ADFViewerData<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ADFViewerData<'a> {
+    type Inner = ADFViewerData<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ADFViewerData<'a> {
+    pub const VT_EXPORT_PILL: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PLOT_MODE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_TITLE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_X_LABEL: ::flatbuffers::VOffsetT = 10;
+    pub const VT_Y_LABEL: ::flatbuffers::VOffsetT = 12;
+    pub const VT_Y_SUFFIX: ::flatbuffers::VOffsetT = 14;
+    pub const VT_LEGEND_POS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_EQUAL_ASPECT: ::flatbuffers::VOffsetT = 18;
+    pub const VT_INVERT_X: ::flatbuffers::VOffsetT = 20;
+    pub const VT_INVERT_Y: ::flatbuffers::VOffsetT = 22;
+    pub const VT_X_MIN: ::flatbuffers::VOffsetT = 24;
+    pub const VT_HAS_X_MIN: ::flatbuffers::VOffsetT = 26;
+    pub const VT_X_MAX: ::flatbuffers::VOffsetT = 28;
+    pub const VT_HAS_X_MAX: ::flatbuffers::VOffsetT = 30;
+    pub const VT_Y_MIN: ::flatbuffers::VOffsetT = 32;
+    pub const VT_HAS_Y_MIN: ::flatbuffers::VOffsetT = 34;
+    pub const VT_Y_MAX: ::flatbuffers::VOffsetT = 36;
+    pub const VT_HAS_Y_MAX: ::flatbuffers::VOffsetT = 38;
+    pub const VT_X_REF: ::flatbuffers::VOffsetT = 40;
+    pub const VT_HAS_X_REF: ::flatbuffers::VOffsetT = 42;
+    pub const VT_Y_REF: ::flatbuffers::VOffsetT = 44;
+    pub const VT_HAS_Y_REF: ::flatbuffers::VOffsetT = 46;
+    pub const VT_NIGHTS: ::flatbuffers::VOffsetT = 48;
+    pub const VT_SERIES: ::flatbuffers::VOffsetT = 50;
+    pub const VT_ANNOTATIONS: ::flatbuffers::VOffsetT = 52;
+    pub const VT_SURVEYS: ::flatbuffers::VOffsetT = 54;
+    pub const VT_MARKERS: ::flatbuffers::VOffsetT = 56;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ADFViewerData { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ADFViewerDataArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ADFViewerData<'bldr>> {
+        let mut builder = ADFViewerDataBuilder::new(_fbb);
+        builder.add_Y_REF(args.Y_REF);
+        builder.add_X_REF(args.X_REF);
+        builder.add_Y_MAX(args.Y_MAX);
+        builder.add_Y_MIN(args.Y_MIN);
+        builder.add_X_MAX(args.X_MAX);
+        builder.add_X_MIN(args.X_MIN);
+        if let Some(x) = args.MARKERS { builder.add_MARKERS(x); }
+        if let Some(x) = args.SURVEYS { builder.add_SURVEYS(x); }
+        if let Some(x) = args.ANNOTATIONS { builder.add_ANNOTATIONS(x); }
+        if let Some(x) = args.SERIES { builder.add_SERIES(x); }
+        if let Some(x) = args.NIGHTS { builder.add_NIGHTS(x); }
+        if let Some(x) = args.LEGEND_POS { builder.add_LEGEND_POS(x); }
+        if let Some(x) = args.Y_SUFFIX { builder.add_Y_SUFFIX(x); }
+        if let Some(x) = args.Y_LABEL { builder.add_Y_LABEL(x); }
+        if let Some(x) = args.X_LABEL { builder.add_X_LABEL(x); }
+        if let Some(x) = args.TITLE { builder.add_TITLE(x); }
+        if let Some(x) = args.PLOT_MODE { builder.add_PLOT_MODE(x); }
+        if let Some(x) = args.EXPORT_PILL { builder.add_EXPORT_PILL(x); }
+        builder.add_HAS_Y_REF(args.HAS_Y_REF);
+        builder.add_HAS_X_REF(args.HAS_X_REF);
+        builder.add_HAS_Y_MAX(args.HAS_Y_MAX);
+        builder.add_HAS_Y_MIN(args.HAS_Y_MIN);
+        builder.add_HAS_X_MAX(args.HAS_X_MAX);
+        builder.add_HAS_X_MIN(args.HAS_X_MIN);
+        builder.add_INVERT_Y(args.INVERT_Y);
+        builder.add_INVERT_X(args.INVERT_X);
+        builder.add_EQUAL_ASPECT(args.EQUAL_ASPECT);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ADFViewerDataT {
+        let EXPORT_PILL = self.EXPORT_PILL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PLOT_MODE = self.PLOT_MODE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TITLE = self.TITLE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let X_LABEL = self.X_LABEL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let Y_LABEL = self.Y_LABEL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let Y_SUFFIX = self.Y_SUFFIX().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LEGEND_POS = self.LEGEND_POS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EQUAL_ASPECT = self.EQUAL_ASPECT();
+        let INVERT_X = self.INVERT_X();
+        let INVERT_Y = self.INVERT_Y();
+        let X_MIN = self.X_MIN();
+        let HAS_X_MIN = self.HAS_X_MIN();
+        let X_MAX = self.X_MAX();
+        let HAS_X_MAX = self.HAS_X_MAX();
+        let Y_MIN = self.Y_MIN();
+        let HAS_Y_MIN = self.HAS_Y_MIN();
+        let Y_MAX = self.Y_MAX();
+        let HAS_Y_MAX = self.HAS_Y_MAX();
+        let X_REF = self.X_REF();
+        let HAS_X_REF = self.HAS_X_REF();
+        let Y_REF = self.Y_REF();
+        let HAS_Y_REF = self.HAS_Y_REF();
+        let NIGHTS = self.NIGHTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let SERIES = self.SERIES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let ANNOTATIONS = self.ANNOTATIONS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let SURVEYS = self.SURVEYS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let MARKERS = self.MARKERS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        ADFViewerDataT {
+            EXPORT_PILL,
+            PLOT_MODE,
+            TITLE,
+            X_LABEL,
+            Y_LABEL,
+            Y_SUFFIX,
+            LEGEND_POS,
+            EQUAL_ASPECT,
+            INVERT_X,
+            INVERT_Y,
+            X_MIN,
+            HAS_X_MIN,
+            X_MAX,
+            HAS_X_MAX,
+            Y_MIN,
+            HAS_Y_MIN,
+            Y_MAX,
+            HAS_Y_MAX,
+            X_REF,
+            HAS_X_REF,
+            Y_REF,
+            HAS_Y_REF,
+            NIGHTS,
+            SERIES,
+            ANNOTATIONS,
+            SURVEYS,
+            MARKERS,
+        }
+    }
+
+    /// Compact banner pill summary shown on exported cards (e.g., "a = 55.26 AU · 78.6 AU now · ~600 km").
+    #[inline]
+    pub fn EXPORT_PILL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFViewerData::VT_EXPORT_PILL, None)}
+    }
+
+    /// Plot rendering mode (e.g., "scatter", "timeseries", "histogram").
+    #[inline]
+    pub fn PLOT_MODE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFViewerData::VT_PLOT_MODE, None)}
+    }
+
+    /// Plot title string.
+    #[inline]
+    pub fn TITLE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFViewerData::VT_TITLE, None)}
+    }
+
+    /// Horizontal axis label.
+    #[inline]
+    pub fn X_LABEL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFViewerData::VT_X_LABEL, None)}
+    }
+
+    /// Vertical axis label.
+    #[inline]
+    pub fn Y_LABEL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFViewerData::VT_Y_LABEL, None)}
+    }
+
+    /// Optional vertical tick/value suffix (e.g., "%").
+    #[inline]
+    pub fn Y_SUFFIX(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFViewerData::VT_Y_SUFFIX, None)}
+    }
+
+    /// Legend placement hint (e.g., "bottom-left", "top-right").
+    #[inline]
+    pub fn LEGEND_POS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFViewerData::VT_LEGEND_POS, None)}
+    }
+
+    /// True when equal X/Y scale aspect ratio should be enforced.
+    #[inline]
+    pub fn EQUAL_ASPECT(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ADFViewerData::VT_EQUAL_ASPECT, Some(false)).unwrap()}
+    }
+
+    /// True when horizontal axis increases right-to-left (astronomical sky-plane convention).
+    #[inline]
+    pub fn INVERT_X(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ADFViewerData::VT_INVERT_X, Some(false)).unwrap()}
+    }
+
+    /// True when vertical axis increases top-to-bottom (magnitude convention).
+    #[inline]
+    pub fn INVERT_Y(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ADFViewerData::VT_INVERT_Y, Some(false)).unwrap()}
+    }
+
+    /// Optional minimum X axis bound; meaningful when HAS_X_MIN.
+    #[inline]
+    pub fn X_MIN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ADFViewerData::VT_X_MIN, Some(0.0)).unwrap()}
+    }
+
+    /// True when X_MIN is populated.
+    #[inline]
+    pub fn HAS_X_MIN(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ADFViewerData::VT_HAS_X_MIN, Some(false)).unwrap()}
+    }
+
+    /// Optional maximum X axis bound; meaningful when HAS_X_MAX.
+    #[inline]
+    pub fn X_MAX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ADFViewerData::VT_X_MAX, Some(0.0)).unwrap()}
+    }
+
+    /// True when X_MAX is populated.
+    #[inline]
+    pub fn HAS_X_MAX(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ADFViewerData::VT_HAS_X_MAX, Some(false)).unwrap()}
+    }
+
+    /// Optional minimum Y axis bound; meaningful when HAS_Y_MIN.
+    #[inline]
+    pub fn Y_MIN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ADFViewerData::VT_Y_MIN, Some(0.0)).unwrap()}
+    }
+
+    /// True when Y_MIN is populated.
+    #[inline]
+    pub fn HAS_Y_MIN(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ADFViewerData::VT_HAS_Y_MIN, Some(false)).unwrap()}
+    }
+
+    /// Optional maximum Y axis bound; meaningful when HAS_Y_MAX.
+    #[inline]
+    pub fn Y_MAX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ADFViewerData::VT_Y_MAX, Some(0.0)).unwrap()}
+    }
+
+    /// True when Y_MAX is populated.
+    #[inline]
+    pub fn HAS_Y_MAX(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ADFViewerData::VT_HAS_Y_MAX, Some(false)).unwrap()}
+    }
+
+    /// Optional vertical reference line coordinate; meaningful when HAS_X_REF.
+    #[inline]
+    pub fn X_REF(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ADFViewerData::VT_X_REF, Some(0.0)).unwrap()}
+    }
+
+    /// True when X_REF is populated.
+    #[inline]
+    pub fn HAS_X_REF(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ADFViewerData::VT_HAS_X_REF, Some(false)).unwrap()}
+    }
+
+    /// Optional horizontal reference line coordinate; meaningful when HAS_Y_REF.
+    #[inline]
+    pub fn Y_REF(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ADFViewerData::VT_Y_REF, Some(0.0)).unwrap()}
+    }
+
+    /// True when Y_REF is populated.
+    #[inline]
+    pub fn HAS_Y_REF(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ADFViewerData::VT_HAS_Y_REF, Some(false)).unwrap()}
+    }
+
+    /// Observing nights associated with a Solar System orbit viewer.
+    #[inline]
+    pub fn NIGHTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFObsNight<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFObsNight>>>>(ADFViewerData::VT_NIGHTS, None)}
+    }
+
+    /// Plotted real-data series for a data-plot viewer.
+    #[inline]
+    pub fn SERIES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFPlotSeries<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFPlotSeries>>>>(ADFViewerData::VT_SERIES, None)}
+    }
+
+    /// Callout annotations anchored to data coordinates.
+    #[inline]
+    pub fn ANNOTATIONS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFPlotAnnotation<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFPlotAnnotation>>>>(ADFViewerData::VT_ANNOTATIONS, None)}
+    }
+
+    /// Survey identifiers referenced by a sky-map or cutout viewer.
+    #[inline]
+    pub fn SURVEYS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(ADFViewerData::VT_SURVEYS, None)}
+    }
+
+    /// Sky markers for sky-map or unlinked detection viewers.
+    #[inline]
+    pub fn MARKERS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFSkyMarker<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFSkyMarker>>>>(ADFViewerData::VT_MARKERS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ADFViewerData<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EXPORT_PILL", Self::VT_EXPORT_PILL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PLOT_MODE", Self::VT_PLOT_MODE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TITLE", Self::VT_TITLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("X_LABEL", Self::VT_X_LABEL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("Y_LABEL", Self::VT_Y_LABEL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("Y_SUFFIX", Self::VT_Y_SUFFIX, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LEGEND_POS", Self::VT_LEGEND_POS, false)?
+            .visit_field::<bool>("EQUAL_ASPECT", Self::VT_EQUAL_ASPECT, false)?
+            .visit_field::<bool>("INVERT_X", Self::VT_INVERT_X, false)?
+            .visit_field::<bool>("INVERT_Y", Self::VT_INVERT_Y, false)?
+            .visit_field::<f64>("X_MIN", Self::VT_X_MIN, false)?
+            .visit_field::<bool>("HAS_X_MIN", Self::VT_HAS_X_MIN, false)?
+            .visit_field::<f64>("X_MAX", Self::VT_X_MAX, false)?
+            .visit_field::<bool>("HAS_X_MAX", Self::VT_HAS_X_MAX, false)?
+            .visit_field::<f64>("Y_MIN", Self::VT_Y_MIN, false)?
+            .visit_field::<bool>("HAS_Y_MIN", Self::VT_HAS_Y_MIN, false)?
+            .visit_field::<f64>("Y_MAX", Self::VT_Y_MAX, false)?
+            .visit_field::<bool>("HAS_Y_MAX", Self::VT_HAS_Y_MAX, false)?
+            .visit_field::<f64>("X_REF", Self::VT_X_REF, false)?
+            .visit_field::<bool>("HAS_X_REF", Self::VT_HAS_X_REF, false)?
+            .visit_field::<f64>("Y_REF", Self::VT_Y_REF, false)?
+            .visit_field::<bool>("HAS_Y_REF", Self::VT_HAS_Y_REF, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ADFObsNight>>>>("NIGHTS", Self::VT_NIGHTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ADFPlotSeries>>>>("SERIES", Self::VT_SERIES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ADFPlotAnnotation>>>>("ANNOTATIONS", Self::VT_ANNOTATIONS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("SURVEYS", Self::VT_SURVEYS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ADFSkyMarker>>>>("MARKERS", Self::VT_MARKERS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ADFViewerDataArgs<'a> {
+    pub EXPORT_PILL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PLOT_MODE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TITLE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub X_LABEL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub Y_LABEL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub Y_SUFFIX: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LEGEND_POS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EQUAL_ASPECT: bool,
+    pub INVERT_X: bool,
+    pub INVERT_Y: bool,
+    pub X_MIN: f64,
+    pub HAS_X_MIN: bool,
+    pub X_MAX: f64,
+    pub HAS_X_MAX: bool,
+    pub Y_MIN: f64,
+    pub HAS_Y_MIN: bool,
+    pub Y_MAX: f64,
+    pub HAS_Y_MAX: bool,
+    pub X_REF: f64,
+    pub HAS_X_REF: bool,
+    pub Y_REF: f64,
+    pub HAS_Y_REF: bool,
+    pub NIGHTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFObsNight<'a>>>>>,
+    pub SERIES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFPlotSeries<'a>>>>>,
+    pub ANNOTATIONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFPlotAnnotation<'a>>>>>,
+    pub SURVEYS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub MARKERS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFSkyMarker<'a>>>>>,
+}
+
+impl<'a> Default for ADFViewerDataArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ADFViewerDataArgs {
+            EXPORT_PILL: None,
+            PLOT_MODE: None,
+            TITLE: None,
+            X_LABEL: None,
+            Y_LABEL: None,
+            Y_SUFFIX: None,
+            LEGEND_POS: None,
+            EQUAL_ASPECT: false,
+            INVERT_X: false,
+            INVERT_Y: false,
+            X_MIN: 0.0,
+            HAS_X_MIN: false,
+            X_MAX: 0.0,
+            HAS_X_MAX: false,
+            Y_MIN: 0.0,
+            HAS_Y_MIN: false,
+            Y_MAX: 0.0,
+            HAS_Y_MAX: false,
+            X_REF: 0.0,
+            HAS_X_REF: false,
+            Y_REF: 0.0,
+            HAS_Y_REF: false,
+            NIGHTS: None,
+            SERIES: None,
+            ANNOTATIONS: None,
+            SURVEYS: None,
+            MARKERS: None,
+        }
+    }
+}
+
+pub struct ADFViewerDataBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ADFViewerDataBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_EXPORT_PILL(&mut self, EXPORT_PILL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFViewerData::VT_EXPORT_PILL, EXPORT_PILL);
+    }
+
+    #[inline]
+    pub fn add_PLOT_MODE(&mut self, PLOT_MODE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFViewerData::VT_PLOT_MODE, PLOT_MODE);
+    }
+
+    #[inline]
+    pub fn add_TITLE(&mut self, TITLE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFViewerData::VT_TITLE, TITLE);
+    }
+
+    #[inline]
+    pub fn add_X_LABEL(&mut self, X_LABEL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFViewerData::VT_X_LABEL, X_LABEL);
+    }
+
+    #[inline]
+    pub fn add_Y_LABEL(&mut self, Y_LABEL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFViewerData::VT_Y_LABEL, Y_LABEL);
+    }
+
+    #[inline]
+    pub fn add_Y_SUFFIX(&mut self, Y_SUFFIX: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFViewerData::VT_Y_SUFFIX, Y_SUFFIX);
+    }
+
+    #[inline]
+    pub fn add_LEGEND_POS(&mut self, LEGEND_POS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFViewerData::VT_LEGEND_POS, LEGEND_POS);
+    }
+
+    #[inline]
+    pub fn add_EQUAL_ASPECT(&mut self, EQUAL_ASPECT: bool) {
+        self.fbb_.push_slot::<bool>(ADFViewerData::VT_EQUAL_ASPECT, EQUAL_ASPECT, false);
+    }
+
+    #[inline]
+    pub fn add_INVERT_X(&mut self, INVERT_X: bool) {
+        self.fbb_.push_slot::<bool>(ADFViewerData::VT_INVERT_X, INVERT_X, false);
+    }
+
+    #[inline]
+    pub fn add_INVERT_Y(&mut self, INVERT_Y: bool) {
+        self.fbb_.push_slot::<bool>(ADFViewerData::VT_INVERT_Y, INVERT_Y, false);
+    }
+
+    #[inline]
+    pub fn add_X_MIN(&mut self, X_MIN: f64) {
+        self.fbb_.push_slot::<f64>(ADFViewerData::VT_X_MIN, X_MIN, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HAS_X_MIN(&mut self, HAS_X_MIN: bool) {
+        self.fbb_.push_slot::<bool>(ADFViewerData::VT_HAS_X_MIN, HAS_X_MIN, false);
+    }
+
+    #[inline]
+    pub fn add_X_MAX(&mut self, X_MAX: f64) {
+        self.fbb_.push_slot::<f64>(ADFViewerData::VT_X_MAX, X_MAX, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HAS_X_MAX(&mut self, HAS_X_MAX: bool) {
+        self.fbb_.push_slot::<bool>(ADFViewerData::VT_HAS_X_MAX, HAS_X_MAX, false);
+    }
+
+    #[inline]
+    pub fn add_Y_MIN(&mut self, Y_MIN: f64) {
+        self.fbb_.push_slot::<f64>(ADFViewerData::VT_Y_MIN, Y_MIN, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HAS_Y_MIN(&mut self, HAS_Y_MIN: bool) {
+        self.fbb_.push_slot::<bool>(ADFViewerData::VT_HAS_Y_MIN, HAS_Y_MIN, false);
+    }
+
+    #[inline]
+    pub fn add_Y_MAX(&mut self, Y_MAX: f64) {
+        self.fbb_.push_slot::<f64>(ADFViewerData::VT_Y_MAX, Y_MAX, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HAS_Y_MAX(&mut self, HAS_Y_MAX: bool) {
+        self.fbb_.push_slot::<bool>(ADFViewerData::VT_HAS_Y_MAX, HAS_Y_MAX, false);
+    }
+
+    #[inline]
+    pub fn add_X_REF(&mut self, X_REF: f64) {
+        self.fbb_.push_slot::<f64>(ADFViewerData::VT_X_REF, X_REF, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HAS_X_REF(&mut self, HAS_X_REF: bool) {
+        self.fbb_.push_slot::<bool>(ADFViewerData::VT_HAS_X_REF, HAS_X_REF, false);
+    }
+
+    #[inline]
+    pub fn add_Y_REF(&mut self, Y_REF: f64) {
+        self.fbb_.push_slot::<f64>(ADFViewerData::VT_Y_REF, Y_REF, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HAS_Y_REF(&mut self, HAS_Y_REF: bool) {
+        self.fbb_.push_slot::<bool>(ADFViewerData::VT_HAS_Y_REF, HAS_Y_REF, false);
+    }
+
+    #[inline]
+    pub fn add_NIGHTS(&mut self, NIGHTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ADFObsNight<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFViewerData::VT_NIGHTS, NIGHTS);
+    }
+
+    #[inline]
+    pub fn add_SERIES(&mut self, SERIES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ADFPlotSeries<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFViewerData::VT_SERIES, SERIES);
+    }
+
+    #[inline]
+    pub fn add_ANNOTATIONS(&mut self, ANNOTATIONS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ADFPlotAnnotation<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFViewerData::VT_ANNOTATIONS, ANNOTATIONS);
+    }
+
+    #[inline]
+    pub fn add_SURVEYS(&mut self, SURVEYS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFViewerData::VT_SURVEYS, SURVEYS);
+    }
+
+    #[inline]
+    pub fn add_MARKERS(&mut self, MARKERS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ADFSkyMarker<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFViewerData::VT_MARKERS, MARKERS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ADFViewerDataBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ADFViewerDataBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ADFViewerData<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ADFViewerData<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ADFViewerData");
+        ds.field("EXPORT_PILL", &self.EXPORT_PILL());
+        ds.field("PLOT_MODE", &self.PLOT_MODE());
+        ds.field("TITLE", &self.TITLE());
+        ds.field("X_LABEL", &self.X_LABEL());
+        ds.field("Y_LABEL", &self.Y_LABEL());
+        ds.field("Y_SUFFIX", &self.Y_SUFFIX());
+        ds.field("LEGEND_POS", &self.LEGEND_POS());
+        ds.field("EQUAL_ASPECT", &self.EQUAL_ASPECT());
+        ds.field("INVERT_X", &self.INVERT_X());
+        ds.field("INVERT_Y", &self.INVERT_Y());
+        ds.field("X_MIN", &self.X_MIN());
+        ds.field("HAS_X_MIN", &self.HAS_X_MIN());
+        ds.field("X_MAX", &self.X_MAX());
+        ds.field("HAS_X_MAX", &self.HAS_X_MAX());
+        ds.field("Y_MIN", &self.Y_MIN());
+        ds.field("HAS_Y_MIN", &self.HAS_Y_MIN());
+        ds.field("Y_MAX", &self.Y_MAX());
+        ds.field("HAS_Y_MAX", &self.HAS_Y_MAX());
+        ds.field("X_REF", &self.X_REF());
+        ds.field("HAS_X_REF", &self.HAS_X_REF());
+        ds.field("Y_REF", &self.Y_REF());
+        ds.field("HAS_Y_REF", &self.HAS_Y_REF());
+        ds.field("NIGHTS", &self.NIGHTS());
+        ds.field("SERIES", &self.SERIES());
+        ds.field("ANNOTATIONS", &self.ANNOTATIONS());
+        ds.field("SURVEYS", &self.SURVEYS());
+        ds.field("MARKERS", &self.MARKERS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ADFViewerDataT {
+    pub EXPORT_PILL: Option<alloc::string::String>,
+    pub PLOT_MODE: Option<alloc::string::String>,
+    pub TITLE: Option<alloc::string::String>,
+    pub X_LABEL: Option<alloc::string::String>,
+    pub Y_LABEL: Option<alloc::string::String>,
+    pub Y_SUFFIX: Option<alloc::string::String>,
+    pub LEGEND_POS: Option<alloc::string::String>,
+    pub EQUAL_ASPECT: bool,
+    pub INVERT_X: bool,
+    pub INVERT_Y: bool,
+    pub X_MIN: f64,
+    pub HAS_X_MIN: bool,
+    pub X_MAX: f64,
+    pub HAS_X_MAX: bool,
+    pub Y_MIN: f64,
+    pub HAS_Y_MIN: bool,
+    pub Y_MAX: f64,
+    pub HAS_Y_MAX: bool,
+    pub X_REF: f64,
+    pub HAS_X_REF: bool,
+    pub Y_REF: f64,
+    pub HAS_Y_REF: bool,
+    pub NIGHTS: Option<alloc::vec::Vec<ADFObsNightT>>,
+    pub SERIES: Option<alloc::vec::Vec<ADFPlotSeriesT>>,
+    pub ANNOTATIONS: Option<alloc::vec::Vec<ADFPlotAnnotationT>>,
+    pub SURVEYS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub MARKERS: Option<alloc::vec::Vec<ADFSkyMarkerT>>,
+}
+
+impl Default for ADFViewerDataT {
+    fn default() -> Self {
+        Self {
+            EXPORT_PILL: None,
+            PLOT_MODE: None,
+            TITLE: None,
+            X_LABEL: None,
+            Y_LABEL: None,
+            Y_SUFFIX: None,
+            LEGEND_POS: None,
+            EQUAL_ASPECT: false,
+            INVERT_X: false,
+            INVERT_Y: false,
+            X_MIN: 0.0,
+            HAS_X_MIN: false,
+            X_MAX: 0.0,
+            HAS_X_MAX: false,
+            Y_MIN: 0.0,
+            HAS_Y_MIN: false,
+            Y_MAX: 0.0,
+            HAS_Y_MAX: false,
+            X_REF: 0.0,
+            HAS_X_REF: false,
+            Y_REF: 0.0,
+            HAS_Y_REF: false,
+            NIGHTS: None,
+            SERIES: None,
+            ANNOTATIONS: None,
+            SURVEYS: None,
+            MARKERS: None,
+        }
+    }
+}
+
+impl ADFViewerDataT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ADFViewerData<'b>> {
+        let EXPORT_PILL = self.EXPORT_PILL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PLOT_MODE = self.PLOT_MODE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TITLE = self.TITLE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let X_LABEL = self.X_LABEL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let Y_LABEL = self.Y_LABEL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let Y_SUFFIX = self.Y_SUFFIX.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LEGEND_POS = self.LEGEND_POS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EQUAL_ASPECT = self.EQUAL_ASPECT;
+        let INVERT_X = self.INVERT_X;
+        let INVERT_Y = self.INVERT_Y;
+        let X_MIN = self.X_MIN;
+        let HAS_X_MIN = self.HAS_X_MIN;
+        let X_MAX = self.X_MAX;
+        let HAS_X_MAX = self.HAS_X_MAX;
+        let Y_MIN = self.Y_MIN;
+        let HAS_Y_MIN = self.HAS_Y_MIN;
+        let Y_MAX = self.Y_MAX;
+        let HAS_Y_MAX = self.HAS_Y_MAX;
+        let X_REF = self.X_REF;
+        let HAS_X_REF = self.HAS_X_REF;
+        let Y_REF = self.Y_REF;
+        let HAS_Y_REF = self.HAS_Y_REF;
+        let NIGHTS = self.NIGHTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let SERIES = self.SERIES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let ANNOTATIONS = self.ANNOTATIONS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let SURVEYS = self.SURVEYS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let MARKERS = self.MARKERS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        ADFViewerData::create(_fbb, &ADFViewerDataArgs{
+            EXPORT_PILL,
+            PLOT_MODE,
+            TITLE,
+            X_LABEL,
+            Y_LABEL,
+            Y_SUFFIX,
+            LEGEND_POS,
+            EQUAL_ASPECT,
+            INVERT_X,
+            INVERT_Y,
+            X_MIN,
+            HAS_X_MIN,
+            X_MAX,
+            HAS_X_MAX,
+            Y_MIN,
+            HAS_Y_MIN,
+            Y_MAX,
+            HAS_Y_MAX,
+            X_REF,
+            HAS_X_REF,
+            Y_REF,
+            HAS_Y_REF,
+            NIGHTS,
+            SERIES,
+            ANNOTATIONS,
+            SURVEYS,
+            MARKERS,
+        })
+    }
+}
+
 pub enum ADFMediaRefOffset {}
 
 /// Detection cutout plate or static figure asset referenced by a finding.
@@ -1889,12 +3767,12 @@ impl<'a> ADF<'a> {
     pub const VT_LEFT_OUT: ::flatbuffers::VOffsetT = 94;
     pub const VT_OPEN_QUESTIONS: ::flatbuffers::VOffsetT = 96;
     pub const VT_CORRECTIONS: ::flatbuffers::VOffsetT = 98;
-    pub const VT_VIEWER_PAYLOAD_JSON: ::flatbuffers::VOffsetT = 100;
-    pub const VT_DISCOVERER_HANDLES: ::flatbuffers::VOffsetT = 102;
-    pub const VT_IDENTIFIERS: ::flatbuffers::VOffsetT = 104;
-    pub const VT_KNOWN_CHECK_SOURCES: ::flatbuffers::VOffsetT = 106;
-    pub const VT_SUMMARY_ROWS: ::flatbuffers::VOffsetT = 108;
-    pub const VT_ORBIT: ::flatbuffers::VOffsetT = 110;
+    pub const VT_DISCOVERER_HANDLES: ::flatbuffers::VOffsetT = 100;
+    pub const VT_IDENTIFIERS: ::flatbuffers::VOffsetT = 102;
+    pub const VT_KNOWN_CHECK_SOURCES: ::flatbuffers::VOffsetT = 104;
+    pub const VT_SUMMARY_ROWS: ::flatbuffers::VOffsetT = 106;
+    pub const VT_ORBIT: ::flatbuffers::VOffsetT = 108;
+    pub const VT_VIEWER_DATA: ::flatbuffers::VOffsetT = 110;
     pub const VT_IMAGES: ::flatbuffers::VOffsetT = 112;
     pub const VT_REPRODUCE_FILES: ::flatbuffers::VOffsetT = 114;
     pub const VT_VETTING_CHECKS: ::flatbuffers::VOffsetT = 116;
@@ -1921,12 +3799,12 @@ impl<'a> ADF<'a> {
         if let Some(x) = args.VETTING_CHECKS { builder.add_VETTING_CHECKS(x); }
         if let Some(x) = args.REPRODUCE_FILES { builder.add_REPRODUCE_FILES(x); }
         if let Some(x) = args.IMAGES { builder.add_IMAGES(x); }
+        if let Some(x) = args.VIEWER_DATA { builder.add_VIEWER_DATA(x); }
         if let Some(x) = args.ORBIT { builder.add_ORBIT(x); }
         if let Some(x) = args.SUMMARY_ROWS { builder.add_SUMMARY_ROWS(x); }
         if let Some(x) = args.KNOWN_CHECK_SOURCES { builder.add_KNOWN_CHECK_SOURCES(x); }
         if let Some(x) = args.IDENTIFIERS { builder.add_IDENTIFIERS(x); }
         if let Some(x) = args.DISCOVERER_HANDLES { builder.add_DISCOVERER_HANDLES(x); }
-        if let Some(x) = args.VIEWER_PAYLOAD_JSON { builder.add_VIEWER_PAYLOAD_JSON(x); }
         if let Some(x) = args.CORRECTIONS { builder.add_CORRECTIONS(x); }
         if let Some(x) = args.OPEN_QUESTIONS { builder.add_OPEN_QUESTIONS(x); }
         if let Some(x) = args.LEFT_OUT { builder.add_LEFT_OUT(x); }
@@ -2094,9 +3972,6 @@ impl<'a> ADF<'a> {
         let CORRECTIONS = self.CORRECTIONS().map(|x| {
             alloc::string::ToString::to_string(x)
         });
-        let VIEWER_PAYLOAD_JSON = self.VIEWER_PAYLOAD_JSON().map(|x| {
-            alloc::string::ToString::to_string(x)
-        });
         let DISCOVERER_HANDLES = self.DISCOVERER_HANDLES().map(|x| {
             x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
         });
@@ -2110,6 +3985,9 @@ impl<'a> ADF<'a> {
             x.iter().map(|t| t.unpack()).collect()
         });
         let ORBIT = self.ORBIT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let VIEWER_DATA = self.VIEWER_DATA().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
         let IMAGES = self.IMAGES().map(|x| {
@@ -2176,12 +4054,12 @@ impl<'a> ADF<'a> {
             LEFT_OUT,
             OPEN_QUESTIONS,
             CORRECTIONS,
-            VIEWER_PAYLOAD_JSON,
             DISCOVERER_HANDLES,
             IDENTIFIERS,
             KNOWN_CHECK_SOURCES,
             SUMMARY_ROWS,
             ORBIT,
+            VIEWER_DATA,
             IMAGES,
             REPRODUCE_FILES,
             VETTING_CHECKS,
@@ -2622,15 +4500,6 @@ impl<'a> ADF<'a> {
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADF::VT_CORRECTIONS, None)}
     }
 
-    /// Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
-    #[inline]
-    pub fn VIEWER_PAYLOAD_JSON(&self) -> Option<&'a str> {
-        // Safety:
-        // Created from valid Table for this object
-        // which contains a valid value in this slot
-        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADF::VT_VIEWER_PAYLOAD_JSON, None)}
-    }
-
     /// Extracted lowercase GitHub/owner handles authorized to update this finding.
     #[inline]
     pub fn DISCOVERER_HANDLES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
@@ -2674,6 +4543,15 @@ impl<'a> ADF<'a> {
         // Created from valid Table for this object
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ADFHeliocentricOrbit>>(ADF::VT_ORBIT, None)}
+    }
+
+    /// Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+    #[inline]
+    pub fn VIEWER_DATA(&self) -> Option<ADFViewerData<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ADFViewerData>>(ADF::VT_VIEWER_DATA, None)}
     }
 
     /// Cutout plates and figure media references.
@@ -2776,12 +4654,12 @@ impl ::flatbuffers::Verifiable for ADF<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LEFT_OUT", Self::VT_LEFT_OUT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OPEN_QUESTIONS", Self::VT_OPEN_QUESTIONS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CORRECTIONS", Self::VT_CORRECTIONS, false)?
-            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VIEWER_PAYLOAD_JSON", Self::VT_VIEWER_PAYLOAD_JSON, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("DISCOVERER_HANDLES", Self::VT_DISCOVERER_HANDLES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("IDENTIFIERS", Self::VT_IDENTIFIERS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("KNOWN_CHECK_SOURCES", Self::VT_KNOWN_CHECK_SOURCES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ADFSummaryRow>>>>("SUMMARY_ROWS", Self::VT_SUMMARY_ROWS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<ADFHeliocentricOrbit>>("ORBIT", Self::VT_ORBIT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<ADFViewerData>>("VIEWER_DATA", Self::VT_VIEWER_DATA, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ADFMediaRef>>>>("IMAGES", Self::VT_IMAGES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ADFReproFile>>>>("REPRODUCE_FILES", Self::VT_REPRODUCE_FILES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ADFVettingCheck>>>>("VETTING_CHECKS", Self::VT_VETTING_CHECKS, false)?
@@ -2841,12 +4719,12 @@ pub struct ADFArgs<'a> {
     pub LEFT_OUT: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub OPEN_QUESTIONS: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub CORRECTIONS: Option<::flatbuffers::WIPOffset<&'a str>>,
-    pub VIEWER_PAYLOAD_JSON: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub DISCOVERER_HANDLES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub IDENTIFIERS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub KNOWN_CHECK_SOURCES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub SUMMARY_ROWS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFSummaryRow<'a>>>>>,
     pub ORBIT: Option<::flatbuffers::WIPOffset<ADFHeliocentricOrbit<'a>>>,
+    pub VIEWER_DATA: Option<::flatbuffers::WIPOffset<ADFViewerData<'a>>>,
     pub IMAGES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFMediaRef<'a>>>>>,
     pub REPRODUCE_FILES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFReproFile<'a>>>>>,
     pub VETTING_CHECKS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFVettingCheck<'a>>>>>,
@@ -2906,12 +4784,12 @@ impl<'a> Default for ADFArgs<'a> {
             LEFT_OUT: None,
             OPEN_QUESTIONS: None,
             CORRECTIONS: None,
-            VIEWER_PAYLOAD_JSON: None,
             DISCOVERER_HANDLES: None,
             IDENTIFIERS: None,
             KNOWN_CHECK_SOURCES: None,
             SUMMARY_ROWS: None,
             ORBIT: None,
+            VIEWER_DATA: None,
             IMAGES: None,
             REPRODUCE_FILES: None,
             VETTING_CHECKS: None,
@@ -3168,11 +5046,6 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ADFBuilder<'a, 'b, A> {
     }
 
     #[inline]
-    pub fn add_VIEWER_PAYLOAD_JSON(&mut self, VIEWER_PAYLOAD_JSON: ::flatbuffers::WIPOffset<&'b  str>) {
-        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADF::VT_VIEWER_PAYLOAD_JSON, VIEWER_PAYLOAD_JSON);
-    }
-
-    #[inline]
     pub fn add_DISCOVERER_HANDLES(&mut self, DISCOVERER_HANDLES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
         self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADF::VT_DISCOVERER_HANDLES, DISCOVERER_HANDLES);
     }
@@ -3195,6 +5068,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ADFBuilder<'a, 'b, A> {
     #[inline]
     pub fn add_ORBIT(&mut self, ORBIT: ::flatbuffers::WIPOffset<ADFHeliocentricOrbit<'b >>) {
         self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<ADFHeliocentricOrbit>>(ADF::VT_ORBIT, ORBIT);
+    }
+
+    #[inline]
+    pub fn add_VIEWER_DATA(&mut self, VIEWER_DATA: ::flatbuffers::WIPOffset<ADFViewerData<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<ADFViewerData>>(ADF::VT_VIEWER_DATA, VIEWER_DATA);
     }
 
     #[inline]
@@ -3290,12 +5168,12 @@ impl ::core::fmt::Debug for ADF<'_> {
         ds.field("LEFT_OUT", &self.LEFT_OUT());
         ds.field("OPEN_QUESTIONS", &self.OPEN_QUESTIONS());
         ds.field("CORRECTIONS", &self.CORRECTIONS());
-        ds.field("VIEWER_PAYLOAD_JSON", &self.VIEWER_PAYLOAD_JSON());
         ds.field("DISCOVERER_HANDLES", &self.DISCOVERER_HANDLES());
         ds.field("IDENTIFIERS", &self.IDENTIFIERS());
         ds.field("KNOWN_CHECK_SOURCES", &self.KNOWN_CHECK_SOURCES());
         ds.field("SUMMARY_ROWS", &self.SUMMARY_ROWS());
         ds.field("ORBIT", &self.ORBIT());
+        ds.field("VIEWER_DATA", &self.VIEWER_DATA());
         ds.field("IMAGES", &self.IMAGES());
         ds.field("REPRODUCE_FILES", &self.REPRODUCE_FILES());
         ds.field("VETTING_CHECKS", &self.VETTING_CHECKS());
@@ -3356,12 +5234,12 @@ pub struct ADFT {
     pub LEFT_OUT: Option<alloc::string::String>,
     pub OPEN_QUESTIONS: Option<alloc::string::String>,
     pub CORRECTIONS: Option<alloc::string::String>,
-    pub VIEWER_PAYLOAD_JSON: Option<alloc::string::String>,
     pub DISCOVERER_HANDLES: Option<alloc::vec::Vec<alloc::string::String>>,
     pub IDENTIFIERS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub KNOWN_CHECK_SOURCES: Option<alloc::vec::Vec<alloc::string::String>>,
     pub SUMMARY_ROWS: Option<alloc::vec::Vec<ADFSummaryRowT>>,
     pub ORBIT: Option<alloc::boxed::Box<ADFHeliocentricOrbitT>>,
+    pub VIEWER_DATA: Option<alloc::boxed::Box<ADFViewerDataT>>,
     pub IMAGES: Option<alloc::vec::Vec<ADFMediaRefT>>,
     pub REPRODUCE_FILES: Option<alloc::vec::Vec<ADFReproFileT>>,
     pub VETTING_CHECKS: Option<alloc::vec::Vec<ADFVettingCheckT>>,
@@ -3420,12 +5298,12 @@ impl Default for ADFT {
             LEFT_OUT: None,
             OPEN_QUESTIONS: None,
             CORRECTIONS: None,
-            VIEWER_PAYLOAD_JSON: None,
             DISCOVERER_HANDLES: None,
             IDENTIFIERS: None,
             KNOWN_CHECK_SOURCES: None,
             SUMMARY_ROWS: None,
             ORBIT: None,
+            VIEWER_DATA: None,
             IMAGES: None,
             REPRODUCE_FILES: None,
             VETTING_CHECKS: None,
@@ -3559,9 +5437,6 @@ impl ADFT {
         let CORRECTIONS = self.CORRECTIONS.as_ref().map(|x|{
             _fbb.create_string(x)
         });
-        let VIEWER_PAYLOAD_JSON = self.VIEWER_PAYLOAD_JSON.as_ref().map(|x|{
-            _fbb.create_string(x)
-        });
         let DISCOVERER_HANDLES = self.DISCOVERER_HANDLES.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
         });
@@ -3575,6 +5450,9 @@ impl ADFT {
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
         let ORBIT = self.ORBIT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let VIEWER_DATA = self.VIEWER_DATA.as_ref().map(|x|{
             x.pack(_fbb)
         });
         let IMAGES = self.IMAGES.as_ref().map(|x|{
@@ -3641,12 +5519,12 @@ impl ADFT {
             LEFT_OUT,
             OPEN_QUESTIONS,
             CORRECTIONS,
-            VIEWER_PAYLOAD_JSON,
             DISCOVERER_HANDLES,
             IDENTIFIERS,
             KNOWN_CHECK_SOURCES,
             SUMMARY_ROWS,
             ORBIT,
+            VIEWER_DATA,
             IMAGES,
             REPRODUCE_FILES,
             VETTING_CHECKS,

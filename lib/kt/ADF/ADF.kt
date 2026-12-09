@@ -624,24 +624,10 @@ class ADF : Table() {
     val correctionsAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(98, 1)
     fun correctionsInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 98, 1)
     /**
-     * Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
-     */
-    val viewerPayloadJson : String?
-        get() {
-            val o = __offset(100)
-            return if (o != 0) {
-                __string(o + bb_pos)
-            } else {
-                null
-            }
-        }
-    val viewerPayloadJsonAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(100, 1)
-    fun viewerPayloadJsonInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 100, 1)
-    /**
      * Extracted lowercase GitHub/owner handles authorized to update this finding.
      */
     fun discovererHandles(j: Int) : String? {
-        val o = __offset(102)
+        val o = __offset(100)
         return if (o != 0) {
             __string(__vector(o) + j * 4)
         } else {
@@ -650,13 +636,13 @@ class ADF : Table() {
     }
     val discovererHandlesLength : Int
         get() {
-            val o = __offset(102); return if (o != 0) __vector_len(o) else 0
+            val o = __offset(100); return if (o != 0) __vector_len(o) else 0
         }
     /**
      * Catalog identifiers, designations, and aliases (e.g., "Gaia DR4 ...", "2017 HT119").
      */
     fun identifiers(j: Int) : String? {
-        val o = __offset(104)
+        val o = __offset(102)
         return if (o != 0) {
             __string(__vector(o) + j * 4)
         } else {
@@ -665,13 +651,13 @@ class ADF : Table() {
     }
     val identifiersLength : Int
         get() {
-            val o = __offset(104); return if (o != 0) __vector_len(o) else 0
+            val o = __offset(102); return if (o != 0) __vector_len(o) else 0
         }
     /**
      * Known-object catalog sources checked by the discoverer.
      */
     fun knownCheckSources(j: Int) : String? {
-        val o = __offset(106)
+        val o = __offset(104)
         return if (o != 0) {
             __string(__vector(o) + j * 4)
         } else {
@@ -680,14 +666,14 @@ class ADF : Table() {
     }
     val knownCheckSourcesLength : Int
         get() {
-            val o = __offset(106); return if (o != 0) __vector_len(o) else 0
+            val o = __offset(104); return if (o != 0) __vector_len(o) else 0
         }
     /**
      * Compact key/value ledger summary rows.
      */
     fun summaryRows(j: Int) : ADFSummaryRow? = summaryRows(ADFSummaryRow(), j)
     fun summaryRows(obj: ADFSummaryRow, j: Int) : ADFSummaryRow? {
-        val o = __offset(108)
+        val o = __offset(106)
         return if (o != 0) {
             obj.__assign(__indirect(__vector(o) + j * 4), bb)
         } else {
@@ -696,13 +682,25 @@ class ADF : Table() {
     }
     val summaryRowsLength : Int
         get() {
-            val o = __offset(108); return if (o != 0) __vector_len(o) else 0
+            val o = __offset(106); return if (o != 0) __vector_len(o) else 0
         }
     /**
      * Optional heliocentric Keplerian orbit solution for Solar System findings.
      */
     val orbit : ADFHeliocentricOrbit? get() = orbit(ADFHeliocentricOrbit())
     fun orbit(obj: ADFHeliocentricOrbit) : ADFHeliocentricOrbit? {
+        val o = __offset(108)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+     */
+    val viewerData : ADFViewerData? get() = viewerData(ADFViewerData())
+    fun viewerData(obj: ADFViewerData) : ADFViewerData? {
         val o = __offset(110)
         return if (o != 0) {
             obj.__assign(__indirect(o + bb_pos), bb)
@@ -793,7 +791,7 @@ class ADF : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun ADFBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ADF")
-        fun createADF(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, shortDescriptionOffset: Int, subtitleOffset: Int, claimOffset: Int, claimKind: Byte, claimTypeTextOffset: Int, lifecycleStatus: Byte, statusTextOffset: Int, kindOffset: Int, moving: Boolean, knownHost: Boolean, batchCount: UInt, viewerKind: Byte, raDeg: Double, decDeg: Double, hasCoords: Boolean, epochMjd: Double, hasEpochMjd: Boolean, discovererOffset: Int, discoveredDateOffset: Int, observedByOffset: Int, measuredByOffset: Int, foundByOffset: Int, surveyOffset: Int, dataReleaseOffset: Int, usageRulesOffset: Int, knownCheckDateOffset: Int, knownCheckResultOffset: Int, reportedToOffset: Int, registryNameOffset: Int, sourceRepoOffset: Int, sourceUrlOffset: Int, previewUrlOffset: Int, prNumber: UInt, commitShaOffset: Int, contentSha256Offset: Int, publishedAtMs: Long, reproduceCommandOffset: Int, reproduceRepoOffset: Int, dataInputsOffset: Int, evidenceOffset: Int, measuredOffset: Int, inferredOffset: Int, confidenceOffset: Int, leftOutOffset: Int, openQuestionsOffset: Int, correctionsOffset: Int, viewerPayloadJsonOffset: Int, discovererHandlesOffset: Int, identifiersOffset: Int, knownCheckSourcesOffset: Int, summaryRowsOffset: Int, orbitOffset: Int, imagesOffset: Int, reproduceFilesOffset: Int, vettingChecksOffset: Int, hardErrorsOffset: Int, provenanceOffset: Int) : Int {
+        fun createADF(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, shortDescriptionOffset: Int, subtitleOffset: Int, claimOffset: Int, claimKind: Byte, claimTypeTextOffset: Int, lifecycleStatus: Byte, statusTextOffset: Int, kindOffset: Int, moving: Boolean, knownHost: Boolean, batchCount: UInt, viewerKind: Byte, raDeg: Double, decDeg: Double, hasCoords: Boolean, epochMjd: Double, hasEpochMjd: Boolean, discovererOffset: Int, discoveredDateOffset: Int, observedByOffset: Int, measuredByOffset: Int, foundByOffset: Int, surveyOffset: Int, dataReleaseOffset: Int, usageRulesOffset: Int, knownCheckDateOffset: Int, knownCheckResultOffset: Int, reportedToOffset: Int, registryNameOffset: Int, sourceRepoOffset: Int, sourceUrlOffset: Int, previewUrlOffset: Int, prNumber: UInt, commitShaOffset: Int, contentSha256Offset: Int, publishedAtMs: Long, reproduceCommandOffset: Int, reproduceRepoOffset: Int, dataInputsOffset: Int, evidenceOffset: Int, measuredOffset: Int, inferredOffset: Int, confidenceOffset: Int, leftOutOffset: Int, openQuestionsOffset: Int, correctionsOffset: Int, discovererHandlesOffset: Int, identifiersOffset: Int, knownCheckSourcesOffset: Int, summaryRowsOffset: Int, orbitOffset: Int, viewerDataOffset: Int, imagesOffset: Int, reproduceFilesOffset: Int, vettingChecksOffset: Int, hardErrorsOffset: Int, provenanceOffset: Int) : Int {
             builder.startTable(59)
             addPUBLISHEDATMS(builder, publishedAtMs)
             addEPOCHMJD(builder, epochMjd)
@@ -804,12 +802,12 @@ class ADF : Table() {
             addVETTINGCHECKS(builder, vettingChecksOffset)
             addREPRODUCEFILES(builder, reproduceFilesOffset)
             addIMAGES(builder, imagesOffset)
+            addVIEWERDATA(builder, viewerDataOffset)
             addORBIT(builder, orbitOffset)
             addSUMMARYROWS(builder, summaryRowsOffset)
             addKNOWNCHECKSOURCES(builder, knownCheckSourcesOffset)
             addIDENTIFIERS(builder, identifiersOffset)
             addDISCOVERERHANDLES(builder, discovererHandlesOffset)
-            addVIEWERPAYLOADJSON(builder, viewerPayloadJsonOffset)
             addCORRECTIONS(builder, correctionsOffset)
             addOPENQUESTIONS(builder, openQuestionsOffset)
             addLEFTOUT(builder, leftOutOffset)
@@ -905,8 +903,7 @@ class ADF : Table() {
         fun addLEFTOUT(builder: FlatBufferBuilder, leftOut: Int) = builder.addOffset(45, leftOut, 0)
         fun addOPENQUESTIONS(builder: FlatBufferBuilder, openQuestions: Int) = builder.addOffset(46, openQuestions, 0)
         fun addCORRECTIONS(builder: FlatBufferBuilder, corrections: Int) = builder.addOffset(47, corrections, 0)
-        fun addVIEWERPAYLOADJSON(builder: FlatBufferBuilder, viewerPayloadJson: Int) = builder.addOffset(48, viewerPayloadJson, 0)
-        fun addDISCOVERERHANDLES(builder: FlatBufferBuilder, discovererHandles: Int) = builder.addOffset(49, discovererHandles, 0)
+        fun addDISCOVERERHANDLES(builder: FlatBufferBuilder, discovererHandles: Int) = builder.addOffset(48, discovererHandles, 0)
         fun createDiscovererHandlesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
             builder.startVector(4, data.size, 4)
             for (i in data.size - 1 downTo 0) {
@@ -915,7 +912,7 @@ class ADF : Table() {
             return builder.endVector()
         }
         fun startDiscovererHandlesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
-        fun addIDENTIFIERS(builder: FlatBufferBuilder, identifiers: Int) = builder.addOffset(50, identifiers, 0)
+        fun addIDENTIFIERS(builder: FlatBufferBuilder, identifiers: Int) = builder.addOffset(49, identifiers, 0)
         fun createIdentifiersVector(builder: FlatBufferBuilder, data: IntArray) : Int {
             builder.startVector(4, data.size, 4)
             for (i in data.size - 1 downTo 0) {
@@ -924,7 +921,7 @@ class ADF : Table() {
             return builder.endVector()
         }
         fun startIdentifiersVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
-        fun addKNOWNCHECKSOURCES(builder: FlatBufferBuilder, knownCheckSources: Int) = builder.addOffset(51, knownCheckSources, 0)
+        fun addKNOWNCHECKSOURCES(builder: FlatBufferBuilder, knownCheckSources: Int) = builder.addOffset(50, knownCheckSources, 0)
         fun createKnownCheckSourcesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
             builder.startVector(4, data.size, 4)
             for (i in data.size - 1 downTo 0) {
@@ -933,7 +930,7 @@ class ADF : Table() {
             return builder.endVector()
         }
         fun startKnownCheckSourcesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
-        fun addSUMMARYROWS(builder: FlatBufferBuilder, summaryRows: Int) = builder.addOffset(52, summaryRows, 0)
+        fun addSUMMARYROWS(builder: FlatBufferBuilder, summaryRows: Int) = builder.addOffset(51, summaryRows, 0)
         fun createSummaryRowsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
             builder.startVector(4, data.size, 4)
             for (i in data.size - 1 downTo 0) {
@@ -942,7 +939,8 @@ class ADF : Table() {
             return builder.endVector()
         }
         fun startSummaryRowsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
-        fun addORBIT(builder: FlatBufferBuilder, orbit: Int) = builder.addOffset(53, orbit, 0)
+        fun addORBIT(builder: FlatBufferBuilder, orbit: Int) = builder.addOffset(52, orbit, 0)
+        fun addVIEWERDATA(builder: FlatBufferBuilder, viewerData: Int) = builder.addOffset(53, viewerData, 0)
         fun addIMAGES(builder: FlatBufferBuilder, images: Int) = builder.addOffset(54, images, 0)
         fun createImagesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
             builder.startVector(4, data.size, 4)

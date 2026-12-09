@@ -413,18 +413,10 @@ class ADF(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
-    # Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
-    # ADF
-    def VIEWER_PAYLOAD_JSON(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
-        if o != 0:
-            return self._tab.String(o + self._tab.Pos)
-        return None
-
     # Extracted lowercase GitHub/owner handles authorized to update this finding.
     # ADF
     def DISCOVERER_HANDLES(self, j):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
         if o != 0:
             a = self._tab.Vector(o)
             return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
@@ -432,20 +424,20 @@ class ADF(object):
 
     # ADF
     def DISCOVERER_HANDLESLength(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
         if o != 0:
             return self._tab.VectorLen(o)
         return 0
 
     # ADF
     def DISCOVERER_HANDLESIsNone(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
         return o == 0
 
     # Catalog identifiers, designations, and aliases (e.g., "Gaia DR4 ...", "2017 HT119").
     # ADF
     def IDENTIFIERS(self, j):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
         if o != 0:
             a = self._tab.Vector(o)
             return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
@@ -453,20 +445,20 @@ class ADF(object):
 
     # ADF
     def IDENTIFIERSLength(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
         if o != 0:
             return self._tab.VectorLen(o)
         return 0
 
     # ADF
     def IDENTIFIERSIsNone(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
         return o == 0
 
     # Known-object catalog sources checked by the discoverer.
     # ADF
     def KNOWN_CHECK_SOURCES(self, j):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
         if o != 0:
             a = self._tab.Vector(o)
             return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
@@ -474,20 +466,20 @@ class ADF(object):
 
     # ADF
     def KNOWN_CHECK_SOURCESLength(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
         if o != 0:
             return self._tab.VectorLen(o)
         return 0
 
     # ADF
     def KNOWN_CHECK_SOURCESIsNone(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
         return o == 0
 
     # Compact key/value ledger summary rows.
     # ADF
     def SUMMARY_ROWS(self, j):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
         if o != 0:
             x = self._tab.Vector(o)
             x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
@@ -500,24 +492,36 @@ class ADF(object):
 
     # ADF
     def SUMMARY_ROWSLength(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
         if o != 0:
             return self._tab.VectorLen(o)
         return 0
 
     # ADF
     def SUMMARY_ROWSIsNone(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
         return o == 0
 
     # Optional heliocentric Keplerian orbit solution for Solar System findings.
     # ADF
     def ORBIT(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(110))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
         if o != 0:
             x = self._tab.Indirect(o + self._tab.Pos)
             from ADFHeliocentricOrbit import ADFHeliocentricOrbit
             obj = ADFHeliocentricOrbit()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+    # ADF
+    def VIEWER_DATA(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(110))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from ADFViewerData import ADFViewerData
+            obj = ADFViewerData()
             obj.Init(self._tab.Bytes, x)
             return obj
         return None
@@ -927,14 +931,8 @@ def ADFAddCORRECTIONS(builder, CORRECTIONS):
 def AddCORRECTIONS(builder, CORRECTIONS):
     ADFAddCORRECTIONS(builder, CORRECTIONS)
 
-def ADFAddVIEWER_PAYLOAD_JSON(builder, VIEWER_PAYLOAD_JSON):
-    builder.PrependUOffsetTRelativeSlot(48, flatbuffers.number_types.UOffsetTFlags.py_type(VIEWER_PAYLOAD_JSON), 0)
-
-def AddVIEWER_PAYLOAD_JSON(builder, VIEWER_PAYLOAD_JSON):
-    ADFAddVIEWER_PAYLOAD_JSON(builder, VIEWER_PAYLOAD_JSON)
-
 def ADFAddDISCOVERER_HANDLES(builder, DISCOVERER_HANDLES):
-    builder.PrependUOffsetTRelativeSlot(49, flatbuffers.number_types.UOffsetTFlags.py_type(DISCOVERER_HANDLES), 0)
+    builder.PrependUOffsetTRelativeSlot(48, flatbuffers.number_types.UOffsetTFlags.py_type(DISCOVERER_HANDLES), 0)
 
 def AddDISCOVERER_HANDLES(builder, DISCOVERER_HANDLES):
     ADFAddDISCOVERER_HANDLES(builder, DISCOVERER_HANDLES)
@@ -952,7 +950,7 @@ def CreateDISCOVERER_HANDLESVector(builder, data):
     return ADFCreateDISCOVERER_HANDLESVector(builder, data)
 
 def ADFAddIDENTIFIERS(builder, IDENTIFIERS):
-    builder.PrependUOffsetTRelativeSlot(50, flatbuffers.number_types.UOffsetTFlags.py_type(IDENTIFIERS), 0)
+    builder.PrependUOffsetTRelativeSlot(49, flatbuffers.number_types.UOffsetTFlags.py_type(IDENTIFIERS), 0)
 
 def AddIDENTIFIERS(builder, IDENTIFIERS):
     ADFAddIDENTIFIERS(builder, IDENTIFIERS)
@@ -970,7 +968,7 @@ def CreateIDENTIFIERSVector(builder, data):
     return ADFCreateIDENTIFIERSVector(builder, data)
 
 def ADFAddKNOWN_CHECK_SOURCES(builder, KNOWN_CHECK_SOURCES):
-    builder.PrependUOffsetTRelativeSlot(51, flatbuffers.number_types.UOffsetTFlags.py_type(KNOWN_CHECK_SOURCES), 0)
+    builder.PrependUOffsetTRelativeSlot(50, flatbuffers.number_types.UOffsetTFlags.py_type(KNOWN_CHECK_SOURCES), 0)
 
 def AddKNOWN_CHECK_SOURCES(builder, KNOWN_CHECK_SOURCES):
     ADFAddKNOWN_CHECK_SOURCES(builder, KNOWN_CHECK_SOURCES)
@@ -988,7 +986,7 @@ def CreateKNOWN_CHECK_SOURCESVector(builder, data):
     return ADFCreateKNOWN_CHECK_SOURCESVector(builder, data)
 
 def ADFAddSUMMARY_ROWS(builder, SUMMARY_ROWS):
-    builder.PrependUOffsetTRelativeSlot(52, flatbuffers.number_types.UOffsetTFlags.py_type(SUMMARY_ROWS), 0)
+    builder.PrependUOffsetTRelativeSlot(51, flatbuffers.number_types.UOffsetTFlags.py_type(SUMMARY_ROWS), 0)
 
 def AddSUMMARY_ROWS(builder, SUMMARY_ROWS):
     ADFAddSUMMARY_ROWS(builder, SUMMARY_ROWS)
@@ -1006,10 +1004,16 @@ def CreateSUMMARY_ROWSVector(builder, data):
     return ADFCreateSUMMARY_ROWSVector(builder, data)
 
 def ADFAddORBIT(builder, ORBIT):
-    builder.PrependUOffsetTRelativeSlot(53, flatbuffers.number_types.UOffsetTFlags.py_type(ORBIT), 0)
+    builder.PrependUOffsetTRelativeSlot(52, flatbuffers.number_types.UOffsetTFlags.py_type(ORBIT), 0)
 
 def AddORBIT(builder, ORBIT):
     ADFAddORBIT(builder, ORBIT)
+
+def ADFAddVIEWER_DATA(builder, VIEWER_DATA):
+    builder.PrependUOffsetTRelativeSlot(53, flatbuffers.number_types.UOffsetTFlags.py_type(VIEWER_DATA), 0)
+
+def AddVIEWER_DATA(builder, VIEWER_DATA):
+    ADFAddVIEWER_DATA(builder, VIEWER_DATA)
 
 def ADFAddIMAGES(builder, IMAGES):
     builder.PrependUOffsetTRelativeSlot(54, flatbuffers.number_types.UOffsetTFlags.py_type(IMAGES), 0)
@@ -1100,6 +1104,7 @@ import ADFMediaRef
 import ADFReproFile
 import ADFSummaryRow
 import ADFVettingCheck
+import ADFViewerData
 import PVN
 try:
     from typing import List, Optional
@@ -1159,12 +1164,12 @@ class ADFT(object):
         LEFT_OUT = None,
         OPEN_QUESTIONS = None,
         CORRECTIONS = None,
-        VIEWER_PAYLOAD_JSON = None,
         DISCOVERER_HANDLES = None,
         IDENTIFIERS = None,
         KNOWN_CHECK_SOURCES = None,
         SUMMARY_ROWS = None,
         ORBIT = None,
+        VIEWER_DATA = None,
         IMAGES = None,
         REPRODUCE_FILES = None,
         VETTING_CHECKS = None,
@@ -1219,12 +1224,12 @@ class ADFT(object):
         self.LEFT_OUT = LEFT_OUT  # type: Optional[str]
         self.OPEN_QUESTIONS = OPEN_QUESTIONS  # type: Optional[str]
         self.CORRECTIONS = CORRECTIONS  # type: Optional[str]
-        self.VIEWER_PAYLOAD_JSON = VIEWER_PAYLOAD_JSON  # type: Optional[str]
         self.DISCOVERER_HANDLES = DISCOVERER_HANDLES  # type: Optional[List[Optional[str]]]
         self.IDENTIFIERS = IDENTIFIERS  # type: Optional[List[Optional[str]]]
         self.KNOWN_CHECK_SOURCES = KNOWN_CHECK_SOURCES  # type: Optional[List[Optional[str]]]
         self.SUMMARY_ROWS = SUMMARY_ROWS  # type: Optional[List[ADFSummaryRow.ADFSummaryRowT]]
         self.ORBIT = ORBIT  # type: Optional[ADFHeliocentricOrbit.ADFHeliocentricOrbitT]
+        self.VIEWER_DATA = VIEWER_DATA  # type: Optional[ADFViewerData.ADFViewerDataT]
         self.IMAGES = IMAGES  # type: Optional[List[ADFMediaRef.ADFMediaRefT]]
         self.REPRODUCE_FILES = REPRODUCE_FILES  # type: Optional[List[ADFReproFile.ADFReproFileT]]
         self.VETTING_CHECKS = VETTING_CHECKS  # type: Optional[List[ADFVettingCheck.ADFVettingCheckT]]
@@ -1300,7 +1305,6 @@ class ADFT(object):
         self.LEFT_OUT = ADF.LEFT_OUT()
         self.OPEN_QUESTIONS = ADF.OPEN_QUESTIONS()
         self.CORRECTIONS = ADF.CORRECTIONS()
-        self.VIEWER_PAYLOAD_JSON = ADF.VIEWER_PAYLOAD_JSON()
         if not ADF.DISCOVERER_HANDLESIsNone():
             self.DISCOVERER_HANDLES = []
             for i in range(ADF.DISCOVERER_HANDLESLength()):
@@ -1323,6 +1327,8 @@ class ADFT(object):
                     self.SUMMARY_ROWS.append(aDFSummaryRow_)
         if ADF.ORBIT() is not None:
             self.ORBIT = ADFHeliocentricOrbit.ADFHeliocentricOrbitT.InitFromObj(ADF.ORBIT())
+        if ADF.VIEWER_DATA() is not None:
+            self.VIEWER_DATA = ADFViewerData.ADFViewerDataT.InitFromObj(ADF.VIEWER_DATA())
         if not ADF.IMAGESIsNone():
             self.IMAGES = []
             for i in range(ADF.IMAGESLength()):
@@ -1426,8 +1432,6 @@ class ADFT(object):
             OPEN_QUESTIONS = builder.CreateString(self.OPEN_QUESTIONS)
         if self.CORRECTIONS is not None:
             CORRECTIONS = builder.CreateString(self.CORRECTIONS)
-        if self.VIEWER_PAYLOAD_JSON is not None:
-            VIEWER_PAYLOAD_JSON = builder.CreateString(self.VIEWER_PAYLOAD_JSON)
         if self.DISCOVERER_HANDLES is not None:
             DISCOVERER_HANDLESlist = []
             for i in range(len(self.DISCOVERER_HANDLES)):
@@ -1462,6 +1466,8 @@ class ADFT(object):
             SUMMARY_ROWS = builder.EndVector()
         if self.ORBIT is not None:
             ORBIT = self.ORBIT.Pack(builder)
+        if self.VIEWER_DATA is not None:
+            VIEWER_DATA = self.VIEWER_DATA.Pack(builder)
         if self.IMAGES is not None:
             IMAGESlist = []
             for i in range(len(self.IMAGES)):
@@ -1580,8 +1586,6 @@ class ADFT(object):
             ADFAddOPEN_QUESTIONS(builder, OPEN_QUESTIONS)
         if self.CORRECTIONS is not None:
             ADFAddCORRECTIONS(builder, CORRECTIONS)
-        if self.VIEWER_PAYLOAD_JSON is not None:
-            ADFAddVIEWER_PAYLOAD_JSON(builder, VIEWER_PAYLOAD_JSON)
         if self.DISCOVERER_HANDLES is not None:
             ADFAddDISCOVERER_HANDLES(builder, DISCOVERER_HANDLES)
         if self.IDENTIFIERS is not None:
@@ -1592,6 +1596,8 @@ class ADFT(object):
             ADFAddSUMMARY_ROWS(builder, SUMMARY_ROWS)
         if self.ORBIT is not None:
             ADFAddORBIT(builder, ORBIT)
+        if self.VIEWER_DATA is not None:
+            ADFAddVIEWER_DATA(builder, VIEWER_DATA)
         if self.IMAGES is not None:
             ADFAddIMAGES(builder, IMAGES)
         if self.REPRODUCE_FILES is not None:

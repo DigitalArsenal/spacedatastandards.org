@@ -268,6 +268,515 @@ public struct ADFHeliocentricOrbit: FlatBufferVerifiableTable, FlatbuffersVector
   }
 }
 
+///  One observing night entry for a Solar System orbit finding viewer.
+public struct ADFObsNight: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ADF" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ADFObsNight.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let EPOCH_JD: VOffset = 4
+    static let IS_DISCOVERY: VOffset = 6
+    static let SITE_CODE: VOffset = 8
+  }
+
+  ///  Observation epoch, Julian Date (UTC/TT).
+  public var EPOCH_JD: Double { let o = _accessor.offset(VT.EPOCH_JD); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when this night belongs to the discovery/confirmation epoch set rather than archival precovery.
+  public var IS_DISCOVERY: Bool { let o = _accessor.offset(VT.IS_DISCOVERY); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Observatory MPC site code or telescope identifier (e.g., "W84", "X05").
+  public var SITE_CODE: String? { let o = _accessor.offset(VT.SITE_CODE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SITE_CODESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SITE_CODE) }
+  public static func startADFObsNight(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
+  public static func add(EPOCH_JD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EPOCH_JD, def: 0.0, at: VT.EPOCH_JD) }
+  public static func add(IS_DISCOVERY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_DISCOVERY, def: false,
+   at: VT.IS_DISCOVERY) }
+  public static func add(SITE_CODE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SITE_CODE, at: VT.SITE_CODE) }
+  public static func endADFObsNight(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createADFObsNight(
+    _ fbb: inout FlatBufferBuilder,
+    EPOCH_JD: Double = 0.0,
+    IS_DISCOVERY: Bool = false,
+    SITE_CODEOffset SITE_CODE: Offset = Offset()
+  ) -> Offset {
+    let __start = ADFObsNight.startADFObsNight(&fbb)
+    ADFObsNight.add(EPOCH_JD: EPOCH_JD, &fbb)
+    ADFObsNight.add(IS_DISCOVERY: IS_DISCOVERY, &fbb)
+    ADFObsNight.add(SITE_CODE: SITE_CODE, &fbb)
+    return ADFObsNight.endADFObsNight(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.EPOCH_JD, fieldName: "EPOCH_JD", required: false, type: Double.self)
+    try _v.visit(field: VT.IS_DISCOVERY, fieldName: "IS_DISCOVERY", required: false, type: Bool.self)
+    try _v.visit(field: VT.SITE_CODE, fieldName: "SITE_CODE", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  Text callout annotation anchored on a 2D finding data plot.
+public struct ADFPlotAnnotation: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ADF" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ADFPlotAnnotation.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let X: VOffset = 4
+    static let Y: VOffset = 6
+    static let TEXT: VOffset = 8
+    static let ALIGN: VOffset = 10
+    static let COLOR: VOffset = 12
+  }
+
+  ///  Horizontal data coordinate of the annotation anchor.
+  public var X: Double { let o = _accessor.offset(VT.X); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Vertical data coordinate of the annotation anchor.
+  public var Y: Double { let o = _accessor.offset(VT.Y); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Annotation caption text.
+  public var TEXT: String? { let o = _accessor.offset(VT.TEXT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TEXTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TEXT) }
+  ///  Horizontal text alignment hint (e.g., "left", "center", "right").
+  public var ALIGN: String? { let o = _accessor.offset(VT.ALIGN); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ALIGNSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ALIGN) }
+  ///  Display color hint (e.g., "#1d4ed8").
+  public var COLOR: String? { let o = _accessor.offset(VT.COLOR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var COLORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.COLOR) }
+  public static func startADFPlotAnnotation(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: X, def: 0.0, at: VT.X) }
+  public static func add(Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: Y, def: 0.0, at: VT.Y) }
+  public static func add(TEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TEXT, at: VT.TEXT) }
+  public static func add(ALIGN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ALIGN, at: VT.ALIGN) }
+  public static func add(COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COLOR, at: VT.COLOR) }
+  public static func endADFPlotAnnotation(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createADFPlotAnnotation(
+    _ fbb: inout FlatBufferBuilder,
+    X: Double = 0.0,
+    Y: Double = 0.0,
+    TEXTOffset TEXT: Offset = Offset(),
+    ALIGNOffset ALIGN: Offset = Offset(),
+    COLOROffset COLOR: Offset = Offset()
+  ) -> Offset {
+    let __start = ADFPlotAnnotation.startADFPlotAnnotation(&fbb)
+    ADFPlotAnnotation.add(X: X, &fbb)
+    ADFPlotAnnotation.add(Y: Y, &fbb)
+    ADFPlotAnnotation.add(TEXT: TEXT, &fbb)
+    ADFPlotAnnotation.add(ALIGN: ALIGN, &fbb)
+    ADFPlotAnnotation.add(COLOR: COLOR, &fbb)
+    return ADFPlotAnnotation.endADFPlotAnnotation(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.X, fieldName: "X", required: false, type: Double.self)
+    try _v.visit(field: VT.Y, fieldName: "Y", required: false, type: Double.self)
+    try _v.visit(field: VT.TEXT, fieldName: "TEXT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ALIGN, fieldName: "ALIGN", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.COLOR, fieldName: "COLOR", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  One plotted series of real measured or fitted points for a data-plot finding viewer.
+public struct ADFPlotSeries: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ADF" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ADFPlotSeries.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let LABEL: VOffset = 4
+    static let COLOR: VOffset = 6
+    static let STYLE: VOffset = 8
+    static let X_VALUES: VOffset = 10
+    static let Y_VALUES: VOffset = 12
+    static let Y_ERRORS: VOffset = 14
+  }
+
+  ///  Legend label for this series.
+  public var LABEL: String? { let o = _accessor.offset(VT.LABEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LABELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LABEL) }
+  ///  Display color hint (e.g., "#1d4ed8").
+  public var COLOR: String? { let o = _accessor.offset(VT.COLOR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var COLORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.COLOR) }
+  ///  Rendering style hint (e.g., "points", "line", "errorbars", "bars").
+  public var STYLE: String? { let o = _accessor.offset(VT.STYLE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STYLESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STYLE) }
+  ///  Parallel horizontal coordinates (same length as Y_VALUES).
+  public var X_VALUES: FlatbufferVector<Double> { return _accessor.vector(at: VT.X_VALUES, byteSize: 8) }
+  public func withUnsafePointerToXValues<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.X_VALUES, body: body) }
+  ///  Parallel vertical coordinates (same length as X_VALUES).
+  public var Y_VALUES: FlatbufferVector<Double> { return _accessor.vector(at: VT.Y_VALUES, byteSize: 8) }
+  public func withUnsafePointerToYValues<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.Y_VALUES, body: body) }
+  ///  Optional vertical 1-sigma uncertainties (empty or same length as Y_VALUES).
+  public var Y_ERRORS: FlatbufferVector<Double> { return _accessor.vector(at: VT.Y_ERRORS, byteSize: 8) }
+  public func withUnsafePointerToYErrors<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.Y_ERRORS, body: body) }
+  public static func startADFPlotSeries(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(LABEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LABEL, at: VT.LABEL) }
+  public static func add(COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COLOR, at: VT.COLOR) }
+  public static func add(STYLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STYLE, at: VT.STYLE) }
+  public static func addVectorOf(X_VALUES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: X_VALUES, at: VT.X_VALUES) }
+  public static func addVectorOf(Y_VALUES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: Y_VALUES, at: VT.Y_VALUES) }
+  public static func addVectorOf(Y_ERRORS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: Y_ERRORS, at: VT.Y_ERRORS) }
+  public static func endADFPlotSeries(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createADFPlotSeries(
+    _ fbb: inout FlatBufferBuilder,
+    LABELOffset LABEL: Offset = Offset(),
+    COLOROffset COLOR: Offset = Offset(),
+    STYLEOffset STYLE: Offset = Offset(),
+    X_VALUESVectorOffset X_VALUES: Offset = Offset(),
+    Y_VALUESVectorOffset Y_VALUES: Offset = Offset(),
+    Y_ERRORSVectorOffset Y_ERRORS: Offset = Offset()
+  ) -> Offset {
+    let __start = ADFPlotSeries.startADFPlotSeries(&fbb)
+    ADFPlotSeries.add(LABEL: LABEL, &fbb)
+    ADFPlotSeries.add(COLOR: COLOR, &fbb)
+    ADFPlotSeries.add(STYLE: STYLE, &fbb)
+    ADFPlotSeries.addVectorOf(X_VALUES: X_VALUES, &fbb)
+    ADFPlotSeries.addVectorOf(Y_VALUES: Y_VALUES, &fbb)
+    ADFPlotSeries.addVectorOf(Y_ERRORS: Y_ERRORS, &fbb)
+    return ADFPlotSeries.endADFPlotSeries(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.LABEL, fieldName: "LABEL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.COLOR, fieldName: "COLOR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STYLE, fieldName: "STYLE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.X_VALUES, fieldName: "X_VALUES", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.Y_VALUES, fieldName: "Y_VALUES", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.Y_ERRORS, fieldName: "Y_ERRORS", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    _v.finish()
+  }
+}
+
+///  Sky-coordinate marker for sky-map, cutout, or unlinked-detection finding viewers.
+public struct ADFSkyMarker: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ADF" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ADFSkyMarker.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let LABEL: VOffset = 4
+    static let RA_DEG: VOffset = 6
+    static let DEC_DEG: VOffset = 8
+    static let EPOCH_JD: VOffset = 10
+    static let HAS_EPOCH_JD: VOffset = 12
+    static let COLOR: VOffset = 14
+  }
+
+  ///  Marker caption or designation.
+  public var LABEL: String? { let o = _accessor.offset(VT.LABEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LABELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LABEL) }
+  ///  ICRS Right Ascension, degrees [0, 360].
+  public var RA_DEG: Double { let o = _accessor.offset(VT.RA_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  ICRS Declination, degrees [-90, +90].
+  public var DEC_DEG: Double { let o = _accessor.offset(VT.DEC_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Optional observation epoch Julian Date; meaningful when HAS_EPOCH_JD.
+  public var EPOCH_JD: Double { let o = _accessor.offset(VT.EPOCH_JD); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when EPOCH_JD is populated.
+  public var HAS_EPOCH_JD: Bool { let o = _accessor.offset(VT.HAS_EPOCH_JD); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Display color hint.
+  public var COLOR: String? { let o = _accessor.offset(VT.COLOR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var COLORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.COLOR) }
+  public static func startADFSkyMarker(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(LABEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LABEL, at: VT.LABEL) }
+  public static func add(RA_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RA_DEG, def: 0.0, at: VT.RA_DEG) }
+  public static func add(DEC_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEC_DEG, def: 0.0, at: VT.DEC_DEG) }
+  public static func add(EPOCH_JD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EPOCH_JD, def: 0.0, at: VT.EPOCH_JD) }
+  public static func add(HAS_EPOCH_JD: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_EPOCH_JD, def: false,
+   at: VT.HAS_EPOCH_JD) }
+  public static func add(COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COLOR, at: VT.COLOR) }
+  public static func endADFSkyMarker(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createADFSkyMarker(
+    _ fbb: inout FlatBufferBuilder,
+    LABELOffset LABEL: Offset = Offset(),
+    RA_DEG: Double = 0.0,
+    DEC_DEG: Double = 0.0,
+    EPOCH_JD: Double = 0.0,
+    HAS_EPOCH_JD: Bool = false,
+    COLOROffset COLOR: Offset = Offset()
+  ) -> Offset {
+    let __start = ADFSkyMarker.startADFSkyMarker(&fbb)
+    ADFSkyMarker.add(LABEL: LABEL, &fbb)
+    ADFSkyMarker.add(RA_DEG: RA_DEG, &fbb)
+    ADFSkyMarker.add(DEC_DEG: DEC_DEG, &fbb)
+    ADFSkyMarker.add(EPOCH_JD: EPOCH_JD, &fbb)
+    ADFSkyMarker.add(HAS_EPOCH_JD: HAS_EPOCH_JD, &fbb)
+    ADFSkyMarker.add(COLOR: COLOR, &fbb)
+    return ADFSkyMarker.endADFSkyMarker(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.LABEL, fieldName: "LABEL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RA_DEG, fieldName: "RA_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.DEC_DEG, fieldName: "DEC_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.EPOCH_JD, fieldName: "EPOCH_JD", required: false, type: Double.self)
+    try _v.visit(field: VT.HAS_EPOCH_JD, fieldName: "HAS_EPOCH_JD", required: false, type: Bool.self)
+    try _v.visit(field: VT.COLOR, fieldName: "COLOR", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  Typed interactive viewer specification for a finding card (orbit nights, 2D data plots, sky maps).
+public struct ADFViewerData: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ADF" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ADFViewerData.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let EXPORT_PILL: VOffset = 4
+    static let PLOT_MODE: VOffset = 6
+    static let TITLE: VOffset = 8
+    static let X_LABEL: VOffset = 10
+    static let Y_LABEL: VOffset = 12
+    static let Y_SUFFIX: VOffset = 14
+    static let LEGEND_POS: VOffset = 16
+    static let EQUAL_ASPECT: VOffset = 18
+    static let INVERT_X: VOffset = 20
+    static let INVERT_Y: VOffset = 22
+    static let X_MIN: VOffset = 24
+    static let HAS_X_MIN: VOffset = 26
+    static let X_MAX: VOffset = 28
+    static let HAS_X_MAX: VOffset = 30
+    static let Y_MIN: VOffset = 32
+    static let HAS_Y_MIN: VOffset = 34
+    static let Y_MAX: VOffset = 36
+    static let HAS_Y_MAX: VOffset = 38
+    static let X_REF: VOffset = 40
+    static let HAS_X_REF: VOffset = 42
+    static let Y_REF: VOffset = 44
+    static let HAS_Y_REF: VOffset = 46
+    static let NIGHTS: VOffset = 48
+    static let SERIES: VOffset = 50
+    static let ANNOTATIONS: VOffset = 52
+    static let SURVEYS: VOffset = 54
+    static let MARKERS: VOffset = 56
+  }
+
+  ///  Compact banner pill summary shown on exported cards (e.g., "a = 55.26 AU · 78.6 AU now · ~600 km").
+  public var EXPORT_PILL: String? { let o = _accessor.offset(VT.EXPORT_PILL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EXPORT_PILLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EXPORT_PILL) }
+  ///  Plot rendering mode (e.g., "scatter", "timeseries", "histogram").
+  public var PLOT_MODE: String? { let o = _accessor.offset(VT.PLOT_MODE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PLOT_MODESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PLOT_MODE) }
+  ///  Plot title string.
+  public var TITLE: String? { let o = _accessor.offset(VT.TITLE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TITLESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TITLE) }
+  ///  Horizontal axis label.
+  public var X_LABEL: String? { let o = _accessor.offset(VT.X_LABEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var X_LABELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.X_LABEL) }
+  ///  Vertical axis label.
+  public var Y_LABEL: String? { let o = _accessor.offset(VT.Y_LABEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var Y_LABELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.Y_LABEL) }
+  ///  Optional vertical tick/value suffix (e.g., "%").
+  public var Y_SUFFIX: String? { let o = _accessor.offset(VT.Y_SUFFIX); return o == 0 ? nil : _accessor.string(at: o) }
+  public var Y_SUFFIXSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.Y_SUFFIX) }
+  ///  Legend placement hint (e.g., "bottom-left", "top-right").
+  public var LEGEND_POS: String? { let o = _accessor.offset(VT.LEGEND_POS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LEGEND_POSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LEGEND_POS) }
+  ///  True when equal X/Y scale aspect ratio should be enforced.
+  public var EQUAL_ASPECT: Bool { let o = _accessor.offset(VT.EQUAL_ASPECT); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when horizontal axis increases right-to-left (astronomical sky-plane convention).
+  public var INVERT_X: Bool { let o = _accessor.offset(VT.INVERT_X); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when vertical axis increases top-to-bottom (magnitude convention).
+  public var INVERT_Y: Bool { let o = _accessor.offset(VT.INVERT_Y); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Optional minimum X axis bound; meaningful when HAS_X_MIN.
+  public var X_MIN: Double { let o = _accessor.offset(VT.X_MIN); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when X_MIN is populated.
+  public var HAS_X_MIN: Bool { let o = _accessor.offset(VT.HAS_X_MIN); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Optional maximum X axis bound; meaningful when HAS_X_MAX.
+  public var X_MAX: Double { let o = _accessor.offset(VT.X_MAX); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when X_MAX is populated.
+  public var HAS_X_MAX: Bool { let o = _accessor.offset(VT.HAS_X_MAX); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Optional minimum Y axis bound; meaningful when HAS_Y_MIN.
+  public var Y_MIN: Double { let o = _accessor.offset(VT.Y_MIN); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when Y_MIN is populated.
+  public var HAS_Y_MIN: Bool { let o = _accessor.offset(VT.HAS_Y_MIN); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Optional maximum Y axis bound; meaningful when HAS_Y_MAX.
+  public var Y_MAX: Double { let o = _accessor.offset(VT.Y_MAX); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when Y_MAX is populated.
+  public var HAS_Y_MAX: Bool { let o = _accessor.offset(VT.HAS_Y_MAX); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Optional vertical reference line coordinate; meaningful when HAS_X_REF.
+  public var X_REF: Double { let o = _accessor.offset(VT.X_REF); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when X_REF is populated.
+  public var HAS_X_REF: Bool { let o = _accessor.offset(VT.HAS_X_REF); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Optional horizontal reference line coordinate; meaningful when HAS_Y_REF.
+  public var Y_REF: Double { let o = _accessor.offset(VT.Y_REF); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when Y_REF is populated.
+  public var HAS_Y_REF: Bool { let o = _accessor.offset(VT.HAS_Y_REF); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Observing nights associated with a Solar System orbit viewer.
+  public var NIGHTS: FlatbufferVector<ADFObsNight> { return _accessor.vector(at: VT.NIGHTS, byteSize: 4) }
+  ///  Plotted real-data series for a data-plot viewer.
+  public var SERIES: FlatbufferVector<ADFPlotSeries> { return _accessor.vector(at: VT.SERIES, byteSize: 4) }
+  ///  Callout annotations anchored to data coordinates.
+  public var ANNOTATIONS: FlatbufferVector<ADFPlotAnnotation> { return _accessor.vector(at: VT.ANNOTATIONS, byteSize: 4) }
+  ///  Survey identifiers referenced by a sky-map or cutout viewer.
+  public var SURVEYS: FlatbufferVector<String?> { return _accessor.vector(at: VT.SURVEYS, byteSize: 4) }
+  ///  Sky markers for sky-map or unlinked detection viewers.
+  public var MARKERS: FlatbufferVector<ADFSkyMarker> { return _accessor.vector(at: VT.MARKERS, byteSize: 4) }
+  public static func startADFViewerData(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 27) }
+  public static func add(EXPORT_PILL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EXPORT_PILL, at: VT.EXPORT_PILL) }
+  public static func add(PLOT_MODE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLOT_MODE, at: VT.PLOT_MODE) }
+  public static func add(TITLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TITLE, at: VT.TITLE) }
+  public static func add(X_LABEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: X_LABEL, at: VT.X_LABEL) }
+  public static func add(Y_LABEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: Y_LABEL, at: VT.Y_LABEL) }
+  public static func add(Y_SUFFIX: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: Y_SUFFIX, at: VT.Y_SUFFIX) }
+  public static func add(LEGEND_POS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LEGEND_POS, at: VT.LEGEND_POS) }
+  public static func add(EQUAL_ASPECT: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EQUAL_ASPECT, def: false,
+   at: VT.EQUAL_ASPECT) }
+  public static func add(INVERT_X: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INVERT_X, def: false,
+   at: VT.INVERT_X) }
+  public static func add(INVERT_Y: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INVERT_Y, def: false,
+   at: VT.INVERT_Y) }
+  public static func add(X_MIN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: X_MIN, def: 0.0, at: VT.X_MIN) }
+  public static func add(HAS_X_MIN: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_X_MIN, def: false,
+   at: VT.HAS_X_MIN) }
+  public static func add(X_MAX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: X_MAX, def: 0.0, at: VT.X_MAX) }
+  public static func add(HAS_X_MAX: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_X_MAX, def: false,
+   at: VT.HAS_X_MAX) }
+  public static func add(Y_MIN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: Y_MIN, def: 0.0, at: VT.Y_MIN) }
+  public static func add(HAS_Y_MIN: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_Y_MIN, def: false,
+   at: VT.HAS_Y_MIN) }
+  public static func add(Y_MAX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: Y_MAX, def: 0.0, at: VT.Y_MAX) }
+  public static func add(HAS_Y_MAX: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_Y_MAX, def: false,
+   at: VT.HAS_Y_MAX) }
+  public static func add(X_REF: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: X_REF, def: 0.0, at: VT.X_REF) }
+  public static func add(HAS_X_REF: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_X_REF, def: false,
+   at: VT.HAS_X_REF) }
+  public static func add(Y_REF: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: Y_REF, def: 0.0, at: VT.Y_REF) }
+  public static func add(HAS_Y_REF: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_Y_REF, def: false,
+   at: VT.HAS_Y_REF) }
+  public static func addVectorOf(NIGHTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NIGHTS, at: VT.NIGHTS) }
+  public static func addVectorOf(SERIES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SERIES, at: VT.SERIES) }
+  public static func addVectorOf(ANNOTATIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ANNOTATIONS, at: VT.ANNOTATIONS) }
+  public static func addVectorOf(SURVEYS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SURVEYS, at: VT.SURVEYS) }
+  public static func addVectorOf(MARKERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MARKERS, at: VT.MARKERS) }
+  public static func endADFViewerData(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createADFViewerData(
+    _ fbb: inout FlatBufferBuilder,
+    EXPORT_PILLOffset EXPORT_PILL: Offset = Offset(),
+    PLOT_MODEOffset PLOT_MODE: Offset = Offset(),
+    TITLEOffset TITLE: Offset = Offset(),
+    X_LABELOffset X_LABEL: Offset = Offset(),
+    Y_LABELOffset Y_LABEL: Offset = Offset(),
+    Y_SUFFIXOffset Y_SUFFIX: Offset = Offset(),
+    LEGEND_POSOffset LEGEND_POS: Offset = Offset(),
+    EQUAL_ASPECT: Bool = false,
+    INVERT_X: Bool = false,
+    INVERT_Y: Bool = false,
+    X_MIN: Double = 0.0,
+    HAS_X_MIN: Bool = false,
+    X_MAX: Double = 0.0,
+    HAS_X_MAX: Bool = false,
+    Y_MIN: Double = 0.0,
+    HAS_Y_MIN: Bool = false,
+    Y_MAX: Double = 0.0,
+    HAS_Y_MAX: Bool = false,
+    X_REF: Double = 0.0,
+    HAS_X_REF: Bool = false,
+    Y_REF: Double = 0.0,
+    HAS_Y_REF: Bool = false,
+    NIGHTSVectorOffset NIGHTS: Offset = Offset(),
+    SERIESVectorOffset SERIES: Offset = Offset(),
+    ANNOTATIONSVectorOffset ANNOTATIONS: Offset = Offset(),
+    SURVEYSVectorOffset SURVEYS: Offset = Offset(),
+    MARKERSVectorOffset MARKERS: Offset = Offset()
+  ) -> Offset {
+    let __start = ADFViewerData.startADFViewerData(&fbb)
+    ADFViewerData.add(EXPORT_PILL: EXPORT_PILL, &fbb)
+    ADFViewerData.add(PLOT_MODE: PLOT_MODE, &fbb)
+    ADFViewerData.add(TITLE: TITLE, &fbb)
+    ADFViewerData.add(X_LABEL: X_LABEL, &fbb)
+    ADFViewerData.add(Y_LABEL: Y_LABEL, &fbb)
+    ADFViewerData.add(Y_SUFFIX: Y_SUFFIX, &fbb)
+    ADFViewerData.add(LEGEND_POS: LEGEND_POS, &fbb)
+    ADFViewerData.add(EQUAL_ASPECT: EQUAL_ASPECT, &fbb)
+    ADFViewerData.add(INVERT_X: INVERT_X, &fbb)
+    ADFViewerData.add(INVERT_Y: INVERT_Y, &fbb)
+    ADFViewerData.add(X_MIN: X_MIN, &fbb)
+    ADFViewerData.add(HAS_X_MIN: HAS_X_MIN, &fbb)
+    ADFViewerData.add(X_MAX: X_MAX, &fbb)
+    ADFViewerData.add(HAS_X_MAX: HAS_X_MAX, &fbb)
+    ADFViewerData.add(Y_MIN: Y_MIN, &fbb)
+    ADFViewerData.add(HAS_Y_MIN: HAS_Y_MIN, &fbb)
+    ADFViewerData.add(Y_MAX: Y_MAX, &fbb)
+    ADFViewerData.add(HAS_Y_MAX: HAS_Y_MAX, &fbb)
+    ADFViewerData.add(X_REF: X_REF, &fbb)
+    ADFViewerData.add(HAS_X_REF: HAS_X_REF, &fbb)
+    ADFViewerData.add(Y_REF: Y_REF, &fbb)
+    ADFViewerData.add(HAS_Y_REF: HAS_Y_REF, &fbb)
+    ADFViewerData.addVectorOf(NIGHTS: NIGHTS, &fbb)
+    ADFViewerData.addVectorOf(SERIES: SERIES, &fbb)
+    ADFViewerData.addVectorOf(ANNOTATIONS: ANNOTATIONS, &fbb)
+    ADFViewerData.addVectorOf(SURVEYS: SURVEYS, &fbb)
+    ADFViewerData.addVectorOf(MARKERS: MARKERS, &fbb)
+    return ADFViewerData.endADFViewerData(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.EXPORT_PILL, fieldName: "EXPORT_PILL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PLOT_MODE, fieldName: "PLOT_MODE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TITLE, fieldName: "TITLE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.X_LABEL, fieldName: "X_LABEL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.Y_LABEL, fieldName: "Y_LABEL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.Y_SUFFIX, fieldName: "Y_SUFFIX", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LEGEND_POS, fieldName: "LEGEND_POS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EQUAL_ASPECT, fieldName: "EQUAL_ASPECT", required: false, type: Bool.self)
+    try _v.visit(field: VT.INVERT_X, fieldName: "INVERT_X", required: false, type: Bool.self)
+    try _v.visit(field: VT.INVERT_Y, fieldName: "INVERT_Y", required: false, type: Bool.self)
+    try _v.visit(field: VT.X_MIN, fieldName: "X_MIN", required: false, type: Double.self)
+    try _v.visit(field: VT.HAS_X_MIN, fieldName: "HAS_X_MIN", required: false, type: Bool.self)
+    try _v.visit(field: VT.X_MAX, fieldName: "X_MAX", required: false, type: Double.self)
+    try _v.visit(field: VT.HAS_X_MAX, fieldName: "HAS_X_MAX", required: false, type: Bool.self)
+    try _v.visit(field: VT.Y_MIN, fieldName: "Y_MIN", required: false, type: Double.self)
+    try _v.visit(field: VT.HAS_Y_MIN, fieldName: "HAS_Y_MIN", required: false, type: Bool.self)
+    try _v.visit(field: VT.Y_MAX, fieldName: "Y_MAX", required: false, type: Double.self)
+    try _v.visit(field: VT.HAS_Y_MAX, fieldName: "HAS_Y_MAX", required: false, type: Bool.self)
+    try _v.visit(field: VT.X_REF, fieldName: "X_REF", required: false, type: Double.self)
+    try _v.visit(field: VT.HAS_X_REF, fieldName: "HAS_X_REF", required: false, type: Bool.self)
+    try _v.visit(field: VT.Y_REF, fieldName: "Y_REF", required: false, type: Double.self)
+    try _v.visit(field: VT.HAS_Y_REF, fieldName: "HAS_Y_REF", required: false, type: Bool.self)
+    try _v.visit(field: VT.NIGHTS, fieldName: "NIGHTS", required: false, type: ForwardOffset<Vector<ForwardOffset<ADFObsNight>, ADFObsNight>>.self)
+    try _v.visit(field: VT.SERIES, fieldName: "SERIES", required: false, type: ForwardOffset<Vector<ForwardOffset<ADFPlotSeries>, ADFPlotSeries>>.self)
+    try _v.visit(field: VT.ANNOTATIONS, fieldName: "ANNOTATIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<ADFPlotAnnotation>, ADFPlotAnnotation>>.self)
+    try _v.visit(field: VT.SURVEYS, fieldName: "SURVEYS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.MARKERS, fieldName: "MARKERS", required: false, type: ForwardOffset<Vector<ForwardOffset<ADFSkyMarker>, ADFSkyMarker>>.self)
+    _v.finish()
+  }
+}
+
 ///  Detection cutout plate or static figure asset referenced by a finding.
 public struct ADFMediaRef: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -528,12 +1037,12 @@ public struct ADF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let LEFT_OUT: VOffset = 94
     static let OPEN_QUESTIONS: VOffset = 96
     static let CORRECTIONS: VOffset = 98
-    static let VIEWER_PAYLOAD_JSON: VOffset = 100
-    static let DISCOVERER_HANDLES: VOffset = 102
-    static let IDENTIFIERS: VOffset = 104
-    static let KNOWN_CHECK_SOURCES: VOffset = 106
-    static let SUMMARY_ROWS: VOffset = 108
-    static let ORBIT: VOffset = 110
+    static let DISCOVERER_HANDLES: VOffset = 100
+    static let IDENTIFIERS: VOffset = 102
+    static let KNOWN_CHECK_SOURCES: VOffset = 104
+    static let SUMMARY_ROWS: VOffset = 106
+    static let ORBIT: VOffset = 108
+    static let VIEWER_DATA: VOffset = 110
     static let IMAGES: VOffset = 112
     static let REPRODUCE_FILES: VOffset = 114
     static let VETTING_CHECKS: VOffset = 116
@@ -672,9 +1181,6 @@ public struct ADF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Markdown Corrections section text (dated updates or withdrawal notes).
   public var CORRECTIONS: String? { let o = _accessor.offset(VT.CORRECTIONS); return o == 0 ? nil : _accessor.string(at: o) }
   public var CORRECTIONSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CORRECTIONS) }
-  ///  Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
-  public var VIEWER_PAYLOAD_JSON: String? { let o = _accessor.offset(VT.VIEWER_PAYLOAD_JSON); return o == 0 ? nil : _accessor.string(at: o) }
-  public var VIEWER_PAYLOAD_JSONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VIEWER_PAYLOAD_JSON) }
   ///  Extracted lowercase GitHub/owner handles authorized to update this finding.
   public var DISCOVERER_HANDLES: FlatbufferVector<String?> { return _accessor.vector(at: VT.DISCOVERER_HANDLES, byteSize: 4) }
   ///  Catalog identifiers, designations, and aliases (e.g., "Gaia DR4 ...", "2017 HT119").
@@ -685,6 +1191,8 @@ public struct ADF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var SUMMARY_ROWS: FlatbufferVector<ADFSummaryRow> { return _accessor.vector(at: VT.SUMMARY_ROWS, byteSize: 4) }
   ///  Optional heliocentric Keplerian orbit solution for Solar System findings.
   public var ORBIT: ADFHeliocentricOrbit? { let o = _accessor.offset(VT.ORBIT); return o == 0 ? nil : ADFHeliocentricOrbit(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Typed interactive viewer payload (export pill, observing nights, 2D plot series, sky markers).
+  public var VIEWER_DATA: ADFViewerData? { let o = _accessor.offset(VT.VIEWER_DATA); return o == 0 ? nil : ADFViewerData(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   ///  Cutout plates and figure media references.
   public var IMAGES: FlatbufferVector<ADFMediaRef> { return _accessor.vector(at: VT.IMAGES, byteSize: 4) }
   ///  Attached reproducible code, astrometry, and derived result files.
@@ -748,12 +1256,12 @@ public struct ADF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(LEFT_OUT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LEFT_OUT, at: VT.LEFT_OUT) }
   public static func add(OPEN_QUESTIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OPEN_QUESTIONS, at: VT.OPEN_QUESTIONS) }
   public static func add(CORRECTIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CORRECTIONS, at: VT.CORRECTIONS) }
-  public static func add(VIEWER_PAYLOAD_JSON: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VIEWER_PAYLOAD_JSON, at: VT.VIEWER_PAYLOAD_JSON) }
   public static func addVectorOf(DISCOVERER_HANDLES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DISCOVERER_HANDLES, at: VT.DISCOVERER_HANDLES) }
   public static func addVectorOf(IDENTIFIERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IDENTIFIERS, at: VT.IDENTIFIERS) }
   public static func addVectorOf(KNOWN_CHECK_SOURCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: KNOWN_CHECK_SOURCES, at: VT.KNOWN_CHECK_SOURCES) }
   public static func addVectorOf(SUMMARY_ROWS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUMMARY_ROWS, at: VT.SUMMARY_ROWS) }
   public static func add(ORBIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORBIT, at: VT.ORBIT) }
+  public static func add(VIEWER_DATA: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VIEWER_DATA, at: VT.VIEWER_DATA) }
   public static func addVectorOf(IMAGES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IMAGES, at: VT.IMAGES) }
   public static func addVectorOf(REPRODUCE_FILES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REPRODUCE_FILES, at: VT.REPRODUCE_FILES) }
   public static func addVectorOf(VETTING_CHECKS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VETTING_CHECKS, at: VT.VETTING_CHECKS) }
@@ -810,12 +1318,12 @@ public struct ADF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LEFT_OUTOffset LEFT_OUT: Offset = Offset(),
     OPEN_QUESTIONSOffset OPEN_QUESTIONS: Offset = Offset(),
     CORRECTIONSOffset CORRECTIONS: Offset = Offset(),
-    VIEWER_PAYLOAD_JSONOffset VIEWER_PAYLOAD_JSON: Offset = Offset(),
     DISCOVERER_HANDLESVectorOffset DISCOVERER_HANDLES: Offset = Offset(),
     IDENTIFIERSVectorOffset IDENTIFIERS: Offset = Offset(),
     KNOWN_CHECK_SOURCESVectorOffset KNOWN_CHECK_SOURCES: Offset = Offset(),
     SUMMARY_ROWSVectorOffset SUMMARY_ROWS: Offset = Offset(),
     ORBITOffset ORBIT: Offset = Offset(),
+    VIEWER_DATAOffset VIEWER_DATA: Offset = Offset(),
     IMAGESVectorOffset IMAGES: Offset = Offset(),
     REPRODUCE_FILESVectorOffset REPRODUCE_FILES: Offset = Offset(),
     VETTING_CHECKSVectorOffset VETTING_CHECKS: Offset = Offset(),
@@ -871,12 +1379,12 @@ public struct ADF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ADF.add(LEFT_OUT: LEFT_OUT, &fbb)
     ADF.add(OPEN_QUESTIONS: OPEN_QUESTIONS, &fbb)
     ADF.add(CORRECTIONS: CORRECTIONS, &fbb)
-    ADF.add(VIEWER_PAYLOAD_JSON: VIEWER_PAYLOAD_JSON, &fbb)
     ADF.addVectorOf(DISCOVERER_HANDLES: DISCOVERER_HANDLES, &fbb)
     ADF.addVectorOf(IDENTIFIERS: IDENTIFIERS, &fbb)
     ADF.addVectorOf(KNOWN_CHECK_SOURCES: KNOWN_CHECK_SOURCES, &fbb)
     ADF.addVectorOf(SUMMARY_ROWS: SUMMARY_ROWS, &fbb)
     ADF.add(ORBIT: ORBIT, &fbb)
+    ADF.add(VIEWER_DATA: VIEWER_DATA, &fbb)
     ADF.addVectorOf(IMAGES: IMAGES, &fbb)
     ADF.addVectorOf(REPRODUCE_FILES: REPRODUCE_FILES, &fbb)
     ADF.addVectorOf(VETTING_CHECKS: VETTING_CHECKS, &fbb)
@@ -935,12 +1443,12 @@ public struct ADF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.LEFT_OUT, fieldName: "LEFT_OUT", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.OPEN_QUESTIONS, fieldName: "OPEN_QUESTIONS", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.CORRECTIONS, fieldName: "CORRECTIONS", required: false, type: ForwardOffset<String>.self)
-    try _v.visit(field: VT.VIEWER_PAYLOAD_JSON, fieldName: "VIEWER_PAYLOAD_JSON", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.DISCOVERER_HANDLES, fieldName: "DISCOVERER_HANDLES", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.IDENTIFIERS, fieldName: "IDENTIFIERS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.KNOWN_CHECK_SOURCES, fieldName: "KNOWN_CHECK_SOURCES", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.SUMMARY_ROWS, fieldName: "SUMMARY_ROWS", required: false, type: ForwardOffset<Vector<ForwardOffset<ADFSummaryRow>, ADFSummaryRow>>.self)
     try _v.visit(field: VT.ORBIT, fieldName: "ORBIT", required: false, type: ForwardOffset<ADFHeliocentricOrbit>.self)
+    try _v.visit(field: VT.VIEWER_DATA, fieldName: "VIEWER_DATA", required: false, type: ForwardOffset<ADFViewerData>.self)
     try _v.visit(field: VT.IMAGES, fieldName: "IMAGES", required: false, type: ForwardOffset<Vector<ForwardOffset<ADFMediaRef>, ADFMediaRef>>.self)
     try _v.visit(field: VT.REPRODUCE_FILES, fieldName: "REPRODUCE_FILES", required: false, type: ForwardOffset<Vector<ForwardOffset<ADFReproFile>, ADFReproFile>>.self)
     try _v.visit(field: VT.VETTING_CHECKS, fieldName: "VETTING_CHECKS", required: false, type: ForwardOffset<Vector<ForwardOffset<ADFVettingCheck>, ADFVettingCheck>>.self)
