@@ -192,6 +192,22 @@ export declare class CDMObject implements flatbuffers.IUnpackableObject<CDMObjec
      * CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg.
      */
     CD_AREA_OVER_MASS(): number;
+    /**
+     * 1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+     */
+    DENSITY_FORECAST_UNCERTAINTY(): number;
+    /**
+     * Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+     */
+    DCP_SENSITIVITY_VECTOR_POSITION(index: number): number | null;
+    dcpSensitivityVectorPositionLength(): number;
+    dcpSensitivityVectorPositionArray(): Float64Array | null;
+    /**
+     * Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+     */
+    DCP_SENSITIVITY_VECTOR_VELOCITY(index: number): number | null;
+    dcpSensitivityVectorVelocityLength(): number;
+    dcpSensitivityVectorVelocityArray(): Float64Array | null;
     static startCDMObject(builder: flatbuffers.Builder): void;
     static addComment(builder: flatbuffers.Builder, COMMENTOffset: flatbuffers.Offset): void;
     static addObject(builder: flatbuffers.Builder, OBJECTOffset: flatbuffers.Offset): void;
@@ -240,6 +256,21 @@ export declare class CDMObject implements flatbuffers.IUnpackableObject<CDMObjec
     static addCatalogName(builder: flatbuffers.Builder, CATALOG_NAMEOffset: flatbuffers.Offset): void;
     static addManeuverable(builder: flatbuffers.Builder, MANEUVERABLE: cdmManeuverable): void;
     static addCdAreaOverMass(builder: flatbuffers.Builder, CD_AREA_OVER_MASS: number): void;
+    static addDensityForecastUncertainty(builder: flatbuffers.Builder, DENSITY_FORECAST_UNCERTAINTY: number): void;
+    static addDcpSensitivityVectorPosition(builder: flatbuffers.Builder, DCP_SENSITIVITY_VECTOR_POSITIONOffset: flatbuffers.Offset): void;
+    static createDcpSensitivityVectorPositionVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createDcpSensitivityVectorPositionVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startDcpSensitivityVectorPositionVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addDcpSensitivityVectorVelocity(builder: flatbuffers.Builder, DCP_SENSITIVITY_VECTOR_VELOCITYOffset: flatbuffers.Offset): void;
+    static createDcpSensitivityVectorVelocityVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createDcpSensitivityVectorVelocityVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startDcpSensitivityVectorVelocityVector(builder: flatbuffers.Builder, numElems: number): void;
     static endCDMObject(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): CDMObjectT;
     unpackTo(_o: CDMObjectT): void;
@@ -286,7 +317,10 @@ export declare class CDMObjectT implements flatbuffers.IGeneratedObject {
     CATALOG_NAME: string | Uint8Array | null;
     MANEUVERABLE: cdmManeuverable;
     CD_AREA_OVER_MASS: number;
-    constructor(COMMENT?: string | Uint8Array | null, OBJECT?: CATT | null, POC?: EPMT | null, OPERATOR_CONTACT_POSITION?: string | Uint8Array | null, OPERATOR_ORGANIZATION?: string | Uint8Array | null, EPHEMERIS_NAME?: string | Uint8Array | null, COVARIANCE_METHOD?: covarianceAlgorithm, REFERENCE_FRAME?: RFMT | null, GRAVITY_MODEL?: string | Uint8Array | null, ATMOSPHERIC_MODEL?: string | Uint8Array | null, N_BODY_PERTURBATIONS?: string | Uint8Array | null, SOLAR_RAD_PRESSURE?: boolean, EARTH_TIDES?: boolean, INTRACK_THRUST?: boolean, TIME_LASTOB_START?: string | Uint8Array | null, TIME_LASTOB_END?: string | Uint8Array | null, RECOMMENDED_OD_SPAN?: number, ACTUAL_OD_SPAN?: number, OBS_AVAILABLE?: number, OBS_USED?: number, TRACKS_AVAILABLE?: number, TRACKS_USED?: number, RESIDUALS_ACCEPTED?: number, WEIGHTED_RMS?: number, AREA_PC?: number, AREA_DRG?: number, AREA_SRP?: number, CR_AREA_OVER_MASS?: number, THRUST_ACCELERATION?: number, SEDR?: number, X?: number, Y?: number, Z?: number, X_DOT?: number, Y_DOT?: number, Z_DOT?: number, COVARIANCE?: (number)[], OBJECT_DESIGNATOR?: string | Uint8Array | null, CATALOG_NAME?: string | Uint8Array | null, MANEUVERABLE?: cdmManeuverable, CD_AREA_OVER_MASS?: number);
+    DENSITY_FORECAST_UNCERTAINTY: number;
+    DCP_SENSITIVITY_VECTOR_POSITION: (number)[];
+    DCP_SENSITIVITY_VECTOR_VELOCITY: (number)[];
+    constructor(COMMENT?: string | Uint8Array | null, OBJECT?: CATT | null, POC?: EPMT | null, OPERATOR_CONTACT_POSITION?: string | Uint8Array | null, OPERATOR_ORGANIZATION?: string | Uint8Array | null, EPHEMERIS_NAME?: string | Uint8Array | null, COVARIANCE_METHOD?: covarianceAlgorithm, REFERENCE_FRAME?: RFMT | null, GRAVITY_MODEL?: string | Uint8Array | null, ATMOSPHERIC_MODEL?: string | Uint8Array | null, N_BODY_PERTURBATIONS?: string | Uint8Array | null, SOLAR_RAD_PRESSURE?: boolean, EARTH_TIDES?: boolean, INTRACK_THRUST?: boolean, TIME_LASTOB_START?: string | Uint8Array | null, TIME_LASTOB_END?: string | Uint8Array | null, RECOMMENDED_OD_SPAN?: number, ACTUAL_OD_SPAN?: number, OBS_AVAILABLE?: number, OBS_USED?: number, TRACKS_AVAILABLE?: number, TRACKS_USED?: number, RESIDUALS_ACCEPTED?: number, WEIGHTED_RMS?: number, AREA_PC?: number, AREA_DRG?: number, AREA_SRP?: number, CR_AREA_OVER_MASS?: number, THRUST_ACCELERATION?: number, SEDR?: number, X?: number, Y?: number, Z?: number, X_DOT?: number, Y_DOT?: number, Z_DOT?: number, COVARIANCE?: (number)[], OBJECT_DESIGNATOR?: string | Uint8Array | null, CATALOG_NAME?: string | Uint8Array | null, MANEUVERABLE?: cdmManeuverable, CD_AREA_OVER_MASS?: number, DENSITY_FORECAST_UNCERTAINTY?: number, DCP_SENSITIVITY_VECTOR_POSITION?: (number)[], DCP_SENSITIVITY_VECTOR_VELOCITY?: (number)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=CDMObject.d.ts.map

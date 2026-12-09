@@ -394,8 +394,52 @@ CD_AREA_OVER_MASS():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * 1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+ */
+DENSITY_FORECAST_UNCERTAINTY():number {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+ */
+DCP_SENSITIVITY_VECTOR_POSITION(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+dcpSensitivityVectorPositionLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+dcpSensitivityVectorPositionArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+ */
+DCP_SENSITIVITY_VECTOR_VELOCITY(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+dcpSensitivityVectorVelocityLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+dcpSensitivityVectorVelocityArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
 static startCDMObject(builder:flatbuffers.Builder) {
-  builder.startObject(41);
+  builder.startObject(44);
 }
 
 static addComment(builder:flatbuffers.Builder, COMMENTOffset:flatbuffers.Offset) {
@@ -579,6 +623,52 @@ static addCdAreaOverMass(builder:flatbuffers.Builder, CD_AREA_OVER_MASS:number) 
   builder.addFieldFloat64(40, CD_AREA_OVER_MASS, 0.0);
 }
 
+static addDensityForecastUncertainty(builder:flatbuffers.Builder, DENSITY_FORECAST_UNCERTAINTY:number) {
+  builder.addFieldFloat64(41, DENSITY_FORECAST_UNCERTAINTY, 0.0);
+}
+
+static addDcpSensitivityVectorPosition(builder:flatbuffers.Builder, DCP_SENSITIVITY_VECTOR_POSITIONOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(42, DCP_SENSITIVITY_VECTOR_POSITIONOffset, 0);
+}
+
+static createDcpSensitivityVectorPositionVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createDcpSensitivityVectorPositionVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createDcpSensitivityVectorPositionVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startDcpSensitivityVectorPositionVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addDcpSensitivityVectorVelocity(builder:flatbuffers.Builder, DCP_SENSITIVITY_VECTOR_VELOCITYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(43, DCP_SENSITIVITY_VECTOR_VELOCITYOffset, 0);
+}
+
+static createDcpSensitivityVectorVelocityVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createDcpSensitivityVectorVelocityVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createDcpSensitivityVectorVelocityVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startDcpSensitivityVectorVelocityVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
 static endCDMObject(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -627,7 +717,10 @@ unpack(): CDMObjectT {
     this.OBJECT_DESIGNATOR(),
     this.CATALOG_NAME(),
     this.MANEUVERABLE(),
-    this.CD_AREA_OVER_MASS()
+    this.CD_AREA_OVER_MASS(),
+    this.DENSITY_FORECAST_UNCERTAINTY(),
+    this.bb!.createScalarList<number>(this.DCP_SENSITIVITY_VECTOR_POSITION.bind(this), this.dcpSensitivityVectorPositionLength()),
+    this.bb!.createScalarList<number>(this.DCP_SENSITIVITY_VECTOR_VELOCITY.bind(this), this.dcpSensitivityVectorVelocityLength())
   );
 }
 
@@ -674,6 +767,9 @@ unpackTo(_o: CDMObjectT): void {
   _o.CATALOG_NAME = this.CATALOG_NAME();
   _o.MANEUVERABLE = this.MANEUVERABLE();
   _o.CD_AREA_OVER_MASS = this.CD_AREA_OVER_MASS();
+  _o.DENSITY_FORECAST_UNCERTAINTY = this.DENSITY_FORECAST_UNCERTAINTY();
+  _o.DCP_SENSITIVITY_VECTOR_POSITION = this.bb!.createScalarList<number>(this.DCP_SENSITIVITY_VECTOR_POSITION.bind(this), this.dcpSensitivityVectorPositionLength());
+  _o.DCP_SENSITIVITY_VECTOR_VELOCITY = this.bb!.createScalarList<number>(this.DCP_SENSITIVITY_VECTOR_VELOCITY.bind(this), this.dcpSensitivityVectorVelocityLength());
 }
 }
 
@@ -719,7 +815,10 @@ constructor(
   public OBJECT_DESIGNATOR: string|Uint8Array|null = null,
   public CATALOG_NAME: string|Uint8Array|null = null,
   public MANEUVERABLE: cdmManeuverable = cdmManeuverable.UNSPECIFIED,
-  public CD_AREA_OVER_MASS: number = 0.0
+  public CD_AREA_OVER_MASS: number = 0.0,
+  public DENSITY_FORECAST_UNCERTAINTY: number = 0.0,
+  public DCP_SENSITIVITY_VECTOR_POSITION: (number)[] = [],
+  public DCP_SENSITIVITY_VECTOR_VELOCITY: (number)[] = []
 ){}
 
 
@@ -739,6 +838,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const COVARIANCE = CDMObject.createCovarianceVector(builder, this.COVARIANCE);
   const OBJECT_DESIGNATOR = (this.OBJECT_DESIGNATOR !== null ? builder.createString(this.OBJECT_DESIGNATOR!) : 0);
   const CATALOG_NAME = (this.CATALOG_NAME !== null ? builder.createString(this.CATALOG_NAME!) : 0);
+  const DCP_SENSITIVITY_VECTOR_POSITION = CDMObject.createDcpSensitivityVectorPositionVector(builder, this.DCP_SENSITIVITY_VECTOR_POSITION);
+  const DCP_SENSITIVITY_VECTOR_VELOCITY = CDMObject.createDcpSensitivityVectorVelocityVector(builder, this.DCP_SENSITIVITY_VECTOR_VELOCITY);
 
   CDMObject.startCDMObject(builder);
   CDMObject.addComment(builder, COMMENT);
@@ -782,6 +883,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   CDMObject.addCatalogName(builder, CATALOG_NAME);
   CDMObject.addManeuverable(builder, this.MANEUVERABLE);
   CDMObject.addCdAreaOverMass(builder, this.CD_AREA_OVER_MASS);
+  CDMObject.addDensityForecastUncertainty(builder, this.DENSITY_FORECAST_UNCERTAINTY);
+  CDMObject.addDcpSensitivityVectorPosition(builder, DCP_SENSITIVITY_VECTOR_POSITION);
+  CDMObject.addDcpSensitivityVectorVelocity(builder, DCP_SENSITIVITY_VECTOR_VELOCITY);
 
   return CDMObject.endCDMObject(builder);
 }

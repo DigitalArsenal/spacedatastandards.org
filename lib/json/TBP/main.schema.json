@@ -2541,6 +2541,18 @@
         "CD_AREA_OVER_MASS" : {
                 "type" : "number",
                 "description" : "CD_AREA_OVER_MASS (CCSDS 508.0-B-1): drag area over mass, m**2/kg."
+              },
+        "DENSITY_FORECAST_UNCERTAINTY" : {
+                "type" : "number",
+                "description" : "1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)"
+              },
+        "DCP_SENSITIVITY_VECTOR_POSITION" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)"
+              },
+        "DCP_SENSITIVITY_VECTOR_VELOCITY" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)"
               }
       },
       "additionalProperties" : false

@@ -362,6 +362,9 @@ impl<'a> CDMObject<'a> {
     pub const VT_CATALOG_NAME: ::flatbuffers::VOffsetT = 80;
     pub const VT_MANEUVERABLE: ::flatbuffers::VOffsetT = 82;
     pub const VT_CD_AREA_OVER_MASS: ::flatbuffers::VOffsetT = 84;
+    pub const VT_DENSITY_FORECAST_UNCERTAINTY: ::flatbuffers::VOffsetT = 86;
+    pub const VT_DCP_SENSITIVITY_VECTOR_POSITION: ::flatbuffers::VOffsetT = 88;
+    pub const VT_DCP_SENSITIVITY_VECTOR_VELOCITY: ::flatbuffers::VOffsetT = 90;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -374,6 +377,7 @@ impl<'a> CDMObject<'a> {
         args: &'args CDMObjectArgs<'args>
     ) -> ::flatbuffers::WIPOffset<CDMObject<'bldr>> {
         let mut builder = CDMObjectBuilder::new(_fbb);
+        builder.add_DENSITY_FORECAST_UNCERTAINTY(args.DENSITY_FORECAST_UNCERTAINTY);
         builder.add_CD_AREA_OVER_MASS(args.CD_AREA_OVER_MASS);
         builder.add_Z_DOT(args.Z_DOT);
         builder.add_Y_DOT(args.Y_DOT);
@@ -391,6 +395,8 @@ impl<'a> CDMObject<'a> {
         builder.add_RESIDUALS_ACCEPTED(args.RESIDUALS_ACCEPTED);
         builder.add_ACTUAL_OD_SPAN(args.ACTUAL_OD_SPAN);
         builder.add_RECOMMENDED_OD_SPAN(args.RECOMMENDED_OD_SPAN);
+        if let Some(x) = args.DCP_SENSITIVITY_VECTOR_VELOCITY { builder.add_DCP_SENSITIVITY_VECTOR_VELOCITY(x); }
+        if let Some(x) = args.DCP_SENSITIVITY_VECTOR_POSITION { builder.add_DCP_SENSITIVITY_VECTOR_POSITION(x); }
         if let Some(x) = args.CATALOG_NAME { builder.add_CATALOG_NAME(x); }
         if let Some(x) = args.OBJECT_DESIGNATOR { builder.add_OBJECT_DESIGNATOR(x); }
         if let Some(x) = args.COVARIANCE { builder.add_COVARIANCE(x); }
@@ -490,6 +496,13 @@ impl<'a> CDMObject<'a> {
         });
         let MANEUVERABLE = self.MANEUVERABLE();
         let CD_AREA_OVER_MASS = self.CD_AREA_OVER_MASS();
+        let DENSITY_FORECAST_UNCERTAINTY = self.DENSITY_FORECAST_UNCERTAINTY();
+        let DCP_SENSITIVITY_VECTOR_POSITION = self.DCP_SENSITIVITY_VECTOR_POSITION().map(|x| {
+            x.into_iter().collect()
+        });
+        let DCP_SENSITIVITY_VECTOR_VELOCITY = self.DCP_SENSITIVITY_VECTOR_VELOCITY().map(|x| {
+            x.into_iter().collect()
+        });
         CDMObjectT {
             COMMENT,
             OBJECT,
@@ -532,6 +545,9 @@ impl<'a> CDMObject<'a> {
             CATALOG_NAME,
             MANEUVERABLE,
             CD_AREA_OVER_MASS,
+            DENSITY_FORECAST_UNCERTAINTY,
+            DCP_SENSITIVITY_VECTOR_POSITION,
+            DCP_SENSITIVITY_VECTOR_VELOCITY,
         }
     }
 
@@ -910,6 +926,33 @@ impl<'a> CDMObject<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(CDMObject::VT_CD_AREA_OVER_MASS, Some(0.0)).unwrap()}
     }
+
+    /// 1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+    #[inline]
+    pub fn DENSITY_FORECAST_UNCERTAINTY(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(CDMObject::VT_DENSITY_FORECAST_UNCERTAINTY, Some(0.0)).unwrap()}
+    }
+
+    /// Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+    #[inline]
+    pub fn DCP_SENSITIVITY_VECTOR_POSITION(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(CDMObject::VT_DCP_SENSITIVITY_VECTOR_POSITION, None)}
+    }
+
+    /// Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+    #[inline]
+    pub fn DCP_SENSITIVITY_VECTOR_VELOCITY(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(CDMObject::VT_DCP_SENSITIVITY_VECTOR_VELOCITY, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for CDMObject<'_> {
@@ -959,6 +1002,9 @@ impl ::flatbuffers::Verifiable for CDMObject<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CATALOG_NAME", Self::VT_CATALOG_NAME, false)?
             .visit_field::<cdmManeuverable>("MANEUVERABLE", Self::VT_MANEUVERABLE, false)?
             .visit_field::<f64>("CD_AREA_OVER_MASS", Self::VT_CD_AREA_OVER_MASS, false)?
+            .visit_field::<f64>("DENSITY_FORECAST_UNCERTAINTY", Self::VT_DENSITY_FORECAST_UNCERTAINTY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("DCP_SENSITIVITY_VECTOR_POSITION", Self::VT_DCP_SENSITIVITY_VECTOR_POSITION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("DCP_SENSITIVITY_VECTOR_VELOCITY", Self::VT_DCP_SENSITIVITY_VECTOR_VELOCITY, false)?
             .finish();
         Ok(())
     }
@@ -1006,6 +1052,9 @@ pub struct CDMObjectArgs<'a> {
     pub CATALOG_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub MANEUVERABLE: cdmManeuverable,
     pub CD_AREA_OVER_MASS: f64,
+    pub DENSITY_FORECAST_UNCERTAINTY: f64,
+    pub DCP_SENSITIVITY_VECTOR_POSITION: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub DCP_SENSITIVITY_VECTOR_VELOCITY: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
 }
 
 impl<'a> Default for CDMObjectArgs<'a> {
@@ -1053,6 +1102,9 @@ impl<'a> Default for CDMObjectArgs<'a> {
             CATALOG_NAME: None,
             MANEUVERABLE: cdmManeuverable::UNSPECIFIED,
             CD_AREA_OVER_MASS: 0.0,
+            DENSITY_FORECAST_UNCERTAINTY: 0.0,
+            DCP_SENSITIVITY_VECTOR_POSITION: None,
+            DCP_SENSITIVITY_VECTOR_VELOCITY: None,
         }
     }
 }
@@ -1269,6 +1321,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CDMObjectBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DENSITY_FORECAST_UNCERTAINTY(&mut self, DENSITY_FORECAST_UNCERTAINTY: f64) {
+        self.fbb_.push_slot::<f64>(CDMObject::VT_DENSITY_FORECAST_UNCERTAINTY, DENSITY_FORECAST_UNCERTAINTY, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DCP_SENSITIVITY_VECTOR_POSITION(&mut self, DCP_SENSITIVITY_VECTOR_POSITION: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CDMObject::VT_DCP_SENSITIVITY_VECTOR_POSITION, DCP_SENSITIVITY_VECTOR_POSITION);
+    }
+
+    #[inline]
+    pub fn add_DCP_SENSITIVITY_VECTOR_VELOCITY(&mut self, DCP_SENSITIVITY_VECTOR_VELOCITY: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CDMObject::VT_DCP_SENSITIVITY_VECTOR_VELOCITY, DCP_SENSITIVITY_VECTOR_VELOCITY);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CDMObjectBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         CDMObjectBuilder {
@@ -1328,6 +1395,9 @@ impl ::core::fmt::Debug for CDMObject<'_> {
         ds.field("CATALOG_NAME", &self.CATALOG_NAME());
         ds.field("MANEUVERABLE", &self.MANEUVERABLE());
         ds.field("CD_AREA_OVER_MASS", &self.CD_AREA_OVER_MASS());
+        ds.field("DENSITY_FORECAST_UNCERTAINTY", &self.DENSITY_FORECAST_UNCERTAINTY());
+        ds.field("DCP_SENSITIVITY_VECTOR_POSITION", &self.DCP_SENSITIVITY_VECTOR_POSITION());
+        ds.field("DCP_SENSITIVITY_VECTOR_VELOCITY", &self.DCP_SENSITIVITY_VECTOR_VELOCITY());
         ds.finish()
     }
 }
@@ -1376,6 +1446,9 @@ pub struct CDMObjectT {
     pub CATALOG_NAME: Option<alloc::string::String>,
     pub MANEUVERABLE: cdmManeuverable,
     pub CD_AREA_OVER_MASS: f64,
+    pub DENSITY_FORECAST_UNCERTAINTY: f64,
+    pub DCP_SENSITIVITY_VECTOR_POSITION: Option<alloc::vec::Vec<f64>>,
+    pub DCP_SENSITIVITY_VECTOR_VELOCITY: Option<alloc::vec::Vec<f64>>,
 }
 
 impl Default for CDMObjectT {
@@ -1422,6 +1495,9 @@ impl Default for CDMObjectT {
             CATALOG_NAME: None,
             MANEUVERABLE: cdmManeuverable::UNSPECIFIED,
             CD_AREA_OVER_MASS: 0.0,
+            DENSITY_FORECAST_UNCERTAINTY: 0.0,
+            DCP_SENSITIVITY_VECTOR_POSITION: None,
+            DCP_SENSITIVITY_VECTOR_VELOCITY: None,
         }
     }
 }
@@ -1502,6 +1578,13 @@ impl CDMObjectT {
         });
         let MANEUVERABLE = self.MANEUVERABLE;
         let CD_AREA_OVER_MASS = self.CD_AREA_OVER_MASS;
+        let DENSITY_FORECAST_UNCERTAINTY = self.DENSITY_FORECAST_UNCERTAINTY;
+        let DCP_SENSITIVITY_VECTOR_POSITION = self.DCP_SENSITIVITY_VECTOR_POSITION.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let DCP_SENSITIVITY_VECTOR_VELOCITY = self.DCP_SENSITIVITY_VECTOR_VELOCITY.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
         CDMObject::create(_fbb, &CDMObjectArgs{
             COMMENT,
             OBJECT,
@@ -1544,6 +1627,9 @@ impl CDMObjectT {
             CATALOG_NAME,
             MANEUVERABLE,
             CD_AREA_OVER_MASS,
+            DENSITY_FORECAST_UNCERTAINTY,
+            DCP_SENSITIVITY_VECTOR_POSITION,
+            DCP_SENSITIVITY_VECTOR_VELOCITY,
         })
     }
 }

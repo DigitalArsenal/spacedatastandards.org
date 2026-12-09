@@ -854,8 +854,110 @@ func (rcv *CDMObject) MutateCdAreaOverMass(n float64) bool {
 	return rcv.MutateCD_AREA_OVER_MASS(n)
 }
 
+/// 1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+func (rcv *CDMObject) DENSITY_FORECAST_UNCERTAINTY() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *CDMObject) DensityForecastUncertainty() float64 {
+	return rcv.DENSITY_FORECAST_UNCERTAINTY()
+}
+
+/// 1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+func (rcv *CDMObject) MutateDENSITY_FORECAST_UNCERTAINTY(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(86, n)
+}
+
+func (rcv *CDMObject) MutateDensityForecastUncertainty(n float64) bool {
+	return rcv.MutateDENSITY_FORECAST_UNCERTAINTY(n)
+}
+
+/// Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+func (rcv *CDMObject) DCP_SENSITIVITY_VECTOR_POSITION(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *CDMObject) DcpSensitivityVectorPosition(j int) float64 {
+	return rcv.DCP_SENSITIVITY_VECTOR_POSITION(j)
+}
+
+func (rcv *CDMObject) DCP_SENSITIVITY_VECTOR_POSITIONLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *CDMObject) DcpSensitivityVectorPositionLength() int {
+	return rcv.DCP_SENSITIVITY_VECTOR_POSITIONLength()
+}
+
+/// Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+func (rcv *CDMObject) MutateDCP_SENSITIVITY_VECTOR_POSITION(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *CDMObject) MutateDcpSensitivityVectorPosition(j int, n float64) bool {
+	return rcv.MutateDCP_SENSITIVITY_VECTOR_POSITION(j, n)
+}
+
+/// Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+func (rcv *CDMObject) DCP_SENSITIVITY_VECTOR_VELOCITY(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *CDMObject) DcpSensitivityVectorVelocity(j int) float64 {
+	return rcv.DCP_SENSITIVITY_VECTOR_VELOCITY(j)
+}
+
+func (rcv *CDMObject) DCP_SENSITIVITY_VECTOR_VELOCITYLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *CDMObject) DcpSensitivityVectorVelocityLength() int {
+	return rcv.DCP_SENSITIVITY_VECTOR_VELOCITYLength()
+}
+
+/// Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+func (rcv *CDMObject) MutateDCP_SENSITIVITY_VECTOR_VELOCITY(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *CDMObject) MutateDcpSensitivityVectorVelocity(j int, n float64) bool {
+	return rcv.MutateDCP_SENSITIVITY_VECTOR_VELOCITY(j, n)
+}
+
 func CDMObjectStart(builder *flatbuffers.Builder) {
-	builder.StartObject(41)
+	builder.StartObject(44)
 }
 func CDMObjectAddCOMMENT(builder *flatbuffers.Builder, COMMENT flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(COMMENT), 0)
@@ -1099,6 +1201,36 @@ func CDMObjectAddCD_AREA_OVER_MASS(builder *flatbuffers.Builder, CD_AREA_OVER_MA
 }
 func CDMObjectAddCdAreaOverMass(builder *flatbuffers.Builder, CD_AREA_OVER_MASS float64) {
 	CDMObjectAddCD_AREA_OVER_MASS(builder, CD_AREA_OVER_MASS)
+}
+func CDMObjectAddDENSITY_FORECAST_UNCERTAINTY(builder *flatbuffers.Builder, DENSITY_FORECAST_UNCERTAINTY float64) {
+	builder.PrependFloat64Slot(41, DENSITY_FORECAST_UNCERTAINTY, 0.0)
+}
+func CDMObjectAddDensityForecastUncertainty(builder *flatbuffers.Builder, DENSITY_FORECAST_UNCERTAINTY float64) {
+	CDMObjectAddDENSITY_FORECAST_UNCERTAINTY(builder, DENSITY_FORECAST_UNCERTAINTY)
+}
+func CDMObjectAddDCP_SENSITIVITY_VECTOR_POSITION(builder *flatbuffers.Builder, DCP_SENSITIVITY_VECTOR_POSITION flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(42, flatbuffers.UOffsetT(DCP_SENSITIVITY_VECTOR_POSITION), 0)
+}
+func CDMObjectAddDcpSensitivityVectorPosition(builder *flatbuffers.Builder, DCP_SENSITIVITY_VECTOR_POSITION flatbuffers.UOffsetT) {
+	CDMObjectAddDCP_SENSITIVITY_VECTOR_POSITION(builder, DCP_SENSITIVITY_VECTOR_POSITION)
+}
+func CDMObjectStartDCP_SENSITIVITY_VECTOR_POSITIONVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func CDMObjectStartDcpSensitivityVectorPositionVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return CDMObjectStartDCP_SENSITIVITY_VECTOR_POSITIONVector(builder, numElems)
+}
+func CDMObjectAddDCP_SENSITIVITY_VECTOR_VELOCITY(builder *flatbuffers.Builder, DCP_SENSITIVITY_VECTOR_VELOCITY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(43, flatbuffers.UOffsetT(DCP_SENSITIVITY_VECTOR_VELOCITY), 0)
+}
+func CDMObjectAddDcpSensitivityVectorVelocity(builder *flatbuffers.Builder, DCP_SENSITIVITY_VECTOR_VELOCITY flatbuffers.UOffsetT) {
+	CDMObjectAddDCP_SENSITIVITY_VECTOR_VELOCITY(builder, DCP_SENSITIVITY_VECTOR_VELOCITY)
+}
+func CDMObjectStartDCP_SENSITIVITY_VECTOR_VELOCITYVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func CDMObjectStartDcpSensitivityVectorVelocityVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return CDMObjectStartDCP_SENSITIVITY_VECTOR_VELOCITYVector(builder, numElems)
 }
 func CDMObjectEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

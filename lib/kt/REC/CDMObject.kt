@@ -446,6 +446,48 @@ class CDMObject : Table() {
             val o = __offset(84)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
+    /**
+     * 1-sigma dimensionless atmospheric density forecast uncertainty (CCSDS 508.0 DCP)
+     */
+    val densityForecastUncertainty : Double
+        get() {
+            val o = __offset(86)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Dynamic Consider Parameter RTN position sensitivity vector [dr_R, dr_T, dr_N] (km per unit relative density shift)
+     */
+    fun dcpSensitivityVectorPosition(j: Int) : Double {
+        val o = __offset(88)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val dcpSensitivityVectorPositionLength : Int
+        get() {
+            val o = __offset(88); return if (o != 0) __vector_len(o) else 0
+        }
+    val dcpSensitivityVectorPositionAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(88, 8)
+    fun dcpSensitivityVectorPositionInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 88, 8)
+    /**
+     * Dynamic Consider Parameter RTN velocity sensitivity vector [dv_R, dv_T, dv_N] (km/s per unit relative density shift)
+     */
+    fun dcpSensitivityVectorVelocity(j: Int) : Double {
+        val o = __offset(90)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val dcpSensitivityVectorVelocityLength : Int
+        get() {
+            val o = __offset(90); return if (o != 0) __vector_len(o) else 0
+        }
+    val dcpSensitivityVectorVelocityAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(90, 8)
+    fun dcpSensitivityVectorVelocityInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 90, 8)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCDMObject(_bb: ByteBuffer): CDMObject = getRootAsCDMObject(_bb, CDMObject())
@@ -453,8 +495,9 @@ class CDMObject : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createCDMObject(builder: FlatBufferBuilder, commentOffset: Int, objectOffset: Int, pocOffset: Int, operatorContactPositionOffset: Int, operatorOrganizationOffset: Int, ephemerisNameOffset: Int, covarianceMethod: Byte, referenceFrameOffset: Int, gravityModelOffset: Int, atmosphericModelOffset: Int, nBodyPerturbationsOffset: Int, solarRadPressure: Boolean, earthTides: Boolean, intrackThrust: Boolean, timeLastobStartOffset: Int, timeLastobEndOffset: Int, recommendedOdSpan: Double, actualOdSpan: Double, obsAvailable: UInt, obsUsed: UInt, tracksAvailable: UInt, tracksUsed: UInt, residualsAccepted: Double, weightedRms: Double, areaPc: Double, areaDrg: Double, areaSrp: Double, crAreaOverMass: Double, thrustAcceleration: Double, sedr: Double, x: Double, y: Double, z: Double, xDot: Double, yDot: Double, zDot: Double, covarianceOffset: Int, objectDesignatorOffset: Int, catalogNameOffset: Int, maneuverable: Byte, cdAreaOverMass: Double) : Int {
-            builder.startTable(41)
+        fun createCDMObject(builder: FlatBufferBuilder, commentOffset: Int, objectOffset: Int, pocOffset: Int, operatorContactPositionOffset: Int, operatorOrganizationOffset: Int, ephemerisNameOffset: Int, covarianceMethod: Byte, referenceFrameOffset: Int, gravityModelOffset: Int, atmosphericModelOffset: Int, nBodyPerturbationsOffset: Int, solarRadPressure: Boolean, earthTides: Boolean, intrackThrust: Boolean, timeLastobStartOffset: Int, timeLastobEndOffset: Int, recommendedOdSpan: Double, actualOdSpan: Double, obsAvailable: UInt, obsUsed: UInt, tracksAvailable: UInt, tracksUsed: UInt, residualsAccepted: Double, weightedRms: Double, areaPc: Double, areaDrg: Double, areaSrp: Double, crAreaOverMass: Double, thrustAcceleration: Double, sedr: Double, x: Double, y: Double, z: Double, xDot: Double, yDot: Double, zDot: Double, covarianceOffset: Int, objectDesignatorOffset: Int, catalogNameOffset: Int, maneuverable: Byte, cdAreaOverMass: Double, densityForecastUncertainty: Double, dcpSensitivityVectorPositionOffset: Int, dcpSensitivityVectorVelocityOffset: Int) : Int {
+            builder.startTable(44)
+            addDENSITYFORECASTUNCERTAINTY(builder, densityForecastUncertainty)
             addCDAREAOVERMASS(builder, cdAreaOverMass)
             addZDOT(builder, zDot)
             addYDOT(builder, yDot)
@@ -472,6 +515,8 @@ class CDMObject : Table() {
             addRESIDUALSACCEPTED(builder, residualsAccepted)
             addACTUALODSPAN(builder, actualOdSpan)
             addRECOMMENDEDODSPAN(builder, recommendedOdSpan)
+            addDCPSENSITIVITYVECTORVELOCITY(builder, dcpSensitivityVectorVelocityOffset)
+            addDCPSENSITIVITYVECTORPOSITION(builder, dcpSensitivityVectorPositionOffset)
             addCATALOGNAME(builder, catalogNameOffset)
             addOBJECTDESIGNATOR(builder, objectDesignatorOffset)
             addCOVARIANCE(builder, covarianceOffset)
@@ -498,7 +543,7 @@ class CDMObject : Table() {
             addCOVARIANCEMETHOD(builder, covarianceMethod)
             return endCDMObject(builder)
         }
-        fun startCDMObject(builder: FlatBufferBuilder) = builder.startTable(41)
+        fun startCDMObject(builder: FlatBufferBuilder) = builder.startTable(44)
         fun addCOMMENT(builder: FlatBufferBuilder, comment: Int) = builder.addOffset(0, comment, 0)
         fun addOBJECT(builder: FlatBufferBuilder, `object`: Int) = builder.addOffset(1, `object`, 0)
         fun addPOC(builder: FlatBufferBuilder, poc: Int) = builder.addOffset(2, poc, 0)
@@ -548,6 +593,25 @@ class CDMObject : Table() {
         fun addCATALOGNAME(builder: FlatBufferBuilder, catalogName: Int) = builder.addOffset(38, catalogName, 0)
         fun addMANEUVERABLE(builder: FlatBufferBuilder, maneuverable: Byte) = builder.addByte(39, maneuverable, 0)
         fun addCDAREAOVERMASS(builder: FlatBufferBuilder, cdAreaOverMass: Double) = builder.addDouble(40, cdAreaOverMass, 0.0)
+        fun addDENSITYFORECASTUNCERTAINTY(builder: FlatBufferBuilder, densityForecastUncertainty: Double) = builder.addDouble(41, densityForecastUncertainty, 0.0)
+        fun addDCPSENSITIVITYVECTORPOSITION(builder: FlatBufferBuilder, dcpSensitivityVectorPosition: Int) = builder.addOffset(42, dcpSensitivityVectorPosition, 0)
+        fun createDcpSensitivityVectorPositionVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startDcpSensitivityVectorPositionVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addDCPSENSITIVITYVECTORVELOCITY(builder: FlatBufferBuilder, dcpSensitivityVectorVelocity: Int) = builder.addOffset(43, dcpSensitivityVectorVelocity, 0)
+        fun createDcpSensitivityVectorVelocityVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startDcpSensitivityVectorVelocityVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
         fun endCDMObject(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o
