@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { PVN, PVNT } from './PVN.js';
 import { sroRegionKind } from './sroRegionKind.js';
+import { sroRegionLifecycle } from './sroRegionLifecycle.js';
 /**
  * Solar Region Observation
  */
@@ -102,6 +103,43 @@ export declare class SRO implements flatbuffers.IUnpackableObject<SROT> {
      */
     RETRIEVED_AT(): string | null;
     RETRIEVED_AT(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+     */
+    REGION_STATUS(): sroRegionLifecycle;
+    /**
+     * When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+     */
+    FIRST_SEEN_AT(): string | null;
+    FIRST_SEEN_AT(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Optional Carrington longitude vertices of the active region outline contour, degrees.
+     */
+    BOUNDARY_LON_DEG(index: number): number | null;
+    boundaryLonDegLength(): number;
+    boundaryLonDegArray(): Float64Array | null;
+    /**
+     * Optional heliographic latitude vertices of the active region outline contour, degrees.
+     */
+    BOUNDARY_LAT_DEG(index: number): number | null;
+    boundaryLatDegLength(): number;
+    boundaryLatDegArray(): Float64Array | null;
+    /**
+     * Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+     */
+    C_FLARE_PROB_PCT(): number;
+    /**
+     * Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+     */
+    M_FLARE_PROB_PCT(): number;
+    /**
+     * Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+     */
+    X_FLARE_PROB_PCT(): number;
+    /**
+     * Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+     */
+    PROTON_PROB_PCT(): number;
     static startSRO(builder: flatbuffers.Builder): void;
     static addRegionNumber(builder: flatbuffers.Builder, REGION_NUMBER: number): void;
     static addRegionAuthority(builder: flatbuffers.Builder, REGION_AUTHORITYOffset: flatbuffers.Offset): void;
@@ -123,6 +161,26 @@ export declare class SRO implements flatbuffers.IUnpackableObject<SROT> {
     static addSourceCid(builder: flatbuffers.Builder, SOURCE_CIDOffset: flatbuffers.Offset): void;
     static addSourceDigest(builder: flatbuffers.Builder, SOURCE_DIGESTOffset: flatbuffers.Offset): void;
     static addRetrievedAt(builder: flatbuffers.Builder, RETRIEVED_ATOffset: flatbuffers.Offset): void;
+    static addRegionStatus(builder: flatbuffers.Builder, REGION_STATUS: sroRegionLifecycle): void;
+    static addFirstSeenAt(builder: flatbuffers.Builder, FIRST_SEEN_ATOffset: flatbuffers.Offset): void;
+    static addBoundaryLonDeg(builder: flatbuffers.Builder, BOUNDARY_LON_DEGOffset: flatbuffers.Offset): void;
+    static createBoundaryLonDegVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createBoundaryLonDegVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startBoundaryLonDegVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addBoundaryLatDeg(builder: flatbuffers.Builder, BOUNDARY_LAT_DEGOffset: flatbuffers.Offset): void;
+    static createBoundaryLatDegVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createBoundaryLatDegVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startBoundaryLatDegVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addCFlareProbPct(builder: flatbuffers.Builder, C_FLARE_PROB_PCT: number): void;
+    static addMFlareProbPct(builder: flatbuffers.Builder, M_FLARE_PROB_PCT: number): void;
+    static addXFlareProbPct(builder: flatbuffers.Builder, X_FLARE_PROB_PCT: number): void;
+    static addProtonProbPct(builder: flatbuffers.Builder, PROTON_PROB_PCT: number): void;
     static endSRO(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSROBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSROBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -150,7 +208,15 @@ export declare class SROT implements flatbuffers.IGeneratedObject {
     SOURCE_CID: string | Uint8Array | null;
     SOURCE_DIGEST: string | Uint8Array | null;
     RETRIEVED_AT: string | Uint8Array | null;
-    constructor(REGION_NUMBER?: number, REGION_AUTHORITY?: string | Uint8Array | null, ISSUED_AT?: string | Uint8Array | null, OBSERVED_DATE?: string | Uint8Array | null, POSITION_EPOCH?: string | Uint8Array | null, REGION_KIND?: sroRegionKind, LOCATION_TOKEN?: string | Uint8Array | null, HG_LATITUDE_DEG?: number, HG_LONGITUDE_DEG?: number, CARRINGTON_LONGITUDE_DEG?: number, AREA_MSH?: number, LONGITUDINAL_EXTENT_DEG?: number, SPOT_COUNT?: number, HAS_SPOT_COUNT?: boolean, MCINTOSH_CLASS?: string | Uint8Array | null, MAGNETIC_CLASS?: string | Uint8Array | null, PROVENANCE?: PVNT | null, SOURCE_CID?: string | Uint8Array | null, SOURCE_DIGEST?: string | Uint8Array | null, RETRIEVED_AT?: string | Uint8Array | null);
+    REGION_STATUS: sroRegionLifecycle;
+    FIRST_SEEN_AT: string | Uint8Array | null;
+    BOUNDARY_LON_DEG: (number)[];
+    BOUNDARY_LAT_DEG: (number)[];
+    C_FLARE_PROB_PCT: number;
+    M_FLARE_PROB_PCT: number;
+    X_FLARE_PROB_PCT: number;
+    PROTON_PROB_PCT: number;
+    constructor(REGION_NUMBER?: number, REGION_AUTHORITY?: string | Uint8Array | null, ISSUED_AT?: string | Uint8Array | null, OBSERVED_DATE?: string | Uint8Array | null, POSITION_EPOCH?: string | Uint8Array | null, REGION_KIND?: sroRegionKind, LOCATION_TOKEN?: string | Uint8Array | null, HG_LATITUDE_DEG?: number, HG_LONGITUDE_DEG?: number, CARRINGTON_LONGITUDE_DEG?: number, AREA_MSH?: number, LONGITUDINAL_EXTENT_DEG?: number, SPOT_COUNT?: number, HAS_SPOT_COUNT?: boolean, MCINTOSH_CLASS?: string | Uint8Array | null, MAGNETIC_CLASS?: string | Uint8Array | null, PROVENANCE?: PVNT | null, SOURCE_CID?: string | Uint8Array | null, SOURCE_DIGEST?: string | Uint8Array | null, RETRIEVED_AT?: string | Uint8Array | null, REGION_STATUS?: sroRegionLifecycle, FIRST_SEEN_AT?: string | Uint8Array | null, BOUNDARY_LON_DEG?: (number)[], BOUNDARY_LAT_DEG?: (number)[], C_FLARE_PROB_PCT?: number, M_FLARE_PROB_PCT?: number, X_FLARE_PROB_PCT?: number, PROTON_PROB_PCT?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SRO.d.ts.map

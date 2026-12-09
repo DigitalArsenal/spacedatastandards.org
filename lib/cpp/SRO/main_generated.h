@@ -62,6 +62,55 @@ inline const char *EnumNamesroRegionKind(sroRegionKind e) {
   return EnumNamessroRegionKind()[index];
 }
 
+/// Lifecycle status of an active region on the visible solar disk. Append new values only.
+enum sroRegionLifecycle : int8_t {
+  /// Lifecycle status not stated.
+  sroRegionLifecycle_UNSPECIFIED = 0,
+  /// Newly emerged or newly numbered region (e.g., within 24 hours of first_date).
+  sroRegionLifecycle_NEW = 1,
+  /// Established active region on the visible disk.
+  sroRegionLifecycle_ACTIVE = 2,
+  /// Decayed region or recently unnumbered plage remnant (e.g., parenthesized label).
+  sroRegionLifecycle_DECAYED = 3,
+  /// Region rotating onto the east solar limb.
+  sroRegionLifecycle_LIMB_ROTATING_IN = 4,
+  /// Region rotating off the west solar limb.
+  sroRegionLifecycle_LIMB_ROTATING_OUT = 5,
+  sroRegionLifecycle_MIN = sroRegionLifecycle_UNSPECIFIED,
+  sroRegionLifecycle_MAX = sroRegionLifecycle_LIMB_ROTATING_OUT
+};
+
+inline const sroRegionLifecycle (&EnumValuessroRegionLifecycle())[6] {
+  static const sroRegionLifecycle values[] = {
+    sroRegionLifecycle_UNSPECIFIED,
+    sroRegionLifecycle_NEW,
+    sroRegionLifecycle_ACTIVE,
+    sroRegionLifecycle_DECAYED,
+    sroRegionLifecycle_LIMB_ROTATING_IN,
+    sroRegionLifecycle_LIMB_ROTATING_OUT
+  };
+  return values;
+}
+
+inline const char * const *EnumNamessroRegionLifecycle() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "NEW",
+    "ACTIVE",
+    "DECAYED",
+    "LIMB_ROTATING_IN",
+    "LIMB_ROTATING_OUT",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamesroRegionLifecycle(sroRegionLifecycle e) {
+  if (::flatbuffers::IsOutRange(e, sroRegionLifecycle_UNSPECIFIED, sroRegionLifecycle_LIMB_ROTATING_OUT)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamessroRegionLifecycle()[index];
+}
+
 /// Solar Region Observation
 struct SRO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SROBuilder Builder;
@@ -85,7 +134,15 @@ struct SRO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PROVENANCE = 36,
     VT_SOURCE_CID = 38,
     VT_SOURCE_DIGEST = 40,
-    VT_RETRIEVED_AT = 42
+    VT_RETRIEVED_AT = 42,
+    VT_REGION_STATUS = 44,
+    VT_FIRST_SEEN_AT = 46,
+    VT_BOUNDARY_LON_DEG = 48,
+    VT_BOUNDARY_LAT_DEG = 50,
+    VT_C_FLARE_PROB_PCT = 52,
+    VT_M_FLARE_PROB_PCT = 54,
+    VT_X_FLARE_PROB_PCT = 56,
+    VT_PROTON_PROB_PCT = 58
   };
   /// Region number, verbatim, with no solar cycle prefix added or removed.
   uint32_t REGION_NUMBER() const {
@@ -168,6 +225,38 @@ struct SRO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *RETRIEVED_AT() const {
     return GetPointer<const ::flatbuffers::String *>(VT_RETRIEVED_AT);
   }
+  /// Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+  sroRegionLifecycle REGION_STATUS() const {
+    return static_cast<sroRegionLifecycle>(GetField<int8_t>(VT_REGION_STATUS, 0));
+  }
+  /// When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+  const ::flatbuffers::String *FIRST_SEEN_AT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FIRST_SEEN_AT);
+  }
+  /// Optional Carrington longitude vertices of the active region outline contour, degrees.
+  const ::flatbuffers::Vector<double> *BOUNDARY_LON_DEG() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_BOUNDARY_LON_DEG);
+  }
+  /// Optional heliographic latitude vertices of the active region outline contour, degrees.
+  const ::flatbuffers::Vector<double> *BOUNDARY_LAT_DEG() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_BOUNDARY_LAT_DEG);
+  }
+  /// Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+  double C_FLARE_PROB_PCT() const {
+    return GetField<double>(VT_C_FLARE_PROB_PCT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+  double M_FLARE_PROB_PCT() const {
+    return GetField<double>(VT_M_FLARE_PROB_PCT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+  double X_FLARE_PROB_PCT() const {
+    return GetField<double>(VT_X_FLARE_PROB_PCT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+  double PROTON_PROB_PCT() const {
+    return GetField<double>(VT_PROTON_PROB_PCT, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -202,6 +291,17 @@ struct SRO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(SOURCE_DIGEST()) &&
            VerifyOffset(verifier, VT_RETRIEVED_AT) &&
            verifier.VerifyString(RETRIEVED_AT()) &&
+           VerifyField<int8_t>(verifier, VT_REGION_STATUS, 1) &&
+           VerifyOffset(verifier, VT_FIRST_SEEN_AT) &&
+           verifier.VerifyString(FIRST_SEEN_AT()) &&
+           VerifyOffset(verifier, VT_BOUNDARY_LON_DEG) &&
+           verifier.VerifyVector(BOUNDARY_LON_DEG()) &&
+           VerifyOffset(verifier, VT_BOUNDARY_LAT_DEG) &&
+           verifier.VerifyVector(BOUNDARY_LAT_DEG()) &&
+           VerifyField<double>(verifier, VT_C_FLARE_PROB_PCT, 8) &&
+           VerifyField<double>(verifier, VT_M_FLARE_PROB_PCT, 8) &&
+           VerifyField<double>(verifier, VT_X_FLARE_PROB_PCT, 8) &&
+           VerifyField<double>(verifier, VT_PROTON_PROB_PCT, 8) &&
            verifier.EndTable();
   }
 };
@@ -270,6 +370,30 @@ struct SROBuilder {
   void add_RETRIEVED_AT(::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT) {
     fbb_.AddOffset(SRO::VT_RETRIEVED_AT, RETRIEVED_AT);
   }
+  void add_REGION_STATUS(sroRegionLifecycle REGION_STATUS) {
+    fbb_.AddElement<int8_t>(SRO::VT_REGION_STATUS, static_cast<int8_t>(REGION_STATUS), 0);
+  }
+  void add_FIRST_SEEN_AT(::flatbuffers::Offset<::flatbuffers::String> FIRST_SEEN_AT) {
+    fbb_.AddOffset(SRO::VT_FIRST_SEEN_AT, FIRST_SEEN_AT);
+  }
+  void add_BOUNDARY_LON_DEG(::flatbuffers::Offset<::flatbuffers::Vector<double>> BOUNDARY_LON_DEG) {
+    fbb_.AddOffset(SRO::VT_BOUNDARY_LON_DEG, BOUNDARY_LON_DEG);
+  }
+  void add_BOUNDARY_LAT_DEG(::flatbuffers::Offset<::flatbuffers::Vector<double>> BOUNDARY_LAT_DEG) {
+    fbb_.AddOffset(SRO::VT_BOUNDARY_LAT_DEG, BOUNDARY_LAT_DEG);
+  }
+  void add_C_FLARE_PROB_PCT(double C_FLARE_PROB_PCT) {
+    fbb_.AddElement<double>(SRO::VT_C_FLARE_PROB_PCT, C_FLARE_PROB_PCT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_M_FLARE_PROB_PCT(double M_FLARE_PROB_PCT) {
+    fbb_.AddElement<double>(SRO::VT_M_FLARE_PROB_PCT, M_FLARE_PROB_PCT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_X_FLARE_PROB_PCT(double X_FLARE_PROB_PCT) {
+    fbb_.AddElement<double>(SRO::VT_X_FLARE_PROB_PCT, X_FLARE_PROB_PCT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PROTON_PROB_PCT(double PROTON_PROB_PCT) {
+    fbb_.AddElement<double>(SRO::VT_PROTON_PROB_PCT, PROTON_PROB_PCT, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit SROBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -304,13 +428,28 @@ inline ::flatbuffers::Offset<SRO> CreateSRO(
     ::flatbuffers::Offset<PVN> PROVENANCE = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SOURCE_CID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SOURCE_DIGEST = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT = 0,
+    sroRegionLifecycle REGION_STATUS = sroRegionLifecycle_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> FIRST_SEEN_AT = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> BOUNDARY_LON_DEG = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> BOUNDARY_LAT_DEG = 0,
+    double C_FLARE_PROB_PCT = std::numeric_limits<double>::quiet_NaN(),
+    double M_FLARE_PROB_PCT = std::numeric_limits<double>::quiet_NaN(),
+    double X_FLARE_PROB_PCT = std::numeric_limits<double>::quiet_NaN(),
+    double PROTON_PROB_PCT = std::numeric_limits<double>::quiet_NaN()) {
   SROBuilder builder_(_fbb);
+  builder_.add_PROTON_PROB_PCT(PROTON_PROB_PCT);
+  builder_.add_X_FLARE_PROB_PCT(X_FLARE_PROB_PCT);
+  builder_.add_M_FLARE_PROB_PCT(M_FLARE_PROB_PCT);
+  builder_.add_C_FLARE_PROB_PCT(C_FLARE_PROB_PCT);
   builder_.add_LONGITUDINAL_EXTENT_DEG(LONGITUDINAL_EXTENT_DEG);
   builder_.add_AREA_MSH(AREA_MSH);
   builder_.add_CARRINGTON_LONGITUDE_DEG(CARRINGTON_LONGITUDE_DEG);
   builder_.add_HG_LONGITUDE_DEG(HG_LONGITUDE_DEG);
   builder_.add_HG_LATITUDE_DEG(HG_LATITUDE_DEG);
+  builder_.add_BOUNDARY_LAT_DEG(BOUNDARY_LAT_DEG);
+  builder_.add_BOUNDARY_LON_DEG(BOUNDARY_LON_DEG);
+  builder_.add_FIRST_SEEN_AT(FIRST_SEEN_AT);
   builder_.add_RETRIEVED_AT(RETRIEVED_AT);
   builder_.add_SOURCE_DIGEST(SOURCE_DIGEST);
   builder_.add_SOURCE_CID(SOURCE_CID);
@@ -324,6 +463,7 @@ inline ::flatbuffers::Offset<SRO> CreateSRO(
   builder_.add_ISSUED_AT(ISSUED_AT);
   builder_.add_REGION_AUTHORITY(REGION_AUTHORITY);
   builder_.add_REGION_NUMBER(REGION_NUMBER);
+  builder_.add_REGION_STATUS(REGION_STATUS);
   builder_.add_HAS_SPOT_COUNT(HAS_SPOT_COUNT);
   builder_.add_REGION_KIND(REGION_KIND);
   return builder_.Finish();
@@ -350,7 +490,15 @@ inline ::flatbuffers::Offset<SRO> CreateSRODirect(
     ::flatbuffers::Offset<PVN> PROVENANCE = 0,
     const char *SOURCE_CID = nullptr,
     const char *SOURCE_DIGEST = nullptr,
-    const char *RETRIEVED_AT = nullptr) {
+    const char *RETRIEVED_AT = nullptr,
+    sroRegionLifecycle REGION_STATUS = sroRegionLifecycle_UNSPECIFIED,
+    const char *FIRST_SEEN_AT = nullptr,
+    const std::vector<double> *BOUNDARY_LON_DEG = nullptr,
+    const std::vector<double> *BOUNDARY_LAT_DEG = nullptr,
+    double C_FLARE_PROB_PCT = std::numeric_limits<double>::quiet_NaN(),
+    double M_FLARE_PROB_PCT = std::numeric_limits<double>::quiet_NaN(),
+    double X_FLARE_PROB_PCT = std::numeric_limits<double>::quiet_NaN(),
+    double PROTON_PROB_PCT = std::numeric_limits<double>::quiet_NaN()) {
   auto REGION_AUTHORITY__ = REGION_AUTHORITY ? _fbb.CreateString(REGION_AUTHORITY) : 0;
   auto ISSUED_AT__ = ISSUED_AT ? _fbb.CreateString(ISSUED_AT) : 0;
   auto OBSERVED_DATE__ = OBSERVED_DATE ? _fbb.CreateString(OBSERVED_DATE) : 0;
@@ -361,6 +509,9 @@ inline ::flatbuffers::Offset<SRO> CreateSRODirect(
   auto SOURCE_CID__ = SOURCE_CID ? _fbb.CreateString(SOURCE_CID) : 0;
   auto SOURCE_DIGEST__ = SOURCE_DIGEST ? _fbb.CreateString(SOURCE_DIGEST) : 0;
   auto RETRIEVED_AT__ = RETRIEVED_AT ? _fbb.CreateString(RETRIEVED_AT) : 0;
+  auto FIRST_SEEN_AT__ = FIRST_SEEN_AT ? _fbb.CreateString(FIRST_SEEN_AT) : 0;
+  auto BOUNDARY_LON_DEG__ = BOUNDARY_LON_DEG ? _fbb.CreateVector<double>(*BOUNDARY_LON_DEG) : 0;
+  auto BOUNDARY_LAT_DEG__ = BOUNDARY_LAT_DEG ? _fbb.CreateVector<double>(*BOUNDARY_LAT_DEG) : 0;
   return CreateSRO(
       _fbb,
       REGION_NUMBER,
@@ -382,7 +533,15 @@ inline ::flatbuffers::Offset<SRO> CreateSRODirect(
       PROVENANCE,
       SOURCE_CID__,
       SOURCE_DIGEST__,
-      RETRIEVED_AT__);
+      RETRIEVED_AT__,
+      REGION_STATUS,
+      FIRST_SEEN_AT__,
+      BOUNDARY_LON_DEG__,
+      BOUNDARY_LAT_DEG__,
+      C_FLARE_PROB_PCT,
+      M_FLARE_PROB_PCT,
+      X_FLARE_PROB_PCT,
+      PROTON_PROB_PCT);
 }
 
 struct SROCOLLECTION FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {

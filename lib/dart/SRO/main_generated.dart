@@ -46,6 +46,49 @@ class _sroRegionKindReader extends fb.Reader<sroRegionKind> {
       sroRegionKind.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Lifecycle status of an active region on the visible solar disk. Append new values only.
+enum sroRegionLifecycle {
+  UNSPECIFIED(0),
+  NEW(1),
+  ACTIVE(2),
+  DECAYED(3),
+  LIMB_ROTATING_IN(4),
+  LIMB_ROTATING_OUT(5);
+
+  final int value;
+  const sroRegionLifecycle(this.value);
+
+  factory sroRegionLifecycle.fromValue(int value) {
+    switch (value) {
+      case 0: return sroRegionLifecycle.UNSPECIFIED;
+      case 1: return sroRegionLifecycle.NEW;
+      case 2: return sroRegionLifecycle.ACTIVE;
+      case 3: return sroRegionLifecycle.DECAYED;
+      case 4: return sroRegionLifecycle.LIMB_ROTATING_IN;
+      case 5: return sroRegionLifecycle.LIMB_ROTATING_OUT;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static sroRegionLifecycle? _createOrNull(int? value) =>
+      value == null ? null : sroRegionLifecycle.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<sroRegionLifecycle> reader = _sroRegionLifecycleReader();
+}
+
+class _sroRegionLifecycleReader extends fb.Reader<sroRegionLifecycle> {
+  const _sroRegionLifecycleReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  sroRegionLifecycle read(fb.BufferContext bc, int offset) =>
+      sroRegionLifecycle.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Solar Region Observation
 class SRO {
   SRO._(this._bc, this._bcOffset);
@@ -119,10 +162,34 @@ class SRO {
   ///  When the source bytes were retrieved, RFC 3339 UTC.
   String? get RETRIEVED_AT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 42);
   String? get retrievedAt => RETRIEVED_AT;
+  ///  Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+  sroRegionLifecycle get REGION_STATUS => sroRegionLifecycle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 44, 0));
+  sroRegionLifecycle get regionStatus => REGION_STATUS;
+  ///  When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+  String? get FIRST_SEEN_AT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  String? get firstSeenAt => FIRST_SEEN_AT;
+  ///  Optional Carrington longitude vertices of the active region outline contour, degrees.
+  List<double>? get BOUNDARY_LON_DEG => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 48);
+  List<double>? get boundaryLonDeg => BOUNDARY_LON_DEG;
+  ///  Optional heliographic latitude vertices of the active region outline contour, degrees.
+  List<double>? get BOUNDARY_LAT_DEG => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 50);
+  List<double>? get boundaryLatDeg => BOUNDARY_LAT_DEG;
+  ///  Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+  double get C_FLARE_PROB_PCT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 52, double.nan);
+  double get cFlareProbPct => C_FLARE_PROB_PCT;
+  ///  Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+  double get M_FLARE_PROB_PCT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 54, double.nan);
+  double get mFlareProbPct => M_FLARE_PROB_PCT;
+  ///  Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+  double get X_FLARE_PROB_PCT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 56, double.nan);
+  double get xFlareProbPct => X_FLARE_PROB_PCT;
+  ///  Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+  double get PROTON_PROB_PCT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 58, double.nan);
+  double get protonProbPct => PROTON_PROB_PCT;
 
   @override
   String toString() {
-    return 'SRO{regionNumber: ${regionNumber}, regionAuthority: ${regionAuthority}, issuedAt: ${issuedAt}, observedDate: ${observedDate}, positionEpoch: ${positionEpoch}, regionKind: ${regionKind}, locationToken: ${locationToken}, hgLatitudeDeg: ${hgLatitudeDeg}, hgLongitudeDeg: ${hgLongitudeDeg}, carringtonLongitudeDeg: ${carringtonLongitudeDeg}, areaMsh: ${areaMsh}, longitudinalExtentDeg: ${longitudinalExtentDeg}, spotCount: ${spotCount}, hasSpotCount: ${hasSpotCount}, mcintoshClass: ${mcintoshClass}, magneticClass: ${magneticClass}, PROVENANCE: ${PROVENANCE}, sourceCid: ${sourceCid}, sourceDigest: ${sourceDigest}, retrievedAt: ${retrievedAt}}';
+    return 'SRO{regionNumber: ${regionNumber}, regionAuthority: ${regionAuthority}, issuedAt: ${issuedAt}, observedDate: ${observedDate}, positionEpoch: ${positionEpoch}, regionKind: ${regionKind}, locationToken: ${locationToken}, hgLatitudeDeg: ${hgLatitudeDeg}, hgLongitudeDeg: ${hgLongitudeDeg}, carringtonLongitudeDeg: ${carringtonLongitudeDeg}, areaMsh: ${areaMsh}, longitudinalExtentDeg: ${longitudinalExtentDeg}, spotCount: ${spotCount}, hasSpotCount: ${hasSpotCount}, mcintoshClass: ${mcintoshClass}, magneticClass: ${magneticClass}, PROVENANCE: ${PROVENANCE}, sourceCid: ${sourceCid}, sourceDigest: ${sourceDigest}, retrievedAt: ${retrievedAt}, regionStatus: ${regionStatus}, firstSeenAt: ${firstSeenAt}, boundaryLonDeg: ${boundaryLonDeg}, boundaryLatDeg: ${boundaryLatDeg}, cFlareProbPct: ${cFlareProbPct}, mFlareProbPct: ${mFlareProbPct}, xFlareProbPct: ${xFlareProbPct}, protonProbPct: ${protonProbPct}}';
   }
 }
 
@@ -140,7 +207,7 @@ class SROBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(20);
+    fbBuilder.startTable(28);
   }
 
   int addRegionNumber(int? REGION_NUMBER) {
@@ -223,6 +290,38 @@ class SROBuilder {
     fbBuilder.addOffset(19, offset);
     return fbBuilder.offset;
   }
+  int addRegionStatus(sroRegionLifecycle? REGION_STATUS) {
+    fbBuilder.addInt8(20, REGION_STATUS?.value);
+    return fbBuilder.offset;
+  }
+  int addFirstSeenAtOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addBoundaryLonDegOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addBoundaryLatDegOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
+  int addCFlareProbPct(double? C_FLARE_PROB_PCT) {
+    fbBuilder.addFloat64(24, C_FLARE_PROB_PCT);
+    return fbBuilder.offset;
+  }
+  int addMFlareProbPct(double? M_FLARE_PROB_PCT) {
+    fbBuilder.addFloat64(25, M_FLARE_PROB_PCT);
+    return fbBuilder.offset;
+  }
+  int addXFlareProbPct(double? X_FLARE_PROB_PCT) {
+    fbBuilder.addFloat64(26, X_FLARE_PROB_PCT);
+    return fbBuilder.offset;
+  }
+  int addProtonProbPct(double? PROTON_PROB_PCT) {
+    fbBuilder.addFloat64(27, PROTON_PROB_PCT);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -250,6 +349,14 @@ class SROObjectBuilder extends fb.ObjectBuilder {
   final String? _SOURCE_CID;
   final String? _SOURCE_DIGEST;
   final String? _RETRIEVED_AT;
+  final sroRegionLifecycle? _REGION_STATUS;
+  final String? _FIRST_SEEN_AT;
+  final List<double>? _BOUNDARY_LON_DEG;
+  final List<double>? _BOUNDARY_LAT_DEG;
+  final double? _C_FLARE_PROB_PCT;
+  final double? _M_FLARE_PROB_PCT;
+  final double? _X_FLARE_PROB_PCT;
+  final double? _PROTON_PROB_PCT;
 
   SROObjectBuilder({
     int? REGION_NUMBER,
@@ -291,6 +398,22 @@ class SROObjectBuilder extends fb.ObjectBuilder {
     String? sourceDigest,
     String? RETRIEVED_AT,
     String? retrievedAt,
+    sroRegionLifecycle? REGION_STATUS,
+    sroRegionLifecycle? regionStatus,
+    String? FIRST_SEEN_AT,
+    String? firstSeenAt,
+    List<double>? BOUNDARY_LON_DEG,
+    List<double>? boundaryLonDeg,
+    List<double>? BOUNDARY_LAT_DEG,
+    List<double>? boundaryLatDeg,
+    double? C_FLARE_PROB_PCT,
+    double? cFlareProbPct,
+    double? M_FLARE_PROB_PCT,
+    double? mFlareProbPct,
+    double? X_FLARE_PROB_PCT,
+    double? xFlareProbPct,
+    double? PROTON_PROB_PCT,
+    double? protonProbPct,
   })
       : _REGION_NUMBER = regionNumber ?? REGION_NUMBER,
         _REGION_AUTHORITY = regionAuthority ?? REGION_AUTHORITY,
@@ -311,7 +434,15 @@ class SROObjectBuilder extends fb.ObjectBuilder {
         _PROVENANCE = PROVENANCE,
         _SOURCE_CID = sourceCid ?? SOURCE_CID,
         _SOURCE_DIGEST = sourceDigest ?? SOURCE_DIGEST,
-        _RETRIEVED_AT = retrievedAt ?? RETRIEVED_AT;
+        _RETRIEVED_AT = retrievedAt ?? RETRIEVED_AT,
+        _REGION_STATUS = regionStatus ?? REGION_STATUS,
+        _FIRST_SEEN_AT = firstSeenAt ?? FIRST_SEEN_AT,
+        _BOUNDARY_LON_DEG = boundaryLonDeg ?? BOUNDARY_LON_DEG,
+        _BOUNDARY_LAT_DEG = boundaryLatDeg ?? BOUNDARY_LAT_DEG,
+        _C_FLARE_PROB_PCT = cFlareProbPct ?? C_FLARE_PROB_PCT,
+        _M_FLARE_PROB_PCT = mFlareProbPct ?? M_FLARE_PROB_PCT,
+        _X_FLARE_PROB_PCT = xFlareProbPct ?? X_FLARE_PROB_PCT,
+        _PROTON_PROB_PCT = protonProbPct ?? PROTON_PROB_PCT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -337,7 +468,13 @@ class SROObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SOURCE_DIGEST!);
     final int? RETRIEVED_ATOffset = _RETRIEVED_AT == null ? null
         : fbBuilder.writeString(_RETRIEVED_AT!);
-    fbBuilder.startTable(20);
+    final int? FIRST_SEEN_ATOffset = _FIRST_SEEN_AT == null ? null
+        : fbBuilder.writeString(_FIRST_SEEN_AT!);
+    final int? BOUNDARY_LON_DEGOffset = _BOUNDARY_LON_DEG == null ? null
+        : fbBuilder.writeListFloat64(_BOUNDARY_LON_DEG!);
+    final int? BOUNDARY_LAT_DEGOffset = _BOUNDARY_LAT_DEG == null ? null
+        : fbBuilder.writeListFloat64(_BOUNDARY_LAT_DEG!);
+    fbBuilder.startTable(28);
     fbBuilder.addUint32(0, _REGION_NUMBER);
     fbBuilder.addOffset(1, REGION_AUTHORITYOffset);
     fbBuilder.addOffset(2, ISSUED_ATOffset);
@@ -358,6 +495,14 @@ class SROObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(17, SOURCE_CIDOffset);
     fbBuilder.addOffset(18, SOURCE_DIGESTOffset);
     fbBuilder.addOffset(19, RETRIEVED_ATOffset);
+    fbBuilder.addInt8(20, _REGION_STATUS?.value);
+    fbBuilder.addOffset(21, FIRST_SEEN_ATOffset);
+    fbBuilder.addOffset(22, BOUNDARY_LON_DEGOffset);
+    fbBuilder.addOffset(23, BOUNDARY_LAT_DEGOffset);
+    fbBuilder.addFloat64(24, _C_FLARE_PROB_PCT);
+    fbBuilder.addFloat64(25, _M_FLARE_PROB_PCT);
+    fbBuilder.addFloat64(26, _X_FLARE_PROB_PCT);
+    fbBuilder.addFloat64(27, _PROTON_PROB_PCT);
     return fbBuilder.endTable();
   }
 

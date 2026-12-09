@@ -38,6 +38,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../AVL/main_generated.h"
 #include "../BAL/main_generated.h"
 #include "../BEM/main_generated.h"
+#include "../BFT/main_generated.h"
 #include "../BMC/main_generated.h"
 #include "../BOV/main_generated.h"
 #include "../BPF/main_generated.h"
@@ -278,6 +279,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../SRM/main_generated.h"
 #include "../SRO/main_generated.h"
 #include "../SRT/main_generated.h"
+#include "../SSF/main_generated.h"
 #include "../SSY/main_generated.h"
 #include "../STF/main_generated.h"
 #include "../STO/main_generated.h"
@@ -2233,11 +2235,13 @@ enum RecordTypeExtended : uint16_t {
   RecordTypeExtended_FLW = 310,
   RecordTypeExtended_PRS = 311,
   RecordTypeExtended_SRM = 312,
+  RecordTypeExtended_BFT = 313,
+  RecordTypeExtended_SSF = 314,
   RecordTypeExtended_MIN = RecordTypeExtended_NONE,
-  RecordTypeExtended_MAX = RecordTypeExtended_SRM
+  RecordTypeExtended_MAX = RecordTypeExtended_SSF
 };
 
-inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[58] {
+inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[60] {
   static const RecordTypeExtended values[] = {
     RecordTypeExtended_NONE,
     RecordTypeExtended_ABA,
@@ -2296,7 +2300,9 @@ inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[58] {
     RecordTypeExtended_CHT,
     RecordTypeExtended_FLW,
     RecordTypeExtended_PRS,
-    RecordTypeExtended_SRM
+    RecordTypeExtended_SRM,
+    RecordTypeExtended_BFT,
+    RecordTypeExtended_SSF
   };
   return values;
 }
@@ -2361,6 +2367,8 @@ inline const char *EnumNameRecordTypeExtended(RecordTypeExtended e) {
     case RecordTypeExtended_FLW: return "FLW";
     case RecordTypeExtended_PRS: return "PRS";
     case RecordTypeExtended_SRM: return "SRM";
+    case RecordTypeExtended_BFT: return "BFT";
+    case RecordTypeExtended_SSF: return "SSF";
     default: return "";
   }
 }

@@ -137,5 +137,29 @@ class swsQuantity private constructor() {
          * Hemispheric auroral power, GW.
          */
         const val HemisphericPower: UShort = 42u
+        /**
+         * NOAA SWPC daily sunspot number (public domain), dimensionless.
+         */
+        const val SwpcSunspotNumber: UShort = 43u
+        /**
+         * 24-hour C-class solar flare probability, percent (0..100).
+         */
+        const val FlareProbC24h: UShort = 44u
+        /**
+         * 24-hour M-class solar flare probability, percent (0..100).
+         */
+        const val FlareProbM24h: UShort = 45u
+        /**
+         * 24-hour X-class solar flare probability, percent (0..100).
+         */
+        const val FlareProbX24h: UShort = 46u
+        /**
+         * 24-hour M-class or greater (>=M) solar flare probability, percent (0..100).
+         */
+        const val FlareProbMPlus24h: UShort = 47u
+        /**
+         * 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
+         */
+        const val ProtonProbS1_24h: UShort = 48u
     }
 }

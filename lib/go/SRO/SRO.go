@@ -414,8 +414,212 @@ func (rcv *SRO) RetrievedAt() []byte {
 }
 
 /// When the source bytes were retrieved, RFC 3339 UTC.
+/// Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+func (rcv *SRO) REGION_STATUS() sroRegionLifecycle {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return sroRegionLifecycle(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SRO) RegionStatus() sroRegionLifecycle {
+	return rcv.REGION_STATUS()
+}
+
+/// Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+func (rcv *SRO) MutateREGION_STATUS(n sroRegionLifecycle) bool {
+	return rcv._tab.MutateInt8Slot(44, int8(n))
+}
+
+func (rcv *SRO) MutateRegionStatus(n sroRegionLifecycle) bool {
+	return rcv.MutateREGION_STATUS(n)
+}
+
+/// When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+func (rcv *SRO) FIRST_SEEN_AT() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SRO) FirstSeenAt() []byte {
+	return rcv.FIRST_SEEN_AT()
+}
+
+/// When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+/// Optional Carrington longitude vertices of the active region outline contour, degrees.
+func (rcv *SRO) BOUNDARY_LON_DEG(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *SRO) BoundaryLonDeg(j int) float64 {
+	return rcv.BOUNDARY_LON_DEG(j)
+}
+
+func (rcv *SRO) BOUNDARY_LON_DEGLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *SRO) BoundaryLonDegLength() int {
+	return rcv.BOUNDARY_LON_DEGLength()
+}
+
+/// Optional Carrington longitude vertices of the active region outline contour, degrees.
+func (rcv *SRO) MutateBOUNDARY_LON_DEG(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *SRO) MutateBoundaryLonDeg(j int, n float64) bool {
+	return rcv.MutateBOUNDARY_LON_DEG(j, n)
+}
+
+/// Optional heliographic latitude vertices of the active region outline contour, degrees.
+func (rcv *SRO) BOUNDARY_LAT_DEG(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *SRO) BoundaryLatDeg(j int) float64 {
+	return rcv.BOUNDARY_LAT_DEG(j)
+}
+
+func (rcv *SRO) BOUNDARY_LAT_DEGLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *SRO) BoundaryLatDegLength() int {
+	return rcv.BOUNDARY_LAT_DEGLength()
+}
+
+/// Optional heliographic latitude vertices of the active region outline contour, degrees.
+func (rcv *SRO) MutateBOUNDARY_LAT_DEG(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *SRO) MutateBoundaryLatDeg(j int, n float64) bool {
+	return rcv.MutateBOUNDARY_LAT_DEG(j, n)
+}
+
+/// Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+func (rcv *SRO) C_FLARE_PROB_PCT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SRO) CFlareProbPct() float64 {
+	return rcv.C_FLARE_PROB_PCT()
+}
+
+/// Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+func (rcv *SRO) MutateC_FLARE_PROB_PCT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(52, n)
+}
+
+func (rcv *SRO) MutateCFlareProbPct(n float64) bool {
+	return rcv.MutateC_FLARE_PROB_PCT(n)
+}
+
+/// Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+func (rcv *SRO) M_FLARE_PROB_PCT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SRO) MFlareProbPct() float64 {
+	return rcv.M_FLARE_PROB_PCT()
+}
+
+/// Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+func (rcv *SRO) MutateM_FLARE_PROB_PCT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(54, n)
+}
+
+func (rcv *SRO) MutateMFlareProbPct(n float64) bool {
+	return rcv.MutateM_FLARE_PROB_PCT(n)
+}
+
+/// Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+func (rcv *SRO) X_FLARE_PROB_PCT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SRO) XFlareProbPct() float64 {
+	return rcv.X_FLARE_PROB_PCT()
+}
+
+/// Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+func (rcv *SRO) MutateX_FLARE_PROB_PCT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(56, n)
+}
+
+func (rcv *SRO) MutateXFlareProbPct(n float64) bool {
+	return rcv.MutateX_FLARE_PROB_PCT(n)
+}
+
+/// Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+func (rcv *SRO) PROTON_PROB_PCT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SRO) ProtonProbPct() float64 {
+	return rcv.PROTON_PROB_PCT()
+}
+
+/// Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+func (rcv *SRO) MutatePROTON_PROB_PCT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(58, n)
+}
+
+func (rcv *SRO) MutateProtonProbPct(n float64) bool {
+	return rcv.MutatePROTON_PROB_PCT(n)
+}
+
 func SROStart(builder *flatbuffers.Builder) {
-	builder.StartObject(20)
+	builder.StartObject(28)
 }
 func SROAddREGION_NUMBER(builder *flatbuffers.Builder, REGION_NUMBER uint32) {
 	builder.PrependUint32Slot(0, REGION_NUMBER, 0)
@@ -536,6 +740,66 @@ func SROAddRETRIEVED_AT(builder *flatbuffers.Builder, RETRIEVED_AT flatbuffers.U
 }
 func SROAddRetrievedAt(builder *flatbuffers.Builder, RETRIEVED_AT flatbuffers.UOffsetT) {
 	SROAddRETRIEVED_AT(builder, RETRIEVED_AT)
+}
+func SROAddREGION_STATUS(builder *flatbuffers.Builder, REGION_STATUS sroRegionLifecycle) {
+	builder.PrependInt8Slot(20, int8(REGION_STATUS), 0)
+}
+func SROAddRegionStatus(builder *flatbuffers.Builder, REGION_STATUS sroRegionLifecycle) {
+	SROAddREGION_STATUS(builder, REGION_STATUS)
+}
+func SROAddFIRST_SEEN_AT(builder *flatbuffers.Builder, FIRST_SEEN_AT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(FIRST_SEEN_AT), 0)
+}
+func SROAddFirstSeenAt(builder *flatbuffers.Builder, FIRST_SEEN_AT flatbuffers.UOffsetT) {
+	SROAddFIRST_SEEN_AT(builder, FIRST_SEEN_AT)
+}
+func SROAddBOUNDARY_LON_DEG(builder *flatbuffers.Builder, BOUNDARY_LON_DEG flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(BOUNDARY_LON_DEG), 0)
+}
+func SROAddBoundaryLonDeg(builder *flatbuffers.Builder, BOUNDARY_LON_DEG flatbuffers.UOffsetT) {
+	SROAddBOUNDARY_LON_DEG(builder, BOUNDARY_LON_DEG)
+}
+func SROStartBOUNDARY_LON_DEGVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func SROStartBoundaryLonDegVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return SROStartBOUNDARY_LON_DEGVector(builder, numElems)
+}
+func SROAddBOUNDARY_LAT_DEG(builder *flatbuffers.Builder, BOUNDARY_LAT_DEG flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(BOUNDARY_LAT_DEG), 0)
+}
+func SROAddBoundaryLatDeg(builder *flatbuffers.Builder, BOUNDARY_LAT_DEG flatbuffers.UOffsetT) {
+	SROAddBOUNDARY_LAT_DEG(builder, BOUNDARY_LAT_DEG)
+}
+func SROStartBOUNDARY_LAT_DEGVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func SROStartBoundaryLatDegVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return SROStartBOUNDARY_LAT_DEGVector(builder, numElems)
+}
+func SROAddC_FLARE_PROB_PCT(builder *flatbuffers.Builder, C_FLARE_PROB_PCT float64) {
+	builder.PrependFloat64Slot(24, C_FLARE_PROB_PCT, float64(math.NaN()))
+}
+func SROAddCFlareProbPct(builder *flatbuffers.Builder, C_FLARE_PROB_PCT float64) {
+	SROAddC_FLARE_PROB_PCT(builder, C_FLARE_PROB_PCT)
+}
+func SROAddM_FLARE_PROB_PCT(builder *flatbuffers.Builder, M_FLARE_PROB_PCT float64) {
+	builder.PrependFloat64Slot(25, M_FLARE_PROB_PCT, float64(math.NaN()))
+}
+func SROAddMFlareProbPct(builder *flatbuffers.Builder, M_FLARE_PROB_PCT float64) {
+	SROAddM_FLARE_PROB_PCT(builder, M_FLARE_PROB_PCT)
+}
+func SROAddX_FLARE_PROB_PCT(builder *flatbuffers.Builder, X_FLARE_PROB_PCT float64) {
+	builder.PrependFloat64Slot(26, X_FLARE_PROB_PCT, float64(math.NaN()))
+}
+func SROAddXFlareProbPct(builder *flatbuffers.Builder, X_FLARE_PROB_PCT float64) {
+	SROAddX_FLARE_PROB_PCT(builder, X_FLARE_PROB_PCT)
+}
+func SROAddPROTON_PROB_PCT(builder *flatbuffers.Builder, PROTON_PROB_PCT float64) {
+	builder.PrependFloat64Slot(27, PROTON_PROB_PCT, float64(math.NaN()))
+}
+func SROAddProtonProbPct(builder *flatbuffers.Builder, PROTON_PROB_PCT float64) {
+	SROAddPROTON_PROB_PCT(builder, PROTON_PROB_PCT)
 }
 func SROEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

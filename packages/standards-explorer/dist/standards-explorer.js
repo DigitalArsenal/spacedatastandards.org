@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.323.0+1796791101900",
+  version: "1.324.0+1796825223762",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: ca32eaad1aafc8b8c90f72bf1a3c9e5f3bf0906a0b6097d79626021e7ce5e75f
@@ -12223,8 +12223,8 @@ file_identifier "$PAP";`,
       ]
     },
     SRO: {
-      IDL: `// Hash: fcf879081f4b71283f41907791dd7175eb4bc16332210a38c9ed6b83328c015b
-// Version: 1.259.0
+      IDL: `// Hash: 267685a2eab2ee8d157bc74df04361b1817574997ec69a58967f9e7e0929435d
+// Version: 1.259.1
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 // Solar Region Observation (SRO)
@@ -12245,6 +12245,22 @@ enum sroRegionKind : byte {
   PLAGE,
   /// A kind this enum does not model.
   CUSTOM
+}
+
+/// Lifecycle status of an active region on the visible solar disk. Append new values only.
+enum sroRegionLifecycle : byte {
+  /// Lifecycle status not stated.
+  UNSPECIFIED = 0,
+  /// Newly emerged or newly numbered region (e.g., within 24 hours of first_date).
+  NEW = 1,
+  /// Established active region on the visible disk.
+  ACTIVE = 2,
+  /// Decayed region or recently unnumbered plage remnant (e.g., parenthesized label).
+  DECAYED = 3,
+  /// Region rotating onto the east solar limb.
+  LIMB_ROTATING_IN = 4,
+  /// Region rotating off the west solar limb.
+  LIMB_ROTATING_OUT = 5
 }
 
 /// Solar Region Observation
@@ -12290,6 +12306,22 @@ table SRO {
   SOURCE_DIGEST: string;
   /// When the source bytes were retrieved, RFC 3339 UTC.
   RETRIEVED_AT: string;
+  /// Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+  REGION_STATUS: sroRegionLifecycle = UNSPECIFIED;
+  /// When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+  FIRST_SEEN_AT: string;
+  /// Optional Carrington longitude vertices of the active region outline contour, degrees.
+  BOUNDARY_LON_DEG: [double];
+  /// Optional heliographic latitude vertices of the active region outline contour, degrees.
+  BOUNDARY_LAT_DEG: [double];
+  /// Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+  C_FLARE_PROB_PCT: double = nan;
+  /// Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+  M_FLARE_PROB_PCT: double = nan;
+  /// Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+  X_FLARE_PROB_PCT: double = nan;
+  /// Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+  PROTON_PROB_PCT: double = nan;
 }
 
 table SROCOLLECTION {
@@ -16817,8 +16849,8 @@ file_identifier "$RND";`,
       ]
     },
     REC: {
-      IDL: `// Hash: 6f5e52eb346505f53bb5c61d50baaff8a437e4edce133ab946f392d03f3d48ff
-// Version: 1.44.98
+      IDL: `// Hash: 3d0822afad2bac5967a57aa14b4c7e20578921b37e9b85ca3478ad3a57018052
+// Version: 1.44.99
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACI/main.fbs";
@@ -16845,6 +16877,7 @@ include "../ATM/main.fbs";
 include "../AVL/main.fbs";
 include "../BAL/main.fbs";
 include "../BEM/main.fbs";
+include "../BFT/main.fbs";
 include "../BMC/main.fbs";
 include "../BOV/main.fbs";
 include "../BPF/main.fbs";
@@ -17085,6 +17118,7 @@ include "../SRI/main.fbs";
 include "../SRM/main.fbs";
 include "../SRO/main.fbs";
 include "../SRT/main.fbs";
+include "../SSF/main.fbs";
 include "../SSY/main.fbs";
 include "../STF/main.fbs";
 include "../STO/main.fbs";
@@ -17279,7 +17313,9 @@ enum RecordTypeExtended : ushort {
   CHT = 309,
   FLW = 310,
   PRS = 311,
-  SRM = 312
+  SRM = 312,
+  BFT = 313,
+  SSF = 314
 }  // Wide record types
 
 /// Individual record wrapper for any standard type
@@ -19516,6 +19552,25 @@ file_identifier "$AGP";`,
         "./dist/AGP/AGP.ts.tar.gz"
       ]
     },
+    SSF: {
+      IDL: '// Hash: 8e207946f4d7f5db37ad80d051d436ed58a19d0406e5c377591e8a7b8a0aaec7\n// Version: 1.323.0\n// -----------------------------------END_HEADER\ninclude "../PVN/main.fbs";\n// Solar Synoptic Feature (SSF)\n//\n// One cataloged solar synoptic feature in heliographic coordinates (coronal\n// hole, H-alpha active filament, limb prominence, photospheric polarity\n// inversion line, PFSS heliospheric current sheet, large-scale magnetic\n// polarity sector marker, active region outline, or sigmoid). All filterable\n// scalar, string, and enum fields precede vector and nested fields so FlatSQL\n// projects every query column. Geometry vertices are carried as flat\n// index-aligned degree arrays with optional per-vertex radial altitudes in\n// solar radii and ring offsets for multi-ring polygons or multi-segment lines.\n\n/// Kind of solar synoptic feature. Append new values only.\nenum ssfFeatureType : byte {\n  /// Not stated. Ordinal 0 so an unset field is never read as a real kind.\n  UNSPECIFIED = 0,\n  /// Coronal hole polygon (equatorial or polar open-field region).\n  CORONAL_HOLE = 1,\n  /// Active or quiescent chromospheric filament (H-alpha / EUV absorption).\n  FILAMENT = 2,\n  /// Off-limb solar prominence extending above the photosphere.\n  PROMINENCE = 3,\n  /// Photospheric magnetic neutral line (polarity inversion line, PIL).\n  NEUTRAL_LINE = 4,\n  /// Heliospheric current sheet (PFSS source-surface neutral line, HCS).\n  HELIOSPHERIC_CURRENT_SHEET = 5,\n  /// Large-scale magnetic polarity sector marker (+ or -).\n  POLARITY_SECTOR_MARKER = 6,\n  /// Active region or sunspot group contour outline.\n  ACTIVE_REGION_OUTLINE = 7,\n  /// Coronal X-ray / EUV sigmoid structure.\n  SIGMOID = 8,\n  /// A solar feature kind this enum does not model.\n  CUSTOM = 9\n}\n\n/// Magnetic polarity classification of a solar feature. Append new values only.\nenum ssfPolarity : byte {\n  /// Polarity not stated or not applicable.\n  UNSPECIFIED = 0,\n  /// Outward / positive radial magnetic polarity (+).\n  POSITIVE = 1,\n  /// Inward / negative radial magnetic polarity (-).\n  NEGATIVE = 2,\n  /// Mixed or bipolar magnetic polarity.\n  MIXED = 3\n}\n\n/// Heliographic coordinate system for SSF vertex coordinates. Append new values only.\nenum ssfCoordinateFrame : byte {\n  /// Coordinate frame not stated.\n  UNSPECIFIED = 0,\n  /// Heliographic Carrington longitude (0..360 deg) and latitude (-90..90 deg).\n  CARRINGTON = 1,\n  /// Heliographic Stonyhurst longitude (-180..180 deg, west positive) and latitude (-90..90 deg).\n  STONYHURST = 2\n}\n\n/// Geometric representation of the feature vertices. Append new values only.\nenum ssfGeometryType : byte {\n  /// Geometry kind not stated.\n  UNSPECIFIED = 0,\n  /// Single or multi-point marker.\n  POINT = 1,\n  /// Open polyline or multi-polyline (separated by RING_OFFSETS).\n  POLYLINE = 2,\n  /// Closed polygon or multi-ring polygon (separated by RING_OFFSETS).\n  POLYGON = 3\n}\n\n/// Display importance tier for hybrid Interactive Atlas Layer LOD hydration. Append new values only.\nenum ssfImportanceTier : byte {\n  /// Importance tier not stated.\n  UNSPECIFIED = 0,\n  /// Tier-1 major synoptic feature hydrated immediately when MAJOR FEATURES is enabled.\n  MAJOR = 1,\n  /// Tier-2 regional feature hydrated on zoom or search.\n  REGIONAL = 2,\n  /// Tier-3 full catalog feature.\n  CATALOG = 3\n}\n\n/// Solar Synoptic Feature\ntable SSF {\n  /// Stable synoptic identifier (e.g., "CH09-", "Polar CH+", "HCS-CR2318", "FIL-20261209-01").\n  FEATURE_ID: string (required);\n  /// Human-readable display label shown on the map and in the Entities tree.\n  DISPLAY_NAME: string;\n  /// Display category grouping under Major Features (e.g., "CORONAL HOLES", "ACTIVE FILAMENTS").\n  CATEGORY_LABEL: string;\n  /// Kind of solar synoptic feature.\n  FEATURE_KIND: ssfFeatureType = UNSPECIFIED;\n  /// Magnetic polarity classification (+ / - / mixed).\n  POLARITY_KIND: ssfPolarity = UNSPECIFIED;\n  /// Heliographic coordinate frame for longitudes and latitudes.\n  COORDINATE_SYSTEM: ssfCoordinateFrame = CARRINGTON;\n  /// Geometric representation of LONGITUDES_DEG and LATITUDES_DEG.\n  GEOMETRY_KIND: ssfGeometryType = POLYGON;\n  /// Display importance tier for Interactive Atlas Layer LOD hydration.\n  TIER: ssfImportanceTier = MAJOR;\n  /// Observation epoch of the underlying solar data, RFC 3339 UTC.\n  OBSERVED_AT: string (required);\n  /// Start of the synoptic validity window, RFC 3339 UTC.\n  VALID_FROM: string;\n  /// End of the synoptic validity window, RFC 3339 UTC.\n  VALID_UNTIL: string;\n  /// Carrington rotation number (e.g., 2318); meaningful when HAS_CARRINGTON_ROTATION.\n  CARRINGTON_ROTATION: uint32;\n  /// True when CARRINGTON_ROTATION is populated.\n  HAS_CARRINGTON_ROTATION: bool = false;\n  /// Associated NOAA active region number when explicitly stated; meaningful when HAS_REGION_NUMBER.\n  REGION_NUMBER: uint32;\n  /// True when REGION_NUMBER is explicitly stated by the source.\n  HAS_REGION_NUMBER: bool = false;\n  /// True when the feature is a polar coronal hole (e.g., |latitude| >= 60 deg).\n  IS_POLAR: bool = false;\n  /// Centroid longitude in COORDINATE_SYSTEM, degrees.\n  CENTROID_LON_DEG: double;\n  /// Centroid latitude in COORDINATE_SYSTEM, degrees.\n  CENTROID_LAT_DEG: double;\n  /// True when CENTROID_LON_DEG and CENTROID_LAT_DEG are populated.\n  HAS_CENTROID: bool = false;\n  /// Angular bounding radius from centroid for camera framing, degrees.\n  BOUNDING_RADIUS_DEG: double;\n  /// Surface area in millionths of the solar hemisphere (MSH); meaningful when HAS_AREA_MSH.\n  AREA_MSH: double;\n  /// True when AREA_MSH is populated.\n  HAS_AREA_MSH: bool = false;\n  /// Area-weighted mean photospheric radial magnetic field Br, Gauss.\n  MEAN_BR_GAUSS: double;\n  /// Peak radial magnetic field magnitude |Br| inside the feature, Gauss.\n  MAX_BR_GAUSS: double;\n  /// True when MEAN_BR_GAUSS and MAX_BR_GAUSS are populated.\n  HAS_MAGNETIC_STATS: bool = false;\n  /// PFSS source-surface radius in solar radii (e.g., 2.5 for HCS); meaningful when HAS_SOURCE_SURFACE_RSUN.\n  SOURCE_SURFACE_RSUN: double;\n  /// True when SOURCE_SURFACE_RSUN is populated.\n  HAS_SOURCE_SURFACE_RSUN: bool = false;\n  /// Filament chirality token when stated (e.g., "dextral", "sinistral").\n  CHIRALITY: string;\n  /// Concise provenance-backed summary shown in the feature inspector.\n  DESCRIPTION: string;\n  /// CID of the original source bytes this record was derived from.\n  SOURCE_CID: string;\n  /// SHA-256 of the original source bytes, lowercase hex.\n  SOURCE_DIGEST: string;\n  /// When the source bytes were retrieved, RFC 3339 UTC.\n  RETRIEVED_AT: string;\n  /// Flattened vertex longitudes in COORDINATE_SYSTEM, degrees.\n  LONGITUDES_DEG: [double];\n  /// Flattened vertex latitudes in COORDINATE_SYSTEM, degrees (index-aligned to LONGITUDES_DEG).\n  LATITUDES_DEG: [double];\n  /// Optional per-vertex radial altitude in solar radii (1.0 surface, >1.0 prominences/HCS); empty means 1.0.\n  ALTITUDE_RSUN: [double];\n  /// Starting vertex index of each ring or polyline segment; empty means a single ring/segment from 0.\n  RING_OFFSETS: [uint32];\n  /// Per-record source, provider, software, license terms, and lineage.\n  PROVENANCE: PVN (required);\n}\n\ntable SSFCOLLECTION {\n  RECORDS: [SSF];\n}\n\nroot_type SSF;\nfile_identifier "$SSF";',
+      files: [
+        "./dist/SSF/SSF.sw.tar.gz",
+        "./dist/SSF/SSF.py.tar.gz",
+        "./dist/SSF/SSF.lob.tar.gz",
+        "./dist/SSF/SSF.go.tar.gz",
+        "./dist/SSF/SSF.js.tar.gz",
+        "./dist/SSF/SSF.dart.tar.gz",
+        "./dist/SSF/SSF.cs.tar.gz",
+        "./dist/SSF/SSF.java.tar.gz",
+        "./dist/SSF/SSF.rs.tar.gz",
+        "./dist/SSF/SSF.php.tar.gz",
+        "./dist/SSF/SSF.json.tar.gz",
+        "./dist/SSF/SSF.cpp.tar.gz",
+        "./dist/SSF/SSF.kt.tar.gz",
+        "./dist/SSF/SSF.ts.tar.gz"
+      ]
+    },
     KML: {
       IDL: '// Hash: 3d50b35aa366676f927b1a27045e848876b598b978980702d77034b763f0a702\n// Version: 0.0.4\n// -----------------------------------END_HEADER\n// KML (Keyhole Markup Language)\n//\n// KML is an OGC standard for expressing geographic annotation and\n// visualization within 2D maps and 3D Earth browsers.\n// Reference: OGC 07-147r2 (KML 2.2), OGC 12-007r2 (KML 2.3)\n\nenum KMLAltitudeMode : byte {\n  /// Altitude relative to ground surface\n  CLAMP_TO_GROUND,\n  /// Altitude relative to ground elevation\n  RELATIVE_TO_GROUND,\n  /// Altitude as absolute meters above WGS84 ellipsoid\n  ABSOLUTE,\n  /// Clamp to sea floor\n  CLAMP_TO_SEA_FLOOR,\n  /// Relative to sea floor\n  RELATIVE_TO_SEA_FLOOR\n}\n\nenum KMLColorMode : byte {\n  NORMAL,\n  RANDOM\n}\n\nenum KMLStyleState : byte {\n  NORMAL,\n  HIGHLIGHT\n}\n\nenum KMLUnits : byte {\n  PIXELS,\n  FRACTION,\n  INSET_PIXELS\n}\n\nenum KMLRefreshMode : byte {\n  ON_CHANGE,\n  ON_INTERVAL,\n  ON_EXPIRE\n}\n\nenum KMLViewRefreshMode : byte {\n  NEVER,\n  ON_STOP,\n  ON_REQUEST,\n  ON_REGION\n}\n\nenum KMLListItemType : byte {\n  CHECK,\n  CHECK_OFF_ONLY,\n  CHECK_HIDE_CHILDREN,\n  RADIO_FOLDER\n}\n\nenum KMLDisplayMode : byte {\n  DEFAULT,\n  HIDE\n}\n\nenum KMLGridOrigin : byte {\n  LOWER_LEFT,\n  UPPER_LEFT\n}\n\nenum KMLShape : byte {\n  RECTANGLE,\n  CYLINDER,\n  SPHERE\n}\n\nenum KMLFlyToMode : byte {\n  BOUNCE,\n  SMOOTH\n}\n\n/// KML coordinate (longitude, latitude, optional altitude)\ntable KMLCoordinate {\n  /// Longitude in decimal degrees\n  LONGITUDE:double;\n  /// Latitude in decimal degrees\n  LATITUDE:double;\n  /// Altitude in meters\n  ALTITUDE:double;\n}\n\n/// LookAt viewpoint\ntable KMLLookAt {\n  /// Longitude of the point being looked at\n  LONGITUDE:double;\n  /// Latitude of the point being looked at\n  LATITUDE:double;\n  /// Altitude of the point being looked at\n  ALTITUDE:double;\n  /// Heading in degrees (0=North)\n  HEADING:double;\n  /// Tilt in degrees from vertical (0=straight down)\n  TILT:double;\n  /// Range in meters from the point\n  RANGE:double;\n  /// Altitude mode\n  ALTITUDE_MODE:KMLAltitudeMode;\n}\n\n/// Camera viewpoint\ntable KMLCamera {\n  /// Camera longitude\n  LONGITUDE:double;\n  /// Camera latitude\n  LATITUDE:double;\n  /// Camera altitude\n  ALTITUDE:double;\n  /// Heading in degrees (0=North)\n  HEADING:double;\n  /// Tilt in degrees from vertical\n  TILT:double;\n  /// Roll in degrees\n  ROLL:double;\n  /// Altitude mode\n  ALTITUDE_MODE:KMLAltitudeMode;\n}\n\n/// Icon style\ntable KMLIconStyle {\n  /// KML color in aabbggrr hex format\n  COLOR:string;\n  /// Color mode\n  COLOR_MODE:KMLColorMode;\n  /// Scale factor\n  SCALE:double;\n  /// Heading in degrees\n  HEADING:double;\n  /// Icon href (URL)\n  ICON_HREF:string;\n  /// Hot spot X value\n  HOTSPOT_X:double;\n  /// Hot spot Y value\n  HOTSPOT_Y:double;\n  /// Hot spot X units\n  HOTSPOT_X_UNITS:KMLUnits;\n  /// Hot spot Y units\n  HOTSPOT_Y_UNITS:KMLUnits;\n}\n\n/// Line style\ntable KMLLineStyle {\n  /// KML color in aabbggrr hex format\n  COLOR:string;\n  /// Color mode\n  COLOR_MODE:KMLColorMode;\n  /// Width in pixels\n  WIDTH:double;\n  /// gx:outerColor\n  GX_OUTER_COLOR:string;\n  /// gx:outerWidth\n  GX_OUTER_WIDTH:double;\n  /// gx:physicalWidth\n  GX_PHYSICAL_WIDTH:double;\n  /// gx:labelVisibility\n  GX_LABEL_VISIBILITY:bool;\n}\n\n/// Polygon style\ntable KMLPolyStyle {\n  /// KML color in aabbggrr hex format\n  COLOR:string;\n  /// Color mode\n  COLOR_MODE:KMLColorMode;\n  /// Whether to fill\n  FILL:bool;\n  /// Whether to outline\n  OUTLINE:bool;\n}\n\n/// Label style\ntable KMLLabelStyle {\n  /// KML color in aabbggrr hex format\n  COLOR:string;\n  /// Color mode\n  COLOR_MODE:KMLColorMode;\n  /// Scale factor\n  SCALE:double;\n}\n\n/// Balloon style\ntable KMLBalloonStyle {\n  /// Background color in aabbggrr hex format\n  BG_COLOR:string;\n  /// Text color in aabbggrr hex format\n  TEXT_COLOR:string;\n  /// Balloon text template (supports $[name], $[description])\n  TEXT:string;\n  /// Display mode\n  DISPLAY_MODE:KMLDisplayMode;\n}\n\n/// Item icon for ListStyle\ntable KMLItemIcon {\n  /// State (open, closed, error, fetching0-2)\n  STATE:string;\n  /// Icon URL\n  HREF:string;\n}\n\n/// List style\ntable KMLListStyle {\n  /// List item type\n  LIST_ITEM_TYPE:KMLListItemType;\n  /// Background color\n  BG_COLOR:string;\n  /// Item icons\n  ITEM_ICONS:[KMLItemIcon];\n  /// Maximum snippet lines\n  MAX_SNIPPET_LINES:int;\n}\n\n/// Style definition\ntable KMLStyle {\n  /// Style identifier\n  ID:string;\n  /// Icon style\n  ICON_STYLE:KMLIconStyle;\n  /// Label style\n  LABEL_STYLE:KMLLabelStyle;\n  /// Line style\n  LINE_STYLE:KMLLineStyle;\n  /// Polygon style\n  POLY_STYLE:KMLPolyStyle;\n  /// Balloon style\n  BALLOON_STYLE:KMLBalloonStyle;\n  /// List style\n  LIST_STYLE:KMLListStyle;\n}\n\n/// Style map pair\ntable KMLStyleMapPair {\n  /// State (normal or highlight)\n  STATE:KMLStyleState;\n  /// Style URL or inline style ID\n  STYLE_URL:string;\n}\n\n/// Style map (normal/highlight pair)\ntable KMLStyleMap {\n  /// Style map identifier\n  ID:string;\n  /// Pairs\n  PAIRS:[KMLStyleMapPair];\n}\n\n/// Point geometry\ntable KMLPoint {\n  /// Coordinate\n  COORDINATES:KMLCoordinate;\n  /// Altitude mode\n  ALTITUDE_MODE:KMLAltitudeMode;\n  /// Whether to extrude to ground\n  EXTRUDE:bool;\n}\n\n/// LineString geometry\ntable KMLLineString {\n  /// Coordinates\n  COORDINATES:[KMLCoordinate];\n  /// Altitude mode\n  ALTITUDE_MODE:KMLAltitudeMode;\n  /// Whether to extrude to ground\n  EXTRUDE:bool;\n  /// Whether to tessellate (follow terrain)\n  TESSELLATE:bool;\n  /// gx:drawOrder\n  GX_DRAW_ORDER:int;\n}\n\n/// LinearRing geometry\ntable KMLLinearRing {\n  /// Coordinates (first = last to close the ring)\n  COORDINATES:[KMLCoordinate];\n  /// Whether to extrude to ground\n  EXTRUDE:bool;\n  /// Whether to tessellate\n  TESSELLATE:bool;\n  /// Altitude mode\n  ALTITUDE_MODE:KMLAltitudeMode;\n}\n\n/// Polygon geometry\ntable KMLPolygon {\n  /// Outer boundary\n  OUTER_BOUNDARY:KMLLinearRing;\n  /// Inner boundaries (holes)\n  INNER_BOUNDARIES:[KMLLinearRing];\n  /// Altitude mode\n  ALTITUDE_MODE:KMLAltitudeMode;\n  /// Whether to extrude to ground\n  EXTRUDE:bool;\n  /// Whether to tessellate\n  TESSELLATE:bool;\n}\n\n/// Resource map alias for Model\ntable KMLResourceMapAlias {\n  /// Target href\n  TARGET_HREF:string;\n  /// Source href\n  SOURCE_HREF:string;\n}\n\n/// 3D Model geometry\ntable KMLModel {\n  /// Altitude mode\n  ALTITUDE_MODE:KMLAltitudeMode;\n  /// Location longitude\n  LOCATION_LON:double;\n  /// Location latitude\n  LOCATION_LAT:double;\n  /// Location altitude\n  LOCATION_ALT:double;\n  /// Orientation heading\n  ORIENTATION_HEADING:double;\n  /// Orientation tilt\n  ORIENTATION_TILT:double;\n  /// Orientation roll\n  ORIENTATION_ROLL:double;\n  /// Scale X\n  SCALE_X:double;\n  /// Scale Y\n  SCALE_Y:double;\n  /// Scale Z\n  SCALE_Z:double;\n  /// Link to 3D model file\n  LINK_HREF:string;\n  /// Resource map aliases\n  RESOURCE_MAP:[KMLResourceMapAlias];\n}\n\n/// gx:Track \u2014 time-stamped position track\ntable KMLTrack {\n  /// Whether to extrude\n  EXTRUDE:bool;\n  /// Whether to tessellate\n  TESSELLATE:bool;\n  /// Altitude mode\n  ALTITUDE_MODE:KMLAltitudeMode;\n  /// Time stamps (ISO 8601)\n  WHEN:[string];\n  /// Coordinates (lon lat alt per entry)\n  COORDS:[KMLCoordinate];\n  /// Angles (heading tilt roll per entry)\n  ANGLES:[KMLCoordinate];\n  /// Model for track visualization\n  MODEL:KMLModel;\n}\n\n/// gx:MultiTrack\ntable KMLMultiTrack {\n  /// Altitude mode\n  ALTITUDE_MODE:KMLAltitudeMode;\n  /// Whether to interpolate between tracks\n  INTERPOLATE:bool;\n  /// Child tracks\n  TRACKS:[KMLTrack];\n}\n\n/// MultiGeometry\ntable KMLMultiGeometry {\n  /// Child points\n  POINTS:[KMLPoint];\n  /// Child line strings\n  LINE_STRINGS:[KMLLineString];\n  /// Child polygons\n  POLYGONS:[KMLPolygon];\n  /// Nested multi-geometries\n  MULTI_GEOMETRIES:[KMLMultiGeometry];\n  /// Child linear rings (standalone)\n  LINEAR_RINGS:[KMLLinearRing];\n  /// Child 3D models\n  MODELS:[KMLModel];\n  /// Child tracks\n  TRACKS:[KMLTrack];\n  /// Child multi-tracks\n  MULTI_TRACKS:[KMLMultiTrack];\n}\n\n/// TimeSpan\ntable KMLTimeSpan {\n  /// Begin time (ISO 8601)\n  BEGIN:string;\n  /// End time (ISO 8601)\n  END:string;\n}\n\n/// TimeStamp\ntable KMLTimeStamp {\n  /// Time (ISO 8601)\n  WHEN:string;\n}\n\n/// Extended data key-value pair\ntable KMLData {\n  /// Data name\n  NAME:string;\n  /// Display name\n  DISPLAY_NAME:string;\n  /// Data value\n  VALUE:string;\n}\n\n/// Schema simple field definition\ntable KMLSimpleField {\n  /// Field name\n  NAME:string;\n  /// Field type (xsd:string, xsd:int, xsd:float, etc.)\n  FIELD_TYPE:string;\n  /// Display name\n  DISPLAY_NAME:string;\n}\n\n/// Schema definition\ntable KMLSchema {\n  /// Schema name\n  NAME:string;\n  /// Schema ID\n  ID:string;\n  /// Simple field definitions\n  SIMPLE_FIELDS:[KMLSimpleField];\n}\n\n/// Simple data value for SchemaData\ntable KMLSimpleData {\n  /// Field name\n  NAME:string;\n  /// Field value\n  VALUE:string;\n}\n\n/// Schema data reference\ntable KMLSchemaData {\n  /// Schema URL reference\n  SCHEMA_URL:string;\n  /// Simple data values\n  SIMPLE_DATA:[KMLSimpleData];\n}\n\n/// LatLonQuad \u2014 four corner coordinates for ground overlay\ntable KMLLatLonQuad {\n  /// Four corner coordinates\n  COORDINATES:[KMLCoordinate];\n}\n\n/// Region \u2014 Level of Detail bounding region\ntable KMLRegion {\n  /// LatLonAltBox\n  LAT_LON_ALT_BOX:KMLLatLonAltBox;\n  /// Level of detail\n  LOD:KMLLod;\n}\n\n/// LatLonAltBox for Region\ntable KMLLatLonAltBox {\n  /// North latitude\n  NORTH:double;\n  /// South latitude\n  SOUTH:double;\n  /// East longitude\n  EAST:double;\n  /// West longitude\n  WEST:double;\n  /// Minimum altitude\n  MIN_ALTITUDE:double;\n  /// Maximum altitude\n  MAX_ALTITUDE:double;\n  /// Altitude mode\n  ALTITUDE_MODE:KMLAltitudeMode;\n}\n\n/// Level of Detail parameters\ntable KMLLod {\n  /// Minimum LOD pixels\n  MIN_LOD_PIXELS:double;\n  /// Maximum LOD pixels (-1 = infinite)\n  MAX_LOD_PIXELS:double;\n  /// Minimum fade extent\n  MIN_FADE_EXTENT:double;\n  /// Maximum fade extent\n  MAX_FADE_EXTENT:double;\n}\n\n/// Full Link element\ntable KMLLink {\n  /// URL\n  HREF:string;\n  /// Refresh mode\n  REFRESH_MODE:KMLRefreshMode;\n  /// Refresh interval in seconds\n  REFRESH_INTERVAL:double;\n  /// View refresh mode\n  VIEW_REFRESH_MODE:KMLViewRefreshMode;\n  /// View refresh time in seconds\n  VIEW_REFRESH_TIME:double;\n  /// View bound scale\n  VIEW_BOUND_SCALE:double;\n  /// View format string\n  VIEW_FORMAT:string;\n  /// HTTP query string\n  HTTP_QUERY:string;\n}\n\n/// ViewVolume for PhotoOverlay\ntable KMLViewVolume {\n  /// Left field of view angle\n  LEFT_FOV:double;\n  /// Right field of view angle\n  RIGHT_FOV:double;\n  /// Bottom field of view angle\n  BOTTOM_FOV:double;\n  /// Top field of view angle\n  TOP_FOV:double;\n  /// Near clipping plane\n  NEAR:double;\n}\n\n/// ImagePyramid for PhotoOverlay\ntable KMLImagePyramid {\n  /// Tile size in pixels\n  TILE_SIZE:int;\n  /// Maximum image width\n  MAX_WIDTH:int;\n  /// Maximum image height\n  MAX_HEIGHT:int;\n  /// Grid origin\n  GRID_ORIGIN:KMLGridOrigin;\n}\n\n/// Network link\ntable KMLNetworkLink {\n  /// Name of the network link\n  NAME:string;\n  /// Description\n  DESCRIPTION:string;\n  /// Whether the link is visible\n  VISIBILITY:bool;\n  /// Whether open in tree view\n  OPEN:bool;\n  /// Link URL\n  HREF:string;\n  /// Refresh mode\n  REFRESH_MODE:KMLRefreshMode;\n  /// Refresh interval in seconds\n  REFRESH_INTERVAL:double;\n  /// View refresh mode\n  VIEW_REFRESH_MODE:KMLViewRefreshMode;\n  /// View refresh time in seconds\n  VIEW_REFRESH_TIME:double;\n  /// Whether to refresh on visibility change\n  REFRESH_VISIBILITY:bool;\n  /// Whether to fly to view on refresh\n  FLY_TO_VIEW:bool;\n  /// Full link element\n  LINK:KMLLink;\n}\n\n/// Screen overlay\ntable KMLScreenOverlay {\n  /// Name\n  NAME:string;\n  /// Description\n  DESCRIPTION:string;\n  /// Visibility\n  VISIBILITY:bool;\n  /// Icon/image URL\n  ICON_HREF:string;\n  /// Color\n  COLOR:string;\n  /// Draw order\n  DRAW_ORDER:int;\n  /// Overlay X position\n  OVERLAY_XY_X:double;\n  /// Overlay Y position\n  OVERLAY_XY_Y:double;\n  /// Overlay X units\n  OVERLAY_XY_XUNITS:KMLUnits;\n  /// Overlay Y units\n  OVERLAY_XY_YUNITS:KMLUnits;\n  /// Screen X position\n  SCREEN_XY_X:double;\n  /// Screen Y position\n  SCREEN_XY_Y:double;\n  /// Screen X units\n  SCREEN_XY_XUNITS:KMLUnits;\n  /// Screen Y units\n  SCREEN_XY_YUNITS:KMLUnits;\n  /// Rotation X\n  ROTATION_XY_X:double;\n  /// Rotation Y\n  ROTATION_XY_Y:double;\n  /// Rotation X units\n  ROTATION_XY_XUNITS:KMLUnits;\n  /// Rotation Y units\n  ROTATION_XY_YUNITS:KMLUnits;\n  /// Size X\n  SIZE_X:double;\n  /// Size Y\n  SIZE_Y:double;\n  /// Size X units\n  SIZE_XUNITS:KMLUnits;\n  /// Size Y units\n  SIZE_YUNITS:KMLUnits;\n  /// Rotation in degrees\n  ROTATION:double;\n}\n\n/// Photo overlay\ntable KMLPhotoOverlay {\n  /// Name\n  NAME:string;\n  /// Description\n  DESCRIPTION:string;\n  /// Visibility\n  VISIBILITY:bool;\n  /// Icon/image URL\n  ICON_HREF:string;\n  /// Color\n  COLOR:string;\n  /// Draw order\n  DRAW_ORDER:int;\n  /// Rotation\n  ROTATION:double;\n  /// View volume\n  VIEW_VOLUME:KMLViewVolume;\n  /// Image pyramid\n  IMAGE_PYRAMID:KMLImagePyramid;\n  /// Point for position\n  POINT:KMLPoint;\n  /// Shape\n  SHAPE:KMLShape;\n}\n\n/// Ground overlay\ntable KMLGroundOverlay {\n  /// Name\n  NAME:string;\n  /// Description\n  DESCRIPTION:string;\n  /// Visibility\n  VISIBILITY:bool;\n  /// Whether open in tree view\n  OPEN:bool;\n  /// Icon/image URL\n  ICON_HREF:string;\n  /// Color in aabbggrr hex format\n  COLOR:string;\n  /// North latitude of bounding box\n  NORTH:double;\n  /// South latitude of bounding box\n  SOUTH:double;\n  /// East longitude of bounding box\n  EAST:double;\n  /// West longitude of bounding box\n  WEST:double;\n  /// Rotation in degrees\n  ROTATION:double;\n  /// Altitude in meters\n  ALTITUDE:double;\n  /// Altitude mode\n  ALTITUDE_MODE:KMLAltitudeMode;\n  /// Draw order\n  DRAW_ORDER:int;\n  /// LatLonQuad (non-rectangular overlay)\n  LAT_LON_QUAD:KMLLatLonQuad;\n  /// Style URL reference\n  STYLE_URL:string;\n  /// Region\n  REGION:KMLRegion;\n}\n\n/// Update element for NetworkLinkControl\ntable KMLUpdate {\n  /// Target href\n  TARGET_HREF:string;\n  /// Change KML (raw)\n  CHANGE_KML:string;\n  /// Create KML (raw)\n  CREATE_KML:string;\n  /// Delete KML (raw)\n  DELETE_KML:string;\n}\n\n/// NetworkLinkControl\ntable KMLNetworkLinkControl {\n  /// Minimum refresh period in seconds\n  MIN_REFRESH_PERIOD:double;\n  /// Maximum session length in seconds\n  MAX_SESSION_LENGTH:double;\n  /// Cookie\n  COOKIE:string;\n  /// Message to display\n  MESSAGE:string;\n  /// Link name override\n  LINK_NAME:string;\n  /// Link description override\n  LINK_DESCRIPTION:string;\n  /// Link snippet override\n  LINK_SNIPPET:string;\n  /// Expiration time (ISO 8601)\n  EXPIRES:string;\n  /// Update\n  UPDATE:KMLUpdate;\n  /// LookAt\n  LOOK_AT:KMLLookAt;\n  /// Camera\n  CAMERA:KMLCamera;\n}\n\n/// gx:FlyTo tour primitive\ntable KMLFlyTo {\n  /// Duration in seconds\n  DURATION:double;\n  /// Fly-to mode\n  FLY_TO_MODE:KMLFlyToMode;\n  /// LookAt viewpoint\n  LOOK_AT:KMLLookAt;\n  /// Camera viewpoint\n  CAMERA:KMLCamera;\n}\n\n/// gx:Wait tour primitive\ntable KMLWait {\n  /// Duration in seconds\n  DURATION:double;\n}\n\n/// gx:AnimatedUpdate tour primitive\ntable KMLAnimatedUpdate {\n  /// Duration in seconds\n  DURATION:double;\n  /// Delayed start in seconds\n  DELAYED_START:double;\n  /// Update\n  UPDATE:KMLUpdate;\n}\n\n/// gx:TourControl tour primitive\ntable KMLTourControl {\n  /// Play mode (pause)\n  PLAY_MODE:string;\n}\n\n/// gx:SoundCue tour primitive\ntable KMLSoundCue {\n  /// Audio file URL\n  HREF:string;\n  /// Delayed start in seconds\n  DELAYED_START:double;\n}\n\n/// Tour primitive (union-like)\ntable KMLTourPrimitive {\n  /// FlyTo\n  FLY_TO:KMLFlyTo;\n  /// Wait\n  WAIT:KMLWait;\n  /// AnimatedUpdate\n  ANIMATED_UPDATE:KMLAnimatedUpdate;\n  /// TourControl\n  TOUR_CONTROL:KMLTourControl;\n  /// SoundCue\n  SOUND_CUE:KMLSoundCue;\n}\n\n/// gx:Playlist\ntable KMLPlaylist {\n  /// Tour primitives\n  PRIMITIVES:[KMLTourPrimitive];\n}\n\n/// gx:Tour\ntable KMLTour {\n  /// Tour name\n  NAME:string;\n  /// Description\n  DESCRIPTION:string;\n  /// Visibility\n  VISIBILITY:bool;\n  /// Playlist\n  PLAYLIST:KMLPlaylist;\n}\n\n/// Placemark feature\ntable KMLPlacemark {\n  /// Placemark name\n  NAME:string;\n  /// Description (may contain HTML)\n  DESCRIPTION:string;\n  /// Visibility flag\n  VISIBILITY:bool;\n  /// Style URL reference\n  STYLE_URL:string;\n  /// Inline style\n  STYLE:KMLStyle;\n  /// Snippet (short description)\n  SNIPPET:string;\n  /// Whether open in tree view\n  OPEN:bool;\n  /// Address\n  ADDRESS:string;\n  /// Point geometry\n  POINT:KMLPoint;\n  /// LineString geometry\n  LINE_STRING:KMLLineString;\n  /// Polygon geometry\n  POLYGON:KMLPolygon;\n  /// LinearRing geometry (standalone)\n  LINEAR_RING:KMLLinearRing;\n  /// MultiGeometry\n  MULTI_GEOMETRY:KMLMultiGeometry;\n  /// 3D Model\n  MODEL:KMLModel;\n  /// gx:Track\n  TRACK:KMLTrack;\n  /// gx:MultiTrack\n  MULTI_TRACK:KMLMultiTrack;\n  /// LookAt viewpoint\n  LOOK_AT:KMLLookAt;\n  /// Camera viewpoint\n  CAMERA:KMLCamera;\n  /// TimeSpan\n  TIME_SPAN:KMLTimeSpan;\n  /// TimeStamp\n  TIME_STAMP:KMLTimeStamp;\n  /// Extended data\n  EXTENDED_DATA:[KMLData];\n  /// Schema data\n  SCHEMA_DATA:KMLSchemaData;\n  /// Region\n  REGION:KMLRegion;\n  /// StyleMap (inline)\n  STYLE_MAP:KMLStyleMap;\n}\n\n/// Folder container\ntable KMLFolder {\n  /// Folder name\n  NAME:string;\n  /// Description\n  DESCRIPTION:string;\n  /// Visibility flag\n  VISIBILITY:bool;\n  /// Whether folder is open in tree view\n  OPEN:bool;\n  /// Placemarks in this folder\n  PLACEMARKS:[KMLPlacemark];\n  /// Sub-folders\n  FOLDERS:[KMLFolder];\n  /// Network links\n  NETWORK_LINKS:[KMLNetworkLink];\n  /// Ground overlays\n  GROUND_OVERLAYS:[KMLGroundOverlay];\n  /// Shared styles\n  STYLES:[KMLStyle];\n  /// Style maps\n  STYLE_MAPS:[KMLStyleMap];\n  /// Screen overlays\n  SCREEN_OVERLAYS:[KMLScreenOverlay];\n  /// Photo overlays\n  PHOTO_OVERLAYS:[KMLPhotoOverlay];\n  /// Tours\n  TOURS:[KMLTour];\n  /// Style URL reference\n  STYLE_URL:string;\n  /// Region\n  REGION:KMLRegion;\n  /// Extended data\n  EXTENDED_DATA:[KMLData];\n  /// LookAt viewpoint\n  LOOK_AT:KMLLookAt;\n  /// Camera viewpoint\n  CAMERA:KMLCamera;\n  /// TimeSpan\n  TIME_SPAN:KMLTimeSpan;\n  /// TimeStamp\n  TIME_STAMP:KMLTimeStamp;\n}\n\n/// KML Document\ntable KML {\n  /// Document name\n  NAME:string;\n  /// Document description\n  DESCRIPTION:string;\n  /// Whether document is visible\n  VISIBILITY:bool;\n  /// Whether document is open in tree view\n  OPEN:bool;\n  /// Shared styles\n  STYLES:[KMLStyle];\n  /// Style maps\n  STYLE_MAPS:[KMLStyleMap];\n  /// Top-level placemarks\n  PLACEMARKS:[KMLPlacemark];\n  /// Top-level folders\n  FOLDERS:[KMLFolder];\n  /// Network links\n  NETWORK_LINKS:[KMLNetworkLink];\n  /// Ground overlays\n  GROUND_OVERLAYS:[KMLGroundOverlay];\n  /// Schemas\n  SCHEMAS:[KMLSchema];\n  /// Screen overlays\n  SCREEN_OVERLAYS:[KMLScreenOverlay];\n  /// Photo overlays\n  PHOTO_OVERLAYS:[KMLPhotoOverlay];\n  /// Tours\n  TOURS:[KMLTour];\n  /// NetworkLinkControl\n  NETWORK_LINK_CONTROL:KMLNetworkLinkControl;\n}\n\nroot_type KML;\nfile_identifier "$KML";',
       files: [
@@ -20840,6 +20895,25 @@ file_identifier "$MDS";`,
         "./dist/SDL/SDL.cpp.tar.gz",
         "./dist/SDL/SDL.kt.tar.gz",
         "./dist/SDL/SDL.ts.tar.gz"
+      ]
+    },
+    BFT: {
+      IDL: '// Hash: a32a0cbf4ad7d5b9497401cc84e5e85a620fc51b1a4325c50e200ed8b226bd67\n// Version: 1.323.0\n// -----------------------------------END_HEADER\ninclude "../PVN/main.fbs";\n// Body Feature (BFT)\n//\n// One named surface, atmospheric, ring, or space-environment feature on any\n// solar system body (Earth, Moon, Mars, Jupiter, Saturn, Mercury, Venus,\n// natural moons, dwarf planets, and asteroids). Feeds the hybrid Interactive\n// Atlas Layer ("Major Features") with tiered LOD hydration, bounding-extent\n// framing, optional paired raster imagery, and per-feature entity selection.\n// All filterable scalar, string, and enum fields precede vector and nested\n// fields so FlatSQL projects every query column.\n\n/// Semantic class of a planetary or small-body feature. Append new values only.\nenum bftFeatureClass : byte {\n  /// Feature class not stated.\n  UNSPECIFIED = 0,\n  /// Impact crater.\n  CRATER = 1,\n  /// Lunar or planetary mare / dark basaltic plain.\n  MARE = 2,\n  /// Large impact basin or structural depression.\n  BASIN = 3,\n  /// Mountain, peak, or volcanic edifice (Mons / Montes / Tholus / Patera).\n  MONS = 4,\n  /// Canyon, valley, rille, or chasm (Vallis / Chasma / Rima).\n  VALLIS = 5,\n  /// Low plain or lowland (Planitia).\n  PLANITIA = 6,\n  /// Plateau or high plain (Planum / Terra / Regio).\n  PLANUM = 7,\n  /// Spacecraft landing site, rover site, or artificial impact site.\n  LANDING_SITE = 8,\n  /// Polar ice cap, pole, or permanently shadowed region (PSR).\n  POLAR_REGION = 9,\n  /// Long-lived or tracked atmospheric storm (Great Red Spot, Oval BA, cyclone).\n  STORM = 10,\n  /// Planetary atmospheric belt, zone, or polar jet/hexagon.\n  ATMOSPHERIC_BAND = 11,\n  /// Planetary ring division, gap, or ring band (Cassini, Encke, A/B/C/E).\n  RING_FEATURE = 12,\n  /// Major terrestrial or planetary landform (continent, ocean, trench, ridge).\n  LANDFORM = 13,\n  /// Space-environment surface footprint (South Atlantic Anomaly, auroral oval).\n  SPACE_ENVIRONMENT = 14,\n  /// Major spaceport or surface facility.\n  FACILITY = 15,\n  /// A body feature class this enum does not model.\n  CUSTOM = 16\n}\n\n/// Display importance tier for Interactive Atlas Layer LOD hydration. Append new values only.\nenum bftImportanceTier : byte {\n  /// Importance tier not stated.\n  UNSPECIFIED = 0,\n  /// Tier-1 major feature hydrated immediately when MAJOR FEATURES is enabled.\n  MAJOR = 1,\n  /// Tier-2 regional feature hydrated on zoom or search.\n  REGIONAL = 2,\n  /// Tier-3 full gazetteer catalog entry.\n  CATALOG = 3\n}\n\n/// Body-fixed coordinate convention for BFT coordinates. Append new values only.\nenum bftCoordinateFrame : byte {\n  /// Coordinate frame not stated.\n  UNSPECIFIED = 0,\n  /// IAU planetocentric latitude and east longitude (0..360 deg).\n  PLANETOCENTRIC_EAST = 1,\n  /// IAU planetographic latitude and west longitude (0..360 deg).\n  PLANETOGRAPHIC_WEST = 2,\n  /// WGS84 geodetic latitude (-90..90 deg) and east longitude (-180..180 deg).\n  WGS84 = 3,\n  /// Lunar Mean Earth / Polar Axis frame (LRO/LOLA east longitude).\n  MOON_ME = 4,\n  /// Jupiter System II atmospheric rotation frame.\n  SYSTEM_II = 5,\n  /// Gas giant System III magnetic rotation frame.\n  SYSTEM_III = 6,\n  /// Equatorial ring plane radial/azimuthal coordinates.\n  RING_PLANE = 7\n}\n\n/// Geometric shape representation for BFT features. Append new values only.\nenum bftGeometryType : byte {\n  /// Geometry type not stated.\n  UNSPECIFIED = 0,\n  /// Point anchor at (LATITUDE_DEG, LONGITUDE_DEG).\n  POINT = 1,\n  /// Open polyline or multi-polyline in LONGITUDES_DEG / LATITUDES_DEG.\n  POLYLINE = 2,\n  /// Closed polygon or multi-ring polygon in LONGITUDES_DEG / LATITUDES_DEG.\n  POLYGON = 3,\n  /// Surface circle centered at (LATITUDE_DEG, LONGITUDE_DEG) with diameter DIAMETER_KM.\n  CIRCLE = 4,\n  /// Equatorial ring annulus bounded by INNER_RADIUS_KM and OUTER_RADIUS_KM.\n  ANNULUS = 5\n}\n\n/// Temporal lifecycle of the body feature. Append new values only.\nenum bftTemporalMode : byte {\n  /// Temporal mode not stated.\n  UNSPECIFIED = 0,\n  /// Geologically static surface feature.\n  STATIC = 1,\n  /// Time-evolving or drifting feature (storms, auroras, cyclones).\n  EVOLVING = 2\n}\n\n/// Body Feature\ntable BFT {\n  /// Canonical unique identifier (e.g., "iau:301:tycho", "iau:499:olympus-mons", "juno:599:grs").\n  FEATURE_ID: string (required);\n  /// NAIF integer code of the central body (e.g., 399 Earth, 301 Moon, 499 Mars, 599 Jupiter).\n  NAIF_ID: int32;\n  /// Human-readable body name (e.g., "Moon", "Mars", "Jupiter").\n  BODY_NAME: string;\n  /// Canonical display name of the feature (e.g., "Tycho", "Olympus Mons", "Great Red Spot").\n  NAME: string (required);\n  /// UI category grouping under MAJOR FEATURES (e.g., "MARIA & BASINS", "MAJOR CRATERS", "LANDING SITES").\n  CATEGORY_LABEL: string;\n  /// Semantic class of this feature.\n  FEATURE_CLASS: bftFeatureClass = UNSPECIFIED;\n  /// Display importance tier for LOD hydration.\n  TIER: bftImportanceTier = MAJOR;\n  /// Body-fixed coordinate frame for anchor and vertex coordinates.\n  COORDINATE_SYSTEM: bftCoordinateFrame = PLANETOCENTRIC_EAST;\n  /// Geometric representation for surface rendering.\n  GEOMETRY_KIND: bftGeometryType = POINT;\n  /// Static or time-evolving lifecycle.\n  TEMPORAL_MODE: bftTemporalMode = STATIC;\n  /// Center or anchor latitude in COORDINATE_SYSTEM, degrees north positive.\n  LATITUDE_DEG: double;\n  /// Center or anchor longitude in COORDINATE_SYSTEM, degrees.\n  LONGITUDE_DEG: double;\n  /// Center or anchor altitude above body reference ellipsoid, meters; meaningful when HAS_ALTITUDE_M.\n  ALTITUDE_M: double;\n  /// True when ALTITUDE_M is populated.\n  HAS_ALTITUDE_M: bool = false;\n  /// Feature diameter or characteristic span, kilometers; meaningful when HAS_DIAMETER_KM.\n  DIAMETER_KM: double;\n  /// True when DIAMETER_KM is populated.\n  HAS_DIAMETER_KM: bool = false;\n  /// Feature surface area, square kilometers; meaningful when HAS_AREA_KM2.\n  AREA_KM2: double;\n  /// True when AREA_KM2 is populated.\n  HAS_AREA_KM2: bool = false;\n  /// Inner radius for ANNULUS ring features, kilometers.\n  INNER_RADIUS_KM: double;\n  /// Outer radius for ANNULUS ring features, kilometers.\n  OUTER_RADIUS_KM: double;\n  /// True when INNER_RADIUS_KM and OUTER_RADIUS_KM are populated.\n  HAS_ANNULUS_RADII_KM: bool = false;\n  /// Longitudinal drift rate for evolving atmospheric features, degrees per day.\n  DRIFT_RATE_DEG_DAY: double;\n  /// True when DRIFT_RATE_DEG_DAY is populated.\n  HAS_DRIFT_RATE: bool = false;\n  /// Reference epoch for evolving or observed features, RFC 3339 UTC.\n  EPOCH: string;\n  /// Start of validity window for evolving features, RFC 3339 UTC.\n  VALID_FROM: string;\n  /// End of validity window for evolving features, RFC 3339 UTC.\n  VALID_UNTIL: string;\n  /// Optional suggested display accent hex color (e.g., "#ff9a52").\n  DEFAULT_COLOR_HEX: string;\n  /// Optional paired raster product or imagery lane identifier for COMPOSITE Atlas mode.\n  PAIRED_IMAGERY_ID: string;\n  /// Verbatim IAU/USGS feature descriptor or mission class token (e.g., "Crater", "Crewed landing site").\n  IAU_DESCRIPTOR: string;\n  /// Concise provenance-backed summary shown in the feature inspector.\n  DESCRIPTION: string;\n  /// CID of the original source bytes this record was derived from.\n  SOURCE_CID: string;\n  /// SHA-256 of the original source bytes, lowercase hex.\n  SOURCE_DIGEST: string;\n  /// When the source bytes were retrieved, RFC 3339 UTC.\n  RETRIEVED_AT: string;\n  /// Alternative names and mission aliases for search matching.\n  ALIASES: [string];\n  /// Optional explicit polygon or polyline vertex longitudes in COORDINATE_SYSTEM, degrees.\n  LONGITUDES_DEG: [double];\n  /// Optional explicit polygon or polyline vertex latitudes in COORDINATE_SYSTEM, degrees.\n  LATITUDES_DEG: [double];\n  /// Optional per-vertex altitudes above reference ellipsoid, meters.\n  ALTITUDES_M: [double];\n  /// Starting vertex index of each ring or segment; empty means a single ring/segment from 0.\n  RING_OFFSETS: [uint32];\n  /// Per-record source, provider, software, license terms, and lineage.\n  PROVENANCE: PVN (required);\n}\n\ntable BFTCOLLECTION {\n  RECORDS: [BFT];\n}\n\nroot_type BFT;\nfile_identifier "$BFT";',
+      files: [
+        "./dist/BFT/BFT.sw.tar.gz",
+        "./dist/BFT/BFT.py.tar.gz",
+        "./dist/BFT/BFT.lob.tar.gz",
+        "./dist/BFT/BFT.go.tar.gz",
+        "./dist/BFT/BFT.js.tar.gz",
+        "./dist/BFT/BFT.dart.tar.gz",
+        "./dist/BFT/BFT.cs.tar.gz",
+        "./dist/BFT/BFT.java.tar.gz",
+        "./dist/BFT/BFT.rs.tar.gz",
+        "./dist/BFT/BFT.php.tar.gz",
+        "./dist/BFT/BFT.json.tar.gz",
+        "./dist/BFT/BFT.cpp.tar.gz",
+        "./dist/BFT/BFT.kt.tar.gz",
+        "./dist/BFT/BFT.ts.tar.gz"
       ]
     },
     MSL: {
@@ -35256,8 +35330,8 @@ file_identifier "$DPM";`,
       ]
     },
     SWS: {
-      IDL: `// Hash: fde38da59c7b363a4ae15d6c465113abc7eb2b53065cc9dd0b229784a986e807
-// Version: 1.272.0
+      IDL: `// Hash: cd57ee53d05ad3aada1f9ec816fdda172a69d4eb95b209580a6cb58c695b3a00
+// Version: 1.272.1
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 include "../RFM/main.fbs";
@@ -35346,7 +35420,19 @@ enum swsQuantity : ushort {
   F107Observed,
   F107Adjusted,
   /// Hemispheric auroral power, GW.
-  HemisphericPower
+  HemisphericPower,
+  /// NOAA SWPC daily sunspot number (public domain), dimensionless.
+  SwpcSunspotNumber,
+  /// 24-hour C-class solar flare probability, percent (0..100).
+  FlareProbC24h,
+  /// 24-hour M-class solar flare probability, percent (0..100).
+  FlareProbM24h,
+  /// 24-hour X-class solar flare probability, percent (0..100).
+  FlareProbX24h,
+  /// 24-hour M-class or greater (>=M) solar flare probability, percent (0..100).
+  FlareProbMPlus24h,
+  /// 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
+  ProtonProbS1_24h
 }
 
 /// How final a value is. Append only.
@@ -137023,6 +137109,17 @@ verbatim what that source states about itself.`,
             "CUSTOM"
           ]
         },
+        sroRegionLifecycle: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NEW",
+            "ACTIVE",
+            "DECAYED",
+            "LIMB_ROTATING_IN",
+            "LIMB_ROTATING_OUT"
+          ]
+        },
         PVN: {
           type: "object",
           description: "Product Provenance",
@@ -137175,6 +137272,44 @@ verbatim what that source states about itself.`,
             RETRIEVED_AT: {
               type: "string",
               description: "When the source bytes were retrieved, RFC 3339 UTC."
+            },
+            REGION_STATUS: {
+              $ref: "#/definitions/sroRegionLifecycle",
+              description: "Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb)."
+            },
+            FIRST_SEEN_AT: {
+              type: "string",
+              description: "When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date)."
+            },
+            BOUNDARY_LON_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional Carrington longitude vertices of the active region outline contour, degrees."
+            },
+            BOUNDARY_LAT_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional heliographic latitude vertices of the active region outline contour, degrees."
+            },
+            C_FLARE_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent."
+            },
+            M_FLARE_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent."
+            },
+            X_FLARE_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent."
+            },
+            PROTON_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent."
             }
           },
           required: [
@@ -173535,6 +173670,69 @@ stated.`
             "IDLE"
           ]
         },
+        bftFeatureClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CRATER",
+            "MARE",
+            "BASIN",
+            "MONS",
+            "VALLIS",
+            "PLANITIA",
+            "PLANUM",
+            "LANDING_SITE",
+            "POLAR_REGION",
+            "STORM",
+            "ATMOSPHERIC_BAND",
+            "RING_FEATURE",
+            "LANDFORM",
+            "SPACE_ENVIRONMENT",
+            "FACILITY",
+            "CUSTOM"
+          ]
+        },
+        bftImportanceTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "MAJOR",
+            "REGIONAL",
+            "CATALOG"
+          ]
+        },
+        bftCoordinateFrame: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "PLANETOCENTRIC_EAST",
+            "PLANETOGRAPHIC_WEST",
+            "WGS84",
+            "MOON_ME",
+            "SYSTEM_II",
+            "SYSTEM_III",
+            "RING_PLANE"
+          ]
+        },
+        bftGeometryType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "POINT",
+            "POLYLINE",
+            "POLYGON",
+            "CIRCLE",
+            "ANNULUS"
+          ]
+        },
+        bftTemporalMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STATIC",
+            "EVOLVING"
+          ]
+        },
         payloadWireFormat: {
           type: "string",
           enum: [
@@ -180979,6 +181177,17 @@ stated.`
             "CUSTOM"
           ]
         },
+        sroRegionLifecycle: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NEW",
+            "ACTIVE",
+            "DECAYED",
+            "LIMB_ROTATING_IN",
+            "LIMB_ROTATING_OUT"
+          ]
+        },
         srtQuantity: {
           type: "string",
           enum: [
@@ -181017,6 +181226,56 @@ stated.`
             "RASTER_GEOTIFF",
             "SAMPLES_ROW_MAJOR_LE",
             "CUSTOM"
+          ]
+        },
+        ssfFeatureType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CORONAL_HOLE",
+            "FILAMENT",
+            "PROMINENCE",
+            "NEUTRAL_LINE",
+            "HELIOSPHERIC_CURRENT_SHEET",
+            "POLARITY_SECTOR_MARKER",
+            "ACTIVE_REGION_OUTLINE",
+            "SIGMOID",
+            "CUSTOM"
+          ]
+        },
+        ssfPolarity: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "POSITIVE",
+            "NEGATIVE",
+            "MIXED"
+          ]
+        },
+        ssfCoordinateFrame: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CARRINGTON",
+            "STONYHURST"
+          ]
+        },
+        ssfGeometryType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "POINT",
+            "POLYLINE",
+            "POLYGON"
+          ]
+        },
+        ssfImportanceTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "MAJOR",
+            "REGIONAL",
+            "CATALOG"
           ]
         },
         ssySystemKind: {
@@ -181356,7 +181615,13 @@ stated.`
             "ProtonDifferentialFlux",
             "F107Observed",
             "F107Adjusted",
-            "HemisphericPower"
+            "HemisphericPower",
+            "SwpcSunspotNumber",
+            "FlareProbC24h",
+            "FlareProbM24h",
+            "FlareProbX24h",
+            "FlareProbMPlus24h",
+            "ProtonProbS1_24h"
           ]
         },
         swsValueStatus: {
@@ -182825,7 +183090,9 @@ stated.`
             "CHT",
             "FLW",
             "PRS",
-            "SRM"
+            "SRM",
+            "BFT",
+            "SSF"
           ]
         },
         ABA: {
@@ -191181,6 +191448,205 @@ serves the request, e.g. "bulk", "query", "status", "activity",
                 maximum: 255
               },
               description: "Ed25519 signature over canonical JSON with IDL field order and\ncapitalization, no insignificant whitespace, and both signature fields\nomitted."
+            }
+          },
+          additionalProperties: false
+        },
+        BFT: {
+          type: "object",
+          description: "Body Feature",
+          properties: {
+            FEATURE_ID: {
+              type: "string",
+              description: 'Canonical unique identifier (e.g., "iau:301:tycho", "iau:499:olympus-mons", "juno:599:grs").'
+            },
+            NAIF_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "NAIF integer code of the central body (e.g., 399 Earth, 301 Moon, 499 Mars, 599 Jupiter)."
+            },
+            BODY_NAME: {
+              type: "string",
+              description: 'Human-readable body name (e.g., "Moon", "Mars", "Jupiter").'
+            },
+            NAME: {
+              type: "string",
+              description: 'Canonical display name of the feature (e.g., "Tycho", "Olympus Mons", "Great Red Spot").'
+            },
+            CATEGORY_LABEL: {
+              type: "string",
+              description: 'UI category grouping under MAJOR FEATURES (e.g., "MARIA & BASINS", "MAJOR CRATERS", "LANDING SITES").'
+            },
+            FEATURE_CLASS: {
+              $ref: "#/definitions/bftFeatureClass",
+              description: "Semantic class of this feature."
+            },
+            TIER: {
+              $ref: "#/definitions/bftImportanceTier",
+              description: "Display importance tier for LOD hydration."
+            },
+            COORDINATE_SYSTEM: {
+              $ref: "#/definitions/bftCoordinateFrame",
+              description: "Body-fixed coordinate frame for anchor and vertex coordinates."
+            },
+            GEOMETRY_KIND: {
+              $ref: "#/definitions/bftGeometryType",
+              description: "Geometric representation for surface rendering."
+            },
+            TEMPORAL_MODE: {
+              $ref: "#/definitions/bftTemporalMode",
+              description: "Static or time-evolving lifecycle."
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Center or anchor latitude in COORDINATE_SYSTEM, degrees north positive."
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Center or anchor longitude in COORDINATE_SYSTEM, degrees."
+            },
+            ALTITUDE_M: {
+              type: "number",
+              description: "Center or anchor altitude above body reference ellipsoid, meters; meaningful when HAS_ALTITUDE_M."
+            },
+            HAS_ALTITUDE_M: {
+              type: "boolean",
+              description: "True when ALTITUDE_M is populated."
+            },
+            DIAMETER_KM: {
+              type: "number",
+              description: "Feature diameter or characteristic span, kilometers; meaningful when HAS_DIAMETER_KM."
+            },
+            HAS_DIAMETER_KM: {
+              type: "boolean",
+              description: "True when DIAMETER_KM is populated."
+            },
+            AREA_KM2: {
+              type: "number",
+              description: "Feature surface area, square kilometers; meaningful when HAS_AREA_KM2."
+            },
+            HAS_AREA_KM2: {
+              type: "boolean",
+              description: "True when AREA_KM2 is populated."
+            },
+            INNER_RADIUS_KM: {
+              type: "number",
+              description: "Inner radius for ANNULUS ring features, kilometers."
+            },
+            OUTER_RADIUS_KM: {
+              type: "number",
+              description: "Outer radius for ANNULUS ring features, kilometers."
+            },
+            HAS_ANNULUS_RADII_KM: {
+              type: "boolean",
+              description: "True when INNER_RADIUS_KM and OUTER_RADIUS_KM are populated."
+            },
+            DRIFT_RATE_DEG_DAY: {
+              type: "number",
+              description: "Longitudinal drift rate for evolving atmospheric features, degrees per day."
+            },
+            HAS_DRIFT_RATE: {
+              type: "boolean",
+              description: "True when DRIFT_RATE_DEG_DAY is populated."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Reference epoch for evolving or observed features, RFC 3339 UTC."
+            },
+            VALID_FROM: {
+              type: "string",
+              description: "Start of validity window for evolving features, RFC 3339 UTC."
+            },
+            VALID_UNTIL: {
+              type: "string",
+              description: "End of validity window for evolving features, RFC 3339 UTC."
+            },
+            DEFAULT_COLOR_HEX: {
+              type: "string",
+              description: 'Optional suggested display accent hex color (e.g., "#ff9a52").'
+            },
+            PAIRED_IMAGERY_ID: {
+              type: "string",
+              description: "Optional paired raster product or imagery lane identifier for COMPOSITE Atlas mode."
+            },
+            IAU_DESCRIPTOR: {
+              type: "string",
+              description: 'Verbatim IAU/USGS feature descriptor or mission class token (e.g., "Crater", "Crewed landing site").'
+            },
+            DESCRIPTION: {
+              type: "string",
+              description: "Concise provenance-backed summary shown in the feature inspector."
+            },
+            SOURCE_CID: {
+              type: "string",
+              description: "CID of the original source bytes this record was derived from."
+            },
+            SOURCE_DIGEST: {
+              type: "string",
+              description: "SHA-256 of the original source bytes, lowercase hex."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "When the source bytes were retrieved, RFC 3339 UTC."
+            },
+            ALIASES: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Alternative names and mission aliases for search matching."
+            },
+            LONGITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional explicit polygon or polyline vertex longitudes in COORDINATE_SYSTEM, degrees."
+            },
+            LATITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional explicit polygon or polyline vertex latitudes in COORDINATE_SYSTEM, degrees."
+            },
+            ALTITUDES_M: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional per-vertex altitudes above reference ellipsoid, meters."
+            },
+            RING_OFFSETS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Starting vertex index of each ring or segment; empty means a single ring/segment from 0."
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Per-record source, provider, software, license terms, and lineage."
+            }
+          },
+          required: [
+            "FEATURE_ID",
+            "NAME",
+            "PROVENANCE"
+          ],
+          additionalProperties: false
+        },
+        BFTCOLLECTION: {
+          type: "object",
+          properties: {
+            RECORDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/BFT"
+              }
             }
           },
           additionalProperties: false
@@ -252130,6 +252596,44 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`
             RETRIEVED_AT: {
               type: "string",
               description: "When the source bytes were retrieved, RFC 3339 UTC."
+            },
+            REGION_STATUS: {
+              $ref: "#/definitions/sroRegionLifecycle",
+              description: "Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb)."
+            },
+            FIRST_SEEN_AT: {
+              type: "string",
+              description: "When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date)."
+            },
+            BOUNDARY_LON_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional Carrington longitude vertices of the active region outline contour, degrees."
+            },
+            BOUNDARY_LAT_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional heliographic latitude vertices of the active region outline contour, degrees."
+            },
+            C_FLARE_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent."
+            },
+            M_FLARE_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent."
+            },
+            X_FLARE_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent."
+            },
+            PROTON_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent."
             }
           },
           required: [
@@ -252327,6 +252831,196 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`
             "PAYLOAD",
             "PROVENANCE"
           ],
+          additionalProperties: false
+        },
+        SSF: {
+          type: "object",
+          description: "Solar Synoptic Feature",
+          properties: {
+            FEATURE_ID: {
+              type: "string",
+              description: 'Stable synoptic identifier (e.g., "CH09-", "Polar CH+", "HCS-CR2318", "FIL-20261209-01").'
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: "Human-readable display label shown on the map and in the Entities tree."
+            },
+            CATEGORY_LABEL: {
+              type: "string",
+              description: 'Display category grouping under Major Features (e.g., "CORONAL HOLES", "ACTIVE FILAMENTS").'
+            },
+            FEATURE_KIND: {
+              $ref: "#/definitions/ssfFeatureType",
+              description: "Kind of solar synoptic feature."
+            },
+            POLARITY_KIND: {
+              $ref: "#/definitions/ssfPolarity",
+              description: "Magnetic polarity classification (+ / - / mixed)."
+            },
+            COORDINATE_SYSTEM: {
+              $ref: "#/definitions/ssfCoordinateFrame",
+              description: "Heliographic coordinate frame for longitudes and latitudes."
+            },
+            GEOMETRY_KIND: {
+              $ref: "#/definitions/ssfGeometryType",
+              description: "Geometric representation of LONGITUDES_DEG and LATITUDES_DEG."
+            },
+            TIER: {
+              $ref: "#/definitions/ssfImportanceTier",
+              description: "Display importance tier for Interactive Atlas Layer LOD hydration."
+            },
+            OBSERVED_AT: {
+              type: "string",
+              description: "Observation epoch of the underlying solar data, RFC 3339 UTC."
+            },
+            VALID_FROM: {
+              type: "string",
+              description: "Start of the synoptic validity window, RFC 3339 UTC."
+            },
+            VALID_UNTIL: {
+              type: "string",
+              description: "End of the synoptic validity window, RFC 3339 UTC."
+            },
+            CARRINGTON_ROTATION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Carrington rotation number (e.g., 2318); meaningful when HAS_CARRINGTON_ROTATION."
+            },
+            HAS_CARRINGTON_ROTATION: {
+              type: "boolean",
+              description: "True when CARRINGTON_ROTATION is populated."
+            },
+            REGION_NUMBER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Associated NOAA active region number when explicitly stated; meaningful when HAS_REGION_NUMBER."
+            },
+            HAS_REGION_NUMBER: {
+              type: "boolean",
+              description: "True when REGION_NUMBER is explicitly stated by the source."
+            },
+            IS_POLAR: {
+              type: "boolean",
+              description: "True when the feature is a polar coronal hole (e.g., |latitude| >= 60 deg)."
+            },
+            CENTROID_LON_DEG: {
+              type: "number",
+              description: "Centroid longitude in COORDINATE_SYSTEM, degrees."
+            },
+            CENTROID_LAT_DEG: {
+              type: "number",
+              description: "Centroid latitude in COORDINATE_SYSTEM, degrees."
+            },
+            HAS_CENTROID: {
+              type: "boolean",
+              description: "True when CENTROID_LON_DEG and CENTROID_LAT_DEG are populated."
+            },
+            BOUNDING_RADIUS_DEG: {
+              type: "number",
+              description: "Angular bounding radius from centroid for camera framing, degrees."
+            },
+            AREA_MSH: {
+              type: "number",
+              description: "Surface area in millionths of the solar hemisphere (MSH); meaningful when HAS_AREA_MSH."
+            },
+            HAS_AREA_MSH: {
+              type: "boolean",
+              description: "True when AREA_MSH is populated."
+            },
+            MEAN_BR_GAUSS: {
+              type: "number",
+              description: "Area-weighted mean photospheric radial magnetic field Br, Gauss."
+            },
+            MAX_BR_GAUSS: {
+              type: "number",
+              description: "Peak radial magnetic field magnitude |Br| inside the feature, Gauss."
+            },
+            HAS_MAGNETIC_STATS: {
+              type: "boolean",
+              description: "True when MEAN_BR_GAUSS and MAX_BR_GAUSS are populated."
+            },
+            SOURCE_SURFACE_RSUN: {
+              type: "number",
+              description: "PFSS source-surface radius in solar radii (e.g., 2.5 for HCS); meaningful when HAS_SOURCE_SURFACE_RSUN."
+            },
+            HAS_SOURCE_SURFACE_RSUN: {
+              type: "boolean",
+              description: "True when SOURCE_SURFACE_RSUN is populated."
+            },
+            CHIRALITY: {
+              type: "string",
+              description: 'Filament chirality token when stated (e.g., "dextral", "sinistral").'
+            },
+            DESCRIPTION: {
+              type: "string",
+              description: "Concise provenance-backed summary shown in the feature inspector."
+            },
+            SOURCE_CID: {
+              type: "string",
+              description: "CID of the original source bytes this record was derived from."
+            },
+            SOURCE_DIGEST: {
+              type: "string",
+              description: "SHA-256 of the original source bytes, lowercase hex."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "When the source bytes were retrieved, RFC 3339 UTC."
+            },
+            LONGITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Flattened vertex longitudes in COORDINATE_SYSTEM, degrees."
+            },
+            LATITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Flattened vertex latitudes in COORDINATE_SYSTEM, degrees (index-aligned to LONGITUDES_DEG)."
+            },
+            ALTITUDE_RSUN: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional per-vertex radial altitude in solar radii (1.0 surface, >1.0 prominences/HCS); empty means 1.0."
+            },
+            RING_OFFSETS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Starting vertex index of each ring or polyline segment; empty means a single ring/segment from 0."
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Per-record source, provider, software, license terms, and lineage."
+            }
+          },
+          required: [
+            "FEATURE_ID",
+            "OBSERVED_AT",
+            "PROVENANCE"
+          ],
+          additionalProperties: false
+        },
+        SSFCOLLECTION: {
+          type: "object",
+          properties: {
+            RECORDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SSF"
+              }
+            }
+          },
           additionalProperties: false
         },
         SSYProfileFit: {
@@ -273580,6 +274274,337 @@ angle (NEC's E(PHI), printed under "HOR.").`
       },
       $ref: "#/definitions/AGP"
     },
+    SSF: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        pvnSourceKind: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "ElementSet",
+            "Ephemeris",
+            "Observation",
+            "Reference"
+          ]
+        },
+        pvnLicenseClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Reproducible",
+            "CiteOnly",
+            "ShareAlike",
+            "NonCommercial"
+          ]
+        },
+        ssfFeatureType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CORONAL_HOLE",
+            "FILAMENT",
+            "PROMINENCE",
+            "NEUTRAL_LINE",
+            "HELIOSPHERIC_CURRENT_SHEET",
+            "POLARITY_SECTOR_MARKER",
+            "ACTIVE_REGION_OUTLINE",
+            "SIGMOID",
+            "CUSTOM"
+          ]
+        },
+        ssfPolarity: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "POSITIVE",
+            "NEGATIVE",
+            "MIXED"
+          ]
+        },
+        ssfCoordinateFrame: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CARRINGTON",
+            "STONYHURST"
+          ]
+        },
+        ssfGeometryType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "POINT",
+            "POLYLINE",
+            "POLYGON"
+          ]
+        },
+        ssfImportanceTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "MAJOR",
+            "REGIONAL",
+            "CATALOG"
+          ]
+        },
+        PVN: {
+          type: "object",
+          description: "Product Provenance",
+          properties: {
+            SOURCE_ID: {
+              type: "string",
+              description: "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+            },
+            SOURCE_KIND: {
+              $ref: "#/definitions/pvnSourceKind",
+              description: "What kind of data the source supplies."
+            },
+            ORIGINATOR: {
+              type: "string",
+              description: "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+            },
+            PROVIDER_ID: {
+              type: "string",
+              description: "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+            },
+            PRODUCER: {
+              type: "string",
+              description: "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/pvnLicenseClass",
+              description: "What the source's terms permit for the product."
+            },
+            LICENSE_ID: {
+              type: "string",
+              description: "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+            },
+            LINEAGE: {
+              type: "string",
+              description: "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC fixed-millisecond time the source material was retrieved."
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+            },
+            PRODUCER_SHA256: {
+              type: "string",
+              description: "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+            }
+          },
+          additionalProperties: false
+        },
+        SSF: {
+          type: "object",
+          description: "Solar Synoptic Feature",
+          properties: {
+            FEATURE_ID: {
+              type: "string",
+              description: 'Stable synoptic identifier (e.g., "CH09-", "Polar CH+", "HCS-CR2318", "FIL-20261209-01").'
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: "Human-readable display label shown on the map and in the Entities tree."
+            },
+            CATEGORY_LABEL: {
+              type: "string",
+              description: 'Display category grouping under Major Features (e.g., "CORONAL HOLES", "ACTIVE FILAMENTS").'
+            },
+            FEATURE_KIND: {
+              $ref: "#/definitions/ssfFeatureType",
+              description: "Kind of solar synoptic feature."
+            },
+            POLARITY_KIND: {
+              $ref: "#/definitions/ssfPolarity",
+              description: "Magnetic polarity classification (+ / - / mixed)."
+            },
+            COORDINATE_SYSTEM: {
+              $ref: "#/definitions/ssfCoordinateFrame",
+              description: "Heliographic coordinate frame for longitudes and latitudes."
+            },
+            GEOMETRY_KIND: {
+              $ref: "#/definitions/ssfGeometryType",
+              description: "Geometric representation of LONGITUDES_DEG and LATITUDES_DEG."
+            },
+            TIER: {
+              $ref: "#/definitions/ssfImportanceTier",
+              description: "Display importance tier for Interactive Atlas Layer LOD hydration."
+            },
+            OBSERVED_AT: {
+              type: "string",
+              description: "Observation epoch of the underlying solar data, RFC 3339 UTC."
+            },
+            VALID_FROM: {
+              type: "string",
+              description: "Start of the synoptic validity window, RFC 3339 UTC."
+            },
+            VALID_UNTIL: {
+              type: "string",
+              description: "End of the synoptic validity window, RFC 3339 UTC."
+            },
+            CARRINGTON_ROTATION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Carrington rotation number (e.g., 2318); meaningful when HAS_CARRINGTON_ROTATION."
+            },
+            HAS_CARRINGTON_ROTATION: {
+              type: "boolean",
+              description: "True when CARRINGTON_ROTATION is populated."
+            },
+            REGION_NUMBER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Associated NOAA active region number when explicitly stated; meaningful when HAS_REGION_NUMBER."
+            },
+            HAS_REGION_NUMBER: {
+              type: "boolean",
+              description: "True when REGION_NUMBER is explicitly stated by the source."
+            },
+            IS_POLAR: {
+              type: "boolean",
+              description: "True when the feature is a polar coronal hole (e.g., |latitude| >= 60 deg)."
+            },
+            CENTROID_LON_DEG: {
+              type: "number",
+              description: "Centroid longitude in COORDINATE_SYSTEM, degrees."
+            },
+            CENTROID_LAT_DEG: {
+              type: "number",
+              description: "Centroid latitude in COORDINATE_SYSTEM, degrees."
+            },
+            HAS_CENTROID: {
+              type: "boolean",
+              description: "True when CENTROID_LON_DEG and CENTROID_LAT_DEG are populated."
+            },
+            BOUNDING_RADIUS_DEG: {
+              type: "number",
+              description: "Angular bounding radius from centroid for camera framing, degrees."
+            },
+            AREA_MSH: {
+              type: "number",
+              description: "Surface area in millionths of the solar hemisphere (MSH); meaningful when HAS_AREA_MSH."
+            },
+            HAS_AREA_MSH: {
+              type: "boolean",
+              description: "True when AREA_MSH is populated."
+            },
+            MEAN_BR_GAUSS: {
+              type: "number",
+              description: "Area-weighted mean photospheric radial magnetic field Br, Gauss."
+            },
+            MAX_BR_GAUSS: {
+              type: "number",
+              description: "Peak radial magnetic field magnitude |Br| inside the feature, Gauss."
+            },
+            HAS_MAGNETIC_STATS: {
+              type: "boolean",
+              description: "True when MEAN_BR_GAUSS and MAX_BR_GAUSS are populated."
+            },
+            SOURCE_SURFACE_RSUN: {
+              type: "number",
+              description: "PFSS source-surface radius in solar radii (e.g., 2.5 for HCS); meaningful when HAS_SOURCE_SURFACE_RSUN."
+            },
+            HAS_SOURCE_SURFACE_RSUN: {
+              type: "boolean",
+              description: "True when SOURCE_SURFACE_RSUN is populated."
+            },
+            CHIRALITY: {
+              type: "string",
+              description: 'Filament chirality token when stated (e.g., "dextral", "sinistral").'
+            },
+            DESCRIPTION: {
+              type: "string",
+              description: "Concise provenance-backed summary shown in the feature inspector."
+            },
+            SOURCE_CID: {
+              type: "string",
+              description: "CID of the original source bytes this record was derived from."
+            },
+            SOURCE_DIGEST: {
+              type: "string",
+              description: "SHA-256 of the original source bytes, lowercase hex."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "When the source bytes were retrieved, RFC 3339 UTC."
+            },
+            LONGITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Flattened vertex longitudes in COORDINATE_SYSTEM, degrees."
+            },
+            LATITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Flattened vertex latitudes in COORDINATE_SYSTEM, degrees (index-aligned to LONGITUDES_DEG)."
+            },
+            ALTITUDE_RSUN: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional per-vertex radial altitude in solar radii (1.0 surface, >1.0 prominences/HCS); empty means 1.0."
+            },
+            RING_OFFSETS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Starting vertex index of each ring or polyline segment; empty means a single ring/segment from 0."
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Per-record source, provider, software, license terms, and lineage."
+            }
+          },
+          required: [
+            "FEATURE_ID",
+            "OBSERVED_AT",
+            "PROVENANCE"
+          ],
+          additionalProperties: false
+        },
+        SSFCOLLECTION: {
+          type: "object",
+          properties: {
+            RECORDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SSF"
+              }
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/SSF"
+    },
     KML: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -282958,6 +283983,359 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
         }
       },
       $ref: "#/definitions/SDL"
+    },
+    BFT: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        pvnSourceKind: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "ElementSet",
+            "Ephemeris",
+            "Observation",
+            "Reference"
+          ]
+        },
+        pvnLicenseClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Reproducible",
+            "CiteOnly",
+            "ShareAlike",
+            "NonCommercial"
+          ]
+        },
+        bftFeatureClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CRATER",
+            "MARE",
+            "BASIN",
+            "MONS",
+            "VALLIS",
+            "PLANITIA",
+            "PLANUM",
+            "LANDING_SITE",
+            "POLAR_REGION",
+            "STORM",
+            "ATMOSPHERIC_BAND",
+            "RING_FEATURE",
+            "LANDFORM",
+            "SPACE_ENVIRONMENT",
+            "FACILITY",
+            "CUSTOM"
+          ]
+        },
+        bftImportanceTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "MAJOR",
+            "REGIONAL",
+            "CATALOG"
+          ]
+        },
+        bftCoordinateFrame: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "PLANETOCENTRIC_EAST",
+            "PLANETOGRAPHIC_WEST",
+            "WGS84",
+            "MOON_ME",
+            "SYSTEM_II",
+            "SYSTEM_III",
+            "RING_PLANE"
+          ]
+        },
+        bftGeometryType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "POINT",
+            "POLYLINE",
+            "POLYGON",
+            "CIRCLE",
+            "ANNULUS"
+          ]
+        },
+        bftTemporalMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STATIC",
+            "EVOLVING"
+          ]
+        },
+        PVN: {
+          type: "object",
+          description: "Product Provenance",
+          properties: {
+            SOURCE_ID: {
+              type: "string",
+              description: "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+            },
+            SOURCE_KIND: {
+              $ref: "#/definitions/pvnSourceKind",
+              description: "What kind of data the source supplies."
+            },
+            ORIGINATOR: {
+              type: "string",
+              description: "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+            },
+            PROVIDER_ID: {
+              type: "string",
+              description: "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+            },
+            PRODUCER: {
+              type: "string",
+              description: "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/pvnLicenseClass",
+              description: "What the source's terms permit for the product."
+            },
+            LICENSE_ID: {
+              type: "string",
+              description: "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+            },
+            LINEAGE: {
+              type: "string",
+              description: "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC fixed-millisecond time the source material was retrieved."
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+            },
+            PRODUCER_SHA256: {
+              type: "string",
+              description: "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+            }
+          },
+          additionalProperties: false
+        },
+        BFT: {
+          type: "object",
+          description: "Body Feature",
+          properties: {
+            FEATURE_ID: {
+              type: "string",
+              description: 'Canonical unique identifier (e.g., "iau:301:tycho", "iau:499:olympus-mons", "juno:599:grs").'
+            },
+            NAIF_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "NAIF integer code of the central body (e.g., 399 Earth, 301 Moon, 499 Mars, 599 Jupiter)."
+            },
+            BODY_NAME: {
+              type: "string",
+              description: 'Human-readable body name (e.g., "Moon", "Mars", "Jupiter").'
+            },
+            NAME: {
+              type: "string",
+              description: 'Canonical display name of the feature (e.g., "Tycho", "Olympus Mons", "Great Red Spot").'
+            },
+            CATEGORY_LABEL: {
+              type: "string",
+              description: 'UI category grouping under MAJOR FEATURES (e.g., "MARIA & BASINS", "MAJOR CRATERS", "LANDING SITES").'
+            },
+            FEATURE_CLASS: {
+              $ref: "#/definitions/bftFeatureClass",
+              description: "Semantic class of this feature."
+            },
+            TIER: {
+              $ref: "#/definitions/bftImportanceTier",
+              description: "Display importance tier for LOD hydration."
+            },
+            COORDINATE_SYSTEM: {
+              $ref: "#/definitions/bftCoordinateFrame",
+              description: "Body-fixed coordinate frame for anchor and vertex coordinates."
+            },
+            GEOMETRY_KIND: {
+              $ref: "#/definitions/bftGeometryType",
+              description: "Geometric representation for surface rendering."
+            },
+            TEMPORAL_MODE: {
+              $ref: "#/definitions/bftTemporalMode",
+              description: "Static or time-evolving lifecycle."
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Center or anchor latitude in COORDINATE_SYSTEM, degrees north positive."
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Center or anchor longitude in COORDINATE_SYSTEM, degrees."
+            },
+            ALTITUDE_M: {
+              type: "number",
+              description: "Center or anchor altitude above body reference ellipsoid, meters; meaningful when HAS_ALTITUDE_M."
+            },
+            HAS_ALTITUDE_M: {
+              type: "boolean",
+              description: "True when ALTITUDE_M is populated."
+            },
+            DIAMETER_KM: {
+              type: "number",
+              description: "Feature diameter or characteristic span, kilometers; meaningful when HAS_DIAMETER_KM."
+            },
+            HAS_DIAMETER_KM: {
+              type: "boolean",
+              description: "True when DIAMETER_KM is populated."
+            },
+            AREA_KM2: {
+              type: "number",
+              description: "Feature surface area, square kilometers; meaningful when HAS_AREA_KM2."
+            },
+            HAS_AREA_KM2: {
+              type: "boolean",
+              description: "True when AREA_KM2 is populated."
+            },
+            INNER_RADIUS_KM: {
+              type: "number",
+              description: "Inner radius for ANNULUS ring features, kilometers."
+            },
+            OUTER_RADIUS_KM: {
+              type: "number",
+              description: "Outer radius for ANNULUS ring features, kilometers."
+            },
+            HAS_ANNULUS_RADII_KM: {
+              type: "boolean",
+              description: "True when INNER_RADIUS_KM and OUTER_RADIUS_KM are populated."
+            },
+            DRIFT_RATE_DEG_DAY: {
+              type: "number",
+              description: "Longitudinal drift rate for evolving atmospheric features, degrees per day."
+            },
+            HAS_DRIFT_RATE: {
+              type: "boolean",
+              description: "True when DRIFT_RATE_DEG_DAY is populated."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Reference epoch for evolving or observed features, RFC 3339 UTC."
+            },
+            VALID_FROM: {
+              type: "string",
+              description: "Start of validity window for evolving features, RFC 3339 UTC."
+            },
+            VALID_UNTIL: {
+              type: "string",
+              description: "End of validity window for evolving features, RFC 3339 UTC."
+            },
+            DEFAULT_COLOR_HEX: {
+              type: "string",
+              description: 'Optional suggested display accent hex color (e.g., "#ff9a52").'
+            },
+            PAIRED_IMAGERY_ID: {
+              type: "string",
+              description: "Optional paired raster product or imagery lane identifier for COMPOSITE Atlas mode."
+            },
+            IAU_DESCRIPTOR: {
+              type: "string",
+              description: 'Verbatim IAU/USGS feature descriptor or mission class token (e.g., "Crater", "Crewed landing site").'
+            },
+            DESCRIPTION: {
+              type: "string",
+              description: "Concise provenance-backed summary shown in the feature inspector."
+            },
+            SOURCE_CID: {
+              type: "string",
+              description: "CID of the original source bytes this record was derived from."
+            },
+            SOURCE_DIGEST: {
+              type: "string",
+              description: "SHA-256 of the original source bytes, lowercase hex."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "When the source bytes were retrieved, RFC 3339 UTC."
+            },
+            ALIASES: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Alternative names and mission aliases for search matching."
+            },
+            LONGITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional explicit polygon or polyline vertex longitudes in COORDINATE_SYSTEM, degrees."
+            },
+            LATITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional explicit polygon or polyline vertex latitudes in COORDINATE_SYSTEM, degrees."
+            },
+            ALTITUDES_M: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional per-vertex altitudes above reference ellipsoid, meters."
+            },
+            RING_OFFSETS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Starting vertex index of each ring or segment; empty means a single ring/segment from 0."
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Per-record source, provider, software, license terms, and lineage."
+            }
+          },
+          required: [
+            "FEATURE_ID",
+            "NAME",
+            "PROVENANCE"
+          ],
+          additionalProperties: false
+        },
+        BFTCOLLECTION: {
+          type: "object",
+          properties: {
+            RECORDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/BFT"
+              }
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/BFT"
     },
     MSL: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
@@ -371746,7 +373124,13 @@ stated.`
             "ProtonDifferentialFlux",
             "F107Observed",
             "F107Adjusted",
-            "HemisphericPower"
+            "HemisphericPower",
+            "SwpcSunspotNumber",
+            "FlareProbC24h",
+            "FlareProbM24h",
+            "FlareProbX24h",
+            "FlareProbMPlus24h",
+            "ProtonProbS1_24h"
           ]
         },
         swsValueStatus: {
@@ -642226,6 +643610,45 @@ verbatim what that source states about itself.`,
             }
           }
         },
+        sroRegionLifecycle: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NEW",
+            "ACTIVE",
+            "DECAYED",
+            "LIMB_ROTATING_IN",
+            "LIMB_ROTATING_OUT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Lifecycle status not stated."
+            },
+            NEW: {
+              value: 1,
+              description: "Newly emerged or newly numbered region (e.g., within 24 hours of first_date)."
+            },
+            ACTIVE: {
+              value: 2,
+              description: "Established active region on the visible disk."
+            },
+            DECAYED: {
+              value: 3,
+              description: "Decayed region or recently unnumbered plage remnant (e.g., parenthesized label)."
+            },
+            LIMB_ROTATING_IN: {
+              value: 4,
+              description: "Region rotating onto the east solar limb."
+            },
+            LIMB_ROTATING_OUT: {
+              value: 5,
+              description: "Region rotating off the west solar limb."
+            }
+          }
+        },
         PVN: {
           type: "object",
           description: "Product Provenance",
@@ -642487,6 +643910,84 @@ verbatim what that source states about itself.`,
               type: "string",
               description: "When the source bytes were retrieved, RFC 3339 UTC.",
               "x-flatbuffer-type": "string"
+            },
+            REGION_STATUS: {
+              $ref: "#/definitions/sroRegionLifecycle",
+              description: "Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Lifecycle status not stated."
+                },
+                NEW: {
+                  value: 1,
+                  description: "Newly emerged or newly numbered region (e.g., within 24 hours of first_date)."
+                },
+                ACTIVE: {
+                  value: 2,
+                  description: "Established active region on the visible disk."
+                },
+                DECAYED: {
+                  value: 3,
+                  description: "Decayed region or recently unnumbered plage remnant (e.g., parenthesized label)."
+                },
+                LIMB_ROTATING_IN: {
+                  value: 4,
+                  description: "Region rotating onto the east solar limb."
+                },
+                LIMB_ROTATING_OUT: {
+                  value: 5,
+                  description: "Region rotating off the west solar limb."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FIRST_SEEN_AT: {
+              type: "string",
+              description: "When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).",
+              "x-flatbuffer-type": "string"
+            },
+            BOUNDARY_LON_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional Carrington longitude vertices of the active region outline contour, degrees.",
+              "x-flatbuffer-type": "[double]"
+            },
+            BOUNDARY_LAT_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional heliographic latitude vertices of the active region outline contour, degrees.",
+              "x-flatbuffer-type": "[double]"
+            },
+            C_FLARE_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            M_FLARE_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            X_FLARE_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PROTON_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           required: [
@@ -725171,6 +726672,241 @@ stated.`,
             }
           }
         },
+        bftFeatureClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CRATER",
+            "MARE",
+            "BASIN",
+            "MONS",
+            "VALLIS",
+            "PLANITIA",
+            "PLANUM",
+            "LANDING_SITE",
+            "POLAR_REGION",
+            "STORM",
+            "ATMOSPHERIC_BAND",
+            "RING_FEATURE",
+            "LANDFORM",
+            "SPACE_ENVIRONMENT",
+            "FACILITY",
+            "CUSTOM"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Feature class not stated."
+            },
+            CRATER: {
+              value: 1,
+              description: "Impact crater."
+            },
+            MARE: {
+              value: 2,
+              description: "Lunar or planetary mare / dark basaltic plain."
+            },
+            BASIN: {
+              value: 3,
+              description: "Large impact basin or structural depression."
+            },
+            MONS: {
+              value: 4,
+              description: "Mountain, peak, or volcanic edifice (Mons / Montes / Tholus / Patera)."
+            },
+            VALLIS: {
+              value: 5,
+              description: "Canyon, valley, rille, or chasm (Vallis / Chasma / Rima)."
+            },
+            PLANITIA: {
+              value: 6,
+              description: "Low plain or lowland (Planitia)."
+            },
+            PLANUM: {
+              value: 7,
+              description: "Plateau or high plain (Planum / Terra / Regio)."
+            },
+            LANDING_SITE: {
+              value: 8,
+              description: "Spacecraft landing site, rover site, or artificial impact site."
+            },
+            POLAR_REGION: {
+              value: 9,
+              description: "Polar ice cap, pole, or permanently shadowed region (PSR)."
+            },
+            STORM: {
+              value: 10,
+              description: "Long-lived or tracked atmospheric storm (Great Red Spot, Oval BA, cyclone)."
+            },
+            ATMOSPHERIC_BAND: {
+              value: 11,
+              description: "Planetary atmospheric belt, zone, or polar jet/hexagon."
+            },
+            RING_FEATURE: {
+              value: 12,
+              description: "Planetary ring division, gap, or ring band (Cassini, Encke, A/B/C/E)."
+            },
+            LANDFORM: {
+              value: 13,
+              description: "Major terrestrial or planetary landform (continent, ocean, trench, ridge)."
+            },
+            SPACE_ENVIRONMENT: {
+              value: 14,
+              description: "Space-environment surface footprint (South Atlantic Anomaly, auroral oval)."
+            },
+            FACILITY: {
+              value: 15,
+              description: "Major spaceport or surface facility."
+            },
+            CUSTOM: {
+              value: 16,
+              description: "A body feature class this enum does not model."
+            }
+          }
+        },
+        bftImportanceTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "MAJOR",
+            "REGIONAL",
+            "CATALOG"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Importance tier not stated."
+            },
+            MAJOR: {
+              value: 1,
+              description: "Tier-1 major feature hydrated immediately when MAJOR FEATURES is enabled."
+            },
+            REGIONAL: {
+              value: 2,
+              description: "Tier-2 regional feature hydrated on zoom or search."
+            },
+            CATALOG: {
+              value: 3,
+              description: "Tier-3 full gazetteer catalog entry."
+            }
+          }
+        },
+        bftCoordinateFrame: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "PLANETOCENTRIC_EAST",
+            "PLANETOGRAPHIC_WEST",
+            "WGS84",
+            "MOON_ME",
+            "SYSTEM_II",
+            "SYSTEM_III",
+            "RING_PLANE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Coordinate frame not stated."
+            },
+            PLANETOCENTRIC_EAST: {
+              value: 1,
+              description: "IAU planetocentric latitude and east longitude (0..360 deg)."
+            },
+            PLANETOGRAPHIC_WEST: {
+              value: 2,
+              description: "IAU planetographic latitude and west longitude (0..360 deg)."
+            },
+            WGS84: {
+              value: 3,
+              description: "WGS84 geodetic latitude (-90..90 deg) and east longitude (-180..180 deg)."
+            },
+            MOON_ME: {
+              value: 4,
+              description: "Lunar Mean Earth / Polar Axis frame (LRO/LOLA east longitude)."
+            },
+            SYSTEM_II: {
+              value: 5,
+              description: "Jupiter System II atmospheric rotation frame."
+            },
+            SYSTEM_III: {
+              value: 6,
+              description: "Gas giant System III magnetic rotation frame."
+            },
+            RING_PLANE: {
+              value: 7,
+              description: "Equatorial ring plane radial/azimuthal coordinates."
+            }
+          }
+        },
+        bftGeometryType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "POINT",
+            "POLYLINE",
+            "POLYGON",
+            "CIRCLE",
+            "ANNULUS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Geometry type not stated."
+            },
+            POINT: {
+              value: 1,
+              description: "Point anchor at (LATITUDE_DEG, LONGITUDE_DEG)."
+            },
+            POLYLINE: {
+              value: 2,
+              description: "Open polyline or multi-polyline in LONGITUDES_DEG / LATITUDES_DEG."
+            },
+            POLYGON: {
+              value: 3,
+              description: "Closed polygon or multi-ring polygon in LONGITUDES_DEG / LATITUDES_DEG."
+            },
+            CIRCLE: {
+              value: 4,
+              description: "Surface circle centered at (LATITUDE_DEG, LONGITUDE_DEG) with diameter DIAMETER_KM."
+            },
+            ANNULUS: {
+              value: 5,
+              description: "Equatorial ring annulus bounded by INNER_RADIUS_KM and OUTER_RADIUS_KM."
+            }
+          }
+        },
+        bftTemporalMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STATIC",
+            "EVOLVING"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Temporal mode not stated."
+            },
+            STATIC: {
+              value: 1,
+              description: "Geologically static surface feature."
+            },
+            EVOLVING: {
+              value: 2,
+              description: "Time-evolving or drifting feature (storms, auroras, cyclones)."
+            }
+          }
+        },
         payloadWireFormat: {
           type: "string",
           enum: [
@@ -749719,6 +751455,45 @@ stated.`,
             }
           }
         },
+        sroRegionLifecycle: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NEW",
+            "ACTIVE",
+            "DECAYED",
+            "LIMB_ROTATING_IN",
+            "LIMB_ROTATING_OUT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Lifecycle status not stated."
+            },
+            NEW: {
+              value: 1,
+              description: "Newly emerged or newly numbered region (e.g., within 24 hours of first_date)."
+            },
+            ACTIVE: {
+              value: 2,
+              description: "Established active region on the visible disk."
+            },
+            DECAYED: {
+              value: 3,
+              description: "Decayed region or recently unnumbered plage remnant (e.g., parenthesized label)."
+            },
+            LIMB_ROTATING_IN: {
+              value: 4,
+              description: "Region rotating onto the east solar limb."
+            },
+            LIMB_ROTATING_OUT: {
+              value: 5,
+              description: "Region rotating off the west solar limb."
+            }
+          }
+        },
         srtQuantity: {
           type: "string",
           enum: [
@@ -749841,6 +751616,176 @@ stated.`,
             CUSTOM: {
               value: 3,
               description: "A format this enum does not model; PAYLOAD.MEDIA_TYPE names it."
+            }
+          }
+        },
+        ssfFeatureType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CORONAL_HOLE",
+            "FILAMENT",
+            "PROMINENCE",
+            "NEUTRAL_LINE",
+            "HELIOSPHERIC_CURRENT_SHEET",
+            "POLARITY_SECTOR_MARKER",
+            "ACTIVE_REGION_OUTLINE",
+            "SIGMOID",
+            "CUSTOM"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated. Ordinal 0 so an unset field is never read as a real kind."
+            },
+            CORONAL_HOLE: {
+              value: 1,
+              description: "Coronal hole polygon (equatorial or polar open-field region)."
+            },
+            FILAMENT: {
+              value: 2,
+              description: "Active or quiescent chromospheric filament (H-alpha / EUV absorption)."
+            },
+            PROMINENCE: {
+              value: 3,
+              description: "Off-limb solar prominence extending above the photosphere."
+            },
+            NEUTRAL_LINE: {
+              value: 4,
+              description: "Photospheric magnetic neutral line (polarity inversion line, PIL)."
+            },
+            HELIOSPHERIC_CURRENT_SHEET: {
+              value: 5,
+              description: "Heliospheric current sheet (PFSS source-surface neutral line, HCS)."
+            },
+            POLARITY_SECTOR_MARKER: {
+              value: 6,
+              description: "Large-scale magnetic polarity sector marker (+ or -)."
+            },
+            ACTIVE_REGION_OUTLINE: {
+              value: 7,
+              description: "Active region or sunspot group contour outline."
+            },
+            SIGMOID: {
+              value: 8,
+              description: "Coronal X-ray / EUV sigmoid structure."
+            },
+            CUSTOM: {
+              value: 9,
+              description: "A solar feature kind this enum does not model."
+            }
+          }
+        },
+        ssfPolarity: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "POSITIVE",
+            "NEGATIVE",
+            "MIXED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Polarity not stated or not applicable."
+            },
+            POSITIVE: {
+              value: 1,
+              description: "Outward / positive radial magnetic polarity (+)."
+            },
+            NEGATIVE: {
+              value: 2,
+              description: "Inward / negative radial magnetic polarity (-)."
+            },
+            MIXED: {
+              value: 3,
+              description: "Mixed or bipolar magnetic polarity."
+            }
+          }
+        },
+        ssfCoordinateFrame: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CARRINGTON",
+            "STONYHURST"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Coordinate frame not stated."
+            },
+            CARRINGTON: {
+              value: 1,
+              description: "Heliographic Carrington longitude (0..360 deg) and latitude (-90..90 deg)."
+            },
+            STONYHURST: {
+              value: 2,
+              description: "Heliographic Stonyhurst longitude (-180..180 deg, west positive) and latitude (-90..90 deg)."
+            }
+          }
+        },
+        ssfGeometryType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "POINT",
+            "POLYLINE",
+            "POLYGON"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Geometry kind not stated."
+            },
+            POINT: {
+              value: 1,
+              description: "Single or multi-point marker."
+            },
+            POLYLINE: {
+              value: 2,
+              description: "Open polyline or multi-polyline (separated by RING_OFFSETS)."
+            },
+            POLYGON: {
+              value: 3,
+              description: "Closed polygon or multi-ring polygon (separated by RING_OFFSETS)."
+            }
+          }
+        },
+        ssfImportanceTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "MAJOR",
+            "REGIONAL",
+            "CATALOG"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Importance tier not stated."
+            },
+            MAJOR: {
+              value: 1,
+              description: "Tier-1 major synoptic feature hydrated immediately when MAJOR FEATURES is enabled."
+            },
+            REGIONAL: {
+              value: 2,
+              description: "Tier-2 regional feature hydrated on zoom or search."
+            },
+            CATALOG: {
+              value: 3,
+              description: "Tier-3 full catalog feature."
             }
           }
         },
@@ -750811,7 +752756,13 @@ stated.`,
             "ProtonDifferentialFlux",
             "F107Observed",
             "F107Adjusted",
-            "HemisphericPower"
+            "HemisphericPower",
+            "SwpcSunspotNumber",
+            "FlareProbC24h",
+            "FlareProbM24h",
+            "FlareProbX24h",
+            "FlareProbMPlus24h",
+            "ProtonProbS1_24h"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ushort",
@@ -750973,6 +752924,30 @@ stated.`,
             HemisphericPower: {
               value: 42,
               description: "Hemispheric auroral power, GW."
+            },
+            SwpcSunspotNumber: {
+              value: 43,
+              description: "NOAA SWPC daily sunspot number (public domain), dimensionless."
+            },
+            FlareProbC24h: {
+              value: 44,
+              description: "24-hour C-class solar flare probability, percent (0..100)."
+            },
+            FlareProbM24h: {
+              value: 45,
+              description: "24-hour M-class solar flare probability, percent (0..100)."
+            },
+            FlareProbX24h: {
+              value: 46,
+              description: "24-hour X-class solar flare probability, percent (0..100)."
+            },
+            FlareProbMPlus24h: {
+              value: 47,
+              description: "24-hour M-class or greater (>=M) solar flare probability, percent (0..100)."
+            },
+            ProtonProbS1_24h: {
+              value: 48,
+              description: "24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100)."
             }
           }
         },
@@ -755055,7 +757030,9 @@ stated.`,
             "CHT",
             "FLW",
             "PRS",
-            "SRM"
+            "SRM",
+            "BFT",
+            "SSF"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ushort",
@@ -755233,6 +757210,12 @@ stated.`,
             },
             SRM: {
               value: 312
+            },
+            BFT: {
+              value: 313
+            },
+            SSF: {
+              value: 314
             }
           }
         },
@@ -769030,6 +771013,425 @@ serves the request, e.g. "bulk", "query", "status", "activity",
               },
               description: "Ed25519 signature over canonical JSON with IDL field order and\ncapitalization, no insignificant whitespace, and both signature fields\nomitted.",
               "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          additionalProperties: false
+        },
+        BFT: {
+          type: "object",
+          description: "Body Feature",
+          properties: {
+            FEATURE_ID: {
+              type: "string",
+              description: 'Canonical unique identifier (e.g., "iau:301:tycho", "iau:499:olympus-mons", "juno:599:grs").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NAIF_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "NAIF integer code of the central body (e.g., 399 Earth, 301 Moon, 499 Mars, 599 Jupiter).",
+              "x-flatbuffer-type": "int32"
+            },
+            BODY_NAME: {
+              type: "string",
+              description: 'Human-readable body name (e.g., "Moon", "Mars", "Jupiter").',
+              "x-flatbuffer-type": "string"
+            },
+            NAME: {
+              type: "string",
+              description: 'Canonical display name of the feature (e.g., "Tycho", "Olympus Mons", "Great Red Spot").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            CATEGORY_LABEL: {
+              type: "string",
+              description: 'UI category grouping under MAJOR FEATURES (e.g., "MARIA & BASINS", "MAJOR CRATERS", "LANDING SITES").',
+              "x-flatbuffer-type": "string"
+            },
+            FEATURE_CLASS: {
+              $ref: "#/definitions/bftFeatureClass",
+              description: "Semantic class of this feature.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Feature class not stated."
+                },
+                CRATER: {
+                  value: 1,
+                  description: "Impact crater."
+                },
+                MARE: {
+                  value: 2,
+                  description: "Lunar or planetary mare / dark basaltic plain."
+                },
+                BASIN: {
+                  value: 3,
+                  description: "Large impact basin or structural depression."
+                },
+                MONS: {
+                  value: 4,
+                  description: "Mountain, peak, or volcanic edifice (Mons / Montes / Tholus / Patera)."
+                },
+                VALLIS: {
+                  value: 5,
+                  description: "Canyon, valley, rille, or chasm (Vallis / Chasma / Rima)."
+                },
+                PLANITIA: {
+                  value: 6,
+                  description: "Low plain or lowland (Planitia)."
+                },
+                PLANUM: {
+                  value: 7,
+                  description: "Plateau or high plain (Planum / Terra / Regio)."
+                },
+                LANDING_SITE: {
+                  value: 8,
+                  description: "Spacecraft landing site, rover site, or artificial impact site."
+                },
+                POLAR_REGION: {
+                  value: 9,
+                  description: "Polar ice cap, pole, or permanently shadowed region (PSR)."
+                },
+                STORM: {
+                  value: 10,
+                  description: "Long-lived or tracked atmospheric storm (Great Red Spot, Oval BA, cyclone)."
+                },
+                ATMOSPHERIC_BAND: {
+                  value: 11,
+                  description: "Planetary atmospheric belt, zone, or polar jet/hexagon."
+                },
+                RING_FEATURE: {
+                  value: 12,
+                  description: "Planetary ring division, gap, or ring band (Cassini, Encke, A/B/C/E)."
+                },
+                LANDFORM: {
+                  value: 13,
+                  description: "Major terrestrial or planetary landform (continent, ocean, trench, ridge)."
+                },
+                SPACE_ENVIRONMENT: {
+                  value: 14,
+                  description: "Space-environment surface footprint (South Atlantic Anomaly, auroral oval)."
+                },
+                FACILITY: {
+                  value: 15,
+                  description: "Major spaceport or surface facility."
+                },
+                CUSTOM: {
+                  value: 16,
+                  description: "A body feature class this enum does not model."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            TIER: {
+              $ref: "#/definitions/bftImportanceTier",
+              description: "Display importance tier for LOD hydration.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Importance tier not stated."
+                },
+                MAJOR: {
+                  value: 1,
+                  description: "Tier-1 major feature hydrated immediately when MAJOR FEATURES is enabled."
+                },
+                REGIONAL: {
+                  value: 2,
+                  description: "Tier-2 regional feature hydrated on zoom or search."
+                },
+                CATALOG: {
+                  value: 3,
+                  description: "Tier-3 full gazetteer catalog entry."
+                }
+              },
+              "x-flatbuffer-default": "MAJOR"
+            },
+            COORDINATE_SYSTEM: {
+              $ref: "#/definitions/bftCoordinateFrame",
+              description: "Body-fixed coordinate frame for anchor and vertex coordinates.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Coordinate frame not stated."
+                },
+                PLANETOCENTRIC_EAST: {
+                  value: 1,
+                  description: "IAU planetocentric latitude and east longitude (0..360 deg)."
+                },
+                PLANETOGRAPHIC_WEST: {
+                  value: 2,
+                  description: "IAU planetographic latitude and west longitude (0..360 deg)."
+                },
+                WGS84: {
+                  value: 3,
+                  description: "WGS84 geodetic latitude (-90..90 deg) and east longitude (-180..180 deg)."
+                },
+                MOON_ME: {
+                  value: 4,
+                  description: "Lunar Mean Earth / Polar Axis frame (LRO/LOLA east longitude)."
+                },
+                SYSTEM_II: {
+                  value: 5,
+                  description: "Jupiter System II atmospheric rotation frame."
+                },
+                SYSTEM_III: {
+                  value: 6,
+                  description: "Gas giant System III magnetic rotation frame."
+                },
+                RING_PLANE: {
+                  value: 7,
+                  description: "Equatorial ring plane radial/azimuthal coordinates."
+                }
+              },
+              "x-flatbuffer-default": "PLANETOCENTRIC_EAST"
+            },
+            GEOMETRY_KIND: {
+              $ref: "#/definitions/bftGeometryType",
+              description: "Geometric representation for surface rendering.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Geometry type not stated."
+                },
+                POINT: {
+                  value: 1,
+                  description: "Point anchor at (LATITUDE_DEG, LONGITUDE_DEG)."
+                },
+                POLYLINE: {
+                  value: 2,
+                  description: "Open polyline or multi-polyline in LONGITUDES_DEG / LATITUDES_DEG."
+                },
+                POLYGON: {
+                  value: 3,
+                  description: "Closed polygon or multi-ring polygon in LONGITUDES_DEG / LATITUDES_DEG."
+                },
+                CIRCLE: {
+                  value: 4,
+                  description: "Surface circle centered at (LATITUDE_DEG, LONGITUDE_DEG) with diameter DIAMETER_KM."
+                },
+                ANNULUS: {
+                  value: 5,
+                  description: "Equatorial ring annulus bounded by INNER_RADIUS_KM and OUTER_RADIUS_KM."
+                }
+              },
+              "x-flatbuffer-default": "POINT"
+            },
+            TEMPORAL_MODE: {
+              $ref: "#/definitions/bftTemporalMode",
+              description: "Static or time-evolving lifecycle.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Temporal mode not stated."
+                },
+                STATIC: {
+                  value: 1,
+                  description: "Geologically static surface feature."
+                },
+                EVOLVING: {
+                  value: 2,
+                  description: "Time-evolving or drifting feature (storms, auroras, cyclones)."
+                }
+              },
+              "x-flatbuffer-default": "STATIC"
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Center or anchor latitude in COORDINATE_SYSTEM, degrees north positive.",
+              "x-flatbuffer-type": "double"
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Center or anchor longitude in COORDINATE_SYSTEM, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            ALTITUDE_M: {
+              type: "number",
+              description: "Center or anchor altitude above body reference ellipsoid, meters; meaningful when HAS_ALTITUDE_M.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_ALTITUDE_M: {
+              type: "boolean",
+              description: "True when ALTITUDE_M is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            DIAMETER_KM: {
+              type: "number",
+              description: "Feature diameter or characteristic span, kilometers; meaningful when HAS_DIAMETER_KM.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_DIAMETER_KM: {
+              type: "boolean",
+              description: "True when DIAMETER_KM is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            AREA_KM2: {
+              type: "number",
+              description: "Feature surface area, square kilometers; meaningful when HAS_AREA_KM2.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_AREA_KM2: {
+              type: "boolean",
+              description: "True when AREA_KM2 is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            INNER_RADIUS_KM: {
+              type: "number",
+              description: "Inner radius for ANNULUS ring features, kilometers.",
+              "x-flatbuffer-type": "double"
+            },
+            OUTER_RADIUS_KM: {
+              type: "number",
+              description: "Outer radius for ANNULUS ring features, kilometers.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_ANNULUS_RADII_KM: {
+              type: "boolean",
+              description: "True when INNER_RADIUS_KM and OUTER_RADIUS_KM are populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            DRIFT_RATE_DEG_DAY: {
+              type: "number",
+              description: "Longitudinal drift rate for evolving atmospheric features, degrees per day.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_DRIFT_RATE: {
+              type: "boolean",
+              description: "True when DRIFT_RATE_DEG_DAY is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Reference epoch for evolving or observed features, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            VALID_FROM: {
+              type: "string",
+              description: "Start of validity window for evolving features, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            VALID_UNTIL: {
+              type: "string",
+              description: "End of validity window for evolving features, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            DEFAULT_COLOR_HEX: {
+              type: "string",
+              description: 'Optional suggested display accent hex color (e.g., "#ff9a52").',
+              "x-flatbuffer-type": "string"
+            },
+            PAIRED_IMAGERY_ID: {
+              type: "string",
+              description: "Optional paired raster product or imagery lane identifier for COMPOSITE Atlas mode.",
+              "x-flatbuffer-type": "string"
+            },
+            IAU_DESCRIPTOR: {
+              type: "string",
+              description: 'Verbatim IAU/USGS feature descriptor or mission class token (e.g., "Crater", "Crewed landing site").',
+              "x-flatbuffer-type": "string"
+            },
+            DESCRIPTION: {
+              type: "string",
+              description: "Concise provenance-backed summary shown in the feature inspector.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_CID: {
+              type: "string",
+              description: "CID of the original source bytes this record was derived from.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_DIGEST: {
+              type: "string",
+              description: "SHA-256 of the original source bytes, lowercase hex.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "When the source bytes were retrieved, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            ALIASES: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Alternative names and mission aliases for search matching.",
+              "x-flatbuffer-type": "[string]"
+            },
+            LONGITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional explicit polygon or polyline vertex longitudes in COORDINATE_SYSTEM, degrees.",
+              "x-flatbuffer-type": "[double]"
+            },
+            LATITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional explicit polygon or polyline vertex latitudes in COORDINATE_SYSTEM, degrees.",
+              "x-flatbuffer-type": "[double]"
+            },
+            ALTITUDES_M: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional per-vertex altitudes above reference ellipsoid, meters.",
+              "x-flatbuffer-type": "[double]"
+            },
+            RING_OFFSETS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Starting vertex index of each ring or segment; empty means a single ring/segment from 0.",
+              "x-flatbuffer-type": "[uint32]"
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Per-record source, provider, software, license terms, and lineage.",
+              "x-flatbuffer-type": "PVN",
+              "x-flatbuffer-required": true
+            }
+          },
+          required: [
+            "FEATURE_ID",
+            "NAME",
+            "PROVENANCE"
+          ],
+          additionalProperties: false
+        },
+        BFTCOLLECTION: {
+          type: "object",
+          properties: {
+            RECORDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/BFT"
+              },
+              "x-flatbuffer-type": "[BFT]"
             }
           },
           additionalProperties: false
@@ -870458,6 +872860,84 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
               type: "string",
               description: "When the source bytes were retrieved, RFC 3339 UTC.",
               "x-flatbuffer-type": "string"
+            },
+            REGION_STATUS: {
+              $ref: "#/definitions/sroRegionLifecycle",
+              description: "Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Lifecycle status not stated."
+                },
+                NEW: {
+                  value: 1,
+                  description: "Newly emerged or newly numbered region (e.g., within 24 hours of first_date)."
+                },
+                ACTIVE: {
+                  value: 2,
+                  description: "Established active region on the visible disk."
+                },
+                DECAYED: {
+                  value: 3,
+                  description: "Decayed region or recently unnumbered plage remnant (e.g., parenthesized label)."
+                },
+                LIMB_ROTATING_IN: {
+                  value: 4,
+                  description: "Region rotating onto the east solar limb."
+                },
+                LIMB_ROTATING_OUT: {
+                  value: 5,
+                  description: "Region rotating off the west solar limb."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FIRST_SEEN_AT: {
+              type: "string",
+              description: "When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).",
+              "x-flatbuffer-type": "string"
+            },
+            BOUNDARY_LON_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional Carrington longitude vertices of the active region outline contour, degrees.",
+              "x-flatbuffer-type": "[double]"
+            },
+            BOUNDARY_LAT_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional heliographic latitude vertices of the active region outline contour, degrees.",
+              "x-flatbuffer-type": "[double]"
+            },
+            C_FLARE_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            M_FLARE_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            X_FLARE_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PROTON_PROB_PCT: {
+              type: "number",
+              description: "Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           required: [
@@ -870809,6 +873289,364 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
             "PAYLOAD",
             "PROVENANCE"
           ],
+          additionalProperties: false
+        },
+        SSF: {
+          type: "object",
+          description: "Solar Synoptic Feature",
+          properties: {
+            FEATURE_ID: {
+              type: "string",
+              description: 'Stable synoptic identifier (e.g., "CH09-", "Polar CH+", "HCS-CR2318", "FIL-20261209-01").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: "Human-readable display label shown on the map and in the Entities tree.",
+              "x-flatbuffer-type": "string"
+            },
+            CATEGORY_LABEL: {
+              type: "string",
+              description: 'Display category grouping under Major Features (e.g., "CORONAL HOLES", "ACTIVE FILAMENTS").',
+              "x-flatbuffer-type": "string"
+            },
+            FEATURE_KIND: {
+              $ref: "#/definitions/ssfFeatureType",
+              description: "Kind of solar synoptic feature.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated. Ordinal 0 so an unset field is never read as a real kind."
+                },
+                CORONAL_HOLE: {
+                  value: 1,
+                  description: "Coronal hole polygon (equatorial or polar open-field region)."
+                },
+                FILAMENT: {
+                  value: 2,
+                  description: "Active or quiescent chromospheric filament (H-alpha / EUV absorption)."
+                },
+                PROMINENCE: {
+                  value: 3,
+                  description: "Off-limb solar prominence extending above the photosphere."
+                },
+                NEUTRAL_LINE: {
+                  value: 4,
+                  description: "Photospheric magnetic neutral line (polarity inversion line, PIL)."
+                },
+                HELIOSPHERIC_CURRENT_SHEET: {
+                  value: 5,
+                  description: "Heliospheric current sheet (PFSS source-surface neutral line, HCS)."
+                },
+                POLARITY_SECTOR_MARKER: {
+                  value: 6,
+                  description: "Large-scale magnetic polarity sector marker (+ or -)."
+                },
+                ACTIVE_REGION_OUTLINE: {
+                  value: 7,
+                  description: "Active region or sunspot group contour outline."
+                },
+                SIGMOID: {
+                  value: 8,
+                  description: "Coronal X-ray / EUV sigmoid structure."
+                },
+                CUSTOM: {
+                  value: 9,
+                  description: "A solar feature kind this enum does not model."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            POLARITY_KIND: {
+              $ref: "#/definitions/ssfPolarity",
+              description: "Magnetic polarity classification (+ / - / mixed).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Polarity not stated or not applicable."
+                },
+                POSITIVE: {
+                  value: 1,
+                  description: "Outward / positive radial magnetic polarity (+)."
+                },
+                NEGATIVE: {
+                  value: 2,
+                  description: "Inward / negative radial magnetic polarity (-)."
+                },
+                MIXED: {
+                  value: 3,
+                  description: "Mixed or bipolar magnetic polarity."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            COORDINATE_SYSTEM: {
+              $ref: "#/definitions/ssfCoordinateFrame",
+              description: "Heliographic coordinate frame for longitudes and latitudes.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Coordinate frame not stated."
+                },
+                CARRINGTON: {
+                  value: 1,
+                  description: "Heliographic Carrington longitude (0..360 deg) and latitude (-90..90 deg)."
+                },
+                STONYHURST: {
+                  value: 2,
+                  description: "Heliographic Stonyhurst longitude (-180..180 deg, west positive) and latitude (-90..90 deg)."
+                }
+              },
+              "x-flatbuffer-default": "CARRINGTON"
+            },
+            GEOMETRY_KIND: {
+              $ref: "#/definitions/ssfGeometryType",
+              description: "Geometric representation of LONGITUDES_DEG and LATITUDES_DEG.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Geometry kind not stated."
+                },
+                POINT: {
+                  value: 1,
+                  description: "Single or multi-point marker."
+                },
+                POLYLINE: {
+                  value: 2,
+                  description: "Open polyline or multi-polyline (separated by RING_OFFSETS)."
+                },
+                POLYGON: {
+                  value: 3,
+                  description: "Closed polygon or multi-ring polygon (separated by RING_OFFSETS)."
+                }
+              },
+              "x-flatbuffer-default": "POLYGON"
+            },
+            TIER: {
+              $ref: "#/definitions/ssfImportanceTier",
+              description: "Display importance tier for Interactive Atlas Layer LOD hydration.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Importance tier not stated."
+                },
+                MAJOR: {
+                  value: 1,
+                  description: "Tier-1 major synoptic feature hydrated immediately when MAJOR FEATURES is enabled."
+                },
+                REGIONAL: {
+                  value: 2,
+                  description: "Tier-2 regional feature hydrated on zoom or search."
+                },
+                CATALOG: {
+                  value: 3,
+                  description: "Tier-3 full catalog feature."
+                }
+              },
+              "x-flatbuffer-default": "MAJOR"
+            },
+            OBSERVED_AT: {
+              type: "string",
+              description: "Observation epoch of the underlying solar data, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            VALID_FROM: {
+              type: "string",
+              description: "Start of the synoptic validity window, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            VALID_UNTIL: {
+              type: "string",
+              description: "End of the synoptic validity window, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            CARRINGTON_ROTATION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Carrington rotation number (e.g., 2318); meaningful when HAS_CARRINGTON_ROTATION.",
+              "x-flatbuffer-type": "uint32"
+            },
+            HAS_CARRINGTON_ROTATION: {
+              type: "boolean",
+              description: "True when CARRINGTON_ROTATION is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            REGION_NUMBER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Associated NOAA active region number when explicitly stated; meaningful when HAS_REGION_NUMBER.",
+              "x-flatbuffer-type": "uint32"
+            },
+            HAS_REGION_NUMBER: {
+              type: "boolean",
+              description: "True when REGION_NUMBER is explicitly stated by the source.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            IS_POLAR: {
+              type: "boolean",
+              description: "True when the feature is a polar coronal hole (e.g., |latitude| >= 60 deg).",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            CENTROID_LON_DEG: {
+              type: "number",
+              description: "Centroid longitude in COORDINATE_SYSTEM, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            CENTROID_LAT_DEG: {
+              type: "number",
+              description: "Centroid latitude in COORDINATE_SYSTEM, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_CENTROID: {
+              type: "boolean",
+              description: "True when CENTROID_LON_DEG and CENTROID_LAT_DEG are populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            BOUNDING_RADIUS_DEG: {
+              type: "number",
+              description: "Angular bounding radius from centroid for camera framing, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            AREA_MSH: {
+              type: "number",
+              description: "Surface area in millionths of the solar hemisphere (MSH); meaningful when HAS_AREA_MSH.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_AREA_MSH: {
+              type: "boolean",
+              description: "True when AREA_MSH is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            MEAN_BR_GAUSS: {
+              type: "number",
+              description: "Area-weighted mean photospheric radial magnetic field Br, Gauss.",
+              "x-flatbuffer-type": "double"
+            },
+            MAX_BR_GAUSS: {
+              type: "number",
+              description: "Peak radial magnetic field magnitude |Br| inside the feature, Gauss.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_MAGNETIC_STATS: {
+              type: "boolean",
+              description: "True when MEAN_BR_GAUSS and MAX_BR_GAUSS are populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            SOURCE_SURFACE_RSUN: {
+              type: "number",
+              description: "PFSS source-surface radius in solar radii (e.g., 2.5 for HCS); meaningful when HAS_SOURCE_SURFACE_RSUN.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_SOURCE_SURFACE_RSUN: {
+              type: "boolean",
+              description: "True when SOURCE_SURFACE_RSUN is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            CHIRALITY: {
+              type: "string",
+              description: 'Filament chirality token when stated (e.g., "dextral", "sinistral").',
+              "x-flatbuffer-type": "string"
+            },
+            DESCRIPTION: {
+              type: "string",
+              description: "Concise provenance-backed summary shown in the feature inspector.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_CID: {
+              type: "string",
+              description: "CID of the original source bytes this record was derived from.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_DIGEST: {
+              type: "string",
+              description: "SHA-256 of the original source bytes, lowercase hex.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "When the source bytes were retrieved, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            LONGITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Flattened vertex longitudes in COORDINATE_SYSTEM, degrees.",
+              "x-flatbuffer-type": "[double]"
+            },
+            LATITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Flattened vertex latitudes in COORDINATE_SYSTEM, degrees (index-aligned to LONGITUDES_DEG).",
+              "x-flatbuffer-type": "[double]"
+            },
+            ALTITUDE_RSUN: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional per-vertex radial altitude in solar radii (1.0 surface, >1.0 prominences/HCS); empty means 1.0.",
+              "x-flatbuffer-type": "[double]"
+            },
+            RING_OFFSETS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Starting vertex index of each ring or polyline segment; empty means a single ring/segment from 0.",
+              "x-flatbuffer-type": "[uint32]"
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Per-record source, provider, software, license terms, and lineage.",
+              "x-flatbuffer-type": "PVN",
+              "x-flatbuffer-required": true
+            }
+          },
+          required: [
+            "FEATURE_ID",
+            "OBSERVED_AT",
+            "PROVENANCE"
+          ],
+          additionalProperties: false
+        },
+        SSFCOLLECTION: {
+          type: "object",
+          properties: {
+            RECORDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SSF"
+              },
+              "x-flatbuffer-type": "[SSF]"
+            }
+          },
           additionalProperties: false
         },
         SSYProfileFit: {
@@ -874054,6 +876892,30 @@ verbatim what that source states about itself.`,
                 HemisphericPower: {
                   value: 42,
                   description: "Hemispheric auroral power, GW."
+                },
+                SwpcSunspotNumber: {
+                  value: 43,
+                  description: "NOAA SWPC daily sunspot number (public domain), dimensionless."
+                },
+                FlareProbC24h: {
+                  value: 44,
+                  description: "24-hour C-class solar flare probability, percent (0..100)."
+                },
+                FlareProbM24h: {
+                  value: 45,
+                  description: "24-hour M-class solar flare probability, percent (0..100)."
+                },
+                FlareProbX24h: {
+                  value: 46,
+                  description: "24-hour X-class solar flare probability, percent (0..100)."
+                },
+                FlareProbMPlus24h: {
+                  value: 47,
+                  description: "24-hour M-class or greater (>=M) solar flare probability, percent (0..100)."
+                },
+                ProtonProbS1_24h: {
+                  value: 48,
+                  description: "24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100)."
                 }
               },
               "x-flatbuffer-default": "Unspecified"
@@ -890548,6 +893410,12 @@ balance service's own rate.`,
                 },
                 SRM: {
                   value: 312
+                },
+                BFT: {
+                  value: 313
+                },
+                SSF: {
+                  value: 314
                 }
               },
               "x-flatbuffer-default": "NONE"
@@ -913295,6 +916163,737 @@ angle (NEC's E(PHI), printed under "HOR.").`,
       "x-flatbuffer-root-type": "AGP",
       "x-flatbuffer-file-identifier": "$AGP"
     },
+    SSF: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        pvnSourceKind: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "ElementSet",
+            "Ephemeris",
+            "Observation",
+            "Reference"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "Not stated"
+            },
+            ElementSet: {
+              value: 1,
+              description: "Element sets of a catalog"
+            },
+            Ephemeris: {
+              value: 2,
+              description: "Ephemerides: states over time, from an operator or a precise-orbit service"
+            },
+            Observation: {
+              value: 3,
+              description: "Observations (ranges, angles, other measurements) that states are estimated from"
+            },
+            Reference: {
+              value: 4,
+              description: "Reference registers of sites and facilities (status, dates, identity)"
+            }
+          }
+        },
+        pvnLicenseClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Reproducible",
+            "CiteOnly",
+            "ShareAlike",
+            "NonCommercial"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "Not stated. Never a grant: treated as CiteOnly."
+            },
+            Reproducible: {
+              value: 1,
+              description: "The records may be republished, with the credit the terms ask."
+            },
+            CiteOnly: {
+              value: 2,
+              description: "The records are computed on and cited, never republished."
+            },
+            ShareAlike: {
+              value: 3,
+              description: "The records may be republished under the same terms, which every derived record carries."
+            },
+            NonCommercial: {
+              value: 4,
+              description: "The records may be republished for non-commercial use only."
+            }
+          }
+        },
+        ssfFeatureType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CORONAL_HOLE",
+            "FILAMENT",
+            "PROMINENCE",
+            "NEUTRAL_LINE",
+            "HELIOSPHERIC_CURRENT_SHEET",
+            "POLARITY_SECTOR_MARKER",
+            "ACTIVE_REGION_OUTLINE",
+            "SIGMOID",
+            "CUSTOM"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated. Ordinal 0 so an unset field is never read as a real kind."
+            },
+            CORONAL_HOLE: {
+              value: 1,
+              description: "Coronal hole polygon (equatorial or polar open-field region)."
+            },
+            FILAMENT: {
+              value: 2,
+              description: "Active or quiescent chromospheric filament (H-alpha / EUV absorption)."
+            },
+            PROMINENCE: {
+              value: 3,
+              description: "Off-limb solar prominence extending above the photosphere."
+            },
+            NEUTRAL_LINE: {
+              value: 4,
+              description: "Photospheric magnetic neutral line (polarity inversion line, PIL)."
+            },
+            HELIOSPHERIC_CURRENT_SHEET: {
+              value: 5,
+              description: "Heliospheric current sheet (PFSS source-surface neutral line, HCS)."
+            },
+            POLARITY_SECTOR_MARKER: {
+              value: 6,
+              description: "Large-scale magnetic polarity sector marker (+ or -)."
+            },
+            ACTIVE_REGION_OUTLINE: {
+              value: 7,
+              description: "Active region or sunspot group contour outline."
+            },
+            SIGMOID: {
+              value: 8,
+              description: "Coronal X-ray / EUV sigmoid structure."
+            },
+            CUSTOM: {
+              value: 9,
+              description: "A solar feature kind this enum does not model."
+            }
+          }
+        },
+        ssfPolarity: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "POSITIVE",
+            "NEGATIVE",
+            "MIXED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Polarity not stated or not applicable."
+            },
+            POSITIVE: {
+              value: 1,
+              description: "Outward / positive radial magnetic polarity (+)."
+            },
+            NEGATIVE: {
+              value: 2,
+              description: "Inward / negative radial magnetic polarity (-)."
+            },
+            MIXED: {
+              value: 3,
+              description: "Mixed or bipolar magnetic polarity."
+            }
+          }
+        },
+        ssfCoordinateFrame: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CARRINGTON",
+            "STONYHURST"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Coordinate frame not stated."
+            },
+            CARRINGTON: {
+              value: 1,
+              description: "Heliographic Carrington longitude (0..360 deg) and latitude (-90..90 deg)."
+            },
+            STONYHURST: {
+              value: 2,
+              description: "Heliographic Stonyhurst longitude (-180..180 deg, west positive) and latitude (-90..90 deg)."
+            }
+          }
+        },
+        ssfGeometryType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "POINT",
+            "POLYLINE",
+            "POLYGON"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Geometry kind not stated."
+            },
+            POINT: {
+              value: 1,
+              description: "Single or multi-point marker."
+            },
+            POLYLINE: {
+              value: 2,
+              description: "Open polyline or multi-polyline (separated by RING_OFFSETS)."
+            },
+            POLYGON: {
+              value: 3,
+              description: "Closed polygon or multi-ring polygon (separated by RING_OFFSETS)."
+            }
+          }
+        },
+        ssfImportanceTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "MAJOR",
+            "REGIONAL",
+            "CATALOG"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Importance tier not stated."
+            },
+            MAJOR: {
+              value: 1,
+              description: "Tier-1 major synoptic feature hydrated immediately when MAJOR FEATURES is enabled."
+            },
+            REGIONAL: {
+              value: 2,
+              description: "Tier-2 regional feature hydrated on zoom or search."
+            },
+            CATALOG: {
+              value: 3,
+              description: "Tier-3 full catalog feature."
+            }
+          }
+        },
+        PVN: {
+          type: "object",
+          description: "Product Provenance",
+          properties: {
+            SOURCE_ID: {
+              type: "string",
+              description: "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_KIND: {
+              $ref: "#/definitions/pvnSourceKind",
+              description: "What kind of data the source supplies.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                ElementSet: {
+                  value: 1,
+                  description: "Element sets of a catalog"
+                },
+                Ephemeris: {
+                  value: 2,
+                  description: "Ephemerides: states over time, from an operator or a precise-orbit service"
+                },
+                Observation: {
+                  value: 3,
+                  description: "Observations (ranges, angles, other measurements) that states are estimated from"
+                },
+                Reference: {
+                  value: 4,
+                  description: "Reference registers of sites and facilities (status, dates, identity)"
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            ORIGINATOR: {
+              type: "string",
+              description: "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVIDER_ID: {
+              type: "string",
+              description: "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data.",
+              "x-flatbuffer-type": "string"
+            },
+            PRODUCER: {
+              type: "string",
+              description: "Identifier of the software that made the product from the source data,\nwith its version when it has one.",
+              "x-flatbuffer-type": "string"
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/pvnLicenseClass",
+              description: "What the source's terms permit for the product.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "Not stated. Never a grant: treated as CiteOnly."
+                },
+                Reproducible: {
+                  value: 1,
+                  description: "The records may be republished, with the credit the terms ask."
+                },
+                CiteOnly: {
+                  value: 2,
+                  description: "The records are computed on and cited, never republished."
+                },
+                ShareAlike: {
+                  value: 3,
+                  description: "The records may be republished under the same terms, which every derived record carries."
+                },
+                NonCommercial: {
+                  value: 4,
+                  description: "The records may be republished for non-commercial use only."
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            LICENSE_ID: {
+              type: "string",
+              description: "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register.",
+              "x-flatbuffer-type": "string"
+            },
+            LINEAGE: {
+              type: "string",
+              description: "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL).",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC fixed-millisecond time the source material was retrieved.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated.",
+              "x-flatbuffer-type": "uint64"
+            },
+            PRODUCER_SHA256: {
+              type: "string",
+              description: "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        SSF: {
+          type: "object",
+          description: "Solar Synoptic Feature",
+          properties: {
+            FEATURE_ID: {
+              type: "string",
+              description: 'Stable synoptic identifier (e.g., "CH09-", "Polar CH+", "HCS-CR2318", "FIL-20261209-01").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            DISPLAY_NAME: {
+              type: "string",
+              description: "Human-readable display label shown on the map and in the Entities tree.",
+              "x-flatbuffer-type": "string"
+            },
+            CATEGORY_LABEL: {
+              type: "string",
+              description: 'Display category grouping under Major Features (e.g., "CORONAL HOLES", "ACTIVE FILAMENTS").',
+              "x-flatbuffer-type": "string"
+            },
+            FEATURE_KIND: {
+              $ref: "#/definitions/ssfFeatureType",
+              description: "Kind of solar synoptic feature.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated. Ordinal 0 so an unset field is never read as a real kind."
+                },
+                CORONAL_HOLE: {
+                  value: 1,
+                  description: "Coronal hole polygon (equatorial or polar open-field region)."
+                },
+                FILAMENT: {
+                  value: 2,
+                  description: "Active or quiescent chromospheric filament (H-alpha / EUV absorption)."
+                },
+                PROMINENCE: {
+                  value: 3,
+                  description: "Off-limb solar prominence extending above the photosphere."
+                },
+                NEUTRAL_LINE: {
+                  value: 4,
+                  description: "Photospheric magnetic neutral line (polarity inversion line, PIL)."
+                },
+                HELIOSPHERIC_CURRENT_SHEET: {
+                  value: 5,
+                  description: "Heliospheric current sheet (PFSS source-surface neutral line, HCS)."
+                },
+                POLARITY_SECTOR_MARKER: {
+                  value: 6,
+                  description: "Large-scale magnetic polarity sector marker (+ or -)."
+                },
+                ACTIVE_REGION_OUTLINE: {
+                  value: 7,
+                  description: "Active region or sunspot group contour outline."
+                },
+                SIGMOID: {
+                  value: 8,
+                  description: "Coronal X-ray / EUV sigmoid structure."
+                },
+                CUSTOM: {
+                  value: 9,
+                  description: "A solar feature kind this enum does not model."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            POLARITY_KIND: {
+              $ref: "#/definitions/ssfPolarity",
+              description: "Magnetic polarity classification (+ / - / mixed).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Polarity not stated or not applicable."
+                },
+                POSITIVE: {
+                  value: 1,
+                  description: "Outward / positive radial magnetic polarity (+)."
+                },
+                NEGATIVE: {
+                  value: 2,
+                  description: "Inward / negative radial magnetic polarity (-)."
+                },
+                MIXED: {
+                  value: 3,
+                  description: "Mixed or bipolar magnetic polarity."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            COORDINATE_SYSTEM: {
+              $ref: "#/definitions/ssfCoordinateFrame",
+              description: "Heliographic coordinate frame for longitudes and latitudes.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Coordinate frame not stated."
+                },
+                CARRINGTON: {
+                  value: 1,
+                  description: "Heliographic Carrington longitude (0..360 deg) and latitude (-90..90 deg)."
+                },
+                STONYHURST: {
+                  value: 2,
+                  description: "Heliographic Stonyhurst longitude (-180..180 deg, west positive) and latitude (-90..90 deg)."
+                }
+              },
+              "x-flatbuffer-default": "CARRINGTON"
+            },
+            GEOMETRY_KIND: {
+              $ref: "#/definitions/ssfGeometryType",
+              description: "Geometric representation of LONGITUDES_DEG and LATITUDES_DEG.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Geometry kind not stated."
+                },
+                POINT: {
+                  value: 1,
+                  description: "Single or multi-point marker."
+                },
+                POLYLINE: {
+                  value: 2,
+                  description: "Open polyline or multi-polyline (separated by RING_OFFSETS)."
+                },
+                POLYGON: {
+                  value: 3,
+                  description: "Closed polygon or multi-ring polygon (separated by RING_OFFSETS)."
+                }
+              },
+              "x-flatbuffer-default": "POLYGON"
+            },
+            TIER: {
+              $ref: "#/definitions/ssfImportanceTier",
+              description: "Display importance tier for Interactive Atlas Layer LOD hydration.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Importance tier not stated."
+                },
+                MAJOR: {
+                  value: 1,
+                  description: "Tier-1 major synoptic feature hydrated immediately when MAJOR FEATURES is enabled."
+                },
+                REGIONAL: {
+                  value: 2,
+                  description: "Tier-2 regional feature hydrated on zoom or search."
+                },
+                CATALOG: {
+                  value: 3,
+                  description: "Tier-3 full catalog feature."
+                }
+              },
+              "x-flatbuffer-default": "MAJOR"
+            },
+            OBSERVED_AT: {
+              type: "string",
+              description: "Observation epoch of the underlying solar data, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            VALID_FROM: {
+              type: "string",
+              description: "Start of the synoptic validity window, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            VALID_UNTIL: {
+              type: "string",
+              description: "End of the synoptic validity window, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            CARRINGTON_ROTATION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Carrington rotation number (e.g., 2318); meaningful when HAS_CARRINGTON_ROTATION.",
+              "x-flatbuffer-type": "uint32"
+            },
+            HAS_CARRINGTON_ROTATION: {
+              type: "boolean",
+              description: "True when CARRINGTON_ROTATION is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            REGION_NUMBER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Associated NOAA active region number when explicitly stated; meaningful when HAS_REGION_NUMBER.",
+              "x-flatbuffer-type": "uint32"
+            },
+            HAS_REGION_NUMBER: {
+              type: "boolean",
+              description: "True when REGION_NUMBER is explicitly stated by the source.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            IS_POLAR: {
+              type: "boolean",
+              description: "True when the feature is a polar coronal hole (e.g., |latitude| >= 60 deg).",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            CENTROID_LON_DEG: {
+              type: "number",
+              description: "Centroid longitude in COORDINATE_SYSTEM, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            CENTROID_LAT_DEG: {
+              type: "number",
+              description: "Centroid latitude in COORDINATE_SYSTEM, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_CENTROID: {
+              type: "boolean",
+              description: "True when CENTROID_LON_DEG and CENTROID_LAT_DEG are populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            BOUNDING_RADIUS_DEG: {
+              type: "number",
+              description: "Angular bounding radius from centroid for camera framing, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            AREA_MSH: {
+              type: "number",
+              description: "Surface area in millionths of the solar hemisphere (MSH); meaningful when HAS_AREA_MSH.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_AREA_MSH: {
+              type: "boolean",
+              description: "True when AREA_MSH is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            MEAN_BR_GAUSS: {
+              type: "number",
+              description: "Area-weighted mean photospheric radial magnetic field Br, Gauss.",
+              "x-flatbuffer-type": "double"
+            },
+            MAX_BR_GAUSS: {
+              type: "number",
+              description: "Peak radial magnetic field magnitude |Br| inside the feature, Gauss.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_MAGNETIC_STATS: {
+              type: "boolean",
+              description: "True when MEAN_BR_GAUSS and MAX_BR_GAUSS are populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            SOURCE_SURFACE_RSUN: {
+              type: "number",
+              description: "PFSS source-surface radius in solar radii (e.g., 2.5 for HCS); meaningful when HAS_SOURCE_SURFACE_RSUN.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_SOURCE_SURFACE_RSUN: {
+              type: "boolean",
+              description: "True when SOURCE_SURFACE_RSUN is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            CHIRALITY: {
+              type: "string",
+              description: 'Filament chirality token when stated (e.g., "dextral", "sinistral").',
+              "x-flatbuffer-type": "string"
+            },
+            DESCRIPTION: {
+              type: "string",
+              description: "Concise provenance-backed summary shown in the feature inspector.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_CID: {
+              type: "string",
+              description: "CID of the original source bytes this record was derived from.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_DIGEST: {
+              type: "string",
+              description: "SHA-256 of the original source bytes, lowercase hex.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "When the source bytes were retrieved, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            LONGITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Flattened vertex longitudes in COORDINATE_SYSTEM, degrees.",
+              "x-flatbuffer-type": "[double]"
+            },
+            LATITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Flattened vertex latitudes in COORDINATE_SYSTEM, degrees (index-aligned to LONGITUDES_DEG).",
+              "x-flatbuffer-type": "[double]"
+            },
+            ALTITUDE_RSUN: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional per-vertex radial altitude in solar radii (1.0 surface, >1.0 prominences/HCS); empty means 1.0.",
+              "x-flatbuffer-type": "[double]"
+            },
+            RING_OFFSETS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Starting vertex index of each ring or polyline segment; empty means a single ring/segment from 0.",
+              "x-flatbuffer-type": "[uint32]"
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Per-record source, provider, software, license terms, and lineage.",
+              "x-flatbuffer-type": "PVN",
+              "x-flatbuffer-required": true
+            }
+          },
+          required: [
+            "FEATURE_ID",
+            "OBSERVED_AT",
+            "PROVENANCE"
+          ],
+          additionalProperties: false
+        },
+        SSFCOLLECTION: {
+          type: "object",
+          properties: {
+            RECORDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SSF"
+              },
+              "x-flatbuffer-type": "[SSF]"
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/SSF",
+      "x-flatbuffer-root-type": "SSF",
+      "x-flatbuffer-file-identifier": "$SSF"
+    },
     KML: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -932849,6 +936448,863 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
       $ref: "#/definitions/SDL",
       "x-flatbuffer-root-type": "SDL",
       "x-flatbuffer-file-identifier": "$SDL"
+    },
+    BFT: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        pvnSourceKind: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "ElementSet",
+            "Ephemeris",
+            "Observation",
+            "Reference"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "Not stated"
+            },
+            ElementSet: {
+              value: 1,
+              description: "Element sets of a catalog"
+            },
+            Ephemeris: {
+              value: 2,
+              description: "Ephemerides: states over time, from an operator or a precise-orbit service"
+            },
+            Observation: {
+              value: 3,
+              description: "Observations (ranges, angles, other measurements) that states are estimated from"
+            },
+            Reference: {
+              value: 4,
+              description: "Reference registers of sites and facilities (status, dates, identity)"
+            }
+          }
+        },
+        pvnLicenseClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Reproducible",
+            "CiteOnly",
+            "ShareAlike",
+            "NonCommercial"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "Not stated. Never a grant: treated as CiteOnly."
+            },
+            Reproducible: {
+              value: 1,
+              description: "The records may be republished, with the credit the terms ask."
+            },
+            CiteOnly: {
+              value: 2,
+              description: "The records are computed on and cited, never republished."
+            },
+            ShareAlike: {
+              value: 3,
+              description: "The records may be republished under the same terms, which every derived record carries."
+            },
+            NonCommercial: {
+              value: 4,
+              description: "The records may be republished for non-commercial use only."
+            }
+          }
+        },
+        bftFeatureClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CRATER",
+            "MARE",
+            "BASIN",
+            "MONS",
+            "VALLIS",
+            "PLANITIA",
+            "PLANUM",
+            "LANDING_SITE",
+            "POLAR_REGION",
+            "STORM",
+            "ATMOSPHERIC_BAND",
+            "RING_FEATURE",
+            "LANDFORM",
+            "SPACE_ENVIRONMENT",
+            "FACILITY",
+            "CUSTOM"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Feature class not stated."
+            },
+            CRATER: {
+              value: 1,
+              description: "Impact crater."
+            },
+            MARE: {
+              value: 2,
+              description: "Lunar or planetary mare / dark basaltic plain."
+            },
+            BASIN: {
+              value: 3,
+              description: "Large impact basin or structural depression."
+            },
+            MONS: {
+              value: 4,
+              description: "Mountain, peak, or volcanic edifice (Mons / Montes / Tholus / Patera)."
+            },
+            VALLIS: {
+              value: 5,
+              description: "Canyon, valley, rille, or chasm (Vallis / Chasma / Rima)."
+            },
+            PLANITIA: {
+              value: 6,
+              description: "Low plain or lowland (Planitia)."
+            },
+            PLANUM: {
+              value: 7,
+              description: "Plateau or high plain (Planum / Terra / Regio)."
+            },
+            LANDING_SITE: {
+              value: 8,
+              description: "Spacecraft landing site, rover site, or artificial impact site."
+            },
+            POLAR_REGION: {
+              value: 9,
+              description: "Polar ice cap, pole, or permanently shadowed region (PSR)."
+            },
+            STORM: {
+              value: 10,
+              description: "Long-lived or tracked atmospheric storm (Great Red Spot, Oval BA, cyclone)."
+            },
+            ATMOSPHERIC_BAND: {
+              value: 11,
+              description: "Planetary atmospheric belt, zone, or polar jet/hexagon."
+            },
+            RING_FEATURE: {
+              value: 12,
+              description: "Planetary ring division, gap, or ring band (Cassini, Encke, A/B/C/E)."
+            },
+            LANDFORM: {
+              value: 13,
+              description: "Major terrestrial or planetary landform (continent, ocean, trench, ridge)."
+            },
+            SPACE_ENVIRONMENT: {
+              value: 14,
+              description: "Space-environment surface footprint (South Atlantic Anomaly, auroral oval)."
+            },
+            FACILITY: {
+              value: 15,
+              description: "Major spaceport or surface facility."
+            },
+            CUSTOM: {
+              value: 16,
+              description: "A body feature class this enum does not model."
+            }
+          }
+        },
+        bftImportanceTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "MAJOR",
+            "REGIONAL",
+            "CATALOG"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Importance tier not stated."
+            },
+            MAJOR: {
+              value: 1,
+              description: "Tier-1 major feature hydrated immediately when MAJOR FEATURES is enabled."
+            },
+            REGIONAL: {
+              value: 2,
+              description: "Tier-2 regional feature hydrated on zoom or search."
+            },
+            CATALOG: {
+              value: 3,
+              description: "Tier-3 full gazetteer catalog entry."
+            }
+          }
+        },
+        bftCoordinateFrame: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "PLANETOCENTRIC_EAST",
+            "PLANETOGRAPHIC_WEST",
+            "WGS84",
+            "MOON_ME",
+            "SYSTEM_II",
+            "SYSTEM_III",
+            "RING_PLANE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Coordinate frame not stated."
+            },
+            PLANETOCENTRIC_EAST: {
+              value: 1,
+              description: "IAU planetocentric latitude and east longitude (0..360 deg)."
+            },
+            PLANETOGRAPHIC_WEST: {
+              value: 2,
+              description: "IAU planetographic latitude and west longitude (0..360 deg)."
+            },
+            WGS84: {
+              value: 3,
+              description: "WGS84 geodetic latitude (-90..90 deg) and east longitude (-180..180 deg)."
+            },
+            MOON_ME: {
+              value: 4,
+              description: "Lunar Mean Earth / Polar Axis frame (LRO/LOLA east longitude)."
+            },
+            SYSTEM_II: {
+              value: 5,
+              description: "Jupiter System II atmospheric rotation frame."
+            },
+            SYSTEM_III: {
+              value: 6,
+              description: "Gas giant System III magnetic rotation frame."
+            },
+            RING_PLANE: {
+              value: 7,
+              description: "Equatorial ring plane radial/azimuthal coordinates."
+            }
+          }
+        },
+        bftGeometryType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "POINT",
+            "POLYLINE",
+            "POLYGON",
+            "CIRCLE",
+            "ANNULUS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Geometry type not stated."
+            },
+            POINT: {
+              value: 1,
+              description: "Point anchor at (LATITUDE_DEG, LONGITUDE_DEG)."
+            },
+            POLYLINE: {
+              value: 2,
+              description: "Open polyline or multi-polyline in LONGITUDES_DEG / LATITUDES_DEG."
+            },
+            POLYGON: {
+              value: 3,
+              description: "Closed polygon or multi-ring polygon in LONGITUDES_DEG / LATITUDES_DEG."
+            },
+            CIRCLE: {
+              value: 4,
+              description: "Surface circle centered at (LATITUDE_DEG, LONGITUDE_DEG) with diameter DIAMETER_KM."
+            },
+            ANNULUS: {
+              value: 5,
+              description: "Equatorial ring annulus bounded by INNER_RADIUS_KM and OUTER_RADIUS_KM."
+            }
+          }
+        },
+        bftTemporalMode: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STATIC",
+            "EVOLVING"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Temporal mode not stated."
+            },
+            STATIC: {
+              value: 1,
+              description: "Geologically static surface feature."
+            },
+            EVOLVING: {
+              value: 2,
+              description: "Time-evolving or drifting feature (storms, auroras, cyclones)."
+            }
+          }
+        },
+        PVN: {
+          type: "object",
+          description: "Product Provenance",
+          properties: {
+            SOURCE_ID: {
+              type: "string",
+              description: "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_KIND: {
+              $ref: "#/definitions/pvnSourceKind",
+              description: "What kind of data the source supplies.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                ElementSet: {
+                  value: 1,
+                  description: "Element sets of a catalog"
+                },
+                Ephemeris: {
+                  value: 2,
+                  description: "Ephemerides: states over time, from an operator or a precise-orbit service"
+                },
+                Observation: {
+                  value: 3,
+                  description: "Observations (ranges, angles, other measurements) that states are estimated from"
+                },
+                Reference: {
+                  value: 4,
+                  description: "Reference registers of sites and facilities (status, dates, identity)"
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            ORIGINATOR: {
+              type: "string",
+              description: "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVIDER_ID: {
+              type: "string",
+              description: "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data.",
+              "x-flatbuffer-type": "string"
+            },
+            PRODUCER: {
+              type: "string",
+              description: "Identifier of the software that made the product from the source data,\nwith its version when it has one.",
+              "x-flatbuffer-type": "string"
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/pvnLicenseClass",
+              description: "What the source's terms permit for the product.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "Not stated. Never a grant: treated as CiteOnly."
+                },
+                Reproducible: {
+                  value: 1,
+                  description: "The records may be republished, with the credit the terms ask."
+                },
+                CiteOnly: {
+                  value: 2,
+                  description: "The records are computed on and cited, never republished."
+                },
+                ShareAlike: {
+                  value: 3,
+                  description: "The records may be republished under the same terms, which every derived record carries."
+                },
+                NonCommercial: {
+                  value: 4,
+                  description: "The records may be republished for non-commercial use only."
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            LICENSE_ID: {
+              type: "string",
+              description: "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register.",
+              "x-flatbuffer-type": "string"
+            },
+            LINEAGE: {
+              type: "string",
+              description: "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL).",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC fixed-millisecond time the source material was retrieved.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated.",
+              "x-flatbuffer-type": "uint64"
+            },
+            PRODUCER_SHA256: {
+              type: "string",
+              description: "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        BFT: {
+          type: "object",
+          description: "Body Feature",
+          properties: {
+            FEATURE_ID: {
+              type: "string",
+              description: 'Canonical unique identifier (e.g., "iau:301:tycho", "iau:499:olympus-mons", "juno:599:grs").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            NAIF_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "NAIF integer code of the central body (e.g., 399 Earth, 301 Moon, 499 Mars, 599 Jupiter).",
+              "x-flatbuffer-type": "int32"
+            },
+            BODY_NAME: {
+              type: "string",
+              description: 'Human-readable body name (e.g., "Moon", "Mars", "Jupiter").',
+              "x-flatbuffer-type": "string"
+            },
+            NAME: {
+              type: "string",
+              description: 'Canonical display name of the feature (e.g., "Tycho", "Olympus Mons", "Great Red Spot").',
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            CATEGORY_LABEL: {
+              type: "string",
+              description: 'UI category grouping under MAJOR FEATURES (e.g., "MARIA & BASINS", "MAJOR CRATERS", "LANDING SITES").',
+              "x-flatbuffer-type": "string"
+            },
+            FEATURE_CLASS: {
+              $ref: "#/definitions/bftFeatureClass",
+              description: "Semantic class of this feature.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Feature class not stated."
+                },
+                CRATER: {
+                  value: 1,
+                  description: "Impact crater."
+                },
+                MARE: {
+                  value: 2,
+                  description: "Lunar or planetary mare / dark basaltic plain."
+                },
+                BASIN: {
+                  value: 3,
+                  description: "Large impact basin or structural depression."
+                },
+                MONS: {
+                  value: 4,
+                  description: "Mountain, peak, or volcanic edifice (Mons / Montes / Tholus / Patera)."
+                },
+                VALLIS: {
+                  value: 5,
+                  description: "Canyon, valley, rille, or chasm (Vallis / Chasma / Rima)."
+                },
+                PLANITIA: {
+                  value: 6,
+                  description: "Low plain or lowland (Planitia)."
+                },
+                PLANUM: {
+                  value: 7,
+                  description: "Plateau or high plain (Planum / Terra / Regio)."
+                },
+                LANDING_SITE: {
+                  value: 8,
+                  description: "Spacecraft landing site, rover site, or artificial impact site."
+                },
+                POLAR_REGION: {
+                  value: 9,
+                  description: "Polar ice cap, pole, or permanently shadowed region (PSR)."
+                },
+                STORM: {
+                  value: 10,
+                  description: "Long-lived or tracked atmospheric storm (Great Red Spot, Oval BA, cyclone)."
+                },
+                ATMOSPHERIC_BAND: {
+                  value: 11,
+                  description: "Planetary atmospheric belt, zone, or polar jet/hexagon."
+                },
+                RING_FEATURE: {
+                  value: 12,
+                  description: "Planetary ring division, gap, or ring band (Cassini, Encke, A/B/C/E)."
+                },
+                LANDFORM: {
+                  value: 13,
+                  description: "Major terrestrial or planetary landform (continent, ocean, trench, ridge)."
+                },
+                SPACE_ENVIRONMENT: {
+                  value: 14,
+                  description: "Space-environment surface footprint (South Atlantic Anomaly, auroral oval)."
+                },
+                FACILITY: {
+                  value: 15,
+                  description: "Major spaceport or surface facility."
+                },
+                CUSTOM: {
+                  value: 16,
+                  description: "A body feature class this enum does not model."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            TIER: {
+              $ref: "#/definitions/bftImportanceTier",
+              description: "Display importance tier for LOD hydration.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Importance tier not stated."
+                },
+                MAJOR: {
+                  value: 1,
+                  description: "Tier-1 major feature hydrated immediately when MAJOR FEATURES is enabled."
+                },
+                REGIONAL: {
+                  value: 2,
+                  description: "Tier-2 regional feature hydrated on zoom or search."
+                },
+                CATALOG: {
+                  value: 3,
+                  description: "Tier-3 full gazetteer catalog entry."
+                }
+              },
+              "x-flatbuffer-default": "MAJOR"
+            },
+            COORDINATE_SYSTEM: {
+              $ref: "#/definitions/bftCoordinateFrame",
+              description: "Body-fixed coordinate frame for anchor and vertex coordinates.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Coordinate frame not stated."
+                },
+                PLANETOCENTRIC_EAST: {
+                  value: 1,
+                  description: "IAU planetocentric latitude and east longitude (0..360 deg)."
+                },
+                PLANETOGRAPHIC_WEST: {
+                  value: 2,
+                  description: "IAU planetographic latitude and west longitude (0..360 deg)."
+                },
+                WGS84: {
+                  value: 3,
+                  description: "WGS84 geodetic latitude (-90..90 deg) and east longitude (-180..180 deg)."
+                },
+                MOON_ME: {
+                  value: 4,
+                  description: "Lunar Mean Earth / Polar Axis frame (LRO/LOLA east longitude)."
+                },
+                SYSTEM_II: {
+                  value: 5,
+                  description: "Jupiter System II atmospheric rotation frame."
+                },
+                SYSTEM_III: {
+                  value: 6,
+                  description: "Gas giant System III magnetic rotation frame."
+                },
+                RING_PLANE: {
+                  value: 7,
+                  description: "Equatorial ring plane radial/azimuthal coordinates."
+                }
+              },
+              "x-flatbuffer-default": "PLANETOCENTRIC_EAST"
+            },
+            GEOMETRY_KIND: {
+              $ref: "#/definitions/bftGeometryType",
+              description: "Geometric representation for surface rendering.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Geometry type not stated."
+                },
+                POINT: {
+                  value: 1,
+                  description: "Point anchor at (LATITUDE_DEG, LONGITUDE_DEG)."
+                },
+                POLYLINE: {
+                  value: 2,
+                  description: "Open polyline or multi-polyline in LONGITUDES_DEG / LATITUDES_DEG."
+                },
+                POLYGON: {
+                  value: 3,
+                  description: "Closed polygon or multi-ring polygon in LONGITUDES_DEG / LATITUDES_DEG."
+                },
+                CIRCLE: {
+                  value: 4,
+                  description: "Surface circle centered at (LATITUDE_DEG, LONGITUDE_DEG) with diameter DIAMETER_KM."
+                },
+                ANNULUS: {
+                  value: 5,
+                  description: "Equatorial ring annulus bounded by INNER_RADIUS_KM and OUTER_RADIUS_KM."
+                }
+              },
+              "x-flatbuffer-default": "POINT"
+            },
+            TEMPORAL_MODE: {
+              $ref: "#/definitions/bftTemporalMode",
+              description: "Static or time-evolving lifecycle.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Temporal mode not stated."
+                },
+                STATIC: {
+                  value: 1,
+                  description: "Geologically static surface feature."
+                },
+                EVOLVING: {
+                  value: 2,
+                  description: "Time-evolving or drifting feature (storms, auroras, cyclones)."
+                }
+              },
+              "x-flatbuffer-default": "STATIC"
+            },
+            LATITUDE_DEG: {
+              type: "number",
+              description: "Center or anchor latitude in COORDINATE_SYSTEM, degrees north positive.",
+              "x-flatbuffer-type": "double"
+            },
+            LONGITUDE_DEG: {
+              type: "number",
+              description: "Center or anchor longitude in COORDINATE_SYSTEM, degrees.",
+              "x-flatbuffer-type": "double"
+            },
+            ALTITUDE_M: {
+              type: "number",
+              description: "Center or anchor altitude above body reference ellipsoid, meters; meaningful when HAS_ALTITUDE_M.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_ALTITUDE_M: {
+              type: "boolean",
+              description: "True when ALTITUDE_M is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            DIAMETER_KM: {
+              type: "number",
+              description: "Feature diameter or characteristic span, kilometers; meaningful when HAS_DIAMETER_KM.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_DIAMETER_KM: {
+              type: "boolean",
+              description: "True when DIAMETER_KM is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            AREA_KM2: {
+              type: "number",
+              description: "Feature surface area, square kilometers; meaningful when HAS_AREA_KM2.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_AREA_KM2: {
+              type: "boolean",
+              description: "True when AREA_KM2 is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            INNER_RADIUS_KM: {
+              type: "number",
+              description: "Inner radius for ANNULUS ring features, kilometers.",
+              "x-flatbuffer-type": "double"
+            },
+            OUTER_RADIUS_KM: {
+              type: "number",
+              description: "Outer radius for ANNULUS ring features, kilometers.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_ANNULUS_RADII_KM: {
+              type: "boolean",
+              description: "True when INNER_RADIUS_KM and OUTER_RADIUS_KM are populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            DRIFT_RATE_DEG_DAY: {
+              type: "number",
+              description: "Longitudinal drift rate for evolving atmospheric features, degrees per day.",
+              "x-flatbuffer-type": "double"
+            },
+            HAS_DRIFT_RATE: {
+              type: "boolean",
+              description: "True when DRIFT_RATE_DEG_DAY is populated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Reference epoch for evolving or observed features, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            VALID_FROM: {
+              type: "string",
+              description: "Start of validity window for evolving features, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            VALID_UNTIL: {
+              type: "string",
+              description: "End of validity window for evolving features, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            DEFAULT_COLOR_HEX: {
+              type: "string",
+              description: 'Optional suggested display accent hex color (e.g., "#ff9a52").',
+              "x-flatbuffer-type": "string"
+            },
+            PAIRED_IMAGERY_ID: {
+              type: "string",
+              description: "Optional paired raster product or imagery lane identifier for COMPOSITE Atlas mode.",
+              "x-flatbuffer-type": "string"
+            },
+            IAU_DESCRIPTOR: {
+              type: "string",
+              description: 'Verbatim IAU/USGS feature descriptor or mission class token (e.g., "Crater", "Crewed landing site").',
+              "x-flatbuffer-type": "string"
+            },
+            DESCRIPTION: {
+              type: "string",
+              description: "Concise provenance-backed summary shown in the feature inspector.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_CID: {
+              type: "string",
+              description: "CID of the original source bytes this record was derived from.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_DIGEST: {
+              type: "string",
+              description: "SHA-256 of the original source bytes, lowercase hex.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "When the source bytes were retrieved, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            ALIASES: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Alternative names and mission aliases for search matching.",
+              "x-flatbuffer-type": "[string]"
+            },
+            LONGITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional explicit polygon or polyline vertex longitudes in COORDINATE_SYSTEM, degrees.",
+              "x-flatbuffer-type": "[double]"
+            },
+            LATITUDES_DEG: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional explicit polygon or polyline vertex latitudes in COORDINATE_SYSTEM, degrees.",
+              "x-flatbuffer-type": "[double]"
+            },
+            ALTITUDES_M: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Optional per-vertex altitudes above reference ellipsoid, meters.",
+              "x-flatbuffer-type": "[double]"
+            },
+            RING_OFFSETS: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 4294967295
+              },
+              description: "Starting vertex index of each ring or segment; empty means a single ring/segment from 0.",
+              "x-flatbuffer-type": "[uint32]"
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Per-record source, provider, software, license terms, and lineage.",
+              "x-flatbuffer-type": "PVN",
+              "x-flatbuffer-required": true
+            }
+          },
+          required: [
+            "FEATURE_ID",
+            "NAME",
+            "PROVENANCE"
+          ],
+          additionalProperties: false
+        },
+        BFTCOLLECTION: {
+          type: "object",
+          properties: {
+            RECORDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/BFT"
+              },
+              "x-flatbuffer-type": "[BFT]"
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/BFT",
+      "x-flatbuffer-root-type": "BFT",
+      "x-flatbuffer-file-identifier": "$BFT"
     },
     MSL: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
@@ -1136522,7 +1140978,13 @@ stated.`,
             "ProtonDifferentialFlux",
             "F107Observed",
             "F107Adjusted",
-            "HemisphericPower"
+            "HemisphericPower",
+            "SwpcSunspotNumber",
+            "FlareProbC24h",
+            "FlareProbM24h",
+            "FlareProbX24h",
+            "FlareProbMPlus24h",
+            "ProtonProbS1_24h"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ushort",
@@ -1136684,6 +1141146,30 @@ stated.`,
             HemisphericPower: {
               value: 42,
               description: "Hemispheric auroral power, GW."
+            },
+            SwpcSunspotNumber: {
+              value: 43,
+              description: "NOAA SWPC daily sunspot number (public domain), dimensionless."
+            },
+            FlareProbC24h: {
+              value: 44,
+              description: "24-hour C-class solar flare probability, percent (0..100)."
+            },
+            FlareProbM24h: {
+              value: 45,
+              description: "24-hour M-class solar flare probability, percent (0..100)."
+            },
+            FlareProbX24h: {
+              value: 46,
+              description: "24-hour X-class solar flare probability, percent (0..100)."
+            },
+            FlareProbMPlus24h: {
+              value: 47,
+              description: "24-hour M-class or greater (>=M) solar flare probability, percent (0..100)."
+            },
+            ProtonProbS1_24h: {
+              value: 48,
+              description: "24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100)."
             }
           }
         },
@@ -1138090,6 +1142576,30 @@ stated.`,
                 HemisphericPower: {
                   value: 42,
                   description: "Hemispheric auroral power, GW."
+                },
+                SwpcSunspotNumber: {
+                  value: 43,
+                  description: "NOAA SWPC daily sunspot number (public domain), dimensionless."
+                },
+                FlareProbC24h: {
+                  value: 44,
+                  description: "24-hour C-class solar flare probability, percent (0..100)."
+                },
+                FlareProbM24h: {
+                  value: 45,
+                  description: "24-hour M-class solar flare probability, percent (0..100)."
+                },
+                FlareProbX24h: {
+                  value: 46,
+                  description: "24-hour X-class solar flare probability, percent (0..100)."
+                },
+                FlareProbMPlus24h: {
+                  value: 47,
+                  description: "24-hour M-class or greater (>=M) solar flare probability, percent (0..100)."
+                },
+                ProtonProbS1_24h: {
+                  value: 48,
+                  description: "24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100)."
                 }
               },
               "x-flatbuffer-default": "Unspecified"

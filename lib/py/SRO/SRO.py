@@ -194,8 +194,112 @@ class SRO(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+    # SRO
+    def REGION_STATUS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+    # SRO
+    def FIRST_SEEN_AT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optional Carrington longitude vertices of the active region outline contour, degrees.
+    # SRO
+    def BOUNDARY_LON_DEG(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # SRO
+    def BOUNDARY_LON_DEGAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # SRO
+    def BOUNDARY_LON_DEGLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # SRO
+    def BOUNDARY_LON_DEGIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        return o == 0
+
+    # Optional heliographic latitude vertices of the active region outline contour, degrees.
+    # SRO
+    def BOUNDARY_LAT_DEG(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # SRO
+    def BOUNDARY_LAT_DEGAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # SRO
+    def BOUNDARY_LAT_DEGLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # SRO
+    def BOUNDARY_LAT_DEGIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        return o == 0
+
+    # Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+    # SRO
+    def C_FLARE_PROB_PCT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+    # SRO
+    def M_FLARE_PROB_PCT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+    # SRO
+    def X_FLARE_PROB_PCT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+    # SRO
+    def PROTON_PROB_PCT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def SROStart(builder):
-    builder.StartObject(20)
+    builder.StartObject(28)
 
 def Start(builder):
     SROStart(builder)
@@ -320,6 +424,86 @@ def SROAddRETRIEVED_AT(builder, RETRIEVED_AT):
 def AddRETRIEVED_AT(builder, RETRIEVED_AT):
     SROAddRETRIEVED_AT(builder, RETRIEVED_AT)
 
+def SROAddREGION_STATUS(builder, REGION_STATUS):
+    builder.PrependInt8Slot(20, REGION_STATUS, 0)
+
+def AddREGION_STATUS(builder, REGION_STATUS):
+    SROAddREGION_STATUS(builder, REGION_STATUS)
+
+def SROAddFIRST_SEEN_AT(builder, FIRST_SEEN_AT):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(FIRST_SEEN_AT), 0)
+
+def AddFIRST_SEEN_AT(builder, FIRST_SEEN_AT):
+    SROAddFIRST_SEEN_AT(builder, FIRST_SEEN_AT)
+
+def SROAddBOUNDARY_LON_DEG(builder, BOUNDARY_LON_DEG):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(BOUNDARY_LON_DEG), 0)
+
+def AddBOUNDARY_LON_DEG(builder, BOUNDARY_LON_DEG):
+    SROAddBOUNDARY_LON_DEG(builder, BOUNDARY_LON_DEG)
+
+def SROStartBOUNDARY_LON_DEGVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartBOUNDARY_LON_DEGVector(builder, numElems):
+    return SROStartBOUNDARY_LON_DEGVector(builder, numElems)
+
+def SROCreateBOUNDARY_LON_DEGVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateBOUNDARY_LON_DEGVector(builder, data):
+    return SROCreateBOUNDARY_LON_DEGVector(builder, data)
+
+def SROAddBOUNDARY_LAT_DEG(builder, BOUNDARY_LAT_DEG):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(BOUNDARY_LAT_DEG), 0)
+
+def AddBOUNDARY_LAT_DEG(builder, BOUNDARY_LAT_DEG):
+    SROAddBOUNDARY_LAT_DEG(builder, BOUNDARY_LAT_DEG)
+
+def SROStartBOUNDARY_LAT_DEGVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartBOUNDARY_LAT_DEGVector(builder, numElems):
+    return SROStartBOUNDARY_LAT_DEGVector(builder, numElems)
+
+def SROCreateBOUNDARY_LAT_DEGVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateBOUNDARY_LAT_DEGVector(builder, data):
+    return SROCreateBOUNDARY_LAT_DEGVector(builder, data)
+
+def SROAddC_FLARE_PROB_PCT(builder, C_FLARE_PROB_PCT):
+    builder.PrependFloat64Slot(24, C_FLARE_PROB_PCT, float('nan'))
+
+def AddC_FLARE_PROB_PCT(builder, C_FLARE_PROB_PCT):
+    SROAddC_FLARE_PROB_PCT(builder, C_FLARE_PROB_PCT)
+
+def SROAddM_FLARE_PROB_PCT(builder, M_FLARE_PROB_PCT):
+    builder.PrependFloat64Slot(25, M_FLARE_PROB_PCT, float('nan'))
+
+def AddM_FLARE_PROB_PCT(builder, M_FLARE_PROB_PCT):
+    SROAddM_FLARE_PROB_PCT(builder, M_FLARE_PROB_PCT)
+
+def SROAddX_FLARE_PROB_PCT(builder, X_FLARE_PROB_PCT):
+    builder.PrependFloat64Slot(26, X_FLARE_PROB_PCT, float('nan'))
+
+def AddX_FLARE_PROB_PCT(builder, X_FLARE_PROB_PCT):
+    SROAddX_FLARE_PROB_PCT(builder, X_FLARE_PROB_PCT)
+
+def SROAddPROTON_PROB_PCT(builder, PROTON_PROB_PCT):
+    builder.PrependFloat64Slot(27, PROTON_PROB_PCT, float('nan'))
+
+def AddPROTON_PROB_PCT(builder, PROTON_PROB_PCT):
+    SROAddPROTON_PROB_PCT(builder, PROTON_PROB_PCT)
+
 def SROEnd(builder):
     return builder.EndObject()
 
@@ -328,7 +512,7 @@ def End(builder):
 
 import PVN
 try:
-    from typing import Optional
+    from typing import List, Optional
 except:
     pass
 
@@ -357,6 +541,14 @@ class SROT(object):
         SOURCE_CID = None,
         SOURCE_DIGEST = None,
         RETRIEVED_AT = None,
+        REGION_STATUS = 0,
+        FIRST_SEEN_AT = None,
+        BOUNDARY_LON_DEG = None,
+        BOUNDARY_LAT_DEG = None,
+        C_FLARE_PROB_PCT = float('nan'),
+        M_FLARE_PROB_PCT = float('nan'),
+        X_FLARE_PROB_PCT = float('nan'),
+        PROTON_PROB_PCT = float('nan'),
     ):
         self.REGION_NUMBER = REGION_NUMBER  # type: int
         self.REGION_AUTHORITY = REGION_AUTHORITY  # type: Optional[str]
@@ -378,6 +570,14 @@ class SROT(object):
         self.SOURCE_CID = SOURCE_CID  # type: Optional[str]
         self.SOURCE_DIGEST = SOURCE_DIGEST  # type: Optional[str]
         self.RETRIEVED_AT = RETRIEVED_AT  # type: Optional[str]
+        self.REGION_STATUS = REGION_STATUS  # type: int
+        self.FIRST_SEEN_AT = FIRST_SEEN_AT  # type: Optional[str]
+        self.BOUNDARY_LON_DEG = BOUNDARY_LON_DEG  # type: Optional[List[float]]
+        self.BOUNDARY_LAT_DEG = BOUNDARY_LAT_DEG  # type: Optional[List[float]]
+        self.C_FLARE_PROB_PCT = C_FLARE_PROB_PCT  # type: float
+        self.M_FLARE_PROB_PCT = M_FLARE_PROB_PCT  # type: float
+        self.X_FLARE_PROB_PCT = X_FLARE_PROB_PCT  # type: float
+        self.PROTON_PROB_PCT = PROTON_PROB_PCT  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -421,6 +621,26 @@ class SROT(object):
         self.SOURCE_CID = SRO.SOURCE_CID()
         self.SOURCE_DIGEST = SRO.SOURCE_DIGEST()
         self.RETRIEVED_AT = SRO.RETRIEVED_AT()
+        self.REGION_STATUS = SRO.REGION_STATUS()
+        self.FIRST_SEEN_AT = SRO.FIRST_SEEN_AT()
+        if not SRO.BOUNDARY_LON_DEGIsNone():
+            if np is None:
+                self.BOUNDARY_LON_DEG = []
+                for i in range(SRO.BOUNDARY_LON_DEGLength()):
+                    self.BOUNDARY_LON_DEG.append(SRO.BOUNDARY_LON_DEG(i))
+            else:
+                self.BOUNDARY_LON_DEG = SRO.BOUNDARY_LON_DEGAsNumpy()
+        if not SRO.BOUNDARY_LAT_DEGIsNone():
+            if np is None:
+                self.BOUNDARY_LAT_DEG = []
+                for i in range(SRO.BOUNDARY_LAT_DEGLength()):
+                    self.BOUNDARY_LAT_DEG.append(SRO.BOUNDARY_LAT_DEG(i))
+            else:
+                self.BOUNDARY_LAT_DEG = SRO.BOUNDARY_LAT_DEGAsNumpy()
+        self.C_FLARE_PROB_PCT = SRO.C_FLARE_PROB_PCT()
+        self.M_FLARE_PROB_PCT = SRO.M_FLARE_PROB_PCT()
+        self.X_FLARE_PROB_PCT = SRO.X_FLARE_PROB_PCT()
+        self.PROTON_PROB_PCT = SRO.PROTON_PROB_PCT()
 
     # SROT
     def Pack(self, builder):
@@ -446,6 +666,24 @@ class SROT(object):
             SOURCE_DIGEST = builder.CreateString(self.SOURCE_DIGEST)
         if self.RETRIEVED_AT is not None:
             RETRIEVED_AT = builder.CreateString(self.RETRIEVED_AT)
+        if self.FIRST_SEEN_AT is not None:
+            FIRST_SEEN_AT = builder.CreateString(self.FIRST_SEEN_AT)
+        if self.BOUNDARY_LON_DEG is not None:
+            if np is not None and type(self.BOUNDARY_LON_DEG) is np.ndarray:
+                BOUNDARY_LON_DEG = builder.CreateNumpyVector(self.BOUNDARY_LON_DEG)
+            else:
+                SROStartBOUNDARY_LON_DEGVector(builder, len(self.BOUNDARY_LON_DEG))
+                for i in reversed(range(len(self.BOUNDARY_LON_DEG))):
+                    builder.PrependFloat64(self.BOUNDARY_LON_DEG[i])
+                BOUNDARY_LON_DEG = builder.EndVector()
+        if self.BOUNDARY_LAT_DEG is not None:
+            if np is not None and type(self.BOUNDARY_LAT_DEG) is np.ndarray:
+                BOUNDARY_LAT_DEG = builder.CreateNumpyVector(self.BOUNDARY_LAT_DEG)
+            else:
+                SROStartBOUNDARY_LAT_DEGVector(builder, len(self.BOUNDARY_LAT_DEG))
+                for i in reversed(range(len(self.BOUNDARY_LAT_DEG))):
+                    builder.PrependFloat64(self.BOUNDARY_LAT_DEG[i])
+                BOUNDARY_LAT_DEG = builder.EndVector()
         SROStart(builder)
         SROAddREGION_NUMBER(builder, self.REGION_NUMBER)
         if self.REGION_AUTHORITY is not None:
@@ -478,5 +716,16 @@ class SROT(object):
             SROAddSOURCE_DIGEST(builder, SOURCE_DIGEST)
         if self.RETRIEVED_AT is not None:
             SROAddRETRIEVED_AT(builder, RETRIEVED_AT)
+        SROAddREGION_STATUS(builder, self.REGION_STATUS)
+        if self.FIRST_SEEN_AT is not None:
+            SROAddFIRST_SEEN_AT(builder, FIRST_SEEN_AT)
+        if self.BOUNDARY_LON_DEG is not None:
+            SROAddBOUNDARY_LON_DEG(builder, BOUNDARY_LON_DEG)
+        if self.BOUNDARY_LAT_DEG is not None:
+            SROAddBOUNDARY_LAT_DEG(builder, BOUNDARY_LAT_DEG)
+        SROAddC_FLARE_PROB_PCT(builder, self.C_FLARE_PROB_PCT)
+        SROAddM_FLARE_PROB_PCT(builder, self.M_FLARE_PROB_PCT)
+        SROAddX_FLARE_PROB_PCT(builder, self.X_FLARE_PROB_PCT)
+        SROAddPROTON_PROB_PCT(builder, self.PROTON_PROB_PCT)
         SRO = SROEnd(builder)
         return SRO

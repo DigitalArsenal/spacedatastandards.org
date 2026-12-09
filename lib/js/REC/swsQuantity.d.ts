@@ -132,6 +132,30 @@ export declare enum swsQuantity {
     /**
      * Hemispheric auroral power, GW.
      */
-    HemisphericPower = 42
+    HemisphericPower = 42,
+    /**
+     * NOAA SWPC daily sunspot number (public domain), dimensionless.
+     */
+    SwpcSunspotNumber = 43,
+    /**
+     * 24-hour C-class solar flare probability, percent (0..100).
+     */
+    FlareProbC24h = 44,
+    /**
+     * 24-hour M-class solar flare probability, percent (0..100).
+     */
+    FlareProbM24h = 45,
+    /**
+     * 24-hour X-class solar flare probability, percent (0..100).
+     */
+    FlareProbX24h = 46,
+    /**
+     * 24-hour M-class or greater (>=M) solar flare probability, percent (0..100).
+     */
+    FlareProbMPlus24h = 47,
+    /**
+     * 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
+     */
+    ProtonProbS1_24h = 48
 }
 //# sourceMappingURL=swsQuantity.d.ts.map

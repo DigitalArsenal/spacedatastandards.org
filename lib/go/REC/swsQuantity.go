@@ -81,6 +81,18 @@ const (
 	swsQuantityF107Adjusted           swsQuantity = 41
 	/// Hemispheric auroral power, GW.
 	swsQuantityHemisphericPower       swsQuantity = 42
+	/// NOAA SWPC daily sunspot number (public domain), dimensionless.
+	swsQuantitySwpcSunspotNumber      swsQuantity = 43
+	/// 24-hour C-class solar flare probability, percent (0..100).
+	swsQuantityFlareProbC24h          swsQuantity = 44
+	/// 24-hour M-class solar flare probability, percent (0..100).
+	swsQuantityFlareProbM24h          swsQuantity = 45
+	/// 24-hour X-class solar flare probability, percent (0..100).
+	swsQuantityFlareProbX24h          swsQuantity = 46
+	/// 24-hour M-class or greater (>=M) solar flare probability, percent (0..100).
+	swsQuantityFlareProbMPlus24h      swsQuantity = 47
+	/// 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
+	swsQuantityProtonProbS1_24h       swsQuantity = 48
 )
 
 var EnumNamesswsQuantity = map[swsQuantity]string{
@@ -127,6 +139,12 @@ var EnumNamesswsQuantity = map[swsQuantity]string{
 	swsQuantityF107Observed:           "F107Observed",
 	swsQuantityF107Adjusted:           "F107Adjusted",
 	swsQuantityHemisphericPower:       "HemisphericPower",
+	swsQuantitySwpcSunspotNumber:      "SwpcSunspotNumber",
+	swsQuantityFlareProbC24h:          "FlareProbC24h",
+	swsQuantityFlareProbM24h:          "FlareProbM24h",
+	swsQuantityFlareProbX24h:          "FlareProbX24h",
+	swsQuantityFlareProbMPlus24h:      "FlareProbMPlus24h",
+	swsQuantityProtonProbS1_24h:       "ProtonProbS1_24h",
 }
 
 var EnumValuesswsQuantity = map[string]swsQuantity{
@@ -173,6 +191,12 @@ var EnumValuesswsQuantity = map[string]swsQuantity{
 	"F107Observed":           swsQuantityF107Observed,
 	"F107Adjusted":           swsQuantityF107Adjusted,
 	"HemisphericPower":       swsQuantityHemisphericPower,
+	"SwpcSunspotNumber":      swsQuantitySwpcSunspotNumber,
+	"FlareProbC24h":          swsQuantityFlareProbC24h,
+	"FlareProbM24h":          swsQuantityFlareProbM24h,
+	"FlareProbX24h":          swsQuantityFlareProbX24h,
+	"FlareProbMPlus24h":      swsQuantityFlareProbMPlus24h,
+	"ProtonProbS1_24h":       swsQuantityProtonProbS1_24h,
 }
 
 func (v swsQuantity) String() string {

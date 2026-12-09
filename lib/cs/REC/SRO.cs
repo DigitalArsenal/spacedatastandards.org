@@ -120,6 +120,42 @@ public struct SRO : IFlatbufferObject
   public ArraySegment<byte>? GetRETRIEVED_ATBytes() { return __p.__vector_as_arraysegment(42); }
 #endif
   public byte[] GetRETRIEVED_ATArray() { return __p.__vector_as_array<byte>(42); }
+  /// Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+  public sroRegionLifecycle REGION_STATUS { get { int o = __p.__offset(44); return o != 0 ? (sroRegionLifecycle)__p.bb.GetSbyte(o + __p.bb_pos) : sroRegionLifecycle.UNSPECIFIED; } }
+  /// When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+  public string FIRST_SEEN_AT { get { int o = __p.__offset(46); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFIRST_SEEN_ATBytes() { return __p.__vector_as_span<byte>(46, 1); }
+#else
+  public ArraySegment<byte>? GetFIRST_SEEN_ATBytes() { return __p.__vector_as_arraysegment(46); }
+#endif
+  public byte[] GetFIRST_SEEN_ATArray() { return __p.__vector_as_array<byte>(46); }
+  /// Optional Carrington longitude vertices of the active region outline contour, degrees.
+  public double BOUNDARY_LON_DEG(int j) { int o = __p.__offset(48); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int BOUNDARY_LON_DEGLength { get { int o = __p.__offset(48); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetBOUNDARY_LON_DEGBytes() { return __p.__vector_as_span<double>(48, 8); }
+#else
+  public ArraySegment<byte>? GetBOUNDARY_LON_DEGBytes() { return __p.__vector_as_arraysegment(48); }
+#endif
+  public double[] GetBOUNDARY_LON_DEGArray() { return __p.__vector_as_array<double>(48); }
+  /// Optional heliographic latitude vertices of the active region outline contour, degrees.
+  public double BOUNDARY_LAT_DEG(int j) { int o = __p.__offset(50); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int BOUNDARY_LAT_DEGLength { get { int o = __p.__offset(50); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetBOUNDARY_LAT_DEGBytes() { return __p.__vector_as_span<double>(50, 8); }
+#else
+  public ArraySegment<byte>? GetBOUNDARY_LAT_DEGBytes() { return __p.__vector_as_arraysegment(50); }
+#endif
+  public double[] GetBOUNDARY_LAT_DEGArray() { return __p.__vector_as_array<double>(50); }
+  /// Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+  public double C_FLARE_PROB_PCT { get { int o = __p.__offset(52); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+  public double M_FLARE_PROB_PCT { get { int o = __p.__offset(54); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+  public double X_FLARE_PROB_PCT { get { int o = __p.__offset(56); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+  public double PROTON_PROB_PCT { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<SRO> CreateSRO(FlatBufferBuilder builder,
       uint REGION_NUMBER = 0,
@@ -141,13 +177,28 @@ public struct SRO : IFlatbufferObject
       Offset<PVN> PROVENANCEOffset = default(Offset<PVN>),
       StringOffset SOURCE_CIDOffset = default(StringOffset),
       StringOffset SOURCE_DIGESTOffset = default(StringOffset),
-      StringOffset RETRIEVED_ATOffset = default(StringOffset)) {
-    builder.StartTable(20);
+      StringOffset RETRIEVED_ATOffset = default(StringOffset),
+      sroRegionLifecycle REGION_STATUS = sroRegionLifecycle.UNSPECIFIED,
+      StringOffset FIRST_SEEN_ATOffset = default(StringOffset),
+      VectorOffset BOUNDARY_LON_DEGOffset = default(VectorOffset),
+      VectorOffset BOUNDARY_LAT_DEGOffset = default(VectorOffset),
+      double C_FLARE_PROB_PCT = Double.NaN,
+      double M_FLARE_PROB_PCT = Double.NaN,
+      double X_FLARE_PROB_PCT = Double.NaN,
+      double PROTON_PROB_PCT = Double.NaN) {
+    builder.StartTable(28);
+    SRO.AddPROTON_PROB_PCT(builder, PROTON_PROB_PCT);
+    SRO.AddX_FLARE_PROB_PCT(builder, X_FLARE_PROB_PCT);
+    SRO.AddM_FLARE_PROB_PCT(builder, M_FLARE_PROB_PCT);
+    SRO.AddC_FLARE_PROB_PCT(builder, C_FLARE_PROB_PCT);
     SRO.AddLONGITUDINAL_EXTENT_DEG(builder, LONGITUDINAL_EXTENT_DEG);
     SRO.AddAREA_MSH(builder, AREA_MSH);
     SRO.AddCARRINGTON_LONGITUDE_DEG(builder, CARRINGTON_LONGITUDE_DEG);
     SRO.AddHG_LONGITUDE_DEG(builder, HG_LONGITUDE_DEG);
     SRO.AddHG_LATITUDE_DEG(builder, HG_LATITUDE_DEG);
+    SRO.AddBOUNDARY_LAT_DEG(builder, BOUNDARY_LAT_DEGOffset);
+    SRO.AddBOUNDARY_LON_DEG(builder, BOUNDARY_LON_DEGOffset);
+    SRO.AddFIRST_SEEN_AT(builder, FIRST_SEEN_ATOffset);
     SRO.AddRETRIEVED_AT(builder, RETRIEVED_ATOffset);
     SRO.AddSOURCE_DIGEST(builder, SOURCE_DIGESTOffset);
     SRO.AddSOURCE_CID(builder, SOURCE_CIDOffset);
@@ -161,12 +212,13 @@ public struct SRO : IFlatbufferObject
     SRO.AddISSUED_AT(builder, ISSUED_ATOffset);
     SRO.AddREGION_AUTHORITY(builder, REGION_AUTHORITYOffset);
     SRO.AddREGION_NUMBER(builder, REGION_NUMBER);
+    SRO.AddREGION_STATUS(builder, REGION_STATUS);
     SRO.AddHAS_SPOT_COUNT(builder, HAS_SPOT_COUNT);
     SRO.AddREGION_KIND(builder, REGION_KIND);
     return SRO.EndSRO(builder);
   }
 
-  public static void StartSRO(FlatBufferBuilder builder) { builder.StartTable(20); }
+  public static void StartSRO(FlatBufferBuilder builder) { builder.StartTable(28); }
   public static void AddREGION_NUMBER(FlatBufferBuilder builder, uint REGION_NUMBER) { builder.AddUint(0, REGION_NUMBER, 0); }
   public static void AddREGION_AUTHORITY(FlatBufferBuilder builder, StringOffset REGION_AUTHORITYOffset) { builder.AddOffset(1, REGION_AUTHORITYOffset.Value, 0); }
   public static void AddISSUED_AT(FlatBufferBuilder builder, StringOffset ISSUED_ATOffset) { builder.AddOffset(2, ISSUED_ATOffset.Value, 0); }
@@ -187,6 +239,24 @@ public struct SRO : IFlatbufferObject
   public static void AddSOURCE_CID(FlatBufferBuilder builder, StringOffset SOURCE_CIDOffset) { builder.AddOffset(17, SOURCE_CIDOffset.Value, 0); }
   public static void AddSOURCE_DIGEST(FlatBufferBuilder builder, StringOffset SOURCE_DIGESTOffset) { builder.AddOffset(18, SOURCE_DIGESTOffset.Value, 0); }
   public static void AddRETRIEVED_AT(FlatBufferBuilder builder, StringOffset RETRIEVED_ATOffset) { builder.AddOffset(19, RETRIEVED_ATOffset.Value, 0); }
+  public static void AddREGION_STATUS(FlatBufferBuilder builder, sroRegionLifecycle REGION_STATUS) { builder.AddSbyte(20, (sbyte)REGION_STATUS, 0); }
+  public static void AddFIRST_SEEN_AT(FlatBufferBuilder builder, StringOffset FIRST_SEEN_ATOffset) { builder.AddOffset(21, FIRST_SEEN_ATOffset.Value, 0); }
+  public static void AddBOUNDARY_LON_DEG(FlatBufferBuilder builder, VectorOffset BOUNDARY_LON_DEGOffset) { builder.AddOffset(22, BOUNDARY_LON_DEGOffset.Value, 0); }
+  public static VectorOffset CreateBOUNDARY_LON_DEGVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateBOUNDARY_LON_DEGVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateBOUNDARY_LON_DEGVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateBOUNDARY_LON_DEGVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartBOUNDARY_LON_DEGVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddBOUNDARY_LAT_DEG(FlatBufferBuilder builder, VectorOffset BOUNDARY_LAT_DEGOffset) { builder.AddOffset(23, BOUNDARY_LAT_DEGOffset.Value, 0); }
+  public static VectorOffset CreateBOUNDARY_LAT_DEGVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateBOUNDARY_LAT_DEGVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateBOUNDARY_LAT_DEGVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateBOUNDARY_LAT_DEGVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartBOUNDARY_LAT_DEGVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddC_FLARE_PROB_PCT(FlatBufferBuilder builder, double C_FLARE_PROB_PCT) { builder.AddDouble(24, C_FLARE_PROB_PCT, Double.NaN); }
+  public static void AddM_FLARE_PROB_PCT(FlatBufferBuilder builder, double M_FLARE_PROB_PCT) { builder.AddDouble(25, M_FLARE_PROB_PCT, Double.NaN); }
+  public static void AddX_FLARE_PROB_PCT(FlatBufferBuilder builder, double X_FLARE_PROB_PCT) { builder.AddDouble(26, X_FLARE_PROB_PCT, Double.NaN); }
+  public static void AddPROTON_PROB_PCT(FlatBufferBuilder builder, double PROTON_PROB_PCT) { builder.AddDouble(27, PROTON_PROB_PCT, Double.NaN); }
   public static Offset<SRO> EndSRO(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 12);  // POSITION_EPOCH
@@ -221,6 +291,16 @@ public struct SRO : IFlatbufferObject
     _o.SOURCE_CID = this.SOURCE_CID;
     _o.SOURCE_DIGEST = this.SOURCE_DIGEST;
     _o.RETRIEVED_AT = this.RETRIEVED_AT;
+    _o.REGION_STATUS = this.REGION_STATUS;
+    _o.FIRST_SEEN_AT = this.FIRST_SEEN_AT;
+    _o.BOUNDARY_LON_DEG = new List<double>();
+    for (var _j = 0; _j < this.BOUNDARY_LON_DEGLength; ++_j) {_o.BOUNDARY_LON_DEG.Add(this.BOUNDARY_LON_DEG(_j));}
+    _o.BOUNDARY_LAT_DEG = new List<double>();
+    for (var _j = 0; _j < this.BOUNDARY_LAT_DEGLength; ++_j) {_o.BOUNDARY_LAT_DEG.Add(this.BOUNDARY_LAT_DEG(_j));}
+    _o.C_FLARE_PROB_PCT = this.C_FLARE_PROB_PCT;
+    _o.M_FLARE_PROB_PCT = this.M_FLARE_PROB_PCT;
+    _o.X_FLARE_PROB_PCT = this.X_FLARE_PROB_PCT;
+    _o.PROTON_PROB_PCT = this.PROTON_PROB_PCT;
   }
   public static Offset<SRO> Pack(FlatBufferBuilder builder, SROT _o) {
     if (_o == null) return default(Offset<SRO>);
@@ -235,6 +315,17 @@ public struct SRO : IFlatbufferObject
     var _SOURCE_CID = _o.SOURCE_CID == null ? default(StringOffset) : builder.CreateString(_o.SOURCE_CID);
     var _SOURCE_DIGEST = _o.SOURCE_DIGEST == null ? default(StringOffset) : builder.CreateString(_o.SOURCE_DIGEST);
     var _RETRIEVED_AT = _o.RETRIEVED_AT == null ? default(StringOffset) : builder.CreateString(_o.RETRIEVED_AT);
+    var _FIRST_SEEN_AT = _o.FIRST_SEEN_AT == null ? default(StringOffset) : builder.CreateString(_o.FIRST_SEEN_AT);
+    var _BOUNDARY_LON_DEG = default(VectorOffset);
+    if (_o.BOUNDARY_LON_DEG != null) {
+      var __BOUNDARY_LON_DEG = _o.BOUNDARY_LON_DEG.ToArray();
+      _BOUNDARY_LON_DEG = CreateBOUNDARY_LON_DEGVector(builder, __BOUNDARY_LON_DEG);
+    }
+    var _BOUNDARY_LAT_DEG = default(VectorOffset);
+    if (_o.BOUNDARY_LAT_DEG != null) {
+      var __BOUNDARY_LAT_DEG = _o.BOUNDARY_LAT_DEG.ToArray();
+      _BOUNDARY_LAT_DEG = CreateBOUNDARY_LAT_DEGVector(builder, __BOUNDARY_LAT_DEG);
+    }
     return CreateSRO(
       builder,
       _o.REGION_NUMBER,
@@ -256,7 +347,15 @@ public struct SRO : IFlatbufferObject
       _PROVENANCE,
       _SOURCE_CID,
       _SOURCE_DIGEST,
-      _RETRIEVED_AT);
+      _RETRIEVED_AT,
+      _o.REGION_STATUS,
+      _FIRST_SEEN_AT,
+      _BOUNDARY_LON_DEG,
+      _BOUNDARY_LAT_DEG,
+      _o.C_FLARE_PROB_PCT,
+      _o.M_FLARE_PROB_PCT,
+      _o.X_FLARE_PROB_PCT,
+      _o.PROTON_PROB_PCT);
   }
 }
 
@@ -282,6 +381,14 @@ public class SROT
   public string SOURCE_CID { get; set; }
   public string SOURCE_DIGEST { get; set; }
   public string RETRIEVED_AT { get; set; }
+  public sroRegionLifecycle REGION_STATUS { get; set; }
+  public string FIRST_SEEN_AT { get; set; }
+  public List<double> BOUNDARY_LON_DEG { get; set; }
+  public List<double> BOUNDARY_LAT_DEG { get; set; }
+  public double C_FLARE_PROB_PCT { get; set; }
+  public double M_FLARE_PROB_PCT { get; set; }
+  public double X_FLARE_PROB_PCT { get; set; }
+  public double PROTON_PROB_PCT { get; set; }
 
   public SROT() {
     this.REGION_NUMBER = 0;
@@ -304,6 +411,14 @@ public class SROT
     this.SOURCE_CID = null;
     this.SOURCE_DIGEST = null;
     this.RETRIEVED_AT = null;
+    this.REGION_STATUS = sroRegionLifecycle.UNSPECIFIED;
+    this.FIRST_SEEN_AT = null;
+    this.BOUNDARY_LON_DEG = null;
+    this.BOUNDARY_LAT_DEG = null;
+    this.C_FLARE_PROB_PCT = Double.NaN;
+    this.M_FLARE_PROB_PCT = Double.NaN;
+    this.X_FLARE_PROB_PCT = Double.NaN;
+    this.PROTON_PROB_PCT = Double.NaN;
   }
   public static SROT DeserializeFromBinary(byte[] fbBuffer) {
     return SRO.GetRootAsSRO(new ByteBuffer(fbBuffer)).UnPack();
@@ -341,6 +456,14 @@ static public class SROVerify
       && verifier.VerifyString(tablePos, 38 /*SOURCE_CID*/, false)
       && verifier.VerifyString(tablePos, 40 /*SOURCE_DIGEST*/, false)
       && verifier.VerifyString(tablePos, 42 /*RETRIEVED_AT*/, false)
+      && verifier.VerifyField(tablePos, 44 /*REGION_STATUS*/, 1 /*sroRegionLifecycle*/, 1, false)
+      && verifier.VerifyString(tablePos, 46 /*FIRST_SEEN_AT*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 48 /*BOUNDARY_LON_DEG*/, 8 /*double*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 50 /*BOUNDARY_LAT_DEG*/, 8 /*double*/, false)
+      && verifier.VerifyField(tablePos, 52 /*C_FLARE_PROB_PCT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 54 /*M_FLARE_PROB_PCT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 56 /*X_FLARE_PROB_PCT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 58 /*PROTON_PROB_PCT*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

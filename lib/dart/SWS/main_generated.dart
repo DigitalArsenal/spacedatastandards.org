@@ -52,7 +52,13 @@ enum swsQuantity {
   ProtonDifferentialFlux(39),
   F107Observed(40),
   F107Adjusted(41),
-  HemisphericPower(42);
+  HemisphericPower(42),
+  SwpcSunspotNumber(43),
+  FlareProbC24h(44),
+  FlareProbM24h(45),
+  FlareProbX24h(46),
+  FlareProbMPlus24h(47),
+  ProtonProbS1_24h(48);
 
   final int value;
   const swsQuantity(this.value);
@@ -102,6 +108,12 @@ enum swsQuantity {
       case 40: return swsQuantity.F107Observed;
       case 41: return swsQuantity.F107Adjusted;
       case 42: return swsQuantity.HemisphericPower;
+      case 43: return swsQuantity.SwpcSunspotNumber;
+      case 44: return swsQuantity.FlareProbC24h;
+      case 45: return swsQuantity.FlareProbM24h;
+      case 46: return swsQuantity.FlareProbX24h;
+      case 47: return swsQuantity.FlareProbMPlus24h;
+      case 48: return swsQuantity.ProtonProbS1_24h;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -110,7 +122,7 @@ enum swsQuantity {
       value == null ? null : swsQuantity.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 42;
+  static const int maxValue = 48;
   static const fb.Reader<swsQuantity> reader = _swsQuantityReader();
 }
 

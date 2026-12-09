@@ -97,11 +97,23 @@ enum swsQuantity : uint16_t {
   swsQuantity_F107Adjusted = 41,
   /// Hemispheric auroral power, GW.
   swsQuantity_HemisphericPower = 42,
+  /// NOAA SWPC daily sunspot number (public domain), dimensionless.
+  swsQuantity_SwpcSunspotNumber = 43,
+  /// 24-hour C-class solar flare probability, percent (0..100).
+  swsQuantity_FlareProbC24h = 44,
+  /// 24-hour M-class solar flare probability, percent (0..100).
+  swsQuantity_FlareProbM24h = 45,
+  /// 24-hour X-class solar flare probability, percent (0..100).
+  swsQuantity_FlareProbX24h = 46,
+  /// 24-hour M-class or greater (>=M) solar flare probability, percent (0..100).
+  swsQuantity_FlareProbMPlus24h = 47,
+  /// 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
+  swsQuantity_ProtonProbS1_24h = 48,
   swsQuantity_MIN = swsQuantity_Unspecified,
-  swsQuantity_MAX = swsQuantity_HemisphericPower
+  swsQuantity_MAX = swsQuantity_ProtonProbS1_24h
 };
 
-inline const swsQuantity (&EnumValuesswsQuantity())[43] {
+inline const swsQuantity (&EnumValuesswsQuantity())[49] {
   static const swsQuantity values[] = {
     swsQuantity_Unspecified,
     swsQuantity_ImfMagnitude,
@@ -145,13 +157,19 @@ inline const swsQuantity (&EnumValuesswsQuantity())[43] {
     swsQuantity_ProtonDifferentialFlux,
     swsQuantity_F107Observed,
     swsQuantity_F107Adjusted,
-    swsQuantity_HemisphericPower
+    swsQuantity_HemisphericPower,
+    swsQuantity_SwpcSunspotNumber,
+    swsQuantity_FlareProbC24h,
+    swsQuantity_FlareProbM24h,
+    swsQuantity_FlareProbX24h,
+    swsQuantity_FlareProbMPlus24h,
+    swsQuantity_ProtonProbS1_24h
   };
   return values;
 }
 
 inline const char * const *EnumNamesswsQuantity() {
-  static const char * const names[44] = {
+  static const char * const names[50] = {
     "Unspecified",
     "ImfMagnitude",
     "ImfX",
@@ -195,13 +213,19 @@ inline const char * const *EnumNamesswsQuantity() {
     "F107Observed",
     "F107Adjusted",
     "HemisphericPower",
+    "SwpcSunspotNumber",
+    "FlareProbC24h",
+    "FlareProbM24h",
+    "FlareProbX24h",
+    "FlareProbMPlus24h",
+    "ProtonProbS1_24h",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameswsQuantity(swsQuantity e) {
-  if (::flatbuffers::IsOutRange(e, swsQuantity_Unspecified, swsQuantity_HemisphericPower)) return "";
+  if (::flatbuffers::IsOutRange(e, swsQuantity_Unspecified, swsQuantity_ProtonProbS1_24h)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesswsQuantity()[index];
 }

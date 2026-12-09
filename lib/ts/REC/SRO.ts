@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { PVN, PVNT } from './PVN.js';
 import { sroRegionKind } from './sroRegionKind.js';
+import { sroRegionLifecycle } from './sroRegionLifecycle.js';
 
 
 /**
@@ -214,8 +215,94 @@ RETRIEVED_AT(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+ */
+REGION_STATUS():sroRegionLifecycle {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : sroRegionLifecycle.UNSPECIFIED;
+}
+
+/**
+ * When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+ */
+FIRST_SEEN_AT():string|null
+FIRST_SEEN_AT(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+FIRST_SEEN_AT(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Optional Carrington longitude vertices of the active region outline contour, degrees.
+ */
+BOUNDARY_LON_DEG(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+boundaryLonDegLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+boundaryLonDegArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Optional heliographic latitude vertices of the active region outline contour, degrees.
+ */
+BOUNDARY_LAT_DEG(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+boundaryLatDegLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+boundaryLatDegArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+ */
+C_FLARE_PROB_PCT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+ */
+M_FLARE_PROB_PCT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+ */
+X_FLARE_PROB_PCT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+ */
+PROTON_PROB_PCT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startSRO(builder:flatbuffers.Builder) {
-  builder.startObject(20);
+  builder.startObject(28);
 }
 
 static addRegionNumber(builder:flatbuffers.Builder, REGION_NUMBER:number) {
@@ -298,6 +385,72 @@ static addRetrievedAt(builder:flatbuffers.Builder, RETRIEVED_ATOffset:flatbuffer
   builder.addFieldOffset(19, RETRIEVED_ATOffset, 0);
 }
 
+static addRegionStatus(builder:flatbuffers.Builder, REGION_STATUS:sroRegionLifecycle) {
+  builder.addFieldInt8(20, REGION_STATUS, sroRegionLifecycle.UNSPECIFIED);
+}
+
+static addFirstSeenAt(builder:flatbuffers.Builder, FIRST_SEEN_ATOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, FIRST_SEEN_ATOffset, 0);
+}
+
+static addBoundaryLonDeg(builder:flatbuffers.Builder, BOUNDARY_LON_DEGOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, BOUNDARY_LON_DEGOffset, 0);
+}
+
+static createBoundaryLonDegVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createBoundaryLonDegVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createBoundaryLonDegVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startBoundaryLonDegVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addBoundaryLatDeg(builder:flatbuffers.Builder, BOUNDARY_LAT_DEGOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, BOUNDARY_LAT_DEGOffset, 0);
+}
+
+static createBoundaryLatDegVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createBoundaryLatDegVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createBoundaryLatDegVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startBoundaryLatDegVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addCFlareProbPct(builder:flatbuffers.Builder, C_FLARE_PROB_PCT:number) {
+  builder.addFieldFloat64(24, C_FLARE_PROB_PCT, NaN);
+}
+
+static addMFlareProbPct(builder:flatbuffers.Builder, M_FLARE_PROB_PCT:number) {
+  builder.addFieldFloat64(25, M_FLARE_PROB_PCT, NaN);
+}
+
+static addXFlareProbPct(builder:flatbuffers.Builder, X_FLARE_PROB_PCT:number) {
+  builder.addFieldFloat64(26, X_FLARE_PROB_PCT, NaN);
+}
+
+static addProtonProbPct(builder:flatbuffers.Builder, PROTON_PROB_PCT:number) {
+  builder.addFieldFloat64(27, PROTON_PROB_PCT, NaN);
+}
+
 static endSRO(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 12) // POSITION_EPOCH
@@ -335,7 +488,15 @@ unpack(): SROT {
     (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
     this.SOURCE_CID(),
     this.SOURCE_DIGEST(),
-    this.RETRIEVED_AT()
+    this.RETRIEVED_AT(),
+    this.REGION_STATUS(),
+    this.FIRST_SEEN_AT(),
+    this.bb!.createScalarList<number>(this.BOUNDARY_LON_DEG.bind(this), this.boundaryLonDegLength()),
+    this.bb!.createScalarList<number>(this.BOUNDARY_LAT_DEG.bind(this), this.boundaryLatDegLength()),
+    this.C_FLARE_PROB_PCT(),
+    this.M_FLARE_PROB_PCT(),
+    this.X_FLARE_PROB_PCT(),
+    this.PROTON_PROB_PCT()
   );
 }
 
@@ -361,6 +522,14 @@ unpackTo(_o: SROT): void {
   _o.SOURCE_CID = this.SOURCE_CID();
   _o.SOURCE_DIGEST = this.SOURCE_DIGEST();
   _o.RETRIEVED_AT = this.RETRIEVED_AT();
+  _o.REGION_STATUS = this.REGION_STATUS();
+  _o.FIRST_SEEN_AT = this.FIRST_SEEN_AT();
+  _o.BOUNDARY_LON_DEG = this.bb!.createScalarList<number>(this.BOUNDARY_LON_DEG.bind(this), this.boundaryLonDegLength());
+  _o.BOUNDARY_LAT_DEG = this.bb!.createScalarList<number>(this.BOUNDARY_LAT_DEG.bind(this), this.boundaryLatDegLength());
+  _o.C_FLARE_PROB_PCT = this.C_FLARE_PROB_PCT();
+  _o.M_FLARE_PROB_PCT = this.M_FLARE_PROB_PCT();
+  _o.X_FLARE_PROB_PCT = this.X_FLARE_PROB_PCT();
+  _o.PROTON_PROB_PCT = this.PROTON_PROB_PCT();
 }
 }
 
@@ -385,7 +554,15 @@ constructor(
   public PROVENANCE: PVNT|null = null,
   public SOURCE_CID: string|Uint8Array|null = null,
   public SOURCE_DIGEST: string|Uint8Array|null = null,
-  public RETRIEVED_AT: string|Uint8Array|null = null
+  public RETRIEVED_AT: string|Uint8Array|null = null,
+  public REGION_STATUS: sroRegionLifecycle = sroRegionLifecycle.UNSPECIFIED,
+  public FIRST_SEEN_AT: string|Uint8Array|null = null,
+  public BOUNDARY_LON_DEG: (number)[] = [],
+  public BOUNDARY_LAT_DEG: (number)[] = [],
+  public C_FLARE_PROB_PCT: number = NaN,
+  public M_FLARE_PROB_PCT: number = NaN,
+  public X_FLARE_PROB_PCT: number = NaN,
+  public PROTON_PROB_PCT: number = NaN
 ){}
 
 
@@ -401,6 +578,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SOURCE_CID = (this.SOURCE_CID !== null ? builder.createString(this.SOURCE_CID!) : 0);
   const SOURCE_DIGEST = (this.SOURCE_DIGEST !== null ? builder.createString(this.SOURCE_DIGEST!) : 0);
   const RETRIEVED_AT = (this.RETRIEVED_AT !== null ? builder.createString(this.RETRIEVED_AT!) : 0);
+  const FIRST_SEEN_AT = (this.FIRST_SEEN_AT !== null ? builder.createString(this.FIRST_SEEN_AT!) : 0);
+  const BOUNDARY_LON_DEG = SRO.createBoundaryLonDegVector(builder, this.BOUNDARY_LON_DEG);
+  const BOUNDARY_LAT_DEG = SRO.createBoundaryLatDegVector(builder, this.BOUNDARY_LAT_DEG);
 
   SRO.startSRO(builder);
   SRO.addRegionNumber(builder, this.REGION_NUMBER);
@@ -423,6 +603,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SRO.addSourceCid(builder, SOURCE_CID);
   SRO.addSourceDigest(builder, SOURCE_DIGEST);
   SRO.addRetrievedAt(builder, RETRIEVED_AT);
+  SRO.addRegionStatus(builder, this.REGION_STATUS);
+  SRO.addFirstSeenAt(builder, FIRST_SEEN_AT);
+  SRO.addBoundaryLonDeg(builder, BOUNDARY_LON_DEG);
+  SRO.addBoundaryLatDeg(builder, BOUNDARY_LAT_DEG);
+  SRO.addCFlareProbPct(builder, this.C_FLARE_PROB_PCT);
+  SRO.addMFlareProbPct(builder, this.M_FLARE_PROB_PCT);
+  SRO.addXFlareProbPct(builder, this.X_FLARE_PROB_PCT);
+  SRO.addProtonProbPct(builder, this.PROTON_PROB_PCT);
 
   return SRO.endSRO(builder);
 }

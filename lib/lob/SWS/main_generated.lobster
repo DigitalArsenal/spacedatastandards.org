@@ -78,6 +78,18 @@ enum swsQuantity:
     swsQuantity_F107Adjusted = 41
     /// Hemispheric auroral power, GW.
     swsQuantity_HemisphericPower = 42
+    /// NOAA SWPC daily sunspot number (public domain), dimensionless.
+    swsQuantity_SwpcSunspotNumber = 43
+    /// 24-hour C-class solar flare probability, percent (0..100).
+    swsQuantity_FlareProbC24h = 44
+    /// 24-hour M-class solar flare probability, percent (0..100).
+    swsQuantity_FlareProbM24h = 45
+    /// 24-hour X-class solar flare probability, percent (0..100).
+    swsQuantity_FlareProbX24h = 46
+    /// 24-hour M-class or greater (>=M) solar flare probability, percent (0..100).
+    swsQuantity_FlareProbMPlus24h = 47
+    /// 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
+    swsQuantity_ProtonProbS1_24h = 48
 
 /// How final a value is. Append only.
 enum swsValueStatus:

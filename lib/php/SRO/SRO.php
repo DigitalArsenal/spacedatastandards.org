@@ -210,22 +210,119 @@ class SRO extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+    /**
+     * @return sbyte
+     */
+    public function getREGION_STATUS()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \sroRegionLifecycle::UNSPECIFIED;
+    }
+
+    /// When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+    public function getFIRST_SEEN_AT()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optional Carrington longitude vertices of the active region outline contour, degrees.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getBOUNDARY_LON_DEG($j)
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getBOUNDARY_LON_DEGLength()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Optional heliographic latitude vertices of the active region outline contour, degrees.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getBOUNDARY_LAT_DEG($j)
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getBOUNDARY_LAT_DEGLength()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+    /**
+     * @return double
+     */
+    public function getC_FLARE_PROB_PCT()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+    /**
+     * @return double
+     */
+    public function getM_FLARE_PROB_PCT()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+    /**
+     * @return double
+     */
+    public function getX_FLARE_PROB_PCT()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+    /**
+     * @return double
+     */
+    public function getPROTON_PROB_PCT()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSRO(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(20);
+        $builder->StartObject(28);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SRO
      */
-    public static function createSRO(FlatBufferBuilder $builder, $REGION_NUMBER, $REGION_AUTHORITY, $ISSUED_AT, $OBSERVED_DATE, $POSITION_EPOCH, $REGION_KIND, $LOCATION_TOKEN, $HG_LATITUDE_DEG, $HG_LONGITUDE_DEG, $CARRINGTON_LONGITUDE_DEG, $AREA_MSH, $LONGITUDINAL_EXTENT_DEG, $SPOT_COUNT, $HAS_SPOT_COUNT, $MCINTOSH_CLASS, $MAGNETIC_CLASS, $PROVENANCE, $SOURCE_CID, $SOURCE_DIGEST, $RETRIEVED_AT)
+    public static function createSRO(FlatBufferBuilder $builder, $REGION_NUMBER, $REGION_AUTHORITY, $ISSUED_AT, $OBSERVED_DATE, $POSITION_EPOCH, $REGION_KIND, $LOCATION_TOKEN, $HG_LATITUDE_DEG, $HG_LONGITUDE_DEG, $CARRINGTON_LONGITUDE_DEG, $AREA_MSH, $LONGITUDINAL_EXTENT_DEG, $SPOT_COUNT, $HAS_SPOT_COUNT, $MCINTOSH_CLASS, $MAGNETIC_CLASS, $PROVENANCE, $SOURCE_CID, $SOURCE_DIGEST, $RETRIEVED_AT, $REGION_STATUS, $FIRST_SEEN_AT, $BOUNDARY_LON_DEG, $BOUNDARY_LAT_DEG, $C_FLARE_PROB_PCT, $M_FLARE_PROB_PCT, $X_FLARE_PROB_PCT, $PROTON_PROB_PCT)
     {
-        $builder->startObject(20);
+        $builder->startObject(28);
         self::addREGION_NUMBER($builder, $REGION_NUMBER);
         self::addREGION_AUTHORITY($builder, $REGION_AUTHORITY);
         self::addISSUED_AT($builder, $ISSUED_AT);
@@ -246,6 +343,14 @@ class SRO extends Table
         self::addSOURCE_CID($builder, $SOURCE_CID);
         self::addSOURCE_DIGEST($builder, $SOURCE_DIGEST);
         self::addRETRIEVED_AT($builder, $RETRIEVED_AT);
+        self::addREGION_STATUS($builder, $REGION_STATUS);
+        self::addFIRST_SEEN_AT($builder, $FIRST_SEEN_AT);
+        self::addBOUNDARY_LON_DEG($builder, $BOUNDARY_LON_DEG);
+        self::addBOUNDARY_LAT_DEG($builder, $BOUNDARY_LAT_DEG);
+        self::addC_FLARE_PROB_PCT($builder, $C_FLARE_PROB_PCT);
+        self::addM_FLARE_PROB_PCT($builder, $M_FLARE_PROB_PCT);
+        self::addX_FLARE_PROB_PCT($builder, $X_FLARE_PROB_PCT);
+        self::addPROTON_PROB_PCT($builder, $PROTON_PROB_PCT);
         $o = $builder->endObject();
         $builder->required($o, 12);  // POSITION_EPOCH
         $builder->required($o, 36);  // PROVENANCE
@@ -450,6 +555,134 @@ class SRO extends Table
     public static function addRETRIEVED_AT(FlatBufferBuilder $builder, $RETRIEVED_AT)
     {
         $builder->addOffsetX(19, $RETRIEVED_AT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addREGION_STATUS(FlatBufferBuilder $builder, $REGION_STATUS)
+    {
+        $builder->addSbyteX(20, $REGION_STATUS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addFIRST_SEEN_AT(FlatBufferBuilder $builder, $FIRST_SEEN_AT)
+    {
+        $builder->addOffsetX(21, $FIRST_SEEN_AT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addBOUNDARY_LON_DEG(FlatBufferBuilder $builder, $BOUNDARY_LON_DEG)
+    {
+        $builder->addOffsetX(22, $BOUNDARY_LON_DEG, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createBOUNDARY_LON_DEGVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startBOUNDARY_LON_DEGVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addBOUNDARY_LAT_DEG(FlatBufferBuilder $builder, $BOUNDARY_LAT_DEG)
+    {
+        $builder->addOffsetX(23, $BOUNDARY_LAT_DEG, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createBOUNDARY_LAT_DEGVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startBOUNDARY_LAT_DEGVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addC_FLARE_PROB_PCT(FlatBufferBuilder $builder, $C_FLARE_PROB_PCT)
+    {
+        $builder->addDoubleX(24, $C_FLARE_PROB_PCT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addM_FLARE_PROB_PCT(FlatBufferBuilder $builder, $M_FLARE_PROB_PCT)
+    {
+        $builder->addDoubleX(25, $M_FLARE_PROB_PCT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addX_FLARE_PROB_PCT(FlatBufferBuilder $builder, $X_FLARE_PROB_PCT)
+    {
+        $builder->addDoubleX(26, $X_FLARE_PROB_PCT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPROTON_PROB_PCT(FlatBufferBuilder $builder, $PROTON_PROB_PCT)
+    {
+        $builder->addDoubleX(27, $PROTON_PROB_PCT, NAN);
     }
 
     /**

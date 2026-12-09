@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "pvnSourceKind" : {
+      "type" : "string",
+      "enum": ["Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference"]
+    },
+    "pvnLicenseClass" : {
+      "type" : "string",
+      "enum": ["Unspecified", "Reproducible", "CiteOnly", "ShareAlike", "NonCommercial"]
+    },
+    "ssfFeatureType" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CORONAL_HOLE", "FILAMENT", "PROMINENCE", "NEUTRAL_LINE", "HELIOSPHERIC_CURRENT_SHEET", "POLARITY_SECTOR_MARKER", "ACTIVE_REGION_OUTLINE", "SIGMOID", "CUSTOM"]
+    },
+    "ssfPolarity" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "POSITIVE", "NEGATIVE", "MIXED"]
+    },
+    "ssfCoordinateFrame" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CARRINGTON", "STONYHURST"]
+    },
+    "ssfGeometryType" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "POINT", "POLYLINE", "POLYGON"]
+    },
+    "ssfImportanceTier" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "MAJOR", "REGIONAL", "CATALOG"]
+    },
+    "PVN" : {
+      "type" : "object",
+      "description" : "Product Provenance",
+      "properties" : {
+        "SOURCE_ID" : {
+                "type" : "string",
+                "description" : "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+              },
+        "SOURCE_KIND" : {
+                "$ref" : "#/definitions/pvnSourceKind",
+                "description" : "What kind of data the source supplies."
+              },
+        "ORIGINATOR" : {
+                "type" : "string",
+                "description" : "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+              },
+        "PROVIDER_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+              },
+        "PRODUCER" : {
+                "type" : "string",
+                "description" : "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+              },
+        "LICENSE_CLASS" : {
+                "$ref" : "#/definitions/pvnLicenseClass",
+                "description" : "What the source's terms permit for the product."
+              },
+        "LICENSE_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+              },
+        "LINEAGE" : {
+                "type" : "string",
+                "description" : "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+              },
+        "SOURCE_VERSION" : {
+                "type" : "string",
+                "description" : "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC fixed-millisecond time the source material was retrieved."
+              },
+        "SOURCE_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+              },
+        "SOURCE_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+              },
+        "PRODUCER_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SSF" : {
+      "type" : "object",
+      "description" : "Solar Synoptic Feature",
+      "properties" : {
+        "FEATURE_ID" : {
+                "type" : "string",
+                "description" : "Stable synoptic identifier (e.g., \"CH09-\", \"Polar CH+\", \"HCS-CR2318\", \"FIL-20261209-01\")."
+              },
+        "DISPLAY_NAME" : {
+                "type" : "string",
+                "description" : "Human-readable display label shown on the map and in the Entities tree."
+              },
+        "CATEGORY_LABEL" : {
+                "type" : "string",
+                "description" : "Display category grouping under Major Features (e.g., \"CORONAL HOLES\", \"ACTIVE FILAMENTS\")."
+              },
+        "FEATURE_KIND" : {
+                "$ref" : "#/definitions/ssfFeatureType",
+                "description" : "Kind of solar synoptic feature."
+              },
+        "POLARITY_KIND" : {
+                "$ref" : "#/definitions/ssfPolarity",
+                "description" : "Magnetic polarity classification (+ / - / mixed)."
+              },
+        "COORDINATE_SYSTEM" : {
+                "$ref" : "#/definitions/ssfCoordinateFrame",
+                "description" : "Heliographic coordinate frame for longitudes and latitudes."
+              },
+        "GEOMETRY_KIND" : {
+                "$ref" : "#/definitions/ssfGeometryType",
+                "description" : "Geometric representation of LONGITUDES_DEG and LATITUDES_DEG."
+              },
+        "TIER" : {
+                "$ref" : "#/definitions/ssfImportanceTier",
+                "description" : "Display importance tier for Interactive Atlas Layer LOD hydration."
+              },
+        "OBSERVED_AT" : {
+                "type" : "string",
+                "description" : "Observation epoch of the underlying solar data, RFC 3339 UTC."
+              },
+        "VALID_FROM" : {
+                "type" : "string",
+                "description" : "Start of the synoptic validity window, RFC 3339 UTC."
+              },
+        "VALID_UNTIL" : {
+                "type" : "string",
+                "description" : "End of the synoptic validity window, RFC 3339 UTC."
+              },
+        "CARRINGTON_ROTATION" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Carrington rotation number (e.g., 2318); meaningful when HAS_CARRINGTON_ROTATION."
+              },
+        "HAS_CARRINGTON_ROTATION" : {
+                "type" : "boolean",
+                "description" : "True when CARRINGTON_ROTATION is populated."
+              },
+        "REGION_NUMBER" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Associated NOAA active region number when explicitly stated; meaningful when HAS_REGION_NUMBER."
+              },
+        "HAS_REGION_NUMBER" : {
+                "type" : "boolean",
+                "description" : "True when REGION_NUMBER is explicitly stated by the source."
+              },
+        "IS_POLAR" : {
+                "type" : "boolean",
+                "description" : "True when the feature is a polar coronal hole (e.g., |latitude| >= 60 deg)."
+              },
+        "CENTROID_LON_DEG" : {
+                "type" : "number",
+                "description" : "Centroid longitude in COORDINATE_SYSTEM, degrees."
+              },
+        "CENTROID_LAT_DEG" : {
+                "type" : "number",
+                "description" : "Centroid latitude in COORDINATE_SYSTEM, degrees."
+              },
+        "HAS_CENTROID" : {
+                "type" : "boolean",
+                "description" : "True when CENTROID_LON_DEG and CENTROID_LAT_DEG are populated."
+              },
+        "BOUNDING_RADIUS_DEG" : {
+                "type" : "number",
+                "description" : "Angular bounding radius from centroid for camera framing, degrees."
+              },
+        "AREA_MSH" : {
+                "type" : "number",
+                "description" : "Surface area in millionths of the solar hemisphere (MSH); meaningful when HAS_AREA_MSH."
+              },
+        "HAS_AREA_MSH" : {
+                "type" : "boolean",
+                "description" : "True when AREA_MSH is populated."
+              },
+        "MEAN_BR_GAUSS" : {
+                "type" : "number",
+                "description" : "Area-weighted mean photospheric radial magnetic field Br, Gauss."
+              },
+        "MAX_BR_GAUSS" : {
+                "type" : "number",
+                "description" : "Peak radial magnetic field magnitude |Br| inside the feature, Gauss."
+              },
+        "HAS_MAGNETIC_STATS" : {
+                "type" : "boolean",
+                "description" : "True when MEAN_BR_GAUSS and MAX_BR_GAUSS are populated."
+              },
+        "SOURCE_SURFACE_RSUN" : {
+                "type" : "number",
+                "description" : "PFSS source-surface radius in solar radii (e.g., 2.5 for HCS); meaningful when HAS_SOURCE_SURFACE_RSUN."
+              },
+        "HAS_SOURCE_SURFACE_RSUN" : {
+                "type" : "boolean",
+                "description" : "True when SOURCE_SURFACE_RSUN is populated."
+              },
+        "CHIRALITY" : {
+                "type" : "string",
+                "description" : "Filament chirality token when stated (e.g., \"dextral\", \"sinistral\")."
+              },
+        "DESCRIPTION" : {
+                "type" : "string",
+                "description" : "Concise provenance-backed summary shown in the feature inspector."
+              },
+        "SOURCE_CID" : {
+                "type" : "string",
+                "description" : "CID of the original source bytes this record was derived from."
+              },
+        "SOURCE_DIGEST" : {
+                "type" : "string",
+                "description" : "SHA-256 of the original source bytes, lowercase hex."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "When the source bytes were retrieved, RFC 3339 UTC."
+              },
+        "LONGITUDES_DEG" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Flattened vertex longitudes in COORDINATE_SYSTEM, degrees."
+              },
+        "LATITUDES_DEG" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Flattened vertex latitudes in COORDINATE_SYSTEM, degrees (index-aligned to LONGITUDES_DEG)."
+              },
+        "ALTITUDE_RSUN" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Optional per-vertex radial altitude in solar radii (1.0 surface, >1.0 prominences/HCS); empty means 1.0."
+              },
+        "RING_OFFSETS" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" : 4294967295},
+                "description" : "Starting vertex index of each ring or polyline segment; empty means a single ring/segment from 0."
+              },
+        "PROVENANCE" : {
+                "$ref" : "#/definitions/PVN",
+                "description" : "Per-record source, provider, software, license terms, and lineage."
+              }
+      },
+      "required" : ["FEATURE_ID", "OBSERVED_AT", "PROVENANCE"],
+      "additionalProperties" : false
+    },
+    "SSFCOLLECTION" : {
+      "type" : "object",
+      "properties" : {
+        "RECORDS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SSF"}
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/SSF"
+}

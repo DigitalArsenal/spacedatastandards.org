@@ -77,6 +77,18 @@ class swsQuantity
     const F107Adjusted = 41;
     /// Hemispheric auroral power, GW.
     const HemisphericPower = 42;
+    /// NOAA SWPC daily sunspot number (public domain), dimensionless.
+    const SwpcSunspotNumber = 43;
+    /// 24-hour C-class solar flare probability, percent (0..100).
+    const FlareProbC24h = 44;
+    /// 24-hour M-class solar flare probability, percent (0..100).
+    const FlareProbM24h = 45;
+    /// 24-hour X-class solar flare probability, percent (0..100).
+    const FlareProbX24h = 46;
+    /// 24-hour M-class or greater (>=M) solar flare probability, percent (0..100).
+    const FlareProbMPlus24h = 47;
+    /// 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
+    const ProtonProbS1_24h = 48;
 
     private static $names = array(
         swsQuantity::Unspecified=>"Unspecified",
@@ -122,6 +134,12 @@ class swsQuantity
         swsQuantity::F107Observed=>"F107Observed",
         swsQuantity::F107Adjusted=>"F107Adjusted",
         swsQuantity::HemisphericPower=>"HemisphericPower",
+        swsQuantity::SwpcSunspotNumber=>"SwpcSunspotNumber",
+        swsQuantity::FlareProbC24h=>"FlareProbC24h",
+        swsQuantity::FlareProbM24h=>"FlareProbM24h",
+        swsQuantity::FlareProbX24h=>"FlareProbX24h",
+        swsQuantity::FlareProbMPlus24h=>"FlareProbMPlus24h",
+        swsQuantity::ProtonProbS1_24h=>"ProtonProbS1_24h",
     );
 
     public static function Name($e)

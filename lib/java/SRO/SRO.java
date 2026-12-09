@@ -130,6 +130,50 @@ public final class SRO extends com.google.flatbuffers.Table {
   public String RETRIEVED_AT() { int o = __offset(42); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer RETRIEVED_ATAsByteBuffer() { return __vector_as_bytebuffer(42, 1); }
   public ByteBuffer RETRIEVED_ATInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 1); }
+  /**
+   * Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+   */
+  public byte REGION_STATUS() { int o = __offset(44); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+   */
+  public String FIRST_SEEN_AT() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FIRST_SEEN_ATAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
+  public ByteBuffer FIRST_SEEN_ATInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
+  /**
+   * Optional Carrington longitude vertices of the active region outline contour, degrees.
+   */
+  public double BOUNDARY_LON_DEG(int j) { int o = __offset(48); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int BOUNDARY_LON_DEGLength() { int o = __offset(48); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector boundaryLonDegVector() { return boundaryLonDegVector(new DoubleVector()); }
+  public DoubleVector boundaryLonDegVector(DoubleVector obj) { int o = __offset(48); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer BOUNDARY_LON_DEGAsByteBuffer() { return __vector_as_bytebuffer(48, 8); }
+  public ByteBuffer BOUNDARY_LON_DEGInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 8); }
+  /**
+   * Optional heliographic latitude vertices of the active region outline contour, degrees.
+   */
+  public double BOUNDARY_LAT_DEG(int j) { int o = __offset(50); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int BOUNDARY_LAT_DEGLength() { int o = __offset(50); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector boundaryLatDegVector() { return boundaryLatDegVector(new DoubleVector()); }
+  public DoubleVector boundaryLatDegVector(DoubleVector obj) { int o = __offset(50); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer BOUNDARY_LAT_DEGAsByteBuffer() { return __vector_as_bytebuffer(50, 8); }
+  public ByteBuffer BOUNDARY_LAT_DEGInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 8); }
+  /**
+   * Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+   */
+  public double C_FLARE_PROB_PCT() { int o = __offset(52); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+   */
+  public double M_FLARE_PROB_PCT() { int o = __offset(54); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+   */
+  public double X_FLARE_PROB_PCT() { int o = __offset(56); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+   */
+  public double PROTON_PROB_PCT() { int o = __offset(58); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createSRO(FlatBufferBuilder builder,
       long REGION_NUMBER,
@@ -151,13 +195,28 @@ public final class SRO extends com.google.flatbuffers.Table {
       int PROVENANCEOffset,
       int SOURCE_CIDOffset,
       int SOURCE_DIGESTOffset,
-      int RETRIEVED_ATOffset) {
-    builder.startTable(20);
+      int RETRIEVED_ATOffset,
+      byte REGION_STATUS,
+      int FIRST_SEEN_ATOffset,
+      int BOUNDARY_LON_DEGOffset,
+      int BOUNDARY_LAT_DEGOffset,
+      double C_FLARE_PROB_PCT,
+      double M_FLARE_PROB_PCT,
+      double X_FLARE_PROB_PCT,
+      double PROTON_PROB_PCT) {
+    builder.startTable(28);
+    SRO.addProtonProbPct(builder, PROTON_PROB_PCT);
+    SRO.addXFlareProbPct(builder, X_FLARE_PROB_PCT);
+    SRO.addMFlareProbPct(builder, M_FLARE_PROB_PCT);
+    SRO.addCFlareProbPct(builder, C_FLARE_PROB_PCT);
     SRO.addLongitudinalExtentDeg(builder, LONGITUDINAL_EXTENT_DEG);
     SRO.addAreaMsh(builder, AREA_MSH);
     SRO.addCarringtonLongitudeDeg(builder, CARRINGTON_LONGITUDE_DEG);
     SRO.addHgLongitudeDeg(builder, HG_LONGITUDE_DEG);
     SRO.addHgLatitudeDeg(builder, HG_LATITUDE_DEG);
+    SRO.addBoundaryLatDeg(builder, BOUNDARY_LAT_DEGOffset);
+    SRO.addBoundaryLonDeg(builder, BOUNDARY_LON_DEGOffset);
+    SRO.addFirstSeenAt(builder, FIRST_SEEN_ATOffset);
     SRO.addRetrievedAt(builder, RETRIEVED_ATOffset);
     SRO.addSourceDigest(builder, SOURCE_DIGESTOffset);
     SRO.addSourceCid(builder, SOURCE_CIDOffset);
@@ -171,12 +230,13 @@ public final class SRO extends com.google.flatbuffers.Table {
     SRO.addIssuedAt(builder, ISSUED_ATOffset);
     SRO.addRegionAuthority(builder, REGION_AUTHORITYOffset);
     SRO.addRegionNumber(builder, REGION_NUMBER);
+    SRO.addRegionStatus(builder, REGION_STATUS);
     SRO.addHasSpotCount(builder, HAS_SPOT_COUNT);
     SRO.addRegionKind(builder, REGION_KIND);
     return SRO.endSRO(builder);
   }
 
-  public static void startSRO(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startSRO(FlatBufferBuilder builder) { builder.startTable(28); }
   public static void addRegionNumber(FlatBufferBuilder builder, long REGION_NUMBER) { builder.addInt(0, (int) REGION_NUMBER, (int) 0L); }
   public static void addRegionAuthority(FlatBufferBuilder builder, int REGION_AUTHORITYOffset) { builder.addOffset(1, REGION_AUTHORITYOffset, 0); }
   public static void addIssuedAt(FlatBufferBuilder builder, int ISSUED_ATOffset) { builder.addOffset(2, ISSUED_ATOffset, 0); }
@@ -197,6 +257,18 @@ public final class SRO extends com.google.flatbuffers.Table {
   public static void addSourceCid(FlatBufferBuilder builder, int SOURCE_CIDOffset) { builder.addOffset(17, SOURCE_CIDOffset, 0); }
   public static void addSourceDigest(FlatBufferBuilder builder, int SOURCE_DIGESTOffset) { builder.addOffset(18, SOURCE_DIGESTOffset, 0); }
   public static void addRetrievedAt(FlatBufferBuilder builder, int RETRIEVED_ATOffset) { builder.addOffset(19, RETRIEVED_ATOffset, 0); }
+  public static void addRegionStatus(FlatBufferBuilder builder, byte REGION_STATUS) { builder.addByte(20, REGION_STATUS, 0); }
+  public static void addFirstSeenAt(FlatBufferBuilder builder, int FIRST_SEEN_ATOffset) { builder.addOffset(21, FIRST_SEEN_ATOffset, 0); }
+  public static void addBoundaryLonDeg(FlatBufferBuilder builder, int BOUNDARY_LON_DEGOffset) { builder.addOffset(22, BOUNDARY_LON_DEGOffset, 0); }
+  public static int createBoundaryLonDegVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startBoundaryLonDegVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addBoundaryLatDeg(FlatBufferBuilder builder, int BOUNDARY_LAT_DEGOffset) { builder.addOffset(23, BOUNDARY_LAT_DEGOffset, 0); }
+  public static int createBoundaryLatDegVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startBoundaryLatDegVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addCFlareProbPct(FlatBufferBuilder builder, double C_FLARE_PROB_PCT) { builder.addDouble(24, C_FLARE_PROB_PCT, Double.NaN); }
+  public static void addMFlareProbPct(FlatBufferBuilder builder, double M_FLARE_PROB_PCT) { builder.addDouble(25, M_FLARE_PROB_PCT, Double.NaN); }
+  public static void addXFlareProbPct(FlatBufferBuilder builder, double X_FLARE_PROB_PCT) { builder.addDouble(26, X_FLARE_PROB_PCT, Double.NaN); }
+  public static void addProtonProbPct(FlatBufferBuilder builder, double PROTON_PROB_PCT) { builder.addDouble(27, PROTON_PROB_PCT, Double.NaN); }
   public static int endSRO(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 12);  // POSITION_EPOCH

@@ -13,6 +13,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "SUNSPOT_GROUP", "PLAGE", "CUSTOM"]
     },
+    "sroRegionLifecycle" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "NEW", "ACTIVE", "DECAYED", "LIMB_ROTATING_IN", "LIMB_ROTATING_OUT"]
+    },
     "PVN" : {
       "type" : "object",
       "description" : "Product Provenance",
@@ -159,6 +163,38 @@
         "RETRIEVED_AT" : {
                 "type" : "string",
                 "description" : "When the source bytes were retrieved, RFC 3339 UTC."
+              },
+        "REGION_STATUS" : {
+                "$ref" : "#/definitions/sroRegionLifecycle",
+                "description" : "Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb)."
+              },
+        "FIRST_SEEN_AT" : {
+                "type" : "string",
+                "description" : "When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date)."
+              },
+        "BOUNDARY_LON_DEG" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Optional Carrington longitude vertices of the active region outline contour, degrees."
+              },
+        "BOUNDARY_LAT_DEG" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Optional heliographic latitude vertices of the active region outline contour, degrees."
+              },
+        "C_FLARE_PROB_PCT" : {
+                "type" : "number",
+                "description" : "Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent."
+              },
+        "M_FLARE_PROB_PCT" : {
+                "type" : "number",
+                "description" : "Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent."
+              },
+        "X_FLARE_PROB_PCT" : {
+                "type" : "number",
+                "description" : "Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent."
+              },
+        "PROTON_PROB_PCT" : {
+                "type" : "number",
+                "description" : "Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent."
               }
       },
       "required" : ["POSITION_EPOCH", "PROVENANCE"],

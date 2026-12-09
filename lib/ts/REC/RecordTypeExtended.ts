@@ -69,5 +69,7 @@ export enum RecordTypeExtended {
   CHT = 309,
   FLW = 310,
   PRS = 311,
-  SRM = 312
+  SRM = 312,
+  BFT = 313,
+  SSF = 314
 }

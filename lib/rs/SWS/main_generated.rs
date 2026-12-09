@@ -8,11 +8,11 @@ extern crate alloc;
 pub const ENUM_MIN_SWS_QUANTITY: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SWS_QUANTITY: u16 = 42;
+pub const ENUM_MAX_SWS_QUANTITY: u16 = 48;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SWS_QUANTITY: [swsQuantity; 43] = [
+pub const ENUM_VALUES_SWS_QUANTITY: [swsQuantity; 49] = [
     swsQuantity::Unspecified,
     swsQuantity::ImfMagnitude,
     swsQuantity::ImfX,
@@ -56,6 +56,12 @@ pub const ENUM_VALUES_SWS_QUANTITY: [swsQuantity; 43] = [
     swsQuantity::F107Observed,
     swsQuantity::F107Adjusted,
     swsQuantity::HemisphericPower,
+    swsQuantity::SwpcSunspotNumber,
+    swsQuantity::FlareProbC24h,
+    swsQuantity::FlareProbM24h,
+    swsQuantity::FlareProbX24h,
+    swsQuantity::FlareProbMPlus24h,
+    swsQuantity::ProtonProbS1_24h,
 ];
 
 /// The quantity a series carries. Units are fixed per value. Append only.
@@ -138,9 +144,21 @@ impl swsQuantity {
     pub const F107Adjusted: Self = Self(41);
     /// Hemispheric auroral power, GW.
     pub const HemisphericPower: Self = Self(42);
+    /// NOAA SWPC daily sunspot number (public domain), dimensionless.
+    pub const SwpcSunspotNumber: Self = Self(43);
+    /// 24-hour C-class solar flare probability, percent (0..100).
+    pub const FlareProbC24h: Self = Self(44);
+    /// 24-hour M-class solar flare probability, percent (0..100).
+    pub const FlareProbM24h: Self = Self(45);
+    /// 24-hour X-class solar flare probability, percent (0..100).
+    pub const FlareProbX24h: Self = Self(46);
+    /// 24-hour M-class or greater (>=M) solar flare probability, percent (0..100).
+    pub const FlareProbMPlus24h: Self = Self(47);
+    /// 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
+    pub const ProtonProbS1_24h: Self = Self(48);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 42;
+    pub const ENUM_MAX: u16 = 48;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unspecified,
         Self::ImfMagnitude,
@@ -185,6 +203,12 @@ impl swsQuantity {
         Self::F107Observed,
         Self::F107Adjusted,
         Self::HemisphericPower,
+        Self::SwpcSunspotNumber,
+        Self::FlareProbC24h,
+        Self::FlareProbM24h,
+        Self::FlareProbX24h,
+        Self::FlareProbMPlus24h,
+        Self::ProtonProbS1_24h,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -233,6 +257,12 @@ impl swsQuantity {
             Self::F107Observed => Some("F107Observed"),
             Self::F107Adjusted => Some("F107Adjusted"),
             Self::HemisphericPower => Some("HemisphericPower"),
+            Self::SwpcSunspotNumber => Some("SwpcSunspotNumber"),
+            Self::FlareProbC24h => Some("FlareProbC24h"),
+            Self::FlareProbM24h => Some("FlareProbM24h"),
+            Self::FlareProbX24h => Some("FlareProbX24h"),
+            Self::FlareProbMPlus24h => Some("FlareProbMPlus24h"),
+            Self::ProtonProbS1_24h => Some("ProtonProbS1_24h"),
             _ => None,
         }
     }

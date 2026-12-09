@@ -86,8 +86,20 @@ public enum swsQuantity: UInt16, FlatbuffersVectorInitializable, Enum, Verifiabl
   case f107adjusted = 41
   ///  Hemispheric auroral power, GW.
   case hemisphericpower = 42
+  ///  NOAA SWPC daily sunspot number (public domain), dimensionless.
+  case swpcsunspotnumber = 43
+  ///  24-hour C-class solar flare probability, percent (0..100).
+  case flareprobc24h = 44
+  ///  24-hour M-class solar flare probability, percent (0..100).
+  case flareprobm24h = 45
+  ///  24-hour X-class solar flare probability, percent (0..100).
+  case flareprobx24h = 46
+  ///  24-hour M-class or greater (>=M) solar flare probability, percent (0..100).
+  case flareprobmplus24h = 47
+  ///  24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
+  case protonprobs124h = 48
 
-  public static var max: swsQuantity { return .hemisphericpower }
+  public static var max: swsQuantity { return .protonprobs124h }
   public static var min: swsQuantity { return .unspecified }
 }
 

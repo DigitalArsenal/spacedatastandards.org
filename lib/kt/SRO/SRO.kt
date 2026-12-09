@@ -254,6 +254,94 @@ class SRO : Table() {
         }
     val retrievedAtAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(42, 1)
     fun retrievedAtInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 42, 1)
+    /**
+     * Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+     */
+    val regionStatus : Byte
+        get() {
+            val o = __offset(44)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+     */
+    val firstSeenAt : String?
+        get() {
+            val o = __offset(46)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val firstSeenAtAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
+    fun firstSeenAtInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
+    /**
+     * Optional Carrington longitude vertices of the active region outline contour, degrees.
+     */
+    fun boundaryLonDeg(j: Int) : Double {
+        val o = __offset(48)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val boundaryLonDegLength : Int
+        get() {
+            val o = __offset(48); return if (o != 0) __vector_len(o) else 0
+        }
+    val boundaryLonDegAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(48, 8)
+    fun boundaryLonDegInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 48, 8)
+    /**
+     * Optional heliographic latitude vertices of the active region outline contour, degrees.
+     */
+    fun boundaryLatDeg(j: Int) : Double {
+        val o = __offset(50)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val boundaryLatDegLength : Int
+        get() {
+            val o = __offset(50); return if (o != 0) __vector_len(o) else 0
+        }
+    val boundaryLatDegAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(50, 8)
+    fun boundaryLatDegInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 50, 8)
+    /**
+     * Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+     */
+    val cFlareProbPct : Double
+        get() {
+            val o = __offset(52)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+     */
+    val mFlareProbPct : Double
+        get() {
+            val o = __offset(54)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+     */
+    val xFlareProbPct : Double
+        get() {
+            val o = __offset(56)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+     */
+    val protonProbPct : Double
+        get() {
+            val o = __offset(58)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSRO(_bb: ByteBuffer): SRO = getRootAsSRO(_bb, SRO())
@@ -262,13 +350,20 @@ class SRO : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SROBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SRO")
-        fun createSRO(builder: FlatBufferBuilder, regionNumber: UInt, regionAuthorityOffset: Int, issuedAtOffset: Int, observedDateOffset: Int, positionEpochOffset: Int, regionKind: Byte, locationTokenOffset: Int, hgLatitudeDeg: Double, hgLongitudeDeg: Double, carringtonLongitudeDeg: Double, areaMsh: Double, longitudinalExtentDeg: Double, spotCount: UInt, hasSpotCount: Boolean, mcintoshClassOffset: Int, magneticClassOffset: Int, provenanceOffset: Int, sourceCidOffset: Int, sourceDigestOffset: Int, retrievedAtOffset: Int) : Int {
-            builder.startTable(20)
+        fun createSRO(builder: FlatBufferBuilder, regionNumber: UInt, regionAuthorityOffset: Int, issuedAtOffset: Int, observedDateOffset: Int, positionEpochOffset: Int, regionKind: Byte, locationTokenOffset: Int, hgLatitudeDeg: Double, hgLongitudeDeg: Double, carringtonLongitudeDeg: Double, areaMsh: Double, longitudinalExtentDeg: Double, spotCount: UInt, hasSpotCount: Boolean, mcintoshClassOffset: Int, magneticClassOffset: Int, provenanceOffset: Int, sourceCidOffset: Int, sourceDigestOffset: Int, retrievedAtOffset: Int, regionStatus: Byte, firstSeenAtOffset: Int, boundaryLonDegOffset: Int, boundaryLatDegOffset: Int, cFlareProbPct: Double, mFlareProbPct: Double, xFlareProbPct: Double, protonProbPct: Double) : Int {
+            builder.startTable(28)
+            addPROTONPROBPCT(builder, protonProbPct)
+            addXFLAREPROBPCT(builder, xFlareProbPct)
+            addMFLAREPROBPCT(builder, mFlareProbPct)
+            addCFLAREPROBPCT(builder, cFlareProbPct)
             addLONGITUDINALEXTENTDEG(builder, longitudinalExtentDeg)
             addAREAMSH(builder, areaMsh)
             addCARRINGTONLONGITUDEDEG(builder, carringtonLongitudeDeg)
             addHGLONGITUDEDEG(builder, hgLongitudeDeg)
             addHGLATITUDEDEG(builder, hgLatitudeDeg)
+            addBOUNDARYLATDEG(builder, boundaryLatDegOffset)
+            addBOUNDARYLONDEG(builder, boundaryLonDegOffset)
+            addFIRSTSEENAT(builder, firstSeenAtOffset)
             addRETRIEVEDAT(builder, retrievedAtOffset)
             addSOURCEDIGEST(builder, sourceDigestOffset)
             addSOURCECID(builder, sourceCidOffset)
@@ -282,11 +377,12 @@ class SRO : Table() {
             addISSUEDAT(builder, issuedAtOffset)
             addREGIONAUTHORITY(builder, regionAuthorityOffset)
             addREGIONNUMBER(builder, regionNumber)
+            addREGIONSTATUS(builder, regionStatus)
             addHASSPOTCOUNT(builder, hasSpotCount)
             addREGIONKIND(builder, regionKind)
             return endSRO(builder)
         }
-        fun startSRO(builder: FlatBufferBuilder) = builder.startTable(20)
+        fun startSRO(builder: FlatBufferBuilder) = builder.startTable(28)
         fun addREGIONNUMBER(builder: FlatBufferBuilder, regionNumber: UInt) = builder.addInt(0, regionNumber.toInt(), 0)
         fun addREGIONAUTHORITY(builder: FlatBufferBuilder, regionAuthority: Int) = builder.addOffset(1, regionAuthority, 0)
         fun addISSUEDAT(builder: FlatBufferBuilder, issuedAt: Int) = builder.addOffset(2, issuedAt, 0)
@@ -307,6 +403,30 @@ class SRO : Table() {
         fun addSOURCECID(builder: FlatBufferBuilder, sourceCid: Int) = builder.addOffset(17, sourceCid, 0)
         fun addSOURCEDIGEST(builder: FlatBufferBuilder, sourceDigest: Int) = builder.addOffset(18, sourceDigest, 0)
         fun addRETRIEVEDAT(builder: FlatBufferBuilder, retrievedAt: Int) = builder.addOffset(19, retrievedAt, 0)
+        fun addREGIONSTATUS(builder: FlatBufferBuilder, regionStatus: Byte) = builder.addByte(20, regionStatus, 0)
+        fun addFIRSTSEENAT(builder: FlatBufferBuilder, firstSeenAt: Int) = builder.addOffset(21, firstSeenAt, 0)
+        fun addBOUNDARYLONDEG(builder: FlatBufferBuilder, boundaryLonDeg: Int) = builder.addOffset(22, boundaryLonDeg, 0)
+        fun createBoundaryLonDegVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startBoundaryLonDegVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addBOUNDARYLATDEG(builder: FlatBufferBuilder, boundaryLatDeg: Int) = builder.addOffset(23, boundaryLatDeg, 0)
+        fun createBoundaryLatDegVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startBoundaryLatDegVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addCFLAREPROBPCT(builder: FlatBufferBuilder, cFlareProbPct: Double) = builder.addDouble(24, cFlareProbPct, Double.NaN)
+        fun addMFLAREPROBPCT(builder: FlatBufferBuilder, mFlareProbPct: Double) = builder.addDouble(25, mFlareProbPct, Double.NaN)
+        fun addXFLAREPROBPCT(builder: FlatBufferBuilder, xFlareProbPct: Double) = builder.addDouble(26, xFlareProbPct, Double.NaN)
+        fun addPROTONPROBPCT(builder: FlatBufferBuilder, protonProbPct: Double) = builder.addDouble(27, protonProbPct, Double.NaN)
         fun endSRO(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 12)

@@ -1,5 +1,5 @@
-// Hash: fcf879081f4b71283f41907791dd7175eb4bc16332210a38c9ed6b83328c015b
-// Version: 1.259.0
+// Hash: 267685a2eab2ee8d157bc74df04361b1817574997ec69a58967f9e7e0929435d
+// Version: 1.259.1
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 // Solar Region Observation (SRO)
@@ -20,6 +20,22 @@ enum sroRegionKind : byte {
   PLAGE,
   /// A kind this enum does not model.
   CUSTOM
+}
+
+/// Lifecycle status of an active region on the visible solar disk. Append new values only.
+enum sroRegionLifecycle : byte {
+  /// Lifecycle status not stated.
+  UNSPECIFIED = 0,
+  /// Newly emerged or newly numbered region (e.g., within 24 hours of first_date).
+  NEW = 1,
+  /// Established active region on the visible disk.
+  ACTIVE = 2,
+  /// Decayed region or recently unnumbered plage remnant (e.g., parenthesized label).
+  DECAYED = 3,
+  /// Region rotating onto the east solar limb.
+  LIMB_ROTATING_IN = 4,
+  /// Region rotating off the west solar limb.
+  LIMB_ROTATING_OUT = 5
 }
 
 /// Solar Region Observation
@@ -65,6 +81,22 @@ table SRO {
   SOURCE_DIGEST: string;
   /// When the source bytes were retrieved, RFC 3339 UTC.
   RETRIEVED_AT: string;
+  /// Lifecycle status of the region on the solar disk (NEW, ACTIVE, DECAYED, limb).
+  REGION_STATUS: sroRegionLifecycle = UNSPECIFIED;
+  /// When this active region was first observed or numbered, RFC 3339 UTC (SWPC first_date).
+  FIRST_SEEN_AT: string;
+  /// Optional Carrington longitude vertices of the active region outline contour, degrees.
+  BOUNDARY_LON_DEG: [double];
+  /// Optional heliographic latitude vertices of the active region outline contour, degrees.
+  BOUNDARY_LAT_DEG: [double];
+  /// Per-region 24-hour C-class flare probability (percent, 0..100); NaN when absent.
+  C_FLARE_PROB_PCT: double = nan;
+  /// Per-region 24-hour M-class flare probability (percent, 0..100); NaN when absent.
+  M_FLARE_PROB_PCT: double = nan;
+  /// Per-region 24-hour X-class flare probability (percent, 0..100); NaN when absent.
+  X_FLARE_PROB_PCT: double = nan;
+  /// Per-region 24-hour >=10 MeV proton event probability (percent, 0..100); NaN when absent.
+  PROTON_PROB_PCT: double = nan;
 }
 
 table SROCOLLECTION {
