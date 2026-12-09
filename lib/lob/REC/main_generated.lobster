@@ -7,6 +7,7 @@ import ACM.main_generated
 import ACR.main_generated
 import ACT.main_generated
 import ACW.main_generated
+import ADF.main_generated
 import AEM.main_generated
 import AGP.main_generated
 import AGR.main_generated
@@ -1034,6 +1035,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_SRM = 312
     RecordTypeExtended_BFT = 313
     RecordTypeExtended_SSF = 314
+    RecordTypeExtended_ADF = 315
 
 class Record
 

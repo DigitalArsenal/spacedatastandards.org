@@ -1,0 +1,290 @@
+// Hash: b38c805dbe779c8956bc1ffb5073d5bf89433cc151eac466ba46ad6d644577dc
+// Version: 1.324.0
+// -----------------------------------END_HEADER
+include "../PVN/main.fbs";
+// Astronomical Discovery Finding (ADF)
+//
+// One open astronomical discovery, candidate, recovery, link, confirmation,
+// refutation, or null-result record for public timestamped discovery registries
+// (such as Skydex) and clearing-house handoffs (MPC, TNS, AAVSO VSX, ExoFOP).
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Scientific claim classification of an astronomical finding. Append new values only.
+enum adfClaimType : byte {
+  /// Claim type not stated.
+  UNSPECIFIED = 0,
+  /// New astronomical object or phenomenon candidate.
+  NEW_DISCOVERY = 1,
+  /// Orbital linkage across previously unlinked tracklets or epochs.
+  LINK = 2,
+  /// Recovery of a previously observed object at a new epoch.
+  RECOVERY = 3,
+  /// Archival precovery extending the observed arc backward in time.
+  PRECOVERY = 4,
+  /// Independent confirmation of an existing candidate finding.
+  CONFIRMATION = 5,
+  /// Clean null result over a defined survey footprint or sample.
+  NULL_RESULT = 6,
+  /// Independent refutation or non-detection of an existing candidate.
+  REFUTATION = 7,
+  /// A claim type not modeled by this enum (raw string in CLAIM_TYPE_TEXT).
+  OTHER = 8
+}
+
+/// Publication and review lifecycle status of an astronomical finding. Append new values only.
+enum adfStatus : byte {
+  /// Status not stated.
+  UNSPECIFIED = 0,
+  /// Unconfirmed candidate finding.
+  CANDIDATE = 1,
+  /// Submitted to an official clearing house (MPC, TNS, VSX, ExoFOP), pending.
+  REPORTED = 2,
+  /// Assigned an official provisional or permanent designation.
+  DESIGNATED = 3,
+  /// Independently confirmed astronomical discovery.
+  CONFIRMED = 4,
+  /// Withdrawn by its discoverer (never deleted; rationale in CORRECTIONS).
+  WITHDRAWN = 5,
+  /// Disputed by independent analysis or contradictory observations.
+  DISPUTED = 6
+}
+
+/// Real-data interactive viewer panel kind for a finding card. Append new values only.
+enum adfViewerKind : byte {
+  /// Viewer kind not stated.
+  UNSPECIFIED = 0,
+  /// 3D Solar System heliocentric orbit and/or unlinked detection positions.
+  SOLAR_ORBIT = 1,
+  /// Measured light curve, SED, spectrum, astrometric wobble, or residual graph.
+  DATA_PLOT = 2,
+  /// Telescope cutout plates only (survey image blink / plate comparison).
+  SKY_CUTOUT = 3,
+  /// All-sky Mollweide footprint and candidate map.
+  SKY_MAP = 4,
+  /// Author-supplied compressed static figure image.
+  FIGURE = 5
+}
+
+/// Outcome of one automated hygiene, deduplication, or external catalog check. Append new values only.
+enum adfCheckResult : byte {
+  /// Result not stated.
+  UNSPECIFIED = 0,
+  /// Check succeeded with zero blocking matches or issues.
+  CLEAR = 1,
+  /// Host star is cataloged as expected; claimed companion/phenomenon not cataloged.
+  HOST_CATALOGUED = 2,
+  /// Existing catalog object, literature work, or duplicate finding matched.
+  MATCH_FOUND = 3,
+  /// Advisory warning requiring discoverer review.
+  WARN = 4,
+  /// Hard validation failure blocking publication.
+  FAIL = 5,
+  /// External catalog service timed out, errored, or returned unparseable output.
+  UNAVAILABLE = 6,
+  /// Check intentionally skipped for this finding class or offline mode.
+  SKIPPED = 7
+}
+
+/// Compact key/value display row on a finding ledger card.
+table ADFSummaryRow {
+  /// Row label (e.g., "orbit", "size", "mass fn", "arc").
+  LABEL: string;
+  /// Primary formatted value string (e.g., "~600 km", "P 1501.0 d").
+  VALUE: string;
+  /// Secondary uncertainty or contextual detail string.
+  DETAIL: string;
+}
+
+/// Heliocentric osculating Keplerian elements for a Solar System finding viewer.
+table ADFHeliocentricOrbit {
+  /// Semi-major axis, astronomical units.
+  SEMI_MAJOR_AXIS_AU: double;
+  /// Orbital eccentricity (dimensionless).
+  ECCENTRICITY: double;
+  /// Orbital inclination to the ecliptic, degrees.
+  INCLINATION_DEG: double;
+  /// Longitude of the ascending node, degrees.
+  ASCENDING_NODE_DEG: double;
+  /// Argument of perihelion, degrees.
+  ARG_OF_PERIHELION_DEG: double;
+  /// Mean anomaly at EPOCH_JD, degrees.
+  MEAN_ANOMALY_DEG: double;
+  /// Mean daily motion, degrees per day; meaningful when HAS_MEAN_MOTION.
+  MEAN_MOTION_DEG_DAY: double;
+  /// True when MEAN_MOTION_DEG_DAY is populated.
+  HAS_MEAN_MOTION: bool = false;
+  /// Osculating element epoch, Julian Date (TT/TDB).
+  EPOCH_JD: double;
+  /// Observation epoch Julian Dates associated with the orbit solution.
+  OBSERVATION_JDS: [double];
+}
+
+/// Detection cutout plate or static figure asset referenced by a finding.
+table ADFMediaRef {
+  /// Role of this media asset ("cutout", "cutout_frame", "figure").
+  ROLE: string;
+  /// Repository-relative path or URL to the compressed image asset.
+  PATH: string;
+  /// Caption or observation metadata label (telescope, band, UTC timestamp).
+  LABEL: string;
+  /// Public imaging survey identifier ("auto", "ps1", "legacy", "dss2", "unwise").
+  SURVEY: string;
+  /// Angular field of view width of the cutout, arcseconds; meaningful when HAS_FOV_ARCSEC.
+  FOV_ARCSEC: double;
+  /// True when FOV_ARCSEC is populated.
+  HAS_FOV_ARCSEC: bool = false;
+  /// Optional scale bar caption (e.g., '10" (~14,000 AU)').
+  SCALE_LABEL: string;
+}
+
+/// Reproducible analysis script, notebook, astrometry, or derived table attached to a finding.
+table ADFReproFile {
+  /// Repository-relative path or pinned URL to the attached artifact.
+  PATH: string;
+  /// Human-readable description of what this artifact computes or contains.
+  LABEL: string;
+  /// Lowercase hex SHA-256 content digest, when known.
+  SHA256: string;
+  /// Artifact file size in bytes, when known.
+  SIZE_BYTES: uint64;
+}
+
+/// Result row of one offline or external-catalog vetting check on a finding.
+table ADFVettingCheck {
+  /// Name of the check or external catalog (e.g., "SIMBAD", "Gaia DR4 BH candidates").
+  CHECK_NAME: string;
+  /// Structured check verdict.
+  OUTCOME: adfCheckResult = UNSPECIFIED;
+  /// Concise human-readable explanation, match summary, or error detail.
+  DETAIL: string;
+}
+
+/// Astronomical Discovery Finding (ADF)
+table ADF {
+  /// Stable lowercase slug identifier (e.g., "2017-ht119", "gaia-bh-4041396").
+  ID: string (required);
+  /// Human-readable title or designation of the object or finding.
+  NAME: string;
+  /// Plain-English one-liner shown under the title (<= 120 chars for Skydex).
+  SHORT_DESCRIPTION: string;
+  /// Optional secondary headline subtitle.
+  SUBTITLE: string;
+  /// One-sentence scientific claim stated by the discoverer.
+  CLAIM: string;
+  /// Structured claim classification.
+  CLAIM_KIND: adfClaimType = UNSPECIFIED;
+  /// Verbatim claim_type string preserved from the source document.
+  CLAIM_TYPE_TEXT: string;
+  /// Structured publication lifecycle status.
+  LIFECYCLE_STATUS: adfStatus = UNSPECIFIED;
+  /// Verbatim status string preserved from the source document.
+  STATUS_TEXT: string;
+  /// Open-ended astronomical object or phenomenon kind (e.g., "dwarf-planet-candidate").
+  KIND: string;
+  /// True for moving Solar System bodies requiring epoch-dependent cone/SkyBoT checks.
+  MOVING: bool = false;
+  /// True when the finding concerns a companion, dip, or signal on a known cataloged host star.
+  KNOWN_HOST: bool = false;
+  /// Number of candidates in a multi-object batch finding (0 for single-object findings, >= 2 for batches).
+  BATCH_COUNT: uint32 = 0;
+  /// Interactive viewer panel kind declared for the finding card.
+  VIEWER_KIND: adfViewerKind = UNSPECIFIED;
+  /// ICRS Right Ascension in degrees [0, 360]; meaningful when HAS_COORDS.
+  RA_DEG: double;
+  /// ICRS Declination in degrees [-90, +90]; meaningful when HAS_COORDS.
+  DEC_DEG: double;
+  /// True when RA_DEG and DEC_DEG are populated.
+  HAS_COORDS: bool = false;
+  /// Observation Modified Julian Date; meaningful when HAS_EPOCH_MJD.
+  EPOCH_MJD: double;
+  /// True when EPOCH_MJD is populated.
+  HAS_EPOCH_MJD: bool = false;
+  /// Discoverer attribution line (e.g., "Name (@github-handle)").
+  DISCOVERER: string;
+  /// Discovery or submission calendar date (ISO YYYY-MM-DD).
+  DISCOVERED_DATE: string;
+  /// Credit: telescope / observatory / team that acquired the data.
+  OBSERVED_BY: string;
+  /// Credit: pipeline or person who reduced measurements.
+  MEASURED_BY: string;
+  /// Credit: discoverer(s) credited for identifying the finding.
+  FOUND_BY: string;
+  /// Primary survey or archive name (e.g., "Rubin DP2", "Gaia DR4").
+  SURVEY: string;
+  /// Survey data release identifier.
+  DATA_RELEASE: string;
+  /// Data usage and redistribution rules stated by the survey.
+  USAGE_RULES: string;
+  /// Date the discoverer ran known-object checks (ISO YYYY-MM-DD).
+  KNOWN_CHECK_DATE: string;
+  /// Summary of the discoverer's known-object check outcome.
+  KNOWN_CHECK_RESULT: string;
+  /// Official clearing-house submission status or receipt ("not yet", MPC/TNS/VSX ID).
+  REPORTED_TO: string;
+  /// Registry identifier (e.g., "skydex").
+  REGISTRY_NAME: string;
+  /// Canonical repository slug backing the registry (e.g., "macrogrants/skydex").
+  SOURCE_REPO: string;
+  /// Canonical public permalink URL (e.g., "https://skydex.org/2017-ht119").
+  SOURCE_URL: string;
+  /// Optional pull-request preview URL (e.g., "https://skydex.org/pr/42").
+  PREVIEW_URL: string;
+  /// Pull request number in SOURCE_REPO, when opened or merged (0 if unset).
+  PR_NUMBER: uint32 = 0;
+  /// Git commit SHA timestamping this finding revision, when known.
+  COMMIT_SHA: string;
+  /// Lowercase 64-hex SHA-256 digest of the canonical finding Markdown bytes.
+  CONTENT_SHA256: string;
+  /// Publication or ingestion timestamp, Unix milliseconds UTC.
+  PUBLISHED_AT_MS: int64 = 0;
+  /// Command line that reproduces the core calculation and figures.
+  REPRODUCE_COMMAND: string;
+  /// Optional external code repository URL pinned to a commit or tag.
+  REPRODUCE_REPO: string;
+  /// Description of public archive or TAP query inputs for large raw datasets.
+  DATA_INPUTS: string;
+  /// Markdown Evidence section text.
+  EVIDENCE: string;
+  /// Markdown Measured section text.
+  MEASURED: string;
+  /// Markdown Inferred section text.
+  INFERRED: string;
+  /// Markdown Confidence section text.
+  CONFIDENCE: string;
+  /// Markdown Left out section text.
+  LEFT_OUT: string;
+  /// Markdown Open questions section text.
+  OPEN_QUESTIONS: string;
+  /// Markdown Corrections section text (dated updates or withdrawal notes).
+  CORRECTIONS: string;
+  /// Optional serialized JSON viewer payload (plot series, sky_map, unlinked dots, export_pill).
+  VIEWER_PAYLOAD_JSON: string;
+  /// Extracted lowercase GitHub/owner handles authorized to update this finding.
+  DISCOVERER_HANDLES: [string];
+  /// Catalog identifiers, designations, and aliases (e.g., "Gaia DR4 ...", "2017 HT119").
+  IDENTIFIERS: [string];
+  /// Known-object catalog sources checked by the discoverer.
+  KNOWN_CHECK_SOURCES: [string];
+  /// Compact key/value ledger summary rows.
+  SUMMARY_ROWS: [ADFSummaryRow];
+  /// Optional heliocentric Keplerian orbit solution for Solar System findings.
+  ORBIT: ADFHeliocentricOrbit;
+  /// Cutout plates and figure media references.
+  IMAGES: [ADFMediaRef];
+  /// Attached reproducible code, astrometry, and derived result files.
+  REPRODUCE_FILES: [ADFReproFile];
+  /// Automated hygiene, deduplication, PR policy, and external catalog vetting checks.
+  VETTING_CHECKS: [ADFVettingCheck];
+  /// Hard validation failure messages that must be fixed before publication.
+  HARD_ERRORS: [string];
+  /// Per-record source, provider, software, license terms, and lineage.
+  PROVENANCE: PVN;
+}
+
+table ADFCOLLECTION {
+  RECORDS: [ADF];
+}
+
+root_type ADF;
+file_identifier "$ADF";

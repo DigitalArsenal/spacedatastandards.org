@@ -70,6 +70,7 @@ class RecordTypeExtended
     const SRM = 312;
     const BFT = 313;
     const SSF = 314;
+    const ADF = 315;
 
     private static $names = array(
         RecordTypeExtended::NONE=>"NONE",
@@ -132,6 +133,7 @@ class RecordTypeExtended
         RecordTypeExtended::SRM=>"SRM",
         RecordTypeExtended::BFT=>"BFT",
         RecordTypeExtended::SSF=>"SSF",
+        RecordTypeExtended::ADF=>"ADF",
     );
 
     public static function Name($e)

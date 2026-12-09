@@ -72,4 +72,5 @@ public final class RecordTypeExtended {
   public static final int SRM = 312;
   public static final int BFT = 313;
   public static final int SSF = 314;
+  public static final int ADF = 315;
 }

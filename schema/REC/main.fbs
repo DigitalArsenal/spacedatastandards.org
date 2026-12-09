@@ -1,5 +1,5 @@
-// Hash: 3d0822afad2bac5967a57aa14b4c7e20578921b37e9b85ca3478ad3a57018052
-// Version: 1.44.99
+// Hash: ca7f408267ca43c97a00cc97ac71307620e856615bb9b0a8572507f3ba4a50bd
+// Version: 1.44.100
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACI/main.fbs";
@@ -8,6 +8,7 @@ include "../ACM/main.fbs";
 include "../ACR/main.fbs";
 include "../ACT/main.fbs";
 include "../ACW/main.fbs";
+include "../ADF/main.fbs";
 include "../AEM/main.fbs";
 include "../AGP/main.fbs";
 include "../AGR/main.fbs";
@@ -464,7 +465,8 @@ enum RecordTypeExtended : ushort {
   PRS = 311,
   SRM = 312,
   BFT = 313,
-  SSF = 314
+  SSF = 314,
+  ADF = 315
 }  // Wide record types
 
 /// Individual record wrapper for any standard type

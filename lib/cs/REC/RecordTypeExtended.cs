@@ -71,4 +71,5 @@ public enum RecordTypeExtended : ushort
   SRM = 312,
   BFT = 313,
   SSF = 314,
+  ADF = 315,
 };

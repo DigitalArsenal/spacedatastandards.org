@@ -314,6 +314,7 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8818,11 +8819,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 314;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 315;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 60] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 61] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8883,6 +8884,7 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 60] = [
     RecordTypeExtended::SRM,
     RecordTypeExtended::BFT,
     RecordTypeExtended::SSF,
+    RecordTypeExtended::ADF,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -8958,9 +8960,10 @@ impl RecordTypeExtended {
     pub const SRM: Self = Self(312);
     pub const BFT: Self = Self(313);
     pub const SSF: Self = Self(314);
+    pub const ADF: Self = Self(315);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 314;
+    pub const ENUM_MAX: u16 = 315;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9022,6 +9025,7 @@ impl RecordTypeExtended {
         Self::SRM,
         Self::BFT,
         Self::SSF,
+        Self::ADF,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9087,6 +9091,7 @@ impl RecordTypeExtended {
             Self::SRM => Some("SRM"),
             Self::BFT => Some("BFT"),
             Self::SSF => Some("SSF"),
+            Self::ADF => Some("ADF"),
             _ => None,
         }
     }
