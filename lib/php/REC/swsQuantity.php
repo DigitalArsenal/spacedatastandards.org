@@ -89,6 +89,34 @@ class swsQuantity
     const FlareProbMPlus24h = 47;
     /// 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
     const ProtonProbS1_24h = 48;
+    /// 24-hour active geomagnetic condition probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+    const GeomagProbActive24h = 49;
+    /// 24-hour minor geomagnetic storm (G1) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+    const GeomagProbMinorStorm24h = 50;
+    /// 24-hour moderate geomagnetic storm (G2) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+    const GeomagProbModerateStorm24h = 51;
+    /// 24-hour major-to-severe geomagnetic storm (G3+) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+    const GeomagProbSevereStorm24h = 52;
+    /// Thermosphere Climate Index (TCI) global nitric-oxide infrared cooling power, W (Mlynczak et al. 2018).
+    const ThermosphereClimateIndex = 53;
+    /// Current consecutive spotless-day streak length, days.
+    const SpotlessDaysStreak = 54;
+    /// Cumulative spotless days in the current UTC calendar year, days.
+    const SpotlessDaysYearToDate = 55;
+    /// Pressure- and efficiency-corrected ground neutron monitor cosmic-ray count rate, counts/s.
+    const CosmicRayNeutronCount = 56;
+    /// Reference-altitude thermospheric satellite drag sink rate (e.g. 480 km Starlink/Dove barometer), m/day.
+    const SatelliteDragSinkRate = 57;
+    /// Ratio of current fleet drag to quiet-atmosphere floor, dimensionless.
+    const SatelliteDragStormRatio = 58;
+    /// LEO CRASH Clock: expected waiting time to a catastrophic collision without active maneuvers, days (Thiele et al. 2025).
+    const CrashClockDays = 59;
+    /// NOAA Radio Blackout scale level (R0..R5), dimensionless.
+    const NoaaScaleR = 60;
+    /// NOAA Solar Radiation Storm scale level (S0..S5), dimensionless.
+    const NoaaScaleS = 61;
+    /// NOAA Geomagnetic Storm scale level (G0..G5), dimensionless.
+    const NoaaScaleG = 62;
 
     private static $names = array(
         swsQuantity::Unspecified=>"Unspecified",
@@ -140,6 +168,20 @@ class swsQuantity
         swsQuantity::FlareProbX24h=>"FlareProbX24h",
         swsQuantity::FlareProbMPlus24h=>"FlareProbMPlus24h",
         swsQuantity::ProtonProbS1_24h=>"ProtonProbS1_24h",
+        swsQuantity::GeomagProbActive24h=>"GeomagProbActive24h",
+        swsQuantity::GeomagProbMinorStorm24h=>"GeomagProbMinorStorm24h",
+        swsQuantity::GeomagProbModerateStorm24h=>"GeomagProbModerateStorm24h",
+        swsQuantity::GeomagProbSevereStorm24h=>"GeomagProbSevereStorm24h",
+        swsQuantity::ThermosphereClimateIndex=>"ThermosphereClimateIndex",
+        swsQuantity::SpotlessDaysStreak=>"SpotlessDaysStreak",
+        swsQuantity::SpotlessDaysYearToDate=>"SpotlessDaysYearToDate",
+        swsQuantity::CosmicRayNeutronCount=>"CosmicRayNeutronCount",
+        swsQuantity::SatelliteDragSinkRate=>"SatelliteDragSinkRate",
+        swsQuantity::SatelliteDragStormRatio=>"SatelliteDragStormRatio",
+        swsQuantity::CrashClockDays=>"CrashClockDays",
+        swsQuantity::NoaaScaleR=>"NoaaScaleR",
+        swsQuantity::NoaaScaleS=>"NoaaScaleS",
+        swsQuantity::NoaaScaleG=>"NoaaScaleG",
     );
 
     public static function Name($e)

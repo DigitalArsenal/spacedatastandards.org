@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "gsdEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CONFIG", "SNAPSHOT", "HISTORY"]
+    },
+    "gsdPacketKind" : {
+      "type" : "string",
+      "enum": ["TRACKING_OBS", "RESOURCE_TELEMETRY", "UPLINK_ACK"]
+    },
+    "gsdPacketDisposition" : {
+      "type" : "string",
+      "enum": ["ACCEPTED", "REJECTED_OUT_OF_ORDER", "REJECTED_DUPLICATE", "REJECTED_INVALID_MEASUREMENT", "DROPPED_OUTAGE"]
+    },
+    "GSDOutageWindow" : {
+      "type" : "object",
+      "description" : "Scheduled station service outage interval [START_S, END_S).",
+      "properties" : {
+        "STATION_ID" : {
+                "type" : "string"
+              },
+        "START_S" : {
+                "type" : "number"
+              },
+        "END_S" : {
+                "type" : "number"
+              },
+        "DISABLE_TRACKING" : {
+                "type" : "boolean"
+              },
+        "DISABLE_DOWNLINK" : {
+                "type" : "boolean"
+              },
+        "DISABLE_UPLINK" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GSDPacketRecord" : {
+      "type" : "object",
+      "description" : "One ground-segment packet delivery and processing record.",
+      "properties" : {
+        "STATION_ID" : {
+                "type" : "string"
+              },
+        "OBJECT_ID" : {
+                "type" : "string"
+              },
+        "PACKET_KIND" : {
+                "$ref" : "#/definitions/gsdPacketKind"
+              },
+        "DISPOSITION" : {
+                "$ref" : "#/definitions/gsdPacketDisposition"
+              },
+        "MEASUREMENT_TIME_S" : {
+                "type" : "number"
+              },
+        "RECEPTION_TIME_S" : {
+                "type" : "number"
+              },
+        "PROCESSED_TIME_S" : {
+                "type" : "number"
+              },
+        "LATENCY_S" : {
+                "type" : "number"
+              },
+        "INNOVATION_NORM" : {
+                "type" : "number"
+              },
+        "DETAIL" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GSDObjectKnowledge" : {
+      "type" : "object",
+      "description" : "Operator belief snapshot for one spacecraft at a given epoch.",
+      "properties" : {
+        "OBJECT_ID" : {
+                "type" : "string"
+              },
+        "PREDICTION_EPOCH_S" : {
+                "type" : "number"
+              },
+        "POSTERIOR_EPOCH_S" : {
+                "type" : "number"
+              },
+        "HAS_ORBIT_PRIOR" : {
+                "type" : "boolean"
+              },
+        "ORBIT_AGE_S" : {
+                "type" : "number"
+              },
+        "ORBIT_STALE" : {
+                "type" : "boolean"
+              },
+        "TELEMETRY_AGE_S" : {
+                "type" : "number"
+              },
+        "TELEMETRY_STALE" : {
+                "type" : "boolean"
+              },
+        "LAST_STATION_ID" : {
+                "type" : "string"
+              },
+        "STATE_ECI_M_MPS" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "COVARIANCE_6X6" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "HELD_TEMPERATURE_K" : {
+                "type" : "number"
+              },
+        "HELD_BATTERY_SOC" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GSD" : {
+      "type" : "object",
+      "description" : "Ground-Segment Operator-Knowledge record.",
+      "properties" : {
+        "SIMULATION_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/gsdEnvelopeKind"
+              },
+        "CADENCE_S" : {
+                "type" : "number"
+              },
+        "LATENCY_S" : {
+                "type" : "number"
+              },
+        "STALE_AFTER_S" : {
+                "type" : "number"
+              },
+        "PREDICTION_STEP_S" : {
+                "type" : "number"
+              },
+        "CURRENT_TIME_S" : {
+                "type" : "number"
+              },
+        "ACCEPTED_PACKET_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "REJECTED_PACKET_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "OUTAGES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GSDOutageWindow"}
+              },
+        "PACKETS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GSDPacketRecord"}
+              },
+        "OBJECT_KNOWLEDGE" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GSDObjectKnowledge"}
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/GSD"
+}

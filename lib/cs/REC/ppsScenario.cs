@@ -81,6 +81,23 @@ public struct ppsScenario : IFlatbufferObject
   public ArraySegment<byte>? GetRELATIVE_TARGET_IDBytes() { return __p.__vector_as_arraysegment(42); }
 #endif
   public byte[] GetRELATIVE_TARGET_IDArray() { return __p.__vector_as_array<byte>(42); }
+  /// Constant essential housekeeping demand with first claim on power, W.
+  public double HOUSEKEEPING_LOAD_W { get { int o = __p.__offset(44); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+  public double CONVERSION_EFFICIENCY { get { int o = __p.__offset(46); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+  public double LOAD_HEAT_FRACTION { get { int o = __p.__offset(48); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)1.0; } }
+  /// Optional $THM thermal network identifier coupled to this power scenario.
+  public string THERMAL_NETWORK_ID { get { int o = __p.__offset(50); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTHERMAL_NETWORK_IDBytes() { return __p.__vector_as_span<byte>(50, 1); }
+#else
+  public ArraySegment<byte>? GetTHERMAL_NETWORK_IDBytes() { return __p.__vector_as_arraysegment(50); }
+#endif
+  public byte[] GetTHERMAL_NETWORK_IDArray() { return __p.__vector_as_array<byte>(50); }
+  /// Piecewise scheduled payload electrical load transitions in elapsed seconds.
+  public ppsLoadStep? LOAD_SCHEDULE(int j) { int o = __p.__offset(52); return o != 0 ? (ppsLoadStep?)(new ppsLoadStep()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int LOAD_SCHEDULELength { get { int o = __p.__offset(52); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<ppsScenario> CreateppsScenario(FlatBufferBuilder builder,
       StringOffset SCENARIO_IDOffset = default(StringOffset),
@@ -102,8 +119,16 @@ public struct ppsScenario : IFlatbufferObject
       Offset<ppsBattery> BATTERYOffset = default(Offset<ppsBattery>),
       double BUS_LOAD_W = 0.0,
       double SENSOR_NOISE_ARCSEC = 0.0,
-      StringOffset RELATIVE_TARGET_IDOffset = default(StringOffset)) {
-    builder.StartTable(20);
+      StringOffset RELATIVE_TARGET_IDOffset = default(StringOffset),
+      double HOUSEKEEPING_LOAD_W = 0.0,
+      double CONVERSION_EFFICIENCY = 0.0,
+      double LOAD_HEAT_FRACTION = 1.0,
+      StringOffset THERMAL_NETWORK_IDOffset = default(StringOffset),
+      VectorOffset LOAD_SCHEDULEOffset = default(VectorOffset)) {
+    builder.StartTable(25);
+    ppsScenario.AddLOAD_HEAT_FRACTION(builder, LOAD_HEAT_FRACTION);
+    ppsScenario.AddCONVERSION_EFFICIENCY(builder, CONVERSION_EFFICIENCY);
+    ppsScenario.AddHOUSEKEEPING_LOAD_W(builder, HOUSEKEEPING_LOAD_W);
     ppsScenario.AddSENSOR_NOISE_ARCSEC(builder, SENSOR_NOISE_ARCSEC);
     ppsScenario.AddBUS_LOAD_W(builder, BUS_LOAD_W);
     ppsScenario.AddFINE_POINTING_THRESHOLD_DEG(builder, FINE_POINTING_THRESHOLD_DEG);
@@ -114,6 +139,8 @@ public struct ppsScenario : IFlatbufferObject
     ppsScenario.AddSTEP_S(builder, STEP_S);
     ppsScenario.AddDURATION_S(builder, DURATION_S);
     ppsScenario.AddSTART_EPOCH_MS(builder, START_EPOCH_MS);
+    ppsScenario.AddLOAD_SCHEDULE(builder, LOAD_SCHEDULEOffset);
+    ppsScenario.AddTHERMAL_NETWORK_ID(builder, THERMAL_NETWORK_IDOffset);
     ppsScenario.AddRELATIVE_TARGET_ID(builder, RELATIVE_TARGET_IDOffset);
     ppsScenario.AddBATTERY(builder, BATTERYOffset);
     ppsScenario.AddSOLAR_ARRAY(builder, SOLAR_ARRAYOffset);
@@ -127,7 +154,7 @@ public struct ppsScenario : IFlatbufferObject
     return ppsScenario.EndppsScenario(builder);
   }
 
-  public static void StartppsScenario(FlatBufferBuilder builder) { builder.StartTable(20); }
+  public static void StartppsScenario(FlatBufferBuilder builder) { builder.StartTable(25); }
   public static void AddSCENARIO_ID(FlatBufferBuilder builder, StringOffset SCENARIO_IDOffset) { builder.AddOffset(0, SCENARIO_IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddSTART_EPOCH_MS(FlatBufferBuilder builder, long START_EPOCH_MS) { builder.AddLong(2, START_EPOCH_MS, 0); }
@@ -153,6 +180,16 @@ public struct ppsScenario : IFlatbufferObject
   public static void AddBUS_LOAD_W(FlatBufferBuilder builder, double BUS_LOAD_W) { builder.AddDouble(17, BUS_LOAD_W, 0.0); }
   public static void AddSENSOR_NOISE_ARCSEC(FlatBufferBuilder builder, double SENSOR_NOISE_ARCSEC) { builder.AddDouble(18, SENSOR_NOISE_ARCSEC, 0.0); }
   public static void AddRELATIVE_TARGET_ID(FlatBufferBuilder builder, StringOffset RELATIVE_TARGET_IDOffset) { builder.AddOffset(19, RELATIVE_TARGET_IDOffset.Value, 0); }
+  public static void AddHOUSEKEEPING_LOAD_W(FlatBufferBuilder builder, double HOUSEKEEPING_LOAD_W) { builder.AddDouble(20, HOUSEKEEPING_LOAD_W, 0.0); }
+  public static void AddCONVERSION_EFFICIENCY(FlatBufferBuilder builder, double CONVERSION_EFFICIENCY) { builder.AddDouble(21, CONVERSION_EFFICIENCY, 0.0); }
+  public static void AddLOAD_HEAT_FRACTION(FlatBufferBuilder builder, double LOAD_HEAT_FRACTION) { builder.AddDouble(22, LOAD_HEAT_FRACTION, 1.0); }
+  public static void AddTHERMAL_NETWORK_ID(FlatBufferBuilder builder, StringOffset THERMAL_NETWORK_IDOffset) { builder.AddOffset(23, THERMAL_NETWORK_IDOffset.Value, 0); }
+  public static void AddLOAD_SCHEDULE(FlatBufferBuilder builder, VectorOffset LOAD_SCHEDULEOffset) { builder.AddOffset(24, LOAD_SCHEDULEOffset.Value, 0); }
+  public static VectorOffset CreateLOAD_SCHEDULEVector(FlatBufferBuilder builder, Offset<ppsLoadStep>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateLOAD_SCHEDULEVectorBlock(FlatBufferBuilder builder, Offset<ppsLoadStep>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateLOAD_SCHEDULEVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ppsLoadStep>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateLOAD_SCHEDULEVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ppsLoadStep>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartLOAD_SCHEDULEVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<ppsScenario> EndppsScenario(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ppsScenario>(o);
@@ -184,6 +221,12 @@ public struct ppsScenario : IFlatbufferObject
     _o.BUS_LOAD_W = this.BUS_LOAD_W;
     _o.SENSOR_NOISE_ARCSEC = this.SENSOR_NOISE_ARCSEC;
     _o.RELATIVE_TARGET_ID = this.RELATIVE_TARGET_ID;
+    _o.HOUSEKEEPING_LOAD_W = this.HOUSEKEEPING_LOAD_W;
+    _o.CONVERSION_EFFICIENCY = this.CONVERSION_EFFICIENCY;
+    _o.LOAD_HEAT_FRACTION = this.LOAD_HEAT_FRACTION;
+    _o.THERMAL_NETWORK_ID = this.THERMAL_NETWORK_ID;
+    _o.LOAD_SCHEDULE = new List<ppsLoadStepT>();
+    for (var _j = 0; _j < this.LOAD_SCHEDULELength; ++_j) {_o.LOAD_SCHEDULE.Add(this.LOAD_SCHEDULE(_j).HasValue ? this.LOAD_SCHEDULE(_j).Value.UnPack() : null);}
   }
   public static Offset<ppsScenario> Pack(FlatBufferBuilder builder, ppsScenarioT _o) {
     if (_o == null) return default(Offset<ppsScenario>);
@@ -202,6 +245,13 @@ public struct ppsScenario : IFlatbufferObject
     var _SOLAR_ARRAY = _o.SOLAR_ARRAY == null ? default(Offset<ppsSolarArray>) : ppsSolarArray.Pack(builder, _o.SOLAR_ARRAY);
     var _BATTERY = _o.BATTERY == null ? default(Offset<ppsBattery>) : ppsBattery.Pack(builder, _o.BATTERY);
     var _RELATIVE_TARGET_ID = _o.RELATIVE_TARGET_ID == null ? default(StringOffset) : builder.CreateString(_o.RELATIVE_TARGET_ID);
+    var _THERMAL_NETWORK_ID = _o.THERMAL_NETWORK_ID == null ? default(StringOffset) : builder.CreateString(_o.THERMAL_NETWORK_ID);
+    var _LOAD_SCHEDULE = default(VectorOffset);
+    if (_o.LOAD_SCHEDULE != null) {
+      var __LOAD_SCHEDULE = new Offset<ppsLoadStep>[_o.LOAD_SCHEDULE.Count];
+      for (var _j = 0; _j < __LOAD_SCHEDULE.Length; ++_j) { __LOAD_SCHEDULE[_j] = ppsLoadStep.Pack(builder, _o.LOAD_SCHEDULE[_j]); }
+      _LOAD_SCHEDULE = CreateLOAD_SCHEDULEVector(builder, __LOAD_SCHEDULE);
+    }
     return CreateppsScenario(
       builder,
       _SCENARIO_ID,
@@ -223,7 +273,12 @@ public struct ppsScenario : IFlatbufferObject
       _BATTERY,
       _o.BUS_LOAD_W,
       _o.SENSOR_NOISE_ARCSEC,
-      _RELATIVE_TARGET_ID);
+      _RELATIVE_TARGET_ID,
+      _o.HOUSEKEEPING_LOAD_W,
+      _o.CONVERSION_EFFICIENCY,
+      _o.LOAD_HEAT_FRACTION,
+      _THERMAL_NETWORK_ID,
+      _LOAD_SCHEDULE);
   }
 }
 
@@ -249,6 +304,11 @@ public class ppsScenarioT
   public double BUS_LOAD_W { get; set; }
   public double SENSOR_NOISE_ARCSEC { get; set; }
   public string RELATIVE_TARGET_ID { get; set; }
+  public double HOUSEKEEPING_LOAD_W { get; set; }
+  public double CONVERSION_EFFICIENCY { get; set; }
+  public double LOAD_HEAT_FRACTION { get; set; }
+  public string THERMAL_NETWORK_ID { get; set; }
+  public List<ppsLoadStepT> LOAD_SCHEDULE { get; set; }
 
   public ppsScenarioT() {
     this.SCENARIO_ID = null;
@@ -271,6 +331,11 @@ public class ppsScenarioT
     this.BUS_LOAD_W = 0.0;
     this.SENSOR_NOISE_ARCSEC = 0.0;
     this.RELATIVE_TARGET_ID = null;
+    this.HOUSEKEEPING_LOAD_W = 0.0;
+    this.CONVERSION_EFFICIENCY = 0.0;
+    this.LOAD_HEAT_FRACTION = 1.0;
+    this.THERMAL_NETWORK_ID = null;
+    this.LOAD_SCHEDULE = null;
   }
 }
 
@@ -300,6 +365,11 @@ static public class ppsScenarioVerify
       && verifier.VerifyField(tablePos, 38 /*BUS_LOAD_W*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 40 /*SENSOR_NOISE_ARCSEC*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 42 /*RELATIVE_TARGET_ID*/, false)
+      && verifier.VerifyField(tablePos, 44 /*HOUSEKEEPING_LOAD_W*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 46 /*CONVERSION_EFFICIENCY*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 48 /*LOAD_HEAT_FRACTION*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 50 /*THERMAL_NETWORK_ID*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 52 /*LOAD_SCHEDULE*/, ppsLoadStepVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

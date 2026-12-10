@@ -143,6 +143,9 @@ class wxfVariable
     /// "m2 s-2"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g.
     /// "HLCY 0-3000 m").
     const StormRelativeHelicity = 48;
+    /// NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio
+    /// frequency (10 dB absorption threshold), MHz (units "MHz").
+    const DRegionAbsorptionMHz = 49;
 
     private static $names = array(
         wxfVariable::Unspecified=>"Unspecified",
@@ -194,6 +197,7 @@ class wxfVariable
         wxfVariable::UpdraftHelicity=>"UpdraftHelicity",
         wxfVariable::MaximumHailDiameter=>"MaximumHailDiameter",
         wxfVariable::StormRelativeHelicity=>"StormRelativeHelicity",
+        wxfVariable::DRegionAbsorptionMHz=>"DRegionAbsorptionMHz",
     );
 
     public static function Name($e)

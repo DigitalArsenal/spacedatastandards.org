@@ -23,6 +23,9 @@ struct ppsPointingSegmentBuilder;
 struct ppsSolarArray;
 struct ppsSolarArrayBuilder;
 
+struct ppsLoadStep;
+struct ppsLoadStepBuilder;
+
 struct ppsBattery;
 struct ppsBatteryBuilder;
 
@@ -427,6 +430,59 @@ inline ::flatbuffers::Offset<ppsSolarArray> CreateppsSolarArrayDirect(
       DEGRADATION_PER_YEAR);
 }
 
+/// One scheduled electrical load change at elapsed time TIME_S.
+struct ppsLoadStep FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ppsLoadStepBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_TIME_S = 4,
+    VT_LOAD_W = 6
+  };
+  double TIME_S() const {
+    return GetField<double>(VT_TIME_S, 0.0);
+  }
+  double LOAD_W() const {
+    return GetField<double>(VT_LOAD_W, 0.0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_TIME_S, 8) &&
+           VerifyField<double>(verifier, VT_LOAD_W, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct ppsLoadStepBuilder {
+  typedef ppsLoadStep Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_TIME_S(double TIME_S) {
+    fbb_.AddElement<double>(ppsLoadStep::VT_TIME_S, TIME_S, 0.0);
+  }
+  void add_LOAD_W(double LOAD_W) {
+    fbb_.AddElement<double>(ppsLoadStep::VT_LOAD_W, LOAD_W, 0.0);
+  }
+  explicit ppsLoadStepBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ppsLoadStep> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ppsLoadStep>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ppsLoadStep> CreateppsLoadStep(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double TIME_S = 0.0,
+    double LOAD_W = 0.0) {
+  ppsLoadStepBuilder builder_(_fbb);
+  builder_.add_LOAD_W(LOAD_W);
+  builder_.add_TIME_S(TIME_S);
+  return builder_.Finish();
+}
+
 /// The battery.
 struct ppsBattery FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef ppsBatteryBuilder Builder;
@@ -435,7 +491,10 @@ struct ppsBattery FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_INITIAL_STATE_OF_CHARGE = 6,
     VT_MIN_STATE_OF_CHARGE = 8,
     VT_CHARGE_EFFICIENCY = 10,
-    VT_DISCHARGE_EFFICIENCY = 12
+    VT_DISCHARGE_EFFICIENCY = 12,
+    VT_MAX_CHARGE_W = 14,
+    VT_MAX_DISCHARGE_W = 16,
+    VT_HOUSEKEEPING_RESERVE_WH = 18
   };
   /// Usable capacity, Wh; 0 = from BUS_SPECIFICATION.BATTERY_CAPACITY, else the
   /// simulator's default.
@@ -457,6 +516,18 @@ struct ppsBattery FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double DISCHARGE_EFFICIENCY() const {
     return GetField<double>(VT_DISCHARGE_EFFICIENCY, 0.0);
   }
+  /// Maximum bus-side charging power, W; 0 = unlimited.
+  double MAX_CHARGE_W() const {
+    return GetField<double>(VT_MAX_CHARGE_W, 0.0);
+  }
+  /// Maximum bus-side discharging power, W; 0 = unlimited.
+  double MAX_DISCHARGE_W() const {
+    return GetField<double>(VT_MAX_DISCHARGE_W, 0.0);
+  }
+  /// Protected battery reserve reserved for essential housekeeping demand, Wh.
+  double HOUSEKEEPING_RESERVE_WH() const {
+    return GetField<double>(VT_HOUSEKEEPING_RESERVE_WH, 0.0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -465,6 +536,9 @@ struct ppsBattery FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_MIN_STATE_OF_CHARGE, 8) &&
            VerifyField<double>(verifier, VT_CHARGE_EFFICIENCY, 8) &&
            VerifyField<double>(verifier, VT_DISCHARGE_EFFICIENCY, 8) &&
+           VerifyField<double>(verifier, VT_MAX_CHARGE_W, 8) &&
+           VerifyField<double>(verifier, VT_MAX_DISCHARGE_W, 8) &&
+           VerifyField<double>(verifier, VT_HOUSEKEEPING_RESERVE_WH, 8) &&
            verifier.EndTable();
   }
 };
@@ -488,6 +562,15 @@ struct ppsBatteryBuilder {
   void add_DISCHARGE_EFFICIENCY(double DISCHARGE_EFFICIENCY) {
     fbb_.AddElement<double>(ppsBattery::VT_DISCHARGE_EFFICIENCY, DISCHARGE_EFFICIENCY, 0.0);
   }
+  void add_MAX_CHARGE_W(double MAX_CHARGE_W) {
+    fbb_.AddElement<double>(ppsBattery::VT_MAX_CHARGE_W, MAX_CHARGE_W, 0.0);
+  }
+  void add_MAX_DISCHARGE_W(double MAX_DISCHARGE_W) {
+    fbb_.AddElement<double>(ppsBattery::VT_MAX_DISCHARGE_W, MAX_DISCHARGE_W, 0.0);
+  }
+  void add_HOUSEKEEPING_RESERVE_WH(double HOUSEKEEPING_RESERVE_WH) {
+    fbb_.AddElement<double>(ppsBattery::VT_HOUSEKEEPING_RESERVE_WH, HOUSEKEEPING_RESERVE_WH, 0.0);
+  }
   explicit ppsBatteryBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -505,8 +588,14 @@ inline ::flatbuffers::Offset<ppsBattery> CreateppsBattery(
     double INITIAL_STATE_OF_CHARGE = std::numeric_limits<double>::quiet_NaN(),
     double MIN_STATE_OF_CHARGE = 0.0,
     double CHARGE_EFFICIENCY = 0.0,
-    double DISCHARGE_EFFICIENCY = 0.0) {
+    double DISCHARGE_EFFICIENCY = 0.0,
+    double MAX_CHARGE_W = 0.0,
+    double MAX_DISCHARGE_W = 0.0,
+    double HOUSEKEEPING_RESERVE_WH = 0.0) {
   ppsBatteryBuilder builder_(_fbb);
+  builder_.add_HOUSEKEEPING_RESERVE_WH(HOUSEKEEPING_RESERVE_WH);
+  builder_.add_MAX_DISCHARGE_W(MAX_DISCHARGE_W);
+  builder_.add_MAX_CHARGE_W(MAX_CHARGE_W);
   builder_.add_DISCHARGE_EFFICIENCY(DISCHARGE_EFFICIENCY);
   builder_.add_CHARGE_EFFICIENCY(CHARGE_EFFICIENCY);
   builder_.add_MIN_STATE_OF_CHARGE(MIN_STATE_OF_CHARGE);
@@ -538,7 +627,12 @@ struct ppsScenario FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_BATTERY = 36,
     VT_BUS_LOAD_W = 38,
     VT_SENSOR_NOISE_ARCSEC = 40,
-    VT_RELATIVE_TARGET_ID = 42
+    VT_RELATIVE_TARGET_ID = 42,
+    VT_HOUSEKEEPING_LOAD_W = 44,
+    VT_CONVERSION_EFFICIENCY = 46,
+    VT_LOAD_HEAT_FRACTION = 48,
+    VT_THERMAL_NETWORK_ID = 50,
+    VT_LOAD_SCHEDULE = 52
   };
   /// Identifier of the scenario.
   const ::flatbuffers::String *SCENARIO_ID() const {
@@ -619,6 +713,26 @@ struct ppsScenario FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *RELATIVE_TARGET_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_RELATIVE_TARGET_ID);
   }
+  /// Constant essential housekeeping demand with first claim on power, W.
+  double HOUSEKEEPING_LOAD_W() const {
+    return GetField<double>(VT_HOUSEKEEPING_LOAD_W, 0.0);
+  }
+  /// Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+  double CONVERSION_EFFICIENCY() const {
+    return GetField<double>(VT_CONVERSION_EFFICIENCY, 0.0);
+  }
+  /// Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+  double LOAD_HEAT_FRACTION() const {
+    return GetField<double>(VT_LOAD_HEAT_FRACTION, 1.0);
+  }
+  /// Optional $THM thermal network identifier coupled to this power scenario.
+  const ::flatbuffers::String *THERMAL_NETWORK_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_THERMAL_NETWORK_ID);
+  }
+  /// Piecewise scheduled payload electrical load transitions in elapsed seconds.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ppsLoadStep>> *LOAD_SCHEDULE() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ppsLoadStep>> *>(VT_LOAD_SCHEDULE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -653,6 +767,14 @@ struct ppsScenario FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_SENSOR_NOISE_ARCSEC, 8) &&
            VerifyOffset(verifier, VT_RELATIVE_TARGET_ID) &&
            verifier.VerifyString(RELATIVE_TARGET_ID()) &&
+           VerifyField<double>(verifier, VT_HOUSEKEEPING_LOAD_W, 8) &&
+           VerifyField<double>(verifier, VT_CONVERSION_EFFICIENCY, 8) &&
+           VerifyField<double>(verifier, VT_LOAD_HEAT_FRACTION, 8) &&
+           VerifyOffset(verifier, VT_THERMAL_NETWORK_ID) &&
+           verifier.VerifyString(THERMAL_NETWORK_ID()) &&
+           VerifyOffset(verifier, VT_LOAD_SCHEDULE) &&
+           verifier.VerifyVector(LOAD_SCHEDULE()) &&
+           verifier.VerifyVectorOfTables(LOAD_SCHEDULE()) &&
            verifier.EndTable();
   }
 };
@@ -721,6 +843,21 @@ struct ppsScenarioBuilder {
   void add_RELATIVE_TARGET_ID(::flatbuffers::Offset<::flatbuffers::String> RELATIVE_TARGET_ID) {
     fbb_.AddOffset(ppsScenario::VT_RELATIVE_TARGET_ID, RELATIVE_TARGET_ID);
   }
+  void add_HOUSEKEEPING_LOAD_W(double HOUSEKEEPING_LOAD_W) {
+    fbb_.AddElement<double>(ppsScenario::VT_HOUSEKEEPING_LOAD_W, HOUSEKEEPING_LOAD_W, 0.0);
+  }
+  void add_CONVERSION_EFFICIENCY(double CONVERSION_EFFICIENCY) {
+    fbb_.AddElement<double>(ppsScenario::VT_CONVERSION_EFFICIENCY, CONVERSION_EFFICIENCY, 0.0);
+  }
+  void add_LOAD_HEAT_FRACTION(double LOAD_HEAT_FRACTION) {
+    fbb_.AddElement<double>(ppsScenario::VT_LOAD_HEAT_FRACTION, LOAD_HEAT_FRACTION, 1.0);
+  }
+  void add_THERMAL_NETWORK_ID(::flatbuffers::Offset<::flatbuffers::String> THERMAL_NETWORK_ID) {
+    fbb_.AddOffset(ppsScenario::VT_THERMAL_NETWORK_ID, THERMAL_NETWORK_ID);
+  }
+  void add_LOAD_SCHEDULE(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ppsLoadStep>>> LOAD_SCHEDULE) {
+    fbb_.AddOffset(ppsScenario::VT_LOAD_SCHEDULE, LOAD_SCHEDULE);
+  }
   explicit ppsScenarioBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -753,8 +890,16 @@ inline ::flatbuffers::Offset<ppsScenario> CreateppsScenario(
     ::flatbuffers::Offset<ppsBattery> BATTERY = 0,
     double BUS_LOAD_W = 0.0,
     double SENSOR_NOISE_ARCSEC = 0.0,
-    ::flatbuffers::Offset<::flatbuffers::String> RELATIVE_TARGET_ID = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> RELATIVE_TARGET_ID = 0,
+    double HOUSEKEEPING_LOAD_W = 0.0,
+    double CONVERSION_EFFICIENCY = 0.0,
+    double LOAD_HEAT_FRACTION = 1.0,
+    ::flatbuffers::Offset<::flatbuffers::String> THERMAL_NETWORK_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ppsLoadStep>>> LOAD_SCHEDULE = 0) {
   ppsScenarioBuilder builder_(_fbb);
+  builder_.add_LOAD_HEAT_FRACTION(LOAD_HEAT_FRACTION);
+  builder_.add_CONVERSION_EFFICIENCY(CONVERSION_EFFICIENCY);
+  builder_.add_HOUSEKEEPING_LOAD_W(HOUSEKEEPING_LOAD_W);
   builder_.add_SENSOR_NOISE_ARCSEC(SENSOR_NOISE_ARCSEC);
   builder_.add_BUS_LOAD_W(BUS_LOAD_W);
   builder_.add_FINE_POINTING_THRESHOLD_DEG(FINE_POINTING_THRESHOLD_DEG);
@@ -765,6 +910,8 @@ inline ::flatbuffers::Offset<ppsScenario> CreateppsScenario(
   builder_.add_STEP_S(STEP_S);
   builder_.add_DURATION_S(DURATION_S);
   builder_.add_START_EPOCH_MS(START_EPOCH_MS);
+  builder_.add_LOAD_SCHEDULE(LOAD_SCHEDULE);
+  builder_.add_THERMAL_NETWORK_ID(THERMAL_NETWORK_ID);
   builder_.add_RELATIVE_TARGET_ID(RELATIVE_TARGET_ID);
   builder_.add_BATTERY(BATTERY);
   builder_.add_SOLAR_ARRAY(SOLAR_ARRAY);
@@ -799,12 +946,19 @@ inline ::flatbuffers::Offset<ppsScenario> CreateppsScenarioDirect(
     ::flatbuffers::Offset<ppsBattery> BATTERY = 0,
     double BUS_LOAD_W = 0.0,
     double SENSOR_NOISE_ARCSEC = 0.0,
-    const char *RELATIVE_TARGET_ID = nullptr) {
+    const char *RELATIVE_TARGET_ID = nullptr,
+    double HOUSEKEEPING_LOAD_W = 0.0,
+    double CONVERSION_EFFICIENCY = 0.0,
+    double LOAD_HEAT_FRACTION = 1.0,
+    const char *THERMAL_NETWORK_ID = nullptr,
+    const std::vector<::flatbuffers::Offset<ppsLoadStep>> *LOAD_SCHEDULE = nullptr) {
   auto SCENARIO_ID__ = SCENARIO_ID ? _fbb.CreateString(SCENARIO_ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
   auto POINTING__ = POINTING ? _fbb.CreateVector<::flatbuffers::Offset<ppsPointingSegment>>(*POINTING) : 0;
   auto RELATIVE_TARGET_ID__ = RELATIVE_TARGET_ID ? _fbb.CreateString(RELATIVE_TARGET_ID) : 0;
+  auto THERMAL_NETWORK_ID__ = THERMAL_NETWORK_ID ? _fbb.CreateString(THERMAL_NETWORK_ID) : 0;
+  auto LOAD_SCHEDULE__ = LOAD_SCHEDULE ? _fbb.CreateVector<::flatbuffers::Offset<ppsLoadStep>>(*LOAD_SCHEDULE) : 0;
   return CreateppsScenario(
       _fbb,
       SCENARIO_ID__,
@@ -826,7 +980,12 @@ inline ::flatbuffers::Offset<ppsScenario> CreateppsScenarioDirect(
       BATTERY,
       BUS_LOAD_W,
       SENSOR_NOISE_ARCSEC,
-      RELATIVE_TARGET_ID__);
+      RELATIVE_TARGET_ID__,
+      HOUSEKEEPING_LOAD_W,
+      CONVERSION_EFFICIENCY,
+      LOAD_HEAT_FRACTION,
+      THERMAL_NETWORK_ID__,
+      LOAD_SCHEDULE__);
 }
 
 /// The telemetry: simulated time series, column-major and parallel. An empty
@@ -850,7 +1009,10 @@ struct ppsTelemetry FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_LOAD_POWER_W = 30,
     VT_NET_POWER_W = 32,
     VT_BATTERY_STATE_OF_CHARGE = 34,
-    VT_BATTERY_ENERGY_WH = 36
+    VT_BATTERY_ENERGY_WH = 36,
+    VT_UNMET_LOAD_W = 38,
+    VT_CURTAILED_POWER_W = 40,
+    VT_HOUSEKEEPING_SERVED_W = 42
   };
   /// Number of samples; every per-sample series has this many entries (three
   /// or four times as many for vectors).
@@ -924,6 +1086,18 @@ struct ppsTelemetry FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<double> *BATTERY_ENERGY_WH() const {
     return GetPointer<const ::flatbuffers::Vector<double> *>(VT_BATTERY_ENERGY_WH);
   }
+  /// Unmet electrical demand during shortfalls, W.
+  const ::flatbuffers::Vector<double> *UNMET_LOAD_W() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_UNMET_LOAD_W);
+  }
+  /// Curtailed surplus solar generation, W.
+  const ::flatbuffers::Vector<double> *CURTAILED_POWER_W() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_CURTAILED_POWER_W);
+  }
+  /// Essential housekeeping power served, W.
+  const ::flatbuffers::Vector<double> *HOUSEKEEPING_SERVED_W() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_HOUSEKEEPING_SERVED_W);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -960,6 +1134,12 @@ struct ppsTelemetry FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(BATTERY_STATE_OF_CHARGE()) &&
            VerifyOffset(verifier, VT_BATTERY_ENERGY_WH) &&
            verifier.VerifyVector(BATTERY_ENERGY_WH()) &&
+           VerifyOffset(verifier, VT_UNMET_LOAD_W) &&
+           verifier.VerifyVector(UNMET_LOAD_W()) &&
+           VerifyOffset(verifier, VT_CURTAILED_POWER_W) &&
+           verifier.VerifyVector(CURTAILED_POWER_W()) &&
+           VerifyOffset(verifier, VT_HOUSEKEEPING_SERVED_W) &&
+           verifier.VerifyVector(HOUSEKEEPING_SERVED_W()) &&
            verifier.EndTable();
   }
 };
@@ -1019,6 +1199,15 @@ struct ppsTelemetryBuilder {
   void add_BATTERY_ENERGY_WH(::flatbuffers::Offset<::flatbuffers::Vector<double>> BATTERY_ENERGY_WH) {
     fbb_.AddOffset(ppsTelemetry::VT_BATTERY_ENERGY_WH, BATTERY_ENERGY_WH);
   }
+  void add_UNMET_LOAD_W(::flatbuffers::Offset<::flatbuffers::Vector<double>> UNMET_LOAD_W) {
+    fbb_.AddOffset(ppsTelemetry::VT_UNMET_LOAD_W, UNMET_LOAD_W);
+  }
+  void add_CURTAILED_POWER_W(::flatbuffers::Offset<::flatbuffers::Vector<double>> CURTAILED_POWER_W) {
+    fbb_.AddOffset(ppsTelemetry::VT_CURTAILED_POWER_W, CURTAILED_POWER_W);
+  }
+  void add_HOUSEKEEPING_SERVED_W(::flatbuffers::Offset<::flatbuffers::Vector<double>> HOUSEKEEPING_SERVED_W) {
+    fbb_.AddOffset(ppsTelemetry::VT_HOUSEKEEPING_SERVED_W, HOUSEKEEPING_SERVED_W);
+  }
   explicit ppsTelemetryBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1048,8 +1237,14 @@ inline ::flatbuffers::Offset<ppsTelemetry> CreateppsTelemetry(
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> LOAD_POWER_W = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> NET_POWER_W = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> BATTERY_STATE_OF_CHARGE = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<double>> BATTERY_ENERGY_WH = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> BATTERY_ENERGY_WH = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> UNMET_LOAD_W = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> CURTAILED_POWER_W = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> HOUSEKEEPING_SERVED_W = 0) {
   ppsTelemetryBuilder builder_(_fbb);
+  builder_.add_HOUSEKEEPING_SERVED_W(HOUSEKEEPING_SERVED_W);
+  builder_.add_CURTAILED_POWER_W(CURTAILED_POWER_W);
+  builder_.add_UNMET_LOAD_W(UNMET_LOAD_W);
   builder_.add_BATTERY_ENERGY_WH(BATTERY_ENERGY_WH);
   builder_.add_BATTERY_STATE_OF_CHARGE(BATTERY_STATE_OF_CHARGE);
   builder_.add_NET_POWER_W(NET_POWER_W);
@@ -1088,7 +1283,10 @@ inline ::flatbuffers::Offset<ppsTelemetry> CreateppsTelemetryDirect(
     const std::vector<double> *LOAD_POWER_W = nullptr,
     const std::vector<double> *NET_POWER_W = nullptr,
     const std::vector<double> *BATTERY_STATE_OF_CHARGE = nullptr,
-    const std::vector<double> *BATTERY_ENERGY_WH = nullptr) {
+    const std::vector<double> *BATTERY_ENERGY_WH = nullptr,
+    const std::vector<double> *UNMET_LOAD_W = nullptr,
+    const std::vector<double> *CURTAILED_POWER_W = nullptr,
+    const std::vector<double> *HOUSEKEEPING_SERVED_W = nullptr) {
   auto ELAPSED_S__ = ELAPSED_S ? _fbb.CreateVector<double>(*ELAPSED_S) : 0;
   auto MODE__ = MODE ? _fbb.CreateVector<uint8_t>(*MODE) : 0;
   auto POINTING_ERROR_DEG__ = POINTING_ERROR_DEG ? _fbb.CreateVector<double>(*POINTING_ERROR_DEG) : 0;
@@ -1105,6 +1303,9 @@ inline ::flatbuffers::Offset<ppsTelemetry> CreateppsTelemetryDirect(
   auto NET_POWER_W__ = NET_POWER_W ? _fbb.CreateVector<double>(*NET_POWER_W) : 0;
   auto BATTERY_STATE_OF_CHARGE__ = BATTERY_STATE_OF_CHARGE ? _fbb.CreateVector<double>(*BATTERY_STATE_OF_CHARGE) : 0;
   auto BATTERY_ENERGY_WH__ = BATTERY_ENERGY_WH ? _fbb.CreateVector<double>(*BATTERY_ENERGY_WH) : 0;
+  auto UNMET_LOAD_W__ = UNMET_LOAD_W ? _fbb.CreateVector<double>(*UNMET_LOAD_W) : 0;
+  auto CURTAILED_POWER_W__ = CURTAILED_POWER_W ? _fbb.CreateVector<double>(*CURTAILED_POWER_W) : 0;
+  auto HOUSEKEEPING_SERVED_W__ = HOUSEKEEPING_SERVED_W ? _fbb.CreateVector<double>(*HOUSEKEEPING_SERVED_W) : 0;
   return CreateppsTelemetry(
       _fbb,
       SAMPLE_COUNT,
@@ -1123,7 +1324,10 @@ inline ::flatbuffers::Offset<ppsTelemetry> CreateppsTelemetryDirect(
       LOAD_POWER_W__,
       NET_POWER_W__,
       BATTERY_STATE_OF_CHARGE__,
-      BATTERY_ENERGY_WH__);
+      BATTERY_ENERGY_WH__,
+      UNMET_LOAD_W__,
+      CURTAILED_POWER_W__,
+      HOUSEKEEPING_SERVED_W__);
 }
 
 /// Pointing and Power Scenario - a scenario, and the telemetry a run of it

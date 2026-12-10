@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "thmEnvelopeKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONFIG",
+        "TELEMETRY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CONFIG": {
+          "value": 1
+        },
+        "TELEMETRY": {
+          "value": 2
+        }
+      }
+    },
+    "thmResultState": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "NOMINAL",
+        "LIMIT_EXCEEDED",
+        "REFUSED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PENDING": {
+          "value": 0
+        },
+        "NOMINAL": {
+          "value": 1
+        },
+        "LIMIT_EXCEEDED": {
+          "value": 2
+        },
+        "REFUSED": {
+          "value": 3
+        }
+      }
+    },
+    "THMNodeSpec": {
+      "type": "object",
+      "description": "One lumped thermal mass node in the network (1..128 nodes).",
+      "properties": {
+        "NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "HEAT_CAPACITY_J_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1000.0"
+        },
+        "INITIAL_TEMPERATURE_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "290.0"
+        },
+        "INTERNAL_HEAT_W": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LOWER_LIMIT_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "UPPER_LIMIT_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "THMConductiveLink": {
+      "type": "object",
+      "description": "One bidirectional conductive link between two distinct nodes.",
+      "properties": {
+        "FROM_NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TO_NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "CONDUCTANCE_W_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "THMSurfaceFace": {
+      "type": "object",
+      "description": "One directional exterior radiative/absorbing face attached to a node.",
+      "properties": {
+        "NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "AREA_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "NORMAL_BODY_X": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "NORMAL_BODY_Y": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "NORMAL_BODY_Z": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "SOLAR_ABSORPTIVITY": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.3"
+        },
+        "INFRARED_EMISSIVITY": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.8"
+        }
+      },
+      "additionalProperties": false
+    },
+    "THMNodeSeries": {
+      "type": "object",
+      "description": "Column-major time series for one thermal node parallel to ELAPSED_S.",
+      "properties": {
+        "NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "MIN_TEMPERATURE_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_TEMPERATURE_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FIRST_LIMIT_CROSSING_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "-1.0"
+        },
+        "TEMPERATURE_K": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "CONDUCTED_HEAT_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "ABSORBED_HEAT_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "INTERNAL_HEAT_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "RADIATED_HEAT_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "THM": {
+      "type": "object",
+      "description": "Conductive and Radiative Spacecraft Thermal Network record.",
+      "properties": {
+        "NETWORK_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVELOPE_KIND": {
+          "$ref": "#/definitions/thmEnvelopeKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CONFIG": {
+              "value": 1
+            },
+            "TELEMETRY": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "CONFIG"
+        },
+        "RESULT_STATE": {
+          "$ref": "#/definitions/thmResultState",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PENDING": {
+              "value": 0
+            },
+            "NOMINAL": {
+              "value": 1
+            },
+            "LIMIT_EXCEEDED": {
+              "value": 2
+            },
+            "REFUSED": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "PENDING"
+        },
+        "CENTRAL_BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "399"
+        },
+        "LOAD_NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "LOSS_NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SOLAR_IRRADIANCE_W_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1361.0"
+        },
+        "PLANET_ALBEDO": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.3"
+        },
+        "PLANET_IR_W_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "237.0"
+        },
+        "EARTH_QUADRATURE_ORDER": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "8"
+        },
+        "MAX_STEP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "NODE_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "SAMPLE_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "AGGREGATE_MIN_TEMP_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "AGGREGATE_MAX_TEMP_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_ENERGY_RESIDUAL_W": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "NODES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/THMNodeSpec"
+          },
+          "x-flatbuffer-type": "[THMNodeSpec]"
+        },
+        "LINKS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/THMConductiveLink"
+          },
+          "x-flatbuffer-type": "[THMConductiveLink]"
+        },
+        "SURFACES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/THMSurfaceFace"
+          },
+          "x-flatbuffer-type": "[THMSurfaceFace]"
+        },
+        "ELAPSED_S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "AGGREGATE_TEMPERATURE_K": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "BALANCE_RESIDUAL_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "NODE_SERIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/THMNodeSeries"
+          },
+          "x-flatbuffer-type": "[THMNodeSeries]"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/THM",
+  "x-flatbuffer-root-type": "THM",
+  "x-flatbuffer-file-identifier": "$THM"
+}

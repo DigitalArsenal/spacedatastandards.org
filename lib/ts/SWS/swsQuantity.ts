@@ -194,5 +194,75 @@ export enum swsQuantity {
   /**
    * 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
    */
-  ProtonProbS1_24h = 48
+  ProtonProbS1_24h = 48,
+
+  /**
+   * 24-hour active geomagnetic condition probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+   */
+  GeomagProbActive24h = 49,
+
+  /**
+   * 24-hour minor geomagnetic storm (G1) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+   */
+  GeomagProbMinorStorm24h = 50,
+
+  /**
+   * 24-hour moderate geomagnetic storm (G2) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+   */
+  GeomagProbModerateStorm24h = 51,
+
+  /**
+   * 24-hour major-to-severe geomagnetic storm (G3+) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+   */
+  GeomagProbSevereStorm24h = 52,
+
+  /**
+   * Thermosphere Climate Index (TCI) global nitric-oxide infrared cooling power, W (Mlynczak et al. 2018).
+   */
+  ThermosphereClimateIndex = 53,
+
+  /**
+   * Current consecutive spotless-day streak length, days.
+   */
+  SpotlessDaysStreak = 54,
+
+  /**
+   * Cumulative spotless days in the current UTC calendar year, days.
+   */
+  SpotlessDaysYearToDate = 55,
+
+  /**
+   * Pressure- and efficiency-corrected ground neutron monitor cosmic-ray count rate, counts/s.
+   */
+  CosmicRayNeutronCount = 56,
+
+  /**
+   * Reference-altitude thermospheric satellite drag sink rate (e.g. 480 km Starlink/Dove barometer), m/day.
+   */
+  SatelliteDragSinkRate = 57,
+
+  /**
+   * Ratio of current fleet drag to quiet-atmosphere floor, dimensionless.
+   */
+  SatelliteDragStormRatio = 58,
+
+  /**
+   * LEO CRASH Clock: expected waiting time to a catastrophic collision without active maneuvers, days (Thiele et al. 2025).
+   */
+  CrashClockDays = 59,
+
+  /**
+   * NOAA Radio Blackout scale level (R0..R5), dimensionless.
+   */
+  NoaaScaleR = 60,
+
+  /**
+   * NOAA Solar Radiation Storm scale level (S0..S5), dimensionless.
+   */
+  NoaaScaleS = 61,
+
+  /**
+   * NOAA Geomagnetic Storm scale level (G0..G5), dimensionless.
+   */
+  NoaaScaleG = 62
 }

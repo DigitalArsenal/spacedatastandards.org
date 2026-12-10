@@ -304,11 +304,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for wxfMemberKind {}
 pub const ENUM_MIN_WXF_VARIABLE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_WXF_VARIABLE: i8 = 48;
+pub const ENUM_MAX_WXF_VARIABLE: i8 = 49;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 49] = [
+pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 50] = [
     wxfVariable::Unspecified,
     wxfVariable::Temperature2m,
     wxfVariable::DewpointTemperature2m,
@@ -358,6 +358,7 @@ pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 49] = [
     wxfVariable::UpdraftHelicity,
     wxfVariable::MaximumHailDiameter,
     wxfVariable::StormRelativeHelicity,
+    wxfVariable::DRegionAbsorptionMHz,
 ];
 
 /// Meteorological variable carried by the field. Append new values only;
@@ -506,9 +507,12 @@ impl wxfVariable {
     /// "m2 s-2"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g.
     /// "HLCY 0-3000 m").
     pub const StormRelativeHelicity: Self = Self(48);
+    /// NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio
+    /// frequency (10 dB absorption threshold), MHz (units "MHz").
+    pub const DRegionAbsorptionMHz: Self = Self(49);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 48;
+    pub const ENUM_MAX: i8 = 49;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unspecified,
         Self::Temperature2m,
@@ -559,6 +563,7 @@ impl wxfVariable {
         Self::UpdraftHelicity,
         Self::MaximumHailDiameter,
         Self::StormRelativeHelicity,
+        Self::DRegionAbsorptionMHz,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -613,6 +618,7 @@ impl wxfVariable {
             Self::UpdraftHelicity => Some("UpdraftHelicity"),
             Self::MaximumHailDiameter => Some("MaximumHailDiameter"),
             Self::StormRelativeHelicity => Some("StormRelativeHelicity"),
+            Self::DRegionAbsorptionMHz => Some("DRegionAbsorptionMHz"),
             _ => None,
         }
     }

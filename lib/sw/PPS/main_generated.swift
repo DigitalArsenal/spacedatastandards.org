@@ -240,6 +240,48 @@ public struct ppsSolarArray: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   }
 }
 
+///  One scheduled electrical load change at elapsed time TIME_S.
+public struct ppsLoadStep: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PPS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ppsLoadStep.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let TIME_S: VOffset = 4
+    static let LOAD_W: VOffset = 6
+  }
+
+  public var TIME_S: Double { let o = _accessor.offset(VT.TIME_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var LOAD_W: Double { let o = _accessor.offset(VT.LOAD_W); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startppsLoadStep(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 2) }
+  public static func add(TIME_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TIME_S, def: 0.0, at: VT.TIME_S) }
+  public static func add(LOAD_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LOAD_W, def: 0.0, at: VT.LOAD_W) }
+  public static func endppsLoadStep(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createppsLoadStep(
+    _ fbb: inout FlatBufferBuilder,
+    TIME_S: Double = 0.0,
+    LOAD_W: Double = 0.0
+  ) -> Offset {
+    let __start = ppsLoadStep.startppsLoadStep(&fbb)
+    ppsLoadStep.add(TIME_S: TIME_S, &fbb)
+    ppsLoadStep.add(LOAD_W: LOAD_W, &fbb)
+    return ppsLoadStep.endppsLoadStep(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.TIME_S, fieldName: "TIME_S", required: false, type: Double.self)
+    try _v.visit(field: VT.LOAD_W, fieldName: "LOAD_W", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  The battery.
 public struct ppsBattery: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -258,6 +300,9 @@ public struct ppsBattery: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     static let MIN_STATE_OF_CHARGE: VOffset = 8
     static let CHARGE_EFFICIENCY: VOffset = 10
     static let DISCHARGE_EFFICIENCY: VOffset = 12
+    static let MAX_CHARGE_W: VOffset = 14
+    static let MAX_DISCHARGE_W: VOffset = 16
+    static let HOUSEKEEPING_RESERVE_WH: VOffset = 18
   }
 
   ///  Usable capacity, Wh; 0 = from BUS_SPECIFICATION.BATTERY_CAPACITY, else the
@@ -270,12 +315,21 @@ public struct ppsBattery: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   ///  Charge and discharge efficiency, 0-1; 0 = 1.
   public var CHARGE_EFFICIENCY: Double { let o = _accessor.offset(VT.CHARGE_EFFICIENCY); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   public var DISCHARGE_EFFICIENCY: Double { let o = _accessor.offset(VT.DISCHARGE_EFFICIENCY); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startppsBattery(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  ///  Maximum bus-side charging power, W; 0 = unlimited.
+  public var MAX_CHARGE_W: Double { let o = _accessor.offset(VT.MAX_CHARGE_W); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Maximum bus-side discharging power, W; 0 = unlimited.
+  public var MAX_DISCHARGE_W: Double { let o = _accessor.offset(VT.MAX_DISCHARGE_W); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Protected battery reserve reserved for essential housekeeping demand, Wh.
+  public var HOUSEKEEPING_RESERVE_WH: Double { let o = _accessor.offset(VT.HOUSEKEEPING_RESERVE_WH); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startppsBattery(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
   public static func add(CAPACITY_WH: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CAPACITY_WH, def: 0.0, at: VT.CAPACITY_WH) }
   public static func add(INITIAL_STATE_OF_CHARGE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INITIAL_STATE_OF_CHARGE, def: .nan, at: VT.INITIAL_STATE_OF_CHARGE) }
   public static func add(MIN_STATE_OF_CHARGE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_STATE_OF_CHARGE, def: 0.0, at: VT.MIN_STATE_OF_CHARGE) }
   public static func add(CHARGE_EFFICIENCY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CHARGE_EFFICIENCY, def: 0.0, at: VT.CHARGE_EFFICIENCY) }
   public static func add(DISCHARGE_EFFICIENCY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DISCHARGE_EFFICIENCY, def: 0.0, at: VT.DISCHARGE_EFFICIENCY) }
+  public static func add(MAX_CHARGE_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_CHARGE_W, def: 0.0, at: VT.MAX_CHARGE_W) }
+  public static func add(MAX_DISCHARGE_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_DISCHARGE_W, def: 0.0, at: VT.MAX_DISCHARGE_W) }
+  public static func add(HOUSEKEEPING_RESERVE_WH: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HOUSEKEEPING_RESERVE_WH, def: 0.0, at: VT.HOUSEKEEPING_RESERVE_WH) }
   public static func endppsBattery(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createppsBattery(
     _ fbb: inout FlatBufferBuilder,
@@ -283,7 +337,10 @@ public struct ppsBattery: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     INITIAL_STATE_OF_CHARGE: Double = .nan,
     MIN_STATE_OF_CHARGE: Double = 0.0,
     CHARGE_EFFICIENCY: Double = 0.0,
-    DISCHARGE_EFFICIENCY: Double = 0.0
+    DISCHARGE_EFFICIENCY: Double = 0.0,
+    MAX_CHARGE_W: Double = 0.0,
+    MAX_DISCHARGE_W: Double = 0.0,
+    HOUSEKEEPING_RESERVE_WH: Double = 0.0
   ) -> Offset {
     let __start = ppsBattery.startppsBattery(&fbb)
     ppsBattery.add(CAPACITY_WH: CAPACITY_WH, &fbb)
@@ -291,6 +348,9 @@ public struct ppsBattery: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     ppsBattery.add(MIN_STATE_OF_CHARGE: MIN_STATE_OF_CHARGE, &fbb)
     ppsBattery.add(CHARGE_EFFICIENCY: CHARGE_EFFICIENCY, &fbb)
     ppsBattery.add(DISCHARGE_EFFICIENCY: DISCHARGE_EFFICIENCY, &fbb)
+    ppsBattery.add(MAX_CHARGE_W: MAX_CHARGE_W, &fbb)
+    ppsBattery.add(MAX_DISCHARGE_W: MAX_DISCHARGE_W, &fbb)
+    ppsBattery.add(HOUSEKEEPING_RESERVE_WH: HOUSEKEEPING_RESERVE_WH, &fbb)
     return ppsBattery.endppsBattery(&fbb, start: __start)
   }
 
@@ -301,6 +361,9 @@ public struct ppsBattery: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     try _v.visit(field: VT.MIN_STATE_OF_CHARGE, fieldName: "MIN_STATE_OF_CHARGE", required: false, type: Double.self)
     try _v.visit(field: VT.CHARGE_EFFICIENCY, fieldName: "CHARGE_EFFICIENCY", required: false, type: Double.self)
     try _v.visit(field: VT.DISCHARGE_EFFICIENCY, fieldName: "DISCHARGE_EFFICIENCY", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_CHARGE_W, fieldName: "MAX_CHARGE_W", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_DISCHARGE_W, fieldName: "MAX_DISCHARGE_W", required: false, type: Double.self)
+    try _v.visit(field: VT.HOUSEKEEPING_RESERVE_WH, fieldName: "HOUSEKEEPING_RESERVE_WH", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -338,6 +401,11 @@ public struct ppsScenario: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     static let BUS_LOAD_W: VOffset = 38
     static let SENSOR_NOISE_ARCSEC: VOffset = 40
     static let RELATIVE_TARGET_ID: VOffset = 42
+    static let HOUSEKEEPING_LOAD_W: VOffset = 44
+    static let CONVERSION_EFFICIENCY: VOffset = 46
+    static let LOAD_HEAT_FRACTION: VOffset = 48
+    static let THERMAL_NETWORK_ID: VOffset = 50
+    static let LOAD_SCHEDULE: VOffset = 52
   }
 
   ///  Identifier of the scenario.
@@ -383,7 +451,18 @@ public struct ppsScenario: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   ///  Target of the relative-position series; empty = none.
   public var RELATIVE_TARGET_ID: String? { let o = _accessor.offset(VT.RELATIVE_TARGET_ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var RELATIVE_TARGET_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RELATIVE_TARGET_ID) }
-  public static func startppsScenario(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 20) }
+  ///  Constant essential housekeeping demand with first claim on power, W.
+  public var HOUSEKEEPING_LOAD_W: Double { let o = _accessor.offset(VT.HOUSEKEEPING_LOAD_W); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+  public var CONVERSION_EFFICIENCY: Double { let o = _accessor.offset(VT.CONVERSION_EFFICIENCY); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+  public var LOAD_HEAT_FRACTION: Double { let o = _accessor.offset(VT.LOAD_HEAT_FRACTION); return o == 0 ? 1.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Optional $THM thermal network identifier coupled to this power scenario.
+  public var THERMAL_NETWORK_ID: String? { let o = _accessor.offset(VT.THERMAL_NETWORK_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var THERMAL_NETWORK_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.THERMAL_NETWORK_ID) }
+  ///  Piecewise scheduled payload electrical load transitions in elapsed seconds.
+  public var LOAD_SCHEDULE: FlatbufferVector<ppsLoadStep> { return _accessor.vector(at: VT.LOAD_SCHEDULE, byteSize: 4) }
+  public static func startppsScenario(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
   public static func add(SCENARIO_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCENARIO_ID, at: VT.SCENARIO_ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(START_EPOCH_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: START_EPOCH_MS, def: 0, at: VT.START_EPOCH_MS) }
@@ -404,6 +483,11 @@ public struct ppsScenario: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   public static func add(BUS_LOAD_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BUS_LOAD_W, def: 0.0, at: VT.BUS_LOAD_W) }
   public static func add(SENSOR_NOISE_ARCSEC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_NOISE_ARCSEC, def: 0.0, at: VT.SENSOR_NOISE_ARCSEC) }
   public static func add(RELATIVE_TARGET_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RELATIVE_TARGET_ID, at: VT.RELATIVE_TARGET_ID) }
+  public static func add(HOUSEKEEPING_LOAD_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HOUSEKEEPING_LOAD_W, def: 0.0, at: VT.HOUSEKEEPING_LOAD_W) }
+  public static func add(CONVERSION_EFFICIENCY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONVERSION_EFFICIENCY, def: 0.0, at: VT.CONVERSION_EFFICIENCY) }
+  public static func add(LOAD_HEAT_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LOAD_HEAT_FRACTION, def: 1.0, at: VT.LOAD_HEAT_FRACTION) }
+  public static func add(THERMAL_NETWORK_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: THERMAL_NETWORK_ID, at: VT.THERMAL_NETWORK_ID) }
+  public static func addVectorOf(LOAD_SCHEDULE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LOAD_SCHEDULE, at: VT.LOAD_SCHEDULE) }
   public static func endppsScenario(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createppsScenario(
     _ fbb: inout FlatBufferBuilder,
@@ -426,7 +510,12 @@ public struct ppsScenario: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     BATTERYOffset BATTERY: Offset = Offset(),
     BUS_LOAD_W: Double = 0.0,
     SENSOR_NOISE_ARCSEC: Double = 0.0,
-    RELATIVE_TARGET_IDOffset RELATIVE_TARGET_ID: Offset = Offset()
+    RELATIVE_TARGET_IDOffset RELATIVE_TARGET_ID: Offset = Offset(),
+    HOUSEKEEPING_LOAD_W: Double = 0.0,
+    CONVERSION_EFFICIENCY: Double = 0.0,
+    LOAD_HEAT_FRACTION: Double = 1.0,
+    THERMAL_NETWORK_IDOffset THERMAL_NETWORK_ID: Offset = Offset(),
+    LOAD_SCHEDULEVectorOffset LOAD_SCHEDULE: Offset = Offset()
   ) -> Offset {
     let __start = ppsScenario.startppsScenario(&fbb)
     ppsScenario.add(SCENARIO_ID: SCENARIO_ID, &fbb)
@@ -449,6 +538,11 @@ public struct ppsScenario: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     ppsScenario.add(BUS_LOAD_W: BUS_LOAD_W, &fbb)
     ppsScenario.add(SENSOR_NOISE_ARCSEC: SENSOR_NOISE_ARCSEC, &fbb)
     ppsScenario.add(RELATIVE_TARGET_ID: RELATIVE_TARGET_ID, &fbb)
+    ppsScenario.add(HOUSEKEEPING_LOAD_W: HOUSEKEEPING_LOAD_W, &fbb)
+    ppsScenario.add(CONVERSION_EFFICIENCY: CONVERSION_EFFICIENCY, &fbb)
+    ppsScenario.add(LOAD_HEAT_FRACTION: LOAD_HEAT_FRACTION, &fbb)
+    ppsScenario.add(THERMAL_NETWORK_ID: THERMAL_NETWORK_ID, &fbb)
+    ppsScenario.addVectorOf(LOAD_SCHEDULE: LOAD_SCHEDULE, &fbb)
     return ppsScenario.endppsScenario(&fbb, start: __start)
   }
 
@@ -474,6 +568,11 @@ public struct ppsScenario: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
     try _v.visit(field: VT.BUS_LOAD_W, fieldName: "BUS_LOAD_W", required: false, type: Double.self)
     try _v.visit(field: VT.SENSOR_NOISE_ARCSEC, fieldName: "SENSOR_NOISE_ARCSEC", required: false, type: Double.self)
     try _v.visit(field: VT.RELATIVE_TARGET_ID, fieldName: "RELATIVE_TARGET_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.HOUSEKEEPING_LOAD_W, fieldName: "HOUSEKEEPING_LOAD_W", required: false, type: Double.self)
+    try _v.visit(field: VT.CONVERSION_EFFICIENCY, fieldName: "CONVERSION_EFFICIENCY", required: false, type: Double.self)
+    try _v.visit(field: VT.LOAD_HEAT_FRACTION, fieldName: "LOAD_HEAT_FRACTION", required: false, type: Double.self)
+    try _v.visit(field: VT.THERMAL_NETWORK_ID, fieldName: "THERMAL_NETWORK_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LOAD_SCHEDULE, fieldName: "LOAD_SCHEDULE", required: false, type: ForwardOffset<Vector<ForwardOffset<ppsLoadStep>, ppsLoadStep>>.self)
     _v.finish()
   }
 }
@@ -509,6 +608,9 @@ public struct ppsTelemetry: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     static let NET_POWER_W: VOffset = 32
     static let BATTERY_STATE_OF_CHARGE: VOffset = 34
     static let BATTERY_ENERGY_WH: VOffset = 36
+    static let UNMET_LOAD_W: VOffset = 38
+    static let CURTAILED_POWER_W: VOffset = 40
+    static let HOUSEKEEPING_SERVED_W: VOffset = 42
   }
 
   ///  Number of samples; every per-sample series has this many entries (three
@@ -564,7 +666,16 @@ public struct ppsTelemetry: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   ///  Battery stored energy, Wh.
   public var BATTERY_ENERGY_WH: FlatbufferVector<Double> { return _accessor.vector(at: VT.BATTERY_ENERGY_WH, byteSize: 8) }
   public func withUnsafePointerToBatteryEnergyWh<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.BATTERY_ENERGY_WH, body: body) }
-  public static func startppsTelemetry(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
+  ///  Unmet electrical demand during shortfalls, W.
+  public var UNMET_LOAD_W: FlatbufferVector<Double> { return _accessor.vector(at: VT.UNMET_LOAD_W, byteSize: 8) }
+  public func withUnsafePointerToUnmetLoadW<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.UNMET_LOAD_W, body: body) }
+  ///  Curtailed surplus solar generation, W.
+  public var CURTAILED_POWER_W: FlatbufferVector<Double> { return _accessor.vector(at: VT.CURTAILED_POWER_W, byteSize: 8) }
+  public func withUnsafePointerToCurtailedPowerW<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CURTAILED_POWER_W, body: body) }
+  ///  Essential housekeeping power served, W.
+  public var HOUSEKEEPING_SERVED_W: FlatbufferVector<Double> { return _accessor.vector(at: VT.HOUSEKEEPING_SERVED_W, byteSize: 8) }
+  public func withUnsafePointerToHousekeepingServedW<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.HOUSEKEEPING_SERVED_W, body: body) }
+  public static func startppsTelemetry(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 20) }
   public static func add(SAMPLE_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAMPLE_COUNT, def: 0, at: VT.SAMPLE_COUNT) }
   public static func addVectorOf(ELAPSED_S: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ELAPSED_S, at: VT.ELAPSED_S) }
   public static func addVectorOf(MODE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODE, at: VT.MODE) }
@@ -582,6 +693,9 @@ public struct ppsTelemetry: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   public static func addVectorOf(NET_POWER_W: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NET_POWER_W, at: VT.NET_POWER_W) }
   public static func addVectorOf(BATTERY_STATE_OF_CHARGE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BATTERY_STATE_OF_CHARGE, at: VT.BATTERY_STATE_OF_CHARGE) }
   public static func addVectorOf(BATTERY_ENERGY_WH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BATTERY_ENERGY_WH, at: VT.BATTERY_ENERGY_WH) }
+  public static func addVectorOf(UNMET_LOAD_W: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNMET_LOAD_W, at: VT.UNMET_LOAD_W) }
+  public static func addVectorOf(CURTAILED_POWER_W: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CURTAILED_POWER_W, at: VT.CURTAILED_POWER_W) }
+  public static func addVectorOf(HOUSEKEEPING_SERVED_W: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HOUSEKEEPING_SERVED_W, at: VT.HOUSEKEEPING_SERVED_W) }
   public static func endppsTelemetry(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createppsTelemetry(
     _ fbb: inout FlatBufferBuilder,
@@ -601,7 +715,10 @@ public struct ppsTelemetry: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     LOAD_POWER_WVectorOffset LOAD_POWER_W: Offset = Offset(),
     NET_POWER_WVectorOffset NET_POWER_W: Offset = Offset(),
     BATTERY_STATE_OF_CHARGEVectorOffset BATTERY_STATE_OF_CHARGE: Offset = Offset(),
-    BATTERY_ENERGY_WHVectorOffset BATTERY_ENERGY_WH: Offset = Offset()
+    BATTERY_ENERGY_WHVectorOffset BATTERY_ENERGY_WH: Offset = Offset(),
+    UNMET_LOAD_WVectorOffset UNMET_LOAD_W: Offset = Offset(),
+    CURTAILED_POWER_WVectorOffset CURTAILED_POWER_W: Offset = Offset(),
+    HOUSEKEEPING_SERVED_WVectorOffset HOUSEKEEPING_SERVED_W: Offset = Offset()
   ) -> Offset {
     let __start = ppsTelemetry.startppsTelemetry(&fbb)
     ppsTelemetry.add(SAMPLE_COUNT: SAMPLE_COUNT, &fbb)
@@ -621,6 +738,9 @@ public struct ppsTelemetry: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     ppsTelemetry.addVectorOf(NET_POWER_W: NET_POWER_W, &fbb)
     ppsTelemetry.addVectorOf(BATTERY_STATE_OF_CHARGE: BATTERY_STATE_OF_CHARGE, &fbb)
     ppsTelemetry.addVectorOf(BATTERY_ENERGY_WH: BATTERY_ENERGY_WH, &fbb)
+    ppsTelemetry.addVectorOf(UNMET_LOAD_W: UNMET_LOAD_W, &fbb)
+    ppsTelemetry.addVectorOf(CURTAILED_POWER_W: CURTAILED_POWER_W, &fbb)
+    ppsTelemetry.addVectorOf(HOUSEKEEPING_SERVED_W: HOUSEKEEPING_SERVED_W, &fbb)
     return ppsTelemetry.endppsTelemetry(&fbb, start: __start)
   }
 
@@ -643,6 +763,9 @@ public struct ppsTelemetry: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     try _v.visit(field: VT.NET_POWER_W, fieldName: "NET_POWER_W", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.BATTERY_STATE_OF_CHARGE, fieldName: "BATTERY_STATE_OF_CHARGE", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.BATTERY_ENERGY_WH, fieldName: "BATTERY_ENERGY_WH", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.UNMET_LOAD_W, fieldName: "UNMET_LOAD_W", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.CURTAILED_POWER_W, fieldName: "CURTAILED_POWER_W", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.HOUSEKEEPING_SERVED_W, fieldName: "HOUSEKEEPING_SERVED_W", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     _v.finish()
   }
 }

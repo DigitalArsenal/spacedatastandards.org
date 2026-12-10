@@ -73,4 +73,18 @@ public final class RecordTypeExtended {
   public static final int BFT = 313;
   public static final int SSF = 314;
   public static final int ADF = 315;
+  public static final int ACH = 316;
+  public static final int ACU = 317;
+  public static final int DCK = 318;
+  public static final int GNC = 319;
+  public static final int GSD = 320;
+  public static final int IHE = 321;
+  public static final int MSC = 322;
+  public static final int MVW = 323;
+  public static final int THM = 324;
+  public static final int FBL = 325;
+
+  public static final String[] names = { "NONE", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", };
+
+  public static String name(int e) { return names[e]; }
 }

@@ -228,22 +228,79 @@ class ppsScenario extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Constant essential housekeeping demand with first claim on power, W.
+    /**
+     * @return double
+     */
+    public function getHOUSEKEEPING_LOAD_W()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+    /**
+     * @return double
+     */
+    public function getCONVERSION_EFFICIENCY()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+    /**
+     * @return double
+     */
+    public function getLOAD_HEAT_FRACTION()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 1.0;
+    }
+
+    /// Optional $THM thermal network identifier coupled to this power scenario.
+    public function getTHERMAL_NETWORK_ID()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Piecewise scheduled payload electrical load transitions in elapsed seconds.
+    /**
+     * @returnVectorOffset
+     */
+    public function getLOAD_SCHEDULE($j)
+    {
+        $o = $this->__offset(52);
+        $obj = new PpsLoadStep();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getLOAD_SCHEDULELength()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startppsScenario(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(20);
+        $builder->StartObject(25);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ppsScenario
      */
-    public static function createppsScenario(FlatBufferBuilder $builder, $SCENARIO_ID, $NAME, $START_EPOCH_MS, $DURATION_S, $STEP_S, $OBJECT_ID, $BUS_SPECIFICATION, $TRAJECTORY, $POINTING, $INITIAL_ATTITUDE, $INITIAL_POINTING_ERROR_DEG, $INITIAL_BODY_RATE_DEG_S, $INITIAL_WHEEL_MOMENTUM_NMS, $WHEEL_MOMENTUM_CAPACITY_NMS, $FINE_POINTING_THRESHOLD_DEG, $SOLAR_ARRAY, $BATTERY, $BUS_LOAD_W, $SENSOR_NOISE_ARCSEC, $RELATIVE_TARGET_ID)
+    public static function createppsScenario(FlatBufferBuilder $builder, $SCENARIO_ID, $NAME, $START_EPOCH_MS, $DURATION_S, $STEP_S, $OBJECT_ID, $BUS_SPECIFICATION, $TRAJECTORY, $POINTING, $INITIAL_ATTITUDE, $INITIAL_POINTING_ERROR_DEG, $INITIAL_BODY_RATE_DEG_S, $INITIAL_WHEEL_MOMENTUM_NMS, $WHEEL_MOMENTUM_CAPACITY_NMS, $FINE_POINTING_THRESHOLD_DEG, $SOLAR_ARRAY, $BATTERY, $BUS_LOAD_W, $SENSOR_NOISE_ARCSEC, $RELATIVE_TARGET_ID, $HOUSEKEEPING_LOAD_W, $CONVERSION_EFFICIENCY, $LOAD_HEAT_FRACTION, $THERMAL_NETWORK_ID, $LOAD_SCHEDULE)
     {
-        $builder->startObject(20);
+        $builder->startObject(25);
         self::addSCENARIO_ID($builder, $SCENARIO_ID);
         self::addNAME($builder, $NAME);
         self::addSTART_EPOCH_MS($builder, $START_EPOCH_MS);
@@ -264,6 +321,11 @@ class ppsScenario extends Table
         self::addBUS_LOAD_W($builder, $BUS_LOAD_W);
         self::addSENSOR_NOISE_ARCSEC($builder, $SENSOR_NOISE_ARCSEC);
         self::addRELATIVE_TARGET_ID($builder, $RELATIVE_TARGET_ID);
+        self::addHOUSEKEEPING_LOAD_W($builder, $HOUSEKEEPING_LOAD_W);
+        self::addCONVERSION_EFFICIENCY($builder, $CONVERSION_EFFICIENCY);
+        self::addLOAD_HEAT_FRACTION($builder, $LOAD_HEAT_FRACTION);
+        self::addTHERMAL_NETWORK_ID($builder, $THERMAL_NETWORK_ID);
+        self::addLOAD_SCHEDULE($builder, $LOAD_SCHEDULE);
         $o = $builder->endObject();
         return $o;
     }
@@ -490,6 +552,80 @@ class ppsScenario extends Table
     public static function addRELATIVE_TARGET_ID(FlatBufferBuilder $builder, $RELATIVE_TARGET_ID)
     {
         $builder->addOffsetX(19, $RELATIVE_TARGET_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addHOUSEKEEPING_LOAD_W(FlatBufferBuilder $builder, $HOUSEKEEPING_LOAD_W)
+    {
+        $builder->addDoubleX(20, $HOUSEKEEPING_LOAD_W, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCONVERSION_EFFICIENCY(FlatBufferBuilder $builder, $CONVERSION_EFFICIENCY)
+    {
+        $builder->addDoubleX(21, $CONVERSION_EFFICIENCY, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLOAD_HEAT_FRACTION(FlatBufferBuilder $builder, $LOAD_HEAT_FRACTION)
+    {
+        $builder->addDoubleX(22, $LOAD_HEAT_FRACTION, 1.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTHERMAL_NETWORK_ID(FlatBufferBuilder $builder, $THERMAL_NETWORK_ID)
+    {
+        $builder->addOffsetX(23, $THERMAL_NETWORK_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addLOAD_SCHEDULE(FlatBufferBuilder $builder, $LOAD_SCHEDULE)
+    {
+        $builder->addOffsetX(24, $LOAD_SCHEDULE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createLOAD_SCHEDULEVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startLOAD_SCHEDULEVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

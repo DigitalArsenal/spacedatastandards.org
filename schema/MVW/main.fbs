@@ -1,0 +1,136 @@
+// Hash: 1ba19cbff8c711987db78fd5e23e76e480af5bc422ca60bebaaa2c68ca450c66
+// Version: 1.326.0
+// -----------------------------------END_HEADER
+// Maneuver Plan Wire (MVW)
+//
+// Ratified typed wire for the Space Data Module SDK Maneuver harness family
+// (harness-w3-maneuver-plan-record-mvw): explicit mandatory reference frame on
+// every burn, signed SI m/s delta-v nodes, finite burns with Isp/mass flow,
+// closed-loop RPO feedback controllers (HCW/SS-J2 LQR, MPC, curvilinear PD,
+// RMOE, Q-law), RPO guidance modes, orbit-shape upset recovery trade spaces,
+// and quick orbital-calculator reports.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Mandatory explicit reference frame for every maneuver vector. Append new values only.
+enum mvwFrame : byte {
+  UNSPECIFIED = 0,
+  RIC = 1,
+  ECI = 2,
+  CURVILINEAR_RIC = 3,
+  CR3BP_ROTATING = 4,
+  PLANETARY_J2000 = 5,
+  BODY = 6
+}
+
+/// Maneuver operation or closed-loop control law. Append new values only.
+enum mvwOperationKind : byte {
+  UNSPECIFIED = 0,
+  IMPULSIVE_PLAN = 1,
+  FINITE_BURN_PLAN = 2,
+  HCW_LQR = 3,
+  SSJ2_LQR = 4,
+  HCW_NO_RADIAL_LQR = 5,
+  SSJ2_NO_RADIAL_LQR = 6,
+  CURVILINEAR_RIC_PD = 7,
+  HCW_MPC = 8,
+  SSJ2_MPC = 9,
+  RMOE_CONTROL = 10,
+  LOW_THRUST_QLAW = 11,
+  STATIONKEEPING_COE = 12,
+  UPSET_RECOVERY_TRADE = 13,
+  ORBITAL_CALCULATOR = 14,
+  PROPORTIONAL_NAV = 15,
+  PURSUIT_EVASION = 16
+}
+
+/// Closed-loop RPO guidance mode. Append new values only.
+enum mvwRpoGuidanceMode : byte {
+  NONE = 0,
+  RIC_HOLD = 1,
+  VBAR_APPROACH = 2,
+  RBAR_APPROACH = 3,
+  CBAR_APPROACH = 4,
+  RIC_WAYPOINT_PATH = 5,
+  KEEP_OUT_STANDOFF = 6,
+  PASSIVE_SAFE_RETREAT = 7,
+  TERMINAL_BRAKING = 8,
+  RIC_FLYAROUND = 9,
+  HCW_RENDEZVOUS_PLANNER = 10
+}
+
+/// Outcome status. Append new values only.
+enum mvwResultState : byte {
+  PENDING = 0,
+  CONVERGED = 1,
+  REFUSED = 2,
+  NOT_CONVERGED = 3
+}
+
+/// One impulsive or finite maneuver node with explicit mandatory frame.
+table MVWBurnNode {
+  NODE_ID: string;
+  EPOCH_S: double = 0.0;
+  DURATION_S: double = 0.0;
+  FRAME: mvwFrame = UNSPECIFIED;
+  DV_X_M_S: double = 0.0;
+  DV_Y_M_S: double = 0.0;
+  DV_Z_M_S: double = 0.0;
+  THRUST_N: double = 0.0;
+  ISP_S: double = 0.0;
+  PROPELLANT_KG: double = 0.0;
+  IS_FINITE: bool = false;
+}
+
+/// One recovery or guidance trade candidate verified through a propagator port.
+table MVWTradeCandidate {
+  CANDIDATE_ID: string;
+  GOAL: string;
+  TOTAL_DELTA_V_M_S: double = 0.0;
+  RECOVERY_TIME_S: double = 0.0;
+  PROPELLANT_KG: double = 0.0;
+  SLOT_ERROR_RAD: double = 0.0;
+  SMA_ERROR_M: double = 0.0;
+  ECC_ERROR: double = 0.0;
+  FEASIBLE: bool = false;
+  REPROPAGATED: bool = false;
+  BURNS: [MVWBurnNode];
+}
+
+/// Named scalar quantity for orbital calculator or controller diagnostics.
+table MVWMetric {
+  NAME: string;
+  VALUE: double = 0.0;
+  UNITS: string;
+}
+
+/// Maneuver Plan Wire record.
+table MVW {
+  PLAN_ID: string;
+  CHASER_OBJECT_ID: string;
+  TARGET_OBJECT_ID: string;
+  OPERATION_KIND: mvwOperationKind = UNSPECIFIED;
+  GUIDANCE_MODE: mvwRpoGuidanceMode = NONE;
+  OUTPUT_FRAME: mvwFrame = UNSPECIFIED;
+  RESULT_STATE: mvwResultState = PENDING;
+  CENTRAL_BODY_NAIF_ID: int32 = 399;
+  EPOCH_S: double = 0.0;
+  INITIAL_MASS_KG: double = 0.0;
+  FINAL_MASS_KG: double = 0.0;
+  DRY_MASS_KG: double = 0.0;
+  ISP_S: double = 0.0;
+  TOTAL_DELTA_V_M_S: double = 0.0;
+  TOTAL_PROPELLANT_KG: double = 0.0;
+  RESIDUAL_POS_M: double = 0.0;
+  RESIDUAL_VEL_M_S: double = 0.0;
+  HORIZON_STEPS: uint16 = 0;
+  ERROR_CODE: string;
+  ERROR_MESSAGE: string;
+  BURNS: [MVWBurnNode];
+  CANDIDATES: [MVWTradeCandidate];
+  METRICS: [MVWMetric];
+  GAIN_MATRIX: [double];
+}
+
+root_type MVW;
+file_identifier "$MVW";

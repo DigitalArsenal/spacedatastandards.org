@@ -1,5 +1,5 @@
-// Hash: 530ade3e019cc5eb71e2af839e55798397f08f906edfc3e2126e668866d08c84
-// Version: 1.248.0
+// Hash: b50d487c69d00044f193fb23863b8720d690589b240eb518de8dfc4c375f92e1
+// Version: 1.248.1
 // -----------------------------------END_HEADER
 include "../ACM/main.fbs";
 include "../BUS/main.fbs";
@@ -112,6 +112,12 @@ table ppsSolarArray {
   DEGRADATION_PER_YEAR: double;
 }
 
+/// One scheduled electrical load change at elapsed time TIME_S.
+table ppsLoadStep {
+  TIME_S: double = 0.0;
+  LOAD_W: double = 0.0;
+}
+
 /// The battery.
 table ppsBattery {
   /// Usable capacity, Wh; 0 = from BUS_SPECIFICATION.BATTERY_CAPACITY, else the
@@ -124,6 +130,12 @@ table ppsBattery {
   /// Charge and discharge efficiency, 0-1; 0 = 1.
   CHARGE_EFFICIENCY: double;
   DISCHARGE_EFFICIENCY: double;
+  /// Maximum bus-side charging power, W; 0 = unlimited.
+  MAX_CHARGE_W: double = 0.0;
+  /// Maximum bus-side discharging power, W; 0 = unlimited.
+  MAX_DISCHARGE_W: double = 0.0;
+  /// Protected battery reserve reserved for essential housekeeping demand, Wh.
+  HOUSEKEEPING_RESERVE_WH: double = 0.0;
 }
 
 /// The scenario: what to simulate.
@@ -167,6 +179,16 @@ table ppsScenario {
   SENSOR_NOISE_ARCSEC: double;
   /// Target of the relative-position series; empty = none.
   RELATIVE_TARGET_ID: string;
+  /// Constant essential housekeeping demand with first claim on power, W.
+  HOUSEKEEPING_LOAD_W: double = 0.0;
+  /// Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+  CONVERSION_EFFICIENCY: double = 0.0;
+  /// Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+  LOAD_HEAT_FRACTION: double = 1.0;
+  /// Optional $THM thermal network identifier coupled to this power scenario.
+  THERMAL_NETWORK_ID: string;
+  /// Piecewise scheduled payload electrical load transitions in elapsed seconds.
+  LOAD_SCHEDULE: [ppsLoadStep];
 }
 
 /// The telemetry: simulated time series, column-major and parallel. An empty
@@ -210,6 +232,12 @@ table ppsTelemetry {
   BATTERY_STATE_OF_CHARGE: [double];
   /// Battery stored energy, Wh.
   BATTERY_ENERGY_WH: [double];
+  /// Unmet electrical demand during shortfalls, W.
+  UNMET_LOAD_W: [double];
+  /// Curtailed surplus solar generation, W.
+  CURTAILED_POWER_W: [double];
+  /// Essential housekeeping power served, W.
+  HOUSEKEEPING_SERVED_W: [double];
 }
 
 /// Pointing and Power Scenario - a scenario, and the telemetry a run of it

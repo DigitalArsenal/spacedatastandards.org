@@ -1,0 +1,90 @@
+import * as flatbuffers from 'flatbuffers';
+import { MSCAsset, MSCAssetT } from './MSCAsset.js';
+import { MSCOpportunity, MSCOpportunityT } from './MSCOpportunity.js';
+import { mscEnvelopeKind } from './mscEnvelopeKind.js';
+import { mscSolveStatus } from './mscSolveStatus.js';
+import { mscSolverMode } from './mscSolverMode.js';
+/**
+ * Multi-Asset Mission Scheduling record.
+ */
+export declare class MSC implements flatbuffers.IUnpackableObject<MSCT> {
+    bb: flatbuffers.ByteBuffer | null;
+    bb_pos: number;
+    __init(i: number, bb: flatbuffers.ByteBuffer): MSC;
+    static getRootAsMSC(bb: flatbuffers.ByteBuffer, obj?: MSC): MSC;
+    static getSizePrefixedRootAsMSC(bb: flatbuffers.ByteBuffer, obj?: MSC): MSC;
+    static bufferHasIdentifier(bb: flatbuffers.ByteBuffer): boolean;
+    SCHEDULE_ID(): string | null;
+    SCHEDULE_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    ENVELOPE_KIND(): mscEnvelopeKind;
+    SOLVER_MODE(): mscSolverMode;
+    SOLVE_STATUS(): mscSolveStatus;
+    HORIZON_START_S(): number;
+    HORIZON_END_S(): number;
+    CANDIDATE_COUNT(): number;
+    SELECTED_COUNT(): number;
+    TOTAL_VALUE(): number;
+    EXACT_OPTIMALITY_PROVEN(): boolean;
+    NODES_EXPLORED(): bigint;
+    ERROR_CODE(): string | null;
+    ERROR_CODE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    ERROR_MESSAGE(): string | null;
+    ERROR_MESSAGE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    ASSETS(index: number, obj?: MSCAsset): MSCAsset | null;
+    assetsLength(): number;
+    OPPORTUNITIES(index: number, obj?: MSCOpportunity): MSCOpportunity | null;
+    opportunitiesLength(): number;
+    SELECTED_IDS(index: number): string;
+    SELECTED_IDS(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+    selectedIdsLength(): number;
+    static startMSC(builder: flatbuffers.Builder): void;
+    static addScheduleId(builder: flatbuffers.Builder, SCHEDULE_IDOffset: flatbuffers.Offset): void;
+    static addEnvelopeKind(builder: flatbuffers.Builder, ENVELOPE_KIND: mscEnvelopeKind): void;
+    static addSolverMode(builder: flatbuffers.Builder, SOLVER_MODE: mscSolverMode): void;
+    static addSolveStatus(builder: flatbuffers.Builder, SOLVE_STATUS: mscSolveStatus): void;
+    static addHorizonStartS(builder: flatbuffers.Builder, HORIZON_START_S: number): void;
+    static addHorizonEndS(builder: flatbuffers.Builder, HORIZON_END_S: number): void;
+    static addCandidateCount(builder: flatbuffers.Builder, CANDIDATE_COUNT: number): void;
+    static addSelectedCount(builder: flatbuffers.Builder, SELECTED_COUNT: number): void;
+    static addTotalValue(builder: flatbuffers.Builder, TOTAL_VALUE: number): void;
+    static addExactOptimalityProven(builder: flatbuffers.Builder, EXACT_OPTIMALITY_PROVEN: boolean): void;
+    static addNodesExplored(builder: flatbuffers.Builder, NODES_EXPLORED: bigint): void;
+    static addErrorCode(builder: flatbuffers.Builder, ERROR_CODEOffset: flatbuffers.Offset): void;
+    static addErrorMessage(builder: flatbuffers.Builder, ERROR_MESSAGEOffset: flatbuffers.Offset): void;
+    static addAssets(builder: flatbuffers.Builder, ASSETSOffset: flatbuffers.Offset): void;
+    static createAssetsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startAssetsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addOpportunities(builder: flatbuffers.Builder, OPPORTUNITIESOffset: flatbuffers.Offset): void;
+    static createOpportunitiesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startOpportunitiesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addSelectedIds(builder: flatbuffers.Builder, SELECTED_IDSOffset: flatbuffers.Offset): void;
+    static createSelectedIdsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startSelectedIdsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static endMSC(builder: flatbuffers.Builder): flatbuffers.Offset;
+    static finishMSCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
+    static finishSizePrefixedMSCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
+    static createMSC(builder: flatbuffers.Builder, SCHEDULE_IDOffset: flatbuffers.Offset, ENVELOPE_KIND: mscEnvelopeKind, SOLVER_MODE: mscSolverMode, SOLVE_STATUS: mscSolveStatus, HORIZON_START_S: number, HORIZON_END_S: number, CANDIDATE_COUNT: number, SELECTED_COUNT: number, TOTAL_VALUE: number, EXACT_OPTIMALITY_PROVEN: boolean, NODES_EXPLORED: bigint, ERROR_CODEOffset: flatbuffers.Offset, ERROR_MESSAGEOffset: flatbuffers.Offset, ASSETSOffset: flatbuffers.Offset, OPPORTUNITIESOffset: flatbuffers.Offset, SELECTED_IDSOffset: flatbuffers.Offset): flatbuffers.Offset;
+    unpack(): MSCT;
+    unpackTo(_o: MSCT): void;
+}
+export declare class MSCT implements flatbuffers.IGeneratedObject {
+    SCHEDULE_ID: string | Uint8Array | null;
+    ENVELOPE_KIND: mscEnvelopeKind;
+    SOLVER_MODE: mscSolverMode;
+    SOLVE_STATUS: mscSolveStatus;
+    HORIZON_START_S: number;
+    HORIZON_END_S: number;
+    CANDIDATE_COUNT: number;
+    SELECTED_COUNT: number;
+    TOTAL_VALUE: number;
+    EXACT_OPTIMALITY_PROVEN: boolean;
+    NODES_EXPLORED: bigint;
+    ERROR_CODE: string | Uint8Array | null;
+    ERROR_MESSAGE: string | Uint8Array | null;
+    ASSETS: (MSCAssetT)[];
+    OPPORTUNITIES: (MSCOpportunityT)[];
+    SELECTED_IDS: (string)[];
+    constructor(SCHEDULE_ID?: string | Uint8Array | null, ENVELOPE_KIND?: mscEnvelopeKind, SOLVER_MODE?: mscSolverMode, SOLVE_STATUS?: mscSolveStatus, HORIZON_START_S?: number, HORIZON_END_S?: number, CANDIDATE_COUNT?: number, SELECTED_COUNT?: number, TOTAL_VALUE?: number, EXACT_OPTIMALITY_PROVEN?: boolean, NODES_EXPLORED?: bigint, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, ASSETS?: (MSCAssetT)[], OPPORTUNITIES?: (MSCOpportunityT)[], SELECTED_IDS?: (string)[]);
+    pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+}
+//# sourceMappingURL=MSC.d.ts.map

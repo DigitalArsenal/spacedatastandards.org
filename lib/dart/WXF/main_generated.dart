@@ -177,7 +177,8 @@ enum wxfVariable {
   LightningFlashDensity(45),
   UpdraftHelicity(46),
   MaximumHailDiameter(47),
-  StormRelativeHelicity(48);
+  StormRelativeHelicity(48),
+  DRegionAbsorptionMHz(49);
 
   final int value;
   const wxfVariable(this.value);
@@ -233,6 +234,7 @@ enum wxfVariable {
       case 46: return wxfVariable.UpdraftHelicity;
       case 47: return wxfVariable.MaximumHailDiameter;
       case 48: return wxfVariable.StormRelativeHelicity;
+      case 49: return wxfVariable.DRegionAbsorptionMHz;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -241,7 +243,7 @@ enum wxfVariable {
       value == null ? null : wxfVariable.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 48;
+  static const int maxValue = 49;
   static const fb.Reader<wxfVariable> reader = _wxfVariableReader();
 }
 

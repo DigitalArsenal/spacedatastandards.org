@@ -168,6 +168,33 @@ public struct ppsTelemetry : IFlatbufferObject
   public ArraySegment<byte>? GetBATTERY_ENERGY_WHBytes() { return __p.__vector_as_arraysegment(36); }
 #endif
   public double[] GetBATTERY_ENERGY_WHArray() { return __p.__vector_as_array<double>(36); }
+  /// Unmet electrical demand during shortfalls, W.
+  public double UNMET_LOAD_W(int j) { int o = __p.__offset(38); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int UNMET_LOAD_WLength { get { int o = __p.__offset(38); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetUNMET_LOAD_WBytes() { return __p.__vector_as_span<double>(38, 8); }
+#else
+  public ArraySegment<byte>? GetUNMET_LOAD_WBytes() { return __p.__vector_as_arraysegment(38); }
+#endif
+  public double[] GetUNMET_LOAD_WArray() { return __p.__vector_as_array<double>(38); }
+  /// Curtailed surplus solar generation, W.
+  public double CURTAILED_POWER_W(int j) { int o = __p.__offset(40); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int CURTAILED_POWER_WLength { get { int o = __p.__offset(40); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetCURTAILED_POWER_WBytes() { return __p.__vector_as_span<double>(40, 8); }
+#else
+  public ArraySegment<byte>? GetCURTAILED_POWER_WBytes() { return __p.__vector_as_arraysegment(40); }
+#endif
+  public double[] GetCURTAILED_POWER_WArray() { return __p.__vector_as_array<double>(40); }
+  /// Essential housekeeping power served, W.
+  public double HOUSEKEEPING_SERVED_W(int j) { int o = __p.__offset(42); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int HOUSEKEEPING_SERVED_WLength { get { int o = __p.__offset(42); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetHOUSEKEEPING_SERVED_WBytes() { return __p.__vector_as_span<double>(42, 8); }
+#else
+  public ArraySegment<byte>? GetHOUSEKEEPING_SERVED_WBytes() { return __p.__vector_as_arraysegment(42); }
+#endif
+  public double[] GetHOUSEKEEPING_SERVED_WArray() { return __p.__vector_as_array<double>(42); }
 
   public static Offset<ppsTelemetry> CreateppsTelemetry(FlatBufferBuilder builder,
       uint SAMPLE_COUNT = 0,
@@ -186,8 +213,14 @@ public struct ppsTelemetry : IFlatbufferObject
       VectorOffset LOAD_POWER_WOffset = default(VectorOffset),
       VectorOffset NET_POWER_WOffset = default(VectorOffset),
       VectorOffset BATTERY_STATE_OF_CHARGEOffset = default(VectorOffset),
-      VectorOffset BATTERY_ENERGY_WHOffset = default(VectorOffset)) {
-    builder.StartTable(17);
+      VectorOffset BATTERY_ENERGY_WHOffset = default(VectorOffset),
+      VectorOffset UNMET_LOAD_WOffset = default(VectorOffset),
+      VectorOffset CURTAILED_POWER_WOffset = default(VectorOffset),
+      VectorOffset HOUSEKEEPING_SERVED_WOffset = default(VectorOffset)) {
+    builder.StartTable(20);
+    ppsTelemetry.AddHOUSEKEEPING_SERVED_W(builder, HOUSEKEEPING_SERVED_WOffset);
+    ppsTelemetry.AddCURTAILED_POWER_W(builder, CURTAILED_POWER_WOffset);
+    ppsTelemetry.AddUNMET_LOAD_W(builder, UNMET_LOAD_WOffset);
     ppsTelemetry.AddBATTERY_ENERGY_WH(builder, BATTERY_ENERGY_WHOffset);
     ppsTelemetry.AddBATTERY_STATE_OF_CHARGE(builder, BATTERY_STATE_OF_CHARGEOffset);
     ppsTelemetry.AddNET_POWER_W(builder, NET_POWER_WOffset);
@@ -208,7 +241,7 @@ public struct ppsTelemetry : IFlatbufferObject
     return ppsTelemetry.EndppsTelemetry(builder);
   }
 
-  public static void StartppsTelemetry(FlatBufferBuilder builder) { builder.StartTable(17); }
+  public static void StartppsTelemetry(FlatBufferBuilder builder) { builder.StartTable(20); }
   public static void AddSAMPLE_COUNT(FlatBufferBuilder builder, uint SAMPLE_COUNT) { builder.AddUint(0, SAMPLE_COUNT, 0); }
   public static void AddELAPSED_S(FlatBufferBuilder builder, VectorOffset ELAPSED_SOffset) { builder.AddOffset(1, ELAPSED_SOffset.Value, 0); }
   public static VectorOffset CreateELAPSED_SVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
@@ -306,6 +339,24 @@ public struct ppsTelemetry : IFlatbufferObject
   public static VectorOffset CreateBATTERY_ENERGY_WHVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateBATTERY_ENERGY_WHVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartBATTERY_ENERGY_WHVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddUNMET_LOAD_W(FlatBufferBuilder builder, VectorOffset UNMET_LOAD_WOffset) { builder.AddOffset(17, UNMET_LOAD_WOffset.Value, 0); }
+  public static VectorOffset CreateUNMET_LOAD_WVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateUNMET_LOAD_WVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateUNMET_LOAD_WVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateUNMET_LOAD_WVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartUNMET_LOAD_WVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddCURTAILED_POWER_W(FlatBufferBuilder builder, VectorOffset CURTAILED_POWER_WOffset) { builder.AddOffset(18, CURTAILED_POWER_WOffset.Value, 0); }
+  public static VectorOffset CreateCURTAILED_POWER_WVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateCURTAILED_POWER_WVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCURTAILED_POWER_WVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCURTAILED_POWER_WVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCURTAILED_POWER_WVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddHOUSEKEEPING_SERVED_W(FlatBufferBuilder builder, VectorOffset HOUSEKEEPING_SERVED_WOffset) { builder.AddOffset(19, HOUSEKEEPING_SERVED_WOffset.Value, 0); }
+  public static VectorOffset CreateHOUSEKEEPING_SERVED_WVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateHOUSEKEEPING_SERVED_WVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateHOUSEKEEPING_SERVED_WVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateHOUSEKEEPING_SERVED_WVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartHOUSEKEEPING_SERVED_WVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
   public static Offset<ppsTelemetry> EndppsTelemetry(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ppsTelemetry>(o);
@@ -349,6 +400,12 @@ public struct ppsTelemetry : IFlatbufferObject
     for (var _j = 0; _j < this.BATTERY_STATE_OF_CHARGELength; ++_j) {_o.BATTERY_STATE_OF_CHARGE.Add(this.BATTERY_STATE_OF_CHARGE(_j));}
     _o.BATTERY_ENERGY_WH = new List<double>();
     for (var _j = 0; _j < this.BATTERY_ENERGY_WHLength; ++_j) {_o.BATTERY_ENERGY_WH.Add(this.BATTERY_ENERGY_WH(_j));}
+    _o.UNMET_LOAD_W = new List<double>();
+    for (var _j = 0; _j < this.UNMET_LOAD_WLength; ++_j) {_o.UNMET_LOAD_W.Add(this.UNMET_LOAD_W(_j));}
+    _o.CURTAILED_POWER_W = new List<double>();
+    for (var _j = 0; _j < this.CURTAILED_POWER_WLength; ++_j) {_o.CURTAILED_POWER_W.Add(this.CURTAILED_POWER_W(_j));}
+    _o.HOUSEKEEPING_SERVED_W = new List<double>();
+    for (var _j = 0; _j < this.HOUSEKEEPING_SERVED_WLength; ++_j) {_o.HOUSEKEEPING_SERVED_W.Add(this.HOUSEKEEPING_SERVED_W(_j));}
   }
   public static Offset<ppsTelemetry> Pack(FlatBufferBuilder builder, ppsTelemetryT _o) {
     if (_o == null) return default(Offset<ppsTelemetry>);
@@ -432,6 +489,21 @@ public struct ppsTelemetry : IFlatbufferObject
       var __BATTERY_ENERGY_WH = _o.BATTERY_ENERGY_WH.ToArray();
       _BATTERY_ENERGY_WH = CreateBATTERY_ENERGY_WHVector(builder, __BATTERY_ENERGY_WH);
     }
+    var _UNMET_LOAD_W = default(VectorOffset);
+    if (_o.UNMET_LOAD_W != null) {
+      var __UNMET_LOAD_W = _o.UNMET_LOAD_W.ToArray();
+      _UNMET_LOAD_W = CreateUNMET_LOAD_WVector(builder, __UNMET_LOAD_W);
+    }
+    var _CURTAILED_POWER_W = default(VectorOffset);
+    if (_o.CURTAILED_POWER_W != null) {
+      var __CURTAILED_POWER_W = _o.CURTAILED_POWER_W.ToArray();
+      _CURTAILED_POWER_W = CreateCURTAILED_POWER_WVector(builder, __CURTAILED_POWER_W);
+    }
+    var _HOUSEKEEPING_SERVED_W = default(VectorOffset);
+    if (_o.HOUSEKEEPING_SERVED_W != null) {
+      var __HOUSEKEEPING_SERVED_W = _o.HOUSEKEEPING_SERVED_W.ToArray();
+      _HOUSEKEEPING_SERVED_W = CreateHOUSEKEEPING_SERVED_WVector(builder, __HOUSEKEEPING_SERVED_W);
+    }
     return CreateppsTelemetry(
       builder,
       _o.SAMPLE_COUNT,
@@ -450,7 +522,10 @@ public struct ppsTelemetry : IFlatbufferObject
       _LOAD_POWER_W,
       _NET_POWER_W,
       _BATTERY_STATE_OF_CHARGE,
-      _BATTERY_ENERGY_WH);
+      _BATTERY_ENERGY_WH,
+      _UNMET_LOAD_W,
+      _CURTAILED_POWER_W,
+      _HOUSEKEEPING_SERVED_W);
   }
 }
 
@@ -473,6 +548,9 @@ public class ppsTelemetryT
   public List<double> NET_POWER_W { get; set; }
   public List<double> BATTERY_STATE_OF_CHARGE { get; set; }
   public List<double> BATTERY_ENERGY_WH { get; set; }
+  public List<double> UNMET_LOAD_W { get; set; }
+  public List<double> CURTAILED_POWER_W { get; set; }
+  public List<double> HOUSEKEEPING_SERVED_W { get; set; }
 
   public ppsTelemetryT() {
     this.SAMPLE_COUNT = 0;
@@ -492,6 +570,9 @@ public class ppsTelemetryT
     this.NET_POWER_W = null;
     this.BATTERY_STATE_OF_CHARGE = null;
     this.BATTERY_ENERGY_WH = null;
+    this.UNMET_LOAD_W = null;
+    this.CURTAILED_POWER_W = null;
+    this.HOUSEKEEPING_SERVED_W = null;
   }
 }
 
@@ -518,6 +599,9 @@ static public class ppsTelemetryVerify
       && verifier.VerifyVectorOfData(tablePos, 32 /*NET_POWER_W*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfData(tablePos, 34 /*BATTERY_STATE_OF_CHARGE*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfData(tablePos, 36 /*BATTERY_ENERGY_WH*/, 8 /*double*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 38 /*UNMET_LOAD_W*/, 8 /*double*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 40 /*CURTAILED_POWER_W*/, 8 /*double*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 42 /*HOUSEKEEPING_SERVED_W*/, 8 /*double*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

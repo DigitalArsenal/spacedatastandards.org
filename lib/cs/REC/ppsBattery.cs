@@ -27,14 +27,26 @@ public struct ppsBattery : IFlatbufferObject
   /// Charge and discharge efficiency, 0-1; 0 = 1.
   public double CHARGE_EFFICIENCY { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   public double DISCHARGE_EFFICIENCY { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Maximum bus-side charging power, W; 0 = unlimited.
+  public double MAX_CHARGE_W { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Maximum bus-side discharging power, W; 0 = unlimited.
+  public double MAX_DISCHARGE_W { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Protected battery reserve reserved for essential housekeeping demand, Wh.
+  public double HOUSEKEEPING_RESERVE_WH { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
 
   public static Offset<ppsBattery> CreateppsBattery(FlatBufferBuilder builder,
       double CAPACITY_WH = 0.0,
       double INITIAL_STATE_OF_CHARGE = Double.NaN,
       double MIN_STATE_OF_CHARGE = 0.0,
       double CHARGE_EFFICIENCY = 0.0,
-      double DISCHARGE_EFFICIENCY = 0.0) {
-    builder.StartTable(5);
+      double DISCHARGE_EFFICIENCY = 0.0,
+      double MAX_CHARGE_W = 0.0,
+      double MAX_DISCHARGE_W = 0.0,
+      double HOUSEKEEPING_RESERVE_WH = 0.0) {
+    builder.StartTable(8);
+    ppsBattery.AddHOUSEKEEPING_RESERVE_WH(builder, HOUSEKEEPING_RESERVE_WH);
+    ppsBattery.AddMAX_DISCHARGE_W(builder, MAX_DISCHARGE_W);
+    ppsBattery.AddMAX_CHARGE_W(builder, MAX_CHARGE_W);
     ppsBattery.AddDISCHARGE_EFFICIENCY(builder, DISCHARGE_EFFICIENCY);
     ppsBattery.AddCHARGE_EFFICIENCY(builder, CHARGE_EFFICIENCY);
     ppsBattery.AddMIN_STATE_OF_CHARGE(builder, MIN_STATE_OF_CHARGE);
@@ -43,12 +55,15 @@ public struct ppsBattery : IFlatbufferObject
     return ppsBattery.EndppsBattery(builder);
   }
 
-  public static void StartppsBattery(FlatBufferBuilder builder) { builder.StartTable(5); }
+  public static void StartppsBattery(FlatBufferBuilder builder) { builder.StartTable(8); }
   public static void AddCAPACITY_WH(FlatBufferBuilder builder, double CAPACITY_WH) { builder.AddDouble(0, CAPACITY_WH, 0.0); }
   public static void AddINITIAL_STATE_OF_CHARGE(FlatBufferBuilder builder, double INITIAL_STATE_OF_CHARGE) { builder.AddDouble(1, INITIAL_STATE_OF_CHARGE, Double.NaN); }
   public static void AddMIN_STATE_OF_CHARGE(FlatBufferBuilder builder, double MIN_STATE_OF_CHARGE) { builder.AddDouble(2, MIN_STATE_OF_CHARGE, 0.0); }
   public static void AddCHARGE_EFFICIENCY(FlatBufferBuilder builder, double CHARGE_EFFICIENCY) { builder.AddDouble(3, CHARGE_EFFICIENCY, 0.0); }
   public static void AddDISCHARGE_EFFICIENCY(FlatBufferBuilder builder, double DISCHARGE_EFFICIENCY) { builder.AddDouble(4, DISCHARGE_EFFICIENCY, 0.0); }
+  public static void AddMAX_CHARGE_W(FlatBufferBuilder builder, double MAX_CHARGE_W) { builder.AddDouble(5, MAX_CHARGE_W, 0.0); }
+  public static void AddMAX_DISCHARGE_W(FlatBufferBuilder builder, double MAX_DISCHARGE_W) { builder.AddDouble(6, MAX_DISCHARGE_W, 0.0); }
+  public static void AddHOUSEKEEPING_RESERVE_WH(FlatBufferBuilder builder, double HOUSEKEEPING_RESERVE_WH) { builder.AddDouble(7, HOUSEKEEPING_RESERVE_WH, 0.0); }
   public static Offset<ppsBattery> EndppsBattery(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ppsBattery>(o);
@@ -64,6 +79,9 @@ public struct ppsBattery : IFlatbufferObject
     _o.MIN_STATE_OF_CHARGE = this.MIN_STATE_OF_CHARGE;
     _o.CHARGE_EFFICIENCY = this.CHARGE_EFFICIENCY;
     _o.DISCHARGE_EFFICIENCY = this.DISCHARGE_EFFICIENCY;
+    _o.MAX_CHARGE_W = this.MAX_CHARGE_W;
+    _o.MAX_DISCHARGE_W = this.MAX_DISCHARGE_W;
+    _o.HOUSEKEEPING_RESERVE_WH = this.HOUSEKEEPING_RESERVE_WH;
   }
   public static Offset<ppsBattery> Pack(FlatBufferBuilder builder, ppsBatteryT _o) {
     if (_o == null) return default(Offset<ppsBattery>);
@@ -73,7 +91,10 @@ public struct ppsBattery : IFlatbufferObject
       _o.INITIAL_STATE_OF_CHARGE,
       _o.MIN_STATE_OF_CHARGE,
       _o.CHARGE_EFFICIENCY,
-      _o.DISCHARGE_EFFICIENCY);
+      _o.DISCHARGE_EFFICIENCY,
+      _o.MAX_CHARGE_W,
+      _o.MAX_DISCHARGE_W,
+      _o.HOUSEKEEPING_RESERVE_WH);
   }
 }
 
@@ -84,6 +105,9 @@ public class ppsBatteryT
   public double MIN_STATE_OF_CHARGE { get; set; }
   public double CHARGE_EFFICIENCY { get; set; }
   public double DISCHARGE_EFFICIENCY { get; set; }
+  public double MAX_CHARGE_W { get; set; }
+  public double MAX_DISCHARGE_W { get; set; }
+  public double HOUSEKEEPING_RESERVE_WH { get; set; }
 
   public ppsBatteryT() {
     this.CAPACITY_WH = 0.0;
@@ -91,6 +115,9 @@ public class ppsBatteryT
     this.MIN_STATE_OF_CHARGE = 0.0;
     this.CHARGE_EFFICIENCY = 0.0;
     this.DISCHARGE_EFFICIENCY = 0.0;
+    this.MAX_CHARGE_W = 0.0;
+    this.MAX_DISCHARGE_W = 0.0;
+    this.HOUSEKEEPING_RESERVE_WH = 0.0;
   }
 }
 
@@ -105,6 +132,9 @@ static public class ppsBatteryVerify
       && verifier.VerifyField(tablePos, 8 /*MIN_STATE_OF_CHARGE*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 10 /*CHARGE_EFFICIENCY*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 12 /*DISCHARGE_EFFICIENCY*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 14 /*MAX_CHARGE_W*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 16 /*MAX_DISCHARGE_W*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 18 /*HOUSEKEEPING_RESERVE_WH*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

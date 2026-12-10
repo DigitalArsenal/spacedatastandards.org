@@ -1,0 +1,122 @@
+// Hash: fe53f797c81eb57b8276c1926998cc2fab893441971d88b66d07c825cfafc76c
+// Version: 1.327.0
+// -----------------------------------END_HEADER
+include "../PVN/main.fbs";
+
+// Atmospheric Fireball / Bolide Event (FBL)
+//
+// One meteoritic fireball or bolide entry reported by an atmospheric sensor
+// network (e.g. NASA/JPL CNEOS Fireball Data API from US Government sensors,
+// or NASA Meteoroid Environment Office All-Sky Fireball Network). All
+// filterable scalar, string, and enum fields precede nested fields so FlatSQL
+// projects every query column. Missing numeric measurements have their
+// corresponding HAS_* flag set to false.
+
+/// Reporting network or observational modality. Append new values only.
+enum fblSourceNetwork : byte {
+  /// Not stated. Ordinal 0 so an unset field is never read as a real network.
+  UNSPECIFIED = 0,
+  /// NASA/JPL CNEOS Fireball & Bolide Data API (US Government satellite sensors).
+  CNEOS_BOLIDE = 1,
+  /// NASA Meteoroid Environment Office All-Sky Fireball Network (optical cameras).
+  NASA_ALL_SKY = 2,
+  /// Global Meteor Network or regional optical all-sky meteor camera network.
+  OPTICAL_CAMERA_NETWORK = 3,
+  /// Infrasound or seismic atmospheric bolide detection network.
+  INFRASOUND_NETWORK = 4,
+  /// Other reporting network named in NETWORK_NAME.
+  CUSTOM = 5
+}
+
+/// Atmospheric Fireball / Bolide Event
+table FBL {
+  /// Stable source-scoped event identifier (e.g. "cneos:2026-10-04T03:14:45Z").
+  EVENT_ID: string (required);
+  /// Reporting network classification.
+  NETWORK: fblSourceNetwork = UNSPECIFIED;
+  /// Reporting network or catalog name, verbatim.
+  NETWORK_NAME: string;
+  /// Peak brightness / impact epoch in RFC 3339 UTC.
+  PEAK_TIME_UTC: string (required);
+  /// Peak brightness / impact epoch in UTC Unix milliseconds.
+  PEAK_TIME_MS: int64;
+  /// Associated meteor shower IAU code or name (e.g. "GEM", "Geminids", "Sporadic").
+  SHOWER_NAME: string;
+  /// True when the event belongs to a recognized meteor shower (false for sporadics).
+  IS_SHOWER_MEMBER: bool = false;
+  /// WGS84 geodetic latitude of peak brightness, degrees north (+N, -S).
+  LATITUDE_DEG: double;
+  /// WGS84 geodetic longitude of peak brightness, degrees east (+E, -W).
+  LONGITUDE_DEG: double;
+  /// True when LATITUDE_DEG and LONGITUDE_DEG are populated.
+  HAS_LOCATION: bool = false;
+  /// Geodetic altitude of peak brightness, km.
+  ALTITUDE_KM: double;
+  /// True when ALTITUDE_KM is populated.
+  HAS_ALTITUDE: bool = false;
+  /// Atmospheric entry / pre-impact speed magnitude, km/s.
+  SPEED_KM_S: double;
+  /// True when SPEED_KM_S is populated.
+  HAS_SPEED: bool = false;
+  /// Pre-impact geocentric Earth-fixed velocity X component (ECEF), km/s.
+  VX_KM_S: double;
+  /// Pre-impact geocentric Earth-fixed velocity Y component (ECEF), km/s.
+  VY_KM_S: double;
+  /// Pre-impact geocentric Earth-fixed velocity Z component (ECEF), km/s.
+  VZ_KM_S: double;
+  /// True when VX_KM_S, VY_KM_S, VZ_KM_S are populated.
+  HAS_VELOCITY_VECTOR: bool = false;
+  /// Total optical radiated energy, joules (CNEOS energy * 1e10 J).
+  RADIATED_ENERGY_J: double;
+  /// True when RADIATED_ENERGY_J is populated.
+  HAS_RADIATED_ENERGY: bool = false;
+  /// Calculated total impact energy, kilotons of TNT (CNEOS impact-e).
+  IMPACT_ENERGY_KT: double;
+  /// True when IMPACT_ENERGY_KT is populated.
+  HAS_IMPACT_ENERGY: bool = false;
+  /// Peak visual absolute magnitude (for optical all-sky networks).
+  PEAK_MAGNITUDE: double;
+  /// True when PEAK_MAGNITUDE is populated.
+  HAS_PEAK_MAGNITUDE: bool = false;
+  /// Luminous flight duration, seconds.
+  DURATION_S: double;
+  /// True when DURATION_S is populated.
+  HAS_DURATION: bool = false;
+  /// Geocentric radiant right ascension (J2000), degrees.
+  RADIANT_RA_DEG: double;
+  /// Geocentric radiant declination (J2000), degrees.
+  RADIANT_DEC_DEG: double;
+  /// True when RADIANT_RA_DEG and RADIANT_DEC_DEG are populated.
+  HAS_RADIANT: bool = false;
+  /// Heliocentric osculating semi-major axis, AU.
+  ORBIT_SEMI_MAJOR_AXIS_AU: double;
+  /// Heliocentric osculating eccentricity, dimensionless.
+  ORBIT_ECCENTRICITY: double;
+  /// Heliocentric osculating inclination (ecliptic J2000), degrees.
+  ORBIT_INCLINATION_DEG: double;
+  /// Heliocentric longitude of ascending node (ecliptic J2000), degrees.
+  ORBIT_ASC_NODE_DEG: double;
+  /// Heliocentric argument of perihelion (ecliptic J2000), degrees.
+  ORBIT_ARG_PERIHELION_DEG: double;
+  /// Heliocentric perihelion distance q, AU.
+  ORBIT_PERIHELION_AU: double;
+  /// True when heliocentric orbital elements are populated.
+  HAS_ORBIT: bool = false;
+  /// Number of observing camera stations (0 when unstated).
+  STATION_COUNT: uint32;
+  /// CID of the original source bytes this record was parsed from.
+  SOURCE_CID: string;
+  /// SHA-256 of the original source bytes, lowercase hex.
+  SOURCE_DIGEST: string;
+  /// When the source bytes were retrieved, RFC 3339 UTC.
+  RETRIEVED_AT: string;
+  /// Per-record source, provider, software, license terms, and lineage.
+  PROVENANCE: PVN (required);
+}
+
+table FBLCOLLECTION {
+  RECORDS: [FBL];
+}
+
+root_type FBL;
+file_identifier "$FBL";

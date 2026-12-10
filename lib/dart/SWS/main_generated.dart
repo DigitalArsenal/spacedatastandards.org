@@ -58,7 +58,21 @@ enum swsQuantity {
   FlareProbM24h(45),
   FlareProbX24h(46),
   FlareProbMPlus24h(47),
-  ProtonProbS1_24h(48);
+  ProtonProbS1_24h(48),
+  GeomagProbActive24h(49),
+  GeomagProbMinorStorm24h(50),
+  GeomagProbModerateStorm24h(51),
+  GeomagProbSevereStorm24h(52),
+  ThermosphereClimateIndex(53),
+  SpotlessDaysStreak(54),
+  SpotlessDaysYearToDate(55),
+  CosmicRayNeutronCount(56),
+  SatelliteDragSinkRate(57),
+  SatelliteDragStormRatio(58),
+  CrashClockDays(59),
+  NoaaScaleR(60),
+  NoaaScaleS(61),
+  NoaaScaleG(62);
 
   final int value;
   const swsQuantity(this.value);
@@ -114,6 +128,20 @@ enum swsQuantity {
       case 46: return swsQuantity.FlareProbX24h;
       case 47: return swsQuantity.FlareProbMPlus24h;
       case 48: return swsQuantity.ProtonProbS1_24h;
+      case 49: return swsQuantity.GeomagProbActive24h;
+      case 50: return swsQuantity.GeomagProbMinorStorm24h;
+      case 51: return swsQuantity.GeomagProbModerateStorm24h;
+      case 52: return swsQuantity.GeomagProbSevereStorm24h;
+      case 53: return swsQuantity.ThermosphereClimateIndex;
+      case 54: return swsQuantity.SpotlessDaysStreak;
+      case 55: return swsQuantity.SpotlessDaysYearToDate;
+      case 56: return swsQuantity.CosmicRayNeutronCount;
+      case 57: return swsQuantity.SatelliteDragSinkRate;
+      case 58: return swsQuantity.SatelliteDragStormRatio;
+      case 59: return swsQuantity.CrashClockDays;
+      case 60: return swsQuantity.NoaaScaleR;
+      case 61: return swsQuantity.NoaaScaleS;
+      case 62: return swsQuantity.NoaaScaleG;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -122,7 +150,7 @@ enum swsQuantity {
       value == null ? null : swsQuantity.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 48;
+  static const int maxValue = 62;
   static const fb.Reader<swsQuantity> reader = _swsQuantityReader();
 }
 

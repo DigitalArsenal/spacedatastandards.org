@@ -314,6 +314,57 @@ class ppsTelemetry : Table() {
         }
     val batteryEnergyWhAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(36, 8)
     fun batteryEnergyWhInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 36, 8)
+    /**
+     * Unmet electrical demand during shortfalls, W.
+     */
+    fun unmetLoadW(j: Int) : Double {
+        val o = __offset(38)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val unmetLoadWLength : Int
+        get() {
+            val o = __offset(38); return if (o != 0) __vector_len(o) else 0
+        }
+    val unmetLoadWAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(38, 8)
+    fun unmetLoadWInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 38, 8)
+    /**
+     * Curtailed surplus solar generation, W.
+     */
+    fun curtailedPowerW(j: Int) : Double {
+        val o = __offset(40)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val curtailedPowerWLength : Int
+        get() {
+            val o = __offset(40); return if (o != 0) __vector_len(o) else 0
+        }
+    val curtailedPowerWAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(40, 8)
+    fun curtailedPowerWInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 40, 8)
+    /**
+     * Essential housekeeping power served, W.
+     */
+    fun housekeepingServedW(j: Int) : Double {
+        val o = __offset(42)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val housekeepingServedWLength : Int
+        get() {
+            val o = __offset(42); return if (o != 0) __vector_len(o) else 0
+        }
+    val housekeepingServedWAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(42, 8)
+    fun housekeepingServedWInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 42, 8)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsppsTelemetry(_bb: ByteBuffer): ppsTelemetry = getRootAsppsTelemetry(_bb, ppsTelemetry())
@@ -321,8 +372,11 @@ class ppsTelemetry : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createppsTelemetry(builder: FlatBufferBuilder, sampleCount: UInt, elapsedSOffset: Int, modeOffset: Int, pointingErrorDegOffset: Int, bodyRateDegSOffset: Int, bodyRateVectorDegSOffset: Int, attitudeQuaternionOffset: Int, wheelMomentumNmsOffset: Int, sensorNoiseArcsecOffset: Int, relativePositionMOffset: Int, illuminationOffset: Int, inEclipseOffset: Int, generatedPowerWOffset: Int, loadPowerWOffset: Int, netPowerWOffset: Int, batteryStateOfChargeOffset: Int, batteryEnergyWhOffset: Int) : Int {
-            builder.startTable(17)
+        fun createppsTelemetry(builder: FlatBufferBuilder, sampleCount: UInt, elapsedSOffset: Int, modeOffset: Int, pointingErrorDegOffset: Int, bodyRateDegSOffset: Int, bodyRateVectorDegSOffset: Int, attitudeQuaternionOffset: Int, wheelMomentumNmsOffset: Int, sensorNoiseArcsecOffset: Int, relativePositionMOffset: Int, illuminationOffset: Int, inEclipseOffset: Int, generatedPowerWOffset: Int, loadPowerWOffset: Int, netPowerWOffset: Int, batteryStateOfChargeOffset: Int, batteryEnergyWhOffset: Int, unmetLoadWOffset: Int, curtailedPowerWOffset: Int, housekeepingServedWOffset: Int) : Int {
+            builder.startTable(20)
+            addHOUSEKEEPINGSERVEDW(builder, housekeepingServedWOffset)
+            addCURTAILEDPOWERW(builder, curtailedPowerWOffset)
+            addUNMETLOADW(builder, unmetLoadWOffset)
             addBATTERYENERGYWH(builder, batteryEnergyWhOffset)
             addBATTERYSTATEOFCHARGE(builder, batteryStateOfChargeOffset)
             addNETPOWERW(builder, netPowerWOffset)
@@ -342,7 +396,7 @@ class ppsTelemetry : Table() {
             addSAMPLECOUNT(builder, sampleCount)
             return endppsTelemetry(builder)
         }
-        fun startppsTelemetry(builder: FlatBufferBuilder) = builder.startTable(17)
+        fun startppsTelemetry(builder: FlatBufferBuilder) = builder.startTable(20)
         fun addSAMPLECOUNT(builder: FlatBufferBuilder, sampleCount: UInt) = builder.addInt(0, sampleCount.toInt(), 0)
         fun addELAPSEDS(builder: FlatBufferBuilder, elapsedS: Int) = builder.addOffset(1, elapsedS, 0)
         fun createElapsedSVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
@@ -489,6 +543,33 @@ class ppsTelemetry : Table() {
             return builder.endVector()
         }
         fun startBatteryEnergyWhVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addUNMETLOADW(builder: FlatBufferBuilder, unmetLoadW: Int) = builder.addOffset(17, unmetLoadW, 0)
+        fun createUnmetLoadWVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startUnmetLoadWVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addCURTAILEDPOWERW(builder: FlatBufferBuilder, curtailedPowerW: Int) = builder.addOffset(18, curtailedPowerW, 0)
+        fun createCurtailedPowerWVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startCurtailedPowerWVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addHOUSEKEEPINGSERVEDW(builder: FlatBufferBuilder, housekeepingServedW: Int) = builder.addOffset(19, housekeepingServedW, 0)
+        fun createHousekeepingServedWVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startHousekeepingServedWVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
         fun endppsTelemetry(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -329,8 +329,62 @@ batteryEnergyWhArray():Float64Array|null {
   return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Unmet electrical demand during shortfalls, W.
+ */
+UNMET_LOAD_W(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+unmetLoadWLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+unmetLoadWArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Curtailed surplus solar generation, W.
+ */
+CURTAILED_POWER_W(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+curtailedPowerWLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+curtailedPowerWArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Essential housekeeping power served, W.
+ */
+HOUSEKEEPING_SERVED_W(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+housekeepingServedWLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+housekeepingServedWArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
 static startppsTelemetry(builder:flatbuffers.Builder) {
-  builder.startObject(17);
+  builder.startObject(20);
 }
 
 static addSampleCount(builder:flatbuffers.Builder, SAMPLE_COUNT:number) {
@@ -663,12 +717,75 @@ static startBatteryEnergyWhVector(builder:flatbuffers.Builder, numElems:number) 
   builder.startVector(8, numElems, 8);
 }
 
+static addUnmetLoadW(builder:flatbuffers.Builder, UNMET_LOAD_WOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(17, UNMET_LOAD_WOffset, 0);
+}
+
+static createUnmetLoadWVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createUnmetLoadWVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createUnmetLoadWVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startUnmetLoadWVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addCurtailedPowerW(builder:flatbuffers.Builder, CURTAILED_POWER_WOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(18, CURTAILED_POWER_WOffset, 0);
+}
+
+static createCurtailedPowerWVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createCurtailedPowerWVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createCurtailedPowerWVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startCurtailedPowerWVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addHousekeepingServedW(builder:flatbuffers.Builder, HOUSEKEEPING_SERVED_WOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(19, HOUSEKEEPING_SERVED_WOffset, 0);
+}
+
+static createHousekeepingServedWVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createHousekeepingServedWVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createHousekeepingServedWVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startHousekeepingServedWVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
 static endppsTelemetry(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createppsTelemetry(builder:flatbuffers.Builder, SAMPLE_COUNT:number, ELAPSED_SOffset:flatbuffers.Offset, MODEOffset:flatbuffers.Offset, POINTING_ERROR_DEGOffset:flatbuffers.Offset, BODY_RATE_DEG_SOffset:flatbuffers.Offset, BODY_RATE_VECTOR_DEG_SOffset:flatbuffers.Offset, ATTITUDE_QUATERNIONOffset:flatbuffers.Offset, WHEEL_MOMENTUM_NMSOffset:flatbuffers.Offset, SENSOR_NOISE_ARCSECOffset:flatbuffers.Offset, RELATIVE_POSITION_MOffset:flatbuffers.Offset, ILLUMINATIONOffset:flatbuffers.Offset, IN_ECLIPSEOffset:flatbuffers.Offset, GENERATED_POWER_WOffset:flatbuffers.Offset, LOAD_POWER_WOffset:flatbuffers.Offset, NET_POWER_WOffset:flatbuffers.Offset, BATTERY_STATE_OF_CHARGEOffset:flatbuffers.Offset, BATTERY_ENERGY_WHOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createppsTelemetry(builder:flatbuffers.Builder, SAMPLE_COUNT:number, ELAPSED_SOffset:flatbuffers.Offset, MODEOffset:flatbuffers.Offset, POINTING_ERROR_DEGOffset:flatbuffers.Offset, BODY_RATE_DEG_SOffset:flatbuffers.Offset, BODY_RATE_VECTOR_DEG_SOffset:flatbuffers.Offset, ATTITUDE_QUATERNIONOffset:flatbuffers.Offset, WHEEL_MOMENTUM_NMSOffset:flatbuffers.Offset, SENSOR_NOISE_ARCSECOffset:flatbuffers.Offset, RELATIVE_POSITION_MOffset:flatbuffers.Offset, ILLUMINATIONOffset:flatbuffers.Offset, IN_ECLIPSEOffset:flatbuffers.Offset, GENERATED_POWER_WOffset:flatbuffers.Offset, LOAD_POWER_WOffset:flatbuffers.Offset, NET_POWER_WOffset:flatbuffers.Offset, BATTERY_STATE_OF_CHARGEOffset:flatbuffers.Offset, BATTERY_ENERGY_WHOffset:flatbuffers.Offset, UNMET_LOAD_WOffset:flatbuffers.Offset, CURTAILED_POWER_WOffset:flatbuffers.Offset, HOUSEKEEPING_SERVED_WOffset:flatbuffers.Offset):flatbuffers.Offset {
   ppsTelemetry.startppsTelemetry(builder);
   ppsTelemetry.addSampleCount(builder, SAMPLE_COUNT);
   ppsTelemetry.addElapsedS(builder, ELAPSED_SOffset);
@@ -687,6 +804,9 @@ static createppsTelemetry(builder:flatbuffers.Builder, SAMPLE_COUNT:number, ELAP
   ppsTelemetry.addNetPowerW(builder, NET_POWER_WOffset);
   ppsTelemetry.addBatteryStateOfCharge(builder, BATTERY_STATE_OF_CHARGEOffset);
   ppsTelemetry.addBatteryEnergyWh(builder, BATTERY_ENERGY_WHOffset);
+  ppsTelemetry.addUnmetLoadW(builder, UNMET_LOAD_WOffset);
+  ppsTelemetry.addCurtailedPowerW(builder, CURTAILED_POWER_WOffset);
+  ppsTelemetry.addHousekeepingServedW(builder, HOUSEKEEPING_SERVED_WOffset);
   return ppsTelemetry.endppsTelemetry(builder);
 }
 
@@ -708,7 +828,10 @@ unpack(): ppsTelemetryT {
     this.bb!.createScalarList<number>(this.LOAD_POWER_W.bind(this), this.loadPowerWLength()),
     this.bb!.createScalarList<number>(this.NET_POWER_W.bind(this), this.netPowerWLength()),
     this.bb!.createScalarList<number>(this.BATTERY_STATE_OF_CHARGE.bind(this), this.batteryStateOfChargeLength()),
-    this.bb!.createScalarList<number>(this.BATTERY_ENERGY_WH.bind(this), this.batteryEnergyWhLength())
+    this.bb!.createScalarList<number>(this.BATTERY_ENERGY_WH.bind(this), this.batteryEnergyWhLength()),
+    this.bb!.createScalarList<number>(this.UNMET_LOAD_W.bind(this), this.unmetLoadWLength()),
+    this.bb!.createScalarList<number>(this.CURTAILED_POWER_W.bind(this), this.curtailedPowerWLength()),
+    this.bb!.createScalarList<number>(this.HOUSEKEEPING_SERVED_W.bind(this), this.housekeepingServedWLength())
   );
 }
 
@@ -731,6 +854,9 @@ unpackTo(_o: ppsTelemetryT): void {
   _o.NET_POWER_W = this.bb!.createScalarList<number>(this.NET_POWER_W.bind(this), this.netPowerWLength());
   _o.BATTERY_STATE_OF_CHARGE = this.bb!.createScalarList<number>(this.BATTERY_STATE_OF_CHARGE.bind(this), this.batteryStateOfChargeLength());
   _o.BATTERY_ENERGY_WH = this.bb!.createScalarList<number>(this.BATTERY_ENERGY_WH.bind(this), this.batteryEnergyWhLength());
+  _o.UNMET_LOAD_W = this.bb!.createScalarList<number>(this.UNMET_LOAD_W.bind(this), this.unmetLoadWLength());
+  _o.CURTAILED_POWER_W = this.bb!.createScalarList<number>(this.CURTAILED_POWER_W.bind(this), this.curtailedPowerWLength());
+  _o.HOUSEKEEPING_SERVED_W = this.bb!.createScalarList<number>(this.HOUSEKEEPING_SERVED_W.bind(this), this.housekeepingServedWLength());
 }
 }
 
@@ -752,7 +878,10 @@ constructor(
   public LOAD_POWER_W: (number)[] = [],
   public NET_POWER_W: (number)[] = [],
   public BATTERY_STATE_OF_CHARGE: (number)[] = [],
-  public BATTERY_ENERGY_WH: (number)[] = []
+  public BATTERY_ENERGY_WH: (number)[] = [],
+  public UNMET_LOAD_W: (number)[] = [],
+  public CURTAILED_POWER_W: (number)[] = [],
+  public HOUSEKEEPING_SERVED_W: (number)[] = []
 ){}
 
 
@@ -773,6 +902,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const NET_POWER_W = ppsTelemetry.createNetPowerWVector(builder, this.NET_POWER_W);
   const BATTERY_STATE_OF_CHARGE = ppsTelemetry.createBatteryStateOfChargeVector(builder, this.BATTERY_STATE_OF_CHARGE);
   const BATTERY_ENERGY_WH = ppsTelemetry.createBatteryEnergyWhVector(builder, this.BATTERY_ENERGY_WH);
+  const UNMET_LOAD_W = ppsTelemetry.createUnmetLoadWVector(builder, this.UNMET_LOAD_W);
+  const CURTAILED_POWER_W = ppsTelemetry.createCurtailedPowerWVector(builder, this.CURTAILED_POWER_W);
+  const HOUSEKEEPING_SERVED_W = ppsTelemetry.createHousekeepingServedWVector(builder, this.HOUSEKEEPING_SERVED_W);
 
   return ppsTelemetry.createppsTelemetry(builder,
     this.SAMPLE_COUNT,
@@ -791,7 +923,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     LOAD_POWER_W,
     NET_POWER_W,
     BATTERY_STATE_OF_CHARGE,
-    BATTERY_ENERGY_WH
+    BATTERY_ENERGY_WH,
+    UNMET_LOAD_W,
+    CURTAILED_POWER_W,
+    HOUSEKEEPING_SERVED_W
   );
 }
 }

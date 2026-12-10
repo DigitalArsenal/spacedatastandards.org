@@ -1,0 +1,117 @@
+// Hash: 401bcbe161c74c3a20d7e1eae07fe70ab5e4f090d9651e524cc68155b38fadfe
+// Version: 1.326.0
+// -----------------------------------END_HEADER
+// Access Chain Analysis (ACH)
+//
+// Same-epoch multi-hop communications relay and optional surface sensor-gate
+// access chain request and result (OEL v1.2.0 / STK Strand Access parity).
+// Evaluates explicit paths or bounded cycle-free path discovery over stored
+// directed-link ($LKS/$ACW) and coverage ($SCV) evidence without re-propagating.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Envelope kind. Append new values only.
+enum achEnvelopeKind : byte {
+  UNSPECIFIED = 0,
+  REQUEST = 1,
+  RESULT = 2
+}
+
+/// Evaluation status. Append new values only.
+enum achResultState : byte {
+  PENDING = 0,
+  ANSWERED = 1,
+  REFUSED = 2
+}
+
+/// Path discovery mode. Append new values only.
+enum achSearchMode : byte {
+  EXPLICIT_PATHS = 0,
+  DISCOVER_CYCLE_FREE = 1
+}
+
+/// Surface sensor-gate target kind. Append new values only.
+enum achSensorGateKind : byte {
+  NONE = 0,
+  HEALPIX_CELL = 1,
+  WGS84_POINT = 2
+}
+
+/// One explicit ordered route of directed-link analysis IDs.
+table ACHPathSpec {
+  PATH_ID: string;
+  LINK_ANALYSIS_IDS: [string];
+}
+
+/// Optional surface visibility gate attached to the source spacecraft.
+table ACHSensorGate {
+  GATE_KIND: achSensorGateKind = NONE;
+  COVERAGE_ANALYSIS_ID: string;
+  HEALPIX_ORDER: uint8 = 0;
+  HEALPIX_CELL_INDEX: uint64 = 0;
+  LATITUDE_DEG: double = 0.0;
+  LONGITUDE_DEG: double = 0.0;
+  ALTITUDE_M: double = 0.0;
+}
+
+/// One half-open access interval [START_S, END_S) in elapsed simulation seconds.
+table ACHWindow {
+  START_S: double = 0.0;
+  END_S: double = 0.0;
+  DURATION_S: double = 0.0;
+  MIN_MARGIN_DB: double = 0.0;
+  CONTROLLING_LINK_ID: string;
+  START_CENSORED: bool = false;
+  END_CENSORED: bool = false;
+}
+
+/// Computed windows for one candidate route.
+table ACHPathResult {
+  PATH_ID: string;
+  HOP_COUNT: uint16 = 0;
+  TOTAL_DURATION_S: double = 0.0;
+  AVAILABILITY_FRACTION: double = 0.0;
+  LINK_ANALYSIS_IDS: [string];
+  WINDOWS: [ACHWindow];
+}
+
+/// Preferred path sample at a retained epoch (maximizing minimum path margin).
+table ACHRankedSample {
+  TIME_S: double = 0.0;
+  BEST_PATH_ID: string;
+  MIN_MARGIN_DB: double = 0.0;
+  AVAILABLE_PATH_COUNT: uint16 = 0;
+}
+
+/// Access Chain Analysis request or result.
+table ACH {
+  ANALYSIS_ID: string;
+  ENVELOPE_KIND: achEnvelopeKind = REQUEST;
+  RESULT_STATE: achResultState = PENDING;
+  SEARCH_MODE: achSearchMode = EXPLICIT_PATHS;
+  SOURCE_OBJECT_ID: string;
+  SERVICE_RATE_BPS: double = 0.0;
+  MAX_HOPS: uint16 = 4;
+  MAX_CANDIDATE_PATHS: uint16 = 256;
+  STUDY_START_S: double = 0.0;
+  STUDY_END_S: double = 0.0;
+  TOTAL_SERVICE_DURATION_S: double = 0.0;
+  SERVICE_AVAILABILITY_FRACTION: double = 0.0;
+  LOST_DURATION_S: double = 0.0;
+  SOURCE_DIGEST_SHA256: string;
+  ERROR_CODE: string;
+  ERROR_MESSAGE: string;
+  SIMULTANEOUS_RELAYS: [string];
+  DESTINATION_SITE_IDS: [string];
+  LINK_ANALYSIS_FILTER: [string];
+  EXCLUDED_GROUND_STATIONS: [string];
+  SENSOR_GATE: ACHSensorGate;
+  EXPLICIT_PATHS: [ACHPathSpec];
+  PATH_RESULTS: [ACHPathResult];
+  UNION_WINDOWS: [ACHWindow];
+  LOST_WINDOWS: [ACHWindow];
+  RANKED_SAMPLES: [ACHRankedSample];
+}
+
+root_type ACH;
+file_identifier "$ACH";

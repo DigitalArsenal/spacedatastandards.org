@@ -5,6 +5,22 @@
       "type" : "string",
       "enum": ["PRIVATE", "PUBLIC"]
     },
+    "achEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "REQUEST", "RESULT"]
+    },
+    "achResultState" : {
+      "type" : "string",
+      "enum": ["PENDING", "ANSWERED", "REFUSED"]
+    },
+    "achSearchMode" : {
+      "type" : "string",
+      "enum": ["EXPLICIT_PATHS", "DISCOVER_CYCLE_FREE"]
+    },
+    "achSensorGateKind" : {
+      "type" : "string",
+      "enum": ["NONE", "HEALPIX_CELL", "WGS84_POINT"]
+    },
     "linkCategory" : {
       "type" : "string",
       "enum": ["UPLINK", "DOWNLINK", "CROSSLINK", "INTER_SATELLITE", "GROUND_TO_GROUND", "RELAY"]
@@ -140,6 +156,18 @@
     "actKind" : {
       "type" : "string",
       "enum": ["Operator", "Session", "Challenge", "ExternalLink"]
+    },
+    "acuEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CONFIG", "COMMAND_REQUEST", "REALIZATION"]
+    },
+    "acuRcsAllocationMode" : {
+      "type" : "string",
+      "enum": ["FORCE_ONLY", "TORQUE_ONLY", "COMBINED_6DOF"]
+    },
+    "acuPropulsionMode" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CHEMICAL", "ELECTRIC", "DUAL_MODE_SHARED_TANK"]
     },
     "memMeasurementType" : {
       "type" : "string",
@@ -1249,6 +1277,18 @@
       "type" : "string",
       "enum": ["None", "NotPublished", "NotHeld", "Stale", "Unverified", "NotEntitled"]
     },
+    "dckMode" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "COOPERATIVE_DOCKING", "ROCKET_TOUCHDOWN"]
+    },
+    "dckDockingPhase" : {
+      "type" : "string",
+      "enum": ["SEPARATED", "CONTACT", "SOFT_CAPTURE", "HARD_MATE", "REBOUND", "LATCH_RELEASED"]
+    },
+    "dckTouchdownClass" : {
+      "type" : "string",
+      "enum": ["AIRBORNE", "NOMINAL_SETTLED", "REBOUNDING", "HARD_LANDING_LIMIT_EXCEEDED", "TIP_OVER"]
+    },
     "dclProduct" : {
       "type" : "string",
       "enum": ["Unspecified", "DensityEvaluation", "DensityCalibration", "OrbitalDecay", "DecayCalibration", "OrbitalEnergy", "DragWork"]
@@ -1513,6 +1553,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "CONFIRMED", "CANDIDATE", "DISPUTED", "RETRACTED"]
     },
+    "fblSourceNetwork" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CNEOS_BOLIDE", "NASA_ALL_SKY", "OPTICAL_CAMERA_NETWORK", "INFRASOUND_NETWORK", "CUSTOM"]
+    },
     "fckSegmentKind" : {
       "type" : "string",
       "enum": ["DICTIONARY", "LATEST", "INSTANCES", "TOKENS", "TOMBSTONES", "ROWS_BY_SEQ", "ROWS_BY_OBJECT_EPOCH", "ROWS_BY_CID", "ROWS_BY_W", "ROWS_BY_AT", "COLUMN", "ZONE_MAP", "ROLLUP"]
@@ -1603,7 +1647,7 @@
     },
     "wxfVariable" : {
       "type" : "string",
-      "enum": ["Unspecified", "Temperature2m", "DewpointTemperature2m", "WindU10m", "WindV10m", "WindSpeed10m", "WindU100m", "WindV100m", "WindSpeed100m", "MeanSeaLevelPressure", "SeaSurfaceTemperature", "TotalCloudCover", "HighCloudCover", "MediumCloudCover", "LowCloudCover", "SurfaceSolarRadiationDownwards", "TotalSkyDirectSolarRadiationAtSurface", "TotalPrecipitation", "TotalPrecipitationSatelliteBlended", "TotalPrecipitationExperimental", "Geopotential", "Temperature", "SpecificHumidity", "WindU", "WindV", "VerticalVelocity", "PrecipitationRate", "RelativeHumidity", "TotalColumnWaterVapour", "SurfacePressure", "GeopotentialHeight", "BrightnessTemperature", "Reflectance", "CloudMask", "CloudPhase", "CloudOpticalDepth", "CloudEffectiveRadius", "CloudEmissivity", "AuroraProbability", "CloudWaterMixingRatio", "CloudIceMixingRatio", "RainMixingRatio", "SnowMixingRatio", "GraupelMixingRatio", "RadarReflectivity", "LightningFlashDensity", "UpdraftHelicity", "MaximumHailDiameter", "StormRelativeHelicity"]
+      "enum": ["Unspecified", "Temperature2m", "DewpointTemperature2m", "WindU10m", "WindV10m", "WindSpeed10m", "WindU100m", "WindV100m", "WindSpeed100m", "MeanSeaLevelPressure", "SeaSurfaceTemperature", "TotalCloudCover", "HighCloudCover", "MediumCloudCover", "LowCloudCover", "SurfaceSolarRadiationDownwards", "TotalSkyDirectSolarRadiationAtSurface", "TotalPrecipitation", "TotalPrecipitationSatelliteBlended", "TotalPrecipitationExperimental", "Geopotential", "Temperature", "SpecificHumidity", "WindU", "WindV", "VerticalVelocity", "PrecipitationRate", "RelativeHumidity", "TotalColumnWaterVapour", "SurfacePressure", "GeopotentialHeight", "BrightnessTemperature", "Reflectance", "CloudMask", "CloudPhase", "CloudOpticalDepth", "CloudEffectiveRadius", "CloudEmissivity", "AuroraProbability", "CloudWaterMixingRatio", "CloudIceMixingRatio", "RainMixingRatio", "SnowMixingRatio", "GraupelMixingRatio", "RadarReflectivity", "LightningFlashDensity", "UpdraftHelicity", "MaximumHailDiameter", "StormRelativeHelicity", "DRegionAbsorptionMHz"]
     },
     "wxfLevelKind" : {
       "type" : "string",
@@ -1701,6 +1745,30 @@
       "type" : "string",
       "enum": ["UNKNOWN", "NO", "YES"]
     },
+    "gncEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CONFIG", "STEP_INPUT", "STEP_OUTPUT", "CHECKPOINT"]
+    },
+    "gncAttitudeLaw" : {
+      "type" : "string",
+      "enum": ["ZERO_TORQUE", "QUATERNION_PD", "REACTION_WHEEL_PD", "REACTION_WHEEL_PID", "SMALL_ANGLE_LQR", "RIC_PD", "RIC_PID", "RIC_LQR", "ECI_DETUMBLE_PD", "RIC_DETUMBLE_PD", "MAGNETORQUER_BDOT", "WHEEL_DESATURATION", "CMG_STEERING", "DETUMBLE_THEN_SLEW", "MRP_FEEDBACK", "AERO_LIFT_AXIS"]
+    },
+    "gncPointingReference" : {
+      "type" : "string",
+      "enum": ["INERTIAL_HOLD", "NADIR", "SUN", "VELOCITY_PROGRADE", "VELOCITY_RETROGRADE", "TARGET_TRACK", "RIC_AXIS", "THRUST_ALIGN"]
+    },
+    "gncTriggerKind" : {
+      "type" : "string",
+      "enum": ["ABSOLUTE_TIME_S", "MODE_ELAPSED_S", "RANGE_M", "FUEL_FRACTION", "POINTING_ERROR_RAD", "BODY_RATE_RAD_S"]
+    },
+    "gncCompareOp" : {
+      "type" : "string",
+      "enum": ["LESS_THAN", "LESS_OR_EQUAL", "GREATER_THAN", "GREATER_OR_EQUAL"]
+    },
+    "gncGateStatus" : {
+      "type" : "string",
+      "enum": ["PASS", "BLOCKED_ATTITUDE_ALIGN", "BLOCKED_FUEL_BUDGET", "OVERRIDDEN_KEEP_OUT", "ABORT_SAFE_HOLD", "ABORT_PASSIVE_RETREAT"]
+    },
     "gnssConstellation" : {
       "type" : "string",
       "enum": ["GPS", "GLONASS", "GALILEO", "BEIDOU", "QZSS", "IRNSS", "SBAS", "MIXED"]
@@ -1732,6 +1800,18 @@
     "CentralBody" : {
       "type" : "string",
       "enum": ["EARTH", "MOON", "SUN", "MARS", "JUPITER", "SATURN", "VENUS", "MERCURY", "CUSTOM_BODY"]
+    },
+    "gsdEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CONFIG", "SNAPSHOT", "HISTORY"]
+    },
+    "gsdPacketKind" : {
+      "type" : "string",
+      "enum": ["TRACKING_OBS", "RESOURCE_TELEMETRY", "UPLINK_ACK"]
+    },
+    "gsdPacketDisposition" : {
+      "type" : "string",
+      "enum": ["ACCEPTED", "REJECTED_OUT_OF_ORDER", "REJECTED_DUPLICATE", "REJECTED_INVALID_MEASUREMENT", "DROPPED_OUTAGE"]
     },
     "gstNetwork" : {
       "type" : "string",
@@ -1792,6 +1872,14 @@
     "icnAuthKind" : {
       "type" : "string",
       "enum": ["None", "BearerToken", "ApiKeyHeader"]
+    },
+    "iheHypothesisClass" : {
+      "type" : "string",
+      "enum": ["UNCLASSIFIED", "STATION_KEEPING", "COLLISION_AVOIDANCE", "INSPECTION_FLYAROUND", "RENDEZVOUS_APPROACH", "SHADOW_STALK", "EVASION_DEFENSIVE", "DISPOSAL_DEORBIT", "NATURAL_DRIFT_DEBRIS"]
+    },
+    "iheEvidencePolarity" : {
+      "type" : "string",
+      "enum": ["NEUTRAL", "SUPPORTING", "CONTRADICTING"]
     },
     "ionoLayer" : {
       "type" : "string",
@@ -2137,6 +2225,22 @@
       "type" : "string",
       "enum": ["Unspecified", "Drift", "Brake", "Hold"]
     },
+    "mscEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "REQUEST", "RESULT"]
+    },
+    "mscSolverMode" : {
+      "type" : "string",
+      "enum": ["EXACT_BRANCH_AND_BOUND", "ROLLING_HORIZON_GREEDY"]
+    },
+    "mscOpportunityKind" : {
+      "type" : "string",
+      "enum": ["OBSERVATION", "DOWNLINK", "CALIBRATION", "MANEUVER_HOLD"]
+    },
+    "mscSolveStatus" : {
+      "type" : "string",
+      "enum": ["PENDING", "OPTIMAL", "FEASIBLE", "INFEASIBLE", "REFUSED"]
+    },
     "MissileType" : {
       "type" : "string",
       "enum": ["AAM_IR", "AAM_SARH", "AAM_ARH", "SAM_IR", "SAM_SARH", "SAM_COMMAND", "ASM_AR", "ASM_TV", "ASM_LASER", "ATGM_SACLOS", "ATGM_BEAM", "ATGM_TOP", "CRUISE", "BALLISTIC", "TORPEDO"]
@@ -2160,6 +2264,22 @@
     "mtiStandard" : {
       "type" : "string",
       "enum": ["STANAG_4607", "STANAG_4545", "CUSTOM", "UNKNOWN"]
+    },
+    "mvwFrame" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RIC", "ECI", "CURVILINEAR_RIC", "CR3BP_ROTATING", "PLANETARY_J2000", "BODY"]
+    },
+    "mvwOperationKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "IMPULSIVE_PLAN", "FINITE_BURN_PLAN", "HCW_LQR", "SSJ2_LQR", "HCW_NO_RADIAL_LQR", "SSJ2_NO_RADIAL_LQR", "CURVILINEAR_RIC_PD", "HCW_MPC", "SSJ2_MPC", "RMOE_CONTROL", "LOW_THRUST_QLAW", "STATIONKEEPING_COE", "UPSET_RECOVERY_TRADE", "ORBITAL_CALCULATOR", "PROPORTIONAL_NAV", "PURSUIT_EVASION"]
+    },
+    "mvwRpoGuidanceMode" : {
+      "type" : "string",
+      "enum": ["NONE", "RIC_HOLD", "VBAR_APPROACH", "RBAR_APPROACH", "CBAR_APPROACH", "RIC_WAYPOINT_PATH", "KEEP_OUT_STANDOFF", "PASSIVE_SAFE_RETREAT", "TERMINAL_BRAKING", "RIC_FLYAROUND", "HCW_RENDEZVOUS_PLANNER"]
+    },
+    "mvwResultState" : {
+      "type" : "string",
+      "enum": ["PENDING", "CONVERGED", "REFUSED", "NOT_CONVERGED"]
     },
     "VesselType" : {
       "type" : "string",
@@ -3043,7 +3163,7 @@
     },
     "swsQuantity" : {
       "type" : "string",
-      "enum": ["Unspecified", "ImfMagnitude", "ImfX", "ImfY", "ImfZ", "ImfLongitude", "ImfLatitude", "ProtonSpeed", "ProtonVelocityX", "ProtonVelocityY", "ProtonVelocityZ", "ProtonDensity", "ProtonTemperature", "AlphaSpeed", "AlphaDensity", "AlphaTemperature", "FlowPressure", "ElectricField", "PlasmaBeta", "AlfvenMachNumber", "Kp", "Ap", "Hpo", "Apo", "Dst", "SymH", "SymD", "AsyH", "AsyD", "Ae", "Al", "Au", "Ao", "PcNorth", "PcSouth", "XrayFlux", "XrayFluxUncorrected", "ProtonIntegralFlux", "ElectronIntegralFlux", "ProtonDifferentialFlux", "F107Observed", "F107Adjusted", "HemisphericPower", "SwpcSunspotNumber", "FlareProbC24h", "FlareProbM24h", "FlareProbX24h", "FlareProbMPlus24h", "ProtonProbS1_24h"]
+      "enum": ["Unspecified", "ImfMagnitude", "ImfX", "ImfY", "ImfZ", "ImfLongitude", "ImfLatitude", "ProtonSpeed", "ProtonVelocityX", "ProtonVelocityY", "ProtonVelocityZ", "ProtonDensity", "ProtonTemperature", "AlphaSpeed", "AlphaDensity", "AlphaTemperature", "FlowPressure", "ElectricField", "PlasmaBeta", "AlfvenMachNumber", "Kp", "Ap", "Hpo", "Apo", "Dst", "SymH", "SymD", "AsyH", "AsyD", "Ae", "Al", "Au", "Ao", "PcNorth", "PcSouth", "XrayFlux", "XrayFluxUncorrected", "ProtonIntegralFlux", "ElectronIntegralFlux", "ProtonDifferentialFlux", "F107Observed", "F107Adjusted", "HemisphericPower", "SwpcSunspotNumber", "FlareProbC24h", "FlareProbM24h", "FlareProbX24h", "FlareProbMPlus24h", "ProtonProbS1_24h", "GeomagProbActive24h", "GeomagProbMinorStorm24h", "GeomagProbModerateStorm24h", "GeomagProbSevereStorm24h", "ThermosphereClimateIndex", "SpotlessDaysStreak", "SpotlessDaysYearToDate", "CosmicRayNeutronCount", "SatelliteDragSinkRate", "SatelliteDragStormRatio", "CrashClockDays", "NoaaScaleR", "NoaaScaleS", "NoaaScaleG"]
     },
     "swsValueStatus" : {
       "type" : "string",
@@ -3120,6 +3240,14 @@
     "tfnSurfaceKind" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "RUNWAY", "HELIPAD", "BERTH", "ANCHORAGE", "QUAY", "PIER", "LAUNCH_PAD"]
+    },
+    "thmEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CONFIG", "TELEMETRY"]
+    },
+    "thmResultState" : {
+      "type" : "string",
+      "enum": ["PENDING", "NOMINAL", "LIMIT_EXCEEDED", "REFUSED"]
     },
     "thpThreatCategory" : {
       "type" : "string",
@@ -3467,7 +3595,7 @@
     },
     "RecordTypeExtended" : {
       "type" : "string",
-      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF"]
+      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL"]
     },
     "ABA" : {
       "type" : "object",
@@ -3523,6 +3651,204 @@
               }
       },
       "required" : ["ENTRY_ID", "NODE_PEER_ID", "PUBLIC_KEY", "SIGNATURE_ALGORITHM", "PROFILE_BYTES", "PROFILE_SHA256"],
+      "additionalProperties" : false
+    },
+    "ACHPathSpec" : {
+      "type" : "object",
+      "description" : "One explicit ordered route of directed-link analysis IDs.",
+      "properties" : {
+        "PATH_ID" : {
+                "type" : "string"
+              },
+        "LINK_ANALYSIS_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACHSensorGate" : {
+      "type" : "object",
+      "description" : "Optional surface visibility gate attached to the source spacecraft.",
+      "properties" : {
+        "GATE_KIND" : {
+                "$ref" : "#/definitions/achSensorGateKind"
+              },
+        "COVERAGE_ANALYSIS_ID" : {
+                "type" : "string"
+              },
+        "HEALPIX_ORDER" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255
+              },
+        "HEALPIX_CELL_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615
+              },
+        "LATITUDE_DEG" : {
+                "type" : "number"
+              },
+        "LONGITUDE_DEG" : {
+                "type" : "number"
+              },
+        "ALTITUDE_M" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACHWindow" : {
+      "type" : "object",
+      "description" : "One half-open access interval [START_S, END_S) in elapsed simulation seconds.",
+      "properties" : {
+        "START_S" : {
+                "type" : "number"
+              },
+        "END_S" : {
+                "type" : "number"
+              },
+        "DURATION_S" : {
+                "type" : "number"
+              },
+        "MIN_MARGIN_DB" : {
+                "type" : "number"
+              },
+        "CONTROLLING_LINK_ID" : {
+                "type" : "string"
+              },
+        "START_CENSORED" : {
+                "type" : "boolean"
+              },
+        "END_CENSORED" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACHPathResult" : {
+      "type" : "object",
+      "description" : "Computed windows for one candidate route.",
+      "properties" : {
+        "PATH_ID" : {
+                "type" : "string"
+              },
+        "HOP_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "TOTAL_DURATION_S" : {
+                "type" : "number"
+              },
+        "AVAILABILITY_FRACTION" : {
+                "type" : "number"
+              },
+        "LINK_ANALYSIS_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "WINDOWS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACHWindow"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACHRankedSample" : {
+      "type" : "object",
+      "description" : "Preferred path sample at a retained epoch (maximizing minimum path margin).",
+      "properties" : {
+        "TIME_S" : {
+                "type" : "number"
+              },
+        "BEST_PATH_ID" : {
+                "type" : "string"
+              },
+        "MIN_MARGIN_DB" : {
+                "type" : "number"
+              },
+        "AVAILABLE_PATH_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACH" : {
+      "type" : "object",
+      "description" : "Access Chain Analysis request or result.",
+      "properties" : {
+        "ANALYSIS_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/achEnvelopeKind"
+              },
+        "RESULT_STATE" : {
+                "$ref" : "#/definitions/achResultState"
+              },
+        "SEARCH_MODE" : {
+                "$ref" : "#/definitions/achSearchMode"
+              },
+        "SOURCE_OBJECT_ID" : {
+                "type" : "string"
+              },
+        "SERVICE_RATE_BPS" : {
+                "type" : "number"
+              },
+        "MAX_HOPS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "MAX_CANDIDATE_PATHS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "STUDY_START_S" : {
+                "type" : "number"
+              },
+        "STUDY_END_S" : {
+                "type" : "number"
+              },
+        "TOTAL_SERVICE_DURATION_S" : {
+                "type" : "number"
+              },
+        "SERVICE_AVAILABILITY_FRACTION" : {
+                "type" : "number"
+              },
+        "LOST_DURATION_S" : {
+                "type" : "number"
+              },
+        "SOURCE_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "SIMULTANEOUS_RELAYS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "DESTINATION_SITE_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "LINK_ANALYSIS_FILTER" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "EXCLUDED_GROUND_STATIONS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "SENSOR_GATE" : {
+                "$ref" : "#/definitions/ACHSensorGate"
+              },
+        "EXPLICIT_PATHS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACHPathSpec"}
+              },
+        "PATH_RESULTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACHPathResult"}
+              },
+        "UNION_WINDOWS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACHWindow"}
+              },
+        "LOST_WINDOWS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACHWindow"}
+              },
+        "RANKED_SAMPLES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACHRankedSample"}
+              }
+      },
       "additionalProperties" : false
     },
     "LKS" : {
@@ -6563,6 +6889,404 @@
               },
         "KEY_SLOTS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/ACTKeySlot"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACUReactionWheel" : {
+      "type" : "object",
+      "description" : "One reaction wheel specification and live state.",
+      "properties" : {
+        "WHEEL_ID" : {
+                "type" : "string"
+              },
+        "AXIS_BODY_X" : {
+                "type" : "number"
+              },
+        "AXIS_BODY_Y" : {
+                "type" : "number"
+              },
+        "AXIS_BODY_Z" : {
+                "type" : "number"
+              },
+        "MAX_TORQUE_NM" : {
+                "type" : "number"
+              },
+        "MAX_MOMENTUM_NMS" : {
+                "type" : "number"
+              },
+        "WHEEL_INERTIA_KG_M2" : {
+                "type" : "number"
+              },
+        "MAX_SPEED_RAD_S" : {
+                "type" : "number"
+              },
+        "TORQUE_TIME_CONSTANT_S" : {
+                "type" : "number"
+              },
+        "VISCOUS_FRICTION_NMS" : {
+                "type" : "number"
+              },
+        "COULOMB_FRICTION_NM" : {
+                "type" : "number"
+              },
+        "SPEED_RAD_S" : {
+                "type" : "number"
+              },
+        "MOMENTUM_NMS" : {
+                "type" : "number"
+              },
+        "MOTOR_TORQUE_NM" : {
+                "type" : "number"
+              },
+        "SATURATED" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACUMagnetorquer" : {
+      "type" : "object",
+      "description" : "Three-axis magnetorquer triad specification and realization.",
+      "properties" : {
+        "MAX_DIPOLE_X_A_M2" : {
+                "type" : "number"
+              },
+        "MAX_DIPOLE_Y_A_M2" : {
+                "type" : "number"
+              },
+        "MAX_DIPOLE_Z_A_M2" : {
+                "type" : "number"
+              },
+        "B_FIELD_BODY_X_T" : {
+                "type" : "number"
+              },
+        "B_FIELD_BODY_Y_T" : {
+                "type" : "number"
+              },
+        "B_FIELD_BODY_Z_T" : {
+                "type" : "number"
+              },
+        "CMD_DIPOLE_X_A_M2" : {
+                "type" : "number"
+              },
+        "CMD_DIPOLE_Y_A_M2" : {
+                "type" : "number"
+              },
+        "CMD_DIPOLE_Z_A_M2" : {
+                "type" : "number"
+              },
+        "APPLIED_TORQUE_X_NM" : {
+                "type" : "number"
+              },
+        "APPLIED_TORQUE_Y_NM" : {
+                "type" : "number"
+              },
+        "APPLIED_TORQUE_Z_NM" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACUCmgBank" : {
+      "type" : "object",
+      "description" : "Simplified or gimbaled Control Moment Gyro triad.",
+      "properties" : {
+        "MAX_TORQUE_NM" : {
+                "type" : "number"
+              },
+        "MOMENTUM_NMS" : {
+                "type" : "number"
+              },
+        "GIMBAL_RATE_LIMIT_RAD_S" : {
+                "type" : "number"
+              },
+        "TORQUE_TIME_CONSTANT_S" : {
+                "type" : "number"
+              },
+        "APPLIED_TORQUE_X_NM" : {
+                "type" : "number"
+              },
+        "APPLIED_TORQUE_Y_NM" : {
+                "type" : "number"
+              },
+        "APPLIED_TORQUE_Z_NM" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACURcsThruster" : {
+      "type" : "object",
+      "description" : "One thruster inside an RCS cluster.",
+      "properties" : {
+        "THRUSTER_ID" : {
+                "type" : "string"
+              },
+        "POS_BODY_X_M" : {
+                "type" : "number"
+              },
+        "POS_BODY_Y_M" : {
+                "type" : "number"
+              },
+        "POS_BODY_Z_M" : {
+                "type" : "number"
+              },
+        "FORCE_DIR_BODY_X" : {
+                "type" : "number"
+              },
+        "FORCE_DIR_BODY_Y" : {
+                "type" : "number"
+              },
+        "FORCE_DIR_BODY_Z" : {
+                "type" : "number"
+              },
+        "MAX_THRUST_N" : {
+                "type" : "number"
+              },
+        "MIN_IMPULSE_BIT_NS" : {
+                "type" : "number"
+              },
+        "ISP_S" : {
+                "type" : "number"
+              },
+        "APPLIED_FORCE_N" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACUGimbalThruster" : {
+      "type" : "object",
+      "description" : "Gimbaled main thruster specification and state.",
+      "properties" : {
+        "NEUTRAL_PLUME_X" : {
+                "type" : "number"
+              },
+        "NEUTRAL_PLUME_Y" : {
+                "type" : "number"
+              },
+        "NEUTRAL_PLUME_Z" : {
+                "type" : "number"
+              },
+        "POS_BODY_X_M" : {
+                "type" : "number"
+              },
+        "POS_BODY_Y_M" : {
+                "type" : "number"
+              },
+        "POS_BODY_Z_M" : {
+                "type" : "number"
+              },
+        "MAX_GIMBAL_ANGLE_RAD" : {
+                "type" : "number"
+              },
+        "MAX_GIMBAL_RATE_RAD_S" : {
+                "type" : "number"
+              },
+        "RESPONSE_TIME_CONSTANT_S" : {
+                "type" : "number"
+              },
+        "CURRENT_PLUME_X" : {
+                "type" : "number"
+              },
+        "CURRENT_PLUME_Y" : {
+                "type" : "number"
+              },
+        "CURRENT_PLUME_Z" : {
+                "type" : "number"
+              },
+        "GIMBAL_ANGLE_RAD" : {
+                "type" : "number"
+              },
+        "RATE_LIMITED" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACUPropulsionBank" : {
+      "type" : "object",
+      "description" : "Electric or dual-mode propulsion stage specification.",
+      "properties" : {
+        "PROP_MODE" : {
+                "$ref" : "#/definitions/acuPropulsionMode"
+              },
+        "DRY_MASS_KG" : {
+                "type" : "number"
+              },
+        "PROPELLANT_MASS_KG" : {
+                "type" : "number"
+              },
+        "CHEM_MAX_THRUST_N" : {
+                "type" : "number"
+              },
+        "CHEM_ISP_S" : {
+                "type" : "number"
+              },
+        "EP_MAX_THRUST_N" : {
+                "type" : "number"
+              },
+        "EP_ISP_S" : {
+                "type" : "number"
+              },
+        "EP_DUTY_CYCLE" : {
+                "type" : "number"
+              },
+        "EP_MAX_POWER_W" : {
+                "type" : "number"
+              },
+        "EP_POWER_PER_NEWTON_W" : {
+                "type" : "number"
+              },
+        "THROTTLE_TIME_CONSTANT_S" : {
+                "type" : "number"
+              },
+        "DELTA_MASS_KG" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACUFaultProfile" : {
+      "type" : "object",
+      "description" : "Fault and degradation overlay applied after base actuator realization.",
+      "properties" : {
+        "STUCK_OFF" : {
+                "type" : "boolean"
+              },
+        "THRUST_SCALE" : {
+                "type" : "number"
+              },
+        "TORQUE_SCALE" : {
+                "type" : "number"
+              },
+        "THRUST_BIAS_ECI_X_M_S2" : {
+                "type" : "number"
+              },
+        "THRUST_BIAS_ECI_Y_M_S2" : {
+                "type" : "number"
+              },
+        "THRUST_BIAS_ECI_Z_M_S2" : {
+                "type" : "number"
+              },
+        "TORQUE_BIAS_BODY_X_NM" : {
+                "type" : "number"
+              },
+        "TORQUE_BIAS_BODY_Y_NM" : {
+                "type" : "number"
+              },
+        "TORQUE_BIAS_BODY_Z_NM" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACU" : {
+      "type" : "object",
+      "description" : "Spacecraft Actuator Unit record.",
+      "properties" : {
+        "ACTUATOR_BANK_ID" : {
+                "type" : "string"
+              },
+        "OBJECT_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/acuEnvelopeKind"
+              },
+        "RCS_ALLOCATION_MODE" : {
+                "$ref" : "#/definitions/acuRcsAllocationMode"
+              },
+        "EPOCH_S" : {
+                "type" : "number"
+              },
+        "DT_S" : {
+                "type" : "number"
+              },
+        "SPACECRAFT_MASS_KG" : {
+                "type" : "number"
+              },
+        "RCS_PULSE_QUANTUM_S" : {
+                "type" : "number"
+              },
+        "RCS_DUTY_CYCLE" : {
+                "type" : "number"
+              },
+        "RCS_FORCE_WEIGHT" : {
+                "type" : "number"
+              },
+        "RCS_TORQUE_WEIGHT" : {
+                "type" : "number"
+              },
+        "DESIRED_FORCE_BODY_X_N" : {
+                "type" : "number"
+              },
+        "DESIRED_FORCE_BODY_Y_N" : {
+                "type" : "number"
+              },
+        "DESIRED_FORCE_BODY_Z_N" : {
+                "type" : "number"
+              },
+        "DESIRED_TORQUE_BODY_X_NM" : {
+                "type" : "number"
+              },
+        "DESIRED_TORQUE_BODY_Y_NM" : {
+                "type" : "number"
+              },
+        "DESIRED_TORQUE_BODY_Z_NM" : {
+                "type" : "number"
+              },
+        "REALIZED_FORCE_BODY_X_N" : {
+                "type" : "number"
+              },
+        "REALIZED_FORCE_BODY_Y_N" : {
+                "type" : "number"
+              },
+        "REALIZED_FORCE_BODY_Z_N" : {
+                "type" : "number"
+              },
+        "REALIZED_TORQUE_BODY_X_NM" : {
+                "type" : "number"
+              },
+        "REALIZED_TORQUE_BODY_Y_NM" : {
+                "type" : "number"
+              },
+        "REALIZED_TORQUE_BODY_Z_NM" : {
+                "type" : "number"
+              },
+        "DELTA_MASS_KG" : {
+                "type" : "number"
+              },
+        "SATURATED" : {
+                "type" : "boolean"
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "REACTION_WHEELS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACUReactionWheel"}
+              },
+        "MAGNETORQUER" : {
+                "$ref" : "#/definitions/ACUMagnetorquer"
+              },
+        "CMG_BANK" : {
+                "$ref" : "#/definitions/ACUCmgBank"
+              },
+        "RCS_THRUSTERS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACURcsThruster"}
+              },
+        "GIMBAL_THRUSTER" : {
+                "$ref" : "#/definitions/ACUGimbalThruster"
+              },
+        "PROPULSION_BANK" : {
+                "$ref" : "#/definitions/ACUPropulsionBank"
+              },
+        "FAULT_PROFILE" : {
+                "$ref" : "#/definitions/ACUFaultProfile"
               }
       },
       "additionalProperties" : false
@@ -26891,6 +27615,245 @@
       },
       "additionalProperties" : false
     },
+    "DCKPortSpec" : {
+      "type" : "object",
+      "description" : "Docking port geometry on one spacecraft.",
+      "properties" : {
+        "OBJECT_ID" : {
+                "type" : "string"
+              },
+        "MASS_KG" : {
+                "type" : "number"
+              },
+        "OFFSET_BODY_X_M" : {
+                "type" : "number"
+              },
+        "OFFSET_BODY_Y_M" : {
+                "type" : "number"
+              },
+        "OFFSET_BODY_Z_M" : {
+                "type" : "number"
+              },
+        "RADIUS_M" : {
+                "type" : "number"
+              },
+        "QUAT_PORT_FROM_BODY_W" : {
+                "type" : "number"
+              },
+        "QUAT_PORT_FROM_BODY_X" : {
+                "type" : "number"
+              },
+        "QUAT_PORT_FROM_BODY_Y" : {
+                "type" : "number"
+              },
+        "QUAT_PORT_FROM_BODY_Z" : {
+                "type" : "number"
+              },
+        "INERTIA_BODY_KG_M2" : {
+                "type" : "array", "items" : {"type" : "number"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "DCKInterfaceSpec" : {
+      "type" : "object",
+      "description" : "Contact, latch, and hard-mate interface parameters.",
+      "properties" : {
+        "CONTACT_STIFFNESS_N_M" : {
+                "type" : "number"
+              },
+        "CONTACT_DAMPING_N_S_M" : {
+                "type" : "number"
+              },
+        "MAX_COMPRESSION_M" : {
+                "type" : "number"
+              },
+        "LATCH_ENABLED" : {
+                "type" : "boolean"
+              },
+        "LATCH_MAX_LATERAL_M" : {
+                "type" : "number"
+              },
+        "LATCH_MAX_ANGLE_RAD" : {
+                "type" : "number"
+              },
+        "LATCH_MAX_SPEED_M_S" : {
+                "type" : "number"
+              },
+        "LATCH_MAX_RATE_RAD_S" : {
+                "type" : "number"
+              },
+        "LATCH_STIFFNESS_N_M" : {
+                "type" : "number"
+              },
+        "LATCH_DAMPING_N_S_M" : {
+                "type" : "number"
+              },
+        "LATCH_RELEASE_FORCE_N" : {
+                "type" : "number"
+              },
+        "HARD_MATE_ENABLED" : {
+                "type" : "boolean"
+              },
+        "HARD_MATE_DWELL_S" : {
+                "type" : "number"
+              },
+        "HARD_MATE_POS_TOL_M" : {
+                "type" : "number"
+              },
+        "HARD_MATE_ANG_TOL_RAD" : {
+                "type" : "number"
+              },
+        "COMMANDED_CAPTURE_REQUIRED" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "DCKLandingLeg" : {
+      "type" : "object",
+      "description" : "One deployable landing-gear leg configuration and peak load telemetry.",
+      "properties" : {
+        "LEG_ID" : {
+                "type" : "string"
+              },
+        "FOOTPAD_BODY_X_M" : {
+                "type" : "number"
+              },
+        "FOOTPAD_BODY_Y_M" : {
+                "type" : "number"
+              },
+        "FOOTPAD_BODY_Z_M" : {
+                "type" : "number"
+              },
+        "STIFFNESS_N_M" : {
+                "type" : "number"
+              },
+        "DAMPING_N_S_M" : {
+                "type" : "number"
+              },
+        "MAX_STROKE_M" : {
+                "type" : "number"
+              },
+        "MAX_AXIAL_LOAD_N" : {
+                "type" : "number"
+              },
+        "PEAK_LOAD_N" : {
+                "type" : "number"
+              },
+        "LIMIT_EXCEEDED" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "DCKSample" : {
+      "type" : "object",
+      "description" : "Time-sampled contact / interface load row.",
+      "properties" : {
+        "TIME_S" : {
+                "type" : "number"
+              },
+        "PHASE" : {
+                "$ref" : "#/definitions/dckDockingPhase"
+              },
+        "GAP_M" : {
+                "type" : "number"
+              },
+        "CLOSING_SPEED_M_S" : {
+                "type" : "number"
+              },
+        "INTERFACE_FORCE_N" : {
+                "type" : "number"
+              },
+        "BODY_TORQUE_NM" : {
+                "type" : "number"
+              },
+        "LATERAL_OFFSET_M" : {
+                "type" : "number"
+              },
+        "ANGULAR_ERROR_RAD" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "DCK" : {
+      "type" : "object",
+      "description" : "Contact Mechanics record.",
+      "properties" : {
+        "CASE_ID" : {
+                "type" : "string"
+              },
+        "CONTACT_MODE" : {
+                "$ref" : "#/definitions/dckMode"
+              },
+        "FINAL_DOCKING_PHASE" : {
+                "$ref" : "#/definitions/dckDockingPhase"
+              },
+        "TOUCHDOWN_CLASS" : {
+                "$ref" : "#/definitions/dckTouchdownClass"
+              },
+        "MAX_STEP_S" : {
+                "type" : "number"
+              },
+        "DURATION_S" : {
+                "type" : "number"
+              },
+        "FIRST_CONTACT_TIME_S" : {
+                "type" : "number"
+              },
+        "HAS_FIRST_CONTACT" : {
+                "type" : "boolean"
+              },
+        "SOFT_CAPTURE_TIME_S" : {
+                "type" : "number"
+              },
+        "HARD_MATE_TIME_S" : {
+                "type" : "number"
+              },
+        "PEAK_INTERFACE_FORCE_N" : {
+                "type" : "number"
+              },
+        "PEAK_BODY_TORQUE_NM" : {
+                "type" : "number"
+              },
+        "JOINED_MASS_KG" : {
+                "type" : "number"
+              },
+        "LINEAR_MOMENTUM_DRIFT_NS" : {
+                "type" : "number"
+              },
+        "ANGULAR_MOMENTUM_DRIFT_NMS" : {
+                "type" : "number"
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "PROBE_PORT" : {
+                "$ref" : "#/definitions/DCKPortSpec"
+              },
+        "RECEIVER_PORT" : {
+                "$ref" : "#/definitions/DCKPortSpec"
+              },
+        "INTERFACE_SPEC" : {
+                "$ref" : "#/definitions/DCKInterfaceSpec"
+              },
+        "JOINED_INERTIA_KG_M2" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "LANDING_LEGS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/DCKLandingLeg"}
+              },
+        "SAMPLES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/DCKSample"}
+              }
+      },
+      "additionalProperties" : false
+    },
     "dclFitStatistics" : {
       "type" : "object",
       "description" : "Fit statistics of one fit (a bin, an object, or the whole calibration).",
@@ -34026,6 +34989,187 @@
       "required" : ["PL_NAME", "RETRIEVED_AT"],
       "additionalProperties" : false
     },
+    "FBL" : {
+      "type" : "object",
+      "description" : "Atmospheric Fireball / Bolide Event",
+      "properties" : {
+        "EVENT_ID" : {
+                "type" : "string",
+                "description" : "Stable source-scoped event identifier (e.g. \"cneos:2026-10-04T03:14:45Z\")."
+              },
+        "NETWORK" : {
+                "$ref" : "#/definitions/fblSourceNetwork",
+                "description" : "Reporting network classification."
+              },
+        "NETWORK_NAME" : {
+                "type" : "string",
+                "description" : "Reporting network or catalog name, verbatim."
+              },
+        "PEAK_TIME_UTC" : {
+                "type" : "string",
+                "description" : "Peak brightness / impact epoch in RFC 3339 UTC."
+              },
+        "PEAK_TIME_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "Peak brightness / impact epoch in UTC Unix milliseconds."
+              },
+        "SHOWER_NAME" : {
+                "type" : "string",
+                "description" : "Associated meteor shower IAU code or name (e.g. \"GEM\", \"Geminids\", \"Sporadic\")."
+              },
+        "IS_SHOWER_MEMBER" : {
+                "type" : "boolean",
+                "description" : "True when the event belongs to a recognized meteor shower (false for sporadics)."
+              },
+        "LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "WGS84 geodetic latitude of peak brightness, degrees north (+N, -S)."
+              },
+        "LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "WGS84 geodetic longitude of peak brightness, degrees east (+E, -W)."
+              },
+        "HAS_LOCATION" : {
+                "type" : "boolean",
+                "description" : "True when LATITUDE_DEG and LONGITUDE_DEG are populated."
+              },
+        "ALTITUDE_KM" : {
+                "type" : "number",
+                "description" : "Geodetic altitude of peak brightness, km."
+              },
+        "HAS_ALTITUDE" : {
+                "type" : "boolean",
+                "description" : "True when ALTITUDE_KM is populated."
+              },
+        "SPEED_KM_S" : {
+                "type" : "number",
+                "description" : "Atmospheric entry / pre-impact speed magnitude, km/s."
+              },
+        "HAS_SPEED" : {
+                "type" : "boolean",
+                "description" : "True when SPEED_KM_S is populated."
+              },
+        "VX_KM_S" : {
+                "type" : "number",
+                "description" : "Pre-impact geocentric Earth-fixed velocity X component (ECEF), km/s."
+              },
+        "VY_KM_S" : {
+                "type" : "number",
+                "description" : "Pre-impact geocentric Earth-fixed velocity Y component (ECEF), km/s."
+              },
+        "VZ_KM_S" : {
+                "type" : "number",
+                "description" : "Pre-impact geocentric Earth-fixed velocity Z component (ECEF), km/s."
+              },
+        "HAS_VELOCITY_VECTOR" : {
+                "type" : "boolean",
+                "description" : "True when VX_KM_S, VY_KM_S, VZ_KM_S are populated."
+              },
+        "RADIATED_ENERGY_J" : {
+                "type" : "number",
+                "description" : "Total optical radiated energy, joules (CNEOS energy * 1e10 J)."
+              },
+        "HAS_RADIATED_ENERGY" : {
+                "type" : "boolean",
+                "description" : "True when RADIATED_ENERGY_J is populated."
+              },
+        "IMPACT_ENERGY_KT" : {
+                "type" : "number",
+                "description" : "Calculated total impact energy, kilotons of TNT (CNEOS impact-e)."
+              },
+        "HAS_IMPACT_ENERGY" : {
+                "type" : "boolean",
+                "description" : "True when IMPACT_ENERGY_KT is populated."
+              },
+        "PEAK_MAGNITUDE" : {
+                "type" : "number",
+                "description" : "Peak visual absolute magnitude (for optical all-sky networks)."
+              },
+        "HAS_PEAK_MAGNITUDE" : {
+                "type" : "boolean",
+                "description" : "True when PEAK_MAGNITUDE is populated."
+              },
+        "DURATION_S" : {
+                "type" : "number",
+                "description" : "Luminous flight duration, seconds."
+              },
+        "HAS_DURATION" : {
+                "type" : "boolean",
+                "description" : "True when DURATION_S is populated."
+              },
+        "RADIANT_RA_DEG" : {
+                "type" : "number",
+                "description" : "Geocentric radiant right ascension (J2000), degrees."
+              },
+        "RADIANT_DEC_DEG" : {
+                "type" : "number",
+                "description" : "Geocentric radiant declination (J2000), degrees."
+              },
+        "HAS_RADIANT" : {
+                "type" : "boolean",
+                "description" : "True when RADIANT_RA_DEG and RADIANT_DEC_DEG are populated."
+              },
+        "ORBIT_SEMI_MAJOR_AXIS_AU" : {
+                "type" : "number",
+                "description" : "Heliocentric osculating semi-major axis, AU."
+              },
+        "ORBIT_ECCENTRICITY" : {
+                "type" : "number",
+                "description" : "Heliocentric osculating eccentricity, dimensionless."
+              },
+        "ORBIT_INCLINATION_DEG" : {
+                "type" : "number",
+                "description" : "Heliocentric osculating inclination (ecliptic J2000), degrees."
+              },
+        "ORBIT_ASC_NODE_DEG" : {
+                "type" : "number",
+                "description" : "Heliocentric longitude of ascending node (ecliptic J2000), degrees."
+              },
+        "ORBIT_ARG_PERIHELION_DEG" : {
+                "type" : "number",
+                "description" : "Heliocentric argument of perihelion (ecliptic J2000), degrees."
+              },
+        "ORBIT_PERIHELION_AU" : {
+                "type" : "number",
+                "description" : "Heliocentric perihelion distance q, AU."
+              },
+        "HAS_ORBIT" : {
+                "type" : "boolean",
+                "description" : "True when heliocentric orbital elements are populated."
+              },
+        "STATION_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of observing camera stations (0 when unstated)."
+              },
+        "SOURCE_CID" : {
+                "type" : "string",
+                "description" : "CID of the original source bytes this record was parsed from."
+              },
+        "SOURCE_DIGEST" : {
+                "type" : "string",
+                "description" : "SHA-256 of the original source bytes, lowercase hex."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "When the source bytes were retrieved, RFC 3339 UTC."
+              },
+        "PROVENANCE" : {
+                "$ref" : "#/definitions/PVN",
+                "description" : "Per-record source, provider, software, license terms, and lineage."
+              }
+      },
+      "required" : ["EVENT_ID", "PEAK_TIME_UTC", "PROVENANCE"],
+      "additionalProperties" : false
+    },
+    "FBLCOLLECTION" : {
+      "type" : "object",
+      "properties" : {
+        "RECORDS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/FBL"}
+              }
+      },
+      "additionalProperties" : false
+    },
     "FCKCounters" : {
       "type" : "object",
       "description" : "The feed's counters.",
@@ -36463,6 +37607,175 @@
       "required" : ["ID"],
       "additionalProperties" : false
     },
+    "GNCModeRule" : {
+      "type" : "object",
+      "description" : "One priority transition rule in the onboard mission executive.",
+      "properties" : {
+        "RULE_ID" : {
+                "type" : "string"
+              },
+        "PRIORITY" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "FROM_MODE" : {
+                "type" : "string"
+              },
+        "TO_MODE" : {
+                "type" : "string"
+              },
+        "TRIGGER_KIND" : {
+                "$ref" : "#/definitions/gncTriggerKind"
+              },
+        "COMPARE_OP" : {
+                "$ref" : "#/definitions/gncCompareOp"
+              },
+        "THRESHOLD" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GNCSafetyEvidence" : {
+      "type" : "object",
+      "description" : "One safety requirement verification entry recorded at an invocation.",
+      "properties" : {
+        "REQUIREMENT_ID" : {
+                "type" : "string"
+              },
+        "SATISFIED" : {
+                "type" : "boolean"
+              },
+        "MEASURED_VALUE" : {
+                "type" : "number"
+              },
+        "LIMIT_VALUE" : {
+                "type" : "number"
+              },
+        "DETAIL" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GNCModeTransition" : {
+      "type" : "object",
+      "description" : "One recorded mode transition.",
+      "properties" : {
+        "TIME_S" : {
+                "type" : "number"
+              },
+        "FROM_MODE" : {
+                "type" : "string"
+              },
+        "TO_MODE" : {
+                "type" : "string"
+              },
+        "RULE_ID" : {
+                "type" : "string"
+              },
+        "REASON" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GNC" : {
+      "type" : "object",
+      "description" : "Closed-Loop GNC Boundary record.",
+      "properties" : {
+        "INVOCATION_ID" : {
+                "type" : "string"
+              },
+        "OBJECT_ID" : {
+                "type" : "string"
+              },
+        "STACK_ID" : {
+                "type" : "string"
+              },
+        "PROFILE_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/gncEnvelopeKind"
+              },
+        "ATTITUDE_LAW" : {
+                "$ref" : "#/definitions/gncAttitudeLaw"
+              },
+        "POINTING_REF" : {
+                "$ref" : "#/definitions/gncPointingReference"
+              },
+        "GATE_STATUS" : {
+                "$ref" : "#/definitions/gncGateStatus"
+              },
+        "ACTIVE_MODE" : {
+                "type" : "string"
+              },
+        "INVOCATION_TIME_NS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807
+              },
+        "DT_S" : {
+                "type" : "number"
+              },
+        "THRUST_ALIGN_TOL_RAD" : {
+                "type" : "number"
+              },
+        "POINTING_ERROR_RAD" : {
+                "type" : "number"
+              },
+        "FUEL_RESERVE_MIN_KG" : {
+                "type" : "number"
+              },
+        "KEEP_OUT_RADIUS_M" : {
+                "type" : "number"
+              },
+        "BURN_REQUESTED" : {
+                "type" : "boolean"
+              },
+        "BURN_APPLIED" : {
+                "type" : "boolean"
+              },
+        "CMD_ACCEL_ECI_X_M_S2" : {
+                "type" : "number"
+              },
+        "CMD_ACCEL_ECI_Y_M_S2" : {
+                "type" : "number"
+              },
+        "CMD_ACCEL_ECI_Z_M_S2" : {
+                "type" : "number"
+              },
+        "CMD_TORQUE_BODY_X_NM" : {
+                "type" : "number"
+              },
+        "CMD_TORQUE_BODY_Y_NM" : {
+                "type" : "number"
+              },
+        "CMD_TORQUE_BODY_Z_NM" : {
+                "type" : "number"
+              },
+        "STATE_HASH_SHA256" : {
+                "type" : "string"
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "MODE_RULES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GNCModeRule"}
+              },
+        "TRANSITIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GNCModeTransition"}
+              },
+        "SAFETY_EVIDENCE" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GNCSafetyEvidence"}
+              },
+        "CHECKPOINT_BYTES" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255}
+              }
+      },
+      "additionalProperties" : false
+    },
     "gnssObsData" : {
       "type" : "object",
       "description" : "GNSS Observation Data Point",
@@ -37482,6 +38795,163 @@
       },
       "additionalProperties" : false
     },
+    "GSDOutageWindow" : {
+      "type" : "object",
+      "description" : "Scheduled station service outage interval [START_S, END_S).",
+      "properties" : {
+        "STATION_ID" : {
+                "type" : "string"
+              },
+        "START_S" : {
+                "type" : "number"
+              },
+        "END_S" : {
+                "type" : "number"
+              },
+        "DISABLE_TRACKING" : {
+                "type" : "boolean"
+              },
+        "DISABLE_DOWNLINK" : {
+                "type" : "boolean"
+              },
+        "DISABLE_UPLINK" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GSDPacketRecord" : {
+      "type" : "object",
+      "description" : "One ground-segment packet delivery and processing record.",
+      "properties" : {
+        "STATION_ID" : {
+                "type" : "string"
+              },
+        "OBJECT_ID" : {
+                "type" : "string"
+              },
+        "PACKET_KIND" : {
+                "$ref" : "#/definitions/gsdPacketKind"
+              },
+        "DISPOSITION" : {
+                "$ref" : "#/definitions/gsdPacketDisposition"
+              },
+        "MEASUREMENT_TIME_S" : {
+                "type" : "number"
+              },
+        "RECEPTION_TIME_S" : {
+                "type" : "number"
+              },
+        "PROCESSED_TIME_S" : {
+                "type" : "number"
+              },
+        "LATENCY_S" : {
+                "type" : "number"
+              },
+        "INNOVATION_NORM" : {
+                "type" : "number"
+              },
+        "DETAIL" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GSDObjectKnowledge" : {
+      "type" : "object",
+      "description" : "Operator belief snapshot for one spacecraft at a given epoch.",
+      "properties" : {
+        "OBJECT_ID" : {
+                "type" : "string"
+              },
+        "PREDICTION_EPOCH_S" : {
+                "type" : "number"
+              },
+        "POSTERIOR_EPOCH_S" : {
+                "type" : "number"
+              },
+        "HAS_ORBIT_PRIOR" : {
+                "type" : "boolean"
+              },
+        "ORBIT_AGE_S" : {
+                "type" : "number"
+              },
+        "ORBIT_STALE" : {
+                "type" : "boolean"
+              },
+        "TELEMETRY_AGE_S" : {
+                "type" : "number"
+              },
+        "TELEMETRY_STALE" : {
+                "type" : "boolean"
+              },
+        "LAST_STATION_ID" : {
+                "type" : "string"
+              },
+        "STATE_ECI_M_MPS" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "COVARIANCE_6X6" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "HELD_TEMPERATURE_K" : {
+                "type" : "number"
+              },
+        "HELD_BATTERY_SOC" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GSD" : {
+      "type" : "object",
+      "description" : "Ground-Segment Operator-Knowledge record.",
+      "properties" : {
+        "SIMULATION_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/gsdEnvelopeKind"
+              },
+        "CADENCE_S" : {
+                "type" : "number"
+              },
+        "LATENCY_S" : {
+                "type" : "number"
+              },
+        "STALE_AFTER_S" : {
+                "type" : "number"
+              },
+        "PREDICTION_STEP_S" : {
+                "type" : "number"
+              },
+        "CURRENT_TIME_S" : {
+                "type" : "number"
+              },
+        "ACCEPTED_PACKET_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "REJECTED_PACKET_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "OUTAGES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GSDOutageWindow"}
+              },
+        "PACKETS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GSDPacketRecord"}
+              },
+        "OBJECT_KNOWLEDGE" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GSDObjectKnowledge"}
+              }
+      },
+      "additionalProperties" : false
+    },
     "GST" : {
       "type" : "object",
       "description" : "Ground/Tracking Station Definition — the geodetic identity and geometry of\none tracking station, sufficient to reduce a radiometric or laser\nobservation taken from it.\n\nThis is deliberately NOT $SEN. $SEN describes an SSA sensor site by\nlatitude/longitude/altitude with tasking plans and statistics; it carries no\nterrestrial frame realization, no station velocity, no reference epoch, and\nno antenna axis geometry. Station coordinates without a frame realization\nand an epoch cannot be propagated for plate motion and are therefore not\nusable for orbit determination.",
@@ -38248,6 +39718,135 @@
               }
       },
       "required" : ["CONNECTOR_ID"],
+      "additionalProperties" : false
+    },
+    "IHEEvidenceItem" : {
+      "type" : "object",
+      "description" : "One cited quantitative evidence item entering hypothesis scoring.",
+      "properties" : {
+        "EVIDENCE_ID" : {
+                "type" : "string"
+              },
+        "SOURCE_STANDARD" : {
+                "type" : "string"
+              },
+        "METRIC_NAME" : {
+                "type" : "string"
+              },
+        "METRIC_VALUE" : {
+                "type" : "number"
+              },
+        "UNITS" : {
+                "type" : "string"
+              },
+        "EPOCH_S" : {
+                "type" : "number"
+              },
+        "POLARITY" : {
+                "$ref" : "#/definitions/iheEvidencePolarity"
+              },
+        "LOG_LIKELIHOOD_RATIO" : {
+                "type" : "number"
+              },
+        "SUMMARY" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "IHEHypothesisScore" : {
+      "type" : "object",
+      "description" : "One scored behavioral hypothesis.",
+      "properties" : {
+        "HYPOTHESIS_CLASS" : {
+                "$ref" : "#/definitions/iheHypothesisClass"
+              },
+        "PRIOR_PROBABILITY" : {
+                "type" : "number"
+              },
+        "POSTERIOR_PROBABILITY" : {
+                "type" : "number"
+              },
+        "BAYES_FACTOR" : {
+                "type" : "number"
+              },
+        "CONFIDENCE_LOWER_95" : {
+                "type" : "number"
+              },
+        "CONFIDENCE_UPPER_95" : {
+                "type" : "number"
+              },
+        "RATIONALE" : {
+                "type" : "string"
+              },
+        "CITED_EVIDENCE_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "IHE" : {
+      "type" : "object",
+      "description" : "Intent Hypothesis Evaluation record.",
+      "properties" : {
+        "EVALUATION_ID" : {
+                "type" : "string"
+              },
+        "CHASER_OBJECT_ID" : {
+                "type" : "string"
+              },
+        "TARGET_OBJECT_ID" : {
+                "type" : "string"
+              },
+        "LEADING_HYPOTHESIS" : {
+                "$ref" : "#/definitions/iheHypothesisClass"
+              },
+        "LEADING_POSTERIOR" : {
+                "type" : "number"
+              },
+        "ENTROPY_BITS" : {
+                "type" : "number"
+              },
+        "WINDOW_START_EPOCH_S" : {
+                "type" : "number"
+              },
+        "WINDOW_END_EPOCH_S" : {
+                "type" : "number"
+              },
+        "MIN_RANGE_M" : {
+                "type" : "number"
+              },
+        "TOTAL_DELTA_V_M_S" : {
+                "type" : "number"
+              },
+        "MANEUVER_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "IS_FORECAST" : {
+                "type" : "boolean"
+              },
+        "DATA_AVAILABLE_UTC" : {
+                "type" : "string"
+              },
+        "PROVENANCE_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "HYPOTHESES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/IHEHypothesisScore"}
+              },
+        "EVIDENCE_ITEMS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/IHEEvidenceItem"}
+              },
+        "NON_CLAIMS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              }
+      },
       "additionalProperties" : false
     },
     "ionoDataPoint" : {
@@ -47559,6 +49158,141 @@
       },
       "additionalProperties" : false
     },
+    "MSCAsset" : {
+      "type" : "object",
+      "description" : "Asset resource and slew limits.",
+      "properties" : {
+        "ASSET_ID" : {
+                "type" : "string"
+              },
+        "MAX_SLEW_RATE_DEG_S" : {
+                "type" : "number"
+              },
+        "SETTLING_TIME_S" : {
+                "type" : "number"
+              },
+        "ENERGY_BUDGET_WH" : {
+                "type" : "number"
+              },
+        "INITIAL_STORAGE_GB" : {
+                "type" : "number"
+              },
+        "STORAGE_CAPACITY_GB" : {
+                "type" : "number"
+              },
+        "MAX_DUTY_CYCLE" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MSCOpportunity" : {
+      "type" : "object",
+      "description" : "One candidate observation or downlink opportunity.",
+      "properties" : {
+        "OPPORTUNITY_ID" : {
+                "type" : "string"
+              },
+        "ASSET_ID" : {
+                "type" : "string"
+              },
+        "OPP_KIND" : {
+                "$ref" : "#/definitions/mscOpportunityKind"
+              },
+        "TARGET_OR_STATION_ID" : {
+                "type" : "string"
+              },
+        "START_S" : {
+                "type" : "number"
+              },
+        "END_S" : {
+                "type" : "number"
+              },
+        "VALUE" : {
+                "type" : "number"
+              },
+        "ENERGY_WH" : {
+                "type" : "number"
+              },
+        "STORAGE_DELTA_GB" : {
+                "type" : "number"
+              },
+        "POINTING_UNIT_X" : {
+                "type" : "number"
+              },
+        "POINTING_UNIT_Y" : {
+                "type" : "number"
+              },
+        "POINTING_UNIT_Z" : {
+                "type" : "number"
+              },
+        "REQUIRES_DELIVERY" : {
+                "type" : "boolean"
+              },
+        "SELECTED" : {
+                "type" : "boolean"
+              },
+        "REJECTION_REASON" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MSC" : {
+      "type" : "object",
+      "description" : "Multi-Asset Mission Scheduling record.",
+      "properties" : {
+        "SCHEDULE_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/mscEnvelopeKind"
+              },
+        "SOLVER_MODE" : {
+                "$ref" : "#/definitions/mscSolverMode"
+              },
+        "SOLVE_STATUS" : {
+                "$ref" : "#/definitions/mscSolveStatus"
+              },
+        "HORIZON_START_S" : {
+                "type" : "number"
+              },
+        "HORIZON_END_S" : {
+                "type" : "number"
+              },
+        "CANDIDATE_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "SELECTED_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "TOTAL_VALUE" : {
+                "type" : "number"
+              },
+        "EXACT_OPTIMALITY_PROVEN" : {
+                "type" : "boolean"
+              },
+        "NODES_EXPLORED" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "ASSETS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MSCAsset"}
+              },
+        "OPPORTUNITIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MSCOpportunity"}
+              },
+        "SELECTED_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              }
+      },
+      "additionalProperties" : false
+    },
     "MSL" : {
       "type" : "object",
       "description" : "Guided Missiles",
@@ -47725,6 +49459,181 @@
         "JOB_REQUESTS" : {
                 "type" : "array", "items" : {"type" : "string"},
                 "description" : "Job request references"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MVWBurnNode" : {
+      "type" : "object",
+      "description" : "One impulsive or finite maneuver node with explicit mandatory frame.",
+      "properties" : {
+        "NODE_ID" : {
+                "type" : "string"
+              },
+        "EPOCH_S" : {
+                "type" : "number"
+              },
+        "DURATION_S" : {
+                "type" : "number"
+              },
+        "FRAME" : {
+                "$ref" : "#/definitions/mvwFrame"
+              },
+        "DV_X_M_S" : {
+                "type" : "number"
+              },
+        "DV_Y_M_S" : {
+                "type" : "number"
+              },
+        "DV_Z_M_S" : {
+                "type" : "number"
+              },
+        "THRUST_N" : {
+                "type" : "number"
+              },
+        "ISP_S" : {
+                "type" : "number"
+              },
+        "PROPELLANT_KG" : {
+                "type" : "number"
+              },
+        "IS_FINITE" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MVWTradeCandidate" : {
+      "type" : "object",
+      "description" : "One recovery or guidance trade candidate verified through a propagator port.",
+      "properties" : {
+        "CANDIDATE_ID" : {
+                "type" : "string"
+              },
+        "GOAL" : {
+                "type" : "string"
+              },
+        "TOTAL_DELTA_V_M_S" : {
+                "type" : "number"
+              },
+        "RECOVERY_TIME_S" : {
+                "type" : "number"
+              },
+        "PROPELLANT_KG" : {
+                "type" : "number"
+              },
+        "SLOT_ERROR_RAD" : {
+                "type" : "number"
+              },
+        "SMA_ERROR_M" : {
+                "type" : "number"
+              },
+        "ECC_ERROR" : {
+                "type" : "number"
+              },
+        "FEASIBLE" : {
+                "type" : "boolean"
+              },
+        "REPROPAGATED" : {
+                "type" : "boolean"
+              },
+        "BURNS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MVWBurnNode"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MVWMetric" : {
+      "type" : "object",
+      "description" : "Named scalar quantity for orbital calculator or controller diagnostics.",
+      "properties" : {
+        "NAME" : {
+                "type" : "string"
+              },
+        "VALUE" : {
+                "type" : "number"
+              },
+        "UNITS" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MVW" : {
+      "type" : "object",
+      "description" : "Maneuver Plan Wire record.",
+      "properties" : {
+        "PLAN_ID" : {
+                "type" : "string"
+              },
+        "CHASER_OBJECT_ID" : {
+                "type" : "string"
+              },
+        "TARGET_OBJECT_ID" : {
+                "type" : "string"
+              },
+        "OPERATION_KIND" : {
+                "$ref" : "#/definitions/mvwOperationKind"
+              },
+        "GUIDANCE_MODE" : {
+                "$ref" : "#/definitions/mvwRpoGuidanceMode"
+              },
+        "OUTPUT_FRAME" : {
+                "$ref" : "#/definitions/mvwFrame"
+              },
+        "RESULT_STATE" : {
+                "$ref" : "#/definitions/mvwResultState"
+              },
+        "CENTRAL_BODY_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "EPOCH_S" : {
+                "type" : "number"
+              },
+        "INITIAL_MASS_KG" : {
+                "type" : "number"
+              },
+        "FINAL_MASS_KG" : {
+                "type" : "number"
+              },
+        "DRY_MASS_KG" : {
+                "type" : "number"
+              },
+        "ISP_S" : {
+                "type" : "number"
+              },
+        "TOTAL_DELTA_V_M_S" : {
+                "type" : "number"
+              },
+        "TOTAL_PROPELLANT_KG" : {
+                "type" : "number"
+              },
+        "RESIDUAL_POS_M" : {
+                "type" : "number"
+              },
+        "RESIDUAL_VEL_M_S" : {
+                "type" : "number"
+              },
+        "HORIZON_STEPS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "BURNS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MVWBurnNode"}
+              },
+        "CANDIDATES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MVWTradeCandidate"}
+              },
+        "METRICS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MVWMetric"}
+              },
+        "GAIN_MATRIX" : {
+                "type" : "array", "items" : {"type" : "number"}
               }
       },
       "additionalProperties" : false
@@ -52148,6 +54057,19 @@
       },
       "additionalProperties" : false
     },
+    "ppsLoadStep" : {
+      "type" : "object",
+      "description" : "One scheduled electrical load change at elapsed time TIME_S.",
+      "properties" : {
+        "TIME_S" : {
+                "type" : "number"
+              },
+        "LOAD_W" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
     "ppsBattery" : {
       "type" : "object",
       "description" : "The battery.",
@@ -52170,6 +54092,18 @@
               },
         "DISCHARGE_EFFICIENCY" : {
                 "type" : "number"
+              },
+        "MAX_CHARGE_W" : {
+                "type" : "number",
+                "description" : "Maximum bus-side charging power, W; 0 = unlimited."
+              },
+        "MAX_DISCHARGE_W" : {
+                "type" : "number",
+                "description" : "Maximum bus-side discharging power, W; 0 = unlimited."
+              },
+        "HOUSEKEEPING_RESERVE_WH" : {
+                "type" : "number",
+                "description" : "Protected battery reserve reserved for essential housekeeping demand, Wh."
               }
       },
       "additionalProperties" : false
@@ -52254,6 +54188,26 @@
         "RELATIVE_TARGET_ID" : {
                 "type" : "string",
                 "description" : "Target of the relative-position series; empty = none."
+              },
+        "HOUSEKEEPING_LOAD_W" : {
+                "type" : "number",
+                "description" : "Constant essential housekeeping demand with first claim on power, W."
+              },
+        "CONVERSION_EFFICIENCY" : {
+                "type" : "number",
+                "description" : "Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1."
+              },
+        "LOAD_HEAT_FRACTION" : {
+                "type" : "number",
+                "description" : "Fraction of served electrical load dissipated as spacecraft heat, 0-1."
+              },
+        "THERMAL_NETWORK_ID" : {
+                "type" : "string",
+                "description" : "Optional $THM thermal network identifier coupled to this power scenario."
+              },
+        "LOAD_SCHEDULE" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ppsLoadStep"},
+                "description" : "Piecewise scheduled payload electrical load transitions in elapsed seconds."
               }
       },
       "additionalProperties" : false
@@ -52329,6 +54283,18 @@
         "BATTERY_ENERGY_WH" : {
                 "type" : "array", "items" : {"type" : "number"},
                 "description" : "Battery stored energy, Wh."
+              },
+        "UNMET_LOAD_W" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Unmet electrical demand during shortfalls, W."
+              },
+        "CURTAILED_POWER_W" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Curtailed surplus solar generation, W."
+              },
+        "HOUSEKEEPING_SERVED_W" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Essential housekeeping power served, W."
               }
       },
       "additionalProperties" : false
@@ -67462,6 +69428,194 @@
               }
       },
       "required" : ["ID", "SOURCE"],
+      "additionalProperties" : false
+    },
+    "THMNodeSpec" : {
+      "type" : "object",
+      "description" : "One lumped thermal mass node in the network (1..128 nodes).",
+      "properties" : {
+        "NODE_ID" : {
+                "type" : "string"
+              },
+        "HEAT_CAPACITY_J_K" : {
+                "type" : "number"
+              },
+        "INITIAL_TEMPERATURE_K" : {
+                "type" : "number"
+              },
+        "INTERNAL_HEAT_W" : {
+                "type" : "number"
+              },
+        "LOWER_LIMIT_K" : {
+                "type" : "number"
+              },
+        "UPPER_LIMIT_K" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "THMConductiveLink" : {
+      "type" : "object",
+      "description" : "One bidirectional conductive link between two distinct nodes.",
+      "properties" : {
+        "FROM_NODE_ID" : {
+                "type" : "string"
+              },
+        "TO_NODE_ID" : {
+                "type" : "string"
+              },
+        "CONDUCTANCE_W_K" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "THMSurfaceFace" : {
+      "type" : "object",
+      "description" : "One directional exterior radiative/absorbing face attached to a node.",
+      "properties" : {
+        "NODE_ID" : {
+                "type" : "string"
+              },
+        "AREA_M2" : {
+                "type" : "number"
+              },
+        "NORMAL_BODY_X" : {
+                "type" : "number"
+              },
+        "NORMAL_BODY_Y" : {
+                "type" : "number"
+              },
+        "NORMAL_BODY_Z" : {
+                "type" : "number"
+              },
+        "SOLAR_ABSORPTIVITY" : {
+                "type" : "number"
+              },
+        "INFRARED_EMISSIVITY" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "THMNodeSeries" : {
+      "type" : "object",
+      "description" : "Column-major time series for one thermal node parallel to ELAPSED_S.",
+      "properties" : {
+        "NODE_ID" : {
+                "type" : "string"
+              },
+        "MIN_TEMPERATURE_K" : {
+                "type" : "number"
+              },
+        "MAX_TEMPERATURE_K" : {
+                "type" : "number"
+              },
+        "FIRST_LIMIT_CROSSING_S" : {
+                "type" : "number"
+              },
+        "TEMPERATURE_K" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "CONDUCTED_HEAT_W" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "ABSORBED_HEAT_W" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "INTERNAL_HEAT_W" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "RADIATED_HEAT_W" : {
+                "type" : "array", "items" : {"type" : "number"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "THM" : {
+      "type" : "object",
+      "description" : "Conductive and Radiative Spacecraft Thermal Network record.",
+      "properties" : {
+        "NETWORK_ID" : {
+                "type" : "string"
+              },
+        "OBJECT_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/thmEnvelopeKind"
+              },
+        "RESULT_STATE" : {
+                "$ref" : "#/definitions/thmResultState"
+              },
+        "CENTRAL_BODY_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "LOAD_NODE_ID" : {
+                "type" : "string"
+              },
+        "LOSS_NODE_ID" : {
+                "type" : "string"
+              },
+        "SOLAR_IRRADIANCE_W_M2" : {
+                "type" : "number"
+              },
+        "PLANET_ALBEDO" : {
+                "type" : "number"
+              },
+        "PLANET_IR_W_M2" : {
+                "type" : "number"
+              },
+        "EARTH_QUADRATURE_ORDER" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "MAX_STEP_S" : {
+                "type" : "number"
+              },
+        "NODE_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "SAMPLE_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "AGGREGATE_MIN_TEMP_K" : {
+                "type" : "number"
+              },
+        "AGGREGATE_MAX_TEMP_K" : {
+                "type" : "number"
+              },
+        "MAX_ENERGY_RESIDUAL_W" : {
+                "type" : "number"
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "NODES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/THMNodeSpec"}
+              },
+        "LINKS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/THMConductiveLink"}
+              },
+        "SURFACES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/THMSurfaceFace"}
+              },
+        "ELAPSED_S" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "AGGREGATE_TEMPERATURE_K" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "BALANCE_RESIDUAL_W" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "NODE_SERIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/THMNodeSeries"}
+              }
+      },
       "additionalProperties" : false
     },
     "THPProvenance" : {

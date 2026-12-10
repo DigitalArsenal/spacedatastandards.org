@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "iheHypothesisClass" : {
+      "type" : "string",
+      "enum": ["UNCLASSIFIED", "STATION_KEEPING", "COLLISION_AVOIDANCE", "INSPECTION_FLYAROUND", "RENDEZVOUS_APPROACH", "SHADOW_STALK", "EVASION_DEFENSIVE", "DISPOSAL_DEORBIT", "NATURAL_DRIFT_DEBRIS"]
+    },
+    "iheEvidencePolarity" : {
+      "type" : "string",
+      "enum": ["NEUTRAL", "SUPPORTING", "CONTRADICTING"]
+    },
+    "IHEEvidenceItem" : {
+      "type" : "object",
+      "description" : "One cited quantitative evidence item entering hypothesis scoring.",
+      "properties" : {
+        "EVIDENCE_ID" : {
+                "type" : "string"
+              },
+        "SOURCE_STANDARD" : {
+                "type" : "string"
+              },
+        "METRIC_NAME" : {
+                "type" : "string"
+              },
+        "METRIC_VALUE" : {
+                "type" : "number"
+              },
+        "UNITS" : {
+                "type" : "string"
+              },
+        "EPOCH_S" : {
+                "type" : "number"
+              },
+        "POLARITY" : {
+                "$ref" : "#/definitions/iheEvidencePolarity"
+              },
+        "LOG_LIKELIHOOD_RATIO" : {
+                "type" : "number"
+              },
+        "SUMMARY" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "IHEHypothesisScore" : {
+      "type" : "object",
+      "description" : "One scored behavioral hypothesis.",
+      "properties" : {
+        "HYPOTHESIS_CLASS" : {
+                "$ref" : "#/definitions/iheHypothesisClass"
+              },
+        "PRIOR_PROBABILITY" : {
+                "type" : "number"
+              },
+        "POSTERIOR_PROBABILITY" : {
+                "type" : "number"
+              },
+        "BAYES_FACTOR" : {
+                "type" : "number"
+              },
+        "CONFIDENCE_LOWER_95" : {
+                "type" : "number"
+              },
+        "CONFIDENCE_UPPER_95" : {
+                "type" : "number"
+              },
+        "RATIONALE" : {
+                "type" : "string"
+              },
+        "CITED_EVIDENCE_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "IHE" : {
+      "type" : "object",
+      "description" : "Intent Hypothesis Evaluation record.",
+      "properties" : {
+        "EVALUATION_ID" : {
+                "type" : "string"
+              },
+        "CHASER_OBJECT_ID" : {
+                "type" : "string"
+              },
+        "TARGET_OBJECT_ID" : {
+                "type" : "string"
+              },
+        "LEADING_HYPOTHESIS" : {
+                "$ref" : "#/definitions/iheHypothesisClass"
+              },
+        "LEADING_POSTERIOR" : {
+                "type" : "number"
+              },
+        "ENTROPY_BITS" : {
+                "type" : "number"
+              },
+        "WINDOW_START_EPOCH_S" : {
+                "type" : "number"
+              },
+        "WINDOW_END_EPOCH_S" : {
+                "type" : "number"
+              },
+        "MIN_RANGE_M" : {
+                "type" : "number"
+              },
+        "TOTAL_DELTA_V_M_S" : {
+                "type" : "number"
+              },
+        "MANEUVER_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "IS_FORECAST" : {
+                "type" : "boolean"
+              },
+        "DATA_AVAILABLE_UTC" : {
+                "type" : "string"
+              },
+        "PROVENANCE_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "HYPOTHESES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/IHEHypothesisScore"}
+              },
+        "EVIDENCE_ITEMS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/IHEEvidenceItem"}
+              },
+        "NON_CLAIMS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/IHE"
+}

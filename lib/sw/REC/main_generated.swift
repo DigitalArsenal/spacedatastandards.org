@@ -365,8 +365,18 @@ public enum RecordTypeExtended: UInt16, FlatbuffersVectorInitializable, Enum, Ve
   case bft = 313
   case ssf = 314
   case adf = 315
+  case ach = 316
+  case acu = 317
+  case dck = 318
+  case gnc = 319
+  case gsd = 320
+  case ihe = 321
+  case msc = 322
+  case mvw = 323
+  case thm = 324
+  case fbl = 325
 
-  public static var max: RecordTypeExtended { return .adf }
+  public static var max: RecordTypeExtended { return .fbl }
   public static var min: RecordTypeExtended { return .none_ }
 }
 

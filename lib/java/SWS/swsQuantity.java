@@ -161,8 +161,64 @@ public final class swsQuantity {
    * 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
    */
   public static final int ProtonProbS1_24h = 48;
+  /**
+   * 24-hour active geomagnetic condition probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+   */
+  public static final int GeomagProbActive24h = 49;
+  /**
+   * 24-hour minor geomagnetic storm (G1) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+   */
+  public static final int GeomagProbMinorStorm24h = 50;
+  /**
+   * 24-hour moderate geomagnetic storm (G2) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+   */
+  public static final int GeomagProbModerateStorm24h = 51;
+  /**
+   * 24-hour major-to-severe geomagnetic storm (G3+) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+   */
+  public static final int GeomagProbSevereStorm24h = 52;
+  /**
+   * Thermosphere Climate Index (TCI) global nitric-oxide infrared cooling power, W (Mlynczak et al. 2018).
+   */
+  public static final int ThermosphereClimateIndex = 53;
+  /**
+   * Current consecutive spotless-day streak length, days.
+   */
+  public static final int SpotlessDaysStreak = 54;
+  /**
+   * Cumulative spotless days in the current UTC calendar year, days.
+   */
+  public static final int SpotlessDaysYearToDate = 55;
+  /**
+   * Pressure- and efficiency-corrected ground neutron monitor cosmic-ray count rate, counts/s.
+   */
+  public static final int CosmicRayNeutronCount = 56;
+  /**
+   * Reference-altitude thermospheric satellite drag sink rate (e.g. 480 km Starlink/Dove barometer), m/day.
+   */
+  public static final int SatelliteDragSinkRate = 57;
+  /**
+   * Ratio of current fleet drag to quiet-atmosphere floor, dimensionless.
+   */
+  public static final int SatelliteDragStormRatio = 58;
+  /**
+   * LEO CRASH Clock: expected waiting time to a catastrophic collision without active maneuvers, days (Thiele et al. 2025).
+   */
+  public static final int CrashClockDays = 59;
+  /**
+   * NOAA Radio Blackout scale level (R0..R5), dimensionless.
+   */
+  public static final int NoaaScaleR = 60;
+  /**
+   * NOAA Solar Radiation Storm scale level (S0..S5), dimensionless.
+   */
+  public static final int NoaaScaleS = 61;
+  /**
+   * NOAA Geomagnetic Storm scale level (G0..G5), dimensionless.
+   */
+  public static final int NoaaScaleG = 62;
 
-  public static final String[] names = { "Unspecified", "ImfMagnitude", "ImfX", "ImfY", "ImfZ", "ImfLongitude", "ImfLatitude", "ProtonSpeed", "ProtonVelocityX", "ProtonVelocityY", "ProtonVelocityZ", "ProtonDensity", "ProtonTemperature", "AlphaSpeed", "AlphaDensity", "AlphaTemperature", "FlowPressure", "ElectricField", "PlasmaBeta", "AlfvenMachNumber", "Kp", "Ap", "Hpo", "Apo", "Dst", "SymH", "SymD", "AsyH", "AsyD", "Ae", "Al", "Au", "Ao", "PcNorth", "PcSouth", "XrayFlux", "XrayFluxUncorrected", "ProtonIntegralFlux", "ElectronIntegralFlux", "ProtonDifferentialFlux", "F107Observed", "F107Adjusted", "HemisphericPower", "SwpcSunspotNumber", "FlareProbC24h", "FlareProbM24h", "FlareProbX24h", "FlareProbMPlus24h", "ProtonProbS1_24h", };
+  public static final String[] names = { "Unspecified", "ImfMagnitude", "ImfX", "ImfY", "ImfZ", "ImfLongitude", "ImfLatitude", "ProtonSpeed", "ProtonVelocityX", "ProtonVelocityY", "ProtonVelocityZ", "ProtonDensity", "ProtonTemperature", "AlphaSpeed", "AlphaDensity", "AlphaTemperature", "FlowPressure", "ElectricField", "PlasmaBeta", "AlfvenMachNumber", "Kp", "Ap", "Hpo", "Apo", "Dst", "SymH", "SymD", "AsyH", "AsyD", "Ae", "Al", "Au", "Ao", "PcNorth", "PcSouth", "XrayFlux", "XrayFluxUncorrected", "ProtonIntegralFlux", "ElectronIntegralFlux", "ProtonDifferentialFlux", "F107Observed", "F107Adjusted", "HemisphericPower", "SwpcSunspotNumber", "FlareProbC24h", "FlareProbM24h", "FlareProbX24h", "FlareProbMPlus24h", "ProtonProbS1_24h", "GeomagProbActive24h", "GeomagProbMinorStorm24h", "GeomagProbModerateStorm24h", "GeomagProbSevereStorm24h", "ThermosphereClimateIndex", "SpotlessDaysStreak", "SpotlessDaysYearToDate", "CosmicRayNeutronCount", "SatelliteDragSinkRate", "SatelliteDragStormRatio", "CrashClockDays", "NoaaScaleR", "NoaaScaleS", "NoaaScaleG", };
 
   public static String name(int e) { return names[e]; }
 }

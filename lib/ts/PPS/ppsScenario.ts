@@ -8,6 +8,7 @@ import { BUS, BUST } from './BUS.js';
 import { attitudeState, attitudeStateT } from './attitudeState.js';
 import { ephemerisDataBlock, ephemerisDataBlockT } from './ephemerisDataBlock.js';
 import { ppsBattery, ppsBatteryT } from './ppsBattery.js';
+import { ppsLoadStep, ppsLoadStepT } from './ppsLoadStep.js';
 import { ppsPointingSegment, ppsPointingSegmentT } from './ppsPointingSegment.js';
 import { ppsSolarArray, ppsSolarArrayT } from './ppsSolarArray.js';
 
@@ -199,8 +200,55 @@ RELATIVE_TARGET_ID(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Constant essential housekeeping demand with first claim on power, W.
+ */
+HOUSEKEEPING_LOAD_W():number {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+ */
+CONVERSION_EFFICIENCY():number {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+ */
+LOAD_HEAT_FRACTION():number {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 1.0;
+}
+
+/**
+ * Optional $THM thermal network identifier coupled to this power scenario.
+ */
+THERMAL_NETWORK_ID():string|null
+THERMAL_NETWORK_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+THERMAL_NETWORK_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Piecewise scheduled payload electrical load transitions in elapsed seconds.
+ */
+LOAD_SCHEDULE(index: number, obj?:ppsLoadStep):ppsLoadStep|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? (obj || new ppsLoadStep()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+loadScheduleLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startppsScenario(builder:flatbuffers.Builder) {
-  builder.startObject(20);
+  builder.startObject(25);
 }
 
 static addScenarioId(builder:flatbuffers.Builder, SCENARIO_IDOffset:flatbuffers.Offset) {
@@ -295,6 +343,38 @@ static addRelativeTargetId(builder:flatbuffers.Builder, RELATIVE_TARGET_IDOffset
   builder.addFieldOffset(19, RELATIVE_TARGET_IDOffset, 0);
 }
 
+static addHousekeepingLoadW(builder:flatbuffers.Builder, HOUSEKEEPING_LOAD_W:number) {
+  builder.addFieldFloat64(20, HOUSEKEEPING_LOAD_W, 0.0);
+}
+
+static addConversionEfficiency(builder:flatbuffers.Builder, CONVERSION_EFFICIENCY:number) {
+  builder.addFieldFloat64(21, CONVERSION_EFFICIENCY, 0.0);
+}
+
+static addLoadHeatFraction(builder:flatbuffers.Builder, LOAD_HEAT_FRACTION:number) {
+  builder.addFieldFloat64(22, LOAD_HEAT_FRACTION, 1.0);
+}
+
+static addThermalNetworkId(builder:flatbuffers.Builder, THERMAL_NETWORK_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, THERMAL_NETWORK_IDOffset, 0);
+}
+
+static addLoadSchedule(builder:flatbuffers.Builder, LOAD_SCHEDULEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, LOAD_SCHEDULEOffset, 0);
+}
+
+static createLoadScheduleVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startLoadScheduleVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endppsScenario(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -322,7 +402,12 @@ unpack(): ppsScenarioT {
     (this.BATTERY() !== null ? this.BATTERY()!.unpack() : null),
     this.BUS_LOAD_W(),
     this.SENSOR_NOISE_ARCSEC(),
-    this.RELATIVE_TARGET_ID()
+    this.RELATIVE_TARGET_ID(),
+    this.HOUSEKEEPING_LOAD_W(),
+    this.CONVERSION_EFFICIENCY(),
+    this.LOAD_HEAT_FRACTION(),
+    this.THERMAL_NETWORK_ID(),
+    this.bb!.createObjList<ppsLoadStep, ppsLoadStepT>(this.LOAD_SCHEDULE.bind(this), this.loadScheduleLength())
   );
 }
 
@@ -348,6 +433,11 @@ unpackTo(_o: ppsScenarioT): void {
   _o.BUS_LOAD_W = this.BUS_LOAD_W();
   _o.SENSOR_NOISE_ARCSEC = this.SENSOR_NOISE_ARCSEC();
   _o.RELATIVE_TARGET_ID = this.RELATIVE_TARGET_ID();
+  _o.HOUSEKEEPING_LOAD_W = this.HOUSEKEEPING_LOAD_W();
+  _o.CONVERSION_EFFICIENCY = this.CONVERSION_EFFICIENCY();
+  _o.LOAD_HEAT_FRACTION = this.LOAD_HEAT_FRACTION();
+  _o.THERMAL_NETWORK_ID = this.THERMAL_NETWORK_ID();
+  _o.LOAD_SCHEDULE = this.bb!.createObjList<ppsLoadStep, ppsLoadStepT>(this.LOAD_SCHEDULE.bind(this), this.loadScheduleLength());
 }
 }
 
@@ -372,7 +462,12 @@ constructor(
   public BATTERY: ppsBatteryT|null = null,
   public BUS_LOAD_W: number = 0.0,
   public SENSOR_NOISE_ARCSEC: number = 0.0,
-  public RELATIVE_TARGET_ID: string|Uint8Array|null = null
+  public RELATIVE_TARGET_ID: string|Uint8Array|null = null,
+  public HOUSEKEEPING_LOAD_W: number = 0.0,
+  public CONVERSION_EFFICIENCY: number = 0.0,
+  public LOAD_HEAT_FRACTION: number = 1.0,
+  public THERMAL_NETWORK_ID: string|Uint8Array|null = null,
+  public LOAD_SCHEDULE: (ppsLoadStepT)[] = []
 ){}
 
 
@@ -387,6 +482,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SOLAR_ARRAY = (this.SOLAR_ARRAY !== null ? this.SOLAR_ARRAY!.pack(builder) : 0);
   const BATTERY = (this.BATTERY !== null ? this.BATTERY!.pack(builder) : 0);
   const RELATIVE_TARGET_ID = (this.RELATIVE_TARGET_ID !== null ? builder.createString(this.RELATIVE_TARGET_ID!) : 0);
+  const THERMAL_NETWORK_ID = (this.THERMAL_NETWORK_ID !== null ? builder.createString(this.THERMAL_NETWORK_ID!) : 0);
+  const LOAD_SCHEDULE = ppsScenario.createLoadScheduleVector(builder, builder.createObjectOffsetList(this.LOAD_SCHEDULE));
 
   ppsScenario.startppsScenario(builder);
   ppsScenario.addScenarioId(builder, SCENARIO_ID);
@@ -409,6 +506,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   ppsScenario.addBusLoadW(builder, this.BUS_LOAD_W);
   ppsScenario.addSensorNoiseArcsec(builder, this.SENSOR_NOISE_ARCSEC);
   ppsScenario.addRelativeTargetId(builder, RELATIVE_TARGET_ID);
+  ppsScenario.addHousekeepingLoadW(builder, this.HOUSEKEEPING_LOAD_W);
+  ppsScenario.addConversionEfficiency(builder, this.CONVERSION_EFFICIENCY);
+  ppsScenario.addLoadHeatFraction(builder, this.LOAD_HEAT_FRACTION);
+  ppsScenario.addThermalNetworkId(builder, THERMAL_NETWORK_ID);
+  ppsScenario.addLoadSchedule(builder, LOAD_SCHEDULE);
 
   return ppsScenario.endppsScenario(builder);
 }

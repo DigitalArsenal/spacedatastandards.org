@@ -147,6 +147,9 @@ const (
 	/// "m2 s-2"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g.
 	/// "HLCY 0-3000 m").
 	wxfVariableStormRelativeHelicity                 wxfVariable = 48
+	/// NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio
+	/// frequency (10 dB absorption threshold), MHz (units "MHz").
+	wxfVariableDRegionAbsorptionMHz                  wxfVariable = 49
 )
 
 var EnumNameswxfVariable = map[wxfVariable]string{
@@ -199,6 +202,7 @@ var EnumNameswxfVariable = map[wxfVariable]string{
 	wxfVariableUpdraftHelicity:                       "UpdraftHelicity",
 	wxfVariableMaximumHailDiameter:                   "MaximumHailDiameter",
 	wxfVariableStormRelativeHelicity:                 "StormRelativeHelicity",
+	wxfVariableDRegionAbsorptionMHz:                  "DRegionAbsorptionMHz",
 }
 
 var EnumValueswxfVariable = map[string]wxfVariable{
@@ -251,6 +255,7 @@ var EnumValueswxfVariable = map[string]wxfVariable{
 	"UpdraftHelicity":                       wxfVariableUpdraftHelicity,
 	"MaximumHailDiameter":                   wxfVariableMaximumHailDiameter,
 	"StormRelativeHelicity":                 wxfVariableStormRelativeHelicity,
+	"DRegionAbsorptionMHz":                  wxfVariableDRegionAbsorptionMHz,
 }
 
 func (v wxfVariable) String() string {

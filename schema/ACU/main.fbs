@@ -1,0 +1,184 @@
+// Hash: 5ca4578da222d6746f917e4bd9742e0a899a445a173099f5e1aa07d37d1de6d3
+// Version: 1.326.0
+// -----------------------------------END_HEADER
+// Spacecraft Actuator Unit and Allocation (ACU)
+//
+// Unified spacecraft orbital and attitude actuator configuration, fault layer,
+// command allocation request, and realized wrench/propellant telemetry
+// (reaction wheels, magnetorquers, CMGs, pulse torque thrusters, 6-DOF RCS
+// NNLS clusters, gimbaled thrusters, electric propulsion, and dual-mode
+// chemical+electric single-tank propulsion).
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Envelope kind. Append new values only.
+enum acuEnvelopeKind : byte {
+  UNSPECIFIED = 0,
+  CONFIG = 1,
+  COMMAND_REQUEST = 2,
+  REALIZATION = 3
+}
+
+/// RCS allocation target mode. Append new values only.
+enum acuRcsAllocationMode : byte {
+  FORCE_ONLY = 0,
+  TORQUE_ONLY = 1,
+  COMBINED_6DOF = 2
+}
+
+/// Propulsion operating mode for single- or dual-mode tanks. Append new values only.
+enum acuPropulsionMode : byte {
+  UNSPECIFIED = 0,
+  CHEMICAL = 1,
+  ELECTRIC = 2,
+  DUAL_MODE_SHARED_TANK = 3
+}
+
+/// One reaction wheel specification and live state.
+table ACUReactionWheel {
+  WHEEL_ID: string;
+  AXIS_BODY_X: double = 0.0;
+  AXIS_BODY_Y: double = 0.0;
+  AXIS_BODY_Z: double = 1.0;
+  MAX_TORQUE_NM: double = 0.0;
+  MAX_MOMENTUM_NMS: double = 0.0;
+  WHEEL_INERTIA_KG_M2: double = 0.0;
+  MAX_SPEED_RAD_S: double = 0.0;
+  TORQUE_TIME_CONSTANT_S: double = 0.0;
+  VISCOUS_FRICTION_NMS: double = 0.0;
+  COULOMB_FRICTION_NM: double = 0.0;
+  SPEED_RAD_S: double = 0.0;
+  MOMENTUM_NMS: double = 0.0;
+  MOTOR_TORQUE_NM: double = 0.0;
+  SATURATED: bool = false;
+}
+
+/// Three-axis magnetorquer triad specification and realization.
+table ACUMagnetorquer {
+  MAX_DIPOLE_X_A_M2: double = 0.0;
+  MAX_DIPOLE_Y_A_M2: double = 0.0;
+  MAX_DIPOLE_Z_A_M2: double = 0.0;
+  B_FIELD_BODY_X_T: double = 0.0;
+  B_FIELD_BODY_Y_T: double = 0.0;
+  B_FIELD_BODY_Z_T: double = 0.0;
+  CMD_DIPOLE_X_A_M2: double = 0.0;
+  CMD_DIPOLE_Y_A_M2: double = 0.0;
+  CMD_DIPOLE_Z_A_M2: double = 0.0;
+  APPLIED_TORQUE_X_NM: double = 0.0;
+  APPLIED_TORQUE_Y_NM: double = 0.0;
+  APPLIED_TORQUE_Z_NM: double = 0.0;
+}
+
+/// Simplified or gimbaled Control Moment Gyro triad.
+table ACUCmgBank {
+  MAX_TORQUE_NM: double = 0.0;
+  MOMENTUM_NMS: double = 0.0;
+  GIMBAL_RATE_LIMIT_RAD_S: double = 0.0;
+  TORQUE_TIME_CONSTANT_S: double = 0.0;
+  APPLIED_TORQUE_X_NM: double = 0.0;
+  APPLIED_TORQUE_Y_NM: double = 0.0;
+  APPLIED_TORQUE_Z_NM: double = 0.0;
+}
+
+/// One thruster inside an RCS cluster.
+table ACURcsThruster {
+  THRUSTER_ID: string;
+  POS_BODY_X_M: double = 0.0;
+  POS_BODY_Y_M: double = 0.0;
+  POS_BODY_Z_M: double = 0.0;
+  FORCE_DIR_BODY_X: double = 0.0;
+  FORCE_DIR_BODY_Y: double = 0.0;
+  FORCE_DIR_BODY_Z: double = 0.0;
+  MAX_THRUST_N: double = 0.0;
+  MIN_IMPULSE_BIT_NS: double = 0.0;
+  ISP_S: double = 220.0;
+  APPLIED_FORCE_N: double = 0.0;
+}
+
+/// Gimbaled main thruster specification and state.
+table ACUGimbalThruster {
+  NEUTRAL_PLUME_X: double = 0.0;
+  NEUTRAL_PLUME_Y: double = 0.0;
+  NEUTRAL_PLUME_Z: double = -1.0;
+  POS_BODY_X_M: double = 0.0;
+  POS_BODY_Y_M: double = 0.0;
+  POS_BODY_Z_M: double = 0.0;
+  MAX_GIMBAL_ANGLE_RAD: double = 0.0;
+  MAX_GIMBAL_RATE_RAD_S: double = 0.0;
+  RESPONSE_TIME_CONSTANT_S: double = 0.0;
+  CURRENT_PLUME_X: double = 0.0;
+  CURRENT_PLUME_Y: double = 0.0;
+  CURRENT_PLUME_Z: double = -1.0;
+  GIMBAL_ANGLE_RAD: double = 0.0;
+  RATE_LIMITED: bool = false;
+}
+
+/// Electric or dual-mode propulsion stage specification.
+table ACUPropulsionBank {
+  PROP_MODE: acuPropulsionMode = CHEMICAL;
+  DRY_MASS_KG: double = 0.0;
+  PROPELLANT_MASS_KG: double = 0.0;
+  CHEM_MAX_THRUST_N: double = 0.0;
+  CHEM_ISP_S: double = 0.0;
+  EP_MAX_THRUST_N: double = 0.0;
+  EP_ISP_S: double = 0.0;
+  EP_DUTY_CYCLE: double = 1.0;
+  EP_MAX_POWER_W: double = 0.0;
+  EP_POWER_PER_NEWTON_W: double = 0.0;
+  THROTTLE_TIME_CONSTANT_S: double = 0.0;
+  DELTA_MASS_KG: double = 0.0;
+}
+
+/// Fault and degradation overlay applied after base actuator realization.
+table ACUFaultProfile {
+  STUCK_OFF: bool = false;
+  THRUST_SCALE: double = 1.0;
+  TORQUE_SCALE: double = 1.0;
+  THRUST_BIAS_ECI_X_M_S2: double = 0.0;
+  THRUST_BIAS_ECI_Y_M_S2: double = 0.0;
+  THRUST_BIAS_ECI_Z_M_S2: double = 0.0;
+  TORQUE_BIAS_BODY_X_NM: double = 0.0;
+  TORQUE_BIAS_BODY_Y_NM: double = 0.0;
+  TORQUE_BIAS_BODY_Z_NM: double = 0.0;
+}
+
+/// Spacecraft Actuator Unit record.
+table ACU {
+  ACTUATOR_BANK_ID: string;
+  OBJECT_ID: string;
+  ENVELOPE_KIND: acuEnvelopeKind = CONFIG;
+  RCS_ALLOCATION_MODE: acuRcsAllocationMode = COMBINED_6DOF;
+  EPOCH_S: double = 0.0;
+  DT_S: double = 0.0;
+  SPACECRAFT_MASS_KG: double = 0.0;
+  RCS_PULSE_QUANTUM_S: double = 0.0;
+  RCS_DUTY_CYCLE: double = 1.0;
+  RCS_FORCE_WEIGHT: double = 1.0;
+  RCS_TORQUE_WEIGHT: double = 1.0;
+  DESIRED_FORCE_BODY_X_N: double = 0.0;
+  DESIRED_FORCE_BODY_Y_N: double = 0.0;
+  DESIRED_FORCE_BODY_Z_N: double = 0.0;
+  DESIRED_TORQUE_BODY_X_NM: double = 0.0;
+  DESIRED_TORQUE_BODY_Y_NM: double = 0.0;
+  DESIRED_TORQUE_BODY_Z_NM: double = 0.0;
+  REALIZED_FORCE_BODY_X_N: double = 0.0;
+  REALIZED_FORCE_BODY_Y_N: double = 0.0;
+  REALIZED_FORCE_BODY_Z_N: double = 0.0;
+  REALIZED_TORQUE_BODY_X_NM: double = 0.0;
+  REALIZED_TORQUE_BODY_Y_NM: double = 0.0;
+  REALIZED_TORQUE_BODY_Z_NM: double = 0.0;
+  DELTA_MASS_KG: double = 0.0;
+  SATURATED: bool = false;
+  ERROR_CODE: string;
+  ERROR_MESSAGE: string;
+  REACTION_WHEELS: [ACUReactionWheel];
+  MAGNETORQUER: ACUMagnetorquer;
+  CMG_BANK: ACUCmgBank;
+  RCS_THRUSTERS: [ACURcsThruster];
+  GIMBAL_THRUSTER: ACUGimbalThruster;
+  PROPULSION_BANK: ACUPropulsionBank;
+  FAULT_PROFILE: ACUFaultProfile;
+}
+
+root_type ACU;
+file_identifier "$ACU";

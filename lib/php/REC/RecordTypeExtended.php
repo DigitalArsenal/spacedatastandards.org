@@ -71,6 +71,16 @@ class RecordTypeExtended
     const BFT = 313;
     const SSF = 314;
     const ADF = 315;
+    const ACH = 316;
+    const ACU = 317;
+    const DCK = 318;
+    const GNC = 319;
+    const GSD = 320;
+    const IHE = 321;
+    const MSC = 322;
+    const MVW = 323;
+    const THM = 324;
+    const FBL = 325;
 
     private static $names = array(
         RecordTypeExtended::NONE=>"NONE",
@@ -134,6 +144,16 @@ class RecordTypeExtended
         RecordTypeExtended::BFT=>"BFT",
         RecordTypeExtended::SSF=>"SSF",
         RecordTypeExtended::ADF=>"ADF",
+        RecordTypeExtended::ACH=>"ACH",
+        RecordTypeExtended::ACU=>"ACU",
+        RecordTypeExtended::DCK=>"DCK",
+        RecordTypeExtended::GNC=>"GNC",
+        RecordTypeExtended::GSD=>"GSD",
+        RecordTypeExtended::IHE=>"IHE",
+        RecordTypeExtended::MSC=>"MSC",
+        RecordTypeExtended::MVW=>"MVW",
+        RecordTypeExtended::THM=>"THM",
+        RecordTypeExtended::FBL=>"FBL",
     );
 
     public static function Name($e)

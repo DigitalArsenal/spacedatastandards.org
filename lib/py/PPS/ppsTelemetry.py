@@ -490,8 +490,92 @@ class ppsTelemetry(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
         return o == 0
 
+    # Unmet electrical demand during shortfalls, W.
+    # ppsTelemetry
+    def UNMET_LOAD_W(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # ppsTelemetry
+    def UNMET_LOAD_WAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # ppsTelemetry
+    def UNMET_LOAD_WLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ppsTelemetry
+    def UNMET_LOAD_WIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        return o == 0
+
+    # Curtailed surplus solar generation, W.
+    # ppsTelemetry
+    def CURTAILED_POWER_W(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # ppsTelemetry
+    def CURTAILED_POWER_WAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # ppsTelemetry
+    def CURTAILED_POWER_WLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ppsTelemetry
+    def CURTAILED_POWER_WIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        return o == 0
+
+    # Essential housekeeping power served, W.
+    # ppsTelemetry
+    def HOUSEKEEPING_SERVED_W(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # ppsTelemetry
+    def HOUSEKEEPING_SERVED_WAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # ppsTelemetry
+    def HOUSEKEEPING_SERVED_WLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ppsTelemetry
+    def HOUSEKEEPING_SERVED_WIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        return o == 0
+
 def ppsTelemetryStart(builder):
-    builder.StartObject(17)
+    builder.StartObject(20)
 
 def Start(builder):
     ppsTelemetryStart(builder)
@@ -854,6 +938,72 @@ def ppsTelemetryCreateBATTERY_ENERGY_WHVector(builder, data):
 def CreateBATTERY_ENERGY_WHVector(builder, data):
     return ppsTelemetryCreateBATTERY_ENERGY_WHVector(builder, data)
 
+def ppsTelemetryAddUNMET_LOAD_W(builder, UNMET_LOAD_W):
+    builder.PrependUOffsetTRelativeSlot(17, flatbuffers.number_types.UOffsetTFlags.py_type(UNMET_LOAD_W), 0)
+
+def AddUNMET_LOAD_W(builder, UNMET_LOAD_W):
+    ppsTelemetryAddUNMET_LOAD_W(builder, UNMET_LOAD_W)
+
+def ppsTelemetryStartUNMET_LOAD_WVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartUNMET_LOAD_WVector(builder, numElems):
+    return ppsTelemetryStartUNMET_LOAD_WVector(builder, numElems)
+
+def ppsTelemetryCreateUNMET_LOAD_WVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateUNMET_LOAD_WVector(builder, data):
+    return ppsTelemetryCreateUNMET_LOAD_WVector(builder, data)
+
+def ppsTelemetryAddCURTAILED_POWER_W(builder, CURTAILED_POWER_W):
+    builder.PrependUOffsetTRelativeSlot(18, flatbuffers.number_types.UOffsetTFlags.py_type(CURTAILED_POWER_W), 0)
+
+def AddCURTAILED_POWER_W(builder, CURTAILED_POWER_W):
+    ppsTelemetryAddCURTAILED_POWER_W(builder, CURTAILED_POWER_W)
+
+def ppsTelemetryStartCURTAILED_POWER_WVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartCURTAILED_POWER_WVector(builder, numElems):
+    return ppsTelemetryStartCURTAILED_POWER_WVector(builder, numElems)
+
+def ppsTelemetryCreateCURTAILED_POWER_WVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateCURTAILED_POWER_WVector(builder, data):
+    return ppsTelemetryCreateCURTAILED_POWER_WVector(builder, data)
+
+def ppsTelemetryAddHOUSEKEEPING_SERVED_W(builder, HOUSEKEEPING_SERVED_W):
+    builder.PrependUOffsetTRelativeSlot(19, flatbuffers.number_types.UOffsetTFlags.py_type(HOUSEKEEPING_SERVED_W), 0)
+
+def AddHOUSEKEEPING_SERVED_W(builder, HOUSEKEEPING_SERVED_W):
+    ppsTelemetryAddHOUSEKEEPING_SERVED_W(builder, HOUSEKEEPING_SERVED_W)
+
+def ppsTelemetryStartHOUSEKEEPING_SERVED_WVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartHOUSEKEEPING_SERVED_WVector(builder, numElems):
+    return ppsTelemetryStartHOUSEKEEPING_SERVED_WVector(builder, numElems)
+
+def ppsTelemetryCreateHOUSEKEEPING_SERVED_WVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateHOUSEKEEPING_SERVED_WVector(builder, data):
+    return ppsTelemetryCreateHOUSEKEEPING_SERVED_WVector(builder, data)
+
 def ppsTelemetryEnd(builder):
     return builder.EndObject()
 
@@ -887,6 +1037,9 @@ class ppsTelemetryT(object):
         NET_POWER_W = None,
         BATTERY_STATE_OF_CHARGE = None,
         BATTERY_ENERGY_WH = None,
+        UNMET_LOAD_W = None,
+        CURTAILED_POWER_W = None,
+        HOUSEKEEPING_SERVED_W = None,
     ):
         self.SAMPLE_COUNT = SAMPLE_COUNT  # type: int
         self.ELAPSED_S = ELAPSED_S  # type: Optional[List[float]]
@@ -905,6 +1058,9 @@ class ppsTelemetryT(object):
         self.NET_POWER_W = NET_POWER_W  # type: Optional[List[float]]
         self.BATTERY_STATE_OF_CHARGE = BATTERY_STATE_OF_CHARGE  # type: Optional[List[float]]
         self.BATTERY_ENERGY_WH = BATTERY_ENERGY_WH  # type: Optional[List[float]]
+        self.UNMET_LOAD_W = UNMET_LOAD_W  # type: Optional[List[float]]
+        self.CURTAILED_POWER_W = CURTAILED_POWER_W  # type: Optional[List[float]]
+        self.HOUSEKEEPING_SERVED_W = HOUSEKEEPING_SERVED_W  # type: Optional[List[float]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1040,6 +1196,27 @@ class ppsTelemetryT(object):
                     self.BATTERY_ENERGY_WH.append(ppsTelemetry.BATTERY_ENERGY_WH(i))
             else:
                 self.BATTERY_ENERGY_WH = ppsTelemetry.BATTERY_ENERGY_WHAsNumpy()
+        if not ppsTelemetry.UNMET_LOAD_WIsNone():
+            if np is None:
+                self.UNMET_LOAD_W = []
+                for i in range(ppsTelemetry.UNMET_LOAD_WLength()):
+                    self.UNMET_LOAD_W.append(ppsTelemetry.UNMET_LOAD_W(i))
+            else:
+                self.UNMET_LOAD_W = ppsTelemetry.UNMET_LOAD_WAsNumpy()
+        if not ppsTelemetry.CURTAILED_POWER_WIsNone():
+            if np is None:
+                self.CURTAILED_POWER_W = []
+                for i in range(ppsTelemetry.CURTAILED_POWER_WLength()):
+                    self.CURTAILED_POWER_W.append(ppsTelemetry.CURTAILED_POWER_W(i))
+            else:
+                self.CURTAILED_POWER_W = ppsTelemetry.CURTAILED_POWER_WAsNumpy()
+        if not ppsTelemetry.HOUSEKEEPING_SERVED_WIsNone():
+            if np is None:
+                self.HOUSEKEEPING_SERVED_W = []
+                for i in range(ppsTelemetry.HOUSEKEEPING_SERVED_WLength()):
+                    self.HOUSEKEEPING_SERVED_W.append(ppsTelemetry.HOUSEKEEPING_SERVED_W(i))
+            else:
+                self.HOUSEKEEPING_SERVED_W = ppsTelemetry.HOUSEKEEPING_SERVED_WAsNumpy()
 
     # ppsTelemetryT
     def Pack(self, builder):
@@ -1171,6 +1348,30 @@ class ppsTelemetryT(object):
                 for i in reversed(range(len(self.BATTERY_ENERGY_WH))):
                     builder.PrependFloat64(self.BATTERY_ENERGY_WH[i])
                 BATTERY_ENERGY_WH = builder.EndVector()
+        if self.UNMET_LOAD_W is not None:
+            if np is not None and type(self.UNMET_LOAD_W) is np.ndarray:
+                UNMET_LOAD_W = builder.CreateNumpyVector(self.UNMET_LOAD_W)
+            else:
+                ppsTelemetryStartUNMET_LOAD_WVector(builder, len(self.UNMET_LOAD_W))
+                for i in reversed(range(len(self.UNMET_LOAD_W))):
+                    builder.PrependFloat64(self.UNMET_LOAD_W[i])
+                UNMET_LOAD_W = builder.EndVector()
+        if self.CURTAILED_POWER_W is not None:
+            if np is not None and type(self.CURTAILED_POWER_W) is np.ndarray:
+                CURTAILED_POWER_W = builder.CreateNumpyVector(self.CURTAILED_POWER_W)
+            else:
+                ppsTelemetryStartCURTAILED_POWER_WVector(builder, len(self.CURTAILED_POWER_W))
+                for i in reversed(range(len(self.CURTAILED_POWER_W))):
+                    builder.PrependFloat64(self.CURTAILED_POWER_W[i])
+                CURTAILED_POWER_W = builder.EndVector()
+        if self.HOUSEKEEPING_SERVED_W is not None:
+            if np is not None and type(self.HOUSEKEEPING_SERVED_W) is np.ndarray:
+                HOUSEKEEPING_SERVED_W = builder.CreateNumpyVector(self.HOUSEKEEPING_SERVED_W)
+            else:
+                ppsTelemetryStartHOUSEKEEPING_SERVED_WVector(builder, len(self.HOUSEKEEPING_SERVED_W))
+                for i in reversed(range(len(self.HOUSEKEEPING_SERVED_W))):
+                    builder.PrependFloat64(self.HOUSEKEEPING_SERVED_W[i])
+                HOUSEKEEPING_SERVED_W = builder.EndVector()
         ppsTelemetryStart(builder)
         ppsTelemetryAddSAMPLE_COUNT(builder, self.SAMPLE_COUNT)
         if self.ELAPSED_S is not None:
@@ -1205,5 +1406,11 @@ class ppsTelemetryT(object):
             ppsTelemetryAddBATTERY_STATE_OF_CHARGE(builder, BATTERY_STATE_OF_CHARGE)
         if self.BATTERY_ENERGY_WH is not None:
             ppsTelemetryAddBATTERY_ENERGY_WH(builder, BATTERY_ENERGY_WH)
+        if self.UNMET_LOAD_W is not None:
+            ppsTelemetryAddUNMET_LOAD_W(builder, UNMET_LOAD_W)
+        if self.CURTAILED_POWER_W is not None:
+            ppsTelemetryAddCURTAILED_POWER_W(builder, CURTAILED_POWER_W)
+        if self.HOUSEKEEPING_SERVED_W is not None:
+            ppsTelemetryAddHOUSEKEEPING_SERVED_W(builder, HOUSEKEEPING_SERVED_W)
         ppsTelemetry = ppsTelemetryEnd(builder)
         return ppsTelemetry

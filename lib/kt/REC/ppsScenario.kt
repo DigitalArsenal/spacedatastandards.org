@@ -234,6 +234,60 @@ class ppsScenario : Table() {
         }
     val relativeTargetIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(42, 1)
     fun relativeTargetIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 42, 1)
+    /**
+     * Constant essential housekeeping demand with first claim on power, W.
+     */
+    val housekeepingLoadW : Double
+        get() {
+            val o = __offset(44)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+     */
+    val conversionEfficiency : Double
+        get() {
+            val o = __offset(46)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+     */
+    val loadHeatFraction : Double
+        get() {
+            val o = __offset(48)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 1.0
+        }
+    /**
+     * Optional $THM thermal network identifier coupled to this power scenario.
+     */
+    val thermalNetworkId : String?
+        get() {
+            val o = __offset(50)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val thermalNetworkIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(50, 1)
+    fun thermalNetworkIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 50, 1)
+    /**
+     * Piecewise scheduled payload electrical load transitions in elapsed seconds.
+     */
+    fun loadSchedule(j: Int) : ppsLoadStep? = loadSchedule(ppsLoadStep(), j)
+    fun loadSchedule(obj: ppsLoadStep, j: Int) : ppsLoadStep? {
+        val o = __offset(52)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val loadScheduleLength : Int
+        get() {
+            val o = __offset(52); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsppsScenario(_bb: ByteBuffer): ppsScenario = getRootAsppsScenario(_bb, ppsScenario())
@@ -241,8 +295,11 @@ class ppsScenario : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createppsScenario(builder: FlatBufferBuilder, scenarioIdOffset: Int, nameOffset: Int, startEpochMs: Long, durationS: Double, stepS: Double, objectIdOffset: Int, busSpecificationOffset: Int, trajectoryOffset: Int, pointingOffset: Int, initialAttitudeOffset: Int, initialPointingErrorDeg: Double, initialBodyRateDegS: Double, initialWheelMomentumNms: Double, wheelMomentumCapacityNms: Double, finePointingThresholdDeg: Double, solarArrayOffset: Int, batteryOffset: Int, busLoadW: Double, sensorNoiseArcsec: Double, relativeTargetIdOffset: Int) : Int {
-            builder.startTable(20)
+        fun createppsScenario(builder: FlatBufferBuilder, scenarioIdOffset: Int, nameOffset: Int, startEpochMs: Long, durationS: Double, stepS: Double, objectIdOffset: Int, busSpecificationOffset: Int, trajectoryOffset: Int, pointingOffset: Int, initialAttitudeOffset: Int, initialPointingErrorDeg: Double, initialBodyRateDegS: Double, initialWheelMomentumNms: Double, wheelMomentumCapacityNms: Double, finePointingThresholdDeg: Double, solarArrayOffset: Int, batteryOffset: Int, busLoadW: Double, sensorNoiseArcsec: Double, relativeTargetIdOffset: Int, housekeepingLoadW: Double, conversionEfficiency: Double, loadHeatFraction: Double, thermalNetworkIdOffset: Int, loadScheduleOffset: Int) : Int {
+            builder.startTable(25)
+            addLOADHEATFRACTION(builder, loadHeatFraction)
+            addCONVERSIONEFFICIENCY(builder, conversionEfficiency)
+            addHOUSEKEEPINGLOADW(builder, housekeepingLoadW)
             addSENSORNOISEARCSEC(builder, sensorNoiseArcsec)
             addBUSLOADW(builder, busLoadW)
             addFINEPOINTINGTHRESHOLDDEG(builder, finePointingThresholdDeg)
@@ -253,6 +310,8 @@ class ppsScenario : Table() {
             addSTEPS(builder, stepS)
             addDURATIONS(builder, durationS)
             addSTARTEPOCHMS(builder, startEpochMs)
+            addLOADSCHEDULE(builder, loadScheduleOffset)
+            addTHERMALNETWORKID(builder, thermalNetworkIdOffset)
             addRELATIVETARGETID(builder, relativeTargetIdOffset)
             addBATTERY(builder, batteryOffset)
             addSOLARARRAY(builder, solarArrayOffset)
@@ -265,7 +324,7 @@ class ppsScenario : Table() {
             addSCENARIOID(builder, scenarioIdOffset)
             return endppsScenario(builder)
         }
-        fun startppsScenario(builder: FlatBufferBuilder) = builder.startTable(20)
+        fun startppsScenario(builder: FlatBufferBuilder) = builder.startTable(25)
         fun addSCENARIOID(builder: FlatBufferBuilder, scenarioId: Int) = builder.addOffset(0, scenarioId, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addSTARTEPOCHMS(builder: FlatBufferBuilder, startEpochMs: Long) = builder.addLong(2, startEpochMs, 0L)
@@ -294,6 +353,19 @@ class ppsScenario : Table() {
         fun addBUSLOADW(builder: FlatBufferBuilder, busLoadW: Double) = builder.addDouble(17, busLoadW, 0.0)
         fun addSENSORNOISEARCSEC(builder: FlatBufferBuilder, sensorNoiseArcsec: Double) = builder.addDouble(18, sensorNoiseArcsec, 0.0)
         fun addRELATIVETARGETID(builder: FlatBufferBuilder, relativeTargetId: Int) = builder.addOffset(19, relativeTargetId, 0)
+        fun addHOUSEKEEPINGLOADW(builder: FlatBufferBuilder, housekeepingLoadW: Double) = builder.addDouble(20, housekeepingLoadW, 0.0)
+        fun addCONVERSIONEFFICIENCY(builder: FlatBufferBuilder, conversionEfficiency: Double) = builder.addDouble(21, conversionEfficiency, 0.0)
+        fun addLOADHEATFRACTION(builder: FlatBufferBuilder, loadHeatFraction: Double) = builder.addDouble(22, loadHeatFraction, 1.0)
+        fun addTHERMALNETWORKID(builder: FlatBufferBuilder, thermalNetworkId: Int) = builder.addOffset(23, thermalNetworkId, 0)
+        fun addLOADSCHEDULE(builder: FlatBufferBuilder, loadSchedule: Int) = builder.addOffset(24, loadSchedule, 0)
+        fun createLoadScheduleVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startLoadScheduleVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endppsScenario(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

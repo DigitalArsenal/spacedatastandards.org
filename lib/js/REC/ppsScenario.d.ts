@@ -3,6 +3,7 @@ import { BUS, BUST } from './BUS.js';
 import { attitudeState, attitudeStateT } from './attitudeState.js';
 import { ephemerisDataBlock, ephemerisDataBlockT } from './ephemerisDataBlock.js';
 import { ppsBattery, ppsBatteryT } from './ppsBattery.js';
+import { ppsLoadStep, ppsLoadStepT } from './ppsLoadStep.js';
 import { ppsPointingSegment, ppsPointingSegmentT } from './ppsPointingSegment.js';
 import { ppsSolarArray, ppsSolarArrayT } from './ppsSolarArray.js';
 /**
@@ -92,6 +93,28 @@ export declare class ppsScenario implements flatbuffers.IUnpackableObject<ppsSce
      */
     RELATIVE_TARGET_ID(): string | null;
     RELATIVE_TARGET_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Constant essential housekeeping demand with first claim on power, W.
+     */
+    HOUSEKEEPING_LOAD_W(): number;
+    /**
+     * Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+     */
+    CONVERSION_EFFICIENCY(): number;
+    /**
+     * Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+     */
+    LOAD_HEAT_FRACTION(): number;
+    /**
+     * Optional $THM thermal network identifier coupled to this power scenario.
+     */
+    THERMAL_NETWORK_ID(): string | null;
+    THERMAL_NETWORK_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Piecewise scheduled payload electrical load transitions in elapsed seconds.
+     */
+    LOAD_SCHEDULE(index: number, obj?: ppsLoadStep): ppsLoadStep | null;
+    loadScheduleLength(): number;
     static startppsScenario(builder: flatbuffers.Builder): void;
     static addScenarioId(builder: flatbuffers.Builder, SCENARIO_IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -115,6 +138,13 @@ export declare class ppsScenario implements flatbuffers.IUnpackableObject<ppsSce
     static addBusLoadW(builder: flatbuffers.Builder, BUS_LOAD_W: number): void;
     static addSensorNoiseArcsec(builder: flatbuffers.Builder, SENSOR_NOISE_ARCSEC: number): void;
     static addRelativeTargetId(builder: flatbuffers.Builder, RELATIVE_TARGET_IDOffset: flatbuffers.Offset): void;
+    static addHousekeepingLoadW(builder: flatbuffers.Builder, HOUSEKEEPING_LOAD_W: number): void;
+    static addConversionEfficiency(builder: flatbuffers.Builder, CONVERSION_EFFICIENCY: number): void;
+    static addLoadHeatFraction(builder: flatbuffers.Builder, LOAD_HEAT_FRACTION: number): void;
+    static addThermalNetworkId(builder: flatbuffers.Builder, THERMAL_NETWORK_IDOffset: flatbuffers.Offset): void;
+    static addLoadSchedule(builder: flatbuffers.Builder, LOAD_SCHEDULEOffset: flatbuffers.Offset): void;
+    static createLoadScheduleVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startLoadScheduleVector(builder: flatbuffers.Builder, numElems: number): void;
     static endppsScenario(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): ppsScenarioT;
     unpackTo(_o: ppsScenarioT): void;
@@ -140,7 +170,12 @@ export declare class ppsScenarioT implements flatbuffers.IGeneratedObject {
     BUS_LOAD_W: number;
     SENSOR_NOISE_ARCSEC: number;
     RELATIVE_TARGET_ID: string | Uint8Array | null;
-    constructor(SCENARIO_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, START_EPOCH_MS?: bigint, DURATION_S?: number, STEP_S?: number, OBJECT_ID?: string | Uint8Array | null, BUS_SPECIFICATION?: BUST | null, TRAJECTORY?: ephemerisDataBlockT | null, POINTING?: (ppsPointingSegmentT)[], INITIAL_ATTITUDE?: attitudeStateT | null, INITIAL_POINTING_ERROR_DEG?: number, INITIAL_BODY_RATE_DEG_S?: number, INITIAL_WHEEL_MOMENTUM_NMS?: number, WHEEL_MOMENTUM_CAPACITY_NMS?: number, FINE_POINTING_THRESHOLD_DEG?: number, SOLAR_ARRAY?: ppsSolarArrayT | null, BATTERY?: ppsBatteryT | null, BUS_LOAD_W?: number, SENSOR_NOISE_ARCSEC?: number, RELATIVE_TARGET_ID?: string | Uint8Array | null);
+    HOUSEKEEPING_LOAD_W: number;
+    CONVERSION_EFFICIENCY: number;
+    LOAD_HEAT_FRACTION: number;
+    THERMAL_NETWORK_ID: string | Uint8Array | null;
+    LOAD_SCHEDULE: (ppsLoadStepT)[];
+    constructor(SCENARIO_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, START_EPOCH_MS?: bigint, DURATION_S?: number, STEP_S?: number, OBJECT_ID?: string | Uint8Array | null, BUS_SPECIFICATION?: BUST | null, TRAJECTORY?: ephemerisDataBlockT | null, POINTING?: (ppsPointingSegmentT)[], INITIAL_ATTITUDE?: attitudeStateT | null, INITIAL_POINTING_ERROR_DEG?: number, INITIAL_BODY_RATE_DEG_S?: number, INITIAL_WHEEL_MOMENTUM_NMS?: number, WHEEL_MOMENTUM_CAPACITY_NMS?: number, FINE_POINTING_THRESHOLD_DEG?: number, SOLAR_ARRAY?: ppsSolarArrayT | null, BATTERY?: ppsBatteryT | null, BUS_LOAD_W?: number, SENSOR_NOISE_ARCSEC?: number, RELATIVE_TARGET_ID?: string | Uint8Array | null, HOUSEKEEPING_LOAD_W?: number, CONVERSION_EFFICIENCY?: number, LOAD_HEAT_FRACTION?: number, THERMAL_NETWORK_ID?: string | Uint8Array | null, LOAD_SCHEDULE?: (ppsLoadStepT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ppsScenario.d.ts.map

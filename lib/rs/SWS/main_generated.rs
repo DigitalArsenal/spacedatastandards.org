@@ -8,11 +8,11 @@ extern crate alloc;
 pub const ENUM_MIN_SWS_QUANTITY: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SWS_QUANTITY: u16 = 48;
+pub const ENUM_MAX_SWS_QUANTITY: u16 = 62;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SWS_QUANTITY: [swsQuantity; 49] = [
+pub const ENUM_VALUES_SWS_QUANTITY: [swsQuantity; 63] = [
     swsQuantity::Unspecified,
     swsQuantity::ImfMagnitude,
     swsQuantity::ImfX,
@@ -62,6 +62,20 @@ pub const ENUM_VALUES_SWS_QUANTITY: [swsQuantity; 49] = [
     swsQuantity::FlareProbX24h,
     swsQuantity::FlareProbMPlus24h,
     swsQuantity::ProtonProbS1_24h,
+    swsQuantity::GeomagProbActive24h,
+    swsQuantity::GeomagProbMinorStorm24h,
+    swsQuantity::GeomagProbModerateStorm24h,
+    swsQuantity::GeomagProbSevereStorm24h,
+    swsQuantity::ThermosphereClimateIndex,
+    swsQuantity::SpotlessDaysStreak,
+    swsQuantity::SpotlessDaysYearToDate,
+    swsQuantity::CosmicRayNeutronCount,
+    swsQuantity::SatelliteDragSinkRate,
+    swsQuantity::SatelliteDragStormRatio,
+    swsQuantity::CrashClockDays,
+    swsQuantity::NoaaScaleR,
+    swsQuantity::NoaaScaleS,
+    swsQuantity::NoaaScaleG,
 ];
 
 /// The quantity a series carries. Units are fixed per value. Append only.
@@ -156,9 +170,37 @@ impl swsQuantity {
     pub const FlareProbMPlus24h: Self = Self(47);
     /// 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
     pub const ProtonProbS1_24h: Self = Self(48);
+    /// 24-hour active geomagnetic condition probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+    pub const GeomagProbActive24h: Self = Self(49);
+    /// 24-hour minor geomagnetic storm (G1) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+    pub const GeomagProbMinorStorm24h: Self = Self(50);
+    /// 24-hour moderate geomagnetic storm (G2) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+    pub const GeomagProbModerateStorm24h: Self = Self(51);
+    /// 24-hour major-to-severe geomagnetic storm (G3+) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+    pub const GeomagProbSevereStorm24h: Self = Self(52);
+    /// Thermosphere Climate Index (TCI) global nitric-oxide infrared cooling power, W (Mlynczak et al. 2018).
+    pub const ThermosphereClimateIndex: Self = Self(53);
+    /// Current consecutive spotless-day streak length, days.
+    pub const SpotlessDaysStreak: Self = Self(54);
+    /// Cumulative spotless days in the current UTC calendar year, days.
+    pub const SpotlessDaysYearToDate: Self = Self(55);
+    /// Pressure- and efficiency-corrected ground neutron monitor cosmic-ray count rate, counts/s.
+    pub const CosmicRayNeutronCount: Self = Self(56);
+    /// Reference-altitude thermospheric satellite drag sink rate (e.g. 480 km Starlink/Dove barometer), m/day.
+    pub const SatelliteDragSinkRate: Self = Self(57);
+    /// Ratio of current fleet drag to quiet-atmosphere floor, dimensionless.
+    pub const SatelliteDragStormRatio: Self = Self(58);
+    /// LEO CRASH Clock: expected waiting time to a catastrophic collision without active maneuvers, days (Thiele et al. 2025).
+    pub const CrashClockDays: Self = Self(59);
+    /// NOAA Radio Blackout scale level (R0..R5), dimensionless.
+    pub const NoaaScaleR: Self = Self(60);
+    /// NOAA Solar Radiation Storm scale level (S0..S5), dimensionless.
+    pub const NoaaScaleS: Self = Self(61);
+    /// NOAA Geomagnetic Storm scale level (G0..G5), dimensionless.
+    pub const NoaaScaleG: Self = Self(62);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 48;
+    pub const ENUM_MAX: u16 = 62;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unspecified,
         Self::ImfMagnitude,
@@ -209,6 +251,20 @@ impl swsQuantity {
         Self::FlareProbX24h,
         Self::FlareProbMPlus24h,
         Self::ProtonProbS1_24h,
+        Self::GeomagProbActive24h,
+        Self::GeomagProbMinorStorm24h,
+        Self::GeomagProbModerateStorm24h,
+        Self::GeomagProbSevereStorm24h,
+        Self::ThermosphereClimateIndex,
+        Self::SpotlessDaysStreak,
+        Self::SpotlessDaysYearToDate,
+        Self::CosmicRayNeutronCount,
+        Self::SatelliteDragSinkRate,
+        Self::SatelliteDragStormRatio,
+        Self::CrashClockDays,
+        Self::NoaaScaleR,
+        Self::NoaaScaleS,
+        Self::NoaaScaleG,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -263,6 +319,20 @@ impl swsQuantity {
             Self::FlareProbX24h => Some("FlareProbX24h"),
             Self::FlareProbMPlus24h => Some("FlareProbMPlus24h"),
             Self::ProtonProbS1_24h => Some("ProtonProbS1_24h"),
+            Self::GeomagProbActive24h => Some("GeomagProbActive24h"),
+            Self::GeomagProbMinorStorm24h => Some("GeomagProbMinorStorm24h"),
+            Self::GeomagProbModerateStorm24h => Some("GeomagProbModerateStorm24h"),
+            Self::GeomagProbSevereStorm24h => Some("GeomagProbSevereStorm24h"),
+            Self::ThermosphereClimateIndex => Some("ThermosphereClimateIndex"),
+            Self::SpotlessDaysStreak => Some("SpotlessDaysStreak"),
+            Self::SpotlessDaysYearToDate => Some("SpotlessDaysYearToDate"),
+            Self::CosmicRayNeutronCount => Some("CosmicRayNeutronCount"),
+            Self::SatelliteDragSinkRate => Some("SatelliteDragSinkRate"),
+            Self::SatelliteDragStormRatio => Some("SatelliteDragStormRatio"),
+            Self::CrashClockDays => Some("CrashClockDays"),
+            Self::NoaaScaleR => Some("NoaaScaleR"),
+            Self::NoaaScaleS => Some("NoaaScaleS"),
+            Self::NoaaScaleG => Some("NoaaScaleG"),
             _ => None,
         }
     }

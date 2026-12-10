@@ -69,8 +69,32 @@ class ppsBattery(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
+    # Maximum bus-side charging power, W; 0 = unlimited.
+    # ppsBattery
+    def MAX_CHARGE_W(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Maximum bus-side discharging power, W; 0 = unlimited.
+    # ppsBattery
+    def MAX_DISCHARGE_W(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Protected battery reserve reserved for essential housekeeping demand, Wh.
+    # ppsBattery
+    def HOUSEKEEPING_RESERVE_WH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
 def ppsBatteryStart(builder):
-    builder.StartObject(5)
+    builder.StartObject(8)
 
 def Start(builder):
     ppsBatteryStart(builder)
@@ -105,6 +129,24 @@ def ppsBatteryAddDISCHARGE_EFFICIENCY(builder, DISCHARGE_EFFICIENCY):
 def AddDISCHARGE_EFFICIENCY(builder, DISCHARGE_EFFICIENCY):
     ppsBatteryAddDISCHARGE_EFFICIENCY(builder, DISCHARGE_EFFICIENCY)
 
+def ppsBatteryAddMAX_CHARGE_W(builder, MAX_CHARGE_W):
+    builder.PrependFloat64Slot(5, MAX_CHARGE_W, 0.0)
+
+def AddMAX_CHARGE_W(builder, MAX_CHARGE_W):
+    ppsBatteryAddMAX_CHARGE_W(builder, MAX_CHARGE_W)
+
+def ppsBatteryAddMAX_DISCHARGE_W(builder, MAX_DISCHARGE_W):
+    builder.PrependFloat64Slot(6, MAX_DISCHARGE_W, 0.0)
+
+def AddMAX_DISCHARGE_W(builder, MAX_DISCHARGE_W):
+    ppsBatteryAddMAX_DISCHARGE_W(builder, MAX_DISCHARGE_W)
+
+def ppsBatteryAddHOUSEKEEPING_RESERVE_WH(builder, HOUSEKEEPING_RESERVE_WH):
+    builder.PrependFloat64Slot(7, HOUSEKEEPING_RESERVE_WH, 0.0)
+
+def AddHOUSEKEEPING_RESERVE_WH(builder, HOUSEKEEPING_RESERVE_WH):
+    ppsBatteryAddHOUSEKEEPING_RESERVE_WH(builder, HOUSEKEEPING_RESERVE_WH)
+
 def ppsBatteryEnd(builder):
     return builder.EndObject()
 
@@ -122,12 +164,18 @@ class ppsBatteryT(object):
         MIN_STATE_OF_CHARGE = 0.0,
         CHARGE_EFFICIENCY = 0.0,
         DISCHARGE_EFFICIENCY = 0.0,
+        MAX_CHARGE_W = 0.0,
+        MAX_DISCHARGE_W = 0.0,
+        HOUSEKEEPING_RESERVE_WH = 0.0,
     ):
         self.CAPACITY_WH = CAPACITY_WH  # type: float
         self.INITIAL_STATE_OF_CHARGE = INITIAL_STATE_OF_CHARGE  # type: float
         self.MIN_STATE_OF_CHARGE = MIN_STATE_OF_CHARGE  # type: float
         self.CHARGE_EFFICIENCY = CHARGE_EFFICIENCY  # type: float
         self.DISCHARGE_EFFICIENCY = DISCHARGE_EFFICIENCY  # type: float
+        self.MAX_CHARGE_W = MAX_CHARGE_W  # type: float
+        self.MAX_DISCHARGE_W = MAX_DISCHARGE_W  # type: float
+        self.HOUSEKEEPING_RESERVE_WH = HOUSEKEEPING_RESERVE_WH  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -155,6 +203,9 @@ class ppsBatteryT(object):
         self.MIN_STATE_OF_CHARGE = ppsBattery.MIN_STATE_OF_CHARGE()
         self.CHARGE_EFFICIENCY = ppsBattery.CHARGE_EFFICIENCY()
         self.DISCHARGE_EFFICIENCY = ppsBattery.DISCHARGE_EFFICIENCY()
+        self.MAX_CHARGE_W = ppsBattery.MAX_CHARGE_W()
+        self.MAX_DISCHARGE_W = ppsBattery.MAX_DISCHARGE_W()
+        self.HOUSEKEEPING_RESERVE_WH = ppsBattery.HOUSEKEEPING_RESERVE_WH()
 
     # ppsBatteryT
     def Pack(self, builder):
@@ -164,5 +215,8 @@ class ppsBatteryT(object):
         ppsBatteryAddMIN_STATE_OF_CHARGE(builder, self.MIN_STATE_OF_CHARGE)
         ppsBatteryAddCHARGE_EFFICIENCY(builder, self.CHARGE_EFFICIENCY)
         ppsBatteryAddDISCHARGE_EFFICIENCY(builder, self.DISCHARGE_EFFICIENCY)
+        ppsBatteryAddMAX_CHARGE_W(builder, self.MAX_CHARGE_W)
+        ppsBatteryAddMAX_DISCHARGE_W(builder, self.MAX_DISCHARGE_W)
+        ppsBatteryAddHOUSEKEEPING_RESERVE_WH(builder, self.HOUSEKEEPING_RESERVE_WH)
         ppsBattery = ppsBatteryEnd(builder)
         return ppsBattery

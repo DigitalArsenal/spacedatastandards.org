@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "mscEnvelopeKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "REQUEST",
+        "RESULT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "REQUEST": {
+          "value": 1
+        },
+        "RESULT": {
+          "value": 2
+        }
+      }
+    },
+    "mscSolverMode": {
+      "type": "string",
+      "enum": [
+        "EXACT_BRANCH_AND_BOUND",
+        "ROLLING_HORIZON_GREEDY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "EXACT_BRANCH_AND_BOUND": {
+          "value": 0
+        },
+        "ROLLING_HORIZON_GREEDY": {
+          "value": 1
+        }
+      }
+    },
+    "mscOpportunityKind": {
+      "type": "string",
+      "enum": [
+        "OBSERVATION",
+        "DOWNLINK",
+        "CALIBRATION",
+        "MANEUVER_HOLD"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "OBSERVATION": {
+          "value": 0
+        },
+        "DOWNLINK": {
+          "value": 1
+        },
+        "CALIBRATION": {
+          "value": 2
+        },
+        "MANEUVER_HOLD": {
+          "value": 3
+        }
+      }
+    },
+    "mscSolveStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "OPTIMAL",
+        "FEASIBLE",
+        "INFEASIBLE",
+        "REFUSED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PENDING": {
+          "value": 0
+        },
+        "OPTIMAL": {
+          "value": 1
+        },
+        "FEASIBLE": {
+          "value": 2
+        },
+        "INFEASIBLE": {
+          "value": 3
+        },
+        "REFUSED": {
+          "value": 4
+        }
+      }
+    },
+    "MSCAsset": {
+      "type": "object",
+      "description": "Asset resource and slew limits.",
+      "properties": {
+        "ASSET_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_SLEW_RATE_DEG_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "SETTLING_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "10.0"
+        },
+        "ENERGY_BUDGET_WH": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "INITIAL_STORAGE_GB": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "STORAGE_CAPACITY_GB": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_DUTY_CYCLE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MSCOpportunity": {
+      "type": "object",
+      "description": "One candidate observation or downlink opportunity.",
+      "properties": {
+        "OPPORTUNITY_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ASSET_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OPP_KIND": {
+          "$ref": "#/definitions/mscOpportunityKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "OBSERVATION": {
+              "value": 0
+            },
+            "DOWNLINK": {
+              "value": 1
+            },
+            "CALIBRATION": {
+              "value": 2
+            },
+            "MANEUVER_HOLD": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "OBSERVATION"
+        },
+        "TARGET_OR_STATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "START_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "END_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "VALUE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "ENERGY_WH": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "STORAGE_DELTA_GB": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POINTING_UNIT_X": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POINTING_UNIT_Y": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POINTING_UNIT_Z": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "-1.0"
+        },
+        "REQUIRES_DELIVERY": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SELECTED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "REJECTION_REASON": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MSC": {
+      "type": "object",
+      "description": "Multi-Asset Mission Scheduling record.",
+      "properties": {
+        "SCHEDULE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVELOPE_KIND": {
+          "$ref": "#/definitions/mscEnvelopeKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "REQUEST": {
+              "value": 1
+            },
+            "RESULT": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "REQUEST"
+        },
+        "SOLVER_MODE": {
+          "$ref": "#/definitions/mscSolverMode",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "EXACT_BRANCH_AND_BOUND": {
+              "value": 0
+            },
+            "ROLLING_HORIZON_GREEDY": {
+              "value": 1
+            }
+          },
+          "x-flatbuffer-default": "EXACT_BRANCH_AND_BOUND"
+        },
+        "SOLVE_STATUS": {
+          "$ref": "#/definitions/mscSolveStatus",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PENDING": {
+              "value": 0
+            },
+            "OPTIMAL": {
+              "value": 1
+            },
+            "FEASIBLE": {
+              "value": 2
+            },
+            "INFEASIBLE": {
+              "value": 3
+            },
+            "REFUSED": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "PENDING"
+        },
+        "HORIZON_START_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HORIZON_END_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CANDIDATE_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "SELECTED_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "TOTAL_VALUE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "EXACT_OPTIMALITY_PROVEN": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "NODES_EXPLORED": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ASSETS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MSCAsset"
+          },
+          "x-flatbuffer-type": "[MSCAsset]"
+        },
+        "OPPORTUNITIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MSCOpportunity"
+          },
+          "x-flatbuffer-type": "[MSCOpportunity]"
+        },
+        "SELECTED_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/MSC",
+  "x-flatbuffer-root-type": "MSC",
+  "x-flatbuffer-file-identifier": "$MSC"
+}

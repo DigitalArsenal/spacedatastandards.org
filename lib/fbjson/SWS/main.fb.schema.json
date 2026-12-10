@@ -854,7 +854,21 @@
         "FlareProbM24h",
         "FlareProbX24h",
         "FlareProbMPlus24h",
-        "ProtonProbS1_24h"
+        "ProtonProbS1_24h",
+        "GeomagProbActive24h",
+        "GeomagProbMinorStorm24h",
+        "GeomagProbModerateStorm24h",
+        "GeomagProbSevereStorm24h",
+        "ThermosphereClimateIndex",
+        "SpotlessDaysStreak",
+        "SpotlessDaysYearToDate",
+        "CosmicRayNeutronCount",
+        "SatelliteDragSinkRate",
+        "SatelliteDragStormRatio",
+        "CrashClockDays",
+        "NoaaScaleR",
+        "NoaaScaleS",
+        "NoaaScaleG"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ushort",
@@ -1040,6 +1054,62 @@
         "ProtonProbS1_24h": {
           "value": 48,
           "description": "24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100)."
+        },
+        "GeomagProbActive24h": {
+          "value": 49,
+          "description": "24-hour active geomagnetic condition probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+        },
+        "GeomagProbMinorStorm24h": {
+          "value": 50,
+          "description": "24-hour minor geomagnetic storm (G1) probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+        },
+        "GeomagProbModerateStorm24h": {
+          "value": 51,
+          "description": "24-hour moderate geomagnetic storm (G2) probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+        },
+        "GeomagProbSevereStorm24h": {
+          "value": 52,
+          "description": "24-hour major-to-severe geomagnetic storm (G3+) probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+        },
+        "ThermosphereClimateIndex": {
+          "value": 53,
+          "description": "Thermosphere Climate Index (TCI) global nitric-oxide infrared cooling power, W (Mlynczak et al. 2018)."
+        },
+        "SpotlessDaysStreak": {
+          "value": 54,
+          "description": "Current consecutive spotless-day streak length, days."
+        },
+        "SpotlessDaysYearToDate": {
+          "value": 55,
+          "description": "Cumulative spotless days in the current UTC calendar year, days."
+        },
+        "CosmicRayNeutronCount": {
+          "value": 56,
+          "description": "Pressure- and efficiency-corrected ground neutron monitor cosmic-ray count rate, counts/s."
+        },
+        "SatelliteDragSinkRate": {
+          "value": 57,
+          "description": "Reference-altitude thermospheric satellite drag sink rate (e.g. 480 km Starlink/Dove barometer), m/day."
+        },
+        "SatelliteDragStormRatio": {
+          "value": 58,
+          "description": "Ratio of current fleet drag to quiet-atmosphere floor, dimensionless."
+        },
+        "CrashClockDays": {
+          "value": 59,
+          "description": "LEO CRASH Clock: expected waiting time to a catastrophic collision without active maneuvers, days (Thiele et al. 2025)."
+        },
+        "NoaaScaleR": {
+          "value": 60,
+          "description": "NOAA Radio Blackout scale level (R0..R5), dimensionless."
+        },
+        "NoaaScaleS": {
+          "value": 61,
+          "description": "NOAA Solar Radiation Storm scale level (S0..S5), dimensionless."
+        },
+        "NoaaScaleG": {
+          "value": 62,
+          "description": "NOAA Geomagnetic Storm scale level (G0..G5), dimensionless."
         }
       }
     },
@@ -2470,6 +2540,62 @@
             "ProtonProbS1_24h": {
               "value": 48,
               "description": "24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100)."
+            },
+            "GeomagProbActive24h": {
+              "value": 49,
+              "description": "24-hour active geomagnetic condition probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+            },
+            "GeomagProbMinorStorm24h": {
+              "value": 50,
+              "description": "24-hour minor geomagnetic storm (G1) probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+            },
+            "GeomagProbModerateStorm24h": {
+              "value": 51,
+              "description": "24-hour moderate geomagnetic storm (G2) probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+            },
+            "GeomagProbSevereStorm24h": {
+              "value": 52,
+              "description": "24-hour major-to-severe geomagnetic storm (G3+) probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+            },
+            "ThermosphereClimateIndex": {
+              "value": 53,
+              "description": "Thermosphere Climate Index (TCI) global nitric-oxide infrared cooling power, W (Mlynczak et al. 2018)."
+            },
+            "SpotlessDaysStreak": {
+              "value": 54,
+              "description": "Current consecutive spotless-day streak length, days."
+            },
+            "SpotlessDaysYearToDate": {
+              "value": 55,
+              "description": "Cumulative spotless days in the current UTC calendar year, days."
+            },
+            "CosmicRayNeutronCount": {
+              "value": 56,
+              "description": "Pressure- and efficiency-corrected ground neutron monitor cosmic-ray count rate, counts/s."
+            },
+            "SatelliteDragSinkRate": {
+              "value": 57,
+              "description": "Reference-altitude thermospheric satellite drag sink rate (e.g. 480 km Starlink/Dove barometer), m/day."
+            },
+            "SatelliteDragStormRatio": {
+              "value": 58,
+              "description": "Ratio of current fleet drag to quiet-atmosphere floor, dimensionless."
+            },
+            "CrashClockDays": {
+              "value": 59,
+              "description": "LEO CRASH Clock: expected waiting time to a catastrophic collision without active maneuvers, days (Thiele et al. 2025)."
+            },
+            "NoaaScaleR": {
+              "value": 60,
+              "description": "NOAA Radio Blackout scale level (R0..R5), dimensionless."
+            },
+            "NoaaScaleS": {
+              "value": 61,
+              "description": "NOAA Solar Radiation Storm scale level (S0..S5), dimensionless."
+            },
+            "NoaaScaleG": {
+              "value": 62,
+              "description": "NOAA Geomagnetic Storm scale level (G0..G5), dimensionless."
             }
           },
           "x-flatbuffer-default": "Unspecified"

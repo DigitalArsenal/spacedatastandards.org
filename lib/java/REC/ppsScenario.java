@@ -117,6 +117,32 @@ public final class ppsScenario extends com.google.flatbuffers.Table {
   public String RELATIVE_TARGET_ID() { int o = __offset(42); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer RELATIVE_TARGET_IDAsByteBuffer() { return __vector_as_bytebuffer(42, 1); }
   public ByteBuffer RELATIVE_TARGET_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 1); }
+  /**
+   * Constant essential housekeeping demand with first claim on power, W.
+   */
+  public double HOUSEKEEPING_LOAD_W() { int o = __offset(44); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+   */
+  public double CONVERSION_EFFICIENCY() { int o = __offset(46); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+   */
+  public double LOAD_HEAT_FRACTION() { int o = __offset(48); return o != 0 ? bb.getDouble(o + bb_pos) : 1.0; }
+  /**
+   * Optional $THM thermal network identifier coupled to this power scenario.
+   */
+  public String THERMAL_NETWORK_ID() { int o = __offset(50); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer THERMAL_NETWORK_IDAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
+  public ByteBuffer THERMAL_NETWORK_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
+  /**
+   * Piecewise scheduled payload electrical load transitions in elapsed seconds.
+   */
+  public ppsLoadStep LOAD_SCHEDULE(int j) { return LOAD_SCHEDULE(new ppsLoadStep(), j); }
+  public ppsLoadStep LOAD_SCHEDULE(ppsLoadStep obj, int j) { int o = __offset(52); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int LOAD_SCHEDULELength() { int o = __offset(52); return o != 0 ? __vector_len(o) : 0; }
+  public ppsLoadStep.Vector loadScheduleVector() { return loadScheduleVector(new ppsLoadStep.Vector()); }
+  public ppsLoadStep.Vector loadScheduleVector(ppsLoadStep.Vector obj) { int o = __offset(52); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createppsScenario(FlatBufferBuilder builder,
       int SCENARIO_IDOffset,
@@ -138,8 +164,16 @@ public final class ppsScenario extends com.google.flatbuffers.Table {
       int BATTERYOffset,
       double BUS_LOAD_W,
       double SENSOR_NOISE_ARCSEC,
-      int RELATIVE_TARGET_IDOffset) {
-    builder.startTable(20);
+      int RELATIVE_TARGET_IDOffset,
+      double HOUSEKEEPING_LOAD_W,
+      double CONVERSION_EFFICIENCY,
+      double LOAD_HEAT_FRACTION,
+      int THERMAL_NETWORK_IDOffset,
+      int LOAD_SCHEDULEOffset) {
+    builder.startTable(25);
+    ppsScenario.addLoadHeatFraction(builder, LOAD_HEAT_FRACTION);
+    ppsScenario.addConversionEfficiency(builder, CONVERSION_EFFICIENCY);
+    ppsScenario.addHousekeepingLoadW(builder, HOUSEKEEPING_LOAD_W);
     ppsScenario.addSensorNoiseArcsec(builder, SENSOR_NOISE_ARCSEC);
     ppsScenario.addBusLoadW(builder, BUS_LOAD_W);
     ppsScenario.addFinePointingThresholdDeg(builder, FINE_POINTING_THRESHOLD_DEG);
@@ -150,6 +184,8 @@ public final class ppsScenario extends com.google.flatbuffers.Table {
     ppsScenario.addStepS(builder, STEP_S);
     ppsScenario.addDurationS(builder, DURATION_S);
     ppsScenario.addStartEpochMs(builder, START_EPOCH_MS);
+    ppsScenario.addLoadSchedule(builder, LOAD_SCHEDULEOffset);
+    ppsScenario.addThermalNetworkId(builder, THERMAL_NETWORK_IDOffset);
     ppsScenario.addRelativeTargetId(builder, RELATIVE_TARGET_IDOffset);
     ppsScenario.addBattery(builder, BATTERYOffset);
     ppsScenario.addSolarArray(builder, SOLAR_ARRAYOffset);
@@ -163,7 +199,7 @@ public final class ppsScenario extends com.google.flatbuffers.Table {
     return ppsScenario.endppsScenario(builder);
   }
 
-  public static void startppsScenario(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startppsScenario(FlatBufferBuilder builder) { builder.startTable(25); }
   public static void addScenarioId(FlatBufferBuilder builder, int SCENARIO_IDOffset) { builder.addOffset(0, SCENARIO_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addStartEpochMs(FlatBufferBuilder builder, long START_EPOCH_MS) { builder.addLong(2, START_EPOCH_MS, 0L); }
@@ -186,6 +222,13 @@ public final class ppsScenario extends com.google.flatbuffers.Table {
   public static void addBusLoadW(FlatBufferBuilder builder, double BUS_LOAD_W) { builder.addDouble(17, BUS_LOAD_W, 0.0); }
   public static void addSensorNoiseArcsec(FlatBufferBuilder builder, double SENSOR_NOISE_ARCSEC) { builder.addDouble(18, SENSOR_NOISE_ARCSEC, 0.0); }
   public static void addRelativeTargetId(FlatBufferBuilder builder, int RELATIVE_TARGET_IDOffset) { builder.addOffset(19, RELATIVE_TARGET_IDOffset, 0); }
+  public static void addHousekeepingLoadW(FlatBufferBuilder builder, double HOUSEKEEPING_LOAD_W) { builder.addDouble(20, HOUSEKEEPING_LOAD_W, 0.0); }
+  public static void addConversionEfficiency(FlatBufferBuilder builder, double CONVERSION_EFFICIENCY) { builder.addDouble(21, CONVERSION_EFFICIENCY, 0.0); }
+  public static void addLoadHeatFraction(FlatBufferBuilder builder, double LOAD_HEAT_FRACTION) { builder.addDouble(22, LOAD_HEAT_FRACTION, 1.0); }
+  public static void addThermalNetworkId(FlatBufferBuilder builder, int THERMAL_NETWORK_IDOffset) { builder.addOffset(23, THERMAL_NETWORK_IDOffset, 0); }
+  public static void addLoadSchedule(FlatBufferBuilder builder, int LOAD_SCHEDULEOffset) { builder.addOffset(24, LOAD_SCHEDULEOffset, 0); }
+  public static int createLoadScheduleVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startLoadScheduleVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endppsScenario(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

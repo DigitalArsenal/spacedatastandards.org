@@ -226,8 +226,66 @@ class ppsScenario(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Constant essential housekeeping demand with first claim on power, W.
+    # ppsScenario
+    def HOUSEKEEPING_LOAD_W(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+    # ppsScenario
+    def CONVERSION_EFFICIENCY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+    # ppsScenario
+    def LOAD_HEAT_FRACTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 1.0
+
+    # Optional $THM thermal network identifier coupled to this power scenario.
+    # ppsScenario
+    def THERMAL_NETWORK_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Piecewise scheduled payload electrical load transitions in elapsed seconds.
+    # ppsScenario
+    def LOAD_SCHEDULE(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ppsLoadStep import ppsLoadStep
+            obj = ppsLoadStep()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # ppsScenario
+    def LOAD_SCHEDULELength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ppsScenario
+    def LOAD_SCHEDULEIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        return o == 0
+
 def ppsScenarioStart(builder):
-    builder.StartObject(20)
+    builder.StartObject(25)
 
 def Start(builder):
     ppsScenarioStart(builder)
@@ -364,6 +422,48 @@ def ppsScenarioAddRELATIVE_TARGET_ID(builder, RELATIVE_TARGET_ID):
 def AddRELATIVE_TARGET_ID(builder, RELATIVE_TARGET_ID):
     ppsScenarioAddRELATIVE_TARGET_ID(builder, RELATIVE_TARGET_ID)
 
+def ppsScenarioAddHOUSEKEEPING_LOAD_W(builder, HOUSEKEEPING_LOAD_W):
+    builder.PrependFloat64Slot(20, HOUSEKEEPING_LOAD_W, 0.0)
+
+def AddHOUSEKEEPING_LOAD_W(builder, HOUSEKEEPING_LOAD_W):
+    ppsScenarioAddHOUSEKEEPING_LOAD_W(builder, HOUSEKEEPING_LOAD_W)
+
+def ppsScenarioAddCONVERSION_EFFICIENCY(builder, CONVERSION_EFFICIENCY):
+    builder.PrependFloat64Slot(21, CONVERSION_EFFICIENCY, 0.0)
+
+def AddCONVERSION_EFFICIENCY(builder, CONVERSION_EFFICIENCY):
+    ppsScenarioAddCONVERSION_EFFICIENCY(builder, CONVERSION_EFFICIENCY)
+
+def ppsScenarioAddLOAD_HEAT_FRACTION(builder, LOAD_HEAT_FRACTION):
+    builder.PrependFloat64Slot(22, LOAD_HEAT_FRACTION, 1.0)
+
+def AddLOAD_HEAT_FRACTION(builder, LOAD_HEAT_FRACTION):
+    ppsScenarioAddLOAD_HEAT_FRACTION(builder, LOAD_HEAT_FRACTION)
+
+def ppsScenarioAddTHERMAL_NETWORK_ID(builder, THERMAL_NETWORK_ID):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(THERMAL_NETWORK_ID), 0)
+
+def AddTHERMAL_NETWORK_ID(builder, THERMAL_NETWORK_ID):
+    ppsScenarioAddTHERMAL_NETWORK_ID(builder, THERMAL_NETWORK_ID)
+
+def ppsScenarioAddLOAD_SCHEDULE(builder, LOAD_SCHEDULE):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(LOAD_SCHEDULE), 0)
+
+def AddLOAD_SCHEDULE(builder, LOAD_SCHEDULE):
+    ppsScenarioAddLOAD_SCHEDULE(builder, LOAD_SCHEDULE)
+
+def ppsScenarioStartLOAD_SCHEDULEVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartLOAD_SCHEDULEVector(builder, numElems):
+    return ppsScenarioStartLOAD_SCHEDULEVector(builder, numElems)
+
+def ppsScenarioCreateLOAD_SCHEDULEVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateLOAD_SCHEDULEVector(builder, data):
+    return ppsScenarioCreateLOAD_SCHEDULEVector(builder, data)
+
 def ppsScenarioEnd(builder):
     return builder.EndObject()
 
@@ -374,6 +474,7 @@ import BUS
 import attitudeState
 import ephemerisDataBlock
 import ppsBattery
+import ppsLoadStep
 import ppsPointingSegment
 import ppsSolarArray
 try:
@@ -406,6 +507,11 @@ class ppsScenarioT(object):
         BUS_LOAD_W = 0.0,
         SENSOR_NOISE_ARCSEC = 0.0,
         RELATIVE_TARGET_ID = None,
+        HOUSEKEEPING_LOAD_W = 0.0,
+        CONVERSION_EFFICIENCY = 0.0,
+        LOAD_HEAT_FRACTION = 1.0,
+        THERMAL_NETWORK_ID = None,
+        LOAD_SCHEDULE = None,
     ):
         self.SCENARIO_ID = SCENARIO_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -427,6 +533,11 @@ class ppsScenarioT(object):
         self.BUS_LOAD_W = BUS_LOAD_W  # type: float
         self.SENSOR_NOISE_ARCSEC = SENSOR_NOISE_ARCSEC  # type: float
         self.RELATIVE_TARGET_ID = RELATIVE_TARGET_ID  # type: Optional[str]
+        self.HOUSEKEEPING_LOAD_W = HOUSEKEEPING_LOAD_W  # type: float
+        self.CONVERSION_EFFICIENCY = CONVERSION_EFFICIENCY  # type: float
+        self.LOAD_HEAT_FRACTION = LOAD_HEAT_FRACTION  # type: float
+        self.THERMAL_NETWORK_ID = THERMAL_NETWORK_ID  # type: Optional[str]
+        self.LOAD_SCHEDULE = LOAD_SCHEDULE  # type: Optional[List[ppsLoadStep.ppsLoadStepT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -481,6 +592,18 @@ class ppsScenarioT(object):
         self.BUS_LOAD_W = ppsScenario.BUS_LOAD_W()
         self.SENSOR_NOISE_ARCSEC = ppsScenario.SENSOR_NOISE_ARCSEC()
         self.RELATIVE_TARGET_ID = ppsScenario.RELATIVE_TARGET_ID()
+        self.HOUSEKEEPING_LOAD_W = ppsScenario.HOUSEKEEPING_LOAD_W()
+        self.CONVERSION_EFFICIENCY = ppsScenario.CONVERSION_EFFICIENCY()
+        self.LOAD_HEAT_FRACTION = ppsScenario.LOAD_HEAT_FRACTION()
+        self.THERMAL_NETWORK_ID = ppsScenario.THERMAL_NETWORK_ID()
+        if not ppsScenario.LOAD_SCHEDULEIsNone():
+            self.LOAD_SCHEDULE = []
+            for i in range(ppsScenario.LOAD_SCHEDULELength()):
+                if ppsScenario.LOAD_SCHEDULE(i) is None:
+                    self.LOAD_SCHEDULE.append(None)
+                else:
+                    ppsLoadStep_ = ppsLoadStep.ppsLoadStepT.InitFromObj(ppsScenario.LOAD_SCHEDULE(i))
+                    self.LOAD_SCHEDULE.append(ppsLoadStep_)
 
     # ppsScenarioT
     def Pack(self, builder):
@@ -510,6 +633,16 @@ class ppsScenarioT(object):
             BATTERY = self.BATTERY.Pack(builder)
         if self.RELATIVE_TARGET_ID is not None:
             RELATIVE_TARGET_ID = builder.CreateString(self.RELATIVE_TARGET_ID)
+        if self.THERMAL_NETWORK_ID is not None:
+            THERMAL_NETWORK_ID = builder.CreateString(self.THERMAL_NETWORK_ID)
+        if self.LOAD_SCHEDULE is not None:
+            LOAD_SCHEDULElist = []
+            for i in range(len(self.LOAD_SCHEDULE)):
+                LOAD_SCHEDULElist.append(self.LOAD_SCHEDULE[i].Pack(builder))
+            ppsScenarioStartLOAD_SCHEDULEVector(builder, len(self.LOAD_SCHEDULE))
+            for i in reversed(range(len(self.LOAD_SCHEDULE))):
+                builder.PrependUOffsetTRelative(LOAD_SCHEDULElist[i])
+            LOAD_SCHEDULE = builder.EndVector()
         ppsScenarioStart(builder)
         if self.SCENARIO_ID is not None:
             ppsScenarioAddSCENARIO_ID(builder, SCENARIO_ID)
@@ -541,5 +674,12 @@ class ppsScenarioT(object):
         ppsScenarioAddSENSOR_NOISE_ARCSEC(builder, self.SENSOR_NOISE_ARCSEC)
         if self.RELATIVE_TARGET_ID is not None:
             ppsScenarioAddRELATIVE_TARGET_ID(builder, RELATIVE_TARGET_ID)
+        ppsScenarioAddHOUSEKEEPING_LOAD_W(builder, self.HOUSEKEEPING_LOAD_W)
+        ppsScenarioAddCONVERSION_EFFICIENCY(builder, self.CONVERSION_EFFICIENCY)
+        ppsScenarioAddLOAD_HEAT_FRACTION(builder, self.LOAD_HEAT_FRACTION)
+        if self.THERMAL_NETWORK_ID is not None:
+            ppsScenarioAddTHERMAL_NETWORK_ID(builder, THERMAL_NETWORK_ID)
+        if self.LOAD_SCHEDULE is not None:
+            ppsScenarioAddLOAD_SCHEDULE(builder, LOAD_SCHEDULE)
         ppsScenario = ppsScenarioEnd(builder)
         return ppsScenario
