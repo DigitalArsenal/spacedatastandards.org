@@ -39670,6 +39670,596 @@
             "x-flatbuffer-root-type": "SSY",
             "x-flatbuffer-file-identifier": "$SSY"
         },
+        "CMP": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "cmpEnvelopeKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REQUEST",
+                        "RESULT"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "REQUEST": {
+                            "value": 1
+                        },
+                        "RESULT": {
+                            "value": 2
+                        }
+                    }
+                },
+                "cmpCampaignKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "MONTE_CARLO",
+                        "PARAMETER_SWEEP",
+                        "MORRIS_SENSITIVITY",
+                        "SOBOL_SENSITIVITY",
+                        "CONTROLLER_BENCH",
+                        "ORBITAL_DELIVERY"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "MONTE_CARLO": {
+                            "value": 1
+                        },
+                        "PARAMETER_SWEEP": {
+                            "value": 2
+                        },
+                        "MORRIS_SENSITIVITY": {
+                            "value": 3
+                        },
+                        "SOBOL_SENSITIVITY": {
+                            "value": 4
+                        },
+                        "CONTROLLER_BENCH": {
+                            "value": 5
+                        },
+                        "ORBITAL_DELIVERY": {
+                            "value": 6
+                        }
+                    }
+                },
+                "cmpDistributionKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GAUSSIAN",
+                        "UNIFORM",
+                        "LOG_NORMAL",
+                        "DISCRETE_GRID"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "GAUSSIAN": {
+                            "value": 1
+                        },
+                        "UNIFORM": {
+                            "value": 2
+                        },
+                        "LOG_NORMAL": {
+                            "value": 3
+                        },
+                        "DISCRETE_GRID": {
+                            "value": 4
+                        }
+                    }
+                },
+                "cmpSolveStatus": {
+                    "type": "string",
+                    "enum": [
+                        "PENDING",
+                        "COMPLETED",
+                        "PARTIAL",
+                        "FAILED",
+                        "REFUSED"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "PENDING": {
+                            "value": 0
+                        },
+                        "COMPLETED": {
+                            "value": 1
+                        },
+                        "PARTIAL": {
+                            "value": 2
+                        },
+                        "FAILED": {
+                            "value": 3
+                        },
+                        "REFUSED": {
+                            "value": 4
+                        }
+                    }
+                },
+                "CMPParameterSpec": {
+                    "type": "object",
+                    "description": "One dispersed or swept input parameter specification.",
+                    "properties": {
+                        "NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "DISTRIBUTION": {
+                            "$ref": "#/definitions/cmpDistributionKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "GAUSSIAN": {
+                                    "value": 1
+                                },
+                                "UNIFORM": {
+                                    "value": 2
+                                },
+                                "LOG_NORMAL": {
+                                    "value": 3
+                                },
+                                "DISCRETE_GRID": {
+                                    "value": 4
+                                }
+                            },
+                            "x-flatbuffer-default": "GAUSSIAN"
+                        },
+                        "NOMINAL": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "SIGMA_OR_HALF_WIDTH": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "MIN_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "MAX_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "GRID_LEVELS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "DISCRETE_VALUES": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "x-flatbuffer-type": "[double]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CMPControllerCandidate": {
+                    "type": "object",
+                    "description": "One candidate controller stack evaluated in a Controller Bench campaign.",
+                    "properties": {
+                        "CANDIDATE_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MODULE_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LAW_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SCORE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "SETTLING_TIME_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "OVERSHOOT_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "DELTA_V_M_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "ENERGY_WH": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "VIOLATIONS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "PASSED": {
+                            "type": "boolean",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "GAINS": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "x-flatbuffer-type": "[double]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CMPSampleResult": {
+                    "type": "object",
+                    "description": "One deterministic sample run result within a campaign.",
+                    "properties": {
+                        "SAMPLE_INDEX": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "SEED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "x-flatbuffer-type": "uint64",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "CANDIDATE_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CONVERGED": {
+                            "type": "boolean",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "VIOLATIONS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "PRIMARY_METRIC": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "SECONDARY_METRIC": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "CORRECTION_DV_M_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "PARAMETER_VALUES": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "x-flatbuffer-type": "[double]"
+                        },
+                        "METRIC_VALUES": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "x-flatbuffer-type": "[double]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CMPPercentileSummary": {
+                    "type": "object",
+                    "description": "Empirical distribution and quantile summary for one campaign output metric.",
+                    "properties": {
+                        "METRIC_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MEAN": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "STD_DEV": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "MIN_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "P05": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "P50": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "P95": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "P99": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "MAX_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CMPSensitivityIndex": {
+                    "type": "object",
+                    "description": "Global sensitivity index (Morris elementary effects and Sobol variance decomposition).",
+                    "properties": {
+                        "PARAMETER_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "METRIC_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MORRIS_MU_STAR": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "MORRIS_SIGMA": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "SOBOL_FIRST_ORDER": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "SOBOL_TOTAL_ORDER": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "RANK": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CMP": {
+                    "type": "object",
+                    "description": "Campaign, Monte Carlo, Sensitivity, and Controller Bench record.",
+                    "properties": {
+                        "CAMPAIGN_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ENVELOPE_KIND": {
+                            "$ref": "#/definitions/cmpEnvelopeKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "REQUEST": {
+                                    "value": 1
+                                },
+                                "RESULT": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "REQUEST"
+                        },
+                        "CAMPAIGN_KIND": {
+                            "$ref": "#/definitions/cmpCampaignKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "MONTE_CARLO": {
+                                    "value": 1
+                                },
+                                "PARAMETER_SWEEP": {
+                                    "value": 2
+                                },
+                                "MORRIS_SENSITIVITY": {
+                                    "value": 3
+                                },
+                                "SOBOL_SENSITIVITY": {
+                                    "value": 4
+                                },
+                                "CONTROLLER_BENCH": {
+                                    "value": 5
+                                },
+                                "ORBITAL_DELIVERY": {
+                                    "value": 6
+                                }
+                            },
+                            "x-flatbuffer-default": "MONTE_CARLO"
+                        },
+                        "STATUS": {
+                            "$ref": "#/definitions/cmpSolveStatus",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "PENDING": {
+                                    "value": 0
+                                },
+                                "COMPLETED": {
+                                    "value": 1
+                                },
+                                "PARTIAL": {
+                                    "value": 2
+                                },
+                                "FAILED": {
+                                    "value": 3
+                                },
+                                "REFUSED": {
+                                    "value": 4
+                                }
+                            },
+                            "x-flatbuffer-default": "PENDING"
+                        },
+                        "SCENARIO_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MASTER_SEED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "x-flatbuffer-type": "uint64",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "SAMPLE_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "COMPLETED_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "SUCCESS_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "SUCCESS_RATE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "BEST_CANDIDATE_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "RESULT_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ERROR_CODE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ERROR_MESSAGE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PARAMETERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CMPParameterSpec"
+                            },
+                            "x-flatbuffer-type": "[CMPParameterSpec]"
+                        },
+                        "CANDIDATES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CMPControllerCandidate"
+                            },
+                            "x-flatbuffer-type": "[CMPControllerCandidate]"
+                        },
+                        "SAMPLES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CMPSampleResult"
+                            },
+                            "x-flatbuffer-type": "[CMPSampleResult]"
+                        },
+                        "SUMMARIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CMPPercentileSummary"
+                            },
+                            "x-flatbuffer-type": "[CMPPercentileSummary]"
+                        },
+                        "SENSITIVITIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CMPSensitivityIndex"
+                            },
+                            "x-flatbuffer-type": "[CMPSensitivityIndex]"
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/CMP",
+            "x-flatbuffer-root-type": "CMP",
+            "x-flatbuffer-file-identifier": "$CMP"
+        },
         "CDM": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -257661,6 +258251,593 @@
             "x-flatbuffer-root-type": "NST",
             "x-flatbuffer-file-identifier": "$NST"
         },
+        "STD": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "stdEnvelopeKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "STUDY_RECORD",
+                        "EVIDENCE_QUERY",
+                        "EVIDENCE_RECEIPT",
+                        "REPLAY_AUDIT"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "STUDY_RECORD": {
+                            "value": 1
+                        },
+                        "EVIDENCE_QUERY": {
+                            "value": 2
+                        },
+                        "EVIDENCE_RECEIPT": {
+                            "value": 3
+                        },
+                        "REPLAY_AUDIT": {
+                            "value": 4
+                        }
+                    }
+                },
+                "stdQueryKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "DESCRIBE",
+                        "EXACT",
+                        "NEAREST",
+                        "BRACKET",
+                        "EXTREMUM",
+                        "DIFFERENCE"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "DESCRIBE": {
+                            "value": 1
+                        },
+                        "EXACT": {
+                            "value": 2
+                        },
+                        "NEAREST": {
+                            "value": 3
+                        },
+                        "BRACKET": {
+                            "value": 4
+                        },
+                        "EXTREMUM": {
+                            "value": 5
+                        },
+                        "DIFFERENCE": {
+                            "value": 6
+                        }
+                    }
+                },
+                "stdExtremumKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "MINIMUM",
+                        "MAXIMUM"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "MINIMUM": {
+                            "value": 1
+                        },
+                        "MAXIMUM": {
+                            "value": 2
+                        }
+                    }
+                },
+                "stdAuditStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "VERIFIED",
+                        "TAMPERED",
+                        "INCOMPLETE",
+                        "REFUSED"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "VERIFIED": {
+                            "value": 1
+                        },
+                        "TAMPERED": {
+                            "value": 2
+                        },
+                        "INCOMPLETE": {
+                            "value": 3
+                        },
+                        "REFUSED": {
+                            "value": 4
+                        }
+                    }
+                },
+                "STDArtifactRef": {
+                    "type": "object",
+                    "description": "Content-addressed artifact reference bound into a study record.",
+                    "properties": {
+                        "ARTIFACT_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SCHEMA_CODE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CONTENT_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "BYTE_LENGTH": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "x-flatbuffer-type": "uint64",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "EPOCH_START_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "EPOCH_END_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "STDClaim": {
+                    "type": "object",
+                    "description": "One quantitative scientific claim bound to an evidence receipt digest.",
+                    "properties": {
+                        "CLAIM_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "STATEMENT": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "METRIC_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MEASURED_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "TOLERANCE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "FRAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "EPOCH_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "EVIDENCE_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "IS_FORECAST": {
+                            "type": "boolean",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "DATA_AVAILABLE_UTC": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "VERIFIED": {
+                            "type": "boolean",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "STDEvidenceReceipt": {
+                    "type": "object",
+                    "description": "One digest-bound scientific review evidence query receipt.",
+                    "properties": {
+                        "RECEIPT_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "QUERY_KIND": {
+                            "$ref": "#/definitions/stdQueryKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "DESCRIBE": {
+                                    "value": 1
+                                },
+                                "EXACT": {
+                                    "value": 2
+                                },
+                                "NEAREST": {
+                                    "value": 3
+                                },
+                                "BRACKET": {
+                                    "value": 4
+                                },
+                                "EXTREMUM": {
+                                    "value": 5
+                                },
+                                "DIFFERENCE": {
+                                    "value": 6
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "EXTREMUM_KIND": {
+                            "$ref": "#/definitions/stdExtremumKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "MINIMUM": {
+                                    "value": 1
+                                },
+                                "MAXIMUM": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "TABLE_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SERIES_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "FRAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "TARGET_EPOCH_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "MATCHED_EPOCH_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "BRACKET_LO_EPOCH_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "BRACKET_HI_EPOCH_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "BRACKET_LO_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "BRACKET_HI_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "DELTA_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "DECIMAL_PLACES": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "x-flatbuffer-type": "int32",
+                            "x-flatbuffer-default": "-1"
+                        },
+                        "FORMATTED_VALUE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SOURCE_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "RECEIPT_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "STDSeries": {
+                    "type": "object",
+                    "description": "One sampled time-series slice carried for deterministic scientific review.",
+                    "properties": {
+                        "SERIES_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "TABLE_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "FRAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SOURCE_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "EPOCHS_S": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "x-flatbuffer-type": "[double]"
+                        },
+                        "VALUES": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "x-flatbuffer-type": "[double]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "STD": {
+                    "type": "object",
+                    "description": "Study Record and Typed Scientific Review Evidence record.",
+                    "properties": {
+                        "STUDY_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ENVELOPE_KIND": {
+                            "$ref": "#/definitions/stdEnvelopeKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "STUDY_RECORD": {
+                                    "value": 1
+                                },
+                                "EVIDENCE_QUERY": {
+                                    "value": 2
+                                },
+                                "EVIDENCE_RECEIPT": {
+                                    "value": 3
+                                },
+                                "REPLAY_AUDIT": {
+                                    "value": 4
+                                }
+                            },
+                            "x-flatbuffer-default": "STUDY_RECORD"
+                        },
+                        "AUDIT_STATUS": {
+                            "$ref": "#/definitions/stdAuditStatus",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "VERIFIED": {
+                                    "value": 1
+                                },
+                                "TAMPERED": {
+                                    "value": 2
+                                },
+                                "INCOMPLETE": {
+                                    "value": 3
+                                },
+                                "REFUSED": {
+                                    "value": 4
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "TITLE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "QUESTION": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PLAN_SUMMARY": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CREATED_UTC": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "DECIMAL_PLACES": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "x-flatbuffer-type": "int32",
+                            "x-flatbuffer-default": "-1"
+                        },
+                        "QUERY_KIND": {
+                            "$ref": "#/definitions/stdQueryKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "DESCRIBE": {
+                                    "value": 1
+                                },
+                                "EXACT": {
+                                    "value": 2
+                                },
+                                "NEAREST": {
+                                    "value": 3
+                                },
+                                "BRACKET": {
+                                    "value": 4
+                                },
+                                "EXTREMUM": {
+                                    "value": 5
+                                },
+                                "DIFFERENCE": {
+                                    "value": 6
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "EXTREMUM_KIND": {
+                            "$ref": "#/definitions/stdExtremumKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "MINIMUM": {
+                                    "value": 1
+                                },
+                                "MAXIMUM": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "QUERY_TARGET_EPOCH_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "QUERY_SERIES_A": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "QUERY_SERIES_B": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "STUDY_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "EXPECTED_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ERROR_CODE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ERROR_MESSAGE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ARTIFACTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/STDArtifactRef"
+                            },
+                            "x-flatbuffer-type": "[STDArtifactRef]"
+                        },
+                        "CLAIMS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/STDClaim"
+                            },
+                            "x-flatbuffer-type": "[STDClaim]"
+                        },
+                        "NON_CLAIMS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "x-flatbuffer-type": "[string]"
+                        },
+                        "SERIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/STDSeries"
+                            },
+                            "x-flatbuffer-type": "[STDSeries]"
+                        },
+                        "RECEIPTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/STDEvidenceReceipt"
+                            },
+                            "x-flatbuffer-type": "[STDEvidenceReceipt]"
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/STD",
+            "x-flatbuffer-root-type": "STD",
+            "x-flatbuffer-file-identifier": "$STD"
+        },
         "OOB": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -342015,6 +343192,122 @@
                         }
                     }
                 },
+                "cmpEnvelopeKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "REQUEST",
+                        "RESULT"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "REQUEST": {
+                            "value": 1
+                        },
+                        "RESULT": {
+                            "value": 2
+                        }
+                    }
+                },
+                "cmpCampaignKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "MONTE_CARLO",
+                        "PARAMETER_SWEEP",
+                        "MORRIS_SENSITIVITY",
+                        "SOBOL_SENSITIVITY",
+                        "CONTROLLER_BENCH",
+                        "ORBITAL_DELIVERY"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "MONTE_CARLO": {
+                            "value": 1
+                        },
+                        "PARAMETER_SWEEP": {
+                            "value": 2
+                        },
+                        "MORRIS_SENSITIVITY": {
+                            "value": 3
+                        },
+                        "SOBOL_SENSITIVITY": {
+                            "value": 4
+                        },
+                        "CONTROLLER_BENCH": {
+                            "value": 5
+                        },
+                        "ORBITAL_DELIVERY": {
+                            "value": 6
+                        }
+                    }
+                },
+                "cmpDistributionKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GAUSSIAN",
+                        "UNIFORM",
+                        "LOG_NORMAL",
+                        "DISCRETE_GRID"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "GAUSSIAN": {
+                            "value": 1
+                        },
+                        "UNIFORM": {
+                            "value": 2
+                        },
+                        "LOG_NORMAL": {
+                            "value": 3
+                        },
+                        "DISCRETE_GRID": {
+                            "value": 4
+                        }
+                    }
+                },
+                "cmpSolveStatus": {
+                    "type": "string",
+                    "enum": [
+                        "PENDING",
+                        "COMPLETED",
+                        "PARTIAL",
+                        "FAILED",
+                        "REFUSED"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "PENDING": {
+                            "value": 0
+                        },
+                        "COMPLETED": {
+                            "value": 1
+                        },
+                        "PARTIAL": {
+                            "value": 2
+                        },
+                        "FAILED": {
+                            "value": 3
+                        },
+                        "REFUSED": {
+                            "value": 4
+                        }
+                    }
+                },
                 "cmrEvidenceRole": {
                     "type": "string",
                     "enum": [
@@ -364292,6 +365585,122 @@
                         }
                     }
                 },
+                "stdEnvelopeKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "STUDY_RECORD",
+                        "EVIDENCE_QUERY",
+                        "EVIDENCE_RECEIPT",
+                        "REPLAY_AUDIT"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "STUDY_RECORD": {
+                            "value": 1
+                        },
+                        "EVIDENCE_QUERY": {
+                            "value": 2
+                        },
+                        "EVIDENCE_RECEIPT": {
+                            "value": 3
+                        },
+                        "REPLAY_AUDIT": {
+                            "value": 4
+                        }
+                    }
+                },
+                "stdQueryKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "DESCRIBE",
+                        "EXACT",
+                        "NEAREST",
+                        "BRACKET",
+                        "EXTREMUM",
+                        "DIFFERENCE"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "DESCRIBE": {
+                            "value": 1
+                        },
+                        "EXACT": {
+                            "value": 2
+                        },
+                        "NEAREST": {
+                            "value": 3
+                        },
+                        "BRACKET": {
+                            "value": 4
+                        },
+                        "EXTREMUM": {
+                            "value": 5
+                        },
+                        "DIFFERENCE": {
+                            "value": 6
+                        }
+                    }
+                },
+                "stdExtremumKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "MINIMUM",
+                        "MAXIMUM"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "MINIMUM": {
+                            "value": 1
+                        },
+                        "MAXIMUM": {
+                            "value": 2
+                        }
+                    }
+                },
+                "stdAuditStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "VERIFIED",
+                        "TAMPERED",
+                        "INCOMPLETE",
+                        "REFUSED"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "VERIFIED": {
+                            "value": 1
+                        },
+                        "TAMPERED": {
+                            "value": 2
+                        },
+                        "INCOMPLETE": {
+                            "value": 3
+                        },
+                        "REFUSED": {
+                            "value": 4
+                        }
+                    }
+                },
                 "strDistanceEstimator": {
                     "type": "string",
                     "enum": [
@@ -369503,7 +370912,9 @@
                         "MVW",
                         "THM",
                         "FBL",
-                        "SCA"
+                        "SCA",
+                        "CMP",
+                        "STD"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "ushort",
@@ -369723,6 +371134,12 @@
                         },
                         "SCA": {
                             "value": 326
+                        },
+                        "CMP": {
+                            "value": 327
+                        },
+                        "STD": {
+                            "value": 328
                         }
                     }
                 },
@@ -395687,6 +397104,472 @@
                                 "$ref": "#/definitions/CME"
                             },
                             "x-flatbuffer-type": "[CME]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CMPParameterSpec": {
+                    "type": "object",
+                    "description": "One dispersed or swept input parameter specification.",
+                    "properties": {
+                        "NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "DISTRIBUTION": {
+                            "$ref": "#/definitions/cmpDistributionKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "GAUSSIAN": {
+                                    "value": 1
+                                },
+                                "UNIFORM": {
+                                    "value": 2
+                                },
+                                "LOG_NORMAL": {
+                                    "value": 3
+                                },
+                                "DISCRETE_GRID": {
+                                    "value": 4
+                                }
+                            },
+                            "x-flatbuffer-default": "GAUSSIAN"
+                        },
+                        "NOMINAL": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "SIGMA_OR_HALF_WIDTH": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "MIN_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "MAX_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "GRID_LEVELS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "DISCRETE_VALUES": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "x-flatbuffer-type": "[double]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CMPControllerCandidate": {
+                    "type": "object",
+                    "description": "One candidate controller stack evaluated in a Controller Bench campaign.",
+                    "properties": {
+                        "CANDIDATE_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MODULE_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LAW_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SCORE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "SETTLING_TIME_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "OVERSHOOT_DEG": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "DELTA_V_M_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "ENERGY_WH": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "VIOLATIONS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "PASSED": {
+                            "type": "boolean",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "GAINS": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "x-flatbuffer-type": "[double]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CMPSampleResult": {
+                    "type": "object",
+                    "description": "One deterministic sample run result within a campaign.",
+                    "properties": {
+                        "SAMPLE_INDEX": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "SEED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "x-flatbuffer-type": "uint64",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "CANDIDATE_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CONVERGED": {
+                            "type": "boolean",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "VIOLATIONS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "PRIMARY_METRIC": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "SECONDARY_METRIC": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "CORRECTION_DV_M_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "PARAMETER_VALUES": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "x-flatbuffer-type": "[double]"
+                        },
+                        "METRIC_VALUES": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "x-flatbuffer-type": "[double]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CMPPercentileSummary": {
+                    "type": "object",
+                    "description": "Empirical distribution and quantile summary for one campaign output metric.",
+                    "properties": {
+                        "METRIC_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MEAN": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "STD_DEV": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "MIN_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "P05": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "P50": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "P95": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "P99": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "MAX_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CMPSensitivityIndex": {
+                    "type": "object",
+                    "description": "Global sensitivity index (Morris elementary effects and Sobol variance decomposition).",
+                    "properties": {
+                        "PARAMETER_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "METRIC_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MORRIS_MU_STAR": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "MORRIS_SIGMA": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "SOBOL_FIRST_ORDER": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "SOBOL_TOTAL_ORDER": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "RANK": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "CMP": {
+                    "type": "object",
+                    "description": "Campaign, Monte Carlo, Sensitivity, and Controller Bench record.",
+                    "properties": {
+                        "CAMPAIGN_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ENVELOPE_KIND": {
+                            "$ref": "#/definitions/cmpEnvelopeKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "REQUEST": {
+                                    "value": 1
+                                },
+                                "RESULT": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "REQUEST"
+                        },
+                        "CAMPAIGN_KIND": {
+                            "$ref": "#/definitions/cmpCampaignKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "MONTE_CARLO": {
+                                    "value": 1
+                                },
+                                "PARAMETER_SWEEP": {
+                                    "value": 2
+                                },
+                                "MORRIS_SENSITIVITY": {
+                                    "value": 3
+                                },
+                                "SOBOL_SENSITIVITY": {
+                                    "value": 4
+                                },
+                                "CONTROLLER_BENCH": {
+                                    "value": 5
+                                },
+                                "ORBITAL_DELIVERY": {
+                                    "value": 6
+                                }
+                            },
+                            "x-flatbuffer-default": "MONTE_CARLO"
+                        },
+                        "STATUS": {
+                            "$ref": "#/definitions/cmpSolveStatus",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "PENDING": {
+                                    "value": 0
+                                },
+                                "COMPLETED": {
+                                    "value": 1
+                                },
+                                "PARTIAL": {
+                                    "value": 2
+                                },
+                                "FAILED": {
+                                    "value": 3
+                                },
+                                "REFUSED": {
+                                    "value": 4
+                                }
+                            },
+                            "x-flatbuffer-default": "PENDING"
+                        },
+                        "SCENARIO_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MASTER_SEED": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "x-flatbuffer-type": "uint64",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "SAMPLE_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "COMPLETED_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "SUCCESS_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "SUCCESS_RATE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "BEST_CANDIDATE_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "RESULT_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ERROR_CODE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ERROR_MESSAGE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PARAMETERS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CMPParameterSpec"
+                            },
+                            "x-flatbuffer-type": "[CMPParameterSpec]"
+                        },
+                        "CANDIDATES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CMPControllerCandidate"
+                            },
+                            "x-flatbuffer-type": "[CMPControllerCandidate]"
+                        },
+                        "SAMPLES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CMPSampleResult"
+                            },
+                            "x-flatbuffer-type": "[CMPSampleResult]"
+                        },
+                        "SUMMARIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CMPPercentileSummary"
+                            },
+                            "x-flatbuffer-type": "[CMPPercentileSummary]"
+                        },
+                        "SENSITIVITIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/CMPSensitivityIndex"
+                            },
+                            "x-flatbuffer-type": "[CMPSensitivityIndex]"
                         }
                     },
                     "additionalProperties": false
@@ -491453,6 +493336,469 @@
                     ],
                     "additionalProperties": false
                 },
+                "STDArtifactRef": {
+                    "type": "object",
+                    "description": "Content-addressed artifact reference bound into a study record.",
+                    "properties": {
+                        "ARTIFACT_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SCHEMA_CODE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CONTENT_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "BYTE_LENGTH": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "x-flatbuffer-type": "uint64",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "EPOCH_START_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "EPOCH_END_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "STDClaim": {
+                    "type": "object",
+                    "description": "One quantitative scientific claim bound to an evidence receipt digest.",
+                    "properties": {
+                        "CLAIM_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "STATEMENT": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "METRIC_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MEASURED_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "TOLERANCE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "FRAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "EPOCH_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "EVIDENCE_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "IS_FORECAST": {
+                            "type": "boolean",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "DATA_AVAILABLE_UTC": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "VERIFIED": {
+                            "type": "boolean",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "STDEvidenceReceipt": {
+                    "type": "object",
+                    "description": "One digest-bound scientific review evidence query receipt.",
+                    "properties": {
+                        "RECEIPT_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "QUERY_KIND": {
+                            "$ref": "#/definitions/stdQueryKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "DESCRIBE": {
+                                    "value": 1
+                                },
+                                "EXACT": {
+                                    "value": 2
+                                },
+                                "NEAREST": {
+                                    "value": 3
+                                },
+                                "BRACKET": {
+                                    "value": 4
+                                },
+                                "EXTREMUM": {
+                                    "value": 5
+                                },
+                                "DIFFERENCE": {
+                                    "value": 6
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "EXTREMUM_KIND": {
+                            "$ref": "#/definitions/stdExtremumKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "MINIMUM": {
+                                    "value": 1
+                                },
+                                "MAXIMUM": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "TABLE_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SERIES_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "FRAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "TARGET_EPOCH_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "MATCHED_EPOCH_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "BRACKET_LO_EPOCH_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "BRACKET_HI_EPOCH_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "BRACKET_LO_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "BRACKET_HI_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "DELTA_VALUE": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "DECIMAL_PLACES": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "x-flatbuffer-type": "int32",
+                            "x-flatbuffer-default": "-1"
+                        },
+                        "FORMATTED_VALUE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SOURCE_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "RECEIPT_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "STDSeries": {
+                    "type": "object",
+                    "description": "One sampled time-series slice carried for deterministic scientific review.",
+                    "properties": {
+                        "SERIES_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "TABLE_NAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "FRAME": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SOURCE_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "EPOCHS_S": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "x-flatbuffer-type": "[double]"
+                        },
+                        "VALUES": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "x-flatbuffer-type": "[double]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "STD": {
+                    "type": "object",
+                    "description": "Study Record and Typed Scientific Review Evidence record.",
+                    "properties": {
+                        "STUDY_ID": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ENVELOPE_KIND": {
+                            "$ref": "#/definitions/stdEnvelopeKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "STUDY_RECORD": {
+                                    "value": 1
+                                },
+                                "EVIDENCE_QUERY": {
+                                    "value": 2
+                                },
+                                "EVIDENCE_RECEIPT": {
+                                    "value": 3
+                                },
+                                "REPLAY_AUDIT": {
+                                    "value": 4
+                                }
+                            },
+                            "x-flatbuffer-default": "STUDY_RECORD"
+                        },
+                        "AUDIT_STATUS": {
+                            "$ref": "#/definitions/stdAuditStatus",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "VERIFIED": {
+                                    "value": 1
+                                },
+                                "TAMPERED": {
+                                    "value": 2
+                                },
+                                "INCOMPLETE": {
+                                    "value": 3
+                                },
+                                "REFUSED": {
+                                    "value": 4
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "TITLE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "QUESTION": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PLAN_SUMMARY": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CREATED_UTC": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "DECIMAL_PLACES": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "x-flatbuffer-type": "int32",
+                            "x-flatbuffer-default": "-1"
+                        },
+                        "QUERY_KIND": {
+                            "$ref": "#/definitions/stdQueryKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "DESCRIBE": {
+                                    "value": 1
+                                },
+                                "EXACT": {
+                                    "value": 2
+                                },
+                                "NEAREST": {
+                                    "value": 3
+                                },
+                                "BRACKET": {
+                                    "value": 4
+                                },
+                                "EXTREMUM": {
+                                    "value": 5
+                                },
+                                "DIFFERENCE": {
+                                    "value": 6
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "EXTREMUM_KIND": {
+                            "$ref": "#/definitions/stdExtremumKind",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "MINIMUM": {
+                                    "value": 1
+                                },
+                                "MAXIMUM": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "QUERY_TARGET_EPOCH_S": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "0.0"
+                        },
+                        "QUERY_SERIES_A": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "QUERY_SERIES_B": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "STUDY_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "EXPECTED_DIGEST_SHA256": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ERROR_CODE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ERROR_MESSAGE": {
+                            "type": "string",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ARTIFACTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/STDArtifactRef"
+                            },
+                            "x-flatbuffer-type": "[STDArtifactRef]"
+                        },
+                        "CLAIMS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/STDClaim"
+                            },
+                            "x-flatbuffer-type": "[STDClaim]"
+                        },
+                        "NON_CLAIMS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "x-flatbuffer-type": "[string]"
+                        },
+                        "SERIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/STDSeries"
+                            },
+                            "x-flatbuffer-type": "[STDSeries]"
+                        },
+                        "RECEIPTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/STDEvidenceReceipt"
+                            },
+                            "x-flatbuffer-type": "[STDEvidenceReceipt]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "STOModuleRef": {
                     "type": "object",
                     "description": "Reference to the store module that runs a store.",
@@ -510878,6 +513224,12 @@
                                 },
                                 "SCA": {
                                     "value": 326
+                                },
+                                "CMP": {
+                                    "value": 327
+                                },
+                                "STD": {
+                                    "value": 328
                                 }
                             },
                             "x-flatbuffer-default": "NONE"

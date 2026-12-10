@@ -86,6 +86,8 @@ const (
 	RecordTypeExtendedTHM  RecordTypeExtended = 324
 	RecordTypeExtendedFBL  RecordTypeExtended = 325
 	RecordTypeExtendedSCA  RecordTypeExtended = 326
+	RecordTypeExtendedCMP  RecordTypeExtended = 327
+	RecordTypeExtendedSTD  RecordTypeExtended = 328
 )
 
 var EnumNamesRecordTypeExtended = map[RecordTypeExtended]string{
@@ -161,6 +163,8 @@ var EnumNamesRecordTypeExtended = map[RecordTypeExtended]string{
 	RecordTypeExtendedTHM:  "THM",
 	RecordTypeExtendedFBL:  "FBL",
 	RecordTypeExtendedSCA:  "SCA",
+	RecordTypeExtendedCMP:  "CMP",
+	RecordTypeExtendedSTD:  "STD",
 }
 
 var EnumValuesRecordTypeExtended = map[string]RecordTypeExtended{
@@ -236,6 +240,8 @@ var EnumValuesRecordTypeExtended = map[string]RecordTypeExtended{
 	"THM":  RecordTypeExtendedTHM,
 	"FBL":  RecordTypeExtendedFBL,
 	"SCA":  RecordTypeExtendedSCA,
+	"CMP":  RecordTypeExtendedCMP,
+	"STD":  RecordTypeExtendedSTD,
 }
 
 func (v RecordTypeExtended) String() string {

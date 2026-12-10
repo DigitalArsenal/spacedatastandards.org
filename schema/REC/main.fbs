@@ -1,5 +1,5 @@
-// Hash: 92616f2da28eea45b58234d6da22c26e7cf541e87c3d277fc5a16934f108325d
-// Version: 1.44.103
+// Hash: 696cc2b03e8ca6d6f7950376a6bd28f8ecf659eda2416b4beabd8804cd08ffe2
+// Version: 1.44.104
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -47,6 +47,7 @@ include "../CHT/main.fbs";
 include "../CLM/main.fbs";
 include "../CLT/main.fbs";
 include "../CME/main.fbs";
+include "../CMP/main.fbs";
 include "../CMR/main.fbs";
 include "../CMS/main.fbs";
 include "../CMT/main.fbs";
@@ -280,6 +281,7 @@ include "../SRO/main.fbs";
 include "../SRT/main.fbs";
 include "../SSF/main.fbs";
 include "../SSY/main.fbs";
+include "../STD/main.fbs";
 include "../STF/main.fbs";
 include "../STO/main.fbs";
 include "../STR/main.fbs";
@@ -488,7 +490,9 @@ enum RecordTypeExtended : ushort {
   MVW = 323,
   THM = 324,
   FBL = 325,
-  SCA = 326
+  SCA = 326,
+  CMP = 327,
+  STD = 328
 }  // Wide record types
 
 /// Individual record wrapper for any standard type

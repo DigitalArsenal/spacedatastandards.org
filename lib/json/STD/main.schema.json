@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "stdEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "STUDY_RECORD", "EVIDENCE_QUERY", "EVIDENCE_RECEIPT", "REPLAY_AUDIT"]
+    },
+    "stdQueryKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "DESCRIBE", "EXACT", "NEAREST", "BRACKET", "EXTREMUM", "DIFFERENCE"]
+    },
+    "stdExtremumKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "MINIMUM", "MAXIMUM"]
+    },
+    "stdAuditStatus" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "VERIFIED", "TAMPERED", "INCOMPLETE", "REFUSED"]
+    },
+    "STDArtifactRef" : {
+      "type" : "object",
+      "description" : "Content-addressed artifact reference bound into a study record.",
+      "properties" : {
+        "ARTIFACT_ID" : {
+                "type" : "string"
+              },
+        "SCHEMA_CODE" : {
+                "type" : "string"
+              },
+        "ROLE" : {
+                "type" : "string"
+              },
+        "CONTENT_SHA256" : {
+                "type" : "string"
+              },
+        "BYTE_LENGTH" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615
+              },
+        "EPOCH_START_S" : {
+                "type" : "number"
+              },
+        "EPOCH_END_S" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "STDClaim" : {
+      "type" : "object",
+      "description" : "One quantitative scientific claim bound to an evidence receipt digest.",
+      "properties" : {
+        "CLAIM_ID" : {
+                "type" : "string"
+              },
+        "STATEMENT" : {
+                "type" : "string"
+              },
+        "METRIC_NAME" : {
+                "type" : "string"
+              },
+        "MEASURED_VALUE" : {
+                "type" : "number"
+              },
+        "TOLERANCE" : {
+                "type" : "number"
+              },
+        "UNITS" : {
+                "type" : "string"
+              },
+        "FRAME" : {
+                "type" : "string"
+              },
+        "EPOCH_S" : {
+                "type" : "number"
+              },
+        "EVIDENCE_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "IS_FORECAST" : {
+                "type" : "boolean"
+              },
+        "DATA_AVAILABLE_UTC" : {
+                "type" : "string"
+              },
+        "VERIFIED" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "STDEvidenceReceipt" : {
+      "type" : "object",
+      "description" : "One digest-bound scientific review evidence query receipt.",
+      "properties" : {
+        "RECEIPT_ID" : {
+                "type" : "string"
+              },
+        "QUERY_KIND" : {
+                "$ref" : "#/definitions/stdQueryKind"
+              },
+        "EXTREMUM_KIND" : {
+                "$ref" : "#/definitions/stdExtremumKind"
+              },
+        "TABLE_NAME" : {
+                "type" : "string"
+              },
+        "SERIES_NAME" : {
+                "type" : "string"
+              },
+        "UNITS" : {
+                "type" : "string"
+              },
+        "FRAME" : {
+                "type" : "string"
+              },
+        "TARGET_EPOCH_S" : {
+                "type" : "number"
+              },
+        "MATCHED_EPOCH_S" : {
+                "type" : "number"
+              },
+        "BRACKET_LO_EPOCH_S" : {
+                "type" : "number"
+              },
+        "BRACKET_HI_EPOCH_S" : {
+                "type" : "number"
+              },
+        "VALUE" : {
+                "type" : "number"
+              },
+        "BRACKET_LO_VALUE" : {
+                "type" : "number"
+              },
+        "BRACKET_HI_VALUE" : {
+                "type" : "number"
+              },
+        "DELTA_VALUE" : {
+                "type" : "number"
+              },
+        "DECIMAL_PLACES" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "FORMATTED_VALUE" : {
+                "type" : "string"
+              },
+        "SOURCE_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "RECEIPT_DIGEST_SHA256" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "STDSeries" : {
+      "type" : "object",
+      "description" : "One sampled time-series slice carried for deterministic scientific review.",
+      "properties" : {
+        "SERIES_ID" : {
+                "type" : "string"
+              },
+        "TABLE_NAME" : {
+                "type" : "string"
+              },
+        "UNITS" : {
+                "type" : "string"
+              },
+        "FRAME" : {
+                "type" : "string"
+              },
+        "SOURCE_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "EPOCHS_S" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "VALUES" : {
+                "type" : "array", "items" : {"type" : "number"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "STD" : {
+      "type" : "object",
+      "description" : "Study Record and Typed Scientific Review Evidence record.",
+      "properties" : {
+        "STUDY_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/stdEnvelopeKind"
+              },
+        "AUDIT_STATUS" : {
+                "$ref" : "#/definitions/stdAuditStatus"
+              },
+        "TITLE" : {
+                "type" : "string"
+              },
+        "QUESTION" : {
+                "type" : "string"
+              },
+        "PLAN_SUMMARY" : {
+                "type" : "string"
+              },
+        "CREATED_UTC" : {
+                "type" : "string"
+              },
+        "DECIMAL_PLACES" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "QUERY_KIND" : {
+                "$ref" : "#/definitions/stdQueryKind"
+              },
+        "EXTREMUM_KIND" : {
+                "$ref" : "#/definitions/stdExtremumKind"
+              },
+        "QUERY_TARGET_EPOCH_S" : {
+                "type" : "number"
+              },
+        "QUERY_SERIES_A" : {
+                "type" : "string"
+              },
+        "QUERY_SERIES_B" : {
+                "type" : "string"
+              },
+        "STUDY_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "EXPECTED_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "ARTIFACTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/STDArtifactRef"}
+              },
+        "CLAIMS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/STDClaim"}
+              },
+        "NON_CLAIMS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "SERIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/STDSeries"}
+              },
+        "RECEIPTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/STDEvidenceReceipt"}
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/STD"
+}

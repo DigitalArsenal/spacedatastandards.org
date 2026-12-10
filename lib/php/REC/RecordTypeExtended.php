@@ -82,6 +82,8 @@ class RecordTypeExtended
     const THM = 324;
     const FBL = 325;
     const SCA = 326;
+    const CMP = 327;
+    const STD = 328;
 
     private static $names = array(
         RecordTypeExtended::NONE=>"NONE",
@@ -156,6 +158,8 @@ class RecordTypeExtended
         RecordTypeExtended::THM=>"THM",
         RecordTypeExtended::FBL=>"FBL",
         RecordTypeExtended::SCA=>"SCA",
+        RecordTypeExtended::CMP=>"CMP",
+        RecordTypeExtended::STD=>"STD",
     );
 
     public static function Name($e)

@@ -1,0 +1,140 @@
+// Hash: 075e7bfdf461fbaaabab57fd163b151099da631110cb03873975e133c154a55a
+// Version: 1.329.0
+// -----------------------------------END_HEADER
+// Campaign, Monte Carlo, Sensitivity, and Controller Bench (CMP)
+//
+// Canonical request/result record for deterministic seeded Monte Carlo
+// dispersion campaigns, orbital-delivery accuracy studies, parameter sweeps,
+// Morris/Sobol global sensitivity rankings, and Controller Bench multi-stack
+// comparative evaluations. All filterable scalar, string, and enum fields
+// precede vector and nested table fields so FlatSQL projects every query
+// column.
+
+/// Envelope kind. Append new values only.
+enum cmpEnvelopeKind : byte {
+  UNSPECIFIED = 0,
+  REQUEST = 1,
+  RESULT = 2
+}
+
+/// Campaign experiment methodology. Append new values only.
+enum cmpCampaignKind : byte {
+  UNSPECIFIED = 0,
+  MONTE_CARLO = 1,
+  PARAMETER_SWEEP = 2,
+  MORRIS_SENSITIVITY = 3,
+  SOBOL_SENSITIVITY = 4,
+  CONTROLLER_BENCH = 5,
+  ORBITAL_DELIVERY = 6
+}
+
+/// Dispersion distribution family for one input parameter. Append new values only.
+enum cmpDistributionKind : byte {
+  UNSPECIFIED = 0,
+  GAUSSIAN = 1,
+  UNIFORM = 2,
+  LOG_NORMAL = 3,
+  DISCRETE_GRID = 4
+}
+
+/// Campaign execution status. Append new values only.
+enum cmpSolveStatus : byte {
+  PENDING = 0,
+  COMPLETED = 1,
+  PARTIAL = 2,
+  FAILED = 3,
+  REFUSED = 4
+}
+
+/// One dispersed or swept input parameter specification.
+table CMPParameterSpec {
+  NAME: string;
+  UNITS: string;
+  DISTRIBUTION: cmpDistributionKind = GAUSSIAN;
+  NOMINAL: double = 0.0;
+  SIGMA_OR_HALF_WIDTH: double = 0.0;
+  MIN_VALUE: double = 0.0;
+  MAX_VALUE: double = 0.0;
+  GRID_LEVELS: uint32 = 0;
+  DISCRETE_VALUES: [double];
+}
+
+/// One candidate controller stack evaluated in a Controller Bench campaign.
+table CMPControllerCandidate {
+  CANDIDATE_ID: string;
+  MODULE_ID: string;
+  LAW_NAME: string;
+  SCORE: double = 0.0;
+  SETTLING_TIME_S: double = 0.0;
+  OVERSHOOT_DEG: double = 0.0;
+  DELTA_V_M_S: double = 0.0;
+  ENERGY_WH: double = 0.0;
+  VIOLATIONS: uint32 = 0;
+  PASSED: bool = false;
+  GAINS: [double];
+}
+
+/// One deterministic sample run result within a campaign.
+table CMPSampleResult {
+  SAMPLE_INDEX: uint32 = 0;
+  SEED: uint64 = 0;
+  CANDIDATE_ID: string;
+  CONVERGED: bool = false;
+  VIOLATIONS: uint32 = 0;
+  PRIMARY_METRIC: double = 0.0;
+  SECONDARY_METRIC: double = 0.0;
+  CORRECTION_DV_M_S: double = 0.0;
+  PARAMETER_VALUES: [double];
+  METRIC_VALUES: [double];
+}
+
+/// Empirical distribution and quantile summary for one campaign output metric.
+table CMPPercentileSummary {
+  METRIC_NAME: string;
+  UNITS: string;
+  MEAN: double = 0.0;
+  STD_DEV: double = 0.0;
+  MIN_VALUE: double = 0.0;
+  P05: double = 0.0;
+  P50: double = 0.0;
+  P95: double = 0.0;
+  P99: double = 0.0;
+  MAX_VALUE: double = 0.0;
+}
+
+/// Global sensitivity index (Morris elementary effects and Sobol variance decomposition).
+table CMPSensitivityIndex {
+  PARAMETER_NAME: string;
+  METRIC_NAME: string;
+  MORRIS_MU_STAR: double = 0.0;
+  MORRIS_SIGMA: double = 0.0;
+  SOBOL_FIRST_ORDER: double = 0.0;
+  SOBOL_TOTAL_ORDER: double = 0.0;
+  RANK: uint32 = 0;
+}
+
+/// Campaign, Monte Carlo, Sensitivity, and Controller Bench record.
+table CMP {
+  CAMPAIGN_ID: string;
+  ENVELOPE_KIND: cmpEnvelopeKind = REQUEST;
+  CAMPAIGN_KIND: cmpCampaignKind = MONTE_CARLO;
+  STATUS: cmpSolveStatus = PENDING;
+  SCENARIO_DIGEST_SHA256: string;
+  MASTER_SEED: uint64 = 0;
+  SAMPLE_COUNT: uint32 = 0;
+  COMPLETED_COUNT: uint32 = 0;
+  SUCCESS_COUNT: uint32 = 0;
+  SUCCESS_RATE: double = 0.0;
+  BEST_CANDIDATE_ID: string;
+  RESULT_DIGEST_SHA256: string;
+  ERROR_CODE: string;
+  ERROR_MESSAGE: string;
+  PARAMETERS: [CMPParameterSpec];
+  CANDIDATES: [CMPControllerCandidate];
+  SAMPLES: [CMPSampleResult];
+  SUMMARIES: [CMPPercentileSummary];
+  SENSITIVITIES: [CMPSensitivityIndex];
+}
+
+root_type CMP;
+file_identifier "$CMP";
