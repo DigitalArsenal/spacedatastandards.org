@@ -179,10 +179,18 @@ class SBD {
   int get observationCount => OBSERVATION_COUNT;
   ///  Where the record comes from and the terms it travels under.
   PVN? get PROVENANCE => PVN.reader.vTableGetNullable(_bc, _bcOffset, 64);
+  ///  Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+  ///  "JPL 11").
+  String? get ORBIT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
+  String? get orbitId => ORBIT_ID;
+  ///  Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+  ///  source gives none.
+  int get CONDITION_CODE => const fb.Int8Reader().vTableGet(_bc, _bcOffset, 68, -1);
+  int get conditionCode => CONDITION_CODE;
 
   @override
   String toString() {
-    return 'SBD{NUMBER: ${NUMBER}, DESIGNATION: ${DESIGNATION}, NAME: ${NAME}, orbitClass: ${orbitClass}, NEO: ${NEO}, PHA: ${PHA}, earthMoid: ${earthMoid}, centerName: ${centerName}, refFrame: ${refFrame}, timeSystem: ${timeSystem}, EPOCH: ${EPOCH}, semiMajorAxis: ${semiMajorAxis}, ECCENTRICITY: ${ECCENTRICITY}, INCLINATION: ${INCLINATION}, raOfAscNode: ${raOfAscNode}, argOfPericenter: ${argOfPericenter}, meanAnomaly: ${meanAnomaly}, GM: ${GM}, pericenterDistance: ${pericenterDistance}, pericenterEpoch: ${pericenterEpoch}, absoluteMagnitude: ${absoluteMagnitude}, slopeParameter: ${slopeParameter}, DIAMETER: ${DIAMETER}, ALBEDO: ${ALBEDO}, rotationPeriod: ${rotationPeriod}, CEU: ${CEU}, ceuRate: ${ceuRate}, ceuEpoch: ${ceuEpoch}, orbitArc: ${orbitArc}, observationCount: ${observationCount}, PROVENANCE: ${PROVENANCE}}';
+    return 'SBD{NUMBER: ${NUMBER}, DESIGNATION: ${DESIGNATION}, NAME: ${NAME}, orbitClass: ${orbitClass}, NEO: ${NEO}, PHA: ${PHA}, earthMoid: ${earthMoid}, centerName: ${centerName}, refFrame: ${refFrame}, timeSystem: ${timeSystem}, EPOCH: ${EPOCH}, semiMajorAxis: ${semiMajorAxis}, ECCENTRICITY: ${ECCENTRICITY}, INCLINATION: ${INCLINATION}, raOfAscNode: ${raOfAscNode}, argOfPericenter: ${argOfPericenter}, meanAnomaly: ${meanAnomaly}, GM: ${GM}, pericenterDistance: ${pericenterDistance}, pericenterEpoch: ${pericenterEpoch}, absoluteMagnitude: ${absoluteMagnitude}, slopeParameter: ${slopeParameter}, DIAMETER: ${DIAMETER}, ALBEDO: ${ALBEDO}, rotationPeriod: ${rotationPeriod}, CEU: ${CEU}, ceuRate: ${ceuRate}, ceuEpoch: ${ceuEpoch}, orbitArc: ${orbitArc}, observationCount: ${observationCount}, PROVENANCE: ${PROVENANCE}, orbitId: ${orbitId}, conditionCode: ${conditionCode}}';
   }
 }
 
@@ -200,7 +208,7 @@ class SBDBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(31);
+    fbBuilder.startTable(33);
   }
 
   int addNumber(int? NUMBER) {
@@ -327,6 +335,14 @@ class SBDBuilder {
     fbBuilder.addOffset(30, offset);
     return fbBuilder.offset;
   }
+  int addOrbitIdOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
+  int addConditionCode(int? CONDITION_CODE) {
+    fbBuilder.addInt8(32, CONDITION_CODE);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -365,6 +381,8 @@ class SBDObjectBuilder extends fb.ObjectBuilder {
   final double? _ORBIT_ARC;
   final int? _OBSERVATION_COUNT;
   final PVNObjectBuilder? _PROVENANCE;
+  final String? _ORBIT_ID;
+  final int? _CONDITION_CODE;
 
   SBDObjectBuilder({
     int? NUMBER,
@@ -416,6 +434,10 @@ class SBDObjectBuilder extends fb.ObjectBuilder {
     int? OBSERVATION_COUNT,
     int? observationCount,
     PVNObjectBuilder? PROVENANCE,
+    String? ORBIT_ID,
+    String? orbitId,
+    int? CONDITION_CODE,
+    int? conditionCode,
   })
       : _NUMBER = NUMBER,
         _DESIGNATION = DESIGNATION,
@@ -447,7 +469,9 @@ class SBDObjectBuilder extends fb.ObjectBuilder {
         _CEU_EPOCH = ceuEpoch ?? CEU_EPOCH,
         _ORBIT_ARC = orbitArc ?? ORBIT_ARC,
         _OBSERVATION_COUNT = observationCount ?? OBSERVATION_COUNT,
-        _PROVENANCE = PROVENANCE;
+        _PROVENANCE = PROVENANCE,
+        _ORBIT_ID = orbitId ?? ORBIT_ID,
+        _CONDITION_CODE = conditionCode ?? CONDITION_CODE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -469,7 +493,9 @@ class SBDObjectBuilder extends fb.ObjectBuilder {
     final int? CEU_EPOCHOffset = _CEU_EPOCH == null ? null
         : fbBuilder.writeString(_CEU_EPOCH!);
     final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(31);
+    final int? ORBIT_IDOffset = _ORBIT_ID == null ? null
+        : fbBuilder.writeString(_ORBIT_ID!);
+    fbBuilder.startTable(33);
     fbBuilder.addUint32(0, _NUMBER);
     fbBuilder.addOffset(1, DESIGNATIONOffset);
     fbBuilder.addOffset(2, NAMEOffset);
@@ -501,6 +527,8 @@ class SBDObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(28, _ORBIT_ARC);
     fbBuilder.addUint32(29, _OBSERVATION_COUNT);
     fbBuilder.addOffset(30, PROVENANCEOffset);
+    fbBuilder.addOffset(31, ORBIT_IDOffset);
+    fbBuilder.addInt8(32, _CONDITION_CODE);
     return fbBuilder.endTable();
   }
 

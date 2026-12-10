@@ -1,0 +1,61 @@
+{
+ "count": "2",
+ "signature": {
+  "source": "NASA/JPL Scout API",
+  "version": "1.3"
+ },
+ "data": [
+  {
+   "uncP1": "0.36",
+   "geocentricScore": 0,
+   "dec": "+03",
+   "ieoScore": 0,
+   "elong": "154",
+   "tisserandScore": 0,
+   "unc": "0.02",
+   "Vmag": "19.7",
+   "ra": "05:43",
+   "caDist": "2.9",
+   "rmsN": "0.52",
+   "objectName": "6LU4B21",
+   "H": "26.6",
+   "phaScore": 0,
+   "neoScore": 100,
+   "neo1kmScore": 0,
+   "lastRun": "2026-12-02 02:08",
+   "moid": "0.006",
+   "arc": "20.07",
+   "tEphem": "2026-12-02 03:00",
+   "vInf": "8.7",
+   "rating": 0,
+   "nObs": 25,
+   "rate": "9.6"
+  },
+  {
+   "objectName": "A11KcOp",
+   "rmsN": "0.42",
+   "Vmag": "18.5",
+   "caDist": "0.97",
+   "ra": "08:56",
+   "elong": "91",
+   "tisserandScore": 0,
+   "unc": "13",
+   "geocentricScore": 100,
+   "uncP1": "17",
+   "ieoScore": 0,
+   "dec": "-44",
+   "rating": 0,
+   "vInf": null,
+   "nObs": 29,
+   "rate": "36.0",
+   "tEphem": "2026-12-02 03:00",
+   "moid": "0.002",
+   "arc": "18.25",
+   "neo1kmScore": 0,
+   "neoScore": 100,
+   "phaScore": 0,
+   "H": "28.4",
+   "lastRun": "2026-12-01 23:06"
+  }
+ ]
+}

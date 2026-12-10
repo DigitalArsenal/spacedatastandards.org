@@ -82,5 +82,6 @@ export enum RecordTypeExtended {
   MSC = 322,
   MVW = 323,
   THM = 324,
-  FBL = 325
+  FBL = 325,
+  SCA = 326
 }

@@ -81,3 +81,4 @@ class RecordTypeExtended(object):
     MVW = 323
     THM = 324
     FBL = 325
+    SCA = 326

@@ -1,5 +1,5 @@
-// Hash: e909de4daeb72ba381bfa35774be14484a43ea3c3f787e0c724d643b436fbf8f
-// Version: 1.247.0
+// Hash: 6c1470e8e1c62cb2876fd7646b2b5ac98274d8f3850f59f08d1cf740029b39ee
+// Version: 1.247.1
 // -----------------------------------END_HEADER
 // Small Body (SBD)
 //
@@ -133,6 +133,12 @@ table SBD {
   OBSERVATION_COUNT: uint;
   /// Where the record comes from and the terms it travels under.
   PROVENANCE: PVN;
+  /// Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+  /// "JPL 11").
+  ORBIT_ID: string;
+  /// Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+  /// source gives none.
+  CONDITION_CODE: byte = -1;
 }
 
 root_type SBD;

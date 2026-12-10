@@ -242,6 +242,7 @@ import SAR.main_generated
 import SBC.main_generated
 import SBD.main_generated
 import SBM.main_generated
+import SCA.main_generated
 import SCC.main_generated
 import SCM.main_generated
 import SCN.main_generated
@@ -1056,6 +1057,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_MVW = 323
     RecordTypeExtended_THM = 324
     RecordTypeExtended_FBL = 325
+    RecordTypeExtended_SCA = 326
 
 class Record
 

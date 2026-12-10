@@ -285,8 +285,26 @@ class SBD(object):
             return obj
         return None
 
+    # Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+    # "JPL 11").
+    # SBD
+    def ORBIT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+    # source gives none.
+    # SBD
+    def CONDITION_CODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return -1
+
 def SBDStart(builder):
-    builder.StartObject(31)
+    builder.StartObject(33)
 
 def Start(builder):
     SBDStart(builder)
@@ -477,6 +495,18 @@ def SBDAddPROVENANCE(builder, PROVENANCE):
 def AddPROVENANCE(builder, PROVENANCE):
     SBDAddPROVENANCE(builder, PROVENANCE)
 
+def SBDAddORBIT_ID(builder, ORBIT_ID):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(ORBIT_ID), 0)
+
+def AddORBIT_ID(builder, ORBIT_ID):
+    SBDAddORBIT_ID(builder, ORBIT_ID)
+
+def SBDAddCONDITION_CODE(builder, CONDITION_CODE):
+    builder.PrependInt8Slot(32, CONDITION_CODE, -1)
+
+def AddCONDITION_CODE(builder, CONDITION_CODE):
+    SBDAddCONDITION_CODE(builder, CONDITION_CODE)
+
 def SBDEnd(builder):
     return builder.EndObject()
 
@@ -525,6 +555,8 @@ class SBDT(object):
         ORBIT_ARC = float('nan'),
         OBSERVATION_COUNT = 0,
         PROVENANCE = None,
+        ORBIT_ID = None,
+        CONDITION_CODE = -1,
     ):
         self.NUMBER = NUMBER  # type: int
         self.DESIGNATION = DESIGNATION  # type: Optional[str]
@@ -557,6 +589,8 @@ class SBDT(object):
         self.ORBIT_ARC = ORBIT_ARC  # type: float
         self.OBSERVATION_COUNT = OBSERVATION_COUNT  # type: int
         self.PROVENANCE = PROVENANCE  # type: Optional[PVN.PVNT]
+        self.ORBIT_ID = ORBIT_ID  # type: Optional[str]
+        self.CONDITION_CODE = CONDITION_CODE  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -611,6 +645,8 @@ class SBDT(object):
         self.OBSERVATION_COUNT = SBD.OBSERVATION_COUNT()
         if SBD.PROVENANCE() is not None:
             self.PROVENANCE = PVN.PVNT.InitFromObj(SBD.PROVENANCE())
+        self.ORBIT_ID = SBD.ORBIT_ID()
+        self.CONDITION_CODE = SBD.CONDITION_CODE()
 
     # SBDT
     def Pack(self, builder):
@@ -632,6 +668,8 @@ class SBDT(object):
             CEU_EPOCH = builder.CreateString(self.CEU_EPOCH)
         if self.PROVENANCE is not None:
             PROVENANCE = self.PROVENANCE.Pack(builder)
+        if self.ORBIT_ID is not None:
+            ORBIT_ID = builder.CreateString(self.ORBIT_ID)
         SBDStart(builder)
         SBDAddNUMBER(builder, self.NUMBER)
         if self.DESIGNATION is not None:
@@ -673,5 +711,8 @@ class SBDT(object):
         SBDAddOBSERVATION_COUNT(builder, self.OBSERVATION_COUNT)
         if self.PROVENANCE is not None:
             SBDAddPROVENANCE(builder, PROVENANCE)
+        if self.ORBIT_ID is not None:
+            SBDAddORBIT_ID(builder, ORBIT_ID)
+        SBDAddCONDITION_CODE(builder, self.CONDITION_CODE)
         SBD = SBDEnd(builder)
         return SBD

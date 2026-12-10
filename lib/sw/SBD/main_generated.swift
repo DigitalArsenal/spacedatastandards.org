@@ -107,6 +107,8 @@ public struct SBD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ORBIT_ARC: VOffset = 60
     static let OBSERVATION_COUNT: VOffset = 62
     static let PROVENANCE: VOffset = 64
+    static let ORBIT_ID: VOffset = 66
+    static let CONDITION_CODE: VOffset = 68
   }
 
   ///  Minor-planet number; 0 when the body is not numbered.
@@ -183,7 +185,14 @@ public struct SBD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var OBSERVATION_COUNT: UInt32 { let o = _accessor.offset(VT.OBSERVATION_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
   ///  Where the record comes from and the terms it travels under.
   public var PROVENANCE: PVN? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : PVN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startSBD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
+  ///  Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+  ///  "JPL 11").
+  public var ORBIT_ID: String? { let o = _accessor.offset(VT.ORBIT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ORBIT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ORBIT_ID) }
+  ///  Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+  ///  source gives none.
+  public var CONDITION_CODE: Int8 { let o = _accessor.offset(VT.CONDITION_CODE); return o == 0 ? -1 : _accessor.readBuffer(of: Int8.self, at: o) }
+  public static func startSBD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 33) }
   public static func add(NUMBER: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NUMBER, def: 0, at: VT.NUMBER) }
   public static func add(DESIGNATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DESIGNATION, at: VT.DESIGNATION) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
@@ -217,6 +226,8 @@ public struct SBD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(ORBIT_ARC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORBIT_ARC, def: .nan, at: VT.ORBIT_ARC) }
   public static func add(OBSERVATION_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVATION_COUNT, def: 0, at: VT.OBSERVATION_COUNT) }
   public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
+  public static func add(ORBIT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORBIT_ID, at: VT.ORBIT_ID) }
+  public static func add(CONDITION_CODE: Int8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONDITION_CODE, def: -1, at: VT.CONDITION_CODE) }
   public static func endSBD(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSBD(
     _ fbb: inout FlatBufferBuilder,
@@ -250,7 +261,9 @@ public struct SBD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CEU_EPOCHOffset CEU_EPOCH: Offset = Offset(),
     ORBIT_ARC: Double = .nan,
     OBSERVATION_COUNT: UInt32 = 0,
-    PROVENANCEOffset PROVENANCE: Offset = Offset()
+    PROVENANCEOffset PROVENANCE: Offset = Offset(),
+    ORBIT_IDOffset ORBIT_ID: Offset = Offset(),
+    CONDITION_CODE: Int8 = -1
   ) -> Offset {
     let __start = SBD.startSBD(&fbb)
     SBD.add(NUMBER: NUMBER, &fbb)
@@ -284,6 +297,8 @@ public struct SBD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SBD.add(ORBIT_ARC: ORBIT_ARC, &fbb)
     SBD.add(OBSERVATION_COUNT: OBSERVATION_COUNT, &fbb)
     SBD.add(PROVENANCE: PROVENANCE, &fbb)
+    SBD.add(ORBIT_ID: ORBIT_ID, &fbb)
+    SBD.add(CONDITION_CODE: CONDITION_CODE, &fbb)
     return SBD.endSBD(&fbb, start: __start)
   }
 
@@ -320,6 +335,8 @@ public struct SBD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ORBIT_ARC, fieldName: "ORBIT_ARC", required: false, type: Double.self)
     try _v.visit(field: VT.OBSERVATION_COUNT, fieldName: "OBSERVATION_COUNT", required: false, type: UInt32.self)
     try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<PVN>.self)
+    try _v.visit(field: VT.ORBIT_ID, fieldName: "ORBIT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CONDITION_CODE, fieldName: "CONDITION_CODE", required: false, type: Int8.self)
     _v.finish()
   }
 }
