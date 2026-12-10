@@ -83,4 +83,6 @@ public enum RecordTypeExtended : ushort
   THM = 324,
   FBL = 325,
   SCA = 326,
+  CMP = 327,
+  STD = 328,
 };

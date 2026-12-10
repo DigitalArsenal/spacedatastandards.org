@@ -1,0 +1,138 @@
+// Hash: f65e6482f51d3424238dad32d67ab37b8ca15ffdceae1bf7fc9c667d4ae020b1
+// Version: 1.329.0
+// -----------------------------------END_HEADER
+// Study Record and Typed Scientific Review Evidence Receipts (STD)
+//
+// Canonical content-bound study bundle and scientific review evidence record:
+// binds a study question, plan, claims, explicit non-claims, artifact digests,
+// typed scientific queries (describe, exact, nearest, bracket, extremum,
+// difference) with configurable decimal truncation (0-324), and tamper-evident
+// SHA-256 replay audit verification. All filterable scalar, string, and enum
+// fields precede vector and nested table fields so FlatSQL projects every query
+// column.
+
+/// Envelope kind. Append new values only.
+enum stdEnvelopeKind : byte {
+  UNSPECIFIED = 0,
+  STUDY_RECORD = 1,
+  EVIDENCE_QUERY = 2,
+  EVIDENCE_RECEIPT = 3,
+  REPLAY_AUDIT = 4
+}
+
+/// Typed scientific review evidence query operator. Append new values only.
+enum stdQueryKind : byte {
+  UNSPECIFIED = 0,
+  DESCRIBE = 1,
+  EXACT = 2,
+  NEAREST = 3,
+  BRACKET = 4,
+  EXTREMUM = 5,
+  DIFFERENCE = 6
+}
+
+/// Extremum selection mode for EXTREMUM queries. Append new values only.
+enum stdExtremumKind : byte {
+  UNSPECIFIED = 0,
+  MINIMUM = 1,
+  MAXIMUM = 2
+}
+
+/// Replay and tamper-detection audit outcome. Append new values only.
+enum stdAuditStatus : byte {
+  UNSPECIFIED = 0,
+  VERIFIED = 1,
+  TAMPERED = 2,
+  INCOMPLETE = 3,
+  REFUSED = 4
+}
+
+/// Content-addressed artifact reference bound into a study record.
+table STDArtifactRef {
+  ARTIFACT_ID: string;
+  SCHEMA_CODE: string;
+  ROLE: string;
+  CONTENT_SHA256: string;
+  BYTE_LENGTH: uint64 = 0;
+  EPOCH_START_S: double = 0.0;
+  EPOCH_END_S: double = 0.0;
+}
+
+/// One quantitative scientific claim bound to an evidence receipt digest.
+table STDClaim {
+  CLAIM_ID: string;
+  STATEMENT: string;
+  METRIC_NAME: string;
+  MEASURED_VALUE: double = 0.0;
+  TOLERANCE: double = 0.0;
+  UNITS: string;
+  FRAME: string;
+  EPOCH_S: double = 0.0;
+  EVIDENCE_DIGEST_SHA256: string;
+  IS_FORECAST: bool = false;
+  DATA_AVAILABLE_UTC: string;
+  VERIFIED: bool = false;
+}
+
+/// One digest-bound scientific review evidence query receipt.
+table STDEvidenceReceipt {
+  RECEIPT_ID: string;
+  QUERY_KIND: stdQueryKind = UNSPECIFIED;
+  EXTREMUM_KIND: stdExtremumKind = UNSPECIFIED;
+  TABLE_NAME: string;
+  SERIES_NAME: string;
+  UNITS: string;
+  FRAME: string;
+  TARGET_EPOCH_S: double = 0.0;
+  MATCHED_EPOCH_S: double = 0.0;
+  BRACKET_LO_EPOCH_S: double = 0.0;
+  BRACKET_HI_EPOCH_S: double = 0.0;
+  VALUE: double = 0.0;
+  BRACKET_LO_VALUE: double = 0.0;
+  BRACKET_HI_VALUE: double = 0.0;
+  DELTA_VALUE: double = 0.0;
+  DECIMAL_PLACES: int32 = -1;
+  FORMATTED_VALUE: string;
+  SOURCE_DIGEST_SHA256: string;
+  RECEIPT_DIGEST_SHA256: string;
+}
+
+/// One sampled time-series slice carried for deterministic scientific review.
+table STDSeries {
+  SERIES_ID: string;
+  TABLE_NAME: string;
+  UNITS: string;
+  FRAME: string;
+  SOURCE_DIGEST_SHA256: string;
+  EPOCHS_S: [double];
+  VALUES: [double];
+}
+
+/// Study Record and Typed Scientific Review Evidence record.
+table STD {
+  STUDY_ID: string;
+  ENVELOPE_KIND: stdEnvelopeKind = STUDY_RECORD;
+  AUDIT_STATUS: stdAuditStatus = UNSPECIFIED;
+  TITLE: string;
+  QUESTION: string;
+  PLAN_SUMMARY: string;
+  CREATED_UTC: string;
+  DECIMAL_PLACES: int32 = -1;
+  QUERY_KIND: stdQueryKind = UNSPECIFIED;
+  EXTREMUM_KIND: stdExtremumKind = UNSPECIFIED;
+  QUERY_TARGET_EPOCH_S: double = 0.0;
+  QUERY_SERIES_A: string;
+  QUERY_SERIES_B: string;
+  STUDY_DIGEST_SHA256: string;
+  EXPECTED_DIGEST_SHA256: string;
+  ERROR_CODE: string;
+  ERROR_MESSAGE: string;
+  ARTIFACTS: [STDArtifactRef];
+  CLAIMS: [STDClaim];
+  NON_CLAIMS: [string];
+  SERIES: [STDSeries];
+  RECEIPTS: [STDEvidenceReceipt];
+}
+
+root_type STD;
+file_identifier "$STD";

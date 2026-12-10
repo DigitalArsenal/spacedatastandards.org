@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "cmpEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "REQUEST", "RESULT"]
+    },
+    "cmpCampaignKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "MONTE_CARLO", "PARAMETER_SWEEP", "MORRIS_SENSITIVITY", "SOBOL_SENSITIVITY", "CONTROLLER_BENCH", "ORBITAL_DELIVERY"]
+    },
+    "cmpDistributionKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "GAUSSIAN", "UNIFORM", "LOG_NORMAL", "DISCRETE_GRID"]
+    },
+    "cmpSolveStatus" : {
+      "type" : "string",
+      "enum": ["PENDING", "COMPLETED", "PARTIAL", "FAILED", "REFUSED"]
+    },
+    "CMPParameterSpec" : {
+      "type" : "object",
+      "description" : "One dispersed or swept input parameter specification.",
+      "properties" : {
+        "NAME" : {
+                "type" : "string"
+              },
+        "UNITS" : {
+                "type" : "string"
+              },
+        "DISTRIBUTION" : {
+                "$ref" : "#/definitions/cmpDistributionKind"
+              },
+        "NOMINAL" : {
+                "type" : "number"
+              },
+        "SIGMA_OR_HALF_WIDTH" : {
+                "type" : "number"
+              },
+        "MIN_VALUE" : {
+                "type" : "number"
+              },
+        "MAX_VALUE" : {
+                "type" : "number"
+              },
+        "GRID_LEVELS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "DISCRETE_VALUES" : {
+                "type" : "array", "items" : {"type" : "number"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CMPControllerCandidate" : {
+      "type" : "object",
+      "description" : "One candidate controller stack evaluated in a Controller Bench campaign.",
+      "properties" : {
+        "CANDIDATE_ID" : {
+                "type" : "string"
+              },
+        "MODULE_ID" : {
+                "type" : "string"
+              },
+        "LAW_NAME" : {
+                "type" : "string"
+              },
+        "SCORE" : {
+                "type" : "number"
+              },
+        "SETTLING_TIME_S" : {
+                "type" : "number"
+              },
+        "OVERSHOOT_DEG" : {
+                "type" : "number"
+              },
+        "DELTA_V_M_S" : {
+                "type" : "number"
+              },
+        "ENERGY_WH" : {
+                "type" : "number"
+              },
+        "VIOLATIONS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "PASSED" : {
+                "type" : "boolean"
+              },
+        "GAINS" : {
+                "type" : "array", "items" : {"type" : "number"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CMPSampleResult" : {
+      "type" : "object",
+      "description" : "One deterministic sample run result within a campaign.",
+      "properties" : {
+        "SAMPLE_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "SEED" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615
+              },
+        "CANDIDATE_ID" : {
+                "type" : "string"
+              },
+        "CONVERGED" : {
+                "type" : "boolean"
+              },
+        "VIOLATIONS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "PRIMARY_METRIC" : {
+                "type" : "number"
+              },
+        "SECONDARY_METRIC" : {
+                "type" : "number"
+              },
+        "CORRECTION_DV_M_S" : {
+                "type" : "number"
+              },
+        "PARAMETER_VALUES" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "METRIC_VALUES" : {
+                "type" : "array", "items" : {"type" : "number"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CMPPercentileSummary" : {
+      "type" : "object",
+      "description" : "Empirical distribution and quantile summary for one campaign output metric.",
+      "properties" : {
+        "METRIC_NAME" : {
+                "type" : "string"
+              },
+        "UNITS" : {
+                "type" : "string"
+              },
+        "MEAN" : {
+                "type" : "number"
+              },
+        "STD_DEV" : {
+                "type" : "number"
+              },
+        "MIN_VALUE" : {
+                "type" : "number"
+              },
+        "P05" : {
+                "type" : "number"
+              },
+        "P50" : {
+                "type" : "number"
+              },
+        "P95" : {
+                "type" : "number"
+              },
+        "P99" : {
+                "type" : "number"
+              },
+        "MAX_VALUE" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CMPSensitivityIndex" : {
+      "type" : "object",
+      "description" : "Global sensitivity index (Morris elementary effects and Sobol variance decomposition).",
+      "properties" : {
+        "PARAMETER_NAME" : {
+                "type" : "string"
+              },
+        "METRIC_NAME" : {
+                "type" : "string"
+              },
+        "MORRIS_MU_STAR" : {
+                "type" : "number"
+              },
+        "MORRIS_SIGMA" : {
+                "type" : "number"
+              },
+        "SOBOL_FIRST_ORDER" : {
+                "type" : "number"
+              },
+        "SOBOL_TOTAL_ORDER" : {
+                "type" : "number"
+              },
+        "RANK" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CMP" : {
+      "type" : "object",
+      "description" : "Campaign, Monte Carlo, Sensitivity, and Controller Bench record.",
+      "properties" : {
+        "CAMPAIGN_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/cmpEnvelopeKind"
+              },
+        "CAMPAIGN_KIND" : {
+                "$ref" : "#/definitions/cmpCampaignKind"
+              },
+        "STATUS" : {
+                "$ref" : "#/definitions/cmpSolveStatus"
+              },
+        "SCENARIO_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "MASTER_SEED" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615
+              },
+        "SAMPLE_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "COMPLETED_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "SUCCESS_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "SUCCESS_RATE" : {
+                "type" : "number"
+              },
+        "BEST_CANDIDATE_ID" : {
+                "type" : "string"
+              },
+        "RESULT_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "PARAMETERS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CMPParameterSpec"}
+              },
+        "CANDIDATES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CMPControllerCandidate"}
+              },
+        "SAMPLES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CMPSampleResult"}
+              },
+        "SUMMARIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CMPPercentileSummary"}
+              },
+        "SENSITIVITIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CMPSensitivityIndex"}
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/CMP"
+}

@@ -326,6 +326,8 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8830,11 +8832,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 326;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 328;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 72] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 74] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8907,6 +8909,8 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 72] = [
     RecordTypeExtended::THM,
     RecordTypeExtended::FBL,
     RecordTypeExtended::SCA,
+    RecordTypeExtended::CMP,
+    RecordTypeExtended::STD,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -8994,9 +8998,11 @@ impl RecordTypeExtended {
     pub const THM: Self = Self(324);
     pub const FBL: Self = Self(325);
     pub const SCA: Self = Self(326);
+    pub const CMP: Self = Self(327);
+    pub const STD: Self = Self(328);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 326;
+    pub const ENUM_MAX: u16 = 328;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9070,6 +9076,8 @@ impl RecordTypeExtended {
         Self::THM,
         Self::FBL,
         Self::SCA,
+        Self::CMP,
+        Self::STD,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9147,6 +9155,8 @@ impl RecordTypeExtended {
             Self::THM => Some("THM"),
             Self::FBL => Some("FBL"),
             Self::SCA => Some("SCA"),
+            Self::CMP => Some("CMP"),
+            Self::STD => Some("STD"),
             _ => None,
         }
     }

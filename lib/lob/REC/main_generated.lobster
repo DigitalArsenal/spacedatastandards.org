@@ -46,6 +46,7 @@ import CHT.main_generated
 import CLM.main_generated
 import CLT.main_generated
 import CME.main_generated
+import CMP.main_generated
 import CMR.main_generated
 import CMS.main_generated
 import CMT.main_generated
@@ -279,6 +280,7 @@ import SRO.main_generated
 import SRT.main_generated
 import SSF.main_generated
 import SSY.main_generated
+import STD.main_generated
 import STF.main_generated
 import STO.main_generated
 import STR.main_generated
@@ -1058,6 +1060,8 @@ enum RecordTypeExtended:
     RecordTypeExtended_THM = 324
     RecordTypeExtended_FBL = 325
     RecordTypeExtended_SCA = 326
+    RecordTypeExtended_CMP = 327
+    RecordTypeExtended_STD = 328
 
 class Record
 

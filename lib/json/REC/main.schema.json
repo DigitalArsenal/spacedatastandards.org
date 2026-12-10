@@ -737,6 +737,22 @@
       "type" : "string",
       "enum": ["Unspecified", "Predicted", "Observed"]
     },
+    "cmpEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "REQUEST", "RESULT"]
+    },
+    "cmpCampaignKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "MONTE_CARLO", "PARAMETER_SWEEP", "MORRIS_SENSITIVITY", "SOBOL_SENSITIVITY", "CONTROLLER_BENCH", "ORBITAL_DELIVERY"]
+    },
+    "cmpDistributionKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "GAUSSIAN", "UNIFORM", "LOG_NORMAL", "DISCRETE_GRID"]
+    },
+    "cmpSolveStatus" : {
+      "type" : "string",
+      "enum": ["PENDING", "COMPLETED", "PARTIAL", "FAILED", "REFUSED"]
+    },
     "cmrEvidenceRole" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "MEMBERSHIP", "OPERATOR", "OBJECT_IDENTITY", "BUS_IDENTITY"]
@@ -3097,6 +3113,22 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "PLUMMER", "EXPONENTIAL", "SERSIC", "KING", "EFF"]
     },
+    "stdEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "STUDY_RECORD", "EVIDENCE_QUERY", "EVIDENCE_RECEIPT", "REPLAY_AUDIT"]
+    },
+    "stdQueryKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "DESCRIBE", "EXACT", "NEAREST", "BRACKET", "EXTREMUM", "DIFFERENCE"]
+    },
+    "stdExtremumKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "MINIMUM", "MAXIMUM"]
+    },
+    "stdAuditStatus" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "VERIFIED", "TAMPERED", "INCOMPLETE", "REFUSED"]
+    },
     "strDistanceEstimator" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "BAILER_JONES_2021_GEO", "BAILER_JONES_2021_PHOTOGEO", "EDSD_POSTERIOR", "PARALLAX_INVERSE"]
@@ -3595,7 +3627,7 @@
     },
     "RecordTypeExtended" : {
       "type" : "string",
-      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA"]
+      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD"]
     },
     "ABA" : {
       "type" : "object",
@@ -16568,6 +16600,246 @@
       "properties" : {
         "RECORDS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/CME"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CMPParameterSpec" : {
+      "type" : "object",
+      "description" : "One dispersed or swept input parameter specification.",
+      "properties" : {
+        "NAME" : {
+                "type" : "string"
+              },
+        "UNITS" : {
+                "type" : "string"
+              },
+        "DISTRIBUTION" : {
+                "$ref" : "#/definitions/cmpDistributionKind"
+              },
+        "NOMINAL" : {
+                "type" : "number"
+              },
+        "SIGMA_OR_HALF_WIDTH" : {
+                "type" : "number"
+              },
+        "MIN_VALUE" : {
+                "type" : "number"
+              },
+        "MAX_VALUE" : {
+                "type" : "number"
+              },
+        "GRID_LEVELS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "DISCRETE_VALUES" : {
+                "type" : "array", "items" : {"type" : "number"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CMPControllerCandidate" : {
+      "type" : "object",
+      "description" : "One candidate controller stack evaluated in a Controller Bench campaign.",
+      "properties" : {
+        "CANDIDATE_ID" : {
+                "type" : "string"
+              },
+        "MODULE_ID" : {
+                "type" : "string"
+              },
+        "LAW_NAME" : {
+                "type" : "string"
+              },
+        "SCORE" : {
+                "type" : "number"
+              },
+        "SETTLING_TIME_S" : {
+                "type" : "number"
+              },
+        "OVERSHOOT_DEG" : {
+                "type" : "number"
+              },
+        "DELTA_V_M_S" : {
+                "type" : "number"
+              },
+        "ENERGY_WH" : {
+                "type" : "number"
+              },
+        "VIOLATIONS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "PASSED" : {
+                "type" : "boolean"
+              },
+        "GAINS" : {
+                "type" : "array", "items" : {"type" : "number"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CMPSampleResult" : {
+      "type" : "object",
+      "description" : "One deterministic sample run result within a campaign.",
+      "properties" : {
+        "SAMPLE_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "SEED" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615
+              },
+        "CANDIDATE_ID" : {
+                "type" : "string"
+              },
+        "CONVERGED" : {
+                "type" : "boolean"
+              },
+        "VIOLATIONS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "PRIMARY_METRIC" : {
+                "type" : "number"
+              },
+        "SECONDARY_METRIC" : {
+                "type" : "number"
+              },
+        "CORRECTION_DV_M_S" : {
+                "type" : "number"
+              },
+        "PARAMETER_VALUES" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "METRIC_VALUES" : {
+                "type" : "array", "items" : {"type" : "number"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CMPPercentileSummary" : {
+      "type" : "object",
+      "description" : "Empirical distribution and quantile summary for one campaign output metric.",
+      "properties" : {
+        "METRIC_NAME" : {
+                "type" : "string"
+              },
+        "UNITS" : {
+                "type" : "string"
+              },
+        "MEAN" : {
+                "type" : "number"
+              },
+        "STD_DEV" : {
+                "type" : "number"
+              },
+        "MIN_VALUE" : {
+                "type" : "number"
+              },
+        "P05" : {
+                "type" : "number"
+              },
+        "P50" : {
+                "type" : "number"
+              },
+        "P95" : {
+                "type" : "number"
+              },
+        "P99" : {
+                "type" : "number"
+              },
+        "MAX_VALUE" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CMPSensitivityIndex" : {
+      "type" : "object",
+      "description" : "Global sensitivity index (Morris elementary effects and Sobol variance decomposition).",
+      "properties" : {
+        "PARAMETER_NAME" : {
+                "type" : "string"
+              },
+        "METRIC_NAME" : {
+                "type" : "string"
+              },
+        "MORRIS_MU_STAR" : {
+                "type" : "number"
+              },
+        "MORRIS_SIGMA" : {
+                "type" : "number"
+              },
+        "SOBOL_FIRST_ORDER" : {
+                "type" : "number"
+              },
+        "SOBOL_TOTAL_ORDER" : {
+                "type" : "number"
+              },
+        "RANK" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CMP" : {
+      "type" : "object",
+      "description" : "Campaign, Monte Carlo, Sensitivity, and Controller Bench record.",
+      "properties" : {
+        "CAMPAIGN_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/cmpEnvelopeKind"
+              },
+        "CAMPAIGN_KIND" : {
+                "$ref" : "#/definitions/cmpCampaignKind"
+              },
+        "STATUS" : {
+                "$ref" : "#/definitions/cmpSolveStatus"
+              },
+        "SCENARIO_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "MASTER_SEED" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615
+              },
+        "SAMPLE_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "COMPLETED_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "SUCCESS_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "SUCCESS_RATE" : {
+                "type" : "number"
+              },
+        "BEST_CANDIDATE_ID" : {
+                "type" : "string"
+              },
+        "RESULT_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "PARAMETERS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CMPParameterSpec"}
+              },
+        "CANDIDATES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CMPControllerCandidate"}
+              },
+        "SAMPLES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CMPSampleResult"}
+              },
+        "SUMMARIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CMPPercentileSummary"}
+              },
+        "SENSITIVITIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CMPSensitivityIndex"}
               }
       },
       "additionalProperties" : false
@@ -66240,6 +66512,242 @@
               }
       },
       "required" : ["ID"],
+      "additionalProperties" : false
+    },
+    "STDArtifactRef" : {
+      "type" : "object",
+      "description" : "Content-addressed artifact reference bound into a study record.",
+      "properties" : {
+        "ARTIFACT_ID" : {
+                "type" : "string"
+              },
+        "SCHEMA_CODE" : {
+                "type" : "string"
+              },
+        "ROLE" : {
+                "type" : "string"
+              },
+        "CONTENT_SHA256" : {
+                "type" : "string"
+              },
+        "BYTE_LENGTH" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615
+              },
+        "EPOCH_START_S" : {
+                "type" : "number"
+              },
+        "EPOCH_END_S" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "STDClaim" : {
+      "type" : "object",
+      "description" : "One quantitative scientific claim bound to an evidence receipt digest.",
+      "properties" : {
+        "CLAIM_ID" : {
+                "type" : "string"
+              },
+        "STATEMENT" : {
+                "type" : "string"
+              },
+        "METRIC_NAME" : {
+                "type" : "string"
+              },
+        "MEASURED_VALUE" : {
+                "type" : "number"
+              },
+        "TOLERANCE" : {
+                "type" : "number"
+              },
+        "UNITS" : {
+                "type" : "string"
+              },
+        "FRAME" : {
+                "type" : "string"
+              },
+        "EPOCH_S" : {
+                "type" : "number"
+              },
+        "EVIDENCE_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "IS_FORECAST" : {
+                "type" : "boolean"
+              },
+        "DATA_AVAILABLE_UTC" : {
+                "type" : "string"
+              },
+        "VERIFIED" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "STDEvidenceReceipt" : {
+      "type" : "object",
+      "description" : "One digest-bound scientific review evidence query receipt.",
+      "properties" : {
+        "RECEIPT_ID" : {
+                "type" : "string"
+              },
+        "QUERY_KIND" : {
+                "$ref" : "#/definitions/stdQueryKind"
+              },
+        "EXTREMUM_KIND" : {
+                "$ref" : "#/definitions/stdExtremumKind"
+              },
+        "TABLE_NAME" : {
+                "type" : "string"
+              },
+        "SERIES_NAME" : {
+                "type" : "string"
+              },
+        "UNITS" : {
+                "type" : "string"
+              },
+        "FRAME" : {
+                "type" : "string"
+              },
+        "TARGET_EPOCH_S" : {
+                "type" : "number"
+              },
+        "MATCHED_EPOCH_S" : {
+                "type" : "number"
+              },
+        "BRACKET_LO_EPOCH_S" : {
+                "type" : "number"
+              },
+        "BRACKET_HI_EPOCH_S" : {
+                "type" : "number"
+              },
+        "VALUE" : {
+                "type" : "number"
+              },
+        "BRACKET_LO_VALUE" : {
+                "type" : "number"
+              },
+        "BRACKET_HI_VALUE" : {
+                "type" : "number"
+              },
+        "DELTA_VALUE" : {
+                "type" : "number"
+              },
+        "DECIMAL_PLACES" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "FORMATTED_VALUE" : {
+                "type" : "string"
+              },
+        "SOURCE_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "RECEIPT_DIGEST_SHA256" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "STDSeries" : {
+      "type" : "object",
+      "description" : "One sampled time-series slice carried for deterministic scientific review.",
+      "properties" : {
+        "SERIES_ID" : {
+                "type" : "string"
+              },
+        "TABLE_NAME" : {
+                "type" : "string"
+              },
+        "UNITS" : {
+                "type" : "string"
+              },
+        "FRAME" : {
+                "type" : "string"
+              },
+        "SOURCE_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "EPOCHS_S" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "VALUES" : {
+                "type" : "array", "items" : {"type" : "number"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "STD" : {
+      "type" : "object",
+      "description" : "Study Record and Typed Scientific Review Evidence record.",
+      "properties" : {
+        "STUDY_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/stdEnvelopeKind"
+              },
+        "AUDIT_STATUS" : {
+                "$ref" : "#/definitions/stdAuditStatus"
+              },
+        "TITLE" : {
+                "type" : "string"
+              },
+        "QUESTION" : {
+                "type" : "string"
+              },
+        "PLAN_SUMMARY" : {
+                "type" : "string"
+              },
+        "CREATED_UTC" : {
+                "type" : "string"
+              },
+        "DECIMAL_PLACES" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "QUERY_KIND" : {
+                "$ref" : "#/definitions/stdQueryKind"
+              },
+        "EXTREMUM_KIND" : {
+                "$ref" : "#/definitions/stdExtremumKind"
+              },
+        "QUERY_TARGET_EPOCH_S" : {
+                "type" : "number"
+              },
+        "QUERY_SERIES_A" : {
+                "type" : "string"
+              },
+        "QUERY_SERIES_B" : {
+                "type" : "string"
+              },
+        "STUDY_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "EXPECTED_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "ARTIFACTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/STDArtifactRef"}
+              },
+        "CLAIMS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/STDClaim"}
+              },
+        "NON_CLAIMS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "SERIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/STDSeries"}
+              },
+        "RECEIPTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/STDEvidenceReceipt"}
+              }
+      },
       "additionalProperties" : false
     },
     "STOModuleRef" : {
