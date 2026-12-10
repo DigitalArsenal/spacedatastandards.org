@@ -1,5 +1,5 @@
-// Hash: e75a782ed8bff760d99dcd9485da58b23e41a7dceabeff19f30d466fb2995124
-// Version: 1.208.10
+// Hash: fa7161fe6e7b0da07844fc429c3a53bc1af3c9621ef5709ceafb7eaafb0d221a
+// Version: 1.208.11
 // -----------------------------------END_HEADER
 /// Weather Forecast Field (WXF)
 /// Description
@@ -212,7 +212,27 @@ enum wxfVariable : byte {
   StormRelativeHelicity,
   /// NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio
   /// frequency (10 dB absorption threshold), MHz (units "MHz").
-  DRegionAbsorptionMHz
+  DRegionAbsorptionMHz,
+  /// Doppler radial velocity, m/s (units "m s-1"; positive away from the
+  /// radar, e.g. NEXRAD Level II radial velocity sweeps).
+  RadialVelocity,
+  /// Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS
+  /// or NEXRAD mesocyclone rotation shear).
+  AzimuthalShear,
+  /// Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and
+  /// turbulence proxy in NEXRAD Level II sweeps).
+  SpectrumWidth,
+  /// Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model
+  /// cloud-base height).
+  CloudBaseHeight,
+  /// Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground
+  /// level, metres (units "m"; e.g. METAR/ASOS ceiling height).
+  CloudCeilingHeight,
+  /// Inundation water depth above local terrain, metres (units "m").
+  FloodDepth,
+  /// Flood water surface elevation above datum / mean sea level, metres
+  /// (units "m").
+  WaterSurfaceElevation
 }
 
 /// Vertical coordinate of the field. Append new values only; never reorder or
@@ -241,7 +261,13 @@ enum wxfLevelKind : byte {
   /// varies from cell to cell and LEVEL_VALUE is unused. The height itself
   /// is a GeopotentialHeight field at this level (a Temperature field gives
   /// the cloud-top temperature), never implied by the level.
-  CloudTop
+  CloudTop,
+  /// Geometric height above mean sea level; LEVEL_VALUE in metres (e.g.
+  /// MRMS 3D reflectivity levels).
+  HeightAboveMeanSeaLevel,
+  /// Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees
+  /// (e.g. NEXRAD Level II sweeps).
+  RadarElevationAngle
 }
 
 /// Temporal character of the value in each cell. Append new values only;

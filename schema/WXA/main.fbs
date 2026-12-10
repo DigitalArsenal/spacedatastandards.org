@@ -1,0 +1,214 @@
+// Hash: 5fd0fdd274e575a1eac33687fd643152e248ed33d15454fcaabad180298c158f
+// Version: 1.330.0
+// -----------------------------------END_HEADER
+/// Weather Alert / Advisory (WXA)
+/// Description
+/// Canonical severe weather, hydrological, marine, and fire-weather alert or
+/// advisory record aligned to OASIS CAP v1.2 and NWS/WMO alerting feeds.
+/// Carries exact issuance, effective, onset, and expiration timestamps
+/// alongside the data-availability timestamp (RETRIEVED_AT), warning polygon
+/// vertices and 3D camera jump centroid, linked 3D storm/flood content
+/// identifiers (WXF_TILESET_CID, FLOOD_MESH_CID) and physical metrics, and
+/// upstream attribution. All filterable scalar, string, and enum fields
+/// precede vector fields so FlatSQL projects every query column. Every epoch
+/// is Unix milliseconds UTC.
+
+/// Primary meteorological or hydrological hazard category. Append new values
+/// only; never reorder or reuse existing values.
+enum wxaHazardKind : byte {
+  /// Tornado warning, watch, or advisory.
+  Tornado,
+  /// Severe thunderstorm warning, watch, or advisory.
+  SevereThunderstorm,
+  /// Flash flood warning, watch, or advisory.
+  FlashFlood,
+  /// Areal or riverine flood warning, watch, or advisory.
+  Flood,
+  /// Tropical storm, hurricane, or typhoon warning, watch, or advisory.
+  TropicalCyclone,
+  /// Winter storm, blizzard, ice storm, or heavy snow alert.
+  WinterStorm,
+  /// Extreme wind, high wind, or derecho alert.
+  ExtremeWind,
+  /// Special marine warning or gale/storm marine alert.
+  SpecialMarine,
+  /// Red flag warning or fire weather watch.
+  FireWeather,
+  /// Hazard class not enumerated above; EVENT carries the official label.
+  Other
+}
+
+/// CAP v1.2 severity classification. Append new values only; never reorder or
+/// reuse existing values.
+enum wxaSeverity : byte {
+  /// Extraordinary threat to life or property.
+  Extreme,
+  /// Significant threat to life or property.
+  Severe,
+  /// Possible threat to life or property.
+  Moderate,
+  /// Minimal to no known threat to life or property.
+  Minor,
+  /// Severity unknown or unstated.
+  Unknown
+}
+
+/// CAP v1.2 urgency classification. Append new values only; never reorder or
+/// reuse existing values.
+enum wxaUrgency : byte {
+  /// Responsive action should be taken immediately.
+  Immediate,
+  /// Responsive action should be taken soon (within the next hour).
+  Expected,
+  /// Responsive action should be taken in the near future.
+  Future,
+  /// Responsive action is no longer required.
+  Past,
+  /// Urgency unknown or unstated.
+  Unknown
+}
+
+/// CAP v1.2 certainty classification. Append new values only; never reorder or
+/// reuse existing values.
+enum wxaCertainty : byte {
+  /// Determined to have occurred or to be ongoing.
+  Observed,
+  /// Likely (probability > ~50%).
+  Likely,
+  /// Possible but not likely (probability <= ~50%).
+  Possible,
+  /// Not expected to occur (probability ~0%).
+  Unlikely,
+  /// Certainty unknown or unstated.
+  Unknown
+}
+
+/// CAP v1.2 handling status of the alert message. Append new values only;
+/// never reorder or reuse existing values.
+enum wxaStatus : byte {
+  /// Actionable by all targeted recipients.
+  Actual,
+  /// Actionable only by designated exercise participants.
+  Exercise,
+  /// For messages that support alert network internal functions.
+  System,
+  /// Technical testing only; all recipients disregard.
+  Test,
+  /// Preliminary template or draft, not actionable in its current form.
+  Draft
+}
+
+/// CAP v1.2 alert message type. Append new values only; never reorder or reuse
+/// existing values.
+enum wxaMessageType : byte {
+  /// Initial information requiring attention by targeted recipients.
+  Alert,
+  /// Updates and supersedes earlier message(s).
+  Update,
+  /// Cancels earlier message(s).
+  Cancel,
+  /// Acknowledges receipt and acceptance of earlier message(s).
+  Ack,
+  /// Indicates rejection of earlier message(s).
+  Error
+}
+
+/// Weather Alert / Advisory - official meteorological or hydrological alert
+/// with polygon geometry, 3D jump target, linked volumetric/flood CIDs, and
+/// provenance.
+table WXA {
+  /// Unique alert URN or identifier assigned by the CAP/NWS issuer.
+  ALERT_ID: string (required);
+  /// Issuer identifier (e.g. CAP sender email/URI or WFO identifier).
+  SENDER_ID: string;
+  /// Human-readable issuing office name (e.g. "NWS Birmingham AL").
+  SENDER_NAME: string;
+  /// Official event label (e.g. "Tornado Warning", "Flash Flood Warning").
+  EVENT: string;
+  /// Normalized hazard category.
+  HAZARD_KIND: wxaHazardKind = Other;
+  /// CAP v1.2 severity.
+  SEVERITY: wxaSeverity = Unknown;
+  /// CAP v1.2 urgency.
+  URGENCY: wxaUrgency = Unknown;
+  /// CAP v1.2 certainty.
+  CERTAINTY: wxaCertainty = Unknown;
+  /// CAP v1.2 message status.
+  STATUS: wxaStatus = Actual;
+  /// CAP v1.2 message type.
+  MESSAGE_TYPE: wxaMessageType = Alert;
+  /// Short headline summarizing the alert.
+  HEADLINE: string;
+  /// Full official alert narrative text.
+  DESCRIPTION: string;
+  /// Recommended protective action / safety instructions.
+  INSTRUCTION: string;
+  /// Human-readable geographic area description.
+  AREA_DESC: string;
+  /// Time the alert was sent/issued by the authority, Unix milliseconds UTC.
+  SENT_TIME_MS: uint64;
+  /// Time the alert became effective, Unix milliseconds UTC.
+  EFFECTIVE_TIME_MS: uint64;
+  /// Expected onset time of the hazard, Unix milliseconds UTC; 0 when unstated.
+  ONSET_TIME_MS: uint64;
+  /// Time the alert expires, Unix milliseconds UTC.
+  EXPIRES_TIME_MS: uint64;
+  /// Time this record became available / was retrieved from the upstream
+  /// origin, Unix milliseconds UTC.
+  RETRIEVED_AT: uint64;
+  /// Geodetic latitude of the warning centroid / 3D jump target, degrees north.
+  CENTROID_LAT_DEG: double;
+  /// Geodetic longitude of the warning centroid / 3D jump target, degrees east.
+  CENTROID_LON_DEG: double;
+  /// Terrain or target reference altitude at the centroid, metres above WGS84
+  /// ellipsoid / MSL.
+  CENTROID_ALT_M: double;
+  /// Recommended camera viewing altitude for 3D jump-to-alert framing, metres.
+  RECOMMENDED_CAMERA_ALT_M: double;
+  /// Peak radar reflectivity associated with the alerted cell, dBZ. NaN when
+  /// absent.
+  MAX_REFLECTIVITY_DBZ: float = nan;
+  /// Peak mesocyclone / Doppler azimuthal rotation shear, s^-1. NaN when
+  /// absent.
+  ROTATION_SHEAR_S1: float = nan;
+  /// NWS Impact-Based Warning tornado damage threat tag (e.g. "CONSIDERABLE",
+  /// "CATASTROPHIC"); empty when absent.
+  TORNADO_DAMAGE_THREAT: string;
+  /// Estimated Enhanced Fujita scale rating (0..5); -1 when absent or not
+  /// applicable.
+  EF_SCALE_EST: int8 = -1;
+  /// Associated cloud-base height above ground level, metres. NaN when absent.
+  CLOUD_BASE_M: float = nan;
+  /// Peak modeled or observed flood inundation depth above terrain, metres.
+  /// NaN when absent.
+  FLOOD_DEPTH_MAX_M: float = nan;
+  /// Content identifier (IPFS CID) of the linked 3D Tiles 2.0 volumetric
+  /// weather tileset (`$WXF` voxel volume); empty when absent.
+  WXF_TILESET_CID: string;
+  /// Content identifier (IPFS CID) of the linked 3D flash-flood inundation
+  /// water-surface mesh; empty when absent.
+  FLOOD_MESH_CID: string;
+  /// Upstream publisher identifier (e.g. "api.weather.gov").
+  ORIGIN_ID: string;
+  /// Upstream URL the alert was retrieved from.
+  SOURCE_URL: string;
+  /// URL of the licence or public-domain terms applicable to the alert.
+  LICENSE_URL: string;
+  /// Attribution / citation string requested by the upstream authority.
+  CITATION: string;
+  /// Peer identifier of the SDN node that ingested and published this record.
+  PRODUCER_PEER_ID: string;
+  /// Warning polygon exterior ring vertex longitudes, degrees east (parallel
+  /// with POLYGON_LAT_DEG).
+  POLYGON_LON_DEG: [double];
+  /// Warning polygon exterior ring vertex latitudes, degrees north (parallel
+  /// with POLYGON_LON_DEG).
+  POLYGON_LAT_DEG: [double];
+  /// FIPS / SAME county or parish geocodes targeted by the alert.
+  SAME_CODES: [string];
+  /// NWS Universal Geographic Codes (UGC) targeted by the alert.
+  UGC_CODES: [string];
+}
+
+root_type WXA;
+file_identifier "$WXA";

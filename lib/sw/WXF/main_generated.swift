@@ -236,8 +236,28 @@ public enum wxfVariable: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
   ///  NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio
   ///  frequency (10 dB absorption threshold), MHz (units "MHz").
   case dregionabsorptionmhz = 49
+  ///  Doppler radial velocity, m/s (units "m s-1"; positive away from the
+  ///  radar, e.g. NEXRAD Level II radial velocity sweeps).
+  case radialvelocity = 50
+  ///  Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS
+  ///  or NEXRAD mesocyclone rotation shear).
+  case azimuthalshear = 51
+  ///  Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and
+  ///  turbulence proxy in NEXRAD Level II sweeps).
+  case spectrumwidth = 52
+  ///  Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model
+  ///  cloud-base height).
+  case cloudbaseheight = 53
+  ///  Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground
+  ///  level, metres (units "m"; e.g. METAR/ASOS ceiling height).
+  case cloudceilingheight = 54
+  ///  Inundation water depth above local terrain, metres (units "m").
+  case flooddepth = 55
+  ///  Flood water surface elevation above datum / mean sea level, metres
+  ///  (units "m").
+  case watersurfaceelevation = 56
 
-  public static var max: wxfVariable { return .dregionabsorptionmhz }
+  public static var max: wxfVariable { return .watersurfaceelevation }
   public static var min: wxfVariable { return .unspecified }
 }
 
@@ -272,8 +292,14 @@ public enum wxfLevelKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
   ///  is a GeopotentialHeight field at this level (a Temperature field gives
   ///  the cloud-top temperature), never implied by the level.
   case cloudtop = 8
+  ///  Geometric height above mean sea level; LEVEL_VALUE in metres (e.g.
+  ///  MRMS 3D reflectivity levels).
+  case heightabovemeansealevel = 9
+  ///  Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees
+  ///  (e.g. NEXRAD Level II sweeps).
+  case radarelevationangle = 10
 
-  public static var max: wxfLevelKind { return .cloudtop }
+  public static var max: wxfLevelKind { return .radarelevationangle }
   public static var min: wxfLevelKind { return .surface }
 }
 

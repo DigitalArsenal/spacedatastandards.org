@@ -44,6 +44,16 @@ export declare enum wxfLevelKind {
      * is a GeopotentialHeight field at this level (a Temperature field gives
      * the cloud-top temperature), never implied by the level.
      */
-    CloudTop = 8
+    CloudTop = 8,
+    /**
+     * Geometric height above mean sea level; LEVEL_VALUE in metres (e.g.
+     * MRMS 3D reflectivity levels).
+     */
+    HeightAboveMeanSeaLevel = 9,
+    /**
+     * Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees
+     * (e.g. NEXRAD Level II sweeps).
+     */
+    RadarElevationAngle = 10
 }
 //# sourceMappingURL=wxfLevelKind.d.ts.map

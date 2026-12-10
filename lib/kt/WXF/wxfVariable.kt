@@ -248,5 +248,39 @@ class wxfVariable private constructor() {
          * frequency (10 dB absorption threshold), MHz (units "MHz").
          */
         const val DRegionAbsorptionMHz: Byte = 49
+        /**
+         * Doppler radial velocity, m/s (units "m s-1"; positive away from the
+         * radar, e.g. NEXRAD Level II radial velocity sweeps).
+         */
+        const val RadialVelocity: Byte = 50
+        /**
+         * Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS
+         * or NEXRAD mesocyclone rotation shear).
+         */
+        const val AzimuthalShear: Byte = 51
+        /**
+         * Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and
+         * turbulence proxy in NEXRAD Level II sweeps).
+         */
+        const val SpectrumWidth: Byte = 52
+        /**
+         * Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model
+         * cloud-base height).
+         */
+        const val CloudBaseHeight: Byte = 53
+        /**
+         * Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground
+         * level, metres (units "m"; e.g. METAR/ASOS ceiling height).
+         */
+        const val CloudCeilingHeight: Byte = 54
+        /**
+         * Inundation water depth above local terrain, metres (units "m").
+         */
+        const val FloodDepth: Byte = 55
+        /**
+         * Flood water surface elevation above datum / mean sea level, metres
+         * (units "m").
+         */
+        const val WaterSurfaceElevation: Byte = 56
     }
 }

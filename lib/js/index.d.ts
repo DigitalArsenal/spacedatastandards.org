@@ -325,6 +325,7 @@ export * as WHA from './WHA/main.js';
 export * as WKS from './WKS/main.js';
 export * as WPN from './WPN/main.js';
 export * as WTH from './WTH/main.js';
+export * as WXA from './WXA/main.js';
 export * as WXF from './WXF/main.js';
 export * as XMT from './XMT/main.js';
 export * as XTC from './XTC/main.js';

@@ -49,8 +49,18 @@ public final class wxfLevelKind {
    * the cloud-top temperature), never implied by the level.
    */
   public static final byte CloudTop = 8;
+  /**
+   * Geometric height above mean sea level; LEVEL_VALUE in metres (e.g.
+   * MRMS 3D reflectivity levels).
+   */
+  public static final byte HeightAboveMeanSeaLevel = 9;
+  /**
+   * Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees
+   * (e.g. NEXRAD Level II sweeps).
+   */
+  public static final byte RadarElevationAngle = 10;
 
-  public static final String[] names = { "Surface", "HeightAboveGround", "PressureLevel", "MeanSeaLevel", "EntireAtmosphere", "TopOfAtmosphere", "Tropopause", "HeightAboveEllipsoid", "CloudTop", };
+  public static final String[] names = { "Surface", "HeightAboveGround", "PressureLevel", "MeanSeaLevel", "EntireAtmosphere", "TopOfAtmosphere", "Tropopause", "HeightAboveEllipsoid", "CloudTop", "HeightAboveMeanSeaLevel", "RadarElevationAngle", };
 
   public static String name(int e) { return names[e]; }
 }

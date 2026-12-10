@@ -49,5 +49,15 @@ class wxfLevelKind private constructor() {
          * the cloud-top temperature), never implied by the level.
          */
         const val CloudTop: Byte = 8
+        /**
+         * Geometric height above mean sea level; LEVEL_VALUE in metres (e.g.
+         * MRMS 3D reflectivity levels).
+         */
+        const val HeightAboveMeanSeaLevel: Byte = 9
+        /**
+         * Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees
+         * (e.g. NEXRAD Level II sweeps).
+         */
+        const val RadarElevationAngle: Byte = 10
     }
 }
