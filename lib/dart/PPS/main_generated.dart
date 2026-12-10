@@ -428,6 +428,91 @@ class ppsSolarArrayObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One scheduled electrical load change at elapsed time TIME_S.
+class ppsLoadStep {
+  ppsLoadStep._(this._bc, this._bcOffset);
+  factory ppsLoadStep(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ppsLoadStep> reader = _ppsLoadStepReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  double get TIME_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get timeS => TIME_S;
+  double get LOAD_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get loadW => LOAD_W;
+
+  @override
+  String toString() {
+    return 'ppsLoadStep{timeS: ${timeS}, loadW: ${loadW}}';
+  }
+}
+
+class _ppsLoadStepReader extends fb.TableReader<ppsLoadStep> {
+  const _ppsLoadStepReader();
+
+  @override
+  ppsLoadStep createObject(fb.BufferContext bc, int offset) =>
+    ppsLoadStep._(bc, offset);
+}
+
+class ppsLoadStepBuilder {
+  ppsLoadStepBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(2);
+  }
+
+  int addTimeS(double? TIME_S) {
+    fbBuilder.addFloat64(0, TIME_S);
+    return fbBuilder.offset;
+  }
+  int addLoadW(double? LOAD_W) {
+    fbBuilder.addFloat64(1, LOAD_W);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ppsLoadStepObjectBuilder extends fb.ObjectBuilder {
+  final double? _TIME_S;
+  final double? _LOAD_W;
+
+  ppsLoadStepObjectBuilder({
+    double? TIME_S,
+    double? timeS,
+    double? LOAD_W,
+    double? loadW,
+  })
+      : _TIME_S = timeS ?? TIME_S,
+        _LOAD_W = loadW ?? LOAD_W;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(2);
+    fbBuilder.addFloat64(0, _TIME_S);
+    fbBuilder.addFloat64(1, _LOAD_W);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  The battery.
 class ppsBattery {
   ppsBattery._(this._bc, this._bcOffset);
@@ -456,10 +541,19 @@ class ppsBattery {
   double get chargeEfficiency => CHARGE_EFFICIENCY;
   double get DISCHARGE_EFFICIENCY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
   double get dischargeEfficiency => DISCHARGE_EFFICIENCY;
+  ///  Maximum bus-side charging power, W; 0 = unlimited.
+  double get MAX_CHARGE_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get maxChargeW => MAX_CHARGE_W;
+  ///  Maximum bus-side discharging power, W; 0 = unlimited.
+  double get MAX_DISCHARGE_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get maxDischargeW => MAX_DISCHARGE_W;
+  ///  Protected battery reserve reserved for essential housekeeping demand, Wh.
+  double get HOUSEKEEPING_RESERVE_WH => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  double get housekeepingReserveWh => HOUSEKEEPING_RESERVE_WH;
 
   @override
   String toString() {
-    return 'ppsBattery{capacityWh: ${capacityWh}, initialStateOfCharge: ${initialStateOfCharge}, minStateOfCharge: ${minStateOfCharge}, chargeEfficiency: ${chargeEfficiency}, dischargeEfficiency: ${dischargeEfficiency}}';
+    return 'ppsBattery{capacityWh: ${capacityWh}, initialStateOfCharge: ${initialStateOfCharge}, minStateOfCharge: ${minStateOfCharge}, chargeEfficiency: ${chargeEfficiency}, dischargeEfficiency: ${dischargeEfficiency}, maxChargeW: ${maxChargeW}, maxDischargeW: ${maxDischargeW}, housekeepingReserveWh: ${housekeepingReserveWh}}';
   }
 }
 
@@ -477,7 +571,7 @@ class ppsBatteryBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(5);
+    fbBuilder.startTable(8);
   }
 
   int addCapacityWh(double? CAPACITY_WH) {
@@ -500,6 +594,18 @@ class ppsBatteryBuilder {
     fbBuilder.addFloat64(4, DISCHARGE_EFFICIENCY);
     return fbBuilder.offset;
   }
+  int addMaxChargeW(double? MAX_CHARGE_W) {
+    fbBuilder.addFloat64(5, MAX_CHARGE_W);
+    return fbBuilder.offset;
+  }
+  int addMaxDischargeW(double? MAX_DISCHARGE_W) {
+    fbBuilder.addFloat64(6, MAX_DISCHARGE_W);
+    return fbBuilder.offset;
+  }
+  int addHousekeepingReserveWh(double? HOUSEKEEPING_RESERVE_WH) {
+    fbBuilder.addFloat64(7, HOUSEKEEPING_RESERVE_WH);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -512,6 +618,9 @@ class ppsBatteryObjectBuilder extends fb.ObjectBuilder {
   final double? _MIN_STATE_OF_CHARGE;
   final double? _CHARGE_EFFICIENCY;
   final double? _DISCHARGE_EFFICIENCY;
+  final double? _MAX_CHARGE_W;
+  final double? _MAX_DISCHARGE_W;
+  final double? _HOUSEKEEPING_RESERVE_WH;
 
   ppsBatteryObjectBuilder({
     double? CAPACITY_WH,
@@ -524,22 +633,34 @@ class ppsBatteryObjectBuilder extends fb.ObjectBuilder {
     double? chargeEfficiency,
     double? DISCHARGE_EFFICIENCY,
     double? dischargeEfficiency,
+    double? MAX_CHARGE_W,
+    double? maxChargeW,
+    double? MAX_DISCHARGE_W,
+    double? maxDischargeW,
+    double? HOUSEKEEPING_RESERVE_WH,
+    double? housekeepingReserveWh,
   })
       : _CAPACITY_WH = capacityWh ?? CAPACITY_WH,
         _INITIAL_STATE_OF_CHARGE = initialStateOfCharge ?? INITIAL_STATE_OF_CHARGE,
         _MIN_STATE_OF_CHARGE = minStateOfCharge ?? MIN_STATE_OF_CHARGE,
         _CHARGE_EFFICIENCY = chargeEfficiency ?? CHARGE_EFFICIENCY,
-        _DISCHARGE_EFFICIENCY = dischargeEfficiency ?? DISCHARGE_EFFICIENCY;
+        _DISCHARGE_EFFICIENCY = dischargeEfficiency ?? DISCHARGE_EFFICIENCY,
+        _MAX_CHARGE_W = maxChargeW ?? MAX_CHARGE_W,
+        _MAX_DISCHARGE_W = maxDischargeW ?? MAX_DISCHARGE_W,
+        _HOUSEKEEPING_RESERVE_WH = housekeepingReserveWh ?? HOUSEKEEPING_RESERVE_WH;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    fbBuilder.startTable(5);
+    fbBuilder.startTable(8);
     fbBuilder.addFloat64(0, _CAPACITY_WH);
     fbBuilder.addFloat64(1, _INITIAL_STATE_OF_CHARGE);
     fbBuilder.addFloat64(2, _MIN_STATE_OF_CHARGE);
     fbBuilder.addFloat64(3, _CHARGE_EFFICIENCY);
     fbBuilder.addFloat64(4, _DISCHARGE_EFFICIENCY);
+    fbBuilder.addFloat64(5, _MAX_CHARGE_W);
+    fbBuilder.addFloat64(6, _MAX_DISCHARGE_W);
+    fbBuilder.addFloat64(7, _HOUSEKEEPING_RESERVE_WH);
     return fbBuilder.endTable();
   }
 
@@ -619,10 +740,25 @@ class ppsScenario {
   ///  Target of the relative-position series; empty = none.
   String? get RELATIVE_TARGET_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 42);
   String? get relativeTargetId => RELATIVE_TARGET_ID;
+  ///  Constant essential housekeeping demand with first claim on power, W.
+  double get HOUSEKEEPING_LOAD_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 44, 0.0);
+  double get housekeepingLoadW => HOUSEKEEPING_LOAD_W;
+  ///  Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+  double get CONVERSION_EFFICIENCY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 46, 0.0);
+  double get conversionEfficiency => CONVERSION_EFFICIENCY;
+  ///  Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+  double get LOAD_HEAT_FRACTION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 48, 1.0);
+  double get loadHeatFraction => LOAD_HEAT_FRACTION;
+  ///  Optional $THM thermal network identifier coupled to this power scenario.
+  String? get THERMAL_NETWORK_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 50);
+  String? get thermalNetworkId => THERMAL_NETWORK_ID;
+  ///  Piecewise scheduled payload electrical load transitions in elapsed seconds.
+  List<ppsLoadStep>? get LOAD_SCHEDULE => const fb.ListReader<ppsLoadStep>(ppsLoadStep.reader).vTableGetNullable(_bc, _bcOffset, 52);
+  List<ppsLoadStep>? get loadSchedule => LOAD_SCHEDULE;
 
   @override
   String toString() {
-    return 'ppsScenario{scenarioId: ${scenarioId}, NAME: ${NAME}, startEpochMs: ${startEpochMs}, durationS: ${durationS}, stepS: ${stepS}, objectId: ${objectId}, busSpecification: ${busSpecification}, TRAJECTORY: ${TRAJECTORY}, POINTING: ${POINTING}, initialAttitude: ${initialAttitude}, initialPointingErrorDeg: ${initialPointingErrorDeg}, initialBodyRateDegS: ${initialBodyRateDegS}, initialWheelMomentumNms: ${initialWheelMomentumNms}, wheelMomentumCapacityNms: ${wheelMomentumCapacityNms}, finePointingThresholdDeg: ${finePointingThresholdDeg}, solarArray: ${solarArray}, BATTERY: ${BATTERY}, busLoadW: ${busLoadW}, sensorNoiseArcsec: ${sensorNoiseArcsec}, relativeTargetId: ${relativeTargetId}}';
+    return 'ppsScenario{scenarioId: ${scenarioId}, NAME: ${NAME}, startEpochMs: ${startEpochMs}, durationS: ${durationS}, stepS: ${stepS}, objectId: ${objectId}, busSpecification: ${busSpecification}, TRAJECTORY: ${TRAJECTORY}, POINTING: ${POINTING}, initialAttitude: ${initialAttitude}, initialPointingErrorDeg: ${initialPointingErrorDeg}, initialBodyRateDegS: ${initialBodyRateDegS}, initialWheelMomentumNms: ${initialWheelMomentumNms}, wheelMomentumCapacityNms: ${wheelMomentumCapacityNms}, finePointingThresholdDeg: ${finePointingThresholdDeg}, solarArray: ${solarArray}, BATTERY: ${BATTERY}, busLoadW: ${busLoadW}, sensorNoiseArcsec: ${sensorNoiseArcsec}, relativeTargetId: ${relativeTargetId}, housekeepingLoadW: ${housekeepingLoadW}, conversionEfficiency: ${conversionEfficiency}, loadHeatFraction: ${loadHeatFraction}, thermalNetworkId: ${thermalNetworkId}, loadSchedule: ${loadSchedule}}';
   }
 }
 
@@ -640,7 +776,7 @@ class ppsScenarioBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(20);
+    fbBuilder.startTable(25);
   }
 
   int addScenarioIdOffset(int? offset) {
@@ -723,6 +859,26 @@ class ppsScenarioBuilder {
     fbBuilder.addOffset(19, offset);
     return fbBuilder.offset;
   }
+  int addHousekeepingLoadW(double? HOUSEKEEPING_LOAD_W) {
+    fbBuilder.addFloat64(20, HOUSEKEEPING_LOAD_W);
+    return fbBuilder.offset;
+  }
+  int addConversionEfficiency(double? CONVERSION_EFFICIENCY) {
+    fbBuilder.addFloat64(21, CONVERSION_EFFICIENCY);
+    return fbBuilder.offset;
+  }
+  int addLoadHeatFraction(double? LOAD_HEAT_FRACTION) {
+    fbBuilder.addFloat64(22, LOAD_HEAT_FRACTION);
+    return fbBuilder.offset;
+  }
+  int addThermalNetworkIdOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
+  int addLoadScheduleOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -750,6 +906,11 @@ class ppsScenarioObjectBuilder extends fb.ObjectBuilder {
   final double? _BUS_LOAD_W;
   final double? _SENSOR_NOISE_ARCSEC;
   final String? _RELATIVE_TARGET_ID;
+  final double? _HOUSEKEEPING_LOAD_W;
+  final double? _CONVERSION_EFFICIENCY;
+  final double? _LOAD_HEAT_FRACTION;
+  final String? _THERMAL_NETWORK_ID;
+  final List<ppsLoadStepObjectBuilder>? _LOAD_SCHEDULE;
 
   ppsScenarioObjectBuilder({
     String? SCENARIO_ID,
@@ -788,6 +949,16 @@ class ppsScenarioObjectBuilder extends fb.ObjectBuilder {
     double? sensorNoiseArcsec,
     String? RELATIVE_TARGET_ID,
     String? relativeTargetId,
+    double? HOUSEKEEPING_LOAD_W,
+    double? housekeepingLoadW,
+    double? CONVERSION_EFFICIENCY,
+    double? conversionEfficiency,
+    double? LOAD_HEAT_FRACTION,
+    double? loadHeatFraction,
+    String? THERMAL_NETWORK_ID,
+    String? thermalNetworkId,
+    List<ppsLoadStepObjectBuilder>? LOAD_SCHEDULE,
+    List<ppsLoadStepObjectBuilder>? loadSchedule,
   })
       : _SCENARIO_ID = scenarioId ?? SCENARIO_ID,
         _NAME = NAME,
@@ -808,7 +979,12 @@ class ppsScenarioObjectBuilder extends fb.ObjectBuilder {
         _BATTERY = BATTERY,
         _BUS_LOAD_W = busLoadW ?? BUS_LOAD_W,
         _SENSOR_NOISE_ARCSEC = sensorNoiseArcsec ?? SENSOR_NOISE_ARCSEC,
-        _RELATIVE_TARGET_ID = relativeTargetId ?? RELATIVE_TARGET_ID;
+        _RELATIVE_TARGET_ID = relativeTargetId ?? RELATIVE_TARGET_ID,
+        _HOUSEKEEPING_LOAD_W = housekeepingLoadW ?? HOUSEKEEPING_LOAD_W,
+        _CONVERSION_EFFICIENCY = conversionEfficiency ?? CONVERSION_EFFICIENCY,
+        _LOAD_HEAT_FRACTION = loadHeatFraction ?? LOAD_HEAT_FRACTION,
+        _THERMAL_NETWORK_ID = thermalNetworkId ?? THERMAL_NETWORK_ID,
+        _LOAD_SCHEDULE = loadSchedule ?? LOAD_SCHEDULE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -828,7 +1004,11 @@ class ppsScenarioObjectBuilder extends fb.ObjectBuilder {
     final int? BATTERYOffset = _BATTERY?.getOrCreateOffset(fbBuilder);
     final int? RELATIVE_TARGET_IDOffset = _RELATIVE_TARGET_ID == null ? null
         : fbBuilder.writeString(_RELATIVE_TARGET_ID!);
-    fbBuilder.startTable(20);
+    final int? THERMAL_NETWORK_IDOffset = _THERMAL_NETWORK_ID == null ? null
+        : fbBuilder.writeString(_THERMAL_NETWORK_ID!);
+    final int? LOAD_SCHEDULEOffset = _LOAD_SCHEDULE == null ? null
+        : fbBuilder.writeList(_LOAD_SCHEDULE!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(25);
     fbBuilder.addOffset(0, SCENARIO_IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addInt64(2, _START_EPOCH_MS);
@@ -849,6 +1029,11 @@ class ppsScenarioObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(17, _BUS_LOAD_W);
     fbBuilder.addFloat64(18, _SENSOR_NOISE_ARCSEC);
     fbBuilder.addOffset(19, RELATIVE_TARGET_IDOffset);
+    fbBuilder.addFloat64(20, _HOUSEKEEPING_LOAD_W);
+    fbBuilder.addFloat64(21, _CONVERSION_EFFICIENCY);
+    fbBuilder.addFloat64(22, _LOAD_HEAT_FRACTION);
+    fbBuilder.addOffset(23, THERMAL_NETWORK_IDOffset);
+    fbBuilder.addOffset(24, LOAD_SCHEDULEOffset);
     return fbBuilder.endTable();
   }
 
@@ -927,10 +1112,19 @@ class ppsTelemetry {
   ///  Battery stored energy, Wh.
   List<double>? get BATTERY_ENERGY_WH => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 36);
   List<double>? get batteryEnergyWh => BATTERY_ENERGY_WH;
+  ///  Unmet electrical demand during shortfalls, W.
+  List<double>? get UNMET_LOAD_W => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 38);
+  List<double>? get unmetLoadW => UNMET_LOAD_W;
+  ///  Curtailed surplus solar generation, W.
+  List<double>? get CURTAILED_POWER_W => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 40);
+  List<double>? get curtailedPowerW => CURTAILED_POWER_W;
+  ///  Essential housekeeping power served, W.
+  List<double>? get HOUSEKEEPING_SERVED_W => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 42);
+  List<double>? get housekeepingServedW => HOUSEKEEPING_SERVED_W;
 
   @override
   String toString() {
-    return 'ppsTelemetry{sampleCount: ${sampleCount}, elapsedS: ${elapsedS}, MODE: ${MODE}, pointingErrorDeg: ${pointingErrorDeg}, bodyRateDegS: ${bodyRateDegS}, bodyRateVectorDegS: ${bodyRateVectorDegS}, attitudeQuaternion: ${attitudeQuaternion}, wheelMomentumNms: ${wheelMomentumNms}, sensorNoiseArcsec: ${sensorNoiseArcsec}, relativePositionM: ${relativePositionM}, ILLUMINATION: ${ILLUMINATION}, inEclipse: ${inEclipse}, generatedPowerW: ${generatedPowerW}, loadPowerW: ${loadPowerW}, netPowerW: ${netPowerW}, batteryStateOfCharge: ${batteryStateOfCharge}, batteryEnergyWh: ${batteryEnergyWh}}';
+    return 'ppsTelemetry{sampleCount: ${sampleCount}, elapsedS: ${elapsedS}, MODE: ${MODE}, pointingErrorDeg: ${pointingErrorDeg}, bodyRateDegS: ${bodyRateDegS}, bodyRateVectorDegS: ${bodyRateVectorDegS}, attitudeQuaternion: ${attitudeQuaternion}, wheelMomentumNms: ${wheelMomentumNms}, sensorNoiseArcsec: ${sensorNoiseArcsec}, relativePositionM: ${relativePositionM}, ILLUMINATION: ${ILLUMINATION}, inEclipse: ${inEclipse}, generatedPowerW: ${generatedPowerW}, loadPowerW: ${loadPowerW}, netPowerW: ${netPowerW}, batteryStateOfCharge: ${batteryStateOfCharge}, batteryEnergyWh: ${batteryEnergyWh}, unmetLoadW: ${unmetLoadW}, curtailedPowerW: ${curtailedPowerW}, housekeepingServedW: ${housekeepingServedW}}';
   }
 }
 
@@ -948,7 +1142,7 @@ class ppsTelemetryBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(17);
+    fbBuilder.startTable(20);
   }
 
   int addSampleCount(int? SAMPLE_COUNT) {
@@ -1019,6 +1213,18 @@ class ppsTelemetryBuilder {
     fbBuilder.addOffset(16, offset);
     return fbBuilder.offset;
   }
+  int addUnmetLoadWOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
+  int addCurtailedPowerWOffset(int? offset) {
+    fbBuilder.addOffset(18, offset);
+    return fbBuilder.offset;
+  }
+  int addHousekeepingServedWOffset(int? offset) {
+    fbBuilder.addOffset(19, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1043,6 +1249,9 @@ class ppsTelemetryObjectBuilder extends fb.ObjectBuilder {
   final List<double>? _NET_POWER_W;
   final List<double>? _BATTERY_STATE_OF_CHARGE;
   final List<double>? _BATTERY_ENERGY_WH;
+  final List<double>? _UNMET_LOAD_W;
+  final List<double>? _CURTAILED_POWER_W;
+  final List<double>? _HOUSEKEEPING_SERVED_W;
 
   ppsTelemetryObjectBuilder({
     int? SAMPLE_COUNT,
@@ -1077,6 +1286,12 @@ class ppsTelemetryObjectBuilder extends fb.ObjectBuilder {
     List<double>? batteryStateOfCharge,
     List<double>? BATTERY_ENERGY_WH,
     List<double>? batteryEnergyWh,
+    List<double>? UNMET_LOAD_W,
+    List<double>? unmetLoadW,
+    List<double>? CURTAILED_POWER_W,
+    List<double>? curtailedPowerW,
+    List<double>? HOUSEKEEPING_SERVED_W,
+    List<double>? housekeepingServedW,
   })
       : _SAMPLE_COUNT = sampleCount ?? SAMPLE_COUNT,
         _ELAPSED_S = elapsedS ?? ELAPSED_S,
@@ -1094,7 +1309,10 @@ class ppsTelemetryObjectBuilder extends fb.ObjectBuilder {
         _LOAD_POWER_W = loadPowerW ?? LOAD_POWER_W,
         _NET_POWER_W = netPowerW ?? NET_POWER_W,
         _BATTERY_STATE_OF_CHARGE = batteryStateOfCharge ?? BATTERY_STATE_OF_CHARGE,
-        _BATTERY_ENERGY_WH = batteryEnergyWh ?? BATTERY_ENERGY_WH;
+        _BATTERY_ENERGY_WH = batteryEnergyWh ?? BATTERY_ENERGY_WH,
+        _UNMET_LOAD_W = unmetLoadW ?? UNMET_LOAD_W,
+        _CURTAILED_POWER_W = curtailedPowerW ?? CURTAILED_POWER_W,
+        _HOUSEKEEPING_SERVED_W = housekeepingServedW ?? HOUSEKEEPING_SERVED_W;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1131,7 +1349,13 @@ class ppsTelemetryObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListFloat64(_BATTERY_STATE_OF_CHARGE!);
     final int? BATTERY_ENERGY_WHOffset = _BATTERY_ENERGY_WH == null ? null
         : fbBuilder.writeListFloat64(_BATTERY_ENERGY_WH!);
-    fbBuilder.startTable(17);
+    final int? UNMET_LOAD_WOffset = _UNMET_LOAD_W == null ? null
+        : fbBuilder.writeListFloat64(_UNMET_LOAD_W!);
+    final int? CURTAILED_POWER_WOffset = _CURTAILED_POWER_W == null ? null
+        : fbBuilder.writeListFloat64(_CURTAILED_POWER_W!);
+    final int? HOUSEKEEPING_SERVED_WOffset = _HOUSEKEEPING_SERVED_W == null ? null
+        : fbBuilder.writeListFloat64(_HOUSEKEEPING_SERVED_W!);
+    fbBuilder.startTable(20);
     fbBuilder.addUint32(0, _SAMPLE_COUNT);
     fbBuilder.addOffset(1, ELAPSED_SOffset);
     fbBuilder.addOffset(2, MODEOffset);
@@ -1149,6 +1373,9 @@ class ppsTelemetryObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(14, NET_POWER_WOffset);
     fbBuilder.addOffset(15, BATTERY_STATE_OF_CHARGEOffset);
     fbBuilder.addOffset(16, BATTERY_ENERGY_WHOffset);
+    fbBuilder.addOffset(17, UNMET_LOAD_WOffset);
+    fbBuilder.addOffset(18, CURTAILED_POWER_WOffset);
+    fbBuilder.addOffset(19, HOUSEKEEPING_SERVED_WOffset);
     return fbBuilder.endTable();
   }
 

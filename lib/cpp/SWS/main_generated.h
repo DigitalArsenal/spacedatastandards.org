@@ -109,11 +109,39 @@ enum swsQuantity : uint16_t {
   swsQuantity_FlareProbMPlus24h = 47,
   /// 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
   swsQuantity_ProtonProbS1_24h = 48,
+  /// 24-hour active geomagnetic condition probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+  swsQuantity_GeomagProbActive24h = 49,
+  /// 24-hour minor geomagnetic storm (G1) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+  swsQuantity_GeomagProbMinorStorm24h = 50,
+  /// 24-hour moderate geomagnetic storm (G2) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+  swsQuantity_GeomagProbModerateStorm24h = 51,
+  /// 24-hour major-to-severe geomagnetic storm (G3+) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+  swsQuantity_GeomagProbSevereStorm24h = 52,
+  /// Thermosphere Climate Index (TCI) global nitric-oxide infrared cooling power, W (Mlynczak et al. 2018).
+  swsQuantity_ThermosphereClimateIndex = 53,
+  /// Current consecutive spotless-day streak length, days.
+  swsQuantity_SpotlessDaysStreak = 54,
+  /// Cumulative spotless days in the current UTC calendar year, days.
+  swsQuantity_SpotlessDaysYearToDate = 55,
+  /// Pressure- and efficiency-corrected ground neutron monitor cosmic-ray count rate, counts/s.
+  swsQuantity_CosmicRayNeutronCount = 56,
+  /// Reference-altitude thermospheric satellite drag sink rate (e.g. 480 km Starlink/Dove barometer), m/day.
+  swsQuantity_SatelliteDragSinkRate = 57,
+  /// Ratio of current fleet drag to quiet-atmosphere floor, dimensionless.
+  swsQuantity_SatelliteDragStormRatio = 58,
+  /// LEO CRASH Clock: expected waiting time to a catastrophic collision without active maneuvers, days (Thiele et al. 2025).
+  swsQuantity_CrashClockDays = 59,
+  /// NOAA Radio Blackout scale level (R0..R5), dimensionless.
+  swsQuantity_NoaaScaleR = 60,
+  /// NOAA Solar Radiation Storm scale level (S0..S5), dimensionless.
+  swsQuantity_NoaaScaleS = 61,
+  /// NOAA Geomagnetic Storm scale level (G0..G5), dimensionless.
+  swsQuantity_NoaaScaleG = 62,
   swsQuantity_MIN = swsQuantity_Unspecified,
-  swsQuantity_MAX = swsQuantity_ProtonProbS1_24h
+  swsQuantity_MAX = swsQuantity_NoaaScaleG
 };
 
-inline const swsQuantity (&EnumValuesswsQuantity())[49] {
+inline const swsQuantity (&EnumValuesswsQuantity())[63] {
   static const swsQuantity values[] = {
     swsQuantity_Unspecified,
     swsQuantity_ImfMagnitude,
@@ -163,13 +191,27 @@ inline const swsQuantity (&EnumValuesswsQuantity())[49] {
     swsQuantity_FlareProbM24h,
     swsQuantity_FlareProbX24h,
     swsQuantity_FlareProbMPlus24h,
-    swsQuantity_ProtonProbS1_24h
+    swsQuantity_ProtonProbS1_24h,
+    swsQuantity_GeomagProbActive24h,
+    swsQuantity_GeomagProbMinorStorm24h,
+    swsQuantity_GeomagProbModerateStorm24h,
+    swsQuantity_GeomagProbSevereStorm24h,
+    swsQuantity_ThermosphereClimateIndex,
+    swsQuantity_SpotlessDaysStreak,
+    swsQuantity_SpotlessDaysYearToDate,
+    swsQuantity_CosmicRayNeutronCount,
+    swsQuantity_SatelliteDragSinkRate,
+    swsQuantity_SatelliteDragStormRatio,
+    swsQuantity_CrashClockDays,
+    swsQuantity_NoaaScaleR,
+    swsQuantity_NoaaScaleS,
+    swsQuantity_NoaaScaleG
   };
   return values;
 }
 
 inline const char * const *EnumNamesswsQuantity() {
-  static const char * const names[50] = {
+  static const char * const names[64] = {
     "Unspecified",
     "ImfMagnitude",
     "ImfX",
@@ -219,13 +261,27 @@ inline const char * const *EnumNamesswsQuantity() {
     "FlareProbX24h",
     "FlareProbMPlus24h",
     "ProtonProbS1_24h",
+    "GeomagProbActive24h",
+    "GeomagProbMinorStorm24h",
+    "GeomagProbModerateStorm24h",
+    "GeomagProbSevereStorm24h",
+    "ThermosphereClimateIndex",
+    "SpotlessDaysStreak",
+    "SpotlessDaysYearToDate",
+    "CosmicRayNeutronCount",
+    "SatelliteDragSinkRate",
+    "SatelliteDragStormRatio",
+    "CrashClockDays",
+    "NoaaScaleR",
+    "NoaaScaleS",
+    "NoaaScaleG",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameswsQuantity(swsQuantity e) {
-  if (::flatbuffers::IsOutRange(e, swsQuantity_Unspecified, swsQuantity_ProtonProbS1_24h)) return "";
+  if (::flatbuffers::IsOutRange(e, swsQuantity_Unspecified, swsQuantity_NoaaScaleG)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesswsQuantity()[index];
 }

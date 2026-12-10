@@ -26,14 +26,29 @@ export declare class ppsBattery implements flatbuffers.IUnpackableObject<ppsBatt
      */
     CHARGE_EFFICIENCY(): number;
     DISCHARGE_EFFICIENCY(): number;
+    /**
+     * Maximum bus-side charging power, W; 0 = unlimited.
+     */
+    MAX_CHARGE_W(): number;
+    /**
+     * Maximum bus-side discharging power, W; 0 = unlimited.
+     */
+    MAX_DISCHARGE_W(): number;
+    /**
+     * Protected battery reserve reserved for essential housekeeping demand, Wh.
+     */
+    HOUSEKEEPING_RESERVE_WH(): number;
     static startppsBattery(builder: flatbuffers.Builder): void;
     static addCapacityWh(builder: flatbuffers.Builder, CAPACITY_WH: number): void;
     static addInitialStateOfCharge(builder: flatbuffers.Builder, INITIAL_STATE_OF_CHARGE: number): void;
     static addMinStateOfCharge(builder: flatbuffers.Builder, MIN_STATE_OF_CHARGE: number): void;
     static addChargeEfficiency(builder: flatbuffers.Builder, CHARGE_EFFICIENCY: number): void;
     static addDischargeEfficiency(builder: flatbuffers.Builder, DISCHARGE_EFFICIENCY: number): void;
+    static addMaxChargeW(builder: flatbuffers.Builder, MAX_CHARGE_W: number): void;
+    static addMaxDischargeW(builder: flatbuffers.Builder, MAX_DISCHARGE_W: number): void;
+    static addHousekeepingReserveWh(builder: flatbuffers.Builder, HOUSEKEEPING_RESERVE_WH: number): void;
     static endppsBattery(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createppsBattery(builder: flatbuffers.Builder, CAPACITY_WH: number, INITIAL_STATE_OF_CHARGE: number, MIN_STATE_OF_CHARGE: number, CHARGE_EFFICIENCY: number, DISCHARGE_EFFICIENCY: number): flatbuffers.Offset;
+    static createppsBattery(builder: flatbuffers.Builder, CAPACITY_WH: number, INITIAL_STATE_OF_CHARGE: number, MIN_STATE_OF_CHARGE: number, CHARGE_EFFICIENCY: number, DISCHARGE_EFFICIENCY: number, MAX_CHARGE_W: number, MAX_DISCHARGE_W: number, HOUSEKEEPING_RESERVE_WH: number): flatbuffers.Offset;
     unpack(): ppsBatteryT;
     unpackTo(_o: ppsBatteryT): void;
 }
@@ -43,7 +58,10 @@ export declare class ppsBatteryT implements flatbuffers.IGeneratedObject {
     MIN_STATE_OF_CHARGE: number;
     CHARGE_EFFICIENCY: number;
     DISCHARGE_EFFICIENCY: number;
-    constructor(CAPACITY_WH?: number, INITIAL_STATE_OF_CHARGE?: number, MIN_STATE_OF_CHARGE?: number, CHARGE_EFFICIENCY?: number, DISCHARGE_EFFICIENCY?: number);
+    MAX_CHARGE_W: number;
+    MAX_DISCHARGE_W: number;
+    HOUSEKEEPING_RESERVE_WH: number;
+    constructor(CAPACITY_WH?: number, INITIAL_STATE_OF_CHARGE?: number, MIN_STATE_OF_CHARGE?: number, CHARGE_EFFICIENCY?: number, DISCHARGE_EFFICIENCY?: number, MAX_CHARGE_W?: number, MAX_DISCHARGE_W?: number, HOUSEKEEPING_RESERVE_WH?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ppsBattery.d.ts.map

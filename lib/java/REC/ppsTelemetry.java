@@ -180,6 +180,33 @@ public final class ppsTelemetry extends com.google.flatbuffers.Table {
   public DoubleVector batteryEnergyWhVector(DoubleVector obj) { int o = __offset(36); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer BATTERY_ENERGY_WHAsByteBuffer() { return __vector_as_bytebuffer(36, 8); }
   public ByteBuffer BATTERY_ENERGY_WHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 36, 8); }
+  /**
+   * Unmet electrical demand during shortfalls, W.
+   */
+  public double UNMET_LOAD_W(int j) { int o = __offset(38); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int UNMET_LOAD_WLength() { int o = __offset(38); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector unmetLoadWVector() { return unmetLoadWVector(new DoubleVector()); }
+  public DoubleVector unmetLoadWVector(DoubleVector obj) { int o = __offset(38); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer UNMET_LOAD_WAsByteBuffer() { return __vector_as_bytebuffer(38, 8); }
+  public ByteBuffer UNMET_LOAD_WInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 8); }
+  /**
+   * Curtailed surplus solar generation, W.
+   */
+  public double CURTAILED_POWER_W(int j) { int o = __offset(40); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int CURTAILED_POWER_WLength() { int o = __offset(40); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector curtailedPowerWVector() { return curtailedPowerWVector(new DoubleVector()); }
+  public DoubleVector curtailedPowerWVector(DoubleVector obj) { int o = __offset(40); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer CURTAILED_POWER_WAsByteBuffer() { return __vector_as_bytebuffer(40, 8); }
+  public ByteBuffer CURTAILED_POWER_WInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 40, 8); }
+  /**
+   * Essential housekeeping power served, W.
+   */
+  public double HOUSEKEEPING_SERVED_W(int j) { int o = __offset(42); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int HOUSEKEEPING_SERVED_WLength() { int o = __offset(42); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector housekeepingServedWVector() { return housekeepingServedWVector(new DoubleVector()); }
+  public DoubleVector housekeepingServedWVector(DoubleVector obj) { int o = __offset(42); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer HOUSEKEEPING_SERVED_WAsByteBuffer() { return __vector_as_bytebuffer(42, 8); }
+  public ByteBuffer HOUSEKEEPING_SERVED_WInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 8); }
 
   public static int createppsTelemetry(FlatBufferBuilder builder,
       long SAMPLE_COUNT,
@@ -198,8 +225,14 @@ public final class ppsTelemetry extends com.google.flatbuffers.Table {
       int LOAD_POWER_WOffset,
       int NET_POWER_WOffset,
       int BATTERY_STATE_OF_CHARGEOffset,
-      int BATTERY_ENERGY_WHOffset) {
-    builder.startTable(17);
+      int BATTERY_ENERGY_WHOffset,
+      int UNMET_LOAD_WOffset,
+      int CURTAILED_POWER_WOffset,
+      int HOUSEKEEPING_SERVED_WOffset) {
+    builder.startTable(20);
+    ppsTelemetry.addHousekeepingServedW(builder, HOUSEKEEPING_SERVED_WOffset);
+    ppsTelemetry.addCurtailedPowerW(builder, CURTAILED_POWER_WOffset);
+    ppsTelemetry.addUnmetLoadW(builder, UNMET_LOAD_WOffset);
     ppsTelemetry.addBatteryEnergyWh(builder, BATTERY_ENERGY_WHOffset);
     ppsTelemetry.addBatteryStateOfCharge(builder, BATTERY_STATE_OF_CHARGEOffset);
     ppsTelemetry.addNetPowerW(builder, NET_POWER_WOffset);
@@ -220,7 +253,7 @@ public final class ppsTelemetry extends com.google.flatbuffers.Table {
     return ppsTelemetry.endppsTelemetry(builder);
   }
 
-  public static void startppsTelemetry(FlatBufferBuilder builder) { builder.startTable(17); }
+  public static void startppsTelemetry(FlatBufferBuilder builder) { builder.startTable(20); }
   public static void addSampleCount(FlatBufferBuilder builder, long SAMPLE_COUNT) { builder.addInt(0, (int) SAMPLE_COUNT, (int) 0L); }
   public static void addElapsedS(FlatBufferBuilder builder, int ELAPSED_SOffset) { builder.addOffset(1, ELAPSED_SOffset, 0); }
   public static int createElapsedSVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
@@ -271,6 +304,15 @@ public final class ppsTelemetry extends com.google.flatbuffers.Table {
   public static void addBatteryEnergyWh(FlatBufferBuilder builder, int BATTERY_ENERGY_WHOffset) { builder.addOffset(16, BATTERY_ENERGY_WHOffset, 0); }
   public static int createBatteryEnergyWhVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
   public static void startBatteryEnergyWhVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addUnmetLoadW(FlatBufferBuilder builder, int UNMET_LOAD_WOffset) { builder.addOffset(17, UNMET_LOAD_WOffset, 0); }
+  public static int createUnmetLoadWVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startUnmetLoadWVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addCurtailedPowerW(FlatBufferBuilder builder, int CURTAILED_POWER_WOffset) { builder.addOffset(18, CURTAILED_POWER_WOffset, 0); }
+  public static int createCurtailedPowerWVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startCurtailedPowerWVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addHousekeepingServedW(FlatBufferBuilder builder, int HOUSEKEEPING_SERVED_WOffset) { builder.addOffset(19, HOUSEKEEPING_SERVED_WOffset, 0); }
+  public static int createHousekeepingServedWVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startHousekeepingServedWVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
   public static int endppsTelemetry(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

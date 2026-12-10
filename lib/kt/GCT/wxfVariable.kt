@@ -243,5 +243,10 @@ class wxfVariable private constructor() {
          * "HLCY 0-3000 m").
          */
         const val StormRelativeHelicity: Byte = 48
+        /**
+         * NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio
+         * frequency (10 dB absorption threshold), MHz (units "MHz").
+         */
+        const val DRegionAbsorptionMHz: Byte = 49
     }
 }

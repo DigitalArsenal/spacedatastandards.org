@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "mscEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "REQUEST", "RESULT"]
+    },
+    "mscSolverMode" : {
+      "type" : "string",
+      "enum": ["EXACT_BRANCH_AND_BOUND", "ROLLING_HORIZON_GREEDY"]
+    },
+    "mscOpportunityKind" : {
+      "type" : "string",
+      "enum": ["OBSERVATION", "DOWNLINK", "CALIBRATION", "MANEUVER_HOLD"]
+    },
+    "mscSolveStatus" : {
+      "type" : "string",
+      "enum": ["PENDING", "OPTIMAL", "FEASIBLE", "INFEASIBLE", "REFUSED"]
+    },
+    "MSCAsset" : {
+      "type" : "object",
+      "description" : "Asset resource and slew limits.",
+      "properties" : {
+        "ASSET_ID" : {
+                "type" : "string"
+              },
+        "MAX_SLEW_RATE_DEG_S" : {
+                "type" : "number"
+              },
+        "SETTLING_TIME_S" : {
+                "type" : "number"
+              },
+        "ENERGY_BUDGET_WH" : {
+                "type" : "number"
+              },
+        "INITIAL_STORAGE_GB" : {
+                "type" : "number"
+              },
+        "STORAGE_CAPACITY_GB" : {
+                "type" : "number"
+              },
+        "MAX_DUTY_CYCLE" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MSCOpportunity" : {
+      "type" : "object",
+      "description" : "One candidate observation or downlink opportunity.",
+      "properties" : {
+        "OPPORTUNITY_ID" : {
+                "type" : "string"
+              },
+        "ASSET_ID" : {
+                "type" : "string"
+              },
+        "OPP_KIND" : {
+                "$ref" : "#/definitions/mscOpportunityKind"
+              },
+        "TARGET_OR_STATION_ID" : {
+                "type" : "string"
+              },
+        "START_S" : {
+                "type" : "number"
+              },
+        "END_S" : {
+                "type" : "number"
+              },
+        "VALUE" : {
+                "type" : "number"
+              },
+        "ENERGY_WH" : {
+                "type" : "number"
+              },
+        "STORAGE_DELTA_GB" : {
+                "type" : "number"
+              },
+        "POINTING_UNIT_X" : {
+                "type" : "number"
+              },
+        "POINTING_UNIT_Y" : {
+                "type" : "number"
+              },
+        "POINTING_UNIT_Z" : {
+                "type" : "number"
+              },
+        "REQUIRES_DELIVERY" : {
+                "type" : "boolean"
+              },
+        "SELECTED" : {
+                "type" : "boolean"
+              },
+        "REJECTION_REASON" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MSC" : {
+      "type" : "object",
+      "description" : "Multi-Asset Mission Scheduling record.",
+      "properties" : {
+        "SCHEDULE_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/mscEnvelopeKind"
+              },
+        "SOLVER_MODE" : {
+                "$ref" : "#/definitions/mscSolverMode"
+              },
+        "SOLVE_STATUS" : {
+                "$ref" : "#/definitions/mscSolveStatus"
+              },
+        "HORIZON_START_S" : {
+                "type" : "number"
+              },
+        "HORIZON_END_S" : {
+                "type" : "number"
+              },
+        "CANDIDATE_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "SELECTED_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "TOTAL_VALUE" : {
+                "type" : "number"
+              },
+        "EXACT_OPTIMALITY_PROVEN" : {
+                "type" : "boolean"
+              },
+        "NODES_EXPLORED" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "ASSETS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MSCAsset"}
+              },
+        "OPPORTUNITIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MSCOpportunity"}
+              },
+        "SELECTED_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/MSC"
+}

@@ -725,8 +725,128 @@ func (rcv *ppsTelemetry) MutateBatteryEnergyWh(j int, n float64) bool {
 	return rcv.MutateBATTERY_ENERGY_WH(j, n)
 }
 
+/// Unmet electrical demand during shortfalls, W.
+func (rcv *ppsTelemetry) UNMET_LOAD_W(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *ppsTelemetry) UnmetLoadW(j int) float64 {
+	return rcv.UNMET_LOAD_W(j)
+}
+
+func (rcv *ppsTelemetry) UNMET_LOAD_WLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ppsTelemetry) UnmetLoadWLength() int {
+	return rcv.UNMET_LOAD_WLength()
+}
+
+/// Unmet electrical demand during shortfalls, W.
+func (rcv *ppsTelemetry) MutateUNMET_LOAD_W(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *ppsTelemetry) MutateUnmetLoadW(j int, n float64) bool {
+	return rcv.MutateUNMET_LOAD_W(j, n)
+}
+
+/// Curtailed surplus solar generation, W.
+func (rcv *ppsTelemetry) CURTAILED_POWER_W(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *ppsTelemetry) CurtailedPowerW(j int) float64 {
+	return rcv.CURTAILED_POWER_W(j)
+}
+
+func (rcv *ppsTelemetry) CURTAILED_POWER_WLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ppsTelemetry) CurtailedPowerWLength() int {
+	return rcv.CURTAILED_POWER_WLength()
+}
+
+/// Curtailed surplus solar generation, W.
+func (rcv *ppsTelemetry) MutateCURTAILED_POWER_W(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *ppsTelemetry) MutateCurtailedPowerW(j int, n float64) bool {
+	return rcv.MutateCURTAILED_POWER_W(j, n)
+}
+
+/// Essential housekeeping power served, W.
+func (rcv *ppsTelemetry) HOUSEKEEPING_SERVED_W(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *ppsTelemetry) HousekeepingServedW(j int) float64 {
+	return rcv.HOUSEKEEPING_SERVED_W(j)
+}
+
+func (rcv *ppsTelemetry) HOUSEKEEPING_SERVED_WLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ppsTelemetry) HousekeepingServedWLength() int {
+	return rcv.HOUSEKEEPING_SERVED_WLength()
+}
+
+/// Essential housekeeping power served, W.
+func (rcv *ppsTelemetry) MutateHOUSEKEEPING_SERVED_W(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *ppsTelemetry) MutateHousekeepingServedW(j int, n float64) bool {
+	return rcv.MutateHOUSEKEEPING_SERVED_W(j, n)
+}
+
 func ppsTelemetryStart(builder *flatbuffers.Builder) {
-	builder.StartObject(17)
+	builder.StartObject(20)
 }
 func ppsTelemetryAddSAMPLE_COUNT(builder *flatbuffers.Builder, SAMPLE_COUNT uint32) {
 	builder.PrependUint32Slot(0, SAMPLE_COUNT, 0)
@@ -925,6 +1045,42 @@ func ppsTelemetryStartBATTERY_ENERGY_WHVector(builder *flatbuffers.Builder, numE
 }
 func ppsTelemetryStartBatteryEnergyWhVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return ppsTelemetryStartBATTERY_ENERGY_WHVector(builder, numElems)
+}
+func ppsTelemetryAddUNMET_LOAD_W(builder *flatbuffers.Builder, UNMET_LOAD_W flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(17, flatbuffers.UOffsetT(UNMET_LOAD_W), 0)
+}
+func ppsTelemetryAddUnmetLoadW(builder *flatbuffers.Builder, UNMET_LOAD_W flatbuffers.UOffsetT) {
+	ppsTelemetryAddUNMET_LOAD_W(builder, UNMET_LOAD_W)
+}
+func ppsTelemetryStartUNMET_LOAD_WVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func ppsTelemetryStartUnmetLoadWVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ppsTelemetryStartUNMET_LOAD_WVector(builder, numElems)
+}
+func ppsTelemetryAddCURTAILED_POWER_W(builder *flatbuffers.Builder, CURTAILED_POWER_W flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(18, flatbuffers.UOffsetT(CURTAILED_POWER_W), 0)
+}
+func ppsTelemetryAddCurtailedPowerW(builder *flatbuffers.Builder, CURTAILED_POWER_W flatbuffers.UOffsetT) {
+	ppsTelemetryAddCURTAILED_POWER_W(builder, CURTAILED_POWER_W)
+}
+func ppsTelemetryStartCURTAILED_POWER_WVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func ppsTelemetryStartCurtailedPowerWVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ppsTelemetryStartCURTAILED_POWER_WVector(builder, numElems)
+}
+func ppsTelemetryAddHOUSEKEEPING_SERVED_W(builder *flatbuffers.Builder, HOUSEKEEPING_SERVED_W flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(19, flatbuffers.UOffsetT(HOUSEKEEPING_SERVED_W), 0)
+}
+func ppsTelemetryAddHousekeepingServedW(builder *flatbuffers.Builder, HOUSEKEEPING_SERVED_W flatbuffers.UOffsetT) {
+	ppsTelemetryAddHOUSEKEEPING_SERVED_W(builder, HOUSEKEEPING_SERVED_W)
+}
+func ppsTelemetryStartHOUSEKEEPING_SERVED_WVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func ppsTelemetryStartHousekeepingServedWVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ppsTelemetryStartHOUSEKEEPING_SERVED_WVector(builder, numElems)
 }
 func ppsTelemetryEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -1,0 +1,101 @@
+// Hash: 185a71f85b62c807c4706943e23020a61d44d565324807e45e1392cbdea86759
+// Version: 1.326.0
+// -----------------------------------END_HEADER
+// Conductive and Radiative Spacecraft Thermal Network (THM)
+//
+// Multi-node (1-128 nodes) coupled conductive/radiative spacecraft thermal
+// network configuration and time-series telemetry (OEL v1.2.0 parity):
+// bidirectional conductance links, directional exterior faces with apparent-
+// disk Gauss-Legendre Earth albedo and IR quadrature, implicit backward-Euler
+// Newton integration, and electrical load_node / loss_node coupling.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Envelope kind. Append new values only.
+enum thmEnvelopeKind : byte {
+  UNSPECIFIED = 0,
+  CONFIG = 1,
+  TELEMETRY = 2
+}
+
+/// Solve outcome. Append new values only.
+enum thmResultState : byte {
+  PENDING = 0,
+  NOMINAL = 1,
+  LIMIT_EXCEEDED = 2,
+  REFUSED = 3
+}
+
+/// One lumped thermal mass node in the network (1..128 nodes).
+table THMNodeSpec {
+  NODE_ID: string;
+  HEAT_CAPACITY_J_K: double = 1000.0;
+  INITIAL_TEMPERATURE_K: double = 290.0;
+  INTERNAL_HEAT_W: double = 0.0;
+  LOWER_LIMIT_K: double = 0.0;
+  UPPER_LIMIT_K: double = 0.0;
+}
+
+/// One bidirectional conductive link between two distinct nodes.
+table THMConductiveLink {
+  FROM_NODE_ID: string;
+  TO_NODE_ID: string;
+  CONDUCTANCE_W_K: double = 0.0;
+}
+
+/// One directional exterior radiative/absorbing face attached to a node.
+table THMSurfaceFace {
+  NODE_ID: string;
+  AREA_M2: double = 0.0;
+  NORMAL_BODY_X: double = 0.0;
+  NORMAL_BODY_Y: double = 0.0;
+  NORMAL_BODY_Z: double = 1.0;
+  SOLAR_ABSORPTIVITY: double = 0.3;
+  INFRARED_EMISSIVITY: double = 0.8;
+}
+
+/// Column-major time series for one thermal node parallel to ELAPSED_S.
+table THMNodeSeries {
+  NODE_ID: string;
+  MIN_TEMPERATURE_K: double = 0.0;
+  MAX_TEMPERATURE_K: double = 0.0;
+  FIRST_LIMIT_CROSSING_S: double = -1.0;
+  TEMPERATURE_K: [double];
+  CONDUCTED_HEAT_W: [double];
+  ABSORBED_HEAT_W: [double];
+  INTERNAL_HEAT_W: [double];
+  RADIATED_HEAT_W: [double];
+}
+
+/// Conductive and Radiative Spacecraft Thermal Network record.
+table THM {
+  NETWORK_ID: string;
+  OBJECT_ID: string;
+  ENVELOPE_KIND: thmEnvelopeKind = CONFIG;
+  RESULT_STATE: thmResultState = PENDING;
+  CENTRAL_BODY_NAIF_ID: int32 = 399;
+  LOAD_NODE_ID: string;
+  LOSS_NODE_ID: string;
+  SOLAR_IRRADIANCE_W_M2: double = 1361.0;
+  PLANET_ALBEDO: double = 0.3;
+  PLANET_IR_W_M2: double = 237.0;
+  EARTH_QUADRATURE_ORDER: uint16 = 8;
+  MAX_STEP_S: double = 1.0;
+  NODE_COUNT: uint16 = 0;
+  SAMPLE_COUNT: uint32 = 0;
+  AGGREGATE_MIN_TEMP_K: double = 0.0;
+  AGGREGATE_MAX_TEMP_K: double = 0.0;
+  MAX_ENERGY_RESIDUAL_W: double = 0.0;
+  ERROR_CODE: string;
+  ERROR_MESSAGE: string;
+  NODES: [THMNodeSpec];
+  LINKS: [THMConductiveLink];
+  SURFACES: [THMSurfaceFace];
+  ELAPSED_S: [double];
+  AGGREGATE_TEMPERATURE_K: [double];
+  BALANCE_RESIDUAL_W: [double];
+  NODE_SERIES: [THMNodeSeries];
+}
+
+root_type THM;
+file_identifier "$THM";

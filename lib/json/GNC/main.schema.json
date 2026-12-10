@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "gncEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CONFIG", "STEP_INPUT", "STEP_OUTPUT", "CHECKPOINT"]
+    },
+    "gncAttitudeLaw" : {
+      "type" : "string",
+      "enum": ["ZERO_TORQUE", "QUATERNION_PD", "REACTION_WHEEL_PD", "REACTION_WHEEL_PID", "SMALL_ANGLE_LQR", "RIC_PD", "RIC_PID", "RIC_LQR", "ECI_DETUMBLE_PD", "RIC_DETUMBLE_PD", "MAGNETORQUER_BDOT", "WHEEL_DESATURATION", "CMG_STEERING", "DETUMBLE_THEN_SLEW", "MRP_FEEDBACK", "AERO_LIFT_AXIS"]
+    },
+    "gncPointingReference" : {
+      "type" : "string",
+      "enum": ["INERTIAL_HOLD", "NADIR", "SUN", "VELOCITY_PROGRADE", "VELOCITY_RETROGRADE", "TARGET_TRACK", "RIC_AXIS", "THRUST_ALIGN"]
+    },
+    "gncTriggerKind" : {
+      "type" : "string",
+      "enum": ["ABSOLUTE_TIME_S", "MODE_ELAPSED_S", "RANGE_M", "FUEL_FRACTION", "POINTING_ERROR_RAD", "BODY_RATE_RAD_S"]
+    },
+    "gncCompareOp" : {
+      "type" : "string",
+      "enum": ["LESS_THAN", "LESS_OR_EQUAL", "GREATER_THAN", "GREATER_OR_EQUAL"]
+    },
+    "gncGateStatus" : {
+      "type" : "string",
+      "enum": ["PASS", "BLOCKED_ATTITUDE_ALIGN", "BLOCKED_FUEL_BUDGET", "OVERRIDDEN_KEEP_OUT", "ABORT_SAFE_HOLD", "ABORT_PASSIVE_RETREAT"]
+    },
+    "GNCModeRule" : {
+      "type" : "object",
+      "description" : "One priority transition rule in the onboard mission executive.",
+      "properties" : {
+        "RULE_ID" : {
+                "type" : "string"
+              },
+        "PRIORITY" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "FROM_MODE" : {
+                "type" : "string"
+              },
+        "TO_MODE" : {
+                "type" : "string"
+              },
+        "TRIGGER_KIND" : {
+                "$ref" : "#/definitions/gncTriggerKind"
+              },
+        "COMPARE_OP" : {
+                "$ref" : "#/definitions/gncCompareOp"
+              },
+        "THRESHOLD" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GNCSafetyEvidence" : {
+      "type" : "object",
+      "description" : "One safety requirement verification entry recorded at an invocation.",
+      "properties" : {
+        "REQUIREMENT_ID" : {
+                "type" : "string"
+              },
+        "SATISFIED" : {
+                "type" : "boolean"
+              },
+        "MEASURED_VALUE" : {
+                "type" : "number"
+              },
+        "LIMIT_VALUE" : {
+                "type" : "number"
+              },
+        "DETAIL" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GNCModeTransition" : {
+      "type" : "object",
+      "description" : "One recorded mode transition.",
+      "properties" : {
+        "TIME_S" : {
+                "type" : "number"
+              },
+        "FROM_MODE" : {
+                "type" : "string"
+              },
+        "TO_MODE" : {
+                "type" : "string"
+              },
+        "RULE_ID" : {
+                "type" : "string"
+              },
+        "REASON" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "GNC" : {
+      "type" : "object",
+      "description" : "Closed-Loop GNC Boundary record.",
+      "properties" : {
+        "INVOCATION_ID" : {
+                "type" : "string"
+              },
+        "OBJECT_ID" : {
+                "type" : "string"
+              },
+        "STACK_ID" : {
+                "type" : "string"
+              },
+        "PROFILE_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/gncEnvelopeKind"
+              },
+        "ATTITUDE_LAW" : {
+                "$ref" : "#/definitions/gncAttitudeLaw"
+              },
+        "POINTING_REF" : {
+                "$ref" : "#/definitions/gncPointingReference"
+              },
+        "GATE_STATUS" : {
+                "$ref" : "#/definitions/gncGateStatus"
+              },
+        "ACTIVE_MODE" : {
+                "type" : "string"
+              },
+        "INVOCATION_TIME_NS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807
+              },
+        "DT_S" : {
+                "type" : "number"
+              },
+        "THRUST_ALIGN_TOL_RAD" : {
+                "type" : "number"
+              },
+        "POINTING_ERROR_RAD" : {
+                "type" : "number"
+              },
+        "FUEL_RESERVE_MIN_KG" : {
+                "type" : "number"
+              },
+        "KEEP_OUT_RADIUS_M" : {
+                "type" : "number"
+              },
+        "BURN_REQUESTED" : {
+                "type" : "boolean"
+              },
+        "BURN_APPLIED" : {
+                "type" : "boolean"
+              },
+        "CMD_ACCEL_ECI_X_M_S2" : {
+                "type" : "number"
+              },
+        "CMD_ACCEL_ECI_Y_M_S2" : {
+                "type" : "number"
+              },
+        "CMD_ACCEL_ECI_Z_M_S2" : {
+                "type" : "number"
+              },
+        "CMD_TORQUE_BODY_X_NM" : {
+                "type" : "number"
+              },
+        "CMD_TORQUE_BODY_Y_NM" : {
+                "type" : "number"
+              },
+        "CMD_TORQUE_BODY_Z_NM" : {
+                "type" : "number"
+              },
+        "STATE_HASH_SHA256" : {
+                "type" : "string"
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "MODE_RULES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GNCModeRule"}
+              },
+        "TRANSITIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GNCModeTransition"}
+              },
+        "SAFETY_EVIDENCE" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/GNCSafetyEvidence"}
+              },
+        "CHECKPOINT_BYTES" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255}
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/GNC"
+}

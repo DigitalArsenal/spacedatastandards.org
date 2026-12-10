@@ -1,0 +1,655 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "gncEnvelopeKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONFIG",
+        "STEP_INPUT",
+        "STEP_OUTPUT",
+        "CHECKPOINT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CONFIG": {
+          "value": 1
+        },
+        "STEP_INPUT": {
+          "value": 2
+        },
+        "STEP_OUTPUT": {
+          "value": 3
+        },
+        "CHECKPOINT": {
+          "value": 4
+        }
+      }
+    },
+    "gncAttitudeLaw": {
+      "type": "string",
+      "enum": [
+        "ZERO_TORQUE",
+        "QUATERNION_PD",
+        "REACTION_WHEEL_PD",
+        "REACTION_WHEEL_PID",
+        "SMALL_ANGLE_LQR",
+        "RIC_PD",
+        "RIC_PID",
+        "RIC_LQR",
+        "ECI_DETUMBLE_PD",
+        "RIC_DETUMBLE_PD",
+        "MAGNETORQUER_BDOT",
+        "WHEEL_DESATURATION",
+        "CMG_STEERING",
+        "DETUMBLE_THEN_SLEW",
+        "MRP_FEEDBACK",
+        "AERO_LIFT_AXIS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "ZERO_TORQUE": {
+          "value": 0
+        },
+        "QUATERNION_PD": {
+          "value": 1
+        },
+        "REACTION_WHEEL_PD": {
+          "value": 2
+        },
+        "REACTION_WHEEL_PID": {
+          "value": 3
+        },
+        "SMALL_ANGLE_LQR": {
+          "value": 4
+        },
+        "RIC_PD": {
+          "value": 5
+        },
+        "RIC_PID": {
+          "value": 6
+        },
+        "RIC_LQR": {
+          "value": 7
+        },
+        "ECI_DETUMBLE_PD": {
+          "value": 8
+        },
+        "RIC_DETUMBLE_PD": {
+          "value": 9
+        },
+        "MAGNETORQUER_BDOT": {
+          "value": 10
+        },
+        "WHEEL_DESATURATION": {
+          "value": 11
+        },
+        "CMG_STEERING": {
+          "value": 12
+        },
+        "DETUMBLE_THEN_SLEW": {
+          "value": 13
+        },
+        "MRP_FEEDBACK": {
+          "value": 14
+        },
+        "AERO_LIFT_AXIS": {
+          "value": 15
+        }
+      }
+    },
+    "gncPointingReference": {
+      "type": "string",
+      "enum": [
+        "INERTIAL_HOLD",
+        "NADIR",
+        "SUN",
+        "VELOCITY_PROGRADE",
+        "VELOCITY_RETROGRADE",
+        "TARGET_TRACK",
+        "RIC_AXIS",
+        "THRUST_ALIGN"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "INERTIAL_HOLD": {
+          "value": 0
+        },
+        "NADIR": {
+          "value": 1
+        },
+        "SUN": {
+          "value": 2
+        },
+        "VELOCITY_PROGRADE": {
+          "value": 3
+        },
+        "VELOCITY_RETROGRADE": {
+          "value": 4
+        },
+        "TARGET_TRACK": {
+          "value": 5
+        },
+        "RIC_AXIS": {
+          "value": 6
+        },
+        "THRUST_ALIGN": {
+          "value": 7
+        }
+      }
+    },
+    "gncTriggerKind": {
+      "type": "string",
+      "enum": [
+        "ABSOLUTE_TIME_S",
+        "MODE_ELAPSED_S",
+        "RANGE_M",
+        "FUEL_FRACTION",
+        "POINTING_ERROR_RAD",
+        "BODY_RATE_RAD_S"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "ABSOLUTE_TIME_S": {
+          "value": 0
+        },
+        "MODE_ELAPSED_S": {
+          "value": 1
+        },
+        "RANGE_M": {
+          "value": 2
+        },
+        "FUEL_FRACTION": {
+          "value": 3
+        },
+        "POINTING_ERROR_RAD": {
+          "value": 4
+        },
+        "BODY_RATE_RAD_S": {
+          "value": 5
+        }
+      }
+    },
+    "gncCompareOp": {
+      "type": "string",
+      "enum": [
+        "LESS_THAN",
+        "LESS_OR_EQUAL",
+        "GREATER_THAN",
+        "GREATER_OR_EQUAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "LESS_THAN": {
+          "value": 0
+        },
+        "LESS_OR_EQUAL": {
+          "value": 1
+        },
+        "GREATER_THAN": {
+          "value": 2
+        },
+        "GREATER_OR_EQUAL": {
+          "value": 3
+        }
+      }
+    },
+    "gncGateStatus": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "BLOCKED_ATTITUDE_ALIGN",
+        "BLOCKED_FUEL_BUDGET",
+        "OVERRIDDEN_KEEP_OUT",
+        "ABORT_SAFE_HOLD",
+        "ABORT_PASSIVE_RETREAT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PASS": {
+          "value": 0
+        },
+        "BLOCKED_ATTITUDE_ALIGN": {
+          "value": 1
+        },
+        "BLOCKED_FUEL_BUDGET": {
+          "value": 2
+        },
+        "OVERRIDDEN_KEEP_OUT": {
+          "value": 3
+        },
+        "ABORT_SAFE_HOLD": {
+          "value": 4
+        },
+        "ABORT_PASSIVE_RETREAT": {
+          "value": 5
+        }
+      }
+    },
+    "GNCModeRule": {
+      "type": "object",
+      "description": "One priority transition rule in the onboard mission executive.",
+      "properties": {
+        "RULE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PRIORITY": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "FROM_MODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TO_MODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TRIGGER_KIND": {
+          "$ref": "#/definitions/gncTriggerKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "ABSOLUTE_TIME_S": {
+              "value": 0
+            },
+            "MODE_ELAPSED_S": {
+              "value": 1
+            },
+            "RANGE_M": {
+              "value": 2
+            },
+            "FUEL_FRACTION": {
+              "value": 3
+            },
+            "POINTING_ERROR_RAD": {
+              "value": 4
+            },
+            "BODY_RATE_RAD_S": {
+              "value": 5
+            }
+          },
+          "x-flatbuffer-default": "ABSOLUTE_TIME_S"
+        },
+        "COMPARE_OP": {
+          "$ref": "#/definitions/gncCompareOp",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "LESS_THAN": {
+              "value": 0
+            },
+            "LESS_OR_EQUAL": {
+              "value": 1
+            },
+            "GREATER_THAN": {
+              "value": 2
+            },
+            "GREATER_OR_EQUAL": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "LESS_OR_EQUAL"
+        },
+        "THRESHOLD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GNCSafetyEvidence": {
+      "type": "object",
+      "description": "One safety requirement verification entry recorded at an invocation.",
+      "properties": {
+        "REQUIREMENT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SATISFIED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "MEASURED_VALUE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LIMIT_VALUE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DETAIL": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GNCModeTransition": {
+      "type": "object",
+      "description": "One recorded mode transition.",
+      "properties": {
+        "TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FROM_MODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TO_MODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "RULE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "REASON": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GNC": {
+      "type": "object",
+      "description": "Closed-Loop GNC Boundary record.",
+      "properties": {
+        "INVOCATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "STACK_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PROFILE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVELOPE_KIND": {
+          "$ref": "#/definitions/gncEnvelopeKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CONFIG": {
+              "value": 1
+            },
+            "STEP_INPUT": {
+              "value": 2
+            },
+            "STEP_OUTPUT": {
+              "value": 3
+            },
+            "CHECKPOINT": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "STEP_OUTPUT"
+        },
+        "ATTITUDE_LAW": {
+          "$ref": "#/definitions/gncAttitudeLaw",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "ZERO_TORQUE": {
+              "value": 0
+            },
+            "QUATERNION_PD": {
+              "value": 1
+            },
+            "REACTION_WHEEL_PD": {
+              "value": 2
+            },
+            "REACTION_WHEEL_PID": {
+              "value": 3
+            },
+            "SMALL_ANGLE_LQR": {
+              "value": 4
+            },
+            "RIC_PD": {
+              "value": 5
+            },
+            "RIC_PID": {
+              "value": 6
+            },
+            "RIC_LQR": {
+              "value": 7
+            },
+            "ECI_DETUMBLE_PD": {
+              "value": 8
+            },
+            "RIC_DETUMBLE_PD": {
+              "value": 9
+            },
+            "MAGNETORQUER_BDOT": {
+              "value": 10
+            },
+            "WHEEL_DESATURATION": {
+              "value": 11
+            },
+            "CMG_STEERING": {
+              "value": 12
+            },
+            "DETUMBLE_THEN_SLEW": {
+              "value": 13
+            },
+            "MRP_FEEDBACK": {
+              "value": 14
+            },
+            "AERO_LIFT_AXIS": {
+              "value": 15
+            }
+          },
+          "x-flatbuffer-default": "ZERO_TORQUE"
+        },
+        "POINTING_REF": {
+          "$ref": "#/definitions/gncPointingReference",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "INERTIAL_HOLD": {
+              "value": 0
+            },
+            "NADIR": {
+              "value": 1
+            },
+            "SUN": {
+              "value": 2
+            },
+            "VELOCITY_PROGRADE": {
+              "value": 3
+            },
+            "VELOCITY_RETROGRADE": {
+              "value": 4
+            },
+            "TARGET_TRACK": {
+              "value": 5
+            },
+            "RIC_AXIS": {
+              "value": 6
+            },
+            "THRUST_ALIGN": {
+              "value": 7
+            }
+          },
+          "x-flatbuffer-default": "INERTIAL_HOLD"
+        },
+        "GATE_STATUS": {
+          "$ref": "#/definitions/gncGateStatus",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PASS": {
+              "value": 0
+            },
+            "BLOCKED_ATTITUDE_ALIGN": {
+              "value": 1
+            },
+            "BLOCKED_FUEL_BUDGET": {
+              "value": 2
+            },
+            "OVERRIDDEN_KEEP_OUT": {
+              "value": 3
+            },
+            "ABORT_SAFE_HOLD": {
+              "value": 4
+            },
+            "ABORT_PASSIVE_RETREAT": {
+              "value": 5
+            }
+          },
+          "x-flatbuffer-default": "PASS"
+        },
+        "ACTIVE_MODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "INVOCATION_TIME_NS": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807,
+          "x-flatbuffer-type": "int64",
+          "x-flatbuffer-default": "0"
+        },
+        "DT_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "THRUST_ALIGN_TOL_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POINTING_ERROR_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FUEL_RESERVE_MIN_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "KEEP_OUT_RADIUS_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "BURN_REQUESTED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "BURN_APPLIED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "CMD_ACCEL_ECI_X_M_S2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_ACCEL_ECI_Y_M_S2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_ACCEL_ECI_Z_M_S2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_TORQUE_BODY_X_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_TORQUE_BODY_Y_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_TORQUE_BODY_Z_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "STATE_HASH_SHA256": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "MODE_RULES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GNCModeRule"
+          },
+          "x-flatbuffer-type": "[GNCModeRule]"
+        },
+        "TRANSITIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GNCModeTransition"
+          },
+          "x-flatbuffer-type": "[GNCModeTransition]"
+        },
+        "SAFETY_EVIDENCE": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GNCSafetyEvidence"
+          },
+          "x-flatbuffer-type": "[GNCSafetyEvidence]"
+        },
+        "CHECKPOINT_BYTES": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/GNC",
+  "x-flatbuffer-root-type": "GNC",
+  "x-flatbuffer-file-identifier": "$GNC"
+}

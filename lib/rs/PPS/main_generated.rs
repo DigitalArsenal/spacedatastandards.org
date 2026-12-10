@@ -897,6 +897,168 @@ impl ppsSolarArrayT {
     }
 }
 
+pub enum ppsLoadStepOffset {}
+
+/// One scheduled electrical load change at elapsed time TIME_S.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ppsLoadStep<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ppsLoadStep<'a> {
+    type Inner = ppsLoadStep<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ppsLoadStep<'a> {
+    pub const VT_TIME_S: ::flatbuffers::VOffsetT = 4;
+    pub const VT_LOAD_W: ::flatbuffers::VOffsetT = 6;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ppsLoadStep { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ppsLoadStepArgs
+    ) -> ::flatbuffers::WIPOffset<ppsLoadStep<'bldr>> {
+        let mut builder = ppsLoadStepBuilder::new(_fbb);
+        builder.add_LOAD_W(args.LOAD_W);
+        builder.add_TIME_S(args.TIME_S);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ppsLoadStepT {
+        let TIME_S = self.TIME_S();
+        let LOAD_W = self.LOAD_W();
+        ppsLoadStepT {
+            TIME_S,
+            LOAD_W,
+        }
+    }
+
+    #[inline]
+    pub fn TIME_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ppsLoadStep::VT_TIME_S, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LOAD_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ppsLoadStep::VT_LOAD_W, Some(0.0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ppsLoadStep<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("TIME_S", Self::VT_TIME_S, false)?
+            .visit_field::<f64>("LOAD_W", Self::VT_LOAD_W, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ppsLoadStepArgs {
+    pub TIME_S: f64,
+    pub LOAD_W: f64,
+}
+
+impl<'a> Default for ppsLoadStepArgs {
+    #[inline]
+    fn default() -> Self {
+        ppsLoadStepArgs {
+            TIME_S: 0.0,
+            LOAD_W: 0.0,
+        }
+    }
+}
+
+pub struct ppsLoadStepBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ppsLoadStepBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_TIME_S(&mut self, TIME_S: f64) {
+        self.fbb_.push_slot::<f64>(ppsLoadStep::VT_TIME_S, TIME_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_LOAD_W(&mut self, LOAD_W: f64) {
+        self.fbb_.push_slot::<f64>(ppsLoadStep::VT_LOAD_W, LOAD_W, 0.0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ppsLoadStepBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ppsLoadStepBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ppsLoadStep<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ppsLoadStep<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ppsLoadStep");
+        ds.field("TIME_S", &self.TIME_S());
+        ds.field("LOAD_W", &self.LOAD_W());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ppsLoadStepT {
+    pub TIME_S: f64,
+    pub LOAD_W: f64,
+}
+
+impl Default for ppsLoadStepT {
+    fn default() -> Self {
+        Self {
+            TIME_S: 0.0,
+            LOAD_W: 0.0,
+        }
+    }
+}
+
+impl ppsLoadStepT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ppsLoadStep<'b>> {
+        let TIME_S = self.TIME_S;
+        let LOAD_W = self.LOAD_W;
+        ppsLoadStep::create(_fbb, &ppsLoadStepArgs{
+            TIME_S,
+            LOAD_W,
+        })
+    }
+}
+
 pub enum ppsBatteryOffset {}
 
 /// The battery.
@@ -920,6 +1082,9 @@ impl<'a> ppsBattery<'a> {
     pub const VT_MIN_STATE_OF_CHARGE: ::flatbuffers::VOffsetT = 8;
     pub const VT_CHARGE_EFFICIENCY: ::flatbuffers::VOffsetT = 10;
     pub const VT_DISCHARGE_EFFICIENCY: ::flatbuffers::VOffsetT = 12;
+    pub const VT_MAX_CHARGE_W: ::flatbuffers::VOffsetT = 14;
+    pub const VT_MAX_DISCHARGE_W: ::flatbuffers::VOffsetT = 16;
+    pub const VT_HOUSEKEEPING_RESERVE_WH: ::flatbuffers::VOffsetT = 18;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -932,6 +1097,9 @@ impl<'a> ppsBattery<'a> {
         args: &'args ppsBatteryArgs
     ) -> ::flatbuffers::WIPOffset<ppsBattery<'bldr>> {
         let mut builder = ppsBatteryBuilder::new(_fbb);
+        builder.add_HOUSEKEEPING_RESERVE_WH(args.HOUSEKEEPING_RESERVE_WH);
+        builder.add_MAX_DISCHARGE_W(args.MAX_DISCHARGE_W);
+        builder.add_MAX_CHARGE_W(args.MAX_CHARGE_W);
         builder.add_DISCHARGE_EFFICIENCY(args.DISCHARGE_EFFICIENCY);
         builder.add_CHARGE_EFFICIENCY(args.CHARGE_EFFICIENCY);
         builder.add_MIN_STATE_OF_CHARGE(args.MIN_STATE_OF_CHARGE);
@@ -946,12 +1114,18 @@ impl<'a> ppsBattery<'a> {
         let MIN_STATE_OF_CHARGE = self.MIN_STATE_OF_CHARGE();
         let CHARGE_EFFICIENCY = self.CHARGE_EFFICIENCY();
         let DISCHARGE_EFFICIENCY = self.DISCHARGE_EFFICIENCY();
+        let MAX_CHARGE_W = self.MAX_CHARGE_W();
+        let MAX_DISCHARGE_W = self.MAX_DISCHARGE_W();
+        let HOUSEKEEPING_RESERVE_WH = self.HOUSEKEEPING_RESERVE_WH();
         ppsBatteryT {
             CAPACITY_WH,
             INITIAL_STATE_OF_CHARGE,
             MIN_STATE_OF_CHARGE,
             CHARGE_EFFICIENCY,
             DISCHARGE_EFFICIENCY,
+            MAX_CHARGE_W,
+            MAX_DISCHARGE_W,
+            HOUSEKEEPING_RESERVE_WH,
         }
     }
 
@@ -999,6 +1173,33 @@ impl<'a> ppsBattery<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(ppsBattery::VT_DISCHARGE_EFFICIENCY, Some(0.0)).unwrap()}
     }
+
+    /// Maximum bus-side charging power, W; 0 = unlimited.
+    #[inline]
+    pub fn MAX_CHARGE_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ppsBattery::VT_MAX_CHARGE_W, Some(0.0)).unwrap()}
+    }
+
+    /// Maximum bus-side discharging power, W; 0 = unlimited.
+    #[inline]
+    pub fn MAX_DISCHARGE_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ppsBattery::VT_MAX_DISCHARGE_W, Some(0.0)).unwrap()}
+    }
+
+    /// Protected battery reserve reserved for essential housekeeping demand, Wh.
+    #[inline]
+    pub fn HOUSEKEEPING_RESERVE_WH(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ppsBattery::VT_HOUSEKEEPING_RESERVE_WH, Some(0.0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ppsBattery<'_> {
@@ -1012,6 +1213,9 @@ impl ::flatbuffers::Verifiable for ppsBattery<'_> {
             .visit_field::<f64>("MIN_STATE_OF_CHARGE", Self::VT_MIN_STATE_OF_CHARGE, false)?
             .visit_field::<f64>("CHARGE_EFFICIENCY", Self::VT_CHARGE_EFFICIENCY, false)?
             .visit_field::<f64>("DISCHARGE_EFFICIENCY", Self::VT_DISCHARGE_EFFICIENCY, false)?
+            .visit_field::<f64>("MAX_CHARGE_W", Self::VT_MAX_CHARGE_W, false)?
+            .visit_field::<f64>("MAX_DISCHARGE_W", Self::VT_MAX_DISCHARGE_W, false)?
+            .visit_field::<f64>("HOUSEKEEPING_RESERVE_WH", Self::VT_HOUSEKEEPING_RESERVE_WH, false)?
             .finish();
         Ok(())
     }
@@ -1023,6 +1227,9 @@ pub struct ppsBatteryArgs {
     pub MIN_STATE_OF_CHARGE: f64,
     pub CHARGE_EFFICIENCY: f64,
     pub DISCHARGE_EFFICIENCY: f64,
+    pub MAX_CHARGE_W: f64,
+    pub MAX_DISCHARGE_W: f64,
+    pub HOUSEKEEPING_RESERVE_WH: f64,
 }
 
 impl<'a> Default for ppsBatteryArgs {
@@ -1034,6 +1241,9 @@ impl<'a> Default for ppsBatteryArgs {
             MIN_STATE_OF_CHARGE: 0.0,
             CHARGE_EFFICIENCY: 0.0,
             DISCHARGE_EFFICIENCY: 0.0,
+            MAX_CHARGE_W: 0.0,
+            MAX_DISCHARGE_W: 0.0,
+            HOUSEKEEPING_RESERVE_WH: 0.0,
         }
     }
 }
@@ -1070,6 +1280,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ppsBatteryBuilder<'a, 'b, A> 
     }
 
     #[inline]
+    pub fn add_MAX_CHARGE_W(&mut self, MAX_CHARGE_W: f64) {
+        self.fbb_.push_slot::<f64>(ppsBattery::VT_MAX_CHARGE_W, MAX_CHARGE_W, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MAX_DISCHARGE_W(&mut self, MAX_DISCHARGE_W: f64) {
+        self.fbb_.push_slot::<f64>(ppsBattery::VT_MAX_DISCHARGE_W, MAX_DISCHARGE_W, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HOUSEKEEPING_RESERVE_WH(&mut self, HOUSEKEEPING_RESERVE_WH: f64) {
+        self.fbb_.push_slot::<f64>(ppsBattery::VT_HOUSEKEEPING_RESERVE_WH, HOUSEKEEPING_RESERVE_WH, 0.0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ppsBatteryBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ppsBatteryBuilder {
@@ -1093,6 +1318,9 @@ impl ::core::fmt::Debug for ppsBattery<'_> {
         ds.field("MIN_STATE_OF_CHARGE", &self.MIN_STATE_OF_CHARGE());
         ds.field("CHARGE_EFFICIENCY", &self.CHARGE_EFFICIENCY());
         ds.field("DISCHARGE_EFFICIENCY", &self.DISCHARGE_EFFICIENCY());
+        ds.field("MAX_CHARGE_W", &self.MAX_CHARGE_W());
+        ds.field("MAX_DISCHARGE_W", &self.MAX_DISCHARGE_W());
+        ds.field("HOUSEKEEPING_RESERVE_WH", &self.HOUSEKEEPING_RESERVE_WH());
         ds.finish()
     }
 }
@@ -1105,6 +1333,9 @@ pub struct ppsBatteryT {
     pub MIN_STATE_OF_CHARGE: f64,
     pub CHARGE_EFFICIENCY: f64,
     pub DISCHARGE_EFFICIENCY: f64,
+    pub MAX_CHARGE_W: f64,
+    pub MAX_DISCHARGE_W: f64,
+    pub HOUSEKEEPING_RESERVE_WH: f64,
 }
 
 impl Default for ppsBatteryT {
@@ -1115,6 +1346,9 @@ impl Default for ppsBatteryT {
             MIN_STATE_OF_CHARGE: 0.0,
             CHARGE_EFFICIENCY: 0.0,
             DISCHARGE_EFFICIENCY: 0.0,
+            MAX_CHARGE_W: 0.0,
+            MAX_DISCHARGE_W: 0.0,
+            HOUSEKEEPING_RESERVE_WH: 0.0,
         }
     }
 }
@@ -1129,12 +1363,18 @@ impl ppsBatteryT {
         let MIN_STATE_OF_CHARGE = self.MIN_STATE_OF_CHARGE;
         let CHARGE_EFFICIENCY = self.CHARGE_EFFICIENCY;
         let DISCHARGE_EFFICIENCY = self.DISCHARGE_EFFICIENCY;
+        let MAX_CHARGE_W = self.MAX_CHARGE_W;
+        let MAX_DISCHARGE_W = self.MAX_DISCHARGE_W;
+        let HOUSEKEEPING_RESERVE_WH = self.HOUSEKEEPING_RESERVE_WH;
         ppsBattery::create(_fbb, &ppsBatteryArgs{
             CAPACITY_WH,
             INITIAL_STATE_OF_CHARGE,
             MIN_STATE_OF_CHARGE,
             CHARGE_EFFICIENCY,
             DISCHARGE_EFFICIENCY,
+            MAX_CHARGE_W,
+            MAX_DISCHARGE_W,
+            HOUSEKEEPING_RESERVE_WH,
         })
     }
 }
@@ -1177,6 +1417,11 @@ impl<'a> ppsScenario<'a> {
     pub const VT_BUS_LOAD_W: ::flatbuffers::VOffsetT = 38;
     pub const VT_SENSOR_NOISE_ARCSEC: ::flatbuffers::VOffsetT = 40;
     pub const VT_RELATIVE_TARGET_ID: ::flatbuffers::VOffsetT = 42;
+    pub const VT_HOUSEKEEPING_LOAD_W: ::flatbuffers::VOffsetT = 44;
+    pub const VT_CONVERSION_EFFICIENCY: ::flatbuffers::VOffsetT = 46;
+    pub const VT_LOAD_HEAT_FRACTION: ::flatbuffers::VOffsetT = 48;
+    pub const VT_THERMAL_NETWORK_ID: ::flatbuffers::VOffsetT = 50;
+    pub const VT_LOAD_SCHEDULE: ::flatbuffers::VOffsetT = 52;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1189,6 +1434,9 @@ impl<'a> ppsScenario<'a> {
         args: &'args ppsScenarioArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ppsScenario<'bldr>> {
         let mut builder = ppsScenarioBuilder::new(_fbb);
+        builder.add_LOAD_HEAT_FRACTION(args.LOAD_HEAT_FRACTION);
+        builder.add_CONVERSION_EFFICIENCY(args.CONVERSION_EFFICIENCY);
+        builder.add_HOUSEKEEPING_LOAD_W(args.HOUSEKEEPING_LOAD_W);
         builder.add_SENSOR_NOISE_ARCSEC(args.SENSOR_NOISE_ARCSEC);
         builder.add_BUS_LOAD_W(args.BUS_LOAD_W);
         builder.add_FINE_POINTING_THRESHOLD_DEG(args.FINE_POINTING_THRESHOLD_DEG);
@@ -1199,6 +1447,8 @@ impl<'a> ppsScenario<'a> {
         builder.add_STEP_S(args.STEP_S);
         builder.add_DURATION_S(args.DURATION_S);
         builder.add_START_EPOCH_MS(args.START_EPOCH_MS);
+        if let Some(x) = args.LOAD_SCHEDULE { builder.add_LOAD_SCHEDULE(x); }
+        if let Some(x) = args.THERMAL_NETWORK_ID { builder.add_THERMAL_NETWORK_ID(x); }
         if let Some(x) = args.RELATIVE_TARGET_ID { builder.add_RELATIVE_TARGET_ID(x); }
         if let Some(x) = args.BATTERY { builder.add_BATTERY(x); }
         if let Some(x) = args.SOLAR_ARRAY { builder.add_SOLAR_ARRAY(x); }
@@ -1253,6 +1503,15 @@ impl<'a> ppsScenario<'a> {
         let RELATIVE_TARGET_ID = self.RELATIVE_TARGET_ID().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let HOUSEKEEPING_LOAD_W = self.HOUSEKEEPING_LOAD_W();
+        let CONVERSION_EFFICIENCY = self.CONVERSION_EFFICIENCY();
+        let LOAD_HEAT_FRACTION = self.LOAD_HEAT_FRACTION();
+        let THERMAL_NETWORK_ID = self.THERMAL_NETWORK_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LOAD_SCHEDULE = self.LOAD_SCHEDULE().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         ppsScenarioT {
             SCENARIO_ID,
             NAME,
@@ -1274,6 +1533,11 @@ impl<'a> ppsScenario<'a> {
             BUS_LOAD_W,
             SENSOR_NOISE_ARCSEC,
             RELATIVE_TARGET_ID,
+            HOUSEKEEPING_LOAD_W,
+            CONVERSION_EFFICIENCY,
+            LOAD_HEAT_FRACTION,
+            THERMAL_NETWORK_ID,
+            LOAD_SCHEDULE,
         }
     }
 
@@ -1455,6 +1719,51 @@ impl<'a> ppsScenario<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ppsScenario::VT_RELATIVE_TARGET_ID, None)}
     }
+
+    /// Constant essential housekeeping demand with first claim on power, W.
+    #[inline]
+    pub fn HOUSEKEEPING_LOAD_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ppsScenario::VT_HOUSEKEEPING_LOAD_W, Some(0.0)).unwrap()}
+    }
+
+    /// Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+    #[inline]
+    pub fn CONVERSION_EFFICIENCY(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ppsScenario::VT_CONVERSION_EFFICIENCY, Some(0.0)).unwrap()}
+    }
+
+    /// Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+    #[inline]
+    pub fn LOAD_HEAT_FRACTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ppsScenario::VT_LOAD_HEAT_FRACTION, Some(1.0)).unwrap()}
+    }
+
+    /// Optional $THM thermal network identifier coupled to this power scenario.
+    #[inline]
+    pub fn THERMAL_NETWORK_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ppsScenario::VT_THERMAL_NETWORK_ID, None)}
+    }
+
+    /// Piecewise scheduled payload electrical load transitions in elapsed seconds.
+    #[inline]
+    pub fn LOAD_SCHEDULE(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ppsLoadStep<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ppsLoadStep>>>>(ppsScenario::VT_LOAD_SCHEDULE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ppsScenario<'_> {
@@ -1483,6 +1792,11 @@ impl ::flatbuffers::Verifiable for ppsScenario<'_> {
             .visit_field::<f64>("BUS_LOAD_W", Self::VT_BUS_LOAD_W, false)?
             .visit_field::<f64>("SENSOR_NOISE_ARCSEC", Self::VT_SENSOR_NOISE_ARCSEC, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RELATIVE_TARGET_ID", Self::VT_RELATIVE_TARGET_ID, false)?
+            .visit_field::<f64>("HOUSEKEEPING_LOAD_W", Self::VT_HOUSEKEEPING_LOAD_W, false)?
+            .visit_field::<f64>("CONVERSION_EFFICIENCY", Self::VT_CONVERSION_EFFICIENCY, false)?
+            .visit_field::<f64>("LOAD_HEAT_FRACTION", Self::VT_LOAD_HEAT_FRACTION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("THERMAL_NETWORK_ID", Self::VT_THERMAL_NETWORK_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ppsLoadStep>>>>("LOAD_SCHEDULE", Self::VT_LOAD_SCHEDULE, false)?
             .finish();
         Ok(())
     }
@@ -1509,6 +1823,11 @@ pub struct ppsScenarioArgs<'a> {
     pub BUS_LOAD_W: f64,
     pub SENSOR_NOISE_ARCSEC: f64,
     pub RELATIVE_TARGET_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub HOUSEKEEPING_LOAD_W: f64,
+    pub CONVERSION_EFFICIENCY: f64,
+    pub LOAD_HEAT_FRACTION: f64,
+    pub THERMAL_NETWORK_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LOAD_SCHEDULE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ppsLoadStep<'a>>>>>,
 }
 
 impl<'a> Default for ppsScenarioArgs<'a> {
@@ -1535,6 +1854,11 @@ impl<'a> Default for ppsScenarioArgs<'a> {
             BUS_LOAD_W: 0.0,
             SENSOR_NOISE_ARCSEC: 0.0,
             RELATIVE_TARGET_ID: None,
+            HOUSEKEEPING_LOAD_W: 0.0,
+            CONVERSION_EFFICIENCY: 0.0,
+            LOAD_HEAT_FRACTION: 1.0,
+            THERMAL_NETWORK_ID: None,
+            LOAD_SCHEDULE: None,
         }
     }
 }
@@ -1646,6 +1970,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ppsScenarioBuilder<'a, 'b, A>
     }
 
     #[inline]
+    pub fn add_HOUSEKEEPING_LOAD_W(&mut self, HOUSEKEEPING_LOAD_W: f64) {
+        self.fbb_.push_slot::<f64>(ppsScenario::VT_HOUSEKEEPING_LOAD_W, HOUSEKEEPING_LOAD_W, 0.0);
+    }
+
+    #[inline]
+    pub fn add_CONVERSION_EFFICIENCY(&mut self, CONVERSION_EFFICIENCY: f64) {
+        self.fbb_.push_slot::<f64>(ppsScenario::VT_CONVERSION_EFFICIENCY, CONVERSION_EFFICIENCY, 0.0);
+    }
+
+    #[inline]
+    pub fn add_LOAD_HEAT_FRACTION(&mut self, LOAD_HEAT_FRACTION: f64) {
+        self.fbb_.push_slot::<f64>(ppsScenario::VT_LOAD_HEAT_FRACTION, LOAD_HEAT_FRACTION, 1.0);
+    }
+
+    #[inline]
+    pub fn add_THERMAL_NETWORK_ID(&mut self, THERMAL_NETWORK_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ppsScenario::VT_THERMAL_NETWORK_ID, THERMAL_NETWORK_ID);
+    }
+
+    #[inline]
+    pub fn add_LOAD_SCHEDULE(&mut self, LOAD_SCHEDULE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ppsLoadStep<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ppsScenario::VT_LOAD_SCHEDULE, LOAD_SCHEDULE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ppsScenarioBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ppsScenarioBuilder {
@@ -1684,6 +2033,11 @@ impl ::core::fmt::Debug for ppsScenario<'_> {
         ds.field("BUS_LOAD_W", &self.BUS_LOAD_W());
         ds.field("SENSOR_NOISE_ARCSEC", &self.SENSOR_NOISE_ARCSEC());
         ds.field("RELATIVE_TARGET_ID", &self.RELATIVE_TARGET_ID());
+        ds.field("HOUSEKEEPING_LOAD_W", &self.HOUSEKEEPING_LOAD_W());
+        ds.field("CONVERSION_EFFICIENCY", &self.CONVERSION_EFFICIENCY());
+        ds.field("LOAD_HEAT_FRACTION", &self.LOAD_HEAT_FRACTION());
+        ds.field("THERMAL_NETWORK_ID", &self.THERMAL_NETWORK_ID());
+        ds.field("LOAD_SCHEDULE", &self.LOAD_SCHEDULE());
         ds.finish()
     }
 }
@@ -1711,6 +2065,11 @@ pub struct ppsScenarioT {
     pub BUS_LOAD_W: f64,
     pub SENSOR_NOISE_ARCSEC: f64,
     pub RELATIVE_TARGET_ID: Option<alloc::string::String>,
+    pub HOUSEKEEPING_LOAD_W: f64,
+    pub CONVERSION_EFFICIENCY: f64,
+    pub LOAD_HEAT_FRACTION: f64,
+    pub THERMAL_NETWORK_ID: Option<alloc::string::String>,
+    pub LOAD_SCHEDULE: Option<alloc::vec::Vec<ppsLoadStepT>>,
 }
 
 impl Default for ppsScenarioT {
@@ -1736,6 +2095,11 @@ impl Default for ppsScenarioT {
             BUS_LOAD_W: 0.0,
             SENSOR_NOISE_ARCSEC: 0.0,
             RELATIVE_TARGET_ID: None,
+            HOUSEKEEPING_LOAD_W: 0.0,
+            CONVERSION_EFFICIENCY: 0.0,
+            LOAD_HEAT_FRACTION: 1.0,
+            THERMAL_NETWORK_ID: None,
+            LOAD_SCHEDULE: None,
         }
     }
 }
@@ -1785,6 +2149,15 @@ impl ppsScenarioT {
         let RELATIVE_TARGET_ID = self.RELATIVE_TARGET_ID.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let HOUSEKEEPING_LOAD_W = self.HOUSEKEEPING_LOAD_W;
+        let CONVERSION_EFFICIENCY = self.CONVERSION_EFFICIENCY;
+        let LOAD_HEAT_FRACTION = self.LOAD_HEAT_FRACTION;
+        let THERMAL_NETWORK_ID = self.THERMAL_NETWORK_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LOAD_SCHEDULE = self.LOAD_SCHEDULE.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         ppsScenario::create(_fbb, &ppsScenarioArgs{
             SCENARIO_ID,
             NAME,
@@ -1806,6 +2179,11 @@ impl ppsScenarioT {
             BUS_LOAD_W,
             SENSOR_NOISE_ARCSEC,
             RELATIVE_TARGET_ID,
+            HOUSEKEEPING_LOAD_W,
+            CONVERSION_EFFICIENCY,
+            LOAD_HEAT_FRACTION,
+            THERMAL_NETWORK_ID,
+            LOAD_SCHEDULE,
         })
     }
 }
@@ -1846,6 +2224,9 @@ impl<'a> ppsTelemetry<'a> {
     pub const VT_NET_POWER_W: ::flatbuffers::VOffsetT = 32;
     pub const VT_BATTERY_STATE_OF_CHARGE: ::flatbuffers::VOffsetT = 34;
     pub const VT_BATTERY_ENERGY_WH: ::flatbuffers::VOffsetT = 36;
+    pub const VT_UNMET_LOAD_W: ::flatbuffers::VOffsetT = 38;
+    pub const VT_CURTAILED_POWER_W: ::flatbuffers::VOffsetT = 40;
+    pub const VT_HOUSEKEEPING_SERVED_W: ::flatbuffers::VOffsetT = 42;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1858,6 +2239,9 @@ impl<'a> ppsTelemetry<'a> {
         args: &'args ppsTelemetryArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ppsTelemetry<'bldr>> {
         let mut builder = ppsTelemetryBuilder::new(_fbb);
+        if let Some(x) = args.HOUSEKEEPING_SERVED_W { builder.add_HOUSEKEEPING_SERVED_W(x); }
+        if let Some(x) = args.CURTAILED_POWER_W { builder.add_CURTAILED_POWER_W(x); }
+        if let Some(x) = args.UNMET_LOAD_W { builder.add_UNMET_LOAD_W(x); }
         if let Some(x) = args.BATTERY_ENERGY_WH { builder.add_BATTERY_ENERGY_WH(x); }
         if let Some(x) = args.BATTERY_STATE_OF_CHARGE { builder.add_BATTERY_STATE_OF_CHARGE(x); }
         if let Some(x) = args.NET_POWER_W { builder.add_NET_POWER_W(x); }
@@ -1928,6 +2312,15 @@ impl<'a> ppsTelemetry<'a> {
         let BATTERY_ENERGY_WH = self.BATTERY_ENERGY_WH().map(|x| {
             x.into_iter().collect()
         });
+        let UNMET_LOAD_W = self.UNMET_LOAD_W().map(|x| {
+            x.into_iter().collect()
+        });
+        let CURTAILED_POWER_W = self.CURTAILED_POWER_W().map(|x| {
+            x.into_iter().collect()
+        });
+        let HOUSEKEEPING_SERVED_W = self.HOUSEKEEPING_SERVED_W().map(|x| {
+            x.into_iter().collect()
+        });
         ppsTelemetryT {
             SAMPLE_COUNT,
             ELAPSED_S,
@@ -1946,6 +2339,9 @@ impl<'a> ppsTelemetry<'a> {
             NET_POWER_W,
             BATTERY_STATE_OF_CHARGE,
             BATTERY_ENERGY_WH,
+            UNMET_LOAD_W,
+            CURTAILED_POWER_W,
+            HOUSEKEEPING_SERVED_W,
         }
     }
 
@@ -2105,6 +2501,33 @@ impl<'a> ppsTelemetry<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(ppsTelemetry::VT_BATTERY_ENERGY_WH, None)}
     }
+
+    /// Unmet electrical demand during shortfalls, W.
+    #[inline]
+    pub fn UNMET_LOAD_W(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(ppsTelemetry::VT_UNMET_LOAD_W, None)}
+    }
+
+    /// Curtailed surplus solar generation, W.
+    #[inline]
+    pub fn CURTAILED_POWER_W(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(ppsTelemetry::VT_CURTAILED_POWER_W, None)}
+    }
+
+    /// Essential housekeeping power served, W.
+    #[inline]
+    pub fn HOUSEKEEPING_SERVED_W(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(ppsTelemetry::VT_HOUSEKEEPING_SERVED_W, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ppsTelemetry<'_> {
@@ -2130,6 +2553,9 @@ impl ::flatbuffers::Verifiable for ppsTelemetry<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("NET_POWER_W", Self::VT_NET_POWER_W, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("BATTERY_STATE_OF_CHARGE", Self::VT_BATTERY_STATE_OF_CHARGE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("BATTERY_ENERGY_WH", Self::VT_BATTERY_ENERGY_WH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("UNMET_LOAD_W", Self::VT_UNMET_LOAD_W, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("CURTAILED_POWER_W", Self::VT_CURTAILED_POWER_W, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("HOUSEKEEPING_SERVED_W", Self::VT_HOUSEKEEPING_SERVED_W, false)?
             .finish();
         Ok(())
     }
@@ -2153,6 +2579,9 @@ pub struct ppsTelemetryArgs<'a> {
     pub NET_POWER_W: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub BATTERY_STATE_OF_CHARGE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub BATTERY_ENERGY_WH: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub UNMET_LOAD_W: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub CURTAILED_POWER_W: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub HOUSEKEEPING_SERVED_W: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
 }
 
 impl<'a> Default for ppsTelemetryArgs<'a> {
@@ -2176,6 +2605,9 @@ impl<'a> Default for ppsTelemetryArgs<'a> {
             NET_POWER_W: None,
             BATTERY_STATE_OF_CHARGE: None,
             BATTERY_ENERGY_WH: None,
+            UNMET_LOAD_W: None,
+            CURTAILED_POWER_W: None,
+            HOUSEKEEPING_SERVED_W: None,
         }
     }
 }
@@ -2272,6 +2704,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ppsTelemetryBuilder<'a, 'b, A
     }
 
     #[inline]
+    pub fn add_UNMET_LOAD_W(&mut self, UNMET_LOAD_W: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ppsTelemetry::VT_UNMET_LOAD_W, UNMET_LOAD_W);
+    }
+
+    #[inline]
+    pub fn add_CURTAILED_POWER_W(&mut self, CURTAILED_POWER_W: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ppsTelemetry::VT_CURTAILED_POWER_W, CURTAILED_POWER_W);
+    }
+
+    #[inline]
+    pub fn add_HOUSEKEEPING_SERVED_W(&mut self, HOUSEKEEPING_SERVED_W: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ppsTelemetry::VT_HOUSEKEEPING_SERVED_W, HOUSEKEEPING_SERVED_W);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ppsTelemetryBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ppsTelemetryBuilder {
@@ -2307,6 +2754,9 @@ impl ::core::fmt::Debug for ppsTelemetry<'_> {
         ds.field("NET_POWER_W", &self.NET_POWER_W());
         ds.field("BATTERY_STATE_OF_CHARGE", &self.BATTERY_STATE_OF_CHARGE());
         ds.field("BATTERY_ENERGY_WH", &self.BATTERY_ENERGY_WH());
+        ds.field("UNMET_LOAD_W", &self.UNMET_LOAD_W());
+        ds.field("CURTAILED_POWER_W", &self.CURTAILED_POWER_W());
+        ds.field("HOUSEKEEPING_SERVED_W", &self.HOUSEKEEPING_SERVED_W());
         ds.finish()
     }
 }
@@ -2331,6 +2781,9 @@ pub struct ppsTelemetryT {
     pub NET_POWER_W: Option<alloc::vec::Vec<f64>>,
     pub BATTERY_STATE_OF_CHARGE: Option<alloc::vec::Vec<f64>>,
     pub BATTERY_ENERGY_WH: Option<alloc::vec::Vec<f64>>,
+    pub UNMET_LOAD_W: Option<alloc::vec::Vec<f64>>,
+    pub CURTAILED_POWER_W: Option<alloc::vec::Vec<f64>>,
+    pub HOUSEKEEPING_SERVED_W: Option<alloc::vec::Vec<f64>>,
 }
 
 impl Default for ppsTelemetryT {
@@ -2353,6 +2806,9 @@ impl Default for ppsTelemetryT {
             NET_POWER_W: None,
             BATTERY_STATE_OF_CHARGE: None,
             BATTERY_ENERGY_WH: None,
+            UNMET_LOAD_W: None,
+            CURTAILED_POWER_W: None,
+            HOUSEKEEPING_SERVED_W: None,
         }
     }
 }
@@ -2411,6 +2867,15 @@ impl ppsTelemetryT {
         let BATTERY_ENERGY_WH = self.BATTERY_ENERGY_WH.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let UNMET_LOAD_W = self.UNMET_LOAD_W.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let CURTAILED_POWER_W = self.CURTAILED_POWER_W.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let HOUSEKEEPING_SERVED_W = self.HOUSEKEEPING_SERVED_W.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
         ppsTelemetry::create(_fbb, &ppsTelemetryArgs{
             SAMPLE_COUNT,
             ELAPSED_S,
@@ -2429,6 +2894,9 @@ impl ppsTelemetryT {
             NET_POWER_W,
             BATTERY_STATE_OF_CHARGE,
             BATTERY_ENERGY_WH,
+            UNMET_LOAD_W,
+            CURTAILED_POWER_W,
+            HOUSEKEEPING_SERVED_W,
         })
     }
 }

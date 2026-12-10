@@ -65,8 +65,32 @@ DISCHARGE_EFFICIENCY():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * Maximum bus-side charging power, W; 0 = unlimited.
+ */
+MAX_CHARGE_W():number {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Maximum bus-side discharging power, W; 0 = unlimited.
+ */
+MAX_DISCHARGE_W():number {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Protected battery reserve reserved for essential housekeeping demand, Wh.
+ */
+HOUSEKEEPING_RESERVE_WH():number {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
 static startppsBattery(builder:flatbuffers.Builder) {
-  builder.startObject(5);
+  builder.startObject(8);
 }
 
 static addCapacityWh(builder:flatbuffers.Builder, CAPACITY_WH:number) {
@@ -89,18 +113,33 @@ static addDischargeEfficiency(builder:flatbuffers.Builder, DISCHARGE_EFFICIENCY:
   builder.addFieldFloat64(4, DISCHARGE_EFFICIENCY, 0.0);
 }
 
+static addMaxChargeW(builder:flatbuffers.Builder, MAX_CHARGE_W:number) {
+  builder.addFieldFloat64(5, MAX_CHARGE_W, 0.0);
+}
+
+static addMaxDischargeW(builder:flatbuffers.Builder, MAX_DISCHARGE_W:number) {
+  builder.addFieldFloat64(6, MAX_DISCHARGE_W, 0.0);
+}
+
+static addHousekeepingReserveWh(builder:flatbuffers.Builder, HOUSEKEEPING_RESERVE_WH:number) {
+  builder.addFieldFloat64(7, HOUSEKEEPING_RESERVE_WH, 0.0);
+}
+
 static endppsBattery(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createppsBattery(builder:flatbuffers.Builder, CAPACITY_WH:number, INITIAL_STATE_OF_CHARGE:number, MIN_STATE_OF_CHARGE:number, CHARGE_EFFICIENCY:number, DISCHARGE_EFFICIENCY:number):flatbuffers.Offset {
+static createppsBattery(builder:flatbuffers.Builder, CAPACITY_WH:number, INITIAL_STATE_OF_CHARGE:number, MIN_STATE_OF_CHARGE:number, CHARGE_EFFICIENCY:number, DISCHARGE_EFFICIENCY:number, MAX_CHARGE_W:number, MAX_DISCHARGE_W:number, HOUSEKEEPING_RESERVE_WH:number):flatbuffers.Offset {
   ppsBattery.startppsBattery(builder);
   ppsBattery.addCapacityWh(builder, CAPACITY_WH);
   ppsBattery.addInitialStateOfCharge(builder, INITIAL_STATE_OF_CHARGE);
   ppsBattery.addMinStateOfCharge(builder, MIN_STATE_OF_CHARGE);
   ppsBattery.addChargeEfficiency(builder, CHARGE_EFFICIENCY);
   ppsBattery.addDischargeEfficiency(builder, DISCHARGE_EFFICIENCY);
+  ppsBattery.addMaxChargeW(builder, MAX_CHARGE_W);
+  ppsBattery.addMaxDischargeW(builder, MAX_DISCHARGE_W);
+  ppsBattery.addHousekeepingReserveWh(builder, HOUSEKEEPING_RESERVE_WH);
   return ppsBattery.endppsBattery(builder);
 }
 
@@ -110,7 +149,10 @@ unpack(): ppsBatteryT {
     this.INITIAL_STATE_OF_CHARGE(),
     this.MIN_STATE_OF_CHARGE(),
     this.CHARGE_EFFICIENCY(),
-    this.DISCHARGE_EFFICIENCY()
+    this.DISCHARGE_EFFICIENCY(),
+    this.MAX_CHARGE_W(),
+    this.MAX_DISCHARGE_W(),
+    this.HOUSEKEEPING_RESERVE_WH()
   );
 }
 
@@ -121,6 +163,9 @@ unpackTo(_o: ppsBatteryT): void {
   _o.MIN_STATE_OF_CHARGE = this.MIN_STATE_OF_CHARGE();
   _o.CHARGE_EFFICIENCY = this.CHARGE_EFFICIENCY();
   _o.DISCHARGE_EFFICIENCY = this.DISCHARGE_EFFICIENCY();
+  _o.MAX_CHARGE_W = this.MAX_CHARGE_W();
+  _o.MAX_DISCHARGE_W = this.MAX_DISCHARGE_W();
+  _o.HOUSEKEEPING_RESERVE_WH = this.HOUSEKEEPING_RESERVE_WH();
 }
 }
 
@@ -130,7 +175,10 @@ constructor(
   public INITIAL_STATE_OF_CHARGE: number = NaN,
   public MIN_STATE_OF_CHARGE: number = 0.0,
   public CHARGE_EFFICIENCY: number = 0.0,
-  public DISCHARGE_EFFICIENCY: number = 0.0
+  public DISCHARGE_EFFICIENCY: number = 0.0,
+  public MAX_CHARGE_W: number = 0.0,
+  public MAX_DISCHARGE_W: number = 0.0,
+  public HOUSEKEEPING_RESERVE_WH: number = 0.0
 ){}
 
 
@@ -140,7 +188,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.INITIAL_STATE_OF_CHARGE,
     this.MIN_STATE_OF_CHARGE,
     this.CHARGE_EFFICIENCY,
-    this.DISCHARGE_EFFICIENCY
+    this.DISCHARGE_EFFICIENCY,
+    this.MAX_CHARGE_W,
+    this.MAX_DISCHARGE_W,
+    this.HOUSEKEEPING_RESERVE_WH
   );
 }
 }

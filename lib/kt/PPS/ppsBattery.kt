@@ -67,6 +67,30 @@ class ppsBattery : Table() {
             val o = __offset(12)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
+    /**
+     * Maximum bus-side charging power, W; 0 = unlimited.
+     */
+    val maxChargeW : Double
+        get() {
+            val o = __offset(14)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Maximum bus-side discharging power, W; 0 = unlimited.
+     */
+    val maxDischargeW : Double
+        get() {
+            val o = __offset(16)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Protected battery reserve reserved for essential housekeeping demand, Wh.
+     */
+    val housekeepingReserveWh : Double
+        get() {
+            val o = __offset(18)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsppsBattery(_bb: ByteBuffer): ppsBattery = getRootAsppsBattery(_bb, ppsBattery())
@@ -74,8 +98,11 @@ class ppsBattery : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createppsBattery(builder: FlatBufferBuilder, capacityWh: Double, initialStateOfCharge: Double, minStateOfCharge: Double, chargeEfficiency: Double, dischargeEfficiency: Double) : Int {
-            builder.startTable(5)
+        fun createppsBattery(builder: FlatBufferBuilder, capacityWh: Double, initialStateOfCharge: Double, minStateOfCharge: Double, chargeEfficiency: Double, dischargeEfficiency: Double, maxChargeW: Double, maxDischargeW: Double, housekeepingReserveWh: Double) : Int {
+            builder.startTable(8)
+            addHOUSEKEEPINGRESERVEWH(builder, housekeepingReserveWh)
+            addMAXDISCHARGEW(builder, maxDischargeW)
+            addMAXCHARGEW(builder, maxChargeW)
             addDISCHARGEEFFICIENCY(builder, dischargeEfficiency)
             addCHARGEEFFICIENCY(builder, chargeEfficiency)
             addMINSTATEOFCHARGE(builder, minStateOfCharge)
@@ -83,12 +110,15 @@ class ppsBattery : Table() {
             addCAPACITYWH(builder, capacityWh)
             return endppsBattery(builder)
         }
-        fun startppsBattery(builder: FlatBufferBuilder) = builder.startTable(5)
+        fun startppsBattery(builder: FlatBufferBuilder) = builder.startTable(8)
         fun addCAPACITYWH(builder: FlatBufferBuilder, capacityWh: Double) = builder.addDouble(0, capacityWh, 0.0)
         fun addINITIALSTATEOFCHARGE(builder: FlatBufferBuilder, initialStateOfCharge: Double) = builder.addDouble(1, initialStateOfCharge, Double.NaN)
         fun addMINSTATEOFCHARGE(builder: FlatBufferBuilder, minStateOfCharge: Double) = builder.addDouble(2, minStateOfCharge, 0.0)
         fun addCHARGEEFFICIENCY(builder: FlatBufferBuilder, chargeEfficiency: Double) = builder.addDouble(3, chargeEfficiency, 0.0)
         fun addDISCHARGEEFFICIENCY(builder: FlatBufferBuilder, dischargeEfficiency: Double) = builder.addDouble(4, dischargeEfficiency, 0.0)
+        fun addMAXCHARGEW(builder: FlatBufferBuilder, maxChargeW: Double) = builder.addDouble(5, maxChargeW, 0.0)
+        fun addMAXDISCHARGEW(builder: FlatBufferBuilder, maxDischargeW: Double) = builder.addDouble(6, maxDischargeW, 0.0)
+        fun addHOUSEKEEPINGRESERVEWH(builder: FlatBufferBuilder, housekeepingReserveWh: Double) = builder.addDouble(7, housekeepingReserveWh, 0.0)
         fun endppsBattery(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

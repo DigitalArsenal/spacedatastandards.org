@@ -98,8 +98,36 @@ public enum swsQuantity: UInt16, FlatbuffersVectorInitializable, Enum, Verifiabl
   case flareprobmplus24h = 47
   ///  24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
   case protonprobs124h = 48
+  ///  24-hour active geomagnetic condition probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+  case geomagprobactive24h = 49
+  ///  24-hour minor geomagnetic storm (G1) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+  case geomagprobminorstorm24h = 50
+  ///  24-hour moderate geomagnetic storm (G2) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+  case geomagprobmoderatestorm24h = 51
+  ///  24-hour major-to-severe geomagnetic storm (G3+) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+  case geomagprobseverestorm24h = 52
+  ///  Thermosphere Climate Index (TCI) global nitric-oxide infrared cooling power, W (Mlynczak et al. 2018).
+  case thermosphereclimateindex = 53
+  ///  Current consecutive spotless-day streak length, days.
+  case spotlessdaysstreak = 54
+  ///  Cumulative spotless days in the current UTC calendar year, days.
+  case spotlessdaysyeartodate = 55
+  ///  Pressure- and efficiency-corrected ground neutron monitor cosmic-ray count rate, counts/s.
+  case cosmicrayneutroncount = 56
+  ///  Reference-altitude thermospheric satellite drag sink rate (e.g. 480 km Starlink/Dove barometer), m/day.
+  case satellitedragsinkrate = 57
+  ///  Ratio of current fleet drag to quiet-atmosphere floor, dimensionless.
+  case satellitedragstormratio = 58
+  ///  LEO CRASH Clock: expected waiting time to a catastrophic collision without active maneuvers, days (Thiele et al. 2025).
+  case crashclockdays = 59
+  ///  NOAA Radio Blackout scale level (R0..R5), dimensionless.
+  case noaascaler = 60
+  ///  NOAA Solar Radiation Storm scale level (S0..S5), dimensionless.
+  case noaascales = 61
+  ///  NOAA Geomagnetic Storm scale level (G0..G5), dimensionless.
+  case noaascaleg = 62
 
-  public static var max: swsQuantity { return .protonprobs124h }
+  public static var max: swsQuantity { return .noaascaleg }
   public static var min: swsQuantity { return .unspecified }
 }
 

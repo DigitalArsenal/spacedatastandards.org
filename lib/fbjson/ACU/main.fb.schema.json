@@ -1,0 +1,740 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "acuEnvelopeKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONFIG",
+        "COMMAND_REQUEST",
+        "REALIZATION"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CONFIG": {
+          "value": 1
+        },
+        "COMMAND_REQUEST": {
+          "value": 2
+        },
+        "REALIZATION": {
+          "value": 3
+        }
+      }
+    },
+    "acuRcsAllocationMode": {
+      "type": "string",
+      "enum": [
+        "FORCE_ONLY",
+        "TORQUE_ONLY",
+        "COMBINED_6DOF"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "FORCE_ONLY": {
+          "value": 0
+        },
+        "TORQUE_ONLY": {
+          "value": 1
+        },
+        "COMBINED_6DOF": {
+          "value": 2
+        }
+      }
+    },
+    "acuPropulsionMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CHEMICAL",
+        "ELECTRIC",
+        "DUAL_MODE_SHARED_TANK"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CHEMICAL": {
+          "value": 1
+        },
+        "ELECTRIC": {
+          "value": 2
+        },
+        "DUAL_MODE_SHARED_TANK": {
+          "value": 3
+        }
+      }
+    },
+    "ACUReactionWheel": {
+      "type": "object",
+      "description": "One reaction wheel specification and live state.",
+      "properties": {
+        "WHEEL_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "AXIS_BODY_X": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "AXIS_BODY_Y": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "AXIS_BODY_Z": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "MAX_TORQUE_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_MOMENTUM_NMS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "WHEEL_INERTIA_KG_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_SPEED_RAD_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TORQUE_TIME_CONSTANT_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "VISCOUS_FRICTION_NMS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "COULOMB_FRICTION_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SPEED_RAD_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MOMENTUM_NMS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MOTOR_TORQUE_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SATURATED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACUMagnetorquer": {
+      "type": "object",
+      "description": "Three-axis magnetorquer triad specification and realization.",
+      "properties": {
+        "MAX_DIPOLE_X_A_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_DIPOLE_Y_A_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_DIPOLE_Z_A_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "B_FIELD_BODY_X_T": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "B_FIELD_BODY_Y_T": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "B_FIELD_BODY_Z_T": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_DIPOLE_X_A_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_DIPOLE_Y_A_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_DIPOLE_Z_A_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "APPLIED_TORQUE_X_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "APPLIED_TORQUE_Y_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "APPLIED_TORQUE_Z_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACUCmgBank": {
+      "type": "object",
+      "description": "Simplified or gimbaled Control Moment Gyro triad.",
+      "properties": {
+        "MAX_TORQUE_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MOMENTUM_NMS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "GIMBAL_RATE_LIMIT_RAD_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TORQUE_TIME_CONSTANT_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "APPLIED_TORQUE_X_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "APPLIED_TORQUE_Y_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "APPLIED_TORQUE_Z_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACURcsThruster": {
+      "type": "object",
+      "description": "One thruster inside an RCS cluster.",
+      "properties": {
+        "THRUSTER_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "POS_BODY_X_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POS_BODY_Y_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POS_BODY_Z_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FORCE_DIR_BODY_X": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FORCE_DIR_BODY_Y": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FORCE_DIR_BODY_Z": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_THRUST_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MIN_IMPULSE_BIT_NS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ISP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "220.0"
+        },
+        "APPLIED_FORCE_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACUGimbalThruster": {
+      "type": "object",
+      "description": "Gimbaled main thruster specification and state.",
+      "properties": {
+        "NEUTRAL_PLUME_X": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "NEUTRAL_PLUME_Y": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "NEUTRAL_PLUME_Z": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "-1.0"
+        },
+        "POS_BODY_X_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POS_BODY_Y_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POS_BODY_Z_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_GIMBAL_ANGLE_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_GIMBAL_RATE_RAD_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RESPONSE_TIME_CONSTANT_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CURRENT_PLUME_X": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CURRENT_PLUME_Y": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CURRENT_PLUME_Z": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "-1.0"
+        },
+        "GIMBAL_ANGLE_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RATE_LIMITED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACUPropulsionBank": {
+      "type": "object",
+      "description": "Electric or dual-mode propulsion stage specification.",
+      "properties": {
+        "PROP_MODE": {
+          "$ref": "#/definitions/acuPropulsionMode",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CHEMICAL": {
+              "value": 1
+            },
+            "ELECTRIC": {
+              "value": 2
+            },
+            "DUAL_MODE_SHARED_TANK": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "CHEMICAL"
+        },
+        "DRY_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "PROPELLANT_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CHEM_MAX_THRUST_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CHEM_ISP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "EP_MAX_THRUST_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "EP_ISP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "EP_DUTY_CYCLE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "EP_MAX_POWER_W": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "EP_POWER_PER_NEWTON_W": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "THROTTLE_TIME_CONSTANT_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DELTA_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACUFaultProfile": {
+      "type": "object",
+      "description": "Fault and degradation overlay applied after base actuator realization.",
+      "properties": {
+        "STUCK_OFF": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "THRUST_SCALE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "TORQUE_SCALE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "THRUST_BIAS_ECI_X_M_S2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "THRUST_BIAS_ECI_Y_M_S2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "THRUST_BIAS_ECI_Z_M_S2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TORQUE_BIAS_BODY_X_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TORQUE_BIAS_BODY_Y_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TORQUE_BIAS_BODY_Z_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACU": {
+      "type": "object",
+      "description": "Spacecraft Actuator Unit record.",
+      "properties": {
+        "ACTUATOR_BANK_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVELOPE_KIND": {
+          "$ref": "#/definitions/acuEnvelopeKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CONFIG": {
+              "value": 1
+            },
+            "COMMAND_REQUEST": {
+              "value": 2
+            },
+            "REALIZATION": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "CONFIG"
+        },
+        "RCS_ALLOCATION_MODE": {
+          "$ref": "#/definitions/acuRcsAllocationMode",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "FORCE_ONLY": {
+              "value": 0
+            },
+            "TORQUE_ONLY": {
+              "value": 1
+            },
+            "COMBINED_6DOF": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "COMBINED_6DOF"
+        },
+        "EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DT_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SPACECRAFT_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RCS_PULSE_QUANTUM_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RCS_DUTY_CYCLE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "RCS_FORCE_WEIGHT": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "RCS_TORQUE_WEIGHT": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "DESIRED_FORCE_BODY_X_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DESIRED_FORCE_BODY_Y_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DESIRED_FORCE_BODY_Z_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DESIRED_TORQUE_BODY_X_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DESIRED_TORQUE_BODY_Y_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DESIRED_TORQUE_BODY_Z_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "REALIZED_FORCE_BODY_X_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "REALIZED_FORCE_BODY_Y_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "REALIZED_FORCE_BODY_Z_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "REALIZED_TORQUE_BODY_X_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "REALIZED_TORQUE_BODY_Y_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "REALIZED_TORQUE_BODY_Z_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DELTA_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SATURATED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "REACTION_WHEELS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACUReactionWheel"
+          },
+          "x-flatbuffer-type": "[ACUReactionWheel]"
+        },
+        "MAGNETORQUER": {
+          "$ref": "#/definitions/ACUMagnetorquer",
+          "x-flatbuffer-type": "ACUMagnetorquer"
+        },
+        "CMG_BANK": {
+          "$ref": "#/definitions/ACUCmgBank",
+          "x-flatbuffer-type": "ACUCmgBank"
+        },
+        "RCS_THRUSTERS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACURcsThruster"
+          },
+          "x-flatbuffer-type": "[ACURcsThruster]"
+        },
+        "GIMBAL_THRUSTER": {
+          "$ref": "#/definitions/ACUGimbalThruster",
+          "x-flatbuffer-type": "ACUGimbalThruster"
+        },
+        "PROPULSION_BANK": {
+          "$ref": "#/definitions/ACUPropulsionBank",
+          "x-flatbuffer-type": "ACUPropulsionBank"
+        },
+        "FAULT_PROFILE": {
+          "$ref": "#/definitions/ACUFaultProfile",
+          "x-flatbuffer-type": "ACUFaultProfile"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/ACU",
+  "x-flatbuffer-root-type": "ACU",
+  "x-flatbuffer-file-identifier": "$ACU"
+}

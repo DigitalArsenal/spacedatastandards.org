@@ -9,194 +9,250 @@ type swsQuantity uint16
 
 const (
 	/// QUANTITY_NAME and UNITS carry the source's own quantity.
-	swsQuantityUnspecified            swsQuantity = 0
+	swsQuantityUnspecified                swsQuantity = 0
 	/// Interplanetary magnetic field magnitude (Bt), nT.
-	swsQuantityImfMagnitude           swsQuantity = 1
+	swsQuantityImfMagnitude               swsQuantity = 1
 	/// IMF component along REFERENCE_FRAME's X, Y, Z axis, nT.
-	swsQuantityImfX                   swsQuantity = 2
-	swsQuantityImfY                   swsQuantity = 3
-	swsQuantityImfZ                   swsQuantity = 4
+	swsQuantityImfX                       swsQuantity = 2
+	swsQuantityImfY                       swsQuantity = 3
+	swsQuantityImfZ                       swsQuantity = 4
 	/// IMF longitude (phi) in REFERENCE_FRAME, degrees, 0 to 360.
-	swsQuantityImfLongitude           swsQuantity = 5
+	swsQuantityImfLongitude               swsQuantity = 5
 	/// IMF latitude (theta) in REFERENCE_FRAME, degrees, -90 to 90.
-	swsQuantityImfLatitude            swsQuantity = 6
+	swsQuantityImfLatitude                swsQuantity = 6
 	/// Bulk proton speed, km/s.
-	swsQuantityProtonSpeed            swsQuantity = 7
+	swsQuantityProtonSpeed                swsQuantity = 7
 	/// Proton bulk velocity along REFERENCE_FRAME's X, Y, Z axis, km/s.
-	swsQuantityProtonVelocityX        swsQuantity = 8
-	swsQuantityProtonVelocityY        swsQuantity = 9
-	swsQuantityProtonVelocityZ        swsQuantity = 10
+	swsQuantityProtonVelocityX            swsQuantity = 8
+	swsQuantityProtonVelocityY            swsQuantity = 9
+	swsQuantityProtonVelocityZ            swsQuantity = 10
 	/// Proton number density, cm^-3.
-	swsQuantityProtonDensity          swsQuantity = 11
+	swsQuantityProtonDensity              swsQuantity = 11
 	/// Proton temperature, K.
-	swsQuantityProtonTemperature      swsQuantity = 12
+	swsQuantityProtonTemperature          swsQuantity = 12
 	/// Alpha-particle speed (km/s), density (cm^-3), temperature (K).
-	swsQuantityAlphaSpeed             swsQuantity = 13
-	swsQuantityAlphaDensity           swsQuantity = 14
-	swsQuantityAlphaTemperature       swsQuantity = 15
+	swsQuantityAlphaSpeed                 swsQuantity = 13
+	swsQuantityAlphaDensity               swsQuantity = 14
+	swsQuantityAlphaTemperature           swsQuantity = 15
 	/// Flow pressure, nPa.
-	swsQuantityFlowPressure           swsQuantity = 16
+	swsQuantityFlowPressure               swsQuantity = 16
 	/// Solar wind electric field, mV/m.
-	swsQuantityElectricField          swsQuantity = 17
+	swsQuantityElectricField              swsQuantity = 17
 	/// Plasma beta, dimensionless.
-	swsQuantityPlasmaBeta             swsQuantity = 18
+	swsQuantityPlasmaBeta                 swsQuantity = 18
 	/// Alfven Mach number, dimensionless.
-	swsQuantityAlfvenMachNumber       swsQuantity = 19
+	swsQuantityAlfvenMachNumber           swsQuantity = 19
 	/// Planetary Kp in decimal thirds (8.333 is 8+), 0 to 9.
-	swsQuantityKp                     swsQuantity = 20
+	swsQuantityKp                         swsQuantity = 20
 	/// Planetary ap for the sample's interval, ap units (2 nT).
-	swsQuantityAp                     swsQuantity = 21
+	swsQuantityAp                         swsQuantity = 21
 	/// Hpo index (Hp30 or Hp60 by CADENCE_S), open-ended, in decimal thirds.
-	swsQuantityHpo                    swsQuantity = 22
+	swsQuantityHpo                        swsQuantity = 22
 	/// apo for the same interval, ap units.
-	swsQuantityApo                    swsQuantity = 23
+	swsQuantityApo                        swsQuantity = 23
 	/// Disturbance storm time index, nT.
-	swsQuantityDst                    swsQuantity = 24
+	swsQuantityDst                        swsQuantity = 24
 	/// SYM-H, SYM-D, ASY-H, ASY-D, nT.
-	swsQuantitySymH                   swsQuantity = 25
-	swsQuantitySymD                   swsQuantity = 26
-	swsQuantityAsyH                   swsQuantity = 27
-	swsQuantityAsyD                   swsQuantity = 28
+	swsQuantitySymH                       swsQuantity = 25
+	swsQuantitySymD                       swsQuantity = 26
+	swsQuantityAsyH                       swsQuantity = 27
+	swsQuantityAsyD                       swsQuantity = 28
 	/// Auroral electrojet indices AE, AL, AU, AO, nT.
-	swsQuantityAe                     swsQuantity = 29
-	swsQuantityAl                     swsQuantity = 30
-	swsQuantityAu                     swsQuantity = 31
-	swsQuantityAo                     swsQuantity = 32
+	swsQuantityAe                         swsQuantity = 29
+	swsQuantityAl                         swsQuantity = 30
+	swsQuantityAu                         swsQuantity = 31
+	swsQuantityAo                         swsQuantity = 32
 	/// Polar cap index, north and south, mV/m.
-	swsQuantityPcNorth                swsQuantity = 33
-	swsQuantityPcSouth                swsQuantity = 34
+	swsQuantityPcNorth                    swsQuantity = 33
+	swsQuantityPcSouth                    swsQuantity = 34
 	/// Soft X-ray irradiance in PASSBAND_MIN_NM..PASSBAND_MAX_NM, W/m^2.
-	swsQuantityXrayFlux               swsQuantity = 35
+	swsQuantityXrayFlux                   swsQuantity = 35
 	/// The same before the source's electron correction, W/m^2.
-	swsQuantityXrayFluxUncorrected    swsQuantity = 36
+	swsQuantityXrayFluxUncorrected        swsQuantity = 36
 	/// Integral proton flux above ENERGY_MIN_MEV, pfu (cm^-2 s^-1 sr^-1).
-	swsQuantityProtonIntegralFlux     swsQuantity = 37
+	swsQuantityProtonIntegralFlux         swsQuantity = 37
 	/// Integral electron flux above ENERGY_MIN_MEV, pfu.
-	swsQuantityElectronIntegralFlux   swsQuantity = 38
+	swsQuantityElectronIntegralFlux       swsQuantity = 38
 	/// Differential proton flux in ENERGY_MIN_MEV..ENERGY_MAX_MEV,
 	/// cm^-2 s^-1 sr^-1 MeV^-1.
-	swsQuantityProtonDifferentialFlux swsQuantity = 39
+	swsQuantityProtonDifferentialFlux     swsQuantity = 39
 	/// 10.7 cm solar radio flux as observed (sfu) and adjusted to 1 AU (sfu).
-	swsQuantityF107Observed           swsQuantity = 40
-	swsQuantityF107Adjusted           swsQuantity = 41
+	swsQuantityF107Observed               swsQuantity = 40
+	swsQuantityF107Adjusted               swsQuantity = 41
 	/// Hemispheric auroral power, GW.
-	swsQuantityHemisphericPower       swsQuantity = 42
+	swsQuantityHemisphericPower           swsQuantity = 42
 	/// NOAA SWPC daily sunspot number (public domain), dimensionless.
-	swsQuantitySwpcSunspotNumber      swsQuantity = 43
+	swsQuantitySwpcSunspotNumber          swsQuantity = 43
 	/// 24-hour C-class solar flare probability, percent (0..100).
-	swsQuantityFlareProbC24h          swsQuantity = 44
+	swsQuantityFlareProbC24h              swsQuantity = 44
 	/// 24-hour M-class solar flare probability, percent (0..100).
-	swsQuantityFlareProbM24h          swsQuantity = 45
+	swsQuantityFlareProbM24h              swsQuantity = 45
 	/// 24-hour X-class solar flare probability, percent (0..100).
-	swsQuantityFlareProbX24h          swsQuantity = 46
+	swsQuantityFlareProbX24h              swsQuantity = 46
 	/// 24-hour M-class or greater (>=M) solar flare probability, percent (0..100).
-	swsQuantityFlareProbMPlus24h      swsQuantity = 47
+	swsQuantityFlareProbMPlus24h          swsQuantity = 47
 	/// 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
-	swsQuantityProtonProbS1_24h       swsQuantity = 48
+	swsQuantityProtonProbS1_24h           swsQuantity = 48
+	/// 24-hour active geomagnetic condition probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+	swsQuantityGeomagProbActive24h        swsQuantity = 49
+	/// 24-hour minor geomagnetic storm (G1) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+	swsQuantityGeomagProbMinorStorm24h    swsQuantity = 50
+	/// 24-hour moderate geomagnetic storm (G2) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+	swsQuantityGeomagProbModerateStorm24h swsQuantity = 51
+	/// 24-hour major-to-severe geomagnetic storm (G3+) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+	swsQuantityGeomagProbSevereStorm24h   swsQuantity = 52
+	/// Thermosphere Climate Index (TCI) global nitric-oxide infrared cooling power, W (Mlynczak et al. 2018).
+	swsQuantityThermosphereClimateIndex   swsQuantity = 53
+	/// Current consecutive spotless-day streak length, days.
+	swsQuantitySpotlessDaysStreak         swsQuantity = 54
+	/// Cumulative spotless days in the current UTC calendar year, days.
+	swsQuantitySpotlessDaysYearToDate     swsQuantity = 55
+	/// Pressure- and efficiency-corrected ground neutron monitor cosmic-ray count rate, counts/s.
+	swsQuantityCosmicRayNeutronCount      swsQuantity = 56
+	/// Reference-altitude thermospheric satellite drag sink rate (e.g. 480 km Starlink/Dove barometer), m/day.
+	swsQuantitySatelliteDragSinkRate      swsQuantity = 57
+	/// Ratio of current fleet drag to quiet-atmosphere floor, dimensionless.
+	swsQuantitySatelliteDragStormRatio    swsQuantity = 58
+	/// LEO CRASH Clock: expected waiting time to a catastrophic collision without active maneuvers, days (Thiele et al. 2025).
+	swsQuantityCrashClockDays             swsQuantity = 59
+	/// NOAA Radio Blackout scale level (R0..R5), dimensionless.
+	swsQuantityNoaaScaleR                 swsQuantity = 60
+	/// NOAA Solar Radiation Storm scale level (S0..S5), dimensionless.
+	swsQuantityNoaaScaleS                 swsQuantity = 61
+	/// NOAA Geomagnetic Storm scale level (G0..G5), dimensionless.
+	swsQuantityNoaaScaleG                 swsQuantity = 62
 )
 
 var EnumNamesswsQuantity = map[swsQuantity]string{
-	swsQuantityUnspecified:            "Unspecified",
-	swsQuantityImfMagnitude:           "ImfMagnitude",
-	swsQuantityImfX:                   "ImfX",
-	swsQuantityImfY:                   "ImfY",
-	swsQuantityImfZ:                   "ImfZ",
-	swsQuantityImfLongitude:           "ImfLongitude",
-	swsQuantityImfLatitude:            "ImfLatitude",
-	swsQuantityProtonSpeed:            "ProtonSpeed",
-	swsQuantityProtonVelocityX:        "ProtonVelocityX",
-	swsQuantityProtonVelocityY:        "ProtonVelocityY",
-	swsQuantityProtonVelocityZ:        "ProtonVelocityZ",
-	swsQuantityProtonDensity:          "ProtonDensity",
-	swsQuantityProtonTemperature:      "ProtonTemperature",
-	swsQuantityAlphaSpeed:             "AlphaSpeed",
-	swsQuantityAlphaDensity:           "AlphaDensity",
-	swsQuantityAlphaTemperature:       "AlphaTemperature",
-	swsQuantityFlowPressure:           "FlowPressure",
-	swsQuantityElectricField:          "ElectricField",
-	swsQuantityPlasmaBeta:             "PlasmaBeta",
-	swsQuantityAlfvenMachNumber:       "AlfvenMachNumber",
-	swsQuantityKp:                     "Kp",
-	swsQuantityAp:                     "Ap",
-	swsQuantityHpo:                    "Hpo",
-	swsQuantityApo:                    "Apo",
-	swsQuantityDst:                    "Dst",
-	swsQuantitySymH:                   "SymH",
-	swsQuantitySymD:                   "SymD",
-	swsQuantityAsyH:                   "AsyH",
-	swsQuantityAsyD:                   "AsyD",
-	swsQuantityAe:                     "Ae",
-	swsQuantityAl:                     "Al",
-	swsQuantityAu:                     "Au",
-	swsQuantityAo:                     "Ao",
-	swsQuantityPcNorth:                "PcNorth",
-	swsQuantityPcSouth:                "PcSouth",
-	swsQuantityXrayFlux:               "XrayFlux",
-	swsQuantityXrayFluxUncorrected:    "XrayFluxUncorrected",
-	swsQuantityProtonIntegralFlux:     "ProtonIntegralFlux",
-	swsQuantityElectronIntegralFlux:   "ElectronIntegralFlux",
-	swsQuantityProtonDifferentialFlux: "ProtonDifferentialFlux",
-	swsQuantityF107Observed:           "F107Observed",
-	swsQuantityF107Adjusted:           "F107Adjusted",
-	swsQuantityHemisphericPower:       "HemisphericPower",
-	swsQuantitySwpcSunspotNumber:      "SwpcSunspotNumber",
-	swsQuantityFlareProbC24h:          "FlareProbC24h",
-	swsQuantityFlareProbM24h:          "FlareProbM24h",
-	swsQuantityFlareProbX24h:          "FlareProbX24h",
-	swsQuantityFlareProbMPlus24h:      "FlareProbMPlus24h",
-	swsQuantityProtonProbS1_24h:       "ProtonProbS1_24h",
+	swsQuantityUnspecified:                "Unspecified",
+	swsQuantityImfMagnitude:               "ImfMagnitude",
+	swsQuantityImfX:                       "ImfX",
+	swsQuantityImfY:                       "ImfY",
+	swsQuantityImfZ:                       "ImfZ",
+	swsQuantityImfLongitude:               "ImfLongitude",
+	swsQuantityImfLatitude:                "ImfLatitude",
+	swsQuantityProtonSpeed:                "ProtonSpeed",
+	swsQuantityProtonVelocityX:            "ProtonVelocityX",
+	swsQuantityProtonVelocityY:            "ProtonVelocityY",
+	swsQuantityProtonVelocityZ:            "ProtonVelocityZ",
+	swsQuantityProtonDensity:              "ProtonDensity",
+	swsQuantityProtonTemperature:          "ProtonTemperature",
+	swsQuantityAlphaSpeed:                 "AlphaSpeed",
+	swsQuantityAlphaDensity:               "AlphaDensity",
+	swsQuantityAlphaTemperature:           "AlphaTemperature",
+	swsQuantityFlowPressure:               "FlowPressure",
+	swsQuantityElectricField:              "ElectricField",
+	swsQuantityPlasmaBeta:                 "PlasmaBeta",
+	swsQuantityAlfvenMachNumber:           "AlfvenMachNumber",
+	swsQuantityKp:                         "Kp",
+	swsQuantityAp:                         "Ap",
+	swsQuantityHpo:                        "Hpo",
+	swsQuantityApo:                        "Apo",
+	swsQuantityDst:                        "Dst",
+	swsQuantitySymH:                       "SymH",
+	swsQuantitySymD:                       "SymD",
+	swsQuantityAsyH:                       "AsyH",
+	swsQuantityAsyD:                       "AsyD",
+	swsQuantityAe:                         "Ae",
+	swsQuantityAl:                         "Al",
+	swsQuantityAu:                         "Au",
+	swsQuantityAo:                         "Ao",
+	swsQuantityPcNorth:                    "PcNorth",
+	swsQuantityPcSouth:                    "PcSouth",
+	swsQuantityXrayFlux:                   "XrayFlux",
+	swsQuantityXrayFluxUncorrected:        "XrayFluxUncorrected",
+	swsQuantityProtonIntegralFlux:         "ProtonIntegralFlux",
+	swsQuantityElectronIntegralFlux:       "ElectronIntegralFlux",
+	swsQuantityProtonDifferentialFlux:     "ProtonDifferentialFlux",
+	swsQuantityF107Observed:               "F107Observed",
+	swsQuantityF107Adjusted:               "F107Adjusted",
+	swsQuantityHemisphericPower:           "HemisphericPower",
+	swsQuantitySwpcSunspotNumber:          "SwpcSunspotNumber",
+	swsQuantityFlareProbC24h:              "FlareProbC24h",
+	swsQuantityFlareProbM24h:              "FlareProbM24h",
+	swsQuantityFlareProbX24h:              "FlareProbX24h",
+	swsQuantityFlareProbMPlus24h:          "FlareProbMPlus24h",
+	swsQuantityProtonProbS1_24h:           "ProtonProbS1_24h",
+	swsQuantityGeomagProbActive24h:        "GeomagProbActive24h",
+	swsQuantityGeomagProbMinorStorm24h:    "GeomagProbMinorStorm24h",
+	swsQuantityGeomagProbModerateStorm24h: "GeomagProbModerateStorm24h",
+	swsQuantityGeomagProbSevereStorm24h:   "GeomagProbSevereStorm24h",
+	swsQuantityThermosphereClimateIndex:   "ThermosphereClimateIndex",
+	swsQuantitySpotlessDaysStreak:         "SpotlessDaysStreak",
+	swsQuantitySpotlessDaysYearToDate:     "SpotlessDaysYearToDate",
+	swsQuantityCosmicRayNeutronCount:      "CosmicRayNeutronCount",
+	swsQuantitySatelliteDragSinkRate:      "SatelliteDragSinkRate",
+	swsQuantitySatelliteDragStormRatio:    "SatelliteDragStormRatio",
+	swsQuantityCrashClockDays:             "CrashClockDays",
+	swsQuantityNoaaScaleR:                 "NoaaScaleR",
+	swsQuantityNoaaScaleS:                 "NoaaScaleS",
+	swsQuantityNoaaScaleG:                 "NoaaScaleG",
 }
 
 var EnumValuesswsQuantity = map[string]swsQuantity{
-	"Unspecified":            swsQuantityUnspecified,
-	"ImfMagnitude":           swsQuantityImfMagnitude,
-	"ImfX":                   swsQuantityImfX,
-	"ImfY":                   swsQuantityImfY,
-	"ImfZ":                   swsQuantityImfZ,
-	"ImfLongitude":           swsQuantityImfLongitude,
-	"ImfLatitude":            swsQuantityImfLatitude,
-	"ProtonSpeed":            swsQuantityProtonSpeed,
-	"ProtonVelocityX":        swsQuantityProtonVelocityX,
-	"ProtonVelocityY":        swsQuantityProtonVelocityY,
-	"ProtonVelocityZ":        swsQuantityProtonVelocityZ,
-	"ProtonDensity":          swsQuantityProtonDensity,
-	"ProtonTemperature":      swsQuantityProtonTemperature,
-	"AlphaSpeed":             swsQuantityAlphaSpeed,
-	"AlphaDensity":           swsQuantityAlphaDensity,
-	"AlphaTemperature":       swsQuantityAlphaTemperature,
-	"FlowPressure":           swsQuantityFlowPressure,
-	"ElectricField":          swsQuantityElectricField,
-	"PlasmaBeta":             swsQuantityPlasmaBeta,
-	"AlfvenMachNumber":       swsQuantityAlfvenMachNumber,
-	"Kp":                     swsQuantityKp,
-	"Ap":                     swsQuantityAp,
-	"Hpo":                    swsQuantityHpo,
-	"Apo":                    swsQuantityApo,
-	"Dst":                    swsQuantityDst,
-	"SymH":                   swsQuantitySymH,
-	"SymD":                   swsQuantitySymD,
-	"AsyH":                   swsQuantityAsyH,
-	"AsyD":                   swsQuantityAsyD,
-	"Ae":                     swsQuantityAe,
-	"Al":                     swsQuantityAl,
-	"Au":                     swsQuantityAu,
-	"Ao":                     swsQuantityAo,
-	"PcNorth":                swsQuantityPcNorth,
-	"PcSouth":                swsQuantityPcSouth,
-	"XrayFlux":               swsQuantityXrayFlux,
-	"XrayFluxUncorrected":    swsQuantityXrayFluxUncorrected,
-	"ProtonIntegralFlux":     swsQuantityProtonIntegralFlux,
-	"ElectronIntegralFlux":   swsQuantityElectronIntegralFlux,
-	"ProtonDifferentialFlux": swsQuantityProtonDifferentialFlux,
-	"F107Observed":           swsQuantityF107Observed,
-	"F107Adjusted":           swsQuantityF107Adjusted,
-	"HemisphericPower":       swsQuantityHemisphericPower,
-	"SwpcSunspotNumber":      swsQuantitySwpcSunspotNumber,
-	"FlareProbC24h":          swsQuantityFlareProbC24h,
-	"FlareProbM24h":          swsQuantityFlareProbM24h,
-	"FlareProbX24h":          swsQuantityFlareProbX24h,
-	"FlareProbMPlus24h":      swsQuantityFlareProbMPlus24h,
-	"ProtonProbS1_24h":       swsQuantityProtonProbS1_24h,
+	"Unspecified":                swsQuantityUnspecified,
+	"ImfMagnitude":               swsQuantityImfMagnitude,
+	"ImfX":                       swsQuantityImfX,
+	"ImfY":                       swsQuantityImfY,
+	"ImfZ":                       swsQuantityImfZ,
+	"ImfLongitude":               swsQuantityImfLongitude,
+	"ImfLatitude":                swsQuantityImfLatitude,
+	"ProtonSpeed":                swsQuantityProtonSpeed,
+	"ProtonVelocityX":            swsQuantityProtonVelocityX,
+	"ProtonVelocityY":            swsQuantityProtonVelocityY,
+	"ProtonVelocityZ":            swsQuantityProtonVelocityZ,
+	"ProtonDensity":              swsQuantityProtonDensity,
+	"ProtonTemperature":          swsQuantityProtonTemperature,
+	"AlphaSpeed":                 swsQuantityAlphaSpeed,
+	"AlphaDensity":               swsQuantityAlphaDensity,
+	"AlphaTemperature":           swsQuantityAlphaTemperature,
+	"FlowPressure":               swsQuantityFlowPressure,
+	"ElectricField":              swsQuantityElectricField,
+	"PlasmaBeta":                 swsQuantityPlasmaBeta,
+	"AlfvenMachNumber":           swsQuantityAlfvenMachNumber,
+	"Kp":                         swsQuantityKp,
+	"Ap":                         swsQuantityAp,
+	"Hpo":                        swsQuantityHpo,
+	"Apo":                        swsQuantityApo,
+	"Dst":                        swsQuantityDst,
+	"SymH":                       swsQuantitySymH,
+	"SymD":                       swsQuantitySymD,
+	"AsyH":                       swsQuantityAsyH,
+	"AsyD":                       swsQuantityAsyD,
+	"Ae":                         swsQuantityAe,
+	"Al":                         swsQuantityAl,
+	"Au":                         swsQuantityAu,
+	"Ao":                         swsQuantityAo,
+	"PcNorth":                    swsQuantityPcNorth,
+	"PcSouth":                    swsQuantityPcSouth,
+	"XrayFlux":                   swsQuantityXrayFlux,
+	"XrayFluxUncorrected":        swsQuantityXrayFluxUncorrected,
+	"ProtonIntegralFlux":         swsQuantityProtonIntegralFlux,
+	"ElectronIntegralFlux":       swsQuantityElectronIntegralFlux,
+	"ProtonDifferentialFlux":     swsQuantityProtonDifferentialFlux,
+	"F107Observed":               swsQuantityF107Observed,
+	"F107Adjusted":               swsQuantityF107Adjusted,
+	"HemisphericPower":           swsQuantityHemisphericPower,
+	"SwpcSunspotNumber":          swsQuantitySwpcSunspotNumber,
+	"FlareProbC24h":              swsQuantityFlareProbC24h,
+	"FlareProbM24h":              swsQuantityFlareProbM24h,
+	"FlareProbX24h":              swsQuantityFlareProbX24h,
+	"FlareProbMPlus24h":          swsQuantityFlareProbMPlus24h,
+	"ProtonProbS1_24h":           swsQuantityProtonProbS1_24h,
+	"GeomagProbActive24h":        swsQuantityGeomagProbActive24h,
+	"GeomagProbMinorStorm24h":    swsQuantityGeomagProbMinorStorm24h,
+	"GeomagProbModerateStorm24h": swsQuantityGeomagProbModerateStorm24h,
+	"GeomagProbSevereStorm24h":   swsQuantityGeomagProbSevereStorm24h,
+	"ThermosphereClimateIndex":   swsQuantityThermosphereClimateIndex,
+	"SpotlessDaysStreak":         swsQuantitySpotlessDaysStreak,
+	"SpotlessDaysYearToDate":     swsQuantitySpotlessDaysYearToDate,
+	"CosmicRayNeutronCount":      swsQuantityCosmicRayNeutronCount,
+	"SatelliteDragSinkRate":      swsQuantitySatelliteDragSinkRate,
+	"SatelliteDragStormRatio":    swsQuantitySatelliteDragStormRatio,
+	"CrashClockDays":             swsQuantityCrashClockDays,
+	"NoaaScaleR":                 swsQuantityNoaaScaleR,
+	"NoaaScaleS":                 swsQuantityNoaaScaleS,
+	"NoaaScaleG":                 swsQuantityNoaaScaleG,
 }
 
 func (v swsQuantity) String() string {

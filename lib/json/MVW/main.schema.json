@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "mvwFrame" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RIC", "ECI", "CURVILINEAR_RIC", "CR3BP_ROTATING", "PLANETARY_J2000", "BODY"]
+    },
+    "mvwOperationKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "IMPULSIVE_PLAN", "FINITE_BURN_PLAN", "HCW_LQR", "SSJ2_LQR", "HCW_NO_RADIAL_LQR", "SSJ2_NO_RADIAL_LQR", "CURVILINEAR_RIC_PD", "HCW_MPC", "SSJ2_MPC", "RMOE_CONTROL", "LOW_THRUST_QLAW", "STATIONKEEPING_COE", "UPSET_RECOVERY_TRADE", "ORBITAL_CALCULATOR", "PROPORTIONAL_NAV", "PURSUIT_EVASION"]
+    },
+    "mvwRpoGuidanceMode" : {
+      "type" : "string",
+      "enum": ["NONE", "RIC_HOLD", "VBAR_APPROACH", "RBAR_APPROACH", "CBAR_APPROACH", "RIC_WAYPOINT_PATH", "KEEP_OUT_STANDOFF", "PASSIVE_SAFE_RETREAT", "TERMINAL_BRAKING", "RIC_FLYAROUND", "HCW_RENDEZVOUS_PLANNER"]
+    },
+    "mvwResultState" : {
+      "type" : "string",
+      "enum": ["PENDING", "CONVERGED", "REFUSED", "NOT_CONVERGED"]
+    },
+    "MVWBurnNode" : {
+      "type" : "object",
+      "description" : "One impulsive or finite maneuver node with explicit mandatory frame.",
+      "properties" : {
+        "NODE_ID" : {
+                "type" : "string"
+              },
+        "EPOCH_S" : {
+                "type" : "number"
+              },
+        "DURATION_S" : {
+                "type" : "number"
+              },
+        "FRAME" : {
+                "$ref" : "#/definitions/mvwFrame"
+              },
+        "DV_X_M_S" : {
+                "type" : "number"
+              },
+        "DV_Y_M_S" : {
+                "type" : "number"
+              },
+        "DV_Z_M_S" : {
+                "type" : "number"
+              },
+        "THRUST_N" : {
+                "type" : "number"
+              },
+        "ISP_S" : {
+                "type" : "number"
+              },
+        "PROPELLANT_KG" : {
+                "type" : "number"
+              },
+        "IS_FINITE" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MVWTradeCandidate" : {
+      "type" : "object",
+      "description" : "One recovery or guidance trade candidate verified through a propagator port.",
+      "properties" : {
+        "CANDIDATE_ID" : {
+                "type" : "string"
+              },
+        "GOAL" : {
+                "type" : "string"
+              },
+        "TOTAL_DELTA_V_M_S" : {
+                "type" : "number"
+              },
+        "RECOVERY_TIME_S" : {
+                "type" : "number"
+              },
+        "PROPELLANT_KG" : {
+                "type" : "number"
+              },
+        "SLOT_ERROR_RAD" : {
+                "type" : "number"
+              },
+        "SMA_ERROR_M" : {
+                "type" : "number"
+              },
+        "ECC_ERROR" : {
+                "type" : "number"
+              },
+        "FEASIBLE" : {
+                "type" : "boolean"
+              },
+        "REPROPAGATED" : {
+                "type" : "boolean"
+              },
+        "BURNS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MVWBurnNode"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MVWMetric" : {
+      "type" : "object",
+      "description" : "Named scalar quantity for orbital calculator or controller diagnostics.",
+      "properties" : {
+        "NAME" : {
+                "type" : "string"
+              },
+        "VALUE" : {
+                "type" : "number"
+              },
+        "UNITS" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MVW" : {
+      "type" : "object",
+      "description" : "Maneuver Plan Wire record.",
+      "properties" : {
+        "PLAN_ID" : {
+                "type" : "string"
+              },
+        "CHASER_OBJECT_ID" : {
+                "type" : "string"
+              },
+        "TARGET_OBJECT_ID" : {
+                "type" : "string"
+              },
+        "OPERATION_KIND" : {
+                "$ref" : "#/definitions/mvwOperationKind"
+              },
+        "GUIDANCE_MODE" : {
+                "$ref" : "#/definitions/mvwRpoGuidanceMode"
+              },
+        "OUTPUT_FRAME" : {
+                "$ref" : "#/definitions/mvwFrame"
+              },
+        "RESULT_STATE" : {
+                "$ref" : "#/definitions/mvwResultState"
+              },
+        "CENTRAL_BODY_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "EPOCH_S" : {
+                "type" : "number"
+              },
+        "INITIAL_MASS_KG" : {
+                "type" : "number"
+              },
+        "FINAL_MASS_KG" : {
+                "type" : "number"
+              },
+        "DRY_MASS_KG" : {
+                "type" : "number"
+              },
+        "ISP_S" : {
+                "type" : "number"
+              },
+        "TOTAL_DELTA_V_M_S" : {
+                "type" : "number"
+              },
+        "TOTAL_PROPELLANT_KG" : {
+                "type" : "number"
+              },
+        "RESIDUAL_POS_M" : {
+                "type" : "number"
+              },
+        "RESIDUAL_VEL_M_S" : {
+                "type" : "number"
+              },
+        "HORIZON_STEPS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "BURNS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MVWBurnNode"}
+              },
+        "CANDIDATES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MVWTradeCandidate"}
+              },
+        "METRICS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MVWMetric"}
+              },
+        "GAIN_MATRIX" : {
+                "type" : "array", "items" : {"type" : "number"}
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/MVW"
+}

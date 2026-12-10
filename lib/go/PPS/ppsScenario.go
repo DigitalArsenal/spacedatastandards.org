@@ -444,8 +444,121 @@ func (rcv *ppsScenario) RelativeTargetId() []byte {
 }
 
 /// Target of the relative-position series; empty = none.
+/// Constant essential housekeeping demand with first claim on power, W.
+func (rcv *ppsScenario) HOUSEKEEPING_LOAD_W() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *ppsScenario) HousekeepingLoadW() float64 {
+	return rcv.HOUSEKEEPING_LOAD_W()
+}
+
+/// Constant essential housekeeping demand with first claim on power, W.
+func (rcv *ppsScenario) MutateHOUSEKEEPING_LOAD_W(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(44, n)
+}
+
+func (rcv *ppsScenario) MutateHousekeepingLoadW(n float64) bool {
+	return rcv.MutateHOUSEKEEPING_LOAD_W(n)
+}
+
+/// Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+func (rcv *ppsScenario) CONVERSION_EFFICIENCY() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *ppsScenario) ConversionEfficiency() float64 {
+	return rcv.CONVERSION_EFFICIENCY()
+}
+
+/// Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+func (rcv *ppsScenario) MutateCONVERSION_EFFICIENCY(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(46, n)
+}
+
+func (rcv *ppsScenario) MutateConversionEfficiency(n float64) bool {
+	return rcv.MutateCONVERSION_EFFICIENCY(n)
+}
+
+/// Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+func (rcv *ppsScenario) LOAD_HEAT_FRACTION() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 1.0
+}
+
+func (rcv *ppsScenario) LoadHeatFraction() float64 {
+	return rcv.LOAD_HEAT_FRACTION()
+}
+
+/// Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+func (rcv *ppsScenario) MutateLOAD_HEAT_FRACTION(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(48, n)
+}
+
+func (rcv *ppsScenario) MutateLoadHeatFraction(n float64) bool {
+	return rcv.MutateLOAD_HEAT_FRACTION(n)
+}
+
+/// Optional $THM thermal network identifier coupled to this power scenario.
+func (rcv *ppsScenario) THERMAL_NETWORK_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ppsScenario) ThermalNetworkId() []byte {
+	return rcv.THERMAL_NETWORK_ID()
+}
+
+/// Optional $THM thermal network identifier coupled to this power scenario.
+/// Piecewise scheduled payload electrical load transitions in elapsed seconds.
+func (rcv *ppsScenario) LOAD_SCHEDULE(obj *ppsLoadStep, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ppsLoadStep)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *ppsScenario) LoadSchedule(obj *ppsLoadStep, j int) bool {
+	return rcv.LOAD_SCHEDULE(obj, j)
+}
+
+func (rcv *ppsScenario) LOAD_SCHEDULELength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ppsScenario) LoadScheduleLength() int {
+	return rcv.LOAD_SCHEDULELength()
+}
+
+/// Piecewise scheduled payload electrical load transitions in elapsed seconds.
 func ppsScenarioStart(builder *flatbuffers.Builder) {
-	builder.StartObject(20)
+	builder.StartObject(25)
 }
 func ppsScenarioAddSCENARIO_ID(builder *flatbuffers.Builder, SCENARIO_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SCENARIO_ID), 0)
@@ -572,6 +685,42 @@ func ppsScenarioAddRELATIVE_TARGET_ID(builder *flatbuffers.Builder, RELATIVE_TAR
 }
 func ppsScenarioAddRelativeTargetId(builder *flatbuffers.Builder, RELATIVE_TARGET_ID flatbuffers.UOffsetT) {
 	ppsScenarioAddRELATIVE_TARGET_ID(builder, RELATIVE_TARGET_ID)
+}
+func ppsScenarioAddHOUSEKEEPING_LOAD_W(builder *flatbuffers.Builder, HOUSEKEEPING_LOAD_W float64) {
+	builder.PrependFloat64Slot(20, HOUSEKEEPING_LOAD_W, 0.0)
+}
+func ppsScenarioAddHousekeepingLoadW(builder *flatbuffers.Builder, HOUSEKEEPING_LOAD_W float64) {
+	ppsScenarioAddHOUSEKEEPING_LOAD_W(builder, HOUSEKEEPING_LOAD_W)
+}
+func ppsScenarioAddCONVERSION_EFFICIENCY(builder *flatbuffers.Builder, CONVERSION_EFFICIENCY float64) {
+	builder.PrependFloat64Slot(21, CONVERSION_EFFICIENCY, 0.0)
+}
+func ppsScenarioAddConversionEfficiency(builder *flatbuffers.Builder, CONVERSION_EFFICIENCY float64) {
+	ppsScenarioAddCONVERSION_EFFICIENCY(builder, CONVERSION_EFFICIENCY)
+}
+func ppsScenarioAddLOAD_HEAT_FRACTION(builder *flatbuffers.Builder, LOAD_HEAT_FRACTION float64) {
+	builder.PrependFloat64Slot(22, LOAD_HEAT_FRACTION, 1.0)
+}
+func ppsScenarioAddLoadHeatFraction(builder *flatbuffers.Builder, LOAD_HEAT_FRACTION float64) {
+	ppsScenarioAddLOAD_HEAT_FRACTION(builder, LOAD_HEAT_FRACTION)
+}
+func ppsScenarioAddTHERMAL_NETWORK_ID(builder *flatbuffers.Builder, THERMAL_NETWORK_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(THERMAL_NETWORK_ID), 0)
+}
+func ppsScenarioAddThermalNetworkId(builder *flatbuffers.Builder, THERMAL_NETWORK_ID flatbuffers.UOffsetT) {
+	ppsScenarioAddTHERMAL_NETWORK_ID(builder, THERMAL_NETWORK_ID)
+}
+func ppsScenarioAddLOAD_SCHEDULE(builder *flatbuffers.Builder, LOAD_SCHEDULE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(LOAD_SCHEDULE), 0)
+}
+func ppsScenarioAddLoadSchedule(builder *flatbuffers.Builder, LOAD_SCHEDULE flatbuffers.UOffsetT) {
+	ppsScenarioAddLOAD_SCHEDULE(builder, LOAD_SCHEDULE)
+}
+func ppsScenarioStartLOAD_SCHEDULEVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func ppsScenarioStartLoadScheduleVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ppsScenarioStartLOAD_SCHEDULEVector(builder, numElems)
 }
 func ppsScenarioEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

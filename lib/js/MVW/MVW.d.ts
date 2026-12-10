@@ -1,0 +1,125 @@
+import * as flatbuffers from 'flatbuffers';
+import { MVWBurnNode, MVWBurnNodeT } from './MVWBurnNode.js';
+import { MVWMetric, MVWMetricT } from './MVWMetric.js';
+import { MVWTradeCandidate, MVWTradeCandidateT } from './MVWTradeCandidate.js';
+import { mvwFrame } from './mvwFrame.js';
+import { mvwOperationKind } from './mvwOperationKind.js';
+import { mvwResultState } from './mvwResultState.js';
+import { mvwRpoGuidanceMode } from './mvwRpoGuidanceMode.js';
+/**
+ * Maneuver Plan Wire record.
+ */
+export declare class MVW implements flatbuffers.IUnpackableObject<MVWT> {
+    bb: flatbuffers.ByteBuffer | null;
+    bb_pos: number;
+    __init(i: number, bb: flatbuffers.ByteBuffer): MVW;
+    static getRootAsMVW(bb: flatbuffers.ByteBuffer, obj?: MVW): MVW;
+    static getSizePrefixedRootAsMVW(bb: flatbuffers.ByteBuffer, obj?: MVW): MVW;
+    static bufferHasIdentifier(bb: flatbuffers.ByteBuffer): boolean;
+    PLAN_ID(): string | null;
+    PLAN_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    CHASER_OBJECT_ID(): string | null;
+    CHASER_OBJECT_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    TARGET_OBJECT_ID(): string | null;
+    TARGET_OBJECT_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    OPERATION_KIND(): mvwOperationKind;
+    GUIDANCE_MODE(): mvwRpoGuidanceMode;
+    OUTPUT_FRAME(): mvwFrame;
+    RESULT_STATE(): mvwResultState;
+    CENTRAL_BODY_NAIF_ID(): number;
+    EPOCH_S(): number;
+    INITIAL_MASS_KG(): number;
+    FINAL_MASS_KG(): number;
+    DRY_MASS_KG(): number;
+    ISP_S(): number;
+    TOTAL_DELTA_V_M_S(): number;
+    TOTAL_PROPELLANT_KG(): number;
+    RESIDUAL_POS_M(): number;
+    RESIDUAL_VEL_M_S(): number;
+    HORIZON_STEPS(): number;
+    ERROR_CODE(): string | null;
+    ERROR_CODE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    ERROR_MESSAGE(): string | null;
+    ERROR_MESSAGE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    BURNS(index: number, obj?: MVWBurnNode): MVWBurnNode | null;
+    burnsLength(): number;
+    CANDIDATES(index: number, obj?: MVWTradeCandidate): MVWTradeCandidate | null;
+    candidatesLength(): number;
+    METRICS(index: number, obj?: MVWMetric): MVWMetric | null;
+    metricsLength(): number;
+    GAIN_MATRIX(index: number): number | null;
+    gainMatrixLength(): number;
+    gainMatrixArray(): Float64Array | null;
+    static startMVW(builder: flatbuffers.Builder): void;
+    static addPlanId(builder: flatbuffers.Builder, PLAN_IDOffset: flatbuffers.Offset): void;
+    static addChaserObjectId(builder: flatbuffers.Builder, CHASER_OBJECT_IDOffset: flatbuffers.Offset): void;
+    static addTargetObjectId(builder: flatbuffers.Builder, TARGET_OBJECT_IDOffset: flatbuffers.Offset): void;
+    static addOperationKind(builder: flatbuffers.Builder, OPERATION_KIND: mvwOperationKind): void;
+    static addGuidanceMode(builder: flatbuffers.Builder, GUIDANCE_MODE: mvwRpoGuidanceMode): void;
+    static addOutputFrame(builder: flatbuffers.Builder, OUTPUT_FRAME: mvwFrame): void;
+    static addResultState(builder: flatbuffers.Builder, RESULT_STATE: mvwResultState): void;
+    static addCentralBodyNaifId(builder: flatbuffers.Builder, CENTRAL_BODY_NAIF_ID: number): void;
+    static addEpochS(builder: flatbuffers.Builder, EPOCH_S: number): void;
+    static addInitialMassKg(builder: flatbuffers.Builder, INITIAL_MASS_KG: number): void;
+    static addFinalMassKg(builder: flatbuffers.Builder, FINAL_MASS_KG: number): void;
+    static addDryMassKg(builder: flatbuffers.Builder, DRY_MASS_KG: number): void;
+    static addIspS(builder: flatbuffers.Builder, ISP_S: number): void;
+    static addTotalDeltaVMS(builder: flatbuffers.Builder, TOTAL_DELTA_V_M_S: number): void;
+    static addTotalPropellantKg(builder: flatbuffers.Builder, TOTAL_PROPELLANT_KG: number): void;
+    static addResidualPosM(builder: flatbuffers.Builder, RESIDUAL_POS_M: number): void;
+    static addResidualVelMS(builder: flatbuffers.Builder, RESIDUAL_VEL_M_S: number): void;
+    static addHorizonSteps(builder: flatbuffers.Builder, HORIZON_STEPS: number): void;
+    static addErrorCode(builder: flatbuffers.Builder, ERROR_CODEOffset: flatbuffers.Offset): void;
+    static addErrorMessage(builder: flatbuffers.Builder, ERROR_MESSAGEOffset: flatbuffers.Offset): void;
+    static addBurns(builder: flatbuffers.Builder, BURNSOffset: flatbuffers.Offset): void;
+    static createBurnsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startBurnsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addCandidates(builder: flatbuffers.Builder, CANDIDATESOffset: flatbuffers.Offset): void;
+    static createCandidatesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startCandidatesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addMetrics(builder: flatbuffers.Builder, METRICSOffset: flatbuffers.Offset): void;
+    static createMetricsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startMetricsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addGainMatrix(builder: flatbuffers.Builder, GAIN_MATRIXOffset: flatbuffers.Offset): void;
+    static createGainMatrixVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createGainMatrixVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startGainMatrixVector(builder: flatbuffers.Builder, numElems: number): void;
+    static endMVW(builder: flatbuffers.Builder): flatbuffers.Offset;
+    static finishMVWBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
+    static finishSizePrefixedMVWBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
+    static createMVW(builder: flatbuffers.Builder, PLAN_IDOffset: flatbuffers.Offset, CHASER_OBJECT_IDOffset: flatbuffers.Offset, TARGET_OBJECT_IDOffset: flatbuffers.Offset, OPERATION_KIND: mvwOperationKind, GUIDANCE_MODE: mvwRpoGuidanceMode, OUTPUT_FRAME: mvwFrame, RESULT_STATE: mvwResultState, CENTRAL_BODY_NAIF_ID: number, EPOCH_S: number, INITIAL_MASS_KG: number, FINAL_MASS_KG: number, DRY_MASS_KG: number, ISP_S: number, TOTAL_DELTA_V_M_S: number, TOTAL_PROPELLANT_KG: number, RESIDUAL_POS_M: number, RESIDUAL_VEL_M_S: number, HORIZON_STEPS: number, ERROR_CODEOffset: flatbuffers.Offset, ERROR_MESSAGEOffset: flatbuffers.Offset, BURNSOffset: flatbuffers.Offset, CANDIDATESOffset: flatbuffers.Offset, METRICSOffset: flatbuffers.Offset, GAIN_MATRIXOffset: flatbuffers.Offset): flatbuffers.Offset;
+    unpack(): MVWT;
+    unpackTo(_o: MVWT): void;
+}
+export declare class MVWT implements flatbuffers.IGeneratedObject {
+    PLAN_ID: string | Uint8Array | null;
+    CHASER_OBJECT_ID: string | Uint8Array | null;
+    TARGET_OBJECT_ID: string | Uint8Array | null;
+    OPERATION_KIND: mvwOperationKind;
+    GUIDANCE_MODE: mvwRpoGuidanceMode;
+    OUTPUT_FRAME: mvwFrame;
+    RESULT_STATE: mvwResultState;
+    CENTRAL_BODY_NAIF_ID: number;
+    EPOCH_S: number;
+    INITIAL_MASS_KG: number;
+    FINAL_MASS_KG: number;
+    DRY_MASS_KG: number;
+    ISP_S: number;
+    TOTAL_DELTA_V_M_S: number;
+    TOTAL_PROPELLANT_KG: number;
+    RESIDUAL_POS_M: number;
+    RESIDUAL_VEL_M_S: number;
+    HORIZON_STEPS: number;
+    ERROR_CODE: string | Uint8Array | null;
+    ERROR_MESSAGE: string | Uint8Array | null;
+    BURNS: (MVWBurnNodeT)[];
+    CANDIDATES: (MVWTradeCandidateT)[];
+    METRICS: (MVWMetricT)[];
+    GAIN_MATRIX: (number)[];
+    constructor(PLAN_ID?: string | Uint8Array | null, CHASER_OBJECT_ID?: string | Uint8Array | null, TARGET_OBJECT_ID?: string | Uint8Array | null, OPERATION_KIND?: mvwOperationKind, GUIDANCE_MODE?: mvwRpoGuidanceMode, OUTPUT_FRAME?: mvwFrame, RESULT_STATE?: mvwResultState, CENTRAL_BODY_NAIF_ID?: number, EPOCH_S?: number, INITIAL_MASS_KG?: number, FINAL_MASS_KG?: number, DRY_MASS_KG?: number, ISP_S?: number, TOTAL_DELTA_V_M_S?: number, TOTAL_PROPELLANT_KG?: number, RESIDUAL_POS_M?: number, RESIDUAL_VEL_M_S?: number, HORIZON_STEPS?: number, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, BURNS?: (MVWBurnNodeT)[], CANDIDATES?: (MVWTradeCandidateT)[], METRICS?: (MVWMetricT)[], GAIN_MATRIX?: (number)[]);
+    pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+}
+//# sourceMappingURL=MVW.d.ts.map

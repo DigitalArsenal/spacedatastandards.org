@@ -88,6 +88,8 @@ class ppsPointingSegment
 
 class ppsSolarArray
 
+class ppsLoadStep
+
 class ppsBattery
 
 class ppsScenario
@@ -204,6 +206,29 @@ def ppsSolarArrayCreateNORMALBODYVector(b_:flatbuffers.builder, v_:[float]):
     reverse(v_) e_: b_.PrependFloat64(e_)
     return b_.EndVector(v_.length)
 
+/// One scheduled electrical load change at elapsed time TIME_S.
+class ppsLoadStep : flatbuffers.handle
+    def TIME_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    def LOAD_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+
+def GetRootAsppsLoadStep(buf:string): return ppsLoadStep { buf, flatbuffers.indirect(buf, 0) }
+
+struct ppsLoadStepBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(2)
+        return this
+    def add_TIME_S(TIME_S:float):
+        b_.PrependFloat64Slot(0, TIME_S, 0.0)
+        return this
+    def add_LOAD_W(LOAD_W:float):
+        b_.PrependFloat64Slot(1, LOAD_W, 0.0)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// The battery.
 class ppsBattery : flatbuffers.handle
     /// Usable capacity, Wh; 0 = from BUS_SPECIFICATION.BATTERY_CAPACITY, else the
@@ -221,13 +246,22 @@ class ppsBattery : flatbuffers.handle
         return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
     def DISCHARGE_EFFICIENCY() -> float:
         return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    /// Maximum bus-side charging power, W; 0 = unlimited.
+    def MAX_CHARGE_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    /// Maximum bus-side discharging power, W; 0 = unlimited.
+    def MAX_DISCHARGE_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+    /// Protected battery reserve reserved for essential housekeeping demand, Wh.
+    def HOUSEKEEPING_RESERVE_WH() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, 0.0)
 
 def GetRootAsppsBattery(buf:string): return ppsBattery { buf, flatbuffers.indirect(buf, 0) }
 
 struct ppsBatteryBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(5)
+        b_.StartObject(8)
         return this
     def add_CAPACITY_WH(CAPACITY_WH:float):
         b_.PrependFloat64Slot(0, CAPACITY_WH, 0.0)
@@ -243,6 +277,15 @@ struct ppsBatteryBuilder:
         return this
     def add_DISCHARGE_EFFICIENCY(DISCHARGE_EFFICIENCY:float):
         b_.PrependFloat64Slot(4, DISCHARGE_EFFICIENCY, 0.0)
+        return this
+    def add_MAX_CHARGE_W(MAX_CHARGE_W:float):
+        b_.PrependFloat64Slot(5, MAX_CHARGE_W, 0.0)
+        return this
+    def add_MAX_DISCHARGE_W(MAX_DISCHARGE_W:float):
+        b_.PrependFloat64Slot(6, MAX_DISCHARGE_W, 0.0)
+        return this
+    def add_HOUSEKEEPING_RESERVE_WH(HOUSEKEEPING_RESERVE_WH:float):
+        b_.PrependFloat64Slot(7, HOUSEKEEPING_RESERVE_WH, 0.0)
         return this
     def end():
         return b_.EndObject()
@@ -315,13 +358,30 @@ class ppsScenario : flatbuffers.handle
     /// Target of the relative-position series; empty = none.
     def RELATIVE_TARGET_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 42)
+    /// Constant essential housekeeping demand with first claim on power, W.
+    def HOUSEKEEPING_LOAD_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 44, 0.0)
+    /// Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.
+    def CONVERSION_EFFICIENCY() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 46, 0.0)
+    /// Fraction of served electrical load dissipated as spacecraft heat, 0-1.
+    def LOAD_HEAT_FRACTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 48, 1.0)
+    /// Optional $THM thermal network identifier coupled to this power scenario.
+    def THERMAL_NETWORK_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 50)
+    /// Piecewise scheduled payload electrical load transitions in elapsed seconds.
+    def LOAD_SCHEDULE(i:int) -> ppsLoadStep:
+        return ppsLoadStep { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 52) + i * 4) }
+    def LOAD_SCHEDULE_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 52)
 
 def GetRootAsppsScenario(buf:string): return ppsScenario { buf, flatbuffers.indirect(buf, 0) }
 
 struct ppsScenarioBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(20)
+        b_.StartObject(25)
         return this
     def add_SCENARIO_ID(SCENARIO_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SCENARIO_ID)
@@ -383,12 +443,34 @@ struct ppsScenarioBuilder:
     def add_RELATIVE_TARGET_ID(RELATIVE_TARGET_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(19, RELATIVE_TARGET_ID)
         return this
+    def add_HOUSEKEEPING_LOAD_W(HOUSEKEEPING_LOAD_W:float):
+        b_.PrependFloat64Slot(20, HOUSEKEEPING_LOAD_W, 0.0)
+        return this
+    def add_CONVERSION_EFFICIENCY(CONVERSION_EFFICIENCY:float):
+        b_.PrependFloat64Slot(21, CONVERSION_EFFICIENCY, 0.0)
+        return this
+    def add_LOAD_HEAT_FRACTION(LOAD_HEAT_FRACTION:float):
+        b_.PrependFloat64Slot(22, LOAD_HEAT_FRACTION, 1.0)
+        return this
+    def add_THERMAL_NETWORK_ID(THERMAL_NETWORK_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, THERMAL_NETWORK_ID)
+        return this
+    def add_LOAD_SCHEDULE(LOAD_SCHEDULE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, LOAD_SCHEDULE)
+        return this
     def end():
         return b_.EndObject()
 
 def ppsScenarioStartPOINTINGVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def ppsScenarioCreatePOINTINGVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ppsScenarioStartLOADSCHEDULEVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ppsScenarioCreateLOADSCHEDULEVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
@@ -483,13 +565,28 @@ class ppsTelemetry : flatbuffers.handle
         return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 36) + i * 8)
     def BATTERY_ENERGY_WH_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 36)
+    /// Unmet electrical demand during shortfalls, W.
+    def UNMET_LOAD_W(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 38) + i * 8)
+    def UNMET_LOAD_W_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 38)
+    /// Curtailed surplus solar generation, W.
+    def CURTAILED_POWER_W(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 40) + i * 8)
+    def CURTAILED_POWER_W_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 40)
+    /// Essential housekeeping power served, W.
+    def HOUSEKEEPING_SERVED_W(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 42) + i * 8)
+    def HOUSEKEEPING_SERVED_W_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 42)
 
 def GetRootAsppsTelemetry(buf:string): return ppsTelemetry { buf, flatbuffers.indirect(buf, 0) }
 
 struct ppsTelemetryBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(17)
+        b_.StartObject(20)
         return this
     def add_SAMPLE_COUNT(SAMPLE_COUNT:int):
         b_.PrependUint32Slot(0, SAMPLE_COUNT, 0)
@@ -541,6 +638,15 @@ struct ppsTelemetryBuilder:
         return this
     def add_BATTERY_ENERGY_WH(BATTERY_ENERGY_WH:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(16, BATTERY_ENERGY_WH)
+        return this
+    def add_UNMET_LOAD_W(UNMET_LOAD_W:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, UNMET_LOAD_W)
+        return this
+    def add_CURTAILED_POWER_W(CURTAILED_POWER_W:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(18, CURTAILED_POWER_W)
+        return this
+    def add_HOUSEKEEPING_SERVED_W(HOUSEKEEPING_SERVED_W:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(19, HOUSEKEEPING_SERVED_W)
         return this
     def end():
         return b_.EndObject()
@@ -653,6 +759,27 @@ def ppsTelemetryCreateBATTERYSTATEOFCHARGEVector(b_:flatbuffers.builder, v_:[flo
 def ppsTelemetryStartBATTERYENERGYWHVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(8, n_, 8)
 def ppsTelemetryCreateBATTERYENERGYWHVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def ppsTelemetryStartUNMETLOADWVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def ppsTelemetryCreateUNMETLOADWVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def ppsTelemetryStartCURTAILEDPOWERWVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def ppsTelemetryCreateCURTAILEDPOWERWVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def ppsTelemetryStartHOUSEKEEPINGSERVEDWVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def ppsTelemetryCreateHOUSEKEEPINGSERVEDWVector(b_:flatbuffers.builder, v_:[float]):
     b_.StartVector(8, v_.length, 8)
     reverse(v_) e_: b_.PrependFloat64(e_)
     return b_.EndVector(v_.length)

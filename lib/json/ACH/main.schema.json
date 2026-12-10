@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "achEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "REQUEST", "RESULT"]
+    },
+    "achResultState" : {
+      "type" : "string",
+      "enum": ["PENDING", "ANSWERED", "REFUSED"]
+    },
+    "achSearchMode" : {
+      "type" : "string",
+      "enum": ["EXPLICIT_PATHS", "DISCOVER_CYCLE_FREE"]
+    },
+    "achSensorGateKind" : {
+      "type" : "string",
+      "enum": ["NONE", "HEALPIX_CELL", "WGS84_POINT"]
+    },
+    "ACHPathSpec" : {
+      "type" : "object",
+      "description" : "One explicit ordered route of directed-link analysis IDs.",
+      "properties" : {
+        "PATH_ID" : {
+                "type" : "string"
+              },
+        "LINK_ANALYSIS_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACHSensorGate" : {
+      "type" : "object",
+      "description" : "Optional surface visibility gate attached to the source spacecraft.",
+      "properties" : {
+        "GATE_KIND" : {
+                "$ref" : "#/definitions/achSensorGateKind"
+              },
+        "COVERAGE_ANALYSIS_ID" : {
+                "type" : "string"
+              },
+        "HEALPIX_ORDER" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255
+              },
+        "HEALPIX_CELL_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615
+              },
+        "LATITUDE_DEG" : {
+                "type" : "number"
+              },
+        "LONGITUDE_DEG" : {
+                "type" : "number"
+              },
+        "ALTITUDE_M" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACHWindow" : {
+      "type" : "object",
+      "description" : "One half-open access interval [START_S, END_S) in elapsed simulation seconds.",
+      "properties" : {
+        "START_S" : {
+                "type" : "number"
+              },
+        "END_S" : {
+                "type" : "number"
+              },
+        "DURATION_S" : {
+                "type" : "number"
+              },
+        "MIN_MARGIN_DB" : {
+                "type" : "number"
+              },
+        "CONTROLLING_LINK_ID" : {
+                "type" : "string"
+              },
+        "START_CENSORED" : {
+                "type" : "boolean"
+              },
+        "END_CENSORED" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACHPathResult" : {
+      "type" : "object",
+      "description" : "Computed windows for one candidate route.",
+      "properties" : {
+        "PATH_ID" : {
+                "type" : "string"
+              },
+        "HOP_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "TOTAL_DURATION_S" : {
+                "type" : "number"
+              },
+        "AVAILABILITY_FRACTION" : {
+                "type" : "number"
+              },
+        "LINK_ANALYSIS_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "WINDOWS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACHWindow"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACHRankedSample" : {
+      "type" : "object",
+      "description" : "Preferred path sample at a retained epoch (maximizing minimum path margin).",
+      "properties" : {
+        "TIME_S" : {
+                "type" : "number"
+              },
+        "BEST_PATH_ID" : {
+                "type" : "string"
+              },
+        "MIN_MARGIN_DB" : {
+                "type" : "number"
+              },
+        "AVAILABLE_PATH_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACH" : {
+      "type" : "object",
+      "description" : "Access Chain Analysis request or result.",
+      "properties" : {
+        "ANALYSIS_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/achEnvelopeKind"
+              },
+        "RESULT_STATE" : {
+                "$ref" : "#/definitions/achResultState"
+              },
+        "SEARCH_MODE" : {
+                "$ref" : "#/definitions/achSearchMode"
+              },
+        "SOURCE_OBJECT_ID" : {
+                "type" : "string"
+              },
+        "SERVICE_RATE_BPS" : {
+                "type" : "number"
+              },
+        "MAX_HOPS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "MAX_CANDIDATE_PATHS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "STUDY_START_S" : {
+                "type" : "number"
+              },
+        "STUDY_END_S" : {
+                "type" : "number"
+              },
+        "TOTAL_SERVICE_DURATION_S" : {
+                "type" : "number"
+              },
+        "SERVICE_AVAILABILITY_FRACTION" : {
+                "type" : "number"
+              },
+        "LOST_DURATION_S" : {
+                "type" : "number"
+              },
+        "SOURCE_DIGEST_SHA256" : {
+                "type" : "string"
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "SIMULTANEOUS_RELAYS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "DESTINATION_SITE_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "LINK_ANALYSIS_FILTER" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "EXCLUDED_GROUND_STATIONS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "SENSOR_GATE" : {
+                "$ref" : "#/definitions/ACHSensorGate"
+              },
+        "EXPLICIT_PATHS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACHPathSpec"}
+              },
+        "PATH_RESULTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACHPathResult"}
+              },
+        "UNION_WINDOWS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACHWindow"}
+              },
+        "LOST_WINDOWS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACHWindow"}
+              },
+        "RANKED_SAMPLES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACHRankedSample"}
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/ACH"
+}

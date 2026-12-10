@@ -6,11 +6,13 @@ import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
 import '../ABA/main_generated.dart';
+import '../ACH/main_generated.dart';
 import '../ACI/main_generated.dart';
 import '../ACL/main_generated.dart';
 import '../ACM/main_generated.dart';
 import '../ACR/main_generated.dart';
 import '../ACT/main_generated.dart';
+import '../ACU/main_generated.dart';
 import '../ACW/main_generated.dart';
 import '../ADF/main_generated.dart';
 import '../AEM/main_generated.dart';
@@ -68,6 +70,7 @@ import '../CVP/main_generated.dart';
 import '../CVR/main_generated.dart';
 import '../CZM/main_generated.dart';
 import '../DAV/main_generated.dart';
+import '../DCK/main_generated.dart';
 import '../DCL/main_generated.dart';
 import '../DCO/main_generated.dart';
 import '../DFH/main_generated.dart';
@@ -94,6 +97,7 @@ import '../ETS/main_generated.dart';
 import '../EVL/main_generated.dart';
 import '../EWR/main_generated.dart';
 import '../EXO/main_generated.dart';
+import '../FBL/main_generated.dart';
 import '../FCK/main_generated.dart';
 import '../FCS/main_generated.dart';
 import '../FIL/main_generated.dart';
@@ -112,11 +116,13 @@ import '../GEL/main_generated.dart';
 import '../GEO/main_generated.dart';
 import '../GJN/main_generated.dart';
 import '../GLX/main_generated.dart';
+import '../GNC/main_generated.dart';
 import '../GNM/main_generated.dart';
 import '../GNO/main_generated.dart';
 import '../GNP/main_generated.dart';
 import '../GPX/main_generated.dart';
 import '../GRV/main_generated.dart';
+import '../GSD/main_generated.dart';
 import '../GST/main_generated.dart';
 import '../GVH/main_generated.dart';
 import '../HEL/main_generated.dart';
@@ -124,6 +130,7 @@ import '../HFC/main_generated.dart';
 import '../HYP/main_generated.dart';
 import '../ICN/main_generated.dart';
 import '../IDM/main_generated.dart';
+import '../IHE/main_generated.dart';
 import '../ION/main_generated.dart';
 import '../IQC/main_generated.dart';
 import '../IRM/main_generated.dart';
@@ -158,9 +165,11 @@ import '../MNV/main_generated.dart';
 import '../MOR/main_generated.dart';
 import '../MPE/main_generated.dart';
 import '../MPL/main_generated.dart';
+import '../MSC/main_generated.dart';
 import '../MSL/main_generated.dart';
 import '../MST/main_generated.dart';
 import '../MTI/main_generated.dart';
+import '../MVW/main_generated.dart';
 import '../NAV/main_generated.dart';
 import '../NCD/main_generated.dart';
 import '../NDS/main_generated.dart';
@@ -290,6 +299,7 @@ import '../TCF/main_generated.dart';
 import '../TCT/main_generated.dart';
 import '../TDM/main_generated.dart';
 import '../TFN/main_generated.dart';
+import '../THM/main_generated.dart';
 import '../THP/main_generated.dart';
 import '../TIM/main_generated.dart';
 import '../TKG/main_generated.dart';
@@ -945,7 +955,17 @@ enum RecordTypeExtended {
   SRM(312),
   BFT(313),
   SSF(314),
-  ADF(315);
+  ADF(315),
+  ACH(316),
+  ACU(317),
+  DCK(318),
+  GNC(319),
+  GSD(320),
+  IHE(321),
+  MSC(322),
+  MVW(323),
+  THM(324),
+  FBL(325);
 
   final int value;
   const RecordTypeExtended(this.value);
@@ -1013,6 +1033,16 @@ enum RecordTypeExtended {
       case 313: return RecordTypeExtended.BFT;
       case 314: return RecordTypeExtended.SSF;
       case 315: return RecordTypeExtended.ADF;
+      case 316: return RecordTypeExtended.ACH;
+      case 317: return RecordTypeExtended.ACU;
+      case 318: return RecordTypeExtended.DCK;
+      case 319: return RecordTypeExtended.GNC;
+      case 320: return RecordTypeExtended.GSD;
+      case 321: return RecordTypeExtended.IHE;
+      case 322: return RecordTypeExtended.MSC;
+      case 323: return RecordTypeExtended.MVW;
+      case 324: return RecordTypeExtended.THM;
+      case 325: return RecordTypeExtended.FBL;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -1021,7 +1051,7 @@ enum RecordTypeExtended {
       value == null ? null : RecordTypeExtended.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 315;
+  static const int maxValue = 325;
   static const fb.Reader<RecordTypeExtended> reader = _RecordTypeExtendedReader();
 }
 

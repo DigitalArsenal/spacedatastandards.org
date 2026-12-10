@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "thmEnvelopeKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CONFIG", "TELEMETRY"]
+    },
+    "thmResultState" : {
+      "type" : "string",
+      "enum": ["PENDING", "NOMINAL", "LIMIT_EXCEEDED", "REFUSED"]
+    },
+    "THMNodeSpec" : {
+      "type" : "object",
+      "description" : "One lumped thermal mass node in the network (1..128 nodes).",
+      "properties" : {
+        "NODE_ID" : {
+                "type" : "string"
+              },
+        "HEAT_CAPACITY_J_K" : {
+                "type" : "number"
+              },
+        "INITIAL_TEMPERATURE_K" : {
+                "type" : "number"
+              },
+        "INTERNAL_HEAT_W" : {
+                "type" : "number"
+              },
+        "LOWER_LIMIT_K" : {
+                "type" : "number"
+              },
+        "UPPER_LIMIT_K" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "THMConductiveLink" : {
+      "type" : "object",
+      "description" : "One bidirectional conductive link between two distinct nodes.",
+      "properties" : {
+        "FROM_NODE_ID" : {
+                "type" : "string"
+              },
+        "TO_NODE_ID" : {
+                "type" : "string"
+              },
+        "CONDUCTANCE_W_K" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "THMSurfaceFace" : {
+      "type" : "object",
+      "description" : "One directional exterior radiative/absorbing face attached to a node.",
+      "properties" : {
+        "NODE_ID" : {
+                "type" : "string"
+              },
+        "AREA_M2" : {
+                "type" : "number"
+              },
+        "NORMAL_BODY_X" : {
+                "type" : "number"
+              },
+        "NORMAL_BODY_Y" : {
+                "type" : "number"
+              },
+        "NORMAL_BODY_Z" : {
+                "type" : "number"
+              },
+        "SOLAR_ABSORPTIVITY" : {
+                "type" : "number"
+              },
+        "INFRARED_EMISSIVITY" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "THMNodeSeries" : {
+      "type" : "object",
+      "description" : "Column-major time series for one thermal node parallel to ELAPSED_S.",
+      "properties" : {
+        "NODE_ID" : {
+                "type" : "string"
+              },
+        "MIN_TEMPERATURE_K" : {
+                "type" : "number"
+              },
+        "MAX_TEMPERATURE_K" : {
+                "type" : "number"
+              },
+        "FIRST_LIMIT_CROSSING_S" : {
+                "type" : "number"
+              },
+        "TEMPERATURE_K" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "CONDUCTED_HEAT_W" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "ABSORBED_HEAT_W" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "INTERNAL_HEAT_W" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "RADIATED_HEAT_W" : {
+                "type" : "array", "items" : {"type" : "number"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "THM" : {
+      "type" : "object",
+      "description" : "Conductive and Radiative Spacecraft Thermal Network record.",
+      "properties" : {
+        "NETWORK_ID" : {
+                "type" : "string"
+              },
+        "OBJECT_ID" : {
+                "type" : "string"
+              },
+        "ENVELOPE_KIND" : {
+                "$ref" : "#/definitions/thmEnvelopeKind"
+              },
+        "RESULT_STATE" : {
+                "$ref" : "#/definitions/thmResultState"
+              },
+        "CENTRAL_BODY_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "LOAD_NODE_ID" : {
+                "type" : "string"
+              },
+        "LOSS_NODE_ID" : {
+                "type" : "string"
+              },
+        "SOLAR_IRRADIANCE_W_M2" : {
+                "type" : "number"
+              },
+        "PLANET_ALBEDO" : {
+                "type" : "number"
+              },
+        "PLANET_IR_W_M2" : {
+                "type" : "number"
+              },
+        "EARTH_QUADRATURE_ORDER" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "MAX_STEP_S" : {
+                "type" : "number"
+              },
+        "NODE_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "SAMPLE_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "AGGREGATE_MIN_TEMP_K" : {
+                "type" : "number"
+              },
+        "AGGREGATE_MAX_TEMP_K" : {
+                "type" : "number"
+              },
+        "MAX_ENERGY_RESIDUAL_W" : {
+                "type" : "number"
+              },
+        "ERROR_CODE" : {
+                "type" : "string"
+              },
+        "ERROR_MESSAGE" : {
+                "type" : "string"
+              },
+        "NODES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/THMNodeSpec"}
+              },
+        "LINKS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/THMConductiveLink"}
+              },
+        "SURFACES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/THMSurfaceFace"}
+              },
+        "ELAPSED_S" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "AGGREGATE_TEMPERATURE_K" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "BALANCE_RESIDUAL_W" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "NODE_SERIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/THMNodeSeries"}
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/THM"
+}

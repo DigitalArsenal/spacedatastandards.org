@@ -1,0 +1,83 @@
+// Hash: e645fbdd1f25e4f4cd8ce0aa3eb9b27a54bbc58353cc19eaed13fef663fa008b
+// Version: 1.326.0
+// -----------------------------------END_HEADER
+// Intent Hypothesis Evaluation (IHE)
+//
+// Evidence-backed Bayesian and rule-based intent hypothesis evaluation for
+// spacecraft exhibiting rendezvous, proximity operations, maneuvering, or
+// anomalous relative trajectories. Consumes canonical $MNV, RPO history,
+// conjunction, and sensor access records and emits ranked hypotheses with
+// explicit uncertainty and non-claims.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Candidate behavioral intent class. Append new values only.
+enum iheHypothesisClass : byte {
+  UNCLASSIFIED = 0,
+  STATION_KEEPING = 1,
+  COLLISION_AVOIDANCE = 2,
+  INSPECTION_FLYAROUND = 3,
+  RENDEZVOUS_APPROACH = 4,
+  SHADOW_STALK = 5,
+  EVASION_DEFENSIVE = 6,
+  DISPOSAL_DEORBIT = 7,
+  NATURAL_DRIFT_DEBRIS = 8
+}
+
+/// Evidence support direction. Append new values only.
+enum iheEvidencePolarity : byte {
+  NEUTRAL = 0,
+  SUPPORTING = 1,
+  CONTRADICTING = 2
+}
+
+/// One cited quantitative evidence item entering hypothesis scoring.
+table IHEEvidenceItem {
+  EVIDENCE_ID: string;
+  SOURCE_STANDARD: string;
+  METRIC_NAME: string;
+  METRIC_VALUE: double = 0.0;
+  UNITS: string;
+  EPOCH_S: double = 0.0;
+  POLARITY: iheEvidencePolarity = SUPPORTING;
+  LOG_LIKELIHOOD_RATIO: double = 0.0;
+  SUMMARY: string;
+}
+
+/// One scored behavioral hypothesis.
+table IHEHypothesisScore {
+  HYPOTHESIS_CLASS: iheHypothesisClass = UNCLASSIFIED;
+  PRIOR_PROBABILITY: double = 0.0;
+  POSTERIOR_PROBABILITY: double = 0.0;
+  BAYES_FACTOR: double = 1.0;
+  CONFIDENCE_LOWER_95: double = 0.0;
+  CONFIDENCE_UPPER_95: double = 0.0;
+  RATIONALE: string;
+  CITED_EVIDENCE_IDS: [string];
+}
+
+/// Intent Hypothesis Evaluation record.
+table IHE {
+  EVALUATION_ID: string;
+  CHASER_OBJECT_ID: string;
+  TARGET_OBJECT_ID: string;
+  LEADING_HYPOTHESIS: iheHypothesisClass = UNCLASSIFIED;
+  LEADING_POSTERIOR: double = 0.0;
+  ENTROPY_BITS: double = 0.0;
+  WINDOW_START_EPOCH_S: double = 0.0;
+  WINDOW_END_EPOCH_S: double = 0.0;
+  MIN_RANGE_M: double = 0.0;
+  TOTAL_DELTA_V_M_S: double = 0.0;
+  MANEUVER_COUNT: uint32 = 0;
+  IS_FORECAST: bool = false;
+  DATA_AVAILABLE_UTC: string;
+  PROVENANCE_DIGEST_SHA256: string;
+  ERROR_CODE: string;
+  ERROR_MESSAGE: string;
+  HYPOTHESES: [IHEHypothesisScore];
+  EVIDENCE_ITEMS: [IHEEvidenceItem];
+  NON_CLAIMS: [string];
+}
+
+root_type IHE;
+file_identifier "$IHE";

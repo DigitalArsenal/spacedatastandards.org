@@ -1,5 +1,5 @@
-// Hash: cd57ee53d05ad3aada1f9ec816fdda172a69d4eb95b209580a6cb58c695b3a00
-// Version: 1.272.1
+// Hash: 954cfa19cc7d8b268b90c2f07f923a7b602d45b98cc541aa3e7e60db64b18ab8
+// Version: 1.272.2
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 include "../RFM/main.fbs";
@@ -100,7 +100,35 @@ enum swsQuantity : ushort {
   /// 24-hour M-class or greater (>=M) solar flare probability, percent (0..100).
   FlareProbMPlus24h,
   /// 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
-  ProtonProbS1_24h
+  ProtonProbS1_24h,
+  /// 24-hour active geomagnetic condition probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+  GeomagProbActive24h,
+  /// 24-hour minor geomagnetic storm (G1) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+  GeomagProbMinorStorm24h,
+  /// 24-hour moderate geomagnetic storm (G2) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+  GeomagProbModerateStorm24h,
+  /// 24-hour major-to-severe geomagnetic storm (G3+) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+  GeomagProbSevereStorm24h,
+  /// Thermosphere Climate Index (TCI) global nitric-oxide infrared cooling power, W (Mlynczak et al. 2018).
+  ThermosphereClimateIndex,
+  /// Current consecutive spotless-day streak length, days.
+  SpotlessDaysStreak,
+  /// Cumulative spotless days in the current UTC calendar year, days.
+  SpotlessDaysYearToDate,
+  /// Pressure- and efficiency-corrected ground neutron monitor cosmic-ray count rate, counts/s.
+  CosmicRayNeutronCount,
+  /// Reference-altitude thermospheric satellite drag sink rate (e.g. 480 km Starlink/Dove barometer), m/day.
+  SatelliteDragSinkRate,
+  /// Ratio of current fleet drag to quiet-atmosphere floor, dimensionless.
+  SatelliteDragStormRatio,
+  /// LEO CRASH Clock: expected waiting time to a catastrophic collision without active maneuvers, days (Thiele et al. 2025).
+  CrashClockDays,
+  /// NOAA Radio Blackout scale level (R0..R5), dimensionless.
+  NoaaScaleR,
+  /// NOAA Solar Radiation Storm scale level (S0..S5), dimensionless.
+  NoaaScaleS,
+  /// NOAA Geomagnetic Storm scale level (G0..G5), dimensionless.
+  NoaaScaleG
 }
 
 /// How final a value is. Append only.

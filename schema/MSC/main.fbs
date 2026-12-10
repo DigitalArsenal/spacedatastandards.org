@@ -1,0 +1,94 @@
+// Hash: aba4a44d63cd7748d87c51047dee5f86dbb7e64ec11365415634fae13afb6a38
+// Version: 1.326.0
+// -----------------------------------END_HEADER
+// Multi-Asset Mission Scheduling (MSC)
+//
+// Deterministic conflict-resolving multi-asset observation and downlink
+// scheduler request and solution enforcing non-overlap, attitude slew and
+// settling time, horizon energy/battery, SSR storage, payload duty cycle,
+// and shared ground-station contention.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Envelope kind. Append new values only.
+enum mscEnvelopeKind : byte {
+  UNSPECIFIED = 0,
+  REQUEST = 1,
+  RESULT = 2
+}
+
+/// Scheduler algorithm. Append new values only.
+enum mscSolverMode : byte {
+  EXACT_BRANCH_AND_BOUND = 0,
+  ROLLING_HORIZON_GREEDY = 1
+}
+
+/// Opportunity kind. Append new values only.
+enum mscOpportunityKind : byte {
+  OBSERVATION = 0,
+  DOWNLINK = 1,
+  CALIBRATION = 2,
+  MANEUVER_HOLD = 3
+}
+
+/// Solve status. Append new values only.
+enum mscSolveStatus : byte {
+  PENDING = 0,
+  OPTIMAL = 1,
+  FEASIBLE = 2,
+  INFEASIBLE = 3,
+  REFUSED = 4
+}
+
+/// Asset resource and slew limits.
+table MSCAsset {
+  ASSET_ID: string;
+  MAX_SLEW_RATE_DEG_S: double = 1.0;
+  SETTLING_TIME_S: double = 10.0;
+  ENERGY_BUDGET_WH: double = 0.0;
+  INITIAL_STORAGE_GB: double = 0.0;
+  STORAGE_CAPACITY_GB: double = 0.0;
+  MAX_DUTY_CYCLE: double = 1.0;
+}
+
+/// One candidate observation or downlink opportunity.
+table MSCOpportunity {
+  OPPORTUNITY_ID: string;
+  ASSET_ID: string;
+  OPP_KIND: mscOpportunityKind = OBSERVATION;
+  TARGET_OR_STATION_ID: string;
+  START_S: double = 0.0;
+  END_S: double = 0.0;
+  VALUE: double = 1.0;
+  ENERGY_WH: double = 0.0;
+  STORAGE_DELTA_GB: double = 0.0;
+  POINTING_UNIT_X: double = 0.0;
+  POINTING_UNIT_Y: double = 0.0;
+  POINTING_UNIT_Z: double = -1.0;
+  REQUIRES_DELIVERY: bool = false;
+  SELECTED: bool = false;
+  REJECTION_REASON: string;
+}
+
+/// Multi-Asset Mission Scheduling record.
+table MSC {
+  SCHEDULE_ID: string;
+  ENVELOPE_KIND: mscEnvelopeKind = REQUEST;
+  SOLVER_MODE: mscSolverMode = EXACT_BRANCH_AND_BOUND;
+  SOLVE_STATUS: mscSolveStatus = PENDING;
+  HORIZON_START_S: double = 0.0;
+  HORIZON_END_S: double = 0.0;
+  CANDIDATE_COUNT: uint32 = 0;
+  SELECTED_COUNT: uint32 = 0;
+  TOTAL_VALUE: double = 0.0;
+  EXACT_OPTIMALITY_PROVEN: bool = false;
+  NODES_EXPLORED: uint64 = 0;
+  ERROR_CODE: string;
+  ERROR_MESSAGE: string;
+  ASSETS: [MSCAsset];
+  OPPORTUNITIES: [MSCOpportunity];
+  SELECTED_IDS: [string];
+}
+
+root_type MSC;
+file_identifier "$MSC";

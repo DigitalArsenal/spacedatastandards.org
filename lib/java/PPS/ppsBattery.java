@@ -45,14 +45,32 @@ public final class ppsBattery extends com.google.flatbuffers.Table {
    */
   public double CHARGE_EFFICIENCY() { int o = __offset(10); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   public double DISCHARGE_EFFICIENCY() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Maximum bus-side charging power, W; 0 = unlimited.
+   */
+  public double MAX_CHARGE_W() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Maximum bus-side discharging power, W; 0 = unlimited.
+   */
+  public double MAX_DISCHARGE_W() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Protected battery reserve reserved for essential housekeeping demand, Wh.
+   */
+  public double HOUSEKEEPING_RESERVE_WH() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
 
   public static int createppsBattery(FlatBufferBuilder builder,
       double CAPACITY_WH,
       double INITIAL_STATE_OF_CHARGE,
       double MIN_STATE_OF_CHARGE,
       double CHARGE_EFFICIENCY,
-      double DISCHARGE_EFFICIENCY) {
-    builder.startTable(5);
+      double DISCHARGE_EFFICIENCY,
+      double MAX_CHARGE_W,
+      double MAX_DISCHARGE_W,
+      double HOUSEKEEPING_RESERVE_WH) {
+    builder.startTable(8);
+    ppsBattery.addHousekeepingReserveWh(builder, HOUSEKEEPING_RESERVE_WH);
+    ppsBattery.addMaxDischargeW(builder, MAX_DISCHARGE_W);
+    ppsBattery.addMaxChargeW(builder, MAX_CHARGE_W);
     ppsBattery.addDischargeEfficiency(builder, DISCHARGE_EFFICIENCY);
     ppsBattery.addChargeEfficiency(builder, CHARGE_EFFICIENCY);
     ppsBattery.addMinStateOfCharge(builder, MIN_STATE_OF_CHARGE);
@@ -61,12 +79,15 @@ public final class ppsBattery extends com.google.flatbuffers.Table {
     return ppsBattery.endppsBattery(builder);
   }
 
-  public static void startppsBattery(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startppsBattery(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addCapacityWh(FlatBufferBuilder builder, double CAPACITY_WH) { builder.addDouble(0, CAPACITY_WH, 0.0); }
   public static void addInitialStateOfCharge(FlatBufferBuilder builder, double INITIAL_STATE_OF_CHARGE) { builder.addDouble(1, INITIAL_STATE_OF_CHARGE, Double.NaN); }
   public static void addMinStateOfCharge(FlatBufferBuilder builder, double MIN_STATE_OF_CHARGE) { builder.addDouble(2, MIN_STATE_OF_CHARGE, 0.0); }
   public static void addChargeEfficiency(FlatBufferBuilder builder, double CHARGE_EFFICIENCY) { builder.addDouble(3, CHARGE_EFFICIENCY, 0.0); }
   public static void addDischargeEfficiency(FlatBufferBuilder builder, double DISCHARGE_EFFICIENCY) { builder.addDouble(4, DISCHARGE_EFFICIENCY, 0.0); }
+  public static void addMaxChargeW(FlatBufferBuilder builder, double MAX_CHARGE_W) { builder.addDouble(5, MAX_CHARGE_W, 0.0); }
+  public static void addMaxDischargeW(FlatBufferBuilder builder, double MAX_DISCHARGE_W) { builder.addDouble(6, MAX_DISCHARGE_W, 0.0); }
+  public static void addHousekeepingReserveWh(FlatBufferBuilder builder, double HOUSEKEEPING_RESERVE_WH) { builder.addDouble(7, HOUSEKEEPING_RESERVE_WH, 0.0); }
   public static int endppsBattery(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

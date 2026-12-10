@@ -1,0 +1,145 @@
+// Hash: 5c5b08d3ae12037f5ca374f5507c9e140579a914c7db5529a4ab507140850f1c
+// Version: 1.326.0
+// -----------------------------------END_HEADER
+// Closed-Loop Guidance, Navigation and Control Boundary (GNC)
+//
+// Stateful spacecraft flight-software invocation boundary, onboard priority
+// mission executive (triggers & safety gates), attitude/orbit control law
+// telemetry, and opaque deterministic restart checkpoint snapshot.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Envelope kind. Append new values only.
+enum gncEnvelopeKind : byte {
+  UNSPECIFIED = 0,
+  CONFIG = 1,
+  STEP_INPUT = 2,
+  STEP_OUTPUT = 3,
+  CHECKPOINT = 4
+}
+
+/// Built-in ADCS attitude control law selector. Append new values only.
+enum gncAttitudeLaw : byte {
+  ZERO_TORQUE = 0,
+  QUATERNION_PD = 1,
+  REACTION_WHEEL_PD = 2,
+  REACTION_WHEEL_PID = 3,
+  SMALL_ANGLE_LQR = 4,
+  RIC_PD = 5,
+  RIC_PID = 6,
+  RIC_LQR = 7,
+  ECI_DETUMBLE_PD = 8,
+  RIC_DETUMBLE_PD = 9,
+  MAGNETORQUER_BDOT = 10,
+  WHEEL_DESATURATION = 11,
+  CMG_STEERING = 12,
+  DETUMBLE_THEN_SLEW = 13,
+  MRP_FEEDBACK = 14,
+  AERO_LIFT_AXIS = 15
+}
+
+/// Reference pointing target selector. Append new values only.
+enum gncPointingReference : byte {
+  INERTIAL_HOLD = 0,
+  NADIR = 1,
+  SUN = 2,
+  VELOCITY_PROGRADE = 3,
+  VELOCITY_RETROGRADE = 4,
+  TARGET_TRACK = 5,
+  RIC_AXIS = 6,
+  THRUST_ALIGN = 7
+}
+
+/// Executive trigger variable. Append new values only.
+enum gncTriggerKind : byte {
+  ABSOLUTE_TIME_S = 0,
+  MODE_ELAPSED_S = 1,
+  RANGE_M = 2,
+  FUEL_FRACTION = 3,
+  POINTING_ERROR_RAD = 4,
+  BODY_RATE_RAD_S = 5
+}
+
+/// Trigger comparison operator. Append new values only.
+enum gncCompareOp : byte {
+  LESS_THAN = 0,
+  LESS_OR_EQUAL = 1,
+  GREATER_THAN = 2,
+  GREATER_OR_EQUAL = 3
+}
+
+/// Safety gate disposition. Append new values only.
+enum gncGateStatus : byte {
+  PASS = 0,
+  BLOCKED_ATTITUDE_ALIGN = 1,
+  BLOCKED_FUEL_BUDGET = 2,
+  OVERRIDDEN_KEEP_OUT = 3,
+  ABORT_SAFE_HOLD = 4,
+  ABORT_PASSIVE_RETREAT = 5
+}
+
+/// One priority transition rule in the onboard mission executive.
+table GNCModeRule {
+  RULE_ID: string;
+  PRIORITY: uint16 = 0;
+  FROM_MODE: string;
+  TO_MODE: string;
+  TRIGGER_KIND: gncTriggerKind = ABSOLUTE_TIME_S;
+  COMPARE_OP: gncCompareOp = LESS_OR_EQUAL;
+  THRESHOLD: double = 0.0;
+}
+
+/// One safety requirement verification entry recorded at an invocation.
+table GNCSafetyEvidence {
+  REQUIREMENT_ID: string;
+  SATISFIED: bool = true;
+  MEASURED_VALUE: double = 0.0;
+  LIMIT_VALUE: double = 0.0;
+  DETAIL: string;
+}
+
+/// One recorded mode transition.
+table GNCModeTransition {
+  TIME_S: double = 0.0;
+  FROM_MODE: string;
+  TO_MODE: string;
+  RULE_ID: string;
+  REASON: string;
+}
+
+/// Closed-Loop GNC Boundary record.
+table GNC {
+  INVOCATION_ID: string;
+  OBJECT_ID: string;
+  STACK_ID: string;
+  PROFILE_ID: string;
+  ENVELOPE_KIND: gncEnvelopeKind = STEP_OUTPUT;
+  ATTITUDE_LAW: gncAttitudeLaw = ZERO_TORQUE;
+  POINTING_REF: gncPointingReference = INERTIAL_HOLD;
+  GATE_STATUS: gncGateStatus = PASS;
+  ACTIVE_MODE: string;
+  INVOCATION_TIME_NS: int64 = 0;
+  DT_S: double = 0.0;
+  THRUST_ALIGN_TOL_RAD: double = 0.0;
+  POINTING_ERROR_RAD: double = 0.0;
+  FUEL_RESERVE_MIN_KG: double = 0.0;
+  KEEP_OUT_RADIUS_M: double = 0.0;
+  BURN_REQUESTED: bool = false;
+  BURN_APPLIED: bool = false;
+  CMD_ACCEL_ECI_X_M_S2: double = 0.0;
+  CMD_ACCEL_ECI_Y_M_S2: double = 0.0;
+  CMD_ACCEL_ECI_Z_M_S2: double = 0.0;
+  CMD_TORQUE_BODY_X_NM: double = 0.0;
+  CMD_TORQUE_BODY_Y_NM: double = 0.0;
+  CMD_TORQUE_BODY_Z_NM: double = 0.0;
+  STATE_HASH_SHA256: string;
+  ERROR_CODE: string;
+  ERROR_MESSAGE: string;
+  MODE_RULES: [GNCModeRule];
+  TRANSITIONS: [GNCModeTransition];
+  SAFETY_EVIDENCE: [GNCSafetyEvidence];
+  CHECKPOINT_BYTES: [ubyte];
+}
+
+root_type GNC;
+file_identifier "$GNC";

@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "pvnSourceKind" : {
+      "type" : "string",
+      "enum": ["Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference"]
+    },
+    "pvnLicenseClass" : {
+      "type" : "string",
+      "enum": ["Unspecified", "Reproducible", "CiteOnly", "ShareAlike", "NonCommercial"]
+    },
+    "fblSourceNetwork" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CNEOS_BOLIDE", "NASA_ALL_SKY", "OPTICAL_CAMERA_NETWORK", "INFRASOUND_NETWORK", "CUSTOM"]
+    },
+    "PVN" : {
+      "type" : "object",
+      "description" : "Product Provenance",
+      "properties" : {
+        "SOURCE_ID" : {
+                "type" : "string",
+                "description" : "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+              },
+        "SOURCE_KIND" : {
+                "$ref" : "#/definitions/pvnSourceKind",
+                "description" : "What kind of data the source supplies."
+              },
+        "ORIGINATOR" : {
+                "type" : "string",
+                "description" : "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+              },
+        "PROVIDER_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+              },
+        "PRODUCER" : {
+                "type" : "string",
+                "description" : "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+              },
+        "LICENSE_CLASS" : {
+                "$ref" : "#/definitions/pvnLicenseClass",
+                "description" : "What the source's terms permit for the product."
+              },
+        "LICENSE_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+              },
+        "LINEAGE" : {
+                "type" : "string",
+                "description" : "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+              },
+        "SOURCE_VERSION" : {
+                "type" : "string",
+                "description" : "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC fixed-millisecond time the source material was retrieved."
+              },
+        "SOURCE_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+              },
+        "SOURCE_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+              },
+        "PRODUCER_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "FBL" : {
+      "type" : "object",
+      "description" : "Atmospheric Fireball / Bolide Event",
+      "properties" : {
+        "EVENT_ID" : {
+                "type" : "string",
+                "description" : "Stable source-scoped event identifier (e.g. \"cneos:2026-10-04T03:14:45Z\")."
+              },
+        "NETWORK" : {
+                "$ref" : "#/definitions/fblSourceNetwork",
+                "description" : "Reporting network classification."
+              },
+        "NETWORK_NAME" : {
+                "type" : "string",
+                "description" : "Reporting network or catalog name, verbatim."
+              },
+        "PEAK_TIME_UTC" : {
+                "type" : "string",
+                "description" : "Peak brightness / impact epoch in RFC 3339 UTC."
+              },
+        "PEAK_TIME_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "Peak brightness / impact epoch in UTC Unix milliseconds."
+              },
+        "SHOWER_NAME" : {
+                "type" : "string",
+                "description" : "Associated meteor shower IAU code or name (e.g. \"GEM\", \"Geminids\", \"Sporadic\")."
+              },
+        "IS_SHOWER_MEMBER" : {
+                "type" : "boolean",
+                "description" : "True when the event belongs to a recognized meteor shower (false for sporadics)."
+              },
+        "LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "WGS84 geodetic latitude of peak brightness, degrees north (+N, -S)."
+              },
+        "LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "WGS84 geodetic longitude of peak brightness, degrees east (+E, -W)."
+              },
+        "HAS_LOCATION" : {
+                "type" : "boolean",
+                "description" : "True when LATITUDE_DEG and LONGITUDE_DEG are populated."
+              },
+        "ALTITUDE_KM" : {
+                "type" : "number",
+                "description" : "Geodetic altitude of peak brightness, km."
+              },
+        "HAS_ALTITUDE" : {
+                "type" : "boolean",
+                "description" : "True when ALTITUDE_KM is populated."
+              },
+        "SPEED_KM_S" : {
+                "type" : "number",
+                "description" : "Atmospheric entry / pre-impact speed magnitude, km/s."
+              },
+        "HAS_SPEED" : {
+                "type" : "boolean",
+                "description" : "True when SPEED_KM_S is populated."
+              },
+        "VX_KM_S" : {
+                "type" : "number",
+                "description" : "Pre-impact geocentric Earth-fixed velocity X component (ECEF), km/s."
+              },
+        "VY_KM_S" : {
+                "type" : "number",
+                "description" : "Pre-impact geocentric Earth-fixed velocity Y component (ECEF), km/s."
+              },
+        "VZ_KM_S" : {
+                "type" : "number",
+                "description" : "Pre-impact geocentric Earth-fixed velocity Z component (ECEF), km/s."
+              },
+        "HAS_VELOCITY_VECTOR" : {
+                "type" : "boolean",
+                "description" : "True when VX_KM_S, VY_KM_S, VZ_KM_S are populated."
+              },
+        "RADIATED_ENERGY_J" : {
+                "type" : "number",
+                "description" : "Total optical radiated energy, joules (CNEOS energy * 1e10 J)."
+              },
+        "HAS_RADIATED_ENERGY" : {
+                "type" : "boolean",
+                "description" : "True when RADIATED_ENERGY_J is populated."
+              },
+        "IMPACT_ENERGY_KT" : {
+                "type" : "number",
+                "description" : "Calculated total impact energy, kilotons of TNT (CNEOS impact-e)."
+              },
+        "HAS_IMPACT_ENERGY" : {
+                "type" : "boolean",
+                "description" : "True when IMPACT_ENERGY_KT is populated."
+              },
+        "PEAK_MAGNITUDE" : {
+                "type" : "number",
+                "description" : "Peak visual absolute magnitude (for optical all-sky networks)."
+              },
+        "HAS_PEAK_MAGNITUDE" : {
+                "type" : "boolean",
+                "description" : "True when PEAK_MAGNITUDE is populated."
+              },
+        "DURATION_S" : {
+                "type" : "number",
+                "description" : "Luminous flight duration, seconds."
+              },
+        "HAS_DURATION" : {
+                "type" : "boolean",
+                "description" : "True when DURATION_S is populated."
+              },
+        "RADIANT_RA_DEG" : {
+                "type" : "number",
+                "description" : "Geocentric radiant right ascension (J2000), degrees."
+              },
+        "RADIANT_DEC_DEG" : {
+                "type" : "number",
+                "description" : "Geocentric radiant declination (J2000), degrees."
+              },
+        "HAS_RADIANT" : {
+                "type" : "boolean",
+                "description" : "True when RADIANT_RA_DEG and RADIANT_DEC_DEG are populated."
+              },
+        "ORBIT_SEMI_MAJOR_AXIS_AU" : {
+                "type" : "number",
+                "description" : "Heliocentric osculating semi-major axis, AU."
+              },
+        "ORBIT_ECCENTRICITY" : {
+                "type" : "number",
+                "description" : "Heliocentric osculating eccentricity, dimensionless."
+              },
+        "ORBIT_INCLINATION_DEG" : {
+                "type" : "number",
+                "description" : "Heliocentric osculating inclination (ecliptic J2000), degrees."
+              },
+        "ORBIT_ASC_NODE_DEG" : {
+                "type" : "number",
+                "description" : "Heliocentric longitude of ascending node (ecliptic J2000), degrees."
+              },
+        "ORBIT_ARG_PERIHELION_DEG" : {
+                "type" : "number",
+                "description" : "Heliocentric argument of perihelion (ecliptic J2000), degrees."
+              },
+        "ORBIT_PERIHELION_AU" : {
+                "type" : "number",
+                "description" : "Heliocentric perihelion distance q, AU."
+              },
+        "HAS_ORBIT" : {
+                "type" : "boolean",
+                "description" : "True when heliocentric orbital elements are populated."
+              },
+        "STATION_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of observing camera stations (0 when unstated)."
+              },
+        "SOURCE_CID" : {
+                "type" : "string",
+                "description" : "CID of the original source bytes this record was parsed from."
+              },
+        "SOURCE_DIGEST" : {
+                "type" : "string",
+                "description" : "SHA-256 of the original source bytes, lowercase hex."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "When the source bytes were retrieved, RFC 3339 UTC."
+              },
+        "PROVENANCE" : {
+                "$ref" : "#/definitions/PVN",
+                "description" : "Per-record source, provider, software, license terms, and lineage."
+              }
+      },
+      "required" : ["EVENT_ID", "PEAK_TIME_UTC", "PROVENANCE"],
+      "additionalProperties" : false
+    },
+    "FBLCOLLECTION" : {
+      "type" : "object",
+      "properties" : {
+        "RECORDS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/FBL"}
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/FBL"
+}

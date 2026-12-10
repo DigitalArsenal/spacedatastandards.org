@@ -14,11 +14,13 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
              "Non-compatible flatbuffers version included");
 
 #include "../ABA/main_generated.h"
+#include "../ACH/main_generated.h"
 #include "../ACI/main_generated.h"
 #include "../ACL/main_generated.h"
 #include "../ACM/main_generated.h"
 #include "../ACR/main_generated.h"
 #include "../ACT/main_generated.h"
+#include "../ACU/main_generated.h"
 #include "../ACW/main_generated.h"
 #include "../ADF/main_generated.h"
 #include "../AEM/main_generated.h"
@@ -76,6 +78,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../CVR/main_generated.h"
 #include "../CZM/main_generated.h"
 #include "../DAV/main_generated.h"
+#include "../DCK/main_generated.h"
 #include "../DCL/main_generated.h"
 #include "../DCO/main_generated.h"
 #include "../DFH/main_generated.h"
@@ -102,6 +105,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../EVL/main_generated.h"
 #include "../EWR/main_generated.h"
 #include "../EXO/main_generated.h"
+#include "../FBL/main_generated.h"
 #include "../FCK/main_generated.h"
 #include "../FCS/main_generated.h"
 #include "../FIL/main_generated.h"
@@ -120,11 +124,13 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../GEO/main_generated.h"
 #include "../GJN/main_generated.h"
 #include "../GLX/main_generated.h"
+#include "../GNC/main_generated.h"
 #include "../GNM/main_generated.h"
 #include "../GNO/main_generated.h"
 #include "../GNP/main_generated.h"
 #include "../GPX/main_generated.h"
 #include "../GRV/main_generated.h"
+#include "../GSD/main_generated.h"
 #include "../GST/main_generated.h"
 #include "../GVH/main_generated.h"
 #include "../HEL/main_generated.h"
@@ -132,6 +138,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../HYP/main_generated.h"
 #include "../ICN/main_generated.h"
 #include "../IDM/main_generated.h"
+#include "../IHE/main_generated.h"
 #include "../ION/main_generated.h"
 #include "../IQC/main_generated.h"
 #include "../IRM/main_generated.h"
@@ -166,9 +173,11 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../MOR/main_generated.h"
 #include "../MPE/main_generated.h"
 #include "../MPL/main_generated.h"
+#include "../MSC/main_generated.h"
 #include "../MSL/main_generated.h"
 #include "../MST/main_generated.h"
 #include "../MTI/main_generated.h"
+#include "../MVW/main_generated.h"
 #include "../NAV/main_generated.h"
 #include "../NCD/main_generated.h"
 #include "../NDS/main_generated.h"
@@ -298,6 +307,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../TCT/main_generated.h"
 #include "../TDM/main_generated.h"
 #include "../TFN/main_generated.h"
+#include "../THM/main_generated.h"
 #include "../THP/main_generated.h"
 #include "../TIM/main_generated.h"
 #include "../TKG/main_generated.h"
@@ -2239,11 +2249,21 @@ enum RecordTypeExtended : uint16_t {
   RecordTypeExtended_BFT = 313,
   RecordTypeExtended_SSF = 314,
   RecordTypeExtended_ADF = 315,
+  RecordTypeExtended_ACH = 316,
+  RecordTypeExtended_ACU = 317,
+  RecordTypeExtended_DCK = 318,
+  RecordTypeExtended_GNC = 319,
+  RecordTypeExtended_GSD = 320,
+  RecordTypeExtended_IHE = 321,
+  RecordTypeExtended_MSC = 322,
+  RecordTypeExtended_MVW = 323,
+  RecordTypeExtended_THM = 324,
+  RecordTypeExtended_FBL = 325,
   RecordTypeExtended_MIN = RecordTypeExtended_NONE,
-  RecordTypeExtended_MAX = RecordTypeExtended_ADF
+  RecordTypeExtended_MAX = RecordTypeExtended_FBL
 };
 
-inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[61] {
+inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[71] {
   static const RecordTypeExtended values[] = {
     RecordTypeExtended_NONE,
     RecordTypeExtended_ABA,
@@ -2305,76 +2325,358 @@ inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[61] {
     RecordTypeExtended_SRM,
     RecordTypeExtended_BFT,
     RecordTypeExtended_SSF,
-    RecordTypeExtended_ADF
+    RecordTypeExtended_ADF,
+    RecordTypeExtended_ACH,
+    RecordTypeExtended_ACU,
+    RecordTypeExtended_DCK,
+    RecordTypeExtended_GNC,
+    RecordTypeExtended_GSD,
+    RecordTypeExtended_IHE,
+    RecordTypeExtended_MSC,
+    RecordTypeExtended_MVW,
+    RecordTypeExtended_THM,
+    RecordTypeExtended_FBL
   };
   return values;
 }
 
+inline const char * const *EnumNamesRecordTypeExtended() {
+  static const char * const names[327] = {
+    "NONE",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "ABA",
+    "CVR",
+    "PVN",
+    "SBD",
+    "APR",
+    "ASG",
+    "DAV",
+    "DCL",
+    "ERM",
+    "FIL",
+    "LFV",
+    "MDE",
+    "MPL",
+    "NEV",
+    "NHS",
+    "OIL",
+    "PNV",
+    "PPS",
+    "RND",
+    "SBC",
+    "SCR",
+    "SRG",
+    "TBP",
+    "WHA",
+    "XMT",
+    "EXO",
+    "GLX",
+    "FCK",
+    "FMB",
+    "FSG",
+    "PIN",
+    "SDI",
+    "SFE",
+    "SRO",
+    "SRT",
+    "GNM",
+    "CME",
+    "SWA",
+    "SWS",
+    "SSY",
+    "MOR",
+    "DRB",
+    "COA",
+    "SLO",
+    "UST",
+    "THP",
+    "TMX",
+    "DCO",
+    "RBF",
+    "RDE",
+    "AIS",
+    "AGP",
+    "CDS",
+    "CHT",
+    "FLW",
+    "PRS",
+    "SRM",
+    "BFT",
+    "SSF",
+    "ADF",
+    "ACH",
+    "ACU",
+    "DCK",
+    "GNC",
+    "GSD",
+    "IHE",
+    "MSC",
+    "MVW",
+    "THM",
+    "FBL",
+    nullptr
+  };
+  return names;
+}
+
 inline const char *EnumNameRecordTypeExtended(RecordTypeExtended e) {
-  switch (e) {
-    case RecordTypeExtended_NONE: return "NONE";
-    case RecordTypeExtended_ABA: return "ABA";
-    case RecordTypeExtended_CVR: return "CVR";
-    case RecordTypeExtended_PVN: return "PVN";
-    case RecordTypeExtended_SBD: return "SBD";
-    case RecordTypeExtended_APR: return "APR";
-    case RecordTypeExtended_ASG: return "ASG";
-    case RecordTypeExtended_DAV: return "DAV";
-    case RecordTypeExtended_DCL: return "DCL";
-    case RecordTypeExtended_ERM: return "ERM";
-    case RecordTypeExtended_FIL: return "FIL";
-    case RecordTypeExtended_LFV: return "LFV";
-    case RecordTypeExtended_MDE: return "MDE";
-    case RecordTypeExtended_MPL: return "MPL";
-    case RecordTypeExtended_NEV: return "NEV";
-    case RecordTypeExtended_NHS: return "NHS";
-    case RecordTypeExtended_OIL: return "OIL";
-    case RecordTypeExtended_PNV: return "PNV";
-    case RecordTypeExtended_PPS: return "PPS";
-    case RecordTypeExtended_RND: return "RND";
-    case RecordTypeExtended_SBC: return "SBC";
-    case RecordTypeExtended_SCR: return "SCR";
-    case RecordTypeExtended_SRG: return "SRG";
-    case RecordTypeExtended_TBP: return "TBP";
-    case RecordTypeExtended_WHA: return "WHA";
-    case RecordTypeExtended_XMT: return "XMT";
-    case RecordTypeExtended_EXO: return "EXO";
-    case RecordTypeExtended_GLX: return "GLX";
-    case RecordTypeExtended_FCK: return "FCK";
-    case RecordTypeExtended_FMB: return "FMB";
-    case RecordTypeExtended_FSG: return "FSG";
-    case RecordTypeExtended_PIN: return "PIN";
-    case RecordTypeExtended_SDI: return "SDI";
-    case RecordTypeExtended_SFE: return "SFE";
-    case RecordTypeExtended_SRO: return "SRO";
-    case RecordTypeExtended_SRT: return "SRT";
-    case RecordTypeExtended_GNM: return "GNM";
-    case RecordTypeExtended_CME: return "CME";
-    case RecordTypeExtended_SWA: return "SWA";
-    case RecordTypeExtended_SWS: return "SWS";
-    case RecordTypeExtended_SSY: return "SSY";
-    case RecordTypeExtended_MOR: return "MOR";
-    case RecordTypeExtended_DRB: return "DRB";
-    case RecordTypeExtended_COA: return "COA";
-    case RecordTypeExtended_SLO: return "SLO";
-    case RecordTypeExtended_UST: return "UST";
-    case RecordTypeExtended_THP: return "THP";
-    case RecordTypeExtended_TMX: return "TMX";
-    case RecordTypeExtended_DCO: return "DCO";
-    case RecordTypeExtended_RBF: return "RBF";
-    case RecordTypeExtended_RDE: return "RDE";
-    case RecordTypeExtended_AIS: return "AIS";
-    case RecordTypeExtended_AGP: return "AGP";
-    case RecordTypeExtended_CDS: return "CDS";
-    case RecordTypeExtended_CHT: return "CHT";
-    case RecordTypeExtended_FLW: return "FLW";
-    case RecordTypeExtended_PRS: return "PRS";
-    case RecordTypeExtended_SRM: return "SRM";
-    case RecordTypeExtended_BFT: return "BFT";
-    case RecordTypeExtended_SSF: return "SSF";
-    case RecordTypeExtended_ADF: return "ADF";
-    default: return "";
-  }
+  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_FBL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesRecordTypeExtended()[index];
 }
 
 /// Individual record wrapper for any standard type

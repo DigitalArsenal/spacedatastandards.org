@@ -1,0 +1,460 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "achEnvelopeKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "REQUEST",
+        "RESULT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "REQUEST": {
+          "value": 1
+        },
+        "RESULT": {
+          "value": 2
+        }
+      }
+    },
+    "achResultState": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "ANSWERED",
+        "REFUSED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PENDING": {
+          "value": 0
+        },
+        "ANSWERED": {
+          "value": 1
+        },
+        "REFUSED": {
+          "value": 2
+        }
+      }
+    },
+    "achSearchMode": {
+      "type": "string",
+      "enum": [
+        "EXPLICIT_PATHS",
+        "DISCOVER_CYCLE_FREE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "EXPLICIT_PATHS": {
+          "value": 0
+        },
+        "DISCOVER_CYCLE_FREE": {
+          "value": 1
+        }
+      }
+    },
+    "achSensorGateKind": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "HEALPIX_CELL",
+        "WGS84_POINT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NONE": {
+          "value": 0
+        },
+        "HEALPIX_CELL": {
+          "value": 1
+        },
+        "WGS84_POINT": {
+          "value": 2
+        }
+      }
+    },
+    "ACHPathSpec": {
+      "type": "object",
+      "description": "One explicit ordered route of directed-link analysis IDs.",
+      "properties": {
+        "PATH_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "LINK_ANALYSIS_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACHSensorGate": {
+      "type": "object",
+      "description": "Optional surface visibility gate attached to the source spacecraft.",
+      "properties": {
+        "GATE_KIND": {
+          "$ref": "#/definitions/achSensorGateKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0
+            },
+            "HEALPIX_CELL": {
+              "value": 1
+            },
+            "WGS84_POINT": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "NONE"
+        },
+        "COVERAGE_ANALYSIS_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "HEALPIX_ORDER": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "x-flatbuffer-type": "uint8",
+          "x-flatbuffer-default": "0"
+        },
+        "HEALPIX_CELL_INDEX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "LATITUDE_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LONGITUDE_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ALTITUDE_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACHWindow": {
+      "type": "object",
+      "description": "One half-open access interval [START_S, END_S) in elapsed simulation seconds.",
+      "properties": {
+        "START_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "END_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DURATION_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MIN_MARGIN_DB": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CONTROLLING_LINK_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "START_CENSORED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "END_CENSORED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACHPathResult": {
+      "type": "object",
+      "description": "Computed windows for one candidate route.",
+      "properties": {
+        "PATH_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "HOP_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "TOTAL_DURATION_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "AVAILABILITY_FRACTION": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LINK_ANALYSIS_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        },
+        "WINDOWS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHWindow"
+          },
+          "x-flatbuffer-type": "[ACHWindow]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACHRankedSample": {
+      "type": "object",
+      "description": "Preferred path sample at a retained epoch (maximizing minimum path margin).",
+      "properties": {
+        "TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "BEST_PATH_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "MIN_MARGIN_DB": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "AVAILABLE_PATH_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACH": {
+      "type": "object",
+      "description": "Access Chain Analysis request or result.",
+      "properties": {
+        "ANALYSIS_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVELOPE_KIND": {
+          "$ref": "#/definitions/achEnvelopeKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "REQUEST": {
+              "value": 1
+            },
+            "RESULT": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "REQUEST"
+        },
+        "RESULT_STATE": {
+          "$ref": "#/definitions/achResultState",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PENDING": {
+              "value": 0
+            },
+            "ANSWERED": {
+              "value": 1
+            },
+            "REFUSED": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "PENDING"
+        },
+        "SEARCH_MODE": {
+          "$ref": "#/definitions/achSearchMode",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "EXPLICIT_PATHS": {
+              "value": 0
+            },
+            "DISCOVER_CYCLE_FREE": {
+              "value": 1
+            }
+          },
+          "x-flatbuffer-default": "EXPLICIT_PATHS"
+        },
+        "SOURCE_OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SERVICE_RATE_BPS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_HOPS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "4"
+        },
+        "MAX_CANDIDATE_PATHS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "256"
+        },
+        "STUDY_START_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "STUDY_END_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TOTAL_SERVICE_DURATION_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SERVICE_AVAILABILITY_FRACTION": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LOST_DURATION_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SOURCE_DIGEST_SHA256": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SIMULTANEOUS_RELAYS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        },
+        "DESTINATION_SITE_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        },
+        "LINK_ANALYSIS_FILTER": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        },
+        "EXCLUDED_GROUND_STATIONS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        },
+        "SENSOR_GATE": {
+          "$ref": "#/definitions/ACHSensorGate",
+          "x-flatbuffer-type": "ACHSensorGate"
+        },
+        "EXPLICIT_PATHS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHPathSpec"
+          },
+          "x-flatbuffer-type": "[ACHPathSpec]"
+        },
+        "PATH_RESULTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHPathResult"
+          },
+          "x-flatbuffer-type": "[ACHPathResult]"
+        },
+        "UNION_WINDOWS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHWindow"
+          },
+          "x-flatbuffer-type": "[ACHWindow]"
+        },
+        "LOST_WINDOWS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHWindow"
+          },
+          "x-flatbuffer-type": "[ACHWindow]"
+        },
+        "RANKED_SAMPLES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHRankedSample"
+          },
+          "x-flatbuffer-type": "[ACHRankedSample]"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/ACH",
+  "x-flatbuffer-root-type": "ACH",
+  "x-flatbuffer-file-identifier": "$ACH"
+}

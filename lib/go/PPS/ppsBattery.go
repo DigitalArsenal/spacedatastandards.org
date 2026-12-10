@@ -153,8 +153,74 @@ func (rcv *ppsBattery) MutateDischargeEfficiency(n float64) bool {
 	return rcv.MutateDISCHARGE_EFFICIENCY(n)
 }
 
+/// Maximum bus-side charging power, W; 0 = unlimited.
+func (rcv *ppsBattery) MAX_CHARGE_W() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *ppsBattery) MaxChargeW() float64 {
+	return rcv.MAX_CHARGE_W()
+}
+
+/// Maximum bus-side charging power, W; 0 = unlimited.
+func (rcv *ppsBattery) MutateMAX_CHARGE_W(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(14, n)
+}
+
+func (rcv *ppsBattery) MutateMaxChargeW(n float64) bool {
+	return rcv.MutateMAX_CHARGE_W(n)
+}
+
+/// Maximum bus-side discharging power, W; 0 = unlimited.
+func (rcv *ppsBattery) MAX_DISCHARGE_W() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *ppsBattery) MaxDischargeW() float64 {
+	return rcv.MAX_DISCHARGE_W()
+}
+
+/// Maximum bus-side discharging power, W; 0 = unlimited.
+func (rcv *ppsBattery) MutateMAX_DISCHARGE_W(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(16, n)
+}
+
+func (rcv *ppsBattery) MutateMaxDischargeW(n float64) bool {
+	return rcv.MutateMAX_DISCHARGE_W(n)
+}
+
+/// Protected battery reserve reserved for essential housekeeping demand, Wh.
+func (rcv *ppsBattery) HOUSEKEEPING_RESERVE_WH() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *ppsBattery) HousekeepingReserveWh() float64 {
+	return rcv.HOUSEKEEPING_RESERVE_WH()
+}
+
+/// Protected battery reserve reserved for essential housekeeping demand, Wh.
+func (rcv *ppsBattery) MutateHOUSEKEEPING_RESERVE_WH(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(18, n)
+}
+
+func (rcv *ppsBattery) MutateHousekeepingReserveWh(n float64) bool {
+	return rcv.MutateHOUSEKEEPING_RESERVE_WH(n)
+}
+
 func ppsBatteryStart(builder *flatbuffers.Builder) {
-	builder.StartObject(5)
+	builder.StartObject(8)
 }
 func ppsBatteryAddCAPACITY_WH(builder *flatbuffers.Builder, CAPACITY_WH float64) {
 	builder.PrependFloat64Slot(0, CAPACITY_WH, 0.0)
@@ -185,6 +251,24 @@ func ppsBatteryAddDISCHARGE_EFFICIENCY(builder *flatbuffers.Builder, DISCHARGE_E
 }
 func ppsBatteryAddDischargeEfficiency(builder *flatbuffers.Builder, DISCHARGE_EFFICIENCY float64) {
 	ppsBatteryAddDISCHARGE_EFFICIENCY(builder, DISCHARGE_EFFICIENCY)
+}
+func ppsBatteryAddMAX_CHARGE_W(builder *flatbuffers.Builder, MAX_CHARGE_W float64) {
+	builder.PrependFloat64Slot(5, MAX_CHARGE_W, 0.0)
+}
+func ppsBatteryAddMaxChargeW(builder *flatbuffers.Builder, MAX_CHARGE_W float64) {
+	ppsBatteryAddMAX_CHARGE_W(builder, MAX_CHARGE_W)
+}
+func ppsBatteryAddMAX_DISCHARGE_W(builder *flatbuffers.Builder, MAX_DISCHARGE_W float64) {
+	builder.PrependFloat64Slot(6, MAX_DISCHARGE_W, 0.0)
+}
+func ppsBatteryAddMaxDischargeW(builder *flatbuffers.Builder, MAX_DISCHARGE_W float64) {
+	ppsBatteryAddMAX_DISCHARGE_W(builder, MAX_DISCHARGE_W)
+}
+func ppsBatteryAddHOUSEKEEPING_RESERVE_WH(builder *flatbuffers.Builder, HOUSEKEEPING_RESERVE_WH float64) {
+	builder.PrependFloat64Slot(7, HOUSEKEEPING_RESERVE_WH, 0.0)
+}
+func ppsBatteryAddHousekeepingReserveWh(builder *flatbuffers.Builder, HOUSEKEEPING_RESERVE_WH float64) {
+	ppsBatteryAddHOUSEKEEPING_RESERVE_WH(builder, HOUSEKEEPING_RESERVE_WH)
 }
 func ppsBatteryEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -174,7 +174,8 @@
         "LightningFlashDensity",
         "UpdraftHelicity",
         "MaximumHailDiameter",
-        "StormRelativeHelicity"
+        "StormRelativeHelicity",
+        "DRegionAbsorptionMHz"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -374,6 +375,10 @@
         "StormRelativeHelicity": {
           "value": 48,
           "description": "Storm-relative helicity over a layer above ground, m2/s2 (units \"m2 s-2\"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g. \"HLCY 0-3000 m\")."
+        },
+        "DRegionAbsorptionMHz": {
+          "value": 49,
+          "description": "NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio frequency (10 dB absorption threshold), MHz (units \"MHz\")."
         }
       }
     },
@@ -987,6 +992,10 @@
             "StormRelativeHelicity": {
               "value": 48,
               "description": "Storm-relative helicity over a layer above ground, m2/s2 (units \"m2 s-2\"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g. \"HLCY 0-3000 m\")."
+            },
+            "DRegionAbsorptionMHz": {
+              "value": 49,
+              "description": "NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio frequency (10 dB absorption threshold), MHz (units \"MHz\")."
             }
           },
           "x-flatbuffer-default": "Unspecified"

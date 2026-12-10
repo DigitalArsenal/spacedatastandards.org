@@ -238,6 +238,11 @@ export declare enum wxfVariable {
      * "m2 s-2"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g.
      * "HLCY 0-3000 m").
      */
-    StormRelativeHelicity = 48
+    StormRelativeHelicity = 48,
+    /**
+     * NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio
+     * frequency (10 dB absorption threshold), MHz (units "MHz").
+     */
+    DRegionAbsorptionMHz = 49
 }
 //# sourceMappingURL=wxfVariable.d.ts.map

@@ -20,6 +20,86 @@
         }
       }
     },
+    "achEnvelopeKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "REQUEST",
+        "RESULT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "REQUEST": {
+          "value": 1
+        },
+        "RESULT": {
+          "value": 2
+        }
+      }
+    },
+    "achResultState": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "ANSWERED",
+        "REFUSED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PENDING": {
+          "value": 0
+        },
+        "ANSWERED": {
+          "value": 1
+        },
+        "REFUSED": {
+          "value": 2
+        }
+      }
+    },
+    "achSearchMode": {
+      "type": "string",
+      "enum": [
+        "EXPLICIT_PATHS",
+        "DISCOVER_CYCLE_FREE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "EXPLICIT_PATHS": {
+          "value": 0
+        },
+        "DISCOVER_CYCLE_FREE": {
+          "value": 1
+        }
+      }
+    },
+    "achSensorGateKind": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "HEALPIX_CELL",
+        "WGS84_POINT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NONE": {
+          "value": 0
+        },
+        "HEALPIX_CELL": {
+          "value": 1
+        },
+        "WGS84_POINT": {
+          "value": 2
+        }
+      }
+    },
     "linkCategory": {
       "type": "string",
       "enum": [
@@ -1654,6 +1734,77 @@
           "value": 2
         },
         "ExternalLink": {
+          "value": 3
+        }
+      }
+    },
+    "acuEnvelopeKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONFIG",
+        "COMMAND_REQUEST",
+        "REALIZATION"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CONFIG": {
+          "value": 1
+        },
+        "COMMAND_REQUEST": {
+          "value": 2
+        },
+        "REALIZATION": {
+          "value": 3
+        }
+      }
+    },
+    "acuRcsAllocationMode": {
+      "type": "string",
+      "enum": [
+        "FORCE_ONLY",
+        "TORQUE_ONLY",
+        "COMBINED_6DOF"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "FORCE_ONLY": {
+          "value": 0
+        },
+        "TORQUE_ONLY": {
+          "value": 1
+        },
+        "COMBINED_6DOF": {
+          "value": 2
+        }
+      }
+    },
+    "acuPropulsionMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CHEMICAL",
+        "ELECTRIC",
+        "DUAL_MODE_SHARED_TANK"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CHEMICAL": {
+          "value": 1
+        },
+        "ELECTRIC": {
+          "value": 2
+        },
+        "DUAL_MODE_SHARED_TANK": {
           "value": 3
         }
       }
@@ -13795,6 +13946,89 @@
         }
       }
     },
+    "dckMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "COOPERATIVE_DOCKING",
+        "ROCKET_TOUCHDOWN"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "COOPERATIVE_DOCKING": {
+          "value": 1
+        },
+        "ROCKET_TOUCHDOWN": {
+          "value": 2
+        }
+      }
+    },
+    "dckDockingPhase": {
+      "type": "string",
+      "enum": [
+        "SEPARATED",
+        "CONTACT",
+        "SOFT_CAPTURE",
+        "HARD_MATE",
+        "REBOUND",
+        "LATCH_RELEASED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "SEPARATED": {
+          "value": 0
+        },
+        "CONTACT": {
+          "value": 1
+        },
+        "SOFT_CAPTURE": {
+          "value": 2
+        },
+        "HARD_MATE": {
+          "value": 3
+        },
+        "REBOUND": {
+          "value": 4
+        },
+        "LATCH_RELEASED": {
+          "value": 5
+        }
+      }
+    },
+    "dckTouchdownClass": {
+      "type": "string",
+      "enum": [
+        "AIRBORNE",
+        "NOMINAL_SETTLED",
+        "REBOUNDING",
+        "HARD_LANDING_LIMIT_EXCEEDED",
+        "TIP_OVER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "AIRBORNE": {
+          "value": 0
+        },
+        "NOMINAL_SETTLED": {
+          "value": 1
+        },
+        "REBOUNDING": {
+          "value": 2
+        },
+        "HARD_LANDING_LIMIT_EXCEEDED": {
+          "value": 3
+        },
+        "TIP_OVER": {
+          "value": 4
+        }
+      }
+    },
     "dclProduct": {
       "type": "string",
       "enum": [
@@ -16358,6 +16592,45 @@
         }
       }
     },
+    "fblSourceNetwork": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CNEOS_BOLIDE",
+        "NASA_ALL_SKY",
+        "OPTICAL_CAMERA_NETWORK",
+        "INFRASOUND_NETWORK",
+        "CUSTOM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated. Ordinal 0 so an unset field is never read as a real network."
+        },
+        "CNEOS_BOLIDE": {
+          "value": 1,
+          "description": "NASA/JPL CNEOS Fireball & Bolide Data API (US Government satellite sensors)."
+        },
+        "NASA_ALL_SKY": {
+          "value": 2,
+          "description": "NASA Meteoroid Environment Office All-Sky Fireball Network (optical cameras)."
+        },
+        "OPTICAL_CAMERA_NETWORK": {
+          "value": 3,
+          "description": "Global Meteor Network or regional optical all-sky meteor camera network."
+        },
+        "INFRASOUND_NETWORK": {
+          "value": 4,
+          "description": "Infrasound or seismic atmospheric bolide detection network."
+        },
+        "CUSTOM": {
+          "value": 5,
+          "description": "Other reporting network named in NETWORK_NAME."
+        }
+      }
+    },
     "fckSegmentKind": {
       "type": "string",
       "enum": [
@@ -17188,7 +17461,8 @@
         "LightningFlashDensity",
         "UpdraftHelicity",
         "MaximumHailDiameter",
-        "StormRelativeHelicity"
+        "StormRelativeHelicity",
+        "DRegionAbsorptionMHz"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -17388,6 +17662,10 @@
         "StormRelativeHelicity": {
           "value": 48,
           "description": "Storm-relative helicity over a layer above ground, m2/s2 (units \"m2 s-2\"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g. \"HLCY 0-3000 m\")."
+        },
+        "DRegionAbsorptionMHz": {
+          "value": 49,
+          "description": "NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio frequency (10 dB absorption threshold), MHz (units \"MHz\")."
         }
       }
     },
@@ -18054,6 +18332,240 @@
         }
       }
     },
+    "gncEnvelopeKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONFIG",
+        "STEP_INPUT",
+        "STEP_OUTPUT",
+        "CHECKPOINT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CONFIG": {
+          "value": 1
+        },
+        "STEP_INPUT": {
+          "value": 2
+        },
+        "STEP_OUTPUT": {
+          "value": 3
+        },
+        "CHECKPOINT": {
+          "value": 4
+        }
+      }
+    },
+    "gncAttitudeLaw": {
+      "type": "string",
+      "enum": [
+        "ZERO_TORQUE",
+        "QUATERNION_PD",
+        "REACTION_WHEEL_PD",
+        "REACTION_WHEEL_PID",
+        "SMALL_ANGLE_LQR",
+        "RIC_PD",
+        "RIC_PID",
+        "RIC_LQR",
+        "ECI_DETUMBLE_PD",
+        "RIC_DETUMBLE_PD",
+        "MAGNETORQUER_BDOT",
+        "WHEEL_DESATURATION",
+        "CMG_STEERING",
+        "DETUMBLE_THEN_SLEW",
+        "MRP_FEEDBACK",
+        "AERO_LIFT_AXIS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "ZERO_TORQUE": {
+          "value": 0
+        },
+        "QUATERNION_PD": {
+          "value": 1
+        },
+        "REACTION_WHEEL_PD": {
+          "value": 2
+        },
+        "REACTION_WHEEL_PID": {
+          "value": 3
+        },
+        "SMALL_ANGLE_LQR": {
+          "value": 4
+        },
+        "RIC_PD": {
+          "value": 5
+        },
+        "RIC_PID": {
+          "value": 6
+        },
+        "RIC_LQR": {
+          "value": 7
+        },
+        "ECI_DETUMBLE_PD": {
+          "value": 8
+        },
+        "RIC_DETUMBLE_PD": {
+          "value": 9
+        },
+        "MAGNETORQUER_BDOT": {
+          "value": 10
+        },
+        "WHEEL_DESATURATION": {
+          "value": 11
+        },
+        "CMG_STEERING": {
+          "value": 12
+        },
+        "DETUMBLE_THEN_SLEW": {
+          "value": 13
+        },
+        "MRP_FEEDBACK": {
+          "value": 14
+        },
+        "AERO_LIFT_AXIS": {
+          "value": 15
+        }
+      }
+    },
+    "gncPointingReference": {
+      "type": "string",
+      "enum": [
+        "INERTIAL_HOLD",
+        "NADIR",
+        "SUN",
+        "VELOCITY_PROGRADE",
+        "VELOCITY_RETROGRADE",
+        "TARGET_TRACK",
+        "RIC_AXIS",
+        "THRUST_ALIGN"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "INERTIAL_HOLD": {
+          "value": 0
+        },
+        "NADIR": {
+          "value": 1
+        },
+        "SUN": {
+          "value": 2
+        },
+        "VELOCITY_PROGRADE": {
+          "value": 3
+        },
+        "VELOCITY_RETROGRADE": {
+          "value": 4
+        },
+        "TARGET_TRACK": {
+          "value": 5
+        },
+        "RIC_AXIS": {
+          "value": 6
+        },
+        "THRUST_ALIGN": {
+          "value": 7
+        }
+      }
+    },
+    "gncTriggerKind": {
+      "type": "string",
+      "enum": [
+        "ABSOLUTE_TIME_S",
+        "MODE_ELAPSED_S",
+        "RANGE_M",
+        "FUEL_FRACTION",
+        "POINTING_ERROR_RAD",
+        "BODY_RATE_RAD_S"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "ABSOLUTE_TIME_S": {
+          "value": 0
+        },
+        "MODE_ELAPSED_S": {
+          "value": 1
+        },
+        "RANGE_M": {
+          "value": 2
+        },
+        "FUEL_FRACTION": {
+          "value": 3
+        },
+        "POINTING_ERROR_RAD": {
+          "value": 4
+        },
+        "BODY_RATE_RAD_S": {
+          "value": 5
+        }
+      }
+    },
+    "gncCompareOp": {
+      "type": "string",
+      "enum": [
+        "LESS_THAN",
+        "LESS_OR_EQUAL",
+        "GREATER_THAN",
+        "GREATER_OR_EQUAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "LESS_THAN": {
+          "value": 0
+        },
+        "LESS_OR_EQUAL": {
+          "value": 1
+        },
+        "GREATER_THAN": {
+          "value": 2
+        },
+        "GREATER_OR_EQUAL": {
+          "value": 3
+        }
+      }
+    },
+    "gncGateStatus": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "BLOCKED_ATTITUDE_ALIGN",
+        "BLOCKED_FUEL_BUDGET",
+        "OVERRIDDEN_KEEP_OUT",
+        "ABORT_SAFE_HOLD",
+        "ABORT_PASSIVE_RETREAT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PASS": {
+          "value": 0
+        },
+        "BLOCKED_ATTITUDE_ALIGN": {
+          "value": 1
+        },
+        "BLOCKED_FUEL_BUDGET": {
+          "value": 2
+        },
+        "OVERRIDDEN_KEEP_OUT": {
+          "value": 3
+        },
+        "ABORT_SAFE_HOLD": {
+          "value": 4
+        },
+        "ABORT_PASSIVE_RETREAT": {
+          "value": 5
+        }
+      }
+    },
     "gnssConstellation": {
       "type": "string",
       "enum": [
@@ -18456,6 +18968,81 @@
         },
         "CUSTOM_BODY": {
           "value": 8
+        }
+      }
+    },
+    "gsdEnvelopeKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONFIG",
+        "SNAPSHOT",
+        "HISTORY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CONFIG": {
+          "value": 1
+        },
+        "SNAPSHOT": {
+          "value": 2
+        },
+        "HISTORY": {
+          "value": 3
+        }
+      }
+    },
+    "gsdPacketKind": {
+      "type": "string",
+      "enum": [
+        "TRACKING_OBS",
+        "RESOURCE_TELEMETRY",
+        "UPLINK_ACK"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "TRACKING_OBS": {
+          "value": 0
+        },
+        "RESOURCE_TELEMETRY": {
+          "value": 1
+        },
+        "UPLINK_ACK": {
+          "value": 2
+        }
+      }
+    },
+    "gsdPacketDisposition": {
+      "type": "string",
+      "enum": [
+        "ACCEPTED",
+        "REJECTED_OUT_OF_ORDER",
+        "REJECTED_DUPLICATE",
+        "REJECTED_INVALID_MEASUREMENT",
+        "DROPPED_OUTAGE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "ACCEPTED": {
+          "value": 0
+        },
+        "REJECTED_OUT_OF_ORDER": {
+          "value": 1
+        },
+        "REJECTED_DUPLICATE": {
+          "value": 2
+        },
+        "REJECTED_INVALID_MEASUREMENT": {
+          "value": 3
+        },
+        "DROPPED_OUTAGE": {
+          "value": 4
         }
       }
     },
@@ -18970,6 +19557,72 @@
         "ApiKeyHeader": {
           "value": 2,
           "description": "A credential is sent under AUTH_HEADER_NAME."
+        }
+      }
+    },
+    "iheHypothesisClass": {
+      "type": "string",
+      "enum": [
+        "UNCLASSIFIED",
+        "STATION_KEEPING",
+        "COLLISION_AVOIDANCE",
+        "INSPECTION_FLYAROUND",
+        "RENDEZVOUS_APPROACH",
+        "SHADOW_STALK",
+        "EVASION_DEFENSIVE",
+        "DISPOSAL_DEORBIT",
+        "NATURAL_DRIFT_DEBRIS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNCLASSIFIED": {
+          "value": 0
+        },
+        "STATION_KEEPING": {
+          "value": 1
+        },
+        "COLLISION_AVOIDANCE": {
+          "value": 2
+        },
+        "INSPECTION_FLYAROUND": {
+          "value": 3
+        },
+        "RENDEZVOUS_APPROACH": {
+          "value": 4
+        },
+        "SHADOW_STALK": {
+          "value": 5
+        },
+        "EVASION_DEFENSIVE": {
+          "value": 6
+        },
+        "DISPOSAL_DEORBIT": {
+          "value": 7
+        },
+        "NATURAL_DRIFT_DEBRIS": {
+          "value": 8
+        }
+      }
+    },
+    "iheEvidencePolarity": {
+      "type": "string",
+      "enum": [
+        "NEUTRAL",
+        "SUPPORTING",
+        "CONTRADICTING"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NEUTRAL": {
+          "value": 0
+        },
+        "SUPPORTING": {
+          "value": 1
+        },
+        "CONTRADICTING": {
+          "value": 2
         }
       }
     },
@@ -21666,6 +22319,98 @@
         }
       }
     },
+    "mscEnvelopeKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "REQUEST",
+        "RESULT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "REQUEST": {
+          "value": 1
+        },
+        "RESULT": {
+          "value": 2
+        }
+      }
+    },
+    "mscSolverMode": {
+      "type": "string",
+      "enum": [
+        "EXACT_BRANCH_AND_BOUND",
+        "ROLLING_HORIZON_GREEDY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "EXACT_BRANCH_AND_BOUND": {
+          "value": 0
+        },
+        "ROLLING_HORIZON_GREEDY": {
+          "value": 1
+        }
+      }
+    },
+    "mscOpportunityKind": {
+      "type": "string",
+      "enum": [
+        "OBSERVATION",
+        "DOWNLINK",
+        "CALIBRATION",
+        "MANEUVER_HOLD"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "OBSERVATION": {
+          "value": 0
+        },
+        "DOWNLINK": {
+          "value": 1
+        },
+        "CALIBRATION": {
+          "value": 2
+        },
+        "MANEUVER_HOLD": {
+          "value": 3
+        }
+      }
+    },
+    "mscSolveStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "OPTIMAL",
+        "FEASIBLE",
+        "INFEASIBLE",
+        "REFUSED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PENDING": {
+          "value": 0
+        },
+        "OPTIMAL": {
+          "value": 1
+        },
+        "FEASIBLE": {
+          "value": 2
+        },
+        "INFEASIBLE": {
+          "value": 3
+        },
+        "REFUSED": {
+          "value": 4
+        }
+      }
+    },
     "MissileType": {
       "type": "string",
       "enum": [
@@ -21952,6 +22697,198 @@
           "value": 2
         },
         "UNKNOWN": {
+          "value": 3
+        }
+      }
+    },
+    "mvwFrame": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "RIC",
+        "ECI",
+        "CURVILINEAR_RIC",
+        "CR3BP_ROTATING",
+        "PLANETARY_J2000",
+        "BODY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "RIC": {
+          "value": 1
+        },
+        "ECI": {
+          "value": 2
+        },
+        "CURVILINEAR_RIC": {
+          "value": 3
+        },
+        "CR3BP_ROTATING": {
+          "value": 4
+        },
+        "PLANETARY_J2000": {
+          "value": 5
+        },
+        "BODY": {
+          "value": 6
+        }
+      }
+    },
+    "mvwOperationKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "IMPULSIVE_PLAN",
+        "FINITE_BURN_PLAN",
+        "HCW_LQR",
+        "SSJ2_LQR",
+        "HCW_NO_RADIAL_LQR",
+        "SSJ2_NO_RADIAL_LQR",
+        "CURVILINEAR_RIC_PD",
+        "HCW_MPC",
+        "SSJ2_MPC",
+        "RMOE_CONTROL",
+        "LOW_THRUST_QLAW",
+        "STATIONKEEPING_COE",
+        "UPSET_RECOVERY_TRADE",
+        "ORBITAL_CALCULATOR",
+        "PROPORTIONAL_NAV",
+        "PURSUIT_EVASION"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "IMPULSIVE_PLAN": {
+          "value": 1
+        },
+        "FINITE_BURN_PLAN": {
+          "value": 2
+        },
+        "HCW_LQR": {
+          "value": 3
+        },
+        "SSJ2_LQR": {
+          "value": 4
+        },
+        "HCW_NO_RADIAL_LQR": {
+          "value": 5
+        },
+        "SSJ2_NO_RADIAL_LQR": {
+          "value": 6
+        },
+        "CURVILINEAR_RIC_PD": {
+          "value": 7
+        },
+        "HCW_MPC": {
+          "value": 8
+        },
+        "SSJ2_MPC": {
+          "value": 9
+        },
+        "RMOE_CONTROL": {
+          "value": 10
+        },
+        "LOW_THRUST_QLAW": {
+          "value": 11
+        },
+        "STATIONKEEPING_COE": {
+          "value": 12
+        },
+        "UPSET_RECOVERY_TRADE": {
+          "value": 13
+        },
+        "ORBITAL_CALCULATOR": {
+          "value": 14
+        },
+        "PROPORTIONAL_NAV": {
+          "value": 15
+        },
+        "PURSUIT_EVASION": {
+          "value": 16
+        }
+      }
+    },
+    "mvwRpoGuidanceMode": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "RIC_HOLD",
+        "VBAR_APPROACH",
+        "RBAR_APPROACH",
+        "CBAR_APPROACH",
+        "RIC_WAYPOINT_PATH",
+        "KEEP_OUT_STANDOFF",
+        "PASSIVE_SAFE_RETREAT",
+        "TERMINAL_BRAKING",
+        "RIC_FLYAROUND",
+        "HCW_RENDEZVOUS_PLANNER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NONE": {
+          "value": 0
+        },
+        "RIC_HOLD": {
+          "value": 1
+        },
+        "VBAR_APPROACH": {
+          "value": 2
+        },
+        "RBAR_APPROACH": {
+          "value": 3
+        },
+        "CBAR_APPROACH": {
+          "value": 4
+        },
+        "RIC_WAYPOINT_PATH": {
+          "value": 5
+        },
+        "KEEP_OUT_STANDOFF": {
+          "value": 6
+        },
+        "PASSIVE_SAFE_RETREAT": {
+          "value": 7
+        },
+        "TERMINAL_BRAKING": {
+          "value": 8
+        },
+        "RIC_FLYAROUND": {
+          "value": 9
+        },
+        "HCW_RENDEZVOUS_PLANNER": {
+          "value": 10
+        }
+      }
+    },
+    "mvwResultState": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "CONVERGED",
+        "REFUSED",
+        "NOT_CONVERGED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PENDING": {
+          "value": 0
+        },
+        "CONVERGED": {
+          "value": 1
+        },
+        "REFUSED": {
+          "value": 2
+        },
+        "NOT_CONVERGED": {
           "value": 3
         }
       }
@@ -30290,7 +31227,21 @@
         "FlareProbM24h",
         "FlareProbX24h",
         "FlareProbMPlus24h",
-        "ProtonProbS1_24h"
+        "ProtonProbS1_24h",
+        "GeomagProbActive24h",
+        "GeomagProbMinorStorm24h",
+        "GeomagProbModerateStorm24h",
+        "GeomagProbSevereStorm24h",
+        "ThermosphereClimateIndex",
+        "SpotlessDaysStreak",
+        "SpotlessDaysYearToDate",
+        "CosmicRayNeutronCount",
+        "SatelliteDragSinkRate",
+        "SatelliteDragStormRatio",
+        "CrashClockDays",
+        "NoaaScaleR",
+        "NoaaScaleS",
+        "NoaaScaleG"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ushort",
@@ -30476,6 +31427,62 @@
         "ProtonProbS1_24h": {
           "value": 48,
           "description": "24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100)."
+        },
+        "GeomagProbActive24h": {
+          "value": 49,
+          "description": "24-hour active geomagnetic condition probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+        },
+        "GeomagProbMinorStorm24h": {
+          "value": 50,
+          "description": "24-hour minor geomagnetic storm (G1) probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+        },
+        "GeomagProbModerateStorm24h": {
+          "value": 51,
+          "description": "24-hour moderate geomagnetic storm (G2) probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+        },
+        "GeomagProbSevereStorm24h": {
+          "value": 52,
+          "description": "24-hour major-to-severe geomagnetic storm (G3+) probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+        },
+        "ThermosphereClimateIndex": {
+          "value": 53,
+          "description": "Thermosphere Climate Index (TCI) global nitric-oxide infrared cooling power, W (Mlynczak et al. 2018)."
+        },
+        "SpotlessDaysStreak": {
+          "value": 54,
+          "description": "Current consecutive spotless-day streak length, days."
+        },
+        "SpotlessDaysYearToDate": {
+          "value": 55,
+          "description": "Cumulative spotless days in the current UTC calendar year, days."
+        },
+        "CosmicRayNeutronCount": {
+          "value": 56,
+          "description": "Pressure- and efficiency-corrected ground neutron monitor cosmic-ray count rate, counts/s."
+        },
+        "SatelliteDragSinkRate": {
+          "value": 57,
+          "description": "Reference-altitude thermospheric satellite drag sink rate (e.g. 480 km Starlink/Dove barometer), m/day."
+        },
+        "SatelliteDragStormRatio": {
+          "value": 58,
+          "description": "Ratio of current fleet drag to quiet-atmosphere floor, dimensionless."
+        },
+        "CrashClockDays": {
+          "value": 59,
+          "description": "LEO CRASH Clock: expected waiting time to a catastrophic collision without active maneuvers, days (Thiele et al. 2025)."
+        },
+        "NoaaScaleR": {
+          "value": 60,
+          "description": "NOAA Radio Blackout scale level (R0..R5), dimensionless."
+        },
+        "NoaaScaleS": {
+          "value": 61,
+          "description": "NOAA Solar Radiation Storm scale level (S0..S5), dimensionless."
+        },
+        "NoaaScaleG": {
+          "value": 62,
+          "description": "NOAA Geomagnetic Storm scale level (G0..G5), dimensionless."
         }
       }
     },
@@ -31314,6 +32321,52 @@
         "LAUNCH_PAD": {
           "value": 7,
           "description": "A launch or landing pad at a spaceport."
+        }
+      }
+    },
+    "thmEnvelopeKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONFIG",
+        "TELEMETRY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CONFIG": {
+          "value": 1
+        },
+        "TELEMETRY": {
+          "value": 2
+        }
+      }
+    },
+    "thmResultState": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "NOMINAL",
+        "LIMIT_EXCEEDED",
+        "REFUSED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PENDING": {
+          "value": 0
+        },
+        "NOMINAL": {
+          "value": 1
+        },
+        "LIMIT_EXCEEDED": {
+          "value": 2
+        },
+        "REFUSED": {
+          "value": 3
         }
       }
     },
@@ -34561,7 +35614,17 @@
         "SRM",
         "BFT",
         "SSF",
-        "ADF"
+        "ADF",
+        "ACH",
+        "ACU",
+        "DCK",
+        "GNC",
+        "GSD",
+        "IHE",
+        "MSC",
+        "MVW",
+        "THM",
+        "FBL"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ushort",
@@ -34748,6 +35811,36 @@
         },
         "ADF": {
           "value": 315
+        },
+        "ACH": {
+          "value": 316
+        },
+        "ACU": {
+          "value": 317
+        },
+        "DCK": {
+          "value": 318
+        },
+        "GNC": {
+          "value": 319
+        },
+        "GSD": {
+          "value": 320
+        },
+        "IHE": {
+          "value": 321
+        },
+        "MSC": {
+          "value": 322
+        },
+        "MVW": {
+          "value": 323
+        },
+        "THM": {
+          "value": 324
+        },
+        "FBL": {
+          "value": 325
         }
       }
     },
@@ -34866,6 +35959,378 @@
         "PROFILE_BYTES",
         "PROFILE_SHA256"
       ],
+      "additionalProperties": false
+    },
+    "ACHPathSpec": {
+      "type": "object",
+      "description": "One explicit ordered route of directed-link analysis IDs.",
+      "properties": {
+        "PATH_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "LINK_ANALYSIS_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACHSensorGate": {
+      "type": "object",
+      "description": "Optional surface visibility gate attached to the source spacecraft.",
+      "properties": {
+        "GATE_KIND": {
+          "$ref": "#/definitions/achSensorGateKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0
+            },
+            "HEALPIX_CELL": {
+              "value": 1
+            },
+            "WGS84_POINT": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "NONE"
+        },
+        "COVERAGE_ANALYSIS_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "HEALPIX_ORDER": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "x-flatbuffer-type": "uint8",
+          "x-flatbuffer-default": "0"
+        },
+        "HEALPIX_CELL_INDEX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "LATITUDE_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LONGITUDE_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ALTITUDE_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACHWindow": {
+      "type": "object",
+      "description": "One half-open access interval [START_S, END_S) in elapsed simulation seconds.",
+      "properties": {
+        "START_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "END_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DURATION_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MIN_MARGIN_DB": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CONTROLLING_LINK_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "START_CENSORED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "END_CENSORED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACHPathResult": {
+      "type": "object",
+      "description": "Computed windows for one candidate route.",
+      "properties": {
+        "PATH_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "HOP_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "TOTAL_DURATION_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "AVAILABILITY_FRACTION": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LINK_ANALYSIS_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        },
+        "WINDOWS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHWindow"
+          },
+          "x-flatbuffer-type": "[ACHWindow]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACHRankedSample": {
+      "type": "object",
+      "description": "Preferred path sample at a retained epoch (maximizing minimum path margin).",
+      "properties": {
+        "TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "BEST_PATH_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "MIN_MARGIN_DB": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "AVAILABLE_PATH_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACH": {
+      "type": "object",
+      "description": "Access Chain Analysis request or result.",
+      "properties": {
+        "ANALYSIS_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVELOPE_KIND": {
+          "$ref": "#/definitions/achEnvelopeKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "REQUEST": {
+              "value": 1
+            },
+            "RESULT": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "REQUEST"
+        },
+        "RESULT_STATE": {
+          "$ref": "#/definitions/achResultState",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PENDING": {
+              "value": 0
+            },
+            "ANSWERED": {
+              "value": 1
+            },
+            "REFUSED": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "PENDING"
+        },
+        "SEARCH_MODE": {
+          "$ref": "#/definitions/achSearchMode",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "EXPLICIT_PATHS": {
+              "value": 0
+            },
+            "DISCOVER_CYCLE_FREE": {
+              "value": 1
+            }
+          },
+          "x-flatbuffer-default": "EXPLICIT_PATHS"
+        },
+        "SOURCE_OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SERVICE_RATE_BPS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_HOPS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "4"
+        },
+        "MAX_CANDIDATE_PATHS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "256"
+        },
+        "STUDY_START_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "STUDY_END_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TOTAL_SERVICE_DURATION_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SERVICE_AVAILABILITY_FRACTION": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LOST_DURATION_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SOURCE_DIGEST_SHA256": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SIMULTANEOUS_RELAYS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        },
+        "DESTINATION_SITE_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        },
+        "LINK_ANALYSIS_FILTER": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        },
+        "EXCLUDED_GROUND_STATIONS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        },
+        "SENSOR_GATE": {
+          "$ref": "#/definitions/ACHSensorGate",
+          "x-flatbuffer-type": "ACHSensorGate"
+        },
+        "EXPLICIT_PATHS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHPathSpec"
+          },
+          "x-flatbuffer-type": "[ACHPathSpec]"
+        },
+        "PATH_RESULTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHPathResult"
+          },
+          "x-flatbuffer-type": "[ACHPathResult]"
+        },
+        "UNION_WINDOWS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHWindow"
+          },
+          "x-flatbuffer-type": "[ACHWindow]"
+        },
+        "LOST_WINDOWS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHWindow"
+          },
+          "x-flatbuffer-type": "[ACHWindow]"
+        },
+        "RANKED_SAMPLES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHRankedSample"
+          },
+          "x-flatbuffer-type": "[ACHRankedSample]"
+        }
+      },
       "additionalProperties": false
     },
     "LKS": {
@@ -41447,6 +42912,667 @@
             "$ref": "#/definitions/ACTKeySlot"
           },
           "x-flatbuffer-type": "[ACTKeySlot]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACUReactionWheel": {
+      "type": "object",
+      "description": "One reaction wheel specification and live state.",
+      "properties": {
+        "WHEEL_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "AXIS_BODY_X": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "AXIS_BODY_Y": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "AXIS_BODY_Z": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "MAX_TORQUE_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_MOMENTUM_NMS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "WHEEL_INERTIA_KG_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_SPEED_RAD_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TORQUE_TIME_CONSTANT_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "VISCOUS_FRICTION_NMS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "COULOMB_FRICTION_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SPEED_RAD_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MOMENTUM_NMS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MOTOR_TORQUE_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SATURATED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACUMagnetorquer": {
+      "type": "object",
+      "description": "Three-axis magnetorquer triad specification and realization.",
+      "properties": {
+        "MAX_DIPOLE_X_A_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_DIPOLE_Y_A_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_DIPOLE_Z_A_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "B_FIELD_BODY_X_T": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "B_FIELD_BODY_Y_T": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "B_FIELD_BODY_Z_T": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_DIPOLE_X_A_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_DIPOLE_Y_A_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_DIPOLE_Z_A_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "APPLIED_TORQUE_X_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "APPLIED_TORQUE_Y_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "APPLIED_TORQUE_Z_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACUCmgBank": {
+      "type": "object",
+      "description": "Simplified or gimbaled Control Moment Gyro triad.",
+      "properties": {
+        "MAX_TORQUE_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MOMENTUM_NMS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "GIMBAL_RATE_LIMIT_RAD_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TORQUE_TIME_CONSTANT_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "APPLIED_TORQUE_X_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "APPLIED_TORQUE_Y_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "APPLIED_TORQUE_Z_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACURcsThruster": {
+      "type": "object",
+      "description": "One thruster inside an RCS cluster.",
+      "properties": {
+        "THRUSTER_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "POS_BODY_X_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POS_BODY_Y_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POS_BODY_Z_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FORCE_DIR_BODY_X": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FORCE_DIR_BODY_Y": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FORCE_DIR_BODY_Z": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_THRUST_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MIN_IMPULSE_BIT_NS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ISP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "220.0"
+        },
+        "APPLIED_FORCE_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACUGimbalThruster": {
+      "type": "object",
+      "description": "Gimbaled main thruster specification and state.",
+      "properties": {
+        "NEUTRAL_PLUME_X": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "NEUTRAL_PLUME_Y": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "NEUTRAL_PLUME_Z": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "-1.0"
+        },
+        "POS_BODY_X_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POS_BODY_Y_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POS_BODY_Z_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_GIMBAL_ANGLE_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_GIMBAL_RATE_RAD_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RESPONSE_TIME_CONSTANT_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CURRENT_PLUME_X": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CURRENT_PLUME_Y": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CURRENT_PLUME_Z": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "-1.0"
+        },
+        "GIMBAL_ANGLE_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RATE_LIMITED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACUPropulsionBank": {
+      "type": "object",
+      "description": "Electric or dual-mode propulsion stage specification.",
+      "properties": {
+        "PROP_MODE": {
+          "$ref": "#/definitions/acuPropulsionMode",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CHEMICAL": {
+              "value": 1
+            },
+            "ELECTRIC": {
+              "value": 2
+            },
+            "DUAL_MODE_SHARED_TANK": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "CHEMICAL"
+        },
+        "DRY_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "PROPELLANT_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CHEM_MAX_THRUST_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CHEM_ISP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "EP_MAX_THRUST_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "EP_ISP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "EP_DUTY_CYCLE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "EP_MAX_POWER_W": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "EP_POWER_PER_NEWTON_W": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "THROTTLE_TIME_CONSTANT_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DELTA_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACUFaultProfile": {
+      "type": "object",
+      "description": "Fault and degradation overlay applied after base actuator realization.",
+      "properties": {
+        "STUCK_OFF": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "THRUST_SCALE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "TORQUE_SCALE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "THRUST_BIAS_ECI_X_M_S2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "THRUST_BIAS_ECI_Y_M_S2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "THRUST_BIAS_ECI_Z_M_S2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TORQUE_BIAS_BODY_X_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TORQUE_BIAS_BODY_Y_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TORQUE_BIAS_BODY_Z_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACU": {
+      "type": "object",
+      "description": "Spacecraft Actuator Unit record.",
+      "properties": {
+        "ACTUATOR_BANK_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVELOPE_KIND": {
+          "$ref": "#/definitions/acuEnvelopeKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CONFIG": {
+              "value": 1
+            },
+            "COMMAND_REQUEST": {
+              "value": 2
+            },
+            "REALIZATION": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "CONFIG"
+        },
+        "RCS_ALLOCATION_MODE": {
+          "$ref": "#/definitions/acuRcsAllocationMode",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "FORCE_ONLY": {
+              "value": 0
+            },
+            "TORQUE_ONLY": {
+              "value": 1
+            },
+            "COMBINED_6DOF": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "COMBINED_6DOF"
+        },
+        "EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DT_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SPACECRAFT_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RCS_PULSE_QUANTUM_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RCS_DUTY_CYCLE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "RCS_FORCE_WEIGHT": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "RCS_TORQUE_WEIGHT": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "DESIRED_FORCE_BODY_X_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DESIRED_FORCE_BODY_Y_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DESIRED_FORCE_BODY_Z_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DESIRED_TORQUE_BODY_X_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DESIRED_TORQUE_BODY_Y_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DESIRED_TORQUE_BODY_Z_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "REALIZED_FORCE_BODY_X_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "REALIZED_FORCE_BODY_Y_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "REALIZED_FORCE_BODY_Z_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "REALIZED_TORQUE_BODY_X_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "REALIZED_TORQUE_BODY_Y_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "REALIZED_TORQUE_BODY_Z_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DELTA_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SATURATED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "REACTION_WHEELS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACUReactionWheel"
+          },
+          "x-flatbuffer-type": "[ACUReactionWheel]"
+        },
+        "MAGNETORQUER": {
+          "$ref": "#/definitions/ACUMagnetorquer",
+          "x-flatbuffer-type": "ACUMagnetorquer"
+        },
+        "CMG_BANK": {
+          "$ref": "#/definitions/ACUCmgBank",
+          "x-flatbuffer-type": "ACUCmgBank"
+        },
+        "RCS_THRUSTERS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACURcsThruster"
+          },
+          "x-flatbuffer-type": "[ACURcsThruster]"
+        },
+        "GIMBAL_THRUSTER": {
+          "$ref": "#/definitions/ACUGimbalThruster",
+          "x-flatbuffer-type": "ACUGimbalThruster"
+        },
+        "PROPULSION_BANK": {
+          "$ref": "#/definitions/ACUPropulsionBank",
+          "x-flatbuffer-type": "ACUPropulsionBank"
+        },
+        "FAULT_PROFILE": {
+          "$ref": "#/definitions/ACUFaultProfile",
+          "x-flatbuffer-type": "ACUFaultProfile"
         }
       },
       "additionalProperties": false
@@ -84299,6 +86425,453 @@
       },
       "additionalProperties": false
     },
+    "DCKPortSpec": {
+      "type": "object",
+      "description": "Docking port geometry on one spacecraft.",
+      "properties": {
+        "OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "OFFSET_BODY_X_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "OFFSET_BODY_Y_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "OFFSET_BODY_Z_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RADIUS_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "QUAT_PORT_FROM_BODY_W": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "QUAT_PORT_FROM_BODY_X": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "QUAT_PORT_FROM_BODY_Y": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "QUAT_PORT_FROM_BODY_Z": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "INERTIA_BODY_KG_M2": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DCKInterfaceSpec": {
+      "type": "object",
+      "description": "Contact, latch, and hard-mate interface parameters.",
+      "properties": {
+        "CONTACT_STIFFNESS_N_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CONTACT_DAMPING_N_S_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_COMPRESSION_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LATCH_ENABLED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "LATCH_MAX_LATERAL_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LATCH_MAX_ANGLE_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LATCH_MAX_SPEED_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LATCH_MAX_RATE_RAD_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LATCH_STIFFNESS_N_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LATCH_DAMPING_N_S_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LATCH_RELEASE_FORCE_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HARD_MATE_ENABLED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "HARD_MATE_DWELL_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HARD_MATE_POS_TOL_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HARD_MATE_ANG_TOL_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "COMMANDED_CAPTURE_REQUIRED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DCKLandingLeg": {
+      "type": "object",
+      "description": "One deployable landing-gear leg configuration and peak load telemetry.",
+      "properties": {
+        "LEG_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "FOOTPAD_BODY_X_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FOOTPAD_BODY_Y_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FOOTPAD_BODY_Z_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "STIFFNESS_N_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DAMPING_N_S_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_STROKE_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_AXIAL_LOAD_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "PEAK_LOAD_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LIMIT_EXCEEDED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DCKSample": {
+      "type": "object",
+      "description": "Time-sampled contact / interface load row.",
+      "properties": {
+        "TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "PHASE": {
+          "$ref": "#/definitions/dckDockingPhase",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "SEPARATED": {
+              "value": 0
+            },
+            "CONTACT": {
+              "value": 1
+            },
+            "SOFT_CAPTURE": {
+              "value": 2
+            },
+            "HARD_MATE": {
+              "value": 3
+            },
+            "REBOUND": {
+              "value": 4
+            },
+            "LATCH_RELEASED": {
+              "value": 5
+            }
+          },
+          "x-flatbuffer-default": "SEPARATED"
+        },
+        "GAP_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CLOSING_SPEED_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "INTERFACE_FORCE_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "BODY_TORQUE_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LATERAL_OFFSET_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ANGULAR_ERROR_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DCK": {
+      "type": "object",
+      "description": "Contact Mechanics record.",
+      "properties": {
+        "CASE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "CONTACT_MODE": {
+          "$ref": "#/definitions/dckMode",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "COOPERATIVE_DOCKING": {
+              "value": 1
+            },
+            "ROCKET_TOUCHDOWN": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "COOPERATIVE_DOCKING"
+        },
+        "FINAL_DOCKING_PHASE": {
+          "$ref": "#/definitions/dckDockingPhase",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "SEPARATED": {
+              "value": 0
+            },
+            "CONTACT": {
+              "value": 1
+            },
+            "SOFT_CAPTURE": {
+              "value": 2
+            },
+            "HARD_MATE": {
+              "value": 3
+            },
+            "REBOUND": {
+              "value": 4
+            },
+            "LATCH_RELEASED": {
+              "value": 5
+            }
+          },
+          "x-flatbuffer-default": "SEPARATED"
+        },
+        "TOUCHDOWN_CLASS": {
+          "$ref": "#/definitions/dckTouchdownClass",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "AIRBORNE": {
+              "value": 0
+            },
+            "NOMINAL_SETTLED": {
+              "value": 1
+            },
+            "REBOUNDING": {
+              "value": 2
+            },
+            "HARD_LANDING_LIMIT_EXCEEDED": {
+              "value": 3
+            },
+            "TIP_OVER": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "AIRBORNE"
+        },
+        "MAX_STEP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.002"
+        },
+        "DURATION_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FIRST_CONTACT_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HAS_FIRST_CONTACT": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SOFT_CAPTURE_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HARD_MATE_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "PEAK_INTERFACE_FORCE_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "PEAK_BODY_TORQUE_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "JOINED_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LINEAR_MOMENTUM_DRIFT_NS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ANGULAR_MOMENTUM_DRIFT_NMS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PROBE_PORT": {
+          "$ref": "#/definitions/DCKPortSpec",
+          "x-flatbuffer-type": "DCKPortSpec"
+        },
+        "RECEIVER_PORT": {
+          "$ref": "#/definitions/DCKPortSpec",
+          "x-flatbuffer-type": "DCKPortSpec"
+        },
+        "INTERFACE_SPEC": {
+          "$ref": "#/definitions/DCKInterfaceSpec",
+          "x-flatbuffer-type": "DCKInterfaceSpec"
+        },
+        "JOINED_INERTIA_KG_M2": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "LANDING_LEGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DCKLandingLeg"
+          },
+          "x-flatbuffer-type": "[DCKLandingLeg]"
+        },
+        "SAMPLES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DCKSample"
+          },
+          "x-flatbuffer-type": "[DCKSample]"
+        }
+      },
+      "additionalProperties": false
+    },
     "dclFitStatistics": {
       "type": "object",
       "description": "Fit statistics of one fit (a bin, an object, or the whole calibration).",
@@ -96678,6 +99251,282 @@
       ],
       "additionalProperties": false
     },
+    "FBL": {
+      "type": "object",
+      "description": "Atmospheric Fireball / Bolide Event",
+      "properties": {
+        "EVENT_ID": {
+          "type": "string",
+          "description": "Stable source-scoped event identifier (e.g. \"cneos:2026-10-04T03:14:45Z\").",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NETWORK": {
+          "$ref": "#/definitions/fblSourceNetwork",
+          "description": "Reporting network classification.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated. Ordinal 0 so an unset field is never read as a real network."
+            },
+            "CNEOS_BOLIDE": {
+              "value": 1,
+              "description": "NASA/JPL CNEOS Fireball & Bolide Data API (US Government satellite sensors)."
+            },
+            "NASA_ALL_SKY": {
+              "value": 2,
+              "description": "NASA Meteoroid Environment Office All-Sky Fireball Network (optical cameras)."
+            },
+            "OPTICAL_CAMERA_NETWORK": {
+              "value": 3,
+              "description": "Global Meteor Network or regional optical all-sky meteor camera network."
+            },
+            "INFRASOUND_NETWORK": {
+              "value": 4,
+              "description": "Infrasound or seismic atmospheric bolide detection network."
+            },
+            "CUSTOM": {
+              "value": 5,
+              "description": "Other reporting network named in NETWORK_NAME."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "NETWORK_NAME": {
+          "type": "string",
+          "description": "Reporting network or catalog name, verbatim.",
+          "x-flatbuffer-type": "string"
+        },
+        "PEAK_TIME_UTC": {
+          "type": "string",
+          "description": "Peak brightness / impact epoch in RFC 3339 UTC.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PEAK_TIME_MS": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807,
+          "description": "Peak brightness / impact epoch in UTC Unix milliseconds.",
+          "x-flatbuffer-type": "int64"
+        },
+        "SHOWER_NAME": {
+          "type": "string",
+          "description": "Associated meteor shower IAU code or name (e.g. \"GEM\", \"Geminids\", \"Sporadic\").",
+          "x-flatbuffer-type": "string"
+        },
+        "IS_SHOWER_MEMBER": {
+          "type": "boolean",
+          "description": "True when the event belongs to a recognized meteor shower (false for sporadics).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "LATITUDE_DEG": {
+          "type": "number",
+          "description": "WGS84 geodetic latitude of peak brightness, degrees north (+N, -S).",
+          "x-flatbuffer-type": "double"
+        },
+        "LONGITUDE_DEG": {
+          "type": "number",
+          "description": "WGS84 geodetic longitude of peak brightness, degrees east (+E, -W).",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_LOCATION": {
+          "type": "boolean",
+          "description": "True when LATITUDE_DEG and LONGITUDE_DEG are populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ALTITUDE_KM": {
+          "type": "number",
+          "description": "Geodetic altitude of peak brightness, km.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_ALTITUDE": {
+          "type": "boolean",
+          "description": "True when ALTITUDE_KM is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SPEED_KM_S": {
+          "type": "number",
+          "description": "Atmospheric entry / pre-impact speed magnitude, km/s.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_SPEED": {
+          "type": "boolean",
+          "description": "True when SPEED_KM_S is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "VX_KM_S": {
+          "type": "number",
+          "description": "Pre-impact geocentric Earth-fixed velocity X component (ECEF), km/s.",
+          "x-flatbuffer-type": "double"
+        },
+        "VY_KM_S": {
+          "type": "number",
+          "description": "Pre-impact geocentric Earth-fixed velocity Y component (ECEF), km/s.",
+          "x-flatbuffer-type": "double"
+        },
+        "VZ_KM_S": {
+          "type": "number",
+          "description": "Pre-impact geocentric Earth-fixed velocity Z component (ECEF), km/s.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_VELOCITY_VECTOR": {
+          "type": "boolean",
+          "description": "True when VX_KM_S, VY_KM_S, VZ_KM_S are populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "RADIATED_ENERGY_J": {
+          "type": "number",
+          "description": "Total optical radiated energy, joules (CNEOS energy * 1e10 J).",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_RADIATED_ENERGY": {
+          "type": "boolean",
+          "description": "True when RADIATED_ENERGY_J is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "IMPACT_ENERGY_KT": {
+          "type": "number",
+          "description": "Calculated total impact energy, kilotons of TNT (CNEOS impact-e).",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_IMPACT_ENERGY": {
+          "type": "boolean",
+          "description": "True when IMPACT_ENERGY_KT is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "PEAK_MAGNITUDE": {
+          "type": "number",
+          "description": "Peak visual absolute magnitude (for optical all-sky networks).",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_PEAK_MAGNITUDE": {
+          "type": "boolean",
+          "description": "True when PEAK_MAGNITUDE is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "DURATION_S": {
+          "type": "number",
+          "description": "Luminous flight duration, seconds.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_DURATION": {
+          "type": "boolean",
+          "description": "True when DURATION_S is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "RADIANT_RA_DEG": {
+          "type": "number",
+          "description": "Geocentric radiant right ascension (J2000), degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "RADIANT_DEC_DEG": {
+          "type": "number",
+          "description": "Geocentric radiant declination (J2000), degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_RADIANT": {
+          "type": "boolean",
+          "description": "True when RADIANT_RA_DEG and RADIANT_DEC_DEG are populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ORBIT_SEMI_MAJOR_AXIS_AU": {
+          "type": "number",
+          "description": "Heliocentric osculating semi-major axis, AU.",
+          "x-flatbuffer-type": "double"
+        },
+        "ORBIT_ECCENTRICITY": {
+          "type": "number",
+          "description": "Heliocentric osculating eccentricity, dimensionless.",
+          "x-flatbuffer-type": "double"
+        },
+        "ORBIT_INCLINATION_DEG": {
+          "type": "number",
+          "description": "Heliocentric osculating inclination (ecliptic J2000), degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "ORBIT_ASC_NODE_DEG": {
+          "type": "number",
+          "description": "Heliocentric longitude of ascending node (ecliptic J2000), degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "ORBIT_ARG_PERIHELION_DEG": {
+          "type": "number",
+          "description": "Heliocentric argument of perihelion (ecliptic J2000), degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "ORBIT_PERIHELION_AU": {
+          "type": "number",
+          "description": "Heliocentric perihelion distance q, AU.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_ORBIT": {
+          "type": "boolean",
+          "description": "True when heliocentric orbital elements are populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "STATION_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of observing camera stations (0 when unstated).",
+          "x-flatbuffer-type": "uint32"
+        },
+        "SOURCE_CID": {
+          "type": "string",
+          "description": "CID of the original source bytes this record was parsed from.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_DIGEST": {
+          "type": "string",
+          "description": "SHA-256 of the original source bytes, lowercase hex.",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "When the source bytes were retrieved, RFC 3339 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "description": "Per-record source, provider, software, license terms, and lineage.",
+          "x-flatbuffer-type": "PVN",
+          "x-flatbuffer-required": true
+        }
+      },
+      "required": [
+        "EVENT_ID",
+        "PEAK_TIME_UTC",
+        "PROVENANCE"
+      ],
+      "additionalProperties": false
+    },
+    "FBLCOLLECTION": {
+      "type": "object",
+      "properties": {
+        "RECORDS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FBL"
+          },
+          "x-flatbuffer-type": "[FBL]"
+        }
+      },
+      "additionalProperties": false
+    },
     "FCKCounters": {
       "type": "object",
       "description": "The feed's counters.",
@@ -99549,6 +102398,10 @@
             "StormRelativeHelicity": {
               "value": 48,
               "description": "Storm-relative helicity over a layer above ground, m2/s2 (units \"m2 s-2\"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g. \"HLCY 0-3000 m\")."
+            },
+            "DRegionAbsorptionMHz": {
+              "value": 49,
+              "description": "NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio frequency (10 dB absorption threshold), MHz (units \"MHz\")."
             }
           },
           "x-flatbuffer-default": "Unspecified"
@@ -101643,6 +104496,419 @@
       ],
       "additionalProperties": false
     },
+    "GNCModeRule": {
+      "type": "object",
+      "description": "One priority transition rule in the onboard mission executive.",
+      "properties": {
+        "RULE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PRIORITY": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "FROM_MODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TO_MODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TRIGGER_KIND": {
+          "$ref": "#/definitions/gncTriggerKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "ABSOLUTE_TIME_S": {
+              "value": 0
+            },
+            "MODE_ELAPSED_S": {
+              "value": 1
+            },
+            "RANGE_M": {
+              "value": 2
+            },
+            "FUEL_FRACTION": {
+              "value": 3
+            },
+            "POINTING_ERROR_RAD": {
+              "value": 4
+            },
+            "BODY_RATE_RAD_S": {
+              "value": 5
+            }
+          },
+          "x-flatbuffer-default": "ABSOLUTE_TIME_S"
+        },
+        "COMPARE_OP": {
+          "$ref": "#/definitions/gncCompareOp",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "LESS_THAN": {
+              "value": 0
+            },
+            "LESS_OR_EQUAL": {
+              "value": 1
+            },
+            "GREATER_THAN": {
+              "value": 2
+            },
+            "GREATER_OR_EQUAL": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "LESS_OR_EQUAL"
+        },
+        "THRESHOLD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GNCSafetyEvidence": {
+      "type": "object",
+      "description": "One safety requirement verification entry recorded at an invocation.",
+      "properties": {
+        "REQUIREMENT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SATISFIED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "MEASURED_VALUE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LIMIT_VALUE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DETAIL": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GNCModeTransition": {
+      "type": "object",
+      "description": "One recorded mode transition.",
+      "properties": {
+        "TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FROM_MODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TO_MODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "RULE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "REASON": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GNC": {
+      "type": "object",
+      "description": "Closed-Loop GNC Boundary record.",
+      "properties": {
+        "INVOCATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "STACK_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PROFILE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVELOPE_KIND": {
+          "$ref": "#/definitions/gncEnvelopeKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CONFIG": {
+              "value": 1
+            },
+            "STEP_INPUT": {
+              "value": 2
+            },
+            "STEP_OUTPUT": {
+              "value": 3
+            },
+            "CHECKPOINT": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "STEP_OUTPUT"
+        },
+        "ATTITUDE_LAW": {
+          "$ref": "#/definitions/gncAttitudeLaw",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "ZERO_TORQUE": {
+              "value": 0
+            },
+            "QUATERNION_PD": {
+              "value": 1
+            },
+            "REACTION_WHEEL_PD": {
+              "value": 2
+            },
+            "REACTION_WHEEL_PID": {
+              "value": 3
+            },
+            "SMALL_ANGLE_LQR": {
+              "value": 4
+            },
+            "RIC_PD": {
+              "value": 5
+            },
+            "RIC_PID": {
+              "value": 6
+            },
+            "RIC_LQR": {
+              "value": 7
+            },
+            "ECI_DETUMBLE_PD": {
+              "value": 8
+            },
+            "RIC_DETUMBLE_PD": {
+              "value": 9
+            },
+            "MAGNETORQUER_BDOT": {
+              "value": 10
+            },
+            "WHEEL_DESATURATION": {
+              "value": 11
+            },
+            "CMG_STEERING": {
+              "value": 12
+            },
+            "DETUMBLE_THEN_SLEW": {
+              "value": 13
+            },
+            "MRP_FEEDBACK": {
+              "value": 14
+            },
+            "AERO_LIFT_AXIS": {
+              "value": 15
+            }
+          },
+          "x-flatbuffer-default": "ZERO_TORQUE"
+        },
+        "POINTING_REF": {
+          "$ref": "#/definitions/gncPointingReference",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "INERTIAL_HOLD": {
+              "value": 0
+            },
+            "NADIR": {
+              "value": 1
+            },
+            "SUN": {
+              "value": 2
+            },
+            "VELOCITY_PROGRADE": {
+              "value": 3
+            },
+            "VELOCITY_RETROGRADE": {
+              "value": 4
+            },
+            "TARGET_TRACK": {
+              "value": 5
+            },
+            "RIC_AXIS": {
+              "value": 6
+            },
+            "THRUST_ALIGN": {
+              "value": 7
+            }
+          },
+          "x-flatbuffer-default": "INERTIAL_HOLD"
+        },
+        "GATE_STATUS": {
+          "$ref": "#/definitions/gncGateStatus",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PASS": {
+              "value": 0
+            },
+            "BLOCKED_ATTITUDE_ALIGN": {
+              "value": 1
+            },
+            "BLOCKED_FUEL_BUDGET": {
+              "value": 2
+            },
+            "OVERRIDDEN_KEEP_OUT": {
+              "value": 3
+            },
+            "ABORT_SAFE_HOLD": {
+              "value": 4
+            },
+            "ABORT_PASSIVE_RETREAT": {
+              "value": 5
+            }
+          },
+          "x-flatbuffer-default": "PASS"
+        },
+        "ACTIVE_MODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "INVOCATION_TIME_NS": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807,
+          "x-flatbuffer-type": "int64",
+          "x-flatbuffer-default": "0"
+        },
+        "DT_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "THRUST_ALIGN_TOL_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POINTING_ERROR_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FUEL_RESERVE_MIN_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "KEEP_OUT_RADIUS_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "BURN_REQUESTED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "BURN_APPLIED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "CMD_ACCEL_ECI_X_M_S2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_ACCEL_ECI_Y_M_S2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_ACCEL_ECI_Z_M_S2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_TORQUE_BODY_X_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_TORQUE_BODY_Y_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CMD_TORQUE_BODY_Z_NM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "STATE_HASH_SHA256": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "MODE_RULES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GNCModeRule"
+          },
+          "x-flatbuffer-type": "[GNCModeRule]"
+        },
+        "TRANSITIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GNCModeTransition"
+          },
+          "x-flatbuffer-type": "[GNCModeTransition]"
+        },
+        "SAFETY_EVIDENCE": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GNCSafetyEvidence"
+          },
+          "x-flatbuffer-type": "[GNCSafetyEvidence]"
+        },
+        "CHECKPOINT_BYTES": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "additionalProperties": false
+    },
     "gnssObsData": {
       "type": "object",
       "description": "GNSS Observation Data Point",
@@ -103347,6 +106613,299 @@
       },
       "additionalProperties": false
     },
+    "GSDOutageWindow": {
+      "type": "object",
+      "description": "Scheduled station service outage interval [START_S, END_S).",
+      "properties": {
+        "STATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "START_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "END_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DISABLE_TRACKING": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "DISABLE_DOWNLINK": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "DISABLE_UPLINK": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GSDPacketRecord": {
+      "type": "object",
+      "description": "One ground-segment packet delivery and processing record.",
+      "properties": {
+        "STATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PACKET_KIND": {
+          "$ref": "#/definitions/gsdPacketKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "TRACKING_OBS": {
+              "value": 0
+            },
+            "RESOURCE_TELEMETRY": {
+              "value": 1
+            },
+            "UPLINK_ACK": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "TRACKING_OBS"
+        },
+        "DISPOSITION": {
+          "$ref": "#/definitions/gsdPacketDisposition",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "ACCEPTED": {
+              "value": 0
+            },
+            "REJECTED_OUT_OF_ORDER": {
+              "value": 1
+            },
+            "REJECTED_DUPLICATE": {
+              "value": 2
+            },
+            "REJECTED_INVALID_MEASUREMENT": {
+              "value": 3
+            },
+            "DROPPED_OUTAGE": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "ACCEPTED"
+        },
+        "MEASUREMENT_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RECEPTION_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "PROCESSED_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LATENCY_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "INNOVATION_NORM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DETAIL": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GSDObjectKnowledge": {
+      "type": "object",
+      "description": "Operator belief snapshot for one spacecraft at a given epoch.",
+      "properties": {
+        "OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PREDICTION_EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POSTERIOR_EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HAS_ORBIT_PRIOR": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ORBIT_AGE_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ORBIT_STALE": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "TELEMETRY_AGE_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TELEMETRY_STALE": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "LAST_STATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "STATE_ECI_M_MPS": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "COVARIANCE_6X6": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "HELD_TEMPERATURE_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HELD_BATTERY_SOC": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GSD": {
+      "type": "object",
+      "description": "Ground-Segment Operator-Knowledge record.",
+      "properties": {
+        "SIMULATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVELOPE_KIND": {
+          "$ref": "#/definitions/gsdEnvelopeKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CONFIG": {
+              "value": 1
+            },
+            "SNAPSHOT": {
+              "value": 2
+            },
+            "HISTORY": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "HISTORY"
+        },
+        "CADENCE_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "LATENCY_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "STALE_AFTER_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "10.0"
+        },
+        "PREDICTION_STEP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "CURRENT_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ACCEPTED_PACKET_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "REJECTED_PACKET_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OUTAGES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GSDOutageWindow"
+          },
+          "x-flatbuffer-type": "[GSDOutageWindow]"
+        },
+        "PACKETS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GSDPacketRecord"
+          },
+          "x-flatbuffer-type": "[GSDPacketRecord]"
+        },
+        "OBJECT_KNOWLEDGE": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GSDObjectKnowledge"
+          },
+          "x-flatbuffer-type": "[GSDObjectKnowledge]"
+        }
+      },
+      "additionalProperties": false
+    },
     "GST": {
       "type": "object",
       "description": "Ground/Tracking Station Definition \u2014 the geodetic identity and geometry of\none tracking station, sufficient to reduce a radiometric or laser\nobservation taken from it.\n\nThis is deliberately NOT $SEN. $SEN describes an SSA sensor site by\nlatitude/longitude/altitude with tasking plans and statistics; it carries no\nterrestrial frame realization, no station velocity, no reference epoch, and\nno antenna axis geometry. Station coordinates without a frame realization\nand an epoch cannot be propagated for plate motion and are therefore not\nusable for orbit determination.",
@@ -104670,6 +108229,276 @@
       "required": [
         "CONNECTOR_ID"
       ],
+      "additionalProperties": false
+    },
+    "IHEEvidenceItem": {
+      "type": "object",
+      "description": "One cited quantitative evidence item entering hypothesis scoring.",
+      "properties": {
+        "EVIDENCE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_STANDARD": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "METRIC_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "METRIC_VALUE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "UNITS": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POLARITY": {
+          "$ref": "#/definitions/iheEvidencePolarity",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NEUTRAL": {
+              "value": 0
+            },
+            "SUPPORTING": {
+              "value": 1
+            },
+            "CONTRADICTING": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "SUPPORTING"
+        },
+        "LOG_LIKELIHOOD_RATIO": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SUMMARY": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "IHEHypothesisScore": {
+      "type": "object",
+      "description": "One scored behavioral hypothesis.",
+      "properties": {
+        "HYPOTHESIS_CLASS": {
+          "$ref": "#/definitions/iheHypothesisClass",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNCLASSIFIED": {
+              "value": 0
+            },
+            "STATION_KEEPING": {
+              "value": 1
+            },
+            "COLLISION_AVOIDANCE": {
+              "value": 2
+            },
+            "INSPECTION_FLYAROUND": {
+              "value": 3
+            },
+            "RENDEZVOUS_APPROACH": {
+              "value": 4
+            },
+            "SHADOW_STALK": {
+              "value": 5
+            },
+            "EVASION_DEFENSIVE": {
+              "value": 6
+            },
+            "DISPOSAL_DEORBIT": {
+              "value": 7
+            },
+            "NATURAL_DRIFT_DEBRIS": {
+              "value": 8
+            }
+          },
+          "x-flatbuffer-default": "UNCLASSIFIED"
+        },
+        "PRIOR_PROBABILITY": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POSTERIOR_PROBABILITY": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "BAYES_FACTOR": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "CONFIDENCE_LOWER_95": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CONFIDENCE_UPPER_95": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RATIONALE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "CITED_EVIDENCE_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "IHE": {
+      "type": "object",
+      "description": "Intent Hypothesis Evaluation record.",
+      "properties": {
+        "EVALUATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "CHASER_OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "LEADING_HYPOTHESIS": {
+          "$ref": "#/definitions/iheHypothesisClass",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNCLASSIFIED": {
+              "value": 0
+            },
+            "STATION_KEEPING": {
+              "value": 1
+            },
+            "COLLISION_AVOIDANCE": {
+              "value": 2
+            },
+            "INSPECTION_FLYAROUND": {
+              "value": 3
+            },
+            "RENDEZVOUS_APPROACH": {
+              "value": 4
+            },
+            "SHADOW_STALK": {
+              "value": 5
+            },
+            "EVASION_DEFENSIVE": {
+              "value": 6
+            },
+            "DISPOSAL_DEORBIT": {
+              "value": 7
+            },
+            "NATURAL_DRIFT_DEBRIS": {
+              "value": 8
+            }
+          },
+          "x-flatbuffer-default": "UNCLASSIFIED"
+        },
+        "LEADING_POSTERIOR": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ENTROPY_BITS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "WINDOW_START_EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "WINDOW_END_EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MIN_RANGE_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TOTAL_DELTA_V_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MANEUVER_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "IS_FORECAST": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "DATA_AVAILABLE_UTC": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVENANCE_DIGEST_SHA256": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "HYPOTHESES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IHEHypothesisScore"
+          },
+          "x-flatbuffer-type": "[IHEHypothesisScore]"
+        },
+        "EVIDENCE_ITEMS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IHEEvidenceItem"
+          },
+          "x-flatbuffer-type": "[IHEEvidenceItem]"
+        },
+        "NON_CLAIMS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        }
+      },
       "additionalProperties": false
     },
     "ionoDataPoint": {
@@ -120270,6 +124099,275 @@
       },
       "additionalProperties": false
     },
+    "MSCAsset": {
+      "type": "object",
+      "description": "Asset resource and slew limits.",
+      "properties": {
+        "ASSET_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_SLEW_RATE_DEG_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "SETTLING_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "10.0"
+        },
+        "ENERGY_BUDGET_WH": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "INITIAL_STORAGE_GB": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "STORAGE_CAPACITY_GB": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_DUTY_CYCLE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MSCOpportunity": {
+      "type": "object",
+      "description": "One candidate observation or downlink opportunity.",
+      "properties": {
+        "OPPORTUNITY_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ASSET_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OPP_KIND": {
+          "$ref": "#/definitions/mscOpportunityKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "OBSERVATION": {
+              "value": 0
+            },
+            "DOWNLINK": {
+              "value": 1
+            },
+            "CALIBRATION": {
+              "value": 2
+            },
+            "MANEUVER_HOLD": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "OBSERVATION"
+        },
+        "TARGET_OR_STATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "START_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "END_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "VALUE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "ENERGY_WH": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "STORAGE_DELTA_GB": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POINTING_UNIT_X": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POINTING_UNIT_Y": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POINTING_UNIT_Z": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "-1.0"
+        },
+        "REQUIRES_DELIVERY": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SELECTED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "REJECTION_REASON": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MSC": {
+      "type": "object",
+      "description": "Multi-Asset Mission Scheduling record.",
+      "properties": {
+        "SCHEDULE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVELOPE_KIND": {
+          "$ref": "#/definitions/mscEnvelopeKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "REQUEST": {
+              "value": 1
+            },
+            "RESULT": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "REQUEST"
+        },
+        "SOLVER_MODE": {
+          "$ref": "#/definitions/mscSolverMode",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "EXACT_BRANCH_AND_BOUND": {
+              "value": 0
+            },
+            "ROLLING_HORIZON_GREEDY": {
+              "value": 1
+            }
+          },
+          "x-flatbuffer-default": "EXACT_BRANCH_AND_BOUND"
+        },
+        "SOLVE_STATUS": {
+          "$ref": "#/definitions/mscSolveStatus",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PENDING": {
+              "value": 0
+            },
+            "OPTIMAL": {
+              "value": 1
+            },
+            "FEASIBLE": {
+              "value": 2
+            },
+            "INFEASIBLE": {
+              "value": 3
+            },
+            "REFUSED": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "PENDING"
+        },
+        "HORIZON_START_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HORIZON_END_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CANDIDATE_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "SELECTED_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "TOTAL_VALUE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "EXACT_OPTIMALITY_PROVEN": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "NODES_EXPLORED": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "x-flatbuffer-type": "uint64",
+          "x-flatbuffer-default": "0"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ASSETS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MSCAsset"
+          },
+          "x-flatbuffer-type": "[MSCAsset]"
+        },
+        "OPPORTUNITIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MSCOpportunity"
+          },
+          "x-flatbuffer-type": "[MSCOpportunity]"
+        },
+        "SELECTED_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        }
+      },
+      "additionalProperties": false
+    },
     "MSL": {
       "type": "object",
       "description": "Guided Missiles",
@@ -120536,6 +124634,436 @@
           },
           "description": "Job request references",
           "x-flatbuffer-type": "[string]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MVWBurnNode": {
+      "type": "object",
+      "description": "One impulsive or finite maneuver node with explicit mandatory frame.",
+      "properties": {
+        "NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DURATION_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FRAME": {
+          "$ref": "#/definitions/mvwFrame",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "RIC": {
+              "value": 1
+            },
+            "ECI": {
+              "value": 2
+            },
+            "CURVILINEAR_RIC": {
+              "value": 3
+            },
+            "CR3BP_ROTATING": {
+              "value": 4
+            },
+            "PLANETARY_J2000": {
+              "value": 5
+            },
+            "BODY": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "DV_X_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DV_Y_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DV_Z_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "THRUST_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ISP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "PROPELLANT_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "IS_FINITE": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MVWTradeCandidate": {
+      "type": "object",
+      "description": "One recovery or guidance trade candidate verified through a propagator port.",
+      "properties": {
+        "CANDIDATE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "GOAL": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TOTAL_DELTA_V_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RECOVERY_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "PROPELLANT_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SLOT_ERROR_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SMA_ERROR_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ECC_ERROR": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FEASIBLE": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "REPROPAGATED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "BURNS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MVWBurnNode"
+          },
+          "x-flatbuffer-type": "[MVWBurnNode]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MVWMetric": {
+      "type": "object",
+      "description": "Named scalar quantity for orbital calculator or controller diagnostics.",
+      "properties": {
+        "NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "VALUE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "UNITS": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MVW": {
+      "type": "object",
+      "description": "Maneuver Plan Wire record.",
+      "properties": {
+        "PLAN_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "CHASER_OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OPERATION_KIND": {
+          "$ref": "#/definitions/mvwOperationKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "IMPULSIVE_PLAN": {
+              "value": 1
+            },
+            "FINITE_BURN_PLAN": {
+              "value": 2
+            },
+            "HCW_LQR": {
+              "value": 3
+            },
+            "SSJ2_LQR": {
+              "value": 4
+            },
+            "HCW_NO_RADIAL_LQR": {
+              "value": 5
+            },
+            "SSJ2_NO_RADIAL_LQR": {
+              "value": 6
+            },
+            "CURVILINEAR_RIC_PD": {
+              "value": 7
+            },
+            "HCW_MPC": {
+              "value": 8
+            },
+            "SSJ2_MPC": {
+              "value": 9
+            },
+            "RMOE_CONTROL": {
+              "value": 10
+            },
+            "LOW_THRUST_QLAW": {
+              "value": 11
+            },
+            "STATIONKEEPING_COE": {
+              "value": 12
+            },
+            "UPSET_RECOVERY_TRADE": {
+              "value": 13
+            },
+            "ORBITAL_CALCULATOR": {
+              "value": 14
+            },
+            "PROPORTIONAL_NAV": {
+              "value": 15
+            },
+            "PURSUIT_EVASION": {
+              "value": 16
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "GUIDANCE_MODE": {
+          "$ref": "#/definitions/mvwRpoGuidanceMode",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0
+            },
+            "RIC_HOLD": {
+              "value": 1
+            },
+            "VBAR_APPROACH": {
+              "value": 2
+            },
+            "RBAR_APPROACH": {
+              "value": 3
+            },
+            "CBAR_APPROACH": {
+              "value": 4
+            },
+            "RIC_WAYPOINT_PATH": {
+              "value": 5
+            },
+            "KEEP_OUT_STANDOFF": {
+              "value": 6
+            },
+            "PASSIVE_SAFE_RETREAT": {
+              "value": 7
+            },
+            "TERMINAL_BRAKING": {
+              "value": 8
+            },
+            "RIC_FLYAROUND": {
+              "value": 9
+            },
+            "HCW_RENDEZVOUS_PLANNER": {
+              "value": 10
+            }
+          },
+          "x-flatbuffer-default": "NONE"
+        },
+        "OUTPUT_FRAME": {
+          "$ref": "#/definitions/mvwFrame",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "RIC": {
+              "value": 1
+            },
+            "ECI": {
+              "value": 2
+            },
+            "CURVILINEAR_RIC": {
+              "value": 3
+            },
+            "CR3BP_ROTATING": {
+              "value": 4
+            },
+            "PLANETARY_J2000": {
+              "value": 5
+            },
+            "BODY": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "RESULT_STATE": {
+          "$ref": "#/definitions/mvwResultState",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PENDING": {
+              "value": 0
+            },
+            "CONVERGED": {
+              "value": 1
+            },
+            "REFUSED": {
+              "value": 2
+            },
+            "NOT_CONVERGED": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "PENDING"
+        },
+        "CENTRAL_BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "399"
+        },
+        "EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "INITIAL_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FINAL_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DRY_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ISP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TOTAL_DELTA_V_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TOTAL_PROPELLANT_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RESIDUAL_POS_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RESIDUAL_VEL_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HORIZON_STEPS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "BURNS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MVWBurnNode"
+          },
+          "x-flatbuffer-type": "[MVWBurnNode]"
+        },
+        "CANDIDATES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MVWTradeCandidate"
+          },
+          "x-flatbuffer-type": "[MVWTradeCandidate]"
+        },
+        "METRICS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MVWMetric"
+          },
+          "x-flatbuffer-type": "[MVWMetric]"
+        },
+        "GAIN_MATRIX": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
         }
       },
       "additionalProperties": false
@@ -128355,6 +132883,23 @@
       },
       "additionalProperties": false
     },
+    "ppsLoadStep": {
+      "type": "object",
+      "description": "One scheduled electrical load change at elapsed time TIME_S.",
+      "properties": {
+        "TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LOAD_W": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
     "ppsBattery": {
       "type": "object",
       "description": "The battery.",
@@ -128383,6 +132928,24 @@
         "DISCHARGE_EFFICIENCY": {
           "type": "number",
           "x-flatbuffer-type": "double"
+        },
+        "MAX_CHARGE_W": {
+          "type": "number",
+          "description": "Maximum bus-side charging power, W; 0 = unlimited.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_DISCHARGE_W": {
+          "type": "number",
+          "description": "Maximum bus-side discharging power, W; 0 = unlimited.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HOUSEKEEPING_RESERVE_WH": {
+          "type": "number",
+          "description": "Protected battery reserve reserved for essential housekeeping demand, Wh.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
         }
       },
       "additionalProperties": false
@@ -128492,6 +133055,37 @@
           "type": "string",
           "description": "Target of the relative-position series; empty = none.",
           "x-flatbuffer-type": "string"
+        },
+        "HOUSEKEEPING_LOAD_W": {
+          "type": "number",
+          "description": "Constant essential housekeeping demand with first claim on power, W.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CONVERSION_EFFICIENCY": {
+          "type": "number",
+          "description": "Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LOAD_HEAT_FRACTION": {
+          "type": "number",
+          "description": "Fraction of served electrical load dissipated as spacecraft heat, 0-1.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "THERMAL_NETWORK_ID": {
+          "type": "string",
+          "description": "Optional $THM thermal network identifier coupled to this power scenario.",
+          "x-flatbuffer-type": "string"
+        },
+        "LOAD_SCHEDULE": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ppsLoadStep"
+          },
+          "description": "Piecewise scheduled payload electrical load transitions in elapsed seconds.",
+          "x-flatbuffer-type": "[ppsLoadStep]"
         }
       },
       "additionalProperties": false
@@ -128633,6 +133227,30 @@
             "type": "number"
           },
           "description": "Battery stored energy, Wh.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "UNMET_LOAD_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Unmet electrical demand during shortfalls, W.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "CURTAILED_POWER_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Curtailed surplus solar generation, W.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "HOUSEKEEPING_SERVED_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Essential housekeeping power served, W.",
           "x-flatbuffer-type": "[double]"
         }
       },
@@ -155277,6 +159895,62 @@
             "ProtonProbS1_24h": {
               "value": 48,
               "description": "24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100)."
+            },
+            "GeomagProbActive24h": {
+              "value": 49,
+              "description": "24-hour active geomagnetic condition probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+            },
+            "GeomagProbMinorStorm24h": {
+              "value": 50,
+              "description": "24-hour minor geomagnetic storm (G1) probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+            },
+            "GeomagProbModerateStorm24h": {
+              "value": 51,
+              "description": "24-hour moderate geomagnetic storm (G2) probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+            },
+            "GeomagProbSevereStorm24h": {
+              "value": 52,
+              "description": "24-hour major-to-severe geomagnetic storm (G3+) probability (mid- or high-latitude per SERIES_ID), percent (0..100)."
+            },
+            "ThermosphereClimateIndex": {
+              "value": 53,
+              "description": "Thermosphere Climate Index (TCI) global nitric-oxide infrared cooling power, W (Mlynczak et al. 2018)."
+            },
+            "SpotlessDaysStreak": {
+              "value": 54,
+              "description": "Current consecutive spotless-day streak length, days."
+            },
+            "SpotlessDaysYearToDate": {
+              "value": 55,
+              "description": "Cumulative spotless days in the current UTC calendar year, days."
+            },
+            "CosmicRayNeutronCount": {
+              "value": 56,
+              "description": "Pressure- and efficiency-corrected ground neutron monitor cosmic-ray count rate, counts/s."
+            },
+            "SatelliteDragSinkRate": {
+              "value": 57,
+              "description": "Reference-altitude thermospheric satellite drag sink rate (e.g. 480 km Starlink/Dove barometer), m/day."
+            },
+            "SatelliteDragStormRatio": {
+              "value": 58,
+              "description": "Ratio of current fleet drag to quiet-atmosphere floor, dimensionless."
+            },
+            "CrashClockDays": {
+              "value": 59,
+              "description": "LEO CRASH Clock: expected waiting time to a catastrophic collision without active maneuvers, days (Thiele et al. 2025)."
+            },
+            "NoaaScaleR": {
+              "value": 60,
+              "description": "NOAA Radio Blackout scale level (R0..R5), dimensionless."
+            },
+            "NoaaScaleS": {
+              "value": 61,
+              "description": "NOAA Solar Radiation Storm scale level (S0..S5), dimensionless."
+            },
+            "NoaaScaleG": {
+              "value": 62,
+              "description": "NOAA Geomagnetic Storm scale level (G0..G5), dimensionless."
             }
           },
           "x-flatbuffer-default": "Unspecified"
@@ -159300,6 +163974,344 @@
         "ID",
         "SOURCE"
       ],
+      "additionalProperties": false
+    },
+    "THMNodeSpec": {
+      "type": "object",
+      "description": "One lumped thermal mass node in the network (1..128 nodes).",
+      "properties": {
+        "NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "HEAT_CAPACITY_J_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1000.0"
+        },
+        "INITIAL_TEMPERATURE_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "290.0"
+        },
+        "INTERNAL_HEAT_W": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LOWER_LIMIT_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "UPPER_LIMIT_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "THMConductiveLink": {
+      "type": "object",
+      "description": "One bidirectional conductive link between two distinct nodes.",
+      "properties": {
+        "FROM_NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TO_NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "CONDUCTANCE_W_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "THMSurfaceFace": {
+      "type": "object",
+      "description": "One directional exterior radiative/absorbing face attached to a node.",
+      "properties": {
+        "NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "AREA_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "NORMAL_BODY_X": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "NORMAL_BODY_Y": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "NORMAL_BODY_Z": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "SOLAR_ABSORPTIVITY": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.3"
+        },
+        "INFRARED_EMISSIVITY": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.8"
+        }
+      },
+      "additionalProperties": false
+    },
+    "THMNodeSeries": {
+      "type": "object",
+      "description": "Column-major time series for one thermal node parallel to ELAPSED_S.",
+      "properties": {
+        "NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "MIN_TEMPERATURE_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_TEMPERATURE_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FIRST_LIMIT_CROSSING_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "-1.0"
+        },
+        "TEMPERATURE_K": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "CONDUCTED_HEAT_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "ABSORBED_HEAT_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "INTERNAL_HEAT_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "RADIATED_HEAT_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "THM": {
+      "type": "object",
+      "description": "Conductive and Radiative Spacecraft Thermal Network record.",
+      "properties": {
+        "NETWORK_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVELOPE_KIND": {
+          "$ref": "#/definitions/thmEnvelopeKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CONFIG": {
+              "value": 1
+            },
+            "TELEMETRY": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "CONFIG"
+        },
+        "RESULT_STATE": {
+          "$ref": "#/definitions/thmResultState",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PENDING": {
+              "value": 0
+            },
+            "NOMINAL": {
+              "value": 1
+            },
+            "LIMIT_EXCEEDED": {
+              "value": 2
+            },
+            "REFUSED": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "PENDING"
+        },
+        "CENTRAL_BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "399"
+        },
+        "LOAD_NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "LOSS_NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SOLAR_IRRADIANCE_W_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1361.0"
+        },
+        "PLANET_ALBEDO": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.3"
+        },
+        "PLANET_IR_W_M2": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "237.0"
+        },
+        "EARTH_QUADRATURE_ORDER": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "8"
+        },
+        "MAX_STEP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "NODE_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "SAMPLE_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "AGGREGATE_MIN_TEMP_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "AGGREGATE_MAX_TEMP_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_ENERGY_RESIDUAL_W": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "NODES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/THMNodeSpec"
+          },
+          "x-flatbuffer-type": "[THMNodeSpec]"
+        },
+        "LINKS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/THMConductiveLink"
+          },
+          "x-flatbuffer-type": "[THMConductiveLink]"
+        },
+        "SURFACES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/THMSurfaceFace"
+          },
+          "x-flatbuffer-type": "[THMSurfaceFace]"
+        },
+        "ELAPSED_S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "AGGREGATE_TEMPERATURE_K": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "BALANCE_RESIDUAL_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "NODE_SERIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/THMNodeSeries"
+          },
+          "x-flatbuffer-type": "[THMNodeSeries]"
+        }
+      },
       "additionalProperties": false
     },
     "THPProvenance": {
@@ -171772,6 +176784,36 @@
             },
             "ADF": {
               "value": 315
+            },
+            "ACH": {
+              "value": 316
+            },
+            "ACU": {
+              "value": 317
+            },
+            "DCK": {
+              "value": 318
+            },
+            "GNC": {
+              "value": 319
+            },
+            "GSD": {
+              "value": 320
+            },
+            "IHE": {
+              "value": 321
+            },
+            "MSC": {
+              "value": 322
+            },
+            "MVW": {
+              "value": 323
+            },
+            "THM": {
+              "value": 324
+            },
+            "FBL": {
+              "value": 325
             }
           },
           "x-flatbuffer-default": "NONE"

@@ -91,27 +91,60 @@ class ppsBattery extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
+    /// Maximum bus-side charging power, W; 0 = unlimited.
+    /**
+     * @return double
+     */
+    public function getMAX_CHARGE_W()
+    {
+        $o = $this->__offset(14);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Maximum bus-side discharging power, W; 0 = unlimited.
+    /**
+     * @return double
+     */
+    public function getMAX_DISCHARGE_W()
+    {
+        $o = $this->__offset(16);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Protected battery reserve reserved for essential housekeeping demand, Wh.
+    /**
+     * @return double
+     */
+    public function getHOUSEKEEPING_RESERVE_WH()
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startppsBattery(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(5);
+        $builder->StartObject(8);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ppsBattery
      */
-    public static function createppsBattery(FlatBufferBuilder $builder, $CAPACITY_WH, $INITIAL_STATE_OF_CHARGE, $MIN_STATE_OF_CHARGE, $CHARGE_EFFICIENCY, $DISCHARGE_EFFICIENCY)
+    public static function createppsBattery(FlatBufferBuilder $builder, $CAPACITY_WH, $INITIAL_STATE_OF_CHARGE, $MIN_STATE_OF_CHARGE, $CHARGE_EFFICIENCY, $DISCHARGE_EFFICIENCY, $MAX_CHARGE_W, $MAX_DISCHARGE_W, $HOUSEKEEPING_RESERVE_WH)
     {
-        $builder->startObject(5);
+        $builder->startObject(8);
         self::addCAPACITY_WH($builder, $CAPACITY_WH);
         self::addINITIAL_STATE_OF_CHARGE($builder, $INITIAL_STATE_OF_CHARGE);
         self::addMIN_STATE_OF_CHARGE($builder, $MIN_STATE_OF_CHARGE);
         self::addCHARGE_EFFICIENCY($builder, $CHARGE_EFFICIENCY);
         self::addDISCHARGE_EFFICIENCY($builder, $DISCHARGE_EFFICIENCY);
+        self::addMAX_CHARGE_W($builder, $MAX_CHARGE_W);
+        self::addMAX_DISCHARGE_W($builder, $MAX_DISCHARGE_W);
+        self::addHOUSEKEEPING_RESERVE_WH($builder, $HOUSEKEEPING_RESERVE_WH);
         $o = $builder->endObject();
         return $o;
     }
@@ -164,6 +197,36 @@ class ppsBattery extends Table
     public static function addDISCHARGE_EFFICIENCY(FlatBufferBuilder $builder, $DISCHARGE_EFFICIENCY)
     {
         $builder->addDoubleX(4, $DISCHARGE_EFFICIENCY, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMAX_CHARGE_W(FlatBufferBuilder $builder, $MAX_CHARGE_W)
+    {
+        $builder->addDoubleX(5, $MAX_CHARGE_W, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMAX_DISCHARGE_W(FlatBufferBuilder $builder, $MAX_DISCHARGE_W)
+    {
+        $builder->addDoubleX(6, $MAX_DISCHARGE_W, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addHOUSEKEEPING_RESERVE_WH(FlatBufferBuilder $builder, $HOUSEKEEPING_RESERVE_WH)
+    {
+        $builder->addDoubleX(7, $HOUSEKEEPING_RESERVE_WH, 0.0);
     }
 
     /**

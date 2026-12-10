@@ -207,6 +207,9 @@ enum wxfVariable:
     /// "m2 s-2"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g.
     /// "HLCY 0-3000 m").
     wxfVariable_StormRelativeHelicity = 48
+    /// NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio
+    /// frequency (10 dB absorption threshold), MHz (units "MHz").
+    wxfVariable_DRegionAbsorptionMHz = 49
 
 /// Vertical coordinate of the field. Append new values only; never reorder or
 /// reuse existing values.

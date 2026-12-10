@@ -90,6 +90,34 @@ enum swsQuantity:
     swsQuantity_FlareProbMPlus24h = 47
     /// 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
     swsQuantity_ProtonProbS1_24h = 48
+    /// 24-hour active geomagnetic condition probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+    swsQuantity_GeomagProbActive24h = 49
+    /// 24-hour minor geomagnetic storm (G1) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+    swsQuantity_GeomagProbMinorStorm24h = 50
+    /// 24-hour moderate geomagnetic storm (G2) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+    swsQuantity_GeomagProbModerateStorm24h = 51
+    /// 24-hour major-to-severe geomagnetic storm (G3+) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+    swsQuantity_GeomagProbSevereStorm24h = 52
+    /// Thermosphere Climate Index (TCI) global nitric-oxide infrared cooling power, W (Mlynczak et al. 2018).
+    swsQuantity_ThermosphereClimateIndex = 53
+    /// Current consecutive spotless-day streak length, days.
+    swsQuantity_SpotlessDaysStreak = 54
+    /// Cumulative spotless days in the current UTC calendar year, days.
+    swsQuantity_SpotlessDaysYearToDate = 55
+    /// Pressure- and efficiency-corrected ground neutron monitor cosmic-ray count rate, counts/s.
+    swsQuantity_CosmicRayNeutronCount = 56
+    /// Reference-altitude thermospheric satellite drag sink rate (e.g. 480 km Starlink/Dove barometer), m/day.
+    swsQuantity_SatelliteDragSinkRate = 57
+    /// Ratio of current fleet drag to quiet-atmosphere floor, dimensionless.
+    swsQuantity_SatelliteDragStormRatio = 58
+    /// LEO CRASH Clock: expected waiting time to a catastrophic collision without active maneuvers, days (Thiele et al. 2025).
+    swsQuantity_CrashClockDays = 59
+    /// NOAA Radio Blackout scale level (R0..R5), dimensionless.
+    swsQuantity_NoaaScaleR = 60
+    /// NOAA Solar Radiation Storm scale level (S0..S5), dimensionless.
+    swsQuantity_NoaaScaleS = 61
+    /// NOAA Geomagnetic Storm scale level (G0..G5), dimensionless.
+    swsQuantity_NoaaScaleG = 62
 
 /// How final a value is. Append only.
 enum swsValueStatus:

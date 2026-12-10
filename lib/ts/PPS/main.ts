@@ -57,6 +57,7 @@ export * from './ppeWindowStatus.js';
 export * from './PPS.js';
 export * from './ppsAttitudeMode.js';
 export * from './ppsBattery.js';
+export * from './ppsLoadStep.js';
 export * from './ppsPointingSegment.js';
 export * from './ppsProduct.js';
 export * from './ppsScenario.js';

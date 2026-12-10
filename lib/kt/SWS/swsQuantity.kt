@@ -161,5 +161,61 @@ class swsQuantity private constructor() {
          * 24-hour >=10 MeV (S1 or greater) solar radiation storm probability, percent (0..100).
          */
         const val ProtonProbS1_24h: UShort = 48u
+        /**
+         * 24-hour active geomagnetic condition probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+         */
+        const val GeomagProbActive24h: UShort = 49u
+        /**
+         * 24-hour minor geomagnetic storm (G1) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+         */
+        const val GeomagProbMinorStorm24h: UShort = 50u
+        /**
+         * 24-hour moderate geomagnetic storm (G2) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+         */
+        const val GeomagProbModerateStorm24h: UShort = 51u
+        /**
+         * 24-hour major-to-severe geomagnetic storm (G3+) probability (mid- or high-latitude per SERIES_ID), percent (0..100).
+         */
+        const val GeomagProbSevereStorm24h: UShort = 52u
+        /**
+         * Thermosphere Climate Index (TCI) global nitric-oxide infrared cooling power, W (Mlynczak et al. 2018).
+         */
+        const val ThermosphereClimateIndex: UShort = 53u
+        /**
+         * Current consecutive spotless-day streak length, days.
+         */
+        const val SpotlessDaysStreak: UShort = 54u
+        /**
+         * Cumulative spotless days in the current UTC calendar year, days.
+         */
+        const val SpotlessDaysYearToDate: UShort = 55u
+        /**
+         * Pressure- and efficiency-corrected ground neutron monitor cosmic-ray count rate, counts/s.
+         */
+        const val CosmicRayNeutronCount: UShort = 56u
+        /**
+         * Reference-altitude thermospheric satellite drag sink rate (e.g. 480 km Starlink/Dove barometer), m/day.
+         */
+        const val SatelliteDragSinkRate: UShort = 57u
+        /**
+         * Ratio of current fleet drag to quiet-atmosphere floor, dimensionless.
+         */
+        const val SatelliteDragStormRatio: UShort = 58u
+        /**
+         * LEO CRASH Clock: expected waiting time to a catastrophic collision without active maneuvers, days (Thiele et al. 2025).
+         */
+        const val CrashClockDays: UShort = 59u
+        /**
+         * NOAA Radio Blackout scale level (R0..R5), dimensionless.
+         */
+        const val NoaaScaleR: UShort = 60u
+        /**
+         * NOAA Solar Radiation Storm scale level (S0..S5), dimensionless.
+         */
+        const val NoaaScaleS: UShort = 61u
+        /**
+         * NOAA Geomagnetic Storm scale level (G0..G5), dimensionless.
+         */
+        const val NoaaScaleG: UShort = 62u
     }
 }

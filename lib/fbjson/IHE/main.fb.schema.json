@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "iheHypothesisClass": {
+      "type": "string",
+      "enum": [
+        "UNCLASSIFIED",
+        "STATION_KEEPING",
+        "COLLISION_AVOIDANCE",
+        "INSPECTION_FLYAROUND",
+        "RENDEZVOUS_APPROACH",
+        "SHADOW_STALK",
+        "EVASION_DEFENSIVE",
+        "DISPOSAL_DEORBIT",
+        "NATURAL_DRIFT_DEBRIS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNCLASSIFIED": {
+          "value": 0
+        },
+        "STATION_KEEPING": {
+          "value": 1
+        },
+        "COLLISION_AVOIDANCE": {
+          "value": 2
+        },
+        "INSPECTION_FLYAROUND": {
+          "value": 3
+        },
+        "RENDEZVOUS_APPROACH": {
+          "value": 4
+        },
+        "SHADOW_STALK": {
+          "value": 5
+        },
+        "EVASION_DEFENSIVE": {
+          "value": 6
+        },
+        "DISPOSAL_DEORBIT": {
+          "value": 7
+        },
+        "NATURAL_DRIFT_DEBRIS": {
+          "value": 8
+        }
+      }
+    },
+    "iheEvidencePolarity": {
+      "type": "string",
+      "enum": [
+        "NEUTRAL",
+        "SUPPORTING",
+        "CONTRADICTING"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NEUTRAL": {
+          "value": 0
+        },
+        "SUPPORTING": {
+          "value": 1
+        },
+        "CONTRADICTING": {
+          "value": 2
+        }
+      }
+    },
+    "IHEEvidenceItem": {
+      "type": "object",
+      "description": "One cited quantitative evidence item entering hypothesis scoring.",
+      "properties": {
+        "EVIDENCE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_STANDARD": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "METRIC_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "METRIC_VALUE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "UNITS": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POLARITY": {
+          "$ref": "#/definitions/iheEvidencePolarity",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NEUTRAL": {
+              "value": 0
+            },
+            "SUPPORTING": {
+              "value": 1
+            },
+            "CONTRADICTING": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "SUPPORTING"
+        },
+        "LOG_LIKELIHOOD_RATIO": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SUMMARY": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "IHEHypothesisScore": {
+      "type": "object",
+      "description": "One scored behavioral hypothesis.",
+      "properties": {
+        "HYPOTHESIS_CLASS": {
+          "$ref": "#/definitions/iheHypothesisClass",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNCLASSIFIED": {
+              "value": 0
+            },
+            "STATION_KEEPING": {
+              "value": 1
+            },
+            "COLLISION_AVOIDANCE": {
+              "value": 2
+            },
+            "INSPECTION_FLYAROUND": {
+              "value": 3
+            },
+            "RENDEZVOUS_APPROACH": {
+              "value": 4
+            },
+            "SHADOW_STALK": {
+              "value": 5
+            },
+            "EVASION_DEFENSIVE": {
+              "value": 6
+            },
+            "DISPOSAL_DEORBIT": {
+              "value": 7
+            },
+            "NATURAL_DRIFT_DEBRIS": {
+              "value": 8
+            }
+          },
+          "x-flatbuffer-default": "UNCLASSIFIED"
+        },
+        "PRIOR_PROBABILITY": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POSTERIOR_PROBABILITY": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "BAYES_FACTOR": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "CONFIDENCE_LOWER_95": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CONFIDENCE_UPPER_95": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RATIONALE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "CITED_EVIDENCE_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "IHE": {
+      "type": "object",
+      "description": "Intent Hypothesis Evaluation record.",
+      "properties": {
+        "EVALUATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "CHASER_OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "LEADING_HYPOTHESIS": {
+          "$ref": "#/definitions/iheHypothesisClass",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNCLASSIFIED": {
+              "value": 0
+            },
+            "STATION_KEEPING": {
+              "value": 1
+            },
+            "COLLISION_AVOIDANCE": {
+              "value": 2
+            },
+            "INSPECTION_FLYAROUND": {
+              "value": 3
+            },
+            "RENDEZVOUS_APPROACH": {
+              "value": 4
+            },
+            "SHADOW_STALK": {
+              "value": 5
+            },
+            "EVASION_DEFENSIVE": {
+              "value": 6
+            },
+            "DISPOSAL_DEORBIT": {
+              "value": 7
+            },
+            "NATURAL_DRIFT_DEBRIS": {
+              "value": 8
+            }
+          },
+          "x-flatbuffer-default": "UNCLASSIFIED"
+        },
+        "LEADING_POSTERIOR": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ENTROPY_BITS": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "WINDOW_START_EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "WINDOW_END_EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MIN_RANGE_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TOTAL_DELTA_V_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MANEUVER_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "IS_FORECAST": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "DATA_AVAILABLE_UTC": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVENANCE_DIGEST_SHA256": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "HYPOTHESES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IHEHypothesisScore"
+          },
+          "x-flatbuffer-type": "[IHEHypothesisScore]"
+        },
+        "EVIDENCE_ITEMS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IHEEvidenceItem"
+          },
+          "x-flatbuffer-type": "[IHEEvidenceItem]"
+        },
+        "NON_CLAIMS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/IHE",
+  "x-flatbuffer-root-type": "IHE",
+  "x-flatbuffer-file-identifier": "$IHE"
+}

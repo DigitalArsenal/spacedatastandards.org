@@ -315,6 +315,16 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8819,11 +8829,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 315;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 325;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 61] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 71] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8885,6 +8895,16 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 61] = [
     RecordTypeExtended::BFT,
     RecordTypeExtended::SSF,
     RecordTypeExtended::ADF,
+    RecordTypeExtended::ACH,
+    RecordTypeExtended::ACU,
+    RecordTypeExtended::DCK,
+    RecordTypeExtended::GNC,
+    RecordTypeExtended::GSD,
+    RecordTypeExtended::IHE,
+    RecordTypeExtended::MSC,
+    RecordTypeExtended::MVW,
+    RecordTypeExtended::THM,
+    RecordTypeExtended::FBL,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -8961,9 +8981,19 @@ impl RecordTypeExtended {
     pub const BFT: Self = Self(313);
     pub const SSF: Self = Self(314);
     pub const ADF: Self = Self(315);
+    pub const ACH: Self = Self(316);
+    pub const ACU: Self = Self(317);
+    pub const DCK: Self = Self(318);
+    pub const GNC: Self = Self(319);
+    pub const GSD: Self = Self(320);
+    pub const IHE: Self = Self(321);
+    pub const MSC: Self = Self(322);
+    pub const MVW: Self = Self(323);
+    pub const THM: Self = Self(324);
+    pub const FBL: Self = Self(325);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 315;
+    pub const ENUM_MAX: u16 = 325;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9026,6 +9056,16 @@ impl RecordTypeExtended {
         Self::BFT,
         Self::SSF,
         Self::ADF,
+        Self::ACH,
+        Self::ACU,
+        Self::DCK,
+        Self::GNC,
+        Self::GSD,
+        Self::IHE,
+        Self::MSC,
+        Self::MVW,
+        Self::THM,
+        Self::FBL,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9092,6 +9132,16 @@ impl RecordTypeExtended {
             Self::BFT => Some("BFT"),
             Self::SSF => Some("SSF"),
             Self::ADF => Some("ADF"),
+            Self::ACH => Some("ACH"),
+            Self::ACU => Some("ACU"),
+            Self::DCK => Some("DCK"),
+            Self::GNC => Some("GNC"),
+            Self::GSD => Some("GSD"),
+            Self::IHE => Some("IHE"),
+            Self::MSC => Some("MSC"),
+            Self::MVW => Some("MVW"),
+            Self::THM => Some("THM"),
+            Self::FBL => Some("FBL"),
             _ => None,
         }
     }

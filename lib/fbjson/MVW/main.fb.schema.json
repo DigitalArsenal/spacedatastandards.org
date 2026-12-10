@@ -1,0 +1,630 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "mvwFrame": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "RIC",
+        "ECI",
+        "CURVILINEAR_RIC",
+        "CR3BP_ROTATING",
+        "PLANETARY_J2000",
+        "BODY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "RIC": {
+          "value": 1
+        },
+        "ECI": {
+          "value": 2
+        },
+        "CURVILINEAR_RIC": {
+          "value": 3
+        },
+        "CR3BP_ROTATING": {
+          "value": 4
+        },
+        "PLANETARY_J2000": {
+          "value": 5
+        },
+        "BODY": {
+          "value": 6
+        }
+      }
+    },
+    "mvwOperationKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "IMPULSIVE_PLAN",
+        "FINITE_BURN_PLAN",
+        "HCW_LQR",
+        "SSJ2_LQR",
+        "HCW_NO_RADIAL_LQR",
+        "SSJ2_NO_RADIAL_LQR",
+        "CURVILINEAR_RIC_PD",
+        "HCW_MPC",
+        "SSJ2_MPC",
+        "RMOE_CONTROL",
+        "LOW_THRUST_QLAW",
+        "STATIONKEEPING_COE",
+        "UPSET_RECOVERY_TRADE",
+        "ORBITAL_CALCULATOR",
+        "PROPORTIONAL_NAV",
+        "PURSUIT_EVASION"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "IMPULSIVE_PLAN": {
+          "value": 1
+        },
+        "FINITE_BURN_PLAN": {
+          "value": 2
+        },
+        "HCW_LQR": {
+          "value": 3
+        },
+        "SSJ2_LQR": {
+          "value": 4
+        },
+        "HCW_NO_RADIAL_LQR": {
+          "value": 5
+        },
+        "SSJ2_NO_RADIAL_LQR": {
+          "value": 6
+        },
+        "CURVILINEAR_RIC_PD": {
+          "value": 7
+        },
+        "HCW_MPC": {
+          "value": 8
+        },
+        "SSJ2_MPC": {
+          "value": 9
+        },
+        "RMOE_CONTROL": {
+          "value": 10
+        },
+        "LOW_THRUST_QLAW": {
+          "value": 11
+        },
+        "STATIONKEEPING_COE": {
+          "value": 12
+        },
+        "UPSET_RECOVERY_TRADE": {
+          "value": 13
+        },
+        "ORBITAL_CALCULATOR": {
+          "value": 14
+        },
+        "PROPORTIONAL_NAV": {
+          "value": 15
+        },
+        "PURSUIT_EVASION": {
+          "value": 16
+        }
+      }
+    },
+    "mvwRpoGuidanceMode": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "RIC_HOLD",
+        "VBAR_APPROACH",
+        "RBAR_APPROACH",
+        "CBAR_APPROACH",
+        "RIC_WAYPOINT_PATH",
+        "KEEP_OUT_STANDOFF",
+        "PASSIVE_SAFE_RETREAT",
+        "TERMINAL_BRAKING",
+        "RIC_FLYAROUND",
+        "HCW_RENDEZVOUS_PLANNER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NONE": {
+          "value": 0
+        },
+        "RIC_HOLD": {
+          "value": 1
+        },
+        "VBAR_APPROACH": {
+          "value": 2
+        },
+        "RBAR_APPROACH": {
+          "value": 3
+        },
+        "CBAR_APPROACH": {
+          "value": 4
+        },
+        "RIC_WAYPOINT_PATH": {
+          "value": 5
+        },
+        "KEEP_OUT_STANDOFF": {
+          "value": 6
+        },
+        "PASSIVE_SAFE_RETREAT": {
+          "value": 7
+        },
+        "TERMINAL_BRAKING": {
+          "value": 8
+        },
+        "RIC_FLYAROUND": {
+          "value": 9
+        },
+        "HCW_RENDEZVOUS_PLANNER": {
+          "value": 10
+        }
+      }
+    },
+    "mvwResultState": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "CONVERGED",
+        "REFUSED",
+        "NOT_CONVERGED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PENDING": {
+          "value": 0
+        },
+        "CONVERGED": {
+          "value": 1
+        },
+        "REFUSED": {
+          "value": 2
+        },
+        "NOT_CONVERGED": {
+          "value": 3
+        }
+      }
+    },
+    "MVWBurnNode": {
+      "type": "object",
+      "description": "One impulsive or finite maneuver node with explicit mandatory frame.",
+      "properties": {
+        "NODE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DURATION_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FRAME": {
+          "$ref": "#/definitions/mvwFrame",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "RIC": {
+              "value": 1
+            },
+            "ECI": {
+              "value": 2
+            },
+            "CURVILINEAR_RIC": {
+              "value": 3
+            },
+            "CR3BP_ROTATING": {
+              "value": 4
+            },
+            "PLANETARY_J2000": {
+              "value": 5
+            },
+            "BODY": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "DV_X_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DV_Y_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DV_Z_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "THRUST_N": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ISP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "PROPELLANT_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "IS_FINITE": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MVWTradeCandidate": {
+      "type": "object",
+      "description": "One recovery or guidance trade candidate verified through a propagator port.",
+      "properties": {
+        "CANDIDATE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "GOAL": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TOTAL_DELTA_V_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RECOVERY_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "PROPELLANT_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SLOT_ERROR_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SMA_ERROR_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ECC_ERROR": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FEASIBLE": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "REPROPAGATED": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "BURNS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MVWBurnNode"
+          },
+          "x-flatbuffer-type": "[MVWBurnNode]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MVWMetric": {
+      "type": "object",
+      "description": "Named scalar quantity for orbital calculator or controller diagnostics.",
+      "properties": {
+        "NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "VALUE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "UNITS": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MVW": {
+      "type": "object",
+      "description": "Maneuver Plan Wire record.",
+      "properties": {
+        "PLAN_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "CHASER_OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OPERATION_KIND": {
+          "$ref": "#/definitions/mvwOperationKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "IMPULSIVE_PLAN": {
+              "value": 1
+            },
+            "FINITE_BURN_PLAN": {
+              "value": 2
+            },
+            "HCW_LQR": {
+              "value": 3
+            },
+            "SSJ2_LQR": {
+              "value": 4
+            },
+            "HCW_NO_RADIAL_LQR": {
+              "value": 5
+            },
+            "SSJ2_NO_RADIAL_LQR": {
+              "value": 6
+            },
+            "CURVILINEAR_RIC_PD": {
+              "value": 7
+            },
+            "HCW_MPC": {
+              "value": 8
+            },
+            "SSJ2_MPC": {
+              "value": 9
+            },
+            "RMOE_CONTROL": {
+              "value": 10
+            },
+            "LOW_THRUST_QLAW": {
+              "value": 11
+            },
+            "STATIONKEEPING_COE": {
+              "value": 12
+            },
+            "UPSET_RECOVERY_TRADE": {
+              "value": 13
+            },
+            "ORBITAL_CALCULATOR": {
+              "value": 14
+            },
+            "PROPORTIONAL_NAV": {
+              "value": 15
+            },
+            "PURSUIT_EVASION": {
+              "value": 16
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "GUIDANCE_MODE": {
+          "$ref": "#/definitions/mvwRpoGuidanceMode",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0
+            },
+            "RIC_HOLD": {
+              "value": 1
+            },
+            "VBAR_APPROACH": {
+              "value": 2
+            },
+            "RBAR_APPROACH": {
+              "value": 3
+            },
+            "CBAR_APPROACH": {
+              "value": 4
+            },
+            "RIC_WAYPOINT_PATH": {
+              "value": 5
+            },
+            "KEEP_OUT_STANDOFF": {
+              "value": 6
+            },
+            "PASSIVE_SAFE_RETREAT": {
+              "value": 7
+            },
+            "TERMINAL_BRAKING": {
+              "value": 8
+            },
+            "RIC_FLYAROUND": {
+              "value": 9
+            },
+            "HCW_RENDEZVOUS_PLANNER": {
+              "value": 10
+            }
+          },
+          "x-flatbuffer-default": "NONE"
+        },
+        "OUTPUT_FRAME": {
+          "$ref": "#/definitions/mvwFrame",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "RIC": {
+              "value": 1
+            },
+            "ECI": {
+              "value": 2
+            },
+            "CURVILINEAR_RIC": {
+              "value": 3
+            },
+            "CR3BP_ROTATING": {
+              "value": 4
+            },
+            "PLANETARY_J2000": {
+              "value": 5
+            },
+            "BODY": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "RESULT_STATE": {
+          "$ref": "#/definitions/mvwResultState",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PENDING": {
+              "value": 0
+            },
+            "CONVERGED": {
+              "value": 1
+            },
+            "REFUSED": {
+              "value": 2
+            },
+            "NOT_CONVERGED": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "PENDING"
+        },
+        "CENTRAL_BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "399"
+        },
+        "EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "INITIAL_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "FINAL_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DRY_MASS_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ISP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TOTAL_DELTA_V_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TOTAL_PROPELLANT_KG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RESIDUAL_POS_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RESIDUAL_VEL_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HORIZON_STEPS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "BURNS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MVWBurnNode"
+          },
+          "x-flatbuffer-type": "[MVWBurnNode]"
+        },
+        "CANDIDATES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MVWTradeCandidate"
+          },
+          "x-flatbuffer-type": "[MVWTradeCandidate]"
+        },
+        "METRICS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MVWMetric"
+          },
+          "x-flatbuffer-type": "[MVWMetric]"
+        },
+        "GAIN_MATRIX": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/MVW",
+  "x-flatbuffer-root-type": "MVW",
+  "x-flatbuffer-file-identifier": "$MVW"
+}

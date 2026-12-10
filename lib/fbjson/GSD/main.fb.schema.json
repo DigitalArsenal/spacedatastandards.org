@@ -1,0 +1,376 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "gsdEnvelopeKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONFIG",
+        "SNAPSHOT",
+        "HISTORY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CONFIG": {
+          "value": 1
+        },
+        "SNAPSHOT": {
+          "value": 2
+        },
+        "HISTORY": {
+          "value": 3
+        }
+      }
+    },
+    "gsdPacketKind": {
+      "type": "string",
+      "enum": [
+        "TRACKING_OBS",
+        "RESOURCE_TELEMETRY",
+        "UPLINK_ACK"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "TRACKING_OBS": {
+          "value": 0
+        },
+        "RESOURCE_TELEMETRY": {
+          "value": 1
+        },
+        "UPLINK_ACK": {
+          "value": 2
+        }
+      }
+    },
+    "gsdPacketDisposition": {
+      "type": "string",
+      "enum": [
+        "ACCEPTED",
+        "REJECTED_OUT_OF_ORDER",
+        "REJECTED_DUPLICATE",
+        "REJECTED_INVALID_MEASUREMENT",
+        "DROPPED_OUTAGE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "ACCEPTED": {
+          "value": 0
+        },
+        "REJECTED_OUT_OF_ORDER": {
+          "value": 1
+        },
+        "REJECTED_DUPLICATE": {
+          "value": 2
+        },
+        "REJECTED_INVALID_MEASUREMENT": {
+          "value": 3
+        },
+        "DROPPED_OUTAGE": {
+          "value": 4
+        }
+      }
+    },
+    "GSDOutageWindow": {
+      "type": "object",
+      "description": "Scheduled station service outage interval [START_S, END_S).",
+      "properties": {
+        "STATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "START_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "END_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DISABLE_TRACKING": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "DISABLE_DOWNLINK": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "DISABLE_UPLINK": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GSDPacketRecord": {
+      "type": "object",
+      "description": "One ground-segment packet delivery and processing record.",
+      "properties": {
+        "STATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PACKET_KIND": {
+          "$ref": "#/definitions/gsdPacketKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "TRACKING_OBS": {
+              "value": 0
+            },
+            "RESOURCE_TELEMETRY": {
+              "value": 1
+            },
+            "UPLINK_ACK": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "TRACKING_OBS"
+        },
+        "DISPOSITION": {
+          "$ref": "#/definitions/gsdPacketDisposition",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "ACCEPTED": {
+              "value": 0
+            },
+            "REJECTED_OUT_OF_ORDER": {
+              "value": 1
+            },
+            "REJECTED_DUPLICATE": {
+              "value": 2
+            },
+            "REJECTED_INVALID_MEASUREMENT": {
+              "value": 3
+            },
+            "DROPPED_OUTAGE": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "ACCEPTED"
+        },
+        "MEASUREMENT_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "RECEPTION_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "PROCESSED_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LATENCY_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "INNOVATION_NORM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DETAIL": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GSDObjectKnowledge": {
+      "type": "object",
+      "description": "Operator belief snapshot for one spacecraft at a given epoch.",
+      "properties": {
+        "OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PREDICTION_EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "POSTERIOR_EPOCH_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HAS_ORBIT_PRIOR": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ORBIT_AGE_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ORBIT_STALE": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "TELEMETRY_AGE_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "TELEMETRY_STALE": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "LAST_STATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "STATE_ECI_M_MPS": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "COVARIANCE_6X6": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "HELD_TEMPERATURE_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HELD_BATTERY_SOC": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GSD": {
+      "type": "object",
+      "description": "Ground-Segment Operator-Knowledge record.",
+      "properties": {
+        "SIMULATION_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVELOPE_KIND": {
+          "$ref": "#/definitions/gsdEnvelopeKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CONFIG": {
+              "value": 1
+            },
+            "SNAPSHOT": {
+              "value": 2
+            },
+            "HISTORY": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "HISTORY"
+        },
+        "CADENCE_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "LATENCY_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "STALE_AFTER_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "10.0"
+        },
+        "PREDICTION_STEP_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "CURRENT_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ACCEPTED_PACKET_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "REJECTED_PACKET_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "ERROR_CODE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OUTAGES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GSDOutageWindow"
+          },
+          "x-flatbuffer-type": "[GSDOutageWindow]"
+        },
+        "PACKETS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GSDPacketRecord"
+          },
+          "x-flatbuffer-type": "[GSDPacketRecord]"
+        },
+        "OBJECT_KNOWLEDGE": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GSDObjectKnowledge"
+          },
+          "x-flatbuffer-type": "[GSDObjectKnowledge]"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/GSD",
+  "x-flatbuffer-root-type": "GSD",
+  "x-flatbuffer-file-identifier": "$GSD"
+}

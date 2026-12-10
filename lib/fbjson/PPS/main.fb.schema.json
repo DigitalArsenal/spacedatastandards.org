@@ -8645,6 +8645,23 @@
       },
       "additionalProperties": false
     },
+    "ppsLoadStep": {
+      "type": "object",
+      "description": "One scheduled electrical load change at elapsed time TIME_S.",
+      "properties": {
+        "TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LOAD_W": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
     "ppsBattery": {
       "type": "object",
       "description": "The battery.",
@@ -8673,6 +8690,24 @@
         "DISCHARGE_EFFICIENCY": {
           "type": "number",
           "x-flatbuffer-type": "double"
+        },
+        "MAX_CHARGE_W": {
+          "type": "number",
+          "description": "Maximum bus-side charging power, W; 0 = unlimited.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_DISCHARGE_W": {
+          "type": "number",
+          "description": "Maximum bus-side discharging power, W; 0 = unlimited.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HOUSEKEEPING_RESERVE_WH": {
+          "type": "number",
+          "description": "Protected battery reserve reserved for essential housekeeping demand, Wh.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
         }
       },
       "additionalProperties": false
@@ -8782,6 +8817,37 @@
           "type": "string",
           "description": "Target of the relative-position series; empty = none.",
           "x-flatbuffer-type": "string"
+        },
+        "HOUSEKEEPING_LOAD_W": {
+          "type": "number",
+          "description": "Constant essential housekeeping demand with first claim on power, W.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "CONVERSION_EFFICIENCY": {
+          "type": "number",
+          "description": "Power bus conversion efficiency on harvested solar power, 0-1; 0 = 1.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "LOAD_HEAT_FRACTION": {
+          "type": "number",
+          "description": "Fraction of served electrical load dissipated as spacecraft heat, 0-1.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "1.0"
+        },
+        "THERMAL_NETWORK_ID": {
+          "type": "string",
+          "description": "Optional $THM thermal network identifier coupled to this power scenario.",
+          "x-flatbuffer-type": "string"
+        },
+        "LOAD_SCHEDULE": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ppsLoadStep"
+          },
+          "description": "Piecewise scheduled payload electrical load transitions in elapsed seconds.",
+          "x-flatbuffer-type": "[ppsLoadStep]"
         }
       },
       "additionalProperties": false
@@ -8923,6 +8989,30 @@
             "type": "number"
           },
           "description": "Battery stored energy, Wh.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "UNMET_LOAD_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Unmet electrical demand during shortfalls, W.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "CURTAILED_POWER_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Curtailed surplus solar generation, W.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "HOUSEKEEPING_SERVED_W": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Essential housekeeping power served, W.",
           "x-flatbuffer-type": "[double]"
         }
       },

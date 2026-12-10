@@ -1,0 +1,518 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "pvnSourceKind": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "ElementSet",
+        "Ephemeris",
+        "Observation",
+        "Reference"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "ElementSet": {
+          "value": 1,
+          "description": "Element sets of a catalog"
+        },
+        "Ephemeris": {
+          "value": 2,
+          "description": "Ephemerides: states over time, from an operator or a precise-orbit service"
+        },
+        "Observation": {
+          "value": 3,
+          "description": "Observations (ranges, angles, other measurements) that states are estimated from"
+        },
+        "Reference": {
+          "value": 4,
+          "description": "Reference registers of sites and facilities (status, dates, identity)"
+        }
+      }
+    },
+    "pvnLicenseClass": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "Reproducible",
+        "CiteOnly",
+        "ShareAlike",
+        "NonCommercial"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated. Never a grant: treated as CiteOnly."
+        },
+        "Reproducible": {
+          "value": 1,
+          "description": "The records may be republished, with the credit the terms ask."
+        },
+        "CiteOnly": {
+          "value": 2,
+          "description": "The records are computed on and cited, never republished."
+        },
+        "ShareAlike": {
+          "value": 3,
+          "description": "The records may be republished under the same terms, which every derived record carries."
+        },
+        "NonCommercial": {
+          "value": 4,
+          "description": "The records may be republished for non-commercial use only."
+        }
+      }
+    },
+    "fblSourceNetwork": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CNEOS_BOLIDE",
+        "NASA_ALL_SKY",
+        "OPTICAL_CAMERA_NETWORK",
+        "INFRASOUND_NETWORK",
+        "CUSTOM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated. Ordinal 0 so an unset field is never read as a real network."
+        },
+        "CNEOS_BOLIDE": {
+          "value": 1,
+          "description": "NASA/JPL CNEOS Fireball & Bolide Data API (US Government satellite sensors)."
+        },
+        "NASA_ALL_SKY": {
+          "value": 2,
+          "description": "NASA Meteoroid Environment Office All-Sky Fireball Network (optical cameras)."
+        },
+        "OPTICAL_CAMERA_NETWORK": {
+          "value": 3,
+          "description": "Global Meteor Network or regional optical all-sky meteor camera network."
+        },
+        "INFRASOUND_NETWORK": {
+          "value": 4,
+          "description": "Infrasound or seismic atmospheric bolide detection network."
+        },
+        "CUSTOM": {
+          "value": 5,
+          "description": "Other reporting network named in NETWORK_NAME."
+        }
+      }
+    },
+    "PVN": {
+      "type": "object",
+      "description": "Product Provenance",
+      "properties": {
+        "SOURCE_ID": {
+          "type": "string",
+          "description": "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_KIND": {
+          "$ref": "#/definitions/pvnSourceKind",
+          "description": "What kind of data the source supplies.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "ElementSet": {
+              "value": 1,
+              "description": "Element sets of a catalog"
+            },
+            "Ephemeris": {
+              "value": 2,
+              "description": "Ephemerides: states over time, from an operator or a precise-orbit service"
+            },
+            "Observation": {
+              "value": 3,
+              "description": "Observations (ranges, angles, other measurements) that states are estimated from"
+            },
+            "Reference": {
+              "value": 4,
+              "description": "Reference registers of sites and facilities (status, dates, identity)"
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "ORIGINATOR": {
+          "type": "string",
+          "description": "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage.",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVIDER_ID": {
+          "type": "string",
+          "description": "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data.",
+          "x-flatbuffer-type": "string"
+        },
+        "PRODUCER": {
+          "type": "string",
+          "description": "Identifier of the software that made the product from the source data,\nwith its version when it has one.",
+          "x-flatbuffer-type": "string"
+        },
+        "LICENSE_CLASS": {
+          "$ref": "#/definitions/pvnLicenseClass",
+          "description": "What the source's terms permit for the product.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated. Never a grant: treated as CiteOnly."
+            },
+            "Reproducible": {
+              "value": 1,
+              "description": "The records may be republished, with the credit the terms ask."
+            },
+            "CiteOnly": {
+              "value": 2,
+              "description": "The records are computed on and cited, never republished."
+            },
+            "ShareAlike": {
+              "value": 3,
+              "description": "The records may be republished under the same terms, which every derived record carries."
+            },
+            "NonCommercial": {
+              "value": 4,
+              "description": "The records may be republished for non-commercial use only."
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "LICENSE_ID": {
+          "type": "string",
+          "description": "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register.",
+          "x-flatbuffer-type": "string"
+        },
+        "LINEAGE": {
+          "type": "string",
+          "description": "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL).",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_VERSION": {
+          "type": "string",
+          "description": "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp.",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC fixed-millisecond time the source material was retrieved.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_BYTES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "PRODUCER_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FBL": {
+      "type": "object",
+      "description": "Atmospheric Fireball / Bolide Event",
+      "properties": {
+        "EVENT_ID": {
+          "type": "string",
+          "description": "Stable source-scoped event identifier (e.g. \"cneos:2026-10-04T03:14:45Z\").",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "NETWORK": {
+          "$ref": "#/definitions/fblSourceNetwork",
+          "description": "Reporting network classification.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated. Ordinal 0 so an unset field is never read as a real network."
+            },
+            "CNEOS_BOLIDE": {
+              "value": 1,
+              "description": "NASA/JPL CNEOS Fireball & Bolide Data API (US Government satellite sensors)."
+            },
+            "NASA_ALL_SKY": {
+              "value": 2,
+              "description": "NASA Meteoroid Environment Office All-Sky Fireball Network (optical cameras)."
+            },
+            "OPTICAL_CAMERA_NETWORK": {
+              "value": 3,
+              "description": "Global Meteor Network or regional optical all-sky meteor camera network."
+            },
+            "INFRASOUND_NETWORK": {
+              "value": 4,
+              "description": "Infrasound or seismic atmospheric bolide detection network."
+            },
+            "CUSTOM": {
+              "value": 5,
+              "description": "Other reporting network named in NETWORK_NAME."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "NETWORK_NAME": {
+          "type": "string",
+          "description": "Reporting network or catalog name, verbatim.",
+          "x-flatbuffer-type": "string"
+        },
+        "PEAK_TIME_UTC": {
+          "type": "string",
+          "description": "Peak brightness / impact epoch in RFC 3339 UTC.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PEAK_TIME_MS": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807,
+          "description": "Peak brightness / impact epoch in UTC Unix milliseconds.",
+          "x-flatbuffer-type": "int64"
+        },
+        "SHOWER_NAME": {
+          "type": "string",
+          "description": "Associated meteor shower IAU code or name (e.g. \"GEM\", \"Geminids\", \"Sporadic\").",
+          "x-flatbuffer-type": "string"
+        },
+        "IS_SHOWER_MEMBER": {
+          "type": "boolean",
+          "description": "True when the event belongs to a recognized meteor shower (false for sporadics).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "LATITUDE_DEG": {
+          "type": "number",
+          "description": "WGS84 geodetic latitude of peak brightness, degrees north (+N, -S).",
+          "x-flatbuffer-type": "double"
+        },
+        "LONGITUDE_DEG": {
+          "type": "number",
+          "description": "WGS84 geodetic longitude of peak brightness, degrees east (+E, -W).",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_LOCATION": {
+          "type": "boolean",
+          "description": "True when LATITUDE_DEG and LONGITUDE_DEG are populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ALTITUDE_KM": {
+          "type": "number",
+          "description": "Geodetic altitude of peak brightness, km.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_ALTITUDE": {
+          "type": "boolean",
+          "description": "True when ALTITUDE_KM is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SPEED_KM_S": {
+          "type": "number",
+          "description": "Atmospheric entry / pre-impact speed magnitude, km/s.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_SPEED": {
+          "type": "boolean",
+          "description": "True when SPEED_KM_S is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "VX_KM_S": {
+          "type": "number",
+          "description": "Pre-impact geocentric Earth-fixed velocity X component (ECEF), km/s.",
+          "x-flatbuffer-type": "double"
+        },
+        "VY_KM_S": {
+          "type": "number",
+          "description": "Pre-impact geocentric Earth-fixed velocity Y component (ECEF), km/s.",
+          "x-flatbuffer-type": "double"
+        },
+        "VZ_KM_S": {
+          "type": "number",
+          "description": "Pre-impact geocentric Earth-fixed velocity Z component (ECEF), km/s.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_VELOCITY_VECTOR": {
+          "type": "boolean",
+          "description": "True when VX_KM_S, VY_KM_S, VZ_KM_S are populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "RADIATED_ENERGY_J": {
+          "type": "number",
+          "description": "Total optical radiated energy, joules (CNEOS energy * 1e10 J).",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_RADIATED_ENERGY": {
+          "type": "boolean",
+          "description": "True when RADIATED_ENERGY_J is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "IMPACT_ENERGY_KT": {
+          "type": "number",
+          "description": "Calculated total impact energy, kilotons of TNT (CNEOS impact-e).",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_IMPACT_ENERGY": {
+          "type": "boolean",
+          "description": "True when IMPACT_ENERGY_KT is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "PEAK_MAGNITUDE": {
+          "type": "number",
+          "description": "Peak visual absolute magnitude (for optical all-sky networks).",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_PEAK_MAGNITUDE": {
+          "type": "boolean",
+          "description": "True when PEAK_MAGNITUDE is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "DURATION_S": {
+          "type": "number",
+          "description": "Luminous flight duration, seconds.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_DURATION": {
+          "type": "boolean",
+          "description": "True when DURATION_S is populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "RADIANT_RA_DEG": {
+          "type": "number",
+          "description": "Geocentric radiant right ascension (J2000), degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "RADIANT_DEC_DEG": {
+          "type": "number",
+          "description": "Geocentric radiant declination (J2000), degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_RADIANT": {
+          "type": "boolean",
+          "description": "True when RADIANT_RA_DEG and RADIANT_DEC_DEG are populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ORBIT_SEMI_MAJOR_AXIS_AU": {
+          "type": "number",
+          "description": "Heliocentric osculating semi-major axis, AU.",
+          "x-flatbuffer-type": "double"
+        },
+        "ORBIT_ECCENTRICITY": {
+          "type": "number",
+          "description": "Heliocentric osculating eccentricity, dimensionless.",
+          "x-flatbuffer-type": "double"
+        },
+        "ORBIT_INCLINATION_DEG": {
+          "type": "number",
+          "description": "Heliocentric osculating inclination (ecliptic J2000), degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "ORBIT_ASC_NODE_DEG": {
+          "type": "number",
+          "description": "Heliocentric longitude of ascending node (ecliptic J2000), degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "ORBIT_ARG_PERIHELION_DEG": {
+          "type": "number",
+          "description": "Heliocentric argument of perihelion (ecliptic J2000), degrees.",
+          "x-flatbuffer-type": "double"
+        },
+        "ORBIT_PERIHELION_AU": {
+          "type": "number",
+          "description": "Heliocentric perihelion distance q, AU.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_ORBIT": {
+          "type": "boolean",
+          "description": "True when heliocentric orbital elements are populated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "STATION_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of observing camera stations (0 when unstated).",
+          "x-flatbuffer-type": "uint32"
+        },
+        "SOURCE_CID": {
+          "type": "string",
+          "description": "CID of the original source bytes this record was parsed from.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_DIGEST": {
+          "type": "string",
+          "description": "SHA-256 of the original source bytes, lowercase hex.",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "When the source bytes were retrieved, RFC 3339 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "description": "Per-record source, provider, software, license terms, and lineage.",
+          "x-flatbuffer-type": "PVN",
+          "x-flatbuffer-required": true
+        }
+      },
+      "required": [
+        "EVENT_ID",
+        "PEAK_TIME_UTC",
+        "PROVENANCE"
+      ],
+      "additionalProperties": false
+    },
+    "FBLCOLLECTION": {
+      "type": "object",
+      "properties": {
+        "RECORDS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FBL"
+          },
+          "x-flatbuffer-type": "[FBL]"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/FBL",
+  "x-flatbuffer-root-type": "FBL",
+  "x-flatbuffer-file-identifier": "$FBL"
+}

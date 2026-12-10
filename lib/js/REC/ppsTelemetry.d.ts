@@ -114,6 +114,24 @@ export declare class ppsTelemetry implements flatbuffers.IUnpackableObject<ppsTe
     BATTERY_ENERGY_WH(index: number): number | null;
     batteryEnergyWhLength(): number;
     batteryEnergyWhArray(): Float64Array | null;
+    /**
+     * Unmet electrical demand during shortfalls, W.
+     */
+    UNMET_LOAD_W(index: number): number | null;
+    unmetLoadWLength(): number;
+    unmetLoadWArray(): Float64Array | null;
+    /**
+     * Curtailed surplus solar generation, W.
+     */
+    CURTAILED_POWER_W(index: number): number | null;
+    curtailedPowerWLength(): number;
+    curtailedPowerWArray(): Float64Array | null;
+    /**
+     * Essential housekeeping power served, W.
+     */
+    HOUSEKEEPING_SERVED_W(index: number): number | null;
+    housekeepingServedWLength(): number;
+    housekeepingServedWArray(): Float64Array | null;
     static startppsTelemetry(builder: flatbuffers.Builder): void;
     static addSampleCount(builder: flatbuffers.Builder, SAMPLE_COUNT: number): void;
     static addElapsedS(builder: flatbuffers.Builder, ELAPSED_SOffset: flatbuffers.Offset): void;
@@ -220,8 +238,29 @@ export declare class ppsTelemetry implements flatbuffers.IUnpackableObject<ppsTe
      */
     static createBatteryEnergyWhVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startBatteryEnergyWhVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addUnmetLoadW(builder: flatbuffers.Builder, UNMET_LOAD_WOffset: flatbuffers.Offset): void;
+    static createUnmetLoadWVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createUnmetLoadWVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startUnmetLoadWVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addCurtailedPowerW(builder: flatbuffers.Builder, CURTAILED_POWER_WOffset: flatbuffers.Offset): void;
+    static createCurtailedPowerWVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createCurtailedPowerWVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startCurtailedPowerWVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addHousekeepingServedW(builder: flatbuffers.Builder, HOUSEKEEPING_SERVED_WOffset: flatbuffers.Offset): void;
+    static createHousekeepingServedWVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createHousekeepingServedWVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startHousekeepingServedWVector(builder: flatbuffers.Builder, numElems: number): void;
     static endppsTelemetry(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createppsTelemetry(builder: flatbuffers.Builder, SAMPLE_COUNT: number, ELAPSED_SOffset: flatbuffers.Offset, MODEOffset: flatbuffers.Offset, POINTING_ERROR_DEGOffset: flatbuffers.Offset, BODY_RATE_DEG_SOffset: flatbuffers.Offset, BODY_RATE_VECTOR_DEG_SOffset: flatbuffers.Offset, ATTITUDE_QUATERNIONOffset: flatbuffers.Offset, WHEEL_MOMENTUM_NMSOffset: flatbuffers.Offset, SENSOR_NOISE_ARCSECOffset: flatbuffers.Offset, RELATIVE_POSITION_MOffset: flatbuffers.Offset, ILLUMINATIONOffset: flatbuffers.Offset, IN_ECLIPSEOffset: flatbuffers.Offset, GENERATED_POWER_WOffset: flatbuffers.Offset, LOAD_POWER_WOffset: flatbuffers.Offset, NET_POWER_WOffset: flatbuffers.Offset, BATTERY_STATE_OF_CHARGEOffset: flatbuffers.Offset, BATTERY_ENERGY_WHOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createppsTelemetry(builder: flatbuffers.Builder, SAMPLE_COUNT: number, ELAPSED_SOffset: flatbuffers.Offset, MODEOffset: flatbuffers.Offset, POINTING_ERROR_DEGOffset: flatbuffers.Offset, BODY_RATE_DEG_SOffset: flatbuffers.Offset, BODY_RATE_VECTOR_DEG_SOffset: flatbuffers.Offset, ATTITUDE_QUATERNIONOffset: flatbuffers.Offset, WHEEL_MOMENTUM_NMSOffset: flatbuffers.Offset, SENSOR_NOISE_ARCSECOffset: flatbuffers.Offset, RELATIVE_POSITION_MOffset: flatbuffers.Offset, ILLUMINATIONOffset: flatbuffers.Offset, IN_ECLIPSEOffset: flatbuffers.Offset, GENERATED_POWER_WOffset: flatbuffers.Offset, LOAD_POWER_WOffset: flatbuffers.Offset, NET_POWER_WOffset: flatbuffers.Offset, BATTERY_STATE_OF_CHARGEOffset: flatbuffers.Offset, BATTERY_ENERGY_WHOffset: flatbuffers.Offset, UNMET_LOAD_WOffset: flatbuffers.Offset, CURTAILED_POWER_WOffset: flatbuffers.Offset, HOUSEKEEPING_SERVED_WOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): ppsTelemetryT;
     unpackTo(_o: ppsTelemetryT): void;
 }
@@ -243,7 +282,10 @@ export declare class ppsTelemetryT implements flatbuffers.IGeneratedObject {
     NET_POWER_W: (number)[];
     BATTERY_STATE_OF_CHARGE: (number)[];
     BATTERY_ENERGY_WH: (number)[];
-    constructor(SAMPLE_COUNT?: number, ELAPSED_S?: (number)[], MODE?: (ppsAttitudeMode)[], POINTING_ERROR_DEG?: (number)[], BODY_RATE_DEG_S?: (number)[], BODY_RATE_VECTOR_DEG_S?: (number)[], ATTITUDE_QUATERNION?: (number)[], WHEEL_MOMENTUM_NMS?: (number)[], SENSOR_NOISE_ARCSEC?: (number)[], RELATIVE_POSITION_M?: (number)[], ILLUMINATION?: (number)[], IN_ECLIPSE?: (boolean)[], GENERATED_POWER_W?: (number)[], LOAD_POWER_W?: (number)[], NET_POWER_W?: (number)[], BATTERY_STATE_OF_CHARGE?: (number)[], BATTERY_ENERGY_WH?: (number)[]);
+    UNMET_LOAD_W: (number)[];
+    CURTAILED_POWER_W: (number)[];
+    HOUSEKEEPING_SERVED_W: (number)[];
+    constructor(SAMPLE_COUNT?: number, ELAPSED_S?: (number)[], MODE?: (ppsAttitudeMode)[], POINTING_ERROR_DEG?: (number)[], BODY_RATE_DEG_S?: (number)[], BODY_RATE_VECTOR_DEG_S?: (number)[], ATTITUDE_QUATERNION?: (number)[], WHEEL_MOMENTUM_NMS?: (number)[], SENSOR_NOISE_ARCSEC?: (number)[], RELATIVE_POSITION_M?: (number)[], ILLUMINATION?: (number)[], IN_ECLIPSE?: (boolean)[], GENERATED_POWER_W?: (number)[], LOAD_POWER_W?: (number)[], NET_POWER_W?: (number)[], BATTERY_STATE_OF_CHARGE?: (number)[], BATTERY_ENERGY_WH?: (number)[], UNMET_LOAD_W?: (number)[], CURTAILED_POWER_W?: (number)[], HOUSEKEEPING_SERVED_W?: (number)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ppsTelemetry.d.ts.map

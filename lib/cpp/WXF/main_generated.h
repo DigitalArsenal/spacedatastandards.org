@@ -311,11 +311,14 @@ enum wxfVariable : int8_t {
   /// "m2 s-2"; GRIB2 HLCY 0/7/8); the layer is in VARIABLE_NAME (e.g.
   /// "HLCY 0-3000 m").
   wxfVariable_StormRelativeHelicity = 48,
+  /// NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio
+  /// frequency (10 dB absorption threshold), MHz (units "MHz").
+  wxfVariable_DRegionAbsorptionMHz = 49,
   wxfVariable_MIN = wxfVariable_Unspecified,
-  wxfVariable_MAX = wxfVariable_StormRelativeHelicity
+  wxfVariable_MAX = wxfVariable_DRegionAbsorptionMHz
 };
 
-inline const wxfVariable (&EnumValueswxfVariable())[49] {
+inline const wxfVariable (&EnumValueswxfVariable())[50] {
   static const wxfVariable values[] = {
     wxfVariable_Unspecified,
     wxfVariable_Temperature2m,
@@ -365,13 +368,14 @@ inline const wxfVariable (&EnumValueswxfVariable())[49] {
     wxfVariable_LightningFlashDensity,
     wxfVariable_UpdraftHelicity,
     wxfVariable_MaximumHailDiameter,
-    wxfVariable_StormRelativeHelicity
+    wxfVariable_StormRelativeHelicity,
+    wxfVariable_DRegionAbsorptionMHz
   };
   return values;
 }
 
 inline const char * const *EnumNameswxfVariable() {
-  static const char * const names[50] = {
+  static const char * const names[51] = {
     "Unspecified",
     "Temperature2m",
     "DewpointTemperature2m",
@@ -421,13 +425,14 @@ inline const char * const *EnumNameswxfVariable() {
     "UpdraftHelicity",
     "MaximumHailDiameter",
     "StormRelativeHelicity",
+    "DRegionAbsorptionMHz",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamewxfVariable(wxfVariable e) {
-  if (::flatbuffers::IsOutRange(e, wxfVariable_Unspecified, wxfVariable_StormRelativeHelicity)) return "";
+  if (::flatbuffers::IsOutRange(e, wxfVariable_Unspecified, wxfVariable_DRegionAbsorptionMHz)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameswxfVariable()[index];
 }
