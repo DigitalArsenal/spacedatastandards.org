@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.328.0+1796876020200",
+  version: "1.329.0+1796877888170",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: ca32eaad1aafc8b8c90f72bf1a3c9e5f3bf0906a0b6097d79626021e7ce5e75f
@@ -5638,8 +5638,8 @@ file_identifier "$NCD";`,
       ]
     },
     SBD: {
-      IDL: `// Hash: e909de4daeb72ba381bfa35774be14484a43ea3c3f787e0c724d643b436fbf8f
-// Version: 1.247.0
+      IDL: `// Hash: 6c1470e8e1c62cb2876fd7646b2b5ac98274d8f3850f59f08d1cf740029b39ee
+// Version: 1.247.1
 // -----------------------------------END_HEADER
 // Small Body (SBD)
 //
@@ -5773,6 +5773,12 @@ table SBD {
   OBSERVATION_COUNT: uint;
   /// Where the record comes from and the terms it travels under.
   PROVENANCE: PVN;
+  /// Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+  /// "JPL 11").
+  ORBIT_ID: string;
+  /// Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+  /// source gives none.
+  CONDITION_CODE: byte = -1;
 }
 
 root_type SBD;
@@ -10785,6 +10791,118 @@ file_identifier "$LAM";`,
         "./dist/RPT/RPT.cpp.tar.gz",
         "./dist/RPT/RPT.kt.tar.gz",
         "./dist/RPT/RPT.ts.tar.gz"
+      ]
+    },
+    SCA: {
+      IDL: `// Hash: f8fd45d3532f88fc246a868e7150d31b40dd9a3234f791930d5c502a7bfede4b
+// Version: 1.317.0
+// -----------------------------------END_HEADER
+// Small-body Close Approach (SCA)
+// Description
+// One close approach of an asteroid or comet to a body of the solar system (the Earth, the Moon,
+// a planet), as a close-approach service computes it from one orbit solution of the small body
+// (JPL SBDB Close-Approach Data, CAD): when the approach is, how close it comes with its stated
+// uncertainty, and how fast. Or one candidate near-Earth object that is not yet confirmed (JPL
+// Scout, the Minor Planet Center's NEO Confirmation Page), whose approach is known only as the
+// closest distance among the orbits that still fit its few observations.
+//
+// Joins. DESIGNATION and NUMBER join to $SBD (the small body's orbit), and ORBIT_ID names the
+// orbit solution the approach was computed from. BODY names the body passed as the source names
+// it (CAD: "Earth", "Moon", "Venus", ...), BODY_NAIF_ID its NAIF integer ID. An unconfirmed
+// candidate (UNCONFIRMED) has no $SBD; its DESIGNATION is the temporary designation the
+// confirmation page gives it.
+//
+// Distances in km, speeds in km/s, times in TIME_SYSTEM (CAD: TDB). A value the source does not
+// give is NaN (or empty).
+
+include "../PVN/main.fbs";
+
+/// Small-body Close Approach
+table SCA {
+  /// Primary designation of the small body as the source gives it: the number of a numbered body
+  /// (e.g. "99942"), else its provisional designation (e.g. "2026 WZ4"), or the temporary
+  /// designation of an unconfirmed candidate (e.g. "P21xYzA").
+  DESIGNATION: string;
+  /// Minor-planet number; 0 when the body is not numbered.
+  NUMBER: uint;
+  /// Full name as the source gives it (e.g. "99942 Apophis (2004 MN4)").
+  FULL_NAME: string;
+  /// True for a candidate that is not yet confirmed as a new object (no designation assigned, no
+  /// $SBD). Its approach is the closest among the orbits that fit its observations, and it has no
+  /// time.
+  UNCONFIRMED: bool = false;
+  /// Orbit solution the approach was computed from, as the source names it (JPL: the SBDB orbit
+  /// ID, e.g. "2" for JPL#2).
+  ORBIT_ID: string;
+  /// Body passed, as the source names it (e.g. "Earth", "Moon").
+  BODY: string;
+  /// NAIF integer ID of BODY (Earth 399, Moon 301); 0 when not stated.
+  BODY_NAIF_ID: int;
+  /// Time system of TCA (CCSDS TIME_SYSTEM), e.g. "TDB".
+  TIME_SYSTEM: string;
+  /// Time of closest approach, ISO 8601 in TIME_SYSTEM. Empty for an unconfirmed candidate.
+  TCA: string;
+  /// Time of closest approach as a Julian date in TIME_SYSTEM, the source's own value (keeps the
+  /// source's precision).
+  TCA_JD: double = nan;
+  /// Uncertainty of TCA at three sigma, s (CAD t_sigma_f).
+  TCA_UNCERTAINTY_3SIGMA: double = nan;
+  /// TCA_UNCERTAINTY_3SIGMA is an upper bound: the source states only that it is below that value
+  /// (CAD "< 00:01": below one minute).
+  TCA_UNCERTAINTY_IS_BOUND: bool = false;
+  /// Nominal distance between the centres of the small body and BODY at TCA, km.
+  NOMINAL_DISTANCE: double = nan;
+  /// Minimum possible distance at TCA, km (CAD: the 3-sigma lower bound). For an unconfirmed
+  /// candidate, the closest approach among the orbits that fit its observations.
+  MIN_DISTANCE: double = nan;
+  /// Maximum possible distance at TCA, km (CAD: the 3-sigma upper bound).
+  MAX_DISTANCE: double = nan;
+  /// Speed of the small body relative to BODY at TCA, km/s.
+  RELATIVE_VELOCITY: double = nan;
+  /// Speed of the small body relative to a massless BODY (hyperbolic excess speed, v-infinity),
+  /// km/s.
+  V_INFINITY: double = nan;
+  /// Absolute magnitude H.
+  ABSOLUTE_MAGNITUDE: double = nan;
+  /// Diameter, km, when the source gives a measured one.
+  DIAMETER: double = nan;
+  /// One-sigma uncertainty of DIAMETER, km.
+  DIAMETER_SIGMA: double = nan;
+  /// Unconfirmed candidate: observations its orbits were fitted to.
+  OBSERVATION_COUNT: uint;
+  /// Unconfirmed candidate: observed arc, days.
+  ORBIT_ARC: double = nan;
+  /// Unconfirmed candidate: score, 0 to 100, that it is a near-Earth object (JPL Scout neoScore).
+  NEO_SCORE: double = nan;
+  /// Unconfirmed candidate: score, 0 to 100, that it is a potentially hazardous asteroid (JPL
+  /// Scout phaScore).
+  PHA_SCORE: double = nan;
+  /// Unconfirmed candidate: impact rating, 0 (negligible) to 4 (JPL Scout rating); -1 when not
+  /// stated.
+  IMPACT_RATING: byte = -1;
+  /// Unconfirmed candidate: time the source last computed its orbits, ISO 8601 UTC.
+  SOLUTION_EPOCH: string;
+  /// Where the record comes from and the terms it travels under.
+  PROVENANCE: PVN;
+}
+
+root_type SCA;
+file_identifier "$SCA";`,
+      files: [
+        "./dist/SCA/SCA.sw.tar.gz",
+        "./dist/SCA/SCA.py.tar.gz",
+        "./dist/SCA/SCA.lob.tar.gz",
+        "./dist/SCA/SCA.go.tar.gz",
+        "./dist/SCA/SCA.js.tar.gz",
+        "./dist/SCA/SCA.dart.tar.gz",
+        "./dist/SCA/SCA.cs.tar.gz",
+        "./dist/SCA/SCA.java.tar.gz",
+        "./dist/SCA/SCA.rs.tar.gz",
+        "./dist/SCA/SCA.php.tar.gz",
+        "./dist/SCA/SCA.json.tar.gz",
+        "./dist/SCA/SCA.cpp.tar.gz",
+        "./dist/SCA/SCA.kt.tar.gz",
+        "./dist/SCA/SCA.ts.tar.gz"
       ]
     },
     KRF: {
@@ -17407,8 +17525,8 @@ file_identifier "$RND";`,
       ]
     },
     REC: {
-      IDL: `// Hash: 7a5fe90d2759d864f97a6ccab9f8e35b3a6b78b6e0d24e2fb9c3c27a8b612209
-// Version: 1.44.102
+      IDL: `// Hash: 92616f2da28eea45b58234d6da22c26e7cf541e87c3d277fc5a16934f108325d
+// Version: 1.44.103
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -17652,6 +17770,7 @@ include "../SAR/main.fbs";
 include "../SBC/main.fbs";
 include "../SBD/main.fbs";
 include "../SBM/main.fbs";
+include "../SCA/main.fbs";
 include "../SCC/main.fbs";
 include "../SCM/main.fbs";
 include "../SCN/main.fbs";
@@ -17895,7 +18014,8 @@ enum RecordTypeExtended : ushort {
   MSC = 322,
   MVW = 323,
   THM = 324,
-  FBL = 325
+  FBL = 325,
+  SCA = 326
 }  // Wide record types
 
 /// Individual record wrapper for any standard type
@@ -60698,6 +60818,16 @@ Decoding applies the inverses from the last back.`
             PROVENANCE: {
               $ref: "#/definitions/PVN",
               description: "Where the record comes from and the terms it travels under."
+            },
+            ORBIT_ID: {
+              type: "string",
+              description: 'Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or\n"JPL 11").'
+            },
+            CONDITION_CODE: {
+              type: "integer",
+              minimum: -128,
+              maximum: 127,
+              description: "Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the\nsource gives none."
             }
           },
           additionalProperties: false
@@ -124512,6 +124642,220 @@ compressed). Nothing hashes the payload before the protocol hash.`
       },
       $ref: "#/definitions/RPT"
     },
+    SCA: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        pvnSourceKind: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "ElementSet",
+            "Ephemeris",
+            "Observation",
+            "Reference"
+          ]
+        },
+        pvnLicenseClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Reproducible",
+            "CiteOnly",
+            "ShareAlike",
+            "NonCommercial"
+          ]
+        },
+        PVN: {
+          type: "object",
+          description: "Product Provenance",
+          properties: {
+            SOURCE_ID: {
+              type: "string",
+              description: "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+            },
+            SOURCE_KIND: {
+              $ref: "#/definitions/pvnSourceKind",
+              description: "What kind of data the source supplies."
+            },
+            ORIGINATOR: {
+              type: "string",
+              description: "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+            },
+            PROVIDER_ID: {
+              type: "string",
+              description: "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+            },
+            PRODUCER: {
+              type: "string",
+              description: "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/pvnLicenseClass",
+              description: "What the source's terms permit for the product."
+            },
+            LICENSE_ID: {
+              type: "string",
+              description: "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+            },
+            LINEAGE: {
+              type: "string",
+              description: "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC fixed-millisecond time the source material was retrieved."
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+            },
+            PRODUCER_SHA256: {
+              type: "string",
+              description: "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+            }
+          },
+          additionalProperties: false
+        },
+        SCA: {
+          type: "object",
+          description: "Small-body Close Approach",
+          properties: {
+            DESIGNATION: {
+              type: "string",
+              description: 'Primary designation of the small body as the source gives it: the number of a numbered body\n(e.g. "99942"), else its provisional designation (e.g. "2026 WZ4"), or the temporary\ndesignation of an unconfirmed candidate (e.g. "P21xYzA").'
+            },
+            NUMBER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Minor-planet number; 0 when the body is not numbered."
+            },
+            FULL_NAME: {
+              type: "string",
+              description: 'Full name as the source gives it (e.g. "99942 Apophis (2004 MN4)").'
+            },
+            UNCONFIRMED: {
+              type: "boolean",
+              description: "True for a candidate that is not yet confirmed as a new object (no designation assigned, no\n$SBD). Its approach is the closest among the orbits that fit its observations, and it has no\ntime."
+            },
+            ORBIT_ID: {
+              type: "string",
+              description: 'Orbit solution the approach was computed from, as the source names it (JPL: the SBDB orbit\nID, e.g. "2" for JPL#2).'
+            },
+            BODY: {
+              type: "string",
+              description: 'Body passed, as the source names it (e.g. "Earth", "Moon").'
+            },
+            BODY_NAIF_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "NAIF integer ID of BODY (Earth 399, Moon 301); 0 when not stated."
+            },
+            TIME_SYSTEM: {
+              type: "string",
+              description: 'Time system of TCA (CCSDS TIME_SYSTEM), e.g. "TDB".'
+            },
+            TCA: {
+              type: "string",
+              description: "Time of closest approach, ISO 8601 in TIME_SYSTEM. Empty for an unconfirmed candidate."
+            },
+            TCA_JD: {
+              type: "number",
+              description: "Time of closest approach as a Julian date in TIME_SYSTEM, the source's own value (keeps the\nsource's precision)."
+            },
+            TCA_UNCERTAINTY_3SIGMA: {
+              type: "number",
+              description: "Uncertainty of TCA at three sigma, s (CAD t_sigma_f)."
+            },
+            TCA_UNCERTAINTY_IS_BOUND: {
+              type: "boolean",
+              description: 'TCA_UNCERTAINTY_3SIGMA is an upper bound: the source states only that it is below that value\n(CAD "< 00:01": below one minute).'
+            },
+            NOMINAL_DISTANCE: {
+              type: "number",
+              description: "Nominal distance between the centres of the small body and BODY at TCA, km."
+            },
+            MIN_DISTANCE: {
+              type: "number",
+              description: "Minimum possible distance at TCA, km (CAD: the 3-sigma lower bound). For an unconfirmed\ncandidate, the closest approach among the orbits that fit its observations."
+            },
+            MAX_DISTANCE: {
+              type: "number",
+              description: "Maximum possible distance at TCA, km (CAD: the 3-sigma upper bound)."
+            },
+            RELATIVE_VELOCITY: {
+              type: "number",
+              description: "Speed of the small body relative to BODY at TCA, km/s."
+            },
+            V_INFINITY: {
+              type: "number",
+              description: "Speed of the small body relative to a massless BODY (hyperbolic excess speed, v-infinity),\nkm/s."
+            },
+            ABSOLUTE_MAGNITUDE: {
+              type: "number",
+              description: "Absolute magnitude H."
+            },
+            DIAMETER: {
+              type: "number",
+              description: "Diameter, km, when the source gives a measured one."
+            },
+            DIAMETER_SIGMA: {
+              type: "number",
+              description: "One-sigma uncertainty of DIAMETER, km."
+            },
+            OBSERVATION_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Unconfirmed candidate: observations its orbits were fitted to."
+            },
+            ORBIT_ARC: {
+              type: "number",
+              description: "Unconfirmed candidate: observed arc, days."
+            },
+            NEO_SCORE: {
+              type: "number",
+              description: "Unconfirmed candidate: score, 0 to 100, that it is a near-Earth object (JPL Scout neoScore)."
+            },
+            PHA_SCORE: {
+              type: "number",
+              description: "Unconfirmed candidate: score, 0 to 100, that it is a potentially hazardous asteroid (JPL\nScout phaScore)."
+            },
+            IMPACT_RATING: {
+              type: "integer",
+              minimum: -128,
+              maximum: 127,
+              description: "Unconfirmed candidate: impact rating, 0 (negligible) to 4 (JPL Scout rating); -1 when not\nstated."
+            },
+            SOLUTION_EPOCH: {
+              type: "string",
+              description: "Unconfirmed candidate: time the source last computed its orbits, ISO 8601 UTC."
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Where the record comes from and the terms it travels under."
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/SCA"
+    },
     KRF: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -187100,7 +187444,8 @@ stated.`
             "MSC",
             "MVW",
             "THM",
-            "FBL"
+            "FBL",
+            "SCA"
           ]
         },
         ABA: {
@@ -251413,6 +251758,16 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
             PROVENANCE: {
               $ref: "#/definitions/PVN",
               description: "Where the record comes from and the terms it travels under."
+            },
+            ORBIT_ID: {
+              type: "string",
+              description: 'Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or\n"JPL 11").'
+            },
+            CONDITION_CODE: {
+              type: "integer",
+              minimum: -128,
+              maximum: 127,
+              description: "Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the\nsource gives none."
             }
           },
           additionalProperties: false
@@ -251641,6 +251996,129 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
             COMMENT: {
               type: "string",
               description: "Additional comments."
+            }
+          },
+          additionalProperties: false
+        },
+        SCA: {
+          type: "object",
+          description: "Small-body Close Approach",
+          properties: {
+            DESIGNATION: {
+              type: "string",
+              description: 'Primary designation of the small body as the source gives it: the number of a numbered body\n(e.g. "99942"), else its provisional designation (e.g. "2026 WZ4"), or the temporary\ndesignation of an unconfirmed candidate (e.g. "P21xYzA").'
+            },
+            NUMBER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Minor-planet number; 0 when the body is not numbered."
+            },
+            FULL_NAME: {
+              type: "string",
+              description: 'Full name as the source gives it (e.g. "99942 Apophis (2004 MN4)").'
+            },
+            UNCONFIRMED: {
+              type: "boolean",
+              description: "True for a candidate that is not yet confirmed as a new object (no designation assigned, no\n$SBD). Its approach is the closest among the orbits that fit its observations, and it has no\ntime."
+            },
+            ORBIT_ID: {
+              type: "string",
+              description: 'Orbit solution the approach was computed from, as the source names it (JPL: the SBDB orbit\nID, e.g. "2" for JPL#2).'
+            },
+            BODY: {
+              type: "string",
+              description: 'Body passed, as the source names it (e.g. "Earth", "Moon").'
+            },
+            BODY_NAIF_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "NAIF integer ID of BODY (Earth 399, Moon 301); 0 when not stated."
+            },
+            TIME_SYSTEM: {
+              type: "string",
+              description: 'Time system of TCA (CCSDS TIME_SYSTEM), e.g. "TDB".'
+            },
+            TCA: {
+              type: "string",
+              description: "Time of closest approach, ISO 8601 in TIME_SYSTEM. Empty for an unconfirmed candidate."
+            },
+            TCA_JD: {
+              type: "number",
+              description: "Time of closest approach as a Julian date in TIME_SYSTEM, the source's own value (keeps the\nsource's precision)."
+            },
+            TCA_UNCERTAINTY_3SIGMA: {
+              type: "number",
+              description: "Uncertainty of TCA at three sigma, s (CAD t_sigma_f)."
+            },
+            TCA_UNCERTAINTY_IS_BOUND: {
+              type: "boolean",
+              description: 'TCA_UNCERTAINTY_3SIGMA is an upper bound: the source states only that it is below that value\n(CAD "< 00:01": below one minute).'
+            },
+            NOMINAL_DISTANCE: {
+              type: "number",
+              description: "Nominal distance between the centres of the small body and BODY at TCA, km."
+            },
+            MIN_DISTANCE: {
+              type: "number",
+              description: "Minimum possible distance at TCA, km (CAD: the 3-sigma lower bound). For an unconfirmed\ncandidate, the closest approach among the orbits that fit its observations."
+            },
+            MAX_DISTANCE: {
+              type: "number",
+              description: "Maximum possible distance at TCA, km (CAD: the 3-sigma upper bound)."
+            },
+            RELATIVE_VELOCITY: {
+              type: "number",
+              description: "Speed of the small body relative to BODY at TCA, km/s."
+            },
+            V_INFINITY: {
+              type: "number",
+              description: "Speed of the small body relative to a massless BODY (hyperbolic excess speed, v-infinity),\nkm/s."
+            },
+            ABSOLUTE_MAGNITUDE: {
+              type: "number",
+              description: "Absolute magnitude H."
+            },
+            DIAMETER: {
+              type: "number",
+              description: "Diameter, km, when the source gives a measured one."
+            },
+            DIAMETER_SIGMA: {
+              type: "number",
+              description: "One-sigma uncertainty of DIAMETER, km."
+            },
+            OBSERVATION_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Unconfirmed candidate: observations its orbits were fitted to."
+            },
+            ORBIT_ARC: {
+              type: "number",
+              description: "Unconfirmed candidate: observed arc, days."
+            },
+            NEO_SCORE: {
+              type: "number",
+              description: "Unconfirmed candidate: score, 0 to 100, that it is a near-Earth object (JPL Scout neoScore)."
+            },
+            PHA_SCORE: {
+              type: "number",
+              description: "Unconfirmed candidate: score, 0 to 100, that it is a potentially hazardous asteroid (JPL\nScout phaScore)."
+            },
+            IMPACT_RATING: {
+              type: "integer",
+              minimum: -128,
+              maximum: 127,
+              description: "Unconfirmed candidate: impact rating, 0 (negligible) to 4 (JPL Scout rating); -1 when not\nstated."
+            },
+            SOLUTION_EPOCH: {
+              type: "string",
+              description: "Unconfirmed candidate: time the source last computed its orbits, ISO 8601 UTC."
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Where the record comes from and the terms it travels under."
             }
           },
           additionalProperties: false
@@ -459774,6 +460252,19 @@ Decoding applies the inverses from the last back.`,
               $ref: "#/definitions/PVN",
               description: "Where the record comes from and the terms it travels under.",
               "x-flatbuffer-type": "PVN"
+            },
+            ORBIT_ID: {
+              type: "string",
+              description: 'Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or\n"JPL 11").',
+              "x-flatbuffer-type": "string"
+            },
+            CONDITION_CODE: {
+              type: "integer",
+              minimum: -128,
+              maximum: 127,
+              description: "Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the\nsource gives none.",
+              "x-flatbuffer-type": "byte",
+              "x-flatbuffer-default": "-1"
             }
           },
           additionalProperties: false
@@ -624927,6 +625418,375 @@ compressed). Nothing hashes the payload before the protocol hash.`,
       "x-flatbuffer-root-type": "RPT",
       "x-flatbuffer-file-identifier": "$RPT"
     },
+    SCA: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        pvnSourceKind: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "ElementSet",
+            "Ephemeris",
+            "Observation",
+            "Reference"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "Not stated"
+            },
+            ElementSet: {
+              value: 1,
+              description: "Element sets of a catalog"
+            },
+            Ephemeris: {
+              value: 2,
+              description: "Ephemerides: states over time, from an operator or a precise-orbit service"
+            },
+            Observation: {
+              value: 3,
+              description: "Observations (ranges, angles, other measurements) that states are estimated from"
+            },
+            Reference: {
+              value: 4,
+              description: "Reference registers of sites and facilities (status, dates, identity)"
+            }
+          }
+        },
+        pvnLicenseClass: {
+          type: "string",
+          enum: [
+            "Unspecified",
+            "Reproducible",
+            "CiteOnly",
+            "ShareAlike",
+            "NonCommercial"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            Unspecified: {
+              value: 0,
+              description: "Not stated. Never a grant: treated as CiteOnly."
+            },
+            Reproducible: {
+              value: 1,
+              description: "The records may be republished, with the credit the terms ask."
+            },
+            CiteOnly: {
+              value: 2,
+              description: "The records are computed on and cited, never republished."
+            },
+            ShareAlike: {
+              value: 3,
+              description: "The records may be republished under the same terms, which every derived record carries."
+            },
+            NonCommercial: {
+              value: 4,
+              description: "The records may be republished for non-commercial use only."
+            }
+          }
+        },
+        PVN: {
+          type: "object",
+          description: "Product Provenance",
+          properties: {
+            SOURCE_ID: {
+              type: "string",
+              description: "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_KIND: {
+              $ref: "#/definitions/pvnSourceKind",
+              description: "What kind of data the source supplies.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                ElementSet: {
+                  value: 1,
+                  description: "Element sets of a catalog"
+                },
+                Ephemeris: {
+                  value: 2,
+                  description: "Ephemerides: states over time, from an operator or a precise-orbit service"
+                },
+                Observation: {
+                  value: 3,
+                  description: "Observations (ranges, angles, other measurements) that states are estimated from"
+                },
+                Reference: {
+                  value: 4,
+                  description: "Reference registers of sites and facilities (status, dates, identity)"
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            ORIGINATOR: {
+              type: "string",
+              description: "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVIDER_ID: {
+              type: "string",
+              description: "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data.",
+              "x-flatbuffer-type": "string"
+            },
+            PRODUCER: {
+              type: "string",
+              description: "Identifier of the software that made the product from the source data,\nwith its version when it has one.",
+              "x-flatbuffer-type": "string"
+            },
+            LICENSE_CLASS: {
+              $ref: "#/definitions/pvnLicenseClass",
+              description: "What the source's terms permit for the product.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                Unspecified: {
+                  value: 0,
+                  description: "Not stated. Never a grant: treated as CiteOnly."
+                },
+                Reproducible: {
+                  value: 1,
+                  description: "The records may be republished, with the credit the terms ask."
+                },
+                CiteOnly: {
+                  value: 2,
+                  description: "The records are computed on and cited, never republished."
+                },
+                ShareAlike: {
+                  value: 3,
+                  description: "The records may be republished under the same terms, which every derived record carries."
+                },
+                NonCommercial: {
+                  value: 4,
+                  description: "The records may be republished for non-commercial use only."
+                }
+              },
+              "x-flatbuffer-default": "Unspecified"
+            },
+            LICENSE_ID: {
+              type: "string",
+              description: "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register.",
+              "x-flatbuffer-type": "string"
+            },
+            LINEAGE: {
+              type: "string",
+              description: "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL).",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_VERSION: {
+              type: "string",
+              description: "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC fixed-millisecond time the source material was retrieved.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_SHA256: {
+              type: "string",
+              description: "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated.",
+              "x-flatbuffer-type": "uint64"
+            },
+            PRODUCER_SHA256: {
+              type: "string",
+              description: "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        SCA: {
+          type: "object",
+          description: "Small-body Close Approach",
+          properties: {
+            DESIGNATION: {
+              type: "string",
+              description: 'Primary designation of the small body as the source gives it: the number of a numbered body\n(e.g. "99942"), else its provisional designation (e.g. "2026 WZ4"), or the temporary\ndesignation of an unconfirmed candidate (e.g. "P21xYzA").',
+              "x-flatbuffer-type": "string"
+            },
+            NUMBER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Minor-planet number; 0 when the body is not numbered.",
+              "x-flatbuffer-type": "uint"
+            },
+            FULL_NAME: {
+              type: "string",
+              description: 'Full name as the source gives it (e.g. "99942 Apophis (2004 MN4)").',
+              "x-flatbuffer-type": "string"
+            },
+            UNCONFIRMED: {
+              type: "boolean",
+              description: "True for a candidate that is not yet confirmed as a new object (no designation assigned, no\n$SBD). Its approach is the closest among the orbits that fit its observations, and it has no\ntime.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            ORBIT_ID: {
+              type: "string",
+              description: 'Orbit solution the approach was computed from, as the source names it (JPL: the SBDB orbit\nID, e.g. "2" for JPL#2).',
+              "x-flatbuffer-type": "string"
+            },
+            BODY: {
+              type: "string",
+              description: 'Body passed, as the source names it (e.g. "Earth", "Moon").',
+              "x-flatbuffer-type": "string"
+            },
+            BODY_NAIF_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "NAIF integer ID of BODY (Earth 399, Moon 301); 0 when not stated.",
+              "x-flatbuffer-type": "int"
+            },
+            TIME_SYSTEM: {
+              type: "string",
+              description: 'Time system of TCA (CCSDS TIME_SYSTEM), e.g. "TDB".',
+              "x-flatbuffer-type": "string"
+            },
+            TCA: {
+              type: "string",
+              description: "Time of closest approach, ISO 8601 in TIME_SYSTEM. Empty for an unconfirmed candidate.",
+              "x-flatbuffer-type": "string"
+            },
+            TCA_JD: {
+              type: "number",
+              description: "Time of closest approach as a Julian date in TIME_SYSTEM, the source's own value (keeps the\nsource's precision).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TCA_UNCERTAINTY_3SIGMA: {
+              type: "number",
+              description: "Uncertainty of TCA at three sigma, s (CAD t_sigma_f).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TCA_UNCERTAINTY_IS_BOUND: {
+              type: "boolean",
+              description: 'TCA_UNCERTAINTY_3SIGMA is an upper bound: the source states only that it is below that value\n(CAD "< 00:01": below one minute).',
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            NOMINAL_DISTANCE: {
+              type: "number",
+              description: "Nominal distance between the centres of the small body and BODY at TCA, km.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_DISTANCE: {
+              type: "number",
+              description: "Minimum possible distance at TCA, km (CAD: the 3-sigma lower bound). For an unconfirmed\ncandidate, the closest approach among the orbits that fit its observations.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MAX_DISTANCE: {
+              type: "number",
+              description: "Maximum possible distance at TCA, km (CAD: the 3-sigma upper bound).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RELATIVE_VELOCITY: {
+              type: "number",
+              description: "Speed of the small body relative to BODY at TCA, km/s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            V_INFINITY: {
+              type: "number",
+              description: "Speed of the small body relative to a massless BODY (hyperbolic excess speed, v-infinity),\nkm/s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ABSOLUTE_MAGNITUDE: {
+              type: "number",
+              description: "Absolute magnitude H.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DIAMETER: {
+              type: "number",
+              description: "Diameter, km, when the source gives a measured one.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DIAMETER_SIGMA: {
+              type: "number",
+              description: "One-sigma uncertainty of DIAMETER, km.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            OBSERVATION_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Unconfirmed candidate: observations its orbits were fitted to.",
+              "x-flatbuffer-type": "uint"
+            },
+            ORBIT_ARC: {
+              type: "number",
+              description: "Unconfirmed candidate: observed arc, days.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NEO_SCORE: {
+              type: "number",
+              description: "Unconfirmed candidate: score, 0 to 100, that it is a near-Earth object (JPL Scout neoScore).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PHA_SCORE: {
+              type: "number",
+              description: "Unconfirmed candidate: score, 0 to 100, that it is a potentially hazardous asteroid (JPL\nScout phaScore).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            IMPACT_RATING: {
+              type: "integer",
+              minimum: -128,
+              maximum: 127,
+              description: "Unconfirmed candidate: impact rating, 0 (negligible) to 4 (JPL Scout rating); -1 when not\nstated.",
+              "x-flatbuffer-type": "byte",
+              "x-flatbuffer-default": "-1"
+            },
+            SOLUTION_EPOCH: {
+              type: "string",
+              description: "Unconfirmed candidate: time the source last computed its orbits, ISO 8601 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Where the record comes from and the terms it travels under.",
+              "x-flatbuffer-type": "PVN"
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/SCA",
+      "x-flatbuffer-root-type": "SCA",
+      "x-flatbuffer-file-identifier": "$SCA"
+    },
     KRF: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -771195,7 +772055,8 @@ stated.`,
             "MSC",
             "MVW",
             "THM",
-            "FBL"
+            "FBL",
+            "SCA"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ushort",
@@ -771412,6 +772273,9 @@ stated.`,
             },
             FBL: {
               value: 325
+            },
+            SCA: {
+              value: 326
             }
           }
         },
@@ -876552,6 +877416,19 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
               $ref: "#/definitions/PVN",
               description: "Where the record comes from and the terms it travels under.",
               "x-flatbuffer-type": "PVN"
+            },
+            ORBIT_ID: {
+              type: "string",
+              description: 'Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or\n"JPL 11").',
+              "x-flatbuffer-type": "string"
+            },
+            CONDITION_CODE: {
+              type: "integer",
+              minimum: -128,
+              maximum: 127,
+              description: "Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the\nsource gives none.",
+              "x-flatbuffer-type": "byte",
+              "x-flatbuffer-default": "-1"
             }
           },
           additionalProperties: false
@@ -876866,6 +877743,172 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
               type: "string",
               description: "Additional comments.",
               "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        SCA: {
+          type: "object",
+          description: "Small-body Close Approach",
+          properties: {
+            DESIGNATION: {
+              type: "string",
+              description: 'Primary designation of the small body as the source gives it: the number of a numbered body\n(e.g. "99942"), else its provisional designation (e.g. "2026 WZ4"), or the temporary\ndesignation of an unconfirmed candidate (e.g. "P21xYzA").',
+              "x-flatbuffer-type": "string"
+            },
+            NUMBER: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Minor-planet number; 0 when the body is not numbered.",
+              "x-flatbuffer-type": "uint"
+            },
+            FULL_NAME: {
+              type: "string",
+              description: 'Full name as the source gives it (e.g. "99942 Apophis (2004 MN4)").',
+              "x-flatbuffer-type": "string"
+            },
+            UNCONFIRMED: {
+              type: "boolean",
+              description: "True for a candidate that is not yet confirmed as a new object (no designation assigned, no\n$SBD). Its approach is the closest among the orbits that fit its observations, and it has no\ntime.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            ORBIT_ID: {
+              type: "string",
+              description: 'Orbit solution the approach was computed from, as the source names it (JPL: the SBDB orbit\nID, e.g. "2" for JPL#2).',
+              "x-flatbuffer-type": "string"
+            },
+            BODY: {
+              type: "string",
+              description: 'Body passed, as the source names it (e.g. "Earth", "Moon").',
+              "x-flatbuffer-type": "string"
+            },
+            BODY_NAIF_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "NAIF integer ID of BODY (Earth 399, Moon 301); 0 when not stated.",
+              "x-flatbuffer-type": "int"
+            },
+            TIME_SYSTEM: {
+              type: "string",
+              description: 'Time system of TCA (CCSDS TIME_SYSTEM), e.g. "TDB".',
+              "x-flatbuffer-type": "string"
+            },
+            TCA: {
+              type: "string",
+              description: "Time of closest approach, ISO 8601 in TIME_SYSTEM. Empty for an unconfirmed candidate.",
+              "x-flatbuffer-type": "string"
+            },
+            TCA_JD: {
+              type: "number",
+              description: "Time of closest approach as a Julian date in TIME_SYSTEM, the source's own value (keeps the\nsource's precision).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TCA_UNCERTAINTY_3SIGMA: {
+              type: "number",
+              description: "Uncertainty of TCA at three sigma, s (CAD t_sigma_f).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TCA_UNCERTAINTY_IS_BOUND: {
+              type: "boolean",
+              description: 'TCA_UNCERTAINTY_3SIGMA is an upper bound: the source states only that it is below that value\n(CAD "< 00:01": below one minute).',
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            NOMINAL_DISTANCE: {
+              type: "number",
+              description: "Nominal distance between the centres of the small body and BODY at TCA, km.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_DISTANCE: {
+              type: "number",
+              description: "Minimum possible distance at TCA, km (CAD: the 3-sigma lower bound). For an unconfirmed\ncandidate, the closest approach among the orbits that fit its observations.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MAX_DISTANCE: {
+              type: "number",
+              description: "Maximum possible distance at TCA, km (CAD: the 3-sigma upper bound).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RELATIVE_VELOCITY: {
+              type: "number",
+              description: "Speed of the small body relative to BODY at TCA, km/s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            V_INFINITY: {
+              type: "number",
+              description: "Speed of the small body relative to a massless BODY (hyperbolic excess speed, v-infinity),\nkm/s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ABSOLUTE_MAGNITUDE: {
+              type: "number",
+              description: "Absolute magnitude H.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DIAMETER: {
+              type: "number",
+              description: "Diameter, km, when the source gives a measured one.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DIAMETER_SIGMA: {
+              type: "number",
+              description: "One-sigma uncertainty of DIAMETER, km.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            OBSERVATION_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Unconfirmed candidate: observations its orbits were fitted to.",
+              "x-flatbuffer-type": "uint"
+            },
+            ORBIT_ARC: {
+              type: "number",
+              description: "Unconfirmed candidate: observed arc, days.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NEO_SCORE: {
+              type: "number",
+              description: "Unconfirmed candidate: score, 0 to 100, that it is a near-Earth object (JPL Scout neoScore).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PHA_SCORE: {
+              type: "number",
+              description: "Unconfirmed candidate: score, 0 to 100, that it is a potentially hazardous asteroid (JPL\nScout phaScore).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            IMPACT_RATING: {
+              type: "integer",
+              minimum: -128,
+              maximum: 127,
+              description: "Unconfirmed candidate: impact rating, 0 (negligible) to 4 (JPL Scout rating); -1 when not\nstated.",
+              "x-flatbuffer-type": "byte",
+              "x-flatbuffer-default": "-1"
+            },
+            SOLUTION_EPOCH: {
+              type: "string",
+              description: "Unconfirmed candidate: time the source last computed its orbits, ISO 8601 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Where the record comes from and the terms it travels under.",
+              "x-flatbuffer-type": "PVN"
             }
           },
           additionalProperties: false
@@ -912538,6 +913581,9 @@ balance service's own rate.`,
                 },
                 FBL: {
                   value: 325
+                },
+                SCA: {
+                  value: 326
                 }
               },
               "x-flatbuffer-default": "NONE"

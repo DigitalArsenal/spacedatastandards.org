@@ -173,6 +173,18 @@ public final class SBD extends com.google.flatbuffers.Table {
    */
   public PVN PROVENANCE() { return PROVENANCE(new PVN()); }
   public PVN PROVENANCE(PVN obj) { int o = __offset(64); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+   * "JPL 11").
+   */
+  public String ORBIT_ID() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ORBIT_IDAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
+  public ByteBuffer ORBIT_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
+  /**
+   * Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+   * source gives none.
+   */
+  public byte CONDITION_CODE() { int o = __offset(68); return o != 0 ? bb.get(o + bb_pos) : -1; }
 
   public static int createSBD(FlatBufferBuilder builder,
       long NUMBER,
@@ -205,8 +217,10 @@ public final class SBD extends com.google.flatbuffers.Table {
       int CEU_EPOCHOffset,
       double ORBIT_ARC,
       long OBSERVATION_COUNT,
-      int PROVENANCEOffset) {
-    builder.startTable(31);
+      int PROVENANCEOffset,
+      int ORBIT_IDOffset,
+      byte CONDITION_CODE) {
+    builder.startTable(33);
     SBD.addOrbitArc(builder, ORBIT_ARC);
     SBD.addCeuRate(builder, CEU_RATE);
     SBD.addCeu(builder, CEU);
@@ -224,6 +238,7 @@ public final class SBD extends com.google.flatbuffers.Table {
     SBD.addEccentricity(builder, ECCENTRICITY);
     SBD.addSemiMajorAxis(builder, SEMI_MAJOR_AXIS);
     SBD.addEarthMoid(builder, EARTH_MOID);
+    SBD.addOrbitId(builder, ORBIT_IDOffset);
     SBD.addProvenance(builder, PROVENANCEOffset);
     SBD.addObservationCount(builder, OBSERVATION_COUNT);
     SBD.addCeuEpoch(builder, CEU_EPOCHOffset);
@@ -235,13 +250,14 @@ public final class SBD extends com.google.flatbuffers.Table {
     SBD.addName(builder, NAMEOffset);
     SBD.addDesignation(builder, DESIGNATIONOffset);
     SBD.addNumber(builder, NUMBER);
+    SBD.addConditionCode(builder, CONDITION_CODE);
     SBD.addPha(builder, PHA);
     SBD.addNeo(builder, NEO);
     SBD.addOrbitClass(builder, ORBIT_CLASS);
     return SBD.endSBD(builder);
   }
 
-  public static void startSBD(FlatBufferBuilder builder) { builder.startTable(31); }
+  public static void startSBD(FlatBufferBuilder builder) { builder.startTable(33); }
   public static void addNumber(FlatBufferBuilder builder, long NUMBER) { builder.addInt(0, (int) NUMBER, (int) 0L); }
   public static void addDesignation(FlatBufferBuilder builder, int DESIGNATIONOffset) { builder.addOffset(1, DESIGNATIONOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(2, NAMEOffset, 0); }
@@ -273,6 +289,8 @@ public final class SBD extends com.google.flatbuffers.Table {
   public static void addOrbitArc(FlatBufferBuilder builder, double ORBIT_ARC) { builder.addDouble(28, ORBIT_ARC, Double.NaN); }
   public static void addObservationCount(FlatBufferBuilder builder, long OBSERVATION_COUNT) { builder.addInt(29, (int) OBSERVATION_COUNT, (int) 0L); }
   public static void addProvenance(FlatBufferBuilder builder, int PROVENANCEOffset) { builder.addOffset(30, PROVENANCEOffset, 0); }
+  public static void addOrbitId(FlatBufferBuilder builder, int ORBIT_IDOffset) { builder.addOffset(31, ORBIT_IDOffset, 0); }
+  public static void addConditionCode(FlatBufferBuilder builder, byte CONDITION_CODE) { builder.addByte(32, CONDITION_CODE, -1); }
   public static int endSBD(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

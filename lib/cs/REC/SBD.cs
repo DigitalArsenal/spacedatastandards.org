@@ -133,6 +133,18 @@ public struct SBD : IFlatbufferObject
   public uint OBSERVATION_COUNT { get { int o = __p.__offset(62); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
   /// Where the record comes from and the terms it travels under.
   public PVN? PROVENANCE { get { int o = __p.__offset(64); return o != 0 ? (PVN?)(new PVN()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Orbit solution the elements are, as the source names it (JPL SBDB orbit_id, e.g. "659" or
+  /// "JPL 11").
+  public string ORBIT_ID { get { int o = __p.__offset(66); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetORBIT_IDBytes() { return __p.__vector_as_span<byte>(66, 1); }
+#else
+  public ArraySegment<byte>? GetORBIT_IDBytes() { return __p.__vector_as_arraysegment(66); }
+#endif
+  public byte[] GetORBIT_IDArray() { return __p.__vector_as_array<byte>(66); }
+  /// Orbit condition code (MPC uncertainty parameter U), 0 (best determined) to 9; -1 when the
+  /// source gives none.
+  public sbyte CONDITION_CODE { get { int o = __p.__offset(68); return o != 0 ? __p.bb.GetSbyte(o + __p.bb_pos) : (sbyte)-1; } }
 
   public static Offset<SBD> CreateSBD(FlatBufferBuilder builder,
       uint NUMBER = 0,
@@ -165,8 +177,10 @@ public struct SBD : IFlatbufferObject
       StringOffset CEU_EPOCHOffset = default(StringOffset),
       double ORBIT_ARC = Double.NaN,
       uint OBSERVATION_COUNT = 0,
-      Offset<PVN> PROVENANCEOffset = default(Offset<PVN>)) {
-    builder.StartTable(31);
+      Offset<PVN> PROVENANCEOffset = default(Offset<PVN>),
+      StringOffset ORBIT_IDOffset = default(StringOffset),
+      sbyte CONDITION_CODE = -1) {
+    builder.StartTable(33);
     SBD.AddORBIT_ARC(builder, ORBIT_ARC);
     SBD.AddCEU_RATE(builder, CEU_RATE);
     SBD.AddCEU(builder, CEU);
@@ -184,6 +198,7 @@ public struct SBD : IFlatbufferObject
     SBD.AddECCENTRICITY(builder, ECCENTRICITY);
     SBD.AddSEMI_MAJOR_AXIS(builder, SEMI_MAJOR_AXIS);
     SBD.AddEARTH_MOID(builder, EARTH_MOID);
+    SBD.AddORBIT_ID(builder, ORBIT_IDOffset);
     SBD.AddPROVENANCE(builder, PROVENANCEOffset);
     SBD.AddOBSERVATION_COUNT(builder, OBSERVATION_COUNT);
     SBD.AddCEU_EPOCH(builder, CEU_EPOCHOffset);
@@ -195,13 +210,14 @@ public struct SBD : IFlatbufferObject
     SBD.AddNAME(builder, NAMEOffset);
     SBD.AddDESIGNATION(builder, DESIGNATIONOffset);
     SBD.AddNUMBER(builder, NUMBER);
+    SBD.AddCONDITION_CODE(builder, CONDITION_CODE);
     SBD.AddPHA(builder, PHA);
     SBD.AddNEO(builder, NEO);
     SBD.AddORBIT_CLASS(builder, ORBIT_CLASS);
     return SBD.EndSBD(builder);
   }
 
-  public static void StartSBD(FlatBufferBuilder builder) { builder.StartTable(31); }
+  public static void StartSBD(FlatBufferBuilder builder) { builder.StartTable(33); }
   public static void AddNUMBER(FlatBufferBuilder builder, uint NUMBER) { builder.AddUint(0, NUMBER, 0); }
   public static void AddDESIGNATION(FlatBufferBuilder builder, StringOffset DESIGNATIONOffset) { builder.AddOffset(1, DESIGNATIONOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(2, NAMEOffset.Value, 0); }
@@ -233,6 +249,8 @@ public struct SBD : IFlatbufferObject
   public static void AddORBIT_ARC(FlatBufferBuilder builder, double ORBIT_ARC) { builder.AddDouble(28, ORBIT_ARC, Double.NaN); }
   public static void AddOBSERVATION_COUNT(FlatBufferBuilder builder, uint OBSERVATION_COUNT) { builder.AddUint(29, OBSERVATION_COUNT, 0); }
   public static void AddPROVENANCE(FlatBufferBuilder builder, Offset<PVN> PROVENANCEOffset) { builder.AddOffset(30, PROVENANCEOffset.Value, 0); }
+  public static void AddORBIT_ID(FlatBufferBuilder builder, StringOffset ORBIT_IDOffset) { builder.AddOffset(31, ORBIT_IDOffset.Value, 0); }
+  public static void AddCONDITION_CODE(FlatBufferBuilder builder, sbyte CONDITION_CODE) { builder.AddSbyte(32, CONDITION_CODE, -1); }
   public static Offset<SBD> EndSBD(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SBD>(o);
@@ -276,6 +294,8 @@ public struct SBD : IFlatbufferObject
     _o.ORBIT_ARC = this.ORBIT_ARC;
     _o.OBSERVATION_COUNT = this.OBSERVATION_COUNT;
     _o.PROVENANCE = this.PROVENANCE.HasValue ? this.PROVENANCE.Value.UnPack() : null;
+    _o.ORBIT_ID = this.ORBIT_ID;
+    _o.CONDITION_CODE = this.CONDITION_CODE;
   }
   public static Offset<SBD> Pack(FlatBufferBuilder builder, SBDT _o) {
     if (_o == null) return default(Offset<SBD>);
@@ -288,6 +308,7 @@ public struct SBD : IFlatbufferObject
     var _PERICENTER_EPOCH = _o.PERICENTER_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.PERICENTER_EPOCH);
     var _CEU_EPOCH = _o.CEU_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.CEU_EPOCH);
     var _PROVENANCE = _o.PROVENANCE == null ? default(Offset<PVN>) : PVN.Pack(builder, _o.PROVENANCE);
+    var _ORBIT_ID = _o.ORBIT_ID == null ? default(StringOffset) : builder.CreateString(_o.ORBIT_ID);
     return CreateSBD(
       builder,
       _o.NUMBER,
@@ -320,7 +341,9 @@ public struct SBD : IFlatbufferObject
       _CEU_EPOCH,
       _o.ORBIT_ARC,
       _o.OBSERVATION_COUNT,
-      _PROVENANCE);
+      _PROVENANCE,
+      _ORBIT_ID,
+      _o.CONDITION_CODE);
   }
 }
 
@@ -357,6 +380,8 @@ public class SBDT
   public double ORBIT_ARC { get; set; }
   public uint OBSERVATION_COUNT { get; set; }
   public PVNT PROVENANCE { get; set; }
+  public string ORBIT_ID { get; set; }
+  public sbyte CONDITION_CODE { get; set; }
 
   public SBDT() {
     this.NUMBER = 0;
@@ -390,6 +415,8 @@ public class SBDT
     this.ORBIT_ARC = Double.NaN;
     this.OBSERVATION_COUNT = 0;
     this.PROVENANCE = null;
+    this.ORBIT_ID = null;
+    this.CONDITION_CODE = -1;
   }
   public static SBDT DeserializeFromBinary(byte[] fbBuffer) {
     return SBD.GetRootAsSBD(new ByteBuffer(fbBuffer)).UnPack();
@@ -438,6 +465,8 @@ static public class SBDVerify
       && verifier.VerifyField(tablePos, 60 /*ORBIT_ARC*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 62 /*OBSERVATION_COUNT*/, 4 /*uint*/, 4, false)
       && verifier.VerifyTable(tablePos, 64 /*PROVENANCE*/, PVNVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 66 /*ORBIT_ID*/, false)
+      && verifier.VerifyField(tablePos, 68 /*CONDITION_CODE*/, 1 /*sbyte*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

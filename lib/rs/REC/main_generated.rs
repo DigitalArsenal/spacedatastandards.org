@@ -325,6 +325,7 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8829,11 +8830,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 325;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 326;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 71] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 72] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8905,6 +8906,7 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 71] = [
     RecordTypeExtended::MVW,
     RecordTypeExtended::THM,
     RecordTypeExtended::FBL,
+    RecordTypeExtended::SCA,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -8991,9 +8993,10 @@ impl RecordTypeExtended {
     pub const MVW: Self = Self(323);
     pub const THM: Self = Self(324);
     pub const FBL: Self = Self(325);
+    pub const SCA: Self = Self(326);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 325;
+    pub const ENUM_MAX: u16 = 326;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9066,6 +9069,7 @@ impl RecordTypeExtended {
         Self::MVW,
         Self::THM,
         Self::FBL,
+        Self::SCA,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9142,6 +9146,7 @@ impl RecordTypeExtended {
             Self::MVW => Some("MVW"),
             Self::THM => Some("THM"),
             Self::FBL => Some("FBL"),
+            Self::SCA => Some("SCA"),
             _ => None,
         }
     }

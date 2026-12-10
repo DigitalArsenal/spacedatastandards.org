@@ -1803,6 +1803,7 @@ export * from './sbmEventType.js';
 export * from './sbmFragment.js';
 export * from './sbmFragmentOrigin.js';
 export * from './sbmObjectClass.js';
+export * from './SCA.js';
 export * from './SCC.js';
 export * from './SCCAssetPicker.js';
 export * from './SCCReady.js';
