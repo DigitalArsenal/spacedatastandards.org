@@ -1,5 +1,5 @@
-// Hash: 57ef70999d639c66c452ad352792d0415b2023861963a82a63887b0b86821fbe
-// Version: 1.0.2
+// Hash: bd710caf6e67acb034c3db435db53e29015b6c89a65df6d5eefcee13fc848a4c
+// Version: 1.0.3
 // -----------------------------------END_HEADER
 include "../SIT/main.fbs";
 include "../EPM/main.fbs";
@@ -93,6 +93,35 @@ table LDM {
   /// APPENDED. Stable identifier of this launch in the registry that
   /// published it; unchanged when the launch time or status changes.
   ID: string;
+
+  /// Launch customer, as the source names it, when that is not the
+  /// launching agency (AGENCY_NAME). Empty when the source names none.
+  CUSTOMER: string;
+
+  /// Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.
+  PAD: string;
+
+  /// Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.
+  STATUS_REASON: string;
+
+  /// Where this status was read. REFERENCES remains the registry record.
+  SOURCE_URL: string;
+
+  /// When the source stated it, RFC 3339 UTC. Empty when the source has no
+  /// statement time; the ingest provenance still carries when we retrieved it.
+  SOURCE_TIMESTAMP: string;
+
+  /// NET before this statement. Empty when the source does not name one.
+  PREVIOUS_NET: string;
+
+  /// LAUNCH_STATUS before this statement. Empty when unstated.
+  PREVIOUS_STATUS: string;
+
+  /// Identity shared by every source of this launch: slug(provider) /
+  /// slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
+  /// unknown. ID stays the publishing registry's own id; this is what joins
+  /// a later statement to that record.
+  CANONICAL_ID: string;
 }
 
 // Collection of Launch Data Messages
