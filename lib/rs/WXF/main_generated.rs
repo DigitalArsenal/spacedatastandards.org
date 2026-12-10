@@ -304,11 +304,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for wxfMemberKind {}
 pub const ENUM_MIN_WXF_VARIABLE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_WXF_VARIABLE: i8 = 49;
+pub const ENUM_MAX_WXF_VARIABLE: i8 = 56;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 50] = [
+pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 57] = [
     wxfVariable::Unspecified,
     wxfVariable::Temperature2m,
     wxfVariable::DewpointTemperature2m,
@@ -359,6 +359,13 @@ pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 50] = [
     wxfVariable::MaximumHailDiameter,
     wxfVariable::StormRelativeHelicity,
     wxfVariable::DRegionAbsorptionMHz,
+    wxfVariable::RadialVelocity,
+    wxfVariable::AzimuthalShear,
+    wxfVariable::SpectrumWidth,
+    wxfVariable::CloudBaseHeight,
+    wxfVariable::CloudCeilingHeight,
+    wxfVariable::FloodDepth,
+    wxfVariable::WaterSurfaceElevation,
 ];
 
 /// Meteorological variable carried by the field. Append new values only;
@@ -510,9 +517,29 @@ impl wxfVariable {
     /// NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio
     /// frequency (10 dB absorption threshold), MHz (units "MHz").
     pub const DRegionAbsorptionMHz: Self = Self(49);
+    /// Doppler radial velocity, m/s (units "m s-1"; positive away from the
+    /// radar, e.g. NEXRAD Level II radial velocity sweeps).
+    pub const RadialVelocity: Self = Self(50);
+    /// Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS
+    /// or NEXRAD mesocyclone rotation shear).
+    pub const AzimuthalShear: Self = Self(51);
+    /// Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and
+    /// turbulence proxy in NEXRAD Level II sweeps).
+    pub const SpectrumWidth: Self = Self(52);
+    /// Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model
+    /// cloud-base height).
+    pub const CloudBaseHeight: Self = Self(53);
+    /// Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground
+    /// level, metres (units "m"; e.g. METAR/ASOS ceiling height).
+    pub const CloudCeilingHeight: Self = Self(54);
+    /// Inundation water depth above local terrain, metres (units "m").
+    pub const FloodDepth: Self = Self(55);
+    /// Flood water surface elevation above datum / mean sea level, metres
+    /// (units "m").
+    pub const WaterSurfaceElevation: Self = Self(56);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 49;
+    pub const ENUM_MAX: i8 = 56;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unspecified,
         Self::Temperature2m,
@@ -564,6 +591,13 @@ impl wxfVariable {
         Self::MaximumHailDiameter,
         Self::StormRelativeHelicity,
         Self::DRegionAbsorptionMHz,
+        Self::RadialVelocity,
+        Self::AzimuthalShear,
+        Self::SpectrumWidth,
+        Self::CloudBaseHeight,
+        Self::CloudCeilingHeight,
+        Self::FloodDepth,
+        Self::WaterSurfaceElevation,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -619,6 +653,13 @@ impl wxfVariable {
             Self::MaximumHailDiameter => Some("MaximumHailDiameter"),
             Self::StormRelativeHelicity => Some("StormRelativeHelicity"),
             Self::DRegionAbsorptionMHz => Some("DRegionAbsorptionMHz"),
+            Self::RadialVelocity => Some("RadialVelocity"),
+            Self::AzimuthalShear => Some("AzimuthalShear"),
+            Self::SpectrumWidth => Some("SpectrumWidth"),
+            Self::CloudBaseHeight => Some("CloudBaseHeight"),
+            Self::CloudCeilingHeight => Some("CloudCeilingHeight"),
+            Self::FloodDepth => Some("FloodDepth"),
+            Self::WaterSurfaceElevation => Some("WaterSurfaceElevation"),
             _ => None,
         }
     }
@@ -684,11 +725,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for wxfVariable {}
 pub const ENUM_MIN_WXF_LEVEL_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_WXF_LEVEL_KIND: i8 = 8;
+pub const ENUM_MAX_WXF_LEVEL_KIND: i8 = 10;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_WXF_LEVEL_KIND: [wxfLevelKind; 9] = [
+pub const ENUM_VALUES_WXF_LEVEL_KIND: [wxfLevelKind; 11] = [
     wxfLevelKind::Surface,
     wxfLevelKind::HeightAboveGround,
     wxfLevelKind::PressureLevel,
@@ -698,6 +739,8 @@ pub const ENUM_VALUES_WXF_LEVEL_KIND: [wxfLevelKind; 9] = [
     wxfLevelKind::Tropopause,
     wxfLevelKind::HeightAboveEllipsoid,
     wxfLevelKind::CloudTop,
+    wxfLevelKind::HeightAboveMeanSeaLevel,
+    wxfLevelKind::RadarElevationAngle,
 ];
 
 /// Vertical coordinate of the field. Append new values only; never reorder or
@@ -732,9 +775,15 @@ impl wxfLevelKind {
     /// is a GeopotentialHeight field at this level (a Temperature field gives
     /// the cloud-top temperature), never implied by the level.
     pub const CloudTop: Self = Self(8);
+    /// Geometric height above mean sea level; LEVEL_VALUE in metres (e.g.
+    /// MRMS 3D reflectivity levels).
+    pub const HeightAboveMeanSeaLevel: Self = Self(9);
+    /// Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees
+    /// (e.g. NEXRAD Level II sweeps).
+    pub const RadarElevationAngle: Self = Self(10);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 8;
+    pub const ENUM_MAX: i8 = 10;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Surface,
         Self::HeightAboveGround,
@@ -745,6 +794,8 @@ impl wxfLevelKind {
         Self::Tropopause,
         Self::HeightAboveEllipsoid,
         Self::CloudTop,
+        Self::HeightAboveMeanSeaLevel,
+        Self::RadarElevationAngle,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -759,6 +810,8 @@ impl wxfLevelKind {
             Self::Tropopause => Some("Tropopause"),
             Self::HeightAboveEllipsoid => Some("HeightAboveEllipsoid"),
             Self::CloudTop => Some("CloudTop"),
+            Self::HeightAboveMeanSeaLevel => Some("HeightAboveMeanSeaLevel"),
+            Self::RadarElevationAngle => Some("RadarElevationAngle"),
             _ => None,
         }
     }

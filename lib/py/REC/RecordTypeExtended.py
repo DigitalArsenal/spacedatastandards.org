@@ -84,3 +84,4 @@ class RecordTypeExtended(object):
     SCA = 326
     CMP = 327
     STD = 328
+    WXA = 329

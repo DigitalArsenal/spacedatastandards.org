@@ -150,6 +150,26 @@ const (
 	/// NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio
 	/// frequency (10 dB absorption threshold), MHz (units "MHz").
 	wxfVariableDRegionAbsorptionMHz                  wxfVariable = 49
+	/// Doppler radial velocity, m/s (units "m s-1"; positive away from the
+	/// radar, e.g. NEXRAD Level II radial velocity sweeps).
+	wxfVariableRadialVelocity                        wxfVariable = 50
+	/// Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS
+	/// or NEXRAD mesocyclone rotation shear).
+	wxfVariableAzimuthalShear                        wxfVariable = 51
+	/// Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and
+	/// turbulence proxy in NEXRAD Level II sweeps).
+	wxfVariableSpectrumWidth                         wxfVariable = 52
+	/// Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model
+	/// cloud-base height).
+	wxfVariableCloudBaseHeight                       wxfVariable = 53
+	/// Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground
+	/// level, metres (units "m"; e.g. METAR/ASOS ceiling height).
+	wxfVariableCloudCeilingHeight                    wxfVariable = 54
+	/// Inundation water depth above local terrain, metres (units "m").
+	wxfVariableFloodDepth                            wxfVariable = 55
+	/// Flood water surface elevation above datum / mean sea level, metres
+	/// (units "m").
+	wxfVariableWaterSurfaceElevation                 wxfVariable = 56
 )
 
 var EnumNameswxfVariable = map[wxfVariable]string{
@@ -203,6 +223,13 @@ var EnumNameswxfVariable = map[wxfVariable]string{
 	wxfVariableMaximumHailDiameter:                   "MaximumHailDiameter",
 	wxfVariableStormRelativeHelicity:                 "StormRelativeHelicity",
 	wxfVariableDRegionAbsorptionMHz:                  "DRegionAbsorptionMHz",
+	wxfVariableRadialVelocity:                        "RadialVelocity",
+	wxfVariableAzimuthalShear:                        "AzimuthalShear",
+	wxfVariableSpectrumWidth:                         "SpectrumWidth",
+	wxfVariableCloudBaseHeight:                       "CloudBaseHeight",
+	wxfVariableCloudCeilingHeight:                    "CloudCeilingHeight",
+	wxfVariableFloodDepth:                            "FloodDepth",
+	wxfVariableWaterSurfaceElevation:                 "WaterSurfaceElevation",
 }
 
 var EnumValueswxfVariable = map[string]wxfVariable{
@@ -256,6 +283,13 @@ var EnumValueswxfVariable = map[string]wxfVariable{
 	"MaximumHailDiameter":                   wxfVariableMaximumHailDiameter,
 	"StormRelativeHelicity":                 wxfVariableStormRelativeHelicity,
 	"DRegionAbsorptionMHz":                  wxfVariableDRegionAbsorptionMHz,
+	"RadialVelocity":                        wxfVariableRadialVelocity,
+	"AzimuthalShear":                        wxfVariableAzimuthalShear,
+	"SpectrumWidth":                         wxfVariableSpectrumWidth,
+	"CloudBaseHeight":                       wxfVariableCloudBaseHeight,
+	"CloudCeilingHeight":                    wxfVariableCloudCeilingHeight,
+	"FloodDepth":                            wxfVariableFloodDepth,
+	"WaterSurfaceElevation":                 wxfVariableWaterSurfaceElevation,
 }
 
 func (v wxfVariable) String() string {

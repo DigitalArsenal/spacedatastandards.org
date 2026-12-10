@@ -17578,7 +17578,14 @@
         "UpdraftHelicity",
         "MaximumHailDiameter",
         "StormRelativeHelicity",
-        "DRegionAbsorptionMHz"
+        "DRegionAbsorptionMHz",
+        "RadialVelocity",
+        "AzimuthalShear",
+        "SpectrumWidth",
+        "CloudBaseHeight",
+        "CloudCeilingHeight",
+        "FloodDepth",
+        "WaterSurfaceElevation"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -17782,6 +17789,34 @@
         "DRegionAbsorptionMHz": {
           "value": 49,
           "description": "NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio frequency (10 dB absorption threshold), MHz (units \"MHz\")."
+        },
+        "RadialVelocity": {
+          "value": 50,
+          "description": "Doppler radial velocity, m/s (units \"m s-1\"; positive away from the radar, e.g. NEXRAD Level II radial velocity sweeps)."
+        },
+        "AzimuthalShear": {
+          "value": 51,
+          "description": "Radar azimuthal shear / rotation proxy, s^-1 (units \"s-1\"; e.g. MRMS or NEXRAD mesocyclone rotation shear)."
+        },
+        "SpectrumWidth": {
+          "value": 52,
+          "description": "Doppler spectrum width, m/s (units \"m s-1\"; velocity dispersion and turbulence proxy in NEXRAD Level II sweeps)."
+        },
+        "CloudBaseHeight": {
+          "value": 53,
+          "description": "Cloud base altitude, metres (units \"m\"; e.g. METAR/ASOS or model cloud-base height)."
+        },
+        "CloudCeilingHeight": {
+          "value": 54,
+          "description": "Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground level, metres (units \"m\"; e.g. METAR/ASOS ceiling height)."
+        },
+        "FloodDepth": {
+          "value": 55,
+          "description": "Inundation water depth above local terrain, metres (units \"m\")."
+        },
+        "WaterSurfaceElevation": {
+          "value": 56,
+          "description": "Flood water surface elevation above datum / mean sea level, metres (units \"m\")."
         }
       }
     },
@@ -17796,7 +17831,9 @@
         "TopOfAtmosphere",
         "Tropopause",
         "HeightAboveEllipsoid",
-        "CloudTop"
+        "CloudTop",
+        "HeightAboveMeanSeaLevel",
+        "RadarElevationAngle"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -17836,6 +17873,14 @@
         "CloudTop": {
           "value": 8,
           "description": "The top of the cloud a satellite retrieval saw in each cell; the level varies from cell to cell and LEVEL_VALUE is unused. The height itself is a GeopotentialHeight field at this level (a Temperature field gives the cloud-top temperature), never implied by the level."
+        },
+        "HeightAboveMeanSeaLevel": {
+          "value": 9,
+          "description": "Geometric height above mean sea level; LEVEL_VALUE in metres (e.g. MRMS 3D reflectivity levels)."
+        },
+        "RadarElevationAngle": {
+          "value": 10,
+          "description": "Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees (e.g. NEXRAD Level II sweeps)."
         }
       }
     },
@@ -34714,6 +34759,235 @@
         }
       }
     },
+    "wxaHazardKind": {
+      "type": "string",
+      "enum": [
+        "Tornado",
+        "SevereThunderstorm",
+        "FlashFlood",
+        "Flood",
+        "TropicalCyclone",
+        "WinterStorm",
+        "ExtremeWind",
+        "SpecialMarine",
+        "FireWeather",
+        "Other"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Tornado": {
+          "value": 0,
+          "description": "Tornado warning, watch, or advisory."
+        },
+        "SevereThunderstorm": {
+          "value": 1,
+          "description": "Severe thunderstorm warning, watch, or advisory."
+        },
+        "FlashFlood": {
+          "value": 2,
+          "description": "Flash flood warning, watch, or advisory."
+        },
+        "Flood": {
+          "value": 3,
+          "description": "Areal or riverine flood warning, watch, or advisory."
+        },
+        "TropicalCyclone": {
+          "value": 4,
+          "description": "Tropical storm, hurricane, or typhoon warning, watch, or advisory."
+        },
+        "WinterStorm": {
+          "value": 5,
+          "description": "Winter storm, blizzard, ice storm, or heavy snow alert."
+        },
+        "ExtremeWind": {
+          "value": 6,
+          "description": "Extreme wind, high wind, or derecho alert."
+        },
+        "SpecialMarine": {
+          "value": 7,
+          "description": "Special marine warning or gale/storm marine alert."
+        },
+        "FireWeather": {
+          "value": 8,
+          "description": "Red flag warning or fire weather watch."
+        },
+        "Other": {
+          "value": 9,
+          "description": "Hazard class not enumerated above; EVENT carries the official label."
+        }
+      }
+    },
+    "wxaSeverity": {
+      "type": "string",
+      "enum": [
+        "Extreme",
+        "Severe",
+        "Moderate",
+        "Minor",
+        "Unknown"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Extreme": {
+          "value": 0,
+          "description": "Extraordinary threat to life or property."
+        },
+        "Severe": {
+          "value": 1,
+          "description": "Significant threat to life or property."
+        },
+        "Moderate": {
+          "value": 2,
+          "description": "Possible threat to life or property."
+        },
+        "Minor": {
+          "value": 3,
+          "description": "Minimal to no known threat to life or property."
+        },
+        "Unknown": {
+          "value": 4,
+          "description": "Severity unknown or unstated."
+        }
+      }
+    },
+    "wxaUrgency": {
+      "type": "string",
+      "enum": [
+        "Immediate",
+        "Expected",
+        "Future",
+        "Past",
+        "Unknown"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Immediate": {
+          "value": 0,
+          "description": "Responsive action should be taken immediately."
+        },
+        "Expected": {
+          "value": 1,
+          "description": "Responsive action should be taken soon (within the next hour)."
+        },
+        "Future": {
+          "value": 2,
+          "description": "Responsive action should be taken in the near future."
+        },
+        "Past": {
+          "value": 3,
+          "description": "Responsive action is no longer required."
+        },
+        "Unknown": {
+          "value": 4,
+          "description": "Urgency unknown or unstated."
+        }
+      }
+    },
+    "wxaCertainty": {
+      "type": "string",
+      "enum": [
+        "Observed",
+        "Likely",
+        "Possible",
+        "Unlikely",
+        "Unknown"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Observed": {
+          "value": 0,
+          "description": "Determined to have occurred or to be ongoing."
+        },
+        "Likely": {
+          "value": 1,
+          "description": "Likely (probability > ~50%)."
+        },
+        "Possible": {
+          "value": 2,
+          "description": "Possible but not likely (probability <= ~50%)."
+        },
+        "Unlikely": {
+          "value": 3,
+          "description": "Not expected to occur (probability ~0%)."
+        },
+        "Unknown": {
+          "value": 4,
+          "description": "Certainty unknown or unstated."
+        }
+      }
+    },
+    "wxaStatus": {
+      "type": "string",
+      "enum": [
+        "Actual",
+        "Exercise",
+        "System",
+        "Test",
+        "Draft"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Actual": {
+          "value": 0,
+          "description": "Actionable by all targeted recipients."
+        },
+        "Exercise": {
+          "value": 1,
+          "description": "Actionable only by designated exercise participants."
+        },
+        "System": {
+          "value": 2,
+          "description": "For messages that support alert network internal functions."
+        },
+        "Test": {
+          "value": 3,
+          "description": "Technical testing only; all recipients disregard."
+        },
+        "Draft": {
+          "value": 4,
+          "description": "Preliminary template or draft, not actionable in its current form."
+        }
+      }
+    },
+    "wxaMessageType": {
+      "type": "string",
+      "enum": [
+        "Alert",
+        "Update",
+        "Cancel",
+        "Ack",
+        "Error"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Alert": {
+          "value": 0,
+          "description": "Initial information requiring attention by targeted recipients."
+        },
+        "Update": {
+          "value": 1,
+          "description": "Updates and supersedes earlier message(s)."
+        },
+        "Cancel": {
+          "value": 2,
+          "description": "Cancels earlier message(s)."
+        },
+        "Ack": {
+          "value": 3,
+          "description": "Acknowledges receipt and acceptance of earlier message(s)."
+        },
+        "Error": {
+          "value": 4,
+          "description": "Indicates rejection of earlier message(s)."
+        }
+      }
+    },
     "xmtPairVerdict": {
       "type": "string",
       "enum": [
@@ -35859,7 +36133,8 @@
         "FBL",
         "SCA",
         "CMP",
-        "STD"
+        "STD",
+        "WXA"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ushort",
@@ -36085,6 +36360,9 @@
         },
         "STD": {
           "value": 328
+        },
+        "WXA": {
+          "value": 329
         }
       }
     },
@@ -103112,6 +103390,34 @@
             "DRegionAbsorptionMHz": {
               "value": 49,
               "description": "NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio frequency (10 dB absorption threshold), MHz (units \"MHz\")."
+            },
+            "RadialVelocity": {
+              "value": 50,
+              "description": "Doppler radial velocity, m/s (units \"m s-1\"; positive away from the radar, e.g. NEXRAD Level II radial velocity sweeps)."
+            },
+            "AzimuthalShear": {
+              "value": 51,
+              "description": "Radar azimuthal shear / rotation proxy, s^-1 (units \"s-1\"; e.g. MRMS or NEXRAD mesocyclone rotation shear)."
+            },
+            "SpectrumWidth": {
+              "value": 52,
+              "description": "Doppler spectrum width, m/s (units \"m s-1\"; velocity dispersion and turbulence proxy in NEXRAD Level II sweeps)."
+            },
+            "CloudBaseHeight": {
+              "value": 53,
+              "description": "Cloud base altitude, metres (units \"m\"; e.g. METAR/ASOS or model cloud-base height)."
+            },
+            "CloudCeilingHeight": {
+              "value": 54,
+              "description": "Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground level, metres (units \"m\"; e.g. METAR/ASOS ceiling height)."
+            },
+            "FloodDepth": {
+              "value": 55,
+              "description": "Inundation water depth above local terrain, metres (units \"m\")."
+            },
+            "WaterSurfaceElevation": {
+              "value": 56,
+              "description": "Flood water surface elevation above datum / mean sea level, metres (units \"m\")."
             }
           },
           "x-flatbuffer-default": "Unspecified"
@@ -103167,6 +103473,14 @@
             "CloudTop": {
               "value": 8,
               "description": "The top of the cloud a satellite retrieval saw in each cell; the level varies from cell to cell and LEVEL_VALUE is unused. The height itself is a GeopotentialHeight field at this level (a Temperature field gives the cloud-top temperature), never implied by the level."
+            },
+            "HeightAboveMeanSeaLevel": {
+              "value": 9,
+              "description": "Geometric height above mean sea level; LEVEL_VALUE in metres (e.g. MRMS 3D reflectivity levels)."
+            },
+            "RadarElevationAngle": {
+              "value": 10,
+              "description": "Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees (e.g. NEXRAD Level II sweeps)."
             }
           },
           "x-flatbuffer-default": "Surface"
@@ -172351,6 +172665,410 @@
       },
       "additionalProperties": false
     },
+    "WXA": {
+      "type": "object",
+      "description": "Weather Alert / Advisory - official meteorological or hydrological alert\nwith polygon geometry, 3D jump target, linked volumetric/flood CIDs, and\nprovenance.",
+      "properties": {
+        "ALERT_ID": {
+          "type": "string",
+          "description": "Unique alert URN or identifier assigned by the CAP/NWS issuer.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "SENDER_ID": {
+          "type": "string",
+          "description": "Issuer identifier (e.g. CAP sender email/URI or WFO identifier).",
+          "x-flatbuffer-type": "string"
+        },
+        "SENDER_NAME": {
+          "type": "string",
+          "description": "Human-readable issuing office name (e.g. \"NWS Birmingham AL\").",
+          "x-flatbuffer-type": "string"
+        },
+        "EVENT": {
+          "type": "string",
+          "description": "Official event label (e.g. \"Tornado Warning\", \"Flash Flood Warning\").",
+          "x-flatbuffer-type": "string"
+        },
+        "HAZARD_KIND": {
+          "$ref": "#/definitions/wxaHazardKind",
+          "description": "Normalized hazard category.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Tornado": {
+              "value": 0,
+              "description": "Tornado warning, watch, or advisory."
+            },
+            "SevereThunderstorm": {
+              "value": 1,
+              "description": "Severe thunderstorm warning, watch, or advisory."
+            },
+            "FlashFlood": {
+              "value": 2,
+              "description": "Flash flood warning, watch, or advisory."
+            },
+            "Flood": {
+              "value": 3,
+              "description": "Areal or riverine flood warning, watch, or advisory."
+            },
+            "TropicalCyclone": {
+              "value": 4,
+              "description": "Tropical storm, hurricane, or typhoon warning, watch, or advisory."
+            },
+            "WinterStorm": {
+              "value": 5,
+              "description": "Winter storm, blizzard, ice storm, or heavy snow alert."
+            },
+            "ExtremeWind": {
+              "value": 6,
+              "description": "Extreme wind, high wind, or derecho alert."
+            },
+            "SpecialMarine": {
+              "value": 7,
+              "description": "Special marine warning or gale/storm marine alert."
+            },
+            "FireWeather": {
+              "value": 8,
+              "description": "Red flag warning or fire weather watch."
+            },
+            "Other": {
+              "value": 9,
+              "description": "Hazard class not enumerated above; EVENT carries the official label."
+            }
+          },
+          "x-flatbuffer-default": "Other"
+        },
+        "SEVERITY": {
+          "$ref": "#/definitions/wxaSeverity",
+          "description": "CAP v1.2 severity.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Extreme": {
+              "value": 0,
+              "description": "Extraordinary threat to life or property."
+            },
+            "Severe": {
+              "value": 1,
+              "description": "Significant threat to life or property."
+            },
+            "Moderate": {
+              "value": 2,
+              "description": "Possible threat to life or property."
+            },
+            "Minor": {
+              "value": 3,
+              "description": "Minimal to no known threat to life or property."
+            },
+            "Unknown": {
+              "value": 4,
+              "description": "Severity unknown or unstated."
+            }
+          },
+          "x-flatbuffer-default": "Unknown"
+        },
+        "URGENCY": {
+          "$ref": "#/definitions/wxaUrgency",
+          "description": "CAP v1.2 urgency.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Immediate": {
+              "value": 0,
+              "description": "Responsive action should be taken immediately."
+            },
+            "Expected": {
+              "value": 1,
+              "description": "Responsive action should be taken soon (within the next hour)."
+            },
+            "Future": {
+              "value": 2,
+              "description": "Responsive action should be taken in the near future."
+            },
+            "Past": {
+              "value": 3,
+              "description": "Responsive action is no longer required."
+            },
+            "Unknown": {
+              "value": 4,
+              "description": "Urgency unknown or unstated."
+            }
+          },
+          "x-flatbuffer-default": "Unknown"
+        },
+        "CERTAINTY": {
+          "$ref": "#/definitions/wxaCertainty",
+          "description": "CAP v1.2 certainty.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Observed": {
+              "value": 0,
+              "description": "Determined to have occurred or to be ongoing."
+            },
+            "Likely": {
+              "value": 1,
+              "description": "Likely (probability > ~50%)."
+            },
+            "Possible": {
+              "value": 2,
+              "description": "Possible but not likely (probability <= ~50%)."
+            },
+            "Unlikely": {
+              "value": 3,
+              "description": "Not expected to occur (probability ~0%)."
+            },
+            "Unknown": {
+              "value": 4,
+              "description": "Certainty unknown or unstated."
+            }
+          },
+          "x-flatbuffer-default": "Unknown"
+        },
+        "STATUS": {
+          "$ref": "#/definitions/wxaStatus",
+          "description": "CAP v1.2 message status.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Actual": {
+              "value": 0,
+              "description": "Actionable by all targeted recipients."
+            },
+            "Exercise": {
+              "value": 1,
+              "description": "Actionable only by designated exercise participants."
+            },
+            "System": {
+              "value": 2,
+              "description": "For messages that support alert network internal functions."
+            },
+            "Test": {
+              "value": 3,
+              "description": "Technical testing only; all recipients disregard."
+            },
+            "Draft": {
+              "value": 4,
+              "description": "Preliminary template or draft, not actionable in its current form."
+            }
+          },
+          "x-flatbuffer-default": "Actual"
+        },
+        "MESSAGE_TYPE": {
+          "$ref": "#/definitions/wxaMessageType",
+          "description": "CAP v1.2 message type.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Alert": {
+              "value": 0,
+              "description": "Initial information requiring attention by targeted recipients."
+            },
+            "Update": {
+              "value": 1,
+              "description": "Updates and supersedes earlier message(s)."
+            },
+            "Cancel": {
+              "value": 2,
+              "description": "Cancels earlier message(s)."
+            },
+            "Ack": {
+              "value": 3,
+              "description": "Acknowledges receipt and acceptance of earlier message(s)."
+            },
+            "Error": {
+              "value": 4,
+              "description": "Indicates rejection of earlier message(s)."
+            }
+          },
+          "x-flatbuffer-default": "Alert"
+        },
+        "HEADLINE": {
+          "type": "string",
+          "description": "Short headline summarizing the alert.",
+          "x-flatbuffer-type": "string"
+        },
+        "DESCRIPTION": {
+          "type": "string",
+          "description": "Full official alert narrative text.",
+          "x-flatbuffer-type": "string"
+        },
+        "INSTRUCTION": {
+          "type": "string",
+          "description": "Recommended protective action / safety instructions.",
+          "x-flatbuffer-type": "string"
+        },
+        "AREA_DESC": {
+          "type": "string",
+          "description": "Human-readable geographic area description.",
+          "x-flatbuffer-type": "string"
+        },
+        "SENT_TIME_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Time the alert was sent/issued by the authority, Unix milliseconds UTC.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "EFFECTIVE_TIME_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Time the alert became effective, Unix milliseconds UTC.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "ONSET_TIME_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Expected onset time of the hazard, Unix milliseconds UTC; 0 when unstated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "EXPIRES_TIME_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Time the alert expires, Unix milliseconds UTC.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "RETRIEVED_AT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Time this record became available / was retrieved from the upstream\norigin, Unix milliseconds UTC.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "CENTROID_LAT_DEG": {
+          "type": "number",
+          "description": "Geodetic latitude of the warning centroid / 3D jump target, degrees north.",
+          "x-flatbuffer-type": "double"
+        },
+        "CENTROID_LON_DEG": {
+          "type": "number",
+          "description": "Geodetic longitude of the warning centroid / 3D jump target, degrees east.",
+          "x-flatbuffer-type": "double"
+        },
+        "CENTROID_ALT_M": {
+          "type": "number",
+          "description": "Terrain or target reference altitude at the centroid, metres above WGS84\nellipsoid / MSL.",
+          "x-flatbuffer-type": "double"
+        },
+        "RECOMMENDED_CAMERA_ALT_M": {
+          "type": "number",
+          "description": "Recommended camera viewing altitude for 3D jump-to-alert framing, metres.",
+          "x-flatbuffer-type": "double"
+        },
+        "MAX_REFLECTIVITY_DBZ": {
+          "type": "number",
+          "description": "Peak radar reflectivity associated with the alerted cell, dBZ. NaN when\nabsent.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "ROTATION_SHEAR_S1": {
+          "type": "number",
+          "description": "Peak mesocyclone / Doppler azimuthal rotation shear, s^-1. NaN when\nabsent.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "TORNADO_DAMAGE_THREAT": {
+          "type": "string",
+          "description": "NWS Impact-Based Warning tornado damage threat tag (e.g. \"CONSIDERABLE\",\n\"CATASTROPHIC\"); empty when absent.",
+          "x-flatbuffer-type": "string"
+        },
+        "EF_SCALE_EST": {
+          "type": "integer",
+          "minimum": -128,
+          "maximum": 127,
+          "description": "Estimated Enhanced Fujita scale rating (0..5); -1 when absent or not\napplicable.",
+          "x-flatbuffer-type": "int8",
+          "x-flatbuffer-default": "-1"
+        },
+        "CLOUD_BASE_M": {
+          "type": "number",
+          "description": "Associated cloud-base height above ground level, metres. NaN when absent.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "FLOOD_DEPTH_MAX_M": {
+          "type": "number",
+          "description": "Peak modeled or observed flood inundation depth above terrain, metres.\nNaN when absent.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "WXF_TILESET_CID": {
+          "type": "string",
+          "description": "Content identifier (IPFS CID) of the linked 3D Tiles 2.0 volumetric\nweather tileset (`$WXF` voxel volume); empty when absent.",
+          "x-flatbuffer-type": "string"
+        },
+        "FLOOD_MESH_CID": {
+          "type": "string",
+          "description": "Content identifier (IPFS CID) of the linked 3D flash-flood inundation\nwater-surface mesh; empty when absent.",
+          "x-flatbuffer-type": "string"
+        },
+        "ORIGIN_ID": {
+          "type": "string",
+          "description": "Upstream publisher identifier (e.g. \"api.weather.gov\").",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Upstream URL the alert was retrieved from.",
+          "x-flatbuffer-type": "string"
+        },
+        "LICENSE_URL": {
+          "type": "string",
+          "description": "URL of the licence or public-domain terms applicable to the alert.",
+          "x-flatbuffer-type": "string"
+        },
+        "CITATION": {
+          "type": "string",
+          "description": "Attribution / citation string requested by the upstream authority.",
+          "x-flatbuffer-type": "string"
+        },
+        "PRODUCER_PEER_ID": {
+          "type": "string",
+          "description": "Peer identifier of the SDN node that ingested and published this record.",
+          "x-flatbuffer-type": "string"
+        },
+        "POLYGON_LON_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Warning polygon exterior ring vertex longitudes, degrees east (parallel\nwith POLYGON_LAT_DEG).",
+          "x-flatbuffer-type": "[double]"
+        },
+        "POLYGON_LAT_DEG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Warning polygon exterior ring vertex latitudes, degrees north (parallel\nwith POLYGON_LON_DEG).",
+          "x-flatbuffer-type": "[double]"
+        },
+        "SAME_CODES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "FIPS / SAME county or parish geocodes targeted by the alert.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "UGC_CODES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "NWS Universal Geographic Codes (UGC) targeted by the alert.",
+          "x-flatbuffer-type": "[string]"
+        }
+      },
+      "required": [
+        "ALERT_ID"
+      ],
+      "additionalProperties": false
+    },
     "XMTRecordRef": {
       "type": "object",
       "description": "Content identifiers of one record.",
@@ -178175,6 +178893,9 @@
             },
             "STD": {
               "value": 328
+            },
+            "WXA": {
+              "value": 329
             }
           },
           "x-flatbuffer-default": "NONE"

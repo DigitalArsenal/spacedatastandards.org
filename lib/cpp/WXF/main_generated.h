@@ -314,11 +314,31 @@ enum wxfVariable : int8_t {
   /// NOAA SWPC D-Region Absorption Prediction (D-RAP) highest affected HF radio
   /// frequency (10 dB absorption threshold), MHz (units "MHz").
   wxfVariable_DRegionAbsorptionMHz = 49,
+  /// Doppler radial velocity, m/s (units "m s-1"; positive away from the
+  /// radar, e.g. NEXRAD Level II radial velocity sweeps).
+  wxfVariable_RadialVelocity = 50,
+  /// Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS
+  /// or NEXRAD mesocyclone rotation shear).
+  wxfVariable_AzimuthalShear = 51,
+  /// Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and
+  /// turbulence proxy in NEXRAD Level II sweeps).
+  wxfVariable_SpectrumWidth = 52,
+  /// Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model
+  /// cloud-base height).
+  wxfVariable_CloudBaseHeight = 53,
+  /// Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground
+  /// level, metres (units "m"; e.g. METAR/ASOS ceiling height).
+  wxfVariable_CloudCeilingHeight = 54,
+  /// Inundation water depth above local terrain, metres (units "m").
+  wxfVariable_FloodDepth = 55,
+  /// Flood water surface elevation above datum / mean sea level, metres
+  /// (units "m").
+  wxfVariable_WaterSurfaceElevation = 56,
   wxfVariable_MIN = wxfVariable_Unspecified,
-  wxfVariable_MAX = wxfVariable_DRegionAbsorptionMHz
+  wxfVariable_MAX = wxfVariable_WaterSurfaceElevation
 };
 
-inline const wxfVariable (&EnumValueswxfVariable())[50] {
+inline const wxfVariable (&EnumValueswxfVariable())[57] {
   static const wxfVariable values[] = {
     wxfVariable_Unspecified,
     wxfVariable_Temperature2m,
@@ -369,13 +389,20 @@ inline const wxfVariable (&EnumValueswxfVariable())[50] {
     wxfVariable_UpdraftHelicity,
     wxfVariable_MaximumHailDiameter,
     wxfVariable_StormRelativeHelicity,
-    wxfVariable_DRegionAbsorptionMHz
+    wxfVariable_DRegionAbsorptionMHz,
+    wxfVariable_RadialVelocity,
+    wxfVariable_AzimuthalShear,
+    wxfVariable_SpectrumWidth,
+    wxfVariable_CloudBaseHeight,
+    wxfVariable_CloudCeilingHeight,
+    wxfVariable_FloodDepth,
+    wxfVariable_WaterSurfaceElevation
   };
   return values;
 }
 
 inline const char * const *EnumNameswxfVariable() {
-  static const char * const names[51] = {
+  static const char * const names[58] = {
     "Unspecified",
     "Temperature2m",
     "DewpointTemperature2m",
@@ -426,13 +453,20 @@ inline const char * const *EnumNameswxfVariable() {
     "MaximumHailDiameter",
     "StormRelativeHelicity",
     "DRegionAbsorptionMHz",
+    "RadialVelocity",
+    "AzimuthalShear",
+    "SpectrumWidth",
+    "CloudBaseHeight",
+    "CloudCeilingHeight",
+    "FloodDepth",
+    "WaterSurfaceElevation",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamewxfVariable(wxfVariable e) {
-  if (::flatbuffers::IsOutRange(e, wxfVariable_Unspecified, wxfVariable_DRegionAbsorptionMHz)) return "";
+  if (::flatbuffers::IsOutRange(e, wxfVariable_Unspecified, wxfVariable_WaterSurfaceElevation)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameswxfVariable()[index];
 }
@@ -464,11 +498,17 @@ enum wxfLevelKind : int8_t {
   /// is a GeopotentialHeight field at this level (a Temperature field gives
   /// the cloud-top temperature), never implied by the level.
   wxfLevelKind_CloudTop = 8,
+  /// Geometric height above mean sea level; LEVEL_VALUE in metres (e.g.
+  /// MRMS 3D reflectivity levels).
+  wxfLevelKind_HeightAboveMeanSeaLevel = 9,
+  /// Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees
+  /// (e.g. NEXRAD Level II sweeps).
+  wxfLevelKind_RadarElevationAngle = 10,
   wxfLevelKind_MIN = wxfLevelKind_Surface,
-  wxfLevelKind_MAX = wxfLevelKind_CloudTop
+  wxfLevelKind_MAX = wxfLevelKind_RadarElevationAngle
 };
 
-inline const wxfLevelKind (&EnumValueswxfLevelKind())[9] {
+inline const wxfLevelKind (&EnumValueswxfLevelKind())[11] {
   static const wxfLevelKind values[] = {
     wxfLevelKind_Surface,
     wxfLevelKind_HeightAboveGround,
@@ -478,13 +518,15 @@ inline const wxfLevelKind (&EnumValueswxfLevelKind())[9] {
     wxfLevelKind_TopOfAtmosphere,
     wxfLevelKind_Tropopause,
     wxfLevelKind_HeightAboveEllipsoid,
-    wxfLevelKind_CloudTop
+    wxfLevelKind_CloudTop,
+    wxfLevelKind_HeightAboveMeanSeaLevel,
+    wxfLevelKind_RadarElevationAngle
   };
   return values;
 }
 
 inline const char * const *EnumNameswxfLevelKind() {
-  static const char * const names[10] = {
+  static const char * const names[12] = {
     "Surface",
     "HeightAboveGround",
     "PressureLevel",
@@ -494,13 +536,15 @@ inline const char * const *EnumNameswxfLevelKind() {
     "Tropopause",
     "HeightAboveEllipsoid",
     "CloudTop",
+    "HeightAboveMeanSeaLevel",
+    "RadarElevationAngle",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamewxfLevelKind(wxfLevelKind e) {
-  if (::flatbuffers::IsOutRange(e, wxfLevelKind_Surface, wxfLevelKind_CloudTop)) return "";
+  if (::flatbuffers::IsOutRange(e, wxfLevelKind_Surface, wxfLevelKind_RadarElevationAngle)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameswxfLevelKind()[index];
 }

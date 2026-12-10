@@ -248,8 +248,42 @@ public final class wxfVariable {
    * frequency (10 dB absorption threshold), MHz (units "MHz").
    */
   public static final byte DRegionAbsorptionMHz = 49;
+  /**
+   * Doppler radial velocity, m/s (units "m s-1"; positive away from the
+   * radar, e.g. NEXRAD Level II radial velocity sweeps).
+   */
+  public static final byte RadialVelocity = 50;
+  /**
+   * Radar azimuthal shear / rotation proxy, s^-1 (units "s-1"; e.g. MRMS
+   * or NEXRAD mesocyclone rotation shear).
+   */
+  public static final byte AzimuthalShear = 51;
+  /**
+   * Doppler spectrum width, m/s (units "m s-1"; velocity dispersion and
+   * turbulence proxy in NEXRAD Level II sweeps).
+   */
+  public static final byte SpectrumWidth = 52;
+  /**
+   * Cloud base altitude, metres (units "m"; e.g. METAR/ASOS or model
+   * cloud-base height).
+   */
+  public static final byte CloudBaseHeight = 53;
+  /**
+   * Reported lowest broken or overcast (BKN/OVC) cloud ceiling above ground
+   * level, metres (units "m"; e.g. METAR/ASOS ceiling height).
+   */
+  public static final byte CloudCeilingHeight = 54;
+  /**
+   * Inundation water depth above local terrain, metres (units "m").
+   */
+  public static final byte FloodDepth = 55;
+  /**
+   * Flood water surface elevation above datum / mean sea level, metres
+   * (units "m").
+   */
+  public static final byte WaterSurfaceElevation = 56;
 
-  public static final String[] names = { "Unspecified", "Temperature2m", "DewpointTemperature2m", "WindU10m", "WindV10m", "WindSpeed10m", "WindU100m", "WindV100m", "WindSpeed100m", "MeanSeaLevelPressure", "SeaSurfaceTemperature", "TotalCloudCover", "HighCloudCover", "MediumCloudCover", "LowCloudCover", "SurfaceSolarRadiationDownwards", "TotalSkyDirectSolarRadiationAtSurface", "TotalPrecipitation", "TotalPrecipitationSatelliteBlended", "TotalPrecipitationExperimental", "Geopotential", "Temperature", "SpecificHumidity", "WindU", "WindV", "VerticalVelocity", "PrecipitationRate", "RelativeHumidity", "TotalColumnWaterVapour", "SurfacePressure", "GeopotentialHeight", "BrightnessTemperature", "Reflectance", "CloudMask", "CloudPhase", "CloudOpticalDepth", "CloudEffectiveRadius", "CloudEmissivity", "AuroraProbability", "CloudWaterMixingRatio", "CloudIceMixingRatio", "RainMixingRatio", "SnowMixingRatio", "GraupelMixingRatio", "RadarReflectivity", "LightningFlashDensity", "UpdraftHelicity", "MaximumHailDiameter", "StormRelativeHelicity", "DRegionAbsorptionMHz", };
+  public static final String[] names = { "Unspecified", "Temperature2m", "DewpointTemperature2m", "WindU10m", "WindV10m", "WindSpeed10m", "WindU100m", "WindV100m", "WindSpeed100m", "MeanSeaLevelPressure", "SeaSurfaceTemperature", "TotalCloudCover", "HighCloudCover", "MediumCloudCover", "LowCloudCover", "SurfaceSolarRadiationDownwards", "TotalSkyDirectSolarRadiationAtSurface", "TotalPrecipitation", "TotalPrecipitationSatelliteBlended", "TotalPrecipitationExperimental", "Geopotential", "Temperature", "SpecificHumidity", "WindU", "WindV", "VerticalVelocity", "PrecipitationRate", "RelativeHumidity", "TotalColumnWaterVapour", "SurfacePressure", "GeopotentialHeight", "BrightnessTemperature", "Reflectance", "CloudMask", "CloudPhase", "CloudOpticalDepth", "CloudEffectiveRadius", "CloudEmissivity", "AuroraProbability", "CloudWaterMixingRatio", "CloudIceMixingRatio", "RainMixingRatio", "SnowMixingRatio", "GraupelMixingRatio", "RadarReflectivity", "LightningFlashDensity", "UpdraftHelicity", "MaximumHailDiameter", "StormRelativeHelicity", "DRegionAbsorptionMHz", "RadialVelocity", "AzimuthalShear", "SpectrumWidth", "CloudBaseHeight", "CloudCeilingHeight", "FloodDepth", "WaterSurfaceElevation", };
 
   public static String name(int e) { return names[e]; }
 }

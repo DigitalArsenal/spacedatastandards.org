@@ -178,7 +178,14 @@ enum wxfVariable {
   UpdraftHelicity(46),
   MaximumHailDiameter(47),
   StormRelativeHelicity(48),
-  DRegionAbsorptionMHz(49);
+  DRegionAbsorptionMHz(49),
+  RadialVelocity(50),
+  AzimuthalShear(51),
+  SpectrumWidth(52),
+  CloudBaseHeight(53),
+  CloudCeilingHeight(54),
+  FloodDepth(55),
+  WaterSurfaceElevation(56);
 
   final int value;
   const wxfVariable(this.value);
@@ -235,6 +242,13 @@ enum wxfVariable {
       case 47: return wxfVariable.MaximumHailDiameter;
       case 48: return wxfVariable.StormRelativeHelicity;
       case 49: return wxfVariable.DRegionAbsorptionMHz;
+      case 50: return wxfVariable.RadialVelocity;
+      case 51: return wxfVariable.AzimuthalShear;
+      case 52: return wxfVariable.SpectrumWidth;
+      case 53: return wxfVariable.CloudBaseHeight;
+      case 54: return wxfVariable.CloudCeilingHeight;
+      case 55: return wxfVariable.FloodDepth;
+      case 56: return wxfVariable.WaterSurfaceElevation;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -243,7 +257,7 @@ enum wxfVariable {
       value == null ? null : wxfVariable.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 49;
+  static const int maxValue = 56;
   static const fb.Reader<wxfVariable> reader = _wxfVariableReader();
 }
 
@@ -269,7 +283,9 @@ enum wxfLevelKind {
   TopOfAtmosphere(5),
   Tropopause(6),
   HeightAboveEllipsoid(7),
-  CloudTop(8);
+  CloudTop(8),
+  HeightAboveMeanSeaLevel(9),
+  RadarElevationAngle(10);
 
   final int value;
   const wxfLevelKind(this.value);
@@ -285,6 +301,8 @@ enum wxfLevelKind {
       case 6: return wxfLevelKind.Tropopause;
       case 7: return wxfLevelKind.HeightAboveEllipsoid;
       case 8: return wxfLevelKind.CloudTop;
+      case 9: return wxfLevelKind.HeightAboveMeanSeaLevel;
+      case 10: return wxfLevelKind.RadarElevationAngle;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -293,7 +311,7 @@ enum wxfLevelKind {
       value == null ? null : wxfLevelKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 8;
+  static const int maxValue = 10;
   static const fb.Reader<wxfLevelKind> reader = _wxfLevelKindReader();
 }
 

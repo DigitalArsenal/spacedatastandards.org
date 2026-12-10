@@ -15401,7 +15401,14 @@
                         "UpdraftHelicity",
                         "MaximumHailDiameter",
                         "StormRelativeHelicity",
-                        "DRegionAbsorptionMHz"
+                        "DRegionAbsorptionMHz",
+                        "RadialVelocity",
+                        "AzimuthalShear",
+                        "SpectrumWidth",
+                        "CloudBaseHeight",
+                        "CloudCeilingHeight",
+                        "FloodDepth",
+                        "WaterSurfaceElevation"
                     ]
                 },
                 "wxfLevelKind": {
@@ -15415,7 +15422,9 @@
                         "TopOfAtmosphere",
                         "Tropopause",
                         "HeightAboveEllipsoid",
-                        "CloudTop"
+                        "CloudTop",
+                        "HeightAboveMeanSeaLevel",
+                        "RadarElevationAngle"
                     ]
                 },
                 "wxfTemporalKind": {
@@ -104882,7 +104891,14 @@
                         "UpdraftHelicity",
                         "MaximumHailDiameter",
                         "StormRelativeHelicity",
-                        "DRegionAbsorptionMHz"
+                        "DRegionAbsorptionMHz",
+                        "RadialVelocity",
+                        "AzimuthalShear",
+                        "SpectrumWidth",
+                        "CloudBaseHeight",
+                        "CloudCeilingHeight",
+                        "FloodDepth",
+                        "WaterSurfaceElevation"
                     ]
                 },
                 "wxfLevelKind": {
@@ -104896,7 +104912,9 @@
                         "TopOfAtmosphere",
                         "Tropopause",
                         "HeightAboveEllipsoid",
-                        "CloudTop"
+                        "CloudTop",
+                        "HeightAboveMeanSeaLevel",
+                        "RadarElevationAngle"
                     ]
                 },
                 "wxfTemporalKind": {
@@ -113103,6 +113121,271 @@
             },
             "$ref": "#/definitions/OOL"
         },
+        "WXA": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "wxaHazardKind": {
+                    "type": "string",
+                    "enum": [
+                        "Tornado",
+                        "SevereThunderstorm",
+                        "FlashFlood",
+                        "Flood",
+                        "TropicalCyclone",
+                        "WinterStorm",
+                        "ExtremeWind",
+                        "SpecialMarine",
+                        "FireWeather",
+                        "Other"
+                    ]
+                },
+                "wxaSeverity": {
+                    "type": "string",
+                    "enum": [
+                        "Extreme",
+                        "Severe",
+                        "Moderate",
+                        "Minor",
+                        "Unknown"
+                    ]
+                },
+                "wxaUrgency": {
+                    "type": "string",
+                    "enum": [
+                        "Immediate",
+                        "Expected",
+                        "Future",
+                        "Past",
+                        "Unknown"
+                    ]
+                },
+                "wxaCertainty": {
+                    "type": "string",
+                    "enum": [
+                        "Observed",
+                        "Likely",
+                        "Possible",
+                        "Unlikely",
+                        "Unknown"
+                    ]
+                },
+                "wxaStatus": {
+                    "type": "string",
+                    "enum": [
+                        "Actual",
+                        "Exercise",
+                        "System",
+                        "Test",
+                        "Draft"
+                    ]
+                },
+                "wxaMessageType": {
+                    "type": "string",
+                    "enum": [
+                        "Alert",
+                        "Update",
+                        "Cancel",
+                        "Ack",
+                        "Error"
+                    ]
+                },
+                "WXA": {
+                    "type": "object",
+                    "description": "Weather Alert / Advisory - official meteorological or hydrological alert\nwith polygon geometry, 3D jump target, linked volumetric/flood CIDs, and\nprovenance.",
+                    "properties": {
+                        "ALERT_ID": {
+                            "type": "string",
+                            "description": "Unique alert URN or identifier assigned by the CAP/NWS issuer."
+                        },
+                        "SENDER_ID": {
+                            "type": "string",
+                            "description": "Issuer identifier (e.g. CAP sender email/URI or WFO identifier)."
+                        },
+                        "SENDER_NAME": {
+                            "type": "string",
+                            "description": "Human-readable issuing office name (e.g. \"NWS Birmingham AL\")."
+                        },
+                        "EVENT": {
+                            "type": "string",
+                            "description": "Official event label (e.g. \"Tornado Warning\", \"Flash Flood Warning\")."
+                        },
+                        "HAZARD_KIND": {
+                            "$ref": "#/definitions/wxaHazardKind",
+                            "description": "Normalized hazard category."
+                        },
+                        "SEVERITY": {
+                            "$ref": "#/definitions/wxaSeverity",
+                            "description": "CAP v1.2 severity."
+                        },
+                        "URGENCY": {
+                            "$ref": "#/definitions/wxaUrgency",
+                            "description": "CAP v1.2 urgency."
+                        },
+                        "CERTAINTY": {
+                            "$ref": "#/definitions/wxaCertainty",
+                            "description": "CAP v1.2 certainty."
+                        },
+                        "STATUS": {
+                            "$ref": "#/definitions/wxaStatus",
+                            "description": "CAP v1.2 message status."
+                        },
+                        "MESSAGE_TYPE": {
+                            "$ref": "#/definitions/wxaMessageType",
+                            "description": "CAP v1.2 message type."
+                        },
+                        "HEADLINE": {
+                            "type": "string",
+                            "description": "Short headline summarizing the alert."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Full official alert narrative text."
+                        },
+                        "INSTRUCTION": {
+                            "type": "string",
+                            "description": "Recommended protective action / safety instructions."
+                        },
+                        "AREA_DESC": {
+                            "type": "string",
+                            "description": "Human-readable geographic area description."
+                        },
+                        "SENT_TIME_MS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Time the alert was sent/issued by the authority, Unix milliseconds UTC."
+                        },
+                        "EFFECTIVE_TIME_MS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Time the alert became effective, Unix milliseconds UTC."
+                        },
+                        "ONSET_TIME_MS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Expected onset time of the hazard, Unix milliseconds UTC; 0 when unstated."
+                        },
+                        "EXPIRES_TIME_MS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Time the alert expires, Unix milliseconds UTC."
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Time this record became available / was retrieved from the upstream\norigin, Unix milliseconds UTC."
+                        },
+                        "CENTROID_LAT_DEG": {
+                            "type": "number",
+                            "description": "Geodetic latitude of the warning centroid / 3D jump target, degrees north."
+                        },
+                        "CENTROID_LON_DEG": {
+                            "type": "number",
+                            "description": "Geodetic longitude of the warning centroid / 3D jump target, degrees east."
+                        },
+                        "CENTROID_ALT_M": {
+                            "type": "number",
+                            "description": "Terrain or target reference altitude at the centroid, metres above WGS84\nellipsoid / MSL."
+                        },
+                        "RECOMMENDED_CAMERA_ALT_M": {
+                            "type": "number",
+                            "description": "Recommended camera viewing altitude for 3D jump-to-alert framing, metres."
+                        },
+                        "MAX_REFLECTIVITY_DBZ": {
+                            "type": "number",
+                            "description": "Peak radar reflectivity associated with the alerted cell, dBZ. NaN when\nabsent."
+                        },
+                        "ROTATION_SHEAR_S1": {
+                            "type": "number",
+                            "description": "Peak mesocyclone / Doppler azimuthal rotation shear, s^-1. NaN when\nabsent."
+                        },
+                        "TORNADO_DAMAGE_THREAT": {
+                            "type": "string",
+                            "description": "NWS Impact-Based Warning tornado damage threat tag (e.g. \"CONSIDERABLE\",\n\"CATASTROPHIC\"); empty when absent."
+                        },
+                        "EF_SCALE_EST": {
+                            "type": "integer",
+                            "minimum": -128,
+                            "maximum": 127,
+                            "description": "Estimated Enhanced Fujita scale rating (0..5); -1 when absent or not\napplicable."
+                        },
+                        "CLOUD_BASE_M": {
+                            "type": "number",
+                            "description": "Associated cloud-base height above ground level, metres. NaN when absent."
+                        },
+                        "FLOOD_DEPTH_MAX_M": {
+                            "type": "number",
+                            "description": "Peak modeled or observed flood inundation depth above terrain, metres.\nNaN when absent."
+                        },
+                        "WXF_TILESET_CID": {
+                            "type": "string",
+                            "description": "Content identifier (IPFS CID) of the linked 3D Tiles 2.0 volumetric\nweather tileset (`$WXF` voxel volume); empty when absent."
+                        },
+                        "FLOOD_MESH_CID": {
+                            "type": "string",
+                            "description": "Content identifier (IPFS CID) of the linked 3D flash-flood inundation\nwater-surface mesh; empty when absent."
+                        },
+                        "ORIGIN_ID": {
+                            "type": "string",
+                            "description": "Upstream publisher identifier (e.g. \"api.weather.gov\")."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Upstream URL the alert was retrieved from."
+                        },
+                        "LICENSE_URL": {
+                            "type": "string",
+                            "description": "URL of the licence or public-domain terms applicable to the alert."
+                        },
+                        "CITATION": {
+                            "type": "string",
+                            "description": "Attribution / citation string requested by the upstream authority."
+                        },
+                        "PRODUCER_PEER_ID": {
+                            "type": "string",
+                            "description": "Peer identifier of the SDN node that ingested and published this record."
+                        },
+                        "POLYGON_LON_DEG": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Warning polygon exterior ring vertex longitudes, degrees east (parallel\nwith POLYGON_LAT_DEG)."
+                        },
+                        "POLYGON_LAT_DEG": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Warning polygon exterior ring vertex latitudes, degrees north (parallel\nwith POLYGON_LON_DEG)."
+                        },
+                        "SAME_CODES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "FIPS / SAME county or parish geocodes targeted by the alert."
+                        },
+                        "UGC_CODES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "NWS Universal Geographic Codes (UGC) targeted by the alert."
+                        }
+                    },
+                    "required": [
+                        "ALERT_ID"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/WXA"
+        },
         "RDM": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -113798,7 +114081,14 @@
                         "UpdraftHelicity",
                         "MaximumHailDiameter",
                         "StormRelativeHelicity",
-                        "DRegionAbsorptionMHz"
+                        "DRegionAbsorptionMHz",
+                        "RadialVelocity",
+                        "AzimuthalShear",
+                        "SpectrumWidth",
+                        "CloudBaseHeight",
+                        "CloudCeilingHeight",
+                        "FloodDepth",
+                        "WaterSurfaceElevation"
                     ]
                 },
                 "wxfLevelKind": {
@@ -113812,7 +114102,9 @@
                         "TopOfAtmosphere",
                         "Tropopause",
                         "HeightAboveEllipsoid",
-                        "CloudTop"
+                        "CloudTop",
+                        "HeightAboveMeanSeaLevel",
+                        "RadarElevationAngle"
                     ]
                 },
                 "wxfTemporalKind": {
@@ -142729,7 +143021,14 @@
                         "UpdraftHelicity",
                         "MaximumHailDiameter",
                         "StormRelativeHelicity",
-                        "DRegionAbsorptionMHz"
+                        "DRegionAbsorptionMHz",
+                        "RadialVelocity",
+                        "AzimuthalShear",
+                        "SpectrumWidth",
+                        "CloudBaseHeight",
+                        "CloudCeilingHeight",
+                        "FloodDepth",
+                        "WaterSurfaceElevation"
                     ]
                 },
                 "wxfLevelKind": {
@@ -142743,7 +143042,9 @@
                         "TopOfAtmosphere",
                         "Tropopause",
                         "HeightAboveEllipsoid",
-                        "CloudTop"
+                        "CloudTop",
+                        "HeightAboveMeanSeaLevel",
+                        "RadarElevationAngle"
                     ]
                 },
                 "wxfTemporalKind": {
@@ -148016,6 +148317,71 @@
                         "IMPACT"
                     ]
                 },
+                "wxaHazardKind": {
+                    "type": "string",
+                    "enum": [
+                        "Tornado",
+                        "SevereThunderstorm",
+                        "FlashFlood",
+                        "Flood",
+                        "TropicalCyclone",
+                        "WinterStorm",
+                        "ExtremeWind",
+                        "SpecialMarine",
+                        "FireWeather",
+                        "Other"
+                    ]
+                },
+                "wxaSeverity": {
+                    "type": "string",
+                    "enum": [
+                        "Extreme",
+                        "Severe",
+                        "Moderate",
+                        "Minor",
+                        "Unknown"
+                    ]
+                },
+                "wxaUrgency": {
+                    "type": "string",
+                    "enum": [
+                        "Immediate",
+                        "Expected",
+                        "Future",
+                        "Past",
+                        "Unknown"
+                    ]
+                },
+                "wxaCertainty": {
+                    "type": "string",
+                    "enum": [
+                        "Observed",
+                        "Likely",
+                        "Possible",
+                        "Unlikely",
+                        "Unknown"
+                    ]
+                },
+                "wxaStatus": {
+                    "type": "string",
+                    "enum": [
+                        "Actual",
+                        "Exercise",
+                        "System",
+                        "Test",
+                        "Draft"
+                    ]
+                },
+                "wxaMessageType": {
+                    "type": "string",
+                    "enum": [
+                        "Alert",
+                        "Update",
+                        "Cancel",
+                        "Ack",
+                        "Error"
+                    ]
+                },
                 "xmtPairVerdict": {
                     "type": "string",
                     "enum": [
@@ -148595,7 +148961,8 @@
                         "FBL",
                         "SCA",
                         "CMP",
-                        "STD"
+                        "STD",
+                        "WXA"
                     ]
                 },
                 "ABA": {
@@ -230747,6 +231114,200 @@
                     },
                     "additionalProperties": false
                 },
+                "WXA": {
+                    "type": "object",
+                    "description": "Weather Alert / Advisory - official meteorological or hydrological alert\nwith polygon geometry, 3D jump target, linked volumetric/flood CIDs, and\nprovenance.",
+                    "properties": {
+                        "ALERT_ID": {
+                            "type": "string",
+                            "description": "Unique alert URN or identifier assigned by the CAP/NWS issuer."
+                        },
+                        "SENDER_ID": {
+                            "type": "string",
+                            "description": "Issuer identifier (e.g. CAP sender email/URI or WFO identifier)."
+                        },
+                        "SENDER_NAME": {
+                            "type": "string",
+                            "description": "Human-readable issuing office name (e.g. \"NWS Birmingham AL\")."
+                        },
+                        "EVENT": {
+                            "type": "string",
+                            "description": "Official event label (e.g. \"Tornado Warning\", \"Flash Flood Warning\")."
+                        },
+                        "HAZARD_KIND": {
+                            "$ref": "#/definitions/wxaHazardKind",
+                            "description": "Normalized hazard category."
+                        },
+                        "SEVERITY": {
+                            "$ref": "#/definitions/wxaSeverity",
+                            "description": "CAP v1.2 severity."
+                        },
+                        "URGENCY": {
+                            "$ref": "#/definitions/wxaUrgency",
+                            "description": "CAP v1.2 urgency."
+                        },
+                        "CERTAINTY": {
+                            "$ref": "#/definitions/wxaCertainty",
+                            "description": "CAP v1.2 certainty."
+                        },
+                        "STATUS": {
+                            "$ref": "#/definitions/wxaStatus",
+                            "description": "CAP v1.2 message status."
+                        },
+                        "MESSAGE_TYPE": {
+                            "$ref": "#/definitions/wxaMessageType",
+                            "description": "CAP v1.2 message type."
+                        },
+                        "HEADLINE": {
+                            "type": "string",
+                            "description": "Short headline summarizing the alert."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Full official alert narrative text."
+                        },
+                        "INSTRUCTION": {
+                            "type": "string",
+                            "description": "Recommended protective action / safety instructions."
+                        },
+                        "AREA_DESC": {
+                            "type": "string",
+                            "description": "Human-readable geographic area description."
+                        },
+                        "SENT_TIME_MS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Time the alert was sent/issued by the authority, Unix milliseconds UTC."
+                        },
+                        "EFFECTIVE_TIME_MS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Time the alert became effective, Unix milliseconds UTC."
+                        },
+                        "ONSET_TIME_MS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Expected onset time of the hazard, Unix milliseconds UTC; 0 when unstated."
+                        },
+                        "EXPIRES_TIME_MS": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Time the alert expires, Unix milliseconds UTC."
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Time this record became available / was retrieved from the upstream\norigin, Unix milliseconds UTC."
+                        },
+                        "CENTROID_LAT_DEG": {
+                            "type": "number",
+                            "description": "Geodetic latitude of the warning centroid / 3D jump target, degrees north."
+                        },
+                        "CENTROID_LON_DEG": {
+                            "type": "number",
+                            "description": "Geodetic longitude of the warning centroid / 3D jump target, degrees east."
+                        },
+                        "CENTROID_ALT_M": {
+                            "type": "number",
+                            "description": "Terrain or target reference altitude at the centroid, metres above WGS84\nellipsoid / MSL."
+                        },
+                        "RECOMMENDED_CAMERA_ALT_M": {
+                            "type": "number",
+                            "description": "Recommended camera viewing altitude for 3D jump-to-alert framing, metres."
+                        },
+                        "MAX_REFLECTIVITY_DBZ": {
+                            "type": "number",
+                            "description": "Peak radar reflectivity associated with the alerted cell, dBZ. NaN when\nabsent."
+                        },
+                        "ROTATION_SHEAR_S1": {
+                            "type": "number",
+                            "description": "Peak mesocyclone / Doppler azimuthal rotation shear, s^-1. NaN when\nabsent."
+                        },
+                        "TORNADO_DAMAGE_THREAT": {
+                            "type": "string",
+                            "description": "NWS Impact-Based Warning tornado damage threat tag (e.g. \"CONSIDERABLE\",\n\"CATASTROPHIC\"); empty when absent."
+                        },
+                        "EF_SCALE_EST": {
+                            "type": "integer",
+                            "minimum": -128,
+                            "maximum": 127,
+                            "description": "Estimated Enhanced Fujita scale rating (0..5); -1 when absent or not\napplicable."
+                        },
+                        "CLOUD_BASE_M": {
+                            "type": "number",
+                            "description": "Associated cloud-base height above ground level, metres. NaN when absent."
+                        },
+                        "FLOOD_DEPTH_MAX_M": {
+                            "type": "number",
+                            "description": "Peak modeled or observed flood inundation depth above terrain, metres.\nNaN when absent."
+                        },
+                        "WXF_TILESET_CID": {
+                            "type": "string",
+                            "description": "Content identifier (IPFS CID) of the linked 3D Tiles 2.0 volumetric\nweather tileset (`$WXF` voxel volume); empty when absent."
+                        },
+                        "FLOOD_MESH_CID": {
+                            "type": "string",
+                            "description": "Content identifier (IPFS CID) of the linked 3D flash-flood inundation\nwater-surface mesh; empty when absent."
+                        },
+                        "ORIGIN_ID": {
+                            "type": "string",
+                            "description": "Upstream publisher identifier (e.g. \"api.weather.gov\")."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Upstream URL the alert was retrieved from."
+                        },
+                        "LICENSE_URL": {
+                            "type": "string",
+                            "description": "URL of the licence or public-domain terms applicable to the alert."
+                        },
+                        "CITATION": {
+                            "type": "string",
+                            "description": "Attribution / citation string requested by the upstream authority."
+                        },
+                        "PRODUCER_PEER_ID": {
+                            "type": "string",
+                            "description": "Peer identifier of the SDN node that ingested and published this record."
+                        },
+                        "POLYGON_LON_DEG": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Warning polygon exterior ring vertex longitudes, degrees east (parallel\nwith POLYGON_LAT_DEG)."
+                        },
+                        "POLYGON_LAT_DEG": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Warning polygon exterior ring vertex latitudes, degrees north (parallel\nwith POLYGON_LON_DEG)."
+                        },
+                        "SAME_CODES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "FIPS / SAME county or parish geocodes targeted by the alert."
+                        },
+                        "UGC_CODES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "NWS Universal Geographic Codes (UGC) targeted by the alert."
+                        }
+                    },
+                    "required": [
+                        "ALERT_ID"
+                    ],
+                    "additionalProperties": false
+                },
                 "XMTRecordRef": {
                     "type": "object",
                     "description": "Content identifiers of one record.",
@@ -272246,7 +272807,14 @@
                         "UpdraftHelicity",
                         "MaximumHailDiameter",
                         "StormRelativeHelicity",
-                        "DRegionAbsorptionMHz"
+                        "DRegionAbsorptionMHz",
+                        "RadialVelocity",
+                        "AzimuthalShear",
+                        "SpectrumWidth",
+                        "CloudBaseHeight",
+                        "CloudCeilingHeight",
+                        "FloodDepth",
+                        "WaterSurfaceElevation"
                     ]
                 },
                 "wxfLevelKind": {
@@ -272260,7 +272828,9 @@
                         "TopOfAtmosphere",
                         "Tropopause",
                         "HeightAboveEllipsoid",
-                        "CloudTop"
+                        "CloudTop",
+                        "HeightAboveMeanSeaLevel",
+                        "RadarElevationAngle"
                     ]
                 },
                 "wxfTemporalKind": {
@@ -362151,7 +362721,14 @@
                         "UpdraftHelicity",
                         "MaximumHailDiameter",
                         "StormRelativeHelicity",
-                        "DRegionAbsorptionMHz"
+                        "DRegionAbsorptionMHz",
+                        "RadialVelocity",
+                        "AzimuthalShear",
+                        "SpectrumWidth",
+                        "CloudBaseHeight",
+                        "CloudCeilingHeight",
+                        "FloodDepth",
+                        "WaterSurfaceElevation"
                     ]
                 },
                 "wxfLevelKind": {
@@ -362165,7 +362742,9 @@
                         "TopOfAtmosphere",
                         "Tropopause",
                         "HeightAboveEllipsoid",
-                        "CloudTop"
+                        "CloudTop",
+                        "HeightAboveMeanSeaLevel",
+                        "RadarElevationAngle"
                     ]
                 },
                 "wxfTemporalKind": {

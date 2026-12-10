@@ -29,6 +29,12 @@ class wxfLevelKind
     /// is a GeopotentialHeight field at this level (a Temperature field gives
     /// the cloud-top temperature), never implied by the level.
     const CloudTop = 8;
+    /// Geometric height above mean sea level; LEVEL_VALUE in metres (e.g.
+    /// MRMS 3D reflectivity levels).
+    const HeightAboveMeanSeaLevel = 9;
+    /// Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees
+    /// (e.g. NEXRAD Level II sweeps).
+    const RadarElevationAngle = 10;
 
     private static $names = array(
         wxfLevelKind::Surface=>"Surface",
@@ -40,6 +46,8 @@ class wxfLevelKind
         wxfLevelKind::Tropopause=>"Tropopause",
         wxfLevelKind::HeightAboveEllipsoid=>"HeightAboveEllipsoid",
         wxfLevelKind::CloudTop=>"CloudTop",
+        wxfLevelKind::HeightAboveMeanSeaLevel=>"HeightAboveMeanSeaLevel",
+        wxfLevelKind::RadarElevationAngle=>"RadarElevationAngle",
     );
 
     public static function Name($e)

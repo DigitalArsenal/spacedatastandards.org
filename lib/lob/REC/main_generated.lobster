@@ -325,6 +325,7 @@ import WHA.main_generated
 import WKS.main_generated
 import WPN.main_generated
 import WTH.main_generated
+import WXA.main_generated
 import WXF.main_generated
 import XMT.main_generated
 import XTC.main_generated
@@ -1062,6 +1063,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_SCA = 326
     RecordTypeExtended_CMP = 327
     RecordTypeExtended_STD = 328
+    RecordTypeExtended_WXA = 329
 
 class Record
 

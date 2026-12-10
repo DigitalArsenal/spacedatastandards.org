@@ -10,53 +10,63 @@ type wxfLevelKind int8
 
 const (
 	/// Earth's surface; LEVEL_VALUE is unused.
-	wxfLevelKindSurface              wxfLevelKind = 0
+	wxfLevelKindSurface                 wxfLevelKind = 0
 	/// Fixed height above ground; LEVEL_VALUE in metres.
-	wxfLevelKindHeightAboveGround    wxfLevelKind = 1
+	wxfLevelKindHeightAboveGround       wxfLevelKind = 1
 	/// Isobaric level; LEVEL_VALUE in pascal.
-	wxfLevelKindPressureLevel        wxfLevelKind = 2
+	wxfLevelKindPressureLevel           wxfLevelKind = 2
 	/// Mean sea level; LEVEL_VALUE is unused.
-	wxfLevelKindMeanSeaLevel         wxfLevelKind = 3
+	wxfLevelKindMeanSeaLevel            wxfLevelKind = 3
 	/// Whole atmospheric column; LEVEL_VALUE is unused.
-	wxfLevelKindEntireAtmosphere     wxfLevelKind = 4
+	wxfLevelKindEntireAtmosphere        wxfLevelKind = 4
 	/// Top of atmosphere; LEVEL_VALUE is unused.
-	wxfLevelKindTopOfAtmosphere      wxfLevelKind = 5
+	wxfLevelKindTopOfAtmosphere         wxfLevelKind = 5
 	/// The producer's diagnosed tropopause; LEVEL_VALUE is unused. Its height is
 	/// a GeopotentialHeight field at this level, never implied by a pressure.
-	wxfLevelKindTropopause           wxfLevelKind = 6
+	wxfLevelKindTropopause              wxfLevelKind = 6
 	/// Geometric height above the reference ellipsoid; LEVEL_VALUE in metres.
 	/// For fields defined at altitude rather than on pressure levels (for
 	/// example the upper atmosphere).
-	wxfLevelKindHeightAboveEllipsoid wxfLevelKind = 7
+	wxfLevelKindHeightAboveEllipsoid    wxfLevelKind = 7
 	/// The top of the cloud a satellite retrieval saw in each cell; the level
 	/// varies from cell to cell and LEVEL_VALUE is unused. The height itself
 	/// is a GeopotentialHeight field at this level (a Temperature field gives
 	/// the cloud-top temperature), never implied by the level.
-	wxfLevelKindCloudTop             wxfLevelKind = 8
+	wxfLevelKindCloudTop                wxfLevelKind = 8
+	/// Geometric height above mean sea level; LEVEL_VALUE in metres (e.g.
+	/// MRMS 3D reflectivity levels).
+	wxfLevelKindHeightAboveMeanSeaLevel wxfLevelKind = 9
+	/// Radar beam elevation angle above local horizon; LEVEL_VALUE in degrees
+	/// (e.g. NEXRAD Level II sweeps).
+	wxfLevelKindRadarElevationAngle     wxfLevelKind = 10
 )
 
 var EnumNameswxfLevelKind = map[wxfLevelKind]string{
-	wxfLevelKindSurface:              "Surface",
-	wxfLevelKindHeightAboveGround:    "HeightAboveGround",
-	wxfLevelKindPressureLevel:        "PressureLevel",
-	wxfLevelKindMeanSeaLevel:         "MeanSeaLevel",
-	wxfLevelKindEntireAtmosphere:     "EntireAtmosphere",
-	wxfLevelKindTopOfAtmosphere:      "TopOfAtmosphere",
-	wxfLevelKindTropopause:           "Tropopause",
-	wxfLevelKindHeightAboveEllipsoid: "HeightAboveEllipsoid",
-	wxfLevelKindCloudTop:             "CloudTop",
+	wxfLevelKindSurface:                 "Surface",
+	wxfLevelKindHeightAboveGround:       "HeightAboveGround",
+	wxfLevelKindPressureLevel:           "PressureLevel",
+	wxfLevelKindMeanSeaLevel:            "MeanSeaLevel",
+	wxfLevelKindEntireAtmosphere:        "EntireAtmosphere",
+	wxfLevelKindTopOfAtmosphere:         "TopOfAtmosphere",
+	wxfLevelKindTropopause:              "Tropopause",
+	wxfLevelKindHeightAboveEllipsoid:    "HeightAboveEllipsoid",
+	wxfLevelKindCloudTop:                "CloudTop",
+	wxfLevelKindHeightAboveMeanSeaLevel: "HeightAboveMeanSeaLevel",
+	wxfLevelKindRadarElevationAngle:     "RadarElevationAngle",
 }
 
 var EnumValueswxfLevelKind = map[string]wxfLevelKind{
-	"Surface":              wxfLevelKindSurface,
-	"HeightAboveGround":    wxfLevelKindHeightAboveGround,
-	"PressureLevel":        wxfLevelKindPressureLevel,
-	"MeanSeaLevel":         wxfLevelKindMeanSeaLevel,
-	"EntireAtmosphere":     wxfLevelKindEntireAtmosphere,
-	"TopOfAtmosphere":      wxfLevelKindTopOfAtmosphere,
-	"Tropopause":           wxfLevelKindTropopause,
-	"HeightAboveEllipsoid": wxfLevelKindHeightAboveEllipsoid,
-	"CloudTop":             wxfLevelKindCloudTop,
+	"Surface":                 wxfLevelKindSurface,
+	"HeightAboveGround":       wxfLevelKindHeightAboveGround,
+	"PressureLevel":           wxfLevelKindPressureLevel,
+	"MeanSeaLevel":            wxfLevelKindMeanSeaLevel,
+	"EntireAtmosphere":        wxfLevelKindEntireAtmosphere,
+	"TopOfAtmosphere":         wxfLevelKindTopOfAtmosphere,
+	"Tropopause":              wxfLevelKindTropopause,
+	"HeightAboveEllipsoid":    wxfLevelKindHeightAboveEllipsoid,
+	"CloudTop":                wxfLevelKindCloudTop,
+	"HeightAboveMeanSeaLevel": wxfLevelKindHeightAboveMeanSeaLevel,
+	"RadarElevationAngle":     wxfLevelKindRadarElevationAngle,
 }
 
 func (v wxfLevelKind) String() string {
