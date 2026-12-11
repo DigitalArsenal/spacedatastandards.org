@@ -19,8 +19,8 @@ assert.ok(fs.existsSync(join(runtime, 'flatbuffers/flatbuffers.h')), 'set FLATBU
 assert.equal(RecordTypeExtended.PCT, 331);
 assert.equal(RecordTypeExtended.SPT, 332);
 
-// The provider can publish many tiles per stream. Read exactly one frame,
-// removing the transport prefix before invoking the SDS readers.
+// The provider can publish many tiles per stream. Verify the original size-prefixed
+// frame with its native alignment, including the four-byte prefix.
 function firstFrame(file) {
   const fd = fs.openSync(file, 'r');
   try {
@@ -28,8 +28,9 @@ function firstFrame(file) {
     assert.equal(fs.readSync(fd, length), 4);
     const size = length.readUInt32LE();
     assert.ok(size >= 8 && size <= fs.fstatSync(fd).size - 4);
-    const bytes = new Uint8Array(size);
-    assert.equal(fs.readSync(fd, bytes), size);
+    const bytes = new Uint8Array(size + 4);
+    bytes.set(length);
+    assert.equal(fs.readSync(fd, bytes, 4, size), size);
     return bytes;
   } finally {
     fs.closeSync(fd);
@@ -82,11 +83,11 @@ try {
     const sample = populate(model, M, code, visited);
     const src = join(dir, code + '.cpp');
     const exe = join(dir, code);
-    fs.writeFileSync(src, cppCopySource({ model, root: code, include: code + '/main_generated.h', populated: [...visited] }));
+    fs.writeFileSync(src, cppCopySource({ model, root: code, include: code + '/main_generated.h', populated: [...visited], sizePrefixed: true }));
     execFileSync(process.env.CXX || 'c++', ['-std=c++17', '-O1', '-I', runtime, '-I', join(root, 'lib/cpp'), src, '-o', exe]);
     const b = new fb.Builder(4096);
-    M[code]['finish' + code + 'Buffer'](b, sample.pack(b));
-    const decode = bytes => M[code]['getRootAs' + code](new fb.ByteBuffer(bytes));
+    M[code]['finishSizePrefixed' + code + 'Buffer'](b, sample.pack(b));
+    const decode = bytes => M[code]['getSizePrefixedRootAs' + code](new fb.ByteBuffer(bytes));
     function roundTrip(bytes) {
       const input = join(dir, code + '-in.fb');
       const output = join(dir, code + '-out.fb');

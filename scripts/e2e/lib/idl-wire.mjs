@@ -218,7 +218,8 @@ function scalarValue(type, k, dflt) {
 
 // ---------------------------------------------------------------- C++ ------
 /** C++ program: copies each (input, output) buffer pair given on its command line through the generated readers and builders. */
-export function cppCopySource({ model, root, include, populated }) {
+export function cppCopySource({ model, root, include, populated, sizePrefixed = false }) {
+  const reader = (sizePrefixed ? "SizePrefixed" : "") + root;
   const known = new Set(populated);
   const lines = [];
   const decls = [];
@@ -277,10 +278,10 @@ export function cppCopySource({ model, root, include, populated }) {
     '  for (int i = 1; i + 1 < argc; i += 2) {',
     '    std::ifstream in(argv[i], std::ios::binary); std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(in)), {});',
     '    flatbuffers::Verifier v(bytes.data(), bytes.size());',
-    `    if (!Verify${root}Buffer(v)) { std::fprintf(stderr, "C++ verifier rejected %s\\n", argv[i]); return 2; }`,
-    `    if (!${root}BufferHasIdentifier(bytes.data())) { std::fprintf(stderr, "file identifier missing in %s\\n", argv[i]); return 3; }`,
+    `    if (!Verify${reader}Buffer(v)) { std::fprintf(stderr, "C++ verifier rejected %s\\n", argv[i]); return 2; }`,
+    `    if (!${reader}BufferHasIdentifier(bytes.data())) { std::fprintf(stderr, "file identifier missing in %s\\n", argv[i]); return 3; }`,
     '    flatbuffers::FlatBufferBuilder b;',
-    `    Finish${root}Buffer(b, copy_${root}(b, Get${root}(bytes.data())));`,
+    `    Finish${reader}Buffer(b, copy_${root}(b, Get${reader}(bytes.data())));`,
     '    std::ofstream out(argv[i + 1], std::ios::binary); out.write(reinterpret_cast<const char *>(b.GetBufferPointer()), b.GetSize());',
     '  }',
     '  return 0;', '}', '');
