@@ -92940,6 +92940,10 @@
                         "ORBIT_HIDE_RADII": {
                             "type": "number",
                             "description": "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set."
+                        },
+                        "SHOW_ARTIFICIAL_SATELLITES": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references."
                         }
                     },
                     "additionalProperties": false
@@ -215269,6 +215273,10 @@
                         "ORBIT_HIDE_RADII": {
                             "type": "number",
                             "description": "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set."
+                        },
+                        "SHOW_ARTIFICIAL_SATELLITES": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references."
                         }
                     },
                     "additionalProperties": false
@@ -322167,6 +322175,10 @@
                         "ORBIT_HIDE_RADII": {
                             "type": "number",
                             "description": "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set."
+                        },
+                        "SHOW_ARTIFICIAL_SATELLITES": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references."
                         }
                     },
                     "additionalProperties": false

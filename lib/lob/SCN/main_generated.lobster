@@ -1230,13 +1230,18 @@ class SCNBodyDisplay : flatbuffers.handle
     /// ORBIT_HIDE_KM when both are set.
     def ORBIT_HIDE_RADII() -> float:
         return flatbuffers.field_float64(buf_, pos_, 60, nan)
+    /// The body's artificial satellites that the scenario does not hold, the
+    /// rest of the application's catalog, are drawn. This switch never hides the
+    /// scenario's own references.
+    def SHOW_ARTIFICIAL_SATELLITES() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 62, 0))
 
 def GetRootAsSCNBodyDisplay(buf:string): return SCNBodyDisplay { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNBodyDisplayBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(29)
+        b_.StartObject(30)
         return this
     def add_NAIF_ID(NAIF_ID:int):
         b_.PrependInt32Slot(0, NAIF_ID, 0)
@@ -1324,6 +1329,9 @@ struct SCNBodyDisplayBuilder:
         return this
     def add_ORBIT_HIDE_RADII(ORBIT_HIDE_RADII:float):
         b_.PrependFloat64Slot(28, ORBIT_HIDE_RADII, nan)
+        return this
+    def add_SHOW_ARTIFICIAL_SATELLITES(SHOW_ARTIFICIAL_SATELLITES:scnToggle):
+        b_.PrependInt8Slot(29, SHOW_ARTIFICIAL_SATELLITES, 0)
         return this
     def end():
         return b_.EndObject()

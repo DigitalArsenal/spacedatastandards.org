@@ -5190,6 +5190,7 @@ impl<'a> SCNBodyDisplay<'a> {
     pub const VT_PLANE_OPACITY: ::flatbuffers::VOffsetT = 56;
     pub const VT_PLANE_SIZE_RADII: ::flatbuffers::VOffsetT = 58;
     pub const VT_ORBIT_HIDE_RADII: ::flatbuffers::VOffsetT = 60;
+    pub const VT_SHOW_ARTIFICIAL_SATELLITES: ::flatbuffers::VOffsetT = 62;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5218,6 +5219,7 @@ impl<'a> SCNBodyDisplay<'a> {
         if let Some(x) = args.GRID_COLOR { builder.add_GRID_COLOR(x); }
         if let Some(x) = args.GRID_SYSTEM { builder.add_GRID_SYSTEM(x); }
         builder.add_NAIF_ID(args.NAIF_ID);
+        builder.add_SHOW_ARTIFICIAL_SATELLITES(args.SHOW_ARTIFICIAL_SATELLITES);
         builder.add_PLANE_YZ(args.PLANE_YZ);
         builder.add_PLANE_XZ(args.PLANE_XZ);
         builder.add_PLANE_XY(args.PLANE_XY);
@@ -5278,6 +5280,7 @@ impl<'a> SCNBodyDisplay<'a> {
         let PLANE_OPACITY = self.PLANE_OPACITY();
         let PLANE_SIZE_RADII = self.PLANE_SIZE_RADII();
         let ORBIT_HIDE_RADII = self.ORBIT_HIDE_RADII();
+        let SHOW_ARTIFICIAL_SATELLITES = self.SHOW_ARTIFICIAL_SATELLITES();
         SCNBodyDisplayT {
             NAIF_ID,
             SHOW,
@@ -5308,6 +5311,7 @@ impl<'a> SCNBodyDisplay<'a> {
             PLANE_OPACITY,
             PLANE_SIZE_RADII,
             ORBIT_HIDE_RADII,
+            SHOW_ARTIFICIAL_SATELLITES,
         }
     }
 
@@ -5576,6 +5580,17 @@ impl<'a> SCNBodyDisplay<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(SCNBodyDisplay::VT_ORBIT_HIDE_RADII, Some(f64::NAN)).unwrap()}
     }
+
+    /// The body's artificial satellites that the scenario does not hold, the
+    /// rest of the application's catalog, are drawn. This switch never hides the
+    /// scenario's own references.
+    #[inline]
+    pub fn SHOW_ARTIFICIAL_SATELLITES(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNBodyDisplay::VT_SHOW_ARTIFICIAL_SATELLITES, Some(scnToggle::UNSET)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCNBodyDisplay<'_> {
@@ -5613,6 +5628,7 @@ impl ::flatbuffers::Verifiable for SCNBodyDisplay<'_> {
             .visit_field::<f64>("PLANE_OPACITY", Self::VT_PLANE_OPACITY, false)?
             .visit_field::<f64>("PLANE_SIZE_RADII", Self::VT_PLANE_SIZE_RADII, false)?
             .visit_field::<f64>("ORBIT_HIDE_RADII", Self::VT_ORBIT_HIDE_RADII, false)?
+            .visit_field::<scnToggle>("SHOW_ARTIFICIAL_SATELLITES", Self::VT_SHOW_ARTIFICIAL_SATELLITES, false)?
             .finish();
         Ok(())
     }
@@ -5648,6 +5664,7 @@ pub struct SCNBodyDisplayArgs<'a> {
     pub PLANE_OPACITY: f64,
     pub PLANE_SIZE_RADII: f64,
     pub ORBIT_HIDE_RADII: f64,
+    pub SHOW_ARTIFICIAL_SATELLITES: scnToggle,
 }
 
 impl<'a> Default for SCNBodyDisplayArgs<'a> {
@@ -5683,6 +5700,7 @@ impl<'a> Default for SCNBodyDisplayArgs<'a> {
             PLANE_OPACITY: f64::NAN,
             PLANE_SIZE_RADII: f64::NAN,
             ORBIT_HIDE_RADII: f64::NAN,
+            SHOW_ARTIFICIAL_SATELLITES: scnToggle::UNSET,
         }
     }
 }
@@ -5839,6 +5857,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNBodyDisplayBuilder<'a, 'b,
     }
 
     #[inline]
+    pub fn add_SHOW_ARTIFICIAL_SATELLITES(&mut self, SHOW_ARTIFICIAL_SATELLITES: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNBodyDisplay::VT_SHOW_ARTIFICIAL_SATELLITES, SHOW_ARTIFICIAL_SATELLITES, scnToggle::UNSET);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNBodyDisplayBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNBodyDisplayBuilder {
@@ -5886,6 +5909,7 @@ impl ::core::fmt::Debug for SCNBodyDisplay<'_> {
         ds.field("PLANE_OPACITY", &self.PLANE_OPACITY());
         ds.field("PLANE_SIZE_RADII", &self.PLANE_SIZE_RADII());
         ds.field("ORBIT_HIDE_RADII", &self.ORBIT_HIDE_RADII());
+        ds.field("SHOW_ARTIFICIAL_SATELLITES", &self.SHOW_ARTIFICIAL_SATELLITES());
         ds.finish()
     }
 }
@@ -5922,6 +5946,7 @@ pub struct SCNBodyDisplayT {
     pub PLANE_OPACITY: f64,
     pub PLANE_SIZE_RADII: f64,
     pub ORBIT_HIDE_RADII: f64,
+    pub SHOW_ARTIFICIAL_SATELLITES: scnToggle,
 }
 
 impl Default for SCNBodyDisplayT {
@@ -5956,6 +5981,7 @@ impl Default for SCNBodyDisplayT {
             PLANE_OPACITY: f64::NAN,
             PLANE_SIZE_RADII: f64::NAN,
             ORBIT_HIDE_RADII: f64::NAN,
+            SHOW_ARTIFICIAL_SATELLITES: scnToggle::UNSET,
         }
     }
 }
@@ -6008,6 +6034,7 @@ impl SCNBodyDisplayT {
         let PLANE_OPACITY = self.PLANE_OPACITY;
         let PLANE_SIZE_RADII = self.PLANE_SIZE_RADII;
         let ORBIT_HIDE_RADII = self.ORBIT_HIDE_RADII;
+        let SHOW_ARTIFICIAL_SATELLITES = self.SHOW_ARTIFICIAL_SATELLITES;
         SCNBodyDisplay::create(_fbb, &SCNBodyDisplayArgs{
             NAIF_ID,
             SHOW,
@@ -6038,6 +6065,7 @@ impl SCNBodyDisplayT {
             PLANE_OPACITY,
             PLANE_SIZE_RADII,
             ORBIT_HIDE_RADII,
+            SHOW_ARTIFICIAL_SATELLITES,
         })
     }
 }

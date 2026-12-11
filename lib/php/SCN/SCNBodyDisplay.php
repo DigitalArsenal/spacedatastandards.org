@@ -316,22 +316,34 @@ class SCNBodyDisplay extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// The body's artificial satellites that the scenario does not hold, the
+    /// rest of the application's catalog, are drawn. This switch never hides the
+    /// scenario's own references.
+    /**
+     * @return sbyte
+     */
+    public function getSHOW_ARTIFICIAL_SATELLITES()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \scnToggle::UNSET;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCNBodyDisplay(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(29);
+        $builder->StartObject(30);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCNBodyDisplay
      */
-    public static function createSCNBodyDisplay(FlatBufferBuilder $builder, $NAIF_ID, $SHOW, $SHOW_ORBIT, $SHOW_LABEL, $ORBIT_HIDE_KM, $INERTIAL_FRAME, $TERRAIN, $WATER, $LIGHTING, $GRID_SYSTEM, $GRID_LABELS, $GRID_OPACITY, $GRID_LABEL_OPACITY, $GRID_COLOR, $GRID_LABEL_COLOR, $GRID_COORDINATES, $SHOW_AXES, $AXES_FRAME, $AXES_LENGTH_RADII, $AXES_ARROWS, $AXES_THICKNESS, $PLANE_FRAME, $PLANE_XY, $PLANE_XZ, $PLANE_YZ, $PLANE_STYLE, $PLANE_OPACITY, $PLANE_SIZE_RADII, $ORBIT_HIDE_RADII)
+    public static function createSCNBodyDisplay(FlatBufferBuilder $builder, $NAIF_ID, $SHOW, $SHOW_ORBIT, $SHOW_LABEL, $ORBIT_HIDE_KM, $INERTIAL_FRAME, $TERRAIN, $WATER, $LIGHTING, $GRID_SYSTEM, $GRID_LABELS, $GRID_OPACITY, $GRID_LABEL_OPACITY, $GRID_COLOR, $GRID_LABEL_COLOR, $GRID_COORDINATES, $SHOW_AXES, $AXES_FRAME, $AXES_LENGTH_RADII, $AXES_ARROWS, $AXES_THICKNESS, $PLANE_FRAME, $PLANE_XY, $PLANE_XZ, $PLANE_YZ, $PLANE_STYLE, $PLANE_OPACITY, $PLANE_SIZE_RADII, $ORBIT_HIDE_RADII, $SHOW_ARTIFICIAL_SATELLITES)
     {
-        $builder->startObject(29);
+        $builder->startObject(30);
         self::addNAIF_ID($builder, $NAIF_ID);
         self::addSHOW($builder, $SHOW);
         self::addSHOW_ORBIT($builder, $SHOW_ORBIT);
@@ -361,6 +373,7 @@ class SCNBodyDisplay extends Table
         self::addPLANE_OPACITY($builder, $PLANE_OPACITY);
         self::addPLANE_SIZE_RADII($builder, $PLANE_SIZE_RADII);
         self::addORBIT_HIDE_RADII($builder, $ORBIT_HIDE_RADII);
+        self::addSHOW_ARTIFICIAL_SATELLITES($builder, $SHOW_ARTIFICIAL_SATELLITES);
         $o = $builder->endObject();
         return $o;
     }
@@ -653,6 +666,16 @@ class SCNBodyDisplay extends Table
     public static function addORBIT_HIDE_RADII(FlatBufferBuilder $builder, $ORBIT_HIDE_RADII)
     {
         $builder->addDoubleX(28, $ORBIT_HIDE_RADII, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSHOW_ARTIFICIAL_SATELLITES(FlatBufferBuilder $builder, $SHOW_ARTIFICIAL_SATELLITES)
+    {
+        $builder->addSbyteX(29, $SHOW_ARTIFICIAL_SATELLITES, 0);
     }
 
     /**

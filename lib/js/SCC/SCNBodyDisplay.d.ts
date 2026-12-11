@@ -134,6 +134,12 @@ export declare class SCNBodyDisplay implements flatbuffers.IUnpackableObject<SCN
      * ORBIT_HIDE_KM when both are set.
      */
     ORBIT_HIDE_RADII(): number;
+    /**
+     * The body's artificial satellites that the scenario does not hold, the
+     * rest of the application's catalog, are drawn. This switch never hides the
+     * scenario's own references.
+     */
+    SHOW_ARTIFICIAL_SATELLITES(): scnToggle;
     static startSCNBodyDisplay(builder: flatbuffers.Builder): void;
     static addNaifId(builder: flatbuffers.Builder, NAIF_ID: number): void;
     static addShow(builder: flatbuffers.Builder, SHOW: scnToggle): void;
@@ -164,8 +170,9 @@ export declare class SCNBodyDisplay implements flatbuffers.IUnpackableObject<SCN
     static addPlaneOpacity(builder: flatbuffers.Builder, PLANE_OPACITY: number): void;
     static addPlaneSizeRadii(builder: flatbuffers.Builder, PLANE_SIZE_RADII: number): void;
     static addOrbitHideRadii(builder: flatbuffers.Builder, ORBIT_HIDE_RADII: number): void;
+    static addShowArtificialSatellites(builder: flatbuffers.Builder, SHOW_ARTIFICIAL_SATELLITES: scnToggle): void;
     static endSCNBodyDisplay(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createSCNBodyDisplay(builder: flatbuffers.Builder, NAIF_ID: number, SHOW: scnToggle, SHOW_ORBIT: scnToggle, SHOW_LABEL: scnToggle, ORBIT_HIDE_KM: number, INERTIAL_FRAME: scnToggle, TERRAIN: scnToggle, WATER: scnToggle, LIGHTING: scnToggle, GRID_SYSTEMOffset: flatbuffers.Offset, GRID_LABELS: scnToggle, GRID_OPACITY: number, GRID_LABEL_OPACITY: number, GRID_COLOROffset: flatbuffers.Offset, GRID_LABEL_COLOROffset: flatbuffers.Offset, GRID_COORDINATESOffset: flatbuffers.Offset, SHOW_AXES: scnToggle, AXES_FRAMEOffset: flatbuffers.Offset, AXES_LENGTH_RADII: number, AXES_ARROWS: scnToggle, AXES_THICKNESS: number, PLANE_FRAMEOffset: flatbuffers.Offset, PLANE_XY: scnToggle, PLANE_XZ: scnToggle, PLANE_YZ: scnToggle, PLANE_STYLEOffset: flatbuffers.Offset, PLANE_OPACITY: number, PLANE_SIZE_RADII: number, ORBIT_HIDE_RADII: number): flatbuffers.Offset;
+    static createSCNBodyDisplay(builder: flatbuffers.Builder, NAIF_ID: number, SHOW: scnToggle, SHOW_ORBIT: scnToggle, SHOW_LABEL: scnToggle, ORBIT_HIDE_KM: number, INERTIAL_FRAME: scnToggle, TERRAIN: scnToggle, WATER: scnToggle, LIGHTING: scnToggle, GRID_SYSTEMOffset: flatbuffers.Offset, GRID_LABELS: scnToggle, GRID_OPACITY: number, GRID_LABEL_OPACITY: number, GRID_COLOROffset: flatbuffers.Offset, GRID_LABEL_COLOROffset: flatbuffers.Offset, GRID_COORDINATESOffset: flatbuffers.Offset, SHOW_AXES: scnToggle, AXES_FRAMEOffset: flatbuffers.Offset, AXES_LENGTH_RADII: number, AXES_ARROWS: scnToggle, AXES_THICKNESS: number, PLANE_FRAMEOffset: flatbuffers.Offset, PLANE_XY: scnToggle, PLANE_XZ: scnToggle, PLANE_YZ: scnToggle, PLANE_STYLEOffset: flatbuffers.Offset, PLANE_OPACITY: number, PLANE_SIZE_RADII: number, ORBIT_HIDE_RADII: number, SHOW_ARTIFICIAL_SATELLITES: scnToggle): flatbuffers.Offset;
     unpack(): SCNBodyDisplayT;
     unpackTo(_o: SCNBodyDisplayT): void;
 }
@@ -199,7 +206,8 @@ export declare class SCNBodyDisplayT implements flatbuffers.IGeneratedObject {
     PLANE_OPACITY: number;
     PLANE_SIZE_RADII: number;
     ORBIT_HIDE_RADII: number;
-    constructor(NAIF_ID?: number, SHOW?: scnToggle, SHOW_ORBIT?: scnToggle, SHOW_LABEL?: scnToggle, ORBIT_HIDE_KM?: number, INERTIAL_FRAME?: scnToggle, TERRAIN?: scnToggle, WATER?: scnToggle, LIGHTING?: scnToggle, GRID_SYSTEM?: string | Uint8Array | null, GRID_LABELS?: scnToggle, GRID_OPACITY?: number, GRID_LABEL_OPACITY?: number, GRID_COLOR?: string | Uint8Array | null, GRID_LABEL_COLOR?: string | Uint8Array | null, GRID_COORDINATES?: string | Uint8Array | null, SHOW_AXES?: scnToggle, AXES_FRAME?: string | Uint8Array | null, AXES_LENGTH_RADII?: number, AXES_ARROWS?: scnToggle, AXES_THICKNESS?: number, PLANE_FRAME?: string | Uint8Array | null, PLANE_XY?: scnToggle, PLANE_XZ?: scnToggle, PLANE_YZ?: scnToggle, PLANE_STYLE?: string | Uint8Array | null, PLANE_OPACITY?: number, PLANE_SIZE_RADII?: number, ORBIT_HIDE_RADII?: number);
+    SHOW_ARTIFICIAL_SATELLITES: scnToggle;
+    constructor(NAIF_ID?: number, SHOW?: scnToggle, SHOW_ORBIT?: scnToggle, SHOW_LABEL?: scnToggle, ORBIT_HIDE_KM?: number, INERTIAL_FRAME?: scnToggle, TERRAIN?: scnToggle, WATER?: scnToggle, LIGHTING?: scnToggle, GRID_SYSTEM?: string | Uint8Array | null, GRID_LABELS?: scnToggle, GRID_OPACITY?: number, GRID_LABEL_OPACITY?: number, GRID_COLOR?: string | Uint8Array | null, GRID_LABEL_COLOR?: string | Uint8Array | null, GRID_COORDINATES?: string | Uint8Array | null, SHOW_AXES?: scnToggle, AXES_FRAME?: string | Uint8Array | null, AXES_LENGTH_RADII?: number, AXES_ARROWS?: scnToggle, AXES_THICKNESS?: number, PLANE_FRAME?: string | Uint8Array | null, PLANE_XY?: scnToggle, PLANE_XZ?: scnToggle, PLANE_YZ?: scnToggle, PLANE_STYLE?: string | Uint8Array | null, PLANE_OPACITY?: number, PLANE_SIZE_RADII?: number, ORBIT_HIDE_RADII?: number, SHOW_ARTIFICIAL_SATELLITES?: scnToggle);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SCNBodyDisplay.d.ts.map

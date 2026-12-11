@@ -2420,7 +2420,8 @@ struct SCNBodyDisplay FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PLANE_STYLE = 54,
     VT_PLANE_OPACITY = 56,
     VT_PLANE_SIZE_RADII = 58,
-    VT_ORBIT_HIDE_RADII = 60
+    VT_ORBIT_HIDE_RADII = 60,
+    VT_SHOW_ARTIFICIAL_SATELLITES = 62
   };
   /// NAIF ID of the body (10 the Sun, 399 the Earth, 301 the Moon).
   int32_t NAIF_ID() const {
@@ -2543,6 +2544,12 @@ struct SCNBodyDisplay FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double ORBIT_HIDE_RADII() const {
     return GetField<double>(VT_ORBIT_HIDE_RADII, std::numeric_limits<double>::quiet_NaN());
   }
+  /// The body's artificial satellites that the scenario does not hold, the
+  /// rest of the application's catalog, are drawn. This switch never hides the
+  /// scenario's own references.
+  scnToggle SHOW_ARTIFICIAL_SATELLITES() const {
+    return static_cast<scnToggle>(GetField<int8_t>(VT_SHOW_ARTIFICIAL_SATELLITES, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2582,6 +2589,7 @@ struct SCNBodyDisplay FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_PLANE_OPACITY, 8) &&
            VerifyField<double>(verifier, VT_PLANE_SIZE_RADII, 8) &&
            VerifyField<double>(verifier, VT_ORBIT_HIDE_RADII, 8) &&
+           VerifyField<int8_t>(verifier, VT_SHOW_ARTIFICIAL_SATELLITES, 1) &&
            verifier.EndTable();
   }
 };
@@ -2677,6 +2685,9 @@ struct SCNBodyDisplayBuilder {
   void add_ORBIT_HIDE_RADII(double ORBIT_HIDE_RADII) {
     fbb_.AddElement<double>(SCNBodyDisplay::VT_ORBIT_HIDE_RADII, ORBIT_HIDE_RADII, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_SHOW_ARTIFICIAL_SATELLITES(scnToggle SHOW_ARTIFICIAL_SATELLITES) {
+    fbb_.AddElement<int8_t>(SCNBodyDisplay::VT_SHOW_ARTIFICIAL_SATELLITES, static_cast<int8_t>(SHOW_ARTIFICIAL_SATELLITES), 0);
+  }
   explicit SCNBodyDisplayBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2718,7 +2729,8 @@ inline ::flatbuffers::Offset<SCNBodyDisplay> CreateSCNBodyDisplay(
     ::flatbuffers::Offset<::flatbuffers::String> PLANE_STYLE = 0,
     double PLANE_OPACITY = std::numeric_limits<double>::quiet_NaN(),
     double PLANE_SIZE_RADII = std::numeric_limits<double>::quiet_NaN(),
-    double ORBIT_HIDE_RADII = std::numeric_limits<double>::quiet_NaN()) {
+    double ORBIT_HIDE_RADII = std::numeric_limits<double>::quiet_NaN(),
+    scnToggle SHOW_ARTIFICIAL_SATELLITES = scnToggle_UNSET) {
   SCNBodyDisplayBuilder builder_(_fbb);
   builder_.add_ORBIT_HIDE_RADII(ORBIT_HIDE_RADII);
   builder_.add_PLANE_SIZE_RADII(PLANE_SIZE_RADII);
@@ -2736,6 +2748,7 @@ inline ::flatbuffers::Offset<SCNBodyDisplay> CreateSCNBodyDisplay(
   builder_.add_GRID_COLOR(GRID_COLOR);
   builder_.add_GRID_SYSTEM(GRID_SYSTEM);
   builder_.add_NAIF_ID(NAIF_ID);
+  builder_.add_SHOW_ARTIFICIAL_SATELLITES(SHOW_ARTIFICIAL_SATELLITES);
   builder_.add_PLANE_YZ(PLANE_YZ);
   builder_.add_PLANE_XZ(PLANE_XZ);
   builder_.add_PLANE_XY(PLANE_XY);
@@ -2782,7 +2795,8 @@ inline ::flatbuffers::Offset<SCNBodyDisplay> CreateSCNBodyDisplayDirect(
     const char *PLANE_STYLE = nullptr,
     double PLANE_OPACITY = std::numeric_limits<double>::quiet_NaN(),
     double PLANE_SIZE_RADII = std::numeric_limits<double>::quiet_NaN(),
-    double ORBIT_HIDE_RADII = std::numeric_limits<double>::quiet_NaN()) {
+    double ORBIT_HIDE_RADII = std::numeric_limits<double>::quiet_NaN(),
+    scnToggle SHOW_ARTIFICIAL_SATELLITES = scnToggle_UNSET) {
   auto GRID_SYSTEM__ = GRID_SYSTEM ? _fbb.CreateString(GRID_SYSTEM) : 0;
   auto GRID_COLOR__ = GRID_COLOR ? _fbb.CreateString(GRID_COLOR) : 0;
   auto GRID_LABEL_COLOR__ = GRID_LABEL_COLOR ? _fbb.CreateString(GRID_LABEL_COLOR) : 0;
@@ -2820,7 +2834,8 @@ inline ::flatbuffers::Offset<SCNBodyDisplay> CreateSCNBodyDisplayDirect(
       PLANE_STYLE__,
       PLANE_OPACITY,
       PLANE_SIZE_RADII,
-      ORBIT_HIDE_RADII);
+      ORBIT_HIDE_RADII,
+      SHOW_ARTIFICIAL_SATELLITES);
 }
 
 /// A scenario's display of the solar system and the globe: what the scenario
