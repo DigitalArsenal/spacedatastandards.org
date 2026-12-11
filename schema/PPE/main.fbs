@@ -1,5 +1,5 @@
-// Hash: 6bb65bf2a7dc27d0692235c63ee65c2aa15b3e3de07b44fe4276591aa82be96b
-// Version: 1.0.7
+// Hash: cbf74a5a11d0dc40b06ea9aff00405d51179d92e062fee094c05a3e664059cdd
+// Version: 1.0.8
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 include "../RFM/main.fbs";
@@ -276,6 +276,34 @@ table PPEOrbitalElementRecord {
 // PPE MESSAGE (TOP-LEVEL)
 // =============================================================================
 
+/// Scientific basis of a served interval. This describes the source
+/// behind the coefficients, independently of the polynomial basis.
+enum ppeSourceKind : ubyte {
+  UNSPECIFIED = 0,
+  EPHEMERIS = 1,
+  RECONSTRUCTION = 2,
+  GAP_FILL = 3,
+  OBSERVATION_INTERPOLATION = 4,
+  MODELED = 5
+}
+
+/// A provenance boundary may occur inside a polynomial window.
+/// Times are seconds from REFERENCE_EPOCH in TIME_SYSTEM. Intervals
+/// are ordered, non-overlapping and half-open, including the final end.
+table PPESourceInterval {
+  /// First covered instant.
+  START_SECONDS: double = nan;
+  /// Exclusive upper bound except at the end of the ephemeris.
+  STOP_SECONDS: double = nan;
+  /// How the underlying states were obtained.
+  KIND: ppeSourceKind = UNSPECIFIED;
+  /// Provenance specific to this interval. If absent, use PPE.PROVENANCE.
+  PROVENANCE: PVN;
+  /// Raw CID of the archived source record, e.g. a $FIL containing a
+  /// reconstruction kernel. Its payload digest is PVN.SOURCE_SHA256.
+  SOURCE_RECORD_CID: string;
+}
+
 /// Polynomial Ephemeris — top-level message containing metadata and
 /// one or more polynomial coefficient records for a single space object.
 ///
@@ -363,6 +391,16 @@ table PPE {
   /// NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
   /// segment center), as $OEM CENTER_NAIF_ID.
   CENTER_NAIF_ID: int;
+
+  /// Raw CID of the primary $PPE to which this extension belongs.
+  /// Resolve exactly this revision. Never infer a link from free text.
+  PARENT_PPE_CID: string;
+  /// Additional input records, as unique raw CIDs in lexical order,
+  /// excluding the parent and interval source records.
+  INPUT_CIDS: [string];
+  /// When populated, partition all served time in this ephemeris by
+  /// source. Missing coverage must not be presented as observations.
+  SOURCE_INTERVALS: [PPESourceInterval];
 }
 
 root_type PPE;

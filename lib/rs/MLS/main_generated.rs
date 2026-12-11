@@ -612,6 +612,11 @@ impl<'a> MLS<'a> {
     pub const VT_PPE_CID: ::flatbuffers::VOffsetT = 14;
     pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 16;
     pub const VT_MILESTONES: ::flatbuffers::VOffsetT = 18;
+    pub const VT_OBJECT_NAIF_ID: ::flatbuffers::VOffsetT = 20;
+    pub const VT_CENTER_NAIF_ID: ::flatbuffers::VOffsetT = 22;
+    pub const VT_OBJECT_ID: ::flatbuffers::VOffsetT = 24;
+    pub const VT_TRAJECTORY_START_EPOCH: ::flatbuffers::VOffsetT = 26;
+    pub const VT_TRAJECTORY_STOP_EPOCH: ::flatbuffers::VOffsetT = 28;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -624,6 +629,11 @@ impl<'a> MLS<'a> {
         args: &'args MLSArgs<'args>
     ) -> ::flatbuffers::WIPOffset<MLS<'bldr>> {
         let mut builder = MLSBuilder::new(_fbb);
+        if let Some(x) = args.TRAJECTORY_STOP_EPOCH { builder.add_TRAJECTORY_STOP_EPOCH(x); }
+        if let Some(x) = args.TRAJECTORY_START_EPOCH { builder.add_TRAJECTORY_START_EPOCH(x); }
+        if let Some(x) = args.OBJECT_ID { builder.add_OBJECT_ID(x); }
+        builder.add_CENTER_NAIF_ID(args.CENTER_NAIF_ID);
+        builder.add_OBJECT_NAIF_ID(args.OBJECT_NAIF_ID);
         if let Some(x) = args.MILESTONES { builder.add_MILESTONES(x); }
         if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
         if let Some(x) = args.PPE_CID { builder.add_PPE_CID(x); }
@@ -661,6 +671,17 @@ impl<'a> MLS<'a> {
         let MILESTONES = self.MILESTONES().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let OBJECT_NAIF_ID = self.OBJECT_NAIF_ID();
+        let CENTER_NAIF_ID = self.CENTER_NAIF_ID();
+        let OBJECT_ID = self.OBJECT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TRAJECTORY_START_EPOCH = self.TRAJECTORY_START_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TRAJECTORY_STOP_EPOCH = self.TRAJECTORY_STOP_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         MLST {
             ID,
             NAME,
@@ -670,6 +691,11 @@ impl<'a> MLS<'a> {
             PPE_CID,
             PROVENANCE,
             MILESTONES,
+            OBJECT_NAIF_ID,
+            CENTER_NAIF_ID,
+            OBJECT_ID,
+            TRAJECTORY_START_EPOCH,
+            TRAJECTORY_STOP_EPOCH,
         }
     }
 
@@ -749,6 +775,54 @@ impl<'a> MLS<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MLSMilestone>>>>(MLS::VT_MILESTONES, None)}
     }
+
+    /// Search keys for the exact revision named by PPE_CID. A consumer
+    /// must verify the identity and coverage against that $PPE on opening.
+    /// NAIF body ID of the moving object, including negative spacecraft IDs.
+    #[inline]
+    pub fn OBJECT_NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(MLS::VT_OBJECT_NAIF_ID, Some(0)).unwrap()}
+    }
+
+    /// NAIF body ID of the trajectory origin (0 is the solar system barycenter).
+    #[inline]
+    pub fn CENTER_NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(MLS::VT_CENTER_NAIF_ID, Some(0)).unwrap()}
+    }
+
+    /// International designator or other object ID from PPE.OBJECT.OBJECT_ID.
+    #[inline]
+    pub fn OBJECT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MLS::VT_OBJECT_ID, None)}
+    }
+
+    /// First instant of PPE_CID in UTC (RFC 3339). This need not be launch.
+    #[inline]
+    pub fn TRAJECTORY_START_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MLS::VT_TRAJECTORY_START_EPOCH, None)}
+    }
+
+    /// Last instant of PPE_CID in UTC (RFC 3339). Extensions of the primary
+    /// trajectory are separate $PPE records with PARENT_PPE_CID.
+    #[inline]
+    pub fn TRAJECTORY_STOP_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MLS::VT_TRAJECTORY_STOP_EPOCH, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MLS<'_> {
@@ -765,6 +839,11 @@ impl ::flatbuffers::Verifiable for MLS<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PPE_CID", Self::VT_PPE_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<PVN>>("PROVENANCE", Self::VT_PROVENANCE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<MLSMilestone>>>>("MILESTONES", Self::VT_MILESTONES, false)?
+            .visit_field::<i32>("OBJECT_NAIF_ID", Self::VT_OBJECT_NAIF_ID, false)?
+            .visit_field::<i32>("CENTER_NAIF_ID", Self::VT_CENTER_NAIF_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBJECT_ID", Self::VT_OBJECT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TRAJECTORY_START_EPOCH", Self::VT_TRAJECTORY_START_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TRAJECTORY_STOP_EPOCH", Self::VT_TRAJECTORY_STOP_EPOCH, false)?
             .finish();
         Ok(())
     }
@@ -779,6 +858,11 @@ pub struct MLSArgs<'a> {
     pub PPE_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PROVENANCE: Option<::flatbuffers::WIPOffset<PVN<'a>>>,
     pub MILESTONES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MLSMilestone<'a>>>>>,
+    pub OBJECT_NAIF_ID: i32,
+    pub CENTER_NAIF_ID: i32,
+    pub OBJECT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TRAJECTORY_START_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TRAJECTORY_STOP_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for MLSArgs<'a> {
@@ -793,6 +877,11 @@ impl<'a> Default for MLSArgs<'a> {
             PPE_CID: None,
             PROVENANCE: None,
             MILESTONES: None,
+            OBJECT_NAIF_ID: 0,
+            CENTER_NAIF_ID: 0,
+            OBJECT_ID: None,
+            TRAJECTORY_START_EPOCH: None,
+            TRAJECTORY_STOP_EPOCH: None,
         }
     }
 }
@@ -844,6 +933,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MLSBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_OBJECT_NAIF_ID(&mut self, OBJECT_NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(MLS::VT_OBJECT_NAIF_ID, OBJECT_NAIF_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_CENTER_NAIF_ID(&mut self, CENTER_NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(MLS::VT_CENTER_NAIF_ID, CENTER_NAIF_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_OBJECT_ID(&mut self, OBJECT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MLS::VT_OBJECT_ID, OBJECT_ID);
+    }
+
+    #[inline]
+    pub fn add_TRAJECTORY_START_EPOCH(&mut self, TRAJECTORY_START_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MLS::VT_TRAJECTORY_START_EPOCH, TRAJECTORY_START_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_TRAJECTORY_STOP_EPOCH(&mut self, TRAJECTORY_STOP_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MLS::VT_TRAJECTORY_STOP_EPOCH, TRAJECTORY_STOP_EPOCH);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MLSBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MLSBuilder {
@@ -871,6 +985,11 @@ impl ::core::fmt::Debug for MLS<'_> {
         ds.field("PPE_CID", &self.PPE_CID());
         ds.field("PROVENANCE", &self.PROVENANCE());
         ds.field("MILESTONES", &self.MILESTONES());
+        ds.field("OBJECT_NAIF_ID", &self.OBJECT_NAIF_ID());
+        ds.field("CENTER_NAIF_ID", &self.CENTER_NAIF_ID());
+        ds.field("OBJECT_ID", &self.OBJECT_ID());
+        ds.field("TRAJECTORY_START_EPOCH", &self.TRAJECTORY_START_EPOCH());
+        ds.field("TRAJECTORY_STOP_EPOCH", &self.TRAJECTORY_STOP_EPOCH());
         ds.finish()
     }
 }
@@ -886,6 +1005,11 @@ pub struct MLST {
     pub PPE_CID: Option<alloc::string::String>,
     pub PROVENANCE: Option<alloc::boxed::Box<PVNT>>,
     pub MILESTONES: Option<alloc::vec::Vec<MLSMilestoneT>>,
+    pub OBJECT_NAIF_ID: i32,
+    pub CENTER_NAIF_ID: i32,
+    pub OBJECT_ID: Option<alloc::string::String>,
+    pub TRAJECTORY_START_EPOCH: Option<alloc::string::String>,
+    pub TRAJECTORY_STOP_EPOCH: Option<alloc::string::String>,
 }
 
 impl Default for MLST {
@@ -899,6 +1023,11 @@ impl Default for MLST {
             PPE_CID: None,
             PROVENANCE: None,
             MILESTONES: None,
+            OBJECT_NAIF_ID: 0,
+            CENTER_NAIF_ID: 0,
+            OBJECT_ID: None,
+            TRAJECTORY_START_EPOCH: None,
+            TRAJECTORY_STOP_EPOCH: None,
         }
     }
 }
@@ -933,6 +1062,17 @@ impl MLST {
         let MILESTONES = self.MILESTONES.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let OBJECT_NAIF_ID = self.OBJECT_NAIF_ID;
+        let CENTER_NAIF_ID = self.CENTER_NAIF_ID;
+        let OBJECT_ID = self.OBJECT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TRAJECTORY_START_EPOCH = self.TRAJECTORY_START_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TRAJECTORY_STOP_EPOCH = self.TRAJECTORY_STOP_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         MLS::create(_fbb, &MLSArgs{
             ID,
             NAME,
@@ -942,6 +1082,11 @@ impl MLST {
             PPE_CID,
             PROVENANCE,
             MILESTONES,
+            OBJECT_NAIF_ID,
+            CENTER_NAIF_ID,
+            OBJECT_ID,
+            TRAJECTORY_START_EPOCH,
+            TRAJECTORY_STOP_EPOCH,
         })
     }
 }

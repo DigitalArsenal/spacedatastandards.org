@@ -31,6 +31,8 @@ export * from './ppeAnomalyType.js';
 export * from './PPEBuild.js';
 export * from './PPEOrbitalElementRecord.js';
 export * from './PPEPositionRecord.js';
+export * from './PPESourceInterval.js';
+export * from './ppeSourceKind.js';
 export * from './ppeWindowStatus.js';
 export * from './PVN.js';
 export * from './pvnLicenseClass.js';

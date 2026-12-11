@@ -587,8 +587,88 @@ func (rcv *PPE) MutateCenterNaifId(n int32) bool {
 	return rcv.MutateCENTER_NAIF_ID(n)
 }
 
+/// Raw CID of the primary $PPE to which this extension belongs.
+/// Resolve exactly this revision. Never infer a link from free text.
+func (rcv *PPE) PARENT_PPE_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PPE) ParentPpeCid() []byte {
+	return rcv.PARENT_PPE_CID()
+}
+
+/// Raw CID of the primary $PPE to which this extension belongs.
+/// Resolve exactly this revision. Never infer a link from free text.
+/// Additional input records, as unique raw CIDs in lexical order,
+/// excluding the parent and interval source records.
+func (rcv *PPE) INPUT_CIDS(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *PPE) InputCids(j int) []byte {
+	return rcv.INPUT_CIDS(j)
+}
+
+func (rcv *PPE) INPUT_CIDSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PPE) InputCidsLength() int {
+	return rcv.INPUT_CIDSLength()
+}
+
+/// Additional input records, as unique raw CIDs in lexical order,
+/// excluding the parent and interval source records.
+/// When populated, partition all served time in this ephemeris by
+/// source. Missing coverage must not be presented as observations.
+func (rcv *PPE) SOURCE_INTERVALS(obj *PPESourceInterval, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(PPESourceInterval)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *PPE) SourceIntervals(obj *PPESourceInterval, j int) bool {
+	return rcv.SOURCE_INTERVALS(obj, j)
+}
+
+func (rcv *PPE) SOURCE_INTERVALSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PPE) SourceIntervalsLength() int {
+	return rcv.SOURCE_INTERVALSLength()
+}
+
+/// When populated, partition all served time in this ephemeris by
+/// source. Missing coverage must not be presented as observations.
 func PPEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(21)
+	builder.StartObject(24)
 }
 func PPEAddCOMMENT(builder *flatbuffers.Builder, COMMENT flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(COMMENT), 0)
@@ -751,6 +831,36 @@ func PPEAddCENTER_NAIF_ID(builder *flatbuffers.Builder, CENTER_NAIF_ID int32) {
 }
 func PPEAddCenterNaifId(builder *flatbuffers.Builder, CENTER_NAIF_ID int32) {
 	PPEAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID)
+}
+func PPEAddPARENT_PPE_CID(builder *flatbuffers.Builder, PARENT_PPE_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(PARENT_PPE_CID), 0)
+}
+func PPEAddParentPpeCid(builder *flatbuffers.Builder, PARENT_PPE_CID flatbuffers.UOffsetT) {
+	PPEAddPARENT_PPE_CID(builder, PARENT_PPE_CID)
+}
+func PPEAddINPUT_CIDS(builder *flatbuffers.Builder, INPUT_CIDS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(INPUT_CIDS), 0)
+}
+func PPEAddInputCids(builder *flatbuffers.Builder, INPUT_CIDS flatbuffers.UOffsetT) {
+	PPEAddINPUT_CIDS(builder, INPUT_CIDS)
+}
+func PPEStartINPUT_CIDSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func PPEStartInputCidsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PPEStartINPUT_CIDSVector(builder, numElems)
+}
+func PPEAddSOURCE_INTERVALS(builder *flatbuffers.Builder, SOURCE_INTERVALS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(SOURCE_INTERVALS), 0)
+}
+func PPEAddSourceIntervals(builder *flatbuffers.Builder, SOURCE_INTERVALS flatbuffers.UOffsetT) {
+	PPEAddSOURCE_INTERVALS(builder, SOURCE_INTERVALS)
+}
+func PPEStartSOURCE_INTERVALSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func PPEStartSourceIntervalsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PPEStartSOURCE_INTERVALSVector(builder, numElems)
 }
 func PPEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

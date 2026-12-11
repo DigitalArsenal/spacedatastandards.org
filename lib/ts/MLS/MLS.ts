@@ -119,8 +119,57 @@ milestonesLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Search keys for the exact revision named by PPE_CID. A consumer
+ * must verify the identity and coverage against that $PPE on opening.
+ * NAIF body ID of the moving object, including negative spacecraft IDs.
+ */
+OBJECT_NAIF_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * NAIF body ID of the trajectory origin (0 is the solar system barycenter).
+ */
+CENTER_NAIF_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * International designator or other object ID from PPE.OBJECT.OBJECT_ID.
+ */
+OBJECT_ID():string|null
+OBJECT_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OBJECT_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * First instant of PPE_CID in UTC (RFC 3339). This need not be launch.
+ */
+TRAJECTORY_START_EPOCH():string|null
+TRAJECTORY_START_EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TRAJECTORY_START_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Last instant of PPE_CID in UTC (RFC 3339). Extensions of the primary
+ * trajectory are separate $PPE records with PARENT_PPE_CID.
+ */
+TRAJECTORY_STOP_EPOCH():string|null
+TRAJECTORY_STOP_EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TRAJECTORY_STOP_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startMLS(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(13);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -167,6 +216,26 @@ static startMilestonesVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addObjectNaifId(builder:flatbuffers.Builder, OBJECT_NAIF_ID:number) {
+  builder.addFieldInt32(8, OBJECT_NAIF_ID, 0);
+}
+
+static addCenterNaifId(builder:flatbuffers.Builder, CENTER_NAIF_ID:number) {
+  builder.addFieldInt32(9, CENTER_NAIF_ID, 0);
+}
+
+static addObjectId(builder:flatbuffers.Builder, OBJECT_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(10, OBJECT_IDOffset, 0);
+}
+
+static addTrajectoryStartEpoch(builder:flatbuffers.Builder, TRAJECTORY_START_EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(11, TRAJECTORY_START_EPOCHOffset, 0);
+}
+
+static addTrajectoryStopEpoch(builder:flatbuffers.Builder, TRAJECTORY_STOP_EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(12, TRAJECTORY_STOP_EPOCHOffset, 0);
+}
+
 static endMLS(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -191,7 +260,12 @@ unpack(): MLST {
     this.REFERENCE_ID(),
     this.PPE_CID(),
     (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
-    this.bb!.createObjList<MLSMilestone, MLSMilestoneT>(this.MILESTONES.bind(this), this.milestonesLength())
+    this.bb!.createObjList<MLSMilestone, MLSMilestoneT>(this.MILESTONES.bind(this), this.milestonesLength()),
+    this.OBJECT_NAIF_ID(),
+    this.CENTER_NAIF_ID(),
+    this.OBJECT_ID(),
+    this.TRAJECTORY_START_EPOCH(),
+    this.TRAJECTORY_STOP_EPOCH()
   );
 }
 
@@ -205,6 +279,11 @@ unpackTo(_o: MLST): void {
   _o.PPE_CID = this.PPE_CID();
   _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
   _o.MILESTONES = this.bb!.createObjList<MLSMilestone, MLSMilestoneT>(this.MILESTONES.bind(this), this.milestonesLength());
+  _o.OBJECT_NAIF_ID = this.OBJECT_NAIF_ID();
+  _o.CENTER_NAIF_ID = this.CENTER_NAIF_ID();
+  _o.OBJECT_ID = this.OBJECT_ID();
+  _o.TRAJECTORY_START_EPOCH = this.TRAJECTORY_START_EPOCH();
+  _o.TRAJECTORY_STOP_EPOCH = this.TRAJECTORY_STOP_EPOCH();
 }
 }
 
@@ -217,7 +296,12 @@ constructor(
   public REFERENCE_ID: string|Uint8Array|null = null,
   public PPE_CID: string|Uint8Array|null = null,
   public PROVENANCE: PVNT|null = null,
-  public MILESTONES: (MLSMilestoneT)[] = []
+  public MILESTONES: (MLSMilestoneT)[] = [],
+  public OBJECT_NAIF_ID: number = 0,
+  public CENTER_NAIF_ID: number = 0,
+  public OBJECT_ID: string|Uint8Array|null = null,
+  public TRAJECTORY_START_EPOCH: string|Uint8Array|null = null,
+  public TRAJECTORY_STOP_EPOCH: string|Uint8Array|null = null
 ){}
 
 
@@ -230,6 +314,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PPE_CID = (this.PPE_CID !== null ? builder.createString(this.PPE_CID!) : 0);
   const PROVENANCE = (this.PROVENANCE !== null ? this.PROVENANCE!.pack(builder) : 0);
   const MILESTONES = MLS.createMilestonesVector(builder, builder.createObjectOffsetList(this.MILESTONES));
+  const OBJECT_ID = (this.OBJECT_ID !== null ? builder.createString(this.OBJECT_ID!) : 0);
+  const TRAJECTORY_START_EPOCH = (this.TRAJECTORY_START_EPOCH !== null ? builder.createString(this.TRAJECTORY_START_EPOCH!) : 0);
+  const TRAJECTORY_STOP_EPOCH = (this.TRAJECTORY_STOP_EPOCH !== null ? builder.createString(this.TRAJECTORY_STOP_EPOCH!) : 0);
 
   MLS.startMLS(builder);
   MLS.addId(builder, ID);
@@ -240,6 +327,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   MLS.addPpeCid(builder, PPE_CID);
   MLS.addProvenance(builder, PROVENANCE);
   MLS.addMilestones(builder, MILESTONES);
+  MLS.addObjectNaifId(builder, this.OBJECT_NAIF_ID);
+  MLS.addCenterNaifId(builder, this.CENTER_NAIF_ID);
+  MLS.addObjectId(builder, OBJECT_ID);
+  MLS.addTrajectoryStartEpoch(builder, TRAJECTORY_START_EPOCH);
+  MLS.addTrajectoryStopEpoch(builder, TRAJECTORY_STOP_EPOCH);
 
   return MLS.endMLS(builder);
 }

@@ -3,6 +3,7 @@ import { CAT, CATT } from './CAT.js';
 import { PPEBuild, PPEBuildT } from './PPEBuild.js';
 import { PPEOrbitalElementRecord, PPEOrbitalElementRecordT } from './PPEOrbitalElementRecord.js';
 import { PPEPositionRecord, PPEPositionRecordT } from './PPEPositionRecord.js';
+import { PPESourceInterval, PPESourceIntervalT } from './PPESourceInterval.js';
 import { PVN, PVNT } from './PVN.js';
 import { RFM, RFMT } from './RFM.js';
 import { polynomialBasisType } from './polynomialBasisType.js';
@@ -135,6 +136,25 @@ export declare class PPE implements flatbuffers.IUnpackableObject<PPET> {
      * segment center), as $OEM CENTER_NAIF_ID.
      */
     CENTER_NAIF_ID(): number;
+    /**
+     * Raw CID of the primary $PPE to which this extension belongs.
+     * Resolve exactly this revision. Never infer a link from free text.
+     */
+    PARENT_PPE_CID(): string | null;
+    PARENT_PPE_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Additional input records, as unique raw CIDs in lexical order,
+     * excluding the parent and interval source records.
+     */
+    INPUT_CIDS(index: number): string;
+    INPUT_CIDS(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+    inputCidsLength(): number;
+    /**
+     * When populated, partition all served time in this ephemeris by
+     * source. Missing coverage must not be presented as observations.
+     */
+    SOURCE_INTERVALS(index: number, obj?: PPESourceInterval): PPESourceInterval | null;
+    sourceIntervalsLength(): number;
     static startPPE(builder: flatbuffers.Builder): void;
     static addComment(builder: flatbuffers.Builder, COMMENTOffset: flatbuffers.Offset): void;
     static createCommentVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
@@ -177,6 +197,13 @@ export declare class PPE implements flatbuffers.IUnpackableObject<PPET> {
     static startUnservedStatusVector(builder: flatbuffers.Builder, numElems: number): void;
     static addObjectNaifId(builder: flatbuffers.Builder, OBJECT_NAIF_ID: number): void;
     static addCenterNaifId(builder: flatbuffers.Builder, CENTER_NAIF_ID: number): void;
+    static addParentPpeCid(builder: flatbuffers.Builder, PARENT_PPE_CIDOffset: flatbuffers.Offset): void;
+    static addInputCids(builder: flatbuffers.Builder, INPUT_CIDSOffset: flatbuffers.Offset): void;
+    static createInputCidsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startInputCidsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addSourceIntervals(builder: flatbuffers.Builder, SOURCE_INTERVALSOffset: flatbuffers.Offset): void;
+    static createSourceIntervalsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startSourceIntervalsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endPPE(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishPPEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedPPEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -205,7 +232,10 @@ export declare class PPET implements flatbuffers.IGeneratedObject {
     UNSERVED_STATUS: (ppeWindowStatus)[];
     OBJECT_NAIF_ID: number;
     CENTER_NAIF_ID: number;
-    constructor(COMMENT?: (string)[], OBJECT?: CATT | null, CENTER_NAME?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, TIME_SYSTEM?: timingStandard, START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, DEFAULT_BASIS_TYPE?: polynomialBasisType, POSITION_RECORDS?: (PPEPositionRecordT)[], ORBITAL_ELEMENT_RECORDS?: (PPEOrbitalElementRecordT)[], EPHEMERIS_SOURCE?: string | Uint8Array | null, NOMINAL_SEGMENT_SPAN?: number, NOMINAL_NUM_COEFFICIENTS?: number, PROVENANCE?: PVNT | null, REFERENCE_EPOCH?: string | Uint8Array | null, BUILD?: PPEBuildT | null, UNSERVED_MID_SECONDS?: (number)[], UNSERVED_HALF_SPAN?: (number)[], UNSERVED_STATUS?: (ppeWindowStatus)[], OBJECT_NAIF_ID?: number, CENTER_NAIF_ID?: number);
+    PARENT_PPE_CID: string | Uint8Array | null;
+    INPUT_CIDS: (string)[];
+    SOURCE_INTERVALS: (PPESourceIntervalT)[];
+    constructor(COMMENT?: (string)[], OBJECT?: CATT | null, CENTER_NAME?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, TIME_SYSTEM?: timingStandard, START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, DEFAULT_BASIS_TYPE?: polynomialBasisType, POSITION_RECORDS?: (PPEPositionRecordT)[], ORBITAL_ELEMENT_RECORDS?: (PPEOrbitalElementRecordT)[], EPHEMERIS_SOURCE?: string | Uint8Array | null, NOMINAL_SEGMENT_SPAN?: number, NOMINAL_NUM_COEFFICIENTS?: number, PROVENANCE?: PVNT | null, REFERENCE_EPOCH?: string | Uint8Array | null, BUILD?: PPEBuildT | null, UNSERVED_MID_SECONDS?: (number)[], UNSERVED_HALF_SPAN?: (number)[], UNSERVED_STATUS?: (ppeWindowStatus)[], OBJECT_NAIF_ID?: number, CENTER_NAIF_ID?: number, PARENT_PPE_CID?: string | Uint8Array | null, INPUT_CIDS?: (string)[], SOURCE_INTERVALS?: (PPESourceIntervalT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PPE.d.ts.map

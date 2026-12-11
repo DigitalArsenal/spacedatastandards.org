@@ -8,6 +8,7 @@ import { CAT, CATT } from './CAT.js';
 import { PPEBuild, PPEBuildT } from './PPEBuild.js';
 import { PPEOrbitalElementRecord, PPEOrbitalElementRecordT } from './PPEOrbitalElementRecord.js';
 import { PPEPositionRecord, PPEPositionRecordT } from './PPEPositionRecord.js';
+import { PPESourceInterval, PPESourceIntervalT } from './PPESourceInterval.js';
 import { PVN, PVNT } from './PVN.js';
 import { RFM, RFMT } from './RFM.js';
 import { polynomialBasisType } from './polynomialBasisType.js';
@@ -283,8 +284,49 @@ CENTER_NAIF_ID():number {
   return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Raw CID of the primary $PPE to which this extension belongs.
+ * Resolve exactly this revision. Never infer a link from free text.
+ */
+PARENT_PPE_CID():string|null
+PARENT_PPE_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PARENT_PPE_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Additional input records, as unique raw CIDs in lexical order,
+ * excluding the parent and interval source records.
+ */
+INPUT_CIDS(index: number):string
+INPUT_CIDS(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+INPUT_CIDS(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+inputCidsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * When populated, partition all served time in this ephemeris by
+ * source. Missing coverage must not be presented as observations.
+ */
+SOURCE_INTERVALS(index: number, obj?:PPESourceInterval):PPESourceInterval|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? (obj || new PPESourceInterval()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+sourceIntervalsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startPPE(builder:flatbuffers.Builder) {
-  builder.startObject(21);
+  builder.startObject(24);
 }
 
 static addComment(builder:flatbuffers.Builder, COMMENTOffset:flatbuffers.Offset) {
@@ -453,6 +495,42 @@ static addCenterNaifId(builder:flatbuffers.Builder, CENTER_NAIF_ID:number) {
   builder.addFieldInt32(20, CENTER_NAIF_ID, 0);
 }
 
+static addParentPpeCid(builder:flatbuffers.Builder, PARENT_PPE_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, PARENT_PPE_CIDOffset, 0);
+}
+
+static addInputCids(builder:flatbuffers.Builder, INPUT_CIDSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, INPUT_CIDSOffset, 0);
+}
+
+static createInputCidsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startInputCidsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addSourceIntervals(builder:flatbuffers.Builder, SOURCE_INTERVALSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, SOURCE_INTERVALSOffset, 0);
+}
+
+static createSourceIntervalsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startSourceIntervalsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endPPE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -489,7 +567,10 @@ unpack(): PPET {
     this.bb!.createScalarList<number>(this.UNSERVED_HALF_SPAN.bind(this), this.unservedHalfSpanLength()),
     this.bb!.createScalarList<ppeWindowStatus>(this.UNSERVED_STATUS.bind(this), this.unservedStatusLength()),
     this.OBJECT_NAIF_ID(),
-    this.CENTER_NAIF_ID()
+    this.CENTER_NAIF_ID(),
+    this.PARENT_PPE_CID(),
+    this.bb!.createScalarList<string>(this.INPUT_CIDS.bind(this), this.inputCidsLength()),
+    this.bb!.createObjList<PPESourceInterval, PPESourceIntervalT>(this.SOURCE_INTERVALS.bind(this), this.sourceIntervalsLength())
   );
 }
 
@@ -516,6 +597,9 @@ unpackTo(_o: PPET): void {
   _o.UNSERVED_STATUS = this.bb!.createScalarList<ppeWindowStatus>(this.UNSERVED_STATUS.bind(this), this.unservedStatusLength());
   _o.OBJECT_NAIF_ID = this.OBJECT_NAIF_ID();
   _o.CENTER_NAIF_ID = this.CENTER_NAIF_ID();
+  _o.PARENT_PPE_CID = this.PARENT_PPE_CID();
+  _o.INPUT_CIDS = this.bb!.createScalarList<string>(this.INPUT_CIDS.bind(this), this.inputCidsLength());
+  _o.SOURCE_INTERVALS = this.bb!.createObjList<PPESourceInterval, PPESourceIntervalT>(this.SOURCE_INTERVALS.bind(this), this.sourceIntervalsLength());
 }
 }
 
@@ -541,7 +625,10 @@ constructor(
   public UNSERVED_HALF_SPAN: (number)[] = [],
   public UNSERVED_STATUS: (ppeWindowStatus)[] = [],
   public OBJECT_NAIF_ID: number = 0,
-  public CENTER_NAIF_ID: number = 0
+  public CENTER_NAIF_ID: number = 0,
+  public PARENT_PPE_CID: string|Uint8Array|null = null,
+  public INPUT_CIDS: (string)[] = [],
+  public SOURCE_INTERVALS: (PPESourceIntervalT)[] = []
 ){}
 
 
@@ -561,6 +648,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const UNSERVED_MID_SECONDS = PPE.createUnservedMidSecondsVector(builder, this.UNSERVED_MID_SECONDS);
   const UNSERVED_HALF_SPAN = PPE.createUnservedHalfSpanVector(builder, this.UNSERVED_HALF_SPAN);
   const UNSERVED_STATUS = PPE.createUnservedStatusVector(builder, this.UNSERVED_STATUS);
+  const PARENT_PPE_CID = (this.PARENT_PPE_CID !== null ? builder.createString(this.PARENT_PPE_CID!) : 0);
+  const INPUT_CIDS = PPE.createInputCidsVector(builder, builder.createObjectOffsetList(this.INPUT_CIDS));
+  const SOURCE_INTERVALS = PPE.createSourceIntervalsVector(builder, builder.createObjectOffsetList(this.SOURCE_INTERVALS));
 
   PPE.startPPE(builder);
   PPE.addComment(builder, COMMENT);
@@ -584,6 +674,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PPE.addUnservedStatus(builder, UNSERVED_STATUS);
   PPE.addObjectNaifId(builder, this.OBJECT_NAIF_ID);
   PPE.addCenterNaifId(builder, this.CENTER_NAIF_ID);
+  PPE.addParentPpeCid(builder, PARENT_PPE_CID);
+  PPE.addInputCids(builder, INPUT_CIDS);
+  PPE.addSourceIntervals(builder, SOURCE_INTERVALS);
 
   return PPE.endPPE(builder);
 }

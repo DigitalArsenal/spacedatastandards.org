@@ -200,8 +200,100 @@ func (rcv *MLS) MilestonesLength() int {
 }
 
 /// The milestones, in EPOCH order.
+/// Search keys for the exact revision named by PPE_CID. A consumer
+/// must verify the identity and coverage against that $PPE on opening.
+/// NAIF body ID of the moving object, including negative spacecraft IDs.
+func (rcv *MLS) OBJECT_NAIF_ID() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *MLS) ObjectNaifId() int32 {
+	return rcv.OBJECT_NAIF_ID()
+}
+
+/// Search keys for the exact revision named by PPE_CID. A consumer
+/// must verify the identity and coverage against that $PPE on opening.
+/// NAIF body ID of the moving object, including negative spacecraft IDs.
+func (rcv *MLS) MutateOBJECT_NAIF_ID(n int32) bool {
+	return rcv._tab.MutateInt32Slot(20, n)
+}
+
+func (rcv *MLS) MutateObjectNaifId(n int32) bool {
+	return rcv.MutateOBJECT_NAIF_ID(n)
+}
+
+/// NAIF body ID of the trajectory origin (0 is the solar system barycenter).
+func (rcv *MLS) CENTER_NAIF_ID() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *MLS) CenterNaifId() int32 {
+	return rcv.CENTER_NAIF_ID()
+}
+
+/// NAIF body ID of the trajectory origin (0 is the solar system barycenter).
+func (rcv *MLS) MutateCENTER_NAIF_ID(n int32) bool {
+	return rcv._tab.MutateInt32Slot(22, n)
+}
+
+func (rcv *MLS) MutateCenterNaifId(n int32) bool {
+	return rcv.MutateCENTER_NAIF_ID(n)
+}
+
+/// International designator or other object ID from PPE.OBJECT.OBJECT_ID.
+func (rcv *MLS) OBJECT_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MLS) ObjectId() []byte {
+	return rcv.OBJECT_ID()
+}
+
+/// International designator or other object ID from PPE.OBJECT.OBJECT_ID.
+/// First instant of PPE_CID in UTC (RFC 3339). This need not be launch.
+func (rcv *MLS) TRAJECTORY_START_EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MLS) TrajectoryStartEpoch() []byte {
+	return rcv.TRAJECTORY_START_EPOCH()
+}
+
+/// First instant of PPE_CID in UTC (RFC 3339). This need not be launch.
+/// Last instant of PPE_CID in UTC (RFC 3339). Extensions of the primary
+/// trajectory are separate $PPE records with PARENT_PPE_CID.
+func (rcv *MLS) TRAJECTORY_STOP_EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MLS) TrajectoryStopEpoch() []byte {
+	return rcv.TRAJECTORY_STOP_EPOCH()
+}
+
+/// Last instant of PPE_CID in UTC (RFC 3339). Extensions of the primary
+/// trajectory are separate $PPE records with PARENT_PPE_CID.
 func MLSStart(builder *flatbuffers.Builder) {
-	builder.StartObject(8)
+	builder.StartObject(13)
 }
 func MLSAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -256,6 +348,36 @@ func MLSStartMILESTONESVector(builder *flatbuffers.Builder, numElems int) flatbu
 }
 func MLSStartMilestonesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return MLSStartMILESTONESVector(builder, numElems)
+}
+func MLSAddOBJECT_NAIF_ID(builder *flatbuffers.Builder, OBJECT_NAIF_ID int32) {
+	builder.PrependInt32Slot(8, OBJECT_NAIF_ID, 0)
+}
+func MLSAddObjectNaifId(builder *flatbuffers.Builder, OBJECT_NAIF_ID int32) {
+	MLSAddOBJECT_NAIF_ID(builder, OBJECT_NAIF_ID)
+}
+func MLSAddCENTER_NAIF_ID(builder *flatbuffers.Builder, CENTER_NAIF_ID int32) {
+	builder.PrependInt32Slot(9, CENTER_NAIF_ID, 0)
+}
+func MLSAddCenterNaifId(builder *flatbuffers.Builder, CENTER_NAIF_ID int32) {
+	MLSAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID)
+}
+func MLSAddOBJECT_ID(builder *flatbuffers.Builder, OBJECT_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(10, flatbuffers.UOffsetT(OBJECT_ID), 0)
+}
+func MLSAddObjectId(builder *flatbuffers.Builder, OBJECT_ID flatbuffers.UOffsetT) {
+	MLSAddOBJECT_ID(builder, OBJECT_ID)
+}
+func MLSAddTRAJECTORY_START_EPOCH(builder *flatbuffers.Builder, TRAJECTORY_START_EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(11, flatbuffers.UOffsetT(TRAJECTORY_START_EPOCH), 0)
+}
+func MLSAddTrajectoryStartEpoch(builder *flatbuffers.Builder, TRAJECTORY_START_EPOCH flatbuffers.UOffsetT) {
+	MLSAddTRAJECTORY_START_EPOCH(builder, TRAJECTORY_START_EPOCH)
+}
+func MLSAddTRAJECTORY_STOP_EPOCH(builder *flatbuffers.Builder, TRAJECTORY_STOP_EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(TRAJECTORY_STOP_EPOCH), 0)
+}
+func MLSAddTrajectoryStopEpoch(builder *flatbuffers.Builder, TRAJECTORY_STOP_EPOCH flatbuffers.UOffsetT) {
+	MLSAddTRAJECTORY_STOP_EPOCH(builder, TRAJECTORY_STOP_EPOCH)
 }
 func MLSEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

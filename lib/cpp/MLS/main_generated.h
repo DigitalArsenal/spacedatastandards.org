@@ -308,7 +308,12 @@ struct MLS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_REFERENCE_ID = 12,
     VT_PPE_CID = 14,
     VT_PROVENANCE = 16,
-    VT_MILESTONES = 18
+    VT_MILESTONES = 18,
+    VT_OBJECT_NAIF_ID = 20,
+    VT_CENTER_NAIF_ID = 22,
+    VT_OBJECT_ID = 24,
+    VT_TRAJECTORY_START_EPOCH = 26,
+    VT_TRAJECTORY_STOP_EPOCH = 28
   };
   /// Stable identifier of this record.
   const ::flatbuffers::String *ID() const {
@@ -347,6 +352,29 @@ struct MLS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<MLSMilestone>> *MILESTONES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<MLSMilestone>> *>(VT_MILESTONES);
   }
+  /// Search keys for the exact revision named by PPE_CID. A consumer
+  /// must verify the identity and coverage against that $PPE on opening.
+  /// NAIF body ID of the moving object, including negative spacecraft IDs.
+  int32_t OBJECT_NAIF_ID() const {
+    return GetField<int32_t>(VT_OBJECT_NAIF_ID, 0);
+  }
+  /// NAIF body ID of the trajectory origin (0 is the solar system barycenter).
+  int32_t CENTER_NAIF_ID() const {
+    return GetField<int32_t>(VT_CENTER_NAIF_ID, 0);
+  }
+  /// International designator or other object ID from PPE.OBJECT.OBJECT_ID.
+  const ::flatbuffers::String *OBJECT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBJECT_ID);
+  }
+  /// First instant of PPE_CID in UTC (RFC 3339). This need not be launch.
+  const ::flatbuffers::String *TRAJECTORY_START_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TRAJECTORY_START_EPOCH);
+  }
+  /// Last instant of PPE_CID in UTC (RFC 3339). Extensions of the primary
+  /// trajectory are separate $PPE records with PARENT_PPE_CID.
+  const ::flatbuffers::String *TRAJECTORY_STOP_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TRAJECTORY_STOP_EPOCH);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -367,6 +395,14 @@ struct MLS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_MILESTONES) &&
            verifier.VerifyVector(MILESTONES()) &&
            verifier.VerifyVectorOfTables(MILESTONES()) &&
+           VerifyField<int32_t>(verifier, VT_OBJECT_NAIF_ID, 4) &&
+           VerifyField<int32_t>(verifier, VT_CENTER_NAIF_ID, 4) &&
+           VerifyOffset(verifier, VT_OBJECT_ID) &&
+           verifier.VerifyString(OBJECT_ID()) &&
+           VerifyOffset(verifier, VT_TRAJECTORY_START_EPOCH) &&
+           verifier.VerifyString(TRAJECTORY_START_EPOCH()) &&
+           VerifyOffset(verifier, VT_TRAJECTORY_STOP_EPOCH) &&
+           verifier.VerifyString(TRAJECTORY_STOP_EPOCH()) &&
            verifier.EndTable();
   }
 };
@@ -399,6 +435,21 @@ struct MLSBuilder {
   void add_MILESTONES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MLSMilestone>>> MILESTONES) {
     fbb_.AddOffset(MLS::VT_MILESTONES, MILESTONES);
   }
+  void add_OBJECT_NAIF_ID(int32_t OBJECT_NAIF_ID) {
+    fbb_.AddElement<int32_t>(MLS::VT_OBJECT_NAIF_ID, OBJECT_NAIF_ID, 0);
+  }
+  void add_CENTER_NAIF_ID(int32_t CENTER_NAIF_ID) {
+    fbb_.AddElement<int32_t>(MLS::VT_CENTER_NAIF_ID, CENTER_NAIF_ID, 0);
+  }
+  void add_OBJECT_ID(::flatbuffers::Offset<::flatbuffers::String> OBJECT_ID) {
+    fbb_.AddOffset(MLS::VT_OBJECT_ID, OBJECT_ID);
+  }
+  void add_TRAJECTORY_START_EPOCH(::flatbuffers::Offset<::flatbuffers::String> TRAJECTORY_START_EPOCH) {
+    fbb_.AddOffset(MLS::VT_TRAJECTORY_START_EPOCH, TRAJECTORY_START_EPOCH);
+  }
+  void add_TRAJECTORY_STOP_EPOCH(::flatbuffers::Offset<::flatbuffers::String> TRAJECTORY_STOP_EPOCH) {
+    fbb_.AddOffset(MLS::VT_TRAJECTORY_STOP_EPOCH, TRAJECTORY_STOP_EPOCH);
+  }
   explicit MLSBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -420,8 +471,18 @@ inline ::flatbuffers::Offset<MLS> CreateMLS(
     ::flatbuffers::Offset<::flatbuffers::String> REFERENCE_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> PPE_CID = 0,
     ::flatbuffers::Offset<PVN> PROVENANCE = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MLSMilestone>>> MILESTONES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MLSMilestone>>> MILESTONES = 0,
+    int32_t OBJECT_NAIF_ID = 0,
+    int32_t CENTER_NAIF_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OBJECT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TRAJECTORY_START_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TRAJECTORY_STOP_EPOCH = 0) {
   MLSBuilder builder_(_fbb);
+  builder_.add_TRAJECTORY_STOP_EPOCH(TRAJECTORY_STOP_EPOCH);
+  builder_.add_TRAJECTORY_START_EPOCH(TRAJECTORY_START_EPOCH);
+  builder_.add_OBJECT_ID(OBJECT_ID);
+  builder_.add_CENTER_NAIF_ID(CENTER_NAIF_ID);
+  builder_.add_OBJECT_NAIF_ID(OBJECT_NAIF_ID);
   builder_.add_MILESTONES(MILESTONES);
   builder_.add_PROVENANCE(PROVENANCE);
   builder_.add_PPE_CID(PPE_CID);
@@ -442,7 +503,12 @@ inline ::flatbuffers::Offset<MLS> CreateMLSDirect(
     const char *REFERENCE_ID = nullptr,
     const char *PPE_CID = nullptr,
     ::flatbuffers::Offset<PVN> PROVENANCE = 0,
-    const std::vector<::flatbuffers::Offset<MLSMilestone>> *MILESTONES = nullptr) {
+    const std::vector<::flatbuffers::Offset<MLSMilestone>> *MILESTONES = nullptr,
+    int32_t OBJECT_NAIF_ID = 0,
+    int32_t CENTER_NAIF_ID = 0,
+    const char *OBJECT_ID = nullptr,
+    const char *TRAJECTORY_START_EPOCH = nullptr,
+    const char *TRAJECTORY_STOP_EPOCH = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto MISSION_ID__ = MISSION_ID ? _fbb.CreateString(MISSION_ID) : 0;
@@ -450,6 +516,9 @@ inline ::flatbuffers::Offset<MLS> CreateMLSDirect(
   auto REFERENCE_ID__ = REFERENCE_ID ? _fbb.CreateString(REFERENCE_ID) : 0;
   auto PPE_CID__ = PPE_CID ? _fbb.CreateString(PPE_CID) : 0;
   auto MILESTONES__ = MILESTONES ? _fbb.CreateVector<::flatbuffers::Offset<MLSMilestone>>(*MILESTONES) : 0;
+  auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
+  auto TRAJECTORY_START_EPOCH__ = TRAJECTORY_START_EPOCH ? _fbb.CreateString(TRAJECTORY_START_EPOCH) : 0;
+  auto TRAJECTORY_STOP_EPOCH__ = TRAJECTORY_STOP_EPOCH ? _fbb.CreateString(TRAJECTORY_STOP_EPOCH) : 0;
   return CreateMLS(
       _fbb,
       ID__,
@@ -459,7 +528,12 @@ inline ::flatbuffers::Offset<MLS> CreateMLSDirect(
       REFERENCE_ID__,
       PPE_CID__,
       PROVENANCE,
-      MILESTONES__);
+      MILESTONES__,
+      OBJECT_NAIF_ID,
+      CENTER_NAIF_ID,
+      OBJECT_ID__,
+      TRAJECTORY_START_EPOCH__,
+      TRAJECTORY_STOP_EPOCH__);
 }
 
 inline const MLS *GetMLS(const void *buf) {

@@ -431,6 +431,119 @@ impl<'a> ::flatbuffers::Verifiable for ppeWindowStatus {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for ppeWindowStatus {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PPE_SOURCE_KIND: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PPE_SOURCE_KIND: u8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PPE_SOURCE_KIND: [ppeSourceKind; 6] = [
+    ppeSourceKind::UNSPECIFIED,
+    ppeSourceKind::EPHEMERIS,
+    ppeSourceKind::RECONSTRUCTION,
+    ppeSourceKind::GAP_FILL,
+    ppeSourceKind::OBSERVATION_INTERPOLATION,
+    ppeSourceKind::MODELED,
+];
+
+/// Scientific basis of a served interval. This describes the source
+/// behind the coefficients, independently of the polynomial basis.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ppeSourceKind(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl ppeSourceKind {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const EPHEMERIS: Self = Self(1);
+    pub const RECONSTRUCTION: Self = Self(2);
+    pub const GAP_FILL: Self = Self(3);
+    pub const OBSERVATION_INTERPOLATION: Self = Self(4);
+    pub const MODELED: Self = Self(5);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::EPHEMERIS,
+        Self::RECONSTRUCTION,
+        Self::GAP_FILL,
+        Self::OBSERVATION_INTERPOLATION,
+        Self::MODELED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::EPHEMERIS => Some("EPHEMERIS"),
+            Self::RECONSTRUCTION => Some("RECONSTRUCTION"),
+            Self::GAP_FILL => Some("GAP_FILL"),
+            Self::OBSERVATION_INTERPOLATION => Some("OBSERVATION_INTERPOLATION"),
+            Self::MODELED => Some("MODELED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ppeSourceKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ppeSourceKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ppeSourceKind {
+    type Output = ppeSourceKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ppeSourceKind {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ppeSourceKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ppeSourceKind {}
+
 pub enum PPEPositionRecordOffset {}
 
 /// A single time-segment record of polynomial coefficients for Cartesian position
@@ -1891,6 +2004,259 @@ impl PPEOrbitalElementRecordT {
     }
 }
 
+pub enum PPESourceIntervalOffset {}
+
+/// A provenance boundary may occur inside a polynomial window.
+/// Times are seconds from REFERENCE_EPOCH in TIME_SYSTEM. Intervals
+/// are ordered, non-overlapping and half-open, including the final end.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PPESourceInterval<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PPESourceInterval<'a> {
+    type Inner = PPESourceInterval<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PPESourceInterval<'a> {
+    pub const VT_START_SECONDS: ::flatbuffers::VOffsetT = 4;
+    pub const VT_STOP_SECONDS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_KIND: ::flatbuffers::VOffsetT = 8;
+    pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SOURCE_RECORD_CID: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PPESourceInterval { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PPESourceIntervalArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<PPESourceInterval<'bldr>> {
+        let mut builder = PPESourceIntervalBuilder::new(_fbb);
+        builder.add_STOP_SECONDS(args.STOP_SECONDS);
+        builder.add_START_SECONDS(args.START_SECONDS);
+        if let Some(x) = args.SOURCE_RECORD_CID { builder.add_SOURCE_RECORD_CID(x); }
+        if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
+        builder.add_KIND(args.KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PPESourceIntervalT {
+        let START_SECONDS = self.START_SECONDS();
+        let STOP_SECONDS = self.STOP_SECONDS();
+        let KIND = self.KIND();
+        let PROVENANCE = self.PROVENANCE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let SOURCE_RECORD_CID = self.SOURCE_RECORD_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        PPESourceIntervalT {
+            START_SECONDS,
+            STOP_SECONDS,
+            KIND,
+            PROVENANCE,
+            SOURCE_RECORD_CID,
+        }
+    }
+
+    /// First covered instant.
+    #[inline]
+    pub fn START_SECONDS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PPESourceInterval::VT_START_SECONDS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Exclusive upper bound except at the end of the ephemeris.
+    #[inline]
+    pub fn STOP_SECONDS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PPESourceInterval::VT_STOP_SECONDS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// How the underlying states were obtained.
+    #[inline]
+    pub fn KIND(&self) -> ppeSourceKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ppeSourceKind>(PPESourceInterval::VT_KIND, Some(ppeSourceKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Provenance specific to this interval. If absent, use PPE.PROVENANCE.
+    #[inline]
+    pub fn PROVENANCE(&self) -> Option<PVN<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PVN>>(PPESourceInterval::VT_PROVENANCE, None)}
+    }
+
+    /// Raw CID of the archived source record, e.g. a $FIL containing a
+    /// reconstruction kernel. Its payload digest is PVN.SOURCE_SHA256.
+    #[inline]
+    pub fn SOURCE_RECORD_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PPESourceInterval::VT_SOURCE_RECORD_CID, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PPESourceInterval<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("START_SECONDS", Self::VT_START_SECONDS, false)?
+            .visit_field::<f64>("STOP_SECONDS", Self::VT_STOP_SECONDS, false)?
+            .visit_field::<ppeSourceKind>("KIND", Self::VT_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<PVN>>("PROVENANCE", Self::VT_PROVENANCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_RECORD_CID", Self::VT_SOURCE_RECORD_CID, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PPESourceIntervalArgs<'a> {
+    pub START_SECONDS: f64,
+    pub STOP_SECONDS: f64,
+    pub KIND: ppeSourceKind,
+    pub PROVENANCE: Option<::flatbuffers::WIPOffset<PVN<'a>>>,
+    pub SOURCE_RECORD_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for PPESourceIntervalArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        PPESourceIntervalArgs {
+            START_SECONDS: f64::NAN,
+            STOP_SECONDS: f64::NAN,
+            KIND: ppeSourceKind::UNSPECIFIED,
+            PROVENANCE: None,
+            SOURCE_RECORD_CID: None,
+        }
+    }
+}
+
+pub struct PPESourceIntervalBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PPESourceIntervalBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_START_SECONDS(&mut self, START_SECONDS: f64) {
+        self.fbb_.push_slot::<f64>(PPESourceInterval::VT_START_SECONDS, START_SECONDS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STOP_SECONDS(&mut self, STOP_SECONDS: f64) {
+        self.fbb_.push_slot::<f64>(PPESourceInterval::VT_STOP_SECONDS, STOP_SECONDS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_KIND(&mut self, KIND: ppeSourceKind) {
+        self.fbb_.push_slot::<ppeSourceKind>(PPESourceInterval::VT_KIND, KIND, ppeSourceKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_PROVENANCE(&mut self, PROVENANCE: ::flatbuffers::WIPOffset<PVN<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<PVN>>(PPESourceInterval::VT_PROVENANCE, PROVENANCE);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_RECORD_CID(&mut self, SOURCE_RECORD_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPESourceInterval::VT_SOURCE_RECORD_CID, SOURCE_RECORD_CID);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PPESourceIntervalBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PPESourceIntervalBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PPESourceInterval<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PPESourceInterval<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PPESourceInterval");
+        ds.field("START_SECONDS", &self.START_SECONDS());
+        ds.field("STOP_SECONDS", &self.STOP_SECONDS());
+        ds.field("KIND", &self.KIND());
+        ds.field("PROVENANCE", &self.PROVENANCE());
+        ds.field("SOURCE_RECORD_CID", &self.SOURCE_RECORD_CID());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PPESourceIntervalT {
+    pub START_SECONDS: f64,
+    pub STOP_SECONDS: f64,
+    pub KIND: ppeSourceKind,
+    pub PROVENANCE: Option<alloc::boxed::Box<PVNT>>,
+    pub SOURCE_RECORD_CID: Option<alloc::string::String>,
+}
+
+impl Default for PPESourceIntervalT {
+    fn default() -> Self {
+        Self {
+            START_SECONDS: f64::NAN,
+            STOP_SECONDS: f64::NAN,
+            KIND: ppeSourceKind::UNSPECIFIED,
+            PROVENANCE: None,
+            SOURCE_RECORD_CID: None,
+        }
+    }
+}
+
+impl PPESourceIntervalT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PPESourceInterval<'b>> {
+        let START_SECONDS = self.START_SECONDS;
+        let STOP_SECONDS = self.STOP_SECONDS;
+        let KIND = self.KIND;
+        let PROVENANCE = self.PROVENANCE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let SOURCE_RECORD_CID = self.SOURCE_RECORD_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        PPESourceInterval::create(_fbb, &PPESourceIntervalArgs{
+            START_SECONDS,
+            STOP_SECONDS,
+            KIND,
+            PROVENANCE,
+            SOURCE_RECORD_CID,
+        })
+    }
+}
+
 pub enum PPEOffset {}
 
 /// Polynomial Ephemeris — top-level message containing metadata and
@@ -1936,6 +2302,9 @@ impl<'a> PPE<'a> {
     pub const VT_UNSERVED_STATUS: ::flatbuffers::VOffsetT = 40;
     pub const VT_OBJECT_NAIF_ID: ::flatbuffers::VOffsetT = 42;
     pub const VT_CENTER_NAIF_ID: ::flatbuffers::VOffsetT = 44;
+    pub const VT_PARENT_PPE_CID: ::flatbuffers::VOffsetT = 46;
+    pub const VT_INPUT_CIDS: ::flatbuffers::VOffsetT = 48;
+    pub const VT_SOURCE_INTERVALS: ::flatbuffers::VOffsetT = 50;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1949,6 +2318,9 @@ impl<'a> PPE<'a> {
     ) -> ::flatbuffers::WIPOffset<PPE<'bldr>> {
         let mut builder = PPEBuilder::new(_fbb);
         builder.add_NOMINAL_SEGMENT_SPAN(args.NOMINAL_SEGMENT_SPAN);
+        if let Some(x) = args.SOURCE_INTERVALS { builder.add_SOURCE_INTERVALS(x); }
+        if let Some(x) = args.INPUT_CIDS { builder.add_INPUT_CIDS(x); }
+        if let Some(x) = args.PARENT_PPE_CID { builder.add_PARENT_PPE_CID(x); }
         builder.add_CENTER_NAIF_ID(args.CENTER_NAIF_ID);
         builder.add_OBJECT_NAIF_ID(args.OBJECT_NAIF_ID);
         if let Some(x) = args.UNSERVED_STATUS { builder.add_UNSERVED_STATUS(x); }
@@ -2024,6 +2396,15 @@ impl<'a> PPE<'a> {
         });
         let OBJECT_NAIF_ID = self.OBJECT_NAIF_ID();
         let CENTER_NAIF_ID = self.CENTER_NAIF_ID();
+        let PARENT_PPE_CID = self.PARENT_PPE_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let INPUT_CIDS = self.INPUT_CIDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let SOURCE_INTERVALS = self.SOURCE_INTERVALS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         PPET {
             COMMENT,
             OBJECT,
@@ -2046,6 +2427,9 @@ impl<'a> PPE<'a> {
             UNSERVED_STATUS,
             OBJECT_NAIF_ID,
             CENTER_NAIF_ID,
+            PARENT_PPE_CID,
+            INPUT_CIDS,
+            SOURCE_INTERVALS,
         }
     }
 
@@ -2249,6 +2633,36 @@ impl<'a> PPE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<i32>(PPE::VT_CENTER_NAIF_ID, Some(0)).unwrap()}
     }
+
+    /// Raw CID of the primary $PPE to which this extension belongs.
+    /// Resolve exactly this revision. Never infer a link from free text.
+    #[inline]
+    pub fn PARENT_PPE_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PPE::VT_PARENT_PPE_CID, None)}
+    }
+
+    /// Additional input records, as unique raw CIDs in lexical order,
+    /// excluding the parent and interval source records.
+    #[inline]
+    pub fn INPUT_CIDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(PPE::VT_INPUT_CIDS, None)}
+    }
+
+    /// When populated, partition all served time in this ephemeris by
+    /// source. Missing coverage must not be presented as observations.
+    #[inline]
+    pub fn SOURCE_INTERVALS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PPESourceInterval<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PPESourceInterval>>>>(PPE::VT_SOURCE_INTERVALS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PPE<'_> {
@@ -2278,6 +2692,9 @@ impl ::flatbuffers::Verifiable for PPE<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ppeWindowStatus>>>("UNSERVED_STATUS", Self::VT_UNSERVED_STATUS, false)?
             .visit_field::<i32>("OBJECT_NAIF_ID", Self::VT_OBJECT_NAIF_ID, false)?
             .visit_field::<i32>("CENTER_NAIF_ID", Self::VT_CENTER_NAIF_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PARENT_PPE_CID", Self::VT_PARENT_PPE_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("INPUT_CIDS", Self::VT_INPUT_CIDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PPESourceInterval>>>>("SOURCE_INTERVALS", Self::VT_SOURCE_INTERVALS, false)?
             .finish();
         Ok(())
     }
@@ -2305,6 +2722,9 @@ pub struct PPEArgs<'a> {
     pub UNSERVED_STATUS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ppeWindowStatus>>>,
     pub OBJECT_NAIF_ID: i32,
     pub CENTER_NAIF_ID: i32,
+    pub PARENT_PPE_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub INPUT_CIDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub SOURCE_INTERVALS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PPESourceInterval<'a>>>>>,
 }
 
 impl<'a> Default for PPEArgs<'a> {
@@ -2332,6 +2752,9 @@ impl<'a> Default for PPEArgs<'a> {
             UNSERVED_STATUS: None,
             OBJECT_NAIF_ID: 0,
             CENTER_NAIF_ID: 0,
+            PARENT_PPE_CID: None,
+            INPUT_CIDS: None,
+            SOURCE_INTERVALS: None,
         }
     }
 }
@@ -2448,6 +2871,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PPEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PARENT_PPE_CID(&mut self, PARENT_PPE_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPE::VT_PARENT_PPE_CID, PARENT_PPE_CID);
+    }
+
+    #[inline]
+    pub fn add_INPUT_CIDS(&mut self, INPUT_CIDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPE::VT_INPUT_CIDS, INPUT_CIDS);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_INTERVALS(&mut self, SOURCE_INTERVALS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PPESourceInterval<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPE::VT_SOURCE_INTERVALS, SOURCE_INTERVALS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PPEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PPEBuilder {
@@ -2487,6 +2925,9 @@ impl ::core::fmt::Debug for PPE<'_> {
         ds.field("UNSERVED_STATUS", &self.UNSERVED_STATUS());
         ds.field("OBJECT_NAIF_ID", &self.OBJECT_NAIF_ID());
         ds.field("CENTER_NAIF_ID", &self.CENTER_NAIF_ID());
+        ds.field("PARENT_PPE_CID", &self.PARENT_PPE_CID());
+        ds.field("INPUT_CIDS", &self.INPUT_CIDS());
+        ds.field("SOURCE_INTERVALS", &self.SOURCE_INTERVALS());
         ds.finish()
     }
 }
@@ -2515,6 +2956,9 @@ pub struct PPET {
     pub UNSERVED_STATUS: Option<alloc::vec::Vec<ppeWindowStatus>>,
     pub OBJECT_NAIF_ID: i32,
     pub CENTER_NAIF_ID: i32,
+    pub PARENT_PPE_CID: Option<alloc::string::String>,
+    pub INPUT_CIDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub SOURCE_INTERVALS: Option<alloc::vec::Vec<PPESourceIntervalT>>,
 }
 
 impl Default for PPET {
@@ -2541,6 +2985,9 @@ impl Default for PPET {
             UNSERVED_STATUS: None,
             OBJECT_NAIF_ID: 0,
             CENTER_NAIF_ID: 0,
+            PARENT_PPE_CID: None,
+            INPUT_CIDS: None,
+            SOURCE_INTERVALS: None,
         }
     }
 }
@@ -2601,6 +3048,15 @@ impl PPET {
         });
         let OBJECT_NAIF_ID = self.OBJECT_NAIF_ID;
         let CENTER_NAIF_ID = self.CENTER_NAIF_ID;
+        let PARENT_PPE_CID = self.PARENT_PPE_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let INPUT_CIDS = self.INPUT_CIDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let SOURCE_INTERVALS = self.SOURCE_INTERVALS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         PPE::create(_fbb, &PPEArgs{
             COMMENT,
             OBJECT,
@@ -2623,6 +3079,9 @@ impl PPET {
             UNSERVED_STATUS,
             OBJECT_NAIF_ID,
             CENTER_NAIF_ID,
+            PARENT_PPE_CID,
+            INPUT_CIDS,
+            SOURCE_INTERVALS,
         })
     }
 }

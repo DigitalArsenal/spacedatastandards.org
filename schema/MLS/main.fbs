@@ -1,5 +1,5 @@
-// Hash: 867fe980055de19d54f84213d67b6630a855120e9ef7ae0848504fca471ae155
-// Version: 1.333.0
+// Hash: 8843e69bfb23f90a69b76795b2430a9b6797e576af85f1005feaf97a9a0389ed
+// Version: 1.333.1
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 // Milestones (MLS)
@@ -101,6 +101,20 @@ table MLS {
   PROVENANCE:PVN;
   /// The milestones, in EPOCH order.
   MILESTONES:[MLSMilestone];
+
+  /// Search keys for the exact revision named by PPE_CID. A consumer
+  /// must verify the identity and coverage against that $PPE on opening.
+  /// NAIF body ID of the moving object, including negative spacecraft IDs.
+  OBJECT_NAIF_ID:int;
+  /// NAIF body ID of the trajectory origin (0 is the solar system barycenter).
+  CENTER_NAIF_ID:int;
+  /// International designator or other object ID from PPE.OBJECT.OBJECT_ID.
+  OBJECT_ID:string;
+  /// First instant of PPE_CID in UTC (RFC 3339). This need not be launch.
+  TRAJECTORY_START_EPOCH:string;
+  /// Last instant of PPE_CID in UTC (RFC 3339). Extensions of the primary
+  /// trajectory are separate $PPE records with PARENT_PPE_CID.
+  TRAJECTORY_STOP_EPOCH:string;
 }
 
 root_type MLS;

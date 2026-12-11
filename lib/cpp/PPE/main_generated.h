@@ -27,6 +27,9 @@ struct PPEBuildBuilder;
 struct PPEOrbitalElementRecord;
 struct PPEOrbitalElementRecordBuilder;
 
+struct PPESourceInterval;
+struct PPESourceIntervalBuilder;
+
 struct PPE;
 struct PPEBuilder;
 
@@ -185,6 +188,50 @@ inline const char *EnumNameppeWindowStatus(ppeWindowStatus e) {
   if (::flatbuffers::IsOutRange(e, ppeWindowStatus_UNSPECIFIED, ppeWindowStatus_TOLERANCE_NOT_HELD)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesppeWindowStatus()[index];
+}
+
+/// Scientific basis of a served interval. This describes the source
+/// behind the coefficients, independently of the polynomial basis.
+enum ppeSourceKind : uint8_t {
+  ppeSourceKind_UNSPECIFIED = 0,
+  ppeSourceKind_EPHEMERIS = 1,
+  ppeSourceKind_RECONSTRUCTION = 2,
+  ppeSourceKind_GAP_FILL = 3,
+  ppeSourceKind_OBSERVATION_INTERPOLATION = 4,
+  ppeSourceKind_MODELED = 5,
+  ppeSourceKind_MIN = ppeSourceKind_UNSPECIFIED,
+  ppeSourceKind_MAX = ppeSourceKind_MODELED
+};
+
+inline const ppeSourceKind (&EnumValuesppeSourceKind())[6] {
+  static const ppeSourceKind values[] = {
+    ppeSourceKind_UNSPECIFIED,
+    ppeSourceKind_EPHEMERIS,
+    ppeSourceKind_RECONSTRUCTION,
+    ppeSourceKind_GAP_FILL,
+    ppeSourceKind_OBSERVATION_INTERPOLATION,
+    ppeSourceKind_MODELED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesppeSourceKind() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "EPHEMERIS",
+    "RECONSTRUCTION",
+    "GAP_FILL",
+    "OBSERVATION_INTERPOLATION",
+    "MODELED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameppeSourceKind(ppeSourceKind e) {
+  if (::flatbuffers::IsOutRange(e, ppeSourceKind_UNSPECIFIED, ppeSourceKind_MODELED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesppeSourceKind()[index];
 }
 
 /// A single time-segment record of polynomial coefficients for Cartesian position
@@ -887,6 +934,116 @@ inline ::flatbuffers::Offset<PPEOrbitalElementRecord> CreatePPEOrbitalElementRec
       RMS_ELEMENT_RESIDUAL);
 }
 
+/// A provenance boundary may occur inside a polynomial window.
+/// Times are seconds from REFERENCE_EPOCH in TIME_SYSTEM. Intervals
+/// are ordered, non-overlapping and half-open, including the final end.
+struct PPESourceInterval FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PPESourceIntervalBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_START_SECONDS = 4,
+    VT_STOP_SECONDS = 6,
+    VT_KIND = 8,
+    VT_PROVENANCE = 10,
+    VT_SOURCE_RECORD_CID = 12
+  };
+  /// First covered instant.
+  double START_SECONDS() const {
+    return GetField<double>(VT_START_SECONDS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Exclusive upper bound except at the end of the ephemeris.
+  double STOP_SECONDS() const {
+    return GetField<double>(VT_STOP_SECONDS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// How the underlying states were obtained.
+  ppeSourceKind KIND() const {
+    return static_cast<ppeSourceKind>(GetField<uint8_t>(VT_KIND, 0));
+  }
+  /// Provenance specific to this interval. If absent, use PPE.PROVENANCE.
+  const PVN *PROVENANCE() const {
+    return GetPointer<const PVN *>(VT_PROVENANCE);
+  }
+  /// Raw CID of the archived source record, e.g. a $FIL containing a
+  /// reconstruction kernel. Its payload digest is PVN.SOURCE_SHA256.
+  const ::flatbuffers::String *SOURCE_RECORD_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_RECORD_CID);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_START_SECONDS, 8) &&
+           VerifyField<double>(verifier, VT_STOP_SECONDS, 8) &&
+           VerifyField<uint8_t>(verifier, VT_KIND, 1) &&
+           VerifyOffset(verifier, VT_PROVENANCE) &&
+           verifier.VerifyTable(PROVENANCE()) &&
+           VerifyOffset(verifier, VT_SOURCE_RECORD_CID) &&
+           verifier.VerifyString(SOURCE_RECORD_CID()) &&
+           verifier.EndTable();
+  }
+};
+
+struct PPESourceIntervalBuilder {
+  typedef PPESourceInterval Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_START_SECONDS(double START_SECONDS) {
+    fbb_.AddElement<double>(PPESourceInterval::VT_START_SECONDS, START_SECONDS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STOP_SECONDS(double STOP_SECONDS) {
+    fbb_.AddElement<double>(PPESourceInterval::VT_STOP_SECONDS, STOP_SECONDS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_KIND(ppeSourceKind KIND) {
+    fbb_.AddElement<uint8_t>(PPESourceInterval::VT_KIND, static_cast<uint8_t>(KIND), 0);
+  }
+  void add_PROVENANCE(::flatbuffers::Offset<PVN> PROVENANCE) {
+    fbb_.AddOffset(PPESourceInterval::VT_PROVENANCE, PROVENANCE);
+  }
+  void add_SOURCE_RECORD_CID(::flatbuffers::Offset<::flatbuffers::String> SOURCE_RECORD_CID) {
+    fbb_.AddOffset(PPESourceInterval::VT_SOURCE_RECORD_CID, SOURCE_RECORD_CID);
+  }
+  explicit PPESourceIntervalBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PPESourceInterval> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PPESourceInterval>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PPESourceInterval> CreatePPESourceInterval(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double START_SECONDS = std::numeric_limits<double>::quiet_NaN(),
+    double STOP_SECONDS = std::numeric_limits<double>::quiet_NaN(),
+    ppeSourceKind KIND = ppeSourceKind_UNSPECIFIED,
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_RECORD_CID = 0) {
+  PPESourceIntervalBuilder builder_(_fbb);
+  builder_.add_STOP_SECONDS(STOP_SECONDS);
+  builder_.add_START_SECONDS(START_SECONDS);
+  builder_.add_SOURCE_RECORD_CID(SOURCE_RECORD_CID);
+  builder_.add_PROVENANCE(PROVENANCE);
+  builder_.add_KIND(KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<PPESourceInterval> CreatePPESourceIntervalDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double START_SECONDS = std::numeric_limits<double>::quiet_NaN(),
+    double STOP_SECONDS = std::numeric_limits<double>::quiet_NaN(),
+    ppeSourceKind KIND = ppeSourceKind_UNSPECIFIED,
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    const char *SOURCE_RECORD_CID = nullptr) {
+  auto SOURCE_RECORD_CID__ = SOURCE_RECORD_CID ? _fbb.CreateString(SOURCE_RECORD_CID) : 0;
+  return CreatePPESourceInterval(
+      _fbb,
+      START_SECONDS,
+      STOP_SECONDS,
+      KIND,
+      PROVENANCE,
+      SOURCE_RECORD_CID__);
+}
+
 /// Polynomial Ephemeris — top-level message containing metadata and
 /// one or more polynomial coefficient records for a single space object.
 ///
@@ -917,7 +1074,10 @@ struct PPE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_UNSERVED_HALF_SPAN = 38,
     VT_UNSERVED_STATUS = 40,
     VT_OBJECT_NAIF_ID = 42,
-    VT_CENTER_NAIF_ID = 44
+    VT_CENTER_NAIF_ID = 44,
+    VT_PARENT_PPE_CID = 46,
+    VT_INPUT_CIDS = 48,
+    VT_SOURCE_INTERVALS = 50
   };
   /// Plain-text comments.
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *COMMENT() const {
@@ -1015,6 +1175,21 @@ struct PPE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   int32_t CENTER_NAIF_ID() const {
     return GetField<int32_t>(VT_CENTER_NAIF_ID, 0);
   }
+  /// Raw CID of the primary $PPE to which this extension belongs.
+  /// Resolve exactly this revision. Never infer a link from free text.
+  const ::flatbuffers::String *PARENT_PPE_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PARENT_PPE_CID);
+  }
+  /// Additional input records, as unique raw CIDs in lexical order,
+  /// excluding the parent and interval source records.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *INPUT_CIDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_INPUT_CIDS);
+  }
+  /// When populated, partition all served time in this ephemeris by
+  /// source. Missing coverage must not be presented as observations.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<PPESourceInterval>> *SOURCE_INTERVALS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PPESourceInterval>> *>(VT_SOURCE_INTERVALS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1057,6 +1232,14 @@ struct PPE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(UNSERVED_STATUS()) &&
            VerifyField<int32_t>(verifier, VT_OBJECT_NAIF_ID, 4) &&
            VerifyField<int32_t>(verifier, VT_CENTER_NAIF_ID, 4) &&
+           VerifyOffset(verifier, VT_PARENT_PPE_CID) &&
+           verifier.VerifyString(PARENT_PPE_CID()) &&
+           VerifyOffset(verifier, VT_INPUT_CIDS) &&
+           verifier.VerifyVector(INPUT_CIDS()) &&
+           verifier.VerifyVectorOfStrings(INPUT_CIDS()) &&
+           VerifyOffset(verifier, VT_SOURCE_INTERVALS) &&
+           verifier.VerifyVector(SOURCE_INTERVALS()) &&
+           verifier.VerifyVectorOfTables(SOURCE_INTERVALS()) &&
            verifier.EndTable();
   }
 };
@@ -1128,6 +1311,15 @@ struct PPEBuilder {
   void add_CENTER_NAIF_ID(int32_t CENTER_NAIF_ID) {
     fbb_.AddElement<int32_t>(PPE::VT_CENTER_NAIF_ID, CENTER_NAIF_ID, 0);
   }
+  void add_PARENT_PPE_CID(::flatbuffers::Offset<::flatbuffers::String> PARENT_PPE_CID) {
+    fbb_.AddOffset(PPE::VT_PARENT_PPE_CID, PARENT_PPE_CID);
+  }
+  void add_INPUT_CIDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> INPUT_CIDS) {
+    fbb_.AddOffset(PPE::VT_INPUT_CIDS, INPUT_CIDS);
+  }
+  void add_SOURCE_INTERVALS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PPESourceInterval>>> SOURCE_INTERVALS) {
+    fbb_.AddOffset(PPE::VT_SOURCE_INTERVALS, SOURCE_INTERVALS);
+  }
   explicit PPEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1161,9 +1353,15 @@ inline ::flatbuffers::Offset<PPE> CreatePPE(
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> UNSERVED_HALF_SPAN = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> UNSERVED_STATUS = 0,
     int32_t OBJECT_NAIF_ID = 0,
-    int32_t CENTER_NAIF_ID = 0) {
+    int32_t CENTER_NAIF_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PARENT_PPE_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> INPUT_CIDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PPESourceInterval>>> SOURCE_INTERVALS = 0) {
   PPEBuilder builder_(_fbb);
   builder_.add_NOMINAL_SEGMENT_SPAN(NOMINAL_SEGMENT_SPAN);
+  builder_.add_SOURCE_INTERVALS(SOURCE_INTERVALS);
+  builder_.add_INPUT_CIDS(INPUT_CIDS);
+  builder_.add_PARENT_PPE_CID(PARENT_PPE_CID);
   builder_.add_CENTER_NAIF_ID(CENTER_NAIF_ID);
   builder_.add_OBJECT_NAIF_ID(OBJECT_NAIF_ID);
   builder_.add_UNSERVED_STATUS(UNSERVED_STATUS);
@@ -1209,7 +1407,10 @@ inline ::flatbuffers::Offset<PPE> CreatePPEDirect(
     const std::vector<double> *UNSERVED_HALF_SPAN = nullptr,
     const std::vector<uint8_t> *UNSERVED_STATUS = nullptr,
     int32_t OBJECT_NAIF_ID = 0,
-    int32_t CENTER_NAIF_ID = 0) {
+    int32_t CENTER_NAIF_ID = 0,
+    const char *PARENT_PPE_CID = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *INPUT_CIDS = nullptr,
+    const std::vector<::flatbuffers::Offset<PPESourceInterval>> *SOURCE_INTERVALS = nullptr) {
   auto COMMENT__ = COMMENT ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*COMMENT) : 0;
   auto CENTER_NAME__ = CENTER_NAME ? _fbb.CreateString(CENTER_NAME) : 0;
   auto START_TIME__ = START_TIME ? _fbb.CreateString(START_TIME) : 0;
@@ -1221,6 +1422,9 @@ inline ::flatbuffers::Offset<PPE> CreatePPEDirect(
   auto UNSERVED_MID_SECONDS__ = UNSERVED_MID_SECONDS ? _fbb.CreateVector<double>(*UNSERVED_MID_SECONDS) : 0;
   auto UNSERVED_HALF_SPAN__ = UNSERVED_HALF_SPAN ? _fbb.CreateVector<double>(*UNSERVED_HALF_SPAN) : 0;
   auto UNSERVED_STATUS__ = UNSERVED_STATUS ? _fbb.CreateVector<uint8_t>(*UNSERVED_STATUS) : 0;
+  auto PARENT_PPE_CID__ = PARENT_PPE_CID ? _fbb.CreateString(PARENT_PPE_CID) : 0;
+  auto INPUT_CIDS__ = INPUT_CIDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*INPUT_CIDS) : 0;
+  auto SOURCE_INTERVALS__ = SOURCE_INTERVALS ? _fbb.CreateVector<::flatbuffers::Offset<PPESourceInterval>>(*SOURCE_INTERVALS) : 0;
   return CreatePPE(
       _fbb,
       COMMENT__,
@@ -1243,7 +1447,10 @@ inline ::flatbuffers::Offset<PPE> CreatePPEDirect(
       UNSERVED_HALF_SPAN__,
       UNSERVED_STATUS__,
       OBJECT_NAIF_ID,
-      CENTER_NAIF_ID);
+      CENTER_NAIF_ID,
+      PARENT_PPE_CID__,
+      INPUT_CIDS__,
+      SOURCE_INTERVALS__);
 }
 
 inline const PPE *GetPPE(const void *buf) {
