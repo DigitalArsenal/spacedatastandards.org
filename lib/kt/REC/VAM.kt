@@ -200,6 +200,22 @@ class VAM : Table() {
             null
         }
     }
+    /**
+     * The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+     */
+    fun parts(j: Int) : VAMPart? = parts(VAMPart(), j)
+    fun parts(obj: VAMPart, j: Int) : VAMPart? {
+        val o = __offset(32)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val partsLength : Int
+        get() {
+            val o = __offset(32); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsVAM(_bb: ByteBuffer): VAM = getRootAsVAM(_bb, VAM())
@@ -208,8 +224,9 @@ class VAM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun VAMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$VAM")
-        fun createVAM(builder: FlatBufferBuilder, idOffset: Int, versionOffset: Int, entityIdOffset: Int, entityKindOffset: Int, canonicalVariantIdOffset: Int, alternateVariantIdsOffset: Int, variantsOffset: Int, reviewOffset: Int, reviewState: Byte, createdAtOffset: Int, updatedAtOffset: Int, supersedesVamCidOffset: Int, dpmCidOffset: Int, metadataReviewOffset: Int) : Int {
-            builder.startTable(14)
+        fun createVAM(builder: FlatBufferBuilder, idOffset: Int, versionOffset: Int, entityIdOffset: Int, entityKindOffset: Int, canonicalVariantIdOffset: Int, alternateVariantIdsOffset: Int, variantsOffset: Int, reviewOffset: Int, reviewState: Byte, createdAtOffset: Int, updatedAtOffset: Int, supersedesVamCidOffset: Int, dpmCidOffset: Int, metadataReviewOffset: Int, partsOffset: Int) : Int {
+            builder.startTable(15)
+            addPARTS(builder, partsOffset)
             addMETADATAREVIEW(builder, metadataReviewOffset)
             addDPMCID(builder, dpmCidOffset)
             addSUPERSEDESVAMCID(builder, supersedesVamCidOffset)
@@ -226,7 +243,7 @@ class VAM : Table() {
             addREVIEWSTATE(builder, reviewState)
             return endVAM(builder)
         }
-        fun startVAM(builder: FlatBufferBuilder) = builder.startTable(14)
+        fun startVAM(builder: FlatBufferBuilder) = builder.startTable(15)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addVERSION(builder: FlatBufferBuilder, version: Int) = builder.addOffset(1, version, 0)
         fun addENTITYID(builder: FlatBufferBuilder, entityId: Int) = builder.addOffset(2, entityId, 0)
@@ -257,6 +274,15 @@ class VAM : Table() {
         fun addSUPERSEDESVAMCID(builder: FlatBufferBuilder, supersedesVamCid: Int) = builder.addOffset(11, supersedesVamCid, 0)
         fun addDPMCID(builder: FlatBufferBuilder, dpmCid: Int) = builder.addOffset(12, dpmCid, 0)
         fun addMETADATAREVIEW(builder: FlatBufferBuilder, metadataReview: Int) = builder.addOffset(13, metadataReview, 0)
+        fun addPARTS(builder: FlatBufferBuilder, parts: Int) = builder.addOffset(14, parts, 0)
+        fun createPartsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startPartsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endVAM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

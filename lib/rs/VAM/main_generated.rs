@@ -754,6 +754,124 @@ impl<'a> ::flatbuffers::Verifiable for visualAssetReviewerRole {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for visualAssetReviewerRole {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_VISUAL_ASSET_PART_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_VISUAL_ASSET_PART_KIND: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_VISUAL_ASSET_PART_KIND: [visualAssetPartKind; 6] = [
+    visualAssetPartKind::UNSPECIFIED,
+    visualAssetPartKind::STAGE,
+    visualAssetPartKind::BOOSTER,
+    visualAssetPartKind::FAIRING,
+    visualAssetPartKind::CAPSULE,
+    visualAssetPartKind::OTHER,
+];
+
+/// What a part of a vehicle model is. Append new values only; never reorder or reuse existing values.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct visualAssetPartKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl visualAssetPartKind {
+    /// Not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// A stage of the vehicle, numbered by STAGE_NUMBER.
+    pub const STAGE: Self = Self(1);
+    /// A strap-on booster.
+    pub const BOOSTER: Self = Self(2);
+    /// A payload fairing or one of its panels.
+    pub const FAIRING: Self = Self(3);
+    /// A capsule, crewed or not.
+    pub const CAPSULE: Self = Self(4);
+    /// A part of a kind not listed here; NAME says what it is.
+    pub const OTHER: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::STAGE,
+        Self::BOOSTER,
+        Self::FAIRING,
+        Self::CAPSULE,
+        Self::OTHER,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::STAGE => Some("STAGE"),
+            Self::BOOSTER => Some("BOOSTER"),
+            Self::FAIRING => Some("FAIRING"),
+            Self::CAPSULE => Some("CAPSULE"),
+            Self::OTHER => Some("OTHER"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for visualAssetPartKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for visualAssetPartKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for visualAssetPartKind {
+    type Output = visualAssetPartKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for visualAssetPartKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for visualAssetPartKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for visualAssetPartKind {}
+
 pub enum VAMVector3Offset {}
 
 /// Three-dimensional vector.
@@ -5804,6 +5922,384 @@ impl VAMMetadataOnlyReviewT {
     }
 }
 
+pub enum VAMPartOffset {}
+
+/// One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:
+/// they are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.
+#[derive(Copy, Clone, PartialEq)]
+pub struct VAMPart<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for VAMPart<'a> {
+    type Inner = VAMPart<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> VAMPart<'a> {
+    pub const VT_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_NAME: ::flatbuffers::VOffsetT = 6;
+    pub const VT_KIND: ::flatbuffers::VOffsetT = 8;
+    pub const VT_PARENT_PART_ID: ::flatbuffers::VOffsetT = 10;
+    pub const VT_GLTF_NODE_NAME: ::flatbuffers::VOffsetT = 12;
+    pub const VT_STAGE_NUMBER: ::flatbuffers::VOffsetT = 14;
+    pub const VT_CAT_OBJECT_ID: ::flatbuffers::VOffsetT = 16;
+    pub const VT_ENTITY_ID: ::flatbuffers::VOffsetT = 18;
+    pub const VT_SEPARATION_MILESTONE_ID: ::flatbuffers::VOffsetT = 20;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        VAMPart { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args VAMPartArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<VAMPart<'bldr>> {
+        let mut builder = VAMPartBuilder::new(_fbb);
+        if let Some(x) = args.SEPARATION_MILESTONE_ID { builder.add_SEPARATION_MILESTONE_ID(x); }
+        if let Some(x) = args.ENTITY_ID { builder.add_ENTITY_ID(x); }
+        if let Some(x) = args.CAT_OBJECT_ID { builder.add_CAT_OBJECT_ID(x); }
+        builder.add_STAGE_NUMBER(args.STAGE_NUMBER);
+        if let Some(x) = args.GLTF_NODE_NAME { builder.add_GLTF_NODE_NAME(x); }
+        if let Some(x) = args.PARENT_PART_ID { builder.add_PARENT_PART_ID(x); }
+        if let Some(x) = args.NAME { builder.add_NAME(x); }
+        if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_KIND(args.KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> VAMPartT {
+        let ID = {
+            let x = self.ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let NAME = self.NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let KIND = self.KIND();
+        let PARENT_PART_ID = self.PARENT_PART_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let GLTF_NODE_NAME = self.GLTF_NODE_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STAGE_NUMBER = self.STAGE_NUMBER();
+        let CAT_OBJECT_ID = self.CAT_OBJECT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ENTITY_ID = self.ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SEPARATION_MILESTONE_ID = self.SEPARATION_MILESTONE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        VAMPartT {
+            ID,
+            NAME,
+            KIND,
+            PARENT_PART_ID,
+            GLTF_NODE_NAME,
+            STAGE_NUMBER,
+            CAT_OBJECT_ID,
+            ENTITY_ID,
+            SEPARATION_MILESTONE_ID,
+        }
+    }
+
+    /// Identifier of the part, unique within this VAM. PARENT_PART_ID names a part by it.
+    #[inline]
+    pub fn ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMPart::VT_ID, None).unwrap()}
+    }
+
+    /// Name as the source states it, such as "Interim Cryogenic Propulsion Stage".
+    #[inline]
+    pub fn NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMPart::VT_NAME, None)}
+    }
+
+    #[inline]
+    pub fn KIND(&self) -> visualAssetPartKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<visualAssetPartKind>(VAMPart::VT_KIND, Some(visualAssetPartKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// ID of the part this one hangs from. The root, the part that flies on (such as the capsule), hangs from none; a part
+    /// leaves its parent at SEPARATION_MILESTONE_ID and takes the parts that hang from it along.
+    #[inline]
+    pub fn PARENT_PART_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMPart::VT_PARENT_PART_ID, None)}
+    }
+
+    /// Name of the glTF node that draws the part, with its descendants that no other part names; the same in every variant of this VAM.
+    #[inline]
+    pub fn GLTF_NODE_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMPart::VT_GLTF_NODE_NAME, None)}
+    }
+
+    /// STAGE_NUMBER of the $ROC STAGE this part is. -1 when the part is no stage.
+    #[inline]
+    pub fn STAGE_NUMBER(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(VAMPart::VT_STAGE_NUMBER, Some(-1)).unwrap()}
+    }
+
+    /// $CAT OBJECT_ID (COSPAR international designator) of the part once cataloged, such as "2026-069A". Empty for a part never cataloged.
+    #[inline]
+    pub fn CAT_OBJECT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMPart::VT_CAT_OBJECT_ID, None)}
+    }
+
+    /// Stable entity key of the part, in the namespace of VAM.ENTITY_ID. The $OPP whose ENTITY_ID equals it carries the part's sourced mass and dimensions.
+    #[inline]
+    pub fn ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMPart::VT_ENTITY_ID, None)}
+    }
+
+    /// ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated.
+    #[inline]
+    pub fn SEPARATION_MILESTONE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMPart::VT_SEPARATION_MILESTONE_ID, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for VAMPart<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ID", Self::VT_ID, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAME", Self::VT_NAME, false)?
+            .visit_field::<visualAssetPartKind>("KIND", Self::VT_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PARENT_PART_ID", Self::VT_PARENT_PART_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GLTF_NODE_NAME", Self::VT_GLTF_NODE_NAME, false)?
+            .visit_field::<i32>("STAGE_NUMBER", Self::VT_STAGE_NUMBER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CAT_OBJECT_ID", Self::VT_CAT_OBJECT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ENTITY_ID", Self::VT_ENTITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SEPARATION_MILESTONE_ID", Self::VT_SEPARATION_MILESTONE_ID, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct VAMPartArgs<'a> {
+    pub ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub KIND: visualAssetPartKind,
+    pub PARENT_PART_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub GLTF_NODE_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STAGE_NUMBER: i32,
+    pub CAT_OBJECT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SEPARATION_MILESTONE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for VAMPartArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        VAMPartArgs {
+            ID: None, // required field
+            NAME: None,
+            KIND: visualAssetPartKind::UNSPECIFIED,
+            PARENT_PART_ID: None,
+            GLTF_NODE_NAME: None,
+            STAGE_NUMBER: -1,
+            CAT_OBJECT_ID: None,
+            ENTITY_ID: None,
+            SEPARATION_MILESTONE_ID: None,
+        }
+    }
+}
+
+pub struct VAMPartBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VAMPartBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ID(&mut self, ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMPart::VT_ID, ID);
+    }
+
+    #[inline]
+    pub fn add_NAME(&mut self, NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMPart::VT_NAME, NAME);
+    }
+
+    #[inline]
+    pub fn add_KIND(&mut self, KIND: visualAssetPartKind) {
+        self.fbb_.push_slot::<visualAssetPartKind>(VAMPart::VT_KIND, KIND, visualAssetPartKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_PARENT_PART_ID(&mut self, PARENT_PART_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMPart::VT_PARENT_PART_ID, PARENT_PART_ID);
+    }
+
+    #[inline]
+    pub fn add_GLTF_NODE_NAME(&mut self, GLTF_NODE_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMPart::VT_GLTF_NODE_NAME, GLTF_NODE_NAME);
+    }
+
+    #[inline]
+    pub fn add_STAGE_NUMBER(&mut self, STAGE_NUMBER: i32) {
+        self.fbb_.push_slot::<i32>(VAMPart::VT_STAGE_NUMBER, STAGE_NUMBER, -1);
+    }
+
+    #[inline]
+    pub fn add_CAT_OBJECT_ID(&mut self, CAT_OBJECT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMPart::VT_CAT_OBJECT_ID, CAT_OBJECT_ID);
+    }
+
+    #[inline]
+    pub fn add_ENTITY_ID(&mut self, ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMPart::VT_ENTITY_ID, ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_SEPARATION_MILESTONE_ID(&mut self, SEPARATION_MILESTONE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMPart::VT_SEPARATION_MILESTONE_ID, SEPARATION_MILESTONE_ID);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VAMPartBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        VAMPartBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<VAMPart<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, VAMPart::VT_ID,"ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for VAMPart<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("VAMPart");
+        ds.field("ID", &self.ID());
+        ds.field("NAME", &self.NAME());
+        ds.field("KIND", &self.KIND());
+        ds.field("PARENT_PART_ID", &self.PARENT_PART_ID());
+        ds.field("GLTF_NODE_NAME", &self.GLTF_NODE_NAME());
+        ds.field("STAGE_NUMBER", &self.STAGE_NUMBER());
+        ds.field("CAT_OBJECT_ID", &self.CAT_OBJECT_ID());
+        ds.field("ENTITY_ID", &self.ENTITY_ID());
+        ds.field("SEPARATION_MILESTONE_ID", &self.SEPARATION_MILESTONE_ID());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct VAMPartT {
+    pub ID: alloc::string::String,
+    pub NAME: Option<alloc::string::String>,
+    pub KIND: visualAssetPartKind,
+    pub PARENT_PART_ID: Option<alloc::string::String>,
+    pub GLTF_NODE_NAME: Option<alloc::string::String>,
+    pub STAGE_NUMBER: i32,
+    pub CAT_OBJECT_ID: Option<alloc::string::String>,
+    pub ENTITY_ID: Option<alloc::string::String>,
+    pub SEPARATION_MILESTONE_ID: Option<alloc::string::String>,
+}
+
+impl Default for VAMPartT {
+    fn default() -> Self {
+        Self {
+            ID: alloc::string::ToString::to_string(""),
+            NAME: None,
+            KIND: visualAssetPartKind::UNSPECIFIED,
+            PARENT_PART_ID: None,
+            GLTF_NODE_NAME: None,
+            STAGE_NUMBER: -1,
+            CAT_OBJECT_ID: None,
+            ENTITY_ID: None,
+            SEPARATION_MILESTONE_ID: None,
+        }
+    }
+}
+
+impl VAMPartT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<VAMPart<'b>> {
+        let ID = Some({
+            let x = &self.ID;
+            _fbb.create_string(x)
+        });
+        let NAME = self.NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let KIND = self.KIND;
+        let PARENT_PART_ID = self.PARENT_PART_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let GLTF_NODE_NAME = self.GLTF_NODE_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STAGE_NUMBER = self.STAGE_NUMBER;
+        let CAT_OBJECT_ID = self.CAT_OBJECT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ENTITY_ID = self.ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SEPARATION_MILESTONE_ID = self.SEPARATION_MILESTONE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        VAMPart::create(_fbb, &VAMPartArgs{
+            ID,
+            NAME,
+            KIND,
+            PARENT_PART_ID,
+            GLTF_NODE_NAME,
+            STAGE_NUMBER,
+            CAT_OBJECT_ID,
+            ENTITY_ID,
+            SEPARATION_MILESTONE_ID,
+        })
+    }
+}
+
 pub enum VAMOffset {}
 
 /// Visual Asset Manifest — ranked visual representations for one stable entity.
@@ -5836,6 +6332,7 @@ impl<'a> VAM<'a> {
     pub const VT_SUPERSEDES_VAM_CID: ::flatbuffers::VOffsetT = 26;
     pub const VT_DPM_CID: ::flatbuffers::VOffsetT = 28;
     pub const VT_METADATA_REVIEW: ::flatbuffers::VOffsetT = 30;
+    pub const VT_PARTS: ::flatbuffers::VOffsetT = 32;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5848,6 +6345,7 @@ impl<'a> VAM<'a> {
         args: &'args VAMArgs<'args>
     ) -> ::flatbuffers::WIPOffset<VAM<'bldr>> {
         let mut builder = VAMBuilder::new(_fbb);
+        if let Some(x) = args.PARTS { builder.add_PARTS(x); }
         if let Some(x) = args.METADATA_REVIEW { builder.add_METADATA_REVIEW(x); }
         if let Some(x) = args.DPM_CID { builder.add_DPM_CID(x); }
         if let Some(x) = args.SUPERSEDES_VAM_CID { builder.add_SUPERSEDES_VAM_CID(x); }
@@ -5908,6 +6406,9 @@ impl<'a> VAM<'a> {
         let METADATA_REVIEW = self.METADATA_REVIEW().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let PARTS = self.PARTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         VAMT {
             ID,
             VERSION,
@@ -5923,6 +6424,7 @@ impl<'a> VAM<'a> {
             SUPERSEDES_VAM_CID,
             DPM_CID,
             METADATA_REVIEW,
+            PARTS,
         }
     }
 
@@ -6045,6 +6547,15 @@ impl<'a> VAM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMMetadataOnlyReview>>(VAM::VT_METADATA_REVIEW, None)}
     }
+
+    /// The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+    #[inline]
+    pub fn PARTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMPart<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMPart>>>>(VAM::VT_PARTS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for VAM<'_> {
@@ -6067,6 +6578,7 @@ impl ::flatbuffers::Verifiable for VAM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SUPERSEDES_VAM_CID", Self::VT_SUPERSEDES_VAM_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DPM_CID", Self::VT_DPM_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<VAMMetadataOnlyReview>>("METADATA_REVIEW", Self::VT_METADATA_REVIEW, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<VAMPart>>>>("PARTS", Self::VT_PARTS, false)?
             .finish();
         Ok(())
     }
@@ -6087,6 +6599,7 @@ pub struct VAMArgs<'a> {
     pub SUPERSEDES_VAM_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub DPM_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub METADATA_REVIEW: Option<::flatbuffers::WIPOffset<VAMMetadataOnlyReview<'a>>>,
+    pub PARTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMPart<'a>>>>>,
 }
 
 impl<'a> Default for VAMArgs<'a> {
@@ -6107,6 +6620,7 @@ impl<'a> Default for VAMArgs<'a> {
             SUPERSEDES_VAM_CID: None,
             DPM_CID: None,
             METADATA_REVIEW: None,
+            PARTS: None,
         }
     }
 }
@@ -6188,6 +6702,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VAMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PARTS(&mut self, PARTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<VAMPart<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAM::VT_PARTS, PARTS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VAMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         VAMBuilder {
@@ -6222,6 +6741,7 @@ impl ::core::fmt::Debug for VAM<'_> {
         ds.field("SUPERSEDES_VAM_CID", &self.SUPERSEDES_VAM_CID());
         ds.field("DPM_CID", &self.DPM_CID());
         ds.field("METADATA_REVIEW", &self.METADATA_REVIEW());
+        ds.field("PARTS", &self.PARTS());
         ds.finish()
     }
 }
@@ -6243,6 +6763,7 @@ pub struct VAMT {
     pub SUPERSEDES_VAM_CID: Option<alloc::string::String>,
     pub DPM_CID: Option<alloc::string::String>,
     pub METADATA_REVIEW: Option<alloc::boxed::Box<VAMMetadataOnlyReviewT>>,
+    pub PARTS: Option<alloc::vec::Vec<VAMPartT>>,
 }
 
 impl Default for VAMT {
@@ -6262,6 +6783,7 @@ impl Default for VAMT {
             SUPERSEDES_VAM_CID: None,
             DPM_CID: None,
             METADATA_REVIEW: None,
+            PARTS: None,
         }
     }
 }
@@ -6313,6 +6835,9 @@ impl VAMT {
         let METADATA_REVIEW = self.METADATA_REVIEW.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let PARTS = self.PARTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         VAM::create(_fbb, &VAMArgs{
             ID,
             VERSION,
@@ -6328,6 +6853,7 @@ impl VAMT {
             SUPERSEDES_VAM_CID,
             DPM_CID,
             METADATA_REVIEW,
+            PARTS,
         })
     }
 }

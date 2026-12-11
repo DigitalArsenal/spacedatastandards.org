@@ -1527,10 +1527,35 @@ class SCNReference {
   ///  Typed display-style overrides for this reference (object, group, or folder).
   SCNDisplayStyle? get DISPLAY_STYLE => SCNDisplayStyle.reader.vTableGetNullable(_bc, _bcOffset, 60);
   SCNDisplayStyle? get displayStyle => DISPLAY_STYLE;
+  ///  CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A
+  ///  reader dispatches on their file identifier.
+  String? get TRAJECTORY_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 62);
+  String? get trajectoryCid => TRAJECTORY_CID;
+  ///  CIDv1 of the exact $VAM bytes of the model that draws this reference.
+  String? get MODEL_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 64);
+  String? get modelCid => MODEL_CID;
+  ///  CIDv1 of the exact $MLS bytes that time this reference's flight.
+  String? get MILESTONES_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
+  String? get milestonesCid => MILESTONES_CID;
+  ///  CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies.
+  String? get MANEUVER_PLAN_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 68);
+  String? get maneuverPlanCid => MANEUVER_PLAN_CID;
+  ///  CIDv1 of the exact $PCF bytes that configured the propagator this
+  ///  reference's trajectory was flown with.
+  String? get PROPAGATOR_CONFIG_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 70);
+  String? get propagatorConfigCid => PROPAGATOR_CONFIG_CID;
+  ///  REFERENCE_ID of the flight this reference branches from. Set only on a
+  ///  branch: the branch is that flight until BRANCH_EPOCH and leaves it there.
+  String? get PARENT_REFERENCE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 72);
+  String? get parentReferenceId => PARENT_REFERENCE_ID;
+  ///  The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
+  ///  as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
+  String? get BRANCH_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 74);
+  String? get branchEpoch => BRANCH_EPOCH;
 
   @override
   String toString() {
-    return 'SCNReference{referenceId: ${referenceId}, NAME: ${NAME}, referenceKind: ${referenceKind}, REMOVE: ${REMOVE}, noradCatId: ${noradCatId}, objectId: ${objectId}, COUNTRY: ${COUNTRY}, OWNER: ${OWNER}, SOURCES: ${SOURCES}, dataModes: ${dataModes}, meanElements: ${meanElements}, stateVectors: ${stateVectors}, MANEUVERS: ${MANEUVERS}, SITE: ${SITE}, SENSOR: ${SENSOR}, sensorSystemId: ${sensorSystemId}, sensorId: ${sensorId}, sitePosition: ${sitePosition}, variableSatelliteId: ${variableSatelliteId}, variableSiteId: ${variableSiteId}, POINTS: ${POINTS}, viewCone: ${viewCone}, sunAdvantageTarget: ${sunAdvantageTarget}, exclusionZone: ${exclusionZone}, observationEo: ${observationEo}, observationRadar: ${observationRadar}, COLOR: ${COLOR}, showCovariance: ${showCovariance}, displayStyle: ${displayStyle}}';
+    return 'SCNReference{referenceId: ${referenceId}, NAME: ${NAME}, referenceKind: ${referenceKind}, REMOVE: ${REMOVE}, noradCatId: ${noradCatId}, objectId: ${objectId}, COUNTRY: ${COUNTRY}, OWNER: ${OWNER}, SOURCES: ${SOURCES}, dataModes: ${dataModes}, meanElements: ${meanElements}, stateVectors: ${stateVectors}, MANEUVERS: ${MANEUVERS}, SITE: ${SITE}, SENSOR: ${SENSOR}, sensorSystemId: ${sensorSystemId}, sensorId: ${sensorId}, sitePosition: ${sitePosition}, variableSatelliteId: ${variableSatelliteId}, variableSiteId: ${variableSiteId}, POINTS: ${POINTS}, viewCone: ${viewCone}, sunAdvantageTarget: ${sunAdvantageTarget}, exclusionZone: ${exclusionZone}, observationEo: ${observationEo}, observationRadar: ${observationRadar}, COLOR: ${COLOR}, showCovariance: ${showCovariance}, displayStyle: ${displayStyle}, trajectoryCid: ${trajectoryCid}, modelCid: ${modelCid}, milestonesCid: ${milestonesCid}, maneuverPlanCid: ${maneuverPlanCid}, propagatorConfigCid: ${propagatorConfigCid}, parentReferenceId: ${parentReferenceId}, branchEpoch: ${branchEpoch}}';
   }
 }
 
@@ -1548,7 +1573,7 @@ class SCNReferenceBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(29);
+    fbBuilder.startTable(36);
   }
 
   int addReferenceIdOffset(int? offset) {
@@ -1667,6 +1692,34 @@ class SCNReferenceBuilder {
     fbBuilder.addOffset(28, offset);
     return fbBuilder.offset;
   }
+  int addTrajectoryCidOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
+  int addModelCidOffset(int? offset) {
+    fbBuilder.addOffset(30, offset);
+    return fbBuilder.offset;
+  }
+  int addMilestonesCidOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
+  int addManeuverPlanCidOffset(int? offset) {
+    fbBuilder.addOffset(32, offset);
+    return fbBuilder.offset;
+  }
+  int addPropagatorConfigCidOffset(int? offset) {
+    fbBuilder.addOffset(33, offset);
+    return fbBuilder.offset;
+  }
+  int addParentReferenceIdOffset(int? offset) {
+    fbBuilder.addOffset(34, offset);
+    return fbBuilder.offset;
+  }
+  int addBranchEpochOffset(int? offset) {
+    fbBuilder.addOffset(35, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1703,6 +1756,13 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
   final String? _COLOR;
   final bool? _SHOW_COVARIANCE;
   final SCNDisplayStyleObjectBuilder? _DISPLAY_STYLE;
+  final String? _TRAJECTORY_CID;
+  final String? _MODEL_CID;
+  final String? _MILESTONES_CID;
+  final String? _MANEUVER_PLAN_CID;
+  final String? _PROPAGATOR_CONFIG_CID;
+  final String? _PARENT_REFERENCE_ID;
+  final String? _BRANCH_EPOCH;
 
   SCNReferenceObjectBuilder({
     String? REFERENCE_ID,
@@ -1753,6 +1813,20 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
     bool? showCovariance,
     SCNDisplayStyleObjectBuilder? DISPLAY_STYLE,
     SCNDisplayStyleObjectBuilder? displayStyle,
+    String? TRAJECTORY_CID,
+    String? trajectoryCid,
+    String? MODEL_CID,
+    String? modelCid,
+    String? MILESTONES_CID,
+    String? milestonesCid,
+    String? MANEUVER_PLAN_CID,
+    String? maneuverPlanCid,
+    String? PROPAGATOR_CONFIG_CID,
+    String? propagatorConfigCid,
+    String? PARENT_REFERENCE_ID,
+    String? parentReferenceId,
+    String? BRANCH_EPOCH,
+    String? branchEpoch,
   })
       : _REFERENCE_ID = referenceId ?? REFERENCE_ID,
         _NAME = NAME,
@@ -1782,7 +1856,14 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
         _OBSERVATION_RADAR = observationRadar ?? OBSERVATION_RADAR,
         _COLOR = COLOR,
         _SHOW_COVARIANCE = showCovariance ?? SHOW_COVARIANCE,
-        _DISPLAY_STYLE = displayStyle ?? DISPLAY_STYLE;
+        _DISPLAY_STYLE = displayStyle ?? DISPLAY_STYLE,
+        _TRAJECTORY_CID = trajectoryCid ?? TRAJECTORY_CID,
+        _MODEL_CID = modelCid ?? MODEL_CID,
+        _MILESTONES_CID = milestonesCid ?? MILESTONES_CID,
+        _MANEUVER_PLAN_CID = maneuverPlanCid ?? MANEUVER_PLAN_CID,
+        _PROPAGATOR_CONFIG_CID = propagatorConfigCid ?? PROPAGATOR_CONFIG_CID,
+        _PARENT_REFERENCE_ID = parentReferenceId ?? PARENT_REFERENCE_ID,
+        _BRANCH_EPOCH = branchEpoch ?? BRANCH_EPOCH;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1828,7 +1909,21 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
     final int? COLOROffset = _COLOR == null ? null
         : fbBuilder.writeString(_COLOR!);
     final int? DISPLAY_STYLEOffset = _DISPLAY_STYLE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(29);
+    final int? TRAJECTORY_CIDOffset = _TRAJECTORY_CID == null ? null
+        : fbBuilder.writeString(_TRAJECTORY_CID!);
+    final int? MODEL_CIDOffset = _MODEL_CID == null ? null
+        : fbBuilder.writeString(_MODEL_CID!);
+    final int? MILESTONES_CIDOffset = _MILESTONES_CID == null ? null
+        : fbBuilder.writeString(_MILESTONES_CID!);
+    final int? MANEUVER_PLAN_CIDOffset = _MANEUVER_PLAN_CID == null ? null
+        : fbBuilder.writeString(_MANEUVER_PLAN_CID!);
+    final int? PROPAGATOR_CONFIG_CIDOffset = _PROPAGATOR_CONFIG_CID == null ? null
+        : fbBuilder.writeString(_PROPAGATOR_CONFIG_CID!);
+    final int? PARENT_REFERENCE_IDOffset = _PARENT_REFERENCE_ID == null ? null
+        : fbBuilder.writeString(_PARENT_REFERENCE_ID!);
+    final int? BRANCH_EPOCHOffset = _BRANCH_EPOCH == null ? null
+        : fbBuilder.writeString(_BRANCH_EPOCH!);
+    fbBuilder.startTable(36);
     fbBuilder.addOffset(0, REFERENCE_IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addInt8(2, _REFERENCE_KIND?.value);
@@ -1858,6 +1953,13 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(26, COLOROffset);
     fbBuilder.addBool(27, _SHOW_COVARIANCE);
     fbBuilder.addOffset(28, DISPLAY_STYLEOffset);
+    fbBuilder.addOffset(29, TRAJECTORY_CIDOffset);
+    fbBuilder.addOffset(30, MODEL_CIDOffset);
+    fbBuilder.addOffset(31, MILESTONES_CIDOffset);
+    fbBuilder.addOffset(32, MANEUVER_PLAN_CIDOffset);
+    fbBuilder.addOffset(33, PROPAGATOR_CONFIG_CIDOffset);
+    fbBuilder.addOffset(34, PARENT_REFERENCE_IDOffset);
+    fbBuilder.addOffset(35, BRANCH_EPOCHOffset);
     return fbBuilder.endTable();
   }
 

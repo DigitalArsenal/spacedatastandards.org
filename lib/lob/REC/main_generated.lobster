@@ -156,6 +156,7 @@ import MDS.main_generated
 import MEM.main_generated
 import MET.main_generated
 import MFE.main_generated
+import MLS.main_generated
 import MNF.main_generated
 import MNV.main_generated
 import MOR.main_generated
@@ -1064,6 +1065,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_CMP = 327
     RecordTypeExtended_STD = 328
     RecordTypeExtended_WXA = 329
+    RecordTypeExtended_MLS = 330
 
 class Record
 

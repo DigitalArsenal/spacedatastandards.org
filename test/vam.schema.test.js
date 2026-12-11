@@ -114,7 +114,7 @@ describe("VAM schema generation", () => {
       "DECISION", "CANDIDATE_ID", "CANDIDATE_METADATA_SHA256", "DECIDED_AT", "REASONS", "COMMENT", "ANNOTATIONS",
       "ENVELOPE_SHA256", "SIGNATURE", "SIGNATURE_TYPE", "PREVIOUS_DECISION_SHA256",
     ]);
-    assert.equal(tableFields("VAM").at(-1), "METADATA_REVIEW");
+    assert.deepEqual(tableFields("VAM").slice(-2), ["METADATA_REVIEW", "PARTS"]);
     assert.match(source, /RFC 8785[^\n]*VAMSource projection/);
 
     const reviewProjection = source.slice(source.indexOf("/// The review-envelope projection"), source.indexOf("table VAMReview"));

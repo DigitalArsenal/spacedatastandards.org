@@ -543,6 +543,8 @@ public struct PPE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let UNSERVED_MID_SECONDS: VOffset = 36
     static let UNSERVED_HALF_SPAN: VOffset = 38
     static let UNSERVED_STATUS: VOffset = 40
+    static let OBJECT_NAIF_ID: VOffset = 42
+    static let CENTER_NAIF_ID: VOffset = 44
   }
 
   ///  Plain-text comments.
@@ -600,7 +602,13 @@ public struct PPE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public func withUnsafePointerToUnservedHalfSpan<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.UNSERVED_HALF_SPAN, body: body) }
   ///  Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS.
   public var UNSERVED_STATUS: FlatbufferVector<ppeWindowStatus> { return _accessor.vector(at: VT.UNSERVED_STATUS, byteSize: 1) }
-  public static func startPPE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 19) }
+  ///  NAIF integer code of the ephemeris target (SPK segment target), as
+  ///  $OEM OBJECT_NAIF_ID.
+  public var OBJECT_NAIF_ID: Int32 { let o = _accessor.offset(VT.OBJECT_NAIF_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
+  ///  segment center), as $OEM CENTER_NAIF_ID.
+  public var CENTER_NAIF_ID: Int32 { let o = _accessor.offset(VT.CENTER_NAIF_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public static func startPPE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 21) }
   public static func addVectorOf(COMMENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMMENT, at: VT.COMMENT) }
   public static func add(OBJECT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT, at: VT.OBJECT) }
   public static func add(CENTER_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CENTER_NAME, at: VT.CENTER_NAME) }
@@ -620,6 +628,8 @@ public struct PPE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(UNSERVED_MID_SECONDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNSERVED_MID_SECONDS, at: VT.UNSERVED_MID_SECONDS) }
   public static func addVectorOf(UNSERVED_HALF_SPAN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNSERVED_HALF_SPAN, at: VT.UNSERVED_HALF_SPAN) }
   public static func addVectorOf(UNSERVED_STATUS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNSERVED_STATUS, at: VT.UNSERVED_STATUS) }
+  public static func add(OBJECT_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBJECT_NAIF_ID, def: 0, at: VT.OBJECT_NAIF_ID) }
+  public static func add(CENTER_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_NAIF_ID, def: 0, at: VT.CENTER_NAIF_ID) }
   public static func endPPE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPPE(
     _ fbb: inout FlatBufferBuilder,
@@ -641,7 +651,9 @@ public struct PPE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     BUILDOffset BUILD: Offset = Offset(),
     UNSERVED_MID_SECONDSVectorOffset UNSERVED_MID_SECONDS: Offset = Offset(),
     UNSERVED_HALF_SPANVectorOffset UNSERVED_HALF_SPAN: Offset = Offset(),
-    UNSERVED_STATUSVectorOffset UNSERVED_STATUS: Offset = Offset()
+    UNSERVED_STATUSVectorOffset UNSERVED_STATUS: Offset = Offset(),
+    OBJECT_NAIF_ID: Int32 = 0,
+    CENTER_NAIF_ID: Int32 = 0
   ) -> Offset {
     let __start = PPE.startPPE(&fbb)
     PPE.addVectorOf(COMMENT: COMMENT, &fbb)
@@ -663,6 +675,8 @@ public struct PPE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PPE.addVectorOf(UNSERVED_MID_SECONDS: UNSERVED_MID_SECONDS, &fbb)
     PPE.addVectorOf(UNSERVED_HALF_SPAN: UNSERVED_HALF_SPAN, &fbb)
     PPE.addVectorOf(UNSERVED_STATUS: UNSERVED_STATUS, &fbb)
+    PPE.add(OBJECT_NAIF_ID: OBJECT_NAIF_ID, &fbb)
+    PPE.add(CENTER_NAIF_ID: CENTER_NAIF_ID, &fbb)
     return PPE.endPPE(&fbb, start: __start)
   }
 
@@ -687,6 +701,8 @@ public struct PPE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.UNSERVED_MID_SECONDS, fieldName: "UNSERVED_MID_SECONDS", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.UNSERVED_HALF_SPAN, fieldName: "UNSERVED_HALF_SPAN", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.UNSERVED_STATUS, fieldName: "UNSERVED_STATUS", required: false, type: ForwardOffset<Vector<ppeWindowStatus, ppeWindowStatus>>.self)
+    try _v.visit(field: VT.OBJECT_NAIF_ID, fieldName: "OBJECT_NAIF_ID", required: false, type: Int32.self)
+    try _v.visit(field: VT.CENTER_NAIF_ID, fieldName: "CENTER_NAIF_ID", required: false, type: Int32.self)
     _v.finish()
   }
 }

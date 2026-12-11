@@ -697,13 +697,38 @@ class SCNReference : flatbuffers.handle
     def DISPLAY_STYLE() -> SCNDisplayStyle?:
         let o = flatbuffers.field_table(buf_, pos_, 60)
         return if o: SCNDisplayStyle { buf_, o } else: nil
+    /// CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A
+    /// reader dispatches on their file identifier.
+    def TRAJECTORY_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 62)
+    /// CIDv1 of the exact $VAM bytes of the model that draws this reference.
+    def MODEL_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 64)
+    /// CIDv1 of the exact $MLS bytes that time this reference's flight.
+    def MILESTONES_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 66)
+    /// CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies.
+    def MANEUVER_PLAN_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 68)
+    /// CIDv1 of the exact $PCF bytes that configured the propagator this
+    /// reference's trajectory was flown with.
+    def PROPAGATOR_CONFIG_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 70)
+    /// REFERENCE_ID of the flight this reference branches from. Set only on a
+    /// branch: the branch is that flight until BRANCH_EPOCH and leaves it there.
+    def PARENT_REFERENCE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 72)
+    /// The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
+    /// as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
+    def BRANCH_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 74)
 
 def GetRootAsSCNReference(buf:string): return SCNReference { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNReferenceBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(29)
+        b_.StartObject(36)
         return this
     def add_REFERENCE_ID(REFERENCE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, REFERENCE_ID)
@@ -791,6 +816,27 @@ struct SCNReferenceBuilder:
         return this
     def add_DISPLAY_STYLE(DISPLAY_STYLE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(28, DISPLAY_STYLE)
+        return this
+    def add_TRAJECTORY_CID(TRAJECTORY_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, TRAJECTORY_CID)
+        return this
+    def add_MODEL_CID(MODEL_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(30, MODEL_CID)
+        return this
+    def add_MILESTONES_CID(MILESTONES_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(31, MILESTONES_CID)
+        return this
+    def add_MANEUVER_PLAN_CID(MANEUVER_PLAN_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(32, MANEUVER_PLAN_CID)
+        return this
+    def add_PROPAGATOR_CONFIG_CID(PROPAGATOR_CONFIG_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(33, PROPAGATOR_CONFIG_CID)
+        return this
+    def add_PARENT_REFERENCE_ID(PARENT_REFERENCE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(34, PARENT_REFERENCE_ID)
+        return this
+    def add_BRANCH_EPOCH(BRANCH_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(35, BRANCH_EPOCH)
         return this
     def end():
         return b_.EndObject()

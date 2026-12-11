@@ -86,5 +86,6 @@ export enum RecordTypeExtended {
   SCA = 326,
   CMP = 327,
   STD = 328,
-  WXA = 329
+  WXA = 329,
+  MLS = 330
 }

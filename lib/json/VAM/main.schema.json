@@ -29,6 +29,10 @@
       "type" : "string",
       "enum": ["VIEWER", "REVIEWER", "ADMIN"]
     },
+    "visualAssetPartKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "STAGE", "BOOSTER", "FAIRING", "CAPSULE", "OTHER"]
+    },
     "VAMVector3" : {
       "type" : "object",
       "description" : "Three-dimensional vector.",
@@ -522,6 +526,49 @@
       "required" : ["REVIEWER_ID", "CAPABILITY_ID", "REPOSITORY", "ISSUE_NUMBER", "ENTITY_ID", "VAM_ID", "NONCE", "CANDIDATE_ID", "CANDIDATE_METADATA_SHA256", "DECIDED_AT", "ENVELOPE_SHA256", "SIGNATURE", "SIGNATURE_TYPE"],
       "additionalProperties" : false
     },
+    "VAMPart" : {
+      "type" : "object",
+      "description" : "One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:\nthey are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Identifier of the part, unique within this VAM. PARENT_PART_ID names a part by it."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Name as the source states it, such as \"Interim Cryogenic Propulsion Stage\"."
+              },
+        "KIND" : {
+                "$ref" : "#/definitions/visualAssetPartKind"
+              },
+        "PARENT_PART_ID" : {
+                "type" : "string",
+                "description" : "ID of the part this one hangs from. The root, the part that flies on (such as the capsule), hangs from none; a part\nleaves its parent at SEPARATION_MILESTONE_ID and takes the parts that hang from it along."
+              },
+        "GLTF_NODE_NAME" : {
+                "type" : "string",
+                "description" : "Name of the glTF node that draws the part, with its descendants that no other part names; the same in every variant of this VAM."
+              },
+        "STAGE_NUMBER" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "STAGE_NUMBER of the $ROC STAGE this part is. -1 when the part is no stage."
+              },
+        "CAT_OBJECT_ID" : {
+                "type" : "string",
+                "description" : "$CAT OBJECT_ID (COSPAR international designator) of the part once cataloged, such as \"2026-069A\". Empty for a part never cataloged."
+              },
+        "ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Stable entity key of the part, in the namespace of VAM.ENTITY_ID. The $OPP whose ENTITY_ID equals it carries the part's sourced mass and dimensions."
+              },
+        "SEPARATION_MILESTONE_ID" : {
+                "type" : "string",
+                "description" : "ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated."
+              }
+      },
+      "required" : ["ID"],
+      "additionalProperties" : false
+    },
     "VAM" : {
       "type" : "object",
       "description" : "Visual Asset Manifest — ranked visual representations for one stable entity.",
@@ -575,6 +622,10 @@
         "METADATA_REVIEW" : {
                 "$ref" : "#/definitions/VAMMetadataOnlyReview",
                 "description" : "Mutually exclusive with REVIEW; metadata-only decisions use METADATA_REVIEW."
+              },
+        "PARTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/VAMPart"},
+                "description" : "The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part."
               }
       },
       "required" : ["ID", "ENTITY_ID"],

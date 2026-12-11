@@ -4,6 +4,8 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { XMTCausalFreeze, XMTCausalFreezeT } from './XMTCausalFreeze.js';
+import { XMTCausalRule, XMTCausalRuleT } from './XMTCausalRule.js';
 import { XMTComposeRecipe, XMTComposeRecipeT } from './XMTComposeRecipe.js';
 import { XMTComposeReport, XMTComposeReportT } from './XMTComposeReport.js';
 import { XMTEpochFitPolicy, XMTEpochFitPolicyT } from './XMTEpochFitPolicy.js';
@@ -79,8 +81,18 @@ EPOCH_FIT_REPORT(obj?:XMTEpochFitReport):XMTEpochFitReport|null {
   return offset ? (obj || new XMTEpochFitReport()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+CAUSAL_RULE(obj?:XMTCausalRule):XMTCausalRule|null {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? (obj || new XMTCausalRule()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+CAUSAL_FREEZE(obj?:XMTCausalFreeze):XMTCausalFreeze|null {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? (obj || new XMTCausalFreeze()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startXMT(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(10);
 }
 
 static addMatchRequest(builder:flatbuffers.Builder, MATCH_REQUESTOffset:flatbuffers.Offset) {
@@ -115,6 +127,14 @@ static addEpochFitReport(builder:flatbuffers.Builder, EPOCH_FIT_REPORTOffset:fla
   builder.addFieldOffset(7, EPOCH_FIT_REPORTOffset, 0);
 }
 
+static addCausalRule(builder:flatbuffers.Builder, CAUSAL_RULEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(8, CAUSAL_RULEOffset, 0);
+}
+
+static addCausalFreeze(builder:flatbuffers.Builder, CAUSAL_FREEZEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(9, CAUSAL_FREEZEOffset, 0);
+}
+
 static endXMT(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -138,7 +158,9 @@ unpack(): XMTT {
     (this.INTEGRATE_RECIPE() !== null ? this.INTEGRATE_RECIPE()!.unpack() : null),
     (this.INTEGRATE_REPORT() !== null ? this.INTEGRATE_REPORT()!.unpack() : null),
     (this.EPOCH_FIT_POLICY() !== null ? this.EPOCH_FIT_POLICY()!.unpack() : null),
-    (this.EPOCH_FIT_REPORT() !== null ? this.EPOCH_FIT_REPORT()!.unpack() : null)
+    (this.EPOCH_FIT_REPORT() !== null ? this.EPOCH_FIT_REPORT()!.unpack() : null),
+    (this.CAUSAL_RULE() !== null ? this.CAUSAL_RULE()!.unpack() : null),
+    (this.CAUSAL_FREEZE() !== null ? this.CAUSAL_FREEZE()!.unpack() : null)
   );
 }
 
@@ -152,6 +174,8 @@ unpackTo(_o: XMTT): void {
   _o.INTEGRATE_REPORT = (this.INTEGRATE_REPORT() !== null ? this.INTEGRATE_REPORT()!.unpack() : null);
   _o.EPOCH_FIT_POLICY = (this.EPOCH_FIT_POLICY() !== null ? this.EPOCH_FIT_POLICY()!.unpack() : null);
   _o.EPOCH_FIT_REPORT = (this.EPOCH_FIT_REPORT() !== null ? this.EPOCH_FIT_REPORT()!.unpack() : null);
+  _o.CAUSAL_RULE = (this.CAUSAL_RULE() !== null ? this.CAUSAL_RULE()!.unpack() : null);
+  _o.CAUSAL_FREEZE = (this.CAUSAL_FREEZE() !== null ? this.CAUSAL_FREEZE()!.unpack() : null);
 }
 }
 
@@ -164,7 +188,9 @@ constructor(
   public INTEGRATE_RECIPE: XMTIntegrateRecipeT|null = null,
   public INTEGRATE_REPORT: XMTIntegrateReportT|null = null,
   public EPOCH_FIT_POLICY: XMTEpochFitPolicyT|null = null,
-  public EPOCH_FIT_REPORT: XMTEpochFitReportT|null = null
+  public EPOCH_FIT_REPORT: XMTEpochFitReportT|null = null,
+  public CAUSAL_RULE: XMTCausalRuleT|null = null,
+  public CAUSAL_FREEZE: XMTCausalFreezeT|null = null
 ){}
 
 
@@ -177,6 +203,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const INTEGRATE_REPORT = (this.INTEGRATE_REPORT !== null ? this.INTEGRATE_REPORT!.pack(builder) : 0);
   const EPOCH_FIT_POLICY = (this.EPOCH_FIT_POLICY !== null ? this.EPOCH_FIT_POLICY!.pack(builder) : 0);
   const EPOCH_FIT_REPORT = (this.EPOCH_FIT_REPORT !== null ? this.EPOCH_FIT_REPORT!.pack(builder) : 0);
+  const CAUSAL_RULE = (this.CAUSAL_RULE !== null ? this.CAUSAL_RULE!.pack(builder) : 0);
+  const CAUSAL_FREEZE = (this.CAUSAL_FREEZE !== null ? this.CAUSAL_FREEZE!.pack(builder) : 0);
 
   XMT.startXMT(builder);
   XMT.addMatchRequest(builder, MATCH_REQUEST);
@@ -187,6 +215,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   XMT.addIntegrateReport(builder, INTEGRATE_REPORT);
   XMT.addEpochFitPolicy(builder, EPOCH_FIT_POLICY);
   XMT.addEpochFitReport(builder, EPOCH_FIT_REPORT);
+  XMT.addCausalRule(builder, CAUSAL_RULE);
+  XMT.addCausalFreeze(builder, CAUSAL_FREEZE);
 
   return XMT.endXMT(builder);
 }

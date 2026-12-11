@@ -157,6 +157,45 @@ export declare class SCNReference implements flatbuffers.IUnpackableObject<SCNRe
      * Typed display-style overrides for this reference (object, group, or folder).
      */
     DISPLAY_STYLE(obj?: SCNDisplayStyle): SCNDisplayStyle | null;
+    /**
+     * CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A
+     * reader dispatches on their file identifier.
+     */
+    TRAJECTORY_CID(): string | null;
+    TRAJECTORY_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * CIDv1 of the exact $VAM bytes of the model that draws this reference.
+     */
+    MODEL_CID(): string | null;
+    MODEL_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * CIDv1 of the exact $MLS bytes that time this reference's flight.
+     */
+    MILESTONES_CID(): string | null;
+    MILESTONES_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies.
+     */
+    MANEUVER_PLAN_CID(): string | null;
+    MANEUVER_PLAN_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * CIDv1 of the exact $PCF bytes that configured the propagator this
+     * reference's trajectory was flown with.
+     */
+    PROPAGATOR_CONFIG_CID(): string | null;
+    PROPAGATOR_CONFIG_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * REFERENCE_ID of the flight this reference branches from. Set only on a
+     * branch: the branch is that flight until BRANCH_EPOCH and leaves it there.
+     */
+    PARENT_REFERENCE_ID(): string | null;
+    PARENT_REFERENCE_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
+     * as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
+     */
+    BRANCH_EPOCH(): string | null;
+    BRANCH_EPOCH(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startSCNReference(builder: flatbuffers.Builder): void;
     static addReferenceId(builder: flatbuffers.Builder, REFERENCE_IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -199,6 +238,13 @@ export declare class SCNReference implements flatbuffers.IUnpackableObject<SCNRe
     static addColor(builder: flatbuffers.Builder, COLOROffset: flatbuffers.Offset): void;
     static addShowCovariance(builder: flatbuffers.Builder, SHOW_COVARIANCE: boolean): void;
     static addDisplayStyle(builder: flatbuffers.Builder, DISPLAY_STYLEOffset: flatbuffers.Offset): void;
+    static addTrajectoryCid(builder: flatbuffers.Builder, TRAJECTORY_CIDOffset: flatbuffers.Offset): void;
+    static addModelCid(builder: flatbuffers.Builder, MODEL_CIDOffset: flatbuffers.Offset): void;
+    static addMilestonesCid(builder: flatbuffers.Builder, MILESTONES_CIDOffset: flatbuffers.Offset): void;
+    static addManeuverPlanCid(builder: flatbuffers.Builder, MANEUVER_PLAN_CIDOffset: flatbuffers.Offset): void;
+    static addPropagatorConfigCid(builder: flatbuffers.Builder, PROPAGATOR_CONFIG_CIDOffset: flatbuffers.Offset): void;
+    static addParentReferenceId(builder: flatbuffers.Builder, PARENT_REFERENCE_IDOffset: flatbuffers.Offset): void;
+    static addBranchEpoch(builder: flatbuffers.Builder, BRANCH_EPOCHOffset: flatbuffers.Offset): void;
     static endSCNReference(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): SCNReferenceT;
     unpackTo(_o: SCNReferenceT): void;
@@ -233,7 +279,14 @@ export declare class SCNReferenceT implements flatbuffers.IGeneratedObject {
     COLOR: string | Uint8Array | null;
     SHOW_COVARIANCE: boolean;
     DISPLAY_STYLE: SCNDisplayStyleT | null;
-    constructor(REFERENCE_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, REFERENCE_KIND?: scenarioReferenceKind, REMOVE?: boolean, NORAD_CAT_ID?: number, OBJECT_ID?: string | Uint8Array | null, COUNTRY?: string | Uint8Array | null, OWNER?: string | Uint8Array | null, SOURCES?: (string)[], DATA_MODES?: (string)[], MEAN_ELEMENTS?: (OMMT)[], STATE_VECTORS?: (STVT)[], MANEUVERS?: (MNVT)[], SITE?: SITT | null, SENSOR?: SENT | null, SENSOR_SYSTEM_ID?: string | Uint8Array | null, SENSOR_ID?: string | Uint8Array | null, SITE_POSITION?: GJNPositionT | null, VARIABLE_SATELLITE_ID?: string | Uint8Array | null, VARIABLE_SITE_ID?: string | Uint8Array | null, POINTS?: (SCNPointOfInterestT)[], VIEW_CONE?: SCNViewConeT | null, SUN_ADVANTAGE_TARGET?: SCNSunAdvantageTargetT | null, EXCLUSION_ZONE?: SCNExclusionZoneT | null, OBSERVATION_EO?: EOOT | null, OBSERVATION_RADAR?: RDOT | null, COLOR?: string | Uint8Array | null, SHOW_COVARIANCE?: boolean, DISPLAY_STYLE?: SCNDisplayStyleT | null);
+    TRAJECTORY_CID: string | Uint8Array | null;
+    MODEL_CID: string | Uint8Array | null;
+    MILESTONES_CID: string | Uint8Array | null;
+    MANEUVER_PLAN_CID: string | Uint8Array | null;
+    PROPAGATOR_CONFIG_CID: string | Uint8Array | null;
+    PARENT_REFERENCE_ID: string | Uint8Array | null;
+    BRANCH_EPOCH: string | Uint8Array | null;
+    constructor(REFERENCE_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, REFERENCE_KIND?: scenarioReferenceKind, REMOVE?: boolean, NORAD_CAT_ID?: number, OBJECT_ID?: string | Uint8Array | null, COUNTRY?: string | Uint8Array | null, OWNER?: string | Uint8Array | null, SOURCES?: (string)[], DATA_MODES?: (string)[], MEAN_ELEMENTS?: (OMMT)[], STATE_VECTORS?: (STVT)[], MANEUVERS?: (MNVT)[], SITE?: SITT | null, SENSOR?: SENT | null, SENSOR_SYSTEM_ID?: string | Uint8Array | null, SENSOR_ID?: string | Uint8Array | null, SITE_POSITION?: GJNPositionT | null, VARIABLE_SATELLITE_ID?: string | Uint8Array | null, VARIABLE_SITE_ID?: string | Uint8Array | null, POINTS?: (SCNPointOfInterestT)[], VIEW_CONE?: SCNViewConeT | null, SUN_ADVANTAGE_TARGET?: SCNSunAdvantageTargetT | null, EXCLUSION_ZONE?: SCNExclusionZoneT | null, OBSERVATION_EO?: EOOT | null, OBSERVATION_RADAR?: RDOT | null, COLOR?: string | Uint8Array | null, SHOW_COVARIANCE?: boolean, DISPLAY_STYLE?: SCNDisplayStyleT | null, TRAJECTORY_CID?: string | Uint8Array | null, MODEL_CID?: string | Uint8Array | null, MILESTONES_CID?: string | Uint8Array | null, MANEUVER_PLAN_CID?: string | Uint8Array | null, PROPAGATOR_CONFIG_CID?: string | Uint8Array | null, PARENT_REFERENCE_ID?: string | Uint8Array | null, BRANCH_EPOCH?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SCNReference.d.ts.map

@@ -93,6 +93,14 @@ public final class VAM extends com.google.flatbuffers.Table {
    */
   public VAMMetadataOnlyReview METADATA_REVIEW() { return METADATA_REVIEW(new VAMMetadataOnlyReview()); }
   public VAMMetadataOnlyReview METADATA_REVIEW(VAMMetadataOnlyReview obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+   */
+  public VAMPart PARTS(int j) { return PARTS(new VAMPart(), j); }
+  public VAMPart PARTS(VAMPart obj, int j) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int PARTSLength() { int o = __offset(32); return o != 0 ? __vector_len(o) : 0; }
+  public VAMPart.Vector partsVector() { return partsVector(new VAMPart.Vector()); }
+  public VAMPart.Vector partsVector(VAMPart.Vector obj) { int o = __offset(32); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createVAM(FlatBufferBuilder builder,
       int IDOffset,
@@ -108,8 +116,10 @@ public final class VAM extends com.google.flatbuffers.Table {
       int UPDATED_ATOffset,
       int SUPERSEDES_VAM_CIDOffset,
       int DPM_CIDOffset,
-      int METADATA_REVIEWOffset) {
-    builder.startTable(14);
+      int METADATA_REVIEWOffset,
+      int PARTSOffset) {
+    builder.startTable(15);
+    VAM.addParts(builder, PARTSOffset);
     VAM.addMetadataReview(builder, METADATA_REVIEWOffset);
     VAM.addDpmCid(builder, DPM_CIDOffset);
     VAM.addSupersedesVamCid(builder, SUPERSEDES_VAM_CIDOffset);
@@ -127,7 +137,7 @@ public final class VAM extends com.google.flatbuffers.Table {
     return VAM.endVAM(builder);
   }
 
-  public static void startVAM(FlatBufferBuilder builder) { builder.startTable(14); }
+  public static void startVAM(FlatBufferBuilder builder) { builder.startTable(15); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addVersion(FlatBufferBuilder builder, int VERSIONOffset) { builder.addOffset(1, VERSIONOffset, 0); }
   public static void addEntityId(FlatBufferBuilder builder, int ENTITY_IDOffset) { builder.addOffset(2, ENTITY_IDOffset, 0); }
@@ -146,6 +156,9 @@ public final class VAM extends com.google.flatbuffers.Table {
   public static void addSupersedesVamCid(FlatBufferBuilder builder, int SUPERSEDES_VAM_CIDOffset) { builder.addOffset(11, SUPERSEDES_VAM_CIDOffset, 0); }
   public static void addDpmCid(FlatBufferBuilder builder, int DPM_CIDOffset) { builder.addOffset(12, DPM_CIDOffset, 0); }
   public static void addMetadataReview(FlatBufferBuilder builder, int METADATA_REVIEWOffset) { builder.addOffset(13, METADATA_REVIEWOffset, 0); }
+  public static void addParts(FlatBufferBuilder builder, int PARTSOffset) { builder.addOffset(14, PARTSOffset, 0); }
+  public static int createPartsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startPartsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endVAM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

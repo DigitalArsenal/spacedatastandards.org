@@ -277,22 +277,51 @@ class XMTIntegrateReport extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,
+    /// binding current products, causal scores and every supplied receipt.
+    public function getRECIPE_CID()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Causal score rows rejected by reason. Counts do not alter the raw
+    /// evidence or the registered held-out comparison's denominator.
+    /**
+     * @returnVectorOffset
+     */
+    public function getCAUSAL_REJECTIONS($j)
+    {
+        $o = $this->__offset(48);
+        $obj = new XMTReasonCount();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCAUSAL_REJECTIONSLength()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startXMTIntegrateReport(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(21);
+        $builder->StartObject(23);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return XMTIntegrateReport
      */
-    public static function createXMTIntegrateReport(FlatBufferBuilder $builder, $AS_OF_MS, $SELECTION, $MANEUVERS, $CATALOG_RECORDS, $OMM_RECORDS, $OCM_RECORDS, $MNV_RECORDS, $SELECTED_COUNT, $STALE_COUNT, $NO_PRODUCT_COUNT, $UNMEASURED_COUNT, $WITHOUT_OCM_COUNT, $MANEUVERABLE_COUNT, $MANEUVER_EVENT_COUNT, $MERGED_EVENT_COUNT, $UNLINKED_COUNTS, $REFUSED_COUNT, $IDENTITY, $OBJECTS, $UNLINKED, $REFUSED)
+    public static function createXMTIntegrateReport(FlatBufferBuilder $builder, $AS_OF_MS, $SELECTION, $MANEUVERS, $CATALOG_RECORDS, $OMM_RECORDS, $OCM_RECORDS, $MNV_RECORDS, $SELECTED_COUNT, $STALE_COUNT, $NO_PRODUCT_COUNT, $UNMEASURED_COUNT, $WITHOUT_OCM_COUNT, $MANEUVERABLE_COUNT, $MANEUVER_EVENT_COUNT, $MERGED_EVENT_COUNT, $UNLINKED_COUNTS, $REFUSED_COUNT, $IDENTITY, $OBJECTS, $UNLINKED, $REFUSED, $RECIPE_CID, $CAUSAL_REJECTIONS)
     {
-        $builder->startObject(21);
+        $builder->startObject(23);
         self::addAS_OF_MS($builder, $AS_OF_MS);
         self::addSELECTION($builder, $SELECTION);
         self::addMANEUVERS($builder, $MANEUVERS);
@@ -314,6 +343,8 @@ class XMTIntegrateReport extends Table
         self::addOBJECTS($builder, $OBJECTS);
         self::addUNLINKED($builder, $UNLINKED);
         self::addREFUSED($builder, $REFUSED);
+        self::addRECIPE_CID($builder, $RECIPE_CID);
+        self::addCAUSAL_REJECTIONS($builder, $CAUSAL_REJECTIONS);
         $o = $builder->endObject();
         return $o;
     }
@@ -620,6 +651,50 @@ class XMTIntegrateReport extends Table
      * @return void
      */
     public static function startREFUSEDVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addRECIPE_CID(FlatBufferBuilder $builder, $RECIPE_CID)
+    {
+        $builder->addOffsetX(21, $RECIPE_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCAUSAL_REJECTIONS(FlatBufferBuilder $builder, $CAUSAL_REJECTIONS)
+    {
+        $builder->addOffsetX(22, $CAUSAL_REJECTIONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCAUSAL_REJECTIONSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCAUSAL_REJECTIONSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
     }

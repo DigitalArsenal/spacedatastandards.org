@@ -1934,6 +1934,8 @@ impl<'a> PPE<'a> {
     pub const VT_UNSERVED_MID_SECONDS: ::flatbuffers::VOffsetT = 36;
     pub const VT_UNSERVED_HALF_SPAN: ::flatbuffers::VOffsetT = 38;
     pub const VT_UNSERVED_STATUS: ::flatbuffers::VOffsetT = 40;
+    pub const VT_OBJECT_NAIF_ID: ::flatbuffers::VOffsetT = 42;
+    pub const VT_CENTER_NAIF_ID: ::flatbuffers::VOffsetT = 44;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1947,6 +1949,8 @@ impl<'a> PPE<'a> {
     ) -> ::flatbuffers::WIPOffset<PPE<'bldr>> {
         let mut builder = PPEBuilder::new(_fbb);
         builder.add_NOMINAL_SEGMENT_SPAN(args.NOMINAL_SEGMENT_SPAN);
+        builder.add_CENTER_NAIF_ID(args.CENTER_NAIF_ID);
+        builder.add_OBJECT_NAIF_ID(args.OBJECT_NAIF_ID);
         if let Some(x) = args.UNSERVED_STATUS { builder.add_UNSERVED_STATUS(x); }
         if let Some(x) = args.UNSERVED_HALF_SPAN { builder.add_UNSERVED_HALF_SPAN(x); }
         if let Some(x) = args.UNSERVED_MID_SECONDS { builder.add_UNSERVED_MID_SECONDS(x); }
@@ -2018,6 +2022,8 @@ impl<'a> PPE<'a> {
         let UNSERVED_STATUS = self.UNSERVED_STATUS().map(|x| {
             x.into_iter().collect()
         });
+        let OBJECT_NAIF_ID = self.OBJECT_NAIF_ID();
+        let CENTER_NAIF_ID = self.CENTER_NAIF_ID();
         PPET {
             COMMENT,
             OBJECT,
@@ -2038,6 +2044,8 @@ impl<'a> PPE<'a> {
             UNSERVED_MID_SECONDS,
             UNSERVED_HALF_SPAN,
             UNSERVED_STATUS,
+            OBJECT_NAIF_ID,
+            CENTER_NAIF_ID,
         }
     }
 
@@ -2221,6 +2229,26 @@ impl<'a> PPE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ppeWindowStatus>>>(PPE::VT_UNSERVED_STATUS, None)}
     }
+
+    /// NAIF integer code of the ephemeris target (SPK segment target), as
+    /// $OEM OBJECT_NAIF_ID.
+    #[inline]
+    pub fn OBJECT_NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(PPE::VT_OBJECT_NAIF_ID, Some(0)).unwrap()}
+    }
+
+    /// NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
+    /// segment center), as $OEM CENTER_NAIF_ID.
+    #[inline]
+    pub fn CENTER_NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(PPE::VT_CENTER_NAIF_ID, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PPE<'_> {
@@ -2248,6 +2276,8 @@ impl ::flatbuffers::Verifiable for PPE<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("UNSERVED_MID_SECONDS", Self::VT_UNSERVED_MID_SECONDS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("UNSERVED_HALF_SPAN", Self::VT_UNSERVED_HALF_SPAN, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ppeWindowStatus>>>("UNSERVED_STATUS", Self::VT_UNSERVED_STATUS, false)?
+            .visit_field::<i32>("OBJECT_NAIF_ID", Self::VT_OBJECT_NAIF_ID, false)?
+            .visit_field::<i32>("CENTER_NAIF_ID", Self::VT_CENTER_NAIF_ID, false)?
             .finish();
         Ok(())
     }
@@ -2273,6 +2303,8 @@ pub struct PPEArgs<'a> {
     pub UNSERVED_MID_SECONDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub UNSERVED_HALF_SPAN: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub UNSERVED_STATUS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ppeWindowStatus>>>,
+    pub OBJECT_NAIF_ID: i32,
+    pub CENTER_NAIF_ID: i32,
 }
 
 impl<'a> Default for PPEArgs<'a> {
@@ -2298,6 +2330,8 @@ impl<'a> Default for PPEArgs<'a> {
             UNSERVED_MID_SECONDS: None,
             UNSERVED_HALF_SPAN: None,
             UNSERVED_STATUS: None,
+            OBJECT_NAIF_ID: 0,
+            CENTER_NAIF_ID: 0,
         }
     }
 }
@@ -2404,6 +2438,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PPEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_OBJECT_NAIF_ID(&mut self, OBJECT_NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(PPE::VT_OBJECT_NAIF_ID, OBJECT_NAIF_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_CENTER_NAIF_ID(&mut self, CENTER_NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(PPE::VT_CENTER_NAIF_ID, CENTER_NAIF_ID, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PPEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PPEBuilder {
@@ -2441,6 +2485,8 @@ impl ::core::fmt::Debug for PPE<'_> {
         ds.field("UNSERVED_MID_SECONDS", &self.UNSERVED_MID_SECONDS());
         ds.field("UNSERVED_HALF_SPAN", &self.UNSERVED_HALF_SPAN());
         ds.field("UNSERVED_STATUS", &self.UNSERVED_STATUS());
+        ds.field("OBJECT_NAIF_ID", &self.OBJECT_NAIF_ID());
+        ds.field("CENTER_NAIF_ID", &self.CENTER_NAIF_ID());
         ds.finish()
     }
 }
@@ -2467,6 +2513,8 @@ pub struct PPET {
     pub UNSERVED_MID_SECONDS: Option<alloc::vec::Vec<f64>>,
     pub UNSERVED_HALF_SPAN: Option<alloc::vec::Vec<f64>>,
     pub UNSERVED_STATUS: Option<alloc::vec::Vec<ppeWindowStatus>>,
+    pub OBJECT_NAIF_ID: i32,
+    pub CENTER_NAIF_ID: i32,
 }
 
 impl Default for PPET {
@@ -2491,6 +2539,8 @@ impl Default for PPET {
             UNSERVED_MID_SECONDS: None,
             UNSERVED_HALF_SPAN: None,
             UNSERVED_STATUS: None,
+            OBJECT_NAIF_ID: 0,
+            CENTER_NAIF_ID: 0,
         }
     }
 }
@@ -2549,6 +2599,8 @@ impl PPET {
         let UNSERVED_STATUS = self.UNSERVED_STATUS.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let OBJECT_NAIF_ID = self.OBJECT_NAIF_ID;
+        let CENTER_NAIF_ID = self.CENTER_NAIF_ID;
         PPE::create(_fbb, &PPEArgs{
             COMMENT,
             OBJECT,
@@ -2569,6 +2621,8 @@ impl PPET {
             UNSERVED_MID_SECONDS,
             UNSERVED_HALF_SPAN,
             UNSERVED_STATUS,
+            OBJECT_NAIF_ID,
+            CENTER_NAIF_ID,
         })
     }
 }

@@ -396,8 +396,68 @@ class SCNReference(object):
             return obj
         return None
 
+    # CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A
+    # reader dispatches on their file identifier.
+    # SCNReference
+    def TRAJECTORY_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # CIDv1 of the exact $VAM bytes of the model that draws this reference.
+    # SCNReference
+    def MODEL_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # CIDv1 of the exact $MLS bytes that time this reference's flight.
+    # SCNReference
+    def MILESTONES_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies.
+    # SCNReference
+    def MANEUVER_PLAN_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # CIDv1 of the exact $PCF bytes that configured the propagator this
+    # reference's trajectory was flown with.
+    # SCNReference
+    def PROPAGATOR_CONFIG_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # REFERENCE_ID of the flight this reference branches from. Set only on a
+    # branch: the branch is that flight until BRANCH_EPOCH and leaves it there.
+    # SCNReference
+    def PARENT_REFERENCE_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
+    # as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
+    # SCNReference
+    def BRANCH_EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def SCNReferenceStart(builder):
-    builder.StartObject(29)
+    builder.StartObject(36)
 
 def Start(builder):
     SCNReferenceStart(builder)
@@ -648,6 +708,48 @@ def SCNReferenceAddDISPLAY_STYLE(builder, DISPLAY_STYLE):
 def AddDISPLAY_STYLE(builder, DISPLAY_STYLE):
     SCNReferenceAddDISPLAY_STYLE(builder, DISPLAY_STYLE)
 
+def SCNReferenceAddTRAJECTORY_CID(builder, TRAJECTORY_CID):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(TRAJECTORY_CID), 0)
+
+def AddTRAJECTORY_CID(builder, TRAJECTORY_CID):
+    SCNReferenceAddTRAJECTORY_CID(builder, TRAJECTORY_CID)
+
+def SCNReferenceAddMODEL_CID(builder, MODEL_CID):
+    builder.PrependUOffsetTRelativeSlot(30, flatbuffers.number_types.UOffsetTFlags.py_type(MODEL_CID), 0)
+
+def AddMODEL_CID(builder, MODEL_CID):
+    SCNReferenceAddMODEL_CID(builder, MODEL_CID)
+
+def SCNReferenceAddMILESTONES_CID(builder, MILESTONES_CID):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(MILESTONES_CID), 0)
+
+def AddMILESTONES_CID(builder, MILESTONES_CID):
+    SCNReferenceAddMILESTONES_CID(builder, MILESTONES_CID)
+
+def SCNReferenceAddMANEUVER_PLAN_CID(builder, MANEUVER_PLAN_CID):
+    builder.PrependUOffsetTRelativeSlot(32, flatbuffers.number_types.UOffsetTFlags.py_type(MANEUVER_PLAN_CID), 0)
+
+def AddMANEUVER_PLAN_CID(builder, MANEUVER_PLAN_CID):
+    SCNReferenceAddMANEUVER_PLAN_CID(builder, MANEUVER_PLAN_CID)
+
+def SCNReferenceAddPROPAGATOR_CONFIG_CID(builder, PROPAGATOR_CONFIG_CID):
+    builder.PrependUOffsetTRelativeSlot(33, flatbuffers.number_types.UOffsetTFlags.py_type(PROPAGATOR_CONFIG_CID), 0)
+
+def AddPROPAGATOR_CONFIG_CID(builder, PROPAGATOR_CONFIG_CID):
+    SCNReferenceAddPROPAGATOR_CONFIG_CID(builder, PROPAGATOR_CONFIG_CID)
+
+def SCNReferenceAddPARENT_REFERENCE_ID(builder, PARENT_REFERENCE_ID):
+    builder.PrependUOffsetTRelativeSlot(34, flatbuffers.number_types.UOffsetTFlags.py_type(PARENT_REFERENCE_ID), 0)
+
+def AddPARENT_REFERENCE_ID(builder, PARENT_REFERENCE_ID):
+    SCNReferenceAddPARENT_REFERENCE_ID(builder, PARENT_REFERENCE_ID)
+
+def SCNReferenceAddBRANCH_EPOCH(builder, BRANCH_EPOCH):
+    builder.PrependUOffsetTRelativeSlot(35, flatbuffers.number_types.UOffsetTFlags.py_type(BRANCH_EPOCH), 0)
+
+def AddBRANCH_EPOCH(builder, BRANCH_EPOCH):
+    SCNReferenceAddBRANCH_EPOCH(builder, BRANCH_EPOCH)
+
 def SCNReferenceEnd(builder):
     return builder.EndObject()
 
@@ -706,6 +808,13 @@ class SCNReferenceT(object):
         COLOR = None,
         SHOW_COVARIANCE = False,
         DISPLAY_STYLE = None,
+        TRAJECTORY_CID = None,
+        MODEL_CID = None,
+        MILESTONES_CID = None,
+        MANEUVER_PLAN_CID = None,
+        PROPAGATOR_CONFIG_CID = None,
+        PARENT_REFERENCE_ID = None,
+        BRANCH_EPOCH = None,
     ):
         self.REFERENCE_ID = REFERENCE_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -736,6 +845,13 @@ class SCNReferenceT(object):
         self.COLOR = COLOR  # type: Optional[str]
         self.SHOW_COVARIANCE = SHOW_COVARIANCE  # type: bool
         self.DISPLAY_STYLE = DISPLAY_STYLE  # type: Optional[SCNDisplayStyle.SCNDisplayStyleT]
+        self.TRAJECTORY_CID = TRAJECTORY_CID  # type: Optional[str]
+        self.MODEL_CID = MODEL_CID  # type: Optional[str]
+        self.MILESTONES_CID = MILESTONES_CID  # type: Optional[str]
+        self.MANEUVER_PLAN_CID = MANEUVER_PLAN_CID  # type: Optional[str]
+        self.PROPAGATOR_CONFIG_CID = PROPAGATOR_CONFIG_CID  # type: Optional[str]
+        self.PARENT_REFERENCE_ID = PARENT_REFERENCE_ID  # type: Optional[str]
+        self.BRANCH_EPOCH = BRANCH_EPOCH  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -830,6 +946,13 @@ class SCNReferenceT(object):
         self.SHOW_COVARIANCE = SCNReference.SHOW_COVARIANCE()
         if SCNReference.DISPLAY_STYLE() is not None:
             self.DISPLAY_STYLE = SCNDisplayStyle.SCNDisplayStyleT.InitFromObj(SCNReference.DISPLAY_STYLE())
+        self.TRAJECTORY_CID = SCNReference.TRAJECTORY_CID()
+        self.MODEL_CID = SCNReference.MODEL_CID()
+        self.MILESTONES_CID = SCNReference.MILESTONES_CID()
+        self.MANEUVER_PLAN_CID = SCNReference.MANEUVER_PLAN_CID()
+        self.PROPAGATOR_CONFIG_CID = SCNReference.PROPAGATOR_CONFIG_CID()
+        self.PARENT_REFERENCE_ID = SCNReference.PARENT_REFERENCE_ID()
+        self.BRANCH_EPOCH = SCNReference.BRANCH_EPOCH()
 
     # SCNReferenceT
     def Pack(self, builder):
@@ -919,6 +1042,20 @@ class SCNReferenceT(object):
             COLOR = builder.CreateString(self.COLOR)
         if self.DISPLAY_STYLE is not None:
             DISPLAY_STYLE = self.DISPLAY_STYLE.Pack(builder)
+        if self.TRAJECTORY_CID is not None:
+            TRAJECTORY_CID = builder.CreateString(self.TRAJECTORY_CID)
+        if self.MODEL_CID is not None:
+            MODEL_CID = builder.CreateString(self.MODEL_CID)
+        if self.MILESTONES_CID is not None:
+            MILESTONES_CID = builder.CreateString(self.MILESTONES_CID)
+        if self.MANEUVER_PLAN_CID is not None:
+            MANEUVER_PLAN_CID = builder.CreateString(self.MANEUVER_PLAN_CID)
+        if self.PROPAGATOR_CONFIG_CID is not None:
+            PROPAGATOR_CONFIG_CID = builder.CreateString(self.PROPAGATOR_CONFIG_CID)
+        if self.PARENT_REFERENCE_ID is not None:
+            PARENT_REFERENCE_ID = builder.CreateString(self.PARENT_REFERENCE_ID)
+        if self.BRANCH_EPOCH is not None:
+            BRANCH_EPOCH = builder.CreateString(self.BRANCH_EPOCH)
         SCNReferenceStart(builder)
         if self.REFERENCE_ID is not None:
             SCNReferenceAddREFERENCE_ID(builder, REFERENCE_ID)
@@ -974,5 +1111,19 @@ class SCNReferenceT(object):
         SCNReferenceAddSHOW_COVARIANCE(builder, self.SHOW_COVARIANCE)
         if self.DISPLAY_STYLE is not None:
             SCNReferenceAddDISPLAY_STYLE(builder, DISPLAY_STYLE)
+        if self.TRAJECTORY_CID is not None:
+            SCNReferenceAddTRAJECTORY_CID(builder, TRAJECTORY_CID)
+        if self.MODEL_CID is not None:
+            SCNReferenceAddMODEL_CID(builder, MODEL_CID)
+        if self.MILESTONES_CID is not None:
+            SCNReferenceAddMILESTONES_CID(builder, MILESTONES_CID)
+        if self.MANEUVER_PLAN_CID is not None:
+            SCNReferenceAddMANEUVER_PLAN_CID(builder, MANEUVER_PLAN_CID)
+        if self.PROPAGATOR_CONFIG_CID is not None:
+            SCNReferenceAddPROPAGATOR_CONFIG_CID(builder, PROPAGATOR_CONFIG_CID)
+        if self.PARENT_REFERENCE_ID is not None:
+            SCNReferenceAddPARENT_REFERENCE_ID(builder, PARENT_REFERENCE_ID)
+        if self.BRANCH_EPOCH is not None:
+            SCNReferenceAddBRANCH_EPOCH(builder, BRANCH_EPOCH)
         SCNReference = SCNReferenceEnd(builder)
         return SCNReference

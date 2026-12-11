@@ -288,8 +288,41 @@ func (rcv *VAM) MetadataReview(obj *VAMMetadataOnlyReview) *VAMMetadataOnlyRevie
 }
 
 /// Mutually exclusive with REVIEW; metadata-only decisions use METADATA_REVIEW.
+/// The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+func (rcv *VAM) PARTS(obj *VAMPart, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(VAMPart)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *VAM) Parts(obj *VAMPart, j int) bool {
+	return rcv.PARTS(obj, j)
+}
+
+func (rcv *VAM) PARTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *VAM) PartsLength() int {
+	return rcv.PARTSLength()
+}
+
+/// The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
 func VAMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(14)
+	builder.StartObject(15)
 }
 func VAMAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -386,6 +419,18 @@ func VAMAddMETADATA_REVIEW(builder *flatbuffers.Builder, METADATA_REVIEW flatbuf
 }
 func VAMAddMetadataReview(builder *flatbuffers.Builder, METADATA_REVIEW flatbuffers.UOffsetT) {
 	VAMAddMETADATA_REVIEW(builder, METADATA_REVIEW)
+}
+func VAMAddPARTS(builder *flatbuffers.Builder, PARTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(14, flatbuffers.UOffsetT(PARTS), 0)
+}
+func VAMAddParts(builder *flatbuffers.Builder, PARTS flatbuffers.UOffsetT) {
+	VAMAddPARTS(builder, PARTS)
+}
+func VAMStartPARTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func VAMStartPartsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return VAMStartPARTSVector(builder, numElems)
 }
 func VAMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
