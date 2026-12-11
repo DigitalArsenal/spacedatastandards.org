@@ -32,22 +32,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
+      packages: read
     steps:
-      - name: Setup npm package registry
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          registry-url: 'https://npm.pkg.github.com'
-          scope: '@digitalarsenal'
-
-      - name: Make the intended public schema package public
-        run: npm access set status=public @digitalarsenal/spacedatastandards --registry=https://npm.pkg.github.com
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Verify exact GitHub package visibility
-        if: always()
         uses: actions/github-script@v7
         env:
           RELEASE_VERSION: ${{ inputs.version }}
