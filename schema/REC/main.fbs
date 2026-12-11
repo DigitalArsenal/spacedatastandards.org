@@ -1,5 +1,5 @@
-// Hash: e260fabd22d781abff687adf8ff14334acf5f453e08d9fe91d732234dbcfcb80
-// Version: 1.44.106
+// Hash: 5a8541c6061bbf422cb2b6c26e201eb5ab0d4316fcc02372585f25f968d1e947
+// Version: 1.44.107
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -197,6 +197,7 @@ include "../OSM/main.fbs";
 include "../PAP/main.fbs";
 include "../PCE/main.fbs";
 include "../PCF/main.fbs";
+include "../PCT/main.fbs";
 include "../PGM/main.fbs";
 include "../PHB/main.fbs";
 include "../PHY/main.fbs";
@@ -274,6 +275,7 @@ include "../SNW/main.fbs";
 include "../SOI/main.fbs";
 include "../SON/main.fbs";
 include "../SPP/main.fbs";
+include "../SPT/main.fbs";
 include "../SPW/main.fbs";
 include "../SRG/main.fbs";
 include "../SRI/main.fbs";
@@ -496,7 +498,9 @@ enum RecordTypeExtended : ushort {
   CMP = 327,
   STD = 328,
   WXA = 329,
-  MLS = 330
+  MLS = 330,
+  PCT = 331,
+  SPT = 332
 }  // Wide record types
 
 /// Individual record wrapper for any standard type

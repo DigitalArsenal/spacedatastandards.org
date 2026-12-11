@@ -1,0 +1,58 @@
+// Hash: d8f04b1e2b2d6732122727f4ed1460ed4cdaf9e40d603b2468c6ad287e8d275e
+// Version: 1.335.0
+// -----------------------------------END_HEADER
+include "../DTT/main.fbs";
+
+/// Measured point-cloud tile. A matching DTT with the same tile key is
+/// the bare-earth surface derived from these returns. The containing DPM
+/// supplies the dataset address. The instrument samples remain distinguishable
+/// from reconstructed surfaces and rendered Gaussian splats.
+table PCT {
+  /// Publisher's tile pyramid identifier, shared by every level.
+  TILESET_ID:string (required);
+  /// Horizontal tile scheme and quadtree address, as in DTT.
+  TILING_SCHEME:dttTilingScheme = UNSPECIFIED;
+  LEVEL:uint32;
+  X:uint32;
+  Y:uint32;
+  ROW_ORIGIN_NORTH:bool = false;
+  /// WGS 84 geodetic footprint in decimal degrees.
+  WEST_DEG:double;
+  SOUTH_DEG:double;
+  EAST_DEG:double;
+  NORTH_DEG:double;
+  /// Reference of decoded heights, in metres.
+  VERTICAL_DATUM:dttVerticalDatum = UNSPECIFIED;
+  VERTICAL_DATUM_NAME:string;
+  /// Horizontal reference system and units, for example EPSG:4326
+  /// (longitude, latitude in degrees) or EPSG:3857 (easting, northing in metres).
+  HORIZONTAL_DATUM_NAME:string (required);
+  SOURCE_CLASS:dttSourceClass = UNSPECIFIED;
+  /// Survey, epoch, source, acquisition time, licence and attribution.
+  PROVENANCE:DTTProvenance (required);
+  /// Number N of real samples. Every scalar column contains N entries.
+  POINT_COUNT:uint32;
+  /// Exactly three finite positive multipliers and three finite offsets.
+  /// Coordinate j = OFFSET[j] + SCALE[j] * POSITION_j[i].
+  SCALE:[double] (required);
+  OFFSET:[double] (required);
+  /// Signed quantized coordinates. X and Y alone are tile indices.
+  POSITION_X:[int32] (required);
+  POSITION_Y:[int32] (required);
+  POSITION_Z:[int32] (required);
+  /// ASPRS LAS class codes without the LAS classification flag bits.
+  CLASSIFICATION:[ubyte] (required);
+  /// One-based return index within the pulse and number of returns.
+  /// Zero in both columns means that return information is unavailable.
+  RETURN_NUMBER:[ubyte] (required);
+  NUMBER_OF_RETURNS:[ubyte] (required);
+  /// Unsigned instrument intensity as supplied by the survey.
+  INTENSITY:[uint16] (required);
+  /// Optional absolute GPS seconds since 1980-01-06. N entries if present.
+  GPS_TIME:[double];
+  /// Optional interleaved eight-bit red, green, blue. 3*N entries if present.
+  RGB:[ubyte];
+}
+
+root_type PCT;
+file_identifier "$PCT";

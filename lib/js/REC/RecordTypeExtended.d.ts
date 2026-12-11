@@ -83,6 +83,8 @@ export declare enum RecordTypeExtended {
     CMP = 327,
     STD = 328,
     WXA = 329,
-    MLS = 330
+    MLS = 330,
+    PCT = 331,
+    SPT = 332
 }
 //# sourceMappingURL=RecordTypeExtended.d.ts.map

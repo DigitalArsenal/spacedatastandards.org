@@ -2,5 +2,13 @@
 
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
+export * from './DTT.js';
+export * from './dttPayloadFormat.js';
+export * from './DTTPayloadRef.js';
+export * from './DTTProvenance.js';
+export * from './dttSourceClass.js';
+export * from './dttTilingScheme.js';
+export * from './dttVerticalDatum.js';
+export * from './dttWaterMask.js';
 export * from './GDI.js';
 export * from './imageFormat.js';

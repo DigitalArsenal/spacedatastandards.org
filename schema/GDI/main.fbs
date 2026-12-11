@@ -1,6 +1,8 @@
-// Hash: f1301470086aaf899793d338692276f4f0a0aaf22c4d8a5f13535f66d2c3f5e5
-// Version: 0.0.3
+// Hash: a9fb8d1afe33518631210ef53dbecc06fb7c09157f861b75d8c93e5398a0227f
+// Version: 0.0.4
 // -----------------------------------END_HEADER
+include "../DTT/main.fbs";
+
 enum imageFormat : byte {
   FITS,
   JPEG,
@@ -54,6 +56,32 @@ table GDI {
   KEYWORDS:[string];
   /// Notes
   NOTES:string;
+  /// Nominal ground sampling interval in metres. Zero means unreported.
+  GROUND_SAMPLE_DISTANCE_M:double;
+  /// Ordered spectral band names, for example red, green, blue, near-infrared.
+  BAND_NAMES:[string];
+  /// Coordinate reference system of the raster, such as EPSG:4326.
+  CRS:string;
+  /// Image source, acquisition epoch, retrieval, licence and attribution.
+  PROVENANCE:DTTProvenance;
+  /// Address in TILESET_ID, with columns east and rows south.
+  TILE_LEVEL:uint32;
+  TILE_X:uint32;
+  TILE_Y:uint32;
+  /// CID of the bare FIL record containing the bytes of this image.
+  /// CHECKSUM_VALUE, when present, describes the content inside FIL.
+  PAYLOAD_CID:string;
+  TILESET_ID:string;
+  /// For a tiled RAW image, pixels are unsigned eight-bit samples interleaved
+  /// in BAND_NAMES order, in rows from north-west. Pixel dimensions describe
+  /// the whole FIL content. Bands are physical measurements, never alpha.
+  GRID_WIDTH:uint32;
+  GRID_HEIGHT:uint32;
+  /// Outer pixel edges in WGS 84 degrees. Zero extents mean unstated.
+  WEST_DEG:double;
+  SOUTH_DEG:double;
+  EAST_DEG:double;
+  NORTH_DEG:double;
 }
 
 root_type GDI;

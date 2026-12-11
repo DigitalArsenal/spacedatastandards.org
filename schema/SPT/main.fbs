@@ -1,0 +1,81 @@
+// Hash: de33bfce379814906814abbe953192affd712151720b0a881cf7fbd1cad1d759
+// Version: 1.335.0
+// -----------------------------------END_HEADER
+include "../DTT/main.fbs";
+
+/// Encoding carried directly by a surface splat tile. Append only.
+enum sptPayloadFormat : ubyte {
+  UNSPECIFIED,
+  /// Uncompressed SPZ version 2, little endian, in this tile's ENU frame.
+  /// The 16-byte NGSP header precedes signed 24-bit fixed-point XYZ triples,
+  /// then opacity, DC colour, natural-log scales, quaternion XYZ and optional
+  /// higher-order spherical harmonic coefficients, in SPZ v2 column order.
+  /// Quaternion W is reconstructed nonnegative. No glTF axis conversion.
+  /// The header specifies fractional bits, harmonic degree and flags.
+  /// Transport compression, if used, is removed before reading this field.
+  SPZ_V2
+}
+
+/// Relationship between the tile and its children. Append only.
+enum sptRefinement : ubyte {
+  /// Show the parent until all visible replacements are available.
+  REPLACE,
+  /// Descendants add detail while this tile remains visible.
+  ADD
+}
+
+/// Surface splat tile. A measured bake or a licensed capture associated with
+/// an entity through VAM and ESL, addressed under a DPM. Content is immutable.
+/// The same key in DTT identifies supporting terrain and its water mask.
+table SPT {
+  TILESET_ID:string (required);
+  /// Identity of the represented place, for example the SIT identifier.
+  ENTITY_ID:string (required);
+  /// Tile columns increase east, rows south. In a CUSTOM local quadtree,
+  /// (0,0,0) is the dataset footprint and each level splits it in halves.
+  TILING:dttTilingScheme = UNSPECIFIED;
+  LEVEL:ubyte;
+  X:uint32;
+  Y:uint32;
+  /// Child availability in bits 0..3, north-west, north-east, south-west,
+  /// south-east. The low bit of the child column is the low bit of that index.
+  CHILD_MASK:ubyte;
+  REFINE:sptRefinement = REPLACE;
+  /// Geometric simplification error used for screen-space refinement, metres.
+  GEOMETRIC_ERROR_M:float;
+  /// Region bounding the tile and descendants. Longitude and latitude in
+  /// WGS 84 radians and heights in metres above its ellipsoid.
+  WEST_RAD:double;
+  SOUTH_RAD:double;
+  EAST_RAD:double;
+  NORTH_RAD:double;
+  MIN_HEIGHT_M:double;
+  MAX_HEIGHT_M:double;
+  /// Geodetic origin of the local east, north, up axes, radians and metres.
+  ORIGIN_LON_RAD:double;
+  ORIGIN_LAT_RAD:double;
+  ORIGIN_HEIGHT_M:double;
+  /// Column-major rigid 4x4 transform from local ENU metres to WGS 84
+  /// Earth-centred Earth-fixed metres, exactly 16 entries.
+  ENU_TO_ECEF:[double] (required);
+  /// Optional conservative ENU bounds for this tile's own splat support.
+  /// Both vectors are present together and each contains three entries.
+  LOCAL_MIN_M:[double];
+  LOCAL_MAX_M:[double];
+  /// Number of Gaussians. Must match the encoded count.
+  COUNT:uint32;
+  PAYLOAD_FORMAT:sptPayloadFormat = UNSPECIFIED;
+  /// Encoded Gaussians only. No file wrapper, index or rendering container.
+  PAYLOAD:[ubyte] (required);
+  /// True when the producer has excluded water from the rendered surface.
+  /// Otherwise consumers requiring dry-only data must reject the tile.
+  WATER_EXCLUDED:bool = false;
+  /// CIDs of the actual inputs, for example PCT, DTT, GDI and FIL records.
+  /// Record CIDs cover bare FlatBuffer bytes without a stream length prefix.
+  SOURCE_CIDS:[string] (required);
+  /// Product epoch, sources, retrieval time, attribution and licence.
+  PROVENANCE:DTTProvenance (required);
+}
+
+root_type SPT;
+file_identifier "$SPT";

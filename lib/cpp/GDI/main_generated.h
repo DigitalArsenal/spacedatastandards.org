@@ -13,6 +13,8 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+#include "../DTT/main_generated.h"
+
 struct GDI;
 struct GDIBuilder;
 
@@ -87,7 +89,22 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_TRANSACTION_ID = 36,
     VT_TAGS = 38,
     VT_KEYWORDS = 40,
-    VT_NOTES = 42
+    VT_NOTES = 42,
+    VT_GROUND_SAMPLE_DISTANCE_M = 44,
+    VT_BAND_NAMES = 46,
+    VT_CRS = 48,
+    VT_PROVENANCE = 50,
+    VT_TILE_LEVEL = 52,
+    VT_TILE_X = 54,
+    VT_TILE_Y = 56,
+    VT_PAYLOAD_CID = 58,
+    VT_TILESET_ID = 60,
+    VT_GRID_WIDTH = 62,
+    VT_GRID_HEIGHT = 64,
+    VT_WEST_DEG = 66,
+    VT_SOUTH_DEG = 68,
+    VT_EAST_DEG = 70,
+    VT_NORTH_DEG = 72
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -169,6 +186,62 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *NOTES() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
   }
+  /// Nominal ground sampling interval in metres. Zero means unreported.
+  double GROUND_SAMPLE_DISTANCE_M() const {
+    return GetField<double>(VT_GROUND_SAMPLE_DISTANCE_M, 0.0);
+  }
+  /// Ordered spectral band names, for example red, green, blue, near-infrared.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *BAND_NAMES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_BAND_NAMES);
+  }
+  /// Coordinate reference system of the raster, such as EPSG:4326.
+  const ::flatbuffers::String *CRS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CRS);
+  }
+  /// Image source, acquisition epoch, retrieval, licence and attribution.
+  const DTTProvenance *PROVENANCE() const {
+    return GetPointer<const DTTProvenance *>(VT_PROVENANCE);
+  }
+  /// Address in TILESET_ID, with columns east and rows south.
+  uint32_t TILE_LEVEL() const {
+    return GetField<uint32_t>(VT_TILE_LEVEL, 0);
+  }
+  uint32_t TILE_X() const {
+    return GetField<uint32_t>(VT_TILE_X, 0);
+  }
+  uint32_t TILE_Y() const {
+    return GetField<uint32_t>(VT_TILE_Y, 0);
+  }
+  /// CID of the bare FIL record containing the bytes of this image.
+  /// CHECKSUM_VALUE, when present, describes the content inside FIL.
+  const ::flatbuffers::String *PAYLOAD_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PAYLOAD_CID);
+  }
+  const ::flatbuffers::String *TILESET_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TILESET_ID);
+  }
+  /// For a tiled RAW image, pixels are unsigned eight-bit samples interleaved
+  /// in BAND_NAMES order, in rows from north-west. Pixel dimensions describe
+  /// the whole FIL content. Bands are physical measurements, never alpha.
+  uint32_t GRID_WIDTH() const {
+    return GetField<uint32_t>(VT_GRID_WIDTH, 0);
+  }
+  uint32_t GRID_HEIGHT() const {
+    return GetField<uint32_t>(VT_GRID_HEIGHT, 0);
+  }
+  /// Outer pixel edges in WGS 84 degrees. Zero extents mean unstated.
+  double WEST_DEG() const {
+    return GetField<double>(VT_WEST_DEG, 0.0);
+  }
+  double SOUTH_DEG() const {
+    return GetField<double>(VT_SOUTH_DEG, 0.0);
+  }
+  double EAST_DEG() const {
+    return GetField<double>(VT_EAST_DEG, 0.0);
+  }
+  double NORTH_DEG() const {
+    return GetField<double>(VT_NORTH_DEG, 0.0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -210,6 +283,27 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfStrings(KEYWORDS()) &&
            VerifyOffset(verifier, VT_NOTES) &&
            verifier.VerifyString(NOTES()) &&
+           VerifyField<double>(verifier, VT_GROUND_SAMPLE_DISTANCE_M, 8) &&
+           VerifyOffset(verifier, VT_BAND_NAMES) &&
+           verifier.VerifyVector(BAND_NAMES()) &&
+           verifier.VerifyVectorOfStrings(BAND_NAMES()) &&
+           VerifyOffset(verifier, VT_CRS) &&
+           verifier.VerifyString(CRS()) &&
+           VerifyOffset(verifier, VT_PROVENANCE) &&
+           verifier.VerifyTable(PROVENANCE()) &&
+           VerifyField<uint32_t>(verifier, VT_TILE_LEVEL, 4) &&
+           VerifyField<uint32_t>(verifier, VT_TILE_X, 4) &&
+           VerifyField<uint32_t>(verifier, VT_TILE_Y, 4) &&
+           VerifyOffset(verifier, VT_PAYLOAD_CID) &&
+           verifier.VerifyString(PAYLOAD_CID()) &&
+           VerifyOffset(verifier, VT_TILESET_ID) &&
+           verifier.VerifyString(TILESET_ID()) &&
+           VerifyField<uint32_t>(verifier, VT_GRID_WIDTH, 4) &&
+           VerifyField<uint32_t>(verifier, VT_GRID_HEIGHT, 4) &&
+           VerifyField<double>(verifier, VT_WEST_DEG, 8) &&
+           VerifyField<double>(verifier, VT_SOUTH_DEG, 8) &&
+           VerifyField<double>(verifier, VT_EAST_DEG, 8) &&
+           VerifyField<double>(verifier, VT_NORTH_DEG, 8) &&
            verifier.EndTable();
   }
 };
@@ -278,6 +372,51 @@ struct GDIBuilder {
   void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
     fbb_.AddOffset(GDI::VT_NOTES, NOTES);
   }
+  void add_GROUND_SAMPLE_DISTANCE_M(double GROUND_SAMPLE_DISTANCE_M) {
+    fbb_.AddElement<double>(GDI::VT_GROUND_SAMPLE_DISTANCE_M, GROUND_SAMPLE_DISTANCE_M, 0.0);
+  }
+  void add_BAND_NAMES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> BAND_NAMES) {
+    fbb_.AddOffset(GDI::VT_BAND_NAMES, BAND_NAMES);
+  }
+  void add_CRS(::flatbuffers::Offset<::flatbuffers::String> CRS) {
+    fbb_.AddOffset(GDI::VT_CRS, CRS);
+  }
+  void add_PROVENANCE(::flatbuffers::Offset<DTTProvenance> PROVENANCE) {
+    fbb_.AddOffset(GDI::VT_PROVENANCE, PROVENANCE);
+  }
+  void add_TILE_LEVEL(uint32_t TILE_LEVEL) {
+    fbb_.AddElement<uint32_t>(GDI::VT_TILE_LEVEL, TILE_LEVEL, 0);
+  }
+  void add_TILE_X(uint32_t TILE_X) {
+    fbb_.AddElement<uint32_t>(GDI::VT_TILE_X, TILE_X, 0);
+  }
+  void add_TILE_Y(uint32_t TILE_Y) {
+    fbb_.AddElement<uint32_t>(GDI::VT_TILE_Y, TILE_Y, 0);
+  }
+  void add_PAYLOAD_CID(::flatbuffers::Offset<::flatbuffers::String> PAYLOAD_CID) {
+    fbb_.AddOffset(GDI::VT_PAYLOAD_CID, PAYLOAD_CID);
+  }
+  void add_TILESET_ID(::flatbuffers::Offset<::flatbuffers::String> TILESET_ID) {
+    fbb_.AddOffset(GDI::VT_TILESET_ID, TILESET_ID);
+  }
+  void add_GRID_WIDTH(uint32_t GRID_WIDTH) {
+    fbb_.AddElement<uint32_t>(GDI::VT_GRID_WIDTH, GRID_WIDTH, 0);
+  }
+  void add_GRID_HEIGHT(uint32_t GRID_HEIGHT) {
+    fbb_.AddElement<uint32_t>(GDI::VT_GRID_HEIGHT, GRID_HEIGHT, 0);
+  }
+  void add_WEST_DEG(double WEST_DEG) {
+    fbb_.AddElement<double>(GDI::VT_WEST_DEG, WEST_DEG, 0.0);
+  }
+  void add_SOUTH_DEG(double SOUTH_DEG) {
+    fbb_.AddElement<double>(GDI::VT_SOUTH_DEG, SOUTH_DEG, 0.0);
+  }
+  void add_EAST_DEG(double EAST_DEG) {
+    fbb_.AddElement<double>(GDI::VT_EAST_DEG, EAST_DEG, 0.0);
+  }
+  void add_NORTH_DEG(double NORTH_DEG) {
+    fbb_.AddElement<double>(GDI::VT_NORTH_DEG, NORTH_DEG, 0.0);
+  }
   explicit GDIBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -310,9 +449,39 @@ inline ::flatbuffers::Offset<GDI> CreateGDI(
     ::flatbuffers::Offset<::flatbuffers::String> TRANSACTION_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> TAGS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> KEYWORDS = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
+    double GROUND_SAMPLE_DISTANCE_M = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> BAND_NAMES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CRS = 0,
+    ::flatbuffers::Offset<DTTProvenance> PROVENANCE = 0,
+    uint32_t TILE_LEVEL = 0,
+    uint32_t TILE_X = 0,
+    uint32_t TILE_Y = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PAYLOAD_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TILESET_ID = 0,
+    uint32_t GRID_WIDTH = 0,
+    uint32_t GRID_HEIGHT = 0,
+    double WEST_DEG = 0.0,
+    double SOUTH_DEG = 0.0,
+    double EAST_DEG = 0.0,
+    double NORTH_DEG = 0.0) {
   GDIBuilder builder_(_fbb);
+  builder_.add_NORTH_DEG(NORTH_DEG);
+  builder_.add_EAST_DEG(EAST_DEG);
+  builder_.add_SOUTH_DEG(SOUTH_DEG);
+  builder_.add_WEST_DEG(WEST_DEG);
+  builder_.add_GROUND_SAMPLE_DISTANCE_M(GROUND_SAMPLE_DISTANCE_M);
   builder_.add_FILESIZE(FILESIZE);
+  builder_.add_GRID_HEIGHT(GRID_HEIGHT);
+  builder_.add_GRID_WIDTH(GRID_WIDTH);
+  builder_.add_TILESET_ID(TILESET_ID);
+  builder_.add_PAYLOAD_CID(PAYLOAD_CID);
+  builder_.add_TILE_Y(TILE_Y);
+  builder_.add_TILE_X(TILE_X);
+  builder_.add_TILE_LEVEL(TILE_LEVEL);
+  builder_.add_PROVENANCE(PROVENANCE);
+  builder_.add_CRS(CRS);
+  builder_.add_BAND_NAMES(BAND_NAMES);
   builder_.add_NOTES(NOTES);
   builder_.add_KEYWORDS(KEYWORDS);
   builder_.add_TAGS(TAGS);
@@ -356,7 +525,22 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
     const char *TRANSACTION_ID = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *TAGS = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *KEYWORDS = nullptr,
-    const char *NOTES = nullptr) {
+    const char *NOTES = nullptr,
+    double GROUND_SAMPLE_DISTANCE_M = 0.0,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *BAND_NAMES = nullptr,
+    const char *CRS = nullptr,
+    ::flatbuffers::Offset<DTTProvenance> PROVENANCE = 0,
+    uint32_t TILE_LEVEL = 0,
+    uint32_t TILE_X = 0,
+    uint32_t TILE_Y = 0,
+    const char *PAYLOAD_CID = nullptr,
+    const char *TILESET_ID = nullptr,
+    uint32_t GRID_WIDTH = 0,
+    uint32_t GRID_HEIGHT = 0,
+    double WEST_DEG = 0.0,
+    double SOUTH_DEG = 0.0,
+    double EAST_DEG = 0.0,
+    double NORTH_DEG = 0.0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_SENSOR__ = ID_SENSOR ? _fbb.CreateString(ID_SENSOR) : 0;
   auto ORIG_SENSOR_ID__ = ORIG_SENSOR_ID ? _fbb.CreateString(ORIG_SENSOR_ID) : 0;
@@ -373,6 +557,10 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
   auto TAGS__ = TAGS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*TAGS) : 0;
   auto KEYWORDS__ = KEYWORDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*KEYWORDS) : 0;
   auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
+  auto BAND_NAMES__ = BAND_NAMES ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*BAND_NAMES) : 0;
+  auto CRS__ = CRS ? _fbb.CreateString(CRS) : 0;
+  auto PAYLOAD_CID__ = PAYLOAD_CID ? _fbb.CreateString(PAYLOAD_CID) : 0;
+  auto TILESET_ID__ = TILESET_ID ? _fbb.CreateString(TILESET_ID) : 0;
   return CreateGDI(
       _fbb,
       ID__,
@@ -394,7 +582,22 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
       TRANSACTION_ID__,
       TAGS__,
       KEYWORDS__,
-      NOTES__);
+      NOTES__,
+      GROUND_SAMPLE_DISTANCE_M,
+      BAND_NAMES__,
+      CRS__,
+      PROVENANCE,
+      TILE_LEVEL,
+      TILE_X,
+      TILE_Y,
+      PAYLOAD_CID__,
+      TILESET_ID__,
+      GRID_WIDTH,
+      GRID_HEIGHT,
+      WEST_DEG,
+      SOUTH_DEG,
+      EAST_DEG,
+      NORTH_DEG);
 }
 
 inline const GDI *GetGDI(const void *buf) {

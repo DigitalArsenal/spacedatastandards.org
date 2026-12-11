@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { DTTProvenance, DTTProvenanceT } from './DTTProvenance.js';
 import { imageFormat } from './imageFormat.js';
 
 
@@ -234,8 +235,123 @@ NOTES(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Nominal ground sampling interval in metres. Zero means unreported.
+ */
+GROUND_SAMPLE_DISTANCE_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Ordered spectral band names, for example red, green, blue, near-infrared.
+ */
+BAND_NAMES(index: number):string
+BAND_NAMES(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+BAND_NAMES(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+bandNamesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Coordinate reference system of the raster, such as EPSG:4326.
+ */
+CRS():string|null
+CRS(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+CRS(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Image source, acquisition epoch, retrieval, licence and attribution.
+ */
+PROVENANCE(obj?:DTTProvenance):DTTProvenance|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? (obj || new DTTProvenance()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Address in TILESET_ID, with columns east and rows south.
+ */
+TILE_LEVEL():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+TILE_X():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+TILE_Y():number {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * CID of the bare FIL record containing the bytes of this image.
+ * CHECKSUM_VALUE, when present, describes the content inside FIL.
+ */
+PAYLOAD_CID():string|null
+PAYLOAD_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PAYLOAD_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+TILESET_ID():string|null
+TILESET_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TILESET_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * For a tiled RAW image, pixels are unsigned eight-bit samples interleaved
+ * in BAND_NAMES order, in rows from north-west. Pixel dimensions describe
+ * the whole FIL content. Bands are physical measurements, never alpha.
+ */
+GRID_WIDTH():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+GRID_HEIGHT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Outer pixel edges in WGS 84 degrees. Zero extents mean unstated.
+ */
+WEST_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+SOUTH_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+EAST_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+NORTH_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
 static startGDI(builder:flatbuffers.Builder) {
-  builder.startObject(20);
+  builder.startObject(35);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -342,6 +458,78 @@ static addNotes(builder:flatbuffers.Builder, NOTESOffset:flatbuffers.Offset) {
   builder.addFieldOffset(19, NOTESOffset, 0);
 }
 
+static addGroundSampleDistanceM(builder:flatbuffers.Builder, GROUND_SAMPLE_DISTANCE_M:number) {
+  builder.addFieldFloat64(20, GROUND_SAMPLE_DISTANCE_M, 0.0);
+}
+
+static addBandNames(builder:flatbuffers.Builder, BAND_NAMESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, BAND_NAMESOffset, 0);
+}
+
+static createBandNamesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startBandNamesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addCrs(builder:flatbuffers.Builder, CRSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, CRSOffset, 0);
+}
+
+static addProvenance(builder:flatbuffers.Builder, PROVENANCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, PROVENANCEOffset, 0);
+}
+
+static addTileLevel(builder:flatbuffers.Builder, TILE_LEVEL:number) {
+  builder.addFieldInt32(24, TILE_LEVEL, 0);
+}
+
+static addTileX(builder:flatbuffers.Builder, TILE_X:number) {
+  builder.addFieldInt32(25, TILE_X, 0);
+}
+
+static addTileY(builder:flatbuffers.Builder, TILE_Y:number) {
+  builder.addFieldInt32(26, TILE_Y, 0);
+}
+
+static addPayloadCid(builder:flatbuffers.Builder, PAYLOAD_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(27, PAYLOAD_CIDOffset, 0);
+}
+
+static addTilesetId(builder:flatbuffers.Builder, TILESET_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(28, TILESET_IDOffset, 0);
+}
+
+static addGridWidth(builder:flatbuffers.Builder, GRID_WIDTH:number) {
+  builder.addFieldInt32(29, GRID_WIDTH, 0);
+}
+
+static addGridHeight(builder:flatbuffers.Builder, GRID_HEIGHT:number) {
+  builder.addFieldInt32(30, GRID_HEIGHT, 0);
+}
+
+static addWestDeg(builder:flatbuffers.Builder, WEST_DEG:number) {
+  builder.addFieldFloat64(31, WEST_DEG, 0.0);
+}
+
+static addSouthDeg(builder:flatbuffers.Builder, SOUTH_DEG:number) {
+  builder.addFieldFloat64(32, SOUTH_DEG, 0.0);
+}
+
+static addEastDeg(builder:flatbuffers.Builder, EAST_DEG:number) {
+  builder.addFieldFloat64(33, EAST_DEG, 0.0);
+}
+
+static addNorthDeg(builder:flatbuffers.Builder, NORTH_DEG:number) {
+  builder.addFieldFloat64(34, NORTH_DEG, 0.0);
+}
+
 static endGDI(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -355,30 +543,6 @@ static finishSizePrefixedGDIBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$GDI', true);
 }
 
-static createGDI(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_SENSOROffset:flatbuffers.Offset, ORIG_SENSOR_IDOffset:flatbuffers.Offset, IMAGE_TIMEOffset:flatbuffers.Offset, FILENAMEOffset:flatbuffers.Offset, FORMAT:imageFormat, FILESIZE:bigint, CHECKSUM_VALUEOffset:flatbuffers.Offset, REGION_GEO_JSONOffset:flatbuffers.Offset, REGION_TEXTOffset:flatbuffers.Offset, REGIONOffset:flatbuffers.Offset, REGION_TYPEOffset:flatbuffers.Offset, REGION_NDIMS:number, REGION_SRID:number, SUBJECT_IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, TRANSACTION_IDOffset:flatbuffers.Offset, TAGSOffset:flatbuffers.Offset, KEYWORDSOffset:flatbuffers.Offset, NOTESOffset:flatbuffers.Offset):flatbuffers.Offset {
-  GDI.startGDI(builder);
-  GDI.addId(builder, IDOffset);
-  GDI.addIdSensor(builder, ID_SENSOROffset);
-  GDI.addOrigSensorId(builder, ORIG_SENSOR_IDOffset);
-  GDI.addImageTime(builder, IMAGE_TIMEOffset);
-  GDI.addFilename(builder, FILENAMEOffset);
-  GDI.addFormat(builder, FORMAT);
-  GDI.addFilesize(builder, FILESIZE);
-  GDI.addChecksumValue(builder, CHECKSUM_VALUEOffset);
-  GDI.addRegionGeoJson(builder, REGION_GEO_JSONOffset);
-  GDI.addRegionText(builder, REGION_TEXTOffset);
-  GDI.addRegion(builder, REGIONOffset);
-  GDI.addRegionType(builder, REGION_TYPEOffset);
-  GDI.addRegionNdims(builder, REGION_NDIMS);
-  GDI.addRegionSrid(builder, REGION_SRID);
-  GDI.addSubjectId(builder, SUBJECT_IDOffset);
-  GDI.addName(builder, NAMEOffset);
-  GDI.addTransactionId(builder, TRANSACTION_IDOffset);
-  GDI.addTags(builder, TAGSOffset);
-  GDI.addKeywords(builder, KEYWORDSOffset);
-  GDI.addNotes(builder, NOTESOffset);
-  return GDI.endGDI(builder);
-}
 
 unpack(): GDIT {
   return new GDIT(
@@ -401,7 +565,22 @@ unpack(): GDIT {
     this.TRANSACTION_ID(),
     this.bb!.createScalarList<string>(this.TAGS.bind(this), this.tagsLength()),
     this.bb!.createScalarList<string>(this.KEYWORDS.bind(this), this.keywordsLength()),
-    this.NOTES()
+    this.NOTES(),
+    this.GROUND_SAMPLE_DISTANCE_M(),
+    this.bb!.createScalarList<string>(this.BAND_NAMES.bind(this), this.bandNamesLength()),
+    this.CRS(),
+    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
+    this.TILE_LEVEL(),
+    this.TILE_X(),
+    this.TILE_Y(),
+    this.PAYLOAD_CID(),
+    this.TILESET_ID(),
+    this.GRID_WIDTH(),
+    this.GRID_HEIGHT(),
+    this.WEST_DEG(),
+    this.SOUTH_DEG(),
+    this.EAST_DEG(),
+    this.NORTH_DEG()
   );
 }
 
@@ -427,6 +606,21 @@ unpackTo(_o: GDIT): void {
   _o.TAGS = this.bb!.createScalarList<string>(this.TAGS.bind(this), this.tagsLength());
   _o.KEYWORDS = this.bb!.createScalarList<string>(this.KEYWORDS.bind(this), this.keywordsLength());
   _o.NOTES = this.NOTES();
+  _o.GROUND_SAMPLE_DISTANCE_M = this.GROUND_SAMPLE_DISTANCE_M();
+  _o.BAND_NAMES = this.bb!.createScalarList<string>(this.BAND_NAMES.bind(this), this.bandNamesLength());
+  _o.CRS = this.CRS();
+  _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
+  _o.TILE_LEVEL = this.TILE_LEVEL();
+  _o.TILE_X = this.TILE_X();
+  _o.TILE_Y = this.TILE_Y();
+  _o.PAYLOAD_CID = this.PAYLOAD_CID();
+  _o.TILESET_ID = this.TILESET_ID();
+  _o.GRID_WIDTH = this.GRID_WIDTH();
+  _o.GRID_HEIGHT = this.GRID_HEIGHT();
+  _o.WEST_DEG = this.WEST_DEG();
+  _o.SOUTH_DEG = this.SOUTH_DEG();
+  _o.EAST_DEG = this.EAST_DEG();
+  _o.NORTH_DEG = this.NORTH_DEG();
 }
 }
 
@@ -451,7 +645,22 @@ constructor(
   public TRANSACTION_ID: string|Uint8Array|null = null,
   public TAGS: (string)[] = [],
   public KEYWORDS: (string)[] = [],
-  public NOTES: string|Uint8Array|null = null
+  public NOTES: string|Uint8Array|null = null,
+  public GROUND_SAMPLE_DISTANCE_M: number = 0.0,
+  public BAND_NAMES: (string)[] = [],
+  public CRS: string|Uint8Array|null = null,
+  public PROVENANCE: DTTProvenanceT|null = null,
+  public TILE_LEVEL: number = 0,
+  public TILE_X: number = 0,
+  public TILE_Y: number = 0,
+  public PAYLOAD_CID: string|Uint8Array|null = null,
+  public TILESET_ID: string|Uint8Array|null = null,
+  public GRID_WIDTH: number = 0,
+  public GRID_HEIGHT: number = 0,
+  public WEST_DEG: number = 0.0,
+  public SOUTH_DEG: number = 0.0,
+  public EAST_DEG: number = 0.0,
+  public NORTH_DEG: number = 0.0
 ){}
 
 
@@ -472,28 +681,49 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const TAGS = GDI.createTagsVector(builder, builder.createObjectOffsetList(this.TAGS));
   const KEYWORDS = GDI.createKeywordsVector(builder, builder.createObjectOffsetList(this.KEYWORDS));
   const NOTES = (this.NOTES !== null ? builder.createString(this.NOTES!) : 0);
+  const BAND_NAMES = GDI.createBandNamesVector(builder, builder.createObjectOffsetList(this.BAND_NAMES));
+  const CRS = (this.CRS !== null ? builder.createString(this.CRS!) : 0);
+  const PROVENANCE = (this.PROVENANCE !== null ? this.PROVENANCE!.pack(builder) : 0);
+  const PAYLOAD_CID = (this.PAYLOAD_CID !== null ? builder.createString(this.PAYLOAD_CID!) : 0);
+  const TILESET_ID = (this.TILESET_ID !== null ? builder.createString(this.TILESET_ID!) : 0);
 
-  return GDI.createGDI(builder,
-    ID,
-    ID_SENSOR,
-    ORIG_SENSOR_ID,
-    IMAGE_TIME,
-    FILENAME,
-    this.FORMAT,
-    this.FILESIZE,
-    CHECKSUM_VALUE,
-    REGION_GEO_JSON,
-    REGION_TEXT,
-    REGION,
-    REGION_TYPE,
-    this.REGION_NDIMS,
-    this.REGION_SRID,
-    SUBJECT_ID,
-    NAME,
-    TRANSACTION_ID,
-    TAGS,
-    KEYWORDS,
-    NOTES
-  );
+  GDI.startGDI(builder);
+  GDI.addId(builder, ID);
+  GDI.addIdSensor(builder, ID_SENSOR);
+  GDI.addOrigSensorId(builder, ORIG_SENSOR_ID);
+  GDI.addImageTime(builder, IMAGE_TIME);
+  GDI.addFilename(builder, FILENAME);
+  GDI.addFormat(builder, this.FORMAT);
+  GDI.addFilesize(builder, this.FILESIZE);
+  GDI.addChecksumValue(builder, CHECKSUM_VALUE);
+  GDI.addRegionGeoJson(builder, REGION_GEO_JSON);
+  GDI.addRegionText(builder, REGION_TEXT);
+  GDI.addRegion(builder, REGION);
+  GDI.addRegionType(builder, REGION_TYPE);
+  GDI.addRegionNdims(builder, this.REGION_NDIMS);
+  GDI.addRegionSrid(builder, this.REGION_SRID);
+  GDI.addSubjectId(builder, SUBJECT_ID);
+  GDI.addName(builder, NAME);
+  GDI.addTransactionId(builder, TRANSACTION_ID);
+  GDI.addTags(builder, TAGS);
+  GDI.addKeywords(builder, KEYWORDS);
+  GDI.addNotes(builder, NOTES);
+  GDI.addGroundSampleDistanceM(builder, this.GROUND_SAMPLE_DISTANCE_M);
+  GDI.addBandNames(builder, BAND_NAMES);
+  GDI.addCrs(builder, CRS);
+  GDI.addProvenance(builder, PROVENANCE);
+  GDI.addTileLevel(builder, this.TILE_LEVEL);
+  GDI.addTileX(builder, this.TILE_X);
+  GDI.addTileY(builder, this.TILE_Y);
+  GDI.addPayloadCid(builder, PAYLOAD_CID);
+  GDI.addTilesetId(builder, TILESET_ID);
+  GDI.addGridWidth(builder, this.GRID_WIDTH);
+  GDI.addGridHeight(builder, this.GRID_HEIGHT);
+  GDI.addWestDeg(builder, this.WEST_DEG);
+  GDI.addSouthDeg(builder, this.SOUTH_DEG);
+  GDI.addEastDeg(builder, this.EAST_DEG);
+  GDI.addNorthDeg(builder, this.NORTH_DEG);
+
+  return GDI.endGDI(builder);
 }
 }
