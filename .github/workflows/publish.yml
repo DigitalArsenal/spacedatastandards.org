@@ -10,7 +10,7 @@ on:
         required: true
         type: string
       packages:
-        description: 'Packages to publish (comma-separated: npm,pypi,cargo,dart,maven,go)'
+        description: 'Packages to publish (npm,pypi,cargo,dart,maven,go), or verify-github for read-only package visibility'
         required: false
         default: 'all'
         type: string
@@ -27,12 +27,34 @@ env:
   JAVA_VERSION: '17'
 
 jobs:
+  verify-github-package:
+    if: github.event_name == 'workflow_dispatch' && inputs.packages == 'verify-github'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Verify exact GitHub package visibility
+        uses: actions/github-script@v7
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        with:
+          script: |
+            const params = { package_type: 'npm', package_name: 'spacedatastandards', org: 'DigitalArsenal' };
+            const { data: pkg } = await github.rest.packages.getPackageForOrganization(params);
+            const versions = await github.paginate(github.rest.packages.getAllPackageVersionsForPackageOwnedByOrg, { ...params, per_page: 100 });
+            const version = versions.find(v => v.name === process.env.RELEASE_VERSION);
+            core.info(JSON.stringify({ name: pkg.name, visibility: pkg.visibility, html_url: pkg.html_url, repository: pkg.repository?.full_name, version: version ? { name: version.name, id: version.id, html_url: version.html_url, created_at: version.created_at } : null }));
+            if (!version) core.setFailed('Exact release version is absent from GitHub Packages.');
+            if (pkg.visibility !== 'public') core.setFailed('GitHub package is not public; the public release gate remains incomplete.');
+
   # ============================================
   # Release integrity - refuse to publish a poisoned tree
   # (2026-08-27: a merge shipped unresolved conflict blocks in 55 tracked
   #  files, including dist/manifest.json and package.json)
   # ============================================
   release-integrity:
+    if: github.event_name != 'workflow_dispatch' || inputs.packages != 'verify-github'
     runs-on: ubuntu-latest
     steps:
       # Shallow (default depth-1) checkout: --all reads the tracked files at
