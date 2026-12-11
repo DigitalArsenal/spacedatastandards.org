@@ -1323,6 +1323,7 @@ public struct SCNBodyDisplay: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     static let PLANE_OPACITY: VOffset = 56
     static let PLANE_SIZE_RADII: VOffset = 58
     static let ORBIT_HIDE_RADII: VOffset = 60
+    static let SHOW_ARTIFICIAL_SATELLITES: VOffset = 62
   }
 
   ///  NAIF ID of the body (10 the Sun, 399 the Earth, 301 the Moon).
@@ -1395,7 +1396,11 @@ public struct SCNBodyDisplay: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   ///  between 0.8 and 1.2 times that distance; 0 never hides it. Read before
   ///  ORBIT_HIDE_KM when both are set.
   public var ORBIT_HIDE_RADII: Double { let o = _accessor.offset(VT.ORBIT_HIDE_RADII); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startSCNBodyDisplay(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 29) }
+  ///  The body's artificial satellites that the scenario does not hold, the
+  ///  rest of the application's catalog, are drawn. This switch never hides the
+  ///  scenario's own references.
+  public var SHOW_ARTIFICIAL_SATELLITES: scnToggle { let o = _accessor.offset(VT.SHOW_ARTIFICIAL_SATELLITES); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  public static func startSCNBodyDisplay(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
   public static func add(NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NAIF_ID, def: 0, at: VT.NAIF_ID) }
   public static func add(SHOW: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW.rawValue, def: 0, at: VT.SHOW) }
   public static func add(SHOW_ORBIT: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_ORBIT.rawValue, def: 0, at: VT.SHOW_ORBIT) }
@@ -1425,6 +1430,7 @@ public struct SCNBodyDisplay: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   public static func add(PLANE_OPACITY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLANE_OPACITY, def: .nan, at: VT.PLANE_OPACITY) }
   public static func add(PLANE_SIZE_RADII: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLANE_SIZE_RADII, def: .nan, at: VT.PLANE_SIZE_RADII) }
   public static func add(ORBIT_HIDE_RADII: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORBIT_HIDE_RADII, def: .nan, at: VT.ORBIT_HIDE_RADII) }
+  public static func add(SHOW_ARTIFICIAL_SATELLITES: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_ARTIFICIAL_SATELLITES.rawValue, def: 0, at: VT.SHOW_ARTIFICIAL_SATELLITES) }
   public static func endSCNBodyDisplay(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCNBodyDisplay(
     _ fbb: inout FlatBufferBuilder,
@@ -1456,7 +1462,8 @@ public struct SCNBodyDisplay: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     PLANE_STYLEOffset PLANE_STYLE: Offset = Offset(),
     PLANE_OPACITY: Double = .nan,
     PLANE_SIZE_RADII: Double = .nan,
-    ORBIT_HIDE_RADII: Double = .nan
+    ORBIT_HIDE_RADII: Double = .nan,
+    SHOW_ARTIFICIAL_SATELLITES: scnToggle = .unset
   ) -> Offset {
     let __start = SCNBodyDisplay.startSCNBodyDisplay(&fbb)
     SCNBodyDisplay.add(NAIF_ID: NAIF_ID, &fbb)
@@ -1488,6 +1495,7 @@ public struct SCNBodyDisplay: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     SCNBodyDisplay.add(PLANE_OPACITY: PLANE_OPACITY, &fbb)
     SCNBodyDisplay.add(PLANE_SIZE_RADII: PLANE_SIZE_RADII, &fbb)
     SCNBodyDisplay.add(ORBIT_HIDE_RADII: ORBIT_HIDE_RADII, &fbb)
+    SCNBodyDisplay.add(SHOW_ARTIFICIAL_SATELLITES: SHOW_ARTIFICIAL_SATELLITES, &fbb)
     return SCNBodyDisplay.endSCNBodyDisplay(&fbb, start: __start)
   }
 
@@ -1522,6 +1530,7 @@ public struct SCNBodyDisplay: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     try _v.visit(field: VT.PLANE_OPACITY, fieldName: "PLANE_OPACITY", required: false, type: Double.self)
     try _v.visit(field: VT.PLANE_SIZE_RADII, fieldName: "PLANE_SIZE_RADII", required: false, type: Double.self)
     try _v.visit(field: VT.ORBIT_HIDE_RADII, fieldName: "ORBIT_HIDE_RADII", required: false, type: Double.self)
+    try _v.visit(field: VT.SHOW_ARTIFICIAL_SATELLITES, fieldName: "SHOW_ARTIFICIAL_SATELLITES", required: false, type: scnToggle.self)
     _v.finish()
   }
 }

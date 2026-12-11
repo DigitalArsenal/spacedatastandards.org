@@ -636,8 +636,34 @@ func (rcv *SCNBodyDisplay) MutateOrbitHideRadii(n float64) bool {
 	return rcv.MutateORBIT_HIDE_RADII(n)
 }
 
+/// The body's artificial satellites that the scenario does not hold, the
+/// rest of the application's catalog, are drawn. This switch never hides the
+/// scenario's own references.
+func (rcv *SCNBodyDisplay) SHOW_ARTIFICIAL_SATELLITES() scnToggle {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return scnToggle(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SCNBodyDisplay) ShowArtificialSatellites() scnToggle {
+	return rcv.SHOW_ARTIFICIAL_SATELLITES()
+}
+
+/// The body's artificial satellites that the scenario does not hold, the
+/// rest of the application's catalog, are drawn. This switch never hides the
+/// scenario's own references.
+func (rcv *SCNBodyDisplay) MutateSHOW_ARTIFICIAL_SATELLITES(n scnToggle) bool {
+	return rcv._tab.MutateInt8Slot(62, int8(n))
+}
+
+func (rcv *SCNBodyDisplay) MutateShowArtificialSatellites(n scnToggle) bool {
+	return rcv.MutateSHOW_ARTIFICIAL_SATELLITES(n)
+}
+
 func SCNBodyDisplayStart(builder *flatbuffers.Builder) {
-	builder.StartObject(29)
+	builder.StartObject(30)
 }
 func SCNBodyDisplayAddNAIF_ID(builder *flatbuffers.Builder, NAIF_ID int32) {
 	builder.PrependInt32Slot(0, NAIF_ID, 0)
@@ -812,6 +838,12 @@ func SCNBodyDisplayAddORBIT_HIDE_RADII(builder *flatbuffers.Builder, ORBIT_HIDE_
 }
 func SCNBodyDisplayAddOrbitHideRadii(builder *flatbuffers.Builder, ORBIT_HIDE_RADII float64) {
 	SCNBodyDisplayAddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII)
+}
+func SCNBodyDisplayAddSHOW_ARTIFICIAL_SATELLITES(builder *flatbuffers.Builder, SHOW_ARTIFICIAL_SATELLITES scnToggle) {
+	builder.PrependInt8Slot(29, int8(SHOW_ARTIFICIAL_SATELLITES), 0)
+}
+func SCNBodyDisplayAddShowArtificialSatellites(builder *flatbuffers.Builder, SHOW_ARTIFICIAL_SATELLITES scnToggle) {
+	SCNBodyDisplayAddSHOW_ARTIFICIAL_SATELLITES(builder, SHOW_ARTIFICIAL_SATELLITES)
 }
 func SCNBodyDisplayEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

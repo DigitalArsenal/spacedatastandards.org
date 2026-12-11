@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.334.0+1797018018822",
+  version: "1.335.0+1797019602781",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: ca32eaad1aafc8b8c90f72bf1a3c9e5f3bf0906a0b6097d79626021e7ce5e75f
@@ -11756,8 +11756,8 @@ file_identifier "$PUR";`,
       ]
     },
     SCN: {
-      IDL: `// Hash: c51dbe9c7f45c4f3ae002c3e34d3964dbb2bc963b196f4fe1fdf72c52ce744a6
-// Version: 1.136.12
+      IDL: `// Hash: ab8e08f81f100d216c00147b85f50affbf10ab5c918aa0875b86ae134051b804
+// Version: 1.136.13
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -12152,6 +12152,10 @@ table SCNBodyDisplay {
   /// between 0.8 and 1.2 times that distance; 0 never hides it. Read before
   /// ORBIT_HIDE_KM when both are set.
   ORBIT_HIDE_RADII:double = nan;
+  /// The body's artificial satellites that the scenario does not hold, the
+  /// rest of the application's catalog, are drawn. This switch never hides the
+  /// scenario's own references.
+  SHOW_ARTIFICIAL_SATELLITES:scnToggle = UNSET;
 }
 
 /// A scenario's display of the solar system and the globe: what the scenario
@@ -133313,6 +133317,10 @@ provider's reviewed register). Never free text.`
             ORBIT_HIDE_RADII: {
               type: "number",
               description: "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set."
+            },
+            SHOW_ARTIFICIAL_SATELLITES: {
+              $ref: "#/definitions/scnToggle",
+              description: "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references."
             }
           },
           additionalProperties: false
@@ -255853,6 +255861,10 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
             ORBIT_HIDE_RADII: {
               type: "number",
               description: "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set."
+            },
+            SHOW_ARTIFICIAL_SATELLITES: {
+              $ref: "#/definitions/scnToggle",
+              description: "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references."
             }
           },
           additionalProperties: false
@@ -362973,6 +362985,10 @@ provider's reviewed register). Never free text.`
             ORBIT_HIDE_RADII: {
               type: "number",
               description: "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set."
+            },
+            SHOW_ARTIFICIAL_SATELLITES: {
+              $ref: "#/definitions/scnToggle",
+              description: "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references."
             }
           },
           additionalProperties: false
@@ -645183,6 +645199,24 @@ provider's reviewed register). Never free text.`,
               description: "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            SHOW_ARTIFICIAL_SATELLITES: {
+              $ref: "#/definitions/scnToggle",
+              description: "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSET: {
+                  value: 0
+                },
+                OFF: {
+                  value: 1
+                },
+                ON: {
+                  value: 2
+                }
+              },
+              "x-flatbuffer-default": "UNSET"
             }
           },
           additionalProperties: false
@@ -887943,6 +887977,24 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
               description: "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            SHOW_ARTIFICIAL_SATELLITES: {
+              $ref: "#/definitions/scnToggle",
+              description: "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSET: {
+                  value: 0
+                },
+                OFF: {
+                  value: 1
+                },
+                ON: {
+                  value: 2
+                }
+              },
+              "x-flatbuffer-default": "UNSET"
             }
           },
           additionalProperties: false
@@ -1121731,6 +1121783,24 @@ provider's reviewed register). Never free text.`,
               description: "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            SHOW_ARTIFICIAL_SATELLITES: {
+              $ref: "#/definitions/scnToggle",
+              description: "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSET: {
+                  value: 0
+                },
+                OFF: {
+                  value: 1
+                },
+                ON: {
+                  value: 2
+                }
+              },
+              "x-flatbuffer-default": "UNSET"
             }
           },
           additionalProperties: false

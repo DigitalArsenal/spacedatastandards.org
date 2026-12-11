@@ -267,8 +267,18 @@ class SCNBodyDisplay(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # The body's artificial satellites that the scenario does not hold, the
+    # rest of the application's catalog, are drawn. This switch never hides the
+    # scenario's own references.
+    # SCNBodyDisplay
+    def SHOW_ARTIFICIAL_SATELLITES(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def SCNBodyDisplayStart(builder):
-    builder.StartObject(29)
+    builder.StartObject(30)
 
 def Start(builder):
     SCNBodyDisplayStart(builder)
@@ -447,6 +457,12 @@ def SCNBodyDisplayAddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII):
 def AddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII):
     SCNBodyDisplayAddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII)
 
+def SCNBodyDisplayAddSHOW_ARTIFICIAL_SATELLITES(builder, SHOW_ARTIFICIAL_SATELLITES):
+    builder.PrependInt8Slot(29, SHOW_ARTIFICIAL_SATELLITES, 0)
+
+def AddSHOW_ARTIFICIAL_SATELLITES(builder, SHOW_ARTIFICIAL_SATELLITES):
+    SCNBodyDisplayAddSHOW_ARTIFICIAL_SATELLITES(builder, SHOW_ARTIFICIAL_SATELLITES)
+
 def SCNBodyDisplayEnd(builder):
     return builder.EndObject()
 
@@ -488,6 +504,7 @@ class SCNBodyDisplayT(object):
         PLANE_OPACITY = float('nan'),
         PLANE_SIZE_RADII = float('nan'),
         ORBIT_HIDE_RADII = float('nan'),
+        SHOW_ARTIFICIAL_SATELLITES = 0,
     ):
         self.NAIF_ID = NAIF_ID  # type: int
         self.SHOW = SHOW  # type: int
@@ -518,6 +535,7 @@ class SCNBodyDisplayT(object):
         self.PLANE_OPACITY = PLANE_OPACITY  # type: float
         self.PLANE_SIZE_RADII = PLANE_SIZE_RADII  # type: float
         self.ORBIT_HIDE_RADII = ORBIT_HIDE_RADII  # type: float
+        self.SHOW_ARTIFICIAL_SATELLITES = SHOW_ARTIFICIAL_SATELLITES  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -569,6 +587,7 @@ class SCNBodyDisplayT(object):
         self.PLANE_OPACITY = SCNBodyDisplay.PLANE_OPACITY()
         self.PLANE_SIZE_RADII = SCNBodyDisplay.PLANE_SIZE_RADII()
         self.ORBIT_HIDE_RADII = SCNBodyDisplay.ORBIT_HIDE_RADII()
+        self.SHOW_ARTIFICIAL_SATELLITES = SCNBodyDisplay.SHOW_ARTIFICIAL_SATELLITES()
 
     # SCNBodyDisplayT
     def Pack(self, builder):
@@ -623,5 +642,6 @@ class SCNBodyDisplayT(object):
         SCNBodyDisplayAddPLANE_OPACITY(builder, self.PLANE_OPACITY)
         SCNBodyDisplayAddPLANE_SIZE_RADII(builder, self.PLANE_SIZE_RADII)
         SCNBodyDisplayAddORBIT_HIDE_RADII(builder, self.ORBIT_HIDE_RADII)
+        SCNBodyDisplayAddSHOW_ARTIFICIAL_SATELLITES(builder, self.SHOW_ARTIFICIAL_SATELLITES)
         SCNBodyDisplay = SCNBodyDisplayEnd(builder)
         return SCNBodyDisplay

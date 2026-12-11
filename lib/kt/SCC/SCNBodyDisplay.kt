@@ -305,6 +305,16 @@ class SCNBodyDisplay : Table() {
             val o = __offset(60)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * The body's artificial satellites that the scenario does not hold, the
+     * rest of the application's catalog, are drawn. This switch never hides the
+     * scenario's own references.
+     */
+    val showArtificialSatellites : Byte
+        get() {
+            val o = __offset(62)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCNBodyDisplay(_bb: ByteBuffer): SCNBodyDisplay = getRootAsSCNBodyDisplay(_bb, SCNBodyDisplay())
@@ -312,8 +322,8 @@ class SCNBodyDisplay : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSCNBodyDisplay(builder: FlatBufferBuilder, naifId: Int, show: Byte, showOrbit: Byte, showLabel: Byte, orbitHideKm: Double, inertialFrame: Byte, terrain: Byte, water: Byte, lighting: Byte, gridSystemOffset: Int, gridLabels: Byte, gridOpacity: Double, gridLabelOpacity: Double, gridColorOffset: Int, gridLabelColorOffset: Int, gridCoordinatesOffset: Int, showAxes: Byte, axesFrameOffset: Int, axesLengthRadii: Double, axesArrows: Byte, axesThickness: Double, planeFrameOffset: Int, planeXy: Byte, planeXz: Byte, planeYz: Byte, planeStyleOffset: Int, planeOpacity: Double, planeSizeRadii: Double, orbitHideRadii: Double) : Int {
-            builder.startTable(29)
+        fun createSCNBodyDisplay(builder: FlatBufferBuilder, naifId: Int, show: Byte, showOrbit: Byte, showLabel: Byte, orbitHideKm: Double, inertialFrame: Byte, terrain: Byte, water: Byte, lighting: Byte, gridSystemOffset: Int, gridLabels: Byte, gridOpacity: Double, gridLabelOpacity: Double, gridColorOffset: Int, gridLabelColorOffset: Int, gridCoordinatesOffset: Int, showAxes: Byte, axesFrameOffset: Int, axesLengthRadii: Double, axesArrows: Byte, axesThickness: Double, planeFrameOffset: Int, planeXy: Byte, planeXz: Byte, planeYz: Byte, planeStyleOffset: Int, planeOpacity: Double, planeSizeRadii: Double, orbitHideRadii: Double, showArtificialSatellites: Byte) : Int {
+            builder.startTable(30)
             addORBITHIDERADII(builder, orbitHideRadii)
             addPLANESIZERADII(builder, planeSizeRadii)
             addPLANEOPACITY(builder, planeOpacity)
@@ -330,6 +340,7 @@ class SCNBodyDisplay : Table() {
             addGRIDCOLOR(builder, gridColorOffset)
             addGRIDSYSTEM(builder, gridSystemOffset)
             addNAIFID(builder, naifId)
+            addSHOWARTIFICIALSATELLITES(builder, showArtificialSatellites)
             addPLANEYZ(builder, planeYz)
             addPLANEXZ(builder, planeXz)
             addPLANEXY(builder, planeXy)
@@ -345,7 +356,7 @@ class SCNBodyDisplay : Table() {
             addSHOW(builder, show)
             return endSCNBodyDisplay(builder)
         }
-        fun startSCNBodyDisplay(builder: FlatBufferBuilder) = builder.startTable(29)
+        fun startSCNBodyDisplay(builder: FlatBufferBuilder) = builder.startTable(30)
         fun addNAIFID(builder: FlatBufferBuilder, naifId: Int) = builder.addInt(0, naifId, 0)
         fun addSHOW(builder: FlatBufferBuilder, show: Byte) = builder.addByte(1, show, 0)
         fun addSHOWORBIT(builder: FlatBufferBuilder, showOrbit: Byte) = builder.addByte(2, showOrbit, 0)
@@ -375,6 +386,7 @@ class SCNBodyDisplay : Table() {
         fun addPLANEOPACITY(builder: FlatBufferBuilder, planeOpacity: Double) = builder.addDouble(26, planeOpacity, Double.NaN)
         fun addPLANESIZERADII(builder: FlatBufferBuilder, planeSizeRadii: Double) = builder.addDouble(27, planeSizeRadii, Double.NaN)
         fun addORBITHIDERADII(builder: FlatBufferBuilder, orbitHideRadii: Double) = builder.addDouble(28, orbitHideRadii, Double.NaN)
+        fun addSHOWARTIFICIALSATELLITES(builder: FlatBufferBuilder, showArtificialSatellites: Byte) = builder.addByte(29, showArtificialSatellites, 0)
         fun endSCNBodyDisplay(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o
