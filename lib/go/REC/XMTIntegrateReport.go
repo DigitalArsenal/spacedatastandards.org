@@ -523,8 +523,59 @@ func (rcv *XMTIntegrateReport) RefusedLength() int {
 }
 
 /// Products refused as unreadable (first 1000).
+/// CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,
+/// binding current products, causal scores and every supplied receipt.
+func (rcv *XMTIntegrateReport) RECIPE_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *XMTIntegrateReport) RecipeCid() []byte {
+	return rcv.RECIPE_CID()
+}
+
+/// CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,
+/// binding current products, causal scores and every supplied receipt.
+/// Causal score rows rejected by reason. Counts do not alter the raw
+/// evidence or the registered held-out comparison's denominator.
+func (rcv *XMTIntegrateReport) CAUSAL_REJECTIONS(obj *XMTReasonCount, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(XMTReasonCount)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *XMTIntegrateReport) CausalRejections(obj *XMTReasonCount, j int) bool {
+	return rcv.CAUSAL_REJECTIONS(obj, j)
+}
+
+func (rcv *XMTIntegrateReport) CAUSAL_REJECTIONSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *XMTIntegrateReport) CausalRejectionsLength() int {
+	return rcv.CAUSAL_REJECTIONSLength()
+}
+
+/// Causal score rows rejected by reason. Counts do not alter the raw
+/// evidence or the registered held-out comparison's denominator.
 func XMTIntegrateReportStart(builder *flatbuffers.Builder) {
-	builder.StartObject(21)
+	builder.StartObject(23)
 }
 func XMTIntegrateReportAddAS_OF_MS(builder *flatbuffers.Builder, AS_OF_MS int64) {
 	builder.PrependInt64Slot(0, AS_OF_MS, 0)
@@ -675,6 +726,24 @@ func XMTIntegrateReportStartREFUSEDVector(builder *flatbuffers.Builder, numElems
 }
 func XMTIntegrateReportStartRefusedVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return XMTIntegrateReportStartREFUSEDVector(builder, numElems)
+}
+func XMTIntegrateReportAddRECIPE_CID(builder *flatbuffers.Builder, RECIPE_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(RECIPE_CID), 0)
+}
+func XMTIntegrateReportAddRecipeCid(builder *flatbuffers.Builder, RECIPE_CID flatbuffers.UOffsetT) {
+	XMTIntegrateReportAddRECIPE_CID(builder, RECIPE_CID)
+}
+func XMTIntegrateReportAddCAUSAL_REJECTIONS(builder *flatbuffers.Builder, CAUSAL_REJECTIONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(CAUSAL_REJECTIONS), 0)
+}
+func XMTIntegrateReportAddCausalRejections(builder *flatbuffers.Builder, CAUSAL_REJECTIONS flatbuffers.UOffsetT) {
+	XMTIntegrateReportAddCAUSAL_REJECTIONS(builder, CAUSAL_REJECTIONS)
+}
+func XMTIntegrateReportStartCAUSAL_REJECTIONSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func XMTIntegrateReportStartCausalRejectionsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return XMTIntegrateReportStartCAUSAL_REJECTIONSVector(builder, numElems)
 }
 func XMTIntegrateReportEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

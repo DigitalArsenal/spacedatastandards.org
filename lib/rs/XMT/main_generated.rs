@@ -1043,6 +1043,432 @@ impl<'a> ::flatbuffers::Verifiable for xmtFitVerdict {
 impl ::flatbuffers::SimpleToVerifyInSlice for xmtFitVerdict {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_XMT_ASSESSMENT_CATEGORY: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_XMT_ASSESSMENT_CATEGORY: u8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_XMT_ASSESSMENT_CATEGORY: [xmtAssessmentCategory; 4] = [
+    xmtAssessmentCategory::Unspecified,
+    xmtAssessmentCategory::Forecast,
+    xmtAssessmentCategory::Nowcast,
+    xmtAssessmentCategory::Hindcast,
+];
+
+/// What information was available when a prediction was issued. This label
+/// does not establish independent truth or covariance realism.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct xmtAssessmentCategory(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl xmtAssessmentCategory {
+    pub const Unspecified: Self = Self(0);
+    pub const Forecast: Self = Self(1);
+    pub const Nowcast: Self = Self(2);
+    pub const Hindcast: Self = Self(3);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::Unspecified,
+        Self::Forecast,
+        Self::Nowcast,
+        Self::Hindcast,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::Unspecified => Some("Unspecified"),
+            Self::Forecast => Some("Forecast"),
+            Self::Nowcast => Some("Nowcast"),
+            Self::Hindcast => Some("Hindcast"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for xmtAssessmentCategory {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for xmtAssessmentCategory {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for xmtAssessmentCategory {
+    type Output = xmtAssessmentCategory;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for xmtAssessmentCategory {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for xmtAssessmentCategory {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for xmtAssessmentCategory {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_XMT_REFERENCE_CATEGORY: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_XMT_REFERENCE_CATEGORY: u8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_XMT_REFERENCE_CATEGORY: [xmtReferenceCategory; 4] = [
+    xmtReferenceCategory::Unspecified,
+    xmtReferenceCategory::PreciseOrbit,
+    xmtReferenceCategory::OperatorOrbit,
+    xmtReferenceCategory::NextPublicSet,
+];
+
+/// Reference classes used by the registered causal selection protocol.
+/// Operator or public-set agreement is not independent orbit truth.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct xmtReferenceCategory(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl xmtReferenceCategory {
+    pub const Unspecified: Self = Self(0);
+    pub const PreciseOrbit: Self = Self(1);
+    pub const OperatorOrbit: Self = Self(2);
+    pub const NextPublicSet: Self = Self(3);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::Unspecified,
+        Self::PreciseOrbit,
+        Self::OperatorOrbit,
+        Self::NextPublicSet,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::Unspecified => Some("Unspecified"),
+            Self::PreciseOrbit => Some("PreciseOrbit"),
+            Self::OperatorOrbit => Some("OperatorOrbit"),
+            Self::NextPublicSet => Some("NextPublicSet"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for xmtReferenceCategory {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for xmtReferenceCategory {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for xmtReferenceCategory {
+    type Output = xmtReferenceCategory;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for xmtReferenceCategory {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for xmtReferenceCategory {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for xmtReferenceCategory {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_XMT_ACCURACY_OUTCOME: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_XMT_ACCURACY_OUTCOME: u8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_XMT_ACCURACY_OUTCOME: [xmtAccuracyOutcome; 6] = [
+    xmtAccuracyOutcome::Unspecified,
+    xmtAccuracyOutcome::Scored,
+    xmtAccuracyOutcome::PredictionMissing,
+    xmtAccuracyOutcome::PredictionRefused,
+    xmtAccuracyOutcome::ReferenceMissing,
+    xmtAccuracyOutcome::Invalid,
+];
+
+/// A planned comparison remains represented when it cannot be scored.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct xmtAccuracyOutcome(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl xmtAccuracyOutcome {
+    pub const Unspecified: Self = Self(0);
+    pub const Scored: Self = Self(1);
+    pub const PredictionMissing: Self = Self(2);
+    pub const PredictionRefused: Self = Self(3);
+    pub const ReferenceMissing: Self = Self(4);
+    pub const Invalid: Self = Self(5);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::Unspecified,
+        Self::Scored,
+        Self::PredictionMissing,
+        Self::PredictionRefused,
+        Self::ReferenceMissing,
+        Self::Invalid,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::Unspecified => Some("Unspecified"),
+            Self::Scored => Some("Scored"),
+            Self::PredictionMissing => Some("PredictionMissing"),
+            Self::PredictionRefused => Some("PredictionRefused"),
+            Self::ReferenceMissing => Some("ReferenceMissing"),
+            Self::Invalid => Some("Invalid"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for xmtAccuracyOutcome {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for xmtAccuracyOutcome {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for xmtAccuracyOutcome {
+    type Output = xmtAccuracyOutcome;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for xmtAccuracyOutcome {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for xmtAccuracyOutcome {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for xmtAccuracyOutcome {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_XMT_RECOMMENDATION_BASIS: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_XMT_RECOMMENDATION_BASIS: u8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_XMT_RECOMMENDATION_BASIS: [xmtRecommendationBasis; 4] = [
+    xmtRecommendationBasis::Unspecified,
+    xmtRecommendationBasis::ObjectScores,
+    xmtRecommendationBasis::GroupCell,
+    xmtRecommendationBasis::Default,
+];
+
+/// Why the policy selected a product, before runtime availability step-down.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct xmtRecommendationBasis(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl xmtRecommendationBasis {
+    pub const Unspecified: Self = Self(0);
+    pub const ObjectScores: Self = Self(1);
+    pub const GroupCell: Self = Self(2);
+    pub const Default: Self = Self(3);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::Unspecified,
+        Self::ObjectScores,
+        Self::GroupCell,
+        Self::Default,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::Unspecified => Some("Unspecified"),
+            Self::ObjectScores => Some("ObjectScores"),
+            Self::GroupCell => Some("GroupCell"),
+            Self::Default => Some("Default"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for xmtRecommendationBasis {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for xmtRecommendationBasis {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for xmtRecommendationBasis {
+    type Output = xmtRecommendationBasis;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for xmtRecommendationBasis {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for xmtRecommendationBasis {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for xmtRecommendationBasis {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_XMT_OBJECT_OUTCOME: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -4970,6 +5396,10 @@ impl<'a> XMTMeasuredError<'a> {
     pub const VT_HORIZON_DAYS: ::flatbuffers::VOffsetT = 10;
     pub const VT_MEDIAN_3D_KM: ::flatbuffers::VOffsetT = 12;
     pub const VT_SAMPLES: ::flatbuffers::VOffsetT = 14;
+    pub const VT_OBJECT_KEY: ::flatbuffers::VOffsetT = 16;
+    pub const VT_P95_3D_KM: ::flatbuffers::VOffsetT = 18;
+    pub const VT_LEAD_START_HOURS: ::flatbuffers::VOffsetT = 20;
+    pub const VT_LEAD_END_HOURS: ::flatbuffers::VOffsetT = 22;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -4982,8 +5412,12 @@ impl<'a> XMTMeasuredError<'a> {
         args: &'args XMTMeasuredErrorArgs<'args>
     ) -> ::flatbuffers::WIPOffset<XMTMeasuredError<'bldr>> {
         let mut builder = XMTMeasuredErrorBuilder::new(_fbb);
+        builder.add_LEAD_END_HOURS(args.LEAD_END_HOURS);
+        builder.add_LEAD_START_HOURS(args.LEAD_START_HOURS);
+        builder.add_P95_3D_KM(args.P95_3D_KM);
         builder.add_MEDIAN_3D_KM(args.MEDIAN_3D_KM);
         builder.add_HORIZON_DAYS(args.HORIZON_DAYS);
+        if let Some(x) = args.OBJECT_KEY { builder.add_OBJECT_KEY(x); }
         builder.add_SAMPLES(args.SAMPLES);
         if let Some(x) = args.REGIME { builder.add_REGIME(x); }
         if let Some(x) = args.PRODUCT { builder.add_PRODUCT(x); }
@@ -5004,6 +5438,12 @@ impl<'a> XMTMeasuredError<'a> {
         let HORIZON_DAYS = self.HORIZON_DAYS();
         let MEDIAN_3D_KM = self.MEDIAN_3D_KM();
         let SAMPLES = self.SAMPLES();
+        let OBJECT_KEY = self.OBJECT_KEY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let P95_3D_KM = self.P95_3D_KM();
+        let LEAD_START_HOURS = self.LEAD_START_HOURS();
+        let LEAD_END_HOURS = self.LEAD_END_HOURS();
         XMTMeasuredErrorT {
             SOURCE_ID,
             PRODUCT,
@@ -5011,6 +5451,10 @@ impl<'a> XMTMeasuredError<'a> {
             HORIZON_DAYS,
             MEDIAN_3D_KM,
             SAMPLES,
+            OBJECT_KEY,
+            P95_3D_KM,
+            LEAD_START_HOURS,
+            LEAD_END_HOURS,
         }
     }
 
@@ -5066,6 +5510,44 @@ impl<'a> XMTMeasuredError<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u32>(XMTMeasuredError::VT_SAMPLES, Some(0)).unwrap()}
     }
+
+    /// Stable object identity for a causal per-object report; empty for an
+    /// aggregate-only historical row. Uses XMTIntegratedObject.KEY.
+    #[inline]
+    pub fn OBJECT_KEY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTMeasuredError::VT_OBJECT_KEY, None)}
+    }
+
+    /// Nearest-rank 95th percentile of the same unrounded errors, km.
+    #[inline]
+    pub fn P95_3D_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(XMTMeasuredError::VT_P95_3D_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Causal report lead interval, hours after prediction origin: inclusive
+    /// start and exclusive end. NaN means absent. HORIZON_DAYS is not used by
+    /// the causal selector.
+    #[inline]
+    pub fn LEAD_START_HOURS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(XMTMeasuredError::VT_LEAD_START_HOURS, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LEAD_END_HOURS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(XMTMeasuredError::VT_LEAD_END_HOURS, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for XMTMeasuredError<'_> {
@@ -5080,6 +5562,10 @@ impl ::flatbuffers::Verifiable for XMTMeasuredError<'_> {
             .visit_field::<f64>("HORIZON_DAYS", Self::VT_HORIZON_DAYS, false)?
             .visit_field::<f64>("MEDIAN_3D_KM", Self::VT_MEDIAN_3D_KM, false)?
             .visit_field::<u32>("SAMPLES", Self::VT_SAMPLES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBJECT_KEY", Self::VT_OBJECT_KEY, false)?
+            .visit_field::<f64>("P95_3D_KM", Self::VT_P95_3D_KM, false)?
+            .visit_field::<f64>("LEAD_START_HOURS", Self::VT_LEAD_START_HOURS, false)?
+            .visit_field::<f64>("LEAD_END_HOURS", Self::VT_LEAD_END_HOURS, false)?
             .finish();
         Ok(())
     }
@@ -5092,6 +5578,10 @@ pub struct XMTMeasuredErrorArgs<'a> {
     pub HORIZON_DAYS: f64,
     pub MEDIAN_3D_KM: f64,
     pub SAMPLES: u32,
+    pub OBJECT_KEY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub P95_3D_KM: f64,
+    pub LEAD_START_HOURS: f64,
+    pub LEAD_END_HOURS: f64,
 }
 
 impl<'a> Default for XMTMeasuredErrorArgs<'a> {
@@ -5104,6 +5594,10 @@ impl<'a> Default for XMTMeasuredErrorArgs<'a> {
             HORIZON_DAYS: 0.0,
             MEDIAN_3D_KM: 0.0,
             SAMPLES: 0,
+            OBJECT_KEY: None,
+            P95_3D_KM: f64::NAN,
+            LEAD_START_HOURS: f64::NAN,
+            LEAD_END_HOURS: f64::NAN,
         }
     }
 }
@@ -5145,6 +5639,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTMeasuredErrorBuilder<'a, '
     }
 
     #[inline]
+    pub fn add_OBJECT_KEY(&mut self, OBJECT_KEY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTMeasuredError::VT_OBJECT_KEY, OBJECT_KEY);
+    }
+
+    #[inline]
+    pub fn add_P95_3D_KM(&mut self, P95_3D_KM: f64) {
+        self.fbb_.push_slot::<f64>(XMTMeasuredError::VT_P95_3D_KM, P95_3D_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LEAD_START_HOURS(&mut self, LEAD_START_HOURS: f64) {
+        self.fbb_.push_slot::<f64>(XMTMeasuredError::VT_LEAD_START_HOURS, LEAD_START_HOURS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LEAD_END_HOURS(&mut self, LEAD_END_HOURS: f64) {
+        self.fbb_.push_slot::<f64>(XMTMeasuredError::VT_LEAD_END_HOURS, LEAD_END_HOURS, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTMeasuredErrorBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         XMTMeasuredErrorBuilder {
@@ -5169,6 +5683,10 @@ impl ::core::fmt::Debug for XMTMeasuredError<'_> {
         ds.field("HORIZON_DAYS", &self.HORIZON_DAYS());
         ds.field("MEDIAN_3D_KM", &self.MEDIAN_3D_KM());
         ds.field("SAMPLES", &self.SAMPLES());
+        ds.field("OBJECT_KEY", &self.OBJECT_KEY());
+        ds.field("P95_3D_KM", &self.P95_3D_KM());
+        ds.field("LEAD_START_HOURS", &self.LEAD_START_HOURS());
+        ds.field("LEAD_END_HOURS", &self.LEAD_END_HOURS());
         ds.finish()
     }
 }
@@ -5182,6 +5700,10 @@ pub struct XMTMeasuredErrorT {
     pub HORIZON_DAYS: f64,
     pub MEDIAN_3D_KM: f64,
     pub SAMPLES: u32,
+    pub OBJECT_KEY: Option<alloc::string::String>,
+    pub P95_3D_KM: f64,
+    pub LEAD_START_HOURS: f64,
+    pub LEAD_END_HOURS: f64,
 }
 
 impl Default for XMTMeasuredErrorT {
@@ -5193,6 +5715,10 @@ impl Default for XMTMeasuredErrorT {
             HORIZON_DAYS: 0.0,
             MEDIAN_3D_KM: 0.0,
             SAMPLES: 0,
+            OBJECT_KEY: None,
+            P95_3D_KM: f64::NAN,
+            LEAD_START_HOURS: f64::NAN,
+            LEAD_END_HOURS: f64::NAN,
         }
     }
 }
@@ -5214,6 +5740,12 @@ impl XMTMeasuredErrorT {
         let HORIZON_DAYS = self.HORIZON_DAYS;
         let MEDIAN_3D_KM = self.MEDIAN_3D_KM;
         let SAMPLES = self.SAMPLES;
+        let OBJECT_KEY = self.OBJECT_KEY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let P95_3D_KM = self.P95_3D_KM;
+        let LEAD_START_HOURS = self.LEAD_START_HOURS;
+        let LEAD_END_HOURS = self.LEAD_END_HOURS;
         XMTMeasuredError::create(_fbb, &XMTMeasuredErrorArgs{
             SOURCE_ID,
             PRODUCT,
@@ -5221,6 +5753,3514 @@ impl XMTMeasuredErrorT {
             HORIZON_DAYS,
             MEDIAN_3D_KM,
             SAMPLES,
+            OBJECT_KEY,
+            P95_3D_KM,
+            LEAD_START_HOURS,
+            LEAD_END_HOURS,
+        })
+    }
+}
+
+pub enum XMTAvailableContentOffset {}
+
+/// Exact bytes and when they became available to the evidence-producing
+/// system. CID uses CIDv1/raw/sha2-256; a record includes its size prefix.
+/// -1 means unknown, never a substitute for an epoch or file modification
+/// time. The producer must retain the acquisition/publication receipt.
+#[derive(Copy, Clone, PartialEq)]
+pub struct XMTAvailableContent<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for XMTAvailableContent<'a> {
+    type Inner = XMTAvailableContent<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> XMTAvailableContent<'a> {
+    pub const VT_CID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_AVAILABLE_AT_MS: ::flatbuffers::VOffsetT = 6;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        XMTAvailableContent { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args XMTAvailableContentArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<XMTAvailableContent<'bldr>> {
+        let mut builder = XMTAvailableContentBuilder::new(_fbb);
+        builder.add_AVAILABLE_AT_MS(args.AVAILABLE_AT_MS);
+        if let Some(x) = args.CID { builder.add_CID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> XMTAvailableContentT {
+        let CID = self.CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let AVAILABLE_AT_MS = self.AVAILABLE_AT_MS();
+        XMTAvailableContentT {
+            CID,
+            AVAILABLE_AT_MS,
+        }
+    }
+
+    #[inline]
+    pub fn CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTAvailableContent::VT_CID, None)}
+    }
+
+    #[inline]
+    pub fn AVAILABLE_AT_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(XMTAvailableContent::VT_AVAILABLE_AT_MS, Some(-1)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for XMTAvailableContent<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CID", Self::VT_CID, false)?
+            .visit_field::<i64>("AVAILABLE_AT_MS", Self::VT_AVAILABLE_AT_MS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct XMTAvailableContentArgs<'a> {
+    pub CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub AVAILABLE_AT_MS: i64,
+}
+
+impl<'a> Default for XMTAvailableContentArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        XMTAvailableContentArgs {
+            CID: None,
+            AVAILABLE_AT_MS: -1,
+        }
+    }
+}
+
+pub struct XMTAvailableContentBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTAvailableContentBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_CID(&mut self, CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTAvailableContent::VT_CID, CID);
+    }
+
+    #[inline]
+    pub fn add_AVAILABLE_AT_MS(&mut self, AVAILABLE_AT_MS: i64) {
+        self.fbb_.push_slot::<i64>(XMTAvailableContent::VT_AVAILABLE_AT_MS, AVAILABLE_AT_MS, -1);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTAvailableContentBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        XMTAvailableContentBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<XMTAvailableContent<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for XMTAvailableContent<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("XMTAvailableContent");
+        ds.field("CID", &self.CID());
+        ds.field("AVAILABLE_AT_MS", &self.AVAILABLE_AT_MS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct XMTAvailableContentT {
+    pub CID: Option<alloc::string::String>,
+    pub AVAILABLE_AT_MS: i64,
+}
+
+impl Default for XMTAvailableContentT {
+    fn default() -> Self {
+        Self {
+            CID: None,
+            AVAILABLE_AT_MS: -1,
+        }
+    }
+}
+
+impl XMTAvailableContentT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<XMTAvailableContent<'b>> {
+        let CID = self.CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let AVAILABLE_AT_MS = self.AVAILABLE_AT_MS;
+        XMTAvailableContent::create(_fbb, &XMTAvailableContentArgs{
+            CID,
+            AVAILABLE_AT_MS,
+        })
+    }
+}
+
+pub enum XMTCausalProductOffset {}
+
+/// A current or historical product and its production lineage. Historical
+/// scores join current products on OBJECT_KEY, PRODUCT, SOURCE_ID, producer
+/// hash, propagator hash and CONFIGURATION.CID. RECORD and INPUTS identify
+/// the exact per-run bytes; they need not match across prediction origins.
+/// The module verifies the record's bound object, theory and admission. A
+/// record reference's CID and SHA256 must identify the same bytes. Receipt
+/// artifact digests must agree with PRODUCER_SHA256 and PROPAGATOR_SHA256.
+/// Configuration, producer, evaluator and all production inputs must be
+/// available no later than the product's issuance/availability and origin.
+#[derive(Copy, Clone, PartialEq)]
+pub struct XMTCausalProduct<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for XMTCausalProduct<'a> {
+    type Inner = XMTCausalProduct<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> XMTCausalProduct<'a> {
+    pub const VT_OBJECT_KEY: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PRODUCT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SOURCE_ID: ::flatbuffers::VOffsetT = 8;
+    pub const VT_RECORD: ::flatbuffers::VOffsetT = 10;
+    pub const VT_AVAILABLE_AT_MS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_PRODUCER_SHA256: ::flatbuffers::VOffsetT = 14;
+    pub const VT_PROPAGATOR_SHA256: ::flatbuffers::VOffsetT = 16;
+    pub const VT_CONFIGURATION: ::flatbuffers::VOffsetT = 18;
+    pub const VT_INPUTS: ::flatbuffers::VOffsetT = 20;
+    pub const VT_VALID: ::flatbuffers::VOffsetT = 22;
+    pub const VT_REFUSED: ::flatbuffers::VOffsetT = 24;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        XMTCausalProduct { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args XMTCausalProductArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalProduct<'bldr>> {
+        let mut builder = XMTCausalProductBuilder::new(_fbb);
+        builder.add_AVAILABLE_AT_MS(args.AVAILABLE_AT_MS);
+        if let Some(x) = args.INPUTS { builder.add_INPUTS(x); }
+        if let Some(x) = args.CONFIGURATION { builder.add_CONFIGURATION(x); }
+        if let Some(x) = args.PROPAGATOR_SHA256 { builder.add_PROPAGATOR_SHA256(x); }
+        if let Some(x) = args.PRODUCER_SHA256 { builder.add_PRODUCER_SHA256(x); }
+        if let Some(x) = args.RECORD { builder.add_RECORD(x); }
+        if let Some(x) = args.SOURCE_ID { builder.add_SOURCE_ID(x); }
+        if let Some(x) = args.PRODUCT { builder.add_PRODUCT(x); }
+        if let Some(x) = args.OBJECT_KEY { builder.add_OBJECT_KEY(x); }
+        builder.add_REFUSED(args.REFUSED);
+        builder.add_VALID(args.VALID);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> XMTCausalProductT {
+        let OBJECT_KEY = self.OBJECT_KEY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PRODUCT = self.PRODUCT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_ID = self.SOURCE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let RECORD = self.RECORD().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let AVAILABLE_AT_MS = self.AVAILABLE_AT_MS();
+        let PRODUCER_SHA256 = self.PRODUCER_SHA256().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PROPAGATOR_SHA256 = self.PROPAGATOR_SHA256().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CONFIGURATION = self.CONFIGURATION().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let INPUTS = self.INPUTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let VALID = self.VALID();
+        let REFUSED = self.REFUSED();
+        XMTCausalProductT {
+            OBJECT_KEY,
+            PRODUCT,
+            SOURCE_ID,
+            RECORD,
+            AVAILABLE_AT_MS,
+            PRODUCER_SHA256,
+            PROPAGATOR_SHA256,
+            CONFIGURATION,
+            INPUTS,
+            VALID,
+            REFUSED,
+        }
+    }
+
+    /// A bound XMTIntegratedObject.KEY; unkeyed ordinal identities are not
+    /// eligible for per-object causal evidence.
+    #[inline]
+    pub fn OBJECT_KEY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalProduct::VT_OBJECT_KEY, None)}
+    }
+
+    /// Mean element theory: "sgp4", "sgp4xp", or "ap".
+    #[inline]
+    pub fn PRODUCT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalProduct::VT_PRODUCT, None)}
+    }
+
+    #[inline]
+    pub fn SOURCE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalProduct::VT_SOURCE_ID, None)}
+    }
+
+    #[inline]
+    pub fn RECORD(&self) -> Option<XMTRecordRef<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTRecordRef>>(XMTCausalProduct::VT_RECORD, None)}
+    }
+
+    #[inline]
+    pub fn AVAILABLE_AT_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(XMTCausalProduct::VT_AVAILABLE_AT_MS, Some(-1)).unwrap()}
+    }
+
+    /// SHA-256 of the actual producer artifact, agreeing with PVN when present.
+    #[inline]
+    pub fn PRODUCER_SHA256(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalProduct::VT_PRODUCER_SHA256, None)}
+    }
+
+    /// SHA-256 of the actual artifact that evaluates this product's theory.
+    #[inline]
+    pub fn PROPAGATOR_SHA256(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalProduct::VT_PROPAGATOR_SHA256, None)}
+    }
+
+    /// Immutable production recipe configuration, not an opaque context label
+    /// or the individual run's data. Propagation/fit configuration is $PCF.
+    /// The profile states how run-specific inputs instantiate it; its content
+    /// may remain access-controlled. Never remove fields ad hoc to force a
+    /// configuration match.
+    #[inline]
+    pub fn CONFIGURATION(&self) -> Option<XMTAvailableContent<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTAvailableContent>>(XMTCausalProduct::VT_CONFIGURATION, None)}
+    }
+
+    /// Exact run inputs, including resolved $PCF, orbit/weather records and
+    /// producer/evaluator artifacts. Availability is required for each input.
+    #[inline]
+    pub fn INPUTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTAvailableContent<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTAvailableContent>>>>(XMTCausalProduct::VT_INPUTS, None)}
+    }
+
+    /// Current inventory validity/refusal, separate from evidence sufficiency.
+    /// These flags can only disqualify a candidate; VALID cannot override the
+    /// module's verification of record identity, theory or admission.
+    #[inline]
+    pub fn VALID(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(XMTCausalProduct::VT_VALID, Some(true)).unwrap()}
+    }
+
+    #[inline]
+    pub fn REFUSED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(XMTCausalProduct::VT_REFUSED, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for XMTCausalProduct<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBJECT_KEY", Self::VT_OBJECT_KEY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PRODUCT", Self::VT_PRODUCT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_ID", Self::VT_SOURCE_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<XMTRecordRef>>("RECORD", Self::VT_RECORD, false)?
+            .visit_field::<i64>("AVAILABLE_AT_MS", Self::VT_AVAILABLE_AT_MS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PRODUCER_SHA256", Self::VT_PRODUCER_SHA256, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROPAGATOR_SHA256", Self::VT_PROPAGATOR_SHA256, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<XMTAvailableContent>>("CONFIGURATION", Self::VT_CONFIGURATION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTAvailableContent>>>>("INPUTS", Self::VT_INPUTS, false)?
+            .visit_field::<bool>("VALID", Self::VT_VALID, false)?
+            .visit_field::<bool>("REFUSED", Self::VT_REFUSED, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct XMTCausalProductArgs<'a> {
+    pub OBJECT_KEY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PRODUCT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RECORD: Option<::flatbuffers::WIPOffset<XMTRecordRef<'a>>>,
+    pub AVAILABLE_AT_MS: i64,
+    pub PRODUCER_SHA256: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PROPAGATOR_SHA256: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CONFIGURATION: Option<::flatbuffers::WIPOffset<XMTAvailableContent<'a>>>,
+    pub INPUTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTAvailableContent<'a>>>>>,
+    pub VALID: bool,
+    pub REFUSED: bool,
+}
+
+impl<'a> Default for XMTCausalProductArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        XMTCausalProductArgs {
+            OBJECT_KEY: None,
+            PRODUCT: None,
+            SOURCE_ID: None,
+            RECORD: None,
+            AVAILABLE_AT_MS: -1,
+            PRODUCER_SHA256: None,
+            PROPAGATOR_SHA256: None,
+            CONFIGURATION: None,
+            INPUTS: None,
+            VALID: true,
+            REFUSED: false,
+        }
+    }
+}
+
+pub struct XMTCausalProductBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTCausalProductBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_OBJECT_KEY(&mut self, OBJECT_KEY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalProduct::VT_OBJECT_KEY, OBJECT_KEY);
+    }
+
+    #[inline]
+    pub fn add_PRODUCT(&mut self, PRODUCT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalProduct::VT_PRODUCT, PRODUCT);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_ID(&mut self, SOURCE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalProduct::VT_SOURCE_ID, SOURCE_ID);
+    }
+
+    #[inline]
+    pub fn add_RECORD(&mut self, RECORD: ::flatbuffers::WIPOffset<XMTRecordRef<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<XMTRecordRef>>(XMTCausalProduct::VT_RECORD, RECORD);
+    }
+
+    #[inline]
+    pub fn add_AVAILABLE_AT_MS(&mut self, AVAILABLE_AT_MS: i64) {
+        self.fbb_.push_slot::<i64>(XMTCausalProduct::VT_AVAILABLE_AT_MS, AVAILABLE_AT_MS, -1);
+    }
+
+    #[inline]
+    pub fn add_PRODUCER_SHA256(&mut self, PRODUCER_SHA256: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalProduct::VT_PRODUCER_SHA256, PRODUCER_SHA256);
+    }
+
+    #[inline]
+    pub fn add_PROPAGATOR_SHA256(&mut self, PROPAGATOR_SHA256: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalProduct::VT_PROPAGATOR_SHA256, PROPAGATOR_SHA256);
+    }
+
+    #[inline]
+    pub fn add_CONFIGURATION(&mut self, CONFIGURATION: ::flatbuffers::WIPOffset<XMTAvailableContent<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<XMTAvailableContent>>(XMTCausalProduct::VT_CONFIGURATION, CONFIGURATION);
+    }
+
+    #[inline]
+    pub fn add_INPUTS(&mut self, INPUTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTAvailableContent<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalProduct::VT_INPUTS, INPUTS);
+    }
+
+    #[inline]
+    pub fn add_VALID(&mut self, VALID: bool) {
+        self.fbb_.push_slot::<bool>(XMTCausalProduct::VT_VALID, VALID, true);
+    }
+
+    #[inline]
+    pub fn add_REFUSED(&mut self, REFUSED: bool) {
+        self.fbb_.push_slot::<bool>(XMTCausalProduct::VT_REFUSED, REFUSED, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTCausalProductBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        XMTCausalProductBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<XMTCausalProduct<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for XMTCausalProduct<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("XMTCausalProduct");
+        ds.field("OBJECT_KEY", &self.OBJECT_KEY());
+        ds.field("PRODUCT", &self.PRODUCT());
+        ds.field("SOURCE_ID", &self.SOURCE_ID());
+        ds.field("RECORD", &self.RECORD());
+        ds.field("AVAILABLE_AT_MS", &self.AVAILABLE_AT_MS());
+        ds.field("PRODUCER_SHA256", &self.PRODUCER_SHA256());
+        ds.field("PROPAGATOR_SHA256", &self.PROPAGATOR_SHA256());
+        ds.field("CONFIGURATION", &self.CONFIGURATION());
+        ds.field("INPUTS", &self.INPUTS());
+        ds.field("VALID", &self.VALID());
+        ds.field("REFUSED", &self.REFUSED());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct XMTCausalProductT {
+    pub OBJECT_KEY: Option<alloc::string::String>,
+    pub PRODUCT: Option<alloc::string::String>,
+    pub SOURCE_ID: Option<alloc::string::String>,
+    pub RECORD: Option<alloc::boxed::Box<XMTRecordRefT>>,
+    pub AVAILABLE_AT_MS: i64,
+    pub PRODUCER_SHA256: Option<alloc::string::String>,
+    pub PROPAGATOR_SHA256: Option<alloc::string::String>,
+    pub CONFIGURATION: Option<alloc::boxed::Box<XMTAvailableContentT>>,
+    pub INPUTS: Option<alloc::vec::Vec<XMTAvailableContentT>>,
+    pub VALID: bool,
+    pub REFUSED: bool,
+}
+
+impl Default for XMTCausalProductT {
+    fn default() -> Self {
+        Self {
+            OBJECT_KEY: None,
+            PRODUCT: None,
+            SOURCE_ID: None,
+            RECORD: None,
+            AVAILABLE_AT_MS: -1,
+            PRODUCER_SHA256: None,
+            PROPAGATOR_SHA256: None,
+            CONFIGURATION: None,
+            INPUTS: None,
+            VALID: true,
+            REFUSED: false,
+        }
+    }
+}
+
+impl XMTCausalProductT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalProduct<'b>> {
+        let OBJECT_KEY = self.OBJECT_KEY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PRODUCT = self.PRODUCT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_ID = self.SOURCE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let RECORD = self.RECORD.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let AVAILABLE_AT_MS = self.AVAILABLE_AT_MS;
+        let PRODUCER_SHA256 = self.PRODUCER_SHA256.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PROPAGATOR_SHA256 = self.PROPAGATOR_SHA256.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CONFIGURATION = self.CONFIGURATION.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let INPUTS = self.INPUTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let VALID = self.VALID;
+        let REFUSED = self.REFUSED;
+        XMTCausalProduct::create(_fbb, &XMTCausalProductArgs{
+            OBJECT_KEY,
+            PRODUCT,
+            SOURCE_ID,
+            RECORD,
+            AVAILABLE_AT_MS,
+            PRODUCER_SHA256,
+            PROPAGATOR_SHA256,
+            CONFIGURATION,
+            INPUTS,
+            VALID,
+            REFUSED,
+        })
+    }
+}
+
+pub enum XMTCausalScoreOffset {}
+
+/// One product's raw point error against one reference at TARGET_MS, with
+/// actual acquisition and score-completion chronology. Scored rows require
+/// finite nonnegative ERROR_3D_KM; other outcomes keep NaN and retain their
+/// object/product/origin/target key. A missing record may be absent.
+/// A Forecast requires TARGET_MS after PREDICTION_ORIGIN_MS, its product and
+/// every prediction input available by origin, and reference availability
+/// after origin. Score availability is no earlier than the reference,
+/// scorer and scoring inputs. Unknown availability is ineligible. Nowcast
+/// and Hindcast classifications stay explicit and are never pooled into
+/// forecast evidence. Receipt claims must be established by the producer;
+/// the presence of a content hash alone does not establish chronology.
+#[derive(Copy, Clone, PartialEq)]
+pub struct XMTCausalScore<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for XMTCausalScore<'a> {
+    type Inner = XMTCausalScore<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> XMTCausalScore<'a> {
+    pub const VT_PREDICTION: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PREDICTION_ORIGIN_MS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_TARGET_MS: ::flatbuffers::VOffsetT = 8;
+    pub const VT_REFERENCE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_REFERENCE_AVAILABLE_AT_MS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_REFERENCE_CLASS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_NEXT_PUBLIC_SET: ::flatbuffers::VOffsetT = 16;
+    pub const VT_ASSESSMENT: ::flatbuffers::VOffsetT = 18;
+    pub const VT_OUTCOME: ::flatbuffers::VOffsetT = 20;
+    pub const VT_ERROR_3D_KM: ::flatbuffers::VOffsetT = 22;
+    pub const VT_SCORE_AVAILABLE_AT_MS: ::flatbuffers::VOffsetT = 24;
+    pub const VT_SCORER: ::flatbuffers::VOffsetT = 26;
+    pub const VT_SCORE_INPUTS: ::flatbuffers::VOffsetT = 28;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        XMTCausalScore { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args XMTCausalScoreArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalScore<'bldr>> {
+        let mut builder = XMTCausalScoreBuilder::new(_fbb);
+        builder.add_SCORE_AVAILABLE_AT_MS(args.SCORE_AVAILABLE_AT_MS);
+        builder.add_ERROR_3D_KM(args.ERROR_3D_KM);
+        builder.add_REFERENCE_AVAILABLE_AT_MS(args.REFERENCE_AVAILABLE_AT_MS);
+        builder.add_TARGET_MS(args.TARGET_MS);
+        builder.add_PREDICTION_ORIGIN_MS(args.PREDICTION_ORIGIN_MS);
+        if let Some(x) = args.SCORE_INPUTS { builder.add_SCORE_INPUTS(x); }
+        if let Some(x) = args.SCORER { builder.add_SCORER(x); }
+        if let Some(x) = args.REFERENCE { builder.add_REFERENCE(x); }
+        if let Some(x) = args.PREDICTION { builder.add_PREDICTION(x); }
+        builder.add_OUTCOME(args.OUTCOME);
+        builder.add_ASSESSMENT(args.ASSESSMENT);
+        builder.add_NEXT_PUBLIC_SET(args.NEXT_PUBLIC_SET);
+        builder.add_REFERENCE_CLASS(args.REFERENCE_CLASS);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> XMTCausalScoreT {
+        let PREDICTION = self.PREDICTION().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let PREDICTION_ORIGIN_MS = self.PREDICTION_ORIGIN_MS();
+        let TARGET_MS = self.TARGET_MS();
+        let REFERENCE = self.REFERENCE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let REFERENCE_AVAILABLE_AT_MS = self.REFERENCE_AVAILABLE_AT_MS();
+        let REFERENCE_CLASS = self.REFERENCE_CLASS();
+        let NEXT_PUBLIC_SET = self.NEXT_PUBLIC_SET();
+        let ASSESSMENT = self.ASSESSMENT();
+        let OUTCOME = self.OUTCOME();
+        let ERROR_3D_KM = self.ERROR_3D_KM();
+        let SCORE_AVAILABLE_AT_MS = self.SCORE_AVAILABLE_AT_MS();
+        let SCORER = self.SCORER().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let SCORE_INPUTS = self.SCORE_INPUTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        XMTCausalScoreT {
+            PREDICTION,
+            PREDICTION_ORIGIN_MS,
+            TARGET_MS,
+            REFERENCE,
+            REFERENCE_AVAILABLE_AT_MS,
+            REFERENCE_CLASS,
+            NEXT_PUBLIC_SET,
+            ASSESSMENT,
+            OUTCOME,
+            ERROR_3D_KM,
+            SCORE_AVAILABLE_AT_MS,
+            SCORER,
+            SCORE_INPUTS,
+        }
+    }
+
+    #[inline]
+    pub fn PREDICTION(&self) -> Option<XMTCausalProduct<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTCausalProduct>>(XMTCausalScore::VT_PREDICTION, None)}
+    }
+
+    #[inline]
+    pub fn PREDICTION_ORIGIN_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(XMTCausalScore::VT_PREDICTION_ORIGIN_MS, Some(-1)).unwrap()}
+    }
+
+    #[inline]
+    pub fn TARGET_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(XMTCausalScore::VT_TARGET_MS, Some(-1)).unwrap()}
+    }
+
+    #[inline]
+    pub fn REFERENCE(&self) -> Option<XMTRecordRef<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTRecordRef>>(XMTCausalScore::VT_REFERENCE, None)}
+    }
+
+    #[inline]
+    pub fn REFERENCE_AVAILABLE_AT_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(XMTCausalScore::VT_REFERENCE_AVAILABLE_AT_MS, Some(-1)).unwrap()}
+    }
+
+    #[inline]
+    pub fn REFERENCE_CLASS(&self) -> xmtReferenceCategory {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<xmtReferenceCategory>(XMTCausalScore::VT_REFERENCE_CLASS, Some(xmtReferenceCategory::Unspecified)).unwrap()}
+    }
+
+    /// Required true for NextPublicSet: the producer verified that this is
+    /// the next public set at its own epoch, not merely a later available set.
+    #[inline]
+    pub fn NEXT_PUBLIC_SET(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(XMTCausalScore::VT_NEXT_PUBLIC_SET, Some(false)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ASSESSMENT(&self) -> xmtAssessmentCategory {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<xmtAssessmentCategory>(XMTCausalScore::VT_ASSESSMENT, Some(xmtAssessmentCategory::Unspecified)).unwrap()}
+    }
+
+    #[inline]
+    pub fn OUTCOME(&self) -> xmtAccuracyOutcome {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<xmtAccuracyOutcome>(XMTCausalScore::VT_OUTCOME, Some(xmtAccuracyOutcome::Unspecified)).unwrap()}
+    }
+
+    /// Unrounded 3-D position norm, km. This is a point error, not daily RMS
+    /// or an aggregate. The registered position-error-m metric converts km
+    /// to m once at the reporting boundary; its measure is unchanged.
+    #[inline]
+    pub fn ERROR_3D_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(XMTCausalScore::VT_ERROR_3D_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SCORE_AVAILABLE_AT_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(XMTCausalScore::VT_SCORE_AVAILABLE_AT_MS, Some(-1)).unwrap()}
+    }
+
+    /// Exact scoring artifact and all additional scoring configuration,
+    /// frame/transform and EOP inputs, each with its actual availability.
+    #[inline]
+    pub fn SCORER(&self) -> Option<XMTAvailableContent<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTAvailableContent>>(XMTCausalScore::VT_SCORER, None)}
+    }
+
+    #[inline]
+    pub fn SCORE_INPUTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTAvailableContent<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTAvailableContent>>>>(XMTCausalScore::VT_SCORE_INPUTS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for XMTCausalScore<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<XMTCausalProduct>>("PREDICTION", Self::VT_PREDICTION, false)?
+            .visit_field::<i64>("PREDICTION_ORIGIN_MS", Self::VT_PREDICTION_ORIGIN_MS, false)?
+            .visit_field::<i64>("TARGET_MS", Self::VT_TARGET_MS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<XMTRecordRef>>("REFERENCE", Self::VT_REFERENCE, false)?
+            .visit_field::<i64>("REFERENCE_AVAILABLE_AT_MS", Self::VT_REFERENCE_AVAILABLE_AT_MS, false)?
+            .visit_field::<xmtReferenceCategory>("REFERENCE_CLASS", Self::VT_REFERENCE_CLASS, false)?
+            .visit_field::<bool>("NEXT_PUBLIC_SET", Self::VT_NEXT_PUBLIC_SET, false)?
+            .visit_field::<xmtAssessmentCategory>("ASSESSMENT", Self::VT_ASSESSMENT, false)?
+            .visit_field::<xmtAccuracyOutcome>("OUTCOME", Self::VT_OUTCOME, false)?
+            .visit_field::<f64>("ERROR_3D_KM", Self::VT_ERROR_3D_KM, false)?
+            .visit_field::<i64>("SCORE_AVAILABLE_AT_MS", Self::VT_SCORE_AVAILABLE_AT_MS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<XMTAvailableContent>>("SCORER", Self::VT_SCORER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTAvailableContent>>>>("SCORE_INPUTS", Self::VT_SCORE_INPUTS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct XMTCausalScoreArgs<'a> {
+    pub PREDICTION: Option<::flatbuffers::WIPOffset<XMTCausalProduct<'a>>>,
+    pub PREDICTION_ORIGIN_MS: i64,
+    pub TARGET_MS: i64,
+    pub REFERENCE: Option<::flatbuffers::WIPOffset<XMTRecordRef<'a>>>,
+    pub REFERENCE_AVAILABLE_AT_MS: i64,
+    pub REFERENCE_CLASS: xmtReferenceCategory,
+    pub NEXT_PUBLIC_SET: bool,
+    pub ASSESSMENT: xmtAssessmentCategory,
+    pub OUTCOME: xmtAccuracyOutcome,
+    pub ERROR_3D_KM: f64,
+    pub SCORE_AVAILABLE_AT_MS: i64,
+    pub SCORER: Option<::flatbuffers::WIPOffset<XMTAvailableContent<'a>>>,
+    pub SCORE_INPUTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTAvailableContent<'a>>>>>,
+}
+
+impl<'a> Default for XMTCausalScoreArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        XMTCausalScoreArgs {
+            PREDICTION: None,
+            PREDICTION_ORIGIN_MS: -1,
+            TARGET_MS: -1,
+            REFERENCE: None,
+            REFERENCE_AVAILABLE_AT_MS: -1,
+            REFERENCE_CLASS: xmtReferenceCategory::Unspecified,
+            NEXT_PUBLIC_SET: false,
+            ASSESSMENT: xmtAssessmentCategory::Unspecified,
+            OUTCOME: xmtAccuracyOutcome::Unspecified,
+            ERROR_3D_KM: f64::NAN,
+            SCORE_AVAILABLE_AT_MS: -1,
+            SCORER: None,
+            SCORE_INPUTS: None,
+        }
+    }
+}
+
+pub struct XMTCausalScoreBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTCausalScoreBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_PREDICTION(&mut self, PREDICTION: ::flatbuffers::WIPOffset<XMTCausalProduct<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<XMTCausalProduct>>(XMTCausalScore::VT_PREDICTION, PREDICTION);
+    }
+
+    #[inline]
+    pub fn add_PREDICTION_ORIGIN_MS(&mut self, PREDICTION_ORIGIN_MS: i64) {
+        self.fbb_.push_slot::<i64>(XMTCausalScore::VT_PREDICTION_ORIGIN_MS, PREDICTION_ORIGIN_MS, -1);
+    }
+
+    #[inline]
+    pub fn add_TARGET_MS(&mut self, TARGET_MS: i64) {
+        self.fbb_.push_slot::<i64>(XMTCausalScore::VT_TARGET_MS, TARGET_MS, -1);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE(&mut self, REFERENCE: ::flatbuffers::WIPOffset<XMTRecordRef<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<XMTRecordRef>>(XMTCausalScore::VT_REFERENCE, REFERENCE);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_AVAILABLE_AT_MS(&mut self, REFERENCE_AVAILABLE_AT_MS: i64) {
+        self.fbb_.push_slot::<i64>(XMTCausalScore::VT_REFERENCE_AVAILABLE_AT_MS, REFERENCE_AVAILABLE_AT_MS, -1);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_CLASS(&mut self, REFERENCE_CLASS: xmtReferenceCategory) {
+        self.fbb_.push_slot::<xmtReferenceCategory>(XMTCausalScore::VT_REFERENCE_CLASS, REFERENCE_CLASS, xmtReferenceCategory::Unspecified);
+    }
+
+    #[inline]
+    pub fn add_NEXT_PUBLIC_SET(&mut self, NEXT_PUBLIC_SET: bool) {
+        self.fbb_.push_slot::<bool>(XMTCausalScore::VT_NEXT_PUBLIC_SET, NEXT_PUBLIC_SET, false);
+    }
+
+    #[inline]
+    pub fn add_ASSESSMENT(&mut self, ASSESSMENT: xmtAssessmentCategory) {
+        self.fbb_.push_slot::<xmtAssessmentCategory>(XMTCausalScore::VT_ASSESSMENT, ASSESSMENT, xmtAssessmentCategory::Unspecified);
+    }
+
+    #[inline]
+    pub fn add_OUTCOME(&mut self, OUTCOME: xmtAccuracyOutcome) {
+        self.fbb_.push_slot::<xmtAccuracyOutcome>(XMTCausalScore::VT_OUTCOME, OUTCOME, xmtAccuracyOutcome::Unspecified);
+    }
+
+    #[inline]
+    pub fn add_ERROR_3D_KM(&mut self, ERROR_3D_KM: f64) {
+        self.fbb_.push_slot::<f64>(XMTCausalScore::VT_ERROR_3D_KM, ERROR_3D_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SCORE_AVAILABLE_AT_MS(&mut self, SCORE_AVAILABLE_AT_MS: i64) {
+        self.fbb_.push_slot::<i64>(XMTCausalScore::VT_SCORE_AVAILABLE_AT_MS, SCORE_AVAILABLE_AT_MS, -1);
+    }
+
+    #[inline]
+    pub fn add_SCORER(&mut self, SCORER: ::flatbuffers::WIPOffset<XMTAvailableContent<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<XMTAvailableContent>>(XMTCausalScore::VT_SCORER, SCORER);
+    }
+
+    #[inline]
+    pub fn add_SCORE_INPUTS(&mut self, SCORE_INPUTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTAvailableContent<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalScore::VT_SCORE_INPUTS, SCORE_INPUTS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTCausalScoreBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        XMTCausalScoreBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<XMTCausalScore<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for XMTCausalScore<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("XMTCausalScore");
+        ds.field("PREDICTION", &self.PREDICTION());
+        ds.field("PREDICTION_ORIGIN_MS", &self.PREDICTION_ORIGIN_MS());
+        ds.field("TARGET_MS", &self.TARGET_MS());
+        ds.field("REFERENCE", &self.REFERENCE());
+        ds.field("REFERENCE_AVAILABLE_AT_MS", &self.REFERENCE_AVAILABLE_AT_MS());
+        ds.field("REFERENCE_CLASS", &self.REFERENCE_CLASS());
+        ds.field("NEXT_PUBLIC_SET", &self.NEXT_PUBLIC_SET());
+        ds.field("ASSESSMENT", &self.ASSESSMENT());
+        ds.field("OUTCOME", &self.OUTCOME());
+        ds.field("ERROR_3D_KM", &self.ERROR_3D_KM());
+        ds.field("SCORE_AVAILABLE_AT_MS", &self.SCORE_AVAILABLE_AT_MS());
+        ds.field("SCORER", &self.SCORER());
+        ds.field("SCORE_INPUTS", &self.SCORE_INPUTS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct XMTCausalScoreT {
+    pub PREDICTION: Option<alloc::boxed::Box<XMTCausalProductT>>,
+    pub PREDICTION_ORIGIN_MS: i64,
+    pub TARGET_MS: i64,
+    pub REFERENCE: Option<alloc::boxed::Box<XMTRecordRefT>>,
+    pub REFERENCE_AVAILABLE_AT_MS: i64,
+    pub REFERENCE_CLASS: xmtReferenceCategory,
+    pub NEXT_PUBLIC_SET: bool,
+    pub ASSESSMENT: xmtAssessmentCategory,
+    pub OUTCOME: xmtAccuracyOutcome,
+    pub ERROR_3D_KM: f64,
+    pub SCORE_AVAILABLE_AT_MS: i64,
+    pub SCORER: Option<alloc::boxed::Box<XMTAvailableContentT>>,
+    pub SCORE_INPUTS: Option<alloc::vec::Vec<XMTAvailableContentT>>,
+}
+
+impl Default for XMTCausalScoreT {
+    fn default() -> Self {
+        Self {
+            PREDICTION: None,
+            PREDICTION_ORIGIN_MS: -1,
+            TARGET_MS: -1,
+            REFERENCE: None,
+            REFERENCE_AVAILABLE_AT_MS: -1,
+            REFERENCE_CLASS: xmtReferenceCategory::Unspecified,
+            NEXT_PUBLIC_SET: false,
+            ASSESSMENT: xmtAssessmentCategory::Unspecified,
+            OUTCOME: xmtAccuracyOutcome::Unspecified,
+            ERROR_3D_KM: f64::NAN,
+            SCORE_AVAILABLE_AT_MS: -1,
+            SCORER: None,
+            SCORE_INPUTS: None,
+        }
+    }
+}
+
+impl XMTCausalScoreT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalScore<'b>> {
+        let PREDICTION = self.PREDICTION.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let PREDICTION_ORIGIN_MS = self.PREDICTION_ORIGIN_MS;
+        let TARGET_MS = self.TARGET_MS;
+        let REFERENCE = self.REFERENCE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let REFERENCE_AVAILABLE_AT_MS = self.REFERENCE_AVAILABLE_AT_MS;
+        let REFERENCE_CLASS = self.REFERENCE_CLASS;
+        let NEXT_PUBLIC_SET = self.NEXT_PUBLIC_SET;
+        let ASSESSMENT = self.ASSESSMENT;
+        let OUTCOME = self.OUTCOME;
+        let ERROR_3D_KM = self.ERROR_3D_KM;
+        let SCORE_AVAILABLE_AT_MS = self.SCORE_AVAILABLE_AT_MS;
+        let SCORER = self.SCORER.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let SCORE_INPUTS = self.SCORE_INPUTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        XMTCausalScore::create(_fbb, &XMTCausalScoreArgs{
+            PREDICTION,
+            PREDICTION_ORIGIN_MS,
+            TARGET_MS,
+            REFERENCE,
+            REFERENCE_AVAILABLE_AT_MS,
+            REFERENCE_CLASS,
+            NEXT_PUBLIC_SET,
+            ASSESSMENT,
+            OUTCOME,
+            ERROR_3D_KM,
+            SCORE_AVAILABLE_AT_MS,
+            SCORER,
+            SCORE_INPUTS,
+        })
+    }
+}
+
+pub enum XMTCausalSourceClassOffset {}
+
+/// Source identifiers belonging to one registered source class. Classes
+/// are tested in order; an unlisted source has class "third-party".
+#[derive(Copy, Clone, PartialEq)]
+pub struct XMTCausalSourceClass<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for XMTCausalSourceClass<'a> {
+    type Inner = XMTCausalSourceClass<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> XMTCausalSourceClass<'a> {
+    pub const VT_NAME: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SOURCE_IDS: ::flatbuffers::VOffsetT = 6;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        XMTCausalSourceClass { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args XMTCausalSourceClassArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalSourceClass<'bldr>> {
+        let mut builder = XMTCausalSourceClassBuilder::new(_fbb);
+        if let Some(x) = args.SOURCE_IDS { builder.add_SOURCE_IDS(x); }
+        if let Some(x) = args.NAME { builder.add_NAME(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> XMTCausalSourceClassT {
+        let NAME = self.NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_IDS = self.SOURCE_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        XMTCausalSourceClassT {
+            NAME,
+            SOURCE_IDS,
+        }
+    }
+
+    #[inline]
+    pub fn NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalSourceClass::VT_NAME, None)}
+    }
+
+    #[inline]
+    pub fn SOURCE_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(XMTCausalSourceClass::VT_SOURCE_IDS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for XMTCausalSourceClass<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAME", Self::VT_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("SOURCE_IDS", Self::VT_SOURCE_IDS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct XMTCausalSourceClassArgs<'a> {
+    pub NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+}
+
+impl<'a> Default for XMTCausalSourceClassArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        XMTCausalSourceClassArgs {
+            NAME: None,
+            SOURCE_IDS: None,
+        }
+    }
+}
+
+pub struct XMTCausalSourceClassBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTCausalSourceClassBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_NAME(&mut self, NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalSourceClass::VT_NAME, NAME);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_IDS(&mut self, SOURCE_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalSourceClass::VT_SOURCE_IDS, SOURCE_IDS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTCausalSourceClassBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        XMTCausalSourceClassBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<XMTCausalSourceClass<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for XMTCausalSourceClass<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("XMTCausalSourceClass");
+        ds.field("NAME", &self.NAME());
+        ds.field("SOURCE_IDS", &self.SOURCE_IDS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct XMTCausalSourceClassT {
+    pub NAME: Option<alloc::string::String>,
+    pub SOURCE_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+}
+
+impl Default for XMTCausalSourceClassT {
+    fn default() -> Self {
+        Self {
+            NAME: None,
+            SOURCE_IDS: None,
+        }
+    }
+}
+
+impl XMTCausalSourceClassT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalSourceClass<'b>> {
+        let NAME = self.NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_IDS = self.SOURCE_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        XMTCausalSourceClass::create(_fbb, &XMTCausalSourceClassArgs{
+            NAME,
+            SOURCE_IDS,
+        })
+    }
+}
+
+pub enum XMTCausalRegimeOffset {}
+
+/// The numeric tests used by catalog-serve/6, not an expression language.
+/// Regimes are tested in order; all stated bounds must match. NaN means
+/// absent. Minima and REV_PER_DAY_MAX are inclusive; the other maxima are
+/// exclusive. Rev/day is 1440 / periodMinutes. Eccentricity is
+/// (apogeeKm-perigeeKm)/(apogeeKm+perigeeKm+2*6378.137), as registered.
+/// A finite nonzero period is required before testing any regime. Missing
+/// or nonfinite orbit inputs cannot satisfy a stated bound.
+#[derive(Copy, Clone, PartialEq)]
+pub struct XMTCausalRegime<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for XMTCausalRegime<'a> {
+    type Inner = XMTCausalRegime<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> XMTCausalRegime<'a> {
+    pub const VT_NAME: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ECCENTRICITY_MIN: ::flatbuffers::VOffsetT = 6;
+    pub const VT_REV_PER_DAY_MIN: ::flatbuffers::VOffsetT = 8;
+    pub const VT_REV_PER_DAY_MAX: ::flatbuffers::VOffsetT = 10;
+    pub const VT_INCLINATION_DEG_MAX: ::flatbuffers::VOffsetT = 12;
+    pub const VT_PERIGEE_KM_MAX: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        XMTCausalRegime { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args XMTCausalRegimeArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalRegime<'bldr>> {
+        let mut builder = XMTCausalRegimeBuilder::new(_fbb);
+        builder.add_PERIGEE_KM_MAX(args.PERIGEE_KM_MAX);
+        builder.add_INCLINATION_DEG_MAX(args.INCLINATION_DEG_MAX);
+        builder.add_REV_PER_DAY_MAX(args.REV_PER_DAY_MAX);
+        builder.add_REV_PER_DAY_MIN(args.REV_PER_DAY_MIN);
+        builder.add_ECCENTRICITY_MIN(args.ECCENTRICITY_MIN);
+        if let Some(x) = args.NAME { builder.add_NAME(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> XMTCausalRegimeT {
+        let NAME = self.NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ECCENTRICITY_MIN = self.ECCENTRICITY_MIN();
+        let REV_PER_DAY_MIN = self.REV_PER_DAY_MIN();
+        let REV_PER_DAY_MAX = self.REV_PER_DAY_MAX();
+        let INCLINATION_DEG_MAX = self.INCLINATION_DEG_MAX();
+        let PERIGEE_KM_MAX = self.PERIGEE_KM_MAX();
+        XMTCausalRegimeT {
+            NAME,
+            ECCENTRICITY_MIN,
+            REV_PER_DAY_MIN,
+            REV_PER_DAY_MAX,
+            INCLINATION_DEG_MAX,
+            PERIGEE_KM_MAX,
+        }
+    }
+
+    #[inline]
+    pub fn NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalRegime::VT_NAME, None)}
+    }
+
+    #[inline]
+    pub fn ECCENTRICITY_MIN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(XMTCausalRegime::VT_ECCENTRICITY_MIN, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn REV_PER_DAY_MIN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(XMTCausalRegime::VT_REV_PER_DAY_MIN, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn REV_PER_DAY_MAX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(XMTCausalRegime::VT_REV_PER_DAY_MAX, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn INCLINATION_DEG_MAX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(XMTCausalRegime::VT_INCLINATION_DEG_MAX, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PERIGEE_KM_MAX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(XMTCausalRegime::VT_PERIGEE_KM_MAX, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for XMTCausalRegime<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAME", Self::VT_NAME, false)?
+            .visit_field::<f64>("ECCENTRICITY_MIN", Self::VT_ECCENTRICITY_MIN, false)?
+            .visit_field::<f64>("REV_PER_DAY_MIN", Self::VT_REV_PER_DAY_MIN, false)?
+            .visit_field::<f64>("REV_PER_DAY_MAX", Self::VT_REV_PER_DAY_MAX, false)?
+            .visit_field::<f64>("INCLINATION_DEG_MAX", Self::VT_INCLINATION_DEG_MAX, false)?
+            .visit_field::<f64>("PERIGEE_KM_MAX", Self::VT_PERIGEE_KM_MAX, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct XMTCausalRegimeArgs<'a> {
+    pub NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ECCENTRICITY_MIN: f64,
+    pub REV_PER_DAY_MIN: f64,
+    pub REV_PER_DAY_MAX: f64,
+    pub INCLINATION_DEG_MAX: f64,
+    pub PERIGEE_KM_MAX: f64,
+}
+
+impl<'a> Default for XMTCausalRegimeArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        XMTCausalRegimeArgs {
+            NAME: None,
+            ECCENTRICITY_MIN: f64::NAN,
+            REV_PER_DAY_MIN: f64::NAN,
+            REV_PER_DAY_MAX: f64::NAN,
+            INCLINATION_DEG_MAX: f64::NAN,
+            PERIGEE_KM_MAX: f64::NAN,
+        }
+    }
+}
+
+pub struct XMTCausalRegimeBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTCausalRegimeBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_NAME(&mut self, NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRegime::VT_NAME, NAME);
+    }
+
+    #[inline]
+    pub fn add_ECCENTRICITY_MIN(&mut self, ECCENTRICITY_MIN: f64) {
+        self.fbb_.push_slot::<f64>(XMTCausalRegime::VT_ECCENTRICITY_MIN, ECCENTRICITY_MIN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_REV_PER_DAY_MIN(&mut self, REV_PER_DAY_MIN: f64) {
+        self.fbb_.push_slot::<f64>(XMTCausalRegime::VT_REV_PER_DAY_MIN, REV_PER_DAY_MIN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_REV_PER_DAY_MAX(&mut self, REV_PER_DAY_MAX: f64) {
+        self.fbb_.push_slot::<f64>(XMTCausalRegime::VT_REV_PER_DAY_MAX, REV_PER_DAY_MAX, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_INCLINATION_DEG_MAX(&mut self, INCLINATION_DEG_MAX: f64) {
+        self.fbb_.push_slot::<f64>(XMTCausalRegime::VT_INCLINATION_DEG_MAX, INCLINATION_DEG_MAX, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PERIGEE_KM_MAX(&mut self, PERIGEE_KM_MAX: f64) {
+        self.fbb_.push_slot::<f64>(XMTCausalRegime::VT_PERIGEE_KM_MAX, PERIGEE_KM_MAX, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTCausalRegimeBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        XMTCausalRegimeBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<XMTCausalRegime<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for XMTCausalRegime<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("XMTCausalRegime");
+        ds.field("NAME", &self.NAME());
+        ds.field("ECCENTRICITY_MIN", &self.ECCENTRICITY_MIN());
+        ds.field("REV_PER_DAY_MIN", &self.REV_PER_DAY_MIN());
+        ds.field("REV_PER_DAY_MAX", &self.REV_PER_DAY_MAX());
+        ds.field("INCLINATION_DEG_MAX", &self.INCLINATION_DEG_MAX());
+        ds.field("PERIGEE_KM_MAX", &self.PERIGEE_KM_MAX());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct XMTCausalRegimeT {
+    pub NAME: Option<alloc::string::String>,
+    pub ECCENTRICITY_MIN: f64,
+    pub REV_PER_DAY_MIN: f64,
+    pub REV_PER_DAY_MAX: f64,
+    pub INCLINATION_DEG_MAX: f64,
+    pub PERIGEE_KM_MAX: f64,
+}
+
+impl Default for XMTCausalRegimeT {
+    fn default() -> Self {
+        Self {
+            NAME: None,
+            ECCENTRICITY_MIN: f64::NAN,
+            REV_PER_DAY_MIN: f64::NAN,
+            REV_PER_DAY_MAX: f64::NAN,
+            INCLINATION_DEG_MAX: f64::NAN,
+            PERIGEE_KM_MAX: f64::NAN,
+        }
+    }
+}
+
+impl XMTCausalRegimeT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalRegime<'b>> {
+        let NAME = self.NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ECCENTRICITY_MIN = self.ECCENTRICITY_MIN;
+        let REV_PER_DAY_MIN = self.REV_PER_DAY_MIN;
+        let REV_PER_DAY_MAX = self.REV_PER_DAY_MAX;
+        let INCLINATION_DEG_MAX = self.INCLINATION_DEG_MAX;
+        let PERIGEE_KM_MAX = self.PERIGEE_KM_MAX;
+        XMTCausalRegime::create(_fbb, &XMTCausalRegimeArgs{
+            NAME,
+            ECCENTRICITY_MIN,
+            REV_PER_DAY_MIN,
+            REV_PER_DAY_MAX,
+            INCLINATION_DEG_MAX,
+            PERIGEE_KM_MAX,
+        })
+    }
+}
+
+pub enum XMTCausalRuleLeadOffset {}
+
+/// Product named by the frozen rule for a nonempty, half-open lead span.
+/// catalog-serve/6 covers 0..120 hours, with daily boundaries.
+#[derive(Copy, Clone, PartialEq)]
+pub struct XMTCausalRuleLead<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for XMTCausalRuleLead<'a> {
+    type Inner = XMTCausalRuleLead<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> XMTCausalRuleLead<'a> {
+    pub const VT_LEAD_START_HOURS: ::flatbuffers::VOffsetT = 4;
+    pub const VT_LEAD_END_HOURS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_PRODUCT: ::flatbuffers::VOffsetT = 8;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        XMTCausalRuleLead { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args XMTCausalRuleLeadArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalRuleLead<'bldr>> {
+        let mut builder = XMTCausalRuleLeadBuilder::new(_fbb);
+        builder.add_LEAD_END_HOURS(args.LEAD_END_HOURS);
+        builder.add_LEAD_START_HOURS(args.LEAD_START_HOURS);
+        if let Some(x) = args.PRODUCT { builder.add_PRODUCT(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> XMTCausalRuleLeadT {
+        let LEAD_START_HOURS = self.LEAD_START_HOURS();
+        let LEAD_END_HOURS = self.LEAD_END_HOURS();
+        let PRODUCT = self.PRODUCT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        XMTCausalRuleLeadT {
+            LEAD_START_HOURS,
+            LEAD_END_HOURS,
+            PRODUCT,
+        }
+    }
+
+    #[inline]
+    pub fn LEAD_START_HOURS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(XMTCausalRuleLead::VT_LEAD_START_HOURS, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LEAD_END_HOURS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(XMTCausalRuleLead::VT_LEAD_END_HOURS, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PRODUCT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalRuleLead::VT_PRODUCT, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for XMTCausalRuleLead<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("LEAD_START_HOURS", Self::VT_LEAD_START_HOURS, false)?
+            .visit_field::<f64>("LEAD_END_HOURS", Self::VT_LEAD_END_HOURS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PRODUCT", Self::VT_PRODUCT, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct XMTCausalRuleLeadArgs<'a> {
+    pub LEAD_START_HOURS: f64,
+    pub LEAD_END_HOURS: f64,
+    pub PRODUCT: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for XMTCausalRuleLeadArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        XMTCausalRuleLeadArgs {
+            LEAD_START_HOURS: 0.0,
+            LEAD_END_HOURS: 0.0,
+            PRODUCT: None,
+        }
+    }
+}
+
+pub struct XMTCausalRuleLeadBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTCausalRuleLeadBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_LEAD_START_HOURS(&mut self, LEAD_START_HOURS: f64) {
+        self.fbb_.push_slot::<f64>(XMTCausalRuleLead::VT_LEAD_START_HOURS, LEAD_START_HOURS, 0.0);
+    }
+
+    #[inline]
+    pub fn add_LEAD_END_HOURS(&mut self, LEAD_END_HOURS: f64) {
+        self.fbb_.push_slot::<f64>(XMTCausalRuleLead::VT_LEAD_END_HOURS, LEAD_END_HOURS, 0.0);
+    }
+
+    #[inline]
+    pub fn add_PRODUCT(&mut self, PRODUCT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRuleLead::VT_PRODUCT, PRODUCT);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTCausalRuleLeadBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        XMTCausalRuleLeadBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<XMTCausalRuleLead<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for XMTCausalRuleLead<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("XMTCausalRuleLead");
+        ds.field("LEAD_START_HOURS", &self.LEAD_START_HOURS());
+        ds.field("LEAD_END_HOURS", &self.LEAD_END_HOURS());
+        ds.field("PRODUCT", &self.PRODUCT());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct XMTCausalRuleLeadT {
+    pub LEAD_START_HOURS: f64,
+    pub LEAD_END_HOURS: f64,
+    pub PRODUCT: Option<alloc::string::String>,
+}
+
+impl Default for XMTCausalRuleLeadT {
+    fn default() -> Self {
+        Self {
+            LEAD_START_HOURS: 0.0,
+            LEAD_END_HOURS: 0.0,
+            PRODUCT: None,
+        }
+    }
+}
+
+impl XMTCausalRuleLeadT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalRuleLead<'b>> {
+        let LEAD_START_HOURS = self.LEAD_START_HOURS;
+        let LEAD_END_HOURS = self.LEAD_END_HOURS;
+        let PRODUCT = self.PRODUCT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        XMTCausalRuleLead::create(_fbb, &XMTCausalRuleLeadArgs{
+            LEAD_START_HOURS,
+            LEAD_END_HOURS,
+            PRODUCT,
+        })
+    }
+}
+
+pub enum XMTCausalRuleCellOffset {}
+
+/// Frozen group choice. A source-specific cell precedes a general cell;
+/// within each class an exact regime precedes "*", then vector order wins.
+/// Historical measurement annotations do not validate the causal rule.
+#[derive(Copy, Clone, PartialEq)]
+pub struct XMTCausalRuleCell<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for XMTCausalRuleCell<'a> {
+    type Inner = XMTCausalRuleCell<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> XMTCausalRuleCell<'a> {
+    pub const VT_SOURCE_CLASS: ::flatbuffers::VOffsetT = 4;
+    pub const VT_REGIME: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SOURCE_IDS: ::flatbuffers::VOffsetT = 8;
+    pub const VT_LEADS: ::flatbuffers::VOffsetT = 10;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        XMTCausalRuleCell { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args XMTCausalRuleCellArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalRuleCell<'bldr>> {
+        let mut builder = XMTCausalRuleCellBuilder::new(_fbb);
+        if let Some(x) = args.LEADS { builder.add_LEADS(x); }
+        if let Some(x) = args.SOURCE_IDS { builder.add_SOURCE_IDS(x); }
+        if let Some(x) = args.REGIME { builder.add_REGIME(x); }
+        if let Some(x) = args.SOURCE_CLASS { builder.add_SOURCE_CLASS(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> XMTCausalRuleCellT {
+        let SOURCE_CLASS = self.SOURCE_CLASS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REGIME = self.REGIME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_IDS = self.SOURCE_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let LEADS = self.LEADS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        XMTCausalRuleCellT {
+            SOURCE_CLASS,
+            REGIME,
+            SOURCE_IDS,
+            LEADS,
+        }
+    }
+
+    #[inline]
+    pub fn SOURCE_CLASS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalRuleCell::VT_SOURCE_CLASS, None)}
+    }
+
+    #[inline]
+    pub fn REGIME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalRuleCell::VT_REGIME, None)}
+    }
+
+    #[inline]
+    pub fn SOURCE_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(XMTCausalRuleCell::VT_SOURCE_IDS, None)}
+    }
+
+    #[inline]
+    pub fn LEADS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRuleLead<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRuleLead>>>>(XMTCausalRuleCell::VT_LEADS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for XMTCausalRuleCell<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_CLASS", Self::VT_SOURCE_CLASS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REGIME", Self::VT_REGIME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("SOURCE_IDS", Self::VT_SOURCE_IDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTCausalRuleLead>>>>("LEADS", Self::VT_LEADS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct XMTCausalRuleCellArgs<'a> {
+    pub SOURCE_CLASS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REGIME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub LEADS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRuleLead<'a>>>>>,
+}
+
+impl<'a> Default for XMTCausalRuleCellArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        XMTCausalRuleCellArgs {
+            SOURCE_CLASS: None,
+            REGIME: None,
+            SOURCE_IDS: None,
+            LEADS: None,
+        }
+    }
+}
+
+pub struct XMTCausalRuleCellBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTCausalRuleCellBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SOURCE_CLASS(&mut self, SOURCE_CLASS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRuleCell::VT_SOURCE_CLASS, SOURCE_CLASS);
+    }
+
+    #[inline]
+    pub fn add_REGIME(&mut self, REGIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRuleCell::VT_REGIME, REGIME);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_IDS(&mut self, SOURCE_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRuleCell::VT_SOURCE_IDS, SOURCE_IDS);
+    }
+
+    #[inline]
+    pub fn add_LEADS(&mut self, LEADS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTCausalRuleLead<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRuleCell::VT_LEADS, LEADS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTCausalRuleCellBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        XMTCausalRuleCellBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<XMTCausalRuleCell<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for XMTCausalRuleCell<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("XMTCausalRuleCell");
+        ds.field("SOURCE_CLASS", &self.SOURCE_CLASS());
+        ds.field("REGIME", &self.REGIME());
+        ds.field("SOURCE_IDS", &self.SOURCE_IDS());
+        ds.field("LEADS", &self.LEADS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct XMTCausalRuleCellT {
+    pub SOURCE_CLASS: Option<alloc::string::String>,
+    pub REGIME: Option<alloc::string::String>,
+    pub SOURCE_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub LEADS: Option<alloc::vec::Vec<XMTCausalRuleLeadT>>,
+}
+
+impl Default for XMTCausalRuleCellT {
+    fn default() -> Self {
+        Self {
+            SOURCE_CLASS: None,
+            REGIME: None,
+            SOURCE_IDS: None,
+            LEADS: None,
+        }
+    }
+}
+
+impl XMTCausalRuleCellT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalRuleCell<'b>> {
+        let SOURCE_CLASS = self.SOURCE_CLASS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REGIME = self.REGIME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_IDS = self.SOURCE_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let LEADS = self.LEADS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        XMTCausalRuleCell::create(_fbb, &XMTCausalRuleCellArgs{
+            SOURCE_CLASS,
+            REGIME,
+            SOURCE_IDS,
+            LEADS,
+        })
+    }
+}
+
+pub enum XMTCausalRuleOffset {}
+
+/// Typed serving rule supplied as a separate $XMT CAUSAL_RULE record.
+/// This carries the registered catalog-serve/6 data, not executable host
+/// JSON. Object-score/reference-tier/tie/default/step-down semantics are
+/// implemented by the module named in the tuning freeze. No earlier
+/// selector or aggregate execution path is selected by VERSION.
+#[derive(Copy, Clone, PartialEq)]
+pub struct XMTCausalRule<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for XMTCausalRule<'a> {
+    type Inner = XMTCausalRule<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> XMTCausalRule<'a> {
+    pub const VT_NAME: ::flatbuffers::VOffsetT = 4;
+    pub const VT_VERSION: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SOURCE_CLASSES: ::flatbuffers::VOffsetT = 8;
+    pub const VT_REGIMES: ::flatbuffers::VOffsetT = 10;
+    pub const VT_CELLS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_DEFAULT_LEADS: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        XMTCausalRule { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args XMTCausalRuleArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalRule<'bldr>> {
+        let mut builder = XMTCausalRuleBuilder::new(_fbb);
+        if let Some(x) = args.DEFAULT_LEADS { builder.add_DEFAULT_LEADS(x); }
+        if let Some(x) = args.CELLS { builder.add_CELLS(x); }
+        if let Some(x) = args.REGIMES { builder.add_REGIMES(x); }
+        if let Some(x) = args.SOURCE_CLASSES { builder.add_SOURCE_CLASSES(x); }
+        builder.add_VERSION(args.VERSION);
+        if let Some(x) = args.NAME { builder.add_NAME(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> XMTCausalRuleT {
+        let NAME = self.NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let VERSION = self.VERSION();
+        let SOURCE_CLASSES = self.SOURCE_CLASSES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let REGIMES = self.REGIMES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let CELLS = self.CELLS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let DEFAULT_LEADS = self.DEFAULT_LEADS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        XMTCausalRuleT {
+            NAME,
+            VERSION,
+            SOURCE_CLASSES,
+            REGIMES,
+            CELLS,
+            DEFAULT_LEADS,
+        }
+    }
+
+    #[inline]
+    pub fn NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalRule::VT_NAME, None)}
+    }
+
+    #[inline]
+    pub fn VERSION(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(XMTCausalRule::VT_VERSION, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SOURCE_CLASSES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalSourceClass<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalSourceClass>>>>(XMTCausalRule::VT_SOURCE_CLASSES, None)}
+    }
+
+    #[inline]
+    pub fn REGIMES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRegime<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRegime>>>>(XMTCausalRule::VT_REGIMES, None)}
+    }
+
+    #[inline]
+    pub fn CELLS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRuleCell<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRuleCell>>>>(XMTCausalRule::VT_CELLS, None)}
+    }
+
+    #[inline]
+    pub fn DEFAULT_LEADS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRuleLead<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRuleLead>>>>(XMTCausalRule::VT_DEFAULT_LEADS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for XMTCausalRule<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAME", Self::VT_NAME, false)?
+            .visit_field::<u32>("VERSION", Self::VT_VERSION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTCausalSourceClass>>>>("SOURCE_CLASSES", Self::VT_SOURCE_CLASSES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTCausalRegime>>>>("REGIMES", Self::VT_REGIMES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTCausalRuleCell>>>>("CELLS", Self::VT_CELLS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTCausalRuleLead>>>>("DEFAULT_LEADS", Self::VT_DEFAULT_LEADS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct XMTCausalRuleArgs<'a> {
+    pub NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub VERSION: u32,
+    pub SOURCE_CLASSES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalSourceClass<'a>>>>>,
+    pub REGIMES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRegime<'a>>>>>,
+    pub CELLS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRuleCell<'a>>>>>,
+    pub DEFAULT_LEADS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRuleLead<'a>>>>>,
+}
+
+impl<'a> Default for XMTCausalRuleArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        XMTCausalRuleArgs {
+            NAME: None,
+            VERSION: 0,
+            SOURCE_CLASSES: None,
+            REGIMES: None,
+            CELLS: None,
+            DEFAULT_LEADS: None,
+        }
+    }
+}
+
+pub struct XMTCausalRuleBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTCausalRuleBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_NAME(&mut self, NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRule::VT_NAME, NAME);
+    }
+
+    #[inline]
+    pub fn add_VERSION(&mut self, VERSION: u32) {
+        self.fbb_.push_slot::<u32>(XMTCausalRule::VT_VERSION, VERSION, 0);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_CLASSES(&mut self, SOURCE_CLASSES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTCausalSourceClass<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRule::VT_SOURCE_CLASSES, SOURCE_CLASSES);
+    }
+
+    #[inline]
+    pub fn add_REGIMES(&mut self, REGIMES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTCausalRegime<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRule::VT_REGIMES, REGIMES);
+    }
+
+    #[inline]
+    pub fn add_CELLS(&mut self, CELLS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTCausalRuleCell<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRule::VT_CELLS, CELLS);
+    }
+
+    #[inline]
+    pub fn add_DEFAULT_LEADS(&mut self, DEFAULT_LEADS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTCausalRuleLead<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRule::VT_DEFAULT_LEADS, DEFAULT_LEADS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTCausalRuleBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        XMTCausalRuleBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<XMTCausalRule<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for XMTCausalRule<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("XMTCausalRule");
+        ds.field("NAME", &self.NAME());
+        ds.field("VERSION", &self.VERSION());
+        ds.field("SOURCE_CLASSES", &self.SOURCE_CLASSES());
+        ds.field("REGIMES", &self.REGIMES());
+        ds.field("CELLS", &self.CELLS());
+        ds.field("DEFAULT_LEADS", &self.DEFAULT_LEADS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct XMTCausalRuleT {
+    pub NAME: Option<alloc::string::String>,
+    pub VERSION: u32,
+    pub SOURCE_CLASSES: Option<alloc::vec::Vec<XMTCausalSourceClassT>>,
+    pub REGIMES: Option<alloc::vec::Vec<XMTCausalRegimeT>>,
+    pub CELLS: Option<alloc::vec::Vec<XMTCausalRuleCellT>>,
+    pub DEFAULT_LEADS: Option<alloc::vec::Vec<XMTCausalRuleLeadT>>,
+}
+
+impl Default for XMTCausalRuleT {
+    fn default() -> Self {
+        Self {
+            NAME: None,
+            VERSION: 0,
+            SOURCE_CLASSES: None,
+            REGIMES: None,
+            CELLS: None,
+            DEFAULT_LEADS: None,
+        }
+    }
+}
+
+impl XMTCausalRuleT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalRule<'b>> {
+        let NAME = self.NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let VERSION = self.VERSION;
+        let SOURCE_CLASSES = self.SOURCE_CLASSES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let REGIMES = self.REGIMES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let CELLS = self.CELLS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let DEFAULT_LEADS = self.DEFAULT_LEADS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        XMTCausalRule::create(_fbb, &XMTCausalRuleArgs{
+            NAME,
+            VERSION,
+            SOURCE_CLASSES,
+            REGIMES,
+            CELLS,
+            DEFAULT_LEADS,
+        })
+    }
+}
+
+pub enum XMTCausalTuningCandidateOffset {}
+
+/// One of the predeclared 5/10/20 minimum-count tuning candidates.
+/// PASSED includes every registered cohort/day gate and requires a
+/// nonzero OBJECT_DECISIONS count; group defaults alone do not exercise it.
+#[derive(Copy, Clone, PartialEq)]
+pub struct XMTCausalTuningCandidate<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for XMTCausalTuningCandidate<'a> {
+    type Inner = XMTCausalTuningCandidate<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> XMTCausalTuningCandidate<'a> {
+    pub const VT_MIN_SAMPLES: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PASSED: ::flatbuffers::VOffsetT = 6;
+    pub const VT_OBJECT_DECISIONS: ::flatbuffers::VOffsetT = 8;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        XMTCausalTuningCandidate { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args XMTCausalTuningCandidateArgs
+    ) -> ::flatbuffers::WIPOffset<XMTCausalTuningCandidate<'bldr>> {
+        let mut builder = XMTCausalTuningCandidateBuilder::new(_fbb);
+        builder.add_OBJECT_DECISIONS(args.OBJECT_DECISIONS);
+        builder.add_MIN_SAMPLES(args.MIN_SAMPLES);
+        builder.add_PASSED(args.PASSED);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> XMTCausalTuningCandidateT {
+        let MIN_SAMPLES = self.MIN_SAMPLES();
+        let PASSED = self.PASSED();
+        let OBJECT_DECISIONS = self.OBJECT_DECISIONS();
+        XMTCausalTuningCandidateT {
+            MIN_SAMPLES,
+            PASSED,
+            OBJECT_DECISIONS,
+        }
+    }
+
+    #[inline]
+    pub fn MIN_SAMPLES(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(XMTCausalTuningCandidate::VT_MIN_SAMPLES, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PASSED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(XMTCausalTuningCandidate::VT_PASSED, Some(false)).unwrap()}
+    }
+
+    #[inline]
+    pub fn OBJECT_DECISIONS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(XMTCausalTuningCandidate::VT_OBJECT_DECISIONS, Some(0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for XMTCausalTuningCandidate<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u32>("MIN_SAMPLES", Self::VT_MIN_SAMPLES, false)?
+            .visit_field::<bool>("PASSED", Self::VT_PASSED, false)?
+            .visit_field::<u32>("OBJECT_DECISIONS", Self::VT_OBJECT_DECISIONS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct XMTCausalTuningCandidateArgs {
+    pub MIN_SAMPLES: u32,
+    pub PASSED: bool,
+    pub OBJECT_DECISIONS: u32,
+}
+
+impl<'a> Default for XMTCausalTuningCandidateArgs {
+    #[inline]
+    fn default() -> Self {
+        XMTCausalTuningCandidateArgs {
+            MIN_SAMPLES: 0,
+            PASSED: false,
+            OBJECT_DECISIONS: 0,
+        }
+    }
+}
+
+pub struct XMTCausalTuningCandidateBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTCausalTuningCandidateBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_MIN_SAMPLES(&mut self, MIN_SAMPLES: u32) {
+        self.fbb_.push_slot::<u32>(XMTCausalTuningCandidate::VT_MIN_SAMPLES, MIN_SAMPLES, 0);
+    }
+
+    #[inline]
+    pub fn add_PASSED(&mut self, PASSED: bool) {
+        self.fbb_.push_slot::<bool>(XMTCausalTuningCandidate::VT_PASSED, PASSED, false);
+    }
+
+    #[inline]
+    pub fn add_OBJECT_DECISIONS(&mut self, OBJECT_DECISIONS: u32) {
+        self.fbb_.push_slot::<u32>(XMTCausalTuningCandidate::VT_OBJECT_DECISIONS, OBJECT_DECISIONS, 0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTCausalTuningCandidateBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        XMTCausalTuningCandidateBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<XMTCausalTuningCandidate<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for XMTCausalTuningCandidate<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("XMTCausalTuningCandidate");
+        ds.field("MIN_SAMPLES", &self.MIN_SAMPLES());
+        ds.field("PASSED", &self.PASSED());
+        ds.field("OBJECT_DECISIONS", &self.OBJECT_DECISIONS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct XMTCausalTuningCandidateT {
+    pub MIN_SAMPLES: u32,
+    pub PASSED: bool,
+    pub OBJECT_DECISIONS: u32,
+}
+
+impl Default for XMTCausalTuningCandidateT {
+    fn default() -> Self {
+        Self {
+            MIN_SAMPLES: 0,
+            PASSED: false,
+            OBJECT_DECISIONS: 0,
+        }
+    }
+}
+
+impl XMTCausalTuningCandidateT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalTuningCandidate<'b>> {
+        let MIN_SAMPLES = self.MIN_SAMPLES;
+        let PASSED = self.PASSED;
+        let OBJECT_DECISIONS = self.OBJECT_DECISIONS;
+        XMTCausalTuningCandidate::create(_fbb, &XMTCausalTuningCandidateArgs{
+            MIN_SAMPLES,
+            PASSED,
+            OBJECT_DECISIONS,
+        })
+    }
+}
+
+pub enum XMTCausalFreezeOffset {}
+
+/// Typed output of the registered tuning procedure, supplied as a separate
+/// $XMT CAUSAL_FREEZE record. The consumer admits its producer and verifies
+/// exact bound rule/selector/inputs and the frozen output before enabling
+/// object scoring; caller-provided pass flags alone are not qualification.
+/// The selected minimum is the largest passing predeclared candidate.
+/// This freeze is not a held-out validation verdict and cannot enable
+/// CATRecommendation.MEASURED.
+#[derive(Copy, Clone, PartialEq)]
+pub struct XMTCausalFreeze<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for XMTCausalFreeze<'a> {
+    type Inner = XMTCausalFreeze<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> XMTCausalFreeze<'a> {
+    pub const VT_PROTOCOL: ::flatbuffers::VOffsetT = 4;
+    pub const VT_FROZEN_AT_MS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_RULE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_SELECTOR: ::flatbuffers::VOffsetT = 10;
+    pub const VT_PRODUCER: ::flatbuffers::VOffsetT = 12;
+    pub const VT_INPUTS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_MIN_SAMPLES: ::flatbuffers::VOffsetT = 16;
+    pub const VT_CANDIDATES: ::flatbuffers::VOffsetT = 18;
+    pub const VT_TUNING_OBJECT_SHA256: ::flatbuffers::VOffsetT = 20;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        XMTCausalFreeze { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args XMTCausalFreezeArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalFreeze<'bldr>> {
+        let mut builder = XMTCausalFreezeBuilder::new(_fbb);
+        builder.add_FROZEN_AT_MS(args.FROZEN_AT_MS);
+        if let Some(x) = args.TUNING_OBJECT_SHA256 { builder.add_TUNING_OBJECT_SHA256(x); }
+        if let Some(x) = args.CANDIDATES { builder.add_CANDIDATES(x); }
+        builder.add_MIN_SAMPLES(args.MIN_SAMPLES);
+        if let Some(x) = args.INPUTS { builder.add_INPUTS(x); }
+        if let Some(x) = args.PRODUCER { builder.add_PRODUCER(x); }
+        if let Some(x) = args.SELECTOR { builder.add_SELECTOR(x); }
+        if let Some(x) = args.RULE { builder.add_RULE(x); }
+        if let Some(x) = args.PROTOCOL { builder.add_PROTOCOL(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> XMTCausalFreezeT {
+        let PROTOCOL = self.PROTOCOL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FROZEN_AT_MS = self.FROZEN_AT_MS();
+        let RULE = self.RULE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let SELECTOR = self.SELECTOR().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let PRODUCER = self.PRODUCER().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let INPUTS = self.INPUTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let MIN_SAMPLES = self.MIN_SAMPLES();
+        let CANDIDATES = self.CANDIDATES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let TUNING_OBJECT_SHA256 = self.TUNING_OBJECT_SHA256().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        XMTCausalFreezeT {
+            PROTOCOL,
+            FROZEN_AT_MS,
+            RULE,
+            SELECTOR,
+            PRODUCER,
+            INPUTS,
+            MIN_SAMPLES,
+            CANDIDATES,
+            TUNING_OBJECT_SHA256,
+        }
+    }
+
+    #[inline]
+    pub fn PROTOCOL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalFreeze::VT_PROTOCOL, None)}
+    }
+
+    #[inline]
+    pub fn FROZEN_AT_MS(&self) -> i64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i64>(XMTCausalFreeze::VT_FROZEN_AT_MS, Some(-1)).unwrap()}
+    }
+
+    #[inline]
+    pub fn RULE(&self) -> Option<XMTAvailableContent<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTAvailableContent>>(XMTCausalFreeze::VT_RULE, None)}
+    }
+
+    #[inline]
+    pub fn SELECTOR(&self) -> Option<XMTAvailableContent<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTAvailableContent>>(XMTCausalFreeze::VT_SELECTOR, None)}
+    }
+
+    #[inline]
+    pub fn PRODUCER(&self) -> Option<XMTAvailableContent<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTAvailableContent>>(XMTCausalFreeze::VT_PRODUCER, None)}
+    }
+
+    #[inline]
+    pub fn INPUTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTAvailableContent<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTAvailableContent>>>>(XMTCausalFreeze::VT_INPUTS, None)}
+    }
+
+    #[inline]
+    pub fn MIN_SAMPLES(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(XMTCausalFreeze::VT_MIN_SAMPLES, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn CANDIDATES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalTuningCandidate<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalTuningCandidate>>>>(XMTCausalFreeze::VT_CANDIDATES, None)}
+    }
+
+    /// SHA-256 of each bound object key encoded with the protocol's canonical
+    /// JSON string encoding (ASCII escapes, no whitespace). The check phase
+    /// must use disjoint objects; unknown/absent split evidence is ineligible.
+    #[inline]
+    pub fn TUNING_OBJECT_SHA256(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(XMTCausalFreeze::VT_TUNING_OBJECT_SHA256, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for XMTCausalFreeze<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROTOCOL", Self::VT_PROTOCOL, false)?
+            .visit_field::<i64>("FROZEN_AT_MS", Self::VT_FROZEN_AT_MS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<XMTAvailableContent>>("RULE", Self::VT_RULE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<XMTAvailableContent>>("SELECTOR", Self::VT_SELECTOR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<XMTAvailableContent>>("PRODUCER", Self::VT_PRODUCER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTAvailableContent>>>>("INPUTS", Self::VT_INPUTS, false)?
+            .visit_field::<u32>("MIN_SAMPLES", Self::VT_MIN_SAMPLES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTCausalTuningCandidate>>>>("CANDIDATES", Self::VT_CANDIDATES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("TUNING_OBJECT_SHA256", Self::VT_TUNING_OBJECT_SHA256, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct XMTCausalFreezeArgs<'a> {
+    pub PROTOCOL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FROZEN_AT_MS: i64,
+    pub RULE: Option<::flatbuffers::WIPOffset<XMTAvailableContent<'a>>>,
+    pub SELECTOR: Option<::flatbuffers::WIPOffset<XMTAvailableContent<'a>>>,
+    pub PRODUCER: Option<::flatbuffers::WIPOffset<XMTAvailableContent<'a>>>,
+    pub INPUTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTAvailableContent<'a>>>>>,
+    pub MIN_SAMPLES: u32,
+    pub CANDIDATES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalTuningCandidate<'a>>>>>,
+    pub TUNING_OBJECT_SHA256: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+}
+
+impl<'a> Default for XMTCausalFreezeArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        XMTCausalFreezeArgs {
+            PROTOCOL: None,
+            FROZEN_AT_MS: -1,
+            RULE: None,
+            SELECTOR: None,
+            PRODUCER: None,
+            INPUTS: None,
+            MIN_SAMPLES: 0,
+            CANDIDATES: None,
+            TUNING_OBJECT_SHA256: None,
+        }
+    }
+}
+
+pub struct XMTCausalFreezeBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTCausalFreezeBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_PROTOCOL(&mut self, PROTOCOL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalFreeze::VT_PROTOCOL, PROTOCOL);
+    }
+
+    #[inline]
+    pub fn add_FROZEN_AT_MS(&mut self, FROZEN_AT_MS: i64) {
+        self.fbb_.push_slot::<i64>(XMTCausalFreeze::VT_FROZEN_AT_MS, FROZEN_AT_MS, -1);
+    }
+
+    #[inline]
+    pub fn add_RULE(&mut self, RULE: ::flatbuffers::WIPOffset<XMTAvailableContent<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<XMTAvailableContent>>(XMTCausalFreeze::VT_RULE, RULE);
+    }
+
+    #[inline]
+    pub fn add_SELECTOR(&mut self, SELECTOR: ::flatbuffers::WIPOffset<XMTAvailableContent<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<XMTAvailableContent>>(XMTCausalFreeze::VT_SELECTOR, SELECTOR);
+    }
+
+    #[inline]
+    pub fn add_PRODUCER(&mut self, PRODUCER: ::flatbuffers::WIPOffset<XMTAvailableContent<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<XMTAvailableContent>>(XMTCausalFreeze::VT_PRODUCER, PRODUCER);
+    }
+
+    #[inline]
+    pub fn add_INPUTS(&mut self, INPUTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTAvailableContent<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalFreeze::VT_INPUTS, INPUTS);
+    }
+
+    #[inline]
+    pub fn add_MIN_SAMPLES(&mut self, MIN_SAMPLES: u32) {
+        self.fbb_.push_slot::<u32>(XMTCausalFreeze::VT_MIN_SAMPLES, MIN_SAMPLES, 0);
+    }
+
+    #[inline]
+    pub fn add_CANDIDATES(&mut self, CANDIDATES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTCausalTuningCandidate<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalFreeze::VT_CANDIDATES, CANDIDATES);
+    }
+
+    #[inline]
+    pub fn add_TUNING_OBJECT_SHA256(&mut self, TUNING_OBJECT_SHA256: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalFreeze::VT_TUNING_OBJECT_SHA256, TUNING_OBJECT_SHA256);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTCausalFreezeBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        XMTCausalFreezeBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<XMTCausalFreeze<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for XMTCausalFreeze<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("XMTCausalFreeze");
+        ds.field("PROTOCOL", &self.PROTOCOL());
+        ds.field("FROZEN_AT_MS", &self.FROZEN_AT_MS());
+        ds.field("RULE", &self.RULE());
+        ds.field("SELECTOR", &self.SELECTOR());
+        ds.field("PRODUCER", &self.PRODUCER());
+        ds.field("INPUTS", &self.INPUTS());
+        ds.field("MIN_SAMPLES", &self.MIN_SAMPLES());
+        ds.field("CANDIDATES", &self.CANDIDATES());
+        ds.field("TUNING_OBJECT_SHA256", &self.TUNING_OBJECT_SHA256());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct XMTCausalFreezeT {
+    pub PROTOCOL: Option<alloc::string::String>,
+    pub FROZEN_AT_MS: i64,
+    pub RULE: Option<alloc::boxed::Box<XMTAvailableContentT>>,
+    pub SELECTOR: Option<alloc::boxed::Box<XMTAvailableContentT>>,
+    pub PRODUCER: Option<alloc::boxed::Box<XMTAvailableContentT>>,
+    pub INPUTS: Option<alloc::vec::Vec<XMTAvailableContentT>>,
+    pub MIN_SAMPLES: u32,
+    pub CANDIDATES: Option<alloc::vec::Vec<XMTCausalTuningCandidateT>>,
+    pub TUNING_OBJECT_SHA256: Option<alloc::vec::Vec<alloc::string::String>>,
+}
+
+impl Default for XMTCausalFreezeT {
+    fn default() -> Self {
+        Self {
+            PROTOCOL: None,
+            FROZEN_AT_MS: -1,
+            RULE: None,
+            SELECTOR: None,
+            PRODUCER: None,
+            INPUTS: None,
+            MIN_SAMPLES: 0,
+            CANDIDATES: None,
+            TUNING_OBJECT_SHA256: None,
+        }
+    }
+}
+
+impl XMTCausalFreezeT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalFreeze<'b>> {
+        let PROTOCOL = self.PROTOCOL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FROZEN_AT_MS = self.FROZEN_AT_MS;
+        let RULE = self.RULE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let SELECTOR = self.SELECTOR.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let PRODUCER = self.PRODUCER.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let INPUTS = self.INPUTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let MIN_SAMPLES = self.MIN_SAMPLES;
+        let CANDIDATES = self.CANDIDATES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let TUNING_OBJECT_SHA256 = self.TUNING_OBJECT_SHA256.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        XMTCausalFreeze::create(_fbb, &XMTCausalFreezeArgs{
+            PROTOCOL,
+            FROZEN_AT_MS,
+            RULE,
+            SELECTOR,
+            PRODUCER,
+            INPUTS,
+            MIN_SAMPLES,
+            CANDIDATES,
+            TUNING_OBJECT_SHA256,
+        })
+    }
+}
+
+pub enum XMTCausalPolicyOffset {}
+
+/// Inputs to the registered per-object causal selector. RULE and FREEZE
+/// reference exact size-prefixed $XMT CAUSAL_RULE/CAUSAL_FREEZE records
+/// supplied beside the request; a CID alone does not supply their content.
+/// The module verifies the referenced bytes, never host-translated JSON.
+/// catalog-serve-causal/1 retains all five lead days, reference precedence,
+/// paired support, median/p95/tie ordering and explicit group/defaults.
+#[derive(Copy, Clone, PartialEq)]
+pub struct XMTCausalPolicy<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for XMTCausalPolicy<'a> {
+    type Inner = XMTCausalPolicy<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> XMTCausalPolicy<'a> {
+    pub const VT_RULE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_FREEZE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CURRENT_PRODUCTS: ::flatbuffers::VOffsetT = 8;
+    pub const VT_SCORES: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SCORE_ROWS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_INPUTS: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        XMTCausalPolicy { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args XMTCausalPolicyArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalPolicy<'bldr>> {
+        let mut builder = XMTCausalPolicyBuilder::new(_fbb);
+        if let Some(x) = args.INPUTS { builder.add_INPUTS(x); }
+        builder.add_SCORE_ROWS(args.SCORE_ROWS);
+        if let Some(x) = args.SCORES { builder.add_SCORES(x); }
+        if let Some(x) = args.CURRENT_PRODUCTS { builder.add_CURRENT_PRODUCTS(x); }
+        if let Some(x) = args.FREEZE { builder.add_FREEZE(x); }
+        if let Some(x) = args.RULE { builder.add_RULE(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> XMTCausalPolicyT {
+        let RULE = self.RULE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let FREEZE = self.FREEZE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let CURRENT_PRODUCTS = self.CURRENT_PRODUCTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let SCORES = self.SCORES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let SCORE_ROWS = self.SCORE_ROWS();
+        let INPUTS = self.INPUTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        XMTCausalPolicyT {
+            RULE,
+            FREEZE,
+            CURRENT_PRODUCTS,
+            SCORES,
+            SCORE_ROWS,
+            INPUTS,
+        }
+    }
+
+    #[inline]
+    pub fn RULE(&self) -> Option<XMTAvailableContent<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTAvailableContent>>(XMTCausalPolicy::VT_RULE, None)}
+    }
+
+    /// Absent means object scoring disabled, as v6's unfrozen min_count:null.
+    /// Group/default choices still execute in the same canonical selector.
+    #[inline]
+    pub fn FREEZE(&self) -> Option<XMTAvailableContent<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTAvailableContent>>(XMTCausalPolicy::VT_FREEZE, None)}
+    }
+
+    #[inline]
+    pub fn CURRENT_PRODUCTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalProduct<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalProduct>>>>(XMTCausalPolicy::VT_CURRENT_PRODUCTS, None)}
+    }
+
+    #[inline]
+    pub fn SCORES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalScore<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalScore>>>>(XMTCausalPolicy::VT_SCORES, None)}
+    }
+
+    /// Total raw score rows when a report omits SCORES; inputs carry all rows.
+    #[inline]
+    pub fn SCORE_ROWS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(XMTCausalPolicy::VT_SCORE_ROWS, Some(0)).unwrap()}
+    }
+
+    /// All additional selection inputs, including membership/group records,
+    /// policy registration/freeze and selector artifact receipts.
+    #[inline]
+    pub fn INPUTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTAvailableContent<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTAvailableContent>>>>(XMTCausalPolicy::VT_INPUTS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for XMTCausalPolicy<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<XMTAvailableContent>>("RULE", Self::VT_RULE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<XMTAvailableContent>>("FREEZE", Self::VT_FREEZE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTCausalProduct>>>>("CURRENT_PRODUCTS", Self::VT_CURRENT_PRODUCTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTCausalScore>>>>("SCORES", Self::VT_SCORES, false)?
+            .visit_field::<u32>("SCORE_ROWS", Self::VT_SCORE_ROWS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTAvailableContent>>>>("INPUTS", Self::VT_INPUTS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct XMTCausalPolicyArgs<'a> {
+    pub RULE: Option<::flatbuffers::WIPOffset<XMTAvailableContent<'a>>>,
+    pub FREEZE: Option<::flatbuffers::WIPOffset<XMTAvailableContent<'a>>>,
+    pub CURRENT_PRODUCTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalProduct<'a>>>>>,
+    pub SCORES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalScore<'a>>>>>,
+    pub SCORE_ROWS: u32,
+    pub INPUTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTAvailableContent<'a>>>>>,
+}
+
+impl<'a> Default for XMTCausalPolicyArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        XMTCausalPolicyArgs {
+            RULE: None,
+            FREEZE: None,
+            CURRENT_PRODUCTS: None,
+            SCORES: None,
+            SCORE_ROWS: 0,
+            INPUTS: None,
+        }
+    }
+}
+
+pub struct XMTCausalPolicyBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTCausalPolicyBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_RULE(&mut self, RULE: ::flatbuffers::WIPOffset<XMTAvailableContent<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<XMTAvailableContent>>(XMTCausalPolicy::VT_RULE, RULE);
+    }
+
+    #[inline]
+    pub fn add_FREEZE(&mut self, FREEZE: ::flatbuffers::WIPOffset<XMTAvailableContent<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<XMTAvailableContent>>(XMTCausalPolicy::VT_FREEZE, FREEZE);
+    }
+
+    #[inline]
+    pub fn add_CURRENT_PRODUCTS(&mut self, CURRENT_PRODUCTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTCausalProduct<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalPolicy::VT_CURRENT_PRODUCTS, CURRENT_PRODUCTS);
+    }
+
+    #[inline]
+    pub fn add_SCORES(&mut self, SCORES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTCausalScore<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalPolicy::VT_SCORES, SCORES);
+    }
+
+    #[inline]
+    pub fn add_SCORE_ROWS(&mut self, SCORE_ROWS: u32) {
+        self.fbb_.push_slot::<u32>(XMTCausalPolicy::VT_SCORE_ROWS, SCORE_ROWS, 0);
+    }
+
+    #[inline]
+    pub fn add_INPUTS(&mut self, INPUTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTAvailableContent<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalPolicy::VT_INPUTS, INPUTS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTCausalPolicyBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        XMTCausalPolicyBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<XMTCausalPolicy<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for XMTCausalPolicy<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("XMTCausalPolicy");
+        ds.field("RULE", &self.RULE());
+        ds.field("FREEZE", &self.FREEZE());
+        ds.field("CURRENT_PRODUCTS", &self.CURRENT_PRODUCTS());
+        ds.field("SCORES", &self.SCORES());
+        ds.field("SCORE_ROWS", &self.SCORE_ROWS());
+        ds.field("INPUTS", &self.INPUTS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct XMTCausalPolicyT {
+    pub RULE: Option<alloc::boxed::Box<XMTAvailableContentT>>,
+    pub FREEZE: Option<alloc::boxed::Box<XMTAvailableContentT>>,
+    pub CURRENT_PRODUCTS: Option<alloc::vec::Vec<XMTCausalProductT>>,
+    pub SCORES: Option<alloc::vec::Vec<XMTCausalScoreT>>,
+    pub SCORE_ROWS: u32,
+    pub INPUTS: Option<alloc::vec::Vec<XMTAvailableContentT>>,
+}
+
+impl Default for XMTCausalPolicyT {
+    fn default() -> Self {
+        Self {
+            RULE: None,
+            FREEZE: None,
+            CURRENT_PRODUCTS: None,
+            SCORES: None,
+            SCORE_ROWS: 0,
+            INPUTS: None,
+        }
+    }
+}
+
+impl XMTCausalPolicyT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalPolicy<'b>> {
+        let RULE = self.RULE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let FREEZE = self.FREEZE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let CURRENT_PRODUCTS = self.CURRENT_PRODUCTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let SCORES = self.SCORES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let SCORE_ROWS = self.SCORE_ROWS;
+        let INPUTS = self.INPUTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        XMTCausalPolicy::create(_fbb, &XMTCausalPolicyArgs{
+            RULE,
+            FREEZE,
+            CURRENT_PRODUCTS,
+            SCORES,
+            SCORE_ROWS,
+            INPUTS,
+        })
+    }
+}
+
+pub enum XMTCausalRecommendationOffset {}
+
+/// The cross-theory choice for one lead interval. Multiple ordered,
+/// nonoverlapping intervals correspond to CAT.RECOMMENDED. The rule's
+/// selected product and the valid product actually available after runtime
+/// step-down remain distinct; empty AVAILABLE_PRODUCT means no answer.
+#[derive(Copy, Clone, PartialEq)]
+pub struct XMTCausalRecommendation<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for XMTCausalRecommendation<'a> {
+    type Inner = XMTCausalRecommendation<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> XMTCausalRecommendation<'a> {
+    pub const VT_LEAD_START_HOURS: ::flatbuffers::VOffsetT = 4;
+    pub const VT_LEAD_END_HOURS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SELECTED_PRODUCT: ::flatbuffers::VOffsetT = 8;
+    pub const VT_AVAILABLE_PRODUCT: ::flatbuffers::VOffsetT = 10;
+    pub const VT_BASIS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_CELL: ::flatbuffers::VOffsetT = 14;
+    pub const VT_REFERENCE_CLASS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_SAMPLES: ::flatbuffers::VOffsetT = 18;
+    pub const VT_SCORES: ::flatbuffers::VOffsetT = 20;
+    pub const VT_AVAILABLE: ::flatbuffers::VOffsetT = 22;
+    pub const VT_MEASURED: ::flatbuffers::VOffsetT = 24;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        XMTCausalRecommendation { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args XMTCausalRecommendationArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalRecommendation<'bldr>> {
+        let mut builder = XMTCausalRecommendationBuilder::new(_fbb);
+        builder.add_LEAD_END_HOURS(args.LEAD_END_HOURS);
+        builder.add_LEAD_START_HOURS(args.LEAD_START_HOURS);
+        if let Some(x) = args.AVAILABLE { builder.add_AVAILABLE(x); }
+        if let Some(x) = args.SCORES { builder.add_SCORES(x); }
+        builder.add_SAMPLES(args.SAMPLES);
+        if let Some(x) = args.CELL { builder.add_CELL(x); }
+        if let Some(x) = args.AVAILABLE_PRODUCT { builder.add_AVAILABLE_PRODUCT(x); }
+        if let Some(x) = args.SELECTED_PRODUCT { builder.add_SELECTED_PRODUCT(x); }
+        builder.add_MEASURED(args.MEASURED);
+        builder.add_REFERENCE_CLASS(args.REFERENCE_CLASS);
+        builder.add_BASIS(args.BASIS);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> XMTCausalRecommendationT {
+        let LEAD_START_HOURS = self.LEAD_START_HOURS();
+        let LEAD_END_HOURS = self.LEAD_END_HOURS();
+        let SELECTED_PRODUCT = self.SELECTED_PRODUCT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let AVAILABLE_PRODUCT = self.AVAILABLE_PRODUCT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BASIS = self.BASIS();
+        let CELL = self.CELL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REFERENCE_CLASS = self.REFERENCE_CLASS();
+        let SAMPLES = self.SAMPLES();
+        let SCORES = self.SCORES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let AVAILABLE = self.AVAILABLE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let MEASURED = self.MEASURED();
+        XMTCausalRecommendationT {
+            LEAD_START_HOURS,
+            LEAD_END_HOURS,
+            SELECTED_PRODUCT,
+            AVAILABLE_PRODUCT,
+            BASIS,
+            CELL,
+            REFERENCE_CLASS,
+            SAMPLES,
+            SCORES,
+            AVAILABLE,
+            MEASURED,
+        }
+    }
+
+    #[inline]
+    pub fn LEAD_START_HOURS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(XMTCausalRecommendation::VT_LEAD_START_HOURS, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LEAD_END_HOURS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(XMTCausalRecommendation::VT_LEAD_END_HOURS, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SELECTED_PRODUCT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalRecommendation::VT_SELECTED_PRODUCT, None)}
+    }
+
+    #[inline]
+    pub fn AVAILABLE_PRODUCT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalRecommendation::VT_AVAILABLE_PRODUCT, None)}
+    }
+
+    #[inline]
+    pub fn BASIS(&self) -> xmtRecommendationBasis {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<xmtRecommendationBasis>(XMTCausalRecommendation::VT_BASIS, Some(xmtRecommendationBasis::Unspecified)).unwrap()}
+    }
+
+    #[inline]
+    pub fn CELL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTCausalRecommendation::VT_CELL, None)}
+    }
+
+    #[inline]
+    pub fn REFERENCE_CLASS(&self) -> xmtReferenceCategory {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<xmtReferenceCategory>(XMTCausalRecommendation::VT_REFERENCE_CLASS, Some(xmtReferenceCategory::Unspecified)).unwrap()}
+    }
+
+    /// Qualified common prediction/reference windows, not raw row count.
+    #[inline]
+    pub fn SAMPLES(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(XMTCausalRecommendation::VT_SAMPLES, Some(0)).unwrap()}
+    }
+
+    /// Derived per-product statistics on the same paired windows.
+    #[inline]
+    pub fn SCORES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTMeasuredError<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTMeasuredError>>>>(XMTCausalRecommendation::VT_SCORES, None)}
+    }
+
+    /// Exact record and covariance label of AVAILABLE_PRODUCT, when present.
+    #[inline]
+    pub fn AVAILABLE(&self) -> Option<XMTProductSelection<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTProductSelection>>(XMTCausalRecommendation::VT_AVAILABLE, None)}
+    }
+
+    /// Matches CATRecommendation.MEASURED: the exact serving policy has passed
+    /// its held-out validation, not merely acquired historical score rows.
+    /// The catalog-serve/6 consumer keeps this false: neither a tuning freeze
+    /// nor an untyped receipt supplies an admitted held-out verdict.
+    #[inline]
+    pub fn MEASURED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(XMTCausalRecommendation::VT_MEASURED, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for XMTCausalRecommendation<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("LEAD_START_HOURS", Self::VT_LEAD_START_HOURS, false)?
+            .visit_field::<f64>("LEAD_END_HOURS", Self::VT_LEAD_END_HOURS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SELECTED_PRODUCT", Self::VT_SELECTED_PRODUCT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("AVAILABLE_PRODUCT", Self::VT_AVAILABLE_PRODUCT, false)?
+            .visit_field::<xmtRecommendationBasis>("BASIS", Self::VT_BASIS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CELL", Self::VT_CELL, false)?
+            .visit_field::<xmtReferenceCategory>("REFERENCE_CLASS", Self::VT_REFERENCE_CLASS, false)?
+            .visit_field::<u32>("SAMPLES", Self::VT_SAMPLES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTMeasuredError>>>>("SCORES", Self::VT_SCORES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<XMTProductSelection>>("AVAILABLE", Self::VT_AVAILABLE, false)?
+            .visit_field::<bool>("MEASURED", Self::VT_MEASURED, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct XMTCausalRecommendationArgs<'a> {
+    pub LEAD_START_HOURS: f64,
+    pub LEAD_END_HOURS: f64,
+    pub SELECTED_PRODUCT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub AVAILABLE_PRODUCT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BASIS: xmtRecommendationBasis,
+    pub CELL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REFERENCE_CLASS: xmtReferenceCategory,
+    pub SAMPLES: u32,
+    pub SCORES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTMeasuredError<'a>>>>>,
+    pub AVAILABLE: Option<::flatbuffers::WIPOffset<XMTProductSelection<'a>>>,
+    pub MEASURED: bool,
+}
+
+impl<'a> Default for XMTCausalRecommendationArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        XMTCausalRecommendationArgs {
+            LEAD_START_HOURS: 0.0,
+            LEAD_END_HOURS: 0.0,
+            SELECTED_PRODUCT: None,
+            AVAILABLE_PRODUCT: None,
+            BASIS: xmtRecommendationBasis::Unspecified,
+            CELL: None,
+            REFERENCE_CLASS: xmtReferenceCategory::Unspecified,
+            SAMPLES: 0,
+            SCORES: None,
+            AVAILABLE: None,
+            MEASURED: false,
+        }
+    }
+}
+
+pub struct XMTCausalRecommendationBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTCausalRecommendationBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_LEAD_START_HOURS(&mut self, LEAD_START_HOURS: f64) {
+        self.fbb_.push_slot::<f64>(XMTCausalRecommendation::VT_LEAD_START_HOURS, LEAD_START_HOURS, 0.0);
+    }
+
+    #[inline]
+    pub fn add_LEAD_END_HOURS(&mut self, LEAD_END_HOURS: f64) {
+        self.fbb_.push_slot::<f64>(XMTCausalRecommendation::VT_LEAD_END_HOURS, LEAD_END_HOURS, 0.0);
+    }
+
+    #[inline]
+    pub fn add_SELECTED_PRODUCT(&mut self, SELECTED_PRODUCT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRecommendation::VT_SELECTED_PRODUCT, SELECTED_PRODUCT);
+    }
+
+    #[inline]
+    pub fn add_AVAILABLE_PRODUCT(&mut self, AVAILABLE_PRODUCT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRecommendation::VT_AVAILABLE_PRODUCT, AVAILABLE_PRODUCT);
+    }
+
+    #[inline]
+    pub fn add_BASIS(&mut self, BASIS: xmtRecommendationBasis) {
+        self.fbb_.push_slot::<xmtRecommendationBasis>(XMTCausalRecommendation::VT_BASIS, BASIS, xmtRecommendationBasis::Unspecified);
+    }
+
+    #[inline]
+    pub fn add_CELL(&mut self, CELL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRecommendation::VT_CELL, CELL);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_CLASS(&mut self, REFERENCE_CLASS: xmtReferenceCategory) {
+        self.fbb_.push_slot::<xmtReferenceCategory>(XMTCausalRecommendation::VT_REFERENCE_CLASS, REFERENCE_CLASS, xmtReferenceCategory::Unspecified);
+    }
+
+    #[inline]
+    pub fn add_SAMPLES(&mut self, SAMPLES: u32) {
+        self.fbb_.push_slot::<u32>(XMTCausalRecommendation::VT_SAMPLES, SAMPLES, 0);
+    }
+
+    #[inline]
+    pub fn add_SCORES(&mut self, SCORES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTMeasuredError<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTCausalRecommendation::VT_SCORES, SCORES);
+    }
+
+    #[inline]
+    pub fn add_AVAILABLE(&mut self, AVAILABLE: ::flatbuffers::WIPOffset<XMTProductSelection<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<XMTProductSelection>>(XMTCausalRecommendation::VT_AVAILABLE, AVAILABLE);
+    }
+
+    #[inline]
+    pub fn add_MEASURED(&mut self, MEASURED: bool) {
+        self.fbb_.push_slot::<bool>(XMTCausalRecommendation::VT_MEASURED, MEASURED, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTCausalRecommendationBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        XMTCausalRecommendationBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<XMTCausalRecommendation<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for XMTCausalRecommendation<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("XMTCausalRecommendation");
+        ds.field("LEAD_START_HOURS", &self.LEAD_START_HOURS());
+        ds.field("LEAD_END_HOURS", &self.LEAD_END_HOURS());
+        ds.field("SELECTED_PRODUCT", &self.SELECTED_PRODUCT());
+        ds.field("AVAILABLE_PRODUCT", &self.AVAILABLE_PRODUCT());
+        ds.field("BASIS", &self.BASIS());
+        ds.field("CELL", &self.CELL());
+        ds.field("REFERENCE_CLASS", &self.REFERENCE_CLASS());
+        ds.field("SAMPLES", &self.SAMPLES());
+        ds.field("SCORES", &self.SCORES());
+        ds.field("AVAILABLE", &self.AVAILABLE());
+        ds.field("MEASURED", &self.MEASURED());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct XMTCausalRecommendationT {
+    pub LEAD_START_HOURS: f64,
+    pub LEAD_END_HOURS: f64,
+    pub SELECTED_PRODUCT: Option<alloc::string::String>,
+    pub AVAILABLE_PRODUCT: Option<alloc::string::String>,
+    pub BASIS: xmtRecommendationBasis,
+    pub CELL: Option<alloc::string::String>,
+    pub REFERENCE_CLASS: xmtReferenceCategory,
+    pub SAMPLES: u32,
+    pub SCORES: Option<alloc::vec::Vec<XMTMeasuredErrorT>>,
+    pub AVAILABLE: Option<alloc::boxed::Box<XMTProductSelectionT>>,
+    pub MEASURED: bool,
+}
+
+impl Default for XMTCausalRecommendationT {
+    fn default() -> Self {
+        Self {
+            LEAD_START_HOURS: 0.0,
+            LEAD_END_HOURS: 0.0,
+            SELECTED_PRODUCT: None,
+            AVAILABLE_PRODUCT: None,
+            BASIS: xmtRecommendationBasis::Unspecified,
+            CELL: None,
+            REFERENCE_CLASS: xmtReferenceCategory::Unspecified,
+            SAMPLES: 0,
+            SCORES: None,
+            AVAILABLE: None,
+            MEASURED: false,
+        }
+    }
+}
+
+impl XMTCausalRecommendationT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<XMTCausalRecommendation<'b>> {
+        let LEAD_START_HOURS = self.LEAD_START_HOURS;
+        let LEAD_END_HOURS = self.LEAD_END_HOURS;
+        let SELECTED_PRODUCT = self.SELECTED_PRODUCT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let AVAILABLE_PRODUCT = self.AVAILABLE_PRODUCT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BASIS = self.BASIS;
+        let CELL = self.CELL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REFERENCE_CLASS = self.REFERENCE_CLASS;
+        let SAMPLES = self.SAMPLES;
+        let SCORES = self.SCORES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let AVAILABLE = self.AVAILABLE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let MEASURED = self.MEASURED;
+        XMTCausalRecommendation::create(_fbb, &XMTCausalRecommendationArgs{
+            LEAD_START_HOURS,
+            LEAD_END_HOURS,
+            SELECTED_PRODUCT,
+            AVAILABLE_PRODUCT,
+            BASIS,
+            CELL,
+            REFERENCE_CLASS,
+            SAMPLES,
+            SCORES,
+            AVAILABLE,
+            MEASURED,
         })
     }
 }
@@ -5249,6 +9289,7 @@ impl<'a> XMTSelectionPolicy<'a> {
     pub const VT_SOURCE_ORDER: ::flatbuffers::VOffsetT = 10;
     pub const VT_MEASURED: ::flatbuffers::VOffsetT = 12;
     pub const VT_MEASURED_ROWS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_CAUSAL: ::flatbuffers::VOffsetT = 16;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5263,6 +9304,7 @@ impl<'a> XMTSelectionPolicy<'a> {
         let mut builder = XMTSelectionPolicyBuilder::new(_fbb);
         builder.add_MAX_AGE_DAYS(args.MAX_AGE_DAYS);
         builder.add_HORIZON_DAYS(args.HORIZON_DAYS);
+        if let Some(x) = args.CAUSAL { builder.add_CAUSAL(x); }
         builder.add_MEASURED_ROWS(args.MEASURED_ROWS);
         if let Some(x) = args.MEASURED { builder.add_MEASURED(x); }
         if let Some(x) = args.SOURCE_ORDER { builder.add_SOURCE_ORDER(x); }
@@ -5281,6 +9323,9 @@ impl<'a> XMTSelectionPolicy<'a> {
             x.iter().map(|t| t.unpack()).collect()
         });
         let MEASURED_ROWS = self.MEASURED_ROWS();
+        let CAUSAL = self.CAUSAL().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         XMTSelectionPolicyT {
             HORIZON_DAYS,
             MIN_SAMPLES,
@@ -5288,6 +9333,7 @@ impl<'a> XMTSelectionPolicy<'a> {
             SOURCE_ORDER,
             MEASURED,
             MEASURED_ROWS,
+            CAUSAL,
         }
     }
 
@@ -5344,6 +9390,21 @@ impl<'a> XMTSelectionPolicy<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u32>(XMTSelectionPolicy::VT_MEASURED_ROWS, Some(0)).unwrap()}
     }
+
+    /// Canonical causal selection input. Its consumer requires this table
+    /// even when object scoring is disabled; it never executes MEASURED,
+    /// MEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.
+    /// MAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.
+    /// The decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used
+    /// score was actually available strictly before it; current products and
+    /// all selection inputs were available no later than it.
+    #[inline]
+    pub fn CAUSAL(&self) -> Option<XMTCausalPolicy<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTCausalPolicy>>(XMTSelectionPolicy::VT_CAUSAL, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for XMTSelectionPolicy<'_> {
@@ -5358,6 +9419,7 @@ impl ::flatbuffers::Verifiable for XMTSelectionPolicy<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("SOURCE_ORDER", Self::VT_SOURCE_ORDER, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTMeasuredError>>>>("MEASURED", Self::VT_MEASURED, false)?
             .visit_field::<u32>("MEASURED_ROWS", Self::VT_MEASURED_ROWS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<XMTCausalPolicy>>("CAUSAL", Self::VT_CAUSAL, false)?
             .finish();
         Ok(())
     }
@@ -5370,6 +9432,7 @@ pub struct XMTSelectionPolicyArgs<'a> {
     pub SOURCE_ORDER: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub MEASURED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTMeasuredError<'a>>>>>,
     pub MEASURED_ROWS: u32,
+    pub CAUSAL: Option<::flatbuffers::WIPOffset<XMTCausalPolicy<'a>>>,
 }
 
 impl<'a> Default for XMTSelectionPolicyArgs<'a> {
@@ -5382,6 +9445,7 @@ impl<'a> Default for XMTSelectionPolicyArgs<'a> {
             SOURCE_ORDER: None,
             MEASURED: None,
             MEASURED_ROWS: 0,
+            CAUSAL: None,
         }
     }
 }
@@ -5423,6 +9487,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTSelectionPolicyBuilder<'a,
     }
 
     #[inline]
+    pub fn add_CAUSAL(&mut self, CAUSAL: ::flatbuffers::WIPOffset<XMTCausalPolicy<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<XMTCausalPolicy>>(XMTSelectionPolicy::VT_CAUSAL, CAUSAL);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTSelectionPolicyBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         XMTSelectionPolicyBuilder {
@@ -5447,6 +9516,7 @@ impl ::core::fmt::Debug for XMTSelectionPolicy<'_> {
         ds.field("SOURCE_ORDER", &self.SOURCE_ORDER());
         ds.field("MEASURED", &self.MEASURED());
         ds.field("MEASURED_ROWS", &self.MEASURED_ROWS());
+        ds.field("CAUSAL", &self.CAUSAL());
         ds.finish()
     }
 }
@@ -5460,6 +9530,7 @@ pub struct XMTSelectionPolicyT {
     pub SOURCE_ORDER: Option<alloc::vec::Vec<alloc::string::String>>,
     pub MEASURED: Option<alloc::vec::Vec<XMTMeasuredErrorT>>,
     pub MEASURED_ROWS: u32,
+    pub CAUSAL: Option<alloc::boxed::Box<XMTCausalPolicyT>>,
 }
 
 impl Default for XMTSelectionPolicyT {
@@ -5471,6 +9542,7 @@ impl Default for XMTSelectionPolicyT {
             SOURCE_ORDER: None,
             MEASURED: None,
             MEASURED_ROWS: 0,
+            CAUSAL: None,
         }
     }
 }
@@ -5490,6 +9562,9 @@ impl XMTSelectionPolicyT {
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
         let MEASURED_ROWS = self.MEASURED_ROWS;
+        let CAUSAL = self.CAUSAL.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         XMTSelectionPolicy::create(_fbb, &XMTSelectionPolicyArgs{
             HORIZON_DAYS,
             MIN_SAMPLES,
@@ -5497,6 +9572,7 @@ impl XMTSelectionPolicyT {
             SOURCE_ORDER,
             MEASURED,
             MEASURED_ROWS,
+            CAUSAL,
         })
     }
 }
@@ -7391,6 +11467,7 @@ impl<'a> XMTIntegratedObject<'a> {
     pub const VT_REGIME: ::flatbuffers::VOffsetT = 18;
     pub const VT_PRODUCTS: ::flatbuffers::VOffsetT = 20;
     pub const VT_OUTCOME: ::flatbuffers::VOffsetT = 22;
+    pub const VT_RECOMMENDATIONS: ::flatbuffers::VOffsetT = 24;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -7403,6 +11480,7 @@ impl<'a> XMTIntegratedObject<'a> {
         args: &'args XMTIntegratedObjectArgs<'args>
     ) -> ::flatbuffers::WIPOffset<XMTIntegratedObject<'bldr>> {
         let mut builder = XMTIntegratedObjectBuilder::new(_fbb);
+        if let Some(x) = args.RECOMMENDATIONS { builder.add_RECOMMENDATIONS(x); }
         if let Some(x) = args.PRODUCTS { builder.add_PRODUCTS(x); }
         if let Some(x) = args.REGIME { builder.add_REGIME(x); }
         if let Some(x) = args.MANEUVERS { builder.add_MANEUVERS(x); }
@@ -7439,6 +11517,9 @@ impl<'a> XMTIntegratedObject<'a> {
             x.iter().map(|t| t.unpack()).collect()
         });
         let OUTCOME = self.OUTCOME();
+        let RECOMMENDATIONS = self.RECOMMENDATIONS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         XMTIntegratedObjectT {
             KEY,
             NORAD_CAT_ID,
@@ -7450,6 +11531,7 @@ impl<'a> XMTIntegratedObject<'a> {
             REGIME,
             PRODUCTS,
             OUTCOME,
+            RECOMMENDATIONS,
         }
     }
 
@@ -7538,6 +11620,14 @@ impl<'a> XMTIntegratedObject<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<xmtObjectOutcome>(XMTIntegratedObject::VT_OUTCOME, Some(xmtObjectOutcome::Unspecified)).unwrap()}
     }
+
+    #[inline]
+    pub fn RECOMMENDATIONS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRecommendation<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRecommendation>>>>(XMTIntegratedObject::VT_RECOMMENDATIONS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for XMTIntegratedObject<'_> {
@@ -7556,6 +11646,7 @@ impl ::flatbuffers::Verifiable for XMTIntegratedObject<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REGIME", Self::VT_REGIME, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTProductChoice>>>>("PRODUCTS", Self::VT_PRODUCTS, false)?
             .visit_field::<xmtObjectOutcome>("OUTCOME", Self::VT_OUTCOME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTCausalRecommendation>>>>("RECOMMENDATIONS", Self::VT_RECOMMENDATIONS, false)?
             .finish();
         Ok(())
     }
@@ -7572,6 +11663,7 @@ pub struct XMTIntegratedObjectArgs<'a> {
     pub REGIME: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PRODUCTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTProductChoice<'a>>>>>,
     pub OUTCOME: xmtObjectOutcome,
+    pub RECOMMENDATIONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTCausalRecommendation<'a>>>>>,
 }
 
 impl<'a> Default for XMTIntegratedObjectArgs<'a> {
@@ -7588,6 +11680,7 @@ impl<'a> Default for XMTIntegratedObjectArgs<'a> {
             REGIME: None,
             PRODUCTS: None,
             OUTCOME: xmtObjectOutcome::Unspecified,
+            RECOMMENDATIONS: None,
         }
     }
 }
@@ -7649,6 +11742,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTIntegratedObjectBuilder<'a
     }
 
     #[inline]
+    pub fn add_RECOMMENDATIONS(&mut self, RECOMMENDATIONS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTCausalRecommendation<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTIntegratedObject::VT_RECOMMENDATIONS, RECOMMENDATIONS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTIntegratedObjectBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         XMTIntegratedObjectBuilder {
@@ -7677,6 +11775,7 @@ impl ::core::fmt::Debug for XMTIntegratedObject<'_> {
         ds.field("REGIME", &self.REGIME());
         ds.field("PRODUCTS", &self.PRODUCTS());
         ds.field("OUTCOME", &self.OUTCOME());
+        ds.field("RECOMMENDATIONS", &self.RECOMMENDATIONS());
         ds.finish()
     }
 }
@@ -7694,6 +11793,7 @@ pub struct XMTIntegratedObjectT {
     pub REGIME: Option<alloc::string::String>,
     pub PRODUCTS: Option<alloc::vec::Vec<XMTProductChoiceT>>,
     pub OUTCOME: xmtObjectOutcome,
+    pub RECOMMENDATIONS: Option<alloc::vec::Vec<XMTCausalRecommendationT>>,
 }
 
 impl Default for XMTIntegratedObjectT {
@@ -7709,6 +11809,7 @@ impl Default for XMTIntegratedObjectT {
             REGIME: None,
             PRODUCTS: None,
             OUTCOME: xmtObjectOutcome::Unspecified,
+            RECOMMENDATIONS: None,
         }
     }
 }
@@ -7740,6 +11841,9 @@ impl XMTIntegratedObjectT {
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
         let OUTCOME = self.OUTCOME;
+        let RECOMMENDATIONS = self.RECOMMENDATIONS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         XMTIntegratedObject::create(_fbb, &XMTIntegratedObjectArgs{
             KEY,
             NORAD_CAT_ID,
@@ -7751,6 +11855,7 @@ impl XMTIntegratedObjectT {
             REGIME,
             PRODUCTS,
             OUTCOME,
+            RECOMMENDATIONS,
         })
     }
 }
@@ -8272,6 +12377,8 @@ impl<'a> XMTIntegrateReport<'a> {
     pub const VT_OBJECTS: ::flatbuffers::VOffsetT = 40;
     pub const VT_UNLINKED: ::flatbuffers::VOffsetT = 42;
     pub const VT_REFUSED: ::flatbuffers::VOffsetT = 44;
+    pub const VT_RECIPE_CID: ::flatbuffers::VOffsetT = 46;
+    pub const VT_CAUSAL_REJECTIONS: ::flatbuffers::VOffsetT = 48;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -8285,6 +12392,8 @@ impl<'a> XMTIntegrateReport<'a> {
     ) -> ::flatbuffers::WIPOffset<XMTIntegrateReport<'bldr>> {
         let mut builder = XMTIntegrateReportBuilder::new(_fbb);
         builder.add_AS_OF_MS(args.AS_OF_MS);
+        if let Some(x) = args.CAUSAL_REJECTIONS { builder.add_CAUSAL_REJECTIONS(x); }
+        if let Some(x) = args.RECIPE_CID { builder.add_RECIPE_CID(x); }
         if let Some(x) = args.REFUSED { builder.add_REFUSED(x); }
         if let Some(x) = args.UNLINKED { builder.add_UNLINKED(x); }
         if let Some(x) = args.OBJECTS { builder.add_OBJECTS(x); }
@@ -8344,6 +12453,12 @@ impl<'a> XMTIntegrateReport<'a> {
         let REFUSED = self.REFUSED().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let RECIPE_CID = self.RECIPE_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CAUSAL_REJECTIONS = self.CAUSAL_REJECTIONS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         XMTIntegrateReportT {
             AS_OF_MS,
             SELECTION,
@@ -8366,6 +12481,8 @@ impl<'a> XMTIntegrateReport<'a> {
             OBJECTS,
             UNLINKED,
             REFUSED,
+            RECIPE_CID,
+            CAUSAL_REJECTIONS,
         }
     }
 
@@ -8549,6 +12666,26 @@ impl<'a> XMTIntegrateReport<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTUnplacedRecord>>>>(XMTIntegrateReport::VT_REFUSED, None)}
     }
+
+    /// CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,
+    /// binding current products, causal scores and every supplied receipt.
+    #[inline]
+    pub fn RECIPE_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(XMTIntegrateReport::VT_RECIPE_CID, None)}
+    }
+
+    /// Causal score rows rejected by reason. Counts do not alter the raw
+    /// evidence or the registered held-out comparison's denominator.
+    #[inline]
+    pub fn CAUSAL_REJECTIONS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTReasonCount<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTReasonCount>>>>(XMTIntegrateReport::VT_CAUSAL_REJECTIONS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for XMTIntegrateReport<'_> {
@@ -8578,6 +12715,8 @@ impl ::flatbuffers::Verifiable for XMTIntegrateReport<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTIntegratedObject>>>>("OBJECTS", Self::VT_OBJECTS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTUnplacedRecord>>>>("UNLINKED", Self::VT_UNLINKED, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTUnplacedRecord>>>>("REFUSED", Self::VT_REFUSED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RECIPE_CID", Self::VT_RECIPE_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XMTReasonCount>>>>("CAUSAL_REJECTIONS", Self::VT_CAUSAL_REJECTIONS, false)?
             .finish();
         Ok(())
     }
@@ -8605,6 +12744,8 @@ pub struct XMTIntegrateReportArgs<'a> {
     pub OBJECTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTIntegratedObject<'a>>>>>,
     pub UNLINKED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTUnplacedRecord<'a>>>>>,
     pub REFUSED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTUnplacedRecord<'a>>>>>,
+    pub RECIPE_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CAUSAL_REJECTIONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XMTReasonCount<'a>>>>>,
 }
 
 impl<'a> Default for XMTIntegrateReportArgs<'a> {
@@ -8632,6 +12773,8 @@ impl<'a> Default for XMTIntegrateReportArgs<'a> {
             OBJECTS: None,
             UNLINKED: None,
             REFUSED: None,
+            RECIPE_CID: None,
+            CAUSAL_REJECTIONS: None,
         }
     }
 }
@@ -8748,6 +12891,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTIntegrateReportBuilder<'a,
     }
 
     #[inline]
+    pub fn add_RECIPE_CID(&mut self, RECIPE_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTIntegrateReport::VT_RECIPE_CID, RECIPE_CID);
+    }
+
+    #[inline]
+    pub fn add_CAUSAL_REJECTIONS(&mut self, CAUSAL_REJECTIONS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<XMTReasonCount<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(XMTIntegrateReport::VT_CAUSAL_REJECTIONS, CAUSAL_REJECTIONS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTIntegrateReportBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         XMTIntegrateReportBuilder {
@@ -8787,6 +12940,8 @@ impl ::core::fmt::Debug for XMTIntegrateReport<'_> {
         ds.field("OBJECTS", &self.OBJECTS());
         ds.field("UNLINKED", &self.UNLINKED());
         ds.field("REFUSED", &self.REFUSED());
+        ds.field("RECIPE_CID", &self.RECIPE_CID());
+        ds.field("CAUSAL_REJECTIONS", &self.CAUSAL_REJECTIONS());
         ds.finish()
     }
 }
@@ -8815,6 +12970,8 @@ pub struct XMTIntegrateReportT {
     pub OBJECTS: Option<alloc::vec::Vec<XMTIntegratedObjectT>>,
     pub UNLINKED: Option<alloc::vec::Vec<XMTUnplacedRecordT>>,
     pub REFUSED: Option<alloc::vec::Vec<XMTUnplacedRecordT>>,
+    pub RECIPE_CID: Option<alloc::string::String>,
+    pub CAUSAL_REJECTIONS: Option<alloc::vec::Vec<XMTReasonCountT>>,
 }
 
 impl Default for XMTIntegrateReportT {
@@ -8841,6 +12998,8 @@ impl Default for XMTIntegrateReportT {
             OBJECTS: None,
             UNLINKED: None,
             REFUSED: None,
+            RECIPE_CID: None,
+            CAUSAL_REJECTIONS: None,
         }
     }
 }
@@ -8885,6 +13044,12 @@ impl XMTIntegrateReportT {
         let REFUSED = self.REFUSED.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let RECIPE_CID = self.RECIPE_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CAUSAL_REJECTIONS = self.CAUSAL_REJECTIONS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         XMTIntegrateReport::create(_fbb, &XMTIntegrateReportArgs{
             AS_OF_MS,
             SELECTION,
@@ -8907,6 +13072,8 @@ impl XMTIntegrateReportT {
             OBJECTS,
             UNLINKED,
             REFUSED,
+            RECIPE_CID,
+            CAUSAL_REJECTIONS,
         })
     }
 }
@@ -10048,6 +14215,8 @@ impl<'a> XMT<'a> {
     pub const VT_INTEGRATE_REPORT: ::flatbuffers::VOffsetT = 14;
     pub const VT_EPOCH_FIT_POLICY: ::flatbuffers::VOffsetT = 16;
     pub const VT_EPOCH_FIT_REPORT: ::flatbuffers::VOffsetT = 18;
+    pub const VT_CAUSAL_RULE: ::flatbuffers::VOffsetT = 20;
+    pub const VT_CAUSAL_FREEZE: ::flatbuffers::VOffsetT = 22;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -10060,6 +14229,8 @@ impl<'a> XMT<'a> {
         args: &'args XMTArgs<'args>
     ) -> ::flatbuffers::WIPOffset<XMT<'bldr>> {
         let mut builder = XMTBuilder::new(_fbb);
+        if let Some(x) = args.CAUSAL_FREEZE { builder.add_CAUSAL_FREEZE(x); }
+        if let Some(x) = args.CAUSAL_RULE { builder.add_CAUSAL_RULE(x); }
         if let Some(x) = args.EPOCH_FIT_REPORT { builder.add_EPOCH_FIT_REPORT(x); }
         if let Some(x) = args.EPOCH_FIT_POLICY { builder.add_EPOCH_FIT_POLICY(x); }
         if let Some(x) = args.INTEGRATE_REPORT { builder.add_INTEGRATE_REPORT(x); }
@@ -10096,6 +14267,12 @@ impl<'a> XMT<'a> {
         let EPOCH_FIT_REPORT = self.EPOCH_FIT_REPORT().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let CAUSAL_RULE = self.CAUSAL_RULE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let CAUSAL_FREEZE = self.CAUSAL_FREEZE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         XMTT {
             MATCH_REQUEST,
             MATCH_REPORT,
@@ -10105,6 +14282,8 @@ impl<'a> XMT<'a> {
             INTEGRATE_REPORT,
             EPOCH_FIT_POLICY,
             EPOCH_FIT_REPORT,
+            CAUSAL_RULE,
+            CAUSAL_FREEZE,
         }
     }
 
@@ -10171,6 +14350,22 @@ impl<'a> XMT<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTEpochFitReport>>(XMT::VT_EPOCH_FIT_REPORT, None)}
     }
+
+    #[inline]
+    pub fn CAUSAL_RULE(&self) -> Option<XMTCausalRule<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTCausalRule>>(XMT::VT_CAUSAL_RULE, None)}
+    }
+
+    #[inline]
+    pub fn CAUSAL_FREEZE(&self) -> Option<XMTCausalFreeze<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<XMTCausalFreeze>>(XMT::VT_CAUSAL_FREEZE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for XMT<'_> {
@@ -10187,6 +14382,8 @@ impl ::flatbuffers::Verifiable for XMT<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<XMTIntegrateReport>>("INTEGRATE_REPORT", Self::VT_INTEGRATE_REPORT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<XMTEpochFitPolicy>>("EPOCH_FIT_POLICY", Self::VT_EPOCH_FIT_POLICY, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<XMTEpochFitReport>>("EPOCH_FIT_REPORT", Self::VT_EPOCH_FIT_REPORT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<XMTCausalRule>>("CAUSAL_RULE", Self::VT_CAUSAL_RULE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<XMTCausalFreeze>>("CAUSAL_FREEZE", Self::VT_CAUSAL_FREEZE, false)?
             .finish();
         Ok(())
     }
@@ -10201,6 +14398,8 @@ pub struct XMTArgs<'a> {
     pub INTEGRATE_REPORT: Option<::flatbuffers::WIPOffset<XMTIntegrateReport<'a>>>,
     pub EPOCH_FIT_POLICY: Option<::flatbuffers::WIPOffset<XMTEpochFitPolicy<'a>>>,
     pub EPOCH_FIT_REPORT: Option<::flatbuffers::WIPOffset<XMTEpochFitReport<'a>>>,
+    pub CAUSAL_RULE: Option<::flatbuffers::WIPOffset<XMTCausalRule<'a>>>,
+    pub CAUSAL_FREEZE: Option<::flatbuffers::WIPOffset<XMTCausalFreeze<'a>>>,
 }
 
 impl<'a> Default for XMTArgs<'a> {
@@ -10215,6 +14414,8 @@ impl<'a> Default for XMTArgs<'a> {
             INTEGRATE_REPORT: None,
             EPOCH_FIT_POLICY: None,
             EPOCH_FIT_REPORT: None,
+            CAUSAL_RULE: None,
+            CAUSAL_FREEZE: None,
         }
     }
 }
@@ -10266,6 +14467,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> XMTBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_CAUSAL_RULE(&mut self, CAUSAL_RULE: ::flatbuffers::WIPOffset<XMTCausalRule<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<XMTCausalRule>>(XMT::VT_CAUSAL_RULE, CAUSAL_RULE);
+    }
+
+    #[inline]
+    pub fn add_CAUSAL_FREEZE(&mut self, CAUSAL_FREEZE: ::flatbuffers::WIPOffset<XMTCausalFreeze<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<XMTCausalFreeze>>(XMT::VT_CAUSAL_FREEZE, CAUSAL_FREEZE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> XMTBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         XMTBuilder {
@@ -10292,6 +14503,8 @@ impl ::core::fmt::Debug for XMT<'_> {
         ds.field("INTEGRATE_REPORT", &self.INTEGRATE_REPORT());
         ds.field("EPOCH_FIT_POLICY", &self.EPOCH_FIT_POLICY());
         ds.field("EPOCH_FIT_REPORT", &self.EPOCH_FIT_REPORT());
+        ds.field("CAUSAL_RULE", &self.CAUSAL_RULE());
+        ds.field("CAUSAL_FREEZE", &self.CAUSAL_FREEZE());
         ds.finish()
     }
 }
@@ -10307,6 +14520,8 @@ pub struct XMTT {
     pub INTEGRATE_REPORT: Option<alloc::boxed::Box<XMTIntegrateReportT>>,
     pub EPOCH_FIT_POLICY: Option<alloc::boxed::Box<XMTEpochFitPolicyT>>,
     pub EPOCH_FIT_REPORT: Option<alloc::boxed::Box<XMTEpochFitReportT>>,
+    pub CAUSAL_RULE: Option<alloc::boxed::Box<XMTCausalRuleT>>,
+    pub CAUSAL_FREEZE: Option<alloc::boxed::Box<XMTCausalFreezeT>>,
 }
 
 impl Default for XMTT {
@@ -10320,6 +14535,8 @@ impl Default for XMTT {
             INTEGRATE_REPORT: None,
             EPOCH_FIT_POLICY: None,
             EPOCH_FIT_REPORT: None,
+            CAUSAL_RULE: None,
+            CAUSAL_FREEZE: None,
         }
     }
 }
@@ -10353,6 +14570,12 @@ impl XMTT {
         let EPOCH_FIT_REPORT = self.EPOCH_FIT_REPORT.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let CAUSAL_RULE = self.CAUSAL_RULE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let CAUSAL_FREEZE = self.CAUSAL_FREEZE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         XMT::create(_fbb, &XMTArgs{
             MATCH_REQUEST,
             MATCH_REPORT,
@@ -10362,6 +14585,8 @@ impl XMTT {
             INTEGRATE_REPORT,
             EPOCH_FIT_POLICY,
             EPOCH_FIT_REPORT,
+            CAUSAL_RULE,
+            CAUSAL_FREEZE,
         })
     }
 }

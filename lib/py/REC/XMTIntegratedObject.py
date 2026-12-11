@@ -141,8 +141,33 @@ class XMTIntegratedObject(object):
             return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
         return 0
 
+    # XMTIntegratedObject
+    def RECOMMENDATIONS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from XMTCausalRecommendation import XMTCausalRecommendation
+            obj = XMTCausalRecommendation()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # XMTIntegratedObject
+    def RECOMMENDATIONSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # XMTIntegratedObject
+    def RECOMMENDATIONSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        return o == 0
+
 def XMTIntegratedObjectStart(builder):
-    builder.StartObject(10)
+    builder.StartObject(11)
 
 def Start(builder):
     XMTIntegratedObjectStart(builder)
@@ -231,12 +256,31 @@ def XMTIntegratedObjectAddOUTCOME(builder, OUTCOME):
 def AddOUTCOME(builder, OUTCOME):
     XMTIntegratedObjectAddOUTCOME(builder, OUTCOME)
 
+def XMTIntegratedObjectAddRECOMMENDATIONS(builder, RECOMMENDATIONS):
+    builder.PrependUOffsetTRelativeSlot(10, flatbuffers.number_types.UOffsetTFlags.py_type(RECOMMENDATIONS), 0)
+
+def AddRECOMMENDATIONS(builder, RECOMMENDATIONS):
+    XMTIntegratedObjectAddRECOMMENDATIONS(builder, RECOMMENDATIONS)
+
+def XMTIntegratedObjectStartRECOMMENDATIONSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartRECOMMENDATIONSVector(builder, numElems):
+    return XMTIntegratedObjectStartRECOMMENDATIONSVector(builder, numElems)
+
+def XMTIntegratedObjectCreateRECOMMENDATIONSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateRECOMMENDATIONSVector(builder, data):
+    return XMTIntegratedObjectCreateRECOMMENDATIONSVector(builder, data)
+
 def XMTIntegratedObjectEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return XMTIntegratedObjectEnd(builder)
 
+import XMTCausalRecommendation
 import XMTManeuverEvent
 import XMTProductChoice
 try:
@@ -259,6 +303,7 @@ class XMTIntegratedObjectT(object):
         REGIME = None,
         PRODUCTS = None,
         OUTCOME = 0,
+        RECOMMENDATIONS = None,
     ):
         self.KEY = KEY  # type: Optional[str]
         self.NORAD_CAT_ID = NORAD_CAT_ID  # type: int
@@ -270,6 +315,7 @@ class XMTIntegratedObjectT(object):
         self.REGIME = REGIME  # type: Optional[str]
         self.PRODUCTS = PRODUCTS  # type: Optional[List[XMTProductChoice.XMTProductChoiceT]]
         self.OUTCOME = OUTCOME  # type: int
+        self.RECOMMENDATIONS = RECOMMENDATIONS  # type: Optional[List[XMTCausalRecommendation.XMTCausalRecommendationT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -316,6 +362,14 @@ class XMTIntegratedObjectT(object):
                     xMTProductChoice_ = XMTProductChoice.XMTProductChoiceT.InitFromObj(XMTIntegratedObject.PRODUCTS(i))
                     self.PRODUCTS.append(xMTProductChoice_)
         self.OUTCOME = XMTIntegratedObject.OUTCOME()
+        if not XMTIntegratedObject.RECOMMENDATIONSIsNone():
+            self.RECOMMENDATIONS = []
+            for i in range(XMTIntegratedObject.RECOMMENDATIONSLength()):
+                if XMTIntegratedObject.RECOMMENDATIONS(i) is None:
+                    self.RECOMMENDATIONS.append(None)
+                else:
+                    xMTCausalRecommendation_ = XMTCausalRecommendation.XMTCausalRecommendationT.InitFromObj(XMTIntegratedObject.RECOMMENDATIONS(i))
+                    self.RECOMMENDATIONS.append(xMTCausalRecommendation_)
 
     # XMTIntegratedObjectT
     def Pack(self, builder):
@@ -343,6 +397,14 @@ class XMTIntegratedObjectT(object):
             for i in reversed(range(len(self.PRODUCTS))):
                 builder.PrependUOffsetTRelative(PRODUCTSlist[i])
             PRODUCTS = builder.EndVector()
+        if self.RECOMMENDATIONS is not None:
+            RECOMMENDATIONSlist = []
+            for i in range(len(self.RECOMMENDATIONS)):
+                RECOMMENDATIONSlist.append(self.RECOMMENDATIONS[i].Pack(builder))
+            XMTIntegratedObjectStartRECOMMENDATIONSVector(builder, len(self.RECOMMENDATIONS))
+            for i in reversed(range(len(self.RECOMMENDATIONS))):
+                builder.PrependUOffsetTRelative(RECOMMENDATIONSlist[i])
+            RECOMMENDATIONS = builder.EndVector()
         XMTIntegratedObjectStart(builder)
         if self.KEY is not None:
             XMTIntegratedObjectAddKEY(builder, KEY)
@@ -360,5 +422,7 @@ class XMTIntegratedObjectT(object):
         if self.PRODUCTS is not None:
             XMTIntegratedObjectAddPRODUCTS(builder, PRODUCTS)
         XMTIntegratedObjectAddOUTCOME(builder, self.OUTCOME)
+        if self.RECOMMENDATIONS is not None:
+            XMTIntegratedObjectAddRECOMMENDATIONS(builder, RECOMMENDATIONS)
         XMTIntegratedObject = XMTIntegratedObjectEnd(builder)
         return XMTIntegratedObject

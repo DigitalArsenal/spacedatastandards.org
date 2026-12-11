@@ -1,0 +1,229 @@
+{
+  "sourceCommit": "71818cd5c77eb20d1fbddf33fd03562f2aceacbc",
+  "schemaVersion": "1.248.2",
+  "tables": {
+    "XMTRecordRef": {
+      "fields": 3,
+      "sha256": "f4a11286117830db33ba5cbaf7e91b28bd864ad653cc67aaa19d230bf9896e7f"
+    },
+    "XMTTrajectory": {
+      "fields": 4,
+      "sha256": "7a03d55457916e2b7f26684cf32755b52efb834e9579936fbd9eedecf21aac63"
+    },
+    "XMTMatchPolicy": {
+      "fields": 4,
+      "sha256": "f28971c29a3b654c39f958b70ab54670a1b1d4c46b94865b1bea7dd35e45e9f6"
+    },
+    "XMTMatchRequest": {
+      "fields": 3,
+      "sha256": "ff61d08927adda6f05cbdca38704d2b01fdb0bb96e06370c9b1938517f0b52c8"
+    },
+    "XMTPairResult": {
+      "fields": 11,
+      "sha256": "df58766ef943e471a93e79d260136235e6e38ef2fd7c94a8825918cbdb78d493"
+    },
+    "XMTMatchReport": {
+      "fields": 3,
+      "sha256": "7619ac285d1f10571f8842ebeb812b0a1fed241dcfab1bc5bf63ca943e967ae5"
+    },
+    "XMTLayer": {
+      "fields": 6,
+      "sha256": "750fa1828986b7d77858762a3e666769889ee8b2b324e482c1ba6c8350d5a54b"
+    },
+    "XMTObjectOverride": {
+      "fields": 4,
+      "sha256": "25546d938da2bb9d10e5ff56004a5885ff18beb644c863be2f9ed735a9995477"
+    },
+    "XMTStateCandidate": {
+      "fields": 4,
+      "sha256": "741bff9a52fc1424e00c1860eea3f781de8e4313f18beb9ba433d5e17f4ffb9a"
+    },
+    "XMTSourceCoverage": {
+      "fields": 3,
+      "sha256": "26676f30e5bfa96c61cfdbb095896cc35610f33ae25f14e09fbe104dca5a57c8"
+    },
+    "XMTComposeRecipe": {
+      "fields": 8,
+      "sha256": "81e0bd8647adae1080da1d3b6c636c341f0b614fdd828a827050077f521d46c9"
+    },
+    "XMTLayerRecord": {
+      "fields": 5,
+      "sha256": "aeb68e1fc281424fc0754b6b1c650abc187b7a9b9dc435c266387595625272e3"
+    },
+    "XMTStateSelection": {
+      "fields": 5,
+      "sha256": "3c98c34bfa97afe14dcc2bfa11d6896b678ce8b3264fcd9aa18972802542aac0"
+    },
+    "XMTComposedObject": {
+      "fields": 7,
+      "sha256": "ac96e6655d1d014f44408722020d2bb322b530fd9b560f9aa64a3057034c766b"
+    },
+    "XMTComposeReport": {
+      "fields": 4,
+      "sha256": "838b2db11a6f98b7ed04985371eefa9063ed2bcceb109c15c1eb4206aea23d03"
+    },
+    "XMTMeasuredError": {
+      "fields": 6,
+      "sha256": "bbc2409ce296b9fa01d5556858d8a82bdffa94464e043c3511d3f8c843cce882"
+    },
+    "XMTSelectionPolicy": {
+      "fields": 6,
+      "sha256": "edfa8bb8566d0280c79ae98e4aed7e965be616f0b1e8d4445bf1f7740b98d484"
+    },
+    "XMTManeuverPolicy": {
+      "fields": 5,
+      "sha256": "f86d4972c90a02d78a14601641190af7ba822328691f23d64bc04d14a206674c"
+    },
+    "XMTIntegrateRecipe": {
+      "fields": 4,
+      "sha256": "99858901c08fbed1b81a8c2e063dace58eaad5ca142946272bebda4f5fe424c9"
+    },
+    "XMTManeuverMember": {
+      "fields": 4,
+      "sha256": "50ea9d047038e5e005aab52302af35ef751320a5e90bc0902acd0d9a002f164a"
+    },
+    "XMTManeuverEvent": {
+      "fields": 5,
+      "sha256": "a2f9fd8072ca06a456d993e78f76d9031b725397ccf50967a10974716326c93e"
+    },
+    "XMTProductCandidate": {
+      "fields": 9,
+      "sha256": "861305cfd5b27ed808331b111baaaf8bd20d98af2955858dcdd8cf62dd17a04b"
+    },
+    "XMTProductSelection": {
+      "fields": 9,
+      "sha256": "96adc4ad4c2cb8df4e03deb300d9d026837b8528091558ee55ad6c84a244fa3f"
+    },
+    "XMTProductChoice": {
+      "fields": 3,
+      "sha256": "2c36052acd47c87f785420b538afee77b17a66391f8482aa147ee50b52923cdd"
+    },
+    "XMTIntegratedObject": {
+      "fields": 10,
+      "sha256": "36d83add6c4e223a60ec44dae421a8cdaa0b6b85d89605accea6f7cd86bda021"
+    },
+    "XMTUnplacedRecord": {
+      "fields": 7,
+      "sha256": "44c520c3b991423fb7298913c2824cdf1cd970337ab99749e2d59a0db0dc9735"
+    },
+    "XMTReasonCount": {
+      "fields": 2,
+      "sha256": "b3c3f3bc9afd7908f7e776770366ebde149c6be98e1e74eb942f948ec1707e4a"
+    },
+    "XMTIntegrateReport": {
+      "fields": 21,
+      "sha256": "232ef61a6cb235be8b7a365dd9c28f623557db7ff1baebda2819061778c9c13b"
+    },
+    "XMTEpochFitPolicy": {
+      "fields": 14,
+      "sha256": "03d632199bcddb42db2f5448e2a64aea7771e39dbcbc54a5582abd1997281c4a"
+    },
+    "XMTEpochFitReport": {
+      "fields": 18,
+      "sha256": "08b7851e834ca3f0fc85db6bd8007d99c83c5a5e2ab054c28a90df595f1fb0a9"
+    },
+    "XMT": {
+      "fields": 8,
+      "sha256": "de31d394997d408b669a9241d584c67ede81cb28b5eacd99aca8339fd9327fe5"
+    }
+  },
+  "enums": {
+    "xmtPairVerdict": {
+      "type": "ubyte",
+      "members": [
+        "Unspecified",
+        "Compatible",
+        "Ambiguous",
+        "Rejected",
+        "Insufficient"
+      ]
+    },
+    "xmtIdentityRule": {
+      "type": "ubyte",
+      "members": [
+        "NoradFirst",
+        "InternationalDesignator"
+      ]
+    },
+    "xmtRecordChoice": {
+      "type": "ubyte",
+      "members": [
+        "Unspecified",
+        "Selected",
+        "IdentityConflict",
+        "MissingDesignator"
+      ]
+    },
+    "xmtStateChoice": {
+      "type": "ubyte",
+      "members": [
+        "Unspecified",
+        "Selected",
+        "Unconfigured",
+        "Stale",
+        "Future",
+        "Missing",
+        "Covered",
+        "Overlap"
+      ]
+    },
+    "xmtCandidateStanding": {
+      "type": "ubyte",
+      "members": [
+        "Unspecified",
+        "Selected",
+        "NotSelected",
+        "Future",
+        "Retired",
+        "TooOld"
+      ]
+    },
+    "xmtSelectionReason": {
+      "type": "ubyte",
+      "members": [
+        "Unspecified",
+        "OnlyCandidate",
+        "LowestMeasuredMedian",
+        "UnmeasuredFallbackOrder"
+      ]
+    },
+    "xmtRecordKind": {
+      "type": "ubyte",
+      "members": [
+        "Unspecified",
+        "Cat",
+        "Omm",
+        "Ocm",
+        "Mnv",
+        "Oem"
+      ]
+    },
+    "xmtCovarianceOrigin": {
+      "type": "ubyte",
+      "members": [
+        "Absent",
+        "FromOcm",
+        "FromOmm"
+      ]
+    },
+    "xmtFitVerdict": {
+      "type": "ubyte",
+      "members": [
+        "Unspecified",
+        "Validated",
+        "RequiresRefinement",
+        "RejectedHoldoutRegression",
+        "CandidateNeedsPropagation"
+      ]
+    },
+    "xmtObjectOutcome": {
+      "type": "ubyte",
+      "members": [
+        "Unspecified",
+        "Selected",
+        "Stale",
+        "NoProduct"
+      ]
+    }
+  }
+}

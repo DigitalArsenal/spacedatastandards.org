@@ -117,8 +117,30 @@ class XMT(object):
             return obj
         return None
 
+    # XMT
+    def CAUSAL_RULE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from XMTCausalRule import XMTCausalRule
+            obj = XMTCausalRule()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # XMT
+    def CAUSAL_FREEZE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from XMTCausalFreeze import XMTCausalFreeze
+            obj = XMTCausalFreeze()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def XMTStart(builder):
-    builder.StartObject(8)
+    builder.StartObject(10)
 
 def Start(builder):
     XMTStart(builder)
@@ -171,12 +193,26 @@ def XMTAddEPOCH_FIT_REPORT(builder, EPOCH_FIT_REPORT):
 def AddEPOCH_FIT_REPORT(builder, EPOCH_FIT_REPORT):
     XMTAddEPOCH_FIT_REPORT(builder, EPOCH_FIT_REPORT)
 
+def XMTAddCAUSAL_RULE(builder, CAUSAL_RULE):
+    builder.PrependUOffsetTRelativeSlot(8, flatbuffers.number_types.UOffsetTFlags.py_type(CAUSAL_RULE), 0)
+
+def AddCAUSAL_RULE(builder, CAUSAL_RULE):
+    XMTAddCAUSAL_RULE(builder, CAUSAL_RULE)
+
+def XMTAddCAUSAL_FREEZE(builder, CAUSAL_FREEZE):
+    builder.PrependUOffsetTRelativeSlot(9, flatbuffers.number_types.UOffsetTFlags.py_type(CAUSAL_FREEZE), 0)
+
+def AddCAUSAL_FREEZE(builder, CAUSAL_FREEZE):
+    XMTAddCAUSAL_FREEZE(builder, CAUSAL_FREEZE)
+
 def XMTEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return XMTEnd(builder)
 
+import XMTCausalFreeze
+import XMTCausalRule
 import XMTComposeRecipe
 import XMTComposeReport
 import XMTEpochFitPolicy
@@ -203,6 +239,8 @@ class XMTT(object):
         INTEGRATE_REPORT = None,
         EPOCH_FIT_POLICY = None,
         EPOCH_FIT_REPORT = None,
+        CAUSAL_RULE = None,
+        CAUSAL_FREEZE = None,
     ):
         self.MATCH_REQUEST = MATCH_REQUEST  # type: Optional[XMTMatchRequest.XMTMatchRequestT]
         self.MATCH_REPORT = MATCH_REPORT  # type: Optional[XMTMatchReport.XMTMatchReportT]
@@ -212,6 +250,8 @@ class XMTT(object):
         self.INTEGRATE_REPORT = INTEGRATE_REPORT  # type: Optional[XMTIntegrateReport.XMTIntegrateReportT]
         self.EPOCH_FIT_POLICY = EPOCH_FIT_POLICY  # type: Optional[XMTEpochFitPolicy.XMTEpochFitPolicyT]
         self.EPOCH_FIT_REPORT = EPOCH_FIT_REPORT  # type: Optional[XMTEpochFitReport.XMTEpochFitReportT]
+        self.CAUSAL_RULE = CAUSAL_RULE  # type: Optional[XMTCausalRule.XMTCausalRuleT]
+        self.CAUSAL_FREEZE = CAUSAL_FREEZE  # type: Optional[XMTCausalFreeze.XMTCausalFreezeT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -250,6 +290,10 @@ class XMTT(object):
             self.EPOCH_FIT_POLICY = XMTEpochFitPolicy.XMTEpochFitPolicyT.InitFromObj(XMT.EPOCH_FIT_POLICY())
         if XMT.EPOCH_FIT_REPORT() is not None:
             self.EPOCH_FIT_REPORT = XMTEpochFitReport.XMTEpochFitReportT.InitFromObj(XMT.EPOCH_FIT_REPORT())
+        if XMT.CAUSAL_RULE() is not None:
+            self.CAUSAL_RULE = XMTCausalRule.XMTCausalRuleT.InitFromObj(XMT.CAUSAL_RULE())
+        if XMT.CAUSAL_FREEZE() is not None:
+            self.CAUSAL_FREEZE = XMTCausalFreeze.XMTCausalFreezeT.InitFromObj(XMT.CAUSAL_FREEZE())
 
     # XMTT
     def Pack(self, builder):
@@ -269,6 +313,10 @@ class XMTT(object):
             EPOCH_FIT_POLICY = self.EPOCH_FIT_POLICY.Pack(builder)
         if self.EPOCH_FIT_REPORT is not None:
             EPOCH_FIT_REPORT = self.EPOCH_FIT_REPORT.Pack(builder)
+        if self.CAUSAL_RULE is not None:
+            CAUSAL_RULE = self.CAUSAL_RULE.Pack(builder)
+        if self.CAUSAL_FREEZE is not None:
+            CAUSAL_FREEZE = self.CAUSAL_FREEZE.Pack(builder)
         XMTStart(builder)
         if self.MATCH_REQUEST is not None:
             XMTAddMATCH_REQUEST(builder, MATCH_REQUEST)
@@ -286,5 +334,9 @@ class XMTT(object):
             XMTAddEPOCH_FIT_POLICY(builder, EPOCH_FIT_POLICY)
         if self.EPOCH_FIT_REPORT is not None:
             XMTAddEPOCH_FIT_REPORT(builder, EPOCH_FIT_REPORT)
+        if self.CAUSAL_RULE is not None:
+            XMTAddCAUSAL_RULE(builder, CAUSAL_RULE)
+        if self.CAUSAL_FREEZE is not None:
+            XMTAddCAUSAL_FREEZE(builder, CAUSAL_FREEZE)
         XMT = XMTEnd(builder)
         return XMT

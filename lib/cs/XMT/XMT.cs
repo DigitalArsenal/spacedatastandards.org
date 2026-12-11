@@ -27,6 +27,8 @@ public struct XMT : IFlatbufferObject
   public XMTIntegrateReport? INTEGRATE_REPORT { get { int o = __p.__offset(14); return o != 0 ? (XMTIntegrateReport?)(new XMTIntegrateReport()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   public XMTEpochFitPolicy? EPOCH_FIT_POLICY { get { int o = __p.__offset(16); return o != 0 ? (XMTEpochFitPolicy?)(new XMTEpochFitPolicy()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   public XMTEpochFitReport? EPOCH_FIT_REPORT { get { int o = __p.__offset(18); return o != 0 ? (XMTEpochFitReport?)(new XMTEpochFitReport()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  public XMTCausalRule? CAUSAL_RULE { get { int o = __p.__offset(20); return o != 0 ? (XMTCausalRule?)(new XMTCausalRule()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  public XMTCausalFreeze? CAUSAL_FREEZE { get { int o = __p.__offset(22); return o != 0 ? (XMTCausalFreeze?)(new XMTCausalFreeze()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<XMT> CreateXMT(FlatBufferBuilder builder,
       Offset<XMTMatchRequest> MATCH_REQUESTOffset = default(Offset<XMTMatchRequest>),
@@ -36,8 +38,12 @@ public struct XMT : IFlatbufferObject
       Offset<XMTIntegrateRecipe> INTEGRATE_RECIPEOffset = default(Offset<XMTIntegrateRecipe>),
       Offset<XMTIntegrateReport> INTEGRATE_REPORTOffset = default(Offset<XMTIntegrateReport>),
       Offset<XMTEpochFitPolicy> EPOCH_FIT_POLICYOffset = default(Offset<XMTEpochFitPolicy>),
-      Offset<XMTEpochFitReport> EPOCH_FIT_REPORTOffset = default(Offset<XMTEpochFitReport>)) {
-    builder.StartTable(8);
+      Offset<XMTEpochFitReport> EPOCH_FIT_REPORTOffset = default(Offset<XMTEpochFitReport>),
+      Offset<XMTCausalRule> CAUSAL_RULEOffset = default(Offset<XMTCausalRule>),
+      Offset<XMTCausalFreeze> CAUSAL_FREEZEOffset = default(Offset<XMTCausalFreeze>)) {
+    builder.StartTable(10);
+    XMT.AddCAUSAL_FREEZE(builder, CAUSAL_FREEZEOffset);
+    XMT.AddCAUSAL_RULE(builder, CAUSAL_RULEOffset);
     XMT.AddEPOCH_FIT_REPORT(builder, EPOCH_FIT_REPORTOffset);
     XMT.AddEPOCH_FIT_POLICY(builder, EPOCH_FIT_POLICYOffset);
     XMT.AddINTEGRATE_REPORT(builder, INTEGRATE_REPORTOffset);
@@ -49,7 +55,7 @@ public struct XMT : IFlatbufferObject
     return XMT.EndXMT(builder);
   }
 
-  public static void StartXMT(FlatBufferBuilder builder) { builder.StartTable(8); }
+  public static void StartXMT(FlatBufferBuilder builder) { builder.StartTable(10); }
   public static void AddMATCH_REQUEST(FlatBufferBuilder builder, Offset<XMTMatchRequest> MATCH_REQUESTOffset) { builder.AddOffset(0, MATCH_REQUESTOffset.Value, 0); }
   public static void AddMATCH_REPORT(FlatBufferBuilder builder, Offset<XMTMatchReport> MATCH_REPORTOffset) { builder.AddOffset(1, MATCH_REPORTOffset.Value, 0); }
   public static void AddCOMPOSE_RECIPE(FlatBufferBuilder builder, Offset<XMTComposeRecipe> COMPOSE_RECIPEOffset) { builder.AddOffset(2, COMPOSE_RECIPEOffset.Value, 0); }
@@ -58,6 +64,8 @@ public struct XMT : IFlatbufferObject
   public static void AddINTEGRATE_REPORT(FlatBufferBuilder builder, Offset<XMTIntegrateReport> INTEGRATE_REPORTOffset) { builder.AddOffset(5, INTEGRATE_REPORTOffset.Value, 0); }
   public static void AddEPOCH_FIT_POLICY(FlatBufferBuilder builder, Offset<XMTEpochFitPolicy> EPOCH_FIT_POLICYOffset) { builder.AddOffset(6, EPOCH_FIT_POLICYOffset.Value, 0); }
   public static void AddEPOCH_FIT_REPORT(FlatBufferBuilder builder, Offset<XMTEpochFitReport> EPOCH_FIT_REPORTOffset) { builder.AddOffset(7, EPOCH_FIT_REPORTOffset.Value, 0); }
+  public static void AddCAUSAL_RULE(FlatBufferBuilder builder, Offset<XMTCausalRule> CAUSAL_RULEOffset) { builder.AddOffset(8, CAUSAL_RULEOffset.Value, 0); }
+  public static void AddCAUSAL_FREEZE(FlatBufferBuilder builder, Offset<XMTCausalFreeze> CAUSAL_FREEZEOffset) { builder.AddOffset(9, CAUSAL_FREEZEOffset.Value, 0); }
   public static Offset<XMT> EndXMT(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<XMT>(o);
@@ -78,6 +86,8 @@ public struct XMT : IFlatbufferObject
     _o.INTEGRATE_REPORT = this.INTEGRATE_REPORT.HasValue ? this.INTEGRATE_REPORT.Value.UnPack() : null;
     _o.EPOCH_FIT_POLICY = this.EPOCH_FIT_POLICY.HasValue ? this.EPOCH_FIT_POLICY.Value.UnPack() : null;
     _o.EPOCH_FIT_REPORT = this.EPOCH_FIT_REPORT.HasValue ? this.EPOCH_FIT_REPORT.Value.UnPack() : null;
+    _o.CAUSAL_RULE = this.CAUSAL_RULE.HasValue ? this.CAUSAL_RULE.Value.UnPack() : null;
+    _o.CAUSAL_FREEZE = this.CAUSAL_FREEZE.HasValue ? this.CAUSAL_FREEZE.Value.UnPack() : null;
   }
   public static Offset<XMT> Pack(FlatBufferBuilder builder, XMTT _o) {
     if (_o == null) return default(Offset<XMT>);
@@ -89,6 +99,8 @@ public struct XMT : IFlatbufferObject
     var _INTEGRATE_REPORT = _o.INTEGRATE_REPORT == null ? default(Offset<XMTIntegrateReport>) : XMTIntegrateReport.Pack(builder, _o.INTEGRATE_REPORT);
     var _EPOCH_FIT_POLICY = _o.EPOCH_FIT_POLICY == null ? default(Offset<XMTEpochFitPolicy>) : XMTEpochFitPolicy.Pack(builder, _o.EPOCH_FIT_POLICY);
     var _EPOCH_FIT_REPORT = _o.EPOCH_FIT_REPORT == null ? default(Offset<XMTEpochFitReport>) : XMTEpochFitReport.Pack(builder, _o.EPOCH_FIT_REPORT);
+    var _CAUSAL_RULE = _o.CAUSAL_RULE == null ? default(Offset<XMTCausalRule>) : XMTCausalRule.Pack(builder, _o.CAUSAL_RULE);
+    var _CAUSAL_FREEZE = _o.CAUSAL_FREEZE == null ? default(Offset<XMTCausalFreeze>) : XMTCausalFreeze.Pack(builder, _o.CAUSAL_FREEZE);
     return CreateXMT(
       builder,
       _MATCH_REQUEST,
@@ -98,7 +110,9 @@ public struct XMT : IFlatbufferObject
       _INTEGRATE_RECIPE,
       _INTEGRATE_REPORT,
       _EPOCH_FIT_POLICY,
-      _EPOCH_FIT_REPORT);
+      _EPOCH_FIT_REPORT,
+      _CAUSAL_RULE,
+      _CAUSAL_FREEZE);
   }
 }
 
@@ -112,6 +126,8 @@ public class XMTT
   public XMTIntegrateReportT INTEGRATE_REPORT { get; set; }
   public XMTEpochFitPolicyT EPOCH_FIT_POLICY { get; set; }
   public XMTEpochFitReportT EPOCH_FIT_REPORT { get; set; }
+  public XMTCausalRuleT CAUSAL_RULE { get; set; }
+  public XMTCausalFreezeT CAUSAL_FREEZE { get; set; }
 
   public XMTT() {
     this.MATCH_REQUEST = null;
@@ -122,6 +138,8 @@ public class XMTT
     this.INTEGRATE_REPORT = null;
     this.EPOCH_FIT_POLICY = null;
     this.EPOCH_FIT_REPORT = null;
+    this.CAUSAL_RULE = null;
+    this.CAUSAL_FREEZE = null;
   }
   public static XMTT DeserializeFromBinary(byte[] fbBuffer) {
     return XMT.GetRootAsXMT(new ByteBuffer(fbBuffer)).UnPack();
@@ -147,6 +165,8 @@ static public class XMTVerify
       && verifier.VerifyTable(tablePos, 14 /*INTEGRATE_REPORT*/, XMTIntegrateReportVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 16 /*EPOCH_FIT_POLICY*/, XMTEpochFitPolicyVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 18 /*EPOCH_FIT_REPORT*/, XMTEpochFitReportVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 20 /*CAUSAL_RULE*/, XMTCausalRuleVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 22 /*CAUSAL_FREEZE*/, XMTCausalFreezeVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

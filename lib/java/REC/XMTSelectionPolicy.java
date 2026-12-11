@@ -58,6 +58,17 @@ public final class XMTSelectionPolicy extends com.google.flatbuffers.Table {
    * Rows in MEASURED (kept when a report omits the table itself).
    */
   public long MEASURED_ROWS() { int o = __offset(14); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * Canonical causal selection input. Its consumer requires this table
+   * even when object scoring is disabled; it never executes MEASURED,
+   * MEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.
+   * MAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.
+   * The decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used
+   * score was actually available strictly before it; current products and
+   * all selection inputs were available no later than it.
+   */
+  public XMTCausalPolicy CAUSAL() { return CAUSAL(new XMTCausalPolicy()); }
+  public XMTCausalPolicy CAUSAL(XMTCausalPolicy obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createXMTSelectionPolicy(FlatBufferBuilder builder,
       double HORIZON_DAYS,
@@ -65,10 +76,12 @@ public final class XMTSelectionPolicy extends com.google.flatbuffers.Table {
       double MAX_AGE_DAYS,
       int SOURCE_ORDEROffset,
       int MEASUREDOffset,
-      long MEASURED_ROWS) {
-    builder.startTable(6);
+      long MEASURED_ROWS,
+      int CAUSALOffset) {
+    builder.startTable(7);
     XMTSelectionPolicy.addMaxAgeDays(builder, MAX_AGE_DAYS);
     XMTSelectionPolicy.addHorizonDays(builder, HORIZON_DAYS);
+    XMTSelectionPolicy.addCausal(builder, CAUSALOffset);
     XMTSelectionPolicy.addMeasuredRows(builder, MEASURED_ROWS);
     XMTSelectionPolicy.addMeasured(builder, MEASUREDOffset);
     XMTSelectionPolicy.addSourceOrder(builder, SOURCE_ORDEROffset);
@@ -76,7 +89,7 @@ public final class XMTSelectionPolicy extends com.google.flatbuffers.Table {
     return XMTSelectionPolicy.endXMTSelectionPolicy(builder);
   }
 
-  public static void startXMTSelectionPolicy(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startXMTSelectionPolicy(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addHorizonDays(FlatBufferBuilder builder, double HORIZON_DAYS) { builder.addDouble(0, HORIZON_DAYS, Double.NaN); }
   public static void addMinSamples(FlatBufferBuilder builder, long MIN_SAMPLES) { builder.addInt(1, (int) MIN_SAMPLES, (int) 30L); }
   public static void addMaxAgeDays(FlatBufferBuilder builder, double MAX_AGE_DAYS) { builder.addDouble(2, MAX_AGE_DAYS, Double.POSITIVE_INFINITY); }
@@ -87,6 +100,7 @@ public final class XMTSelectionPolicy extends com.google.flatbuffers.Table {
   public static int createMeasuredVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startMeasuredVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addMeasuredRows(FlatBufferBuilder builder, long MEASURED_ROWS) { builder.addInt(5, (int) MEASURED_ROWS, (int) 0L); }
+  public static void addCausal(FlatBufferBuilder builder, int CAUSALOffset) { builder.addOffset(6, CAUSALOffset, 0); }
   public static int endXMTSelectionPolicy(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

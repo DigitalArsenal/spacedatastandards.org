@@ -207,6 +207,70 @@ public enum xmtFitVerdict: UInt8, FlatbuffersVectorInitializable, Enum, Verifiab
 }
 
 
+///  What information was available when a prediction was issued. This label
+///  does not establish independent truth or covariance realism.
+public enum xmtAssessmentCategory: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case unspecified = 0
+  case forecast = 1
+  case nowcast = 2
+  case hindcast = 3
+
+  public static var max: xmtAssessmentCategory { return .hindcast }
+  public static var min: xmtAssessmentCategory { return .unspecified }
+}
+
+
+///  Reference classes used by the registered causal selection protocol.
+///  Operator or public-set agreement is not independent orbit truth.
+public enum xmtReferenceCategory: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case unspecified = 0
+  case preciseorbit = 1
+  case operatororbit = 2
+  case nextpublicset = 3
+
+  public static var max: xmtReferenceCategory { return .nextpublicset }
+  public static var min: xmtReferenceCategory { return .unspecified }
+}
+
+
+///  A planned comparison remains represented when it cannot be scored.
+public enum xmtAccuracyOutcome: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case unspecified = 0
+  case scored = 1
+  case predictionmissing = 2
+  case predictionrefused = 3
+  case referencemissing = 4
+  case invalid = 5
+
+  public static var max: xmtAccuracyOutcome { return .invalid }
+  public static var min: xmtAccuracyOutcome { return .unspecified }
+}
+
+
+///  Why the policy selected a product, before runtime availability step-down.
+public enum xmtRecommendationBasis: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case unspecified = 0
+  case objectscores = 1
+  case groupcell = 2
+  case default_ = 3
+
+  public static var max: xmtRecommendationBasis { return .default_ }
+  public static var min: xmtRecommendationBasis { return .unspecified }
+}
+
+
 ///  Outcome of the integration of one object. Append new values only; never
 ///  reorder or reuse existing values.
 public enum xmtObjectOutcome: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
@@ -1240,6 +1304,10 @@ public struct XMTMeasuredError: FlatBufferVerifiableTable, FlatbuffersVectorInit
     static let HORIZON_DAYS: VOffset = 10
     static let MEDIAN_3D_KM: VOffset = 12
     static let SAMPLES: VOffset = 14
+    static let OBJECT_KEY: VOffset = 16
+    static let P95_3D_KM: VOffset = 18
+    static let LEAD_START_HOURS: VOffset = 20
+    static let LEAD_END_HOURS: VOffset = 22
   }
 
   public var SOURCE_ID: String? { let o = _accessor.offset(VT.SOURCE_ID); return o == 0 ? nil : _accessor.string(at: o) }
@@ -1256,13 +1324,28 @@ public struct XMTMeasuredError: FlatBufferVerifiableTable, FlatbuffersVectorInit
   public var MEDIAN_3D_KM: Double { let o = _accessor.offset(VT.MEDIAN_3D_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Samples behind the median.
   public var SAMPLES: UInt32 { let o = _accessor.offset(VT.SAMPLES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
-  public static func startXMTMeasuredError(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  ///  Stable object identity for a causal per-object report; empty for an
+  ///  aggregate-only historical row. Uses XMTIntegratedObject.KEY.
+  public var OBJECT_KEY: String? { let o = _accessor.offset(VT.OBJECT_KEY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBJECT_KEYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBJECT_KEY) }
+  ///  Nearest-rank 95th percentile of the same unrounded errors, km.
+  public var P95_3D_KM: Double { let o = _accessor.offset(VT.P95_3D_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Causal report lead interval, hours after prediction origin: inclusive
+  ///  start and exclusive end. NaN means absent. HORIZON_DAYS is not used by
+  ///  the causal selector.
+  public var LEAD_START_HOURS: Double { let o = _accessor.offset(VT.LEAD_START_HOURS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var LEAD_END_HOURS: Double { let o = _accessor.offset(VT.LEAD_END_HOURS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startXMTMeasuredError(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
   public static func add(SOURCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_ID, at: VT.SOURCE_ID) }
   public static func add(PRODUCT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRODUCT, at: VT.PRODUCT) }
   public static func add(REGIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REGIME, at: VT.REGIME) }
   public static func add(HORIZON_DAYS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HORIZON_DAYS, def: 0.0, at: VT.HORIZON_DAYS) }
   public static func add(MEDIAN_3D_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEDIAN_3D_KM, def: 0.0, at: VT.MEDIAN_3D_KM) }
   public static func add(SAMPLES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAMPLES, def: 0, at: VT.SAMPLES) }
+  public static func add(OBJECT_KEY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_KEY, at: VT.OBJECT_KEY) }
+  public static func add(P95_3D_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: P95_3D_KM, def: .nan, at: VT.P95_3D_KM) }
+  public static func add(LEAD_START_HOURS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LEAD_START_HOURS, def: .nan, at: VT.LEAD_START_HOURS) }
+  public static func add(LEAD_END_HOURS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LEAD_END_HOURS, def: .nan, at: VT.LEAD_END_HOURS) }
   public static func endXMTMeasuredError(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createXMTMeasuredError(
     _ fbb: inout FlatBufferBuilder,
@@ -1271,7 +1354,11 @@ public struct XMTMeasuredError: FlatBufferVerifiableTable, FlatbuffersVectorInit
     REGIMEOffset REGIME: Offset = Offset(),
     HORIZON_DAYS: Double = 0.0,
     MEDIAN_3D_KM: Double = 0.0,
-    SAMPLES: UInt32 = 0
+    SAMPLES: UInt32 = 0,
+    OBJECT_KEYOffset OBJECT_KEY: Offset = Offset(),
+    P95_3D_KM: Double = .nan,
+    LEAD_START_HOURS: Double = .nan,
+    LEAD_END_HOURS: Double = .nan
   ) -> Offset {
     let __start = XMTMeasuredError.startXMTMeasuredError(&fbb)
     XMTMeasuredError.add(SOURCE_ID: SOURCE_ID, &fbb)
@@ -1280,6 +1367,10 @@ public struct XMTMeasuredError: FlatBufferVerifiableTable, FlatbuffersVectorInit
     XMTMeasuredError.add(HORIZON_DAYS: HORIZON_DAYS, &fbb)
     XMTMeasuredError.add(MEDIAN_3D_KM: MEDIAN_3D_KM, &fbb)
     XMTMeasuredError.add(SAMPLES: SAMPLES, &fbb)
+    XMTMeasuredError.add(OBJECT_KEY: OBJECT_KEY, &fbb)
+    XMTMeasuredError.add(P95_3D_KM: P95_3D_KM, &fbb)
+    XMTMeasuredError.add(LEAD_START_HOURS: LEAD_START_HOURS, &fbb)
+    XMTMeasuredError.add(LEAD_END_HOURS: LEAD_END_HOURS, &fbb)
     return XMTMeasuredError.endXMTMeasuredError(&fbb, start: __start)
   }
 
@@ -1291,6 +1382,935 @@ public struct XMTMeasuredError: FlatBufferVerifiableTable, FlatbuffersVectorInit
     try _v.visit(field: VT.HORIZON_DAYS, fieldName: "HORIZON_DAYS", required: false, type: Double.self)
     try _v.visit(field: VT.MEDIAN_3D_KM, fieldName: "MEDIAN_3D_KM", required: false, type: Double.self)
     try _v.visit(field: VT.SAMPLES, fieldName: "SAMPLES", required: false, type: UInt32.self)
+    try _v.visit(field: VT.OBJECT_KEY, fieldName: "OBJECT_KEY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.P95_3D_KM, fieldName: "P95_3D_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.LEAD_START_HOURS, fieldName: "LEAD_START_HOURS", required: false, type: Double.self)
+    try _v.visit(field: VT.LEAD_END_HOURS, fieldName: "LEAD_END_HOURS", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  Exact bytes and when they became available to the evidence-producing
+///  system. CID uses CIDv1/raw/sha2-256; a record includes its size prefix.
+///  -1 means unknown, never a substitute for an epoch or file modification
+///  time. The producer must retain the acquisition/publication receipt.
+public struct XMTAvailableContent: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$XMT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: XMTAvailableContent.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let CID: VOffset = 4
+    static let AVAILABLE_AT_MS: VOffset = 6
+  }
+
+  public var CID: String? { let o = _accessor.offset(VT.CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CID) }
+  public var AVAILABLE_AT_MS: Int64 { let o = _accessor.offset(VT.AVAILABLE_AT_MS); return o == 0 ? -1 : _accessor.readBuffer(of: Int64.self, at: o) }
+  public static func startXMTAvailableContent(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 2) }
+  public static func add(CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CID, at: VT.CID) }
+  public static func add(AVAILABLE_AT_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AVAILABLE_AT_MS, def: -1, at: VT.AVAILABLE_AT_MS) }
+  public static func endXMTAvailableContent(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createXMTAvailableContent(
+    _ fbb: inout FlatBufferBuilder,
+    CIDOffset CID: Offset = Offset(),
+    AVAILABLE_AT_MS: Int64 = -1
+  ) -> Offset {
+    let __start = XMTAvailableContent.startXMTAvailableContent(&fbb)
+    XMTAvailableContent.add(CID: CID, &fbb)
+    XMTAvailableContent.add(AVAILABLE_AT_MS: AVAILABLE_AT_MS, &fbb)
+    return XMTAvailableContent.endXMTAvailableContent(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.CID, fieldName: "CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.AVAILABLE_AT_MS, fieldName: "AVAILABLE_AT_MS", required: false, type: Int64.self)
+    _v.finish()
+  }
+}
+
+///  A current or historical product and its production lineage. Historical
+///  scores join current products on OBJECT_KEY, PRODUCT, SOURCE_ID, producer
+///  hash, propagator hash and CONFIGURATION.CID. RECORD and INPUTS identify
+///  the exact per-run bytes; they need not match across prediction origins.
+///  The module verifies the record's bound object, theory and admission. A
+///  record reference's CID and SHA256 must identify the same bytes. Receipt
+///  artifact digests must agree with PRODUCER_SHA256 and PROPAGATOR_SHA256.
+///  Configuration, producer, evaluator and all production inputs must be
+///  available no later than the product's issuance/availability and origin.
+public struct XMTCausalProduct: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$XMT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: XMTCausalProduct.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let OBJECT_KEY: VOffset = 4
+    static let PRODUCT: VOffset = 6
+    static let SOURCE_ID: VOffset = 8
+    static let RECORD: VOffset = 10
+    static let AVAILABLE_AT_MS: VOffset = 12
+    static let PRODUCER_SHA256: VOffset = 14
+    static let PROPAGATOR_SHA256: VOffset = 16
+    static let CONFIGURATION: VOffset = 18
+    static let INPUTS: VOffset = 20
+    static let VALID: VOffset = 22
+    static let REFUSED: VOffset = 24
+  }
+
+  ///  A bound XMTIntegratedObject.KEY; unkeyed ordinal identities are not
+  ///  eligible for per-object causal evidence.
+  public var OBJECT_KEY: String? { let o = _accessor.offset(VT.OBJECT_KEY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBJECT_KEYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBJECT_KEY) }
+  ///  Mean element theory: "sgp4", "sgp4xp", or "ap".
+  public var PRODUCT: String? { let o = _accessor.offset(VT.PRODUCT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PRODUCTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PRODUCT) }
+  public var SOURCE_ID: String? { let o = _accessor.offset(VT.SOURCE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_ID) }
+  public var RECORD: XMTRecordRef? { let o = _accessor.offset(VT.RECORD); return o == 0 ? nil : XMTRecordRef(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var AVAILABLE_AT_MS: Int64 { let o = _accessor.offset(VT.AVAILABLE_AT_MS); return o == 0 ? -1 : _accessor.readBuffer(of: Int64.self, at: o) }
+  ///  SHA-256 of the actual producer artifact, agreeing with PVN when present.
+  public var PRODUCER_SHA256: String? { let o = _accessor.offset(VT.PRODUCER_SHA256); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PRODUCER_SHA256SegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PRODUCER_SHA256) }
+  ///  SHA-256 of the actual artifact that evaluates this product's theory.
+  public var PROPAGATOR_SHA256: String? { let o = _accessor.offset(VT.PROPAGATOR_SHA256); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROPAGATOR_SHA256SegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROPAGATOR_SHA256) }
+  ///  Immutable production recipe configuration, not an opaque context label
+  ///  or the individual run's data. Propagation/fit configuration is $PCF.
+  ///  The profile states how run-specific inputs instantiate it; its content
+  ///  may remain access-controlled. Never remove fields ad hoc to force a
+  ///  configuration match.
+  public var CONFIGURATION: XMTAvailableContent? { let o = _accessor.offset(VT.CONFIGURATION); return o == 0 ? nil : XMTAvailableContent(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Exact run inputs, including resolved $PCF, orbit/weather records and
+  ///  producer/evaluator artifacts. Availability is required for each input.
+  public var INPUTS: FlatbufferVector<XMTAvailableContent> { return _accessor.vector(at: VT.INPUTS, byteSize: 4) }
+  ///  Current inventory validity/refusal, separate from evidence sufficiency.
+  ///  These flags can only disqualify a candidate; VALID cannot override the
+  ///  module's verification of record identity, theory or admission.
+  public var VALID: Bool { let o = _accessor.offset(VT.VALID); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  public var REFUSED: Bool { let o = _accessor.offset(VT.REFUSED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startXMTCausalProduct(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  public static func add(OBJECT_KEY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_KEY, at: VT.OBJECT_KEY) }
+  public static func add(PRODUCT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRODUCT, at: VT.PRODUCT) }
+  public static func add(SOURCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_ID, at: VT.SOURCE_ID) }
+  public static func add(RECORD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECORD, at: VT.RECORD) }
+  public static func add(AVAILABLE_AT_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AVAILABLE_AT_MS, def: -1, at: VT.AVAILABLE_AT_MS) }
+  public static func add(PRODUCER_SHA256: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRODUCER_SHA256, at: VT.PRODUCER_SHA256) }
+  public static func add(PROPAGATOR_SHA256: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROPAGATOR_SHA256, at: VT.PROPAGATOR_SHA256) }
+  public static func add(CONFIGURATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CONFIGURATION, at: VT.CONFIGURATION) }
+  public static func addVectorOf(INPUTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INPUTS, at: VT.INPUTS) }
+  public static func add(VALID: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VALID, def: true,
+   at: VT.VALID) }
+  public static func add(REFUSED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REFUSED, def: false,
+   at: VT.REFUSED) }
+  public static func endXMTCausalProduct(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createXMTCausalProduct(
+    _ fbb: inout FlatBufferBuilder,
+    OBJECT_KEYOffset OBJECT_KEY: Offset = Offset(),
+    PRODUCTOffset PRODUCT: Offset = Offset(),
+    SOURCE_IDOffset SOURCE_ID: Offset = Offset(),
+    RECORDOffset RECORD: Offset = Offset(),
+    AVAILABLE_AT_MS: Int64 = -1,
+    PRODUCER_SHA256Offset PRODUCER_SHA256: Offset = Offset(),
+    PROPAGATOR_SHA256Offset PROPAGATOR_SHA256: Offset = Offset(),
+    CONFIGURATIONOffset CONFIGURATION: Offset = Offset(),
+    INPUTSVectorOffset INPUTS: Offset = Offset(),
+    VALID: Bool = true,
+    REFUSED: Bool = false
+  ) -> Offset {
+    let __start = XMTCausalProduct.startXMTCausalProduct(&fbb)
+    XMTCausalProduct.add(OBJECT_KEY: OBJECT_KEY, &fbb)
+    XMTCausalProduct.add(PRODUCT: PRODUCT, &fbb)
+    XMTCausalProduct.add(SOURCE_ID: SOURCE_ID, &fbb)
+    XMTCausalProduct.add(RECORD: RECORD, &fbb)
+    XMTCausalProduct.add(AVAILABLE_AT_MS: AVAILABLE_AT_MS, &fbb)
+    XMTCausalProduct.add(PRODUCER_SHA256: PRODUCER_SHA256, &fbb)
+    XMTCausalProduct.add(PROPAGATOR_SHA256: PROPAGATOR_SHA256, &fbb)
+    XMTCausalProduct.add(CONFIGURATION: CONFIGURATION, &fbb)
+    XMTCausalProduct.addVectorOf(INPUTS: INPUTS, &fbb)
+    XMTCausalProduct.add(VALID: VALID, &fbb)
+    XMTCausalProduct.add(REFUSED: REFUSED, &fbb)
+    return XMTCausalProduct.endXMTCausalProduct(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.OBJECT_KEY, fieldName: "OBJECT_KEY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PRODUCT, fieldName: "PRODUCT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_ID, fieldName: "SOURCE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RECORD, fieldName: "RECORD", required: false, type: ForwardOffset<XMTRecordRef>.self)
+    try _v.visit(field: VT.AVAILABLE_AT_MS, fieldName: "AVAILABLE_AT_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.PRODUCER_SHA256, fieldName: "PRODUCER_SHA256", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PROPAGATOR_SHA256, fieldName: "PROPAGATOR_SHA256", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CONFIGURATION, fieldName: "CONFIGURATION", required: false, type: ForwardOffset<XMTAvailableContent>.self)
+    try _v.visit(field: VT.INPUTS, fieldName: "INPUTS", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTAvailableContent>, XMTAvailableContent>>.self)
+    try _v.visit(field: VT.VALID, fieldName: "VALID", required: false, type: Bool.self)
+    try _v.visit(field: VT.REFUSED, fieldName: "REFUSED", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
+///  One product's raw point error against one reference at TARGET_MS, with
+///  actual acquisition and score-completion chronology. Scored rows require
+///  finite nonnegative ERROR_3D_KM; other outcomes keep NaN and retain their
+///  object/product/origin/target key. A missing record may be absent.
+///  A Forecast requires TARGET_MS after PREDICTION_ORIGIN_MS, its product and
+///  every prediction input available by origin, and reference availability
+///  after origin. Score availability is no earlier than the reference,
+///  scorer and scoring inputs. Unknown availability is ineligible. Nowcast
+///  and Hindcast classifications stay explicit and are never pooled into
+///  forecast evidence. Receipt claims must be established by the producer;
+///  the presence of a content hash alone does not establish chronology.
+public struct XMTCausalScore: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$XMT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: XMTCausalScore.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let PREDICTION: VOffset = 4
+    static let PREDICTION_ORIGIN_MS: VOffset = 6
+    static let TARGET_MS: VOffset = 8
+    static let REFERENCE: VOffset = 10
+    static let REFERENCE_AVAILABLE_AT_MS: VOffset = 12
+    static let REFERENCE_CLASS: VOffset = 14
+    static let NEXT_PUBLIC_SET: VOffset = 16
+    static let ASSESSMENT: VOffset = 18
+    static let OUTCOME: VOffset = 20
+    static let ERROR_3D_KM: VOffset = 22
+    static let SCORE_AVAILABLE_AT_MS: VOffset = 24
+    static let SCORER: VOffset = 26
+    static let SCORE_INPUTS: VOffset = 28
+  }
+
+  public var PREDICTION: XMTCausalProduct? { let o = _accessor.offset(VT.PREDICTION); return o == 0 ? nil : XMTCausalProduct(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var PREDICTION_ORIGIN_MS: Int64 { let o = _accessor.offset(VT.PREDICTION_ORIGIN_MS); return o == 0 ? -1 : _accessor.readBuffer(of: Int64.self, at: o) }
+  public var TARGET_MS: Int64 { let o = _accessor.offset(VT.TARGET_MS); return o == 0 ? -1 : _accessor.readBuffer(of: Int64.self, at: o) }
+  public var REFERENCE: XMTRecordRef? { let o = _accessor.offset(VT.REFERENCE); return o == 0 ? nil : XMTRecordRef(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var REFERENCE_AVAILABLE_AT_MS: Int64 { let o = _accessor.offset(VT.REFERENCE_AVAILABLE_AT_MS); return o == 0 ? -1 : _accessor.readBuffer(of: Int64.self, at: o) }
+  public var REFERENCE_CLASS: xmtReferenceCategory { let o = _accessor.offset(VT.REFERENCE_CLASS); return o == 0 ? .unspecified : xmtReferenceCategory(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  Required true for NextPublicSet: the producer verified that this is
+  ///  the next public set at its own epoch, not merely a later available set.
+  public var NEXT_PUBLIC_SET: Bool { let o = _accessor.offset(VT.NEXT_PUBLIC_SET); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public var ASSESSMENT: xmtAssessmentCategory { let o = _accessor.offset(VT.ASSESSMENT); return o == 0 ? .unspecified : xmtAssessmentCategory(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  public var OUTCOME: xmtAccuracyOutcome { let o = _accessor.offset(VT.OUTCOME); return o == 0 ? .unspecified : xmtAccuracyOutcome(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  Unrounded 3-D position norm, km. This is a point error, not daily RMS
+  ///  or an aggregate. The registered position-error-m metric converts km
+  ///  to m once at the reporting boundary; its measure is unchanged.
+  public var ERROR_3D_KM: Double { let o = _accessor.offset(VT.ERROR_3D_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var SCORE_AVAILABLE_AT_MS: Int64 { let o = _accessor.offset(VT.SCORE_AVAILABLE_AT_MS); return o == 0 ? -1 : _accessor.readBuffer(of: Int64.self, at: o) }
+  ///  Exact scoring artifact and all additional scoring configuration,
+  ///  frame/transform and EOP inputs, each with its actual availability.
+  public var SCORER: XMTAvailableContent? { let o = _accessor.offset(VT.SCORER); return o == 0 ? nil : XMTAvailableContent(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var SCORE_INPUTS: FlatbufferVector<XMTAvailableContent> { return _accessor.vector(at: VT.SCORE_INPUTS, byteSize: 4) }
+  public static func startXMTCausalScore(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
+  public static func add(PREDICTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PREDICTION, at: VT.PREDICTION) }
+  public static func add(PREDICTION_ORIGIN_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PREDICTION_ORIGIN_MS, def: -1, at: VT.PREDICTION_ORIGIN_MS) }
+  public static func add(TARGET_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_MS, def: -1, at: VT.TARGET_MS) }
+  public static func add(REFERENCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE, at: VT.REFERENCE) }
+  public static func add(REFERENCE_AVAILABLE_AT_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REFERENCE_AVAILABLE_AT_MS, def: -1, at: VT.REFERENCE_AVAILABLE_AT_MS) }
+  public static func add(REFERENCE_CLASS: xmtReferenceCategory, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REFERENCE_CLASS.rawValue, def: 0, at: VT.REFERENCE_CLASS) }
+  public static func add(NEXT_PUBLIC_SET: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NEXT_PUBLIC_SET, def: false,
+   at: VT.NEXT_PUBLIC_SET) }
+  public static func add(ASSESSMENT: xmtAssessmentCategory, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ASSESSMENT.rawValue, def: 0, at: VT.ASSESSMENT) }
+  public static func add(OUTCOME: xmtAccuracyOutcome, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OUTCOME.rawValue, def: 0, at: VT.OUTCOME) }
+  public static func add(ERROR_3D_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ERROR_3D_KM, def: .nan, at: VT.ERROR_3D_KM) }
+  public static func add(SCORE_AVAILABLE_AT_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SCORE_AVAILABLE_AT_MS, def: -1, at: VT.SCORE_AVAILABLE_AT_MS) }
+  public static func add(SCORER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCORER, at: VT.SCORER) }
+  public static func addVectorOf(SCORE_INPUTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCORE_INPUTS, at: VT.SCORE_INPUTS) }
+  public static func endXMTCausalScore(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createXMTCausalScore(
+    _ fbb: inout FlatBufferBuilder,
+    PREDICTIONOffset PREDICTION: Offset = Offset(),
+    PREDICTION_ORIGIN_MS: Int64 = -1,
+    TARGET_MS: Int64 = -1,
+    REFERENCEOffset REFERENCE: Offset = Offset(),
+    REFERENCE_AVAILABLE_AT_MS: Int64 = -1,
+    REFERENCE_CLASS: xmtReferenceCategory = .unspecified,
+    NEXT_PUBLIC_SET: Bool = false,
+    ASSESSMENT: xmtAssessmentCategory = .unspecified,
+    OUTCOME: xmtAccuracyOutcome = .unspecified,
+    ERROR_3D_KM: Double = .nan,
+    SCORE_AVAILABLE_AT_MS: Int64 = -1,
+    SCOREROffset SCORER: Offset = Offset(),
+    SCORE_INPUTSVectorOffset SCORE_INPUTS: Offset = Offset()
+  ) -> Offset {
+    let __start = XMTCausalScore.startXMTCausalScore(&fbb)
+    XMTCausalScore.add(PREDICTION: PREDICTION, &fbb)
+    XMTCausalScore.add(PREDICTION_ORIGIN_MS: PREDICTION_ORIGIN_MS, &fbb)
+    XMTCausalScore.add(TARGET_MS: TARGET_MS, &fbb)
+    XMTCausalScore.add(REFERENCE: REFERENCE, &fbb)
+    XMTCausalScore.add(REFERENCE_AVAILABLE_AT_MS: REFERENCE_AVAILABLE_AT_MS, &fbb)
+    XMTCausalScore.add(REFERENCE_CLASS: REFERENCE_CLASS, &fbb)
+    XMTCausalScore.add(NEXT_PUBLIC_SET: NEXT_PUBLIC_SET, &fbb)
+    XMTCausalScore.add(ASSESSMENT: ASSESSMENT, &fbb)
+    XMTCausalScore.add(OUTCOME: OUTCOME, &fbb)
+    XMTCausalScore.add(ERROR_3D_KM: ERROR_3D_KM, &fbb)
+    XMTCausalScore.add(SCORE_AVAILABLE_AT_MS: SCORE_AVAILABLE_AT_MS, &fbb)
+    XMTCausalScore.add(SCORER: SCORER, &fbb)
+    XMTCausalScore.addVectorOf(SCORE_INPUTS: SCORE_INPUTS, &fbb)
+    return XMTCausalScore.endXMTCausalScore(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.PREDICTION, fieldName: "PREDICTION", required: false, type: ForwardOffset<XMTCausalProduct>.self)
+    try _v.visit(field: VT.PREDICTION_ORIGIN_MS, fieldName: "PREDICTION_ORIGIN_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.TARGET_MS, fieldName: "TARGET_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.REFERENCE, fieldName: "REFERENCE", required: false, type: ForwardOffset<XMTRecordRef>.self)
+    try _v.visit(field: VT.REFERENCE_AVAILABLE_AT_MS, fieldName: "REFERENCE_AVAILABLE_AT_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.REFERENCE_CLASS, fieldName: "REFERENCE_CLASS", required: false, type: xmtReferenceCategory.self)
+    try _v.visit(field: VT.NEXT_PUBLIC_SET, fieldName: "NEXT_PUBLIC_SET", required: false, type: Bool.self)
+    try _v.visit(field: VT.ASSESSMENT, fieldName: "ASSESSMENT", required: false, type: xmtAssessmentCategory.self)
+    try _v.visit(field: VT.OUTCOME, fieldName: "OUTCOME", required: false, type: xmtAccuracyOutcome.self)
+    try _v.visit(field: VT.ERROR_3D_KM, fieldName: "ERROR_3D_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.SCORE_AVAILABLE_AT_MS, fieldName: "SCORE_AVAILABLE_AT_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.SCORER, fieldName: "SCORER", required: false, type: ForwardOffset<XMTAvailableContent>.self)
+    try _v.visit(field: VT.SCORE_INPUTS, fieldName: "SCORE_INPUTS", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTAvailableContent>, XMTAvailableContent>>.self)
+    _v.finish()
+  }
+}
+
+///  Source identifiers belonging to one registered source class. Classes
+///  are tested in order; an unlisted source has class "third-party".
+public struct XMTCausalSourceClass: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$XMT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: XMTCausalSourceClass.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let NAME: VOffset = 4
+    static let SOURCE_IDS: VOffset = 6
+  }
+
+  public var NAME: String? { let o = _accessor.offset(VT.NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NAME) }
+  public var SOURCE_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.SOURCE_IDS, byteSize: 4) }
+  public static func startXMTCausalSourceClass(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 2) }
+  public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
+  public static func addVectorOf(SOURCE_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_IDS, at: VT.SOURCE_IDS) }
+  public static func endXMTCausalSourceClass(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createXMTCausalSourceClass(
+    _ fbb: inout FlatBufferBuilder,
+    NAMEOffset NAME: Offset = Offset(),
+    SOURCE_IDSVectorOffset SOURCE_IDS: Offset = Offset()
+  ) -> Offset {
+    let __start = XMTCausalSourceClass.startXMTCausalSourceClass(&fbb)
+    XMTCausalSourceClass.add(NAME: NAME, &fbb)
+    XMTCausalSourceClass.addVectorOf(SOURCE_IDS: SOURCE_IDS, &fbb)
+    return XMTCausalSourceClass.endXMTCausalSourceClass(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.NAME, fieldName: "NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_IDS, fieldName: "SOURCE_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    _v.finish()
+  }
+}
+
+///  The numeric tests used by catalog-serve/6, not an expression language.
+///  Regimes are tested in order; all stated bounds must match. NaN means
+///  absent. Minima and REV_PER_DAY_MAX are inclusive; the other maxima are
+///  exclusive. Rev/day is 1440 / periodMinutes. Eccentricity is
+///  (apogeeKm-perigeeKm)/(apogeeKm+perigeeKm+2*6378.137), as registered.
+///  A finite nonzero period is required before testing any regime. Missing
+///  or nonfinite orbit inputs cannot satisfy a stated bound.
+public struct XMTCausalRegime: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$XMT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: XMTCausalRegime.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let NAME: VOffset = 4
+    static let ECCENTRICITY_MIN: VOffset = 6
+    static let REV_PER_DAY_MIN: VOffset = 8
+    static let REV_PER_DAY_MAX: VOffset = 10
+    static let INCLINATION_DEG_MAX: VOffset = 12
+    static let PERIGEE_KM_MAX: VOffset = 14
+  }
+
+  public var NAME: String? { let o = _accessor.offset(VT.NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NAME) }
+  public var ECCENTRICITY_MIN: Double { let o = _accessor.offset(VT.ECCENTRICITY_MIN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var REV_PER_DAY_MIN: Double { let o = _accessor.offset(VT.REV_PER_DAY_MIN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var REV_PER_DAY_MAX: Double { let o = _accessor.offset(VT.REV_PER_DAY_MAX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var INCLINATION_DEG_MAX: Double { let o = _accessor.offset(VT.INCLINATION_DEG_MAX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var PERIGEE_KM_MAX: Double { let o = _accessor.offset(VT.PERIGEE_KM_MAX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startXMTCausalRegime(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
+  public static func add(ECCENTRICITY_MIN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ECCENTRICITY_MIN, def: .nan, at: VT.ECCENTRICITY_MIN) }
+  public static func add(REV_PER_DAY_MIN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REV_PER_DAY_MIN, def: .nan, at: VT.REV_PER_DAY_MIN) }
+  public static func add(REV_PER_DAY_MAX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REV_PER_DAY_MAX, def: .nan, at: VT.REV_PER_DAY_MAX) }
+  public static func add(INCLINATION_DEG_MAX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INCLINATION_DEG_MAX, def: .nan, at: VT.INCLINATION_DEG_MAX) }
+  public static func add(PERIGEE_KM_MAX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PERIGEE_KM_MAX, def: .nan, at: VT.PERIGEE_KM_MAX) }
+  public static func endXMTCausalRegime(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createXMTCausalRegime(
+    _ fbb: inout FlatBufferBuilder,
+    NAMEOffset NAME: Offset = Offset(),
+    ECCENTRICITY_MIN: Double = .nan,
+    REV_PER_DAY_MIN: Double = .nan,
+    REV_PER_DAY_MAX: Double = .nan,
+    INCLINATION_DEG_MAX: Double = .nan,
+    PERIGEE_KM_MAX: Double = .nan
+  ) -> Offset {
+    let __start = XMTCausalRegime.startXMTCausalRegime(&fbb)
+    XMTCausalRegime.add(NAME: NAME, &fbb)
+    XMTCausalRegime.add(ECCENTRICITY_MIN: ECCENTRICITY_MIN, &fbb)
+    XMTCausalRegime.add(REV_PER_DAY_MIN: REV_PER_DAY_MIN, &fbb)
+    XMTCausalRegime.add(REV_PER_DAY_MAX: REV_PER_DAY_MAX, &fbb)
+    XMTCausalRegime.add(INCLINATION_DEG_MAX: INCLINATION_DEG_MAX, &fbb)
+    XMTCausalRegime.add(PERIGEE_KM_MAX: PERIGEE_KM_MAX, &fbb)
+    return XMTCausalRegime.endXMTCausalRegime(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.NAME, fieldName: "NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ECCENTRICITY_MIN, fieldName: "ECCENTRICITY_MIN", required: false, type: Double.self)
+    try _v.visit(field: VT.REV_PER_DAY_MIN, fieldName: "REV_PER_DAY_MIN", required: false, type: Double.self)
+    try _v.visit(field: VT.REV_PER_DAY_MAX, fieldName: "REV_PER_DAY_MAX", required: false, type: Double.self)
+    try _v.visit(field: VT.INCLINATION_DEG_MAX, fieldName: "INCLINATION_DEG_MAX", required: false, type: Double.self)
+    try _v.visit(field: VT.PERIGEE_KM_MAX, fieldName: "PERIGEE_KM_MAX", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  Product named by the frozen rule for a nonempty, half-open lead span.
+///  catalog-serve/6 covers 0..120 hours, with daily boundaries.
+public struct XMTCausalRuleLead: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$XMT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: XMTCausalRuleLead.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let LEAD_START_HOURS: VOffset = 4
+    static let LEAD_END_HOURS: VOffset = 6
+    static let PRODUCT: VOffset = 8
+  }
+
+  public var LEAD_START_HOURS: Double { let o = _accessor.offset(VT.LEAD_START_HOURS); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var LEAD_END_HOURS: Double { let o = _accessor.offset(VT.LEAD_END_HOURS); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var PRODUCT: String? { let o = _accessor.offset(VT.PRODUCT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PRODUCTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PRODUCT) }
+  public static func startXMTCausalRuleLead(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
+  public static func add(LEAD_START_HOURS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LEAD_START_HOURS, def: 0.0, at: VT.LEAD_START_HOURS) }
+  public static func add(LEAD_END_HOURS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LEAD_END_HOURS, def: 0.0, at: VT.LEAD_END_HOURS) }
+  public static func add(PRODUCT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRODUCT, at: VT.PRODUCT) }
+  public static func endXMTCausalRuleLead(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createXMTCausalRuleLead(
+    _ fbb: inout FlatBufferBuilder,
+    LEAD_START_HOURS: Double = 0.0,
+    LEAD_END_HOURS: Double = 0.0,
+    PRODUCTOffset PRODUCT: Offset = Offset()
+  ) -> Offset {
+    let __start = XMTCausalRuleLead.startXMTCausalRuleLead(&fbb)
+    XMTCausalRuleLead.add(LEAD_START_HOURS: LEAD_START_HOURS, &fbb)
+    XMTCausalRuleLead.add(LEAD_END_HOURS: LEAD_END_HOURS, &fbb)
+    XMTCausalRuleLead.add(PRODUCT: PRODUCT, &fbb)
+    return XMTCausalRuleLead.endXMTCausalRuleLead(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.LEAD_START_HOURS, fieldName: "LEAD_START_HOURS", required: false, type: Double.self)
+    try _v.visit(field: VT.LEAD_END_HOURS, fieldName: "LEAD_END_HOURS", required: false, type: Double.self)
+    try _v.visit(field: VT.PRODUCT, fieldName: "PRODUCT", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  Frozen group choice. A source-specific cell precedes a general cell;
+///  within each class an exact regime precedes "*", then vector order wins.
+///  Historical measurement annotations do not validate the causal rule.
+public struct XMTCausalRuleCell: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$XMT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: XMTCausalRuleCell.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SOURCE_CLASS: VOffset = 4
+    static let REGIME: VOffset = 6
+    static let SOURCE_IDS: VOffset = 8
+    static let LEADS: VOffset = 10
+  }
+
+  public var SOURCE_CLASS: String? { let o = _accessor.offset(VT.SOURCE_CLASS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_CLASSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_CLASS) }
+  public var REGIME: String? { let o = _accessor.offset(VT.REGIME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REGIMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REGIME) }
+  public var SOURCE_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.SOURCE_IDS, byteSize: 4) }
+  public var LEADS: FlatbufferVector<XMTCausalRuleLead> { return _accessor.vector(at: VT.LEADS, byteSize: 4) }
+  public static func startXMTCausalRuleCell(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  public static func add(SOURCE_CLASS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_CLASS, at: VT.SOURCE_CLASS) }
+  public static func add(REGIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REGIME, at: VT.REGIME) }
+  public static func addVectorOf(SOURCE_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_IDS, at: VT.SOURCE_IDS) }
+  public static func addVectorOf(LEADS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LEADS, at: VT.LEADS) }
+  public static func endXMTCausalRuleCell(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createXMTCausalRuleCell(
+    _ fbb: inout FlatBufferBuilder,
+    SOURCE_CLASSOffset SOURCE_CLASS: Offset = Offset(),
+    REGIMEOffset REGIME: Offset = Offset(),
+    SOURCE_IDSVectorOffset SOURCE_IDS: Offset = Offset(),
+    LEADSVectorOffset LEADS: Offset = Offset()
+  ) -> Offset {
+    let __start = XMTCausalRuleCell.startXMTCausalRuleCell(&fbb)
+    XMTCausalRuleCell.add(SOURCE_CLASS: SOURCE_CLASS, &fbb)
+    XMTCausalRuleCell.add(REGIME: REGIME, &fbb)
+    XMTCausalRuleCell.addVectorOf(SOURCE_IDS: SOURCE_IDS, &fbb)
+    XMTCausalRuleCell.addVectorOf(LEADS: LEADS, &fbb)
+    return XMTCausalRuleCell.endXMTCausalRuleCell(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SOURCE_CLASS, fieldName: "SOURCE_CLASS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REGIME, fieldName: "REGIME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_IDS, fieldName: "SOURCE_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.LEADS, fieldName: "LEADS", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTCausalRuleLead>, XMTCausalRuleLead>>.self)
+    _v.finish()
+  }
+}
+
+///  Typed serving rule supplied as a separate $XMT CAUSAL_RULE record.
+///  This carries the registered catalog-serve/6 data, not executable host
+///  JSON. Object-score/reference-tier/tie/default/step-down semantics are
+///  implemented by the module named in the tuning freeze. No earlier
+///  selector or aggregate execution path is selected by VERSION.
+public struct XMTCausalRule: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$XMT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: XMTCausalRule.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let NAME: VOffset = 4
+    static let VERSION: VOffset = 6
+    static let SOURCE_CLASSES: VOffset = 8
+    static let REGIMES: VOffset = 10
+    static let CELLS: VOffset = 12
+    static let DEFAULT_LEADS: VOffset = 14
+  }
+
+  public var NAME: String? { let o = _accessor.offset(VT.NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NAME) }
+  public var VERSION: UInt32 { let o = _accessor.offset(VT.VERSION); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public var SOURCE_CLASSES: FlatbufferVector<XMTCausalSourceClass> { return _accessor.vector(at: VT.SOURCE_CLASSES, byteSize: 4) }
+  public var REGIMES: FlatbufferVector<XMTCausalRegime> { return _accessor.vector(at: VT.REGIMES, byteSize: 4) }
+  public var CELLS: FlatbufferVector<XMTCausalRuleCell> { return _accessor.vector(at: VT.CELLS, byteSize: 4) }
+  public var DEFAULT_LEADS: FlatbufferVector<XMTCausalRuleLead> { return _accessor.vector(at: VT.DEFAULT_LEADS, byteSize: 4) }
+  public static func startXMTCausalRule(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
+  public static func add(VERSION: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VERSION, def: 0, at: VT.VERSION) }
+  public static func addVectorOf(SOURCE_CLASSES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_CLASSES, at: VT.SOURCE_CLASSES) }
+  public static func addVectorOf(REGIMES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REGIMES, at: VT.REGIMES) }
+  public static func addVectorOf(CELLS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CELLS, at: VT.CELLS) }
+  public static func addVectorOf(DEFAULT_LEADS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DEFAULT_LEADS, at: VT.DEFAULT_LEADS) }
+  public static func endXMTCausalRule(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createXMTCausalRule(
+    _ fbb: inout FlatBufferBuilder,
+    NAMEOffset NAME: Offset = Offset(),
+    VERSION: UInt32 = 0,
+    SOURCE_CLASSESVectorOffset SOURCE_CLASSES: Offset = Offset(),
+    REGIMESVectorOffset REGIMES: Offset = Offset(),
+    CELLSVectorOffset CELLS: Offset = Offset(),
+    DEFAULT_LEADSVectorOffset DEFAULT_LEADS: Offset = Offset()
+  ) -> Offset {
+    let __start = XMTCausalRule.startXMTCausalRule(&fbb)
+    XMTCausalRule.add(NAME: NAME, &fbb)
+    XMTCausalRule.add(VERSION: VERSION, &fbb)
+    XMTCausalRule.addVectorOf(SOURCE_CLASSES: SOURCE_CLASSES, &fbb)
+    XMTCausalRule.addVectorOf(REGIMES: REGIMES, &fbb)
+    XMTCausalRule.addVectorOf(CELLS: CELLS, &fbb)
+    XMTCausalRule.addVectorOf(DEFAULT_LEADS: DEFAULT_LEADS, &fbb)
+    return XMTCausalRule.endXMTCausalRule(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.NAME, fieldName: "NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VERSION, fieldName: "VERSION", required: false, type: UInt32.self)
+    try _v.visit(field: VT.SOURCE_CLASSES, fieldName: "SOURCE_CLASSES", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTCausalSourceClass>, XMTCausalSourceClass>>.self)
+    try _v.visit(field: VT.REGIMES, fieldName: "REGIMES", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTCausalRegime>, XMTCausalRegime>>.self)
+    try _v.visit(field: VT.CELLS, fieldName: "CELLS", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTCausalRuleCell>, XMTCausalRuleCell>>.self)
+    try _v.visit(field: VT.DEFAULT_LEADS, fieldName: "DEFAULT_LEADS", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTCausalRuleLead>, XMTCausalRuleLead>>.self)
+    _v.finish()
+  }
+}
+
+///  One of the predeclared 5/10/20 minimum-count tuning candidates.
+///  PASSED includes every registered cohort/day gate and requires a
+///  nonzero OBJECT_DECISIONS count; group defaults alone do not exercise it.
+public struct XMTCausalTuningCandidate: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$XMT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: XMTCausalTuningCandidate.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let MIN_SAMPLES: VOffset = 4
+    static let PASSED: VOffset = 6
+    static let OBJECT_DECISIONS: VOffset = 8
+  }
+
+  public var MIN_SAMPLES: UInt32 { let o = _accessor.offset(VT.MIN_SAMPLES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public var PASSED: Bool { let o = _accessor.offset(VT.PASSED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public var OBJECT_DECISIONS: UInt32 { let o = _accessor.offset(VT.OBJECT_DECISIONS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startXMTCausalTuningCandidate(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
+  public static func add(MIN_SAMPLES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_SAMPLES, def: 0, at: VT.MIN_SAMPLES) }
+  public static func add(PASSED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PASSED, def: false,
+   at: VT.PASSED) }
+  public static func add(OBJECT_DECISIONS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBJECT_DECISIONS, def: 0, at: VT.OBJECT_DECISIONS) }
+  public static func endXMTCausalTuningCandidate(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createXMTCausalTuningCandidate(
+    _ fbb: inout FlatBufferBuilder,
+    MIN_SAMPLES: UInt32 = 0,
+    PASSED: Bool = false,
+    OBJECT_DECISIONS: UInt32 = 0
+  ) -> Offset {
+    let __start = XMTCausalTuningCandidate.startXMTCausalTuningCandidate(&fbb)
+    XMTCausalTuningCandidate.add(MIN_SAMPLES: MIN_SAMPLES, &fbb)
+    XMTCausalTuningCandidate.add(PASSED: PASSED, &fbb)
+    XMTCausalTuningCandidate.add(OBJECT_DECISIONS: OBJECT_DECISIONS, &fbb)
+    return XMTCausalTuningCandidate.endXMTCausalTuningCandidate(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.MIN_SAMPLES, fieldName: "MIN_SAMPLES", required: false, type: UInt32.self)
+    try _v.visit(field: VT.PASSED, fieldName: "PASSED", required: false, type: Bool.self)
+    try _v.visit(field: VT.OBJECT_DECISIONS, fieldName: "OBJECT_DECISIONS", required: false, type: UInt32.self)
+    _v.finish()
+  }
+}
+
+///  Typed output of the registered tuning procedure, supplied as a separate
+///  $XMT CAUSAL_FREEZE record. The consumer admits its producer and verifies
+///  exact bound rule/selector/inputs and the frozen output before enabling
+///  object scoring; caller-provided pass flags alone are not qualification.
+///  The selected minimum is the largest passing predeclared candidate.
+///  This freeze is not a held-out validation verdict and cannot enable
+///  CATRecommendation.MEASURED.
+public struct XMTCausalFreeze: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$XMT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: XMTCausalFreeze.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let PROTOCOL: VOffset = 4
+    static let FROZEN_AT_MS: VOffset = 6
+    static let RULE: VOffset = 8
+    static let SELECTOR: VOffset = 10
+    static let PRODUCER: VOffset = 12
+    static let INPUTS: VOffset = 14
+    static let MIN_SAMPLES: VOffset = 16
+    static let CANDIDATES: VOffset = 18
+    static let TUNING_OBJECT_SHA256: VOffset = 20
+  }
+
+  public var PROTOCOL: String? { let o = _accessor.offset(VT.PROTOCOL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROTOCOLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROTOCOL) }
+  public var FROZEN_AT_MS: Int64 { let o = _accessor.offset(VT.FROZEN_AT_MS); return o == 0 ? -1 : _accessor.readBuffer(of: Int64.self, at: o) }
+  public var RULE: XMTAvailableContent? { let o = _accessor.offset(VT.RULE); return o == 0 ? nil : XMTAvailableContent(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var SELECTOR: XMTAvailableContent? { let o = _accessor.offset(VT.SELECTOR); return o == 0 ? nil : XMTAvailableContent(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var PRODUCER: XMTAvailableContent? { let o = _accessor.offset(VT.PRODUCER); return o == 0 ? nil : XMTAvailableContent(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var INPUTS: FlatbufferVector<XMTAvailableContent> { return _accessor.vector(at: VT.INPUTS, byteSize: 4) }
+  public var MIN_SAMPLES: UInt32 { let o = _accessor.offset(VT.MIN_SAMPLES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public var CANDIDATES: FlatbufferVector<XMTCausalTuningCandidate> { return _accessor.vector(at: VT.CANDIDATES, byteSize: 4) }
+  ///  SHA-256 of each bound object key encoded with the protocol's canonical
+  ///  JSON string encoding (ASCII escapes, no whitespace). The check phase
+  ///  must use disjoint objects; unknown/absent split evidence is ineligible.
+  public var TUNING_OBJECT_SHA256: FlatbufferVector<String?> { return _accessor.vector(at: VT.TUNING_OBJECT_SHA256, byteSize: 4) }
+  public static func startXMTCausalFreeze(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  public static func add(PROTOCOL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROTOCOL, at: VT.PROTOCOL) }
+  public static func add(FROZEN_AT_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FROZEN_AT_MS, def: -1, at: VT.FROZEN_AT_MS) }
+  public static func add(RULE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RULE, at: VT.RULE) }
+  public static func add(SELECTOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SELECTOR, at: VT.SELECTOR) }
+  public static func add(PRODUCER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRODUCER, at: VT.PRODUCER) }
+  public static func addVectorOf(INPUTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INPUTS, at: VT.INPUTS) }
+  public static func add(MIN_SAMPLES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_SAMPLES, def: 0, at: VT.MIN_SAMPLES) }
+  public static func addVectorOf(CANDIDATES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CANDIDATES, at: VT.CANDIDATES) }
+  public static func addVectorOf(TUNING_OBJECT_SHA256: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TUNING_OBJECT_SHA256, at: VT.TUNING_OBJECT_SHA256) }
+  public static func endXMTCausalFreeze(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createXMTCausalFreeze(
+    _ fbb: inout FlatBufferBuilder,
+    PROTOCOLOffset PROTOCOL: Offset = Offset(),
+    FROZEN_AT_MS: Int64 = -1,
+    RULEOffset RULE: Offset = Offset(),
+    SELECTOROffset SELECTOR: Offset = Offset(),
+    PRODUCEROffset PRODUCER: Offset = Offset(),
+    INPUTSVectorOffset INPUTS: Offset = Offset(),
+    MIN_SAMPLES: UInt32 = 0,
+    CANDIDATESVectorOffset CANDIDATES: Offset = Offset(),
+    TUNING_OBJECT_SHA256VectorOffset TUNING_OBJECT_SHA256: Offset = Offset()
+  ) -> Offset {
+    let __start = XMTCausalFreeze.startXMTCausalFreeze(&fbb)
+    XMTCausalFreeze.add(PROTOCOL: PROTOCOL, &fbb)
+    XMTCausalFreeze.add(FROZEN_AT_MS: FROZEN_AT_MS, &fbb)
+    XMTCausalFreeze.add(RULE: RULE, &fbb)
+    XMTCausalFreeze.add(SELECTOR: SELECTOR, &fbb)
+    XMTCausalFreeze.add(PRODUCER: PRODUCER, &fbb)
+    XMTCausalFreeze.addVectorOf(INPUTS: INPUTS, &fbb)
+    XMTCausalFreeze.add(MIN_SAMPLES: MIN_SAMPLES, &fbb)
+    XMTCausalFreeze.addVectorOf(CANDIDATES: CANDIDATES, &fbb)
+    XMTCausalFreeze.addVectorOf(TUNING_OBJECT_SHA256: TUNING_OBJECT_SHA256, &fbb)
+    return XMTCausalFreeze.endXMTCausalFreeze(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.PROTOCOL, fieldName: "PROTOCOL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FROZEN_AT_MS, fieldName: "FROZEN_AT_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.RULE, fieldName: "RULE", required: false, type: ForwardOffset<XMTAvailableContent>.self)
+    try _v.visit(field: VT.SELECTOR, fieldName: "SELECTOR", required: false, type: ForwardOffset<XMTAvailableContent>.self)
+    try _v.visit(field: VT.PRODUCER, fieldName: "PRODUCER", required: false, type: ForwardOffset<XMTAvailableContent>.self)
+    try _v.visit(field: VT.INPUTS, fieldName: "INPUTS", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTAvailableContent>, XMTAvailableContent>>.self)
+    try _v.visit(field: VT.MIN_SAMPLES, fieldName: "MIN_SAMPLES", required: false, type: UInt32.self)
+    try _v.visit(field: VT.CANDIDATES, fieldName: "CANDIDATES", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTCausalTuningCandidate>, XMTCausalTuningCandidate>>.self)
+    try _v.visit(field: VT.TUNING_OBJECT_SHA256, fieldName: "TUNING_OBJECT_SHA256", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    _v.finish()
+  }
+}
+
+///  Inputs to the registered per-object causal selector. RULE and FREEZE
+///  reference exact size-prefixed $XMT CAUSAL_RULE/CAUSAL_FREEZE records
+///  supplied beside the request; a CID alone does not supply their content.
+///  The module verifies the referenced bytes, never host-translated JSON.
+///  catalog-serve-causal/1 retains all five lead days, reference precedence,
+///  paired support, median/p95/tie ordering and explicit group/defaults.
+public struct XMTCausalPolicy: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$XMT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: XMTCausalPolicy.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let RULE: VOffset = 4
+    static let FREEZE: VOffset = 6
+    static let CURRENT_PRODUCTS: VOffset = 8
+    static let SCORES: VOffset = 10
+    static let SCORE_ROWS: VOffset = 12
+    static let INPUTS: VOffset = 14
+  }
+
+  public var RULE: XMTAvailableContent? { let o = _accessor.offset(VT.RULE); return o == 0 ? nil : XMTAvailableContent(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Absent means object scoring disabled, as v6's unfrozen min_count:null.
+  ///  Group/default choices still execute in the same canonical selector.
+  public var FREEZE: XMTAvailableContent? { let o = _accessor.offset(VT.FREEZE); return o == 0 ? nil : XMTAvailableContent(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var CURRENT_PRODUCTS: FlatbufferVector<XMTCausalProduct> { return _accessor.vector(at: VT.CURRENT_PRODUCTS, byteSize: 4) }
+  public var SCORES: FlatbufferVector<XMTCausalScore> { return _accessor.vector(at: VT.SCORES, byteSize: 4) }
+  ///  Total raw score rows when a report omits SCORES; inputs carry all rows.
+  public var SCORE_ROWS: UInt32 { let o = _accessor.offset(VT.SCORE_ROWS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  All additional selection inputs, including membership/group records,
+  ///  policy registration/freeze and selector artifact receipts.
+  public var INPUTS: FlatbufferVector<XMTAvailableContent> { return _accessor.vector(at: VT.INPUTS, byteSize: 4) }
+  public static func startXMTCausalPolicy(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(RULE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RULE, at: VT.RULE) }
+  public static func add(FREEZE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FREEZE, at: VT.FREEZE) }
+  public static func addVectorOf(CURRENT_PRODUCTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CURRENT_PRODUCTS, at: VT.CURRENT_PRODUCTS) }
+  public static func addVectorOf(SCORES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCORES, at: VT.SCORES) }
+  public static func add(SCORE_ROWS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SCORE_ROWS, def: 0, at: VT.SCORE_ROWS) }
+  public static func addVectorOf(INPUTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INPUTS, at: VT.INPUTS) }
+  public static func endXMTCausalPolicy(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createXMTCausalPolicy(
+    _ fbb: inout FlatBufferBuilder,
+    RULEOffset RULE: Offset = Offset(),
+    FREEZEOffset FREEZE: Offset = Offset(),
+    CURRENT_PRODUCTSVectorOffset CURRENT_PRODUCTS: Offset = Offset(),
+    SCORESVectorOffset SCORES: Offset = Offset(),
+    SCORE_ROWS: UInt32 = 0,
+    INPUTSVectorOffset INPUTS: Offset = Offset()
+  ) -> Offset {
+    let __start = XMTCausalPolicy.startXMTCausalPolicy(&fbb)
+    XMTCausalPolicy.add(RULE: RULE, &fbb)
+    XMTCausalPolicy.add(FREEZE: FREEZE, &fbb)
+    XMTCausalPolicy.addVectorOf(CURRENT_PRODUCTS: CURRENT_PRODUCTS, &fbb)
+    XMTCausalPolicy.addVectorOf(SCORES: SCORES, &fbb)
+    XMTCausalPolicy.add(SCORE_ROWS: SCORE_ROWS, &fbb)
+    XMTCausalPolicy.addVectorOf(INPUTS: INPUTS, &fbb)
+    return XMTCausalPolicy.endXMTCausalPolicy(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.RULE, fieldName: "RULE", required: false, type: ForwardOffset<XMTAvailableContent>.self)
+    try _v.visit(field: VT.FREEZE, fieldName: "FREEZE", required: false, type: ForwardOffset<XMTAvailableContent>.self)
+    try _v.visit(field: VT.CURRENT_PRODUCTS, fieldName: "CURRENT_PRODUCTS", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTCausalProduct>, XMTCausalProduct>>.self)
+    try _v.visit(field: VT.SCORES, fieldName: "SCORES", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTCausalScore>, XMTCausalScore>>.self)
+    try _v.visit(field: VT.SCORE_ROWS, fieldName: "SCORE_ROWS", required: false, type: UInt32.self)
+    try _v.visit(field: VT.INPUTS, fieldName: "INPUTS", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTAvailableContent>, XMTAvailableContent>>.self)
+    _v.finish()
+  }
+}
+
+///  The cross-theory choice for one lead interval. Multiple ordered,
+///  nonoverlapping intervals correspond to CAT.RECOMMENDED. The rule's
+///  selected product and the valid product actually available after runtime
+///  step-down remain distinct; empty AVAILABLE_PRODUCT means no answer.
+public struct XMTCausalRecommendation: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$XMT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: XMTCausalRecommendation.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let LEAD_START_HOURS: VOffset = 4
+    static let LEAD_END_HOURS: VOffset = 6
+    static let SELECTED_PRODUCT: VOffset = 8
+    static let AVAILABLE_PRODUCT: VOffset = 10
+    static let BASIS: VOffset = 12
+    static let CELL: VOffset = 14
+    static let REFERENCE_CLASS: VOffset = 16
+    static let SAMPLES: VOffset = 18
+    static let SCORES: VOffset = 20
+    static let AVAILABLE: VOffset = 22
+    static let MEASURED: VOffset = 24
+  }
+
+  public var LEAD_START_HOURS: Double { let o = _accessor.offset(VT.LEAD_START_HOURS); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var LEAD_END_HOURS: Double { let o = _accessor.offset(VT.LEAD_END_HOURS); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var SELECTED_PRODUCT: String? { let o = _accessor.offset(VT.SELECTED_PRODUCT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SELECTED_PRODUCTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SELECTED_PRODUCT) }
+  public var AVAILABLE_PRODUCT: String? { let o = _accessor.offset(VT.AVAILABLE_PRODUCT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var AVAILABLE_PRODUCTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.AVAILABLE_PRODUCT) }
+  public var BASIS: xmtRecommendationBasis { let o = _accessor.offset(VT.BASIS); return o == 0 ? .unspecified : xmtRecommendationBasis(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  public var CELL: String? { let o = _accessor.offset(VT.CELL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CELLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CELL) }
+  public var REFERENCE_CLASS: xmtReferenceCategory { let o = _accessor.offset(VT.REFERENCE_CLASS); return o == 0 ? .unspecified : xmtReferenceCategory(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  Qualified common prediction/reference windows, not raw row count.
+  public var SAMPLES: UInt32 { let o = _accessor.offset(VT.SAMPLES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Derived per-product statistics on the same paired windows.
+  public var SCORES: FlatbufferVector<XMTMeasuredError> { return _accessor.vector(at: VT.SCORES, byteSize: 4) }
+  ///  Exact record and covariance label of AVAILABLE_PRODUCT, when present.
+  public var AVAILABLE: XMTProductSelection? { let o = _accessor.offset(VT.AVAILABLE); return o == 0 ? nil : XMTProductSelection(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Matches CATRecommendation.MEASURED: the exact serving policy has passed
+  ///  its held-out validation, not merely acquired historical score rows.
+  ///  The catalog-serve/6 consumer keeps this false: neither a tuning freeze
+  ///  nor an untyped receipt supplies an admitted held-out verdict.
+  public var MEASURED: Bool { let o = _accessor.offset(VT.MEASURED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startXMTCausalRecommendation(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  public static func add(LEAD_START_HOURS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LEAD_START_HOURS, def: 0.0, at: VT.LEAD_START_HOURS) }
+  public static func add(LEAD_END_HOURS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LEAD_END_HOURS, def: 0.0, at: VT.LEAD_END_HOURS) }
+  public static func add(SELECTED_PRODUCT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SELECTED_PRODUCT, at: VT.SELECTED_PRODUCT) }
+  public static func add(AVAILABLE_PRODUCT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AVAILABLE_PRODUCT, at: VT.AVAILABLE_PRODUCT) }
+  public static func add(BASIS: xmtRecommendationBasis, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BASIS.rawValue, def: 0, at: VT.BASIS) }
+  public static func add(CELL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CELL, at: VT.CELL) }
+  public static func add(REFERENCE_CLASS: xmtReferenceCategory, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REFERENCE_CLASS.rawValue, def: 0, at: VT.REFERENCE_CLASS) }
+  public static func add(SAMPLES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAMPLES, def: 0, at: VT.SAMPLES) }
+  public static func addVectorOf(SCORES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCORES, at: VT.SCORES) }
+  public static func add(AVAILABLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AVAILABLE, at: VT.AVAILABLE) }
+  public static func add(MEASURED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEASURED, def: false,
+   at: VT.MEASURED) }
+  public static func endXMTCausalRecommendation(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createXMTCausalRecommendation(
+    _ fbb: inout FlatBufferBuilder,
+    LEAD_START_HOURS: Double = 0.0,
+    LEAD_END_HOURS: Double = 0.0,
+    SELECTED_PRODUCTOffset SELECTED_PRODUCT: Offset = Offset(),
+    AVAILABLE_PRODUCTOffset AVAILABLE_PRODUCT: Offset = Offset(),
+    BASIS: xmtRecommendationBasis = .unspecified,
+    CELLOffset CELL: Offset = Offset(),
+    REFERENCE_CLASS: xmtReferenceCategory = .unspecified,
+    SAMPLES: UInt32 = 0,
+    SCORESVectorOffset SCORES: Offset = Offset(),
+    AVAILABLEOffset AVAILABLE: Offset = Offset(),
+    MEASURED: Bool = false
+  ) -> Offset {
+    let __start = XMTCausalRecommendation.startXMTCausalRecommendation(&fbb)
+    XMTCausalRecommendation.add(LEAD_START_HOURS: LEAD_START_HOURS, &fbb)
+    XMTCausalRecommendation.add(LEAD_END_HOURS: LEAD_END_HOURS, &fbb)
+    XMTCausalRecommendation.add(SELECTED_PRODUCT: SELECTED_PRODUCT, &fbb)
+    XMTCausalRecommendation.add(AVAILABLE_PRODUCT: AVAILABLE_PRODUCT, &fbb)
+    XMTCausalRecommendation.add(BASIS: BASIS, &fbb)
+    XMTCausalRecommendation.add(CELL: CELL, &fbb)
+    XMTCausalRecommendation.add(REFERENCE_CLASS: REFERENCE_CLASS, &fbb)
+    XMTCausalRecommendation.add(SAMPLES: SAMPLES, &fbb)
+    XMTCausalRecommendation.addVectorOf(SCORES: SCORES, &fbb)
+    XMTCausalRecommendation.add(AVAILABLE: AVAILABLE, &fbb)
+    XMTCausalRecommendation.add(MEASURED: MEASURED, &fbb)
+    return XMTCausalRecommendation.endXMTCausalRecommendation(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.LEAD_START_HOURS, fieldName: "LEAD_START_HOURS", required: false, type: Double.self)
+    try _v.visit(field: VT.LEAD_END_HOURS, fieldName: "LEAD_END_HOURS", required: false, type: Double.self)
+    try _v.visit(field: VT.SELECTED_PRODUCT, fieldName: "SELECTED_PRODUCT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.AVAILABLE_PRODUCT, fieldName: "AVAILABLE_PRODUCT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BASIS, fieldName: "BASIS", required: false, type: xmtRecommendationBasis.self)
+    try _v.visit(field: VT.CELL, fieldName: "CELL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REFERENCE_CLASS, fieldName: "REFERENCE_CLASS", required: false, type: xmtReferenceCategory.self)
+    try _v.visit(field: VT.SAMPLES, fieldName: "SAMPLES", required: false, type: UInt32.self)
+    try _v.visit(field: VT.SCORES, fieldName: "SCORES", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTMeasuredError>, XMTMeasuredError>>.self)
+    try _v.visit(field: VT.AVAILABLE, fieldName: "AVAILABLE", required: false, type: ForwardOffset<XMTProductSelection>.self)
+    try _v.visit(field: VT.MEASURED, fieldName: "MEASURED", required: false, type: Bool.self)
     _v.finish()
   }
 }
@@ -1314,6 +2334,7 @@ public struct XMTSelectionPolicy: FlatBufferVerifiableTable, FlatbuffersVectorIn
     static let SOURCE_ORDER: VOffset = 10
     static let MEASURED: VOffset = 12
     static let MEASURED_ROWS: VOffset = 14
+    static let CAUSAL: VOffset = 16
   }
 
   ///  Horizon the measured table is read at, days; NaN = none.
@@ -1328,13 +2349,22 @@ public struct XMTSelectionPolicy: FlatBufferVerifiableTable, FlatbuffersVectorIn
   public var MEASURED: FlatbufferVector<XMTMeasuredError> { return _accessor.vector(at: VT.MEASURED, byteSize: 4) }
   ///  Rows in MEASURED (kept when a report omits the table itself).
   public var MEASURED_ROWS: UInt32 { let o = _accessor.offset(VT.MEASURED_ROWS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
-  public static func startXMTSelectionPolicy(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  ///  Canonical causal selection input. Its consumer requires this table
+  ///  even when object scoring is disabled; it never executes MEASURED,
+  ///  MEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.
+  ///  MAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.
+  ///  The decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used
+  ///  score was actually available strictly before it; current products and
+  ///  all selection inputs were available no later than it.
+  public var CAUSAL: XMTCausalPolicy? { let o = _accessor.offset(VT.CAUSAL); return o == 0 ? nil : XMTCausalPolicy(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startXMTSelectionPolicy(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
   public static func add(HORIZON_DAYS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HORIZON_DAYS, def: .nan, at: VT.HORIZON_DAYS) }
   public static func add(MIN_SAMPLES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_SAMPLES, def: 30, at: VT.MIN_SAMPLES) }
   public static func add(MAX_AGE_DAYS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_AGE_DAYS, def: .infinity, at: VT.MAX_AGE_DAYS) }
   public static func addVectorOf(SOURCE_ORDER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_ORDER, at: VT.SOURCE_ORDER) }
   public static func addVectorOf(MEASURED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MEASURED, at: VT.MEASURED) }
   public static func add(MEASURED_ROWS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEASURED_ROWS, def: 0, at: VT.MEASURED_ROWS) }
+  public static func add(CAUSAL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CAUSAL, at: VT.CAUSAL) }
   public static func endXMTSelectionPolicy(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createXMTSelectionPolicy(
     _ fbb: inout FlatBufferBuilder,
@@ -1343,7 +2373,8 @@ public struct XMTSelectionPolicy: FlatBufferVerifiableTable, FlatbuffersVectorIn
     MAX_AGE_DAYS: Double = .infinity,
     SOURCE_ORDERVectorOffset SOURCE_ORDER: Offset = Offset(),
     MEASUREDVectorOffset MEASURED: Offset = Offset(),
-    MEASURED_ROWS: UInt32 = 0
+    MEASURED_ROWS: UInt32 = 0,
+    CAUSALOffset CAUSAL: Offset = Offset()
   ) -> Offset {
     let __start = XMTSelectionPolicy.startXMTSelectionPolicy(&fbb)
     XMTSelectionPolicy.add(HORIZON_DAYS: HORIZON_DAYS, &fbb)
@@ -1352,6 +2383,7 @@ public struct XMTSelectionPolicy: FlatBufferVerifiableTable, FlatbuffersVectorIn
     XMTSelectionPolicy.addVectorOf(SOURCE_ORDER: SOURCE_ORDER, &fbb)
     XMTSelectionPolicy.addVectorOf(MEASURED: MEASURED, &fbb)
     XMTSelectionPolicy.add(MEASURED_ROWS: MEASURED_ROWS, &fbb)
+    XMTSelectionPolicy.add(CAUSAL: CAUSAL, &fbb)
     return XMTSelectionPolicy.endXMTSelectionPolicy(&fbb, start: __start)
   }
 
@@ -1363,6 +2395,7 @@ public struct XMTSelectionPolicy: FlatBufferVerifiableTable, FlatbuffersVectorIn
     try _v.visit(field: VT.SOURCE_ORDER, fieldName: "SOURCE_ORDER", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.MEASURED, fieldName: "MEASURED", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTMeasuredError>, XMTMeasuredError>>.self)
     try _v.visit(field: VT.MEASURED_ROWS, fieldName: "MEASURED_ROWS", required: false, type: UInt32.self)
+    try _v.visit(field: VT.CAUSAL, fieldName: "CAUSAL", required: false, type: ForwardOffset<XMTCausalPolicy>.self)
     _v.finish()
   }
 }
@@ -1868,6 +2901,7 @@ public struct XMTIntegratedObject: FlatBufferVerifiableTable, FlatbuffersVectorI
     static let REGIME: VOffset = 18
     static let PRODUCTS: VOffset = 20
     static let OUTCOME: VOffset = 22
+    static let RECOMMENDATIONS: VOffset = 24
   }
 
   ///  Object key ("norad:<n>", "cospar:<designator>", or "unkeyed:<ordinal>").
@@ -1890,7 +2924,8 @@ public struct XMTIntegratedObject: FlatBufferVerifiableTable, FlatbuffersVectorI
   public var REGIMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REGIME) }
   public var PRODUCTS: FlatbufferVector<XMTProductChoice> { return _accessor.vector(at: VT.PRODUCTS, byteSize: 4) }
   public var OUTCOME: xmtObjectOutcome { let o = _accessor.offset(VT.OUTCOME); return o == 0 ? .unspecified : xmtObjectOutcome(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
-  public static func startXMTIntegratedObject(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  public var RECOMMENDATIONS: FlatbufferVector<XMTCausalRecommendation> { return _accessor.vector(at: VT.RECOMMENDATIONS, byteSize: 4) }
+  public static func startXMTIntegratedObject(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
   public static func add(KEY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: KEY, at: VT.KEY) }
   public static func add(NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CAT_ID, def: 0, at: VT.NORAD_CAT_ID) }
   public static func add(INTERNATIONAL_DESIGNATOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTERNATIONAL_DESIGNATOR, at: VT.INTERNATIONAL_DESIGNATOR) }
@@ -1903,6 +2938,7 @@ public struct XMTIntegratedObject: FlatBufferVerifiableTable, FlatbuffersVectorI
   public static func add(REGIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REGIME, at: VT.REGIME) }
   public static func addVectorOf(PRODUCTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRODUCTS, at: VT.PRODUCTS) }
   public static func add(OUTCOME: xmtObjectOutcome, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OUTCOME.rawValue, def: 0, at: VT.OUTCOME) }
+  public static func addVectorOf(RECOMMENDATIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECOMMENDATIONS, at: VT.RECOMMENDATIONS) }
   public static func endXMTIntegratedObject(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createXMTIntegratedObject(
     _ fbb: inout FlatBufferBuilder,
@@ -1915,7 +2951,8 @@ public struct XMTIntegratedObject: FlatBufferVerifiableTable, FlatbuffersVectorI
     MANEUVERSVectorOffset MANEUVERS: Offset = Offset(),
     REGIMEOffset REGIME: Offset = Offset(),
     PRODUCTSVectorOffset PRODUCTS: Offset = Offset(),
-    OUTCOME: xmtObjectOutcome = .unspecified
+    OUTCOME: xmtObjectOutcome = .unspecified,
+    RECOMMENDATIONSVectorOffset RECOMMENDATIONS: Offset = Offset()
   ) -> Offset {
     let __start = XMTIntegratedObject.startXMTIntegratedObject(&fbb)
     XMTIntegratedObject.add(KEY: KEY, &fbb)
@@ -1928,6 +2965,7 @@ public struct XMTIntegratedObject: FlatBufferVerifiableTable, FlatbuffersVectorI
     XMTIntegratedObject.add(REGIME: REGIME, &fbb)
     XMTIntegratedObject.addVectorOf(PRODUCTS: PRODUCTS, &fbb)
     XMTIntegratedObject.add(OUTCOME: OUTCOME, &fbb)
+    XMTIntegratedObject.addVectorOf(RECOMMENDATIONS: RECOMMENDATIONS, &fbb)
     return XMTIntegratedObject.endXMTIntegratedObject(&fbb, start: __start)
   }
 
@@ -1943,6 +2981,7 @@ public struct XMTIntegratedObject: FlatBufferVerifiableTable, FlatbuffersVectorI
     try _v.visit(field: VT.REGIME, fieldName: "REGIME", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PRODUCTS, fieldName: "PRODUCTS", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTProductChoice>, XMTProductChoice>>.self)
     try _v.visit(field: VT.OUTCOME, fieldName: "OUTCOME", required: false, type: xmtObjectOutcome.self)
+    try _v.visit(field: VT.RECOMMENDATIONS, fieldName: "RECOMMENDATIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTCausalRecommendation>, XMTCausalRecommendation>>.self)
     _v.finish()
   }
 }
@@ -2109,6 +3148,8 @@ public struct XMTIntegrateReport: FlatBufferVerifiableTable, FlatbuffersVectorIn
     static let OBJECTS: VOffset = 40
     static let UNLINKED: VOffset = 42
     static let REFUSED: VOffset = 44
+    static let RECIPE_CID: VOffset = 46
+    static let CAUSAL_REJECTIONS: VOffset = 48
   }
 
   public var AS_OF_MS: Int64 { let o = _accessor.offset(VT.AS_OF_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
@@ -2145,7 +3186,14 @@ public struct XMTIntegrateReport: FlatBufferVerifiableTable, FlatbuffersVectorIn
   public var UNLINKED: FlatbufferVector<XMTUnplacedRecord> { return _accessor.vector(at: VT.UNLINKED, byteSize: 4) }
   ///  Products refused as unreadable (first 1000).
   public var REFUSED: FlatbufferVector<XMTUnplacedRecord> { return _accessor.vector(at: VT.REFUSED, byteSize: 4) }
-  public static func startXMTIntegrateReport(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 21) }
+  ///  CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,
+  ///  binding current products, causal scores and every supplied receipt.
+  public var RECIPE_CID: String? { let o = _accessor.offset(VT.RECIPE_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RECIPE_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RECIPE_CID) }
+  ///  Causal score rows rejected by reason. Counts do not alter the raw
+  ///  evidence or the registered held-out comparison's denominator.
+  public var CAUSAL_REJECTIONS: FlatbufferVector<XMTReasonCount> { return _accessor.vector(at: VT.CAUSAL_REJECTIONS, byteSize: 4) }
+  public static func startXMTIntegrateReport(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 23) }
   public static func add(AS_OF_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AS_OF_MS, def: 0, at: VT.AS_OF_MS) }
   public static func add(SELECTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SELECTION, at: VT.SELECTION) }
   public static func add(MANEUVERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANEUVERS, at: VT.MANEUVERS) }
@@ -2167,6 +3215,8 @@ public struct XMTIntegrateReport: FlatBufferVerifiableTable, FlatbuffersVectorIn
   public static func addVectorOf(OBJECTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECTS, at: VT.OBJECTS) }
   public static func addVectorOf(UNLINKED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNLINKED, at: VT.UNLINKED) }
   public static func addVectorOf(REFUSED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFUSED, at: VT.REFUSED) }
+  public static func add(RECIPE_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECIPE_CID, at: VT.RECIPE_CID) }
+  public static func addVectorOf(CAUSAL_REJECTIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CAUSAL_REJECTIONS, at: VT.CAUSAL_REJECTIONS) }
   public static func endXMTIntegrateReport(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createXMTIntegrateReport(
     _ fbb: inout FlatBufferBuilder,
@@ -2190,7 +3240,9 @@ public struct XMTIntegrateReport: FlatBufferVerifiableTable, FlatbuffersVectorIn
     IDENTITYOffset IDENTITY: Offset = Offset(),
     OBJECTSVectorOffset OBJECTS: Offset = Offset(),
     UNLINKEDVectorOffset UNLINKED: Offset = Offset(),
-    REFUSEDVectorOffset REFUSED: Offset = Offset()
+    REFUSEDVectorOffset REFUSED: Offset = Offset(),
+    RECIPE_CIDOffset RECIPE_CID: Offset = Offset(),
+    CAUSAL_REJECTIONSVectorOffset CAUSAL_REJECTIONS: Offset = Offset()
   ) -> Offset {
     let __start = XMTIntegrateReport.startXMTIntegrateReport(&fbb)
     XMTIntegrateReport.add(AS_OF_MS: AS_OF_MS, &fbb)
@@ -2214,6 +3266,8 @@ public struct XMTIntegrateReport: FlatBufferVerifiableTable, FlatbuffersVectorIn
     XMTIntegrateReport.addVectorOf(OBJECTS: OBJECTS, &fbb)
     XMTIntegrateReport.addVectorOf(UNLINKED: UNLINKED, &fbb)
     XMTIntegrateReport.addVectorOf(REFUSED: REFUSED, &fbb)
+    XMTIntegrateReport.add(RECIPE_CID: RECIPE_CID, &fbb)
+    XMTIntegrateReport.addVectorOf(CAUSAL_REJECTIONS: CAUSAL_REJECTIONS, &fbb)
     return XMTIntegrateReport.endXMTIntegrateReport(&fbb, start: __start)
   }
 
@@ -2240,6 +3294,8 @@ public struct XMTIntegrateReport: FlatBufferVerifiableTable, FlatbuffersVectorIn
     try _v.visit(field: VT.OBJECTS, fieldName: "OBJECTS", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTIntegratedObject>, XMTIntegratedObject>>.self)
     try _v.visit(field: VT.UNLINKED, fieldName: "UNLINKED", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTUnplacedRecord>, XMTUnplacedRecord>>.self)
     try _v.visit(field: VT.REFUSED, fieldName: "REFUSED", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTUnplacedRecord>, XMTUnplacedRecord>>.self)
+    try _v.visit(field: VT.RECIPE_CID, fieldName: "RECIPE_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CAUSAL_REJECTIONS, fieldName: "CAUSAL_REJECTIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<XMTReasonCount>, XMTReasonCount>>.self)
     _v.finish()
   }
 }
@@ -2560,6 +3616,8 @@ public struct XMT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let INTEGRATE_REPORT: VOffset = 14
     static let EPOCH_FIT_POLICY: VOffset = 16
     static let EPOCH_FIT_REPORT: VOffset = 18
+    static let CAUSAL_RULE: VOffset = 20
+    static let CAUSAL_FREEZE: VOffset = 22
   }
 
   public var MATCH_REQUEST: XMTMatchRequest? { let o = _accessor.offset(VT.MATCH_REQUEST); return o == 0 ? nil : XMTMatchRequest(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
@@ -2570,7 +3628,9 @@ public struct XMT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var INTEGRATE_REPORT: XMTIntegrateReport? { let o = _accessor.offset(VT.INTEGRATE_REPORT); return o == 0 ? nil : XMTIntegrateReport(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var EPOCH_FIT_POLICY: XMTEpochFitPolicy? { let o = _accessor.offset(VT.EPOCH_FIT_POLICY); return o == 0 ? nil : XMTEpochFitPolicy(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var EPOCH_FIT_REPORT: XMTEpochFitReport? { let o = _accessor.offset(VT.EPOCH_FIT_REPORT); return o == 0 ? nil : XMTEpochFitReport(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startXMT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public var CAUSAL_RULE: XMTCausalRule? { let o = _accessor.offset(VT.CAUSAL_RULE); return o == 0 ? nil : XMTCausalRule(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var CAUSAL_FREEZE: XMTCausalFreeze? { let o = _accessor.offset(VT.CAUSAL_FREEZE); return o == 0 ? nil : XMTCausalFreeze(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startXMT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
   public static func add(MATCH_REQUEST: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MATCH_REQUEST, at: VT.MATCH_REQUEST) }
   public static func add(MATCH_REPORT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MATCH_REPORT, at: VT.MATCH_REPORT) }
   public static func add(COMPOSE_RECIPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMPOSE_RECIPE, at: VT.COMPOSE_RECIPE) }
@@ -2579,6 +3639,8 @@ public struct XMT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(INTEGRATE_REPORT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTEGRATE_REPORT, at: VT.INTEGRATE_REPORT) }
   public static func add(EPOCH_FIT_POLICY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH_FIT_POLICY, at: VT.EPOCH_FIT_POLICY) }
   public static func add(EPOCH_FIT_REPORT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH_FIT_REPORT, at: VT.EPOCH_FIT_REPORT) }
+  public static func add(CAUSAL_RULE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CAUSAL_RULE, at: VT.CAUSAL_RULE) }
+  public static func add(CAUSAL_FREEZE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CAUSAL_FREEZE, at: VT.CAUSAL_FREEZE) }
   public static func endXMT(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createXMT(
     _ fbb: inout FlatBufferBuilder,
@@ -2589,7 +3651,9 @@ public struct XMT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     INTEGRATE_RECIPEOffset INTEGRATE_RECIPE: Offset = Offset(),
     INTEGRATE_REPORTOffset INTEGRATE_REPORT: Offset = Offset(),
     EPOCH_FIT_POLICYOffset EPOCH_FIT_POLICY: Offset = Offset(),
-    EPOCH_FIT_REPORTOffset EPOCH_FIT_REPORT: Offset = Offset()
+    EPOCH_FIT_REPORTOffset EPOCH_FIT_REPORT: Offset = Offset(),
+    CAUSAL_RULEOffset CAUSAL_RULE: Offset = Offset(),
+    CAUSAL_FREEZEOffset CAUSAL_FREEZE: Offset = Offset()
   ) -> Offset {
     let __start = XMT.startXMT(&fbb)
     XMT.add(MATCH_REQUEST: MATCH_REQUEST, &fbb)
@@ -2600,6 +3664,8 @@ public struct XMT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     XMT.add(INTEGRATE_REPORT: INTEGRATE_REPORT, &fbb)
     XMT.add(EPOCH_FIT_POLICY: EPOCH_FIT_POLICY, &fbb)
     XMT.add(EPOCH_FIT_REPORT: EPOCH_FIT_REPORT, &fbb)
+    XMT.add(CAUSAL_RULE: CAUSAL_RULE, &fbb)
+    XMT.add(CAUSAL_FREEZE: CAUSAL_FREEZE, &fbb)
     return XMT.endXMT(&fbb, start: __start)
   }
 
@@ -2613,6 +3679,8 @@ public struct XMT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.INTEGRATE_REPORT, fieldName: "INTEGRATE_REPORT", required: false, type: ForwardOffset<XMTIntegrateReport>.self)
     try _v.visit(field: VT.EPOCH_FIT_POLICY, fieldName: "EPOCH_FIT_POLICY", required: false, type: ForwardOffset<XMTEpochFitPolicy>.self)
     try _v.visit(field: VT.EPOCH_FIT_REPORT, fieldName: "EPOCH_FIT_REPORT", required: false, type: ForwardOffset<XMTEpochFitReport>.self)
+    try _v.visit(field: VT.CAUSAL_RULE, fieldName: "CAUSAL_RULE", required: false, type: ForwardOffset<XMTCausalRule>.self)
+    try _v.visit(field: VT.CAUSAL_FREEZE, fieldName: "CAUSAL_FREEZE", required: false, type: ForwardOffset<XMTCausalFreeze>.self)
     _v.finish()
   }
 }

@@ -191,8 +191,39 @@ func (rcv *XMTSelectionPolicy) MutateMeasuredRows(n uint32) bool {
 	return rcv.MutateMEASURED_ROWS(n)
 }
 
+/// Canonical causal selection input. Its consumer requires this table
+/// even when object scoring is disabled; it never executes MEASURED,
+/// MEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.
+/// MAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.
+/// The decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used
+/// score was actually available strictly before it; current products and
+/// all selection inputs were available no later than it.
+func (rcv *XMTSelectionPolicy) CAUSAL(obj *XMTCausalPolicy) *XMTCausalPolicy {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(XMTCausalPolicy)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *XMTSelectionPolicy) Causal(obj *XMTCausalPolicy) *XMTCausalPolicy {
+	return rcv.CAUSAL(obj)
+}
+
+/// Canonical causal selection input. Its consumer requires this table
+/// even when object scoring is disabled; it never executes MEASURED,
+/// MEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.
+/// MAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.
+/// The decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used
+/// score was actually available strictly before it; current products and
+/// all selection inputs were available no later than it.
 func XMTSelectionPolicyStart(builder *flatbuffers.Builder) {
-	builder.StartObject(6)
+	builder.StartObject(7)
 }
 func XMTSelectionPolicyAddHORIZON_DAYS(builder *flatbuffers.Builder, HORIZON_DAYS float64) {
 	builder.PrependFloat64Slot(0, HORIZON_DAYS, float64(math.NaN()))
@@ -241,6 +272,12 @@ func XMTSelectionPolicyAddMEASURED_ROWS(builder *flatbuffers.Builder, MEASURED_R
 }
 func XMTSelectionPolicyAddMeasuredRows(builder *flatbuffers.Builder, MEASURED_ROWS uint32) {
 	XMTSelectionPolicyAddMEASURED_ROWS(builder, MEASURED_ROWS)
+}
+func XMTSelectionPolicyAddCAUSAL(builder *flatbuffers.Builder, CAUSAL flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(6, flatbuffers.UOffsetT(CAUSAL), 0)
+}
+func XMTSelectionPolicyAddCausal(builder *flatbuffers.Builder, CAUSAL flatbuffers.UOffsetT) {
+	XMTSelectionPolicyAddCAUSAL(builder, CAUSAL)
 }
 func XMTSelectionPolicyEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -244,8 +244,39 @@ func (rcv *XMTIntegratedObject) MutateOutcome(n xmtObjectOutcome) bool {
 	return rcv.MutateOUTCOME(n)
 }
 
+func (rcv *XMTIntegratedObject) RECOMMENDATIONS(obj *XMTCausalRecommendation, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(XMTCausalRecommendation)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *XMTIntegratedObject) Recommendations(obj *XMTCausalRecommendation, j int) bool {
+	return rcv.RECOMMENDATIONS(obj, j)
+}
+
+func (rcv *XMTIntegratedObject) RECOMMENDATIONSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *XMTIntegratedObject) RecommendationsLength() int {
+	return rcv.RECOMMENDATIONSLength()
+}
+
 func XMTIntegratedObjectStart(builder *flatbuffers.Builder) {
-	builder.StartObject(10)
+	builder.StartObject(11)
 }
 func XMTIntegratedObjectAddKEY(builder *flatbuffers.Builder, KEY flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(KEY), 0)
@@ -318,6 +349,18 @@ func XMTIntegratedObjectAddOUTCOME(builder *flatbuffers.Builder, OUTCOME xmtObje
 }
 func XMTIntegratedObjectAddOutcome(builder *flatbuffers.Builder, OUTCOME xmtObjectOutcome) {
 	XMTIntegratedObjectAddOUTCOME(builder, OUTCOME)
+}
+func XMTIntegratedObjectAddRECOMMENDATIONS(builder *flatbuffers.Builder, RECOMMENDATIONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(10, flatbuffers.UOffsetT(RECOMMENDATIONS), 0)
+}
+func XMTIntegratedObjectAddRecommendations(builder *flatbuffers.Builder, RECOMMENDATIONS flatbuffers.UOffsetT) {
+	XMTIntegratedObjectAddRECOMMENDATIONS(builder, RECOMMENDATIONS)
+}
+func XMTIntegratedObjectStartRECOMMENDATIONSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func XMTIntegratedObjectStartRecommendationsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return XMTIntegratedObjectStartRECOMMENDATIONSVector(builder, numElems)
 }
 func XMTIntegratedObjectEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

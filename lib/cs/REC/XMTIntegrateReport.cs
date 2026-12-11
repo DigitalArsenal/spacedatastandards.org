@@ -55,6 +55,19 @@ public struct XMTIntegrateReport : IFlatbufferObject
   /// Products refused as unreadable (first 1000).
   public XMTUnplacedRecord? REFUSED(int j) { int o = __p.__offset(44); return o != 0 ? (XMTUnplacedRecord?)(new XMTUnplacedRecord()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int REFUSEDLength { get { int o = __p.__offset(44); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,
+  /// binding current products, causal scores and every supplied receipt.
+  public string RECIPE_CID { get { int o = __p.__offset(46); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetRECIPE_CIDBytes() { return __p.__vector_as_span<byte>(46, 1); }
+#else
+  public ArraySegment<byte>? GetRECIPE_CIDBytes() { return __p.__vector_as_arraysegment(46); }
+#endif
+  public byte[] GetRECIPE_CIDArray() { return __p.__vector_as_array<byte>(46); }
+  /// Causal score rows rejected by reason. Counts do not alter the raw
+  /// evidence or the registered held-out comparison's denominator.
+  public XMTReasonCount? CAUSAL_REJECTIONS(int j) { int o = __p.__offset(48); return o != 0 ? (XMTReasonCount?)(new XMTReasonCount()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int CAUSAL_REJECTIONSLength { get { int o = __p.__offset(48); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<XMTIntegrateReport> CreateXMTIntegrateReport(FlatBufferBuilder builder,
       long AS_OF_MS = 0,
@@ -77,9 +90,13 @@ public struct XMTIntegrateReport : IFlatbufferObject
       Offset<XMTMatchReport> IDENTITYOffset = default(Offset<XMTMatchReport>),
       VectorOffset OBJECTSOffset = default(VectorOffset),
       VectorOffset UNLINKEDOffset = default(VectorOffset),
-      VectorOffset REFUSEDOffset = default(VectorOffset)) {
-    builder.StartTable(21);
+      VectorOffset REFUSEDOffset = default(VectorOffset),
+      StringOffset RECIPE_CIDOffset = default(StringOffset),
+      VectorOffset CAUSAL_REJECTIONSOffset = default(VectorOffset)) {
+    builder.StartTable(23);
     XMTIntegrateReport.AddAS_OF_MS(builder, AS_OF_MS);
+    XMTIntegrateReport.AddCAUSAL_REJECTIONS(builder, CAUSAL_REJECTIONSOffset);
+    XMTIntegrateReport.AddRECIPE_CID(builder, RECIPE_CIDOffset);
     XMTIntegrateReport.AddREFUSED(builder, REFUSEDOffset);
     XMTIntegrateReport.AddUNLINKED(builder, UNLINKEDOffset);
     XMTIntegrateReport.AddOBJECTS(builder, OBJECTSOffset);
@@ -103,7 +120,7 @@ public struct XMTIntegrateReport : IFlatbufferObject
     return XMTIntegrateReport.EndXMTIntegrateReport(builder);
   }
 
-  public static void StartXMTIntegrateReport(FlatBufferBuilder builder) { builder.StartTable(21); }
+  public static void StartXMTIntegrateReport(FlatBufferBuilder builder) { builder.StartTable(23); }
   public static void AddAS_OF_MS(FlatBufferBuilder builder, long AS_OF_MS) { builder.AddLong(0, AS_OF_MS, 0); }
   public static void AddSELECTION(FlatBufferBuilder builder, Offset<XMTSelectionPolicy> SELECTIONOffset) { builder.AddOffset(1, SELECTIONOffset.Value, 0); }
   public static void AddMANEUVERS(FlatBufferBuilder builder, Offset<XMTManeuverPolicy> MANEUVERSOffset) { builder.AddOffset(2, MANEUVERSOffset.Value, 0); }
@@ -145,6 +162,13 @@ public struct XMTIntegrateReport : IFlatbufferObject
   public static VectorOffset CreateREFUSEDVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<XMTUnplacedRecord>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateREFUSEDVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<XMTUnplacedRecord>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartREFUSEDVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddRECIPE_CID(FlatBufferBuilder builder, StringOffset RECIPE_CIDOffset) { builder.AddOffset(21, RECIPE_CIDOffset.Value, 0); }
+  public static void AddCAUSAL_REJECTIONS(FlatBufferBuilder builder, VectorOffset CAUSAL_REJECTIONSOffset) { builder.AddOffset(22, CAUSAL_REJECTIONSOffset.Value, 0); }
+  public static VectorOffset CreateCAUSAL_REJECTIONSVector(FlatBufferBuilder builder, Offset<XMTReasonCount>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateCAUSAL_REJECTIONSVectorBlock(FlatBufferBuilder builder, Offset<XMTReasonCount>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCAUSAL_REJECTIONSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<XMTReasonCount>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCAUSAL_REJECTIONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<XMTReasonCount>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCAUSAL_REJECTIONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<XMTIntegrateReport> EndXMTIntegrateReport(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<XMTIntegrateReport>(o);
@@ -180,6 +204,9 @@ public struct XMTIntegrateReport : IFlatbufferObject
     for (var _j = 0; _j < this.UNLINKEDLength; ++_j) {_o.UNLINKED.Add(this.UNLINKED(_j).HasValue ? this.UNLINKED(_j).Value.UnPack() : null);}
     _o.REFUSED = new List<XMTUnplacedRecordT>();
     for (var _j = 0; _j < this.REFUSEDLength; ++_j) {_o.REFUSED.Add(this.REFUSED(_j).HasValue ? this.REFUSED(_j).Value.UnPack() : null);}
+    _o.RECIPE_CID = this.RECIPE_CID;
+    _o.CAUSAL_REJECTIONS = new List<XMTReasonCountT>();
+    for (var _j = 0; _j < this.CAUSAL_REJECTIONSLength; ++_j) {_o.CAUSAL_REJECTIONS.Add(this.CAUSAL_REJECTIONS(_j).HasValue ? this.CAUSAL_REJECTIONS(_j).Value.UnPack() : null);}
   }
   public static Offset<XMTIntegrateReport> Pack(FlatBufferBuilder builder, XMTIntegrateReportT _o) {
     if (_o == null) return default(Offset<XMTIntegrateReport>);
@@ -210,6 +237,13 @@ public struct XMTIntegrateReport : IFlatbufferObject
       for (var _j = 0; _j < __REFUSED.Length; ++_j) { __REFUSED[_j] = XMTUnplacedRecord.Pack(builder, _o.REFUSED[_j]); }
       _REFUSED = CreateREFUSEDVector(builder, __REFUSED);
     }
+    var _RECIPE_CID = _o.RECIPE_CID == null ? default(StringOffset) : builder.CreateString(_o.RECIPE_CID);
+    var _CAUSAL_REJECTIONS = default(VectorOffset);
+    if (_o.CAUSAL_REJECTIONS != null) {
+      var __CAUSAL_REJECTIONS = new Offset<XMTReasonCount>[_o.CAUSAL_REJECTIONS.Count];
+      for (var _j = 0; _j < __CAUSAL_REJECTIONS.Length; ++_j) { __CAUSAL_REJECTIONS[_j] = XMTReasonCount.Pack(builder, _o.CAUSAL_REJECTIONS[_j]); }
+      _CAUSAL_REJECTIONS = CreateCAUSAL_REJECTIONSVector(builder, __CAUSAL_REJECTIONS);
+    }
     return CreateXMTIntegrateReport(
       builder,
       _o.AS_OF_MS,
@@ -232,7 +266,9 @@ public struct XMTIntegrateReport : IFlatbufferObject
       _IDENTITY,
       _OBJECTS,
       _UNLINKED,
-      _REFUSED);
+      _REFUSED,
+      _RECIPE_CID,
+      _CAUSAL_REJECTIONS);
   }
 }
 
@@ -259,6 +295,8 @@ public class XMTIntegrateReportT
   public List<XMTIntegratedObjectT> OBJECTS { get; set; }
   public List<XMTUnplacedRecordT> UNLINKED { get; set; }
   public List<XMTUnplacedRecordT> REFUSED { get; set; }
+  public string RECIPE_CID { get; set; }
+  public List<XMTReasonCountT> CAUSAL_REJECTIONS { get; set; }
 
   public XMTIntegrateReportT() {
     this.AS_OF_MS = 0;
@@ -282,6 +320,8 @@ public class XMTIntegrateReportT
     this.OBJECTS = null;
     this.UNLINKED = null;
     this.REFUSED = null;
+    this.RECIPE_CID = null;
+    this.CAUSAL_REJECTIONS = null;
   }
 }
 
@@ -312,6 +352,8 @@ static public class XMTIntegrateReportVerify
       && verifier.VerifyVectorOfTables(tablePos, 40 /*OBJECTS*/, XMTIntegratedObjectVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 42 /*UNLINKED*/, XMTUnplacedRecordVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 44 /*REFUSED*/, XMTUnplacedRecordVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 46 /*RECIPE_CID*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 48 /*CAUSAL_REJECTIONS*/, XMTReasonCountVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

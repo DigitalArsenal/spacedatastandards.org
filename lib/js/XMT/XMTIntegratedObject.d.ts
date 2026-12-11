@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { XMTCausalRecommendation, XMTCausalRecommendationT } from './XMTCausalRecommendation.js';
 import { XMTManeuverEvent, XMTManeuverEventT } from './XMTManeuverEvent.js';
 import { XMTProductChoice, XMTProductChoiceT } from './XMTProductChoice.js';
 import { xmtObjectOutcome } from './xmtObjectOutcome.js';
@@ -45,6 +46,8 @@ export declare class XMTIntegratedObject implements flatbuffers.IUnpackableObjec
     PRODUCTS(index: number, obj?: XMTProductChoice): XMTProductChoice | null;
     productsLength(): number;
     OUTCOME(): xmtObjectOutcome;
+    RECOMMENDATIONS(index: number, obj?: XMTCausalRecommendation): XMTCausalRecommendation | null;
+    recommendationsLength(): number;
     static startXMTIntegratedObject(builder: flatbuffers.Builder): void;
     static addKey(builder: flatbuffers.Builder, KEYOffset: flatbuffers.Offset): void;
     static addNoradCatId(builder: flatbuffers.Builder, NORAD_CAT_ID: number): void;
@@ -60,8 +63,11 @@ export declare class XMTIntegratedObject implements flatbuffers.IUnpackableObjec
     static createProductsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startProductsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addOutcome(builder: flatbuffers.Builder, OUTCOME: xmtObjectOutcome): void;
+    static addRecommendations(builder: flatbuffers.Builder, RECOMMENDATIONSOffset: flatbuffers.Offset): void;
+    static createRecommendationsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startRecommendationsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endXMTIntegratedObject(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createXMTIntegratedObject(builder: flatbuffers.Builder, KEYOffset: flatbuffers.Offset, NORAD_CAT_ID: number, INTERNATIONAL_DESIGNATOROffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, MANEUVERABLE: boolean, MANEUVERABLE_FROM_HISTORY: boolean, MANEUVERSOffset: flatbuffers.Offset, REGIMEOffset: flatbuffers.Offset, PRODUCTSOffset: flatbuffers.Offset, OUTCOME: xmtObjectOutcome): flatbuffers.Offset;
+    static createXMTIntegratedObject(builder: flatbuffers.Builder, KEYOffset: flatbuffers.Offset, NORAD_CAT_ID: number, INTERNATIONAL_DESIGNATOROffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, MANEUVERABLE: boolean, MANEUVERABLE_FROM_HISTORY: boolean, MANEUVERSOffset: flatbuffers.Offset, REGIMEOffset: flatbuffers.Offset, PRODUCTSOffset: flatbuffers.Offset, OUTCOME: xmtObjectOutcome, RECOMMENDATIONSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): XMTIntegratedObjectT;
     unpackTo(_o: XMTIntegratedObjectT): void;
 }
@@ -76,7 +82,8 @@ export declare class XMTIntegratedObjectT implements flatbuffers.IGeneratedObjec
     REGIME: string | Uint8Array | null;
     PRODUCTS: (XMTProductChoiceT)[];
     OUTCOME: xmtObjectOutcome;
-    constructor(KEY?: string | Uint8Array | null, NORAD_CAT_ID?: number, INTERNATIONAL_DESIGNATOR?: string | Uint8Array | null, NAME?: string | Uint8Array | null, MANEUVERABLE?: boolean, MANEUVERABLE_FROM_HISTORY?: boolean, MANEUVERS?: (XMTManeuverEventT)[], REGIME?: string | Uint8Array | null, PRODUCTS?: (XMTProductChoiceT)[], OUTCOME?: xmtObjectOutcome);
+    RECOMMENDATIONS: (XMTCausalRecommendationT)[];
+    constructor(KEY?: string | Uint8Array | null, NORAD_CAT_ID?: number, INTERNATIONAL_DESIGNATOR?: string | Uint8Array | null, NAME?: string | Uint8Array | null, MANEUVERABLE?: boolean, MANEUVERABLE_FROM_HISTORY?: boolean, MANEUVERS?: (XMTManeuverEventT)[], REGIME?: string | Uint8Array | null, PRODUCTS?: (XMTProductChoiceT)[], OUTCOME?: xmtObjectOutcome, RECOMMENDATIONS?: (XMTCausalRecommendationT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=XMTIntegratedObject.d.ts.map

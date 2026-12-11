@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { XMTCausalPolicy, XMTCausalPolicyT } from './XMTCausalPolicy.js';
 import { XMTMeasuredError, XMTMeasuredErrorT } from './XMTMeasuredError.js';
 /**
  * How one product is chosen per object.
@@ -36,6 +37,16 @@ export declare class XMTSelectionPolicy implements flatbuffers.IUnpackableObject
      * Rows in MEASURED (kept when a report omits the table itself).
      */
     MEASURED_ROWS(): number;
+    /**
+     * Canonical causal selection input. Its consumer requires this table
+     * even when object scoring is disabled; it never executes MEASURED,
+     * MEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.
+     * MAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.
+     * The decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used
+     * score was actually available strictly before it; current products and
+     * all selection inputs were available no later than it.
+     */
+    CAUSAL(obj?: XMTCausalPolicy): XMTCausalPolicy | null;
     static startXMTSelectionPolicy(builder: flatbuffers.Builder): void;
     static addHorizonDays(builder: flatbuffers.Builder, HORIZON_DAYS: number): void;
     static addMinSamples(builder: flatbuffers.Builder, MIN_SAMPLES: number): void;
@@ -47,8 +58,8 @@ export declare class XMTSelectionPolicy implements flatbuffers.IUnpackableObject
     static createMeasuredVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startMeasuredVector(builder: flatbuffers.Builder, numElems: number): void;
     static addMeasuredRows(builder: flatbuffers.Builder, MEASURED_ROWS: number): void;
+    static addCausal(builder: flatbuffers.Builder, CAUSALOffset: flatbuffers.Offset): void;
     static endXMTSelectionPolicy(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createXMTSelectionPolicy(builder: flatbuffers.Builder, HORIZON_DAYS: number, MIN_SAMPLES: number, MAX_AGE_DAYS: number, SOURCE_ORDEROffset: flatbuffers.Offset, MEASUREDOffset: flatbuffers.Offset, MEASURED_ROWS: number): flatbuffers.Offset;
     unpack(): XMTSelectionPolicyT;
     unpackTo(_o: XMTSelectionPolicyT): void;
 }
@@ -59,7 +70,8 @@ export declare class XMTSelectionPolicyT implements flatbuffers.IGeneratedObject
     SOURCE_ORDER: (string)[];
     MEASURED: (XMTMeasuredErrorT)[];
     MEASURED_ROWS: number;
-    constructor(HORIZON_DAYS?: number, MIN_SAMPLES?: number, MAX_AGE_DAYS?: number, SOURCE_ORDER?: (string)[], MEASURED?: (XMTMeasuredErrorT)[], MEASURED_ROWS?: number);
+    CAUSAL: XMTCausalPolicyT | null;
+    constructor(HORIZON_DAYS?: number, MIN_SAMPLES?: number, MAX_AGE_DAYS?: number, SOURCE_ORDER?: (string)[], MEASURED?: (XMTMeasuredErrorT)[], MEASURED_ROWS?: number, CAUSAL?: XMTCausalPolicyT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=XMTSelectionPolicy.d.ts.map

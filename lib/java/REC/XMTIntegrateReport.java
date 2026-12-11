@@ -104,6 +104,22 @@ public final class XMTIntegrateReport extends com.google.flatbuffers.Table {
   public int REFUSEDLength() { int o = __offset(44); return o != 0 ? __vector_len(o) : 0; }
   public XMTUnplacedRecord.Vector refusedVector() { return refusedVector(new XMTUnplacedRecord.Vector()); }
   public XMTUnplacedRecord.Vector refusedVector(XMTUnplacedRecord.Vector obj) { int o = __offset(44); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,
+   * binding current products, causal scores and every supplied receipt.
+   */
+  public String RECIPE_CID() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer RECIPE_CIDAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
+  public ByteBuffer RECIPE_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
+  /**
+   * Causal score rows rejected by reason. Counts do not alter the raw
+   * evidence or the registered held-out comparison's denominator.
+   */
+  public XMTReasonCount CAUSAL_REJECTIONS(int j) { return CAUSAL_REJECTIONS(new XMTReasonCount(), j); }
+  public XMTReasonCount CAUSAL_REJECTIONS(XMTReasonCount obj, int j) { int o = __offset(48); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int CAUSAL_REJECTIONSLength() { int o = __offset(48); return o != 0 ? __vector_len(o) : 0; }
+  public XMTReasonCount.Vector causalRejectionsVector() { return causalRejectionsVector(new XMTReasonCount.Vector()); }
+  public XMTReasonCount.Vector causalRejectionsVector(XMTReasonCount.Vector obj) { int o = __offset(48); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createXMTIntegrateReport(FlatBufferBuilder builder,
       long AS_OF_MS,
@@ -126,9 +142,13 @@ public final class XMTIntegrateReport extends com.google.flatbuffers.Table {
       int IDENTITYOffset,
       int OBJECTSOffset,
       int UNLINKEDOffset,
-      int REFUSEDOffset) {
-    builder.startTable(21);
+      int REFUSEDOffset,
+      int RECIPE_CIDOffset,
+      int CAUSAL_REJECTIONSOffset) {
+    builder.startTable(23);
     XMTIntegrateReport.addAsOfMs(builder, AS_OF_MS);
+    XMTIntegrateReport.addCausalRejections(builder, CAUSAL_REJECTIONSOffset);
+    XMTIntegrateReport.addRecipeCid(builder, RECIPE_CIDOffset);
     XMTIntegrateReport.addRefused(builder, REFUSEDOffset);
     XMTIntegrateReport.addUnlinked(builder, UNLINKEDOffset);
     XMTIntegrateReport.addObjects(builder, OBJECTSOffset);
@@ -152,7 +172,7 @@ public final class XMTIntegrateReport extends com.google.flatbuffers.Table {
     return XMTIntegrateReport.endXMTIntegrateReport(builder);
   }
 
-  public static void startXMTIntegrateReport(FlatBufferBuilder builder) { builder.startTable(21); }
+  public static void startXMTIntegrateReport(FlatBufferBuilder builder) { builder.startTable(23); }
   public static void addAsOfMs(FlatBufferBuilder builder, long AS_OF_MS) { builder.addLong(0, AS_OF_MS, 0L); }
   public static void addSelection(FlatBufferBuilder builder, int SELECTIONOffset) { builder.addOffset(1, SELECTIONOffset, 0); }
   public static void addManeuvers(FlatBufferBuilder builder, int MANEUVERSOffset) { builder.addOffset(2, MANEUVERSOffset, 0); }
@@ -182,6 +202,10 @@ public final class XMTIntegrateReport extends com.google.flatbuffers.Table {
   public static void addRefused(FlatBufferBuilder builder, int REFUSEDOffset) { builder.addOffset(20, REFUSEDOffset, 0); }
   public static int createRefusedVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startRefusedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addRecipeCid(FlatBufferBuilder builder, int RECIPE_CIDOffset) { builder.addOffset(21, RECIPE_CIDOffset, 0); }
+  public static void addCausalRejections(FlatBufferBuilder builder, int CAUSAL_REJECTIONSOffset) { builder.addOffset(22, CAUSAL_REJECTIONSOffset, 0); }
+  public static int createCausalRejectionsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startCausalRejectionsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endXMTIntegrateReport(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

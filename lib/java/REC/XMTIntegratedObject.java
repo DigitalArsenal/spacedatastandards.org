@@ -71,6 +71,11 @@ public final class XMTIntegratedObject extends com.google.flatbuffers.Table {
   public XMTProductChoice.Vector productsVector() { return productsVector(new XMTProductChoice.Vector()); }
   public XMTProductChoice.Vector productsVector(XMTProductChoice.Vector obj) { int o = __offset(20); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public int OUTCOME() { int o = __offset(22); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public XMTCausalRecommendation RECOMMENDATIONS(int j) { return RECOMMENDATIONS(new XMTCausalRecommendation(), j); }
+  public XMTCausalRecommendation RECOMMENDATIONS(XMTCausalRecommendation obj, int j) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int RECOMMENDATIONSLength() { int o = __offset(24); return o != 0 ? __vector_len(o) : 0; }
+  public XMTCausalRecommendation.Vector recommendationsVector() { return recommendationsVector(new XMTCausalRecommendation.Vector()); }
+  public XMTCausalRecommendation.Vector recommendationsVector(XMTCausalRecommendation.Vector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createXMTIntegratedObject(FlatBufferBuilder builder,
       int KEYOffset,
@@ -82,8 +87,10 @@ public final class XMTIntegratedObject extends com.google.flatbuffers.Table {
       int MANEUVERSOffset,
       int REGIMEOffset,
       int PRODUCTSOffset,
-      int OUTCOME) {
-    builder.startTable(10);
+      int OUTCOME,
+      int RECOMMENDATIONSOffset) {
+    builder.startTable(11);
+    XMTIntegratedObject.addRecommendations(builder, RECOMMENDATIONSOffset);
     XMTIntegratedObject.addProducts(builder, PRODUCTSOffset);
     XMTIntegratedObject.addRegime(builder, REGIMEOffset);
     XMTIntegratedObject.addManeuvers(builder, MANEUVERSOffset);
@@ -97,7 +104,7 @@ public final class XMTIntegratedObject extends com.google.flatbuffers.Table {
     return XMTIntegratedObject.endXMTIntegratedObject(builder);
   }
 
-  public static void startXMTIntegratedObject(FlatBufferBuilder builder) { builder.startTable(10); }
+  public static void startXMTIntegratedObject(FlatBufferBuilder builder) { builder.startTable(11); }
   public static void addKey(FlatBufferBuilder builder, int KEYOffset) { builder.addOffset(0, KEYOffset, 0); }
   public static void addNoradCatId(FlatBufferBuilder builder, long NORAD_CAT_ID) { builder.addInt(1, (int) NORAD_CAT_ID, (int) 0L); }
   public static void addInternationalDesignator(FlatBufferBuilder builder, int INTERNATIONAL_DESIGNATOROffset) { builder.addOffset(2, INTERNATIONAL_DESIGNATOROffset, 0); }
@@ -112,6 +119,9 @@ public final class XMTIntegratedObject extends com.google.flatbuffers.Table {
   public static int createProductsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startProductsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addOutcome(FlatBufferBuilder builder, int OUTCOME) { builder.addByte(9, (byte) OUTCOME, (byte) 0); }
+  public static void addRecommendations(FlatBufferBuilder builder, int RECOMMENDATIONSOffset) { builder.addOffset(10, RECOMMENDATIONSOffset, 0); }
+  public static int createRecommendationsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startRecommendationsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endXMTIntegratedObject(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

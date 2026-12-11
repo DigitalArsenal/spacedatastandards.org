@@ -137,6 +137,19 @@ class XMTIntegratedObject : Table() {
             val o = __offset(22)
             return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
         }
+    fun recommendations(j: Int) : XMTCausalRecommendation? = recommendations(XMTCausalRecommendation(), j)
+    fun recommendations(obj: XMTCausalRecommendation, j: Int) : XMTCausalRecommendation? {
+        val o = __offset(24)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val recommendationsLength : Int
+        get() {
+            val o = __offset(24); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsXMTIntegratedObject(_bb: ByteBuffer): XMTIntegratedObject = getRootAsXMTIntegratedObject(_bb, XMTIntegratedObject())
@@ -144,8 +157,9 @@ class XMTIntegratedObject : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createXMTIntegratedObject(builder: FlatBufferBuilder, keyOffset: Int, noradCatId: UInt, internationalDesignatorOffset: Int, nameOffset: Int, maneuverable: Boolean, maneuverableFromHistory: Boolean, maneuversOffset: Int, regimeOffset: Int, productsOffset: Int, outcome: UByte) : Int {
-            builder.startTable(10)
+        fun createXMTIntegratedObject(builder: FlatBufferBuilder, keyOffset: Int, noradCatId: UInt, internationalDesignatorOffset: Int, nameOffset: Int, maneuverable: Boolean, maneuverableFromHistory: Boolean, maneuversOffset: Int, regimeOffset: Int, productsOffset: Int, outcome: UByte, recommendationsOffset: Int) : Int {
+            builder.startTable(11)
+            addRECOMMENDATIONS(builder, recommendationsOffset)
             addPRODUCTS(builder, productsOffset)
             addREGIME(builder, regimeOffset)
             addMANEUVERS(builder, maneuversOffset)
@@ -158,7 +172,7 @@ class XMTIntegratedObject : Table() {
             addMANEUVERABLE(builder, maneuverable)
             return endXMTIntegratedObject(builder)
         }
-        fun startXMTIntegratedObject(builder: FlatBufferBuilder) = builder.startTable(10)
+        fun startXMTIntegratedObject(builder: FlatBufferBuilder) = builder.startTable(11)
         fun addKEY(builder: FlatBufferBuilder, key: Int) = builder.addOffset(0, key, 0)
         fun addNORADCATID(builder: FlatBufferBuilder, noradCatId: UInt) = builder.addInt(1, noradCatId.toInt(), 0)
         fun addINTERNATIONALDESIGNATOR(builder: FlatBufferBuilder, internationalDesignator: Int) = builder.addOffset(2, internationalDesignator, 0)
@@ -185,6 +199,15 @@ class XMTIntegratedObject : Table() {
         }
         fun startProductsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addOUTCOME(builder: FlatBufferBuilder, outcome: UByte) = builder.addByte(9, outcome.toByte(), 0)
+        fun addRECOMMENDATIONS(builder: FlatBufferBuilder, recommendations: Int) = builder.addOffset(10, recommendations, 0)
+        fun createRecommendationsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startRecommendationsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endXMTIntegratedObject(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o
