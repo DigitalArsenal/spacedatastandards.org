@@ -1,0 +1,261 @@
+{
+  "CAUSAL_RULE": {
+    "NAME": "catalog-serve",
+    "VERSION": 6,
+    "SOURCE_CLASSES": [
+      {
+        "NAME": "public",
+        "SOURCE_IDS": [
+          "space-track-public-gp",
+          "celestrak-gp"
+        ]
+      },
+      {
+        "NAME": "operator",
+        "SOURCE_IDS": [
+          "spacex-starlink",
+          "nasa-iss-oem",
+          "cmsa-tiangong",
+          "eumetsat-pofd",
+          "ses-i11",
+          "intelsat-ecf",
+          "planet-operator-tle",
+          "eumetsat-operator-tle",
+          "gnss-broadcast"
+        ]
+      },
+      {
+        "NAME": "precise",
+        "SOURCE_IDS": [
+          "igs-gps-precise",
+          "esa-gnss-precise",
+          "gfz-gnss-rapid",
+          "ilrs-cpf",
+          "esa-pod"
+        ]
+      },
+      {
+        "NAME": "observations",
+        "SOURCE_IDS": []
+      }
+    ],
+    "REGIMES": [
+      {
+        "NAME": "heo",
+        "ECCENTRICITY_MIN": 0.25
+      },
+      {
+        "NAME": "geo",
+        "REV_PER_DAY_MIN": 0.9,
+        "REV_PER_DAY_MAX": 1.1,
+        "INCLINATION_DEG_MAX": 10
+      },
+      {
+        "NAME": "igso",
+        "REV_PER_DAY_MIN": 0.9,
+        "REV_PER_DAY_MAX": 1.1
+      },
+      {
+        "NAME": "meo",
+        "REV_PER_DAY_MIN": 1.2,
+        "REV_PER_DAY_MAX": 3.5
+      },
+      {
+        "NAME": "deep-other",
+        "REV_PER_DAY_MAX": 6.5
+      },
+      {
+        "NAME": "leo-lt500",
+        "PERIGEE_KM_MAX": 500
+      },
+      {
+        "NAME": "leo-500-650",
+        "PERIGEE_KM_MAX": 650
+      },
+      {
+        "NAME": "leo-650-800",
+        "PERIGEE_KM_MAX": 800
+      },
+      {
+        "NAME": "leo-800-2000"
+      }
+    ],
+    "CELLS": [
+      {
+        "SOURCE_CLASS": "public",
+        "REGIME": "meo",
+        "LEADS": [
+          {
+            "LEAD_START_HOURS": 0,
+            "LEAD_END_HOURS": 120,
+            "PRODUCT": "sgp4"
+          }
+        ]
+      },
+      {
+        "SOURCE_CLASS": "public",
+        "REGIME": "geo",
+        "LEADS": [
+          {
+            "LEAD_START_HOURS": 0,
+            "LEAD_END_HOURS": 120,
+            "PRODUCT": "ap"
+          }
+        ]
+      },
+      {
+        "SOURCE_CLASS": "public",
+        "REGIME": "igso",
+        "LEADS": [
+          {
+            "LEAD_START_HOURS": 0,
+            "LEAD_END_HOURS": 48,
+            "PRODUCT": "ap"
+          },
+          {
+            "LEAD_START_HOURS": 48,
+            "LEAD_END_HOURS": 120,
+            "PRODUCT": "sgp4"
+          }
+        ]
+      },
+      {
+        "SOURCE_CLASS": "public",
+        "REGIME": "deep-other",
+        "LEADS": [
+          {
+            "LEAD_START_HOURS": 0,
+            "LEAD_END_HOURS": 96,
+            "PRODUCT": "ap"
+          },
+          {
+            "LEAD_START_HOURS": 96,
+            "LEAD_END_HOURS": 120,
+            "PRODUCT": "sgp4"
+          }
+        ]
+      },
+      {
+        "SOURCE_CLASS": "public",
+        "REGIME": "heo",
+        "LEADS": [
+          {
+            "LEAD_START_HOURS": 0,
+            "LEAD_END_HOURS": 72,
+            "PRODUCT": "ap"
+          },
+          {
+            "LEAD_START_HOURS": 72,
+            "LEAD_END_HOURS": 120,
+            "PRODUCT": "sgp4"
+          }
+        ]
+      },
+      {
+        "SOURCE_CLASS": "public",
+        "REGIME": "leo-lt500",
+        "LEADS": [
+          {
+            "LEAD_START_HOURS": 0,
+            "LEAD_END_HOURS": 72,
+            "PRODUCT": "sgp4"
+          },
+          {
+            "LEAD_START_HOURS": 72,
+            "LEAD_END_HOURS": 120,
+            "PRODUCT": "ap"
+          }
+        ]
+      },
+      {
+        "SOURCE_CLASS": "public",
+        "REGIME": "leo-650-800",
+        "LEADS": [
+          {
+            "LEAD_START_HOURS": 0,
+            "LEAD_END_HOURS": 72,
+            "PRODUCT": "sgp4"
+          },
+          {
+            "LEAD_START_HOURS": 72,
+            "LEAD_END_HOURS": 120,
+            "PRODUCT": "ap"
+          }
+        ]
+      },
+      {
+        "SOURCE_CLASS": "public",
+        "REGIME": "leo-800-2000",
+        "LEADS": [
+          {
+            "LEAD_START_HOURS": 0,
+            "LEAD_END_HOURS": 120,
+            "PRODUCT": "ap"
+          }
+        ]
+      },
+      {
+        "SOURCE_CLASS": "operator",
+        "REGIME": "*",
+        "SOURCE_IDS": [
+          "planet-operator-tle"
+        ],
+        "LEADS": [
+          {
+            "LEAD_START_HOURS": 0,
+            "LEAD_END_HOURS": 120,
+            "PRODUCT": "sgp4"
+          }
+        ]
+      },
+      {
+        "SOURCE_CLASS": "operator",
+        "REGIME": "*",
+        "LEADS": [
+          {
+            "LEAD_START_HOURS": 0,
+            "LEAD_END_HOURS": 24,
+            "PRODUCT": "ap"
+          },
+          {
+            "LEAD_START_HOURS": 24,
+            "LEAD_END_HOURS": 120,
+            "PRODUCT": "ap"
+          }
+        ]
+      },
+      {
+        "SOURCE_CLASS": "precise",
+        "REGIME": "*",
+        "LEADS": [
+          {
+            "LEAD_START_HOURS": 0,
+            "LEAD_END_HOURS": 120,
+            "PRODUCT": "ap"
+          }
+        ]
+      },
+      {
+        "SOURCE_CLASS": "operator",
+        "REGIME": "meo",
+        "SOURCE_IDS": [
+          "gnss-broadcast"
+        ],
+        "LEADS": [
+          {
+            "LEAD_START_HOURS": 0,
+            "LEAD_END_HOURS": 120,
+            "PRODUCT": "ap"
+          }
+        ]
+      }
+    ],
+    "DEFAULT_LEADS": [
+      {
+        "LEAD_START_HOURS": 0,
+        "LEAD_END_HOURS": 120,
+        "PRODUCT": "sgp4"
+      }
+    ]
+  }
+}

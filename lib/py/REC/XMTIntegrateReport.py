@@ -273,8 +273,44 @@ class XMTIntegrateReport(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
         return o == 0
 
+    # CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,
+    # binding current products, causal scores and every supplied receipt.
+    # XMTIntegrateReport
+    def RECIPE_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Causal score rows rejected by reason. Counts do not alter the raw
+    # evidence or the registered held-out comparison's denominator.
+    # XMTIntegrateReport
+    def CAUSAL_REJECTIONS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from XMTReasonCount import XMTReasonCount
+            obj = XMTReasonCount()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # XMTIntegrateReport
+    def CAUSAL_REJECTIONSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # XMTIntegrateReport
+    def CAUSAL_REJECTIONSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        return o == 0
+
 def XMTIntegrateReportStart(builder):
-    builder.StartObject(21)
+    builder.StartObject(23)
 
 def Start(builder):
     XMTIntegrateReportStart(builder)
@@ -453,6 +489,30 @@ def XMTIntegrateReportCreateREFUSEDVector(builder, data):
 def CreateREFUSEDVector(builder, data):
     return XMTIntegrateReportCreateREFUSEDVector(builder, data)
 
+def XMTIntegrateReportAddRECIPE_CID(builder, RECIPE_CID):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(RECIPE_CID), 0)
+
+def AddRECIPE_CID(builder, RECIPE_CID):
+    XMTIntegrateReportAddRECIPE_CID(builder, RECIPE_CID)
+
+def XMTIntegrateReportAddCAUSAL_REJECTIONS(builder, CAUSAL_REJECTIONS):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(CAUSAL_REJECTIONS), 0)
+
+def AddCAUSAL_REJECTIONS(builder, CAUSAL_REJECTIONS):
+    XMTIntegrateReportAddCAUSAL_REJECTIONS(builder, CAUSAL_REJECTIONS)
+
+def XMTIntegrateReportStartCAUSAL_REJECTIONSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartCAUSAL_REJECTIONSVector(builder, numElems):
+    return XMTIntegrateReportStartCAUSAL_REJECTIONSVector(builder, numElems)
+
+def XMTIntegrateReportCreateCAUSAL_REJECTIONSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateCAUSAL_REJECTIONSVector(builder, data):
+    return XMTIntegrateReportCreateCAUSAL_REJECTIONSVector(builder, data)
+
 def XMTIntegrateReportEnd(builder):
     return builder.EndObject()
 
@@ -496,6 +556,8 @@ class XMTIntegrateReportT(object):
         OBJECTS = None,
         UNLINKED = None,
         REFUSED = None,
+        RECIPE_CID = None,
+        CAUSAL_REJECTIONS = None,
     ):
         self.AS_OF_MS = AS_OF_MS  # type: int
         self.SELECTION = SELECTION  # type: Optional[XMTSelectionPolicy.XMTSelectionPolicyT]
@@ -518,6 +580,8 @@ class XMTIntegrateReportT(object):
         self.OBJECTS = OBJECTS  # type: Optional[List[XMTIntegratedObject.XMTIntegratedObjectT]]
         self.UNLINKED = UNLINKED  # type: Optional[List[XMTUnplacedRecord.XMTUnplacedRecordT]]
         self.REFUSED = REFUSED  # type: Optional[List[XMTUnplacedRecord.XMTUnplacedRecordT]]
+        self.RECIPE_CID = RECIPE_CID  # type: Optional[str]
+        self.CAUSAL_REJECTIONS = CAUSAL_REJECTIONS  # type: Optional[List[XMTReasonCount.XMTReasonCountT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -592,6 +656,15 @@ class XMTIntegrateReportT(object):
                 else:
                     xMTUnplacedRecord_ = XMTUnplacedRecord.XMTUnplacedRecordT.InitFromObj(XMTIntegrateReport.REFUSED(i))
                     self.REFUSED.append(xMTUnplacedRecord_)
+        self.RECIPE_CID = XMTIntegrateReport.RECIPE_CID()
+        if not XMTIntegrateReport.CAUSAL_REJECTIONSIsNone():
+            self.CAUSAL_REJECTIONS = []
+            for i in range(XMTIntegrateReport.CAUSAL_REJECTIONSLength()):
+                if XMTIntegrateReport.CAUSAL_REJECTIONS(i) is None:
+                    self.CAUSAL_REJECTIONS.append(None)
+                else:
+                    xMTReasonCount_ = XMTReasonCount.XMTReasonCountT.InitFromObj(XMTIntegrateReport.CAUSAL_REJECTIONS(i))
+                    self.CAUSAL_REJECTIONS.append(xMTReasonCount_)
 
     # XMTIntegrateReportT
     def Pack(self, builder):
@@ -633,6 +706,16 @@ class XMTIntegrateReportT(object):
             for i in reversed(range(len(self.REFUSED))):
                 builder.PrependUOffsetTRelative(REFUSEDlist[i])
             REFUSED = builder.EndVector()
+        if self.RECIPE_CID is not None:
+            RECIPE_CID = builder.CreateString(self.RECIPE_CID)
+        if self.CAUSAL_REJECTIONS is not None:
+            CAUSAL_REJECTIONSlist = []
+            for i in range(len(self.CAUSAL_REJECTIONS)):
+                CAUSAL_REJECTIONSlist.append(self.CAUSAL_REJECTIONS[i].Pack(builder))
+            XMTIntegrateReportStartCAUSAL_REJECTIONSVector(builder, len(self.CAUSAL_REJECTIONS))
+            for i in reversed(range(len(self.CAUSAL_REJECTIONS))):
+                builder.PrependUOffsetTRelative(CAUSAL_REJECTIONSlist[i])
+            CAUSAL_REJECTIONS = builder.EndVector()
         XMTIntegrateReportStart(builder)
         XMTIntegrateReportAddAS_OF_MS(builder, self.AS_OF_MS)
         if self.SELECTION is not None:
@@ -662,5 +745,9 @@ class XMTIntegrateReportT(object):
             XMTIntegrateReportAddUNLINKED(builder, UNLINKED)
         if self.REFUSED is not None:
             XMTIntegrateReportAddREFUSED(builder, REFUSED)
+        if self.RECIPE_CID is not None:
+            XMTIntegrateReportAddRECIPE_CID(builder, RECIPE_CID)
+        if self.CAUSAL_REJECTIONS is not None:
+            XMTIntegrateReportAddCAUSAL_REJECTIONS(builder, CAUSAL_REJECTIONS)
         XMTIntegrateReport = XMTIntegrateReportEnd(builder)
         return XMTIntegrateReport

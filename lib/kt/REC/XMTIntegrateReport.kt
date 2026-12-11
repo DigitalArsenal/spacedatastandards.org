@@ -215,6 +215,38 @@ class XMTIntegrateReport : Table() {
         get() {
             val o = __offset(44); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,
+     * binding current products, causal scores and every supplied receipt.
+     */
+    val recipeCid : String?
+        get() {
+            val o = __offset(46)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val recipeCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
+    fun recipeCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
+    /**
+     * Causal score rows rejected by reason. Counts do not alter the raw
+     * evidence or the registered held-out comparison's denominator.
+     */
+    fun causalRejections(j: Int) : XMTReasonCount? = causalRejections(XMTReasonCount(), j)
+    fun causalRejections(obj: XMTReasonCount, j: Int) : XMTReasonCount? {
+        val o = __offset(48)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val causalRejectionsLength : Int
+        get() {
+            val o = __offset(48); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsXMTIntegrateReport(_bb: ByteBuffer): XMTIntegrateReport = getRootAsXMTIntegrateReport(_bb, XMTIntegrateReport())
@@ -222,9 +254,11 @@ class XMTIntegrateReport : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createXMTIntegrateReport(builder: FlatBufferBuilder, asOfMs: Long, selectionOffset: Int, maneuversOffset: Int, catalogRecords: UInt, ommRecords: UInt, ocmRecords: UInt, mnvRecords: UInt, selectedCount: UInt, staleCount: UInt, noProductCount: UInt, unmeasuredCount: UInt, withoutOcmCount: UInt, maneuverableCount: UInt, maneuverEventCount: UInt, mergedEventCount: UInt, unlinkedCountsOffset: Int, refusedCount: UInt, identityOffset: Int, objectsOffset: Int, unlinkedOffset: Int, refusedOffset: Int) : Int {
-            builder.startTable(21)
+        fun createXMTIntegrateReport(builder: FlatBufferBuilder, asOfMs: Long, selectionOffset: Int, maneuversOffset: Int, catalogRecords: UInt, ommRecords: UInt, ocmRecords: UInt, mnvRecords: UInt, selectedCount: UInt, staleCount: UInt, noProductCount: UInt, unmeasuredCount: UInt, withoutOcmCount: UInt, maneuverableCount: UInt, maneuverEventCount: UInt, mergedEventCount: UInt, unlinkedCountsOffset: Int, refusedCount: UInt, identityOffset: Int, objectsOffset: Int, unlinkedOffset: Int, refusedOffset: Int, recipeCidOffset: Int, causalRejectionsOffset: Int) : Int {
+            builder.startTable(23)
             addASOFMS(builder, asOfMs)
+            addCAUSALREJECTIONS(builder, causalRejectionsOffset)
+            addRECIPECID(builder, recipeCidOffset)
             addREFUSED(builder, refusedOffset)
             addUNLINKED(builder, unlinkedOffset)
             addOBJECTS(builder, objectsOffset)
@@ -247,7 +281,7 @@ class XMTIntegrateReport : Table() {
             addSELECTION(builder, selectionOffset)
             return endXMTIntegrateReport(builder)
         }
-        fun startXMTIntegrateReport(builder: FlatBufferBuilder) = builder.startTable(21)
+        fun startXMTIntegrateReport(builder: FlatBufferBuilder) = builder.startTable(23)
         fun addASOFMS(builder: FlatBufferBuilder, asOfMs: Long) = builder.addLong(0, asOfMs, 0L)
         fun addSELECTION(builder: FlatBufferBuilder, selection: Int) = builder.addOffset(1, selection, 0)
         fun addMANEUVERS(builder: FlatBufferBuilder, maneuvers: Int) = builder.addOffset(2, maneuvers, 0)
@@ -301,6 +335,16 @@ class XMTIntegrateReport : Table() {
             return builder.endVector()
         }
         fun startRefusedVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addRECIPECID(builder: FlatBufferBuilder, recipeCid: Int) = builder.addOffset(21, recipeCid, 0)
+        fun addCAUSALREJECTIONS(builder: FlatBufferBuilder, causalRejections: Int) = builder.addOffset(22, causalRejections, 0)
+        fun createCausalRejectionsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startCausalRejectionsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endXMTIntegrateReport(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

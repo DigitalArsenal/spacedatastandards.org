@@ -67,6 +67,42 @@ struct XMTComposeReportBuilder;
 struct XMTMeasuredError;
 struct XMTMeasuredErrorBuilder;
 
+struct XMTAvailableContent;
+struct XMTAvailableContentBuilder;
+
+struct XMTCausalProduct;
+struct XMTCausalProductBuilder;
+
+struct XMTCausalScore;
+struct XMTCausalScoreBuilder;
+
+struct XMTCausalSourceClass;
+struct XMTCausalSourceClassBuilder;
+
+struct XMTCausalRegime;
+struct XMTCausalRegimeBuilder;
+
+struct XMTCausalRuleLead;
+struct XMTCausalRuleLeadBuilder;
+
+struct XMTCausalRuleCell;
+struct XMTCausalRuleCellBuilder;
+
+struct XMTCausalRule;
+struct XMTCausalRuleBuilder;
+
+struct XMTCausalTuningCandidate;
+struct XMTCausalTuningCandidateBuilder;
+
+struct XMTCausalFreeze;
+struct XMTCausalFreezeBuilder;
+
+struct XMTCausalPolicy;
+struct XMTCausalPolicyBuilder;
+
+struct XMTCausalRecommendation;
+struct XMTCausalRecommendationBuilder;
+
 struct XMTSelectionPolicy;
 struct XMTSelectionPolicyBuilder;
 
@@ -521,6 +557,162 @@ inline const char *EnumNamexmtFitVerdict(xmtFitVerdict e) {
   if (::flatbuffers::IsOutRange(e, xmtFitVerdict_Unspecified, xmtFitVerdict_CandidateNeedsPropagation)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesxmtFitVerdict()[index];
+}
+
+/// What information was available when a prediction was issued. This label
+/// does not establish independent truth or covariance realism.
+enum xmtAssessmentCategory : uint8_t {
+  xmtAssessmentCategory_Unspecified = 0,
+  xmtAssessmentCategory_Forecast = 1,
+  xmtAssessmentCategory_Nowcast = 2,
+  xmtAssessmentCategory_Hindcast = 3,
+  xmtAssessmentCategory_MIN = xmtAssessmentCategory_Unspecified,
+  xmtAssessmentCategory_MAX = xmtAssessmentCategory_Hindcast
+};
+
+inline const xmtAssessmentCategory (&EnumValuesxmtAssessmentCategory())[4] {
+  static const xmtAssessmentCategory values[] = {
+    xmtAssessmentCategory_Unspecified,
+    xmtAssessmentCategory_Forecast,
+    xmtAssessmentCategory_Nowcast,
+    xmtAssessmentCategory_Hindcast
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesxmtAssessmentCategory() {
+  static const char * const names[5] = {
+    "Unspecified",
+    "Forecast",
+    "Nowcast",
+    "Hindcast",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamexmtAssessmentCategory(xmtAssessmentCategory e) {
+  if (::flatbuffers::IsOutRange(e, xmtAssessmentCategory_Unspecified, xmtAssessmentCategory_Hindcast)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesxmtAssessmentCategory()[index];
+}
+
+/// Reference classes used by the registered causal selection protocol.
+/// Operator or public-set agreement is not independent orbit truth.
+enum xmtReferenceCategory : uint8_t {
+  xmtReferenceCategory_Unspecified = 0,
+  xmtReferenceCategory_PreciseOrbit = 1,
+  xmtReferenceCategory_OperatorOrbit = 2,
+  xmtReferenceCategory_NextPublicSet = 3,
+  xmtReferenceCategory_MIN = xmtReferenceCategory_Unspecified,
+  xmtReferenceCategory_MAX = xmtReferenceCategory_NextPublicSet
+};
+
+inline const xmtReferenceCategory (&EnumValuesxmtReferenceCategory())[4] {
+  static const xmtReferenceCategory values[] = {
+    xmtReferenceCategory_Unspecified,
+    xmtReferenceCategory_PreciseOrbit,
+    xmtReferenceCategory_OperatorOrbit,
+    xmtReferenceCategory_NextPublicSet
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesxmtReferenceCategory() {
+  static const char * const names[5] = {
+    "Unspecified",
+    "PreciseOrbit",
+    "OperatorOrbit",
+    "NextPublicSet",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamexmtReferenceCategory(xmtReferenceCategory e) {
+  if (::flatbuffers::IsOutRange(e, xmtReferenceCategory_Unspecified, xmtReferenceCategory_NextPublicSet)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesxmtReferenceCategory()[index];
+}
+
+/// A planned comparison remains represented when it cannot be scored.
+enum xmtAccuracyOutcome : uint8_t {
+  xmtAccuracyOutcome_Unspecified = 0,
+  xmtAccuracyOutcome_Scored = 1,
+  xmtAccuracyOutcome_PredictionMissing = 2,
+  xmtAccuracyOutcome_PredictionRefused = 3,
+  xmtAccuracyOutcome_ReferenceMissing = 4,
+  xmtAccuracyOutcome_Invalid = 5,
+  xmtAccuracyOutcome_MIN = xmtAccuracyOutcome_Unspecified,
+  xmtAccuracyOutcome_MAX = xmtAccuracyOutcome_Invalid
+};
+
+inline const xmtAccuracyOutcome (&EnumValuesxmtAccuracyOutcome())[6] {
+  static const xmtAccuracyOutcome values[] = {
+    xmtAccuracyOutcome_Unspecified,
+    xmtAccuracyOutcome_Scored,
+    xmtAccuracyOutcome_PredictionMissing,
+    xmtAccuracyOutcome_PredictionRefused,
+    xmtAccuracyOutcome_ReferenceMissing,
+    xmtAccuracyOutcome_Invalid
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesxmtAccuracyOutcome() {
+  static const char * const names[7] = {
+    "Unspecified",
+    "Scored",
+    "PredictionMissing",
+    "PredictionRefused",
+    "ReferenceMissing",
+    "Invalid",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamexmtAccuracyOutcome(xmtAccuracyOutcome e) {
+  if (::flatbuffers::IsOutRange(e, xmtAccuracyOutcome_Unspecified, xmtAccuracyOutcome_Invalid)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesxmtAccuracyOutcome()[index];
+}
+
+/// Why the policy selected a product, before runtime availability step-down.
+enum xmtRecommendationBasis : uint8_t {
+  xmtRecommendationBasis_Unspecified = 0,
+  xmtRecommendationBasis_ObjectScores = 1,
+  xmtRecommendationBasis_GroupCell = 2,
+  xmtRecommendationBasis_Default = 3,
+  xmtRecommendationBasis_MIN = xmtRecommendationBasis_Unspecified,
+  xmtRecommendationBasis_MAX = xmtRecommendationBasis_Default
+};
+
+inline const xmtRecommendationBasis (&EnumValuesxmtRecommendationBasis())[4] {
+  static const xmtRecommendationBasis values[] = {
+    xmtRecommendationBasis_Unspecified,
+    xmtRecommendationBasis_ObjectScores,
+    xmtRecommendationBasis_GroupCell,
+    xmtRecommendationBasis_Default
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesxmtRecommendationBasis() {
+  static const char * const names[5] = {
+    "Unspecified",
+    "ObjectScores",
+    "GroupCell",
+    "Default",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamexmtRecommendationBasis(xmtRecommendationBasis e) {
+  if (::flatbuffers::IsOutRange(e, xmtRecommendationBasis_Unspecified, xmtRecommendationBasis_Default)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesxmtRecommendationBasis()[index];
 }
 
 /// Outcome of the integration of one object. Append new values only; never
@@ -2211,7 +2403,11 @@ struct XMTMeasuredError FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_REGIME = 8,
     VT_HORIZON_DAYS = 10,
     VT_MEDIAN_3D_KM = 12,
-    VT_SAMPLES = 14
+    VT_SAMPLES = 14,
+    VT_OBJECT_KEY = 16,
+    VT_P95_3D_KM = 18,
+    VT_LEAD_START_HOURS = 20,
+    VT_LEAD_END_HOURS = 22
   };
   const ::flatbuffers::String *SOURCE_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_ID);
@@ -2236,6 +2432,24 @@ struct XMTMeasuredError FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint32_t SAMPLES() const {
     return GetField<uint32_t>(VT_SAMPLES, 0);
   }
+  /// Stable object identity for a causal per-object report; empty for an
+  /// aggregate-only historical row. Uses XMTIntegratedObject.KEY.
+  const ::flatbuffers::String *OBJECT_KEY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBJECT_KEY);
+  }
+  /// Nearest-rank 95th percentile of the same unrounded errors, km.
+  double P95_3D_KM() const {
+    return GetField<double>(VT_P95_3D_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Causal report lead interval, hours after prediction origin: inclusive
+  /// start and exclusive end. NaN means absent. HORIZON_DAYS is not used by
+  /// the causal selector.
+  double LEAD_START_HOURS() const {
+    return GetField<double>(VT_LEAD_START_HOURS, std::numeric_limits<double>::quiet_NaN());
+  }
+  double LEAD_END_HOURS() const {
+    return GetField<double>(VT_LEAD_END_HOURS, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2248,6 +2462,11 @@ struct XMTMeasuredError FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_HORIZON_DAYS, 8) &&
            VerifyField<double>(verifier, VT_MEDIAN_3D_KM, 8) &&
            VerifyField<uint32_t>(verifier, VT_SAMPLES, 4) &&
+           VerifyOffset(verifier, VT_OBJECT_KEY) &&
+           verifier.VerifyString(OBJECT_KEY()) &&
+           VerifyField<double>(verifier, VT_P95_3D_KM, 8) &&
+           VerifyField<double>(verifier, VT_LEAD_START_HOURS, 8) &&
+           VerifyField<double>(verifier, VT_LEAD_END_HOURS, 8) &&
            verifier.EndTable();
   }
 };
@@ -2274,6 +2493,18 @@ struct XMTMeasuredErrorBuilder {
   void add_SAMPLES(uint32_t SAMPLES) {
     fbb_.AddElement<uint32_t>(XMTMeasuredError::VT_SAMPLES, SAMPLES, 0);
   }
+  void add_OBJECT_KEY(::flatbuffers::Offset<::flatbuffers::String> OBJECT_KEY) {
+    fbb_.AddOffset(XMTMeasuredError::VT_OBJECT_KEY, OBJECT_KEY);
+  }
+  void add_P95_3D_KM(double P95_3D_KM) {
+    fbb_.AddElement<double>(XMTMeasuredError::VT_P95_3D_KM, P95_3D_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LEAD_START_HOURS(double LEAD_START_HOURS) {
+    fbb_.AddElement<double>(XMTMeasuredError::VT_LEAD_START_HOURS, LEAD_START_HOURS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LEAD_END_HOURS(double LEAD_END_HOURS) {
+    fbb_.AddElement<double>(XMTMeasuredError::VT_LEAD_END_HOURS, LEAD_END_HOURS, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit XMTMeasuredErrorBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2292,10 +2523,18 @@ inline ::flatbuffers::Offset<XMTMeasuredError> CreateXMTMeasuredError(
     ::flatbuffers::Offset<::flatbuffers::String> REGIME = 0,
     double HORIZON_DAYS = 0.0,
     double MEDIAN_3D_KM = 0.0,
-    uint32_t SAMPLES = 0) {
+    uint32_t SAMPLES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OBJECT_KEY = 0,
+    double P95_3D_KM = std::numeric_limits<double>::quiet_NaN(),
+    double LEAD_START_HOURS = std::numeric_limits<double>::quiet_NaN(),
+    double LEAD_END_HOURS = std::numeric_limits<double>::quiet_NaN()) {
   XMTMeasuredErrorBuilder builder_(_fbb);
+  builder_.add_LEAD_END_HOURS(LEAD_END_HOURS);
+  builder_.add_LEAD_START_HOURS(LEAD_START_HOURS);
+  builder_.add_P95_3D_KM(P95_3D_KM);
   builder_.add_MEDIAN_3D_KM(MEDIAN_3D_KM);
   builder_.add_HORIZON_DAYS(HORIZON_DAYS);
+  builder_.add_OBJECT_KEY(OBJECT_KEY);
   builder_.add_SAMPLES(SAMPLES);
   builder_.add_REGIME(REGIME);
   builder_.add_PRODUCT(PRODUCT);
@@ -2310,10 +2549,15 @@ inline ::flatbuffers::Offset<XMTMeasuredError> CreateXMTMeasuredErrorDirect(
     const char *REGIME = nullptr,
     double HORIZON_DAYS = 0.0,
     double MEDIAN_3D_KM = 0.0,
-    uint32_t SAMPLES = 0) {
+    uint32_t SAMPLES = 0,
+    const char *OBJECT_KEY = nullptr,
+    double P95_3D_KM = std::numeric_limits<double>::quiet_NaN(),
+    double LEAD_START_HOURS = std::numeric_limits<double>::quiet_NaN(),
+    double LEAD_END_HOURS = std::numeric_limits<double>::quiet_NaN()) {
   auto SOURCE_ID__ = SOURCE_ID ? _fbb.CreateString(SOURCE_ID) : 0;
   auto PRODUCT__ = PRODUCT ? _fbb.CreateString(PRODUCT) : 0;
   auto REGIME__ = REGIME ? _fbb.CreateString(REGIME) : 0;
+  auto OBJECT_KEY__ = OBJECT_KEY ? _fbb.CreateString(OBJECT_KEY) : 0;
   return CreateXMTMeasuredError(
       _fbb,
       SOURCE_ID__,
@@ -2321,7 +2565,1558 @@ inline ::flatbuffers::Offset<XMTMeasuredError> CreateXMTMeasuredErrorDirect(
       REGIME__,
       HORIZON_DAYS,
       MEDIAN_3D_KM,
-      SAMPLES);
+      SAMPLES,
+      OBJECT_KEY__,
+      P95_3D_KM,
+      LEAD_START_HOURS,
+      LEAD_END_HOURS);
+}
+
+/// Exact bytes and when they became available to the evidence-producing
+/// system. CID uses CIDv1/raw/sha2-256; a record includes its size prefix.
+/// -1 means unknown, never a substitute for an epoch or file modification
+/// time. The producer must retain the acquisition/publication receipt.
+struct XMTAvailableContent FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef XMTAvailableContentBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_CID = 4,
+    VT_AVAILABLE_AT_MS = 6
+  };
+  const ::flatbuffers::String *CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CID);
+  }
+  int64_t AVAILABLE_AT_MS() const {
+    return GetField<int64_t>(VT_AVAILABLE_AT_MS, -1LL);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_CID) &&
+           verifier.VerifyString(CID()) &&
+           VerifyField<int64_t>(verifier, VT_AVAILABLE_AT_MS, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct XMTAvailableContentBuilder {
+  typedef XMTAvailableContent Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_CID(::flatbuffers::Offset<::flatbuffers::String> CID) {
+    fbb_.AddOffset(XMTAvailableContent::VT_CID, CID);
+  }
+  void add_AVAILABLE_AT_MS(int64_t AVAILABLE_AT_MS) {
+    fbb_.AddElement<int64_t>(XMTAvailableContent::VT_AVAILABLE_AT_MS, AVAILABLE_AT_MS, -1LL);
+  }
+  explicit XMTAvailableContentBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<XMTAvailableContent> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<XMTAvailableContent>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<XMTAvailableContent> CreateXMTAvailableContent(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> CID = 0,
+    int64_t AVAILABLE_AT_MS = -1LL) {
+  XMTAvailableContentBuilder builder_(_fbb);
+  builder_.add_AVAILABLE_AT_MS(AVAILABLE_AT_MS);
+  builder_.add_CID(CID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<XMTAvailableContent> CreateXMTAvailableContentDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *CID = nullptr,
+    int64_t AVAILABLE_AT_MS = -1LL) {
+  auto CID__ = CID ? _fbb.CreateString(CID) : 0;
+  return CreateXMTAvailableContent(
+      _fbb,
+      CID__,
+      AVAILABLE_AT_MS);
+}
+
+/// A current or historical product and its production lineage. Historical
+/// scores join current products on OBJECT_KEY, PRODUCT, SOURCE_ID, producer
+/// hash, propagator hash and CONFIGURATION.CID. RECORD and INPUTS identify
+/// the exact per-run bytes; they need not match across prediction origins.
+/// The module verifies the record's bound object, theory and admission. A
+/// record reference's CID and SHA256 must identify the same bytes. Receipt
+/// artifact digests must agree with PRODUCER_SHA256 and PROPAGATOR_SHA256.
+/// Configuration, producer, evaluator and all production inputs must be
+/// available no later than the product's issuance/availability and origin.
+struct XMTCausalProduct FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef XMTCausalProductBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_OBJECT_KEY = 4,
+    VT_PRODUCT = 6,
+    VT_SOURCE_ID = 8,
+    VT_RECORD = 10,
+    VT_AVAILABLE_AT_MS = 12,
+    VT_PRODUCER_SHA256 = 14,
+    VT_PROPAGATOR_SHA256 = 16,
+    VT_CONFIGURATION = 18,
+    VT_INPUTS = 20,
+    VT_VALID = 22,
+    VT_REFUSED = 24
+  };
+  /// A bound XMTIntegratedObject.KEY; unkeyed ordinal identities are not
+  /// eligible for per-object causal evidence.
+  const ::flatbuffers::String *OBJECT_KEY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBJECT_KEY);
+  }
+  /// Mean element theory: "sgp4", "sgp4xp", or "ap".
+  const ::flatbuffers::String *PRODUCT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PRODUCT);
+  }
+  const ::flatbuffers::String *SOURCE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_ID);
+  }
+  const XMTRecordRef *RECORD() const {
+    return GetPointer<const XMTRecordRef *>(VT_RECORD);
+  }
+  int64_t AVAILABLE_AT_MS() const {
+    return GetField<int64_t>(VT_AVAILABLE_AT_MS, -1LL);
+  }
+  /// SHA-256 of the actual producer artifact, agreeing with PVN when present.
+  const ::flatbuffers::String *PRODUCER_SHA256() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PRODUCER_SHA256);
+  }
+  /// SHA-256 of the actual artifact that evaluates this product's theory.
+  const ::flatbuffers::String *PROPAGATOR_SHA256() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROPAGATOR_SHA256);
+  }
+  /// Immutable production recipe configuration, not an opaque context label
+  /// or the individual run's data. Propagation/fit configuration is $PCF.
+  /// The profile states how run-specific inputs instantiate it; its content
+  /// may remain access-controlled. Never remove fields ad hoc to force a
+  /// configuration match.
+  const XMTAvailableContent *CONFIGURATION() const {
+    return GetPointer<const XMTAvailableContent *>(VT_CONFIGURATION);
+  }
+  /// Exact run inputs, including resolved $PCF, orbit/weather records and
+  /// producer/evaluator artifacts. Availability is required for each input.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>> *INPUTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>> *>(VT_INPUTS);
+  }
+  /// Current inventory validity/refusal, separate from evidence sufficiency.
+  /// These flags can only disqualify a candidate; VALID cannot override the
+  /// module's verification of record identity, theory or admission.
+  bool VALID() const {
+    return GetField<uint8_t>(VT_VALID, 1) != 0;
+  }
+  bool REFUSED() const {
+    return GetField<uint8_t>(VT_REFUSED, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_OBJECT_KEY) &&
+           verifier.VerifyString(OBJECT_KEY()) &&
+           VerifyOffset(verifier, VT_PRODUCT) &&
+           verifier.VerifyString(PRODUCT()) &&
+           VerifyOffset(verifier, VT_SOURCE_ID) &&
+           verifier.VerifyString(SOURCE_ID()) &&
+           VerifyOffset(verifier, VT_RECORD) &&
+           verifier.VerifyTable(RECORD()) &&
+           VerifyField<int64_t>(verifier, VT_AVAILABLE_AT_MS, 8) &&
+           VerifyOffset(verifier, VT_PRODUCER_SHA256) &&
+           verifier.VerifyString(PRODUCER_SHA256()) &&
+           VerifyOffset(verifier, VT_PROPAGATOR_SHA256) &&
+           verifier.VerifyString(PROPAGATOR_SHA256()) &&
+           VerifyOffset(verifier, VT_CONFIGURATION) &&
+           verifier.VerifyTable(CONFIGURATION()) &&
+           VerifyOffset(verifier, VT_INPUTS) &&
+           verifier.VerifyVector(INPUTS()) &&
+           verifier.VerifyVectorOfTables(INPUTS()) &&
+           VerifyField<uint8_t>(verifier, VT_VALID, 1) &&
+           VerifyField<uint8_t>(verifier, VT_REFUSED, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct XMTCausalProductBuilder {
+  typedef XMTCausalProduct Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_OBJECT_KEY(::flatbuffers::Offset<::flatbuffers::String> OBJECT_KEY) {
+    fbb_.AddOffset(XMTCausalProduct::VT_OBJECT_KEY, OBJECT_KEY);
+  }
+  void add_PRODUCT(::flatbuffers::Offset<::flatbuffers::String> PRODUCT) {
+    fbb_.AddOffset(XMTCausalProduct::VT_PRODUCT, PRODUCT);
+  }
+  void add_SOURCE_ID(::flatbuffers::Offset<::flatbuffers::String> SOURCE_ID) {
+    fbb_.AddOffset(XMTCausalProduct::VT_SOURCE_ID, SOURCE_ID);
+  }
+  void add_RECORD(::flatbuffers::Offset<XMTRecordRef> RECORD) {
+    fbb_.AddOffset(XMTCausalProduct::VT_RECORD, RECORD);
+  }
+  void add_AVAILABLE_AT_MS(int64_t AVAILABLE_AT_MS) {
+    fbb_.AddElement<int64_t>(XMTCausalProduct::VT_AVAILABLE_AT_MS, AVAILABLE_AT_MS, -1LL);
+  }
+  void add_PRODUCER_SHA256(::flatbuffers::Offset<::flatbuffers::String> PRODUCER_SHA256) {
+    fbb_.AddOffset(XMTCausalProduct::VT_PRODUCER_SHA256, PRODUCER_SHA256);
+  }
+  void add_PROPAGATOR_SHA256(::flatbuffers::Offset<::flatbuffers::String> PROPAGATOR_SHA256) {
+    fbb_.AddOffset(XMTCausalProduct::VT_PROPAGATOR_SHA256, PROPAGATOR_SHA256);
+  }
+  void add_CONFIGURATION(::flatbuffers::Offset<XMTAvailableContent> CONFIGURATION) {
+    fbb_.AddOffset(XMTCausalProduct::VT_CONFIGURATION, CONFIGURATION);
+  }
+  void add_INPUTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>>> INPUTS) {
+    fbb_.AddOffset(XMTCausalProduct::VT_INPUTS, INPUTS);
+  }
+  void add_VALID(bool VALID) {
+    fbb_.AddElement<uint8_t>(XMTCausalProduct::VT_VALID, static_cast<uint8_t>(VALID), 1);
+  }
+  void add_REFUSED(bool REFUSED) {
+    fbb_.AddElement<uint8_t>(XMTCausalProduct::VT_REFUSED, static_cast<uint8_t>(REFUSED), 0);
+  }
+  explicit XMTCausalProductBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<XMTCausalProduct> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<XMTCausalProduct>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<XMTCausalProduct> CreateXMTCausalProduct(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> OBJECT_KEY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PRODUCT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_ID = 0,
+    ::flatbuffers::Offset<XMTRecordRef> RECORD = 0,
+    int64_t AVAILABLE_AT_MS = -1LL,
+    ::flatbuffers::Offset<::flatbuffers::String> PRODUCER_SHA256 = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PROPAGATOR_SHA256 = 0,
+    ::flatbuffers::Offset<XMTAvailableContent> CONFIGURATION = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>>> INPUTS = 0,
+    bool VALID = true,
+    bool REFUSED = false) {
+  XMTCausalProductBuilder builder_(_fbb);
+  builder_.add_AVAILABLE_AT_MS(AVAILABLE_AT_MS);
+  builder_.add_INPUTS(INPUTS);
+  builder_.add_CONFIGURATION(CONFIGURATION);
+  builder_.add_PROPAGATOR_SHA256(PROPAGATOR_SHA256);
+  builder_.add_PRODUCER_SHA256(PRODUCER_SHA256);
+  builder_.add_RECORD(RECORD);
+  builder_.add_SOURCE_ID(SOURCE_ID);
+  builder_.add_PRODUCT(PRODUCT);
+  builder_.add_OBJECT_KEY(OBJECT_KEY);
+  builder_.add_REFUSED(REFUSED);
+  builder_.add_VALID(VALID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<XMTCausalProduct> CreateXMTCausalProductDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *OBJECT_KEY = nullptr,
+    const char *PRODUCT = nullptr,
+    const char *SOURCE_ID = nullptr,
+    ::flatbuffers::Offset<XMTRecordRef> RECORD = 0,
+    int64_t AVAILABLE_AT_MS = -1LL,
+    const char *PRODUCER_SHA256 = nullptr,
+    const char *PROPAGATOR_SHA256 = nullptr,
+    ::flatbuffers::Offset<XMTAvailableContent> CONFIGURATION = 0,
+    const std::vector<::flatbuffers::Offset<XMTAvailableContent>> *INPUTS = nullptr,
+    bool VALID = true,
+    bool REFUSED = false) {
+  auto OBJECT_KEY__ = OBJECT_KEY ? _fbb.CreateString(OBJECT_KEY) : 0;
+  auto PRODUCT__ = PRODUCT ? _fbb.CreateString(PRODUCT) : 0;
+  auto SOURCE_ID__ = SOURCE_ID ? _fbb.CreateString(SOURCE_ID) : 0;
+  auto PRODUCER_SHA256__ = PRODUCER_SHA256 ? _fbb.CreateString(PRODUCER_SHA256) : 0;
+  auto PROPAGATOR_SHA256__ = PROPAGATOR_SHA256 ? _fbb.CreateString(PROPAGATOR_SHA256) : 0;
+  auto INPUTS__ = INPUTS ? _fbb.CreateVector<::flatbuffers::Offset<XMTAvailableContent>>(*INPUTS) : 0;
+  return CreateXMTCausalProduct(
+      _fbb,
+      OBJECT_KEY__,
+      PRODUCT__,
+      SOURCE_ID__,
+      RECORD,
+      AVAILABLE_AT_MS,
+      PRODUCER_SHA256__,
+      PROPAGATOR_SHA256__,
+      CONFIGURATION,
+      INPUTS__,
+      VALID,
+      REFUSED);
+}
+
+/// One product's raw point error against one reference at TARGET_MS, with
+/// actual acquisition and score-completion chronology. Scored rows require
+/// finite nonnegative ERROR_3D_KM; other outcomes keep NaN and retain their
+/// object/product/origin/target key. A missing record may be absent.
+/// A Forecast requires TARGET_MS after PREDICTION_ORIGIN_MS, its product and
+/// every prediction input available by origin, and reference availability
+/// after origin. Score availability is no earlier than the reference,
+/// scorer and scoring inputs. Unknown availability is ineligible. Nowcast
+/// and Hindcast classifications stay explicit and are never pooled into
+/// forecast evidence. Receipt claims must be established by the producer;
+/// the presence of a content hash alone does not establish chronology.
+struct XMTCausalScore FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef XMTCausalScoreBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_PREDICTION = 4,
+    VT_PREDICTION_ORIGIN_MS = 6,
+    VT_TARGET_MS = 8,
+    VT_REFERENCE = 10,
+    VT_REFERENCE_AVAILABLE_AT_MS = 12,
+    VT_REFERENCE_CLASS = 14,
+    VT_NEXT_PUBLIC_SET = 16,
+    VT_ASSESSMENT = 18,
+    VT_OUTCOME = 20,
+    VT_ERROR_3D_KM = 22,
+    VT_SCORE_AVAILABLE_AT_MS = 24,
+    VT_SCORER = 26,
+    VT_SCORE_INPUTS = 28
+  };
+  const XMTCausalProduct *PREDICTION() const {
+    return GetPointer<const XMTCausalProduct *>(VT_PREDICTION);
+  }
+  int64_t PREDICTION_ORIGIN_MS() const {
+    return GetField<int64_t>(VT_PREDICTION_ORIGIN_MS, -1LL);
+  }
+  int64_t TARGET_MS() const {
+    return GetField<int64_t>(VT_TARGET_MS, -1LL);
+  }
+  const XMTRecordRef *REFERENCE() const {
+    return GetPointer<const XMTRecordRef *>(VT_REFERENCE);
+  }
+  int64_t REFERENCE_AVAILABLE_AT_MS() const {
+    return GetField<int64_t>(VT_REFERENCE_AVAILABLE_AT_MS, -1LL);
+  }
+  xmtReferenceCategory REFERENCE_CLASS() const {
+    return static_cast<xmtReferenceCategory>(GetField<uint8_t>(VT_REFERENCE_CLASS, 0));
+  }
+  /// Required true for NextPublicSet: the producer verified that this is
+  /// the next public set at its own epoch, not merely a later available set.
+  bool NEXT_PUBLIC_SET() const {
+    return GetField<uint8_t>(VT_NEXT_PUBLIC_SET, 0) != 0;
+  }
+  xmtAssessmentCategory ASSESSMENT() const {
+    return static_cast<xmtAssessmentCategory>(GetField<uint8_t>(VT_ASSESSMENT, 0));
+  }
+  xmtAccuracyOutcome OUTCOME() const {
+    return static_cast<xmtAccuracyOutcome>(GetField<uint8_t>(VT_OUTCOME, 0));
+  }
+  /// Unrounded 3-D position norm, km. This is a point error, not daily RMS
+  /// or an aggregate. The registered position-error-m metric converts km
+  /// to m once at the reporting boundary; its measure is unchanged.
+  double ERROR_3D_KM() const {
+    return GetField<double>(VT_ERROR_3D_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  int64_t SCORE_AVAILABLE_AT_MS() const {
+    return GetField<int64_t>(VT_SCORE_AVAILABLE_AT_MS, -1LL);
+  }
+  /// Exact scoring artifact and all additional scoring configuration,
+  /// frame/transform and EOP inputs, each with its actual availability.
+  const XMTAvailableContent *SCORER() const {
+    return GetPointer<const XMTAvailableContent *>(VT_SCORER);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>> *SCORE_INPUTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>> *>(VT_SCORE_INPUTS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_PREDICTION) &&
+           verifier.VerifyTable(PREDICTION()) &&
+           VerifyField<int64_t>(verifier, VT_PREDICTION_ORIGIN_MS, 8) &&
+           VerifyField<int64_t>(verifier, VT_TARGET_MS, 8) &&
+           VerifyOffset(verifier, VT_REFERENCE) &&
+           verifier.VerifyTable(REFERENCE()) &&
+           VerifyField<int64_t>(verifier, VT_REFERENCE_AVAILABLE_AT_MS, 8) &&
+           VerifyField<uint8_t>(verifier, VT_REFERENCE_CLASS, 1) &&
+           VerifyField<uint8_t>(verifier, VT_NEXT_PUBLIC_SET, 1) &&
+           VerifyField<uint8_t>(verifier, VT_ASSESSMENT, 1) &&
+           VerifyField<uint8_t>(verifier, VT_OUTCOME, 1) &&
+           VerifyField<double>(verifier, VT_ERROR_3D_KM, 8) &&
+           VerifyField<int64_t>(verifier, VT_SCORE_AVAILABLE_AT_MS, 8) &&
+           VerifyOffset(verifier, VT_SCORER) &&
+           verifier.VerifyTable(SCORER()) &&
+           VerifyOffset(verifier, VT_SCORE_INPUTS) &&
+           verifier.VerifyVector(SCORE_INPUTS()) &&
+           verifier.VerifyVectorOfTables(SCORE_INPUTS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct XMTCausalScoreBuilder {
+  typedef XMTCausalScore Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_PREDICTION(::flatbuffers::Offset<XMTCausalProduct> PREDICTION) {
+    fbb_.AddOffset(XMTCausalScore::VT_PREDICTION, PREDICTION);
+  }
+  void add_PREDICTION_ORIGIN_MS(int64_t PREDICTION_ORIGIN_MS) {
+    fbb_.AddElement<int64_t>(XMTCausalScore::VT_PREDICTION_ORIGIN_MS, PREDICTION_ORIGIN_MS, -1LL);
+  }
+  void add_TARGET_MS(int64_t TARGET_MS) {
+    fbb_.AddElement<int64_t>(XMTCausalScore::VT_TARGET_MS, TARGET_MS, -1LL);
+  }
+  void add_REFERENCE(::flatbuffers::Offset<XMTRecordRef> REFERENCE) {
+    fbb_.AddOffset(XMTCausalScore::VT_REFERENCE, REFERENCE);
+  }
+  void add_REFERENCE_AVAILABLE_AT_MS(int64_t REFERENCE_AVAILABLE_AT_MS) {
+    fbb_.AddElement<int64_t>(XMTCausalScore::VT_REFERENCE_AVAILABLE_AT_MS, REFERENCE_AVAILABLE_AT_MS, -1LL);
+  }
+  void add_REFERENCE_CLASS(xmtReferenceCategory REFERENCE_CLASS) {
+    fbb_.AddElement<uint8_t>(XMTCausalScore::VT_REFERENCE_CLASS, static_cast<uint8_t>(REFERENCE_CLASS), 0);
+  }
+  void add_NEXT_PUBLIC_SET(bool NEXT_PUBLIC_SET) {
+    fbb_.AddElement<uint8_t>(XMTCausalScore::VT_NEXT_PUBLIC_SET, static_cast<uint8_t>(NEXT_PUBLIC_SET), 0);
+  }
+  void add_ASSESSMENT(xmtAssessmentCategory ASSESSMENT) {
+    fbb_.AddElement<uint8_t>(XMTCausalScore::VT_ASSESSMENT, static_cast<uint8_t>(ASSESSMENT), 0);
+  }
+  void add_OUTCOME(xmtAccuracyOutcome OUTCOME) {
+    fbb_.AddElement<uint8_t>(XMTCausalScore::VT_OUTCOME, static_cast<uint8_t>(OUTCOME), 0);
+  }
+  void add_ERROR_3D_KM(double ERROR_3D_KM) {
+    fbb_.AddElement<double>(XMTCausalScore::VT_ERROR_3D_KM, ERROR_3D_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SCORE_AVAILABLE_AT_MS(int64_t SCORE_AVAILABLE_AT_MS) {
+    fbb_.AddElement<int64_t>(XMTCausalScore::VT_SCORE_AVAILABLE_AT_MS, SCORE_AVAILABLE_AT_MS, -1LL);
+  }
+  void add_SCORER(::flatbuffers::Offset<XMTAvailableContent> SCORER) {
+    fbb_.AddOffset(XMTCausalScore::VT_SCORER, SCORER);
+  }
+  void add_SCORE_INPUTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>>> SCORE_INPUTS) {
+    fbb_.AddOffset(XMTCausalScore::VT_SCORE_INPUTS, SCORE_INPUTS);
+  }
+  explicit XMTCausalScoreBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<XMTCausalScore> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<XMTCausalScore>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<XMTCausalScore> CreateXMTCausalScore(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<XMTCausalProduct> PREDICTION = 0,
+    int64_t PREDICTION_ORIGIN_MS = -1LL,
+    int64_t TARGET_MS = -1LL,
+    ::flatbuffers::Offset<XMTRecordRef> REFERENCE = 0,
+    int64_t REFERENCE_AVAILABLE_AT_MS = -1LL,
+    xmtReferenceCategory REFERENCE_CLASS = xmtReferenceCategory_Unspecified,
+    bool NEXT_PUBLIC_SET = false,
+    xmtAssessmentCategory ASSESSMENT = xmtAssessmentCategory_Unspecified,
+    xmtAccuracyOutcome OUTCOME = xmtAccuracyOutcome_Unspecified,
+    double ERROR_3D_KM = std::numeric_limits<double>::quiet_NaN(),
+    int64_t SCORE_AVAILABLE_AT_MS = -1LL,
+    ::flatbuffers::Offset<XMTAvailableContent> SCORER = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>>> SCORE_INPUTS = 0) {
+  XMTCausalScoreBuilder builder_(_fbb);
+  builder_.add_SCORE_AVAILABLE_AT_MS(SCORE_AVAILABLE_AT_MS);
+  builder_.add_ERROR_3D_KM(ERROR_3D_KM);
+  builder_.add_REFERENCE_AVAILABLE_AT_MS(REFERENCE_AVAILABLE_AT_MS);
+  builder_.add_TARGET_MS(TARGET_MS);
+  builder_.add_PREDICTION_ORIGIN_MS(PREDICTION_ORIGIN_MS);
+  builder_.add_SCORE_INPUTS(SCORE_INPUTS);
+  builder_.add_SCORER(SCORER);
+  builder_.add_REFERENCE(REFERENCE);
+  builder_.add_PREDICTION(PREDICTION);
+  builder_.add_OUTCOME(OUTCOME);
+  builder_.add_ASSESSMENT(ASSESSMENT);
+  builder_.add_NEXT_PUBLIC_SET(NEXT_PUBLIC_SET);
+  builder_.add_REFERENCE_CLASS(REFERENCE_CLASS);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<XMTCausalScore> CreateXMTCausalScoreDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<XMTCausalProduct> PREDICTION = 0,
+    int64_t PREDICTION_ORIGIN_MS = -1LL,
+    int64_t TARGET_MS = -1LL,
+    ::flatbuffers::Offset<XMTRecordRef> REFERENCE = 0,
+    int64_t REFERENCE_AVAILABLE_AT_MS = -1LL,
+    xmtReferenceCategory REFERENCE_CLASS = xmtReferenceCategory_Unspecified,
+    bool NEXT_PUBLIC_SET = false,
+    xmtAssessmentCategory ASSESSMENT = xmtAssessmentCategory_Unspecified,
+    xmtAccuracyOutcome OUTCOME = xmtAccuracyOutcome_Unspecified,
+    double ERROR_3D_KM = std::numeric_limits<double>::quiet_NaN(),
+    int64_t SCORE_AVAILABLE_AT_MS = -1LL,
+    ::flatbuffers::Offset<XMTAvailableContent> SCORER = 0,
+    const std::vector<::flatbuffers::Offset<XMTAvailableContent>> *SCORE_INPUTS = nullptr) {
+  auto SCORE_INPUTS__ = SCORE_INPUTS ? _fbb.CreateVector<::flatbuffers::Offset<XMTAvailableContent>>(*SCORE_INPUTS) : 0;
+  return CreateXMTCausalScore(
+      _fbb,
+      PREDICTION,
+      PREDICTION_ORIGIN_MS,
+      TARGET_MS,
+      REFERENCE,
+      REFERENCE_AVAILABLE_AT_MS,
+      REFERENCE_CLASS,
+      NEXT_PUBLIC_SET,
+      ASSESSMENT,
+      OUTCOME,
+      ERROR_3D_KM,
+      SCORE_AVAILABLE_AT_MS,
+      SCORER,
+      SCORE_INPUTS__);
+}
+
+/// Source identifiers belonging to one registered source class. Classes
+/// are tested in order; an unlisted source has class "third-party".
+struct XMTCausalSourceClass FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef XMTCausalSourceClassBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_NAME = 4,
+    VT_SOURCE_IDS = 6
+  };
+  const ::flatbuffers::String *NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NAME);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *SOURCE_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_SOURCE_IDS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_NAME) &&
+           verifier.VerifyString(NAME()) &&
+           VerifyOffset(verifier, VT_SOURCE_IDS) &&
+           verifier.VerifyVector(SOURCE_IDS()) &&
+           verifier.VerifyVectorOfStrings(SOURCE_IDS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct XMTCausalSourceClassBuilder {
+  typedef XMTCausalSourceClass Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_NAME(::flatbuffers::Offset<::flatbuffers::String> NAME) {
+    fbb_.AddOffset(XMTCausalSourceClass::VT_NAME, NAME);
+  }
+  void add_SOURCE_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SOURCE_IDS) {
+    fbb_.AddOffset(XMTCausalSourceClass::VT_SOURCE_IDS, SOURCE_IDS);
+  }
+  explicit XMTCausalSourceClassBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<XMTCausalSourceClass> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<XMTCausalSourceClass>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<XMTCausalSourceClass> CreateXMTCausalSourceClass(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SOURCE_IDS = 0) {
+  XMTCausalSourceClassBuilder builder_(_fbb);
+  builder_.add_SOURCE_IDS(SOURCE_IDS);
+  builder_.add_NAME(NAME);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<XMTCausalSourceClass> CreateXMTCausalSourceClassDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *NAME = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *SOURCE_IDS = nullptr) {
+  auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
+  auto SOURCE_IDS__ = SOURCE_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*SOURCE_IDS) : 0;
+  return CreateXMTCausalSourceClass(
+      _fbb,
+      NAME__,
+      SOURCE_IDS__);
+}
+
+/// The numeric tests used by catalog-serve/6, not an expression language.
+/// Regimes are tested in order; all stated bounds must match. NaN means
+/// absent. Minima and REV_PER_DAY_MAX are inclusive; the other maxima are
+/// exclusive. Rev/day is 1440 / periodMinutes. Eccentricity is
+/// (apogeeKm-perigeeKm)/(apogeeKm+perigeeKm+2*6378.137), as registered.
+/// A finite nonzero period is required before testing any regime. Missing
+/// or nonfinite orbit inputs cannot satisfy a stated bound.
+struct XMTCausalRegime FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef XMTCausalRegimeBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_NAME = 4,
+    VT_ECCENTRICITY_MIN = 6,
+    VT_REV_PER_DAY_MIN = 8,
+    VT_REV_PER_DAY_MAX = 10,
+    VT_INCLINATION_DEG_MAX = 12,
+    VT_PERIGEE_KM_MAX = 14
+  };
+  const ::flatbuffers::String *NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NAME);
+  }
+  double ECCENTRICITY_MIN() const {
+    return GetField<double>(VT_ECCENTRICITY_MIN, std::numeric_limits<double>::quiet_NaN());
+  }
+  double REV_PER_DAY_MIN() const {
+    return GetField<double>(VT_REV_PER_DAY_MIN, std::numeric_limits<double>::quiet_NaN());
+  }
+  double REV_PER_DAY_MAX() const {
+    return GetField<double>(VT_REV_PER_DAY_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  double INCLINATION_DEG_MAX() const {
+    return GetField<double>(VT_INCLINATION_DEG_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  double PERIGEE_KM_MAX() const {
+    return GetField<double>(VT_PERIGEE_KM_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_NAME) &&
+           verifier.VerifyString(NAME()) &&
+           VerifyField<double>(verifier, VT_ECCENTRICITY_MIN, 8) &&
+           VerifyField<double>(verifier, VT_REV_PER_DAY_MIN, 8) &&
+           VerifyField<double>(verifier, VT_REV_PER_DAY_MAX, 8) &&
+           VerifyField<double>(verifier, VT_INCLINATION_DEG_MAX, 8) &&
+           VerifyField<double>(verifier, VT_PERIGEE_KM_MAX, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct XMTCausalRegimeBuilder {
+  typedef XMTCausalRegime Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_NAME(::flatbuffers::Offset<::flatbuffers::String> NAME) {
+    fbb_.AddOffset(XMTCausalRegime::VT_NAME, NAME);
+  }
+  void add_ECCENTRICITY_MIN(double ECCENTRICITY_MIN) {
+    fbb_.AddElement<double>(XMTCausalRegime::VT_ECCENTRICITY_MIN, ECCENTRICITY_MIN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_REV_PER_DAY_MIN(double REV_PER_DAY_MIN) {
+    fbb_.AddElement<double>(XMTCausalRegime::VT_REV_PER_DAY_MIN, REV_PER_DAY_MIN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_REV_PER_DAY_MAX(double REV_PER_DAY_MAX) {
+    fbb_.AddElement<double>(XMTCausalRegime::VT_REV_PER_DAY_MAX, REV_PER_DAY_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_INCLINATION_DEG_MAX(double INCLINATION_DEG_MAX) {
+    fbb_.AddElement<double>(XMTCausalRegime::VT_INCLINATION_DEG_MAX, INCLINATION_DEG_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PERIGEE_KM_MAX(double PERIGEE_KM_MAX) {
+    fbb_.AddElement<double>(XMTCausalRegime::VT_PERIGEE_KM_MAX, PERIGEE_KM_MAX, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit XMTCausalRegimeBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<XMTCausalRegime> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<XMTCausalRegime>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<XMTCausalRegime> CreateXMTCausalRegime(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
+    double ECCENTRICITY_MIN = std::numeric_limits<double>::quiet_NaN(),
+    double REV_PER_DAY_MIN = std::numeric_limits<double>::quiet_NaN(),
+    double REV_PER_DAY_MAX = std::numeric_limits<double>::quiet_NaN(),
+    double INCLINATION_DEG_MAX = std::numeric_limits<double>::quiet_NaN(),
+    double PERIGEE_KM_MAX = std::numeric_limits<double>::quiet_NaN()) {
+  XMTCausalRegimeBuilder builder_(_fbb);
+  builder_.add_PERIGEE_KM_MAX(PERIGEE_KM_MAX);
+  builder_.add_INCLINATION_DEG_MAX(INCLINATION_DEG_MAX);
+  builder_.add_REV_PER_DAY_MAX(REV_PER_DAY_MAX);
+  builder_.add_REV_PER_DAY_MIN(REV_PER_DAY_MIN);
+  builder_.add_ECCENTRICITY_MIN(ECCENTRICITY_MIN);
+  builder_.add_NAME(NAME);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<XMTCausalRegime> CreateXMTCausalRegimeDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *NAME = nullptr,
+    double ECCENTRICITY_MIN = std::numeric_limits<double>::quiet_NaN(),
+    double REV_PER_DAY_MIN = std::numeric_limits<double>::quiet_NaN(),
+    double REV_PER_DAY_MAX = std::numeric_limits<double>::quiet_NaN(),
+    double INCLINATION_DEG_MAX = std::numeric_limits<double>::quiet_NaN(),
+    double PERIGEE_KM_MAX = std::numeric_limits<double>::quiet_NaN()) {
+  auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
+  return CreateXMTCausalRegime(
+      _fbb,
+      NAME__,
+      ECCENTRICITY_MIN,
+      REV_PER_DAY_MIN,
+      REV_PER_DAY_MAX,
+      INCLINATION_DEG_MAX,
+      PERIGEE_KM_MAX);
+}
+
+/// Product named by the frozen rule for a nonempty, half-open lead span.
+/// catalog-serve/6 covers 0..120 hours, with daily boundaries.
+struct XMTCausalRuleLead FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef XMTCausalRuleLeadBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_LEAD_START_HOURS = 4,
+    VT_LEAD_END_HOURS = 6,
+    VT_PRODUCT = 8
+  };
+  double LEAD_START_HOURS() const {
+    return GetField<double>(VT_LEAD_START_HOURS, 0.0);
+  }
+  double LEAD_END_HOURS() const {
+    return GetField<double>(VT_LEAD_END_HOURS, 0.0);
+  }
+  const ::flatbuffers::String *PRODUCT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PRODUCT);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_LEAD_START_HOURS, 8) &&
+           VerifyField<double>(verifier, VT_LEAD_END_HOURS, 8) &&
+           VerifyOffset(verifier, VT_PRODUCT) &&
+           verifier.VerifyString(PRODUCT()) &&
+           verifier.EndTable();
+  }
+};
+
+struct XMTCausalRuleLeadBuilder {
+  typedef XMTCausalRuleLead Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_LEAD_START_HOURS(double LEAD_START_HOURS) {
+    fbb_.AddElement<double>(XMTCausalRuleLead::VT_LEAD_START_HOURS, LEAD_START_HOURS, 0.0);
+  }
+  void add_LEAD_END_HOURS(double LEAD_END_HOURS) {
+    fbb_.AddElement<double>(XMTCausalRuleLead::VT_LEAD_END_HOURS, LEAD_END_HOURS, 0.0);
+  }
+  void add_PRODUCT(::flatbuffers::Offset<::flatbuffers::String> PRODUCT) {
+    fbb_.AddOffset(XMTCausalRuleLead::VT_PRODUCT, PRODUCT);
+  }
+  explicit XMTCausalRuleLeadBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<XMTCausalRuleLead> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<XMTCausalRuleLead>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<XMTCausalRuleLead> CreateXMTCausalRuleLead(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double LEAD_START_HOURS = 0.0,
+    double LEAD_END_HOURS = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> PRODUCT = 0) {
+  XMTCausalRuleLeadBuilder builder_(_fbb);
+  builder_.add_LEAD_END_HOURS(LEAD_END_HOURS);
+  builder_.add_LEAD_START_HOURS(LEAD_START_HOURS);
+  builder_.add_PRODUCT(PRODUCT);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<XMTCausalRuleLead> CreateXMTCausalRuleLeadDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double LEAD_START_HOURS = 0.0,
+    double LEAD_END_HOURS = 0.0,
+    const char *PRODUCT = nullptr) {
+  auto PRODUCT__ = PRODUCT ? _fbb.CreateString(PRODUCT) : 0;
+  return CreateXMTCausalRuleLead(
+      _fbb,
+      LEAD_START_HOURS,
+      LEAD_END_HOURS,
+      PRODUCT__);
+}
+
+/// Frozen group choice. A source-specific cell precedes a general cell;
+/// within each class an exact regime precedes "*", then vector order wins.
+/// Historical measurement annotations do not validate the causal rule.
+struct XMTCausalRuleCell FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef XMTCausalRuleCellBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SOURCE_CLASS = 4,
+    VT_REGIME = 6,
+    VT_SOURCE_IDS = 8,
+    VT_LEADS = 10
+  };
+  const ::flatbuffers::String *SOURCE_CLASS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_CLASS);
+  }
+  const ::flatbuffers::String *REGIME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REGIME);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *SOURCE_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_SOURCE_IDS);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRuleLead>> *LEADS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRuleLead>> *>(VT_LEADS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_SOURCE_CLASS) &&
+           verifier.VerifyString(SOURCE_CLASS()) &&
+           VerifyOffset(verifier, VT_REGIME) &&
+           verifier.VerifyString(REGIME()) &&
+           VerifyOffset(verifier, VT_SOURCE_IDS) &&
+           verifier.VerifyVector(SOURCE_IDS()) &&
+           verifier.VerifyVectorOfStrings(SOURCE_IDS()) &&
+           VerifyOffset(verifier, VT_LEADS) &&
+           verifier.VerifyVector(LEADS()) &&
+           verifier.VerifyVectorOfTables(LEADS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct XMTCausalRuleCellBuilder {
+  typedef XMTCausalRuleCell Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SOURCE_CLASS(::flatbuffers::Offset<::flatbuffers::String> SOURCE_CLASS) {
+    fbb_.AddOffset(XMTCausalRuleCell::VT_SOURCE_CLASS, SOURCE_CLASS);
+  }
+  void add_REGIME(::flatbuffers::Offset<::flatbuffers::String> REGIME) {
+    fbb_.AddOffset(XMTCausalRuleCell::VT_REGIME, REGIME);
+  }
+  void add_SOURCE_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SOURCE_IDS) {
+    fbb_.AddOffset(XMTCausalRuleCell::VT_SOURCE_IDS, SOURCE_IDS);
+  }
+  void add_LEADS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRuleLead>>> LEADS) {
+    fbb_.AddOffset(XMTCausalRuleCell::VT_LEADS, LEADS);
+  }
+  explicit XMTCausalRuleCellBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<XMTCausalRuleCell> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<XMTCausalRuleCell>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<XMTCausalRuleCell> CreateXMTCausalRuleCell(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_CLASS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> REGIME = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SOURCE_IDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRuleLead>>> LEADS = 0) {
+  XMTCausalRuleCellBuilder builder_(_fbb);
+  builder_.add_LEADS(LEADS);
+  builder_.add_SOURCE_IDS(SOURCE_IDS);
+  builder_.add_REGIME(REGIME);
+  builder_.add_SOURCE_CLASS(SOURCE_CLASS);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<XMTCausalRuleCell> CreateXMTCausalRuleCellDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *SOURCE_CLASS = nullptr,
+    const char *REGIME = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *SOURCE_IDS = nullptr,
+    const std::vector<::flatbuffers::Offset<XMTCausalRuleLead>> *LEADS = nullptr) {
+  auto SOURCE_CLASS__ = SOURCE_CLASS ? _fbb.CreateString(SOURCE_CLASS) : 0;
+  auto REGIME__ = REGIME ? _fbb.CreateString(REGIME) : 0;
+  auto SOURCE_IDS__ = SOURCE_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*SOURCE_IDS) : 0;
+  auto LEADS__ = LEADS ? _fbb.CreateVector<::flatbuffers::Offset<XMTCausalRuleLead>>(*LEADS) : 0;
+  return CreateXMTCausalRuleCell(
+      _fbb,
+      SOURCE_CLASS__,
+      REGIME__,
+      SOURCE_IDS__,
+      LEADS__);
+}
+
+/// Typed serving rule supplied as a separate $XMT CAUSAL_RULE record.
+/// This carries the registered catalog-serve/6 data, not executable host
+/// JSON. Object-score/reference-tier/tie/default/step-down semantics are
+/// implemented by the module named in the tuning freeze. No earlier
+/// selector or aggregate execution path is selected by VERSION.
+struct XMTCausalRule FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef XMTCausalRuleBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_NAME = 4,
+    VT_VERSION = 6,
+    VT_SOURCE_CLASSES = 8,
+    VT_REGIMES = 10,
+    VT_CELLS = 12,
+    VT_DEFAULT_LEADS = 14
+  };
+  const ::flatbuffers::String *NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NAME);
+  }
+  uint32_t VERSION() const {
+    return GetField<uint32_t>(VT_VERSION, 0);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalSourceClass>> *SOURCE_CLASSES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalSourceClass>> *>(VT_SOURCE_CLASSES);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRegime>> *REGIMES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRegime>> *>(VT_REGIMES);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRuleCell>> *CELLS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRuleCell>> *>(VT_CELLS);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRuleLead>> *DEFAULT_LEADS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRuleLead>> *>(VT_DEFAULT_LEADS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_NAME) &&
+           verifier.VerifyString(NAME()) &&
+           VerifyField<uint32_t>(verifier, VT_VERSION, 4) &&
+           VerifyOffset(verifier, VT_SOURCE_CLASSES) &&
+           verifier.VerifyVector(SOURCE_CLASSES()) &&
+           verifier.VerifyVectorOfTables(SOURCE_CLASSES()) &&
+           VerifyOffset(verifier, VT_REGIMES) &&
+           verifier.VerifyVector(REGIMES()) &&
+           verifier.VerifyVectorOfTables(REGIMES()) &&
+           VerifyOffset(verifier, VT_CELLS) &&
+           verifier.VerifyVector(CELLS()) &&
+           verifier.VerifyVectorOfTables(CELLS()) &&
+           VerifyOffset(verifier, VT_DEFAULT_LEADS) &&
+           verifier.VerifyVector(DEFAULT_LEADS()) &&
+           verifier.VerifyVectorOfTables(DEFAULT_LEADS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct XMTCausalRuleBuilder {
+  typedef XMTCausalRule Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_NAME(::flatbuffers::Offset<::flatbuffers::String> NAME) {
+    fbb_.AddOffset(XMTCausalRule::VT_NAME, NAME);
+  }
+  void add_VERSION(uint32_t VERSION) {
+    fbb_.AddElement<uint32_t>(XMTCausalRule::VT_VERSION, VERSION, 0);
+  }
+  void add_SOURCE_CLASSES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalSourceClass>>> SOURCE_CLASSES) {
+    fbb_.AddOffset(XMTCausalRule::VT_SOURCE_CLASSES, SOURCE_CLASSES);
+  }
+  void add_REGIMES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRegime>>> REGIMES) {
+    fbb_.AddOffset(XMTCausalRule::VT_REGIMES, REGIMES);
+  }
+  void add_CELLS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRuleCell>>> CELLS) {
+    fbb_.AddOffset(XMTCausalRule::VT_CELLS, CELLS);
+  }
+  void add_DEFAULT_LEADS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRuleLead>>> DEFAULT_LEADS) {
+    fbb_.AddOffset(XMTCausalRule::VT_DEFAULT_LEADS, DEFAULT_LEADS);
+  }
+  explicit XMTCausalRuleBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<XMTCausalRule> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<XMTCausalRule>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<XMTCausalRule> CreateXMTCausalRule(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
+    uint32_t VERSION = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalSourceClass>>> SOURCE_CLASSES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRegime>>> REGIMES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRuleCell>>> CELLS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRuleLead>>> DEFAULT_LEADS = 0) {
+  XMTCausalRuleBuilder builder_(_fbb);
+  builder_.add_DEFAULT_LEADS(DEFAULT_LEADS);
+  builder_.add_CELLS(CELLS);
+  builder_.add_REGIMES(REGIMES);
+  builder_.add_SOURCE_CLASSES(SOURCE_CLASSES);
+  builder_.add_VERSION(VERSION);
+  builder_.add_NAME(NAME);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<XMTCausalRule> CreateXMTCausalRuleDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *NAME = nullptr,
+    uint32_t VERSION = 0,
+    const std::vector<::flatbuffers::Offset<XMTCausalSourceClass>> *SOURCE_CLASSES = nullptr,
+    const std::vector<::flatbuffers::Offset<XMTCausalRegime>> *REGIMES = nullptr,
+    const std::vector<::flatbuffers::Offset<XMTCausalRuleCell>> *CELLS = nullptr,
+    const std::vector<::flatbuffers::Offset<XMTCausalRuleLead>> *DEFAULT_LEADS = nullptr) {
+  auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
+  auto SOURCE_CLASSES__ = SOURCE_CLASSES ? _fbb.CreateVector<::flatbuffers::Offset<XMTCausalSourceClass>>(*SOURCE_CLASSES) : 0;
+  auto REGIMES__ = REGIMES ? _fbb.CreateVector<::flatbuffers::Offset<XMTCausalRegime>>(*REGIMES) : 0;
+  auto CELLS__ = CELLS ? _fbb.CreateVector<::flatbuffers::Offset<XMTCausalRuleCell>>(*CELLS) : 0;
+  auto DEFAULT_LEADS__ = DEFAULT_LEADS ? _fbb.CreateVector<::flatbuffers::Offset<XMTCausalRuleLead>>(*DEFAULT_LEADS) : 0;
+  return CreateXMTCausalRule(
+      _fbb,
+      NAME__,
+      VERSION,
+      SOURCE_CLASSES__,
+      REGIMES__,
+      CELLS__,
+      DEFAULT_LEADS__);
+}
+
+/// One of the predeclared 5/10/20 minimum-count tuning candidates.
+/// PASSED includes every registered cohort/day gate and requires a
+/// nonzero OBJECT_DECISIONS count; group defaults alone do not exercise it.
+struct XMTCausalTuningCandidate FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef XMTCausalTuningCandidateBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_MIN_SAMPLES = 4,
+    VT_PASSED = 6,
+    VT_OBJECT_DECISIONS = 8
+  };
+  uint32_t MIN_SAMPLES() const {
+    return GetField<uint32_t>(VT_MIN_SAMPLES, 0);
+  }
+  bool PASSED() const {
+    return GetField<uint8_t>(VT_PASSED, 0) != 0;
+  }
+  uint32_t OBJECT_DECISIONS() const {
+    return GetField<uint32_t>(VT_OBJECT_DECISIONS, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint32_t>(verifier, VT_MIN_SAMPLES, 4) &&
+           VerifyField<uint8_t>(verifier, VT_PASSED, 1) &&
+           VerifyField<uint32_t>(verifier, VT_OBJECT_DECISIONS, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct XMTCausalTuningCandidateBuilder {
+  typedef XMTCausalTuningCandidate Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_MIN_SAMPLES(uint32_t MIN_SAMPLES) {
+    fbb_.AddElement<uint32_t>(XMTCausalTuningCandidate::VT_MIN_SAMPLES, MIN_SAMPLES, 0);
+  }
+  void add_PASSED(bool PASSED) {
+    fbb_.AddElement<uint8_t>(XMTCausalTuningCandidate::VT_PASSED, static_cast<uint8_t>(PASSED), 0);
+  }
+  void add_OBJECT_DECISIONS(uint32_t OBJECT_DECISIONS) {
+    fbb_.AddElement<uint32_t>(XMTCausalTuningCandidate::VT_OBJECT_DECISIONS, OBJECT_DECISIONS, 0);
+  }
+  explicit XMTCausalTuningCandidateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<XMTCausalTuningCandidate> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<XMTCausalTuningCandidate>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<XMTCausalTuningCandidate> CreateXMTCausalTuningCandidate(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t MIN_SAMPLES = 0,
+    bool PASSED = false,
+    uint32_t OBJECT_DECISIONS = 0) {
+  XMTCausalTuningCandidateBuilder builder_(_fbb);
+  builder_.add_OBJECT_DECISIONS(OBJECT_DECISIONS);
+  builder_.add_MIN_SAMPLES(MIN_SAMPLES);
+  builder_.add_PASSED(PASSED);
+  return builder_.Finish();
+}
+
+/// Typed output of the registered tuning procedure, supplied as a separate
+/// $XMT CAUSAL_FREEZE record. The consumer admits its producer and verifies
+/// exact bound rule/selector/inputs and the frozen output before enabling
+/// object scoring; caller-provided pass flags alone are not qualification.
+/// The selected minimum is the largest passing predeclared candidate.
+/// This freeze is not a held-out validation verdict and cannot enable
+/// CATRecommendation.MEASURED.
+struct XMTCausalFreeze FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef XMTCausalFreezeBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_PROTOCOL = 4,
+    VT_FROZEN_AT_MS = 6,
+    VT_RULE = 8,
+    VT_SELECTOR = 10,
+    VT_PRODUCER = 12,
+    VT_INPUTS = 14,
+    VT_MIN_SAMPLES = 16,
+    VT_CANDIDATES = 18,
+    VT_TUNING_OBJECT_SHA256 = 20
+  };
+  const ::flatbuffers::String *PROTOCOL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROTOCOL);
+  }
+  int64_t FROZEN_AT_MS() const {
+    return GetField<int64_t>(VT_FROZEN_AT_MS, -1LL);
+  }
+  const XMTAvailableContent *RULE() const {
+    return GetPointer<const XMTAvailableContent *>(VT_RULE);
+  }
+  const XMTAvailableContent *SELECTOR() const {
+    return GetPointer<const XMTAvailableContent *>(VT_SELECTOR);
+  }
+  const XMTAvailableContent *PRODUCER() const {
+    return GetPointer<const XMTAvailableContent *>(VT_PRODUCER);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>> *INPUTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>> *>(VT_INPUTS);
+  }
+  uint32_t MIN_SAMPLES() const {
+    return GetField<uint32_t>(VT_MIN_SAMPLES, 0);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalTuningCandidate>> *CANDIDATES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalTuningCandidate>> *>(VT_CANDIDATES);
+  }
+  /// SHA-256 of each bound object key encoded with the protocol's canonical
+  /// JSON string encoding (ASCII escapes, no whitespace). The check phase
+  /// must use disjoint objects; unknown/absent split evidence is ineligible.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *TUNING_OBJECT_SHA256() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_TUNING_OBJECT_SHA256);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_PROTOCOL) &&
+           verifier.VerifyString(PROTOCOL()) &&
+           VerifyField<int64_t>(verifier, VT_FROZEN_AT_MS, 8) &&
+           VerifyOffset(verifier, VT_RULE) &&
+           verifier.VerifyTable(RULE()) &&
+           VerifyOffset(verifier, VT_SELECTOR) &&
+           verifier.VerifyTable(SELECTOR()) &&
+           VerifyOffset(verifier, VT_PRODUCER) &&
+           verifier.VerifyTable(PRODUCER()) &&
+           VerifyOffset(verifier, VT_INPUTS) &&
+           verifier.VerifyVector(INPUTS()) &&
+           verifier.VerifyVectorOfTables(INPUTS()) &&
+           VerifyField<uint32_t>(verifier, VT_MIN_SAMPLES, 4) &&
+           VerifyOffset(verifier, VT_CANDIDATES) &&
+           verifier.VerifyVector(CANDIDATES()) &&
+           verifier.VerifyVectorOfTables(CANDIDATES()) &&
+           VerifyOffset(verifier, VT_TUNING_OBJECT_SHA256) &&
+           verifier.VerifyVector(TUNING_OBJECT_SHA256()) &&
+           verifier.VerifyVectorOfStrings(TUNING_OBJECT_SHA256()) &&
+           verifier.EndTable();
+  }
+};
+
+struct XMTCausalFreezeBuilder {
+  typedef XMTCausalFreeze Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_PROTOCOL(::flatbuffers::Offset<::flatbuffers::String> PROTOCOL) {
+    fbb_.AddOffset(XMTCausalFreeze::VT_PROTOCOL, PROTOCOL);
+  }
+  void add_FROZEN_AT_MS(int64_t FROZEN_AT_MS) {
+    fbb_.AddElement<int64_t>(XMTCausalFreeze::VT_FROZEN_AT_MS, FROZEN_AT_MS, -1LL);
+  }
+  void add_RULE(::flatbuffers::Offset<XMTAvailableContent> RULE) {
+    fbb_.AddOffset(XMTCausalFreeze::VT_RULE, RULE);
+  }
+  void add_SELECTOR(::flatbuffers::Offset<XMTAvailableContent> SELECTOR) {
+    fbb_.AddOffset(XMTCausalFreeze::VT_SELECTOR, SELECTOR);
+  }
+  void add_PRODUCER(::flatbuffers::Offset<XMTAvailableContent> PRODUCER) {
+    fbb_.AddOffset(XMTCausalFreeze::VT_PRODUCER, PRODUCER);
+  }
+  void add_INPUTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>>> INPUTS) {
+    fbb_.AddOffset(XMTCausalFreeze::VT_INPUTS, INPUTS);
+  }
+  void add_MIN_SAMPLES(uint32_t MIN_SAMPLES) {
+    fbb_.AddElement<uint32_t>(XMTCausalFreeze::VT_MIN_SAMPLES, MIN_SAMPLES, 0);
+  }
+  void add_CANDIDATES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalTuningCandidate>>> CANDIDATES) {
+    fbb_.AddOffset(XMTCausalFreeze::VT_CANDIDATES, CANDIDATES);
+  }
+  void add_TUNING_OBJECT_SHA256(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> TUNING_OBJECT_SHA256) {
+    fbb_.AddOffset(XMTCausalFreeze::VT_TUNING_OBJECT_SHA256, TUNING_OBJECT_SHA256);
+  }
+  explicit XMTCausalFreezeBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<XMTCausalFreeze> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<XMTCausalFreeze>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<XMTCausalFreeze> CreateXMTCausalFreeze(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> PROTOCOL = 0,
+    int64_t FROZEN_AT_MS = -1LL,
+    ::flatbuffers::Offset<XMTAvailableContent> RULE = 0,
+    ::flatbuffers::Offset<XMTAvailableContent> SELECTOR = 0,
+    ::flatbuffers::Offset<XMTAvailableContent> PRODUCER = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>>> INPUTS = 0,
+    uint32_t MIN_SAMPLES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalTuningCandidate>>> CANDIDATES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> TUNING_OBJECT_SHA256 = 0) {
+  XMTCausalFreezeBuilder builder_(_fbb);
+  builder_.add_FROZEN_AT_MS(FROZEN_AT_MS);
+  builder_.add_TUNING_OBJECT_SHA256(TUNING_OBJECT_SHA256);
+  builder_.add_CANDIDATES(CANDIDATES);
+  builder_.add_MIN_SAMPLES(MIN_SAMPLES);
+  builder_.add_INPUTS(INPUTS);
+  builder_.add_PRODUCER(PRODUCER);
+  builder_.add_SELECTOR(SELECTOR);
+  builder_.add_RULE(RULE);
+  builder_.add_PROTOCOL(PROTOCOL);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<XMTCausalFreeze> CreateXMTCausalFreezeDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *PROTOCOL = nullptr,
+    int64_t FROZEN_AT_MS = -1LL,
+    ::flatbuffers::Offset<XMTAvailableContent> RULE = 0,
+    ::flatbuffers::Offset<XMTAvailableContent> SELECTOR = 0,
+    ::flatbuffers::Offset<XMTAvailableContent> PRODUCER = 0,
+    const std::vector<::flatbuffers::Offset<XMTAvailableContent>> *INPUTS = nullptr,
+    uint32_t MIN_SAMPLES = 0,
+    const std::vector<::flatbuffers::Offset<XMTCausalTuningCandidate>> *CANDIDATES = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *TUNING_OBJECT_SHA256 = nullptr) {
+  auto PROTOCOL__ = PROTOCOL ? _fbb.CreateString(PROTOCOL) : 0;
+  auto INPUTS__ = INPUTS ? _fbb.CreateVector<::flatbuffers::Offset<XMTAvailableContent>>(*INPUTS) : 0;
+  auto CANDIDATES__ = CANDIDATES ? _fbb.CreateVector<::flatbuffers::Offset<XMTCausalTuningCandidate>>(*CANDIDATES) : 0;
+  auto TUNING_OBJECT_SHA256__ = TUNING_OBJECT_SHA256 ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*TUNING_OBJECT_SHA256) : 0;
+  return CreateXMTCausalFreeze(
+      _fbb,
+      PROTOCOL__,
+      FROZEN_AT_MS,
+      RULE,
+      SELECTOR,
+      PRODUCER,
+      INPUTS__,
+      MIN_SAMPLES,
+      CANDIDATES__,
+      TUNING_OBJECT_SHA256__);
+}
+
+/// Inputs to the registered per-object causal selector. RULE and FREEZE
+/// reference exact size-prefixed $XMT CAUSAL_RULE/CAUSAL_FREEZE records
+/// supplied beside the request; a CID alone does not supply their content.
+/// The module verifies the referenced bytes, never host-translated JSON.
+/// catalog-serve-causal/1 retains all five lead days, reference precedence,
+/// paired support, median/p95/tie ordering and explicit group/defaults.
+struct XMTCausalPolicy FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef XMTCausalPolicyBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_RULE = 4,
+    VT_FREEZE = 6,
+    VT_CURRENT_PRODUCTS = 8,
+    VT_SCORES = 10,
+    VT_SCORE_ROWS = 12,
+    VT_INPUTS = 14
+  };
+  const XMTAvailableContent *RULE() const {
+    return GetPointer<const XMTAvailableContent *>(VT_RULE);
+  }
+  /// Absent means object scoring disabled, as v6's unfrozen min_count:null.
+  /// Group/default choices still execute in the same canonical selector.
+  const XMTAvailableContent *FREEZE() const {
+    return GetPointer<const XMTAvailableContent *>(VT_FREEZE);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalProduct>> *CURRENT_PRODUCTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalProduct>> *>(VT_CURRENT_PRODUCTS);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalScore>> *SCORES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalScore>> *>(VT_SCORES);
+  }
+  /// Total raw score rows when a report omits SCORES; inputs carry all rows.
+  uint32_t SCORE_ROWS() const {
+    return GetField<uint32_t>(VT_SCORE_ROWS, 0);
+  }
+  /// All additional selection inputs, including membership/group records,
+  /// policy registration/freeze and selector artifact receipts.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>> *INPUTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>> *>(VT_INPUTS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_RULE) &&
+           verifier.VerifyTable(RULE()) &&
+           VerifyOffset(verifier, VT_FREEZE) &&
+           verifier.VerifyTable(FREEZE()) &&
+           VerifyOffset(verifier, VT_CURRENT_PRODUCTS) &&
+           verifier.VerifyVector(CURRENT_PRODUCTS()) &&
+           verifier.VerifyVectorOfTables(CURRENT_PRODUCTS()) &&
+           VerifyOffset(verifier, VT_SCORES) &&
+           verifier.VerifyVector(SCORES()) &&
+           verifier.VerifyVectorOfTables(SCORES()) &&
+           VerifyField<uint32_t>(verifier, VT_SCORE_ROWS, 4) &&
+           VerifyOffset(verifier, VT_INPUTS) &&
+           verifier.VerifyVector(INPUTS()) &&
+           verifier.VerifyVectorOfTables(INPUTS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct XMTCausalPolicyBuilder {
+  typedef XMTCausalPolicy Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_RULE(::flatbuffers::Offset<XMTAvailableContent> RULE) {
+    fbb_.AddOffset(XMTCausalPolicy::VT_RULE, RULE);
+  }
+  void add_FREEZE(::flatbuffers::Offset<XMTAvailableContent> FREEZE) {
+    fbb_.AddOffset(XMTCausalPolicy::VT_FREEZE, FREEZE);
+  }
+  void add_CURRENT_PRODUCTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalProduct>>> CURRENT_PRODUCTS) {
+    fbb_.AddOffset(XMTCausalPolicy::VT_CURRENT_PRODUCTS, CURRENT_PRODUCTS);
+  }
+  void add_SCORES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalScore>>> SCORES) {
+    fbb_.AddOffset(XMTCausalPolicy::VT_SCORES, SCORES);
+  }
+  void add_SCORE_ROWS(uint32_t SCORE_ROWS) {
+    fbb_.AddElement<uint32_t>(XMTCausalPolicy::VT_SCORE_ROWS, SCORE_ROWS, 0);
+  }
+  void add_INPUTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>>> INPUTS) {
+    fbb_.AddOffset(XMTCausalPolicy::VT_INPUTS, INPUTS);
+  }
+  explicit XMTCausalPolicyBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<XMTCausalPolicy> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<XMTCausalPolicy>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<XMTCausalPolicy> CreateXMTCausalPolicy(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<XMTAvailableContent> RULE = 0,
+    ::flatbuffers::Offset<XMTAvailableContent> FREEZE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalProduct>>> CURRENT_PRODUCTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalScore>>> SCORES = 0,
+    uint32_t SCORE_ROWS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTAvailableContent>>> INPUTS = 0) {
+  XMTCausalPolicyBuilder builder_(_fbb);
+  builder_.add_INPUTS(INPUTS);
+  builder_.add_SCORE_ROWS(SCORE_ROWS);
+  builder_.add_SCORES(SCORES);
+  builder_.add_CURRENT_PRODUCTS(CURRENT_PRODUCTS);
+  builder_.add_FREEZE(FREEZE);
+  builder_.add_RULE(RULE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<XMTCausalPolicy> CreateXMTCausalPolicyDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<XMTAvailableContent> RULE = 0,
+    ::flatbuffers::Offset<XMTAvailableContent> FREEZE = 0,
+    const std::vector<::flatbuffers::Offset<XMTCausalProduct>> *CURRENT_PRODUCTS = nullptr,
+    const std::vector<::flatbuffers::Offset<XMTCausalScore>> *SCORES = nullptr,
+    uint32_t SCORE_ROWS = 0,
+    const std::vector<::flatbuffers::Offset<XMTAvailableContent>> *INPUTS = nullptr) {
+  auto CURRENT_PRODUCTS__ = CURRENT_PRODUCTS ? _fbb.CreateVector<::flatbuffers::Offset<XMTCausalProduct>>(*CURRENT_PRODUCTS) : 0;
+  auto SCORES__ = SCORES ? _fbb.CreateVector<::flatbuffers::Offset<XMTCausalScore>>(*SCORES) : 0;
+  auto INPUTS__ = INPUTS ? _fbb.CreateVector<::flatbuffers::Offset<XMTAvailableContent>>(*INPUTS) : 0;
+  return CreateXMTCausalPolicy(
+      _fbb,
+      RULE,
+      FREEZE,
+      CURRENT_PRODUCTS__,
+      SCORES__,
+      SCORE_ROWS,
+      INPUTS__);
+}
+
+/// The cross-theory choice for one lead interval. Multiple ordered,
+/// nonoverlapping intervals correspond to CAT.RECOMMENDED. The rule's
+/// selected product and the valid product actually available after runtime
+/// step-down remain distinct; empty AVAILABLE_PRODUCT means no answer.
+struct XMTCausalRecommendation FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef XMTCausalRecommendationBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_LEAD_START_HOURS = 4,
+    VT_LEAD_END_HOURS = 6,
+    VT_SELECTED_PRODUCT = 8,
+    VT_AVAILABLE_PRODUCT = 10,
+    VT_BASIS = 12,
+    VT_CELL = 14,
+    VT_REFERENCE_CLASS = 16,
+    VT_SAMPLES = 18,
+    VT_SCORES = 20,
+    VT_AVAILABLE = 22,
+    VT_MEASURED = 24
+  };
+  double LEAD_START_HOURS() const {
+    return GetField<double>(VT_LEAD_START_HOURS, 0.0);
+  }
+  double LEAD_END_HOURS() const {
+    return GetField<double>(VT_LEAD_END_HOURS, 0.0);
+  }
+  const ::flatbuffers::String *SELECTED_PRODUCT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SELECTED_PRODUCT);
+  }
+  const ::flatbuffers::String *AVAILABLE_PRODUCT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AVAILABLE_PRODUCT);
+  }
+  xmtRecommendationBasis BASIS() const {
+    return static_cast<xmtRecommendationBasis>(GetField<uint8_t>(VT_BASIS, 0));
+  }
+  const ::flatbuffers::String *CELL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CELL);
+  }
+  xmtReferenceCategory REFERENCE_CLASS() const {
+    return static_cast<xmtReferenceCategory>(GetField<uint8_t>(VT_REFERENCE_CLASS, 0));
+  }
+  /// Qualified common prediction/reference windows, not raw row count.
+  uint32_t SAMPLES() const {
+    return GetField<uint32_t>(VT_SAMPLES, 0);
+  }
+  /// Derived per-product statistics on the same paired windows.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTMeasuredError>> *SCORES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTMeasuredError>> *>(VT_SCORES);
+  }
+  /// Exact record and covariance label of AVAILABLE_PRODUCT, when present.
+  const XMTProductSelection *AVAILABLE() const {
+    return GetPointer<const XMTProductSelection *>(VT_AVAILABLE);
+  }
+  /// Matches CATRecommendation.MEASURED: the exact serving policy has passed
+  /// its held-out validation, not merely acquired historical score rows.
+  /// The catalog-serve/6 consumer keeps this false: neither a tuning freeze
+  /// nor an untyped receipt supplies an admitted held-out verdict.
+  bool MEASURED() const {
+    return GetField<uint8_t>(VT_MEASURED, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_LEAD_START_HOURS, 8) &&
+           VerifyField<double>(verifier, VT_LEAD_END_HOURS, 8) &&
+           VerifyOffset(verifier, VT_SELECTED_PRODUCT) &&
+           verifier.VerifyString(SELECTED_PRODUCT()) &&
+           VerifyOffset(verifier, VT_AVAILABLE_PRODUCT) &&
+           verifier.VerifyString(AVAILABLE_PRODUCT()) &&
+           VerifyField<uint8_t>(verifier, VT_BASIS, 1) &&
+           VerifyOffset(verifier, VT_CELL) &&
+           verifier.VerifyString(CELL()) &&
+           VerifyField<uint8_t>(verifier, VT_REFERENCE_CLASS, 1) &&
+           VerifyField<uint32_t>(verifier, VT_SAMPLES, 4) &&
+           VerifyOffset(verifier, VT_SCORES) &&
+           verifier.VerifyVector(SCORES()) &&
+           verifier.VerifyVectorOfTables(SCORES()) &&
+           VerifyOffset(verifier, VT_AVAILABLE) &&
+           verifier.VerifyTable(AVAILABLE()) &&
+           VerifyField<uint8_t>(verifier, VT_MEASURED, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct XMTCausalRecommendationBuilder {
+  typedef XMTCausalRecommendation Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_LEAD_START_HOURS(double LEAD_START_HOURS) {
+    fbb_.AddElement<double>(XMTCausalRecommendation::VT_LEAD_START_HOURS, LEAD_START_HOURS, 0.0);
+  }
+  void add_LEAD_END_HOURS(double LEAD_END_HOURS) {
+    fbb_.AddElement<double>(XMTCausalRecommendation::VT_LEAD_END_HOURS, LEAD_END_HOURS, 0.0);
+  }
+  void add_SELECTED_PRODUCT(::flatbuffers::Offset<::flatbuffers::String> SELECTED_PRODUCT) {
+    fbb_.AddOffset(XMTCausalRecommendation::VT_SELECTED_PRODUCT, SELECTED_PRODUCT);
+  }
+  void add_AVAILABLE_PRODUCT(::flatbuffers::Offset<::flatbuffers::String> AVAILABLE_PRODUCT) {
+    fbb_.AddOffset(XMTCausalRecommendation::VT_AVAILABLE_PRODUCT, AVAILABLE_PRODUCT);
+  }
+  void add_BASIS(xmtRecommendationBasis BASIS) {
+    fbb_.AddElement<uint8_t>(XMTCausalRecommendation::VT_BASIS, static_cast<uint8_t>(BASIS), 0);
+  }
+  void add_CELL(::flatbuffers::Offset<::flatbuffers::String> CELL) {
+    fbb_.AddOffset(XMTCausalRecommendation::VT_CELL, CELL);
+  }
+  void add_REFERENCE_CLASS(xmtReferenceCategory REFERENCE_CLASS) {
+    fbb_.AddElement<uint8_t>(XMTCausalRecommendation::VT_REFERENCE_CLASS, static_cast<uint8_t>(REFERENCE_CLASS), 0);
+  }
+  void add_SAMPLES(uint32_t SAMPLES) {
+    fbb_.AddElement<uint32_t>(XMTCausalRecommendation::VT_SAMPLES, SAMPLES, 0);
+  }
+  void add_SCORES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTMeasuredError>>> SCORES) {
+    fbb_.AddOffset(XMTCausalRecommendation::VT_SCORES, SCORES);
+  }
+  void add_AVAILABLE(::flatbuffers::Offset<XMTProductSelection> AVAILABLE) {
+    fbb_.AddOffset(XMTCausalRecommendation::VT_AVAILABLE, AVAILABLE);
+  }
+  void add_MEASURED(bool MEASURED) {
+    fbb_.AddElement<uint8_t>(XMTCausalRecommendation::VT_MEASURED, static_cast<uint8_t>(MEASURED), 0);
+  }
+  explicit XMTCausalRecommendationBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<XMTCausalRecommendation> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<XMTCausalRecommendation>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<XMTCausalRecommendation> CreateXMTCausalRecommendation(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double LEAD_START_HOURS = 0.0,
+    double LEAD_END_HOURS = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> SELECTED_PRODUCT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> AVAILABLE_PRODUCT = 0,
+    xmtRecommendationBasis BASIS = xmtRecommendationBasis_Unspecified,
+    ::flatbuffers::Offset<::flatbuffers::String> CELL = 0,
+    xmtReferenceCategory REFERENCE_CLASS = xmtReferenceCategory_Unspecified,
+    uint32_t SAMPLES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTMeasuredError>>> SCORES = 0,
+    ::flatbuffers::Offset<XMTProductSelection> AVAILABLE = 0,
+    bool MEASURED = false) {
+  XMTCausalRecommendationBuilder builder_(_fbb);
+  builder_.add_LEAD_END_HOURS(LEAD_END_HOURS);
+  builder_.add_LEAD_START_HOURS(LEAD_START_HOURS);
+  builder_.add_AVAILABLE(AVAILABLE);
+  builder_.add_SCORES(SCORES);
+  builder_.add_SAMPLES(SAMPLES);
+  builder_.add_CELL(CELL);
+  builder_.add_AVAILABLE_PRODUCT(AVAILABLE_PRODUCT);
+  builder_.add_SELECTED_PRODUCT(SELECTED_PRODUCT);
+  builder_.add_MEASURED(MEASURED);
+  builder_.add_REFERENCE_CLASS(REFERENCE_CLASS);
+  builder_.add_BASIS(BASIS);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<XMTCausalRecommendation> CreateXMTCausalRecommendationDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double LEAD_START_HOURS = 0.0,
+    double LEAD_END_HOURS = 0.0,
+    const char *SELECTED_PRODUCT = nullptr,
+    const char *AVAILABLE_PRODUCT = nullptr,
+    xmtRecommendationBasis BASIS = xmtRecommendationBasis_Unspecified,
+    const char *CELL = nullptr,
+    xmtReferenceCategory REFERENCE_CLASS = xmtReferenceCategory_Unspecified,
+    uint32_t SAMPLES = 0,
+    const std::vector<::flatbuffers::Offset<XMTMeasuredError>> *SCORES = nullptr,
+    ::flatbuffers::Offset<XMTProductSelection> AVAILABLE = 0,
+    bool MEASURED = false) {
+  auto SELECTED_PRODUCT__ = SELECTED_PRODUCT ? _fbb.CreateString(SELECTED_PRODUCT) : 0;
+  auto AVAILABLE_PRODUCT__ = AVAILABLE_PRODUCT ? _fbb.CreateString(AVAILABLE_PRODUCT) : 0;
+  auto CELL__ = CELL ? _fbb.CreateString(CELL) : 0;
+  auto SCORES__ = SCORES ? _fbb.CreateVector<::flatbuffers::Offset<XMTMeasuredError>>(*SCORES) : 0;
+  return CreateXMTCausalRecommendation(
+      _fbb,
+      LEAD_START_HOURS,
+      LEAD_END_HOURS,
+      SELECTED_PRODUCT__,
+      AVAILABLE_PRODUCT__,
+      BASIS,
+      CELL__,
+      REFERENCE_CLASS,
+      SAMPLES,
+      SCORES__,
+      AVAILABLE,
+      MEASURED);
 }
 
 /// How one product is chosen per object.
@@ -2333,7 +4128,8 @@ struct XMTSelectionPolicy FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
     VT_MAX_AGE_DAYS = 8,
     VT_SOURCE_ORDER = 10,
     VT_MEASURED = 12,
-    VT_MEASURED_ROWS = 14
+    VT_MEASURED_ROWS = 14,
+    VT_CAUSAL = 16
   };
   /// Horizon the measured table is read at, days; NaN = none.
   double HORIZON_DAYS() const {
@@ -2359,6 +4155,16 @@ struct XMTSelectionPolicy FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
   uint32_t MEASURED_ROWS() const {
     return GetField<uint32_t>(VT_MEASURED_ROWS, 0);
   }
+  /// Canonical causal selection input. Its consumer requires this table
+  /// even when object scoring is disabled; it never executes MEASURED,
+  /// MEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.
+  /// MAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.
+  /// The decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used
+  /// score was actually available strictly before it; current products and
+  /// all selection inputs were available no later than it.
+  const XMTCausalPolicy *CAUSAL() const {
+    return GetPointer<const XMTCausalPolicy *>(VT_CAUSAL);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2372,6 +4178,8 @@ struct XMTSelectionPolicy FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
            verifier.VerifyVector(MEASURED()) &&
            verifier.VerifyVectorOfTables(MEASURED()) &&
            VerifyField<uint32_t>(verifier, VT_MEASURED_ROWS, 4) &&
+           VerifyOffset(verifier, VT_CAUSAL) &&
+           verifier.VerifyTable(CAUSAL()) &&
            verifier.EndTable();
   }
 };
@@ -2398,6 +4206,9 @@ struct XMTSelectionPolicyBuilder {
   void add_MEASURED_ROWS(uint32_t MEASURED_ROWS) {
     fbb_.AddElement<uint32_t>(XMTSelectionPolicy::VT_MEASURED_ROWS, MEASURED_ROWS, 0);
   }
+  void add_CAUSAL(::flatbuffers::Offset<XMTCausalPolicy> CAUSAL) {
+    fbb_.AddOffset(XMTSelectionPolicy::VT_CAUSAL, CAUSAL);
+  }
   explicit XMTSelectionPolicyBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2416,10 +4227,12 @@ inline ::flatbuffers::Offset<XMTSelectionPolicy> CreateXMTSelectionPolicy(
     double MAX_AGE_DAYS = std::numeric_limits<double>::infinity(),
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SOURCE_ORDER = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTMeasuredError>>> MEASURED = 0,
-    uint32_t MEASURED_ROWS = 0) {
+    uint32_t MEASURED_ROWS = 0,
+    ::flatbuffers::Offset<XMTCausalPolicy> CAUSAL = 0) {
   XMTSelectionPolicyBuilder builder_(_fbb);
   builder_.add_MAX_AGE_DAYS(MAX_AGE_DAYS);
   builder_.add_HORIZON_DAYS(HORIZON_DAYS);
+  builder_.add_CAUSAL(CAUSAL);
   builder_.add_MEASURED_ROWS(MEASURED_ROWS);
   builder_.add_MEASURED(MEASURED);
   builder_.add_SOURCE_ORDER(SOURCE_ORDER);
@@ -2434,7 +4247,8 @@ inline ::flatbuffers::Offset<XMTSelectionPolicy> CreateXMTSelectionPolicyDirect(
     double MAX_AGE_DAYS = std::numeric_limits<double>::infinity(),
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *SOURCE_ORDER = nullptr,
     const std::vector<::flatbuffers::Offset<XMTMeasuredError>> *MEASURED = nullptr,
-    uint32_t MEASURED_ROWS = 0) {
+    uint32_t MEASURED_ROWS = 0,
+    ::flatbuffers::Offset<XMTCausalPolicy> CAUSAL = 0) {
   auto SOURCE_ORDER__ = SOURCE_ORDER ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*SOURCE_ORDER) : 0;
   auto MEASURED__ = MEASURED ? _fbb.CreateVector<::flatbuffers::Offset<XMTMeasuredError>>(*MEASURED) : 0;
   return CreateXMTSelectionPolicy(
@@ -2444,7 +4258,8 @@ inline ::flatbuffers::Offset<XMTSelectionPolicy> CreateXMTSelectionPolicyDirect(
       MAX_AGE_DAYS,
       SOURCE_ORDER__,
       MEASURED__,
-      MEASURED_ROWS);
+      MEASURED_ROWS,
+      CAUSAL);
 }
 
 /// How maneuvers from several sources are merged.
@@ -3244,7 +5059,8 @@ struct XMTIntegratedObject FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tabl
     VT_MANEUVERS = 16,
     VT_REGIME = 18,
     VT_PRODUCTS = 20,
-    VT_OUTCOME = 22
+    VT_OUTCOME = 22,
+    VT_RECOMMENDATIONS = 24
   };
   /// Object key ("norad:<n>", "cospar:<designator>", or "unkeyed:<ordinal>").
   const ::flatbuffers::String *KEY() const {
@@ -3282,6 +5098,9 @@ struct XMTIntegratedObject FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tabl
   xmtObjectOutcome OUTCOME() const {
     return static_cast<xmtObjectOutcome>(GetField<uint8_t>(VT_OUTCOME, 0));
   }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRecommendation>> *RECOMMENDATIONS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRecommendation>> *>(VT_RECOMMENDATIONS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3303,6 +5122,9 @@ struct XMTIntegratedObject FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tabl
            verifier.VerifyVector(PRODUCTS()) &&
            verifier.VerifyVectorOfTables(PRODUCTS()) &&
            VerifyField<uint8_t>(verifier, VT_OUTCOME, 1) &&
+           VerifyOffset(verifier, VT_RECOMMENDATIONS) &&
+           verifier.VerifyVector(RECOMMENDATIONS()) &&
+           verifier.VerifyVectorOfTables(RECOMMENDATIONS()) &&
            verifier.EndTable();
   }
 };
@@ -3341,6 +5163,9 @@ struct XMTIntegratedObjectBuilder {
   void add_OUTCOME(xmtObjectOutcome OUTCOME) {
     fbb_.AddElement<uint8_t>(XMTIntegratedObject::VT_OUTCOME, static_cast<uint8_t>(OUTCOME), 0);
   }
+  void add_RECOMMENDATIONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRecommendation>>> RECOMMENDATIONS) {
+    fbb_.AddOffset(XMTIntegratedObject::VT_RECOMMENDATIONS, RECOMMENDATIONS);
+  }
   explicit XMTIntegratedObjectBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3363,8 +5188,10 @@ inline ::flatbuffers::Offset<XMTIntegratedObject> CreateXMTIntegratedObject(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTManeuverEvent>>> MANEUVERS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> REGIME = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTProductChoice>>> PRODUCTS = 0,
-    xmtObjectOutcome OUTCOME = xmtObjectOutcome_Unspecified) {
+    xmtObjectOutcome OUTCOME = xmtObjectOutcome_Unspecified,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTCausalRecommendation>>> RECOMMENDATIONS = 0) {
   XMTIntegratedObjectBuilder builder_(_fbb);
+  builder_.add_RECOMMENDATIONS(RECOMMENDATIONS);
   builder_.add_PRODUCTS(PRODUCTS);
   builder_.add_REGIME(REGIME);
   builder_.add_MANEUVERS(MANEUVERS);
@@ -3389,13 +5216,15 @@ inline ::flatbuffers::Offset<XMTIntegratedObject> CreateXMTIntegratedObjectDirec
     const std::vector<::flatbuffers::Offset<XMTManeuverEvent>> *MANEUVERS = nullptr,
     const char *REGIME = nullptr,
     const std::vector<::flatbuffers::Offset<XMTProductChoice>> *PRODUCTS = nullptr,
-    xmtObjectOutcome OUTCOME = xmtObjectOutcome_Unspecified) {
+    xmtObjectOutcome OUTCOME = xmtObjectOutcome_Unspecified,
+    const std::vector<::flatbuffers::Offset<XMTCausalRecommendation>> *RECOMMENDATIONS = nullptr) {
   auto KEY__ = KEY ? _fbb.CreateString(KEY) : 0;
   auto INTERNATIONAL_DESIGNATOR__ = INTERNATIONAL_DESIGNATOR ? _fbb.CreateString(INTERNATIONAL_DESIGNATOR) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto MANEUVERS__ = MANEUVERS ? _fbb.CreateVector<::flatbuffers::Offset<XMTManeuverEvent>>(*MANEUVERS) : 0;
   auto REGIME__ = REGIME ? _fbb.CreateString(REGIME) : 0;
   auto PRODUCTS__ = PRODUCTS ? _fbb.CreateVector<::flatbuffers::Offset<XMTProductChoice>>(*PRODUCTS) : 0;
+  auto RECOMMENDATIONS__ = RECOMMENDATIONS ? _fbb.CreateVector<::flatbuffers::Offset<XMTCausalRecommendation>>(*RECOMMENDATIONS) : 0;
   return CreateXMTIntegratedObject(
       _fbb,
       KEY__,
@@ -3407,7 +5236,8 @@ inline ::flatbuffers::Offset<XMTIntegratedObject> CreateXMTIntegratedObjectDirec
       MANEUVERS__,
       REGIME__,
       PRODUCTS__,
-      OUTCOME);
+      OUTCOME,
+      RECOMMENDATIONS__);
 }
 
 /// A product that could not be placed on a catalog object.
@@ -3639,7 +5469,9 @@ struct XMTIntegrateReport FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
     VT_IDENTITY = 38,
     VT_OBJECTS = 40,
     VT_UNLINKED = 42,
-    VT_REFUSED = 44
+    VT_REFUSED = 44,
+    VT_RECIPE_CID = 46,
+    VT_CAUSAL_REJECTIONS = 48
   };
   int64_t AS_OF_MS() const {
     return GetField<int64_t>(VT_AS_OF_MS, 0);
@@ -3717,6 +5549,16 @@ struct XMTIntegrateReport FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
   const ::flatbuffers::Vector<::flatbuffers::Offset<XMTUnplacedRecord>> *REFUSED() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTUnplacedRecord>> *>(VT_REFUSED);
   }
+  /// CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,
+  /// binding current products, causal scores and every supplied receipt.
+  const ::flatbuffers::String *RECIPE_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RECIPE_CID);
+  }
+  /// Causal score rows rejected by reason. Counts do not alter the raw
+  /// evidence or the registered held-out comparison's denominator.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<XMTReasonCount>> *CAUSAL_REJECTIONS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<XMTReasonCount>> *>(VT_CAUSAL_REJECTIONS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3752,6 +5594,11 @@ struct XMTIntegrateReport FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
            VerifyOffset(verifier, VT_REFUSED) &&
            verifier.VerifyVector(REFUSED()) &&
            verifier.VerifyVectorOfTables(REFUSED()) &&
+           VerifyOffset(verifier, VT_RECIPE_CID) &&
+           verifier.VerifyString(RECIPE_CID()) &&
+           VerifyOffset(verifier, VT_CAUSAL_REJECTIONS) &&
+           verifier.VerifyVector(CAUSAL_REJECTIONS()) &&
+           verifier.VerifyVectorOfTables(CAUSAL_REJECTIONS()) &&
            verifier.EndTable();
   }
 };
@@ -3823,6 +5670,12 @@ struct XMTIntegrateReportBuilder {
   void add_REFUSED(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTUnplacedRecord>>> REFUSED) {
     fbb_.AddOffset(XMTIntegrateReport::VT_REFUSED, REFUSED);
   }
+  void add_RECIPE_CID(::flatbuffers::Offset<::flatbuffers::String> RECIPE_CID) {
+    fbb_.AddOffset(XMTIntegrateReport::VT_RECIPE_CID, RECIPE_CID);
+  }
+  void add_CAUSAL_REJECTIONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTReasonCount>>> CAUSAL_REJECTIONS) {
+    fbb_.AddOffset(XMTIntegrateReport::VT_CAUSAL_REJECTIONS, CAUSAL_REJECTIONS);
+  }
   explicit XMTIntegrateReportBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3856,9 +5709,13 @@ inline ::flatbuffers::Offset<XMTIntegrateReport> CreateXMTIntegrateReport(
     ::flatbuffers::Offset<XMTMatchReport> IDENTITY = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTIntegratedObject>>> OBJECTS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTUnplacedRecord>>> UNLINKED = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTUnplacedRecord>>> REFUSED = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTUnplacedRecord>>> REFUSED = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> RECIPE_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XMTReasonCount>>> CAUSAL_REJECTIONS = 0) {
   XMTIntegrateReportBuilder builder_(_fbb);
   builder_.add_AS_OF_MS(AS_OF_MS);
+  builder_.add_CAUSAL_REJECTIONS(CAUSAL_REJECTIONS);
+  builder_.add_RECIPE_CID(RECIPE_CID);
   builder_.add_REFUSED(REFUSED);
   builder_.add_UNLINKED(UNLINKED);
   builder_.add_OBJECTS(OBJECTS);
@@ -3904,11 +5761,15 @@ inline ::flatbuffers::Offset<XMTIntegrateReport> CreateXMTIntegrateReportDirect(
     ::flatbuffers::Offset<XMTMatchReport> IDENTITY = 0,
     const std::vector<::flatbuffers::Offset<XMTIntegratedObject>> *OBJECTS = nullptr,
     const std::vector<::flatbuffers::Offset<XMTUnplacedRecord>> *UNLINKED = nullptr,
-    const std::vector<::flatbuffers::Offset<XMTUnplacedRecord>> *REFUSED = nullptr) {
+    const std::vector<::flatbuffers::Offset<XMTUnplacedRecord>> *REFUSED = nullptr,
+    const char *RECIPE_CID = nullptr,
+    const std::vector<::flatbuffers::Offset<XMTReasonCount>> *CAUSAL_REJECTIONS = nullptr) {
   auto UNLINKED_COUNTS__ = UNLINKED_COUNTS ? _fbb.CreateVector<::flatbuffers::Offset<XMTReasonCount>>(*UNLINKED_COUNTS) : 0;
   auto OBJECTS__ = OBJECTS ? _fbb.CreateVector<::flatbuffers::Offset<XMTIntegratedObject>>(*OBJECTS) : 0;
   auto UNLINKED__ = UNLINKED ? _fbb.CreateVector<::flatbuffers::Offset<XMTUnplacedRecord>>(*UNLINKED) : 0;
   auto REFUSED__ = REFUSED ? _fbb.CreateVector<::flatbuffers::Offset<XMTUnplacedRecord>>(*REFUSED) : 0;
+  auto RECIPE_CID__ = RECIPE_CID ? _fbb.CreateString(RECIPE_CID) : 0;
+  auto CAUSAL_REJECTIONS__ = CAUSAL_REJECTIONS ? _fbb.CreateVector<::flatbuffers::Offset<XMTReasonCount>>(*CAUSAL_REJECTIONS) : 0;
   return CreateXMTIntegrateReport(
       _fbb,
       AS_OF_MS,
@@ -3931,7 +5792,9 @@ inline ::flatbuffers::Offset<XMTIntegrateReport> CreateXMTIntegrateReportDirect(
       IDENTITY,
       OBJECTS__,
       UNLINKED__,
-      REFUSED__);
+      REFUSED__,
+      RECIPE_CID__,
+      CAUSAL_REJECTIONS__);
 }
 
 /// Policy of an epoch-state fit to a provider ephemeris, validated on
@@ -4463,7 +6326,9 @@ struct XMT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_INTEGRATE_RECIPE = 12,
     VT_INTEGRATE_REPORT = 14,
     VT_EPOCH_FIT_POLICY = 16,
-    VT_EPOCH_FIT_REPORT = 18
+    VT_EPOCH_FIT_REPORT = 18,
+    VT_CAUSAL_RULE = 20,
+    VT_CAUSAL_FREEZE = 22
   };
   const XMTMatchRequest *MATCH_REQUEST() const {
     return GetPointer<const XMTMatchRequest *>(VT_MATCH_REQUEST);
@@ -4489,6 +6354,12 @@ struct XMT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const XMTEpochFitReport *EPOCH_FIT_REPORT() const {
     return GetPointer<const XMTEpochFitReport *>(VT_EPOCH_FIT_REPORT);
   }
+  const XMTCausalRule *CAUSAL_RULE() const {
+    return GetPointer<const XMTCausalRule *>(VT_CAUSAL_RULE);
+  }
+  const XMTCausalFreeze *CAUSAL_FREEZE() const {
+    return GetPointer<const XMTCausalFreeze *>(VT_CAUSAL_FREEZE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -4508,6 +6379,10 @@ struct XMT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(EPOCH_FIT_POLICY()) &&
            VerifyOffset(verifier, VT_EPOCH_FIT_REPORT) &&
            verifier.VerifyTable(EPOCH_FIT_REPORT()) &&
+           VerifyOffset(verifier, VT_CAUSAL_RULE) &&
+           verifier.VerifyTable(CAUSAL_RULE()) &&
+           VerifyOffset(verifier, VT_CAUSAL_FREEZE) &&
+           verifier.VerifyTable(CAUSAL_FREEZE()) &&
            verifier.EndTable();
   }
 };
@@ -4540,6 +6415,12 @@ struct XMTBuilder {
   void add_EPOCH_FIT_REPORT(::flatbuffers::Offset<XMTEpochFitReport> EPOCH_FIT_REPORT) {
     fbb_.AddOffset(XMT::VT_EPOCH_FIT_REPORT, EPOCH_FIT_REPORT);
   }
+  void add_CAUSAL_RULE(::flatbuffers::Offset<XMTCausalRule> CAUSAL_RULE) {
+    fbb_.AddOffset(XMT::VT_CAUSAL_RULE, CAUSAL_RULE);
+  }
+  void add_CAUSAL_FREEZE(::flatbuffers::Offset<XMTCausalFreeze> CAUSAL_FREEZE) {
+    fbb_.AddOffset(XMT::VT_CAUSAL_FREEZE, CAUSAL_FREEZE);
+  }
   explicit XMTBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -4560,8 +6441,12 @@ inline ::flatbuffers::Offset<XMT> CreateXMT(
     ::flatbuffers::Offset<XMTIntegrateRecipe> INTEGRATE_RECIPE = 0,
     ::flatbuffers::Offset<XMTIntegrateReport> INTEGRATE_REPORT = 0,
     ::flatbuffers::Offset<XMTEpochFitPolicy> EPOCH_FIT_POLICY = 0,
-    ::flatbuffers::Offset<XMTEpochFitReport> EPOCH_FIT_REPORT = 0) {
+    ::flatbuffers::Offset<XMTEpochFitReport> EPOCH_FIT_REPORT = 0,
+    ::flatbuffers::Offset<XMTCausalRule> CAUSAL_RULE = 0,
+    ::flatbuffers::Offset<XMTCausalFreeze> CAUSAL_FREEZE = 0) {
   XMTBuilder builder_(_fbb);
+  builder_.add_CAUSAL_FREEZE(CAUSAL_FREEZE);
+  builder_.add_CAUSAL_RULE(CAUSAL_RULE);
   builder_.add_EPOCH_FIT_REPORT(EPOCH_FIT_REPORT);
   builder_.add_EPOCH_FIT_POLICY(EPOCH_FIT_POLICY);
   builder_.add_INTEGRATE_REPORT(INTEGRATE_REPORT);

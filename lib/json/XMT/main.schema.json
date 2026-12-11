@@ -425,6 +425,22 @@
       "type" : "string",
       "enum": ["Unspecified", "Validated", "RequiresRefinement", "RejectedHoldoutRegression", "CandidateNeedsPropagation"]
     },
+    "xmtAssessmentCategory" : {
+      "type" : "string",
+      "enum": ["Unspecified", "Forecast", "Nowcast", "Hindcast"]
+    },
+    "xmtReferenceCategory" : {
+      "type" : "string",
+      "enum": ["Unspecified", "PreciseOrbit", "OperatorOrbit", "NextPublicSet"]
+    },
+    "xmtAccuracyOutcome" : {
+      "type" : "string",
+      "enum": ["Unspecified", "Scored", "PredictionMissing", "PredictionRefused", "ReferenceMissing", "Invalid"]
+    },
+    "xmtRecommendationBasis" : {
+      "type" : "string",
+      "enum": ["Unspecified", "ObjectScores", "GroupCell", "Default"]
+    },
     "xmtObjectOutcome" : {
       "type" : "string",
       "enum": ["Unspecified", "Selected", "Stale", "NoProduct"]
@@ -6117,6 +6133,351 @@
         "SAMPLES" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
                 "description" : "Samples behind the median."
+              },
+        "OBJECT_KEY" : {
+                "type" : "string",
+                "description" : "Stable object identity for a causal per-object report; empty for an\naggregate-only historical row. Uses XMTIntegratedObject.KEY."
+              },
+        "P95_3D_KM" : {
+                "type" : "number",
+                "description" : "Nearest-rank 95th percentile of the same unrounded errors, km."
+              },
+        "LEAD_START_HOURS" : {
+                "type" : "number",
+                "description" : "Causal report lead interval, hours after prediction origin: inclusive\nstart and exclusive end. NaN means absent. HORIZON_DAYS is not used by\nthe causal selector."
+              },
+        "LEAD_END_HOURS" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "XMTAvailableContent" : {
+      "type" : "object",
+      "description" : "Exact bytes and when they became available to the evidence-producing\nsystem. CID uses CIDv1/raw/sha2-256; a record includes its size prefix.\n-1 means unknown, never a substitute for an epoch or file modification\ntime. The producer must retain the acquisition/publication receipt.",
+      "properties" : {
+        "CID" : {
+                "type" : "string"
+              },
+        "AVAILABLE_AT_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807
+              }
+      },
+      "additionalProperties" : false
+    },
+    "XMTCausalProduct" : {
+      "type" : "object",
+      "description" : "A current or historical product and its production lineage. Historical\nscores join current products on OBJECT_KEY, PRODUCT, SOURCE_ID, producer\nhash, propagator hash and CONFIGURATION.CID. RECORD and INPUTS identify\nthe exact per-run bytes; they need not match across prediction origins.\nThe module verifies the record's bound object, theory and admission. A\nrecord reference's CID and SHA256 must identify the same bytes. Receipt\nartifact digests must agree with PRODUCER_SHA256 and PROPAGATOR_SHA256.\nConfiguration, producer, evaluator and all production inputs must be\navailable no later than the product's issuance/availability and origin.",
+      "properties" : {
+        "OBJECT_KEY" : {
+                "type" : "string",
+                "description" : "A bound XMTIntegratedObject.KEY; unkeyed ordinal identities are not\neligible for per-object causal evidence."
+              },
+        "PRODUCT" : {
+                "type" : "string",
+                "description" : "Mean element theory: \"sgp4\", \"sgp4xp\", or \"ap\"."
+              },
+        "SOURCE_ID" : {
+                "type" : "string"
+              },
+        "RECORD" : {
+                "$ref" : "#/definitions/XMTRecordRef"
+              },
+        "AVAILABLE_AT_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807
+              },
+        "PRODUCER_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the actual producer artifact, agreeing with PVN when present."
+              },
+        "PROPAGATOR_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the actual artifact that evaluates this product's theory."
+              },
+        "CONFIGURATION" : {
+                "$ref" : "#/definitions/XMTAvailableContent",
+                "description" : "Immutable production recipe configuration, not an opaque context label\nor the individual run's data. Propagation/fit configuration is $PCF.\nThe profile states how run-specific inputs instantiate it; its content\nmay remain access-controlled. Never remove fields ad hoc to force a\nconfiguration match."
+              },
+        "INPUTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTAvailableContent"},
+                "description" : "Exact run inputs, including resolved $PCF, orbit/weather records and\nproducer/evaluator artifacts. Availability is required for each input."
+              },
+        "VALID" : {
+                "type" : "boolean",
+                "description" : "Current inventory validity/refusal, separate from evidence sufficiency.\nThese flags can only disqualify a candidate; VALID cannot override the\nmodule's verification of record identity, theory or admission."
+              },
+        "REFUSED" : {
+                "type" : "boolean"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "XMTCausalScore" : {
+      "type" : "object",
+      "description" : "One product's raw point error against one reference at TARGET_MS, with\nactual acquisition and score-completion chronology. Scored rows require\nfinite nonnegative ERROR_3D_KM; other outcomes keep NaN and retain their\nobject/product/origin/target key. A missing record may be absent.\nA Forecast requires TARGET_MS after PREDICTION_ORIGIN_MS, its product and\nevery prediction input available by origin, and reference availability\nafter origin. Score availability is no earlier than the reference,\nscorer and scoring inputs. Unknown availability is ineligible. Nowcast\nand Hindcast classifications stay explicit and are never pooled into\nforecast evidence. Receipt claims must be established by the producer;\nthe presence of a content hash alone does not establish chronology.",
+      "properties" : {
+        "PREDICTION" : {
+                "$ref" : "#/definitions/XMTCausalProduct"
+              },
+        "PREDICTION_ORIGIN_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807
+              },
+        "TARGET_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807
+              },
+        "REFERENCE" : {
+                "$ref" : "#/definitions/XMTRecordRef"
+              },
+        "REFERENCE_AVAILABLE_AT_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807
+              },
+        "REFERENCE_CLASS" : {
+                "$ref" : "#/definitions/xmtReferenceCategory"
+              },
+        "NEXT_PUBLIC_SET" : {
+                "type" : "boolean",
+                "description" : "Required true for NextPublicSet: the producer verified that this is\nthe next public set at its own epoch, not merely a later available set."
+              },
+        "ASSESSMENT" : {
+                "$ref" : "#/definitions/xmtAssessmentCategory"
+              },
+        "OUTCOME" : {
+                "$ref" : "#/definitions/xmtAccuracyOutcome"
+              },
+        "ERROR_3D_KM" : {
+                "type" : "number",
+                "description" : "Unrounded 3-D position norm, km. This is a point error, not daily RMS\nor an aggregate. The registered position-error-m metric converts km\nto m once at the reporting boundary; its measure is unchanged."
+              },
+        "SCORE_AVAILABLE_AT_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807
+              },
+        "SCORER" : {
+                "$ref" : "#/definitions/XMTAvailableContent",
+                "description" : "Exact scoring artifact and all additional scoring configuration,\nframe/transform and EOP inputs, each with its actual availability."
+              },
+        "SCORE_INPUTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTAvailableContent"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "XMTCausalSourceClass" : {
+      "type" : "object",
+      "description" : "Source identifiers belonging to one registered source class. Classes\nare tested in order; an unlisted source has class \"third-party\".",
+      "properties" : {
+        "NAME" : {
+                "type" : "string"
+              },
+        "SOURCE_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "XMTCausalRegime" : {
+      "type" : "object",
+      "description" : "The numeric tests used by catalog-serve/6, not an expression language.\nRegimes are tested in order; all stated bounds must match. NaN means\nabsent. Minima and REV_PER_DAY_MAX are inclusive; the other maxima are\nexclusive. Rev/day is 1440 / periodMinutes. Eccentricity is\n(apogeeKm-perigeeKm)/(apogeeKm+perigeeKm+2*6378.137), as registered.\nA finite nonzero period is required before testing any regime. Missing\nor nonfinite orbit inputs cannot satisfy a stated bound.",
+      "properties" : {
+        "NAME" : {
+                "type" : "string"
+              },
+        "ECCENTRICITY_MIN" : {
+                "type" : "number"
+              },
+        "REV_PER_DAY_MIN" : {
+                "type" : "number"
+              },
+        "REV_PER_DAY_MAX" : {
+                "type" : "number"
+              },
+        "INCLINATION_DEG_MAX" : {
+                "type" : "number"
+              },
+        "PERIGEE_KM_MAX" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "XMTCausalRuleLead" : {
+      "type" : "object",
+      "description" : "Product named by the frozen rule for a nonempty, half-open lead span.\ncatalog-serve/6 covers 0..120 hours, with daily boundaries.",
+      "properties" : {
+        "LEAD_START_HOURS" : {
+                "type" : "number"
+              },
+        "LEAD_END_HOURS" : {
+                "type" : "number"
+              },
+        "PRODUCT" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "XMTCausalRuleCell" : {
+      "type" : "object",
+      "description" : "Frozen group choice. A source-specific cell precedes a general cell;\nwithin each class an exact regime precedes \"*\", then vector order wins.\nHistorical measurement annotations do not validate the causal rule.",
+      "properties" : {
+        "SOURCE_CLASS" : {
+                "type" : "string"
+              },
+        "REGIME" : {
+                "type" : "string"
+              },
+        "SOURCE_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "LEADS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTCausalRuleLead"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "XMTCausalRule" : {
+      "type" : "object",
+      "description" : "Typed serving rule supplied as a separate $XMT CAUSAL_RULE record.\nThis carries the registered catalog-serve/6 data, not executable host\nJSON. Object-score/reference-tier/tie/default/step-down semantics are\nimplemented by the module named in the tuning freeze. No earlier\nselector or aggregate execution path is selected by VERSION.",
+      "properties" : {
+        "NAME" : {
+                "type" : "string"
+              },
+        "VERSION" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "SOURCE_CLASSES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTCausalSourceClass"}
+              },
+        "REGIMES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTCausalRegime"}
+              },
+        "CELLS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTCausalRuleCell"}
+              },
+        "DEFAULT_LEADS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTCausalRuleLead"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "XMTCausalTuningCandidate" : {
+      "type" : "object",
+      "description" : "One of the predeclared 5/10/20 minimum-count tuning candidates.\nPASSED includes every registered cohort/day gate and requires a\nnonzero OBJECT_DECISIONS count; group defaults alone do not exercise it.",
+      "properties" : {
+        "MIN_SAMPLES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "PASSED" : {
+                "type" : "boolean"
+              },
+        "OBJECT_DECISIONS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              }
+      },
+      "additionalProperties" : false
+    },
+    "XMTCausalFreeze" : {
+      "type" : "object",
+      "description" : "Typed output of the registered tuning procedure, supplied as a separate\n$XMT CAUSAL_FREEZE record. The consumer admits its producer and verifies\nexact bound rule/selector/inputs and the frozen output before enabling\nobject scoring; caller-provided pass flags alone are not qualification.\nThe selected minimum is the largest passing predeclared candidate.\nThis freeze is not a held-out validation verdict and cannot enable\nCATRecommendation.MEASURED.",
+      "properties" : {
+        "PROTOCOL" : {
+                "type" : "string"
+              },
+        "FROZEN_AT_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807
+              },
+        "RULE" : {
+                "$ref" : "#/definitions/XMTAvailableContent"
+              },
+        "SELECTOR" : {
+                "$ref" : "#/definitions/XMTAvailableContent"
+              },
+        "PRODUCER" : {
+                "$ref" : "#/definitions/XMTAvailableContent"
+              },
+        "INPUTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTAvailableContent"}
+              },
+        "MIN_SAMPLES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "CANDIDATES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTCausalTuningCandidate"}
+              },
+        "TUNING_OBJECT_SHA256" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "SHA-256 of each bound object key encoded with the protocol's canonical\nJSON string encoding (ASCII escapes, no whitespace). The check phase\nmust use disjoint objects; unknown/absent split evidence is ineligible."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "XMTCausalPolicy" : {
+      "type" : "object",
+      "description" : "Inputs to the registered per-object causal selector. RULE and FREEZE\nreference exact size-prefixed $XMT CAUSAL_RULE/CAUSAL_FREEZE records\nsupplied beside the request; a CID alone does not supply their content.\nThe module verifies the referenced bytes, never host-translated JSON.\ncatalog-serve-causal/1 retains all five lead days, reference precedence,\npaired support, median/p95/tie ordering and explicit group/defaults.",
+      "properties" : {
+        "RULE" : {
+                "$ref" : "#/definitions/XMTAvailableContent"
+              },
+        "FREEZE" : {
+                "$ref" : "#/definitions/XMTAvailableContent",
+                "description" : "Absent means object scoring disabled, as v6's unfrozen min_count:null.\nGroup/default choices still execute in the same canonical selector."
+              },
+        "CURRENT_PRODUCTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTCausalProduct"}
+              },
+        "SCORES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTCausalScore"}
+              },
+        "SCORE_ROWS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Total raw score rows when a report omits SCORES; inputs carry all rows."
+              },
+        "INPUTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTAvailableContent"},
+                "description" : "All additional selection inputs, including membership/group records,\npolicy registration/freeze and selector artifact receipts."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "XMTCausalRecommendation" : {
+      "type" : "object",
+      "description" : "The cross-theory choice for one lead interval. Multiple ordered,\nnonoverlapping intervals correspond to CAT.RECOMMENDED. The rule's\nselected product and the valid product actually available after runtime\nstep-down remain distinct; empty AVAILABLE_PRODUCT means no answer.",
+      "properties" : {
+        "LEAD_START_HOURS" : {
+                "type" : "number"
+              },
+        "LEAD_END_HOURS" : {
+                "type" : "number"
+              },
+        "SELECTED_PRODUCT" : {
+                "type" : "string"
+              },
+        "AVAILABLE_PRODUCT" : {
+                "type" : "string"
+              },
+        "BASIS" : {
+                "$ref" : "#/definitions/xmtRecommendationBasis"
+              },
+        "CELL" : {
+                "type" : "string"
+              },
+        "REFERENCE_CLASS" : {
+                "$ref" : "#/definitions/xmtReferenceCategory"
+              },
+        "SAMPLES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Qualified common prediction/reference windows, not raw row count."
+              },
+        "SCORES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTMeasuredError"},
+                "description" : "Derived per-product statistics on the same paired windows."
+              },
+        "AVAILABLE" : {
+                "$ref" : "#/definitions/XMTProductSelection",
+                "description" : "Exact record and covariance label of AVAILABLE_PRODUCT, when present."
+              },
+        "MEASURED" : {
+                "type" : "boolean",
+                "description" : "Matches CATRecommendation.MEASURED: the exact serving policy has passed\nits held-out validation, not merely acquired historical score rows.\nThe catalog-serve/6 consumer keeps this false: neither a tuning freeze\nnor an untyped receipt supplies an admitted held-out verdict."
               }
       },
       "additionalProperties" : false
@@ -6148,6 +6509,10 @@
         "MEASURED_ROWS" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
                 "description" : "Rows in MEASURED (kept when a report omits the table itself)."
+              },
+        "CAUSAL" : {
+                "$ref" : "#/definitions/XMTCausalPolicy",
+                "description" : "Canonical causal selection input. Its consumer requires this table\neven when object scoring is disabled; it never executes MEASURED,\nMEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.\nMAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.\nThe decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used\nscore was actually available strictly before it; current products and\nall selection inputs were available no later than it."
               }
       },
       "additionalProperties" : false
@@ -6383,6 +6748,9 @@
               },
         "OUTCOME" : {
                 "$ref" : "#/definitions/xmtObjectOutcome"
+              },
+        "RECOMMENDATIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTCausalRecommendation"}
               }
       },
       "additionalProperties" : false
@@ -6512,6 +6880,14 @@
         "REFUSED" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/XMTUnplacedRecord"},
                 "description" : "Products refused as unreadable (first 1000)."
+              },
+        "RECIPE_CID" : {
+                "type" : "string",
+                "description" : "CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,\nbinding current products, causal scores and every supplied receipt."
+              },
+        "CAUSAL_REJECTIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XMTReasonCount"},
+                "description" : "Causal score rows rejected by reason. Counts do not alter the raw\nevidence or the registered held-out comparison's denominator."
               }
       },
       "additionalProperties" : false
@@ -6679,6 +7055,12 @@
               },
         "EPOCH_FIT_REPORT" : {
                 "$ref" : "#/definitions/XMTEpochFitReport"
+              },
+        "CAUSAL_RULE" : {
+                "$ref" : "#/definitions/XMTCausalRule"
+              },
+        "CAUSAL_FREEZE" : {
+                "$ref" : "#/definitions/XMTCausalFreeze"
               }
       },
       "additionalProperties" : false

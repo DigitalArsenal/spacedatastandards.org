@@ -91,28 +91,71 @@ class XMTMeasuredError extends Table
         return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
     }
 
+    /// Stable object identity for a causal per-object report; empty for an
+    /// aggregate-only historical row. Uses XMTIntegratedObject.KEY.
+    public function getOBJECT_KEY()
+    {
+        $o = $this->__offset(16);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Nearest-rank 95th percentile of the same unrounded errors, km.
+    /**
+     * @return double
+     */
+    public function getP95_3D_KM()
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Causal report lead interval, hours after prediction origin: inclusive
+    /// start and exclusive end. NaN means absent. HORIZON_DAYS is not used by
+    /// the causal selector.
+    /**
+     * @return double
+     */
+    public function getLEAD_START_HOURS()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getLEAD_END_HOURS()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startXMTMeasuredError(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(6);
+        $builder->StartObject(10);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return XMTMeasuredError
      */
-    public static function createXMTMeasuredError(FlatBufferBuilder $builder, $SOURCE_ID, $PRODUCT, $REGIME, $HORIZON_DAYS, $MEDIAN_3D_KM, $SAMPLES)
+    public static function createXMTMeasuredError(FlatBufferBuilder $builder, $SOURCE_ID, $PRODUCT, $REGIME, $HORIZON_DAYS, $MEDIAN_3D_KM, $SAMPLES, $OBJECT_KEY, $P95_3D_KM, $LEAD_START_HOURS, $LEAD_END_HOURS)
     {
-        $builder->startObject(6);
+        $builder->startObject(10);
         self::addSOURCE_ID($builder, $SOURCE_ID);
         self::addPRODUCT($builder, $PRODUCT);
         self::addREGIME($builder, $REGIME);
         self::addHORIZON_DAYS($builder, $HORIZON_DAYS);
         self::addMEDIAN_3D_KM($builder, $MEDIAN_3D_KM);
         self::addSAMPLES($builder, $SAMPLES);
+        self::addOBJECT_KEY($builder, $OBJECT_KEY);
+        self::addP95_3D_KM($builder, $P95_3D_KM);
+        self::addLEAD_START_HOURS($builder, $LEAD_START_HOURS);
+        self::addLEAD_END_HOURS($builder, $LEAD_END_HOURS);
         $o = $builder->endObject();
         return $o;
     }
@@ -175,6 +218,46 @@ class XMTMeasuredError extends Table
     public static function addSAMPLES(FlatBufferBuilder $builder, $SAMPLES)
     {
         $builder->addUintX(5, $SAMPLES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addOBJECT_KEY(FlatBufferBuilder $builder, $OBJECT_KEY)
+    {
+        $builder->addOffsetX(6, $OBJECT_KEY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addP95_3D_KM(FlatBufferBuilder $builder, $P95_3D_KM)
+    {
+        $builder->addDoubleX(7, $P95_3D_KM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLEAD_START_HOURS(FlatBufferBuilder $builder, $LEAD_START_HOURS)
+    {
+        $builder->addDoubleX(8, $LEAD_START_HOURS, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLEAD_END_HOURS(FlatBufferBuilder $builder, $LEAD_END_HOURS)
+    {
+        $builder->addDoubleX(9, $LEAD_END_HOURS, NAN);
     }
 
     /**

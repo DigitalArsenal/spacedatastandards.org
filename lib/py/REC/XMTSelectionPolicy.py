@@ -108,8 +108,26 @@ class XMTSelectionPolicy(object):
             return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
         return 0
 
+    # Canonical causal selection input. Its consumer requires this table
+    # even when object scoring is disabled; it never executes MEASURED,
+    # MEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.
+    # MAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.
+    # The decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used
+    # score was actually available strictly before it; current products and
+    # all selection inputs were available no later than it.
+    # XMTSelectionPolicy
+    def CAUSAL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from XMTCausalPolicy import XMTCausalPolicy
+            obj = XMTCausalPolicy()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def XMTSelectionPolicyStart(builder):
-    builder.StartObject(6)
+    builder.StartObject(7)
 
 def Start(builder):
     XMTSelectionPolicyStart(builder)
@@ -174,15 +192,22 @@ def XMTSelectionPolicyAddMEASURED_ROWS(builder, MEASURED_ROWS):
 def AddMEASURED_ROWS(builder, MEASURED_ROWS):
     XMTSelectionPolicyAddMEASURED_ROWS(builder, MEASURED_ROWS)
 
+def XMTSelectionPolicyAddCAUSAL(builder, CAUSAL):
+    builder.PrependUOffsetTRelativeSlot(6, flatbuffers.number_types.UOffsetTFlags.py_type(CAUSAL), 0)
+
+def AddCAUSAL(builder, CAUSAL):
+    XMTSelectionPolicyAddCAUSAL(builder, CAUSAL)
+
 def XMTSelectionPolicyEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return XMTSelectionPolicyEnd(builder)
 
+import XMTCausalPolicy
 import XMTMeasuredError
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -197,6 +222,7 @@ class XMTSelectionPolicyT(object):
         SOURCE_ORDER = None,
         MEASURED = None,
         MEASURED_ROWS = 0,
+        CAUSAL = None,
     ):
         self.HORIZON_DAYS = HORIZON_DAYS  # type: float
         self.MIN_SAMPLES = MIN_SAMPLES  # type: int
@@ -204,6 +230,7 @@ class XMTSelectionPolicyT(object):
         self.SOURCE_ORDER = SOURCE_ORDER  # type: Optional[List[Optional[str]]]
         self.MEASURED = MEASURED  # type: Optional[List[XMTMeasuredError.XMTMeasuredErrorT]]
         self.MEASURED_ROWS = MEASURED_ROWS  # type: int
+        self.CAUSAL = CAUSAL  # type: Optional[XMTCausalPolicy.XMTCausalPolicyT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -242,6 +269,8 @@ class XMTSelectionPolicyT(object):
                     xMTMeasuredError_ = XMTMeasuredError.XMTMeasuredErrorT.InitFromObj(XMTSelectionPolicy.MEASURED(i))
                     self.MEASURED.append(xMTMeasuredError_)
         self.MEASURED_ROWS = XMTSelectionPolicy.MEASURED_ROWS()
+        if XMTSelectionPolicy.CAUSAL() is not None:
+            self.CAUSAL = XMTCausalPolicy.XMTCausalPolicyT.InitFromObj(XMTSelectionPolicy.CAUSAL())
 
     # XMTSelectionPolicyT
     def Pack(self, builder):
@@ -261,6 +290,8 @@ class XMTSelectionPolicyT(object):
             for i in reversed(range(len(self.MEASURED))):
                 builder.PrependUOffsetTRelative(MEASUREDlist[i])
             MEASURED = builder.EndVector()
+        if self.CAUSAL is not None:
+            CAUSAL = self.CAUSAL.Pack(builder)
         XMTSelectionPolicyStart(builder)
         XMTSelectionPolicyAddHORIZON_DAYS(builder, self.HORIZON_DAYS)
         XMTSelectionPolicyAddMIN_SAMPLES(builder, self.MIN_SAMPLES)
@@ -270,5 +301,7 @@ class XMTSelectionPolicyT(object):
         if self.MEASURED is not None:
             XMTSelectionPolicyAddMEASURED(builder, MEASURED)
         XMTSelectionPolicyAddMEASURED_ROWS(builder, self.MEASURED_ROWS)
+        if self.CAUSAL is not None:
+            XMTSelectionPolicyAddCAUSAL(builder, CAUSAL)
         XMTSelectionPolicy = XMTSelectionPolicyEnd(builder)
         return XMTSelectionPolicy

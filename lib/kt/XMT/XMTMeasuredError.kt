@@ -92,6 +92,44 @@ class XMTMeasuredError : Table() {
             val o = __offset(14)
             return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
         }
+    /**
+     * Stable object identity for a causal per-object report; empty for an
+     * aggregate-only historical row. Uses XMTIntegratedObject.KEY.
+     */
+    val objectKey : String?
+        get() {
+            val o = __offset(16)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val objectKeyAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(16, 1)
+    fun objectKeyInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 16, 1)
+    /**
+     * Nearest-rank 95th percentile of the same unrounded errors, km.
+     */
+    val p953DKm : Double
+        get() {
+            val o = __offset(18)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Causal report lead interval, hours after prediction origin: inclusive
+     * start and exclusive end. NaN means absent. HORIZON_DAYS is not used by
+     * the causal selector.
+     */
+    val leadStartHours : Double
+        get() {
+            val o = __offset(20)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val leadEndHours : Double
+        get() {
+            val o = __offset(22)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsXMTMeasuredError(_bb: ByteBuffer): XMTMeasuredError = getRootAsXMTMeasuredError(_bb, XMTMeasuredError())
@@ -99,23 +137,31 @@ class XMTMeasuredError : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createXMTMeasuredError(builder: FlatBufferBuilder, sourceIdOffset: Int, productOffset: Int, regimeOffset: Int, horizonDays: Double, median3DKm: Double, samples: UInt) : Int {
-            builder.startTable(6)
+        fun createXMTMeasuredError(builder: FlatBufferBuilder, sourceIdOffset: Int, productOffset: Int, regimeOffset: Int, horizonDays: Double, median3DKm: Double, samples: UInt, objectKeyOffset: Int, p953DKm: Double, leadStartHours: Double, leadEndHours: Double) : Int {
+            builder.startTable(10)
+            addLEADENDHOURS(builder, leadEndHours)
+            addLEADSTARTHOURS(builder, leadStartHours)
+            addP953DKM(builder, p953DKm)
             addMEDIAN3DKM(builder, median3DKm)
             addHORIZONDAYS(builder, horizonDays)
+            addOBJECTKEY(builder, objectKeyOffset)
             addSAMPLES(builder, samples)
             addREGIME(builder, regimeOffset)
             addPRODUCT(builder, productOffset)
             addSOURCEID(builder, sourceIdOffset)
             return endXMTMeasuredError(builder)
         }
-        fun startXMTMeasuredError(builder: FlatBufferBuilder) = builder.startTable(6)
+        fun startXMTMeasuredError(builder: FlatBufferBuilder) = builder.startTable(10)
         fun addSOURCEID(builder: FlatBufferBuilder, sourceId: Int) = builder.addOffset(0, sourceId, 0)
         fun addPRODUCT(builder: FlatBufferBuilder, product: Int) = builder.addOffset(1, product, 0)
         fun addREGIME(builder: FlatBufferBuilder, regime: Int) = builder.addOffset(2, regime, 0)
         fun addHORIZONDAYS(builder: FlatBufferBuilder, horizonDays: Double) = builder.addDouble(3, horizonDays, 0.0)
         fun addMEDIAN3DKM(builder: FlatBufferBuilder, median3DKm: Double) = builder.addDouble(4, median3DKm, 0.0)
         fun addSAMPLES(builder: FlatBufferBuilder, samples: UInt) = builder.addInt(5, samples.toInt(), 0)
+        fun addOBJECTKEY(builder: FlatBufferBuilder, objectKey: Int) = builder.addOffset(6, objectKey, 0)
+        fun addP953DKM(builder: FlatBufferBuilder, p953DKm: Double) = builder.addDouble(7, p953DKm, Double.NaN)
+        fun addLEADSTARTHOURS(builder: FlatBufferBuilder, leadStartHours: Double) = builder.addDouble(8, leadStartHours, Double.NaN)
+        fun addLEADENDHOURS(builder: FlatBufferBuilder, leadEndHours: Double) = builder.addDouble(9, leadEndHours, Double.NaN)
         fun endXMTMeasuredError(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

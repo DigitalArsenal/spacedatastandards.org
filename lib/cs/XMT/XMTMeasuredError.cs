@@ -46,6 +46,22 @@ public struct XMTMeasuredError : IFlatbufferObject
   public double MEDIAN_3D_KM { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Samples behind the median.
   public uint SAMPLES { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// Stable object identity for a causal per-object report; empty for an
+  /// aggregate-only historical row. Uses XMTIntegratedObject.KEY.
+  public string OBJECT_KEY { get { int o = __p.__offset(16); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetOBJECT_KEYBytes() { return __p.__vector_as_span<byte>(16, 1); }
+#else
+  public ArraySegment<byte>? GetOBJECT_KEYBytes() { return __p.__vector_as_arraysegment(16); }
+#endif
+  public byte[] GetOBJECT_KEYArray() { return __p.__vector_as_array<byte>(16); }
+  /// Nearest-rank 95th percentile of the same unrounded errors, km.
+  public double P95_3D_KM { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Causal report lead interval, hours after prediction origin: inclusive
+  /// start and exclusive end. NaN means absent. HORIZON_DAYS is not used by
+  /// the causal selector.
+  public double LEAD_START_HOURS { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double LEAD_END_HOURS { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<XMTMeasuredError> CreateXMTMeasuredError(FlatBufferBuilder builder,
       StringOffset SOURCE_IDOffset = default(StringOffset),
@@ -53,10 +69,18 @@ public struct XMTMeasuredError : IFlatbufferObject
       StringOffset REGIMEOffset = default(StringOffset),
       double HORIZON_DAYS = 0.0,
       double MEDIAN_3D_KM = 0.0,
-      uint SAMPLES = 0) {
-    builder.StartTable(6);
+      uint SAMPLES = 0,
+      StringOffset OBJECT_KEYOffset = default(StringOffset),
+      double P95_3D_KM = Double.NaN,
+      double LEAD_START_HOURS = Double.NaN,
+      double LEAD_END_HOURS = Double.NaN) {
+    builder.StartTable(10);
+    XMTMeasuredError.AddLEAD_END_HOURS(builder, LEAD_END_HOURS);
+    XMTMeasuredError.AddLEAD_START_HOURS(builder, LEAD_START_HOURS);
+    XMTMeasuredError.AddP95_3D_KM(builder, P95_3D_KM);
     XMTMeasuredError.AddMEDIAN_3D_KM(builder, MEDIAN_3D_KM);
     XMTMeasuredError.AddHORIZON_DAYS(builder, HORIZON_DAYS);
+    XMTMeasuredError.AddOBJECT_KEY(builder, OBJECT_KEYOffset);
     XMTMeasuredError.AddSAMPLES(builder, SAMPLES);
     XMTMeasuredError.AddREGIME(builder, REGIMEOffset);
     XMTMeasuredError.AddPRODUCT(builder, PRODUCTOffset);
@@ -64,13 +88,17 @@ public struct XMTMeasuredError : IFlatbufferObject
     return XMTMeasuredError.EndXMTMeasuredError(builder);
   }
 
-  public static void StartXMTMeasuredError(FlatBufferBuilder builder) { builder.StartTable(6); }
+  public static void StartXMTMeasuredError(FlatBufferBuilder builder) { builder.StartTable(10); }
   public static void AddSOURCE_ID(FlatBufferBuilder builder, StringOffset SOURCE_IDOffset) { builder.AddOffset(0, SOURCE_IDOffset.Value, 0); }
   public static void AddPRODUCT(FlatBufferBuilder builder, StringOffset PRODUCTOffset) { builder.AddOffset(1, PRODUCTOffset.Value, 0); }
   public static void AddREGIME(FlatBufferBuilder builder, StringOffset REGIMEOffset) { builder.AddOffset(2, REGIMEOffset.Value, 0); }
   public static void AddHORIZON_DAYS(FlatBufferBuilder builder, double HORIZON_DAYS) { builder.AddDouble(3, HORIZON_DAYS, 0.0); }
   public static void AddMEDIAN_3D_KM(FlatBufferBuilder builder, double MEDIAN_3D_KM) { builder.AddDouble(4, MEDIAN_3D_KM, 0.0); }
   public static void AddSAMPLES(FlatBufferBuilder builder, uint SAMPLES) { builder.AddUint(5, SAMPLES, 0); }
+  public static void AddOBJECT_KEY(FlatBufferBuilder builder, StringOffset OBJECT_KEYOffset) { builder.AddOffset(6, OBJECT_KEYOffset.Value, 0); }
+  public static void AddP95_3D_KM(FlatBufferBuilder builder, double P95_3D_KM) { builder.AddDouble(7, P95_3D_KM, Double.NaN); }
+  public static void AddLEAD_START_HOURS(FlatBufferBuilder builder, double LEAD_START_HOURS) { builder.AddDouble(8, LEAD_START_HOURS, Double.NaN); }
+  public static void AddLEAD_END_HOURS(FlatBufferBuilder builder, double LEAD_END_HOURS) { builder.AddDouble(9, LEAD_END_HOURS, Double.NaN); }
   public static Offset<XMTMeasuredError> EndXMTMeasuredError(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<XMTMeasuredError>(o);
@@ -87,12 +115,17 @@ public struct XMTMeasuredError : IFlatbufferObject
     _o.HORIZON_DAYS = this.HORIZON_DAYS;
     _o.MEDIAN_3D_KM = this.MEDIAN_3D_KM;
     _o.SAMPLES = this.SAMPLES;
+    _o.OBJECT_KEY = this.OBJECT_KEY;
+    _o.P95_3D_KM = this.P95_3D_KM;
+    _o.LEAD_START_HOURS = this.LEAD_START_HOURS;
+    _o.LEAD_END_HOURS = this.LEAD_END_HOURS;
   }
   public static Offset<XMTMeasuredError> Pack(FlatBufferBuilder builder, XMTMeasuredErrorT _o) {
     if (_o == null) return default(Offset<XMTMeasuredError>);
     var _SOURCE_ID = _o.SOURCE_ID == null ? default(StringOffset) : builder.CreateString(_o.SOURCE_ID);
     var _PRODUCT = _o.PRODUCT == null ? default(StringOffset) : builder.CreateString(_o.PRODUCT);
     var _REGIME = _o.REGIME == null ? default(StringOffset) : builder.CreateString(_o.REGIME);
+    var _OBJECT_KEY = _o.OBJECT_KEY == null ? default(StringOffset) : builder.CreateString(_o.OBJECT_KEY);
     return CreateXMTMeasuredError(
       builder,
       _SOURCE_ID,
@@ -100,7 +133,11 @@ public struct XMTMeasuredError : IFlatbufferObject
       _REGIME,
       _o.HORIZON_DAYS,
       _o.MEDIAN_3D_KM,
-      _o.SAMPLES);
+      _o.SAMPLES,
+      _OBJECT_KEY,
+      _o.P95_3D_KM,
+      _o.LEAD_START_HOURS,
+      _o.LEAD_END_HOURS);
   }
 }
 
@@ -112,6 +149,10 @@ public class XMTMeasuredErrorT
   public double HORIZON_DAYS { get; set; }
   public double MEDIAN_3D_KM { get; set; }
   public uint SAMPLES { get; set; }
+  public string OBJECT_KEY { get; set; }
+  public double P95_3D_KM { get; set; }
+  public double LEAD_START_HOURS { get; set; }
+  public double LEAD_END_HOURS { get; set; }
 
   public XMTMeasuredErrorT() {
     this.SOURCE_ID = null;
@@ -120,6 +161,10 @@ public class XMTMeasuredErrorT
     this.HORIZON_DAYS = 0.0;
     this.MEDIAN_3D_KM = 0.0;
     this.SAMPLES = 0;
+    this.OBJECT_KEY = null;
+    this.P95_3D_KM = Double.NaN;
+    this.LEAD_START_HOURS = Double.NaN;
+    this.LEAD_END_HOURS = Double.NaN;
   }
 }
 
@@ -135,6 +180,10 @@ static public class XMTMeasuredErrorVerify
       && verifier.VerifyField(tablePos, 10 /*HORIZON_DAYS*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 12 /*MEDIAN_3D_KM*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 14 /*SAMPLES*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyString(tablePos, 16 /*OBJECT_KEY*/, false)
+      && verifier.VerifyField(tablePos, 18 /*P95_3D_KM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 20 /*LEAD_START_HOURS*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 22 /*LEAD_END_HOURS*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

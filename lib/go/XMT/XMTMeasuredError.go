@@ -4,6 +4,7 @@ package XMT
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Measured error of one source's product kind in one regime and horizon.
@@ -148,8 +149,92 @@ func (rcv *XMTMeasuredError) MutateSamples(n uint32) bool {
 	return rcv.MutateSAMPLES(n)
 }
 
+/// Stable object identity for a causal per-object report; empty for an
+/// aggregate-only historical row. Uses XMTIntegratedObject.KEY.
+func (rcv *XMTMeasuredError) OBJECT_KEY() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *XMTMeasuredError) ObjectKey() []byte {
+	return rcv.OBJECT_KEY()
+}
+
+/// Stable object identity for a causal per-object report; empty for an
+/// aggregate-only historical row. Uses XMTIntegratedObject.KEY.
+/// Nearest-rank 95th percentile of the same unrounded errors, km.
+func (rcv *XMTMeasuredError) P95_3D_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *XMTMeasuredError) P953dKm() float64 {
+	return rcv.P95_3D_KM()
+}
+
+/// Nearest-rank 95th percentile of the same unrounded errors, km.
+func (rcv *XMTMeasuredError) MutateP95_3D_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(18, n)
+}
+
+func (rcv *XMTMeasuredError) MutateP953dKm(n float64) bool {
+	return rcv.MutateP95_3D_KM(n)
+}
+
+/// Causal report lead interval, hours after prediction origin: inclusive
+/// start and exclusive end. NaN means absent. HORIZON_DAYS is not used by
+/// the causal selector.
+func (rcv *XMTMeasuredError) LEAD_START_HOURS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *XMTMeasuredError) LeadStartHours() float64 {
+	return rcv.LEAD_START_HOURS()
+}
+
+/// Causal report lead interval, hours after prediction origin: inclusive
+/// start and exclusive end. NaN means absent. HORIZON_DAYS is not used by
+/// the causal selector.
+func (rcv *XMTMeasuredError) MutateLEAD_START_HOURS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(20, n)
+}
+
+func (rcv *XMTMeasuredError) MutateLeadStartHours(n float64) bool {
+	return rcv.MutateLEAD_START_HOURS(n)
+}
+
+func (rcv *XMTMeasuredError) LEAD_END_HOURS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *XMTMeasuredError) LeadEndHours() float64 {
+	return rcv.LEAD_END_HOURS()
+}
+
+func (rcv *XMTMeasuredError) MutateLEAD_END_HOURS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(22, n)
+}
+
+func (rcv *XMTMeasuredError) MutateLeadEndHours(n float64) bool {
+	return rcv.MutateLEAD_END_HOURS(n)
+}
+
 func XMTMeasuredErrorStart(builder *flatbuffers.Builder) {
-	builder.StartObject(6)
+	builder.StartObject(10)
 }
 func XMTMeasuredErrorAddSOURCE_ID(builder *flatbuffers.Builder, SOURCE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SOURCE_ID), 0)
@@ -186,6 +271,30 @@ func XMTMeasuredErrorAddSAMPLES(builder *flatbuffers.Builder, SAMPLES uint32) {
 }
 func XMTMeasuredErrorAddSamples(builder *flatbuffers.Builder, SAMPLES uint32) {
 	XMTMeasuredErrorAddSAMPLES(builder, SAMPLES)
+}
+func XMTMeasuredErrorAddOBJECT_KEY(builder *flatbuffers.Builder, OBJECT_KEY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(6, flatbuffers.UOffsetT(OBJECT_KEY), 0)
+}
+func XMTMeasuredErrorAddObjectKey(builder *flatbuffers.Builder, OBJECT_KEY flatbuffers.UOffsetT) {
+	XMTMeasuredErrorAddOBJECT_KEY(builder, OBJECT_KEY)
+}
+func XMTMeasuredErrorAddP95_3D_KM(builder *flatbuffers.Builder, P95_3D_KM float64) {
+	builder.PrependFloat64Slot(7, P95_3D_KM, float64(math.NaN()))
+}
+func XMTMeasuredErrorAddP953dKm(builder *flatbuffers.Builder, P95_3D_KM float64) {
+	XMTMeasuredErrorAddP95_3D_KM(builder, P95_3D_KM)
+}
+func XMTMeasuredErrorAddLEAD_START_HOURS(builder *flatbuffers.Builder, LEAD_START_HOURS float64) {
+	builder.PrependFloat64Slot(8, LEAD_START_HOURS, float64(math.NaN()))
+}
+func XMTMeasuredErrorAddLeadStartHours(builder *flatbuffers.Builder, LEAD_START_HOURS float64) {
+	XMTMeasuredErrorAddLEAD_START_HOURS(builder, LEAD_START_HOURS)
+}
+func XMTMeasuredErrorAddLEAD_END_HOURS(builder *flatbuffers.Builder, LEAD_END_HOURS float64) {
+	builder.PrependFloat64Slot(9, LEAD_END_HOURS, float64(math.NaN()))
+}
+func XMTMeasuredErrorAddLeadEndHours(builder *flatbuffers.Builder, LEAD_END_HOURS float64) {
+	XMTMeasuredErrorAddLEAD_END_HOURS(builder, LEAD_END_HOURS)
 }
 func XMTMeasuredErrorEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

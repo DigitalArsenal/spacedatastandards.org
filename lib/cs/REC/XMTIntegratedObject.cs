@@ -59,6 +59,8 @@ public struct XMTIntegratedObject : IFlatbufferObject
   public XMTProductChoice? PRODUCTS(int j) { int o = __p.__offset(20); return o != 0 ? (XMTProductChoice?)(new XMTProductChoice()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int PRODUCTSLength { get { int o = __p.__offset(20); return o != 0 ? __p.__vector_len(o) : 0; } }
   public xmtObjectOutcome OUTCOME { get { int o = __p.__offset(22); return o != 0 ? (xmtObjectOutcome)__p.bb.Get(o + __p.bb_pos) : xmtObjectOutcome.Unspecified; } }
+  public XMTCausalRecommendation? RECOMMENDATIONS(int j) { int o = __p.__offset(24); return o != 0 ? (XMTCausalRecommendation?)(new XMTCausalRecommendation()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int RECOMMENDATIONSLength { get { int o = __p.__offset(24); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<XMTIntegratedObject> CreateXMTIntegratedObject(FlatBufferBuilder builder,
       StringOffset KEYOffset = default(StringOffset),
@@ -70,8 +72,10 @@ public struct XMTIntegratedObject : IFlatbufferObject
       VectorOffset MANEUVERSOffset = default(VectorOffset),
       StringOffset REGIMEOffset = default(StringOffset),
       VectorOffset PRODUCTSOffset = default(VectorOffset),
-      xmtObjectOutcome OUTCOME = xmtObjectOutcome.Unspecified) {
-    builder.StartTable(10);
+      xmtObjectOutcome OUTCOME = xmtObjectOutcome.Unspecified,
+      VectorOffset RECOMMENDATIONSOffset = default(VectorOffset)) {
+    builder.StartTable(11);
+    XMTIntegratedObject.AddRECOMMENDATIONS(builder, RECOMMENDATIONSOffset);
     XMTIntegratedObject.AddPRODUCTS(builder, PRODUCTSOffset);
     XMTIntegratedObject.AddREGIME(builder, REGIMEOffset);
     XMTIntegratedObject.AddMANEUVERS(builder, MANEUVERSOffset);
@@ -85,7 +89,7 @@ public struct XMTIntegratedObject : IFlatbufferObject
     return XMTIntegratedObject.EndXMTIntegratedObject(builder);
   }
 
-  public static void StartXMTIntegratedObject(FlatBufferBuilder builder) { builder.StartTable(10); }
+  public static void StartXMTIntegratedObject(FlatBufferBuilder builder) { builder.StartTable(11); }
   public static void AddKEY(FlatBufferBuilder builder, StringOffset KEYOffset) { builder.AddOffset(0, KEYOffset.Value, 0); }
   public static void AddNORAD_CAT_ID(FlatBufferBuilder builder, uint NORAD_CAT_ID) { builder.AddUint(1, NORAD_CAT_ID, 0); }
   public static void AddINTERNATIONAL_DESIGNATOR(FlatBufferBuilder builder, StringOffset INTERNATIONAL_DESIGNATOROffset) { builder.AddOffset(2, INTERNATIONAL_DESIGNATOROffset.Value, 0); }
@@ -106,6 +110,12 @@ public struct XMTIntegratedObject : IFlatbufferObject
   public static VectorOffset CreatePRODUCTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<XMTProductChoice>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartPRODUCTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddOUTCOME(FlatBufferBuilder builder, xmtObjectOutcome OUTCOME) { builder.AddByte(9, (byte)OUTCOME, 0); }
+  public static void AddRECOMMENDATIONS(FlatBufferBuilder builder, VectorOffset RECOMMENDATIONSOffset) { builder.AddOffset(10, RECOMMENDATIONSOffset.Value, 0); }
+  public static VectorOffset CreateRECOMMENDATIONSVector(FlatBufferBuilder builder, Offset<XMTCausalRecommendation>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateRECOMMENDATIONSVectorBlock(FlatBufferBuilder builder, Offset<XMTCausalRecommendation>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateRECOMMENDATIONSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<XMTCausalRecommendation>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateRECOMMENDATIONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<XMTCausalRecommendation>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartRECOMMENDATIONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<XMTIntegratedObject> EndXMTIntegratedObject(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<XMTIntegratedObject>(o);
@@ -128,6 +138,8 @@ public struct XMTIntegratedObject : IFlatbufferObject
     _o.PRODUCTS = new List<XMTProductChoiceT>();
     for (var _j = 0; _j < this.PRODUCTSLength; ++_j) {_o.PRODUCTS.Add(this.PRODUCTS(_j).HasValue ? this.PRODUCTS(_j).Value.UnPack() : null);}
     _o.OUTCOME = this.OUTCOME;
+    _o.RECOMMENDATIONS = new List<XMTCausalRecommendationT>();
+    for (var _j = 0; _j < this.RECOMMENDATIONSLength; ++_j) {_o.RECOMMENDATIONS.Add(this.RECOMMENDATIONS(_j).HasValue ? this.RECOMMENDATIONS(_j).Value.UnPack() : null);}
   }
   public static Offset<XMTIntegratedObject> Pack(FlatBufferBuilder builder, XMTIntegratedObjectT _o) {
     if (_o == null) return default(Offset<XMTIntegratedObject>);
@@ -147,6 +159,12 @@ public struct XMTIntegratedObject : IFlatbufferObject
       for (var _j = 0; _j < __PRODUCTS.Length; ++_j) { __PRODUCTS[_j] = XMTProductChoice.Pack(builder, _o.PRODUCTS[_j]); }
       _PRODUCTS = CreatePRODUCTSVector(builder, __PRODUCTS);
     }
+    var _RECOMMENDATIONS = default(VectorOffset);
+    if (_o.RECOMMENDATIONS != null) {
+      var __RECOMMENDATIONS = new Offset<XMTCausalRecommendation>[_o.RECOMMENDATIONS.Count];
+      for (var _j = 0; _j < __RECOMMENDATIONS.Length; ++_j) { __RECOMMENDATIONS[_j] = XMTCausalRecommendation.Pack(builder, _o.RECOMMENDATIONS[_j]); }
+      _RECOMMENDATIONS = CreateRECOMMENDATIONSVector(builder, __RECOMMENDATIONS);
+    }
     return CreateXMTIntegratedObject(
       builder,
       _KEY,
@@ -158,7 +176,8 @@ public struct XMTIntegratedObject : IFlatbufferObject
       _MANEUVERS,
       _REGIME,
       _PRODUCTS,
-      _o.OUTCOME);
+      _o.OUTCOME,
+      _RECOMMENDATIONS);
   }
 }
 
@@ -174,6 +193,7 @@ public class XMTIntegratedObjectT
   public string REGIME { get; set; }
   public List<XMTProductChoiceT> PRODUCTS { get; set; }
   public xmtObjectOutcome OUTCOME { get; set; }
+  public List<XMTCausalRecommendationT> RECOMMENDATIONS { get; set; }
 
   public XMTIntegratedObjectT() {
     this.KEY = null;
@@ -186,6 +206,7 @@ public class XMTIntegratedObjectT
     this.REGIME = null;
     this.PRODUCTS = null;
     this.OUTCOME = xmtObjectOutcome.Unspecified;
+    this.RECOMMENDATIONS = null;
   }
 }
 
@@ -205,6 +226,7 @@ static public class XMTIntegratedObjectVerify
       && verifier.VerifyString(tablePos, 18 /*REGIME*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 20 /*PRODUCTS*/, XMTProductChoiceVerify.Verify, false)
       && verifier.VerifyField(tablePos, 22 /*OUTCOME*/, 1 /*xmtObjectOutcome*/, 1, false)
+      && verifier.VerifyVectorOfTables(tablePos, 24 /*RECOMMENDATIONS*/, XMTCausalRecommendationVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

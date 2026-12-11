@@ -101,6 +101,24 @@ class XMT : Table() {
             null
         }
     }
+    val causalRule : XMTCausalRule? get() = causalRule(XMTCausalRule())
+    fun causalRule(obj: XMTCausalRule) : XMTCausalRule? {
+        val o = __offset(20)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    val causalFreeze : XMTCausalFreeze? get() = causalFreeze(XMTCausalFreeze())
+    fun causalFreeze(obj: XMTCausalFreeze) : XMTCausalFreeze? {
+        val o = __offset(22)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsXMT(_bb: ByteBuffer): XMT = getRootAsXMT(_bb, XMT())
@@ -109,8 +127,10 @@ class XMT : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun XMTBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$XMT")
-        fun createXMT(builder: FlatBufferBuilder, matchRequestOffset: Int, matchReportOffset: Int, composeRecipeOffset: Int, composeReportOffset: Int, integrateRecipeOffset: Int, integrateReportOffset: Int, epochFitPolicyOffset: Int, epochFitReportOffset: Int) : Int {
-            builder.startTable(8)
+        fun createXMT(builder: FlatBufferBuilder, matchRequestOffset: Int, matchReportOffset: Int, composeRecipeOffset: Int, composeReportOffset: Int, integrateRecipeOffset: Int, integrateReportOffset: Int, epochFitPolicyOffset: Int, epochFitReportOffset: Int, causalRuleOffset: Int, causalFreezeOffset: Int) : Int {
+            builder.startTable(10)
+            addCAUSALFREEZE(builder, causalFreezeOffset)
+            addCAUSALRULE(builder, causalRuleOffset)
             addEPOCHFITREPORT(builder, epochFitReportOffset)
             addEPOCHFITPOLICY(builder, epochFitPolicyOffset)
             addINTEGRATEREPORT(builder, integrateReportOffset)
@@ -121,7 +141,7 @@ class XMT : Table() {
             addMATCHREQUEST(builder, matchRequestOffset)
             return endXMT(builder)
         }
-        fun startXMT(builder: FlatBufferBuilder) = builder.startTable(8)
+        fun startXMT(builder: FlatBufferBuilder) = builder.startTable(10)
         fun addMATCHREQUEST(builder: FlatBufferBuilder, matchRequest: Int) = builder.addOffset(0, matchRequest, 0)
         fun addMATCHREPORT(builder: FlatBufferBuilder, matchReport: Int) = builder.addOffset(1, matchReport, 0)
         fun addCOMPOSERECIPE(builder: FlatBufferBuilder, composeRecipe: Int) = builder.addOffset(2, composeRecipe, 0)
@@ -130,6 +150,8 @@ class XMT : Table() {
         fun addINTEGRATEREPORT(builder: FlatBufferBuilder, integrateReport: Int) = builder.addOffset(5, integrateReport, 0)
         fun addEPOCHFITPOLICY(builder: FlatBufferBuilder, epochFitPolicy: Int) = builder.addOffset(6, epochFitPolicy, 0)
         fun addEPOCHFITREPORT(builder: FlatBufferBuilder, epochFitReport: Int) = builder.addOffset(7, epochFitReport, 0)
+        fun addCAUSALRULE(builder: FlatBufferBuilder, causalRule: Int) = builder.addOffset(8, causalRule, 0)
+        fun addCAUSALFREEZE(builder: FlatBufferBuilder, causalFreeze: Int) = builder.addOffset(9, causalFreeze, 0)
         fun endXMT(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

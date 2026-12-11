@@ -1,0 +1,11 @@
+{
+  "sourceRepository": "DigitalArsenal/spacedatanetwork-stack",
+  "sourceCommit": "342fd37820349b23d60df2a99f22fe302eb7b0ae",
+  "sourcePath": "deployment/ephemeris-provider-nodes/catalog-builder/serve-rule.json",
+  "sourceSha256": "09b51a2355b3ef1d66a52c8710a12161382e464d9bc2529a8212de7fd21fdac5",
+  "availableToReviewAt": "2026-12-11T14:35:33.640134+00:00",
+  "fixtureSha256": "63f4c18c71d7116a63573a0d82ecad797bbc409c3d0c1b896c8b7b9df64cc024",
+  "classification": "schema wire fixture; no forecast/nowcast or accuracy claim",
+  "objectScoringEnabled": false,
+  "conversion": "Only consumed serving-rule data; product names mapped to canonical XMT theory names and day intervals to equivalent half-open hours. Historical measurement/about text and unused measured annotations omitted."
+}

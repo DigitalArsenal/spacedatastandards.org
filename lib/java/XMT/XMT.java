@@ -44,6 +44,10 @@ public final class XMT extends com.google.flatbuffers.Table {
   public XMTEpochFitPolicy EPOCH_FIT_POLICY(XMTEpochFitPolicy obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public XMTEpochFitReport EPOCH_FIT_REPORT() { return EPOCH_FIT_REPORT(new XMTEpochFitReport()); }
   public XMTEpochFitReport EPOCH_FIT_REPORT(XMTEpochFitReport obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public XMTCausalRule CAUSAL_RULE() { return CAUSAL_RULE(new XMTCausalRule()); }
+  public XMTCausalRule CAUSAL_RULE(XMTCausalRule obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public XMTCausalFreeze CAUSAL_FREEZE() { return CAUSAL_FREEZE(new XMTCausalFreeze()); }
+  public XMTCausalFreeze CAUSAL_FREEZE(XMTCausalFreeze obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createXMT(FlatBufferBuilder builder,
       int MATCH_REQUESTOffset,
@@ -53,8 +57,12 @@ public final class XMT extends com.google.flatbuffers.Table {
       int INTEGRATE_RECIPEOffset,
       int INTEGRATE_REPORTOffset,
       int EPOCH_FIT_POLICYOffset,
-      int EPOCH_FIT_REPORTOffset) {
-    builder.startTable(8);
+      int EPOCH_FIT_REPORTOffset,
+      int CAUSAL_RULEOffset,
+      int CAUSAL_FREEZEOffset) {
+    builder.startTable(10);
+    XMT.addCausalFreeze(builder, CAUSAL_FREEZEOffset);
+    XMT.addCausalRule(builder, CAUSAL_RULEOffset);
     XMT.addEpochFitReport(builder, EPOCH_FIT_REPORTOffset);
     XMT.addEpochFitPolicy(builder, EPOCH_FIT_POLICYOffset);
     XMT.addIntegrateReport(builder, INTEGRATE_REPORTOffset);
@@ -66,7 +74,7 @@ public final class XMT extends com.google.flatbuffers.Table {
     return XMT.endXMT(builder);
   }
 
-  public static void startXMT(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startXMT(FlatBufferBuilder builder) { builder.startTable(10); }
   public static void addMatchRequest(FlatBufferBuilder builder, int MATCH_REQUESTOffset) { builder.addOffset(0, MATCH_REQUESTOffset, 0); }
   public static void addMatchReport(FlatBufferBuilder builder, int MATCH_REPORTOffset) { builder.addOffset(1, MATCH_REPORTOffset, 0); }
   public static void addComposeRecipe(FlatBufferBuilder builder, int COMPOSE_RECIPEOffset) { builder.addOffset(2, COMPOSE_RECIPEOffset, 0); }
@@ -75,6 +83,8 @@ public final class XMT extends com.google.flatbuffers.Table {
   public static void addIntegrateReport(FlatBufferBuilder builder, int INTEGRATE_REPORTOffset) { builder.addOffset(5, INTEGRATE_REPORTOffset, 0); }
   public static void addEpochFitPolicy(FlatBufferBuilder builder, int EPOCH_FIT_POLICYOffset) { builder.addOffset(6, EPOCH_FIT_POLICYOffset, 0); }
   public static void addEpochFitReport(FlatBufferBuilder builder, int EPOCH_FIT_REPORTOffset) { builder.addOffset(7, EPOCH_FIT_REPORTOffset, 0); }
+  public static void addCausalRule(FlatBufferBuilder builder, int CAUSAL_RULEOffset) { builder.addOffset(8, CAUSAL_RULEOffset, 0); }
+  public static void addCausalFreeze(FlatBufferBuilder builder, int CAUSAL_FREEZEOffset) { builder.addOffset(9, CAUSAL_FREEZEOffset, 0); }
   public static int endXMT(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

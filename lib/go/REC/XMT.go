@@ -190,8 +190,42 @@ func (rcv *XMT) EpochFitReport(obj *XMTEpochFitReport) *XMTEpochFitReport {
 	return rcv.EPOCH_FIT_REPORT(obj)
 }
 
+func (rcv *XMT) CAUSAL_RULE(obj *XMTCausalRule) *XMTCausalRule {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(XMTCausalRule)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *XMT) CausalRule(obj *XMTCausalRule) *XMTCausalRule {
+	return rcv.CAUSAL_RULE(obj)
+}
+
+func (rcv *XMT) CAUSAL_FREEZE(obj *XMTCausalFreeze) *XMTCausalFreeze {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(XMTCausalFreeze)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *XMT) CausalFreeze(obj *XMTCausalFreeze) *XMTCausalFreeze {
+	return rcv.CAUSAL_FREEZE(obj)
+}
+
 func XMTStart(builder *flatbuffers.Builder) {
-	builder.StartObject(8)
+	builder.StartObject(10)
 }
 func XMTAddMATCH_REQUEST(builder *flatbuffers.Builder, MATCH_REQUEST flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(MATCH_REQUEST), 0)
@@ -240,6 +274,18 @@ func XMTAddEPOCH_FIT_REPORT(builder *flatbuffers.Builder, EPOCH_FIT_REPORT flatb
 }
 func XMTAddEpochFitReport(builder *flatbuffers.Builder, EPOCH_FIT_REPORT flatbuffers.UOffsetT) {
 	XMTAddEPOCH_FIT_REPORT(builder, EPOCH_FIT_REPORT)
+}
+func XMTAddCAUSAL_RULE(builder *flatbuffers.Builder, CAUSAL_RULE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(8, flatbuffers.UOffsetT(CAUSAL_RULE), 0)
+}
+func XMTAddCausalRule(builder *flatbuffers.Builder, CAUSAL_RULE flatbuffers.UOffsetT) {
+	XMTAddCAUSAL_RULE(builder, CAUSAL_RULE)
+}
+func XMTAddCAUSAL_FREEZE(builder *flatbuffers.Builder, CAUSAL_FREEZE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(CAUSAL_FREEZE), 0)
+}
+func XMTAddCausalFreeze(builder *flatbuffers.Builder, CAUSAL_FREEZE flatbuffers.UOffsetT) {
+	XMTAddCAUSAL_FREEZE(builder, CAUSAL_FREEZE)
 }
 func XMTEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

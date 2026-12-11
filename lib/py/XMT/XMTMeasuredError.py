@@ -76,8 +76,42 @@ class XMTMeasuredError(object):
             return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
         return 0
 
+    # Stable object identity for a causal per-object report; empty for an
+    # aggregate-only historical row. Uses XMTIntegratedObject.KEY.
+    # XMTMeasuredError
+    def OBJECT_KEY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Nearest-rank 95th percentile of the same unrounded errors, km.
+    # XMTMeasuredError
+    def P95_3D_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Causal report lead interval, hours after prediction origin: inclusive
+    # start and exclusive end. NaN means absent. HORIZON_DAYS is not used by
+    # the causal selector.
+    # XMTMeasuredError
+    def LEAD_START_HOURS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # XMTMeasuredError
+    def LEAD_END_HOURS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def XMTMeasuredErrorStart(builder):
-    builder.StartObject(6)
+    builder.StartObject(10)
 
 def Start(builder):
     XMTMeasuredErrorStart(builder)
@@ -118,6 +152,30 @@ def XMTMeasuredErrorAddSAMPLES(builder, SAMPLES):
 def AddSAMPLES(builder, SAMPLES):
     XMTMeasuredErrorAddSAMPLES(builder, SAMPLES)
 
+def XMTMeasuredErrorAddOBJECT_KEY(builder, OBJECT_KEY):
+    builder.PrependUOffsetTRelativeSlot(6, flatbuffers.number_types.UOffsetTFlags.py_type(OBJECT_KEY), 0)
+
+def AddOBJECT_KEY(builder, OBJECT_KEY):
+    XMTMeasuredErrorAddOBJECT_KEY(builder, OBJECT_KEY)
+
+def XMTMeasuredErrorAddP95_3D_KM(builder, P95_3D_KM):
+    builder.PrependFloat64Slot(7, P95_3D_KM, float('nan'))
+
+def AddP95_3D_KM(builder, P95_3D_KM):
+    XMTMeasuredErrorAddP95_3D_KM(builder, P95_3D_KM)
+
+def XMTMeasuredErrorAddLEAD_START_HOURS(builder, LEAD_START_HOURS):
+    builder.PrependFloat64Slot(8, LEAD_START_HOURS, float('nan'))
+
+def AddLEAD_START_HOURS(builder, LEAD_START_HOURS):
+    XMTMeasuredErrorAddLEAD_START_HOURS(builder, LEAD_START_HOURS)
+
+def XMTMeasuredErrorAddLEAD_END_HOURS(builder, LEAD_END_HOURS):
+    builder.PrependFloat64Slot(9, LEAD_END_HOURS, float('nan'))
+
+def AddLEAD_END_HOURS(builder, LEAD_END_HOURS):
+    XMTMeasuredErrorAddLEAD_END_HOURS(builder, LEAD_END_HOURS)
+
 def XMTMeasuredErrorEnd(builder):
     return builder.EndObject()
 
@@ -136,6 +194,10 @@ class XMTMeasuredErrorT(object):
         HORIZON_DAYS = 0.0,
         MEDIAN_3D_KM = 0.0,
         SAMPLES = 0,
+        OBJECT_KEY = None,
+        P95_3D_KM = float('nan'),
+        LEAD_START_HOURS = float('nan'),
+        LEAD_END_HOURS = float('nan'),
     ):
         self.SOURCE_ID = SOURCE_ID  # type: Optional[str]
         self.PRODUCT = PRODUCT  # type: Optional[str]
@@ -143,6 +205,10 @@ class XMTMeasuredErrorT(object):
         self.HORIZON_DAYS = HORIZON_DAYS  # type: float
         self.MEDIAN_3D_KM = MEDIAN_3D_KM  # type: float
         self.SAMPLES = SAMPLES  # type: int
+        self.OBJECT_KEY = OBJECT_KEY  # type: Optional[str]
+        self.P95_3D_KM = P95_3D_KM  # type: float
+        self.LEAD_START_HOURS = LEAD_START_HOURS  # type: float
+        self.LEAD_END_HOURS = LEAD_END_HOURS  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -171,6 +237,10 @@ class XMTMeasuredErrorT(object):
         self.HORIZON_DAYS = XMTMeasuredError.HORIZON_DAYS()
         self.MEDIAN_3D_KM = XMTMeasuredError.MEDIAN_3D_KM()
         self.SAMPLES = XMTMeasuredError.SAMPLES()
+        self.OBJECT_KEY = XMTMeasuredError.OBJECT_KEY()
+        self.P95_3D_KM = XMTMeasuredError.P95_3D_KM()
+        self.LEAD_START_HOURS = XMTMeasuredError.LEAD_START_HOURS()
+        self.LEAD_END_HOURS = XMTMeasuredError.LEAD_END_HOURS()
 
     # XMTMeasuredErrorT
     def Pack(self, builder):
@@ -180,6 +250,8 @@ class XMTMeasuredErrorT(object):
             PRODUCT = builder.CreateString(self.PRODUCT)
         if self.REGIME is not None:
             REGIME = builder.CreateString(self.REGIME)
+        if self.OBJECT_KEY is not None:
+            OBJECT_KEY = builder.CreateString(self.OBJECT_KEY)
         XMTMeasuredErrorStart(builder)
         if self.SOURCE_ID is not None:
             XMTMeasuredErrorAddSOURCE_ID(builder, SOURCE_ID)
@@ -190,5 +262,10 @@ class XMTMeasuredErrorT(object):
         XMTMeasuredErrorAddHORIZON_DAYS(builder, self.HORIZON_DAYS)
         XMTMeasuredErrorAddMEDIAN_3D_KM(builder, self.MEDIAN_3D_KM)
         XMTMeasuredErrorAddSAMPLES(builder, self.SAMPLES)
+        if self.OBJECT_KEY is not None:
+            XMTMeasuredErrorAddOBJECT_KEY(builder, OBJECT_KEY)
+        XMTMeasuredErrorAddP95_3D_KM(builder, self.P95_3D_KM)
+        XMTMeasuredErrorAddLEAD_START_HOURS(builder, self.LEAD_START_HOURS)
+        XMTMeasuredErrorAddLEAD_END_HOURS(builder, self.LEAD_END_HOURS)
         XMTMeasuredError = XMTMeasuredErrorEnd(builder)
         return XMTMeasuredError

@@ -92,6 +92,24 @@ class XMTSelectionPolicy : Table() {
             val o = __offset(14)
             return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
         }
+    /**
+     * Canonical causal selection input. Its consumer requires this table
+     * even when object scoring is disabled; it never executes MEASURED,
+     * MEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.
+     * MAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.
+     * The decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used
+     * score was actually available strictly before it; current products and
+     * all selection inputs were available no later than it.
+     */
+    val causal : XMTCausalPolicy? get() = causal(XMTCausalPolicy())
+    fun causal(obj: XMTCausalPolicy) : XMTCausalPolicy? {
+        val o = __offset(16)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsXMTSelectionPolicy(_bb: ByteBuffer): XMTSelectionPolicy = getRootAsXMTSelectionPolicy(_bb, XMTSelectionPolicy())
@@ -99,17 +117,18 @@ class XMTSelectionPolicy : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createXMTSelectionPolicy(builder: FlatBufferBuilder, horizonDays: Double, minSamples: UInt, maxAgeDays: Double, sourceOrderOffset: Int, measuredOffset: Int, measuredRows: UInt) : Int {
-            builder.startTable(6)
+        fun createXMTSelectionPolicy(builder: FlatBufferBuilder, horizonDays: Double, minSamples: UInt, maxAgeDays: Double, sourceOrderOffset: Int, measuredOffset: Int, measuredRows: UInt, causalOffset: Int) : Int {
+            builder.startTable(7)
             addMAXAGEDAYS(builder, maxAgeDays)
             addHORIZONDAYS(builder, horizonDays)
+            addCAUSAL(builder, causalOffset)
             addMEASUREDROWS(builder, measuredRows)
             addMEASURED(builder, measuredOffset)
             addSOURCEORDER(builder, sourceOrderOffset)
             addMINSAMPLES(builder, minSamples)
             return endXMTSelectionPolicy(builder)
         }
-        fun startXMTSelectionPolicy(builder: FlatBufferBuilder) = builder.startTable(6)
+        fun startXMTSelectionPolicy(builder: FlatBufferBuilder) = builder.startTable(7)
         fun addHORIZONDAYS(builder: FlatBufferBuilder, horizonDays: Double) = builder.addDouble(0, horizonDays, Double.NaN)
         fun addMINSAMPLES(builder: FlatBufferBuilder, minSamples: UInt) = builder.addInt(1, minSamples.toInt(), 30)
         fun addMAXAGEDAYS(builder: FlatBufferBuilder, maxAgeDays: Double) = builder.addDouble(2, maxAgeDays, Double.POSITIVE_INFINITY)
@@ -132,6 +151,7 @@ class XMTSelectionPolicy : Table() {
         }
         fun startMeasuredVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addMEASUREDROWS(builder: FlatBufferBuilder, measuredRows: UInt) = builder.addInt(5, measuredRows.toInt(), 0)
+        fun addCAUSAL(builder: FlatBufferBuilder, causal: Int) = builder.addOffset(6, causal, 0)
         fun endXMTSelectionPolicy(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

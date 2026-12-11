@@ -54,6 +54,24 @@ public final class XMTMeasuredError extends com.google.flatbuffers.Table {
    * Samples behind the median.
    */
   public long SAMPLES() { int o = __offset(14); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * Stable object identity for a causal per-object report; empty for an
+   * aggregate-only historical row. Uses XMTIntegratedObject.KEY.
+   */
+  public String OBJECT_KEY() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer OBJECT_KEYAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer OBJECT_KEYInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  /**
+   * Nearest-rank 95th percentile of the same unrounded errors, km.
+   */
+  public double P95_3D_KM() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Causal report lead interval, hours after prediction origin: inclusive
+   * start and exclusive end. NaN means absent. HORIZON_DAYS is not used by
+   * the causal selector.
+   */
+  public double LEAD_START_HOURS() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double LEAD_END_HOURS() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createXMTMeasuredError(FlatBufferBuilder builder,
       int SOURCE_IDOffset,
@@ -61,10 +79,18 @@ public final class XMTMeasuredError extends com.google.flatbuffers.Table {
       int REGIMEOffset,
       double HORIZON_DAYS,
       double MEDIAN_3D_KM,
-      long SAMPLES) {
-    builder.startTable(6);
+      long SAMPLES,
+      int OBJECT_KEYOffset,
+      double P95_3D_KM,
+      double LEAD_START_HOURS,
+      double LEAD_END_HOURS) {
+    builder.startTable(10);
+    XMTMeasuredError.addLeadEndHours(builder, LEAD_END_HOURS);
+    XMTMeasuredError.addLeadStartHours(builder, LEAD_START_HOURS);
+    XMTMeasuredError.addP953DKm(builder, P95_3D_KM);
     XMTMeasuredError.addMedian3DKm(builder, MEDIAN_3D_KM);
     XMTMeasuredError.addHorizonDays(builder, HORIZON_DAYS);
+    XMTMeasuredError.addObjectKey(builder, OBJECT_KEYOffset);
     XMTMeasuredError.addSamples(builder, SAMPLES);
     XMTMeasuredError.addRegime(builder, REGIMEOffset);
     XMTMeasuredError.addProduct(builder, PRODUCTOffset);
@@ -72,13 +98,17 @@ public final class XMTMeasuredError extends com.google.flatbuffers.Table {
     return XMTMeasuredError.endXMTMeasuredError(builder);
   }
 
-  public static void startXMTMeasuredError(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startXMTMeasuredError(FlatBufferBuilder builder) { builder.startTable(10); }
   public static void addSourceId(FlatBufferBuilder builder, int SOURCE_IDOffset) { builder.addOffset(0, SOURCE_IDOffset, 0); }
   public static void addProduct(FlatBufferBuilder builder, int PRODUCTOffset) { builder.addOffset(1, PRODUCTOffset, 0); }
   public static void addRegime(FlatBufferBuilder builder, int REGIMEOffset) { builder.addOffset(2, REGIMEOffset, 0); }
   public static void addHorizonDays(FlatBufferBuilder builder, double HORIZON_DAYS) { builder.addDouble(3, HORIZON_DAYS, 0.0); }
   public static void addMedian3DKm(FlatBufferBuilder builder, double MEDIAN_3D_KM) { builder.addDouble(4, MEDIAN_3D_KM, 0.0); }
   public static void addSamples(FlatBufferBuilder builder, long SAMPLES) { builder.addInt(5, (int) SAMPLES, (int) 0L); }
+  public static void addObjectKey(FlatBufferBuilder builder, int OBJECT_KEYOffset) { builder.addOffset(6, OBJECT_KEYOffset, 0); }
+  public static void addP953DKm(FlatBufferBuilder builder, double P95_3D_KM) { builder.addDouble(7, P95_3D_KM, Double.NaN); }
+  public static void addLeadStartHours(FlatBufferBuilder builder, double LEAD_START_HOURS) { builder.addDouble(8, LEAD_START_HOURS, Double.NaN); }
+  public static void addLeadEndHours(FlatBufferBuilder builder, double LEAD_END_HOURS) { builder.addDouble(9, LEAD_END_HOURS, Double.NaN); }
   public static int endXMTMeasuredError(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

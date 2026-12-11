@@ -399,6 +399,168 @@ class _xmtFitVerdictReader extends fb.Reader<xmtFitVerdict> {
       xmtFitVerdict.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
+///  What information was available when a prediction was issued. This label
+///  does not establish independent truth or covariance realism.
+enum xmtAssessmentCategory {
+  Unspecified(0),
+  Forecast(1),
+  Nowcast(2),
+  Hindcast(3);
+
+  final int value;
+  const xmtAssessmentCategory(this.value);
+
+  factory xmtAssessmentCategory.fromValue(int value) {
+    switch (value) {
+      case 0: return xmtAssessmentCategory.Unspecified;
+      case 1: return xmtAssessmentCategory.Forecast;
+      case 2: return xmtAssessmentCategory.Nowcast;
+      case 3: return xmtAssessmentCategory.Hindcast;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static xmtAssessmentCategory? _createOrNull(int? value) =>
+      value == null ? null : xmtAssessmentCategory.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<xmtAssessmentCategory> reader = _xmtAssessmentCategoryReader();
+}
+
+class _xmtAssessmentCategoryReader extends fb.Reader<xmtAssessmentCategory> {
+  const _xmtAssessmentCategoryReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  xmtAssessmentCategory read(fb.BufferContext bc, int offset) =>
+      xmtAssessmentCategory.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  Reference classes used by the registered causal selection protocol.
+///  Operator or public-set agreement is not independent orbit truth.
+enum xmtReferenceCategory {
+  Unspecified(0),
+  PreciseOrbit(1),
+  OperatorOrbit(2),
+  NextPublicSet(3);
+
+  final int value;
+  const xmtReferenceCategory(this.value);
+
+  factory xmtReferenceCategory.fromValue(int value) {
+    switch (value) {
+      case 0: return xmtReferenceCategory.Unspecified;
+      case 1: return xmtReferenceCategory.PreciseOrbit;
+      case 2: return xmtReferenceCategory.OperatorOrbit;
+      case 3: return xmtReferenceCategory.NextPublicSet;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static xmtReferenceCategory? _createOrNull(int? value) =>
+      value == null ? null : xmtReferenceCategory.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<xmtReferenceCategory> reader = _xmtReferenceCategoryReader();
+}
+
+class _xmtReferenceCategoryReader extends fb.Reader<xmtReferenceCategory> {
+  const _xmtReferenceCategoryReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  xmtReferenceCategory read(fb.BufferContext bc, int offset) =>
+      xmtReferenceCategory.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  A planned comparison remains represented when it cannot be scored.
+enum xmtAccuracyOutcome {
+  Unspecified(0),
+  Scored(1),
+  PredictionMissing(2),
+  PredictionRefused(3),
+  ReferenceMissing(4),
+  Invalid(5);
+
+  final int value;
+  const xmtAccuracyOutcome(this.value);
+
+  factory xmtAccuracyOutcome.fromValue(int value) {
+    switch (value) {
+      case 0: return xmtAccuracyOutcome.Unspecified;
+      case 1: return xmtAccuracyOutcome.Scored;
+      case 2: return xmtAccuracyOutcome.PredictionMissing;
+      case 3: return xmtAccuracyOutcome.PredictionRefused;
+      case 4: return xmtAccuracyOutcome.ReferenceMissing;
+      case 5: return xmtAccuracyOutcome.Invalid;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static xmtAccuracyOutcome? _createOrNull(int? value) =>
+      value == null ? null : xmtAccuracyOutcome.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<xmtAccuracyOutcome> reader = _xmtAccuracyOutcomeReader();
+}
+
+class _xmtAccuracyOutcomeReader extends fb.Reader<xmtAccuracyOutcome> {
+  const _xmtAccuracyOutcomeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  xmtAccuracyOutcome read(fb.BufferContext bc, int offset) =>
+      xmtAccuracyOutcome.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  Why the policy selected a product, before runtime availability step-down.
+enum xmtRecommendationBasis {
+  Unspecified(0),
+  ObjectScores(1),
+  GroupCell(2),
+  Default(3);
+
+  final int value;
+  const xmtRecommendationBasis(this.value);
+
+  factory xmtRecommendationBasis.fromValue(int value) {
+    switch (value) {
+      case 0: return xmtRecommendationBasis.Unspecified;
+      case 1: return xmtRecommendationBasis.ObjectScores;
+      case 2: return xmtRecommendationBasis.GroupCell;
+      case 3: return xmtRecommendationBasis.Default;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static xmtRecommendationBasis? _createOrNull(int? value) =>
+      value == null ? null : xmtRecommendationBasis.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<xmtRecommendationBasis> reader = _xmtRecommendationBasisReader();
+}
+
+class _xmtRecommendationBasisReader extends fb.Reader<xmtRecommendationBasis> {
+  const _xmtRecommendationBasisReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  xmtRecommendationBasis read(fb.BufferContext bc, int offset) =>
+      xmtRecommendationBasis.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
 ///  Outcome of the integration of one object. Append new values only; never
 ///  reorder or reuse existing values.
 enum xmtObjectOutcome {
@@ -2313,10 +2475,24 @@ class XMTMeasuredError {
   double get median3dKm => MEDIAN_3D_KM;
   ///  Samples behind the median.
   int get SAMPLES => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 14, 0);
+  ///  Stable object identity for a causal per-object report; empty for an
+  ///  aggregate-only historical row. Uses XMTIntegratedObject.KEY.
+  String? get OBJECT_KEY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get objectKey => OBJECT_KEY;
+  ///  Nearest-rank 95th percentile of the same unrounded errors, km.
+  double get P95_3D_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get p953dKm => P95_3D_KM;
+  ///  Causal report lead interval, hours after prediction origin: inclusive
+  ///  start and exclusive end. NaN means absent. HORIZON_DAYS is not used by
+  ///  the causal selector.
+  double get LEAD_START_HOURS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get leadStartHours => LEAD_START_HOURS;
+  double get LEAD_END_HOURS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get leadEndHours => LEAD_END_HOURS;
 
   @override
   String toString() {
-    return 'XMTMeasuredError{sourceId: ${sourceId}, PRODUCT: ${PRODUCT}, REGIME: ${REGIME}, horizonDays: ${horizonDays}, median3dKm: ${median3dKm}, SAMPLES: ${SAMPLES}}';
+    return 'XMTMeasuredError{sourceId: ${sourceId}, PRODUCT: ${PRODUCT}, REGIME: ${REGIME}, horizonDays: ${horizonDays}, median3dKm: ${median3dKm}, SAMPLES: ${SAMPLES}, objectKey: ${objectKey}, p953dKm: ${p953dKm}, leadStartHours: ${leadStartHours}, leadEndHours: ${leadEndHours}}';
   }
 }
 
@@ -2334,7 +2510,7 @@ class XMTMeasuredErrorBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(6);
+    fbBuilder.startTable(10);
   }
 
   int addSourceIdOffset(int? offset) {
@@ -2361,6 +2537,22 @@ class XMTMeasuredErrorBuilder {
     fbBuilder.addUint32(5, SAMPLES);
     return fbBuilder.offset;
   }
+  int addObjectKeyOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addP953DKm(double? P95_3D_KM) {
+    fbBuilder.addFloat64(7, P95_3D_KM);
+    return fbBuilder.offset;
+  }
+  int addLeadStartHours(double? LEAD_START_HOURS) {
+    fbBuilder.addFloat64(8, LEAD_START_HOURS);
+    return fbBuilder.offset;
+  }
+  int addLeadEndHours(double? LEAD_END_HOURS) {
+    fbBuilder.addFloat64(9, LEAD_END_HOURS);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2374,6 +2566,10 @@ class XMTMeasuredErrorObjectBuilder extends fb.ObjectBuilder {
   final double? _HORIZON_DAYS;
   final double? _MEDIAN_3D_KM;
   final int? _SAMPLES;
+  final String? _OBJECT_KEY;
+  final double? _P95_3D_KM;
+  final double? _LEAD_START_HOURS;
+  final double? _LEAD_END_HOURS;
 
   XMTMeasuredErrorObjectBuilder({
     String? SOURCE_ID,
@@ -2385,13 +2581,25 @@ class XMTMeasuredErrorObjectBuilder extends fb.ObjectBuilder {
     double? MEDIAN_3D_KM,
     double? median3dKm,
     int? SAMPLES,
+    String? OBJECT_KEY,
+    String? objectKey,
+    double? P95_3D_KM,
+    double? p953dKm,
+    double? LEAD_START_HOURS,
+    double? leadStartHours,
+    double? LEAD_END_HOURS,
+    double? leadEndHours,
   })
       : _SOURCE_ID = sourceId ?? SOURCE_ID,
         _PRODUCT = PRODUCT,
         _REGIME = REGIME,
         _HORIZON_DAYS = horizonDays ?? HORIZON_DAYS,
         _MEDIAN_3D_KM = median3dKm ?? MEDIAN_3D_KM,
-        _SAMPLES = SAMPLES;
+        _SAMPLES = SAMPLES,
+        _OBJECT_KEY = objectKey ?? OBJECT_KEY,
+        _P95_3D_KM = p953dKm ?? P95_3D_KM,
+        _LEAD_START_HOURS = leadStartHours ?? LEAD_START_HOURS,
+        _LEAD_END_HOURS = leadEndHours ?? LEAD_END_HOURS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2402,13 +2610,1698 @@ class XMTMeasuredErrorObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_PRODUCT!);
     final int? REGIMEOffset = _REGIME == null ? null
         : fbBuilder.writeString(_REGIME!);
-    fbBuilder.startTable(6);
+    final int? OBJECT_KEYOffset = _OBJECT_KEY == null ? null
+        : fbBuilder.writeString(_OBJECT_KEY!);
+    fbBuilder.startTable(10);
     fbBuilder.addOffset(0, SOURCE_IDOffset);
     fbBuilder.addOffset(1, PRODUCTOffset);
     fbBuilder.addOffset(2, REGIMEOffset);
     fbBuilder.addFloat64(3, _HORIZON_DAYS);
     fbBuilder.addFloat64(4, _MEDIAN_3D_KM);
     fbBuilder.addUint32(5, _SAMPLES);
+    fbBuilder.addOffset(6, OBJECT_KEYOffset);
+    fbBuilder.addFloat64(7, _P95_3D_KM);
+    fbBuilder.addFloat64(8, _LEAD_START_HOURS);
+    fbBuilder.addFloat64(9, _LEAD_END_HOURS);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Exact bytes and when they became available to the evidence-producing
+///  system. CID uses CIDv1/raw/sha2-256; a record includes its size prefix.
+///  -1 means unknown, never a substitute for an epoch or file modification
+///  time. The producer must retain the acquisition/publication receipt.
+class XMTAvailableContent {
+  XMTAvailableContent._(this._bc, this._bcOffset);
+  factory XMTAvailableContent(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<XMTAvailableContent> reader = _XMTAvailableContentReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  int get AVAILABLE_AT_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 6, -1);
+  int get availableAtMs => AVAILABLE_AT_MS;
+
+  @override
+  String toString() {
+    return 'XMTAvailableContent{CID: ${CID}, availableAtMs: ${availableAtMs}}';
+  }
+}
+
+class _XMTAvailableContentReader extends fb.TableReader<XMTAvailableContent> {
+  const _XMTAvailableContentReader();
+
+  @override
+  XMTAvailableContent createObject(fb.BufferContext bc, int offset) =>
+    XMTAvailableContent._(bc, offset);
+}
+
+class XMTAvailableContentBuilder {
+  XMTAvailableContentBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(2);
+  }
+
+  int addCidOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addAvailableAtMs(int? AVAILABLE_AT_MS) {
+    fbBuilder.addInt64(1, AVAILABLE_AT_MS);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class XMTAvailableContentObjectBuilder extends fb.ObjectBuilder {
+  final String? _CID;
+  final int? _AVAILABLE_AT_MS;
+
+  XMTAvailableContentObjectBuilder({
+    String? CID,
+    int? AVAILABLE_AT_MS,
+    int? availableAtMs,
+  })
+      : _CID = CID,
+        _AVAILABLE_AT_MS = availableAtMs ?? AVAILABLE_AT_MS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? CIDOffset = _CID == null ? null
+        : fbBuilder.writeString(_CID!);
+    fbBuilder.startTable(2);
+    fbBuilder.addOffset(0, CIDOffset);
+    fbBuilder.addInt64(1, _AVAILABLE_AT_MS);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  A current or historical product and its production lineage. Historical
+///  scores join current products on OBJECT_KEY, PRODUCT, SOURCE_ID, producer
+///  hash, propagator hash and CONFIGURATION.CID. RECORD and INPUTS identify
+///  the exact per-run bytes; they need not match across prediction origins.
+///  The module verifies the record's bound object, theory and admission. A
+///  record reference's CID and SHA256 must identify the same bytes. Receipt
+///  artifact digests must agree with PRODUCER_SHA256 and PROPAGATOR_SHA256.
+///  Configuration, producer, evaluator and all production inputs must be
+///  available no later than the product's issuance/availability and origin.
+class XMTCausalProduct {
+  XMTCausalProduct._(this._bc, this._bcOffset);
+  factory XMTCausalProduct(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<XMTCausalProduct> reader = _XMTCausalProductReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  A bound XMTIntegratedObject.KEY; unkeyed ordinal identities are not
+  ///  eligible for per-object causal evidence.
+  String? get OBJECT_KEY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get objectKey => OBJECT_KEY;
+  ///  Mean element theory: "sgp4", "sgp4xp", or "ap".
+  String? get PRODUCT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get SOURCE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get sourceId => SOURCE_ID;
+  XMTRecordRef? get RECORD => XMTRecordRef.reader.vTableGetNullable(_bc, _bcOffset, 10);
+  int get AVAILABLE_AT_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 12, -1);
+  int get availableAtMs => AVAILABLE_AT_MS;
+  ///  SHA-256 of the actual producer artifact, agreeing with PVN when present.
+  String? get PRODUCER_SHA256 => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get producerSha256 => PRODUCER_SHA256;
+  ///  SHA-256 of the actual artifact that evaluates this product's theory.
+  String? get PROPAGATOR_SHA256 => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get propagatorSha256 => PROPAGATOR_SHA256;
+  ///  Immutable production recipe configuration, not an opaque context label
+  ///  or the individual run's data. Propagation/fit configuration is $PCF.
+  ///  The profile states how run-specific inputs instantiate it; its content
+  ///  may remain access-controlled. Never remove fields ad hoc to force a
+  ///  configuration match.
+  XMTAvailableContent? get CONFIGURATION => XMTAvailableContent.reader.vTableGetNullable(_bc, _bcOffset, 18);
+  ///  Exact run inputs, including resolved $PCF, orbit/weather records and
+  ///  producer/evaluator artifacts. Availability is required for each input.
+  List<XMTAvailableContent>? get INPUTS => const fb.ListReader<XMTAvailableContent>(XMTAvailableContent.reader).vTableGetNullable(_bc, _bcOffset, 20);
+  ///  Current inventory validity/refusal, separate from evidence sufficiency.
+  ///  These flags can only disqualify a candidate; VALID cannot override the
+  ///  module's verification of record identity, theory or admission.
+  bool get VALID => const fb.BoolReader().vTableGet(_bc, _bcOffset, 22, true);
+  bool get REFUSED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 24, false);
+
+  @override
+  String toString() {
+    return 'XMTCausalProduct{objectKey: ${objectKey}, PRODUCT: ${PRODUCT}, sourceId: ${sourceId}, RECORD: ${RECORD}, availableAtMs: ${availableAtMs}, producerSha256: ${producerSha256}, propagatorSha256: ${propagatorSha256}, CONFIGURATION: ${CONFIGURATION}, INPUTS: ${INPUTS}, VALID: ${VALID}, REFUSED: ${REFUSED}}';
+  }
+}
+
+class _XMTCausalProductReader extends fb.TableReader<XMTCausalProduct> {
+  const _XMTCausalProductReader();
+
+  @override
+  XMTCausalProduct createObject(fb.BufferContext bc, int offset) =>
+    XMTCausalProduct._(bc, offset);
+}
+
+class XMTCausalProductBuilder {
+  XMTCausalProductBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(11);
+  }
+
+  int addObjectKeyOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addProductOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceIdOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addRecordOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addAvailableAtMs(int? AVAILABLE_AT_MS) {
+    fbBuilder.addInt64(4, AVAILABLE_AT_MS);
+    return fbBuilder.offset;
+  }
+  int addProducerSha256Offset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addPropagatorSha256Offset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addConfigurationOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addInputsOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addValid(bool? VALID) {
+    fbBuilder.addBool(9, VALID);
+    return fbBuilder.offset;
+  }
+  int addRefused(bool? REFUSED) {
+    fbBuilder.addBool(10, REFUSED);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class XMTCausalProductObjectBuilder extends fb.ObjectBuilder {
+  final String? _OBJECT_KEY;
+  final String? _PRODUCT;
+  final String? _SOURCE_ID;
+  final XMTRecordRefObjectBuilder? _RECORD;
+  final int? _AVAILABLE_AT_MS;
+  final String? _PRODUCER_SHA256;
+  final String? _PROPAGATOR_SHA256;
+  final XMTAvailableContentObjectBuilder? _CONFIGURATION;
+  final List<XMTAvailableContentObjectBuilder>? _INPUTS;
+  final bool? _VALID;
+  final bool? _REFUSED;
+
+  XMTCausalProductObjectBuilder({
+    String? OBJECT_KEY,
+    String? objectKey,
+    String? PRODUCT,
+    String? SOURCE_ID,
+    String? sourceId,
+    XMTRecordRefObjectBuilder? RECORD,
+    int? AVAILABLE_AT_MS,
+    int? availableAtMs,
+    String? PRODUCER_SHA256,
+    String? producerSha256,
+    String? PROPAGATOR_SHA256,
+    String? propagatorSha256,
+    XMTAvailableContentObjectBuilder? CONFIGURATION,
+    List<XMTAvailableContentObjectBuilder>? INPUTS,
+    bool? VALID,
+    bool? REFUSED,
+  })
+      : _OBJECT_KEY = objectKey ?? OBJECT_KEY,
+        _PRODUCT = PRODUCT,
+        _SOURCE_ID = sourceId ?? SOURCE_ID,
+        _RECORD = RECORD,
+        _AVAILABLE_AT_MS = availableAtMs ?? AVAILABLE_AT_MS,
+        _PRODUCER_SHA256 = producerSha256 ?? PRODUCER_SHA256,
+        _PROPAGATOR_SHA256 = propagatorSha256 ?? PROPAGATOR_SHA256,
+        _CONFIGURATION = CONFIGURATION,
+        _INPUTS = INPUTS,
+        _VALID = VALID,
+        _REFUSED = REFUSED;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? OBJECT_KEYOffset = _OBJECT_KEY == null ? null
+        : fbBuilder.writeString(_OBJECT_KEY!);
+    final int? PRODUCTOffset = _PRODUCT == null ? null
+        : fbBuilder.writeString(_PRODUCT!);
+    final int? SOURCE_IDOffset = _SOURCE_ID == null ? null
+        : fbBuilder.writeString(_SOURCE_ID!);
+    final int? RECORDOffset = _RECORD?.getOrCreateOffset(fbBuilder);
+    final int? PRODUCER_SHA256Offset = _PRODUCER_SHA256 == null ? null
+        : fbBuilder.writeString(_PRODUCER_SHA256!);
+    final int? PROPAGATOR_SHA256Offset = _PROPAGATOR_SHA256 == null ? null
+        : fbBuilder.writeString(_PROPAGATOR_SHA256!);
+    final int? CONFIGURATIONOffset = _CONFIGURATION?.getOrCreateOffset(fbBuilder);
+    final int? INPUTSOffset = _INPUTS == null ? null
+        : fbBuilder.writeList(_INPUTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(11);
+    fbBuilder.addOffset(0, OBJECT_KEYOffset);
+    fbBuilder.addOffset(1, PRODUCTOffset);
+    fbBuilder.addOffset(2, SOURCE_IDOffset);
+    fbBuilder.addOffset(3, RECORDOffset);
+    fbBuilder.addInt64(4, _AVAILABLE_AT_MS);
+    fbBuilder.addOffset(5, PRODUCER_SHA256Offset);
+    fbBuilder.addOffset(6, PROPAGATOR_SHA256Offset);
+    fbBuilder.addOffset(7, CONFIGURATIONOffset);
+    fbBuilder.addOffset(8, INPUTSOffset);
+    fbBuilder.addBool(9, _VALID);
+    fbBuilder.addBool(10, _REFUSED);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One product's raw point error against one reference at TARGET_MS, with
+///  actual acquisition and score-completion chronology. Scored rows require
+///  finite nonnegative ERROR_3D_KM; other outcomes keep NaN and retain their
+///  object/product/origin/target key. A missing record may be absent.
+///  A Forecast requires TARGET_MS after PREDICTION_ORIGIN_MS, its product and
+///  every prediction input available by origin, and reference availability
+///  after origin. Score availability is no earlier than the reference,
+///  scorer and scoring inputs. Unknown availability is ineligible. Nowcast
+///  and Hindcast classifications stay explicit and are never pooled into
+///  forecast evidence. Receipt claims must be established by the producer;
+///  the presence of a content hash alone does not establish chronology.
+class XMTCausalScore {
+  XMTCausalScore._(this._bc, this._bcOffset);
+  factory XMTCausalScore(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<XMTCausalScore> reader = _XMTCausalScoreReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  XMTCausalProduct? get PREDICTION => XMTCausalProduct.reader.vTableGetNullable(_bc, _bcOffset, 4);
+  int get PREDICTION_ORIGIN_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 6, -1);
+  int get predictionOriginMs => PREDICTION_ORIGIN_MS;
+  int get TARGET_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 8, -1);
+  int get targetMs => TARGET_MS;
+  XMTRecordRef? get REFERENCE => XMTRecordRef.reader.vTableGetNullable(_bc, _bcOffset, 10);
+  int get REFERENCE_AVAILABLE_AT_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 12, -1);
+  int get referenceAvailableAtMs => REFERENCE_AVAILABLE_AT_MS;
+  xmtReferenceCategory get REFERENCE_CLASS => xmtReferenceCategory.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 14, 0));
+  xmtReferenceCategory get referenceClass => REFERENCE_CLASS;
+  ///  Required true for NextPublicSet: the producer verified that this is
+  ///  the next public set at its own epoch, not merely a later available set.
+  bool get NEXT_PUBLIC_SET => const fb.BoolReader().vTableGet(_bc, _bcOffset, 16, false);
+  bool get nextPublicSet => NEXT_PUBLIC_SET;
+  xmtAssessmentCategory get ASSESSMENT => xmtAssessmentCategory.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 18, 0));
+  xmtAccuracyOutcome get OUTCOME => xmtAccuracyOutcome.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 20, 0));
+  ///  Unrounded 3-D position norm, km. This is a point error, not daily RMS
+  ///  or an aggregate. The registered position-error-m metric converts km
+  ///  to m once at the reporting boundary; its measure is unchanged.
+  double get ERROR_3D_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get error3dKm => ERROR_3D_KM;
+  int get SCORE_AVAILABLE_AT_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 24, -1);
+  int get scoreAvailableAtMs => SCORE_AVAILABLE_AT_MS;
+  ///  Exact scoring artifact and all additional scoring configuration,
+  ///  frame/transform and EOP inputs, each with its actual availability.
+  XMTAvailableContent? get SCORER => XMTAvailableContent.reader.vTableGetNullable(_bc, _bcOffset, 26);
+  List<XMTAvailableContent>? get SCORE_INPUTS => const fb.ListReader<XMTAvailableContent>(XMTAvailableContent.reader).vTableGetNullable(_bc, _bcOffset, 28);
+  List<XMTAvailableContent>? get scoreInputs => SCORE_INPUTS;
+
+  @override
+  String toString() {
+    return 'XMTCausalScore{PREDICTION: ${PREDICTION}, predictionOriginMs: ${predictionOriginMs}, targetMs: ${targetMs}, REFERENCE: ${REFERENCE}, referenceAvailableAtMs: ${referenceAvailableAtMs}, referenceClass: ${referenceClass}, nextPublicSet: ${nextPublicSet}, ASSESSMENT: ${ASSESSMENT}, OUTCOME: ${OUTCOME}, error3dKm: ${error3dKm}, scoreAvailableAtMs: ${scoreAvailableAtMs}, SCORER: ${SCORER}, scoreInputs: ${scoreInputs}}';
+  }
+}
+
+class _XMTCausalScoreReader extends fb.TableReader<XMTCausalScore> {
+  const _XMTCausalScoreReader();
+
+  @override
+  XMTCausalScore createObject(fb.BufferContext bc, int offset) =>
+    XMTCausalScore._(bc, offset);
+}
+
+class XMTCausalScoreBuilder {
+  XMTCausalScoreBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(13);
+  }
+
+  int addPredictionOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addPredictionOriginMs(int? PREDICTION_ORIGIN_MS) {
+    fbBuilder.addInt64(1, PREDICTION_ORIGIN_MS);
+    return fbBuilder.offset;
+  }
+  int addTargetMs(int? TARGET_MS) {
+    fbBuilder.addInt64(2, TARGET_MS);
+    return fbBuilder.offset;
+  }
+  int addReferenceOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addReferenceAvailableAtMs(int? REFERENCE_AVAILABLE_AT_MS) {
+    fbBuilder.addInt64(4, REFERENCE_AVAILABLE_AT_MS);
+    return fbBuilder.offset;
+  }
+  int addReferenceClass(xmtReferenceCategory? REFERENCE_CLASS) {
+    fbBuilder.addUint8(5, REFERENCE_CLASS?.value);
+    return fbBuilder.offset;
+  }
+  int addNextPublicSet(bool? NEXT_PUBLIC_SET) {
+    fbBuilder.addBool(6, NEXT_PUBLIC_SET);
+    return fbBuilder.offset;
+  }
+  int addAssessment(xmtAssessmentCategory? ASSESSMENT) {
+    fbBuilder.addUint8(7, ASSESSMENT?.value);
+    return fbBuilder.offset;
+  }
+  int addOutcome(xmtAccuracyOutcome? OUTCOME) {
+    fbBuilder.addUint8(8, OUTCOME?.value);
+    return fbBuilder.offset;
+  }
+  int addError3DKm(double? ERROR_3D_KM) {
+    fbBuilder.addFloat64(9, ERROR_3D_KM);
+    return fbBuilder.offset;
+  }
+  int addScoreAvailableAtMs(int? SCORE_AVAILABLE_AT_MS) {
+    fbBuilder.addInt64(10, SCORE_AVAILABLE_AT_MS);
+    return fbBuilder.offset;
+  }
+  int addScorerOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+  int addScoreInputsOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class XMTCausalScoreObjectBuilder extends fb.ObjectBuilder {
+  final XMTCausalProductObjectBuilder? _PREDICTION;
+  final int? _PREDICTION_ORIGIN_MS;
+  final int? _TARGET_MS;
+  final XMTRecordRefObjectBuilder? _REFERENCE;
+  final int? _REFERENCE_AVAILABLE_AT_MS;
+  final xmtReferenceCategory? _REFERENCE_CLASS;
+  final bool? _NEXT_PUBLIC_SET;
+  final xmtAssessmentCategory? _ASSESSMENT;
+  final xmtAccuracyOutcome? _OUTCOME;
+  final double? _ERROR_3D_KM;
+  final int? _SCORE_AVAILABLE_AT_MS;
+  final XMTAvailableContentObjectBuilder? _SCORER;
+  final List<XMTAvailableContentObjectBuilder>? _SCORE_INPUTS;
+
+  XMTCausalScoreObjectBuilder({
+    XMTCausalProductObjectBuilder? PREDICTION,
+    int? PREDICTION_ORIGIN_MS,
+    int? predictionOriginMs,
+    int? TARGET_MS,
+    int? targetMs,
+    XMTRecordRefObjectBuilder? REFERENCE,
+    int? REFERENCE_AVAILABLE_AT_MS,
+    int? referenceAvailableAtMs,
+    xmtReferenceCategory? REFERENCE_CLASS,
+    xmtReferenceCategory? referenceClass,
+    bool? NEXT_PUBLIC_SET,
+    bool? nextPublicSet,
+    xmtAssessmentCategory? ASSESSMENT,
+    xmtAccuracyOutcome? OUTCOME,
+    double? ERROR_3D_KM,
+    double? error3dKm,
+    int? SCORE_AVAILABLE_AT_MS,
+    int? scoreAvailableAtMs,
+    XMTAvailableContentObjectBuilder? SCORER,
+    List<XMTAvailableContentObjectBuilder>? SCORE_INPUTS,
+    List<XMTAvailableContentObjectBuilder>? scoreInputs,
+  })
+      : _PREDICTION = PREDICTION,
+        _PREDICTION_ORIGIN_MS = predictionOriginMs ?? PREDICTION_ORIGIN_MS,
+        _TARGET_MS = targetMs ?? TARGET_MS,
+        _REFERENCE = REFERENCE,
+        _REFERENCE_AVAILABLE_AT_MS = referenceAvailableAtMs ?? REFERENCE_AVAILABLE_AT_MS,
+        _REFERENCE_CLASS = referenceClass ?? REFERENCE_CLASS,
+        _NEXT_PUBLIC_SET = nextPublicSet ?? NEXT_PUBLIC_SET,
+        _ASSESSMENT = ASSESSMENT,
+        _OUTCOME = OUTCOME,
+        _ERROR_3D_KM = error3dKm ?? ERROR_3D_KM,
+        _SCORE_AVAILABLE_AT_MS = scoreAvailableAtMs ?? SCORE_AVAILABLE_AT_MS,
+        _SCORER = SCORER,
+        _SCORE_INPUTS = scoreInputs ?? SCORE_INPUTS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? PREDICTIONOffset = _PREDICTION?.getOrCreateOffset(fbBuilder);
+    final int? REFERENCEOffset = _REFERENCE?.getOrCreateOffset(fbBuilder);
+    final int? SCOREROffset = _SCORER?.getOrCreateOffset(fbBuilder);
+    final int? SCORE_INPUTSOffset = _SCORE_INPUTS == null ? null
+        : fbBuilder.writeList(_SCORE_INPUTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(13);
+    fbBuilder.addOffset(0, PREDICTIONOffset);
+    fbBuilder.addInt64(1, _PREDICTION_ORIGIN_MS);
+    fbBuilder.addInt64(2, _TARGET_MS);
+    fbBuilder.addOffset(3, REFERENCEOffset);
+    fbBuilder.addInt64(4, _REFERENCE_AVAILABLE_AT_MS);
+    fbBuilder.addUint8(5, _REFERENCE_CLASS?.value);
+    fbBuilder.addBool(6, _NEXT_PUBLIC_SET);
+    fbBuilder.addUint8(7, _ASSESSMENT?.value);
+    fbBuilder.addUint8(8, _OUTCOME?.value);
+    fbBuilder.addFloat64(9, _ERROR_3D_KM);
+    fbBuilder.addInt64(10, _SCORE_AVAILABLE_AT_MS);
+    fbBuilder.addOffset(11, SCOREROffset);
+    fbBuilder.addOffset(12, SCORE_INPUTSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Source identifiers belonging to one registered source class. Classes
+///  are tested in order; an unlisted source has class "third-party".
+class XMTCausalSourceClass {
+  XMTCausalSourceClass._(this._bc, this._bcOffset);
+  factory XMTCausalSourceClass(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<XMTCausalSourceClass> reader = _XMTCausalSourceClassReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  List<String>? get SOURCE_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 6);
+  List<String>? get sourceIds => SOURCE_IDS;
+
+  @override
+  String toString() {
+    return 'XMTCausalSourceClass{NAME: ${NAME}, sourceIds: ${sourceIds}}';
+  }
+}
+
+class _XMTCausalSourceClassReader extends fb.TableReader<XMTCausalSourceClass> {
+  const _XMTCausalSourceClassReader();
+
+  @override
+  XMTCausalSourceClass createObject(fb.BufferContext bc, int offset) =>
+    XMTCausalSourceClass._(bc, offset);
+}
+
+class XMTCausalSourceClassBuilder {
+  XMTCausalSourceClassBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(2);
+  }
+
+  int addNameOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceIdsOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class XMTCausalSourceClassObjectBuilder extends fb.ObjectBuilder {
+  final String? _NAME;
+  final List<String>? _SOURCE_IDS;
+
+  XMTCausalSourceClassObjectBuilder({
+    String? NAME,
+    List<String>? SOURCE_IDS,
+    List<String>? sourceIds,
+  })
+      : _NAME = NAME,
+        _SOURCE_IDS = sourceIds ?? SOURCE_IDS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? NAMEOffset = _NAME == null ? null
+        : fbBuilder.writeString(_NAME!);
+    final int? SOURCE_IDSOffset = _SOURCE_IDS == null ? null
+        : fbBuilder.writeList(_SOURCE_IDS!.map(fbBuilder.writeString).toList());
+    fbBuilder.startTable(2);
+    fbBuilder.addOffset(0, NAMEOffset);
+    fbBuilder.addOffset(1, SOURCE_IDSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  The numeric tests used by catalog-serve/6, not an expression language.
+///  Regimes are tested in order; all stated bounds must match. NaN means
+///  absent. Minima and REV_PER_DAY_MAX are inclusive; the other maxima are
+///  exclusive. Rev/day is 1440 / periodMinutes. Eccentricity is
+///  (apogeeKm-perigeeKm)/(apogeeKm+perigeeKm+2*6378.137), as registered.
+///  A finite nonzero period is required before testing any regime. Missing
+///  or nonfinite orbit inputs cannot satisfy a stated bound.
+class XMTCausalRegime {
+  XMTCausalRegime._(this._bc, this._bcOffset);
+  factory XMTCausalRegime(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<XMTCausalRegime> reader = _XMTCausalRegimeReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  double get ECCENTRICITY_MIN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get eccentricityMin => ECCENTRICITY_MIN;
+  double get REV_PER_DAY_MIN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get revPerDayMin => REV_PER_DAY_MIN;
+  double get REV_PER_DAY_MAX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get revPerDayMax => REV_PER_DAY_MAX;
+  double get INCLINATION_DEG_MAX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get inclinationDegMax => INCLINATION_DEG_MAX;
+  double get PERIGEE_KM_MAX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get perigeeKmMax => PERIGEE_KM_MAX;
+
+  @override
+  String toString() {
+    return 'XMTCausalRegime{NAME: ${NAME}, eccentricityMin: ${eccentricityMin}, revPerDayMin: ${revPerDayMin}, revPerDayMax: ${revPerDayMax}, inclinationDegMax: ${inclinationDegMax}, perigeeKmMax: ${perigeeKmMax}}';
+  }
+}
+
+class _XMTCausalRegimeReader extends fb.TableReader<XMTCausalRegime> {
+  const _XMTCausalRegimeReader();
+
+  @override
+  XMTCausalRegime createObject(fb.BufferContext bc, int offset) =>
+    XMTCausalRegime._(bc, offset);
+}
+
+class XMTCausalRegimeBuilder {
+  XMTCausalRegimeBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addNameOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addEccentricityMin(double? ECCENTRICITY_MIN) {
+    fbBuilder.addFloat64(1, ECCENTRICITY_MIN);
+    return fbBuilder.offset;
+  }
+  int addRevPerDayMin(double? REV_PER_DAY_MIN) {
+    fbBuilder.addFloat64(2, REV_PER_DAY_MIN);
+    return fbBuilder.offset;
+  }
+  int addRevPerDayMax(double? REV_PER_DAY_MAX) {
+    fbBuilder.addFloat64(3, REV_PER_DAY_MAX);
+    return fbBuilder.offset;
+  }
+  int addInclinationDegMax(double? INCLINATION_DEG_MAX) {
+    fbBuilder.addFloat64(4, INCLINATION_DEG_MAX);
+    return fbBuilder.offset;
+  }
+  int addPerigeeKmMax(double? PERIGEE_KM_MAX) {
+    fbBuilder.addFloat64(5, PERIGEE_KM_MAX);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class XMTCausalRegimeObjectBuilder extends fb.ObjectBuilder {
+  final String? _NAME;
+  final double? _ECCENTRICITY_MIN;
+  final double? _REV_PER_DAY_MIN;
+  final double? _REV_PER_DAY_MAX;
+  final double? _INCLINATION_DEG_MAX;
+  final double? _PERIGEE_KM_MAX;
+
+  XMTCausalRegimeObjectBuilder({
+    String? NAME,
+    double? ECCENTRICITY_MIN,
+    double? eccentricityMin,
+    double? REV_PER_DAY_MIN,
+    double? revPerDayMin,
+    double? REV_PER_DAY_MAX,
+    double? revPerDayMax,
+    double? INCLINATION_DEG_MAX,
+    double? inclinationDegMax,
+    double? PERIGEE_KM_MAX,
+    double? perigeeKmMax,
+  })
+      : _NAME = NAME,
+        _ECCENTRICITY_MIN = eccentricityMin ?? ECCENTRICITY_MIN,
+        _REV_PER_DAY_MIN = revPerDayMin ?? REV_PER_DAY_MIN,
+        _REV_PER_DAY_MAX = revPerDayMax ?? REV_PER_DAY_MAX,
+        _INCLINATION_DEG_MAX = inclinationDegMax ?? INCLINATION_DEG_MAX,
+        _PERIGEE_KM_MAX = perigeeKmMax ?? PERIGEE_KM_MAX;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? NAMEOffset = _NAME == null ? null
+        : fbBuilder.writeString(_NAME!);
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, NAMEOffset);
+    fbBuilder.addFloat64(1, _ECCENTRICITY_MIN);
+    fbBuilder.addFloat64(2, _REV_PER_DAY_MIN);
+    fbBuilder.addFloat64(3, _REV_PER_DAY_MAX);
+    fbBuilder.addFloat64(4, _INCLINATION_DEG_MAX);
+    fbBuilder.addFloat64(5, _PERIGEE_KM_MAX);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Product named by the frozen rule for a nonempty, half-open lead span.
+///  catalog-serve/6 covers 0..120 hours, with daily boundaries.
+class XMTCausalRuleLead {
+  XMTCausalRuleLead._(this._bc, this._bcOffset);
+  factory XMTCausalRuleLead(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<XMTCausalRuleLead> reader = _XMTCausalRuleLeadReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  double get LEAD_START_HOURS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get leadStartHours => LEAD_START_HOURS;
+  double get LEAD_END_HOURS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get leadEndHours => LEAD_END_HOURS;
+  String? get PRODUCT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+
+  @override
+  String toString() {
+    return 'XMTCausalRuleLead{leadStartHours: ${leadStartHours}, leadEndHours: ${leadEndHours}, PRODUCT: ${PRODUCT}}';
+  }
+}
+
+class _XMTCausalRuleLeadReader extends fb.TableReader<XMTCausalRuleLead> {
+  const _XMTCausalRuleLeadReader();
+
+  @override
+  XMTCausalRuleLead createObject(fb.BufferContext bc, int offset) =>
+    XMTCausalRuleLead._(bc, offset);
+}
+
+class XMTCausalRuleLeadBuilder {
+  XMTCausalRuleLeadBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(3);
+  }
+
+  int addLeadStartHours(double? LEAD_START_HOURS) {
+    fbBuilder.addFloat64(0, LEAD_START_HOURS);
+    return fbBuilder.offset;
+  }
+  int addLeadEndHours(double? LEAD_END_HOURS) {
+    fbBuilder.addFloat64(1, LEAD_END_HOURS);
+    return fbBuilder.offset;
+  }
+  int addProductOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class XMTCausalRuleLeadObjectBuilder extends fb.ObjectBuilder {
+  final double? _LEAD_START_HOURS;
+  final double? _LEAD_END_HOURS;
+  final String? _PRODUCT;
+
+  XMTCausalRuleLeadObjectBuilder({
+    double? LEAD_START_HOURS,
+    double? leadStartHours,
+    double? LEAD_END_HOURS,
+    double? leadEndHours,
+    String? PRODUCT,
+  })
+      : _LEAD_START_HOURS = leadStartHours ?? LEAD_START_HOURS,
+        _LEAD_END_HOURS = leadEndHours ?? LEAD_END_HOURS,
+        _PRODUCT = PRODUCT;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? PRODUCTOffset = _PRODUCT == null ? null
+        : fbBuilder.writeString(_PRODUCT!);
+    fbBuilder.startTable(3);
+    fbBuilder.addFloat64(0, _LEAD_START_HOURS);
+    fbBuilder.addFloat64(1, _LEAD_END_HOURS);
+    fbBuilder.addOffset(2, PRODUCTOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Frozen group choice. A source-specific cell precedes a general cell;
+///  within each class an exact regime precedes "*", then vector order wins.
+///  Historical measurement annotations do not validate the causal rule.
+class XMTCausalRuleCell {
+  XMTCausalRuleCell._(this._bc, this._bcOffset);
+  factory XMTCausalRuleCell(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<XMTCausalRuleCell> reader = _XMTCausalRuleCellReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get SOURCE_CLASS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get sourceClass => SOURCE_CLASS;
+  String? get REGIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  List<String>? get SOURCE_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 8);
+  List<String>? get sourceIds => SOURCE_IDS;
+  List<XMTCausalRuleLead>? get LEADS => const fb.ListReader<XMTCausalRuleLead>(XMTCausalRuleLead.reader).vTableGetNullable(_bc, _bcOffset, 10);
+
+  @override
+  String toString() {
+    return 'XMTCausalRuleCell{sourceClass: ${sourceClass}, REGIME: ${REGIME}, sourceIds: ${sourceIds}, LEADS: ${LEADS}}';
+  }
+}
+
+class _XMTCausalRuleCellReader extends fb.TableReader<XMTCausalRuleCell> {
+  const _XMTCausalRuleCellReader();
+
+  @override
+  XMTCausalRuleCell createObject(fb.BufferContext bc, int offset) =>
+    XMTCausalRuleCell._(bc, offset);
+}
+
+class XMTCausalRuleCellBuilder {
+  XMTCausalRuleCellBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(4);
+  }
+
+  int addSourceClassOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addRegimeOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceIdsOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addLeadsOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class XMTCausalRuleCellObjectBuilder extends fb.ObjectBuilder {
+  final String? _SOURCE_CLASS;
+  final String? _REGIME;
+  final List<String>? _SOURCE_IDS;
+  final List<XMTCausalRuleLeadObjectBuilder>? _LEADS;
+
+  XMTCausalRuleCellObjectBuilder({
+    String? SOURCE_CLASS,
+    String? sourceClass,
+    String? REGIME,
+    List<String>? SOURCE_IDS,
+    List<String>? sourceIds,
+    List<XMTCausalRuleLeadObjectBuilder>? LEADS,
+  })
+      : _SOURCE_CLASS = sourceClass ?? SOURCE_CLASS,
+        _REGIME = REGIME,
+        _SOURCE_IDS = sourceIds ?? SOURCE_IDS,
+        _LEADS = LEADS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? SOURCE_CLASSOffset = _SOURCE_CLASS == null ? null
+        : fbBuilder.writeString(_SOURCE_CLASS!);
+    final int? REGIMEOffset = _REGIME == null ? null
+        : fbBuilder.writeString(_REGIME!);
+    final int? SOURCE_IDSOffset = _SOURCE_IDS == null ? null
+        : fbBuilder.writeList(_SOURCE_IDS!.map(fbBuilder.writeString).toList());
+    final int? LEADSOffset = _LEADS == null ? null
+        : fbBuilder.writeList(_LEADS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(4);
+    fbBuilder.addOffset(0, SOURCE_CLASSOffset);
+    fbBuilder.addOffset(1, REGIMEOffset);
+    fbBuilder.addOffset(2, SOURCE_IDSOffset);
+    fbBuilder.addOffset(3, LEADSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Typed serving rule supplied as a separate $XMT CAUSAL_RULE record.
+///  This carries the registered catalog-serve/6 data, not executable host
+///  JSON. Object-score/reference-tier/tie/default/step-down semantics are
+///  implemented by the module named in the tuning freeze. No earlier
+///  selector or aggregate execution path is selected by VERSION.
+class XMTCausalRule {
+  XMTCausalRule._(this._bc, this._bcOffset);
+  factory XMTCausalRule(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<XMTCausalRule> reader = _XMTCausalRuleReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  int get VERSION => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  List<XMTCausalSourceClass>? get SOURCE_CLASSES => const fb.ListReader<XMTCausalSourceClass>(XMTCausalSourceClass.reader).vTableGetNullable(_bc, _bcOffset, 8);
+  List<XMTCausalSourceClass>? get sourceClasses => SOURCE_CLASSES;
+  List<XMTCausalRegime>? get REGIMES => const fb.ListReader<XMTCausalRegime>(XMTCausalRegime.reader).vTableGetNullable(_bc, _bcOffset, 10);
+  List<XMTCausalRuleCell>? get CELLS => const fb.ListReader<XMTCausalRuleCell>(XMTCausalRuleCell.reader).vTableGetNullable(_bc, _bcOffset, 12);
+  List<XMTCausalRuleLead>? get DEFAULT_LEADS => const fb.ListReader<XMTCausalRuleLead>(XMTCausalRuleLead.reader).vTableGetNullable(_bc, _bcOffset, 14);
+  List<XMTCausalRuleLead>? get defaultLeads => DEFAULT_LEADS;
+
+  @override
+  String toString() {
+    return 'XMTCausalRule{NAME: ${NAME}, VERSION: ${VERSION}, sourceClasses: ${sourceClasses}, REGIMES: ${REGIMES}, CELLS: ${CELLS}, defaultLeads: ${defaultLeads}}';
+  }
+}
+
+class _XMTCausalRuleReader extends fb.TableReader<XMTCausalRule> {
+  const _XMTCausalRuleReader();
+
+  @override
+  XMTCausalRule createObject(fb.BufferContext bc, int offset) =>
+    XMTCausalRule._(bc, offset);
+}
+
+class XMTCausalRuleBuilder {
+  XMTCausalRuleBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addNameOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addVersion(int? VERSION) {
+    fbBuilder.addUint32(1, VERSION);
+    return fbBuilder.offset;
+  }
+  int addSourceClassesOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addRegimesOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addCellsOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addDefaultLeadsOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class XMTCausalRuleObjectBuilder extends fb.ObjectBuilder {
+  final String? _NAME;
+  final int? _VERSION;
+  final List<XMTCausalSourceClassObjectBuilder>? _SOURCE_CLASSES;
+  final List<XMTCausalRegimeObjectBuilder>? _REGIMES;
+  final List<XMTCausalRuleCellObjectBuilder>? _CELLS;
+  final List<XMTCausalRuleLeadObjectBuilder>? _DEFAULT_LEADS;
+
+  XMTCausalRuleObjectBuilder({
+    String? NAME,
+    int? VERSION,
+    List<XMTCausalSourceClassObjectBuilder>? SOURCE_CLASSES,
+    List<XMTCausalSourceClassObjectBuilder>? sourceClasses,
+    List<XMTCausalRegimeObjectBuilder>? REGIMES,
+    List<XMTCausalRuleCellObjectBuilder>? CELLS,
+    List<XMTCausalRuleLeadObjectBuilder>? DEFAULT_LEADS,
+    List<XMTCausalRuleLeadObjectBuilder>? defaultLeads,
+  })
+      : _NAME = NAME,
+        _VERSION = VERSION,
+        _SOURCE_CLASSES = sourceClasses ?? SOURCE_CLASSES,
+        _REGIMES = REGIMES,
+        _CELLS = CELLS,
+        _DEFAULT_LEADS = defaultLeads ?? DEFAULT_LEADS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? NAMEOffset = _NAME == null ? null
+        : fbBuilder.writeString(_NAME!);
+    final int? SOURCE_CLASSESOffset = _SOURCE_CLASSES == null ? null
+        : fbBuilder.writeList(_SOURCE_CLASSES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? REGIMESOffset = _REGIMES == null ? null
+        : fbBuilder.writeList(_REGIMES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? CELLSOffset = _CELLS == null ? null
+        : fbBuilder.writeList(_CELLS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? DEFAULT_LEADSOffset = _DEFAULT_LEADS == null ? null
+        : fbBuilder.writeList(_DEFAULT_LEADS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, NAMEOffset);
+    fbBuilder.addUint32(1, _VERSION);
+    fbBuilder.addOffset(2, SOURCE_CLASSESOffset);
+    fbBuilder.addOffset(3, REGIMESOffset);
+    fbBuilder.addOffset(4, CELLSOffset);
+    fbBuilder.addOffset(5, DEFAULT_LEADSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One of the predeclared 5/10/20 minimum-count tuning candidates.
+///  PASSED includes every registered cohort/day gate and requires a
+///  nonzero OBJECT_DECISIONS count; group defaults alone do not exercise it.
+class XMTCausalTuningCandidate {
+  XMTCausalTuningCandidate._(this._bc, this._bcOffset);
+  factory XMTCausalTuningCandidate(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<XMTCausalTuningCandidate> reader = _XMTCausalTuningCandidateReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  int get MIN_SAMPLES => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get minSamples => MIN_SAMPLES;
+  bool get PASSED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 6, false);
+  int get OBJECT_DECISIONS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  int get objectDecisions => OBJECT_DECISIONS;
+
+  @override
+  String toString() {
+    return 'XMTCausalTuningCandidate{minSamples: ${minSamples}, PASSED: ${PASSED}, objectDecisions: ${objectDecisions}}';
+  }
+}
+
+class _XMTCausalTuningCandidateReader extends fb.TableReader<XMTCausalTuningCandidate> {
+  const _XMTCausalTuningCandidateReader();
+
+  @override
+  XMTCausalTuningCandidate createObject(fb.BufferContext bc, int offset) =>
+    XMTCausalTuningCandidate._(bc, offset);
+}
+
+class XMTCausalTuningCandidateBuilder {
+  XMTCausalTuningCandidateBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(3);
+  }
+
+  int addMinSamples(int? MIN_SAMPLES) {
+    fbBuilder.addUint32(0, MIN_SAMPLES);
+    return fbBuilder.offset;
+  }
+  int addPassed(bool? PASSED) {
+    fbBuilder.addBool(1, PASSED);
+    return fbBuilder.offset;
+  }
+  int addObjectDecisions(int? OBJECT_DECISIONS) {
+    fbBuilder.addUint32(2, OBJECT_DECISIONS);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class XMTCausalTuningCandidateObjectBuilder extends fb.ObjectBuilder {
+  final int? _MIN_SAMPLES;
+  final bool? _PASSED;
+  final int? _OBJECT_DECISIONS;
+
+  XMTCausalTuningCandidateObjectBuilder({
+    int? MIN_SAMPLES,
+    int? minSamples,
+    bool? PASSED,
+    int? OBJECT_DECISIONS,
+    int? objectDecisions,
+  })
+      : _MIN_SAMPLES = minSamples ?? MIN_SAMPLES,
+        _PASSED = PASSED,
+        _OBJECT_DECISIONS = objectDecisions ?? OBJECT_DECISIONS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(3);
+    fbBuilder.addUint32(0, _MIN_SAMPLES);
+    fbBuilder.addBool(1, _PASSED);
+    fbBuilder.addUint32(2, _OBJECT_DECISIONS);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Typed output of the registered tuning procedure, supplied as a separate
+///  $XMT CAUSAL_FREEZE record. The consumer admits its producer and verifies
+///  exact bound rule/selector/inputs and the frozen output before enabling
+///  object scoring; caller-provided pass flags alone are not qualification.
+///  The selected minimum is the largest passing predeclared candidate.
+///  This freeze is not a held-out validation verdict and cannot enable
+///  CATRecommendation.MEASURED.
+class XMTCausalFreeze {
+  XMTCausalFreeze._(this._bc, this._bcOffset);
+  factory XMTCausalFreeze(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<XMTCausalFreeze> reader = _XMTCausalFreezeReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get PROTOCOL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  int get FROZEN_AT_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 6, -1);
+  int get frozenAtMs => FROZEN_AT_MS;
+  XMTAvailableContent? get RULE => XMTAvailableContent.reader.vTableGetNullable(_bc, _bcOffset, 8);
+  XMTAvailableContent? get SELECTOR => XMTAvailableContent.reader.vTableGetNullable(_bc, _bcOffset, 10);
+  XMTAvailableContent? get PRODUCER => XMTAvailableContent.reader.vTableGetNullable(_bc, _bcOffset, 12);
+  List<XMTAvailableContent>? get INPUTS => const fb.ListReader<XMTAvailableContent>(XMTAvailableContent.reader).vTableGetNullable(_bc, _bcOffset, 14);
+  int get MIN_SAMPLES => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 16, 0);
+  int get minSamples => MIN_SAMPLES;
+  List<XMTCausalTuningCandidate>? get CANDIDATES => const fb.ListReader<XMTCausalTuningCandidate>(XMTCausalTuningCandidate.reader).vTableGetNullable(_bc, _bcOffset, 18);
+  ///  SHA-256 of each bound object key encoded with the protocol's canonical
+  ///  JSON string encoding (ASCII escapes, no whitespace). The check phase
+  ///  must use disjoint objects; unknown/absent split evidence is ineligible.
+  List<String>? get TUNING_OBJECT_SHA256 => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 20);
+  List<String>? get tuningObjectSha256 => TUNING_OBJECT_SHA256;
+
+  @override
+  String toString() {
+    return 'XMTCausalFreeze{PROTOCOL: ${PROTOCOL}, frozenAtMs: ${frozenAtMs}, RULE: ${RULE}, SELECTOR: ${SELECTOR}, PRODUCER: ${PRODUCER}, INPUTS: ${INPUTS}, minSamples: ${minSamples}, CANDIDATES: ${CANDIDATES}, tuningObjectSha256: ${tuningObjectSha256}}';
+  }
+}
+
+class _XMTCausalFreezeReader extends fb.TableReader<XMTCausalFreeze> {
+  const _XMTCausalFreezeReader();
+
+  @override
+  XMTCausalFreeze createObject(fb.BufferContext bc, int offset) =>
+    XMTCausalFreeze._(bc, offset);
+}
+
+class XMTCausalFreezeBuilder {
+  XMTCausalFreezeBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(9);
+  }
+
+  int addProtocolOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addFrozenAtMs(int? FROZEN_AT_MS) {
+    fbBuilder.addInt64(1, FROZEN_AT_MS);
+    return fbBuilder.offset;
+  }
+  int addRuleOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addSelectorOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addProducerOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addInputsOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addMinSamples(int? MIN_SAMPLES) {
+    fbBuilder.addUint32(6, MIN_SAMPLES);
+    return fbBuilder.offset;
+  }
+  int addCandidatesOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addTuningObjectSha256Offset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class XMTCausalFreezeObjectBuilder extends fb.ObjectBuilder {
+  final String? _PROTOCOL;
+  final int? _FROZEN_AT_MS;
+  final XMTAvailableContentObjectBuilder? _RULE;
+  final XMTAvailableContentObjectBuilder? _SELECTOR;
+  final XMTAvailableContentObjectBuilder? _PRODUCER;
+  final List<XMTAvailableContentObjectBuilder>? _INPUTS;
+  final int? _MIN_SAMPLES;
+  final List<XMTCausalTuningCandidateObjectBuilder>? _CANDIDATES;
+  final List<String>? _TUNING_OBJECT_SHA256;
+
+  XMTCausalFreezeObjectBuilder({
+    String? PROTOCOL,
+    int? FROZEN_AT_MS,
+    int? frozenAtMs,
+    XMTAvailableContentObjectBuilder? RULE,
+    XMTAvailableContentObjectBuilder? SELECTOR,
+    XMTAvailableContentObjectBuilder? PRODUCER,
+    List<XMTAvailableContentObjectBuilder>? INPUTS,
+    int? MIN_SAMPLES,
+    int? minSamples,
+    List<XMTCausalTuningCandidateObjectBuilder>? CANDIDATES,
+    List<String>? TUNING_OBJECT_SHA256,
+    List<String>? tuningObjectSha256,
+  })
+      : _PROTOCOL = PROTOCOL,
+        _FROZEN_AT_MS = frozenAtMs ?? FROZEN_AT_MS,
+        _RULE = RULE,
+        _SELECTOR = SELECTOR,
+        _PRODUCER = PRODUCER,
+        _INPUTS = INPUTS,
+        _MIN_SAMPLES = minSamples ?? MIN_SAMPLES,
+        _CANDIDATES = CANDIDATES,
+        _TUNING_OBJECT_SHA256 = tuningObjectSha256 ?? TUNING_OBJECT_SHA256;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? PROTOCOLOffset = _PROTOCOL == null ? null
+        : fbBuilder.writeString(_PROTOCOL!);
+    final int? RULEOffset = _RULE?.getOrCreateOffset(fbBuilder);
+    final int? SELECTOROffset = _SELECTOR?.getOrCreateOffset(fbBuilder);
+    final int? PRODUCEROffset = _PRODUCER?.getOrCreateOffset(fbBuilder);
+    final int? INPUTSOffset = _INPUTS == null ? null
+        : fbBuilder.writeList(_INPUTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? CANDIDATESOffset = _CANDIDATES == null ? null
+        : fbBuilder.writeList(_CANDIDATES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? TUNING_OBJECT_SHA256Offset = _TUNING_OBJECT_SHA256 == null ? null
+        : fbBuilder.writeList(_TUNING_OBJECT_SHA256!.map(fbBuilder.writeString).toList());
+    fbBuilder.startTable(9);
+    fbBuilder.addOffset(0, PROTOCOLOffset);
+    fbBuilder.addInt64(1, _FROZEN_AT_MS);
+    fbBuilder.addOffset(2, RULEOffset);
+    fbBuilder.addOffset(3, SELECTOROffset);
+    fbBuilder.addOffset(4, PRODUCEROffset);
+    fbBuilder.addOffset(5, INPUTSOffset);
+    fbBuilder.addUint32(6, _MIN_SAMPLES);
+    fbBuilder.addOffset(7, CANDIDATESOffset);
+    fbBuilder.addOffset(8, TUNING_OBJECT_SHA256Offset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Inputs to the registered per-object causal selector. RULE and FREEZE
+///  reference exact size-prefixed $XMT CAUSAL_RULE/CAUSAL_FREEZE records
+///  supplied beside the request; a CID alone does not supply their content.
+///  The module verifies the referenced bytes, never host-translated JSON.
+///  catalog-serve-causal/1 retains all five lead days, reference precedence,
+///  paired support, median/p95/tie ordering and explicit group/defaults.
+class XMTCausalPolicy {
+  XMTCausalPolicy._(this._bc, this._bcOffset);
+  factory XMTCausalPolicy(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<XMTCausalPolicy> reader = _XMTCausalPolicyReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  XMTAvailableContent? get RULE => XMTAvailableContent.reader.vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Absent means object scoring disabled, as v6's unfrozen min_count:null.
+  ///  Group/default choices still execute in the same canonical selector.
+  XMTAvailableContent? get FREEZE => XMTAvailableContent.reader.vTableGetNullable(_bc, _bcOffset, 6);
+  List<XMTCausalProduct>? get CURRENT_PRODUCTS => const fb.ListReader<XMTCausalProduct>(XMTCausalProduct.reader).vTableGetNullable(_bc, _bcOffset, 8);
+  List<XMTCausalProduct>? get currentProducts => CURRENT_PRODUCTS;
+  List<XMTCausalScore>? get SCORES => const fb.ListReader<XMTCausalScore>(XMTCausalScore.reader).vTableGetNullable(_bc, _bcOffset, 10);
+  ///  Total raw score rows when a report omits SCORES; inputs carry all rows.
+  int get SCORE_ROWS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 12, 0);
+  int get scoreRows => SCORE_ROWS;
+  ///  All additional selection inputs, including membership/group records,
+  ///  policy registration/freeze and selector artifact receipts.
+  List<XMTAvailableContent>? get INPUTS => const fb.ListReader<XMTAvailableContent>(XMTAvailableContent.reader).vTableGetNullable(_bc, _bcOffset, 14);
+
+  @override
+  String toString() {
+    return 'XMTCausalPolicy{RULE: ${RULE}, FREEZE: ${FREEZE}, currentProducts: ${currentProducts}, SCORES: ${SCORES}, scoreRows: ${scoreRows}, INPUTS: ${INPUTS}}';
+  }
+}
+
+class _XMTCausalPolicyReader extends fb.TableReader<XMTCausalPolicy> {
+  const _XMTCausalPolicyReader();
+
+  @override
+  XMTCausalPolicy createObject(fb.BufferContext bc, int offset) =>
+    XMTCausalPolicy._(bc, offset);
+}
+
+class XMTCausalPolicyBuilder {
+  XMTCausalPolicyBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addRuleOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addFreezeOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addCurrentProductsOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addScoresOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addScoreRows(int? SCORE_ROWS) {
+    fbBuilder.addUint32(4, SCORE_ROWS);
+    return fbBuilder.offset;
+  }
+  int addInputsOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class XMTCausalPolicyObjectBuilder extends fb.ObjectBuilder {
+  final XMTAvailableContentObjectBuilder? _RULE;
+  final XMTAvailableContentObjectBuilder? _FREEZE;
+  final List<XMTCausalProductObjectBuilder>? _CURRENT_PRODUCTS;
+  final List<XMTCausalScoreObjectBuilder>? _SCORES;
+  final int? _SCORE_ROWS;
+  final List<XMTAvailableContentObjectBuilder>? _INPUTS;
+
+  XMTCausalPolicyObjectBuilder({
+    XMTAvailableContentObjectBuilder? RULE,
+    XMTAvailableContentObjectBuilder? FREEZE,
+    List<XMTCausalProductObjectBuilder>? CURRENT_PRODUCTS,
+    List<XMTCausalProductObjectBuilder>? currentProducts,
+    List<XMTCausalScoreObjectBuilder>? SCORES,
+    int? SCORE_ROWS,
+    int? scoreRows,
+    List<XMTAvailableContentObjectBuilder>? INPUTS,
+  })
+      : _RULE = RULE,
+        _FREEZE = FREEZE,
+        _CURRENT_PRODUCTS = currentProducts ?? CURRENT_PRODUCTS,
+        _SCORES = SCORES,
+        _SCORE_ROWS = scoreRows ?? SCORE_ROWS,
+        _INPUTS = INPUTS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? RULEOffset = _RULE?.getOrCreateOffset(fbBuilder);
+    final int? FREEZEOffset = _FREEZE?.getOrCreateOffset(fbBuilder);
+    final int? CURRENT_PRODUCTSOffset = _CURRENT_PRODUCTS == null ? null
+        : fbBuilder.writeList(_CURRENT_PRODUCTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? SCORESOffset = _SCORES == null ? null
+        : fbBuilder.writeList(_SCORES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? INPUTSOffset = _INPUTS == null ? null
+        : fbBuilder.writeList(_INPUTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, RULEOffset);
+    fbBuilder.addOffset(1, FREEZEOffset);
+    fbBuilder.addOffset(2, CURRENT_PRODUCTSOffset);
+    fbBuilder.addOffset(3, SCORESOffset);
+    fbBuilder.addUint32(4, _SCORE_ROWS);
+    fbBuilder.addOffset(5, INPUTSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  The cross-theory choice for one lead interval. Multiple ordered,
+///  nonoverlapping intervals correspond to CAT.RECOMMENDED. The rule's
+///  selected product and the valid product actually available after runtime
+///  step-down remain distinct; empty AVAILABLE_PRODUCT means no answer.
+class XMTCausalRecommendation {
+  XMTCausalRecommendation._(this._bc, this._bcOffset);
+  factory XMTCausalRecommendation(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<XMTCausalRecommendation> reader = _XMTCausalRecommendationReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  double get LEAD_START_HOURS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get leadStartHours => LEAD_START_HOURS;
+  double get LEAD_END_HOURS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get leadEndHours => LEAD_END_HOURS;
+  String? get SELECTED_PRODUCT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get selectedProduct => SELECTED_PRODUCT;
+  String? get AVAILABLE_PRODUCT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get availableProduct => AVAILABLE_PRODUCT;
+  xmtRecommendationBasis get BASIS => xmtRecommendationBasis.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 12, 0));
+  String? get CELL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  xmtReferenceCategory get REFERENCE_CLASS => xmtReferenceCategory.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 16, 0));
+  xmtReferenceCategory get referenceClass => REFERENCE_CLASS;
+  ///  Qualified common prediction/reference windows, not raw row count.
+  int get SAMPLES => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 18, 0);
+  ///  Derived per-product statistics on the same paired windows.
+  List<XMTMeasuredError>? get SCORES => const fb.ListReader<XMTMeasuredError>(XMTMeasuredError.reader).vTableGetNullable(_bc, _bcOffset, 20);
+  ///  Exact record and covariance label of AVAILABLE_PRODUCT, when present.
+  XMTProductSelection? get AVAILABLE => XMTProductSelection.reader.vTableGetNullable(_bc, _bcOffset, 22);
+  ///  Matches CATRecommendation.MEASURED: the exact serving policy has passed
+  ///  its held-out validation, not merely acquired historical score rows.
+  ///  The catalog-serve/6 consumer keeps this false: neither a tuning freeze
+  ///  nor an untyped receipt supplies an admitted held-out verdict.
+  bool get MEASURED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 24, false);
+
+  @override
+  String toString() {
+    return 'XMTCausalRecommendation{leadStartHours: ${leadStartHours}, leadEndHours: ${leadEndHours}, selectedProduct: ${selectedProduct}, availableProduct: ${availableProduct}, BASIS: ${BASIS}, CELL: ${CELL}, referenceClass: ${referenceClass}, SAMPLES: ${SAMPLES}, SCORES: ${SCORES}, AVAILABLE: ${AVAILABLE}, MEASURED: ${MEASURED}}';
+  }
+}
+
+class _XMTCausalRecommendationReader extends fb.TableReader<XMTCausalRecommendation> {
+  const _XMTCausalRecommendationReader();
+
+  @override
+  XMTCausalRecommendation createObject(fb.BufferContext bc, int offset) =>
+    XMTCausalRecommendation._(bc, offset);
+}
+
+class XMTCausalRecommendationBuilder {
+  XMTCausalRecommendationBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(11);
+  }
+
+  int addLeadStartHours(double? LEAD_START_HOURS) {
+    fbBuilder.addFloat64(0, LEAD_START_HOURS);
+    return fbBuilder.offset;
+  }
+  int addLeadEndHours(double? LEAD_END_HOURS) {
+    fbBuilder.addFloat64(1, LEAD_END_HOURS);
+    return fbBuilder.offset;
+  }
+  int addSelectedProductOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addAvailableProductOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addBasis(xmtRecommendationBasis? BASIS) {
+    fbBuilder.addUint8(4, BASIS?.value);
+    return fbBuilder.offset;
+  }
+  int addCellOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addReferenceClass(xmtReferenceCategory? REFERENCE_CLASS) {
+    fbBuilder.addUint8(6, REFERENCE_CLASS?.value);
+    return fbBuilder.offset;
+  }
+  int addSamples(int? SAMPLES) {
+    fbBuilder.addUint32(7, SAMPLES);
+    return fbBuilder.offset;
+  }
+  int addScoresOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addAvailableOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addMeasured(bool? MEASURED) {
+    fbBuilder.addBool(10, MEASURED);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class XMTCausalRecommendationObjectBuilder extends fb.ObjectBuilder {
+  final double? _LEAD_START_HOURS;
+  final double? _LEAD_END_HOURS;
+  final String? _SELECTED_PRODUCT;
+  final String? _AVAILABLE_PRODUCT;
+  final xmtRecommendationBasis? _BASIS;
+  final String? _CELL;
+  final xmtReferenceCategory? _REFERENCE_CLASS;
+  final int? _SAMPLES;
+  final List<XMTMeasuredErrorObjectBuilder>? _SCORES;
+  final XMTProductSelectionObjectBuilder? _AVAILABLE;
+  final bool? _MEASURED;
+
+  XMTCausalRecommendationObjectBuilder({
+    double? LEAD_START_HOURS,
+    double? leadStartHours,
+    double? LEAD_END_HOURS,
+    double? leadEndHours,
+    String? SELECTED_PRODUCT,
+    String? selectedProduct,
+    String? AVAILABLE_PRODUCT,
+    String? availableProduct,
+    xmtRecommendationBasis? BASIS,
+    String? CELL,
+    xmtReferenceCategory? REFERENCE_CLASS,
+    xmtReferenceCategory? referenceClass,
+    int? SAMPLES,
+    List<XMTMeasuredErrorObjectBuilder>? SCORES,
+    XMTProductSelectionObjectBuilder? AVAILABLE,
+    bool? MEASURED,
+  })
+      : _LEAD_START_HOURS = leadStartHours ?? LEAD_START_HOURS,
+        _LEAD_END_HOURS = leadEndHours ?? LEAD_END_HOURS,
+        _SELECTED_PRODUCT = selectedProduct ?? SELECTED_PRODUCT,
+        _AVAILABLE_PRODUCT = availableProduct ?? AVAILABLE_PRODUCT,
+        _BASIS = BASIS,
+        _CELL = CELL,
+        _REFERENCE_CLASS = referenceClass ?? REFERENCE_CLASS,
+        _SAMPLES = SAMPLES,
+        _SCORES = SCORES,
+        _AVAILABLE = AVAILABLE,
+        _MEASURED = MEASURED;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? SELECTED_PRODUCTOffset = _SELECTED_PRODUCT == null ? null
+        : fbBuilder.writeString(_SELECTED_PRODUCT!);
+    final int? AVAILABLE_PRODUCTOffset = _AVAILABLE_PRODUCT == null ? null
+        : fbBuilder.writeString(_AVAILABLE_PRODUCT!);
+    final int? CELLOffset = _CELL == null ? null
+        : fbBuilder.writeString(_CELL!);
+    final int? SCORESOffset = _SCORES == null ? null
+        : fbBuilder.writeList(_SCORES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? AVAILABLEOffset = _AVAILABLE?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(11);
+    fbBuilder.addFloat64(0, _LEAD_START_HOURS);
+    fbBuilder.addFloat64(1, _LEAD_END_HOURS);
+    fbBuilder.addOffset(2, SELECTED_PRODUCTOffset);
+    fbBuilder.addOffset(3, AVAILABLE_PRODUCTOffset);
+    fbBuilder.addUint8(4, _BASIS?.value);
+    fbBuilder.addOffset(5, CELLOffset);
+    fbBuilder.addUint8(6, _REFERENCE_CLASS?.value);
+    fbBuilder.addUint32(7, _SAMPLES);
+    fbBuilder.addOffset(8, SCORESOffset);
+    fbBuilder.addOffset(9, AVAILABLEOffset);
+    fbBuilder.addBool(10, _MEASURED);
     return fbBuilder.endTable();
   }
 
@@ -2450,10 +4343,18 @@ class XMTSelectionPolicy {
   ///  Rows in MEASURED (kept when a report omits the table itself).
   int get MEASURED_ROWS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 14, 0);
   int get measuredRows => MEASURED_ROWS;
+  ///  Canonical causal selection input. Its consumer requires this table
+  ///  even when object scoring is disabled; it never executes MEASURED,
+  ///  MEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.
+  ///  MAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.
+  ///  The decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used
+  ///  score was actually available strictly before it; current products and
+  ///  all selection inputs were available no later than it.
+  XMTCausalPolicy? get CAUSAL => XMTCausalPolicy.reader.vTableGetNullable(_bc, _bcOffset, 16);
 
   @override
   String toString() {
-    return 'XMTSelectionPolicy{horizonDays: ${horizonDays}, minSamples: ${minSamples}, maxAgeDays: ${maxAgeDays}, sourceOrder: ${sourceOrder}, MEASURED: ${MEASURED}, measuredRows: ${measuredRows}}';
+    return 'XMTSelectionPolicy{horizonDays: ${horizonDays}, minSamples: ${minSamples}, maxAgeDays: ${maxAgeDays}, sourceOrder: ${sourceOrder}, MEASURED: ${MEASURED}, measuredRows: ${measuredRows}, CAUSAL: ${CAUSAL}}';
   }
 }
 
@@ -2471,7 +4372,7 @@ class XMTSelectionPolicyBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(6);
+    fbBuilder.startTable(7);
   }
 
   int addHorizonDays(double? HORIZON_DAYS) {
@@ -2498,6 +4399,10 @@ class XMTSelectionPolicyBuilder {
     fbBuilder.addUint32(5, MEASURED_ROWS);
     return fbBuilder.offset;
   }
+  int addCausalOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2511,6 +4416,7 @@ class XMTSelectionPolicyObjectBuilder extends fb.ObjectBuilder {
   final List<String>? _SOURCE_ORDER;
   final List<XMTMeasuredErrorObjectBuilder>? _MEASURED;
   final int? _MEASURED_ROWS;
+  final XMTCausalPolicyObjectBuilder? _CAUSAL;
 
   XMTSelectionPolicyObjectBuilder({
     double? HORIZON_DAYS,
@@ -2524,13 +4430,15 @@ class XMTSelectionPolicyObjectBuilder extends fb.ObjectBuilder {
     List<XMTMeasuredErrorObjectBuilder>? MEASURED,
     int? MEASURED_ROWS,
     int? measuredRows,
+    XMTCausalPolicyObjectBuilder? CAUSAL,
   })
       : _HORIZON_DAYS = horizonDays ?? HORIZON_DAYS,
         _MIN_SAMPLES = minSamples ?? MIN_SAMPLES,
         _MAX_AGE_DAYS = maxAgeDays ?? MAX_AGE_DAYS,
         _SOURCE_ORDER = sourceOrder ?? SOURCE_ORDER,
         _MEASURED = MEASURED,
-        _MEASURED_ROWS = measuredRows ?? MEASURED_ROWS;
+        _MEASURED_ROWS = measuredRows ?? MEASURED_ROWS,
+        _CAUSAL = CAUSAL;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2539,13 +4447,15 @@ class XMTSelectionPolicyObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_SOURCE_ORDER!.map(fbBuilder.writeString).toList());
     final int? MEASUREDOffset = _MEASURED == null ? null
         : fbBuilder.writeList(_MEASURED!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(6);
+    final int? CAUSALOffset = _CAUSAL?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(7);
     fbBuilder.addFloat64(0, _HORIZON_DAYS);
     fbBuilder.addUint32(1, _MIN_SAMPLES);
     fbBuilder.addFloat64(2, _MAX_AGE_DAYS);
     fbBuilder.addOffset(3, SOURCE_ORDEROffset);
     fbBuilder.addOffset(4, MEASUREDOffset);
     fbBuilder.addUint32(5, _MEASURED_ROWS);
+    fbBuilder.addOffset(6, CAUSALOffset);
     return fbBuilder.endTable();
   }
 
@@ -3476,10 +5386,11 @@ class XMTIntegratedObject {
   String? get REGIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
   List<XMTProductChoice>? get PRODUCTS => const fb.ListReader<XMTProductChoice>(XMTProductChoice.reader).vTableGetNullable(_bc, _bcOffset, 20);
   xmtObjectOutcome get OUTCOME => xmtObjectOutcome.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 22, 0));
+  List<XMTCausalRecommendation>? get RECOMMENDATIONS => const fb.ListReader<XMTCausalRecommendation>(XMTCausalRecommendation.reader).vTableGetNullable(_bc, _bcOffset, 24);
 
   @override
   String toString() {
-    return 'XMTIntegratedObject{KEY: ${KEY}, noradCatId: ${noradCatId}, internationalDesignator: ${internationalDesignator}, NAME: ${NAME}, MANEUVERABLE: ${MANEUVERABLE}, maneuverableFromHistory: ${maneuverableFromHistory}, MANEUVERS: ${MANEUVERS}, REGIME: ${REGIME}, PRODUCTS: ${PRODUCTS}, OUTCOME: ${OUTCOME}}';
+    return 'XMTIntegratedObject{KEY: ${KEY}, noradCatId: ${noradCatId}, internationalDesignator: ${internationalDesignator}, NAME: ${NAME}, MANEUVERABLE: ${MANEUVERABLE}, maneuverableFromHistory: ${maneuverableFromHistory}, MANEUVERS: ${MANEUVERS}, REGIME: ${REGIME}, PRODUCTS: ${PRODUCTS}, OUTCOME: ${OUTCOME}, RECOMMENDATIONS: ${RECOMMENDATIONS}}';
   }
 }
 
@@ -3497,7 +5408,7 @@ class XMTIntegratedObjectBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(10);
+    fbBuilder.startTable(11);
   }
 
   int addKeyOffset(int? offset) {
@@ -3540,6 +5451,10 @@ class XMTIntegratedObjectBuilder {
     fbBuilder.addUint8(9, OUTCOME?.value);
     return fbBuilder.offset;
   }
+  int addRecommendationsOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3557,6 +5472,7 @@ class XMTIntegratedObjectObjectBuilder extends fb.ObjectBuilder {
   final String? _REGIME;
   final List<XMTProductChoiceObjectBuilder>? _PRODUCTS;
   final xmtObjectOutcome? _OUTCOME;
+  final List<XMTCausalRecommendationObjectBuilder>? _RECOMMENDATIONS;
 
   XMTIntegratedObjectObjectBuilder({
     String? KEY,
@@ -3572,6 +5488,7 @@ class XMTIntegratedObjectObjectBuilder extends fb.ObjectBuilder {
     String? REGIME,
     List<XMTProductChoiceObjectBuilder>? PRODUCTS,
     xmtObjectOutcome? OUTCOME,
+    List<XMTCausalRecommendationObjectBuilder>? RECOMMENDATIONS,
   })
       : _KEY = KEY,
         _NORAD_CAT_ID = noradCatId ?? NORAD_CAT_ID,
@@ -3582,7 +5499,8 @@ class XMTIntegratedObjectObjectBuilder extends fb.ObjectBuilder {
         _MANEUVERS = MANEUVERS,
         _REGIME = REGIME,
         _PRODUCTS = PRODUCTS,
-        _OUTCOME = OUTCOME;
+        _OUTCOME = OUTCOME,
+        _RECOMMENDATIONS = RECOMMENDATIONS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3599,7 +5517,9 @@ class XMTIntegratedObjectObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_REGIME!);
     final int? PRODUCTSOffset = _PRODUCTS == null ? null
         : fbBuilder.writeList(_PRODUCTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(10);
+    final int? RECOMMENDATIONSOffset = _RECOMMENDATIONS == null ? null
+        : fbBuilder.writeList(_RECOMMENDATIONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(11);
     fbBuilder.addOffset(0, KEYOffset);
     fbBuilder.addUint32(1, _NORAD_CAT_ID);
     fbBuilder.addOffset(2, INTERNATIONAL_DESIGNATOROffset);
@@ -3610,6 +5530,7 @@ class XMTIntegratedObjectObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(7, REGIMEOffset);
     fbBuilder.addOffset(8, PRODUCTSOffset);
     fbBuilder.addUint8(9, _OUTCOME?.value);
+    fbBuilder.addOffset(10, RECOMMENDATIONSOffset);
     return fbBuilder.endTable();
   }
 
@@ -3917,10 +5838,18 @@ class XMTIntegrateReport {
   List<XMTUnplacedRecord>? get UNLINKED => const fb.ListReader<XMTUnplacedRecord>(XMTUnplacedRecord.reader).vTableGetNullable(_bc, _bcOffset, 42);
   ///  Products refused as unreadable (first 1000).
   List<XMTUnplacedRecord>? get REFUSED => const fb.ListReader<XMTUnplacedRecord>(XMTUnplacedRecord.reader).vTableGetNullable(_bc, _bcOffset, 44);
+  ///  CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,
+  ///  binding current products, causal scores and every supplied receipt.
+  String? get RECIPE_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  String? get recipeCid => RECIPE_CID;
+  ///  Causal score rows rejected by reason. Counts do not alter the raw
+  ///  evidence or the registered held-out comparison's denominator.
+  List<XMTReasonCount>? get CAUSAL_REJECTIONS => const fb.ListReader<XMTReasonCount>(XMTReasonCount.reader).vTableGetNullable(_bc, _bcOffset, 48);
+  List<XMTReasonCount>? get causalRejections => CAUSAL_REJECTIONS;
 
   @override
   String toString() {
-    return 'XMTIntegrateReport{asOfMs: ${asOfMs}, SELECTION: ${SELECTION}, MANEUVERS: ${MANEUVERS}, catalogRecords: ${catalogRecords}, ommRecords: ${ommRecords}, ocmRecords: ${ocmRecords}, mnvRecords: ${mnvRecords}, selectedCount: ${selectedCount}, staleCount: ${staleCount}, noProductCount: ${noProductCount}, unmeasuredCount: ${unmeasuredCount}, withoutOcmCount: ${withoutOcmCount}, maneuverableCount: ${maneuverableCount}, maneuverEventCount: ${maneuverEventCount}, mergedEventCount: ${mergedEventCount}, unlinkedCounts: ${unlinkedCounts}, refusedCount: ${refusedCount}, IDENTITY: ${IDENTITY}, OBJECTS: ${OBJECTS}, UNLINKED: ${UNLINKED}, REFUSED: ${REFUSED}}';
+    return 'XMTIntegrateReport{asOfMs: ${asOfMs}, SELECTION: ${SELECTION}, MANEUVERS: ${MANEUVERS}, catalogRecords: ${catalogRecords}, ommRecords: ${ommRecords}, ocmRecords: ${ocmRecords}, mnvRecords: ${mnvRecords}, selectedCount: ${selectedCount}, staleCount: ${staleCount}, noProductCount: ${noProductCount}, unmeasuredCount: ${unmeasuredCount}, withoutOcmCount: ${withoutOcmCount}, maneuverableCount: ${maneuverableCount}, maneuverEventCount: ${maneuverEventCount}, mergedEventCount: ${mergedEventCount}, unlinkedCounts: ${unlinkedCounts}, refusedCount: ${refusedCount}, IDENTITY: ${IDENTITY}, OBJECTS: ${OBJECTS}, UNLINKED: ${UNLINKED}, REFUSED: ${REFUSED}, recipeCid: ${recipeCid}, causalRejections: ${causalRejections}}';
   }
 }
 
@@ -3938,7 +5867,7 @@ class XMTIntegrateReportBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(21);
+    fbBuilder.startTable(23);
   }
 
   int addAsOfMs(int? AS_OF_MS) {
@@ -4025,6 +5954,14 @@ class XMTIntegrateReportBuilder {
     fbBuilder.addOffset(20, offset);
     return fbBuilder.offset;
   }
+  int addRecipeCidOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addCausalRejectionsOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -4053,6 +5990,8 @@ class XMTIntegrateReportObjectBuilder extends fb.ObjectBuilder {
   final List<XMTIntegratedObjectObjectBuilder>? _OBJECTS;
   final List<XMTUnplacedRecordObjectBuilder>? _UNLINKED;
   final List<XMTUnplacedRecordObjectBuilder>? _REFUSED;
+  final String? _RECIPE_CID;
+  final List<XMTReasonCountObjectBuilder>? _CAUSAL_REJECTIONS;
 
   XMTIntegrateReportObjectBuilder({
     int? AS_OF_MS,
@@ -4091,6 +6030,10 @@ class XMTIntegrateReportObjectBuilder extends fb.ObjectBuilder {
     List<XMTIntegratedObjectObjectBuilder>? OBJECTS,
     List<XMTUnplacedRecordObjectBuilder>? UNLINKED,
     List<XMTUnplacedRecordObjectBuilder>? REFUSED,
+    String? RECIPE_CID,
+    String? recipeCid,
+    List<XMTReasonCountObjectBuilder>? CAUSAL_REJECTIONS,
+    List<XMTReasonCountObjectBuilder>? causalRejections,
   })
       : _AS_OF_MS = asOfMs ?? AS_OF_MS,
         _SELECTION = SELECTION,
@@ -4112,7 +6055,9 @@ class XMTIntegrateReportObjectBuilder extends fb.ObjectBuilder {
         _IDENTITY = IDENTITY,
         _OBJECTS = OBJECTS,
         _UNLINKED = UNLINKED,
-        _REFUSED = REFUSED;
+        _REFUSED = REFUSED,
+        _RECIPE_CID = recipeCid ?? RECIPE_CID,
+        _CAUSAL_REJECTIONS = causalRejections ?? CAUSAL_REJECTIONS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -4128,7 +6073,11 @@ class XMTIntegrateReportObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_UNLINKED!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? REFUSEDOffset = _REFUSED == null ? null
         : fbBuilder.writeList(_REFUSED!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(21);
+    final int? RECIPE_CIDOffset = _RECIPE_CID == null ? null
+        : fbBuilder.writeString(_RECIPE_CID!);
+    final int? CAUSAL_REJECTIONSOffset = _CAUSAL_REJECTIONS == null ? null
+        : fbBuilder.writeList(_CAUSAL_REJECTIONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(23);
     fbBuilder.addInt64(0, _AS_OF_MS);
     fbBuilder.addOffset(1, SELECTIONOffset);
     fbBuilder.addOffset(2, MANEUVERSOffset);
@@ -4150,6 +6099,8 @@ class XMTIntegrateReportObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(18, OBJECTSOffset);
     fbBuilder.addOffset(19, UNLINKEDOffset);
     fbBuilder.addOffset(20, REFUSEDOffset);
+    fbBuilder.addOffset(21, RECIPE_CIDOffset);
+    fbBuilder.addOffset(22, CAUSAL_REJECTIONSOffset);
     return fbBuilder.endTable();
   }
 
@@ -4714,10 +6665,14 @@ class XMT {
   XMTEpochFitPolicy? get epochFitPolicy => EPOCH_FIT_POLICY;
   XMTEpochFitReport? get EPOCH_FIT_REPORT => XMTEpochFitReport.reader.vTableGetNullable(_bc, _bcOffset, 18);
   XMTEpochFitReport? get epochFitReport => EPOCH_FIT_REPORT;
+  XMTCausalRule? get CAUSAL_RULE => XMTCausalRule.reader.vTableGetNullable(_bc, _bcOffset, 20);
+  XMTCausalRule? get causalRule => CAUSAL_RULE;
+  XMTCausalFreeze? get CAUSAL_FREEZE => XMTCausalFreeze.reader.vTableGetNullable(_bc, _bcOffset, 22);
+  XMTCausalFreeze? get causalFreeze => CAUSAL_FREEZE;
 
   @override
   String toString() {
-    return 'XMT{matchRequest: ${matchRequest}, matchReport: ${matchReport}, composeRecipe: ${composeRecipe}, composeReport: ${composeReport}, integrateRecipe: ${integrateRecipe}, integrateReport: ${integrateReport}, epochFitPolicy: ${epochFitPolicy}, epochFitReport: ${epochFitReport}}';
+    return 'XMT{matchRequest: ${matchRequest}, matchReport: ${matchReport}, composeRecipe: ${composeRecipe}, composeReport: ${composeReport}, integrateRecipe: ${integrateRecipe}, integrateReport: ${integrateReport}, epochFitPolicy: ${epochFitPolicy}, epochFitReport: ${epochFitReport}, causalRule: ${causalRule}, causalFreeze: ${causalFreeze}}';
   }
 }
 
@@ -4735,7 +6690,7 @@ class XMTBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(10);
   }
 
   int addMatchRequestOffset(int? offset) {
@@ -4770,6 +6725,14 @@ class XMTBuilder {
     fbBuilder.addOffset(7, offset);
     return fbBuilder.offset;
   }
+  int addCausalRuleOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addCausalFreezeOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -4785,6 +6748,8 @@ class XMTObjectBuilder extends fb.ObjectBuilder {
   final XMTIntegrateReportObjectBuilder? _INTEGRATE_REPORT;
   final XMTEpochFitPolicyObjectBuilder? _EPOCH_FIT_POLICY;
   final XMTEpochFitReportObjectBuilder? _EPOCH_FIT_REPORT;
+  final XMTCausalRuleObjectBuilder? _CAUSAL_RULE;
+  final XMTCausalFreezeObjectBuilder? _CAUSAL_FREEZE;
 
   XMTObjectBuilder({
     XMTMatchRequestObjectBuilder? MATCH_REQUEST,
@@ -4803,6 +6768,10 @@ class XMTObjectBuilder extends fb.ObjectBuilder {
     XMTEpochFitPolicyObjectBuilder? epochFitPolicy,
     XMTEpochFitReportObjectBuilder? EPOCH_FIT_REPORT,
     XMTEpochFitReportObjectBuilder? epochFitReport,
+    XMTCausalRuleObjectBuilder? CAUSAL_RULE,
+    XMTCausalRuleObjectBuilder? causalRule,
+    XMTCausalFreezeObjectBuilder? CAUSAL_FREEZE,
+    XMTCausalFreezeObjectBuilder? causalFreeze,
   })
       : _MATCH_REQUEST = matchRequest ?? MATCH_REQUEST,
         _MATCH_REPORT = matchReport ?? MATCH_REPORT,
@@ -4811,7 +6780,9 @@ class XMTObjectBuilder extends fb.ObjectBuilder {
         _INTEGRATE_RECIPE = integrateRecipe ?? INTEGRATE_RECIPE,
         _INTEGRATE_REPORT = integrateReport ?? INTEGRATE_REPORT,
         _EPOCH_FIT_POLICY = epochFitPolicy ?? EPOCH_FIT_POLICY,
-        _EPOCH_FIT_REPORT = epochFitReport ?? EPOCH_FIT_REPORT;
+        _EPOCH_FIT_REPORT = epochFitReport ?? EPOCH_FIT_REPORT,
+        _CAUSAL_RULE = causalRule ?? CAUSAL_RULE,
+        _CAUSAL_FREEZE = causalFreeze ?? CAUSAL_FREEZE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -4824,7 +6795,9 @@ class XMTObjectBuilder extends fb.ObjectBuilder {
     final int? INTEGRATE_REPORTOffset = _INTEGRATE_REPORT?.getOrCreateOffset(fbBuilder);
     final int? EPOCH_FIT_POLICYOffset = _EPOCH_FIT_POLICY?.getOrCreateOffset(fbBuilder);
     final int? EPOCH_FIT_REPORTOffset = _EPOCH_FIT_REPORT?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(8);
+    final int? CAUSAL_RULEOffset = _CAUSAL_RULE?.getOrCreateOffset(fbBuilder);
+    final int? CAUSAL_FREEZEOffset = _CAUSAL_FREEZE?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(10);
     fbBuilder.addOffset(0, MATCH_REQUESTOffset);
     fbBuilder.addOffset(1, MATCH_REPORTOffset);
     fbBuilder.addOffset(2, COMPOSE_RECIPEOffset);
@@ -4833,6 +6806,8 @@ class XMTObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(5, INTEGRATE_REPORTOffset);
     fbBuilder.addOffset(6, EPOCH_FIT_POLICYOffset);
     fbBuilder.addOffset(7, EPOCH_FIT_REPORTOffset);
+    fbBuilder.addOffset(8, CAUSAL_RULEOffset);
+    fbBuilder.addOffset(9, CAUSAL_FREEZEOffset);
     return fbBuilder.endTable();
   }
 

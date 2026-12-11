@@ -31,6 +31,14 @@ public struct XMTSelectionPolicy : IFlatbufferObject
   public int MEASUREDLength { get { int o = __p.__offset(12); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// Rows in MEASURED (kept when a report omits the table itself).
   public uint MEASURED_ROWS { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// Canonical causal selection input. Its consumer requires this table
+  /// even when object scoring is disabled; it never executes MEASURED,
+  /// MEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.
+  /// MAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.
+  /// The decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used
+  /// score was actually available strictly before it; current products and
+  /// all selection inputs were available no later than it.
+  public XMTCausalPolicy? CAUSAL { get { int o = __p.__offset(16); return o != 0 ? (XMTCausalPolicy?)(new XMTCausalPolicy()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<XMTSelectionPolicy> CreateXMTSelectionPolicy(FlatBufferBuilder builder,
       double HORIZON_DAYS = Double.NaN,
@@ -38,10 +46,12 @@ public struct XMTSelectionPolicy : IFlatbufferObject
       double MAX_AGE_DAYS = Double.PositiveInfinity,
       VectorOffset SOURCE_ORDEROffset = default(VectorOffset),
       VectorOffset MEASUREDOffset = default(VectorOffset),
-      uint MEASURED_ROWS = 0) {
-    builder.StartTable(6);
+      uint MEASURED_ROWS = 0,
+      Offset<XMTCausalPolicy> CAUSALOffset = default(Offset<XMTCausalPolicy>)) {
+    builder.StartTable(7);
     XMTSelectionPolicy.AddMAX_AGE_DAYS(builder, MAX_AGE_DAYS);
     XMTSelectionPolicy.AddHORIZON_DAYS(builder, HORIZON_DAYS);
+    XMTSelectionPolicy.AddCAUSAL(builder, CAUSALOffset);
     XMTSelectionPolicy.AddMEASURED_ROWS(builder, MEASURED_ROWS);
     XMTSelectionPolicy.AddMEASURED(builder, MEASUREDOffset);
     XMTSelectionPolicy.AddSOURCE_ORDER(builder, SOURCE_ORDEROffset);
@@ -49,7 +59,7 @@ public struct XMTSelectionPolicy : IFlatbufferObject
     return XMTSelectionPolicy.EndXMTSelectionPolicy(builder);
   }
 
-  public static void StartXMTSelectionPolicy(FlatBufferBuilder builder) { builder.StartTable(6); }
+  public static void StartXMTSelectionPolicy(FlatBufferBuilder builder) { builder.StartTable(7); }
   public static void AddHORIZON_DAYS(FlatBufferBuilder builder, double HORIZON_DAYS) { builder.AddDouble(0, HORIZON_DAYS, Double.NaN); }
   public static void AddMIN_SAMPLES(FlatBufferBuilder builder, uint MIN_SAMPLES) { builder.AddUint(1, MIN_SAMPLES, 30); }
   public static void AddMAX_AGE_DAYS(FlatBufferBuilder builder, double MAX_AGE_DAYS) { builder.AddDouble(2, MAX_AGE_DAYS, Double.PositiveInfinity); }
@@ -66,6 +76,7 @@ public struct XMTSelectionPolicy : IFlatbufferObject
   public static VectorOffset CreateMEASUREDVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<XMTMeasuredError>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartMEASUREDVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddMEASURED_ROWS(FlatBufferBuilder builder, uint MEASURED_ROWS) { builder.AddUint(5, MEASURED_ROWS, 0); }
+  public static void AddCAUSAL(FlatBufferBuilder builder, Offset<XMTCausalPolicy> CAUSALOffset) { builder.AddOffset(6, CAUSALOffset.Value, 0); }
   public static Offset<XMTSelectionPolicy> EndXMTSelectionPolicy(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<XMTSelectionPolicy>(o);
@@ -84,6 +95,7 @@ public struct XMTSelectionPolicy : IFlatbufferObject
     _o.MEASURED = new List<XMTMeasuredErrorT>();
     for (var _j = 0; _j < this.MEASUREDLength; ++_j) {_o.MEASURED.Add(this.MEASURED(_j).HasValue ? this.MEASURED(_j).Value.UnPack() : null);}
     _o.MEASURED_ROWS = this.MEASURED_ROWS;
+    _o.CAUSAL = this.CAUSAL.HasValue ? this.CAUSAL.Value.UnPack() : null;
   }
   public static Offset<XMTSelectionPolicy> Pack(FlatBufferBuilder builder, XMTSelectionPolicyT _o) {
     if (_o == null) return default(Offset<XMTSelectionPolicy>);
@@ -99,6 +111,7 @@ public struct XMTSelectionPolicy : IFlatbufferObject
       for (var _j = 0; _j < __MEASURED.Length; ++_j) { __MEASURED[_j] = XMTMeasuredError.Pack(builder, _o.MEASURED[_j]); }
       _MEASURED = CreateMEASUREDVector(builder, __MEASURED);
     }
+    var _CAUSAL = _o.CAUSAL == null ? default(Offset<XMTCausalPolicy>) : XMTCausalPolicy.Pack(builder, _o.CAUSAL);
     return CreateXMTSelectionPolicy(
       builder,
       _o.HORIZON_DAYS,
@@ -106,7 +119,8 @@ public struct XMTSelectionPolicy : IFlatbufferObject
       _o.MAX_AGE_DAYS,
       _SOURCE_ORDER,
       _MEASURED,
-      _o.MEASURED_ROWS);
+      _o.MEASURED_ROWS,
+      _CAUSAL);
   }
 }
 
@@ -118,6 +132,7 @@ public class XMTSelectionPolicyT
   public List<string> SOURCE_ORDER { get; set; }
   public List<XMTMeasuredErrorT> MEASURED { get; set; }
   public uint MEASURED_ROWS { get; set; }
+  public XMTCausalPolicyT CAUSAL { get; set; }
 
   public XMTSelectionPolicyT() {
     this.HORIZON_DAYS = Double.NaN;
@@ -126,6 +141,7 @@ public class XMTSelectionPolicyT
     this.SOURCE_ORDER = null;
     this.MEASURED = null;
     this.MEASURED_ROWS = 0;
+    this.CAUSAL = null;
   }
 }
 
@@ -141,6 +157,7 @@ static public class XMTSelectionPolicyVerify
       && verifier.VerifyVectorOfStrings(tablePos, 10 /*SOURCE_ORDER*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 12 /*MEASURED*/, XMTMeasuredErrorVerify.Verify, false)
       && verifier.VerifyField(tablePos, 14 /*MEASURED_ROWS*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyTable(tablePos, 16 /*CAUSAL*/, XMTCausalPolicyVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

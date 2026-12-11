@@ -147,6 +147,38 @@ enum xmtFitVerdict:
     /// A corrected state was proposed and must be re-propagated and validated.
     xmtFitVerdict_CandidateNeedsPropagation = 4
 
+/// What information was available when a prediction was issued. This label
+/// does not establish independent truth or covariance realism.
+enum xmtAssessmentCategory:
+    xmtAssessmentCategory_Unspecified = 0
+    xmtAssessmentCategory_Forecast = 1
+    xmtAssessmentCategory_Nowcast = 2
+    xmtAssessmentCategory_Hindcast = 3
+
+/// Reference classes used by the registered causal selection protocol.
+/// Operator or public-set agreement is not independent orbit truth.
+enum xmtReferenceCategory:
+    xmtReferenceCategory_Unspecified = 0
+    xmtReferenceCategory_PreciseOrbit = 1
+    xmtReferenceCategory_OperatorOrbit = 2
+    xmtReferenceCategory_NextPublicSet = 3
+
+/// A planned comparison remains represented when it cannot be scored.
+enum xmtAccuracyOutcome:
+    xmtAccuracyOutcome_Unspecified = 0
+    xmtAccuracyOutcome_Scored = 1
+    xmtAccuracyOutcome_PredictionMissing = 2
+    xmtAccuracyOutcome_PredictionRefused = 3
+    xmtAccuracyOutcome_ReferenceMissing = 4
+    xmtAccuracyOutcome_Invalid = 5
+
+/// Why the policy selected a product, before runtime availability step-down.
+enum xmtRecommendationBasis:
+    xmtRecommendationBasis_Unspecified = 0
+    xmtRecommendationBasis_ObjectScores = 1
+    xmtRecommendationBasis_GroupCell = 2
+    xmtRecommendationBasis_Default = 3
+
 /// Outcome of the integration of one object. Append new values only; never
 /// reorder or reuse existing values.
 enum xmtObjectOutcome:
@@ -189,6 +221,30 @@ class XMTComposedObject
 class XMTComposeReport
 
 class XMTMeasuredError
+
+class XMTAvailableContent
+
+class XMTCausalProduct
+
+class XMTCausalScore
+
+class XMTCausalSourceClass
+
+class XMTCausalRegime
+
+class XMTCausalRuleLead
+
+class XMTCausalRuleCell
+
+class XMTCausalRule
+
+class XMTCausalTuningCandidate
+
+class XMTCausalFreeze
+
+class XMTCausalPolicy
+
+class XMTCausalRecommendation
 
 class XMTSelectionPolicy
 
@@ -1013,13 +1069,27 @@ class XMTMeasuredError : flatbuffers.handle
     /// Samples behind the median.
     def SAMPLES() -> int:
         return flatbuffers.field_uint32(buf_, pos_, 14, 0)
+    /// Stable object identity for a causal per-object report; empty for an
+    /// aggregate-only historical row. Uses XMTIntegratedObject.KEY.
+    def OBJECT_KEY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// Nearest-rank 95th percentile of the same unrounded errors, km.
+    def P95_3D_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Causal report lead interval, hours after prediction origin: inclusive
+    /// start and exclusive end. NaN means absent. HORIZON_DAYS is not used by
+    /// the causal selector.
+    def LEAD_START_HOURS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    def LEAD_END_HOURS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
 
 def GetRootAsXMTMeasuredError(buf:string): return XMTMeasuredError { buf, flatbuffers.indirect(buf, 0) }
 
 struct XMTMeasuredErrorBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(6)
+        b_.StartObject(10)
         return this
     def add_SOURCE_ID(SOURCE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SOURCE_ID)
@@ -1039,8 +1109,799 @@ struct XMTMeasuredErrorBuilder:
     def add_SAMPLES(SAMPLES:int):
         b_.PrependUint32Slot(5, SAMPLES, 0)
         return this
+    def add_OBJECT_KEY(OBJECT_KEY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, OBJECT_KEY)
+        return this
+    def add_P95_3D_KM(P95_3D_KM:float):
+        b_.PrependFloat64Slot(7, P95_3D_KM, nan)
+        return this
+    def add_LEAD_START_HOURS(LEAD_START_HOURS:float):
+        b_.PrependFloat64Slot(8, LEAD_START_HOURS, nan)
+        return this
+    def add_LEAD_END_HOURS(LEAD_END_HOURS:float):
+        b_.PrependFloat64Slot(9, LEAD_END_HOURS, nan)
+        return this
     def end():
         return b_.EndObject()
+
+/// Exact bytes and when they became available to the evidence-producing
+/// system. CID uses CIDv1/raw/sha2-256; a record includes its size prefix.
+/// -1 means unknown, never a substitute for an epoch or file modification
+/// time. The producer must retain the acquisition/publication receipt.
+class XMTAvailableContent : flatbuffers.handle
+    def CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def AVAILABLE_AT_MS() -> int:
+        return flatbuffers.field_int64(buf_, pos_, 6, -1)
+
+def GetRootAsXMTAvailableContent(buf:string): return XMTAvailableContent { buf, flatbuffers.indirect(buf, 0) }
+
+struct XMTAvailableContentBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(2)
+        return this
+    def add_CID(CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, CID)
+        return this
+    def add_AVAILABLE_AT_MS(AVAILABLE_AT_MS:int):
+        b_.PrependInt64Slot(1, AVAILABLE_AT_MS, -1)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// A current or historical product and its production lineage. Historical
+/// scores join current products on OBJECT_KEY, PRODUCT, SOURCE_ID, producer
+/// hash, propagator hash and CONFIGURATION.CID. RECORD and INPUTS identify
+/// the exact per-run bytes; they need not match across prediction origins.
+/// The module verifies the record's bound object, theory and admission. A
+/// record reference's CID and SHA256 must identify the same bytes. Receipt
+/// artifact digests must agree with PRODUCER_SHA256 and PROPAGATOR_SHA256.
+/// Configuration, producer, evaluator and all production inputs must be
+/// available no later than the product's issuance/availability and origin.
+class XMTCausalProduct : flatbuffers.handle
+    /// A bound XMTIntegratedObject.KEY; unkeyed ordinal identities are not
+    /// eligible for per-object causal evidence.
+    def OBJECT_KEY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Mean element theory: "sgp4", "sgp4xp", or "ap".
+    def PRODUCT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    def SOURCE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    def RECORD() -> XMTRecordRef?:
+        let o = flatbuffers.field_table(buf_, pos_, 10)
+        return if o: XMTRecordRef { buf_, o } else: nil
+    def AVAILABLE_AT_MS() -> int:
+        return flatbuffers.field_int64(buf_, pos_, 12, -1)
+    /// SHA-256 of the actual producer artifact, agreeing with PVN when present.
+    def PRODUCER_SHA256() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// SHA-256 of the actual artifact that evaluates this product's theory.
+    def PROPAGATOR_SHA256() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// Immutable production recipe configuration, not an opaque context label
+    /// or the individual run's data. Propagation/fit configuration is $PCF.
+    /// The profile states how run-specific inputs instantiate it; its content
+    /// may remain access-controlled. Never remove fields ad hoc to force a
+    /// configuration match.
+    def CONFIGURATION() -> XMTAvailableContent?:
+        let o = flatbuffers.field_table(buf_, pos_, 18)
+        return if o: XMTAvailableContent { buf_, o } else: nil
+    /// Exact run inputs, including resolved $PCF, orbit/weather records and
+    /// producer/evaluator artifacts. Availability is required for each input.
+    def INPUTS(i:int) -> XMTAvailableContent:
+        return XMTAvailableContent { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 20) + i * 4) }
+    def INPUTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 20)
+    /// Current inventory validity/refusal, separate from evidence sufficiency.
+    /// These flags can only disqualify a candidate; VALID cannot override the
+    /// module's verification of record identity, theory or admission.
+    def VALID() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 22, 1))
+    def REFUSED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 24, 0))
+
+def GetRootAsXMTCausalProduct(buf:string): return XMTCausalProduct { buf, flatbuffers.indirect(buf, 0) }
+
+struct XMTCausalProductBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(11)
+        return this
+    def add_OBJECT_KEY(OBJECT_KEY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, OBJECT_KEY)
+        return this
+    def add_PRODUCT(PRODUCT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, PRODUCT)
+        return this
+    def add_SOURCE_ID(SOURCE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, SOURCE_ID)
+        return this
+    def add_RECORD(RECORD:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, RECORD)
+        return this
+    def add_AVAILABLE_AT_MS(AVAILABLE_AT_MS:int):
+        b_.PrependInt64Slot(4, AVAILABLE_AT_MS, -1)
+        return this
+    def add_PRODUCER_SHA256(PRODUCER_SHA256:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, PRODUCER_SHA256)
+        return this
+    def add_PROPAGATOR_SHA256(PROPAGATOR_SHA256:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, PROPAGATOR_SHA256)
+        return this
+    def add_CONFIGURATION(CONFIGURATION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, CONFIGURATION)
+        return this
+    def add_INPUTS(INPUTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, INPUTS)
+        return this
+    def add_VALID(VALID:bool):
+        b_.PrependBoolSlot(9, VALID, 1)
+        return this
+    def add_REFUSED(REFUSED:bool):
+        b_.PrependBoolSlot(10, REFUSED, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+def XMTCausalProductStartINPUTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalProductCreateINPUTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+/// One product's raw point error against one reference at TARGET_MS, with
+/// actual acquisition and score-completion chronology. Scored rows require
+/// finite nonnegative ERROR_3D_KM; other outcomes keep NaN and retain their
+/// object/product/origin/target key. A missing record may be absent.
+/// A Forecast requires TARGET_MS after PREDICTION_ORIGIN_MS, its product and
+/// every prediction input available by origin, and reference availability
+/// after origin. Score availability is no earlier than the reference,
+/// scorer and scoring inputs. Unknown availability is ineligible. Nowcast
+/// and Hindcast classifications stay explicit and are never pooled into
+/// forecast evidence. Receipt claims must be established by the producer;
+/// the presence of a content hash alone does not establish chronology.
+class XMTCausalScore : flatbuffers.handle
+    def PREDICTION() -> XMTCausalProduct?:
+        let o = flatbuffers.field_table(buf_, pos_, 4)
+        return if o: XMTCausalProduct { buf_, o } else: nil
+    def PREDICTION_ORIGIN_MS() -> int:
+        return flatbuffers.field_int64(buf_, pos_, 6, -1)
+    def TARGET_MS() -> int:
+        return flatbuffers.field_int64(buf_, pos_, 8, -1)
+    def REFERENCE() -> XMTRecordRef?:
+        let o = flatbuffers.field_table(buf_, pos_, 10)
+        return if o: XMTRecordRef { buf_, o } else: nil
+    def REFERENCE_AVAILABLE_AT_MS() -> int:
+        return flatbuffers.field_int64(buf_, pos_, 12, -1)
+    def REFERENCE_CLASS() -> xmtReferenceCategory:
+        return xmtReferenceCategory(flatbuffers.field_uint8(buf_, pos_, 14, 0))
+    /// Required true for NextPublicSet: the producer verified that this is
+    /// the next public set at its own epoch, not merely a later available set.
+    def NEXT_PUBLIC_SET() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 16, 0))
+    def ASSESSMENT() -> xmtAssessmentCategory:
+        return xmtAssessmentCategory(flatbuffers.field_uint8(buf_, pos_, 18, 0))
+    def OUTCOME() -> xmtAccuracyOutcome:
+        return xmtAccuracyOutcome(flatbuffers.field_uint8(buf_, pos_, 20, 0))
+    /// Unrounded 3-D position norm, km. This is a point error, not daily RMS
+    /// or an aggregate. The registered position-error-m metric converts km
+    /// to m once at the reporting boundary; its measure is unchanged.
+    def ERROR_3D_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    def SCORE_AVAILABLE_AT_MS() -> int:
+        return flatbuffers.field_int64(buf_, pos_, 24, -1)
+    /// Exact scoring artifact and all additional scoring configuration,
+    /// frame/transform and EOP inputs, each with its actual availability.
+    def SCORER() -> XMTAvailableContent?:
+        let o = flatbuffers.field_table(buf_, pos_, 26)
+        return if o: XMTAvailableContent { buf_, o } else: nil
+    def SCORE_INPUTS(i:int) -> XMTAvailableContent:
+        return XMTAvailableContent { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 28) + i * 4) }
+    def SCORE_INPUTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 28)
+
+def GetRootAsXMTCausalScore(buf:string): return XMTCausalScore { buf, flatbuffers.indirect(buf, 0) }
+
+struct XMTCausalScoreBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(13)
+        return this
+    def add_PREDICTION(PREDICTION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, PREDICTION)
+        return this
+    def add_PREDICTION_ORIGIN_MS(PREDICTION_ORIGIN_MS:int):
+        b_.PrependInt64Slot(1, PREDICTION_ORIGIN_MS, -1)
+        return this
+    def add_TARGET_MS(TARGET_MS:int):
+        b_.PrependInt64Slot(2, TARGET_MS, -1)
+        return this
+    def add_REFERENCE(REFERENCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, REFERENCE)
+        return this
+    def add_REFERENCE_AVAILABLE_AT_MS(REFERENCE_AVAILABLE_AT_MS:int):
+        b_.PrependInt64Slot(4, REFERENCE_AVAILABLE_AT_MS, -1)
+        return this
+    def add_REFERENCE_CLASS(REFERENCE_CLASS:xmtReferenceCategory):
+        b_.PrependUint8Slot(5, REFERENCE_CLASS, 0)
+        return this
+    def add_NEXT_PUBLIC_SET(NEXT_PUBLIC_SET:bool):
+        b_.PrependBoolSlot(6, NEXT_PUBLIC_SET, 0)
+        return this
+    def add_ASSESSMENT(ASSESSMENT:xmtAssessmentCategory):
+        b_.PrependUint8Slot(7, ASSESSMENT, 0)
+        return this
+    def add_OUTCOME(OUTCOME:xmtAccuracyOutcome):
+        b_.PrependUint8Slot(8, OUTCOME, 0)
+        return this
+    def add_ERROR_3D_KM(ERROR_3D_KM:float):
+        b_.PrependFloat64Slot(9, ERROR_3D_KM, nan)
+        return this
+    def add_SCORE_AVAILABLE_AT_MS(SCORE_AVAILABLE_AT_MS:int):
+        b_.PrependInt64Slot(10, SCORE_AVAILABLE_AT_MS, -1)
+        return this
+    def add_SCORER(SCORER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, SCORER)
+        return this
+    def add_SCORE_INPUTS(SCORE_INPUTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, SCORE_INPUTS)
+        return this
+    def end():
+        return b_.EndObject()
+
+def XMTCausalScoreStartSCOREINPUTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalScoreCreateSCOREINPUTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+/// Source identifiers belonging to one registered source class. Classes
+/// are tested in order; an unlisted source has class "third-party".
+class XMTCausalSourceClass : flatbuffers.handle
+    def NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def SOURCE_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 6) + i * 4)
+    def SOURCE_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 6)
+
+def GetRootAsXMTCausalSourceClass(buf:string): return XMTCausalSourceClass { buf, flatbuffers.indirect(buf, 0) }
+
+struct XMTCausalSourceClassBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(2)
+        return this
+    def add_NAME(NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, NAME)
+        return this
+    def add_SOURCE_IDS(SOURCE_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, SOURCE_IDS)
+        return this
+    def end():
+        return b_.EndObject()
+
+def XMTCausalSourceClassStartSOURCEIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalSourceClassCreateSOURCEIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+/// The numeric tests used by catalog-serve/6, not an expression language.
+/// Regimes are tested in order; all stated bounds must match. NaN means
+/// absent. Minima and REV_PER_DAY_MAX are inclusive; the other maxima are
+/// exclusive. Rev/day is 1440 / periodMinutes. Eccentricity is
+/// (apogeeKm-perigeeKm)/(apogeeKm+perigeeKm+2*6378.137), as registered.
+/// A finite nonzero period is required before testing any regime. Missing
+/// or nonfinite orbit inputs cannot satisfy a stated bound.
+class XMTCausalRegime : flatbuffers.handle
+    def NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def ECCENTRICITY_MIN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    def REV_PER_DAY_MIN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    def REV_PER_DAY_MAX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    def INCLINATION_DEG_MAX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    def PERIGEE_KM_MAX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+
+def GetRootAsXMTCausalRegime(buf:string): return XMTCausalRegime { buf, flatbuffers.indirect(buf, 0) }
+
+struct XMTCausalRegimeBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_NAME(NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, NAME)
+        return this
+    def add_ECCENTRICITY_MIN(ECCENTRICITY_MIN:float):
+        b_.PrependFloat64Slot(1, ECCENTRICITY_MIN, nan)
+        return this
+    def add_REV_PER_DAY_MIN(REV_PER_DAY_MIN:float):
+        b_.PrependFloat64Slot(2, REV_PER_DAY_MIN, nan)
+        return this
+    def add_REV_PER_DAY_MAX(REV_PER_DAY_MAX:float):
+        b_.PrependFloat64Slot(3, REV_PER_DAY_MAX, nan)
+        return this
+    def add_INCLINATION_DEG_MAX(INCLINATION_DEG_MAX:float):
+        b_.PrependFloat64Slot(4, INCLINATION_DEG_MAX, nan)
+        return this
+    def add_PERIGEE_KM_MAX(PERIGEE_KM_MAX:float):
+        b_.PrependFloat64Slot(5, PERIGEE_KM_MAX, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Product named by the frozen rule for a nonempty, half-open lead span.
+/// catalog-serve/6 covers 0..120 hours, with daily boundaries.
+class XMTCausalRuleLead : flatbuffers.handle
+    def LEAD_START_HOURS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    def LEAD_END_HOURS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+    def PRODUCT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+
+def GetRootAsXMTCausalRuleLead(buf:string): return XMTCausalRuleLead { buf, flatbuffers.indirect(buf, 0) }
+
+struct XMTCausalRuleLeadBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(3)
+        return this
+    def add_LEAD_START_HOURS(LEAD_START_HOURS:float):
+        b_.PrependFloat64Slot(0, LEAD_START_HOURS, 0.0)
+        return this
+    def add_LEAD_END_HOURS(LEAD_END_HOURS:float):
+        b_.PrependFloat64Slot(1, LEAD_END_HOURS, 0.0)
+        return this
+    def add_PRODUCT(PRODUCT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, PRODUCT)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Frozen group choice. A source-specific cell precedes a general cell;
+/// within each class an exact regime precedes "*", then vector order wins.
+/// Historical measurement annotations do not validate the causal rule.
+class XMTCausalRuleCell : flatbuffers.handle
+    def SOURCE_CLASS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def REGIME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    def SOURCE_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 8) + i * 4)
+    def SOURCE_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 8)
+    def LEADS(i:int) -> XMTCausalRuleLead:
+        return XMTCausalRuleLead { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 10) + i * 4) }
+    def LEADS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 10)
+
+def GetRootAsXMTCausalRuleCell(buf:string): return XMTCausalRuleCell { buf, flatbuffers.indirect(buf, 0) }
+
+struct XMTCausalRuleCellBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(4)
+        return this
+    def add_SOURCE_CLASS(SOURCE_CLASS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, SOURCE_CLASS)
+        return this
+    def add_REGIME(REGIME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, REGIME)
+        return this
+    def add_SOURCE_IDS(SOURCE_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, SOURCE_IDS)
+        return this
+    def add_LEADS(LEADS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, LEADS)
+        return this
+    def end():
+        return b_.EndObject()
+
+def XMTCausalRuleCellStartSOURCEIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalRuleCellCreateSOURCEIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def XMTCausalRuleCellStartLEADSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalRuleCellCreateLEADSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+/// Typed serving rule supplied as a separate $XMT CAUSAL_RULE record.
+/// This carries the registered catalog-serve/6 data, not executable host
+/// JSON. Object-score/reference-tier/tie/default/step-down semantics are
+/// implemented by the module named in the tuning freeze. No earlier
+/// selector or aggregate execution path is selected by VERSION.
+class XMTCausalRule : flatbuffers.handle
+    def NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def VERSION() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 6, 0)
+    def SOURCE_CLASSES(i:int) -> XMTCausalSourceClass:
+        return XMTCausalSourceClass { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 8) + i * 4) }
+    def SOURCE_CLASSES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 8)
+    def REGIMES(i:int) -> XMTCausalRegime:
+        return XMTCausalRegime { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 10) + i * 4) }
+    def REGIMES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 10)
+    def CELLS(i:int) -> XMTCausalRuleCell:
+        return XMTCausalRuleCell { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 12) + i * 4) }
+    def CELLS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 12)
+    def DEFAULT_LEADS(i:int) -> XMTCausalRuleLead:
+        return XMTCausalRuleLead { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 14) + i * 4) }
+    def DEFAULT_LEADS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 14)
+
+def GetRootAsXMTCausalRule(buf:string): return XMTCausalRule { buf, flatbuffers.indirect(buf, 0) }
+
+struct XMTCausalRuleBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_NAME(NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, NAME)
+        return this
+    def add_VERSION(VERSION:int):
+        b_.PrependUint32Slot(1, VERSION, 0)
+        return this
+    def add_SOURCE_CLASSES(SOURCE_CLASSES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, SOURCE_CLASSES)
+        return this
+    def add_REGIMES(REGIMES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, REGIMES)
+        return this
+    def add_CELLS(CELLS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, CELLS)
+        return this
+    def add_DEFAULT_LEADS(DEFAULT_LEADS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, DEFAULT_LEADS)
+        return this
+    def end():
+        return b_.EndObject()
+
+def XMTCausalRuleStartSOURCECLASSESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalRuleCreateSOURCECLASSESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def XMTCausalRuleStartREGIMESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalRuleCreateREGIMESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def XMTCausalRuleStartCELLSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalRuleCreateCELLSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def XMTCausalRuleStartDEFAULTLEADSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalRuleCreateDEFAULTLEADSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+/// One of the predeclared 5/10/20 minimum-count tuning candidates.
+/// PASSED includes every registered cohort/day gate and requires a
+/// nonzero OBJECT_DECISIONS count; group defaults alone do not exercise it.
+class XMTCausalTuningCandidate : flatbuffers.handle
+    def MIN_SAMPLES() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 4, 0)
+    def PASSED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    def OBJECT_DECISIONS() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 8, 0)
+
+def GetRootAsXMTCausalTuningCandidate(buf:string): return XMTCausalTuningCandidate { buf, flatbuffers.indirect(buf, 0) }
+
+struct XMTCausalTuningCandidateBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(3)
+        return this
+    def add_MIN_SAMPLES(MIN_SAMPLES:int):
+        b_.PrependUint32Slot(0, MIN_SAMPLES, 0)
+        return this
+    def add_PASSED(PASSED:bool):
+        b_.PrependBoolSlot(1, PASSED, 0)
+        return this
+    def add_OBJECT_DECISIONS(OBJECT_DECISIONS:int):
+        b_.PrependUint32Slot(2, OBJECT_DECISIONS, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Typed output of the registered tuning procedure, supplied as a separate
+/// $XMT CAUSAL_FREEZE record. The consumer admits its producer and verifies
+/// exact bound rule/selector/inputs and the frozen output before enabling
+/// object scoring; caller-provided pass flags alone are not qualification.
+/// The selected minimum is the largest passing predeclared candidate.
+/// This freeze is not a held-out validation verdict and cannot enable
+/// CATRecommendation.MEASURED.
+class XMTCausalFreeze : flatbuffers.handle
+    def PROTOCOL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def FROZEN_AT_MS() -> int:
+        return flatbuffers.field_int64(buf_, pos_, 6, -1)
+    def RULE() -> XMTAvailableContent?:
+        let o = flatbuffers.field_table(buf_, pos_, 8)
+        return if o: XMTAvailableContent { buf_, o } else: nil
+    def SELECTOR() -> XMTAvailableContent?:
+        let o = flatbuffers.field_table(buf_, pos_, 10)
+        return if o: XMTAvailableContent { buf_, o } else: nil
+    def PRODUCER() -> XMTAvailableContent?:
+        let o = flatbuffers.field_table(buf_, pos_, 12)
+        return if o: XMTAvailableContent { buf_, o } else: nil
+    def INPUTS(i:int) -> XMTAvailableContent:
+        return XMTAvailableContent { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 14) + i * 4) }
+    def INPUTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 14)
+    def MIN_SAMPLES() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 16, 0)
+    def CANDIDATES(i:int) -> XMTCausalTuningCandidate:
+        return XMTCausalTuningCandidate { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 18) + i * 4) }
+    def CANDIDATES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 18)
+    /// SHA-256 of each bound object key encoded with the protocol's canonical
+    /// JSON string encoding (ASCII escapes, no whitespace). The check phase
+    /// must use disjoint objects; unknown/absent split evidence is ineligible.
+    def TUNING_OBJECT_SHA256(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 20) + i * 4)
+    def TUNING_OBJECT_SHA256_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 20)
+
+def GetRootAsXMTCausalFreeze(buf:string): return XMTCausalFreeze { buf, flatbuffers.indirect(buf, 0) }
+
+struct XMTCausalFreezeBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(9)
+        return this
+    def add_PROTOCOL(PROTOCOL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, PROTOCOL)
+        return this
+    def add_FROZEN_AT_MS(FROZEN_AT_MS:int):
+        b_.PrependInt64Slot(1, FROZEN_AT_MS, -1)
+        return this
+    def add_RULE(RULE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, RULE)
+        return this
+    def add_SELECTOR(SELECTOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, SELECTOR)
+        return this
+    def add_PRODUCER(PRODUCER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, PRODUCER)
+        return this
+    def add_INPUTS(INPUTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, INPUTS)
+        return this
+    def add_MIN_SAMPLES(MIN_SAMPLES:int):
+        b_.PrependUint32Slot(6, MIN_SAMPLES, 0)
+        return this
+    def add_CANDIDATES(CANDIDATES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, CANDIDATES)
+        return this
+    def add_TUNING_OBJECT_SHA256(TUNING_OBJECT_SHA256:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, TUNING_OBJECT_SHA256)
+        return this
+    def end():
+        return b_.EndObject()
+
+def XMTCausalFreezeStartINPUTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalFreezeCreateINPUTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def XMTCausalFreezeStartCANDIDATESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalFreezeCreateCANDIDATESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def XMTCausalFreezeStartTUNINGOBJECTSHA256Vector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalFreezeCreateTUNINGOBJECTSHA256Vector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+/// Inputs to the registered per-object causal selector. RULE and FREEZE
+/// reference exact size-prefixed $XMT CAUSAL_RULE/CAUSAL_FREEZE records
+/// supplied beside the request; a CID alone does not supply their content.
+/// The module verifies the referenced bytes, never host-translated JSON.
+/// catalog-serve-causal/1 retains all five lead days, reference precedence,
+/// paired support, median/p95/tie ordering and explicit group/defaults.
+class XMTCausalPolicy : flatbuffers.handle
+    def RULE() -> XMTAvailableContent?:
+        let o = flatbuffers.field_table(buf_, pos_, 4)
+        return if o: XMTAvailableContent { buf_, o } else: nil
+    /// Absent means object scoring disabled, as v6's unfrozen min_count:null.
+    /// Group/default choices still execute in the same canonical selector.
+    def FREEZE() -> XMTAvailableContent?:
+        let o = flatbuffers.field_table(buf_, pos_, 6)
+        return if o: XMTAvailableContent { buf_, o } else: nil
+    def CURRENT_PRODUCTS(i:int) -> XMTCausalProduct:
+        return XMTCausalProduct { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 8) + i * 4) }
+    def CURRENT_PRODUCTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 8)
+    def SCORES(i:int) -> XMTCausalScore:
+        return XMTCausalScore { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 10) + i * 4) }
+    def SCORES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 10)
+    /// Total raw score rows when a report omits SCORES; inputs carry all rows.
+    def SCORE_ROWS() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 12, 0)
+    /// All additional selection inputs, including membership/group records,
+    /// policy registration/freeze and selector artifact receipts.
+    def INPUTS(i:int) -> XMTAvailableContent:
+        return XMTAvailableContent { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 14) + i * 4) }
+    def INPUTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 14)
+
+def GetRootAsXMTCausalPolicy(buf:string): return XMTCausalPolicy { buf, flatbuffers.indirect(buf, 0) }
+
+struct XMTCausalPolicyBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_RULE(RULE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, RULE)
+        return this
+    def add_FREEZE(FREEZE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, FREEZE)
+        return this
+    def add_CURRENT_PRODUCTS(CURRENT_PRODUCTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, CURRENT_PRODUCTS)
+        return this
+    def add_SCORES(SCORES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, SCORES)
+        return this
+    def add_SCORE_ROWS(SCORE_ROWS:int):
+        b_.PrependUint32Slot(4, SCORE_ROWS, 0)
+        return this
+    def add_INPUTS(INPUTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, INPUTS)
+        return this
+    def end():
+        return b_.EndObject()
+
+def XMTCausalPolicyStartCURRENTPRODUCTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalPolicyCreateCURRENTPRODUCTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def XMTCausalPolicyStartSCORESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalPolicyCreateSCORESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def XMTCausalPolicyStartINPUTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalPolicyCreateINPUTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+/// The cross-theory choice for one lead interval. Multiple ordered,
+/// nonoverlapping intervals correspond to CAT.RECOMMENDED. The rule's
+/// selected product and the valid product actually available after runtime
+/// step-down remain distinct; empty AVAILABLE_PRODUCT means no answer.
+class XMTCausalRecommendation : flatbuffers.handle
+    def LEAD_START_HOURS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    def LEAD_END_HOURS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+    def SELECTED_PRODUCT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    def AVAILABLE_PRODUCT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    def BASIS() -> xmtRecommendationBasis:
+        return xmtRecommendationBasis(flatbuffers.field_uint8(buf_, pos_, 12, 0))
+    def CELL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    def REFERENCE_CLASS() -> xmtReferenceCategory:
+        return xmtReferenceCategory(flatbuffers.field_uint8(buf_, pos_, 16, 0))
+    /// Qualified common prediction/reference windows, not raw row count.
+    def SAMPLES() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 18, 0)
+    /// Derived per-product statistics on the same paired windows.
+    def SCORES(i:int) -> XMTMeasuredError:
+        return XMTMeasuredError { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 20) + i * 4) }
+    def SCORES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 20)
+    /// Exact record and covariance label of AVAILABLE_PRODUCT, when present.
+    def AVAILABLE() -> XMTProductSelection?:
+        let o = flatbuffers.field_table(buf_, pos_, 22)
+        return if o: XMTProductSelection { buf_, o } else: nil
+    /// Matches CATRecommendation.MEASURED: the exact serving policy has passed
+    /// its held-out validation, not merely acquired historical score rows.
+    /// The catalog-serve/6 consumer keeps this false: neither a tuning freeze
+    /// nor an untyped receipt supplies an admitted held-out verdict.
+    def MEASURED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 24, 0))
+
+def GetRootAsXMTCausalRecommendation(buf:string): return XMTCausalRecommendation { buf, flatbuffers.indirect(buf, 0) }
+
+struct XMTCausalRecommendationBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(11)
+        return this
+    def add_LEAD_START_HOURS(LEAD_START_HOURS:float):
+        b_.PrependFloat64Slot(0, LEAD_START_HOURS, 0.0)
+        return this
+    def add_LEAD_END_HOURS(LEAD_END_HOURS:float):
+        b_.PrependFloat64Slot(1, LEAD_END_HOURS, 0.0)
+        return this
+    def add_SELECTED_PRODUCT(SELECTED_PRODUCT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, SELECTED_PRODUCT)
+        return this
+    def add_AVAILABLE_PRODUCT(AVAILABLE_PRODUCT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, AVAILABLE_PRODUCT)
+        return this
+    def add_BASIS(BASIS:xmtRecommendationBasis):
+        b_.PrependUint8Slot(4, BASIS, 0)
+        return this
+    def add_CELL(CELL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, CELL)
+        return this
+    def add_REFERENCE_CLASS(REFERENCE_CLASS:xmtReferenceCategory):
+        b_.PrependUint8Slot(6, REFERENCE_CLASS, 0)
+        return this
+    def add_SAMPLES(SAMPLES:int):
+        b_.PrependUint32Slot(7, SAMPLES, 0)
+        return this
+    def add_SCORES(SCORES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, SCORES)
+        return this
+    def add_AVAILABLE(AVAILABLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, AVAILABLE)
+        return this
+    def add_MEASURED(MEASURED:bool):
+        b_.PrependBoolSlot(10, MEASURED, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+def XMTCausalRecommendationStartSCORESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTCausalRecommendationCreateSCORESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
 
 /// How one product is chosen per object.
 class XMTSelectionPolicy : flatbuffers.handle
@@ -1066,13 +1927,23 @@ class XMTSelectionPolicy : flatbuffers.handle
     /// Rows in MEASURED (kept when a report omits the table itself).
     def MEASURED_ROWS() -> int:
         return flatbuffers.field_uint32(buf_, pos_, 14, 0)
+    /// Canonical causal selection input. Its consumer requires this table
+    /// even when object scoring is disabled; it never executes MEASURED,
+    /// MEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.
+    /// MAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.
+    /// The decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used
+    /// score was actually available strictly before it; current products and
+    /// all selection inputs were available no later than it.
+    def CAUSAL() -> XMTCausalPolicy?:
+        let o = flatbuffers.field_table(buf_, pos_, 16)
+        return if o: XMTCausalPolicy { buf_, o } else: nil
 
 def GetRootAsXMTSelectionPolicy(buf:string): return XMTSelectionPolicy { buf, flatbuffers.indirect(buf, 0) }
 
 struct XMTSelectionPolicyBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(6)
+        b_.StartObject(7)
         return this
     def add_HORIZON_DAYS(HORIZON_DAYS:float):
         b_.PrependFloat64Slot(0, HORIZON_DAYS, nan)
@@ -1091,6 +1962,9 @@ struct XMTSelectionPolicyBuilder:
         return this
     def add_MEASURED_ROWS(MEASURED_ROWS:int):
         b_.PrependUint32Slot(5, MEASURED_ROWS, 0)
+        return this
+    def add_CAUSAL(CAUSAL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, CAUSAL)
         return this
     def end():
         return b_.EndObject()
@@ -1500,13 +2374,17 @@ class XMTIntegratedObject : flatbuffers.handle
         return flatbuffers.field_vector_len(buf_, pos_, 20)
     def OUTCOME() -> xmtObjectOutcome:
         return xmtObjectOutcome(flatbuffers.field_uint8(buf_, pos_, 22, 0))
+    def RECOMMENDATIONS(i:int) -> XMTCausalRecommendation:
+        return XMTCausalRecommendation { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 24) + i * 4) }
+    def RECOMMENDATIONS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 24)
 
 def GetRootAsXMTIntegratedObject(buf:string): return XMTIntegratedObject { buf, flatbuffers.indirect(buf, 0) }
 
 struct XMTIntegratedObjectBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(10)
+        b_.StartObject(11)
         return this
     def add_KEY(KEY:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, KEY)
@@ -1538,6 +2416,9 @@ struct XMTIntegratedObjectBuilder:
     def add_OUTCOME(OUTCOME:xmtObjectOutcome):
         b_.PrependUint8Slot(9, OUTCOME, 0)
         return this
+    def add_RECOMMENDATIONS(RECOMMENDATIONS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, RECOMMENDATIONS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1551,6 +2432,13 @@ def XMTIntegratedObjectCreateMANEUVERSVector(b_:flatbuffers.builder, v_:[flatbuf
 def XMTIntegratedObjectStartPRODUCTSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def XMTIntegratedObjectCreatePRODUCTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def XMTIntegratedObjectStartRECOMMENDATIONSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTIntegratedObjectCreateRECOMMENDATIONSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
@@ -1703,13 +2591,23 @@ class XMTIntegrateReport : flatbuffers.handle
         return XMTUnplacedRecord { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 44) + i * 4) }
     def REFUSED_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 44)
+    /// CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,
+    /// binding current products, causal scores and every supplied receipt.
+    def RECIPE_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 46)
+    /// Causal score rows rejected by reason. Counts do not alter the raw
+    /// evidence or the registered held-out comparison's denominator.
+    def CAUSAL_REJECTIONS(i:int) -> XMTReasonCount:
+        return XMTReasonCount { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 48) + i * 4) }
+    def CAUSAL_REJECTIONS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 48)
 
 def GetRootAsXMTIntegrateReport(buf:string): return XMTIntegrateReport { buf, flatbuffers.indirect(buf, 0) }
 
 struct XMTIntegrateReportBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(21)
+        b_.StartObject(23)
         return this
     def add_AS_OF_MS(AS_OF_MS:int):
         b_.PrependInt64Slot(0, AS_OF_MS, 0)
@@ -1774,6 +2672,12 @@ struct XMTIntegrateReportBuilder:
     def add_REFUSED(REFUSED:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(20, REFUSED)
         return this
+    def add_RECIPE_CID(RECIPE_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, RECIPE_CID)
+        return this
+    def add_CAUSAL_REJECTIONS(CAUSAL_REJECTIONS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, CAUSAL_REJECTIONS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1801,6 +2705,13 @@ def XMTIntegrateReportCreateUNLINKEDVector(b_:flatbuffers.builder, v_:[flatbuffe
 def XMTIntegrateReportStartREFUSEDVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def XMTIntegrateReportCreateREFUSEDVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def XMTIntegrateReportStartCAUSALREJECTIONSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def XMTIntegrateReportCreateCAUSALREJECTIONSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
@@ -2069,13 +2980,19 @@ class XMT : flatbuffers.handle
     def EPOCH_FIT_REPORT() -> XMTEpochFitReport?:
         let o = flatbuffers.field_table(buf_, pos_, 18)
         return if o: XMTEpochFitReport { buf_, o } else: nil
+    def CAUSAL_RULE() -> XMTCausalRule?:
+        let o = flatbuffers.field_table(buf_, pos_, 20)
+        return if o: XMTCausalRule { buf_, o } else: nil
+    def CAUSAL_FREEZE() -> XMTCausalFreeze?:
+        let o = flatbuffers.field_table(buf_, pos_, 22)
+        return if o: XMTCausalFreeze { buf_, o } else: nil
 
 def GetRootAsXMT(buf:string): return XMT { buf, flatbuffers.indirect(buf, 0) }
 
 struct XMTBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(8)
+        b_.StartObject(10)
         return this
     def add_MATCH_REQUEST(MATCH_REQUEST:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, MATCH_REQUEST)
@@ -2100,6 +3017,12 @@ struct XMTBuilder:
         return this
     def add_EPOCH_FIT_REPORT(EPOCH_FIT_REPORT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(7, EPOCH_FIT_REPORT)
+        return this
+    def add_CAUSAL_RULE(CAUSAL_RULE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, CAUSAL_RULE)
+        return this
+    def add_CAUSAL_FREEZE(CAUSAL_FREEZE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, CAUSAL_FREEZE)
         return this
     def end():
         return b_.EndObject()
