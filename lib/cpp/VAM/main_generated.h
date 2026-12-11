@@ -52,6 +52,9 @@ struct VAMReviewBuilder;
 struct VAMMetadataOnlyReview;
 struct VAMMetadataOnlyReviewBuilder;
 
+struct VAMPart;
+struct VAMPartBuilder;
+
 struct VAM;
 struct VAMBuilder;
 
@@ -330,6 +333,55 @@ inline const char *EnumNamevisualAssetReviewerRole(visualAssetReviewerRole e) {
   if (::flatbuffers::IsOutRange(e, visualAssetReviewerRole_VIEWER, visualAssetReviewerRole_ADMIN)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesvisualAssetReviewerRole()[index];
+}
+
+/// What a part of a vehicle model is. Append new values only; never reorder or reuse existing values.
+enum visualAssetPartKind : int8_t {
+  /// Not stated.
+  visualAssetPartKind_UNSPECIFIED = 0,
+  /// A stage of the vehicle, numbered by STAGE_NUMBER.
+  visualAssetPartKind_STAGE = 1,
+  /// A strap-on booster.
+  visualAssetPartKind_BOOSTER = 2,
+  /// A payload fairing or one of its panels.
+  visualAssetPartKind_FAIRING = 3,
+  /// A capsule, crewed or not.
+  visualAssetPartKind_CAPSULE = 4,
+  /// A part of a kind not listed here; NAME says what it is.
+  visualAssetPartKind_OTHER = 5,
+  visualAssetPartKind_MIN = visualAssetPartKind_UNSPECIFIED,
+  visualAssetPartKind_MAX = visualAssetPartKind_OTHER
+};
+
+inline const visualAssetPartKind (&EnumValuesvisualAssetPartKind())[6] {
+  static const visualAssetPartKind values[] = {
+    visualAssetPartKind_UNSPECIFIED,
+    visualAssetPartKind_STAGE,
+    visualAssetPartKind_BOOSTER,
+    visualAssetPartKind_FAIRING,
+    visualAssetPartKind_CAPSULE,
+    visualAssetPartKind_OTHER
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesvisualAssetPartKind() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "STAGE",
+    "BOOSTER",
+    "FAIRING",
+    "CAPSULE",
+    "OTHER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamevisualAssetPartKind(visualAssetPartKind e) {
+  if (::flatbuffers::IsOutRange(e, visualAssetPartKind_UNSPECIFIED, visualAssetPartKind_OTHER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesvisualAssetPartKind()[index];
 }
 
 /// Three-dimensional vector.
@@ -2509,6 +2561,178 @@ inline ::flatbuffers::Offset<VAMMetadataOnlyReview> CreateVAMMetadataOnlyReviewD
       PREVIOUS_DECISION_SHA256__);
 }
 
+/// One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:
+/// they are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.
+struct VAMPart FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef VAMPartBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ID = 4,
+    VT_NAME = 6,
+    VT_KIND = 8,
+    VT_PARENT_PART_ID = 10,
+    VT_GLTF_NODE_NAME = 12,
+    VT_STAGE_NUMBER = 14,
+    VT_CAT_OBJECT_ID = 16,
+    VT_ENTITY_ID = 18,
+    VT_SEPARATION_MILESTONE_ID = 20
+  };
+  /// Identifier of the part, unique within this VAM. PARENT_PART_ID names a part by it.
+  const ::flatbuffers::String *ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ID);
+  }
+  /// Name as the source states it, such as "Interim Cryogenic Propulsion Stage".
+  const ::flatbuffers::String *NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NAME);
+  }
+  visualAssetPartKind KIND() const {
+    return static_cast<visualAssetPartKind>(GetField<int8_t>(VT_KIND, 0));
+  }
+  /// ID of the part this one hangs from. The root, the part that flies on (such as the capsule), hangs from none; a part
+  /// leaves its parent at SEPARATION_MILESTONE_ID and takes the parts that hang from it along.
+  const ::flatbuffers::String *PARENT_PART_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PARENT_PART_ID);
+  }
+  /// Name of the glTF node that draws the part, with its descendants that no other part names; the same in every variant of this VAM.
+  const ::flatbuffers::String *GLTF_NODE_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GLTF_NODE_NAME);
+  }
+  /// STAGE_NUMBER of the $ROC STAGE this part is. -1 when the part is no stage.
+  int32_t STAGE_NUMBER() const {
+    return GetField<int32_t>(VT_STAGE_NUMBER, -1);
+  }
+  /// $CAT OBJECT_ID (COSPAR international designator) of the part once cataloged, such as "2026-069A". Empty for a part never cataloged.
+  const ::flatbuffers::String *CAT_OBJECT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CAT_OBJECT_ID);
+  }
+  /// Stable entity key of the part, in the namespace of VAM.ENTITY_ID. The $OPP whose ENTITY_ID equals it carries the part's sourced mass and dimensions.
+  const ::flatbuffers::String *ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ENTITY_ID);
+  }
+  /// ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated.
+  const ::flatbuffers::String *SEPARATION_MILESTONE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SEPARATION_MILESTONE_ID);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_ID) &&
+           verifier.VerifyString(ID()) &&
+           VerifyOffset(verifier, VT_NAME) &&
+           verifier.VerifyString(NAME()) &&
+           VerifyField<int8_t>(verifier, VT_KIND, 1) &&
+           VerifyOffset(verifier, VT_PARENT_PART_ID) &&
+           verifier.VerifyString(PARENT_PART_ID()) &&
+           VerifyOffset(verifier, VT_GLTF_NODE_NAME) &&
+           verifier.VerifyString(GLTF_NODE_NAME()) &&
+           VerifyField<int32_t>(verifier, VT_STAGE_NUMBER, 4) &&
+           VerifyOffset(verifier, VT_CAT_OBJECT_ID) &&
+           verifier.VerifyString(CAT_OBJECT_ID()) &&
+           VerifyOffset(verifier, VT_ENTITY_ID) &&
+           verifier.VerifyString(ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_SEPARATION_MILESTONE_ID) &&
+           verifier.VerifyString(SEPARATION_MILESTONE_ID()) &&
+           verifier.EndTable();
+  }
+};
+
+struct VAMPartBuilder {
+  typedef VAMPart Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ID(::flatbuffers::Offset<::flatbuffers::String> ID) {
+    fbb_.AddOffset(VAMPart::VT_ID, ID);
+  }
+  void add_NAME(::flatbuffers::Offset<::flatbuffers::String> NAME) {
+    fbb_.AddOffset(VAMPart::VT_NAME, NAME);
+  }
+  void add_KIND(visualAssetPartKind KIND) {
+    fbb_.AddElement<int8_t>(VAMPart::VT_KIND, static_cast<int8_t>(KIND), 0);
+  }
+  void add_PARENT_PART_ID(::flatbuffers::Offset<::flatbuffers::String> PARENT_PART_ID) {
+    fbb_.AddOffset(VAMPart::VT_PARENT_PART_ID, PARENT_PART_ID);
+  }
+  void add_GLTF_NODE_NAME(::flatbuffers::Offset<::flatbuffers::String> GLTF_NODE_NAME) {
+    fbb_.AddOffset(VAMPart::VT_GLTF_NODE_NAME, GLTF_NODE_NAME);
+  }
+  void add_STAGE_NUMBER(int32_t STAGE_NUMBER) {
+    fbb_.AddElement<int32_t>(VAMPart::VT_STAGE_NUMBER, STAGE_NUMBER, -1);
+  }
+  void add_CAT_OBJECT_ID(::flatbuffers::Offset<::flatbuffers::String> CAT_OBJECT_ID) {
+    fbb_.AddOffset(VAMPart::VT_CAT_OBJECT_ID, CAT_OBJECT_ID);
+  }
+  void add_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID) {
+    fbb_.AddOffset(VAMPart::VT_ENTITY_ID, ENTITY_ID);
+  }
+  void add_SEPARATION_MILESTONE_ID(::flatbuffers::Offset<::flatbuffers::String> SEPARATION_MILESTONE_ID) {
+    fbb_.AddOffset(VAMPart::VT_SEPARATION_MILESTONE_ID, SEPARATION_MILESTONE_ID);
+  }
+  explicit VAMPartBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<VAMPart> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<VAMPart>(end);
+    fbb_.Required(o, VAMPart::VT_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<VAMPart> CreateVAMPart(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
+    visualAssetPartKind KIND = visualAssetPartKind_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> PARENT_PART_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> GLTF_NODE_NAME = 0,
+    int32_t STAGE_NUMBER = -1,
+    ::flatbuffers::Offset<::flatbuffers::String> CAT_OBJECT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SEPARATION_MILESTONE_ID = 0) {
+  VAMPartBuilder builder_(_fbb);
+  builder_.add_SEPARATION_MILESTONE_ID(SEPARATION_MILESTONE_ID);
+  builder_.add_ENTITY_ID(ENTITY_ID);
+  builder_.add_CAT_OBJECT_ID(CAT_OBJECT_ID);
+  builder_.add_STAGE_NUMBER(STAGE_NUMBER);
+  builder_.add_GLTF_NODE_NAME(GLTF_NODE_NAME);
+  builder_.add_PARENT_PART_ID(PARENT_PART_ID);
+  builder_.add_NAME(NAME);
+  builder_.add_ID(ID);
+  builder_.add_KIND(KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<VAMPart> CreateVAMPartDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *ID = nullptr,
+    const char *NAME = nullptr,
+    visualAssetPartKind KIND = visualAssetPartKind_UNSPECIFIED,
+    const char *PARENT_PART_ID = nullptr,
+    const char *GLTF_NODE_NAME = nullptr,
+    int32_t STAGE_NUMBER = -1,
+    const char *CAT_OBJECT_ID = nullptr,
+    const char *ENTITY_ID = nullptr,
+    const char *SEPARATION_MILESTONE_ID = nullptr) {
+  auto ID__ = ID ? _fbb.CreateString(ID) : 0;
+  auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
+  auto PARENT_PART_ID__ = PARENT_PART_ID ? _fbb.CreateString(PARENT_PART_ID) : 0;
+  auto GLTF_NODE_NAME__ = GLTF_NODE_NAME ? _fbb.CreateString(GLTF_NODE_NAME) : 0;
+  auto CAT_OBJECT_ID__ = CAT_OBJECT_ID ? _fbb.CreateString(CAT_OBJECT_ID) : 0;
+  auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
+  auto SEPARATION_MILESTONE_ID__ = SEPARATION_MILESTONE_ID ? _fbb.CreateString(SEPARATION_MILESTONE_ID) : 0;
+  return CreateVAMPart(
+      _fbb,
+      ID__,
+      NAME__,
+      KIND,
+      PARENT_PART_ID__,
+      GLTF_NODE_NAME__,
+      STAGE_NUMBER,
+      CAT_OBJECT_ID__,
+      ENTITY_ID__,
+      SEPARATION_MILESTONE_ID__);
+}
+
 /// Visual Asset Manifest — ranked visual representations for one stable entity.
 struct VAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef VAMBuilder Builder;
@@ -2526,7 +2750,8 @@ struct VAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_UPDATED_AT = 24,
     VT_SUPERSEDES_VAM_CID = 26,
     VT_DPM_CID = 28,
-    VT_METADATA_REVIEW = 30
+    VT_METADATA_REVIEW = 30,
+    VT_PARTS = 32
   };
   const ::flatbuffers::String *ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_ID);
@@ -2578,6 +2803,10 @@ struct VAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const VAMMetadataOnlyReview *METADATA_REVIEW() const {
     return GetPointer<const VAMMetadataOnlyReview *>(VT_METADATA_REVIEW);
   }
+  /// The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<VAMPart>> *PARTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<VAMPart>> *>(VT_PARTS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2610,6 +2839,9 @@ struct VAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(DPM_CID()) &&
            VerifyOffset(verifier, VT_METADATA_REVIEW) &&
            verifier.VerifyTable(METADATA_REVIEW()) &&
+           VerifyOffset(verifier, VT_PARTS) &&
+           verifier.VerifyVector(PARTS()) &&
+           verifier.VerifyVectorOfTables(PARTS()) &&
            verifier.EndTable();
   }
 };
@@ -2660,6 +2892,9 @@ struct VAMBuilder {
   void add_METADATA_REVIEW(::flatbuffers::Offset<VAMMetadataOnlyReview> METADATA_REVIEW) {
     fbb_.AddOffset(VAM::VT_METADATA_REVIEW, METADATA_REVIEW);
   }
+  void add_PARTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMPart>>> PARTS) {
+    fbb_.AddOffset(VAM::VT_PARTS, PARTS);
+  }
   explicit VAMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2688,8 +2923,10 @@ inline ::flatbuffers::Offset<VAM> CreateVAM(
     ::flatbuffers::Offset<::flatbuffers::String> UPDATED_AT = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SUPERSEDES_VAM_CID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> DPM_CID = 0,
-    ::flatbuffers::Offset<VAMMetadataOnlyReview> METADATA_REVIEW = 0) {
+    ::flatbuffers::Offset<VAMMetadataOnlyReview> METADATA_REVIEW = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMPart>>> PARTS = 0) {
   VAMBuilder builder_(_fbb);
+  builder_.add_PARTS(PARTS);
   builder_.add_METADATA_REVIEW(METADATA_REVIEW);
   builder_.add_DPM_CID(DPM_CID);
   builder_.add_SUPERSEDES_VAM_CID(SUPERSEDES_VAM_CID);
@@ -2722,7 +2959,8 @@ inline ::flatbuffers::Offset<VAM> CreateVAMDirect(
     const char *UPDATED_AT = nullptr,
     const char *SUPERSEDES_VAM_CID = nullptr,
     const char *DPM_CID = nullptr,
-    ::flatbuffers::Offset<VAMMetadataOnlyReview> METADATA_REVIEW = 0) {
+    ::flatbuffers::Offset<VAMMetadataOnlyReview> METADATA_REVIEW = 0,
+    const std::vector<::flatbuffers::Offset<VAMPart>> *PARTS = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto VERSION__ = VERSION ? _fbb.CreateString(VERSION) : 0;
   auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
@@ -2734,6 +2972,7 @@ inline ::flatbuffers::Offset<VAM> CreateVAMDirect(
   auto UPDATED_AT__ = UPDATED_AT ? _fbb.CreateString(UPDATED_AT) : 0;
   auto SUPERSEDES_VAM_CID__ = SUPERSEDES_VAM_CID ? _fbb.CreateString(SUPERSEDES_VAM_CID) : 0;
   auto DPM_CID__ = DPM_CID ? _fbb.CreateString(DPM_CID) : 0;
+  auto PARTS__ = PARTS ? _fbb.CreateVector<::flatbuffers::Offset<VAMPart>>(*PARTS) : 0;
   return CreateVAM(
       _fbb,
       ID__,
@@ -2749,7 +2988,8 @@ inline ::flatbuffers::Offset<VAM> CreateVAMDirect(
       UPDATED_AT__,
       SUPERSEDES_VAM_CID__,
       DPM_CID__,
-      METADATA_REVIEW);
+      METADATA_REVIEW,
+      PARTS__);
 }
 
 inline const VAM *GetVAM(const void *buf) {

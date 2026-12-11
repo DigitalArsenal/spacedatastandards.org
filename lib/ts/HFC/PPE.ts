@@ -265,8 +265,26 @@ unservedStatusArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * NAIF integer code of the ephemeris target (SPK segment target), as
+ * $OEM OBJECT_NAIF_ID.
+ */
+OBJECT_NAIF_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
+ * segment center), as $OEM CENTER_NAIF_ID.
+ */
+CENTER_NAIF_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+}
+
 static startPPE(builder:flatbuffers.Builder) {
-  builder.startObject(19);
+  builder.startObject(21);
 }
 
 static addComment(builder:flatbuffers.Builder, COMMENTOffset:flatbuffers.Offset) {
@@ -427,6 +445,14 @@ static startUnservedStatusVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(1, numElems, 1);
 }
 
+static addObjectNaifId(builder:flatbuffers.Builder, OBJECT_NAIF_ID:number) {
+  builder.addFieldInt32(19, OBJECT_NAIF_ID, 0);
+}
+
+static addCenterNaifId(builder:flatbuffers.Builder, CENTER_NAIF_ID:number) {
+  builder.addFieldInt32(20, CENTER_NAIF_ID, 0);
+}
+
 static endPPE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -461,7 +487,9 @@ unpack(): PPET {
     (this.BUILD() !== null ? this.BUILD()!.unpack() : null),
     this.bb!.createScalarList<number>(this.UNSERVED_MID_SECONDS.bind(this), this.unservedMidSecondsLength()),
     this.bb!.createScalarList<number>(this.UNSERVED_HALF_SPAN.bind(this), this.unservedHalfSpanLength()),
-    this.bb!.createScalarList<ppeWindowStatus>(this.UNSERVED_STATUS.bind(this), this.unservedStatusLength())
+    this.bb!.createScalarList<ppeWindowStatus>(this.UNSERVED_STATUS.bind(this), this.unservedStatusLength()),
+    this.OBJECT_NAIF_ID(),
+    this.CENTER_NAIF_ID()
   );
 }
 
@@ -486,6 +514,8 @@ unpackTo(_o: PPET): void {
   _o.UNSERVED_MID_SECONDS = this.bb!.createScalarList<number>(this.UNSERVED_MID_SECONDS.bind(this), this.unservedMidSecondsLength());
   _o.UNSERVED_HALF_SPAN = this.bb!.createScalarList<number>(this.UNSERVED_HALF_SPAN.bind(this), this.unservedHalfSpanLength());
   _o.UNSERVED_STATUS = this.bb!.createScalarList<ppeWindowStatus>(this.UNSERVED_STATUS.bind(this), this.unservedStatusLength());
+  _o.OBJECT_NAIF_ID = this.OBJECT_NAIF_ID();
+  _o.CENTER_NAIF_ID = this.CENTER_NAIF_ID();
 }
 }
 
@@ -509,7 +539,9 @@ constructor(
   public BUILD: PPEBuildT|null = null,
   public UNSERVED_MID_SECONDS: (number)[] = [],
   public UNSERVED_HALF_SPAN: (number)[] = [],
-  public UNSERVED_STATUS: (ppeWindowStatus)[] = []
+  public UNSERVED_STATUS: (ppeWindowStatus)[] = [],
+  public OBJECT_NAIF_ID: number = 0,
+  public CENTER_NAIF_ID: number = 0
 ){}
 
 
@@ -550,6 +582,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PPE.addUnservedMidSeconds(builder, UNSERVED_MID_SECONDS);
   PPE.addUnservedHalfSpan(builder, UNSERVED_HALF_SPAN);
   PPE.addUnservedStatus(builder, UNSERVED_STATUS);
+  PPE.addObjectNaifId(builder, this.OBJECT_NAIF_ID);
+  PPE.addCenterNaifId(builder, this.CENTER_NAIF_ID);
 
   return PPE.endPPE(builder);
 }

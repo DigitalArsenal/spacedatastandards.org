@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { XMTCausalRecommendation, XMTCausalRecommendationT } from './XMTCausalRecommendation.js';
 import { XMTManeuverEvent, XMTManeuverEventT } from './XMTManeuverEvent.js';
 import { XMTProductChoice, XMTProductChoiceT } from './XMTProductChoice.js';
 import { xmtObjectOutcome } from './xmtObjectOutcome.js';
@@ -116,8 +117,18 @@ OUTCOME():xmtObjectOutcome {
   return offset ? this.bb!.readUint8(this.bb_pos + offset) : xmtObjectOutcome.Unspecified;
 }
 
+RECOMMENDATIONS(index: number, obj?:XMTCausalRecommendation):XMTCausalRecommendation|null {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? (obj || new XMTCausalRecommendation()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+recommendationsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startXMTIntegratedObject(builder:flatbuffers.Builder) {
-  builder.startObject(10);
+  builder.startObject(11);
 }
 
 static addKey(builder:flatbuffers.Builder, KEYOffset:flatbuffers.Offset) {
@@ -184,12 +195,28 @@ static addOutcome(builder:flatbuffers.Builder, OUTCOME:xmtObjectOutcome) {
   builder.addFieldInt8(9, OUTCOME, xmtObjectOutcome.Unspecified);
 }
 
+static addRecommendations(builder:flatbuffers.Builder, RECOMMENDATIONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(10, RECOMMENDATIONSOffset, 0);
+}
+
+static createRecommendationsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startRecommendationsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endXMTIntegratedObject(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createXMTIntegratedObject(builder:flatbuffers.Builder, KEYOffset:flatbuffers.Offset, NORAD_CAT_ID:number, INTERNATIONAL_DESIGNATOROffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, MANEUVERABLE:boolean, MANEUVERABLE_FROM_HISTORY:boolean, MANEUVERSOffset:flatbuffers.Offset, REGIMEOffset:flatbuffers.Offset, PRODUCTSOffset:flatbuffers.Offset, OUTCOME:xmtObjectOutcome):flatbuffers.Offset {
+static createXMTIntegratedObject(builder:flatbuffers.Builder, KEYOffset:flatbuffers.Offset, NORAD_CAT_ID:number, INTERNATIONAL_DESIGNATOROffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, MANEUVERABLE:boolean, MANEUVERABLE_FROM_HISTORY:boolean, MANEUVERSOffset:flatbuffers.Offset, REGIMEOffset:flatbuffers.Offset, PRODUCTSOffset:flatbuffers.Offset, OUTCOME:xmtObjectOutcome, RECOMMENDATIONSOffset:flatbuffers.Offset):flatbuffers.Offset {
   XMTIntegratedObject.startXMTIntegratedObject(builder);
   XMTIntegratedObject.addKey(builder, KEYOffset);
   XMTIntegratedObject.addNoradCatId(builder, NORAD_CAT_ID);
@@ -201,6 +228,7 @@ static createXMTIntegratedObject(builder:flatbuffers.Builder, KEYOffset:flatbuff
   XMTIntegratedObject.addRegime(builder, REGIMEOffset);
   XMTIntegratedObject.addProducts(builder, PRODUCTSOffset);
   XMTIntegratedObject.addOutcome(builder, OUTCOME);
+  XMTIntegratedObject.addRecommendations(builder, RECOMMENDATIONSOffset);
   return XMTIntegratedObject.endXMTIntegratedObject(builder);
 }
 
@@ -215,7 +243,8 @@ unpack(): XMTIntegratedObjectT {
     this.bb!.createObjList<XMTManeuverEvent, XMTManeuverEventT>(this.MANEUVERS.bind(this), this.maneuversLength()),
     this.REGIME(),
     this.bb!.createObjList<XMTProductChoice, XMTProductChoiceT>(this.PRODUCTS.bind(this), this.productsLength()),
-    this.OUTCOME()
+    this.OUTCOME(),
+    this.bb!.createObjList<XMTCausalRecommendation, XMTCausalRecommendationT>(this.RECOMMENDATIONS.bind(this), this.recommendationsLength())
   );
 }
 
@@ -231,6 +260,7 @@ unpackTo(_o: XMTIntegratedObjectT): void {
   _o.REGIME = this.REGIME();
   _o.PRODUCTS = this.bb!.createObjList<XMTProductChoice, XMTProductChoiceT>(this.PRODUCTS.bind(this), this.productsLength());
   _o.OUTCOME = this.OUTCOME();
+  _o.RECOMMENDATIONS = this.bb!.createObjList<XMTCausalRecommendation, XMTCausalRecommendationT>(this.RECOMMENDATIONS.bind(this), this.recommendationsLength());
 }
 }
 
@@ -245,7 +275,8 @@ constructor(
   public MANEUVERS: (XMTManeuverEventT)[] = [],
   public REGIME: string|Uint8Array|null = null,
   public PRODUCTS: (XMTProductChoiceT)[] = [],
-  public OUTCOME: xmtObjectOutcome = xmtObjectOutcome.Unspecified
+  public OUTCOME: xmtObjectOutcome = xmtObjectOutcome.Unspecified,
+  public RECOMMENDATIONS: (XMTCausalRecommendationT)[] = []
 ){}
 
 
@@ -256,6 +287,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const MANEUVERS = XMTIntegratedObject.createManeuversVector(builder, builder.createObjectOffsetList(this.MANEUVERS));
   const REGIME = (this.REGIME !== null ? builder.createString(this.REGIME!) : 0);
   const PRODUCTS = XMTIntegratedObject.createProductsVector(builder, builder.createObjectOffsetList(this.PRODUCTS));
+  const RECOMMENDATIONS = XMTIntegratedObject.createRecommendationsVector(builder, builder.createObjectOffsetList(this.RECOMMENDATIONS));
 
   return XMTIntegratedObject.createXMTIntegratedObject(builder,
     KEY,
@@ -267,7 +299,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     MANEUVERS,
     REGIME,
     PRODUCTS,
-    this.OUTCOME
+    this.OUTCOME,
+    RECOMMENDATIONS
   );
 }
 }

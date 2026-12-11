@@ -7999,6 +7999,20 @@
           },
           "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS.",
           "x-flatbuffer-type": "[ppeWindowStatus]"
+        },
+        "OBJECT_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID.",
+          "x-flatbuffer-type": "int"
+        },
+        "CENTER_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID.",
+          "x-flatbuffer-type": "int"
         }
       },
       "additionalProperties": false

@@ -970,10 +970,18 @@ class PPE {
   ///  Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS.
   List<ppeWindowStatus>? get UNSERVED_STATUS => const fb.ListReader<ppeWindowStatus>(ppeWindowStatus.reader).vTableGetNullable(_bc, _bcOffset, 40);
   List<ppeWindowStatus>? get unservedStatus => UNSERVED_STATUS;
+  ///  NAIF integer code of the ephemeris target (SPK segment target), as
+  ///  $OEM OBJECT_NAIF_ID.
+  int get OBJECT_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 42, 0);
+  int get objectNaifId => OBJECT_NAIF_ID;
+  ///  NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
+  ///  segment center), as $OEM CENTER_NAIF_ID.
+  int get CENTER_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 44, 0);
+  int get centerNaifId => CENTER_NAIF_ID;
 
   @override
   String toString() {
-    return 'PPE{COMMENT: ${COMMENT}, OBJECT: ${OBJECT}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, timeSystem: ${timeSystem}, startTime: ${startTime}, stopTime: ${stopTime}, defaultBasisType: ${defaultBasisType}, positionRecords: ${positionRecords}, orbitalElementRecords: ${orbitalElementRecords}, ephemerisSource: ${ephemerisSource}, nominalSegmentSpan: ${nominalSegmentSpan}, nominalNumCoefficients: ${nominalNumCoefficients}, PROVENANCE: ${PROVENANCE}, referenceEpoch: ${referenceEpoch}, BUILD: ${BUILD}, unservedMidSeconds: ${unservedMidSeconds}, unservedHalfSpan: ${unservedHalfSpan}, unservedStatus: ${unservedStatus}}';
+    return 'PPE{COMMENT: ${COMMENT}, OBJECT: ${OBJECT}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, timeSystem: ${timeSystem}, startTime: ${startTime}, stopTime: ${stopTime}, defaultBasisType: ${defaultBasisType}, positionRecords: ${positionRecords}, orbitalElementRecords: ${orbitalElementRecords}, ephemerisSource: ${ephemerisSource}, nominalSegmentSpan: ${nominalSegmentSpan}, nominalNumCoefficients: ${nominalNumCoefficients}, PROVENANCE: ${PROVENANCE}, referenceEpoch: ${referenceEpoch}, BUILD: ${BUILD}, unservedMidSeconds: ${unservedMidSeconds}, unservedHalfSpan: ${unservedHalfSpan}, unservedStatus: ${unservedStatus}, objectNaifId: ${objectNaifId}, centerNaifId: ${centerNaifId}}';
   }
 }
 
@@ -991,7 +999,7 @@ class PPEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(19);
+    fbBuilder.startTable(21);
   }
 
   int addCommentOffset(int? offset) {
@@ -1070,6 +1078,14 @@ class PPEBuilder {
     fbBuilder.addOffset(18, offset);
     return fbBuilder.offset;
   }
+  int addObjectNaifId(int? OBJECT_NAIF_ID) {
+    fbBuilder.addInt32(19, OBJECT_NAIF_ID);
+    return fbBuilder.offset;
+  }
+  int addCenterNaifId(int? CENTER_NAIF_ID) {
+    fbBuilder.addInt32(20, CENTER_NAIF_ID);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1096,6 +1112,8 @@ class PPEObjectBuilder extends fb.ObjectBuilder {
   final List<double>? _UNSERVED_MID_SECONDS;
   final List<double>? _UNSERVED_HALF_SPAN;
   final List<ppeWindowStatus>? _UNSERVED_STATUS;
+  final int? _OBJECT_NAIF_ID;
+  final int? _CENTER_NAIF_ID;
 
   PPEObjectBuilder({
     List<String>? COMMENT,
@@ -1132,6 +1150,10 @@ class PPEObjectBuilder extends fb.ObjectBuilder {
     List<double>? unservedHalfSpan,
     List<ppeWindowStatus>? UNSERVED_STATUS,
     List<ppeWindowStatus>? unservedStatus,
+    int? OBJECT_NAIF_ID,
+    int? objectNaifId,
+    int? CENTER_NAIF_ID,
+    int? centerNaifId,
   })
       : _COMMENT = COMMENT,
         _OBJECT = OBJECT,
@@ -1151,7 +1173,9 @@ class PPEObjectBuilder extends fb.ObjectBuilder {
         _BUILD = BUILD,
         _UNSERVED_MID_SECONDS = unservedMidSeconds ?? UNSERVED_MID_SECONDS,
         _UNSERVED_HALF_SPAN = unservedHalfSpan ?? UNSERVED_HALF_SPAN,
-        _UNSERVED_STATUS = unservedStatus ?? UNSERVED_STATUS;
+        _UNSERVED_STATUS = unservedStatus ?? UNSERVED_STATUS,
+        _OBJECT_NAIF_ID = objectNaifId ?? OBJECT_NAIF_ID,
+        _CENTER_NAIF_ID = centerNaifId ?? CENTER_NAIF_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1182,7 +1206,7 @@ class PPEObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListFloat64(_UNSERVED_HALF_SPAN!);
     final int? UNSERVED_STATUSOffset = _UNSERVED_STATUS == null ? null
         : fbBuilder.writeListUint8(_UNSERVED_STATUS!.map((f) => f.value).toList());
-    fbBuilder.startTable(19);
+    fbBuilder.startTable(21);
     fbBuilder.addOffset(0, COMMENTOffset);
     fbBuilder.addOffset(1, OBJECTOffset);
     fbBuilder.addOffset(2, CENTER_NAMEOffset);
@@ -1202,6 +1226,8 @@ class PPEObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(16, UNSERVED_MID_SECONDSOffset);
     fbBuilder.addOffset(17, UNSERVED_HALF_SPANOffset);
     fbBuilder.addOffset(18, UNSERVED_STATUSOffset);
+    fbBuilder.addInt32(19, _OBJECT_NAIF_ID);
+    fbBuilder.addInt32(20, _CENTER_NAIF_ID);
     return fbBuilder.endTable();
   }
 

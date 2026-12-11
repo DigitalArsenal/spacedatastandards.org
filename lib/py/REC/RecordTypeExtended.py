@@ -85,3 +85,4 @@ class RecordTypeExtended(object):
     CMP = 327
     STD = 328
     WXA = 329
+    MLS = 330

@@ -1,5 +1,5 @@
-// Hash: 3e6adecddd41f51ad7a963688ea76daf5b7b0cab42ff14ee3225bcf06b3c9d6c
-// Version: 1.136.11
+// Hash: c51dbe9c7f45c4f3ae002c3e34d3964dbb2bc963b196f4fe1fdf72c52ce744a6
+// Version: 1.136.12
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -259,6 +259,24 @@ table SCNReference {
   SHOW_COVARIANCE:bool;
   /// Typed display-style overrides for this reference (object, group, or folder).
   DISPLAY_STYLE:SCNDisplayStyle;
+  /// CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A
+  /// reader dispatches on their file identifier.
+  TRAJECTORY_CID:string;
+  /// CIDv1 of the exact $VAM bytes of the model that draws this reference.
+  MODEL_CID:string;
+  /// CIDv1 of the exact $MLS bytes that time this reference's flight.
+  MILESTONES_CID:string;
+  /// CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies.
+  MANEUVER_PLAN_CID:string;
+  /// CIDv1 of the exact $PCF bytes that configured the propagator this
+  /// reference's trajectory was flown with.
+  PROPAGATOR_CONFIG_CID:string;
+  /// REFERENCE_ID of the flight this reference branches from. Set only on a
+  /// branch: the branch is that flight until BRANCH_EPOCH and leaves it there.
+  PARENT_REFERENCE_ID:string;
+  /// The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
+  /// as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
+  BRANCH_EPOCH:string;
 }
 
 /// Imported scenario event payload composed from existing SDS records.

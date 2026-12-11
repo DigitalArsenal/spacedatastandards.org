@@ -293,6 +293,24 @@ class PPE : Table() {
         }
     val unservedStatusAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(40, 1)
     fun unservedStatusInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 40, 1)
+    /**
+     * NAIF integer code of the ephemeris target (SPK segment target), as
+     * $OEM OBJECT_NAIF_ID.
+     */
+    val objectNaifId : Int
+        get() {
+            val o = __offset(42)
+            return if(o != 0) bb.getInt(o + bb_pos) else 0
+        }
+    /**
+     * NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
+     * segment center), as $OEM CENTER_NAIF_ID.
+     */
+    val centerNaifId : Int
+        get() {
+            val o = __offset(44)
+            return if(o != 0) bb.getInt(o + bb_pos) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPPE(_bb: ByteBuffer): PPE = getRootAsPPE(_bb, PPE())
@@ -301,9 +319,11 @@ class PPE : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun PPEBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$PPE")
-        fun createPPE(builder: FlatBufferBuilder, commentOffset: Int, objectOffset: Int, centerNameOffset: Int, referenceFrameOffset: Int, timeSystem: Byte, startTimeOffset: Int, stopTimeOffset: Int, defaultBasisType: Byte, positionRecordsOffset: Int, orbitalElementRecordsOffset: Int, ephemerisSourceOffset: Int, nominalSegmentSpan: Double, nominalNumCoefficients: UShort, provenanceOffset: Int, referenceEpochOffset: Int, buildOffset: Int, unservedMidSecondsOffset: Int, unservedHalfSpanOffset: Int, unservedStatusOffset: Int) : Int {
-            builder.startTable(19)
+        fun createPPE(builder: FlatBufferBuilder, commentOffset: Int, objectOffset: Int, centerNameOffset: Int, referenceFrameOffset: Int, timeSystem: Byte, startTimeOffset: Int, stopTimeOffset: Int, defaultBasisType: Byte, positionRecordsOffset: Int, orbitalElementRecordsOffset: Int, ephemerisSourceOffset: Int, nominalSegmentSpan: Double, nominalNumCoefficients: UShort, provenanceOffset: Int, referenceEpochOffset: Int, buildOffset: Int, unservedMidSecondsOffset: Int, unservedHalfSpanOffset: Int, unservedStatusOffset: Int, objectNaifId: Int, centerNaifId: Int) : Int {
+            builder.startTable(21)
             addNOMINALSEGMENTSPAN(builder, nominalSegmentSpan)
+            addCENTERNAIFID(builder, centerNaifId)
+            addOBJECTNAIFID(builder, objectNaifId)
             addUNSERVEDSTATUS(builder, unservedStatusOffset)
             addUNSERVEDHALFSPAN(builder, unservedHalfSpanOffset)
             addUNSERVEDMIDSECONDS(builder, unservedMidSecondsOffset)
@@ -324,7 +344,7 @@ class PPE : Table() {
             addTIMESYSTEM(builder, timeSystem)
             return endPPE(builder)
         }
-        fun startPPE(builder: FlatBufferBuilder) = builder.startTable(19)
+        fun startPPE(builder: FlatBufferBuilder) = builder.startTable(21)
         fun addCOMMENT(builder: FlatBufferBuilder, comment: Int) = builder.addOffset(0, comment, 0)
         fun createCommentVector(builder: FlatBufferBuilder, data: IntArray) : Int {
             builder.startVector(4, data.size, 4)
@@ -393,6 +413,8 @@ class PPE : Table() {
             return builder.endVector()
         }
         fun startUnservedStatusVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addOBJECTNAIFID(builder: FlatBufferBuilder, objectNaifId: Int) = builder.addInt(19, objectNaifId, 0)
+        fun addCENTERNAIFID(builder: FlatBufferBuilder, centerNaifId: Int) = builder.addInt(20, centerNaifId, 0)
         fun endPPE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

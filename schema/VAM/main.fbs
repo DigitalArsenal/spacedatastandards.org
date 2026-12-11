@@ -1,5 +1,5 @@
-// Hash: 9404498379bf58d974e496c7b3740bdf9fe8e2002643bf29c318700a22b2108c
-// Version: 1.150.0
+// Hash: 899780b9fd8c8f4847b546b44fc309b178a3a129d2f1fe0ace04d584b8fe644b
+// Version: 1.150.1
 // -----------------------------------END_HEADER
 /// Role of one visual asset variant.
 enum visualAssetVariantKind : byte {
@@ -61,6 +61,22 @@ enum visualAssetReviewerRole : byte {
   VIEWER,
   REVIEWER,
   ADMIN
+}
+
+/// What a part of a vehicle model is. Append new values only; never reorder or reuse existing values.
+enum visualAssetPartKind : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// A stage of the vehicle, numbered by STAGE_NUMBER.
+  STAGE = 1,
+  /// A strap-on booster.
+  BOOSTER = 2,
+  /// A payload fairing or one of its panels.
+  FAIRING = 3,
+  /// A capsule, crewed or not.
+  CAPSULE = 4,
+  /// A part of a kind not listed here; NAME says what it is.
+  OTHER = 5
 }
 
 /// Three-dimensional vector.
@@ -280,6 +296,29 @@ table VAMMetadataOnlyReview {
   PREVIOUS_DECISION_SHA256:string;
 }
 
+/// One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:
+/// they are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.
+table VAMPart {
+  /// Identifier of the part, unique within this VAM. PARENT_PART_ID names a part by it.
+  ID:string (required);
+  /// Name as the source states it, such as "Interim Cryogenic Propulsion Stage".
+  NAME:string;
+  KIND:visualAssetPartKind = UNSPECIFIED;
+  /// ID of the part this one hangs from. The root, the part that flies on (such as the capsule), hangs from none; a part
+  /// leaves its parent at SEPARATION_MILESTONE_ID and takes the parts that hang from it along.
+  PARENT_PART_ID:string;
+  /// Name of the glTF node that draws the part, with its descendants that no other part names; the same in every variant of this VAM.
+  GLTF_NODE_NAME:string;
+  /// STAGE_NUMBER of the $ROC STAGE this part is. -1 when the part is no stage.
+  STAGE_NUMBER:int = -1;
+  /// $CAT OBJECT_ID (COSPAR international designator) of the part once cataloged, such as "2026-069A". Empty for a part never cataloged.
+  CAT_OBJECT_ID:string;
+  /// Stable entity key of the part, in the namespace of VAM.ENTITY_ID. The $OPP whose ENTITY_ID equals it carries the part's sourced mass and dimensions.
+  ENTITY_ID:string;
+  /// ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated.
+  SEPARATION_MILESTONE_ID:string;
+}
+
 /// Visual Asset Manifest — ranked visual representations for one stable entity.
 table VAM {
   ID:string (required);
@@ -304,6 +343,8 @@ table VAM {
   DPM_CID:string;
   /// Mutually exclusive with REVIEW; metadata-only decisions use METADATA_REVIEW.
   METADATA_REVIEW:VAMMetadataOnlyReview;
+  /// The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+  PARTS:[VAMPart];
 }
 
 root_type VAM;

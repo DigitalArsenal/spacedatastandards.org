@@ -195,6 +195,52 @@ public final class SCNReference extends com.google.flatbuffers.Table {
    */
   public SCNDisplayStyle DISPLAY_STYLE() { return DISPLAY_STYLE(new SCNDisplayStyle()); }
   public SCNDisplayStyle DISPLAY_STYLE(SCNDisplayStyle obj) { int o = __offset(60); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A
+   * reader dispatches on their file identifier.
+   */
+  public String TRAJECTORY_CID() { int o = __offset(62); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer TRAJECTORY_CIDAsByteBuffer() { return __vector_as_bytebuffer(62, 1); }
+  public ByteBuffer TRAJECTORY_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 62, 1); }
+  /**
+   * CIDv1 of the exact $VAM bytes of the model that draws this reference.
+   */
+  public String MODEL_CID() { int o = __offset(64); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer MODEL_CIDAsByteBuffer() { return __vector_as_bytebuffer(64, 1); }
+  public ByteBuffer MODEL_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 64, 1); }
+  /**
+   * CIDv1 of the exact $MLS bytes that time this reference's flight.
+   */
+  public String MILESTONES_CID() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer MILESTONES_CIDAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
+  public ByteBuffer MILESTONES_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
+  /**
+   * CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies.
+   */
+  public String MANEUVER_PLAN_CID() { int o = __offset(68); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer MANEUVER_PLAN_CIDAsByteBuffer() { return __vector_as_bytebuffer(68, 1); }
+  public ByteBuffer MANEUVER_PLAN_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 68, 1); }
+  /**
+   * CIDv1 of the exact $PCF bytes that configured the propagator this
+   * reference's trajectory was flown with.
+   */
+  public String PROPAGATOR_CONFIG_CID() { int o = __offset(70); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PROPAGATOR_CONFIG_CIDAsByteBuffer() { return __vector_as_bytebuffer(70, 1); }
+  public ByteBuffer PROPAGATOR_CONFIG_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 70, 1); }
+  /**
+   * REFERENCE_ID of the flight this reference branches from. Set only on a
+   * branch: the branch is that flight until BRANCH_EPOCH and leaves it there.
+   */
+  public String PARENT_REFERENCE_ID() { int o = __offset(72); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PARENT_REFERENCE_IDAsByteBuffer() { return __vector_as_bytebuffer(72, 1); }
+  public ByteBuffer PARENT_REFERENCE_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 72, 1); }
+  /**
+   * The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
+   * as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
+   */
+  public String BRANCH_EPOCH() { int o = __offset(74); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer BRANCH_EPOCHAsByteBuffer() { return __vector_as_bytebuffer(74, 1); }
+  public ByteBuffer BRANCH_EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 74, 1); }
 
   public static int createSCNReference(FlatBufferBuilder builder,
       int REFERENCE_IDOffset,
@@ -225,8 +271,22 @@ public final class SCNReference extends com.google.flatbuffers.Table {
       int OBSERVATION_RADAROffset,
       int COLOROffset,
       boolean SHOW_COVARIANCE,
-      int DISPLAY_STYLEOffset) {
-    builder.startTable(29);
+      int DISPLAY_STYLEOffset,
+      int TRAJECTORY_CIDOffset,
+      int MODEL_CIDOffset,
+      int MILESTONES_CIDOffset,
+      int MANEUVER_PLAN_CIDOffset,
+      int PROPAGATOR_CONFIG_CIDOffset,
+      int PARENT_REFERENCE_IDOffset,
+      int BRANCH_EPOCHOffset) {
+    builder.startTable(36);
+    SCNReference.addBranchEpoch(builder, BRANCH_EPOCHOffset);
+    SCNReference.addParentReferenceId(builder, PARENT_REFERENCE_IDOffset);
+    SCNReference.addPropagatorConfigCid(builder, PROPAGATOR_CONFIG_CIDOffset);
+    SCNReference.addManeuverPlanCid(builder, MANEUVER_PLAN_CIDOffset);
+    SCNReference.addMilestonesCid(builder, MILESTONES_CIDOffset);
+    SCNReference.addModelCid(builder, MODEL_CIDOffset);
+    SCNReference.addTrajectoryCid(builder, TRAJECTORY_CIDOffset);
     SCNReference.addDisplayStyle(builder, DISPLAY_STYLEOffset);
     SCNReference.addColor(builder, COLOROffset);
     SCNReference.addObservationRadar(builder, OBSERVATION_RADAROffset);
@@ -259,7 +319,7 @@ public final class SCNReference extends com.google.flatbuffers.Table {
     return SCNReference.endSCNReference(builder);
   }
 
-  public static void startSCNReference(FlatBufferBuilder builder) { builder.startTable(29); }
+  public static void startSCNReference(FlatBufferBuilder builder) { builder.startTable(36); }
   public static void addReferenceId(FlatBufferBuilder builder, int REFERENCE_IDOffset) { builder.addOffset(0, REFERENCE_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addReferenceKind(FlatBufferBuilder builder, byte REFERENCE_KIND) { builder.addByte(2, REFERENCE_KIND, 0); }
@@ -301,6 +361,13 @@ public final class SCNReference extends com.google.flatbuffers.Table {
   public static void addColor(FlatBufferBuilder builder, int COLOROffset) { builder.addOffset(26, COLOROffset, 0); }
   public static void addShowCovariance(FlatBufferBuilder builder, boolean SHOW_COVARIANCE) { builder.addBoolean(27, SHOW_COVARIANCE, false); }
   public static void addDisplayStyle(FlatBufferBuilder builder, int DISPLAY_STYLEOffset) { builder.addOffset(28, DISPLAY_STYLEOffset, 0); }
+  public static void addTrajectoryCid(FlatBufferBuilder builder, int TRAJECTORY_CIDOffset) { builder.addOffset(29, TRAJECTORY_CIDOffset, 0); }
+  public static void addModelCid(FlatBufferBuilder builder, int MODEL_CIDOffset) { builder.addOffset(30, MODEL_CIDOffset, 0); }
+  public static void addMilestonesCid(FlatBufferBuilder builder, int MILESTONES_CIDOffset) { builder.addOffset(31, MILESTONES_CIDOffset, 0); }
+  public static void addManeuverPlanCid(FlatBufferBuilder builder, int MANEUVER_PLAN_CIDOffset) { builder.addOffset(32, MANEUVER_PLAN_CIDOffset, 0); }
+  public static void addPropagatorConfigCid(FlatBufferBuilder builder, int PROPAGATOR_CONFIG_CIDOffset) { builder.addOffset(33, PROPAGATOR_CONFIG_CIDOffset, 0); }
+  public static void addParentReferenceId(FlatBufferBuilder builder, int PARENT_REFERENCE_IDOffset) { builder.addOffset(34, PARENT_REFERENCE_IDOffset, 0); }
+  public static void addBranchEpoch(FlatBufferBuilder builder, int BRANCH_EPOCHOffset) { builder.addOffset(35, BRANCH_EPOCHOffset, 0); }
   public static int endSCNReference(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

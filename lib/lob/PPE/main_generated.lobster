@@ -599,13 +599,21 @@ class PPE : flatbuffers.handle
         return ppeWindowStatus(read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 40) + i * 1))
     def UNSERVED_STATUS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 40)
+    /// NAIF integer code of the ephemeris target (SPK segment target), as
+    /// $OEM OBJECT_NAIF_ID.
+    def OBJECT_NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 42, 0)
+    /// NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
+    /// segment center), as $OEM CENTER_NAIF_ID.
+    def CENTER_NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 44, 0)
 
 def GetRootAsPPE(buf:string): return PPE { buf, flatbuffers.indirect(buf, 0) }
 
 struct PPEBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(19)
+        b_.StartObject(21)
         return this
     def add_COMMENT(COMMENT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, COMMENT)
@@ -663,6 +671,12 @@ struct PPEBuilder:
         return this
     def add_UNSERVED_STATUS(UNSERVED_STATUS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(18, UNSERVED_STATUS)
+        return this
+    def add_OBJECT_NAIF_ID(OBJECT_NAIF_ID:int):
+        b_.PrependInt32Slot(19, OBJECT_NAIF_ID, 0)
+        return this
+    def add_CENTER_NAIF_ID(CENTER_NAIF_ID:int):
+        b_.PrependInt32Slot(20, CENTER_NAIF_ID, 0)
         return this
     def end():
         return b_.EndObject()

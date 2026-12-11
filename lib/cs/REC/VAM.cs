@@ -97,6 +97,9 @@ public struct VAM : IFlatbufferObject
   public byte[] GetDPM_CIDArray() { return __p.__vector_as_array<byte>(28); }
   /// Mutually exclusive with REVIEW; metadata-only decisions use METADATA_REVIEW.
   public VAMMetadataOnlyReview? METADATA_REVIEW { get { int o = __p.__offset(30); return o != 0 ? (VAMMetadataOnlyReview?)(new VAMMetadataOnlyReview()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+  public VAMPart? PARTS(int j) { int o = __p.__offset(32); return o != 0 ? (VAMPart?)(new VAMPart()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int PARTSLength { get { int o = __p.__offset(32); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<VAM> CreateVAM(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -112,8 +115,10 @@ public struct VAM : IFlatbufferObject
       StringOffset UPDATED_ATOffset = default(StringOffset),
       StringOffset SUPERSEDES_VAM_CIDOffset = default(StringOffset),
       StringOffset DPM_CIDOffset = default(StringOffset),
-      Offset<VAMMetadataOnlyReview> METADATA_REVIEWOffset = default(Offset<VAMMetadataOnlyReview>)) {
-    builder.StartTable(14);
+      Offset<VAMMetadataOnlyReview> METADATA_REVIEWOffset = default(Offset<VAMMetadataOnlyReview>),
+      VectorOffset PARTSOffset = default(VectorOffset)) {
+    builder.StartTable(15);
+    VAM.AddPARTS(builder, PARTSOffset);
     VAM.AddMETADATA_REVIEW(builder, METADATA_REVIEWOffset);
     VAM.AddDPM_CID(builder, DPM_CIDOffset);
     VAM.AddSUPERSEDES_VAM_CID(builder, SUPERSEDES_VAM_CIDOffset);
@@ -131,7 +136,7 @@ public struct VAM : IFlatbufferObject
     return VAM.EndVAM(builder);
   }
 
-  public static void StartVAM(FlatBufferBuilder builder) { builder.StartTable(14); }
+  public static void StartVAM(FlatBufferBuilder builder) { builder.StartTable(15); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddVERSION(FlatBufferBuilder builder, StringOffset VERSIONOffset) { builder.AddOffset(1, VERSIONOffset.Value, 0); }
   public static void AddENTITY_ID(FlatBufferBuilder builder, StringOffset ENTITY_IDOffset) { builder.AddOffset(2, ENTITY_IDOffset.Value, 0); }
@@ -156,6 +161,12 @@ public struct VAM : IFlatbufferObject
   public static void AddSUPERSEDES_VAM_CID(FlatBufferBuilder builder, StringOffset SUPERSEDES_VAM_CIDOffset) { builder.AddOffset(11, SUPERSEDES_VAM_CIDOffset.Value, 0); }
   public static void AddDPM_CID(FlatBufferBuilder builder, StringOffset DPM_CIDOffset) { builder.AddOffset(12, DPM_CIDOffset.Value, 0); }
   public static void AddMETADATA_REVIEW(FlatBufferBuilder builder, Offset<VAMMetadataOnlyReview> METADATA_REVIEWOffset) { builder.AddOffset(13, METADATA_REVIEWOffset.Value, 0); }
+  public static void AddPARTS(FlatBufferBuilder builder, VectorOffset PARTSOffset) { builder.AddOffset(14, PARTSOffset.Value, 0); }
+  public static VectorOffset CreatePARTSVector(FlatBufferBuilder builder, Offset<VAMPart>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreatePARTSVectorBlock(FlatBufferBuilder builder, Offset<VAMPart>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePARTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<VAMPart>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePARTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<VAMPart>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPARTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<VAM> EndVAM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -186,6 +197,8 @@ public struct VAM : IFlatbufferObject
     _o.SUPERSEDES_VAM_CID = this.SUPERSEDES_VAM_CID;
     _o.DPM_CID = this.DPM_CID;
     _o.METADATA_REVIEW = this.METADATA_REVIEW.HasValue ? this.METADATA_REVIEW.Value.UnPack() : null;
+    _o.PARTS = new List<VAMPartT>();
+    for (var _j = 0; _j < this.PARTSLength; ++_j) {_o.PARTS.Add(this.PARTS(_j).HasValue ? this.PARTS(_j).Value.UnPack() : null);}
   }
   public static Offset<VAM> Pack(FlatBufferBuilder builder, VAMT _o) {
     if (_o == null) return default(Offset<VAM>);
@@ -212,6 +225,12 @@ public struct VAM : IFlatbufferObject
     var _SUPERSEDES_VAM_CID = _o.SUPERSEDES_VAM_CID == null ? default(StringOffset) : builder.CreateString(_o.SUPERSEDES_VAM_CID);
     var _DPM_CID = _o.DPM_CID == null ? default(StringOffset) : builder.CreateString(_o.DPM_CID);
     var _METADATA_REVIEW = _o.METADATA_REVIEW == null ? default(Offset<VAMMetadataOnlyReview>) : VAMMetadataOnlyReview.Pack(builder, _o.METADATA_REVIEW);
+    var _PARTS = default(VectorOffset);
+    if (_o.PARTS != null) {
+      var __PARTS = new Offset<VAMPart>[_o.PARTS.Count];
+      for (var _j = 0; _j < __PARTS.Length; ++_j) { __PARTS[_j] = VAMPart.Pack(builder, _o.PARTS[_j]); }
+      _PARTS = CreatePARTSVector(builder, __PARTS);
+    }
     return CreateVAM(
       builder,
       _ID,
@@ -227,7 +246,8 @@ public struct VAM : IFlatbufferObject
       _UPDATED_AT,
       _SUPERSEDES_VAM_CID,
       _DPM_CID,
-      _METADATA_REVIEW);
+      _METADATA_REVIEW,
+      _PARTS);
   }
 }
 
@@ -247,6 +267,7 @@ public class VAMT
   public string SUPERSEDES_VAM_CID { get; set; }
   public string DPM_CID { get; set; }
   public VAMMetadataOnlyReviewT METADATA_REVIEW { get; set; }
+  public List<VAMPartT> PARTS { get; set; }
 
   public VAMT() {
     this.ID = null;
@@ -263,6 +284,7 @@ public class VAMT
     this.SUPERSEDES_VAM_CID = null;
     this.DPM_CID = null;
     this.METADATA_REVIEW = null;
+    this.PARTS = null;
   }
   public static VAMT DeserializeFromBinary(byte[] fbBuffer) {
     return VAM.GetRootAsVAM(new ByteBuffer(fbBuffer)).UnPack();
@@ -294,6 +316,7 @@ static public class VAMVerify
       && verifier.VerifyString(tablePos, 26 /*SUPERSEDES_VAM_CID*/, false)
       && verifier.VerifyString(tablePos, 28 /*DPM_CID*/, false)
       && verifier.VerifyTable(tablePos, 30 /*METADATA_REVIEW*/, VAMMetadataOnlyReviewVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 32 /*PARTS*/, VAMPartVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

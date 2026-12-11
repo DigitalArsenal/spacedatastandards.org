@@ -322,8 +322,26 @@ class PPE(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
         return o == 0
 
+    # NAIF integer code of the ephemeris target (SPK segment target), as
+    # $OEM OBJECT_NAIF_ID.
+    # PPE
+    def OBJECT_NAIF_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return 0
+
+    # NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
+    # segment center), as $OEM CENTER_NAIF_ID.
+    # PPE
+    def CENTER_NAIF_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return 0
+
 def PPEStart(builder):
-    builder.StartObject(19)
+    builder.StartObject(21)
 
 def Start(builder):
     PPEStart(builder)
@@ -526,6 +544,18 @@ def PPECreateUNSERVED_STATUSVector(builder, data):
 def CreateUNSERVED_STATUSVector(builder, data):
     return PPECreateUNSERVED_STATUSVector(builder, data)
 
+def PPEAddOBJECT_NAIF_ID(builder, OBJECT_NAIF_ID):
+    builder.PrependInt32Slot(19, OBJECT_NAIF_ID, 0)
+
+def AddOBJECT_NAIF_ID(builder, OBJECT_NAIF_ID):
+    PPEAddOBJECT_NAIF_ID(builder, OBJECT_NAIF_ID)
+
+def PPEAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID):
+    builder.PrependInt32Slot(20, CENTER_NAIF_ID, 0)
+
+def AddCENTER_NAIF_ID(builder, CENTER_NAIF_ID):
+    PPEAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID)
+
 def PPEEnd(builder):
     return builder.EndObject()
 
@@ -567,6 +597,8 @@ class PPET(object):
         UNSERVED_MID_SECONDS = None,
         UNSERVED_HALF_SPAN = None,
         UNSERVED_STATUS = None,
+        OBJECT_NAIF_ID = 0,
+        CENTER_NAIF_ID = 0,
     ):
         self.COMMENT = COMMENT  # type: Optional[List[Optional[str]]]
         self.OBJECT = OBJECT  # type: Optional[CAT.CATT]
@@ -587,6 +619,8 @@ class PPET(object):
         self.UNSERVED_MID_SECONDS = UNSERVED_MID_SECONDS  # type: Optional[List[float]]
         self.UNSERVED_HALF_SPAN = UNSERVED_HALF_SPAN  # type: Optional[List[float]]
         self.UNSERVED_STATUS = UNSERVED_STATUS  # type: Optional[List[int]]
+        self.OBJECT_NAIF_ID = OBJECT_NAIF_ID  # type: int
+        self.CENTER_NAIF_ID = CENTER_NAIF_ID  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -667,6 +701,8 @@ class PPET(object):
                     self.UNSERVED_STATUS.append(PPE.UNSERVED_STATUS(i))
             else:
                 self.UNSERVED_STATUS = PPE.UNSERVED_STATUSAsNumpy()
+        self.OBJECT_NAIF_ID = PPE.OBJECT_NAIF_ID()
+        self.CENTER_NAIF_ID = PPE.CENTER_NAIF_ID()
 
     # PPET
     def Pack(self, builder):
@@ -771,5 +807,7 @@ class PPET(object):
             PPEAddUNSERVED_HALF_SPAN(builder, UNSERVED_HALF_SPAN)
         if self.UNSERVED_STATUS is not None:
             PPEAddUNSERVED_STATUS(builder, UNSERVED_STATUS)
+        PPEAddOBJECT_NAIF_ID(builder, self.OBJECT_NAIF_ID)
+        PPEAddCENTER_NAIF_ID(builder, self.CENTER_NAIF_ID)
         PPE = PPEEnd(builder)
         return PPE

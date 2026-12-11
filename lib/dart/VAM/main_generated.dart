@@ -291,6 +291,49 @@ class _visualAssetReviewerRoleReader extends fb.Reader<visualAssetReviewerRole> 
       visualAssetReviewerRole.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  What a part of a vehicle model is. Append new values only; never reorder or reuse existing values.
+enum visualAssetPartKind {
+  UNSPECIFIED(0),
+  STAGE(1),
+  BOOSTER(2),
+  FAIRING(3),
+  CAPSULE(4),
+  OTHER(5);
+
+  final int value;
+  const visualAssetPartKind(this.value);
+
+  factory visualAssetPartKind.fromValue(int value) {
+    switch (value) {
+      case 0: return visualAssetPartKind.UNSPECIFIED;
+      case 1: return visualAssetPartKind.STAGE;
+      case 2: return visualAssetPartKind.BOOSTER;
+      case 3: return visualAssetPartKind.FAIRING;
+      case 4: return visualAssetPartKind.CAPSULE;
+      case 5: return visualAssetPartKind.OTHER;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static visualAssetPartKind? _createOrNull(int? value) =>
+      value == null ? null : visualAssetPartKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<visualAssetPartKind> reader = _visualAssetPartKindReader();
+}
+
+class _visualAssetPartKindReader extends fb.Reader<visualAssetPartKind> {
+  const _visualAssetPartKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  visualAssetPartKind read(fb.BufferContext bc, int offset) =>
+      visualAssetPartKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Three-dimensional vector.
 class VAMVector3 {
   VAMVector3._(this._bc, this._bcOffset);
@@ -2582,6 +2625,186 @@ class VAMMetadataOnlyReviewObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:
+///  they are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.
+class VAMPart {
+  VAMPart._(this._bc, this._bcOffset);
+  factory VAMPart(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<VAMPart> reader = _VAMPartReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Identifier of the part, unique within this VAM. PARENT_PART_ID names a part by it.
+  String? get ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Name as the source states it, such as "Interim Cryogenic Propulsion Stage".
+  String? get NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  visualAssetPartKind get KIND => visualAssetPartKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 8, 0));
+  ///  ID of the part this one hangs from. The root, the part that flies on (such as the capsule), hangs from none; a part
+  ///  leaves its parent at SEPARATION_MILESTONE_ID and takes the parts that hang from it along.
+  String? get PARENT_PART_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get parentPartId => PARENT_PART_ID;
+  ///  Name of the glTF node that draws the part, with its descendants that no other part names; the same in every variant of this VAM.
+  String? get GLTF_NODE_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get gltfNodeName => GLTF_NODE_NAME;
+  ///  STAGE_NUMBER of the $ROC STAGE this part is. -1 when the part is no stage.
+  int get STAGE_NUMBER => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 14, -1);
+  int get stageNumber => STAGE_NUMBER;
+  ///  $CAT OBJECT_ID (COSPAR international designator) of the part once cataloged, such as "2026-069A". Empty for a part never cataloged.
+  String? get CAT_OBJECT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get catObjectId => CAT_OBJECT_ID;
+  ///  Stable entity key of the part, in the namespace of VAM.ENTITY_ID. The $OPP whose ENTITY_ID equals it carries the part's sourced mass and dimensions.
+  String? get ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  String? get entityId => ENTITY_ID;
+  ///  ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated.
+  String? get SEPARATION_MILESTONE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  String? get separationMilestoneId => SEPARATION_MILESTONE_ID;
+
+  @override
+  String toString() {
+    return 'VAMPart{ID: ${ID}, NAME: ${NAME}, KIND: ${KIND}, parentPartId: ${parentPartId}, gltfNodeName: ${gltfNodeName}, stageNumber: ${stageNumber}, catObjectId: ${catObjectId}, entityId: ${entityId}, separationMilestoneId: ${separationMilestoneId}}';
+  }
+}
+
+class _VAMPartReader extends fb.TableReader<VAMPart> {
+  const _VAMPartReader();
+
+  @override
+  VAMPart createObject(fb.BufferContext bc, int offset) =>
+    VAMPart._(bc, offset);
+}
+
+class VAMPartBuilder {
+  VAMPartBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(9);
+  }
+
+  int addIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addNameOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addKind(visualAssetPartKind? KIND) {
+    fbBuilder.addInt8(2, KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addParentPartIdOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addGltfNodeNameOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addStageNumber(int? STAGE_NUMBER) {
+    fbBuilder.addInt32(5, STAGE_NUMBER);
+    return fbBuilder.offset;
+  }
+  int addCatObjectIdOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addSeparationMilestoneIdOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class VAMPartObjectBuilder extends fb.ObjectBuilder {
+  final String? _ID;
+  final String? _NAME;
+  final visualAssetPartKind? _KIND;
+  final String? _PARENT_PART_ID;
+  final String? _GLTF_NODE_NAME;
+  final int? _STAGE_NUMBER;
+  final String? _CAT_OBJECT_ID;
+  final String? _ENTITY_ID;
+  final String? _SEPARATION_MILESTONE_ID;
+
+  VAMPartObjectBuilder({
+    String? ID,
+    String? NAME,
+    visualAssetPartKind? KIND,
+    String? PARENT_PART_ID,
+    String? parentPartId,
+    String? GLTF_NODE_NAME,
+    String? gltfNodeName,
+    int? STAGE_NUMBER,
+    int? stageNumber,
+    String? CAT_OBJECT_ID,
+    String? catObjectId,
+    String? ENTITY_ID,
+    String? entityId,
+    String? SEPARATION_MILESTONE_ID,
+    String? separationMilestoneId,
+  })
+      : _ID = ID,
+        _NAME = NAME,
+        _KIND = KIND,
+        _PARENT_PART_ID = parentPartId ?? PARENT_PART_ID,
+        _GLTF_NODE_NAME = gltfNodeName ?? GLTF_NODE_NAME,
+        _STAGE_NUMBER = stageNumber ?? STAGE_NUMBER,
+        _CAT_OBJECT_ID = catObjectId ?? CAT_OBJECT_ID,
+        _ENTITY_ID = entityId ?? ENTITY_ID,
+        _SEPARATION_MILESTONE_ID = separationMilestoneId ?? SEPARATION_MILESTONE_ID;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? IDOffset = _ID == null ? null
+        : fbBuilder.writeString(_ID!);
+    final int? NAMEOffset = _NAME == null ? null
+        : fbBuilder.writeString(_NAME!);
+    final int? PARENT_PART_IDOffset = _PARENT_PART_ID == null ? null
+        : fbBuilder.writeString(_PARENT_PART_ID!);
+    final int? GLTF_NODE_NAMEOffset = _GLTF_NODE_NAME == null ? null
+        : fbBuilder.writeString(_GLTF_NODE_NAME!);
+    final int? CAT_OBJECT_IDOffset = _CAT_OBJECT_ID == null ? null
+        : fbBuilder.writeString(_CAT_OBJECT_ID!);
+    final int? ENTITY_IDOffset = _ENTITY_ID == null ? null
+        : fbBuilder.writeString(_ENTITY_ID!);
+    final int? SEPARATION_MILESTONE_IDOffset = _SEPARATION_MILESTONE_ID == null ? null
+        : fbBuilder.writeString(_SEPARATION_MILESTONE_ID!);
+    fbBuilder.startTable(9);
+    fbBuilder.addOffset(0, IDOffset);
+    fbBuilder.addOffset(1, NAMEOffset);
+    fbBuilder.addInt8(2, _KIND?.value);
+    fbBuilder.addOffset(3, PARENT_PART_IDOffset);
+    fbBuilder.addOffset(4, GLTF_NODE_NAMEOffset);
+    fbBuilder.addInt32(5, _STAGE_NUMBER);
+    fbBuilder.addOffset(6, CAT_OBJECT_IDOffset);
+    fbBuilder.addOffset(7, ENTITY_IDOffset);
+    fbBuilder.addOffset(8, SEPARATION_MILESTONE_IDOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Visual Asset Manifest — ranked visual representations for one stable entity.
 class VAM {
   VAM._(this._bc, this._bcOffset);
@@ -2627,10 +2850,12 @@ class VAM {
   ///  Mutually exclusive with REVIEW; metadata-only decisions use METADATA_REVIEW.
   VAMMetadataOnlyReview? get METADATA_REVIEW => VAMMetadataOnlyReview.reader.vTableGetNullable(_bc, _bcOffset, 30);
   VAMMetadataOnlyReview? get metadataReview => METADATA_REVIEW;
+  ///  The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+  List<VAMPart>? get PARTS => const fb.ListReader<VAMPart>(VAMPart.reader).vTableGetNullable(_bc, _bcOffset, 32);
 
   @override
   String toString() {
-    return 'VAM{ID: ${ID}, VERSION: ${VERSION}, entityId: ${entityId}, entityKind: ${entityKind}, canonicalVariantId: ${canonicalVariantId}, alternateVariantIds: ${alternateVariantIds}, VARIANTS: ${VARIANTS}, REVIEW: ${REVIEW}, reviewState: ${reviewState}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, supersedesVamCid: ${supersedesVamCid}, dpmCid: ${dpmCid}, metadataReview: ${metadataReview}}';
+    return 'VAM{ID: ${ID}, VERSION: ${VERSION}, entityId: ${entityId}, entityKind: ${entityKind}, canonicalVariantId: ${canonicalVariantId}, alternateVariantIds: ${alternateVariantIds}, VARIANTS: ${VARIANTS}, REVIEW: ${REVIEW}, reviewState: ${reviewState}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, supersedesVamCid: ${supersedesVamCid}, dpmCid: ${dpmCid}, metadataReview: ${metadataReview}, PARTS: ${PARTS}}';
   }
 }
 
@@ -2648,7 +2873,7 @@ class VAMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(14);
+    fbBuilder.startTable(15);
   }
 
   int addIdOffset(int? offset) {
@@ -2707,6 +2932,10 @@ class VAMBuilder {
     fbBuilder.addOffset(13, offset);
     return fbBuilder.offset;
   }
+  int addPartsOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2728,6 +2957,7 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
   final String? _SUPERSEDES_VAM_CID;
   final String? _DPM_CID;
   final VAMMetadataOnlyReviewObjectBuilder? _METADATA_REVIEW;
+  final List<VAMPartObjectBuilder>? _PARTS;
 
   VAMObjectBuilder({
     String? ID,
@@ -2754,6 +2984,7 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
     String? dpmCid,
     VAMMetadataOnlyReviewObjectBuilder? METADATA_REVIEW,
     VAMMetadataOnlyReviewObjectBuilder? metadataReview,
+    List<VAMPartObjectBuilder>? PARTS,
   })
       : _ID = ID,
         _VERSION = VERSION,
@@ -2768,7 +2999,8 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
         _UPDATED_AT = updatedAt ?? UPDATED_AT,
         _SUPERSEDES_VAM_CID = supersedesVamCid ?? SUPERSEDES_VAM_CID,
         _DPM_CID = dpmCid ?? DPM_CID,
-        _METADATA_REVIEW = metadataReview ?? METADATA_REVIEW;
+        _METADATA_REVIEW = metadataReview ?? METADATA_REVIEW,
+        _PARTS = PARTS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2797,7 +3029,9 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
     final int? DPM_CIDOffset = _DPM_CID == null ? null
         : fbBuilder.writeString(_DPM_CID!);
     final int? METADATA_REVIEWOffset = _METADATA_REVIEW?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(14);
+    final int? PARTSOffset = _PARTS == null ? null
+        : fbBuilder.writeList(_PARTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(15);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, VERSIONOffset);
     fbBuilder.addOffset(2, ENTITY_IDOffset);
@@ -2812,6 +3046,7 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(11, SUPERSEDES_VAM_CIDOffset);
     fbBuilder.addOffset(12, DPM_CIDOffset);
     fbBuilder.addOffset(13, METADATA_REVIEWOffset);
+    fbBuilder.addOffset(14, PARTSOffset);
     return fbBuilder.endTable();
   }
 
