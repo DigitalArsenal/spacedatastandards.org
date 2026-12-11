@@ -332,8 +332,26 @@ CREATED_AT():bigint {
   return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
 }
 
+/**
+ * CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+ * Hash each root FlatBuffer with its identifier and no length prefix.
+ * The receipt's SCENARIO_ID must match this scenario. Different runs
+ * of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+ */
+EXECUTION_RECEIPT_CIDS(index: number):string
+EXECUTION_RECEIPT_CIDS(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+EXECUTION_RECEIPT_CIDS(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+executionReceiptCidsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startSCN(builder:flatbuffers.Builder) {
-  builder.startObject(29);
+  builder.startObject(30);
 }
 
 static addScenarioId(builder:flatbuffers.Builder, SCENARIO_IDOffset:flatbuffers.Offset) {
@@ -488,6 +506,22 @@ static addCreatedAt(builder:flatbuffers.Builder, CREATED_AT:bigint) {
   builder.addFieldInt64(28, CREATED_AT, BigInt('0'));
 }
 
+static addExecutionReceiptCids(builder:flatbuffers.Builder, EXECUTION_RECEIPT_CIDSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, EXECUTION_RECEIPT_CIDSOffset, 0);
+}
+
+static createExecutionReceiptCidsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startExecutionReceiptCidsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endSCN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -532,7 +566,8 @@ unpack(): SCNT {
     this.DESCRIPTION(),
     this.REVISION_NOTE(),
     this.REVISION_SEQ(),
-    this.CREATED_AT()
+    this.CREATED_AT(),
+    this.bb!.createScalarList<string>(this.EXECUTION_RECEIPT_CIDS.bind(this), this.executionReceiptCidsLength())
   );
 }
 
@@ -567,6 +602,7 @@ unpackTo(_o: SCNT): void {
   _o.REVISION_NOTE = this.REVISION_NOTE();
   _o.REVISION_SEQ = this.REVISION_SEQ();
   _o.CREATED_AT = this.CREATED_AT();
+  _o.EXECUTION_RECEIPT_CIDS = this.bb!.createScalarList<string>(this.EXECUTION_RECEIPT_CIDS.bind(this), this.executionReceiptCidsLength());
 }
 }
 
@@ -600,7 +636,8 @@ constructor(
   public DESCRIPTION: string|Uint8Array|null = null,
   public REVISION_NOTE: string|Uint8Array|null = null,
   public REVISION_SEQ: number = 0,
-  public CREATED_AT: bigint = BigInt('0')
+  public CREATED_AT: bigint = BigInt('0'),
+  public EXECUTION_RECEIPT_CIDS: (string)[] = []
 ){}
 
 
@@ -627,6 +664,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const TITLE = (this.TITLE !== null ? builder.createString(this.TITLE!) : 0);
   const DESCRIPTION = (this.DESCRIPTION !== null ? builder.createString(this.DESCRIPTION!) : 0);
   const REVISION_NOTE = (this.REVISION_NOTE !== null ? builder.createString(this.REVISION_NOTE!) : 0);
+  const EXECUTION_RECEIPT_CIDS = SCN.createExecutionReceiptCidsVector(builder, builder.createObjectOffsetList(this.EXECUTION_RECEIPT_CIDS));
 
   SCN.startSCN(builder);
   SCN.addScenarioId(builder, SCENARIO_ID);
@@ -658,6 +696,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SCN.addRevisionNote(builder, REVISION_NOTE);
   SCN.addRevisionSeq(builder, this.REVISION_SEQ);
   SCN.addCreatedAt(builder, this.CREATED_AT);
+  SCN.addExecutionReceiptCids(builder, EXECUTION_RECEIPT_CIDS);
 
   return SCN.endSCN(builder);
 }

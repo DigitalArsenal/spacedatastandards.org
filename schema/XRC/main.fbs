@@ -1,0 +1,155 @@
+// Hash: 70d02ffc759a1b8e5e60980961f51582dad5a8f380e582898a4e44e3f8e5ba05
+// Version: 1.335.0
+// -----------------------------------END_HEADER
+// Execution Receipt (XRC)
+// Description
+// A portable account of one run. Each attempted action has its own step,
+// including refusals and failed or superseded attempts. A separate run of
+// the same task gets a new RUN_ID even when its inputs are identical.
+// $SCN.EXECUTION_RECEIPT_CIDS identifies the exact receipts for a scenario.
+//
+// Record only facts available to the recorder. Omit private session content,
+// credentials, prompts and internal reasoning. A digest identifies bytes.
+// Authenticating a recorder or a publication requires separate evidence.
+// A receipt does not imply that repeating a call will reproduce its output.
+
+/// The interface or operation the step used.
+enum xrcStepKind : byte {
+  UNKNOWN = 0,
+  API = 1,
+  TOOL = 2,
+  MODULE = 3,
+  MODEL = 4,
+  SOLVER = 5,
+  DECISION = 6
+}
+
+/// Basis of a step or artifact. An observed call can return a derived
+/// product or a hypothetical scenario. Each carries its own basis.
+enum xrcBasis : byte {
+  UNKNOWN = 0,
+  /// Directly recorded from the call or the source.
+  OBSERVED = 1,
+  /// Scheduled or proposed, with no assertion of execution.
+  PLANNED = 2,
+  /// Computed or inferred from other evidence.
+  DERIVED = 3,
+  /// Describes a counterfactual case.
+  HYPOTHETICAL = 4
+}
+
+/// Outcome as reported. A replacement step may supersede an earlier
+/// attempt without changing its original status.
+enum xrcStatus : byte {
+  UNKNOWN = 0,
+  SUCCEEDED = 1,
+  FAILED = 2,
+  REFUSED = 3,
+  CANCELLED = 4,
+  SUPERSEDED = 5
+}
+
+/// One input, output, configuration or piece of decision evidence. For
+/// SDS records name the standard and use the exact root FlatBuffer with
+/// file identifier, excluding the stream length. A stream contributes one
+/// reference per record in wire order. For other artifacts use the exact
+/// payload bytes and their media type. Leave unavailable fields empty.
+table XRCArtifact {
+  /// Port or role on this step, such as the $PIV frame's port identifier.
+  PORT_ID:string;
+  /// Three-letter SDS code without the dollar sign.
+  STANDARD:string;
+  /// CIDv1 raw SHA-256 of the referenced bytes.
+  CID:string;
+  /// Media type of the referenced bytes, when known.
+  MEDIA_TYPE:string;
+  /// Lowercase hexadecimal SHA-256 of the same bytes as CID.
+  SHA256:string;
+  /// Public source location actually used. Omit private or signed URLs.
+  SOURCE_URL:string;
+  /// First time the bytes were available to this run, RFC 3339 UTC.
+  /// The epoch modeled by the data belongs to the referenced record.
+  AVAILABLE_AT:string;
+  /// How the referenced information was obtained.
+  BASIS:xrcBasis = UNKNOWN;
+  /// CID of the signed $DPM covering the publication, when known.
+  PUBLICATION_CID:string;
+  /// CID of the $PVN describing the source lineage, when known.
+  PROVENANCE_CID:string;
+  /// For a reused result, STEP_ID of the step that produced these bytes
+  /// in this run. Match against the producer's outputs by content identity.
+  SOURCE_STEP_ID:string;
+}
+
+/// One action in a run. The recorder retains the actual method, invocation
+/// and results separately from any plans. Parentage denotes a calling
+/// relationship. Data dependencies are explicit on the artifact references.
+table XRCStep {
+  /// Unique within the enclosing RUN_ID.
+  STEP_ID:string (required);
+  /// Calling step in this run. Empty for a top-level action.
+  PARENT_STEP_ID:string;
+  /// Earlier step in this run which this attempt replaces.
+  SUPERSEDES_STEP_ID:string;
+  /// Public identifier of the actor making the call, when known.
+  ACTOR_ID:string;
+  /// Which kind of operation was attempted.
+  KIND:xrcStepKind = UNKNOWN;
+  /// Actual operation identifier, such as $PIVRequest.METHOD_ID.
+  METHOD_ID:string;
+  /// Module, model, solver or service identifier as resolved at execution.
+  IMPLEMENTATION_ID:string;
+  /// Version or revision of the implementation that handled the call.
+  IMPLEMENTATION_VERSION:string;
+  /// Published artifact CID using the publisher's codec, when available.
+  IMPLEMENTATION_CID:string;
+  /// Lowercase hexadecimal SHA-256 of the exact published artifact.
+  IMPLEMENTATION_SHA256:string;
+  /// Lowercase hexadecimal SHA-256 of the executable bytes actually run.
+  /// They can differ from the artifact that carries a publication trailer.
+  CODE_SHA256:string;
+  /// Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID.
+  TRACE_ID:string;
+  /// Evidence for the occurrence of the step.
+  BASIS:xrcBasis = UNKNOWN;
+  /// Reported disposition of this attempt.
+  STATUS:xrcStatus = UNKNOWN;
+  /// True when an integer status code was reported, including zero.
+  HAS_STATUS_CODE:bool;
+  /// Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE.
+  STATUS_CODE:int;
+  /// Stable public failure or refusal code. Omit private diagnostics.
+  FAILURE_CODE:string;
+  /// Start of this attempt, RFC 3339 UTC.
+  STARTED_AT:string;
+  /// End of this attempt, RFC 3339 UTC.
+  ENDED_AT:string;
+  /// Measured elapsed milliseconds. -1 means unavailable.
+  DURATION_MS:double = -1;
+  /// Inputs actually supplied, or intended inputs on a planned step.
+  INPUTS:[XRCArtifact];
+  /// Results of this attempt, including any partial outputs.
+  OUTPUTS:[XRCArtifact];
+  /// Configuration in effect for this step, such as a $PCF record.
+  CONFIGURATION:XRCArtifact;
+  /// Concise public selection criterion or stated reason for the decision.
+  SELECTION_BASIS:string;
+  /// Evidence available when that selection was made.
+  EVIDENCE:[XRCArtifact];
+}
+
+/// One run of one task. The scenario is identified by stable ID so the
+/// enclosing $SCN can link to these bytes without a circular content hash.
+table XRC {
+  /// SCENARIO_ID of the referring $SCN, if there is one.
+  SCENARIO_ID:string;
+  /// Stable across separate attempts to perform the same task.
+  TASK_ID:string (required);
+  /// Unique identifier for this run of TASK_ID.
+  RUN_ID:string (required);
+  /// Steps in recording order. Concurrent calls may overlap.
+  STEPS:[XRCStep] (required);
+}
+
+root_type XRC;
+file_identifier "$XRC";

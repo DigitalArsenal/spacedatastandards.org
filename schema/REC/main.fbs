@@ -1,5 +1,5 @@
-// Hash: 5a8541c6061bbf422cb2b6c26e201eb5ab0d4316fcc02372585f25f968d1e947
-// Version: 1.44.107
+// Hash: 08a7fbe8f1c470baaa2c8699cddace9b24597574570e3478dc7ff42fa4e3a90a
+// Version: 1.44.108
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -332,6 +332,7 @@ include "../WTH/main.fbs";
 include "../WXA/main.fbs";
 include "../WXF/main.fbs";
 include "../XMT/main.fbs";
+include "../XRC/main.fbs";
 include "../XTC/main.fbs";
 
 /// ORDINAL FREEZE -- APPEND ONLY, FOREVER.
@@ -500,7 +501,8 @@ enum RecordTypeExtended : ushort {
   WXA = 329,
   MLS = 330,
   PCT = 331,
-  SPT = 332
+  SPT = 332,
+  XRC = 333
 }  // Wide record types
 
 /// Individual record wrapper for any standard type

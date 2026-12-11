@@ -1467,7 +1467,10 @@ struct SCNReference FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MANEUVER_PLAN_CID = 68,
     VT_PROPAGATOR_CONFIG_CID = 70,
     VT_PARENT_REFERENCE_ID = 72,
-    VT_BRANCH_EPOCH = 74
+    VT_BRANCH_EPOCH = 74,
+    VT_TRAJECTORY_START_EPOCH = 76,
+    VT_TRAJECTORY_STOP_EPOCH = 78,
+    VT_TARGET_NAIF_ID = 80
   };
   /// Stable scenario-local id for this reference.
   const ::flatbuffers::String *REFERENCE_ID() const {
@@ -1617,6 +1620,21 @@ struct SCNReference FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *BRANCH_EPOCH() const {
     return GetPointer<const ::flatbuffers::String *>(VT_BRANCH_EPOCH);
   }
+  /// Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+  /// Empty leaves this end of the reference unbounded within its coverage.
+  const ::flatbuffers::String *TRAJECTORY_START_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TRAJECTORY_START_EPOCH);
+  }
+  /// Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+  /// When both bounds are set this must be at or after the start.
+  const ::flatbuffers::String *TRAJECTORY_STOP_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TRAJECTORY_STOP_EPOCH);
+  }
+  /// NAIF integer code of the encounter target. Zero means no encounter
+  /// target selected. This does not change the trajectory's central body.
+  int32_t TARGET_NAIF_ID() const {
+    return GetField<int32_t>(VT_TARGET_NAIF_ID, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1694,6 +1712,11 @@ struct SCNReference FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(PARENT_REFERENCE_ID()) &&
            VerifyOffset(verifier, VT_BRANCH_EPOCH) &&
            verifier.VerifyString(BRANCH_EPOCH()) &&
+           VerifyOffset(verifier, VT_TRAJECTORY_START_EPOCH) &&
+           verifier.VerifyString(TRAJECTORY_START_EPOCH()) &&
+           VerifyOffset(verifier, VT_TRAJECTORY_STOP_EPOCH) &&
+           verifier.VerifyString(TRAJECTORY_STOP_EPOCH()) &&
+           VerifyField<int32_t>(verifier, VT_TARGET_NAIF_ID, 4) &&
            verifier.EndTable();
   }
 };
@@ -1810,6 +1833,15 @@ struct SCNReferenceBuilder {
   void add_BRANCH_EPOCH(::flatbuffers::Offset<::flatbuffers::String> BRANCH_EPOCH) {
     fbb_.AddOffset(SCNReference::VT_BRANCH_EPOCH, BRANCH_EPOCH);
   }
+  void add_TRAJECTORY_START_EPOCH(::flatbuffers::Offset<::flatbuffers::String> TRAJECTORY_START_EPOCH) {
+    fbb_.AddOffset(SCNReference::VT_TRAJECTORY_START_EPOCH, TRAJECTORY_START_EPOCH);
+  }
+  void add_TRAJECTORY_STOP_EPOCH(::flatbuffers::Offset<::flatbuffers::String> TRAJECTORY_STOP_EPOCH) {
+    fbb_.AddOffset(SCNReference::VT_TRAJECTORY_STOP_EPOCH, TRAJECTORY_STOP_EPOCH);
+  }
+  void add_TARGET_NAIF_ID(int32_t TARGET_NAIF_ID) {
+    fbb_.AddElement<int32_t>(SCNReference::VT_TARGET_NAIF_ID, TARGET_NAIF_ID, 0);
+  }
   explicit SCNReferenceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1858,8 +1890,14 @@ inline ::flatbuffers::Offset<SCNReference> CreateSCNReference(
     ::flatbuffers::Offset<::flatbuffers::String> MANEUVER_PLAN_CID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> PROPAGATOR_CONFIG_CID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> PARENT_REFERENCE_ID = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> BRANCH_EPOCH = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> BRANCH_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TRAJECTORY_START_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TRAJECTORY_STOP_EPOCH = 0,
+    int32_t TARGET_NAIF_ID = 0) {
   SCNReferenceBuilder builder_(_fbb);
+  builder_.add_TARGET_NAIF_ID(TARGET_NAIF_ID);
+  builder_.add_TRAJECTORY_STOP_EPOCH(TRAJECTORY_STOP_EPOCH);
+  builder_.add_TRAJECTORY_START_EPOCH(TRAJECTORY_START_EPOCH);
   builder_.add_BRANCH_EPOCH(BRANCH_EPOCH);
   builder_.add_PARENT_REFERENCE_ID(PARENT_REFERENCE_ID);
   builder_.add_PROPAGATOR_CONFIG_CID(PROPAGATOR_CONFIG_CID);
@@ -1936,7 +1974,10 @@ inline ::flatbuffers::Offset<SCNReference> CreateSCNReferenceDirect(
     const char *MANEUVER_PLAN_CID = nullptr,
     const char *PROPAGATOR_CONFIG_CID = nullptr,
     const char *PARENT_REFERENCE_ID = nullptr,
-    const char *BRANCH_EPOCH = nullptr) {
+    const char *BRANCH_EPOCH = nullptr,
+    const char *TRAJECTORY_START_EPOCH = nullptr,
+    const char *TRAJECTORY_STOP_EPOCH = nullptr,
+    int32_t TARGET_NAIF_ID = 0) {
   auto REFERENCE_ID__ = REFERENCE_ID ? _fbb.CreateString(REFERENCE_ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
@@ -1960,6 +2001,8 @@ inline ::flatbuffers::Offset<SCNReference> CreateSCNReferenceDirect(
   auto PROPAGATOR_CONFIG_CID__ = PROPAGATOR_CONFIG_CID ? _fbb.CreateString(PROPAGATOR_CONFIG_CID) : 0;
   auto PARENT_REFERENCE_ID__ = PARENT_REFERENCE_ID ? _fbb.CreateString(PARENT_REFERENCE_ID) : 0;
   auto BRANCH_EPOCH__ = BRANCH_EPOCH ? _fbb.CreateString(BRANCH_EPOCH) : 0;
+  auto TRAJECTORY_START_EPOCH__ = TRAJECTORY_START_EPOCH ? _fbb.CreateString(TRAJECTORY_START_EPOCH) : 0;
+  auto TRAJECTORY_STOP_EPOCH__ = TRAJECTORY_STOP_EPOCH ? _fbb.CreateString(TRAJECTORY_STOP_EPOCH) : 0;
   return CreateSCNReference(
       _fbb,
       REFERENCE_ID__,
@@ -1997,7 +2040,10 @@ inline ::flatbuffers::Offset<SCNReference> CreateSCNReferenceDirect(
       MANEUVER_PLAN_CID__,
       PROPAGATOR_CONFIG_CID__,
       PARENT_REFERENCE_ID__,
-      BRANCH_EPOCH__);
+      BRANCH_EPOCH__,
+      TRAJECTORY_START_EPOCH__,
+      TRAJECTORY_STOP_EPOCH__,
+      TARGET_NAIF_ID);
 }
 
 /// Imported scenario event payload composed from existing SDS records.
@@ -3161,7 +3207,8 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DESCRIPTION = 54,
     VT_REVISION_NOTE = 56,
     VT_REVISION_SEQ = 58,
-    VT_CREATED_AT = 60
+    VT_CREATED_AT = 60,
+    VT_EXECUTION_RECEIPT_CIDS = 62
   };
   /// Stable id for the scenario.
   const ::flatbuffers::String *SCENARIO_ID() const {
@@ -3286,6 +3333,13 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint64_t CREATED_AT() const {
     return GetField<uint64_t>(VT_CREATED_AT, 0);
   }
+  /// CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+  /// Hash each root FlatBuffer with its identifier and no length prefix.
+  /// The receipt's SCENARIO_ID must match this scenario. Different runs
+  /// of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *EXECUTION_RECEIPT_CIDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_EXECUTION_RECEIPT_CIDS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3342,6 +3396,9 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(REVISION_NOTE()) &&
            VerifyField<uint32_t>(verifier, VT_REVISION_SEQ, 4) &&
            VerifyField<uint64_t>(verifier, VT_CREATED_AT, 8) &&
+           VerifyOffset(verifier, VT_EXECUTION_RECEIPT_CIDS) &&
+           verifier.VerifyVector(EXECUTION_RECEIPT_CIDS()) &&
+           verifier.VerifyVectorOfStrings(EXECUTION_RECEIPT_CIDS()) &&
            verifier.EndTable();
   }
 };
@@ -3437,6 +3494,9 @@ struct SCNBuilder {
   void add_CREATED_AT(uint64_t CREATED_AT) {
     fbb_.AddElement<uint64_t>(SCN::VT_CREATED_AT, CREATED_AT, 0);
   }
+  void add_EXECUTION_RECEIPT_CIDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> EXECUTION_RECEIPT_CIDS) {
+    fbb_.AddOffset(SCN::VT_EXECUTION_RECEIPT_CIDS, EXECUTION_RECEIPT_CIDS);
+  }
   explicit SCNBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3478,10 +3538,12 @@ inline ::flatbuffers::Offset<SCN> CreateSCN(
     ::flatbuffers::Offset<::flatbuffers::String> DESCRIPTION = 0,
     ::flatbuffers::Offset<::flatbuffers::String> REVISION_NOTE = 0,
     uint32_t REVISION_SEQ = 0,
-    uint64_t CREATED_AT = 0) {
+    uint64_t CREATED_AT = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> EXECUTION_RECEIPT_CIDS = 0) {
   SCNBuilder builder_(_fbb);
   builder_.add_CREATED_AT(CREATED_AT);
   builder_.add_SIM_SPEED(SIM_SPEED);
+  builder_.add_EXECUTION_RECEIPT_CIDS(EXECUTION_RECEIPT_CIDS);
   builder_.add_REVISION_SEQ(REVISION_SEQ);
   builder_.add_REVISION_NOTE(REVISION_NOTE);
   builder_.add_DESCRIPTION(DESCRIPTION);
@@ -3542,7 +3604,8 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
     const char *DESCRIPTION = nullptr,
     const char *REVISION_NOTE = nullptr,
     uint32_t REVISION_SEQ = 0,
-    uint64_t CREATED_AT = 0) {
+    uint64_t CREATED_AT = 0,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *EXECUTION_RECEIPT_CIDS = nullptr) {
   auto SCENARIO_ID__ = SCENARIO_ID ? _fbb.CreateString(SCENARIO_ID) : 0;
   auto REFERENCES__ = REFERENCES ? _fbb.CreateVector<::flatbuffers::Offset<SCNReference>>(*REFERENCES) : 0;
   auto FOCUSED_REFERENCE_ID__ = FOCUSED_REFERENCE_ID ? _fbb.CreateString(FOCUSED_REFERENCE_ID) : 0;
@@ -3559,6 +3622,7 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
   auto TITLE__ = TITLE ? _fbb.CreateString(TITLE) : 0;
   auto DESCRIPTION__ = DESCRIPTION ? _fbb.CreateString(DESCRIPTION) : 0;
   auto REVISION_NOTE__ = REVISION_NOTE ? _fbb.CreateString(REVISION_NOTE) : 0;
+  auto EXECUTION_RECEIPT_CIDS__ = EXECUTION_RECEIPT_CIDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*EXECUTION_RECEIPT_CIDS) : 0;
   return CreateSCN(
       _fbb,
       SCENARIO_ID__,
@@ -3589,7 +3653,8 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
       DESCRIPTION__,
       REVISION_NOTE__,
       REVISION_SEQ,
-      CREATED_AT);
+      CREATED_AT,
+      EXECUTION_RECEIPT_CIDS__);
 }
 
 inline const SCN *GetSCN(const void *buf) {

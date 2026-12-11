@@ -165,6 +165,15 @@ export declare class SCN implements flatbuffers.IUnpackableObject<SCNT> {
      * Unix timestamp in milliseconds when this scenario revision was authored.
      */
     CREATED_AT(): bigint;
+    /**
+     * CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+     * Hash each root FlatBuffer with its identifier and no length prefix.
+     * The receipt's SCENARIO_ID must match this scenario. Different runs
+     * of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+     */
+    EXECUTION_RECEIPT_CIDS(index: number): string;
+    EXECUTION_RECEIPT_CIDS(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+    executionReceiptCidsLength(): number;
     static startSCN(builder: flatbuffers.Builder): void;
     static addScenarioId(builder: flatbuffers.Builder, SCENARIO_IDOffset: flatbuffers.Offset): void;
     static addReferences(builder: flatbuffers.Builder, REFERENCESOffset: flatbuffers.Offset): void;
@@ -201,6 +210,9 @@ export declare class SCN implements flatbuffers.IUnpackableObject<SCNT> {
     static addRevisionNote(builder: flatbuffers.Builder, REVISION_NOTEOffset: flatbuffers.Offset): void;
     static addRevisionSeq(builder: flatbuffers.Builder, REVISION_SEQ: number): void;
     static addCreatedAt(builder: flatbuffers.Builder, CREATED_AT: bigint): void;
+    static addExecutionReceiptCids(builder: flatbuffers.Builder, EXECUTION_RECEIPT_CIDSOffset: flatbuffers.Offset): void;
+    static createExecutionReceiptCidsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startExecutionReceiptCidsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endSCN(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSCNBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSCNBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -237,7 +249,8 @@ export declare class SCNT implements flatbuffers.IGeneratedObject {
     REVISION_NOTE: string | Uint8Array | null;
     REVISION_SEQ: number;
     CREATED_AT: bigint;
-    constructor(SCENARIO_ID?: string | Uint8Array | null, REFERENCES?: (SCNReferenceT)[], EVENT?: SCNEventT | null, FOCUSED_REFERENCE_INDEX?: number, FOCUSED_REFERENCE_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, SIM_SPEED?: number, USE_BODY_FIXED_FRAME?: boolean, REFERENCE_FRAME?: RFMT | null, ACTION?: scenarioActionCode, VIEW_STATE?: VSTT | null, ASSETS_CHANGED?: SCNAssetsChangedT | null, START_EPOCH?: string | Uint8Array | null, STOP_EPOCH?: string | Uint8Array | null, ANIMATING?: boolean, WINDOW_START?: string | Uint8Array | null, WINDOW_STOP?: string | Uint8Array | null, PROPAGATOR_MODULE_ID?: string | Uint8Array | null, PINNED_ROWS?: (SCNPinnedRowT)[], SIGNATURE?: (number)[], RIC_BOX?: SCNRicBoxT | null, SCENE_SETTINGS?: SCNSceneSettingsT | null, PARENT_CID?: string | Uint8Array | null, ROOM_ID?: string | Uint8Array | null, TITLE?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, REVISION_NOTE?: string | Uint8Array | null, REVISION_SEQ?: number, CREATED_AT?: bigint);
+    EXECUTION_RECEIPT_CIDS: (string)[];
+    constructor(SCENARIO_ID?: string | Uint8Array | null, REFERENCES?: (SCNReferenceT)[], EVENT?: SCNEventT | null, FOCUSED_REFERENCE_INDEX?: number, FOCUSED_REFERENCE_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, SIM_SPEED?: number, USE_BODY_FIXED_FRAME?: boolean, REFERENCE_FRAME?: RFMT | null, ACTION?: scenarioActionCode, VIEW_STATE?: VSTT | null, ASSETS_CHANGED?: SCNAssetsChangedT | null, START_EPOCH?: string | Uint8Array | null, STOP_EPOCH?: string | Uint8Array | null, ANIMATING?: boolean, WINDOW_START?: string | Uint8Array | null, WINDOW_STOP?: string | Uint8Array | null, PROPAGATOR_MODULE_ID?: string | Uint8Array | null, PINNED_ROWS?: (SCNPinnedRowT)[], SIGNATURE?: (number)[], RIC_BOX?: SCNRicBoxT | null, SCENE_SETTINGS?: SCNSceneSettingsT | null, PARENT_CID?: string | Uint8Array | null, ROOM_ID?: string | Uint8Array | null, TITLE?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, REVISION_NOTE?: string | Uint8Array | null, REVISION_SEQ?: number, CREATED_AT?: bigint, EXECUTION_RECEIPT_CIDS?: (string)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SCN.d.ts.map
