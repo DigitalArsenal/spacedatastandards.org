@@ -1423,13 +1423,18 @@ class SCNSceneSettings : flatbuffers.handle
     /// ORBIT_HIDE_KM when both are set.
     def ORBIT_HIDE_RADII() -> float:
         return flatbuffers.field_float64(buf_, pos_, 36, nan)
+    /// Minimum fraction of one orbital period visible in the viewport for a
+    /// planetary orbit to be drawn. The range is 0 to 1. Zero disables this
+    /// scene-wide threshold and NaN keeps the application's default.
+    def ORBIT_MINIMUM_VISIBLE_FRACTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 38, nan)
 
 def GetRootAsSCNSceneSettings(buf:string): return SCNSceneSettings { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNSceneSettingsBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(17)
+        b_.StartObject(18)
         return this
     def add_SHOW_BODIES(SHOW_BODIES:scnToggle):
         b_.PrependInt8Slot(0, SHOW_BODIES, 0)
@@ -1481,6 +1486,9 @@ struct SCNSceneSettingsBuilder:
         return this
     def add_ORBIT_HIDE_RADII(ORBIT_HIDE_RADII:float):
         b_.PrependFloat64Slot(16, ORBIT_HIDE_RADII, nan)
+        return this
+    def add_ORBIT_MINIMUM_VISIBLE_FRACTION(ORBIT_MINIMUM_VISIBLE_FRACTION:float):
+        b_.PrependFloat64Slot(17, ORBIT_MINIMUM_VISIBLE_FRACTION, nan)
         return this
     def end():
         return b_.EndObject()

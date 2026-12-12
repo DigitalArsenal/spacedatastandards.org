@@ -120,6 +120,12 @@ public final class SCNSceneSettings extends com.google.flatbuffers.Table {
    * ORBIT_HIDE_KM when both are set.
    */
   public double ORBIT_HIDE_RADII() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Minimum fraction of one orbital period visible in the viewport for a
+   * planetary orbit to be drawn. The range is 0 to 1. Zero disables this
+   * scene-wide threshold and NaN keeps the application's default.
+   */
+  public double ORBIT_MINIMUM_VISIBLE_FRACTION() { int o = __offset(38); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createSCNSceneSettings(FlatBufferBuilder builder,
       byte SHOW_BODIES,
@@ -138,8 +144,10 @@ public final class SCNSceneSettings extends com.google.flatbuffers.Table {
       int REFERENCES_HIDDENOffset,
       double CUTAWAY_LONGITUDE_DEG,
       int BODIESOffset,
-      double ORBIT_HIDE_RADII) {
-    builder.startTable(17);
+      double ORBIT_HIDE_RADII,
+      double ORBIT_MINIMUM_VISIBLE_FRACTION) {
+    builder.startTable(18);
+    SCNSceneSettings.addOrbitMinimumVisibleFraction(builder, ORBIT_MINIMUM_VISIBLE_FRACTION);
     SCNSceneSettings.addOrbitHideRadii(builder, ORBIT_HIDE_RADII);
     SCNSceneSettings.addCutawayLongitudeDeg(builder, CUTAWAY_LONGITUDE_DEG);
     SCNSceneSettings.addGridResolution(builder, GRID_RESOLUTION);
@@ -160,7 +168,7 @@ public final class SCNSceneSettings extends com.google.flatbuffers.Table {
     return SCNSceneSettings.endSCNSceneSettings(builder);
   }
 
-  public static void startSCNSceneSettings(FlatBufferBuilder builder) { builder.startTable(17); }
+  public static void startSCNSceneSettings(FlatBufferBuilder builder) { builder.startTable(18); }
   public static void addShowBodies(FlatBufferBuilder builder, byte SHOW_BODIES) { builder.addByte(0, SHOW_BODIES, 0); }
   public static void addShowAsteroids(FlatBufferBuilder builder, byte SHOW_ASTEROIDS) { builder.addByte(1, SHOW_ASTEROIDS, 0); }
   public static void addShowMoreAsteroids(FlatBufferBuilder builder, byte SHOW_MORE_ASTEROIDS) { builder.addByte(2, SHOW_MORE_ASTEROIDS, 0); }
@@ -186,6 +194,7 @@ public final class SCNSceneSettings extends com.google.flatbuffers.Table {
   public static int createBodiesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startBodiesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addOrbitHideRadii(FlatBufferBuilder builder, double ORBIT_HIDE_RADII) { builder.addDouble(16, ORBIT_HIDE_RADII, Double.NaN); }
+  public static void addOrbitMinimumVisibleFraction(FlatBufferBuilder builder, double ORBIT_MINIMUM_VISIBLE_FRACTION) { builder.addDouble(17, ORBIT_MINIMUM_VISIBLE_FRACTION, Double.NaN); }
   public static int endSCNSceneSettings(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

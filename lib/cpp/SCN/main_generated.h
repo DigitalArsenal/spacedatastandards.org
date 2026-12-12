@@ -2963,7 +2963,8 @@ struct SCNSceneSettings FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_REFERENCES_HIDDEN = 30,
     VT_CUTAWAY_LONGITUDE_DEG = 32,
     VT_BODIES = 34,
-    VT_ORBIT_HIDE_RADII = 36
+    VT_ORBIT_HIDE_RADII = 36,
+    VT_ORBIT_MINIMUM_VISIBLE_FRACTION = 38
   };
   /// The planets, moons and Sun are drawn while not the centered body.
   scnToggle SHOW_BODIES() const {
@@ -3041,6 +3042,12 @@ struct SCNSceneSettings FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double ORBIT_HIDE_RADII() const {
     return GetField<double>(VT_ORBIT_HIDE_RADII, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Minimum fraction of one orbital period visible in the viewport for a
+  /// planetary orbit to be drawn. The range is 0 to 1. Zero disables this
+  /// scene-wide threshold and NaN keeps the application's default.
+  double ORBIT_MINIMUM_VISIBLE_FRACTION() const {
+    return GetField<double>(VT_ORBIT_MINIMUM_VISIBLE_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3070,6 +3077,7 @@ struct SCNSceneSettings FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(BODIES()) &&
            verifier.VerifyVectorOfTables(BODIES()) &&
            VerifyField<double>(verifier, VT_ORBIT_HIDE_RADII, 8) &&
+           VerifyField<double>(verifier, VT_ORBIT_MINIMUM_VISIBLE_FRACTION, 8) &&
            verifier.EndTable();
   }
 };
@@ -3129,6 +3137,9 @@ struct SCNSceneSettingsBuilder {
   void add_ORBIT_HIDE_RADII(double ORBIT_HIDE_RADII) {
     fbb_.AddElement<double>(SCNSceneSettings::VT_ORBIT_HIDE_RADII, ORBIT_HIDE_RADII, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_ORBIT_MINIMUM_VISIBLE_FRACTION(double ORBIT_MINIMUM_VISIBLE_FRACTION) {
+    fbb_.AddElement<double>(SCNSceneSettings::VT_ORBIT_MINIMUM_VISIBLE_FRACTION, ORBIT_MINIMUM_VISIBLE_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit SCNSceneSettingsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3158,8 +3169,10 @@ inline ::flatbuffers::Offset<SCNSceneSettings> CreateSCNSceneSettings(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> REFERENCES_HIDDEN = 0,
     double CUTAWAY_LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SCNBodyDisplay>>> BODIES = 0,
-    double ORBIT_HIDE_RADII = std::numeric_limits<double>::quiet_NaN()) {
+    double ORBIT_HIDE_RADII = std::numeric_limits<double>::quiet_NaN(),
+    double ORBIT_MINIMUM_VISIBLE_FRACTION = std::numeric_limits<double>::quiet_NaN()) {
   SCNSceneSettingsBuilder builder_(_fbb);
+  builder_.add_ORBIT_MINIMUM_VISIBLE_FRACTION(ORBIT_MINIMUM_VISIBLE_FRACTION);
   builder_.add_ORBIT_HIDE_RADII(ORBIT_HIDE_RADII);
   builder_.add_CUTAWAY_LONGITUDE_DEG(CUTAWAY_LONGITUDE_DEG);
   builder_.add_GRID_RESOLUTION(GRID_RESOLUTION);
@@ -3198,7 +3211,8 @@ inline ::flatbuffers::Offset<SCNSceneSettings> CreateSCNSceneSettingsDirect(
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *REFERENCES_HIDDEN = nullptr,
     double CUTAWAY_LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
     const std::vector<::flatbuffers::Offset<SCNBodyDisplay>> *BODIES = nullptr,
-    double ORBIT_HIDE_RADII = std::numeric_limits<double>::quiet_NaN()) {
+    double ORBIT_HIDE_RADII = std::numeric_limits<double>::quiet_NaN(),
+    double ORBIT_MINIMUM_VISIBLE_FRACTION = std::numeric_limits<double>::quiet_NaN()) {
   auto ASTEROID_FAMILIES__ = ASTEROID_FAMILIES ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*ASTEROID_FAMILIES) : 0;
   auto GRID_TYPE__ = GRID_TYPE ? _fbb.CreateString(GRID_TYPE) : 0;
   auto REFERENCES_SHOWN__ = REFERENCES_SHOWN ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*REFERENCES_SHOWN) : 0;
@@ -3222,7 +3236,8 @@ inline ::flatbuffers::Offset<SCNSceneSettings> CreateSCNSceneSettingsDirect(
       REFERENCES_HIDDEN__,
       CUTAWAY_LONGITUDE_DEG,
       BODIES__,
-      ORBIT_HIDE_RADII);
+      ORBIT_HIDE_RADII,
+      ORBIT_MINIMUM_VISIBLE_FRACTION);
 }
 
 /// Scenario - canonical scene composition and simulation state for external

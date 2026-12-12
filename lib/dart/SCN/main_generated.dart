@@ -2963,10 +2963,15 @@ class SCNSceneSettings {
   ///  ORBIT_HIDE_KM when both are set.
   double get ORBIT_HIDE_RADII => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, double.nan);
   double get orbitHideRadii => ORBIT_HIDE_RADII;
+  ///  Minimum fraction of one orbital period visible in the viewport for a
+  ///  planetary orbit to be drawn. The range is 0 to 1. Zero disables this
+  ///  scene-wide threshold and NaN keeps the application's default.
+  double get ORBIT_MINIMUM_VISIBLE_FRACTION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 38, double.nan);
+  double get orbitMinimumVisibleFraction => ORBIT_MINIMUM_VISIBLE_FRACTION;
 
   @override
   String toString() {
-    return 'SCNSceneSettings{showBodies: ${showBodies}, showAsteroids: ${showAsteroids}, showMoreAsteroids: ${showMoreAsteroids}, asteroidHMax: ${asteroidHMax}, asteroidFamilies: ${asteroidFamilies}, showOrbits: ${showOrbits}, showLabels: ${showLabels}, orbitHideKm: ${orbitHideKm}, gridType: ${gridType}, gridResolution: ${gridResolution}, gridSelectable: ${gridSelectable}, milkyWay: ${milkyWay}, referencesShown: ${referencesShown}, referencesHidden: ${referencesHidden}, cutawayLongitudeDeg: ${cutawayLongitudeDeg}, BODIES: ${BODIES}, orbitHideRadii: ${orbitHideRadii}}';
+    return 'SCNSceneSettings{showBodies: ${showBodies}, showAsteroids: ${showAsteroids}, showMoreAsteroids: ${showMoreAsteroids}, asteroidHMax: ${asteroidHMax}, asteroidFamilies: ${asteroidFamilies}, showOrbits: ${showOrbits}, showLabels: ${showLabels}, orbitHideKm: ${orbitHideKm}, gridType: ${gridType}, gridResolution: ${gridResolution}, gridSelectable: ${gridSelectable}, milkyWay: ${milkyWay}, referencesShown: ${referencesShown}, referencesHidden: ${referencesHidden}, cutawayLongitudeDeg: ${cutawayLongitudeDeg}, BODIES: ${BODIES}, orbitHideRadii: ${orbitHideRadii}, orbitMinimumVisibleFraction: ${orbitMinimumVisibleFraction}}';
   }
 }
 
@@ -2984,7 +2989,7 @@ class SCNSceneSettingsBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(17);
+    fbBuilder.startTable(18);
   }
 
   int addShowBodies(scnToggle? SHOW_BODIES) {
@@ -3055,6 +3060,10 @@ class SCNSceneSettingsBuilder {
     fbBuilder.addFloat64(16, ORBIT_HIDE_RADII);
     return fbBuilder.offset;
   }
+  int addOrbitMinimumVisibleFraction(double? ORBIT_MINIMUM_VISIBLE_FRACTION) {
+    fbBuilder.addFloat64(17, ORBIT_MINIMUM_VISIBLE_FRACTION);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3079,6 +3088,7 @@ class SCNSceneSettingsObjectBuilder extends fb.ObjectBuilder {
   final double? _CUTAWAY_LONGITUDE_DEG;
   final List<SCNBodyDisplayObjectBuilder>? _BODIES;
   final double? _ORBIT_HIDE_RADII;
+  final double? _ORBIT_MINIMUM_VISIBLE_FRACTION;
 
   SCNSceneSettingsObjectBuilder({
     scnToggle? SHOW_BODIES,
@@ -3114,6 +3124,8 @@ class SCNSceneSettingsObjectBuilder extends fb.ObjectBuilder {
     List<SCNBodyDisplayObjectBuilder>? BODIES,
     double? ORBIT_HIDE_RADII,
     double? orbitHideRadii,
+    double? ORBIT_MINIMUM_VISIBLE_FRACTION,
+    double? orbitMinimumVisibleFraction,
   })
       : _SHOW_BODIES = showBodies ?? SHOW_BODIES,
         _SHOW_ASTEROIDS = showAsteroids ?? SHOW_ASTEROIDS,
@@ -3131,7 +3143,8 @@ class SCNSceneSettingsObjectBuilder extends fb.ObjectBuilder {
         _REFERENCES_HIDDEN = referencesHidden ?? REFERENCES_HIDDEN,
         _CUTAWAY_LONGITUDE_DEG = cutawayLongitudeDeg ?? CUTAWAY_LONGITUDE_DEG,
         _BODIES = BODIES,
-        _ORBIT_HIDE_RADII = orbitHideRadii ?? ORBIT_HIDE_RADII;
+        _ORBIT_HIDE_RADII = orbitHideRadii ?? ORBIT_HIDE_RADII,
+        _ORBIT_MINIMUM_VISIBLE_FRACTION = orbitMinimumVisibleFraction ?? ORBIT_MINIMUM_VISIBLE_FRACTION;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3146,7 +3159,7 @@ class SCNSceneSettingsObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_REFERENCES_HIDDEN!.map(fbBuilder.writeString).toList());
     final int? BODIESOffset = _BODIES == null ? null
         : fbBuilder.writeList(_BODIES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(17);
+    fbBuilder.startTable(18);
     fbBuilder.addInt8(0, _SHOW_BODIES?.value);
     fbBuilder.addInt8(1, _SHOW_ASTEROIDS?.value);
     fbBuilder.addInt8(2, _SHOW_MORE_ASTEROIDS?.value);
@@ -3164,6 +3177,7 @@ class SCNSceneSettingsObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(14, _CUTAWAY_LONGITUDE_DEG);
     fbBuilder.addOffset(15, BODIESOffset);
     fbBuilder.addFloat64(16, _ORBIT_HIDE_RADII);
+    fbBuilder.addFloat64(17, _ORBIT_MINIMUM_VISIBLE_FRACTION);
     return fbBuilder.endTable();
   }
 

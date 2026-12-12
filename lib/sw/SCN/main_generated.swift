@@ -1592,6 +1592,7 @@ public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInit
     static let CUTAWAY_LONGITUDE_DEG: VOffset = 32
     static let BODIES: VOffset = 34
     static let ORBIT_HIDE_RADII: VOffset = 36
+    static let ORBIT_MINIMUM_VISIBLE_FRACTION: VOffset = 38
   }
 
   ///  The planets, moons and Sun are drawn while not the centered body.
@@ -1637,7 +1638,11 @@ public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInit
   ///  0.8 and 1.2 times that distance; 0 never hides them. Read before
   ///  ORBIT_HIDE_KM when both are set.
   public var ORBIT_HIDE_RADII: Double { let o = _accessor.offset(VT.ORBIT_HIDE_RADII); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startSCNSceneSettings(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
+  ///  Minimum fraction of one orbital period visible in the viewport for a
+  ///  planetary orbit to be drawn. The range is 0 to 1. Zero disables this
+  ///  scene-wide threshold and NaN keeps the application's default.
+  public var ORBIT_MINIMUM_VISIBLE_FRACTION: Double { let o = _accessor.offset(VT.ORBIT_MINIMUM_VISIBLE_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSCNSceneSettings(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 18) }
   public static func add(SHOW_BODIES: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_BODIES.rawValue, def: 0, at: VT.SHOW_BODIES) }
   public static func add(SHOW_ASTEROIDS: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_ASTEROIDS.rawValue, def: 0, at: VT.SHOW_ASTEROIDS) }
   public static func add(SHOW_MORE_ASTEROIDS: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_MORE_ASTEROIDS.rawValue, def: 0, at: VT.SHOW_MORE_ASTEROIDS) }
@@ -1655,6 +1660,7 @@ public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInit
   public static func add(CUTAWAY_LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CUTAWAY_LONGITUDE_DEG, def: .nan, at: VT.CUTAWAY_LONGITUDE_DEG) }
   public static func addVectorOf(BODIES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BODIES, at: VT.BODIES) }
   public static func add(ORBIT_HIDE_RADII: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORBIT_HIDE_RADII, def: .nan, at: VT.ORBIT_HIDE_RADII) }
+  public static func add(ORBIT_MINIMUM_VISIBLE_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORBIT_MINIMUM_VISIBLE_FRACTION, def: .nan, at: VT.ORBIT_MINIMUM_VISIBLE_FRACTION) }
   public static func endSCNSceneSettings(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCNSceneSettings(
     _ fbb: inout FlatBufferBuilder,
@@ -1674,7 +1680,8 @@ public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInit
     REFERENCES_HIDDENVectorOffset REFERENCES_HIDDEN: Offset = Offset(),
     CUTAWAY_LONGITUDE_DEG: Double = .nan,
     BODIESVectorOffset BODIES: Offset = Offset(),
-    ORBIT_HIDE_RADII: Double = .nan
+    ORBIT_HIDE_RADII: Double = .nan,
+    ORBIT_MINIMUM_VISIBLE_FRACTION: Double = .nan
   ) -> Offset {
     let __start = SCNSceneSettings.startSCNSceneSettings(&fbb)
     SCNSceneSettings.add(SHOW_BODIES: SHOW_BODIES, &fbb)
@@ -1694,6 +1701,7 @@ public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInit
     SCNSceneSettings.add(CUTAWAY_LONGITUDE_DEG: CUTAWAY_LONGITUDE_DEG, &fbb)
     SCNSceneSettings.addVectorOf(BODIES: BODIES, &fbb)
     SCNSceneSettings.add(ORBIT_HIDE_RADII: ORBIT_HIDE_RADII, &fbb)
+    SCNSceneSettings.add(ORBIT_MINIMUM_VISIBLE_FRACTION: ORBIT_MINIMUM_VISIBLE_FRACTION, &fbb)
     return SCNSceneSettings.endSCNSceneSettings(&fbb, start: __start)
   }
 
@@ -1716,6 +1724,7 @@ public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInit
     try _v.visit(field: VT.CUTAWAY_LONGITUDE_DEG, fieldName: "CUTAWAY_LONGITUDE_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.BODIES, fieldName: "BODIES", required: false, type: ForwardOffset<Vector<ForwardOffset<SCNBodyDisplay>, SCNBodyDisplay>>.self)
     try _v.visit(field: VT.ORBIT_HIDE_RADII, fieldName: "ORBIT_HIDE_RADII", required: false, type: Double.self)
+    try _v.visit(field: VT.ORBIT_MINIMUM_VISIBLE_FRACTION, fieldName: "ORBIT_MINIMUM_VISIBLE_FRACTION", required: false, type: Double.self)
     _v.finish()
   }
 }

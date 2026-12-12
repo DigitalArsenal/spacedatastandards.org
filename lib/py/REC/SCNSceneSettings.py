@@ -232,8 +232,18 @@ class SCNSceneSettings(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Minimum fraction of one orbital period visible in the viewport for a
+    # planetary orbit to be drawn. The range is 0 to 1. Zero disables this
+    # scene-wide threshold and NaN keeps the application's default.
+    # SCNSceneSettings
+    def ORBIT_MINIMUM_VISIBLE_FRACTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def SCNSceneSettingsStart(builder):
-    builder.StartObject(17)
+    builder.StartObject(18)
 
 def Start(builder):
     SCNSceneSettingsStart(builder)
@@ -388,6 +398,12 @@ def SCNSceneSettingsAddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII):
 def AddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII):
     SCNSceneSettingsAddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII)
 
+def SCNSceneSettingsAddORBIT_MINIMUM_VISIBLE_FRACTION(builder, ORBIT_MINIMUM_VISIBLE_FRACTION):
+    builder.PrependFloat64Slot(17, ORBIT_MINIMUM_VISIBLE_FRACTION, float('nan'))
+
+def AddORBIT_MINIMUM_VISIBLE_FRACTION(builder, ORBIT_MINIMUM_VISIBLE_FRACTION):
+    SCNSceneSettingsAddORBIT_MINIMUM_VISIBLE_FRACTION(builder, ORBIT_MINIMUM_VISIBLE_FRACTION)
+
 def SCNSceneSettingsEnd(builder):
     return builder.EndObject()
 
@@ -422,6 +438,7 @@ class SCNSceneSettingsT(object):
         CUTAWAY_LONGITUDE_DEG = float('nan'),
         BODIES = None,
         ORBIT_HIDE_RADII = float('nan'),
+        ORBIT_MINIMUM_VISIBLE_FRACTION = float('nan'),
     ):
         self.SHOW_BODIES = SHOW_BODIES  # type: int
         self.SHOW_ASTEROIDS = SHOW_ASTEROIDS  # type: int
@@ -440,6 +457,7 @@ class SCNSceneSettingsT(object):
         self.CUTAWAY_LONGITUDE_DEG = CUTAWAY_LONGITUDE_DEG  # type: float
         self.BODIES = BODIES  # type: Optional[List[SCNBodyDisplay.SCNBodyDisplayT]]
         self.ORBIT_HIDE_RADII = ORBIT_HIDE_RADII  # type: float
+        self.ORBIT_MINIMUM_VISIBLE_FRACTION = ORBIT_MINIMUM_VISIBLE_FRACTION  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -495,6 +513,7 @@ class SCNSceneSettingsT(object):
                     sCNBodyDisplay_ = SCNBodyDisplay.SCNBodyDisplayT.InitFromObj(SCNSceneSettings.BODIES(i))
                     self.BODIES.append(sCNBodyDisplay_)
         self.ORBIT_HIDE_RADII = SCNSceneSettings.ORBIT_HIDE_RADII()
+        self.ORBIT_MINIMUM_VISIBLE_FRACTION = SCNSceneSettings.ORBIT_MINIMUM_VISIBLE_FRACTION()
 
     # SCNSceneSettingsT
     def Pack(self, builder):
@@ -555,5 +574,6 @@ class SCNSceneSettingsT(object):
         if self.BODIES is not None:
             SCNSceneSettingsAddBODIES(builder, BODIES)
         SCNSceneSettingsAddORBIT_HIDE_RADII(builder, self.ORBIT_HIDE_RADII)
+        SCNSceneSettingsAddORBIT_MINIMUM_VISIBLE_FRACTION(builder, self.ORBIT_MINIMUM_VISIBLE_FRACTION)
         SCNSceneSettings = SCNSceneSettingsEnd(builder)
         return SCNSceneSettings

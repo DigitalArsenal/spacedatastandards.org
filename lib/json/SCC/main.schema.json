@@ -3872,6 +3872,10 @@
         "ORBIT_HIDE_RADII" : {
                 "type" : "number",
                 "description" : "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which every body's orbit is hidden, unless\nSCNBodyDisplay.ORBIT_HIDE_RADII says otherwise; the orbits fade in between\n0.8 and 1.2 times that distance; 0 never hides them. Read before\nORBIT_HIDE_KM when both are set."
+              },
+        "ORBIT_MINIMUM_VISIBLE_FRACTION" : {
+                "type" : "number",
+                "description" : "Minimum fraction of one orbital period visible in the viewport for a\nplanetary orbit to be drawn. The range is 0 to 1. Zero disables this\nscene-wide threshold and NaN keeps the application's default."
               }
       },
       "additionalProperties" : false

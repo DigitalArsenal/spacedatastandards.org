@@ -71,6 +71,10 @@ public struct SCNSceneSettings : IFlatbufferObject
   /// 0.8 and 1.2 times that distance; 0 never hides them. Read before
   /// ORBIT_HIDE_KM when both are set.
   public double ORBIT_HIDE_RADII { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Minimum fraction of one orbital period visible in the viewport for a
+  /// planetary orbit to be drawn. The range is 0 to 1. Zero disables this
+  /// scene-wide threshold and NaN keeps the application's default.
+  public double ORBIT_MINIMUM_VISIBLE_FRACTION { get { int o = __p.__offset(38); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<SCNSceneSettings> CreateSCNSceneSettings(FlatBufferBuilder builder,
       scnToggle SHOW_BODIES = scnToggle.UNSET,
@@ -89,8 +93,10 @@ public struct SCNSceneSettings : IFlatbufferObject
       VectorOffset REFERENCES_HIDDENOffset = default(VectorOffset),
       double CUTAWAY_LONGITUDE_DEG = Double.NaN,
       VectorOffset BODIESOffset = default(VectorOffset),
-      double ORBIT_HIDE_RADII = Double.NaN) {
-    builder.StartTable(17);
+      double ORBIT_HIDE_RADII = Double.NaN,
+      double ORBIT_MINIMUM_VISIBLE_FRACTION = Double.NaN) {
+    builder.StartTable(18);
+    SCNSceneSettings.AddORBIT_MINIMUM_VISIBLE_FRACTION(builder, ORBIT_MINIMUM_VISIBLE_FRACTION);
     SCNSceneSettings.AddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII);
     SCNSceneSettings.AddCUTAWAY_LONGITUDE_DEG(builder, CUTAWAY_LONGITUDE_DEG);
     SCNSceneSettings.AddGRID_RESOLUTION(builder, GRID_RESOLUTION);
@@ -111,7 +117,7 @@ public struct SCNSceneSettings : IFlatbufferObject
     return SCNSceneSettings.EndSCNSceneSettings(builder);
   }
 
-  public static void StartSCNSceneSettings(FlatBufferBuilder builder) { builder.StartTable(17); }
+  public static void StartSCNSceneSettings(FlatBufferBuilder builder) { builder.StartTable(18); }
   public static void AddSHOW_BODIES(FlatBufferBuilder builder, scnToggle SHOW_BODIES) { builder.AddSbyte(0, (sbyte)SHOW_BODIES, 0); }
   public static void AddSHOW_ASTEROIDS(FlatBufferBuilder builder, scnToggle SHOW_ASTEROIDS) { builder.AddSbyte(1, (sbyte)SHOW_ASTEROIDS, 0); }
   public static void AddSHOW_MORE_ASTEROIDS(FlatBufferBuilder builder, scnToggle SHOW_MORE_ASTEROIDS) { builder.AddSbyte(2, (sbyte)SHOW_MORE_ASTEROIDS, 0); }
@@ -149,6 +155,7 @@ public struct SCNSceneSettings : IFlatbufferObject
   public static VectorOffset CreateBODIESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SCNBodyDisplay>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartBODIESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddORBIT_HIDE_RADII(FlatBufferBuilder builder, double ORBIT_HIDE_RADII) { builder.AddDouble(16, ORBIT_HIDE_RADII, Double.NaN); }
+  public static void AddORBIT_MINIMUM_VISIBLE_FRACTION(FlatBufferBuilder builder, double ORBIT_MINIMUM_VISIBLE_FRACTION) { builder.AddDouble(17, ORBIT_MINIMUM_VISIBLE_FRACTION, Double.NaN); }
   public static Offset<SCNSceneSettings> EndSCNSceneSettings(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCNSceneSettings>(o);
@@ -180,6 +187,7 @@ public struct SCNSceneSettings : IFlatbufferObject
     _o.BODIES = new List<SCNBodyDisplayT>();
     for (var _j = 0; _j < this.BODIESLength; ++_j) {_o.BODIES.Add(this.BODIES(_j).HasValue ? this.BODIES(_j).Value.UnPack() : null);}
     _o.ORBIT_HIDE_RADII = this.ORBIT_HIDE_RADII;
+    _o.ORBIT_MINIMUM_VISIBLE_FRACTION = this.ORBIT_MINIMUM_VISIBLE_FRACTION;
   }
   public static Offset<SCNSceneSettings> Pack(FlatBufferBuilder builder, SCNSceneSettingsT _o) {
     if (_o == null) return default(Offset<SCNSceneSettings>);
@@ -226,7 +234,8 @@ public struct SCNSceneSettings : IFlatbufferObject
       _REFERENCES_HIDDEN,
       _o.CUTAWAY_LONGITUDE_DEG,
       _BODIES,
-      _o.ORBIT_HIDE_RADII);
+      _o.ORBIT_HIDE_RADII,
+      _o.ORBIT_MINIMUM_VISIBLE_FRACTION);
   }
 }
 
@@ -249,6 +258,7 @@ public class SCNSceneSettingsT
   public double CUTAWAY_LONGITUDE_DEG { get; set; }
   public List<SCNBodyDisplayT> BODIES { get; set; }
   public double ORBIT_HIDE_RADII { get; set; }
+  public double ORBIT_MINIMUM_VISIBLE_FRACTION { get; set; }
 
   public SCNSceneSettingsT() {
     this.SHOW_BODIES = scnToggle.UNSET;
@@ -268,6 +278,7 @@ public class SCNSceneSettingsT
     this.CUTAWAY_LONGITUDE_DEG = Double.NaN;
     this.BODIES = null;
     this.ORBIT_HIDE_RADII = Double.NaN;
+    this.ORBIT_MINIMUM_VISIBLE_FRACTION = Double.NaN;
   }
 }
 
@@ -294,6 +305,7 @@ static public class SCNSceneSettingsVerify
       && verifier.VerifyField(tablePos, 32 /*CUTAWAY_LONGITUDE_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfTables(tablePos, 34 /*BODIES*/, SCNBodyDisplayVerify.Verify, false)
       && verifier.VerifyField(tablePos, 36 /*ORBIT_HIDE_RADII*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 38 /*ORBIT_MINIMUM_VISIBLE_FRACTION*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

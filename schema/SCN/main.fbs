@@ -1,5 +1,5 @@
-// Hash: a2490c038b8111b8f869483957d752370e531e0641099b1ff4675a8a773a7da4
-// Version: 1.136.15
+// Hash: fa8a65ba9ef59d8aa9e06f4fefa35ed824f388299a9ceea0c4aa476ab05d9a81
+// Version: 1.136.16
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -468,6 +468,10 @@ table SCNSceneSettings {
   /// 0.8 and 1.2 times that distance; 0 never hides them. Read before
   /// ORBIT_HIDE_KM when both are set.
   ORBIT_HIDE_RADII:double = nan;
+  /// Minimum fraction of one orbital period visible in the viewport for a
+  /// planetary orbit to be drawn. The range is 0 to 1. Zero disables this
+  /// scene-wide threshold and NaN keeps the application's default.
+  ORBIT_MINIMUM_VISIBLE_FRACTION:double = nan;
 }
 
 /// Scenario - canonical scene composition and simulation state for external

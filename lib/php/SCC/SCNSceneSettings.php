@@ -258,22 +258,34 @@ class SCNSceneSettings extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Minimum fraction of one orbital period visible in the viewport for a
+    /// planetary orbit to be drawn. The range is 0 to 1. Zero disables this
+    /// scene-wide threshold and NaN keeps the application's default.
+    /**
+     * @return double
+     */
+    public function getORBIT_MINIMUM_VISIBLE_FRACTION()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCNSceneSettings(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(17);
+        $builder->StartObject(18);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCNSceneSettings
      */
-    public static function createSCNSceneSettings(FlatBufferBuilder $builder, $SHOW_BODIES, $SHOW_ASTEROIDS, $SHOW_MORE_ASTEROIDS, $ASTEROID_H_MAX, $ASTEROID_FAMILIES, $SHOW_ORBITS, $SHOW_LABELS, $ORBIT_HIDE_KM, $GRID_TYPE, $GRID_RESOLUTION, $GRID_SELECTABLE, $MILKY_WAY, $REFERENCES_SHOWN, $REFERENCES_HIDDEN, $CUTAWAY_LONGITUDE_DEG, $BODIES, $ORBIT_HIDE_RADII)
+    public static function createSCNSceneSettings(FlatBufferBuilder $builder, $SHOW_BODIES, $SHOW_ASTEROIDS, $SHOW_MORE_ASTEROIDS, $ASTEROID_H_MAX, $ASTEROID_FAMILIES, $SHOW_ORBITS, $SHOW_LABELS, $ORBIT_HIDE_KM, $GRID_TYPE, $GRID_RESOLUTION, $GRID_SELECTABLE, $MILKY_WAY, $REFERENCES_SHOWN, $REFERENCES_HIDDEN, $CUTAWAY_LONGITUDE_DEG, $BODIES, $ORBIT_HIDE_RADII, $ORBIT_MINIMUM_VISIBLE_FRACTION)
     {
-        $builder->startObject(17);
+        $builder->startObject(18);
         self::addSHOW_BODIES($builder, $SHOW_BODIES);
         self::addSHOW_ASTEROIDS($builder, $SHOW_ASTEROIDS);
         self::addSHOW_MORE_ASTEROIDS($builder, $SHOW_MORE_ASTEROIDS);
@@ -291,6 +303,7 @@ class SCNSceneSettings extends Table
         self::addCUTAWAY_LONGITUDE_DEG($builder, $CUTAWAY_LONGITUDE_DEG);
         self::addBODIES($builder, $BODIES);
         self::addORBIT_HIDE_RADII($builder, $ORBIT_HIDE_RADII);
+        self::addORBIT_MINIMUM_VISIBLE_FRACTION($builder, $ORBIT_MINIMUM_VISIBLE_FRACTION);
         $o = $builder->endObject();
         return $o;
     }
@@ -559,6 +572,16 @@ class SCNSceneSettings extends Table
     public static function addORBIT_HIDE_RADII(FlatBufferBuilder $builder, $ORBIT_HIDE_RADII)
     {
         $builder->addDoubleX(16, $ORBIT_HIDE_RADII, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addORBIT_MINIMUM_VISIBLE_FRACTION(FlatBufferBuilder $builder, $ORBIT_MINIMUM_VISIBLE_FRACTION)
+    {
+        $builder->addDoubleX(17, $ORBIT_MINIMUM_VISIBLE_FRACTION, NAN);
     }
 
     /**

@@ -6246,6 +6246,7 @@ impl<'a> SCNSceneSettings<'a> {
     pub const VT_CUTAWAY_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 32;
     pub const VT_BODIES: ::flatbuffers::VOffsetT = 34;
     pub const VT_ORBIT_HIDE_RADII: ::flatbuffers::VOffsetT = 36;
+    pub const VT_ORBIT_MINIMUM_VISIBLE_FRACTION: ::flatbuffers::VOffsetT = 38;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -6258,6 +6259,7 @@ impl<'a> SCNSceneSettings<'a> {
         args: &'args SCNSceneSettingsArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SCNSceneSettings<'bldr>> {
         let mut builder = SCNSceneSettingsBuilder::new(_fbb);
+        builder.add_ORBIT_MINIMUM_VISIBLE_FRACTION(args.ORBIT_MINIMUM_VISIBLE_FRACTION);
         builder.add_ORBIT_HIDE_RADII(args.ORBIT_HIDE_RADII);
         builder.add_CUTAWAY_LONGITUDE_DEG(args.CUTAWAY_LONGITUDE_DEG);
         builder.add_GRID_RESOLUTION(args.GRID_RESOLUTION);
@@ -6306,6 +6308,7 @@ impl<'a> SCNSceneSettings<'a> {
             x.iter().map(|t| t.unpack()).collect()
         });
         let ORBIT_HIDE_RADII = self.ORBIT_HIDE_RADII();
+        let ORBIT_MINIMUM_VISIBLE_FRACTION = self.ORBIT_MINIMUM_VISIBLE_FRACTION();
         SCNSceneSettingsT {
             SHOW_BODIES,
             SHOW_ASTEROIDS,
@@ -6324,6 +6327,7 @@ impl<'a> SCNSceneSettings<'a> {
             CUTAWAY_LONGITUDE_DEG,
             BODIES,
             ORBIT_HIDE_RADII,
+            ORBIT_MINIMUM_VISIBLE_FRACTION,
         }
     }
 
@@ -6487,6 +6491,17 @@ impl<'a> SCNSceneSettings<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(SCNSceneSettings::VT_ORBIT_HIDE_RADII, Some(f64::NAN)).unwrap()}
     }
+
+    /// Minimum fraction of one orbital period visible in the viewport for a
+    /// planetary orbit to be drawn. The range is 0 to 1. Zero disables this
+    /// scene-wide threshold and NaN keeps the application's default.
+    #[inline]
+    pub fn ORBIT_MINIMUM_VISIBLE_FRACTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNSceneSettings::VT_ORBIT_MINIMUM_VISIBLE_FRACTION, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCNSceneSettings<'_> {
@@ -6512,6 +6527,7 @@ impl ::flatbuffers::Verifiable for SCNSceneSettings<'_> {
             .visit_field::<f64>("CUTAWAY_LONGITUDE_DEG", Self::VT_CUTAWAY_LONGITUDE_DEG, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SCNBodyDisplay>>>>("BODIES", Self::VT_BODIES, false)?
             .visit_field::<f64>("ORBIT_HIDE_RADII", Self::VT_ORBIT_HIDE_RADII, false)?
+            .visit_field::<f64>("ORBIT_MINIMUM_VISIBLE_FRACTION", Self::VT_ORBIT_MINIMUM_VISIBLE_FRACTION, false)?
             .finish();
         Ok(())
     }
@@ -6535,6 +6551,7 @@ pub struct SCNSceneSettingsArgs<'a> {
     pub CUTAWAY_LONGITUDE_DEG: f64,
     pub BODIES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCNBodyDisplay<'a>>>>>,
     pub ORBIT_HIDE_RADII: f64,
+    pub ORBIT_MINIMUM_VISIBLE_FRACTION: f64,
 }
 
 impl<'a> Default for SCNSceneSettingsArgs<'a> {
@@ -6558,6 +6575,7 @@ impl<'a> Default for SCNSceneSettingsArgs<'a> {
             CUTAWAY_LONGITUDE_DEG: f64::NAN,
             BODIES: None,
             ORBIT_HIDE_RADII: f64::NAN,
+            ORBIT_MINIMUM_VISIBLE_FRACTION: f64::NAN,
         }
     }
 }
@@ -6654,6 +6672,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNSceneSettingsBuilder<'a, '
     }
 
     #[inline]
+    pub fn add_ORBIT_MINIMUM_VISIBLE_FRACTION(&mut self, ORBIT_MINIMUM_VISIBLE_FRACTION: f64) {
+        self.fbb_.push_slot::<f64>(SCNSceneSettings::VT_ORBIT_MINIMUM_VISIBLE_FRACTION, ORBIT_MINIMUM_VISIBLE_FRACTION, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNSceneSettingsBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNSceneSettingsBuilder {
@@ -6689,6 +6712,7 @@ impl ::core::fmt::Debug for SCNSceneSettings<'_> {
         ds.field("CUTAWAY_LONGITUDE_DEG", &self.CUTAWAY_LONGITUDE_DEG());
         ds.field("BODIES", &self.BODIES());
         ds.field("ORBIT_HIDE_RADII", &self.ORBIT_HIDE_RADII());
+        ds.field("ORBIT_MINIMUM_VISIBLE_FRACTION", &self.ORBIT_MINIMUM_VISIBLE_FRACTION());
         ds.finish()
     }
 }
@@ -6713,6 +6737,7 @@ pub struct SCNSceneSettingsT {
     pub CUTAWAY_LONGITUDE_DEG: f64,
     pub BODIES: Option<alloc::vec::Vec<SCNBodyDisplayT>>,
     pub ORBIT_HIDE_RADII: f64,
+    pub ORBIT_MINIMUM_VISIBLE_FRACTION: f64,
 }
 
 impl Default for SCNSceneSettingsT {
@@ -6735,6 +6760,7 @@ impl Default for SCNSceneSettingsT {
             CUTAWAY_LONGITUDE_DEG: f64::NAN,
             BODIES: None,
             ORBIT_HIDE_RADII: f64::NAN,
+            ORBIT_MINIMUM_VISIBLE_FRACTION: f64::NAN,
         }
     }
 }
@@ -6771,6 +6797,7 @@ impl SCNSceneSettingsT {
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
         let ORBIT_HIDE_RADII = self.ORBIT_HIDE_RADII;
+        let ORBIT_MINIMUM_VISIBLE_FRACTION = self.ORBIT_MINIMUM_VISIBLE_FRACTION;
         SCNSceneSettings::create(_fbb, &SCNSceneSettingsArgs{
             SHOW_BODIES,
             SHOW_ASTEROIDS,
@@ -6789,6 +6816,7 @@ impl SCNSceneSettingsT {
             CUTAWAY_LONGITUDE_DEG,
             BODIES,
             ORBIT_HIDE_RADII,
+            ORBIT_MINIMUM_VISIBLE_FRACTION,
         })
     }
 }

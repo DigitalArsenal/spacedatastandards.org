@@ -453,8 +453,34 @@ func (rcv *SCNSceneSettings) MutateOrbitHideRadii(n float64) bool {
 	return rcv.MutateORBIT_HIDE_RADII(n)
 }
 
+/// Minimum fraction of one orbital period visible in the viewport for a
+/// planetary orbit to be drawn. The range is 0 to 1. Zero disables this
+/// scene-wide threshold and NaN keeps the application's default.
+func (rcv *SCNSceneSettings) ORBIT_MINIMUM_VISIBLE_FRACTION() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SCNSceneSettings) OrbitMinimumVisibleFraction() float64 {
+	return rcv.ORBIT_MINIMUM_VISIBLE_FRACTION()
+}
+
+/// Minimum fraction of one orbital period visible in the viewport for a
+/// planetary orbit to be drawn. The range is 0 to 1. Zero disables this
+/// scene-wide threshold and NaN keeps the application's default.
+func (rcv *SCNSceneSettings) MutateORBIT_MINIMUM_VISIBLE_FRACTION(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(38, n)
+}
+
+func (rcv *SCNSceneSettings) MutateOrbitMinimumVisibleFraction(n float64) bool {
+	return rcv.MutateORBIT_MINIMUM_VISIBLE_FRACTION(n)
+}
+
 func SCNSceneSettingsStart(builder *flatbuffers.Builder) {
-	builder.StartObject(17)
+	builder.StartObject(18)
 }
 func SCNSceneSettingsAddSHOW_BODIES(builder *flatbuffers.Builder, SHOW_BODIES scnToggle) {
 	builder.PrependInt8Slot(0, int8(SHOW_BODIES), 0)
@@ -581,6 +607,12 @@ func SCNSceneSettingsAddORBIT_HIDE_RADII(builder *flatbuffers.Builder, ORBIT_HID
 }
 func SCNSceneSettingsAddOrbitHideRadii(builder *flatbuffers.Builder, ORBIT_HIDE_RADII float64) {
 	SCNSceneSettingsAddORBIT_HIDE_RADII(builder, ORBIT_HIDE_RADII)
+}
+func SCNSceneSettingsAddORBIT_MINIMUM_VISIBLE_FRACTION(builder *flatbuffers.Builder, ORBIT_MINIMUM_VISIBLE_FRACTION float64) {
+	builder.PrependFloat64Slot(17, ORBIT_MINIMUM_VISIBLE_FRACTION, float64(math.NaN()))
+}
+func SCNSceneSettingsAddOrbitMinimumVisibleFraction(builder *flatbuffers.Builder, ORBIT_MINIMUM_VISIBLE_FRACTION float64) {
+	SCNSceneSettingsAddORBIT_MINIMUM_VISIBLE_FRACTION(builder, ORBIT_MINIMUM_VISIBLE_FRACTION)
 }
 func SCNSceneSettingsEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

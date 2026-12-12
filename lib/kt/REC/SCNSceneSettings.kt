@@ -210,6 +210,16 @@ class SCNSceneSettings : Table() {
             val o = __offset(36)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Minimum fraction of one orbital period visible in the viewport for a
+     * planetary orbit to be drawn. The range is 0 to 1. Zero disables this
+     * scene-wide threshold and NaN keeps the application's default.
+     */
+    val orbitMinimumVisibleFraction : Double
+        get() {
+            val o = __offset(38)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCNSceneSettings(_bb: ByteBuffer): SCNSceneSettings = getRootAsSCNSceneSettings(_bb, SCNSceneSettings())
@@ -217,8 +227,9 @@ class SCNSceneSettings : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSCNSceneSettings(builder: FlatBufferBuilder, showBodies: Byte, showAsteroids: Byte, showMoreAsteroids: Byte, asteroidHMax: Double, asteroidFamiliesOffset: Int, showOrbits: Byte, showLabels: Byte, orbitHideKm: Double, gridTypeOffset: Int, gridResolution: Double, gridSelectable: Byte, milkyWay: Byte, referencesShownOffset: Int, referencesHiddenOffset: Int, cutawayLongitudeDeg: Double, bodiesOffset: Int, orbitHideRadii: Double) : Int {
-            builder.startTable(17)
+        fun createSCNSceneSettings(builder: FlatBufferBuilder, showBodies: Byte, showAsteroids: Byte, showMoreAsteroids: Byte, asteroidHMax: Double, asteroidFamiliesOffset: Int, showOrbits: Byte, showLabels: Byte, orbitHideKm: Double, gridTypeOffset: Int, gridResolution: Double, gridSelectable: Byte, milkyWay: Byte, referencesShownOffset: Int, referencesHiddenOffset: Int, cutawayLongitudeDeg: Double, bodiesOffset: Int, orbitHideRadii: Double, orbitMinimumVisibleFraction: Double) : Int {
+            builder.startTable(18)
+            addORBITMINIMUMVISIBLEFRACTION(builder, orbitMinimumVisibleFraction)
             addORBITHIDERADII(builder, orbitHideRadii)
             addCUTAWAYLONGITUDEDEG(builder, cutawayLongitudeDeg)
             addGRIDRESOLUTION(builder, gridResolution)
@@ -238,7 +249,7 @@ class SCNSceneSettings : Table() {
             addSHOWBODIES(builder, showBodies)
             return endSCNSceneSettings(builder)
         }
-        fun startSCNSceneSettings(builder: FlatBufferBuilder) = builder.startTable(17)
+        fun startSCNSceneSettings(builder: FlatBufferBuilder) = builder.startTable(18)
         fun addSHOWBODIES(builder: FlatBufferBuilder, showBodies: Byte) = builder.addByte(0, showBodies, 0)
         fun addSHOWASTEROIDS(builder: FlatBufferBuilder, showAsteroids: Byte) = builder.addByte(1, showAsteroids, 0)
         fun addSHOWMOREASTEROIDS(builder: FlatBufferBuilder, showMoreAsteroids: Byte) = builder.addByte(2, showMoreAsteroids, 0)
@@ -288,6 +299,7 @@ class SCNSceneSettings : Table() {
         }
         fun startBodiesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addORBITHIDERADII(builder: FlatBufferBuilder, orbitHideRadii: Double) = builder.addDouble(16, orbitHideRadii, Double.NaN)
+        fun addORBITMINIMUMVISIBLEFRACTION(builder: FlatBufferBuilder, orbitMinimumVisibleFraction: Double) = builder.addDouble(17, orbitMinimumVisibleFraction, Double.NaN)
         fun endSCNSceneSettings(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o
