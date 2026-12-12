@@ -2126,6 +2126,9 @@ impl<'a> DPMQueryBinding<'a> {
     pub const VT_BATCH_IDS: ::flatbuffers::VOffsetT = 24;
     pub const VT_WINDOW_START: ::flatbuffers::VOffsetT = 26;
     pub const VT_WINDOW_END: ::flatbuffers::VOffsetT = 28;
+    pub const VT_ROW_OFFSET: ::flatbuffers::VOffsetT = 30;
+    pub const VT_ROW_LIMIT: ::flatbuffers::VOffsetT = 32;
+    pub const VT_TOTAL_COUNT: ::flatbuffers::VOffsetT = 34;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2138,6 +2141,9 @@ impl<'a> DPMQueryBinding<'a> {
         args: &'args DPMQueryBindingArgs<'args>
     ) -> ::flatbuffers::WIPOffset<DPMQueryBinding<'bldr>> {
         let mut builder = DPMQueryBindingBuilder::new(_fbb);
+        builder.add_TOTAL_COUNT(args.TOTAL_COUNT);
+        builder.add_ROW_LIMIT(args.ROW_LIMIT);
+        builder.add_ROW_OFFSET(args.ROW_OFFSET);
         if let Some(x) = args.WINDOW_END { builder.add_WINDOW_END(x); }
         if let Some(x) = args.WINDOW_START { builder.add_WINDOW_START(x); }
         if let Some(x) = args.BATCH_IDS { builder.add_BATCH_IDS(x); }
@@ -2197,6 +2203,9 @@ impl<'a> DPMQueryBinding<'a> {
         let WINDOW_END = self.WINDOW_END().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let ROW_OFFSET = self.ROW_OFFSET();
+        let ROW_LIMIT = self.ROW_LIMIT();
+        let TOTAL_COUNT = self.TOTAL_COUNT();
         DPMQueryBindingT {
             CANONICAL_QUERY,
             QUERY_SHA256,
@@ -2211,6 +2220,9 @@ impl<'a> DPMQueryBinding<'a> {
             BATCH_IDS,
             WINDOW_START,
             WINDOW_END,
+            ROW_OFFSET,
+            ROW_LIMIT,
+            TOTAL_COUNT,
         }
     }
 
@@ -2337,6 +2349,39 @@ impl<'a> DPMQueryBinding<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DPMQueryBinding::VT_WINDOW_END, None)}
     }
+
+    /// Zero-based row offset in the complete ordered result before pagination.
+    /// Applies when ROW_LIMIT is nonzero. Independent of the time window.
+    #[inline]
+    pub fn ROW_OFFSET(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(DPMQueryBinding::VT_ROW_OFFSET, Some(0)).unwrap()}
+    }
+
+    /// Requested maximum records in this page. Zero means the publisher
+    /// makes no signed page claim. A final page may contain fewer records.
+    #[inline]
+    pub fn ROW_LIMIT(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(DPMQueryBinding::VT_ROW_LIMIT, Some(0)).unwrap()}
+    }
+
+    /// Complete record count after filtering and before pagination, bound to
+    /// this revision and query order. For a signed page, ROW_OFFSET must not
+    /// exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+    /// ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+    /// interval exactly once and ends at TOTAL_COUNT.
+    #[inline]
+    pub fn TOTAL_COUNT(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(DPMQueryBinding::VT_TOTAL_COUNT, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for DPMQueryBinding<'_> {
@@ -2358,6 +2403,9 @@ impl ::flatbuffers::Verifiable for DPMQueryBinding<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("BATCH_IDS", Self::VT_BATCH_IDS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WINDOW_START", Self::VT_WINDOW_START, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WINDOW_END", Self::VT_WINDOW_END, false)?
+            .visit_field::<u64>("ROW_OFFSET", Self::VT_ROW_OFFSET, false)?
+            .visit_field::<u64>("ROW_LIMIT", Self::VT_ROW_LIMIT, false)?
+            .visit_field::<u64>("TOTAL_COUNT", Self::VT_TOTAL_COUNT, false)?
             .finish();
         Ok(())
     }
@@ -2377,6 +2425,9 @@ pub struct DPMQueryBindingArgs<'a> {
     pub BATCH_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub WINDOW_START: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub WINDOW_END: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ROW_OFFSET: u64,
+    pub ROW_LIMIT: u64,
+    pub TOTAL_COUNT: u64,
 }
 
 impl<'a> Default for DPMQueryBindingArgs<'a> {
@@ -2396,6 +2447,9 @@ impl<'a> Default for DPMQueryBindingArgs<'a> {
             BATCH_IDS: None,
             WINDOW_START: None,
             WINDOW_END: None,
+            ROW_OFFSET: 0,
+            ROW_LIMIT: 0,
+            TOTAL_COUNT: 0,
         }
     }
 }
@@ -2472,6 +2526,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> DPMQueryBindingBuilder<'a, 'b
     }
 
     #[inline]
+    pub fn add_ROW_OFFSET(&mut self, ROW_OFFSET: u64) {
+        self.fbb_.push_slot::<u64>(DPMQueryBinding::VT_ROW_OFFSET, ROW_OFFSET, 0);
+    }
+
+    #[inline]
+    pub fn add_ROW_LIMIT(&mut self, ROW_LIMIT: u64) {
+        self.fbb_.push_slot::<u64>(DPMQueryBinding::VT_ROW_LIMIT, ROW_LIMIT, 0);
+    }
+
+    #[inline]
+    pub fn add_TOTAL_COUNT(&mut self, TOTAL_COUNT: u64) {
+        self.fbb_.push_slot::<u64>(DPMQueryBinding::VT_TOTAL_COUNT, TOTAL_COUNT, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> DPMQueryBindingBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         DPMQueryBindingBuilder {
@@ -2506,6 +2575,9 @@ impl ::core::fmt::Debug for DPMQueryBinding<'_> {
         ds.field("BATCH_IDS", &self.BATCH_IDS());
         ds.field("WINDOW_START", &self.WINDOW_START());
         ds.field("WINDOW_END", &self.WINDOW_END());
+        ds.field("ROW_OFFSET", &self.ROW_OFFSET());
+        ds.field("ROW_LIMIT", &self.ROW_LIMIT());
+        ds.field("TOTAL_COUNT", &self.TOTAL_COUNT());
         ds.finish()
     }
 }
@@ -2526,6 +2598,9 @@ pub struct DPMQueryBindingT {
     pub BATCH_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub WINDOW_START: Option<alloc::string::String>,
     pub WINDOW_END: Option<alloc::string::String>,
+    pub ROW_OFFSET: u64,
+    pub ROW_LIMIT: u64,
+    pub TOTAL_COUNT: u64,
 }
 
 impl Default for DPMQueryBindingT {
@@ -2544,6 +2619,9 @@ impl Default for DPMQueryBindingT {
             BATCH_IDS: None,
             WINDOW_START: None,
             WINDOW_END: None,
+            ROW_OFFSET: 0,
+            ROW_LIMIT: 0,
+            TOTAL_COUNT: 0,
         }
     }
 }
@@ -2595,6 +2673,9 @@ impl DPMQueryBindingT {
         let WINDOW_END = self.WINDOW_END.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let ROW_OFFSET = self.ROW_OFFSET;
+        let ROW_LIMIT = self.ROW_LIMIT;
+        let TOTAL_COUNT = self.TOTAL_COUNT;
         DPMQueryBinding::create(_fbb, &DPMQueryBindingArgs{
             CANONICAL_QUERY,
             QUERY_SHA256,
@@ -2609,6 +2690,9 @@ impl DPMQueryBindingT {
             BATCH_IDS,
             WINDOW_START,
             WINDOW_END,
+            ROW_OFFSET,
+            ROW_LIMIT,
+            TOTAL_COUNT,
         })
     }
 }

@@ -1100,10 +1100,25 @@ class DPMQueryBinding {
   ///  Inclusive query window end in ISO 8601 UTC.
   String? get WINDOW_END => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
   String? get windowEnd => WINDOW_END;
+  ///  Zero-based row offset in the complete ordered result before pagination.
+  ///  Applies when ROW_LIMIT is nonzero. Independent of the time window.
+  int get ROW_OFFSET => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 30, 0);
+  int get rowOffset => ROW_OFFSET;
+  ///  Requested maximum records in this page. Zero means the publisher
+  ///  makes no signed page claim. A final page may contain fewer records.
+  int get ROW_LIMIT => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 32, 0);
+  int get rowLimit => ROW_LIMIT;
+  ///  Complete record count after filtering and before pagination, bound to
+  ///  this revision and query order. For a signed page, ROW_OFFSET must not
+  ///  exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+  ///  ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+  ///  interval exactly once and ends at TOTAL_COUNT.
+  int get TOTAL_COUNT => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 34, 0);
+  int get totalCount => TOTAL_COUNT;
 
   @override
   String toString() {
-    return 'DPMQueryBinding{canonicalQuery: ${canonicalQuery}, querySha256: ${querySha256}, resultSha256: ${resultSha256}, queryEngine: ${queryEngine}, queryEngineVersion: ${queryEngineVersion}, canonicalOrder: ${canonicalOrder}, queryProtocol: ${queryProtocol}, schemaNames: ${schemaNames}, providerIds: ${providerIds}, sourceNames: ${sourceNames}, batchIds: ${batchIds}, windowStart: ${windowStart}, windowEnd: ${windowEnd}}';
+    return 'DPMQueryBinding{canonicalQuery: ${canonicalQuery}, querySha256: ${querySha256}, resultSha256: ${resultSha256}, queryEngine: ${queryEngine}, queryEngineVersion: ${queryEngineVersion}, canonicalOrder: ${canonicalOrder}, queryProtocol: ${queryProtocol}, schemaNames: ${schemaNames}, providerIds: ${providerIds}, sourceNames: ${sourceNames}, batchIds: ${batchIds}, windowStart: ${windowStart}, windowEnd: ${windowEnd}, rowOffset: ${rowOffset}, rowLimit: ${rowLimit}, totalCount: ${totalCount}}';
   }
 }
 
@@ -1121,7 +1136,7 @@ class DPMQueryBindingBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(13);
+    fbBuilder.startTable(16);
   }
 
   int addCanonicalQueryOffset(int? offset) {
@@ -1176,6 +1191,18 @@ class DPMQueryBindingBuilder {
     fbBuilder.addOffset(12, offset);
     return fbBuilder.offset;
   }
+  int addRowOffset(int? ROW_OFFSET) {
+    fbBuilder.addUint64(13, ROW_OFFSET);
+    return fbBuilder.offset;
+  }
+  int addRowLimit(int? ROW_LIMIT) {
+    fbBuilder.addUint64(14, ROW_LIMIT);
+    return fbBuilder.offset;
+  }
+  int addTotalCount(int? TOTAL_COUNT) {
+    fbBuilder.addUint64(15, TOTAL_COUNT);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1196,6 +1223,9 @@ class DPMQueryBindingObjectBuilder extends fb.ObjectBuilder {
   final List<String>? _BATCH_IDS;
   final String? _WINDOW_START;
   final String? _WINDOW_END;
+  final int? _ROW_OFFSET;
+  final int? _ROW_LIMIT;
+  final int? _TOTAL_COUNT;
 
   DPMQueryBindingObjectBuilder({
     String? CANONICAL_QUERY,
@@ -1224,6 +1254,12 @@ class DPMQueryBindingObjectBuilder extends fb.ObjectBuilder {
     String? windowStart,
     String? WINDOW_END,
     String? windowEnd,
+    int? ROW_OFFSET,
+    int? rowOffset,
+    int? ROW_LIMIT,
+    int? rowLimit,
+    int? TOTAL_COUNT,
+    int? totalCount,
   })
       : _CANONICAL_QUERY = canonicalQuery ?? CANONICAL_QUERY,
         _QUERY_SHA256 = querySha256 ?? QUERY_SHA256,
@@ -1237,7 +1273,10 @@ class DPMQueryBindingObjectBuilder extends fb.ObjectBuilder {
         _SOURCE_NAMES = sourceNames ?? SOURCE_NAMES,
         _BATCH_IDS = batchIds ?? BATCH_IDS,
         _WINDOW_START = windowStart ?? WINDOW_START,
-        _WINDOW_END = windowEnd ?? WINDOW_END;
+        _WINDOW_END = windowEnd ?? WINDOW_END,
+        _ROW_OFFSET = rowOffset ?? ROW_OFFSET,
+        _ROW_LIMIT = rowLimit ?? ROW_LIMIT,
+        _TOTAL_COUNT = totalCount ?? TOTAL_COUNT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1268,7 +1307,7 @@ class DPMQueryBindingObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_WINDOW_START!);
     final int? WINDOW_ENDOffset = _WINDOW_END == null ? null
         : fbBuilder.writeString(_WINDOW_END!);
-    fbBuilder.startTable(13);
+    fbBuilder.startTable(16);
     fbBuilder.addOffset(0, CANONICAL_QUERYOffset);
     fbBuilder.addOffset(1, QUERY_SHA256Offset);
     fbBuilder.addOffset(2, RESULT_SHA256Offset);
@@ -1282,6 +1321,9 @@ class DPMQueryBindingObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(10, BATCH_IDSOffset);
     fbBuilder.addOffset(11, WINDOW_STARTOffset);
     fbBuilder.addOffset(12, WINDOW_ENDOffset);
+    fbBuilder.addUint64(13, _ROW_OFFSET);
+    fbBuilder.addUint64(14, _ROW_LIMIT);
+    fbBuilder.addUint64(15, _TOTAL_COUNT);
     return fbBuilder.endTable();
   }
 

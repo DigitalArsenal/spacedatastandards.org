@@ -191,22 +191,58 @@ class DPMQueryBinding extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Zero-based row offset in the complete ordered result before pagination.
+    /// Applies when ROW_LIMIT is nonzero. Independent of the time window.
+    /**
+     * @return ulong
+     */
+    public function getROW_OFFSET()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// Requested maximum records in this page. Zero means the publisher
+    /// makes no signed page claim. A final page may contain fewer records.
+    /**
+     * @return ulong
+     */
+    public function getROW_LIMIT()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// Complete record count after filtering and before pagination, bound to
+    /// this revision and query order. For a signed page, ROW_OFFSET must not
+    /// exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+    /// ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+    /// interval exactly once and ends at TOTAL_COUNT.
+    /**
+     * @return ulong
+     */
+    public function getTOTAL_COUNT()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startDPMQueryBinding(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(13);
+        $builder->StartObject(16);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return DPMQueryBinding
      */
-    public static function createDPMQueryBinding(FlatBufferBuilder $builder, $CANONICAL_QUERY, $QUERY_SHA256, $RESULT_SHA256, $QUERY_ENGINE, $QUERY_ENGINE_VERSION, $CANONICAL_ORDER, $QUERY_PROTOCOL, $SCHEMA_NAMES, $PROVIDER_IDS, $SOURCE_NAMES, $BATCH_IDS, $WINDOW_START, $WINDOW_END)
+    public static function createDPMQueryBinding(FlatBufferBuilder $builder, $CANONICAL_QUERY, $QUERY_SHA256, $RESULT_SHA256, $QUERY_ENGINE, $QUERY_ENGINE_VERSION, $CANONICAL_ORDER, $QUERY_PROTOCOL, $SCHEMA_NAMES, $PROVIDER_IDS, $SOURCE_NAMES, $BATCH_IDS, $WINDOW_START, $WINDOW_END, $ROW_OFFSET, $ROW_LIMIT, $TOTAL_COUNT)
     {
-        $builder->startObject(13);
+        $builder->startObject(16);
         self::addCANONICAL_QUERY($builder, $CANONICAL_QUERY);
         self::addQUERY_SHA256($builder, $QUERY_SHA256);
         self::addRESULT_SHA256($builder, $RESULT_SHA256);
@@ -220,6 +256,9 @@ class DPMQueryBinding extends Table
         self::addBATCH_IDS($builder, $BATCH_IDS);
         self::addWINDOW_START($builder, $WINDOW_START);
         self::addWINDOW_END($builder, $WINDOW_END);
+        self::addROW_OFFSET($builder, $ROW_OFFSET);
+        self::addROW_LIMIT($builder, $ROW_LIMIT);
+        self::addTOTAL_COUNT($builder, $TOTAL_COUNT);
         $o = $builder->endObject();
         $builder->required($o, 4);  // CANONICAL_QUERY
         $builder->required($o, 6);  // QUERY_SHA256
@@ -451,6 +490,36 @@ class DPMQueryBinding extends Table
     public static function addWINDOW_END(FlatBufferBuilder $builder, $WINDOW_END)
     {
         $builder->addOffsetX(12, $WINDOW_END, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addROW_OFFSET(FlatBufferBuilder $builder, $ROW_OFFSET)
+    {
+        $builder->addUlongX(13, $ROW_OFFSET, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addROW_LIMIT(FlatBufferBuilder $builder, $ROW_LIMIT)
+    {
+        $builder->addUlongX(14, $ROW_LIMIT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addTOTAL_COUNT(FlatBufferBuilder $builder, $TOTAL_COUNT)
+    {
+        $builder->addUlongX(15, $TOTAL_COUNT, 0);
     }
 
     /**

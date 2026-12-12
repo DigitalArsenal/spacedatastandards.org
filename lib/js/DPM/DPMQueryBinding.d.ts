@@ -84,6 +84,24 @@ export declare class DPMQueryBinding implements flatbuffers.IUnpackableObject<DP
      */
     WINDOW_END(): string | null;
     WINDOW_END(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Zero-based row offset in the complete ordered result before pagination.
+     * Applies when ROW_LIMIT is nonzero. Independent of the time window.
+     */
+    ROW_OFFSET(): bigint;
+    /**
+     * Requested maximum records in this page. Zero means the publisher
+     * makes no signed page claim. A final page may contain fewer records.
+     */
+    ROW_LIMIT(): bigint;
+    /**
+     * Complete record count after filtering and before pagination, bound to
+     * this revision and query order. For a signed page, ROW_OFFSET must not
+     * exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+     * ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+     * interval exactly once and ends at TOTAL_COUNT.
+     */
+    TOTAL_COUNT(): bigint;
     static startDPMQueryBinding(builder: flatbuffers.Builder): void;
     static addCanonicalQuery(builder: flatbuffers.Builder, CANONICAL_QUERYOffset: flatbuffers.Offset): void;
     static addQuerySha256(builder: flatbuffers.Builder, QUERY_SHA256Offset: flatbuffers.Offset): void;
@@ -106,8 +124,11 @@ export declare class DPMQueryBinding implements flatbuffers.IUnpackableObject<DP
     static startBatchIdsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addWindowStart(builder: flatbuffers.Builder, WINDOW_STARTOffset: flatbuffers.Offset): void;
     static addWindowEnd(builder: flatbuffers.Builder, WINDOW_ENDOffset: flatbuffers.Offset): void;
+    static addRowOffset(builder: flatbuffers.Builder, ROW_OFFSET: bigint): void;
+    static addRowLimit(builder: flatbuffers.Builder, ROW_LIMIT: bigint): void;
+    static addTotalCount(builder: flatbuffers.Builder, TOTAL_COUNT: bigint): void;
     static endDPMQueryBinding(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createDPMQueryBinding(builder: flatbuffers.Builder, CANONICAL_QUERYOffset: flatbuffers.Offset, QUERY_SHA256Offset: flatbuffers.Offset, RESULT_SHA256Offset: flatbuffers.Offset, QUERY_ENGINEOffset: flatbuffers.Offset, QUERY_ENGINE_VERSIONOffset: flatbuffers.Offset, CANONICAL_ORDEROffset: flatbuffers.Offset, QUERY_PROTOCOLOffset: flatbuffers.Offset, SCHEMA_NAMESOffset: flatbuffers.Offset, PROVIDER_IDSOffset: flatbuffers.Offset, SOURCE_NAMESOffset: flatbuffers.Offset, BATCH_IDSOffset: flatbuffers.Offset, WINDOW_STARTOffset: flatbuffers.Offset, WINDOW_ENDOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createDPMQueryBinding(builder: flatbuffers.Builder, CANONICAL_QUERYOffset: flatbuffers.Offset, QUERY_SHA256Offset: flatbuffers.Offset, RESULT_SHA256Offset: flatbuffers.Offset, QUERY_ENGINEOffset: flatbuffers.Offset, QUERY_ENGINE_VERSIONOffset: flatbuffers.Offset, CANONICAL_ORDEROffset: flatbuffers.Offset, QUERY_PROTOCOLOffset: flatbuffers.Offset, SCHEMA_NAMESOffset: flatbuffers.Offset, PROVIDER_IDSOffset: flatbuffers.Offset, SOURCE_NAMESOffset: flatbuffers.Offset, BATCH_IDSOffset: flatbuffers.Offset, WINDOW_STARTOffset: flatbuffers.Offset, WINDOW_ENDOffset: flatbuffers.Offset, ROW_OFFSET: bigint, ROW_LIMIT: bigint, TOTAL_COUNT: bigint): flatbuffers.Offset;
     unpack(): DPMQueryBindingT;
     unpackTo(_o: DPMQueryBindingT): void;
 }
@@ -125,7 +146,10 @@ export declare class DPMQueryBindingT implements flatbuffers.IGeneratedObject {
     BATCH_IDS: (string)[];
     WINDOW_START: string | Uint8Array | null;
     WINDOW_END: string | Uint8Array | null;
-    constructor(CANONICAL_QUERY?: string | Uint8Array | null, QUERY_SHA256?: string | Uint8Array | null, RESULT_SHA256?: string | Uint8Array | null, QUERY_ENGINE?: string | Uint8Array | null, QUERY_ENGINE_VERSION?: string | Uint8Array | null, CANONICAL_ORDER?: string | Uint8Array | null, QUERY_PROTOCOL?: string | Uint8Array | null, SCHEMA_NAMES?: (string)[], PROVIDER_IDS?: (string)[], SOURCE_NAMES?: (string)[], BATCH_IDS?: (string)[], WINDOW_START?: string | Uint8Array | null, WINDOW_END?: string | Uint8Array | null);
+    ROW_OFFSET: bigint;
+    ROW_LIMIT: bigint;
+    TOTAL_COUNT: bigint;
+    constructor(CANONICAL_QUERY?: string | Uint8Array | null, QUERY_SHA256?: string | Uint8Array | null, RESULT_SHA256?: string | Uint8Array | null, QUERY_ENGINE?: string | Uint8Array | null, QUERY_ENGINE_VERSION?: string | Uint8Array | null, CANONICAL_ORDER?: string | Uint8Array | null, QUERY_PROTOCOL?: string | Uint8Array | null, SCHEMA_NAMES?: (string)[], PROVIDER_IDS?: (string)[], SOURCE_NAMES?: (string)[], BATCH_IDS?: (string)[], WINDOW_START?: string | Uint8Array | null, WINDOW_END?: string | Uint8Array | null, ROW_OFFSET?: bigint, ROW_LIMIT?: bigint, TOTAL_COUNT?: bigint);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=DPMQueryBinding.d.ts.map

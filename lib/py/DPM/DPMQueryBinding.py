@@ -192,8 +192,38 @@ class DPMQueryBinding(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Zero-based row offset in the complete ordered result before pagination.
+    # Applies when ROW_LIMIT is nonzero. Independent of the time window.
+    # DPMQueryBinding
+    def ROW_OFFSET(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # Requested maximum records in this page. Zero means the publisher
+    # makes no signed page claim. A final page may contain fewer records.
+    # DPMQueryBinding
+    def ROW_LIMIT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # Complete record count after filtering and before pagination, bound to
+    # this revision and query order. For a signed page, ROW_OFFSET must not
+    # exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+    # ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+    # interval exactly once and ends at TOTAL_COUNT.
+    # DPMQueryBinding
+    def TOTAL_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
 def DPMQueryBindingStart(builder):
-    builder.StartObject(13)
+    builder.StartObject(16)
 
 def Start(builder):
     DPMQueryBindingStart(builder)
@@ -324,6 +354,24 @@ def DPMQueryBindingAddWINDOW_END(builder, WINDOW_END):
 def AddWINDOW_END(builder, WINDOW_END):
     DPMQueryBindingAddWINDOW_END(builder, WINDOW_END)
 
+def DPMQueryBindingAddROW_OFFSET(builder, ROW_OFFSET):
+    builder.PrependUint64Slot(13, ROW_OFFSET, 0)
+
+def AddROW_OFFSET(builder, ROW_OFFSET):
+    DPMQueryBindingAddROW_OFFSET(builder, ROW_OFFSET)
+
+def DPMQueryBindingAddROW_LIMIT(builder, ROW_LIMIT):
+    builder.PrependUint64Slot(14, ROW_LIMIT, 0)
+
+def AddROW_LIMIT(builder, ROW_LIMIT):
+    DPMQueryBindingAddROW_LIMIT(builder, ROW_LIMIT)
+
+def DPMQueryBindingAddTOTAL_COUNT(builder, TOTAL_COUNT):
+    builder.PrependUint64Slot(15, TOTAL_COUNT, 0)
+
+def AddTOTAL_COUNT(builder, TOTAL_COUNT):
+    DPMQueryBindingAddTOTAL_COUNT(builder, TOTAL_COUNT)
+
 def DPMQueryBindingEnd(builder):
     return builder.EndObject()
 
@@ -353,6 +401,9 @@ class DPMQueryBindingT(object):
         BATCH_IDS = None,
         WINDOW_START = None,
         WINDOW_END = None,
+        ROW_OFFSET = 0,
+        ROW_LIMIT = 0,
+        TOTAL_COUNT = 0,
     ):
         self.CANONICAL_QUERY = CANONICAL_QUERY  # type: Optional[str]
         self.QUERY_SHA256 = QUERY_SHA256  # type: Optional[str]
@@ -367,6 +418,9 @@ class DPMQueryBindingT(object):
         self.BATCH_IDS = BATCH_IDS  # type: Optional[List[Optional[str]]]
         self.WINDOW_START = WINDOW_START  # type: Optional[str]
         self.WINDOW_END = WINDOW_END  # type: Optional[str]
+        self.ROW_OFFSET = ROW_OFFSET  # type: int
+        self.ROW_LIMIT = ROW_LIMIT  # type: int
+        self.TOTAL_COUNT = TOTAL_COUNT  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -414,6 +468,9 @@ class DPMQueryBindingT(object):
                 self.BATCH_IDS.append(DPMQueryBinding.BATCH_IDS(i))
         self.WINDOW_START = DPMQueryBinding.WINDOW_START()
         self.WINDOW_END = DPMQueryBinding.WINDOW_END()
+        self.ROW_OFFSET = DPMQueryBinding.ROW_OFFSET()
+        self.ROW_LIMIT = DPMQueryBinding.ROW_LIMIT()
+        self.TOTAL_COUNT = DPMQueryBinding.TOTAL_COUNT()
 
     # DPMQueryBindingT
     def Pack(self, builder):
@@ -494,5 +551,8 @@ class DPMQueryBindingT(object):
             DPMQueryBindingAddWINDOW_START(builder, WINDOW_START)
         if self.WINDOW_END is not None:
             DPMQueryBindingAddWINDOW_END(builder, WINDOW_END)
+        DPMQueryBindingAddROW_OFFSET(builder, self.ROW_OFFSET)
+        DPMQueryBindingAddROW_LIMIT(builder, self.ROW_LIMIT)
+        DPMQueryBindingAddTOTAL_COUNT(builder, self.TOTAL_COUNT)
         DPMQueryBinding = DPMQueryBindingEnd(builder)
         return DPMQueryBinding

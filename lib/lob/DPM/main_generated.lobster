@@ -538,13 +538,28 @@ class DPMQueryBinding : flatbuffers.handle
     /// Inclusive query window end in ISO 8601 UTC.
     def WINDOW_END() -> string:
         return flatbuffers.field_string(buf_, pos_, 28)
+    /// Zero-based row offset in the complete ordered result before pagination.
+    /// Applies when ROW_LIMIT is nonzero. Independent of the time window.
+    def ROW_OFFSET() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 30, 0)
+    /// Requested maximum records in this page. Zero means the publisher
+    /// makes no signed page claim. A final page may contain fewer records.
+    def ROW_LIMIT() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 32, 0)
+    /// Complete record count after filtering and before pagination, bound to
+    /// this revision and query order. For a signed page, ROW_OFFSET must not
+    /// exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+    /// ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+    /// interval exactly once and ends at TOTAL_COUNT.
+    def TOTAL_COUNT() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 34, 0)
 
 def GetRootAsDPMQueryBinding(buf:string): return DPMQueryBinding { buf, flatbuffers.indirect(buf, 0) }
 
 struct DPMQueryBindingBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(13)
+        b_.StartObject(16)
         return this
     def add_CANONICAL_QUERY(CANONICAL_QUERY:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, CANONICAL_QUERY)
@@ -584,6 +599,15 @@ struct DPMQueryBindingBuilder:
         return this
     def add_WINDOW_END(WINDOW_END:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(12, WINDOW_END)
+        return this
+    def add_ROW_OFFSET(ROW_OFFSET:int):
+        b_.PrependUint64Slot(13, ROW_OFFSET, 0)
+        return this
+    def add_ROW_LIMIT(ROW_LIMIT:int):
+        b_.PrependUint64Slot(14, ROW_LIMIT, 0)
+        return this
+    def add_TOTAL_COUNT(TOTAL_COUNT:int):
+        b_.PrependUint64Slot(15, TOTAL_COUNT, 0)
         return this
     def end():
         return b_.EndObject()

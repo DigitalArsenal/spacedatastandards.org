@@ -108,6 +108,18 @@ public struct DPMQueryBinding : IFlatbufferObject
   public ArraySegment<byte>? GetWINDOW_ENDBytes() { return __p.__vector_as_arraysegment(28); }
 #endif
   public byte[] GetWINDOW_ENDArray() { return __p.__vector_as_array<byte>(28); }
+  /// Zero-based row offset in the complete ordered result before pagination.
+  /// Applies when ROW_LIMIT is nonzero. Independent of the time window.
+  public ulong ROW_OFFSET { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Requested maximum records in this page. Zero means the publisher
+  /// makes no signed page claim. A final page may contain fewer records.
+  public ulong ROW_LIMIT { get { int o = __p.__offset(32); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Complete record count after filtering and before pagination, bound to
+  /// this revision and query order. For a signed page, ROW_OFFSET must not
+  /// exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+  /// ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+  /// interval exactly once and ends at TOTAL_COUNT.
+  public ulong TOTAL_COUNT { get { int o = __p.__offset(34); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
 
   public static Offset<DPMQueryBinding> CreateDPMQueryBinding(FlatBufferBuilder builder,
       StringOffset CANONICAL_QUERYOffset = default(StringOffset),
@@ -122,8 +134,14 @@ public struct DPMQueryBinding : IFlatbufferObject
       VectorOffset SOURCE_NAMESOffset = default(VectorOffset),
       VectorOffset BATCH_IDSOffset = default(VectorOffset),
       StringOffset WINDOW_STARTOffset = default(StringOffset),
-      StringOffset WINDOW_ENDOffset = default(StringOffset)) {
-    builder.StartTable(13);
+      StringOffset WINDOW_ENDOffset = default(StringOffset),
+      ulong ROW_OFFSET = 0,
+      ulong ROW_LIMIT = 0,
+      ulong TOTAL_COUNT = 0) {
+    builder.StartTable(16);
+    DPMQueryBinding.AddTOTAL_COUNT(builder, TOTAL_COUNT);
+    DPMQueryBinding.AddROW_LIMIT(builder, ROW_LIMIT);
+    DPMQueryBinding.AddROW_OFFSET(builder, ROW_OFFSET);
     DPMQueryBinding.AddWINDOW_END(builder, WINDOW_ENDOffset);
     DPMQueryBinding.AddWINDOW_START(builder, WINDOW_STARTOffset);
     DPMQueryBinding.AddBATCH_IDS(builder, BATCH_IDSOffset);
@@ -140,7 +158,7 @@ public struct DPMQueryBinding : IFlatbufferObject
     return DPMQueryBinding.EndDPMQueryBinding(builder);
   }
 
-  public static void StartDPMQueryBinding(FlatBufferBuilder builder) { builder.StartTable(13); }
+  public static void StartDPMQueryBinding(FlatBufferBuilder builder) { builder.StartTable(16); }
   public static void AddCANONICAL_QUERY(FlatBufferBuilder builder, StringOffset CANONICAL_QUERYOffset) { builder.AddOffset(0, CANONICAL_QUERYOffset.Value, 0); }
   public static void AddQUERY_SHA256(FlatBufferBuilder builder, StringOffset QUERY_SHA256Offset) { builder.AddOffset(1, QUERY_SHA256Offset.Value, 0); }
   public static void AddRESULT_SHA256(FlatBufferBuilder builder, StringOffset RESULT_SHA256Offset) { builder.AddOffset(2, RESULT_SHA256Offset.Value, 0); }
@@ -174,6 +192,9 @@ public struct DPMQueryBinding : IFlatbufferObject
   public static void StartBATCH_IDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddWINDOW_START(FlatBufferBuilder builder, StringOffset WINDOW_STARTOffset) { builder.AddOffset(11, WINDOW_STARTOffset.Value, 0); }
   public static void AddWINDOW_END(FlatBufferBuilder builder, StringOffset WINDOW_ENDOffset) { builder.AddOffset(12, WINDOW_ENDOffset.Value, 0); }
+  public static void AddROW_OFFSET(FlatBufferBuilder builder, ulong ROW_OFFSET) { builder.AddUlong(13, ROW_OFFSET, 0); }
+  public static void AddROW_LIMIT(FlatBufferBuilder builder, ulong ROW_LIMIT) { builder.AddUlong(14, ROW_LIMIT, 0); }
+  public static void AddTOTAL_COUNT(FlatBufferBuilder builder, ulong TOTAL_COUNT) { builder.AddUlong(15, TOTAL_COUNT, 0); }
   public static Offset<DPMQueryBinding> EndDPMQueryBinding(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // CANONICAL_QUERY
@@ -204,6 +225,9 @@ public struct DPMQueryBinding : IFlatbufferObject
     for (var _j = 0; _j < this.BATCH_IDSLength; ++_j) {_o.BATCH_IDS.Add(this.BATCH_IDS(_j));}
     _o.WINDOW_START = this.WINDOW_START;
     _o.WINDOW_END = this.WINDOW_END;
+    _o.ROW_OFFSET = this.ROW_OFFSET;
+    _o.ROW_LIMIT = this.ROW_LIMIT;
+    _o.TOTAL_COUNT = this.TOTAL_COUNT;
   }
   public static Offset<DPMQueryBinding> Pack(FlatBufferBuilder builder, DPMQueryBindingT _o) {
     if (_o == null) return default(Offset<DPMQueryBinding>);
@@ -254,7 +278,10 @@ public struct DPMQueryBinding : IFlatbufferObject
       _SOURCE_NAMES,
       _BATCH_IDS,
       _WINDOW_START,
-      _WINDOW_END);
+      _WINDOW_END,
+      _o.ROW_OFFSET,
+      _o.ROW_LIMIT,
+      _o.TOTAL_COUNT);
   }
 }
 
@@ -273,6 +300,9 @@ public class DPMQueryBindingT
   public List<string> BATCH_IDS { get; set; }
   public string WINDOW_START { get; set; }
   public string WINDOW_END { get; set; }
+  public ulong ROW_OFFSET { get; set; }
+  public ulong ROW_LIMIT { get; set; }
+  public ulong TOTAL_COUNT { get; set; }
 
   public DPMQueryBindingT() {
     this.CANONICAL_QUERY = null;
@@ -288,6 +318,9 @@ public class DPMQueryBindingT
     this.BATCH_IDS = null;
     this.WINDOW_START = null;
     this.WINDOW_END = null;
+    this.ROW_OFFSET = 0;
+    this.ROW_LIMIT = 0;
+    this.TOTAL_COUNT = 0;
   }
 }
 
@@ -310,6 +343,9 @@ static public class DPMQueryBindingVerify
       && verifier.VerifyVectorOfStrings(tablePos, 24 /*BATCH_IDS*/, false)
       && verifier.VerifyString(tablePos, 26 /*WINDOW_START*/, false)
       && verifier.VerifyString(tablePos, 28 /*WINDOW_END*/, false)
+      && verifier.VerifyField(tablePos, 30 /*ROW_OFFSET*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 32 /*ROW_LIMIT*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 34 /*TOTAL_COUNT*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Stack #2090. Exercise the generated data contracts across hosts. Synthetic
+// Stack #2090 and #2111. Exercise the generated data contracts across hosts. Synthetic
 // wire records only, with two revisions of one object and a second target.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, generateKeyPairSync, sign, verify } from "node:crypto";
 import fs from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,6 +12,7 @@ import * as fb from "flatbuffers";
 import { CID } from "multiformats/cid";
 import * as digest from "multiformats/hashes/digest";
 import * as P from "../../lib/js/PPE/main.js";
+import * as D from "../../lib/js/DPM/main.js";
 import * as M from "../../lib/js/MLS/main.js";
 import { allArms, closure, cppCopySource, goCopySource, parseIdl } from "./lib/idl-wire.mjs";
 
@@ -24,12 +25,12 @@ const cid = bytes => CID.createV1(0x55, digest.create(0x12, sha(bytes))).toStrin
 const at = s => new Date(Date.UTC(2030, 0, 1) + s * 1000).toISOString();
 const encode = (code, value) => {
   const builder = new fb.Builder(1024);
-  const type = code === "PPE" ? P.PPE : M.MLS;
+  const type = { PPE: P.PPE, MLS: M.MLS, DPM: D.DPM }[code];
   type["finish" + code + "Buffer"](builder, value.pack(builder));
   return Buffer.from(builder.asUint8Array());
 };
 const unpack = (code, bytes) => {
-  const type = code === "PPE" ? P.PPE : M.MLS;
+  const type = { PPE: P.PPE, MLS: M.MLS, DPM: D.DPM }[code];
   const bb = new fb.ByteBuffer(bytes);
   assert.ok(type.bufferHasIdentifier(bb));
   return type["getRootAs" + code](bb).unpack();
@@ -117,6 +118,78 @@ try {
     assert.equal(p.SOURCE_INTERVALS.find(i => i.START_SECONDS <= 10 && i.STOP_SECONDS > 10).KIND, K.GAP_FILL);
   }
   assert.equal(unpack("PPE", stream.at(-1)).PARENT_PPE_CID, rows[1].PPE_CID);
+  // Publish the actual $MLS records in two signed windows. The wire fixture
+  // signs a canonical JS encoding. The SDN publisher E2E covers its own
+  // ordered builder, peer identity, notification and shard retrieval.
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const digestHex = data => sha(data).toString("hex");
+  const shard = rows => Buffer.concat(rows.flatMap(frame => {
+    const size = Buffer.alloc(4);
+    size.writeUInt32LE(frame.byteLength);
+    return [size, frame];
+  }));
+  const batch = digestHex(shard(index));
+  function publish(offset, limit, total, rows) {
+    const text = `SELECT * FROM MLS ORDER BY ID LIMIT ${limit} OFFSET ${offset}`;
+    const manifest = make(D.DPMT, {
+      DATASET_ID: "missions", PROVIDER_PEER_ID: "publisher", UPDATE_ID: batch,
+      FILE_ID: "missions:MLS:" + batch, PUBLISH_TIMESTAMP: at(41),
+      SIGNATURE_TYPE: "Ed25519",
+      SOURCES: [make(D.DPMSourceBatchT, { SOURCE_NAME: "archive", RECORD_COUNT: BigInt(rows.length) })],
+      QUERY: make(D.DPMQueryBindingT, {
+        CANONICAL_QUERY: text, QUERY_SHA256: digestHex(text), RESULT_SHA256: digestHex(shard(rows)),
+        BATCH_IDS: [batch], SCHEMA_NAMES: ["MLS"], CANONICAL_ORDER: "ID",
+        ROW_OFFSET: offset, ROW_LIMIT: limit, TOTAL_COUNT: total,
+      }),
+    });
+    manifest.PROVIDER_SIGNATURE = [...sign(null, sha(encode("DPM", manifest)), privateKey)];
+    return manifest;
+  }
+  const last = (1n << 53n) + 11n;
+  const total = BigInt(index.length);
+  const contents = [index.slice(0, 2), index.slice(2)];
+  assert.deepEqual(contents.map(c => c.length), [2, 1]);
+  const [first, final, wide] = exchange("DPM", [
+    publish(0n, 2n, total, contents[0]), publish(2n, 2n, total, contents[1]),
+    publish(last - 1n, 2n, last, contents[1]),
+  ]);
+  assert.equal(unpack("DPM", wide).QUERY.TOTAL_COUNT, last);
+  const open = pages => {
+    const out = [];
+    let count;
+    for (const [bytes, rows] of pages) {
+      const dpm = unpack("DPM", bytes);
+      const signature = Buffer.from(dpm.PROVIDER_SIGNATURE);
+      dpm.PROVIDER_SIGNATURE = [];
+      assert.ok(verify(null, sha(encode("DPM", dpm)), publicKey, signature), "signature");
+      const q = dpm.QUERY;
+      count ??= q.TOTAL_COUNT;
+      assert.equal(dpm.UPDATE_ID, batch);
+      assert.equal(q.BATCH_IDS[0], batch);
+      assert.equal(q.TOTAL_COUNT, count);
+      assert.equal(q.ROW_OFFSET, BigInt(out.length), "offset");
+      assert.ok(q.ROW_LIMIT > 0n && q.ROW_OFFSET < count);
+      const remaining = count - q.ROW_OFFSET;
+      assert.equal(BigInt(rows.length), remaining < q.ROW_LIMIT ? remaining : q.ROW_LIMIT, "page size");
+      assert.equal(dpm.SOURCES[0].RECORD_COUNT, BigInt(rows.length));
+      assert.equal(digestHex(shard(rows)), q.RESULT_SHA256, "shard digest");
+      out.push(...rows);
+    }
+    assert.equal(BigInt(out.length), count, "incomplete");
+    assert.equal(digestHex(shard(out)), batch);
+    return out;
+  };
+  const left = [first, contents[0]], right = [final, contents[1]];
+  assert.deepEqual(open([left, right]), index);
+  assert.throws(() => open([left]), /incomplete/);
+  assert.throws(() => open([right, left]), /offset/);
+  assert.throws(() => open([left, left, right]), /offset/);
+  assert.throws(() => open([[first, contents[1]], right]), /page size/);
+  assert.throws(() => open([left, [final, index.slice(0, 1)]]), /shard digest/);
+  const forged = unpack("DPM", first);
+  forged.QUERY.TOTAL_COUNT = 2n;
+  assert.throws(() => open([[encode("DPM", forged), contents[0]]]), /signature/);
+  console.log("PASS signed $DPM windows, short final page, uint64 counts and six rejected transfers.");
   console.log("PASS $MLS discovery and $PPE provenance for two objects, two revisions and a linked extension through JS, C++ and Go.");
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });

@@ -449,6 +449,18 @@
         "WINDOW_END" : {
                 "type" : "string",
                 "description" : "Inclusive query window end in ISO 8601 UTC."
+              },
+        "ROW_OFFSET" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Zero-based row offset in the complete ordered result before pagination.\nApplies when ROW_LIMIT is nonzero. Independent of the time window."
+              },
+        "ROW_LIMIT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Requested maximum records in this page. Zero means the publisher\nmakes no signed page claim. A final page may contain fewer records."
+              },
+        "TOTAL_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Complete record count after filtering and before pagination, bound to\nthis revision and query order. For a signed page, ROW_OFFSET must not\nexceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus\nROW_OFFSET) records. Reassembly starts at zero, covers each successive\ninterval exactly once and ends at TOTAL_COUNT."
               }
       },
       "required" : ["CANONICAL_QUERY", "QUERY_SHA256", "RESULT_SHA256"],

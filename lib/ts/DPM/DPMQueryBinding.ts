@@ -184,8 +184,38 @@ WINDOW_END(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Zero-based row offset in the complete ordered result before pagination.
+ * Applies when ROW_LIMIT is nonzero. Independent of the time window.
+ */
+ROW_OFFSET():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Requested maximum records in this page. Zero means the publisher
+ * makes no signed page claim. A final page may contain fewer records.
+ */
+ROW_LIMIT():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Complete record count after filtering and before pagination, bound to
+ * this revision and query order. For a signed page, ROW_OFFSET must not
+ * exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+ * ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+ * interval exactly once and ends at TOTAL_COUNT.
+ */
+TOTAL_COUNT():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
 static startDPMQueryBinding(builder:flatbuffers.Builder) {
-  builder.startObject(13);
+  builder.startObject(16);
 }
 
 static addCanonicalQuery(builder:flatbuffers.Builder, CANONICAL_QUERYOffset:flatbuffers.Offset) {
@@ -288,6 +318,18 @@ static addWindowEnd(builder:flatbuffers.Builder, WINDOW_ENDOffset:flatbuffers.Of
   builder.addFieldOffset(12, WINDOW_ENDOffset, 0);
 }
 
+static addRowOffset(builder:flatbuffers.Builder, ROW_OFFSET:bigint) {
+  builder.addFieldInt64(13, ROW_OFFSET, BigInt('0'));
+}
+
+static addRowLimit(builder:flatbuffers.Builder, ROW_LIMIT:bigint) {
+  builder.addFieldInt64(14, ROW_LIMIT, BigInt('0'));
+}
+
+static addTotalCount(builder:flatbuffers.Builder, TOTAL_COUNT:bigint) {
+  builder.addFieldInt64(15, TOTAL_COUNT, BigInt('0'));
+}
+
 static endDPMQueryBinding(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // CANONICAL_QUERY
@@ -296,7 +338,7 @@ static endDPMQueryBinding(builder:flatbuffers.Builder):flatbuffers.Offset {
   return offset;
 }
 
-static createDPMQueryBinding(builder:flatbuffers.Builder, CANONICAL_QUERYOffset:flatbuffers.Offset, QUERY_SHA256Offset:flatbuffers.Offset, RESULT_SHA256Offset:flatbuffers.Offset, QUERY_ENGINEOffset:flatbuffers.Offset, QUERY_ENGINE_VERSIONOffset:flatbuffers.Offset, CANONICAL_ORDEROffset:flatbuffers.Offset, QUERY_PROTOCOLOffset:flatbuffers.Offset, SCHEMA_NAMESOffset:flatbuffers.Offset, PROVIDER_IDSOffset:flatbuffers.Offset, SOURCE_NAMESOffset:flatbuffers.Offset, BATCH_IDSOffset:flatbuffers.Offset, WINDOW_STARTOffset:flatbuffers.Offset, WINDOW_ENDOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createDPMQueryBinding(builder:flatbuffers.Builder, CANONICAL_QUERYOffset:flatbuffers.Offset, QUERY_SHA256Offset:flatbuffers.Offset, RESULT_SHA256Offset:flatbuffers.Offset, QUERY_ENGINEOffset:flatbuffers.Offset, QUERY_ENGINE_VERSIONOffset:flatbuffers.Offset, CANONICAL_ORDEROffset:flatbuffers.Offset, QUERY_PROTOCOLOffset:flatbuffers.Offset, SCHEMA_NAMESOffset:flatbuffers.Offset, PROVIDER_IDSOffset:flatbuffers.Offset, SOURCE_NAMESOffset:flatbuffers.Offset, BATCH_IDSOffset:flatbuffers.Offset, WINDOW_STARTOffset:flatbuffers.Offset, WINDOW_ENDOffset:flatbuffers.Offset, ROW_OFFSET:bigint, ROW_LIMIT:bigint, TOTAL_COUNT:bigint):flatbuffers.Offset {
   DPMQueryBinding.startDPMQueryBinding(builder);
   DPMQueryBinding.addCanonicalQuery(builder, CANONICAL_QUERYOffset);
   DPMQueryBinding.addQuerySha256(builder, QUERY_SHA256Offset);
@@ -311,6 +353,9 @@ static createDPMQueryBinding(builder:flatbuffers.Builder, CANONICAL_QUERYOffset:
   DPMQueryBinding.addBatchIds(builder, BATCH_IDSOffset);
   DPMQueryBinding.addWindowStart(builder, WINDOW_STARTOffset);
   DPMQueryBinding.addWindowEnd(builder, WINDOW_ENDOffset);
+  DPMQueryBinding.addRowOffset(builder, ROW_OFFSET);
+  DPMQueryBinding.addRowLimit(builder, ROW_LIMIT);
+  DPMQueryBinding.addTotalCount(builder, TOTAL_COUNT);
   return DPMQueryBinding.endDPMQueryBinding(builder);
 }
 
@@ -328,7 +373,10 @@ unpack(): DPMQueryBindingT {
     this.bb!.createScalarList<string>(this.SOURCE_NAMES.bind(this), this.sourceNamesLength()),
     this.bb!.createScalarList<string>(this.BATCH_IDS.bind(this), this.batchIdsLength()),
     this.WINDOW_START(),
-    this.WINDOW_END()
+    this.WINDOW_END(),
+    this.ROW_OFFSET(),
+    this.ROW_LIMIT(),
+    this.TOTAL_COUNT()
   );
 }
 
@@ -347,6 +395,9 @@ unpackTo(_o: DPMQueryBindingT): void {
   _o.BATCH_IDS = this.bb!.createScalarList<string>(this.BATCH_IDS.bind(this), this.batchIdsLength());
   _o.WINDOW_START = this.WINDOW_START();
   _o.WINDOW_END = this.WINDOW_END();
+  _o.ROW_OFFSET = this.ROW_OFFSET();
+  _o.ROW_LIMIT = this.ROW_LIMIT();
+  _o.TOTAL_COUNT = this.TOTAL_COUNT();
 }
 }
 
@@ -364,7 +415,10 @@ constructor(
   public SOURCE_NAMES: (string)[] = [],
   public BATCH_IDS: (string)[] = [],
   public WINDOW_START: string|Uint8Array|null = null,
-  public WINDOW_END: string|Uint8Array|null = null
+  public WINDOW_END: string|Uint8Array|null = null,
+  public ROW_OFFSET: bigint = BigInt('0'),
+  public ROW_LIMIT: bigint = BigInt('0'),
+  public TOTAL_COUNT: bigint = BigInt('0')
 ){}
 
 
@@ -396,7 +450,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     SOURCE_NAMES,
     BATCH_IDS,
     WINDOW_START,
-    WINDOW_END
+    WINDOW_END,
+    this.ROW_OFFSET,
+    this.ROW_LIMIT,
+    this.TOTAL_COUNT
   );
 }
 }

@@ -116,6 +116,24 @@ public final class DPMQueryBinding extends com.google.flatbuffers.Table {
   public String WINDOW_END() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer WINDOW_ENDAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
   public ByteBuffer WINDOW_ENDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  /**
+   * Zero-based row offset in the complete ordered result before pagination.
+   * Applies when ROW_LIMIT is nonzero. Independent of the time window.
+   */
+  public long ROW_OFFSET() { int o = __offset(30); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Requested maximum records in this page. Zero means the publisher
+   * makes no signed page claim. A final page may contain fewer records.
+   */
+  public long ROW_LIMIT() { int o = __offset(32); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Complete record count after filtering and before pagination, bound to
+   * this revision and query order. For a signed page, ROW_OFFSET must not
+   * exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+   * ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+   * interval exactly once and ends at TOTAL_COUNT.
+   */
+  public long TOTAL_COUNT() { int o = __offset(34); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createDPMQueryBinding(FlatBufferBuilder builder,
       int CANONICAL_QUERYOffset,
@@ -130,8 +148,14 @@ public final class DPMQueryBinding extends com.google.flatbuffers.Table {
       int SOURCE_NAMESOffset,
       int BATCH_IDSOffset,
       int WINDOW_STARTOffset,
-      int WINDOW_ENDOffset) {
-    builder.startTable(13);
+      int WINDOW_ENDOffset,
+      long ROW_OFFSET,
+      long ROW_LIMIT,
+      long TOTAL_COUNT) {
+    builder.startTable(16);
+    DPMQueryBinding.addTotalCount(builder, TOTAL_COUNT);
+    DPMQueryBinding.addRowLimit(builder, ROW_LIMIT);
+    DPMQueryBinding.addRowOffset(builder, ROW_OFFSET);
     DPMQueryBinding.addWindowEnd(builder, WINDOW_ENDOffset);
     DPMQueryBinding.addWindowStart(builder, WINDOW_STARTOffset);
     DPMQueryBinding.addBatchIds(builder, BATCH_IDSOffset);
@@ -148,7 +172,7 @@ public final class DPMQueryBinding extends com.google.flatbuffers.Table {
     return DPMQueryBinding.endDPMQueryBinding(builder);
   }
 
-  public static void startDPMQueryBinding(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startDPMQueryBinding(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addCanonicalQuery(FlatBufferBuilder builder, int CANONICAL_QUERYOffset) { builder.addOffset(0, CANONICAL_QUERYOffset, 0); }
   public static void addQuerySha256(FlatBufferBuilder builder, int QUERY_SHA256Offset) { builder.addOffset(1, QUERY_SHA256Offset, 0); }
   public static void addResultSha256(FlatBufferBuilder builder, int RESULT_SHA256Offset) { builder.addOffset(2, RESULT_SHA256Offset, 0); }
@@ -170,6 +194,9 @@ public final class DPMQueryBinding extends com.google.flatbuffers.Table {
   public static void startBatchIdsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addWindowStart(FlatBufferBuilder builder, int WINDOW_STARTOffset) { builder.addOffset(11, WINDOW_STARTOffset, 0); }
   public static void addWindowEnd(FlatBufferBuilder builder, int WINDOW_ENDOffset) { builder.addOffset(12, WINDOW_ENDOffset, 0); }
+  public static void addRowOffset(FlatBufferBuilder builder, long ROW_OFFSET) { builder.addLong(13, ROW_OFFSET, 0L); }
+  public static void addRowLimit(FlatBufferBuilder builder, long ROW_LIMIT) { builder.addLong(14, ROW_LIMIT, 0L); }
+  public static void addTotalCount(FlatBufferBuilder builder, long TOTAL_COUNT) { builder.addLong(15, TOTAL_COUNT, 0L); }
   public static int endDPMQueryBinding(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // CANONICAL_QUERY

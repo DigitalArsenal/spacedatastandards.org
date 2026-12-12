@@ -630,6 +630,9 @@ public struct DPMQueryBinding: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     static let BATCH_IDS: VOffset = 24
     static let WINDOW_START: VOffset = 26
     static let WINDOW_END: VOffset = 28
+    static let ROW_OFFSET: VOffset = 30
+    static let ROW_LIMIT: VOffset = 32
+    static let TOTAL_COUNT: VOffset = 34
   }
 
   ///  Canonical query text or canonical JSON representation.
@@ -674,7 +677,19 @@ public struct DPMQueryBinding: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   ///  Inclusive query window end in ISO 8601 UTC.
   public var WINDOW_END: String? { let o = _accessor.offset(VT.WINDOW_END); return o == 0 ? nil : _accessor.string(at: o) }
   public var WINDOW_ENDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WINDOW_END) }
-  public static func startDPMQueryBinding(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
+  ///  Zero-based row offset in the complete ordered result before pagination.
+  ///  Applies when ROW_LIMIT is nonzero. Independent of the time window.
+  public var ROW_OFFSET: UInt64 { let o = _accessor.offset(VT.ROW_OFFSET); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Requested maximum records in this page. Zero means the publisher
+  ///  makes no signed page claim. A final page may contain fewer records.
+  public var ROW_LIMIT: UInt64 { let o = _accessor.offset(VT.ROW_LIMIT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Complete record count after filtering and before pagination, bound to
+  ///  this revision and query order. For a signed page, ROW_OFFSET must not
+  ///  exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+  ///  ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+  ///  interval exactly once and ends at TOTAL_COUNT.
+  public var TOTAL_COUNT: UInt64 { let o = _accessor.offset(VT.TOTAL_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  public static func startDPMQueryBinding(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
   public static func add(CANONICAL_QUERY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CANONICAL_QUERY, at: VT.CANONICAL_QUERY) }
   public static func add(QUERY_SHA256: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: QUERY_SHA256, at: VT.QUERY_SHA256) }
   public static func add(RESULT_SHA256: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RESULT_SHA256, at: VT.RESULT_SHA256) }
@@ -688,6 +703,9 @@ public struct DPMQueryBinding: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public static func addVectorOf(BATCH_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BATCH_IDS, at: VT.BATCH_IDS) }
   public static func add(WINDOW_START: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WINDOW_START, at: VT.WINDOW_START) }
   public static func add(WINDOW_END: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WINDOW_END, at: VT.WINDOW_END) }
+  public static func add(ROW_OFFSET: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROW_OFFSET, def: 0, at: VT.ROW_OFFSET) }
+  public static func add(ROW_LIMIT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROW_LIMIT, def: 0, at: VT.ROW_LIMIT) }
+  public static func add(TOTAL_COUNT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TOTAL_COUNT, def: 0, at: VT.TOTAL_COUNT) }
   public static func endDPMQueryBinding(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6, 8]); return end }
   public static func createDPMQueryBinding(
     _ fbb: inout FlatBufferBuilder,
@@ -703,7 +721,10 @@ public struct DPMQueryBinding: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     SOURCE_NAMESVectorOffset SOURCE_NAMES: Offset = Offset(),
     BATCH_IDSVectorOffset BATCH_IDS: Offset = Offset(),
     WINDOW_STARTOffset WINDOW_START: Offset = Offset(),
-    WINDOW_ENDOffset WINDOW_END: Offset = Offset()
+    WINDOW_ENDOffset WINDOW_END: Offset = Offset(),
+    ROW_OFFSET: UInt64 = 0,
+    ROW_LIMIT: UInt64 = 0,
+    TOTAL_COUNT: UInt64 = 0
   ) -> Offset {
     let __start = DPMQueryBinding.startDPMQueryBinding(&fbb)
     DPMQueryBinding.add(CANONICAL_QUERY: CANONICAL_QUERY, &fbb)
@@ -719,6 +740,9 @@ public struct DPMQueryBinding: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     DPMQueryBinding.addVectorOf(BATCH_IDS: BATCH_IDS, &fbb)
     DPMQueryBinding.add(WINDOW_START: WINDOW_START, &fbb)
     DPMQueryBinding.add(WINDOW_END: WINDOW_END, &fbb)
+    DPMQueryBinding.add(ROW_OFFSET: ROW_OFFSET, &fbb)
+    DPMQueryBinding.add(ROW_LIMIT: ROW_LIMIT, &fbb)
+    DPMQueryBinding.add(TOTAL_COUNT: TOTAL_COUNT, &fbb)
     return DPMQueryBinding.endDPMQueryBinding(&fbb, start: __start)
   }
 
@@ -737,6 +761,9 @@ public struct DPMQueryBinding: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     try _v.visit(field: VT.BATCH_IDS, fieldName: "BATCH_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.WINDOW_START, fieldName: "WINDOW_START", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.WINDOW_END, fieldName: "WINDOW_END", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ROW_OFFSET, fieldName: "ROW_OFFSET", required: false, type: UInt64.self)
+    try _v.visit(field: VT.ROW_LIMIT, fieldName: "ROW_LIMIT", required: false, type: UInt64.self)
+    try _v.visit(field: VT.TOTAL_COUNT, fieldName: "TOTAL_COUNT", required: false, type: UInt64.self)
     _v.finish()
   }
 }

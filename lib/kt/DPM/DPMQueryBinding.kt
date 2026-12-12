@@ -222,6 +222,36 @@ class DPMQueryBinding : Table() {
         }
     val windowEndAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(28, 1)
     fun windowEndInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 28, 1)
+    /**
+     * Zero-based row offset in the complete ordered result before pagination.
+     * Applies when ROW_LIMIT is nonzero. Independent of the time window.
+     */
+    val rowOffset : ULong
+        get() {
+            val o = __offset(30)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * Requested maximum records in this page. Zero means the publisher
+     * makes no signed page claim. A final page may contain fewer records.
+     */
+    val rowLimit : ULong
+        get() {
+            val o = __offset(32)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * Complete record count after filtering and before pagination, bound to
+     * this revision and query order. For a signed page, ROW_OFFSET must not
+     * exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+     * ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+     * interval exactly once and ends at TOTAL_COUNT.
+     */
+    val totalCount : ULong
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsDPMQueryBinding(_bb: ByteBuffer): DPMQueryBinding = getRootAsDPMQueryBinding(_bb, DPMQueryBinding())
@@ -229,8 +259,11 @@ class DPMQueryBinding : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createDPMQueryBinding(builder: FlatBufferBuilder, canonicalQueryOffset: Int, querySha256Offset: Int, resultSha256Offset: Int, queryEngineOffset: Int, queryEngineVersionOffset: Int, canonicalOrderOffset: Int, queryProtocolOffset: Int, schemaNamesOffset: Int, providerIdsOffset: Int, sourceNamesOffset: Int, batchIdsOffset: Int, windowStartOffset: Int, windowEndOffset: Int) : Int {
-            builder.startTable(13)
+        fun createDPMQueryBinding(builder: FlatBufferBuilder, canonicalQueryOffset: Int, querySha256Offset: Int, resultSha256Offset: Int, queryEngineOffset: Int, queryEngineVersionOffset: Int, canonicalOrderOffset: Int, queryProtocolOffset: Int, schemaNamesOffset: Int, providerIdsOffset: Int, sourceNamesOffset: Int, batchIdsOffset: Int, windowStartOffset: Int, windowEndOffset: Int, rowOffset: ULong, rowLimit: ULong, totalCount: ULong) : Int {
+            builder.startTable(16)
+            addTOTALCOUNT(builder, totalCount)
+            addROWLIMIT(builder, rowLimit)
+            addROWOFFSET(builder, rowOffset)
             addWINDOWEND(builder, windowEndOffset)
             addWINDOWSTART(builder, windowStartOffset)
             addBATCHIDS(builder, batchIdsOffset)
@@ -246,7 +279,7 @@ class DPMQueryBinding : Table() {
             addCANONICALQUERY(builder, canonicalQueryOffset)
             return endDPMQueryBinding(builder)
         }
-        fun startDPMQueryBinding(builder: FlatBufferBuilder) = builder.startTable(13)
+        fun startDPMQueryBinding(builder: FlatBufferBuilder) = builder.startTable(16)
         fun addCANONICALQUERY(builder: FlatBufferBuilder, canonicalQuery: Int) = builder.addOffset(0, canonicalQuery, 0)
         fun addQUERYSHA256(builder: FlatBufferBuilder, querySha256: Int) = builder.addOffset(1, querySha256, 0)
         fun addRESULTSHA256(builder: FlatBufferBuilder, resultSha256: Int) = builder.addOffset(2, resultSha256, 0)
@@ -292,6 +325,9 @@ class DPMQueryBinding : Table() {
         fun startBatchIdsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addWINDOWSTART(builder: FlatBufferBuilder, windowStart: Int) = builder.addOffset(11, windowStart, 0)
         fun addWINDOWEND(builder: FlatBufferBuilder, windowEnd: Int) = builder.addOffset(12, windowEnd, 0)
+        fun addROWOFFSET(builder: FlatBufferBuilder, rowOffset: ULong) = builder.addLong(13, rowOffset.toLong(), 0)
+        fun addROWLIMIT(builder: FlatBufferBuilder, rowLimit: ULong) = builder.addLong(14, rowLimit.toLong(), 0)
+        fun addTOTALCOUNT(builder: FlatBufferBuilder, totalCount: ULong) = builder.addLong(15, totalCount.toLong(), 0)
         fun endDPMQueryBinding(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

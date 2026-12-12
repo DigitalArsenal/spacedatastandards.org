@@ -1,5 +1,5 @@
-// Hash: e2222c0c37ba00ea4192a2ecedad7f9f16b21030680693f462a70591d7937beb
-// Version: 1.0.11
+// Hash: 83e07dc0dd319e6d8dc0ce34f8bb7e758ef089e9841a4e8942dfdb5f087f80d0
+// Version: 1.0.12
 // -----------------------------------END_HEADER
 include "../CVR/main.fbs";
 include "../PVN/main.fbs";
@@ -253,6 +253,18 @@ table DPMQueryBinding {
   WINDOW_START: string;
   /// Inclusive query window end in ISO 8601 UTC.
   WINDOW_END: string;
+  /// Zero-based row offset in the complete ordered result before pagination.
+  /// Applies when ROW_LIMIT is nonzero. Independent of the time window.
+  ROW_OFFSET: uint64;
+  /// Requested maximum records in this page. Zero means the publisher
+  /// makes no signed page claim. A final page may contain fewer records.
+  ROW_LIMIT: uint64;
+  /// Complete record count after filtering and before pagination, bound to
+  /// this revision and query order. For a signed page, ROW_OFFSET must not
+  /// exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+  /// ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+  /// interval exactly once and ends at TOTAL_COUNT.
+  TOTAL_COUNT: uint64;
 }
 
 /// Encryption metadata for protected dataset artifacts.

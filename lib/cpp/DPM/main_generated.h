@@ -1023,7 +1023,10 @@ struct DPMQueryBinding FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SOURCE_NAMES = 22,
     VT_BATCH_IDS = 24,
     VT_WINDOW_START = 26,
-    VT_WINDOW_END = 28
+    VT_WINDOW_END = 28,
+    VT_ROW_OFFSET = 30,
+    VT_ROW_LIMIT = 32,
+    VT_TOTAL_COUNT = 34
   };
   /// Canonical query text or canonical JSON representation.
   const ::flatbuffers::String *CANONICAL_QUERY() const {
@@ -1084,6 +1087,24 @@ struct DPMQueryBinding FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *WINDOW_END() const {
     return GetPointer<const ::flatbuffers::String *>(VT_WINDOW_END);
   }
+  /// Zero-based row offset in the complete ordered result before pagination.
+  /// Applies when ROW_LIMIT is nonzero. Independent of the time window.
+  uint64_t ROW_OFFSET() const {
+    return GetField<uint64_t>(VT_ROW_OFFSET, 0);
+  }
+  /// Requested maximum records in this page. Zero means the publisher
+  /// makes no signed page claim. A final page may contain fewer records.
+  uint64_t ROW_LIMIT() const {
+    return GetField<uint64_t>(VT_ROW_LIMIT, 0);
+  }
+  /// Complete record count after filtering and before pagination, bound to
+  /// this revision and query order. For a signed page, ROW_OFFSET must not
+  /// exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+  /// ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+  /// interval exactly once and ends at TOTAL_COUNT.
+  uint64_t TOTAL_COUNT() const {
+    return GetField<uint64_t>(VT_TOTAL_COUNT, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1117,6 +1138,9 @@ struct DPMQueryBinding FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(WINDOW_START()) &&
            VerifyOffset(verifier, VT_WINDOW_END) &&
            verifier.VerifyString(WINDOW_END()) &&
+           VerifyField<uint64_t>(verifier, VT_ROW_OFFSET, 8) &&
+           VerifyField<uint64_t>(verifier, VT_ROW_LIMIT, 8) &&
+           VerifyField<uint64_t>(verifier, VT_TOTAL_COUNT, 8) &&
            verifier.EndTable();
   }
 };
@@ -1164,6 +1188,15 @@ struct DPMQueryBindingBuilder {
   void add_WINDOW_END(::flatbuffers::Offset<::flatbuffers::String> WINDOW_END) {
     fbb_.AddOffset(DPMQueryBinding::VT_WINDOW_END, WINDOW_END);
   }
+  void add_ROW_OFFSET(uint64_t ROW_OFFSET) {
+    fbb_.AddElement<uint64_t>(DPMQueryBinding::VT_ROW_OFFSET, ROW_OFFSET, 0);
+  }
+  void add_ROW_LIMIT(uint64_t ROW_LIMIT) {
+    fbb_.AddElement<uint64_t>(DPMQueryBinding::VT_ROW_LIMIT, ROW_LIMIT, 0);
+  }
+  void add_TOTAL_COUNT(uint64_t TOTAL_COUNT) {
+    fbb_.AddElement<uint64_t>(DPMQueryBinding::VT_TOTAL_COUNT, TOTAL_COUNT, 0);
+  }
   explicit DPMQueryBindingBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1192,8 +1225,14 @@ inline ::flatbuffers::Offset<DPMQueryBinding> CreateDPMQueryBinding(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SOURCE_NAMES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> BATCH_IDS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> WINDOW_START = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> WINDOW_END = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> WINDOW_END = 0,
+    uint64_t ROW_OFFSET = 0,
+    uint64_t ROW_LIMIT = 0,
+    uint64_t TOTAL_COUNT = 0) {
   DPMQueryBindingBuilder builder_(_fbb);
+  builder_.add_TOTAL_COUNT(TOTAL_COUNT);
+  builder_.add_ROW_LIMIT(ROW_LIMIT);
+  builder_.add_ROW_OFFSET(ROW_OFFSET);
   builder_.add_WINDOW_END(WINDOW_END);
   builder_.add_WINDOW_START(WINDOW_START);
   builder_.add_BATCH_IDS(BATCH_IDS);
@@ -1224,7 +1263,10 @@ inline ::flatbuffers::Offset<DPMQueryBinding> CreateDPMQueryBindingDirect(
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *SOURCE_NAMES = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *BATCH_IDS = nullptr,
     const char *WINDOW_START = nullptr,
-    const char *WINDOW_END = nullptr) {
+    const char *WINDOW_END = nullptr,
+    uint64_t ROW_OFFSET = 0,
+    uint64_t ROW_LIMIT = 0,
+    uint64_t TOTAL_COUNT = 0) {
   auto CANONICAL_QUERY__ = CANONICAL_QUERY ? _fbb.CreateString(CANONICAL_QUERY) : 0;
   auto QUERY_SHA256__ = QUERY_SHA256 ? _fbb.CreateString(QUERY_SHA256) : 0;
   auto RESULT_SHA256__ = RESULT_SHA256 ? _fbb.CreateString(RESULT_SHA256) : 0;
@@ -1252,7 +1294,10 @@ inline ::flatbuffers::Offset<DPMQueryBinding> CreateDPMQueryBindingDirect(
       SOURCE_NAMES__,
       BATCH_IDS__,
       WINDOW_START__,
-      WINDOW_END__);
+      WINDOW_END__,
+      ROW_OFFSET,
+      ROW_LIMIT,
+      TOTAL_COUNT);
 }
 
 /// Encryption metadata for protected dataset artifacts.

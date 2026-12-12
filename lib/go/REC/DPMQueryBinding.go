@@ -290,8 +290,86 @@ func (rcv *DPMQueryBinding) WindowEnd() []byte {
 }
 
 /// Inclusive query window end in ISO 8601 UTC.
+/// Zero-based row offset in the complete ordered result before pagination.
+/// Applies when ROW_LIMIT is nonzero. Independent of the time window.
+func (rcv *DPMQueryBinding) ROW_OFFSET() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *DPMQueryBinding) RowOffset() uint64 {
+	return rcv.ROW_OFFSET()
+}
+
+/// Zero-based row offset in the complete ordered result before pagination.
+/// Applies when ROW_LIMIT is nonzero. Independent of the time window.
+func (rcv *DPMQueryBinding) MutateROW_OFFSET(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(30, n)
+}
+
+func (rcv *DPMQueryBinding) MutateRowOffset(n uint64) bool {
+	return rcv.MutateROW_OFFSET(n)
+}
+
+/// Requested maximum records in this page. Zero means the publisher
+/// makes no signed page claim. A final page may contain fewer records.
+func (rcv *DPMQueryBinding) ROW_LIMIT() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *DPMQueryBinding) RowLimit() uint64 {
+	return rcv.ROW_LIMIT()
+}
+
+/// Requested maximum records in this page. Zero means the publisher
+/// makes no signed page claim. A final page may contain fewer records.
+func (rcv *DPMQueryBinding) MutateROW_LIMIT(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(32, n)
+}
+
+func (rcv *DPMQueryBinding) MutateRowLimit(n uint64) bool {
+	return rcv.MutateROW_LIMIT(n)
+}
+
+/// Complete record count after filtering and before pagination, bound to
+/// this revision and query order. For a signed page, ROW_OFFSET must not
+/// exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+/// ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+/// interval exactly once and ends at TOTAL_COUNT.
+func (rcv *DPMQueryBinding) TOTAL_COUNT() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *DPMQueryBinding) TotalCount() uint64 {
+	return rcv.TOTAL_COUNT()
+}
+
+/// Complete record count after filtering and before pagination, bound to
+/// this revision and query order. For a signed page, ROW_OFFSET must not
+/// exceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus
+/// ROW_OFFSET) records. Reassembly starts at zero, covers each successive
+/// interval exactly once and ends at TOTAL_COUNT.
+func (rcv *DPMQueryBinding) MutateTOTAL_COUNT(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(34, n)
+}
+
+func (rcv *DPMQueryBinding) MutateTotalCount(n uint64) bool {
+	return rcv.MutateTOTAL_COUNT(n)
+}
+
 func DPMQueryBindingStart(builder *flatbuffers.Builder) {
-	builder.StartObject(13)
+	builder.StartObject(16)
 }
 func DPMQueryBindingAddCANONICAL_QUERY(builder *flatbuffers.Builder, CANONICAL_QUERY flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(CANONICAL_QUERY), 0)
@@ -394,6 +472,24 @@ func DPMQueryBindingAddWINDOW_END(builder *flatbuffers.Builder, WINDOW_END flatb
 }
 func DPMQueryBindingAddWindowEnd(builder *flatbuffers.Builder, WINDOW_END flatbuffers.UOffsetT) {
 	DPMQueryBindingAddWINDOW_END(builder, WINDOW_END)
+}
+func DPMQueryBindingAddROW_OFFSET(builder *flatbuffers.Builder, ROW_OFFSET uint64) {
+	builder.PrependUint64Slot(13, ROW_OFFSET, 0)
+}
+func DPMQueryBindingAddRowOffset(builder *flatbuffers.Builder, ROW_OFFSET uint64) {
+	DPMQueryBindingAddROW_OFFSET(builder, ROW_OFFSET)
+}
+func DPMQueryBindingAddROW_LIMIT(builder *flatbuffers.Builder, ROW_LIMIT uint64) {
+	builder.PrependUint64Slot(14, ROW_LIMIT, 0)
+}
+func DPMQueryBindingAddRowLimit(builder *flatbuffers.Builder, ROW_LIMIT uint64) {
+	DPMQueryBindingAddROW_LIMIT(builder, ROW_LIMIT)
+}
+func DPMQueryBindingAddTOTAL_COUNT(builder *flatbuffers.Builder, TOTAL_COUNT uint64) {
+	builder.PrependUint64Slot(15, TOTAL_COUNT, 0)
+}
+func DPMQueryBindingAddTotalCount(builder *flatbuffers.Builder, TOTAL_COUNT uint64) {
+	DPMQueryBindingAddTOTAL_COUNT(builder, TOTAL_COUNT)
 }
 func DPMQueryBindingEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
