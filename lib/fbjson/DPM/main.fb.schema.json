@@ -824,7 +824,7 @@
       "properties": {
         "CANONICAL_QUERY": {
           "type": "string",
-          "description": "Canonical query text or canonical JSON representation.",
+          "description": "Canonical query text or canonical JSON representation. FlatSQL/1\nrequires the exact non-JSON text defined above.",
           "x-flatbuffer-type": "string",
           "x-flatbuffer-required": true
         },
@@ -922,6 +922,77 @@
           "maximum": 18446744073709551615,
           "description": "Complete record count after filtering and before pagination, bound to\nthis revision and query order. For a signed page, ROW_OFFSET must not\nexceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus\nROW_OFFSET) records. Reassembly starts at zero, covers each successive\ninterval exactly once and ends at TOTAL_COUNT.",
           "x-flatbuffer-type": "uint64"
+        },
+        "PUBLICATION_CUTOFF": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Inclusive journal sequence of this snapshot. Zero selects no journal.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "PUBLICATION_SOURCE_CUTOFF": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Inclusive sequence in the selected source, zero without a journal.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "PUBLICATION_SOURCE_SEQUENCES": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          },
+          "description": "Exact source sequences contributing to the retained batch, in order.\nGaps are significant. Empty for a whole source or without a journal.",
+          "x-flatbuffer-type": "[uint64]"
+        },
+        "DAY": {
+          "type": "string",
+          "description": "UTC epoch day (YYYY-MM-DD). Empty leaves the day unrestricted.",
+          "x-flatbuffer-type": "string"
+        },
+        "HAS_NORAD_CAT_ID": {
+          "type": "boolean",
+          "description": "True when the query filters by catalog number, including zero.",
+          "x-flatbuffer-type": "bool"
+        },
+        "NORAD_CAT_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Exact catalog number. Must be zero when HAS_NORAD_CAT_ID is false.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "ENTITY_ID": {
+          "type": "string",
+          "description": "Exact entity identifier. Empty leaves the entity unrestricted.",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECT_TYPE": {
+          "type": "string",
+          "description": "Indexed object type. Empty leaves the type unrestricted.",
+          "x-flatbuffer-type": "string"
+        },
+        "OPS_STATUS_CODE": {
+          "type": "string",
+          "description": "Indexed operational status. Empty leaves the status unrestricted.",
+          "x-flatbuffer-type": "string"
+        },
+        "ACTIVE_PAYLOADS": {
+          "type": "boolean",
+          "description": "Apply the engine's active payload predicate. Default false.",
+          "x-flatbuffer-type": "bool"
+        },
+        "CA_READY_RESIDENT_SET": {
+          "type": "boolean",
+          "description": "Apply the engine's conjunction assessment resident set predicate. Default false.",
+          "x-flatbuffer-type": "bool"
+        },
+        "ALLOW_LARGE_RESULT_SET": {
+          "type": "boolean",
+          "description": "Request the engine's large result limit. Default false.",
+          "x-flatbuffer-type": "bool"
         }
       },
       "required": [

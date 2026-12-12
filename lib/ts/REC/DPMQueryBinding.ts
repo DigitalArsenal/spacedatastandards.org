@@ -28,7 +28,8 @@ static getSizePrefixedRootAsDPMQueryBinding(bb:flatbuffers.ByteBuffer, obj?:DPMQ
 }
 
 /**
- * Canonical query text or canonical JSON representation.
+ * Canonical query text or canonical JSON representation. FlatSQL/1
+ * requires the exact non-JSON text defined above.
  */
 CANONICAL_QUERY():string
 CANONICAL_QUERY(optionalEncoding:flatbuffers.Encoding):string|Uint8Array
@@ -214,8 +215,118 @@ TOTAL_COUNT():bigint {
   return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
 }
 
+/**
+ * Inclusive journal sequence of this snapshot. Zero selects no journal.
+ */
+PUBLICATION_CUTOFF():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Inclusive sequence in the selected source, zero without a journal.
+ */
+PUBLICATION_SOURCE_CUTOFF():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Exact source sequences contributing to the retained batch, in order.
+ * Gaps are significant. Empty for a whole source or without a journal.
+ */
+PUBLICATION_SOURCE_SEQUENCES(index: number):bigint|null {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.readUint64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : BigInt(0);
+}
+
+publicationSourceSequencesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * UTC epoch day (YYYY-MM-DD). Empty leaves the day unrestricted.
+ */
+DAY():string|null
+DAY(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+DAY(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * True when the query filters by catalog number, including zero.
+ */
+HAS_NORAD_CAT_ID():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Exact catalog number. Must be zero when HAS_NORAD_CAT_ID is false.
+ */
+NORAD_CAT_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Exact entity identifier. Empty leaves the entity unrestricted.
+ */
+ENTITY_ID():string|null
+ENTITY_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ENTITY_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Indexed object type. Empty leaves the type unrestricted.
+ */
+OBJECT_TYPE():string|null
+OBJECT_TYPE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OBJECT_TYPE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Indexed operational status. Empty leaves the status unrestricted.
+ */
+OPS_STATUS_CODE():string|null
+OPS_STATUS_CODE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OPS_STATUS_CODE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Apply the engine's active payload predicate. Default false.
+ */
+ACTIVE_PAYLOADS():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Apply the engine's conjunction assessment resident set predicate. Default false.
+ */
+CA_READY_RESIDENT_SET():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Request the engine's large result limit. Default false.
+ */
+ALLOW_LARGE_RESULT_SET():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startDPMQueryBinding(builder:flatbuffers.Builder) {
-  builder.startObject(16);
+  builder.startObject(28);
 }
 
 static addCanonicalQuery(builder:flatbuffers.Builder, CANONICAL_QUERYOffset:flatbuffers.Offset) {
@@ -330,6 +441,66 @@ static addTotalCount(builder:flatbuffers.Builder, TOTAL_COUNT:bigint) {
   builder.addFieldInt64(15, TOTAL_COUNT, BigInt('0'));
 }
 
+static addPublicationCutoff(builder:flatbuffers.Builder, PUBLICATION_CUTOFF:bigint) {
+  builder.addFieldInt64(16, PUBLICATION_CUTOFF, BigInt('0'));
+}
+
+static addPublicationSourceCutoff(builder:flatbuffers.Builder, PUBLICATION_SOURCE_CUTOFF:bigint) {
+  builder.addFieldInt64(17, PUBLICATION_SOURCE_CUTOFF, BigInt('0'));
+}
+
+static addPublicationSourceSequences(builder:flatbuffers.Builder, PUBLICATION_SOURCE_SEQUENCESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(18, PUBLICATION_SOURCE_SEQUENCESOffset, 0);
+}
+
+static createPublicationSourceSequencesVector(builder:flatbuffers.Builder, data:bigint[]):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startPublicationSourceSequencesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addDay(builder:flatbuffers.Builder, DAYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(19, DAYOffset, 0);
+}
+
+static addHasNoradCatId(builder:flatbuffers.Builder, HAS_NORAD_CAT_ID:boolean) {
+  builder.addFieldInt8(20, +HAS_NORAD_CAT_ID, +false);
+}
+
+static addNoradCatId(builder:flatbuffers.Builder, NORAD_CAT_ID:number) {
+  builder.addFieldInt32(21, NORAD_CAT_ID, 0);
+}
+
+static addEntityId(builder:flatbuffers.Builder, ENTITY_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, ENTITY_IDOffset, 0);
+}
+
+static addObjectType(builder:flatbuffers.Builder, OBJECT_TYPEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, OBJECT_TYPEOffset, 0);
+}
+
+static addOpsStatusCode(builder:flatbuffers.Builder, OPS_STATUS_CODEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, OPS_STATUS_CODEOffset, 0);
+}
+
+static addActivePayloads(builder:flatbuffers.Builder, ACTIVE_PAYLOADS:boolean) {
+  builder.addFieldInt8(25, +ACTIVE_PAYLOADS, +false);
+}
+
+static addCaReadyResidentSet(builder:flatbuffers.Builder, CA_READY_RESIDENT_SET:boolean) {
+  builder.addFieldInt8(26, +CA_READY_RESIDENT_SET, +false);
+}
+
+static addAllowLargeResultSet(builder:flatbuffers.Builder, ALLOW_LARGE_RESULT_SET:boolean) {
+  builder.addFieldInt8(27, +ALLOW_LARGE_RESULT_SET, +false);
+}
+
 static endDPMQueryBinding(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // CANONICAL_QUERY
@@ -338,7 +509,7 @@ static endDPMQueryBinding(builder:flatbuffers.Builder):flatbuffers.Offset {
   return offset;
 }
 
-static createDPMQueryBinding(builder:flatbuffers.Builder, CANONICAL_QUERYOffset:flatbuffers.Offset, QUERY_SHA256Offset:flatbuffers.Offset, RESULT_SHA256Offset:flatbuffers.Offset, QUERY_ENGINEOffset:flatbuffers.Offset, QUERY_ENGINE_VERSIONOffset:flatbuffers.Offset, CANONICAL_ORDEROffset:flatbuffers.Offset, QUERY_PROTOCOLOffset:flatbuffers.Offset, SCHEMA_NAMESOffset:flatbuffers.Offset, PROVIDER_IDSOffset:flatbuffers.Offset, SOURCE_NAMESOffset:flatbuffers.Offset, BATCH_IDSOffset:flatbuffers.Offset, WINDOW_STARTOffset:flatbuffers.Offset, WINDOW_ENDOffset:flatbuffers.Offset, ROW_OFFSET:bigint, ROW_LIMIT:bigint, TOTAL_COUNT:bigint):flatbuffers.Offset {
+static createDPMQueryBinding(builder:flatbuffers.Builder, CANONICAL_QUERYOffset:flatbuffers.Offset, QUERY_SHA256Offset:flatbuffers.Offset, RESULT_SHA256Offset:flatbuffers.Offset, QUERY_ENGINEOffset:flatbuffers.Offset, QUERY_ENGINE_VERSIONOffset:flatbuffers.Offset, CANONICAL_ORDEROffset:flatbuffers.Offset, QUERY_PROTOCOLOffset:flatbuffers.Offset, SCHEMA_NAMESOffset:flatbuffers.Offset, PROVIDER_IDSOffset:flatbuffers.Offset, SOURCE_NAMESOffset:flatbuffers.Offset, BATCH_IDSOffset:flatbuffers.Offset, WINDOW_STARTOffset:flatbuffers.Offset, WINDOW_ENDOffset:flatbuffers.Offset, ROW_OFFSET:bigint, ROW_LIMIT:bigint, TOTAL_COUNT:bigint, PUBLICATION_CUTOFF:bigint, PUBLICATION_SOURCE_CUTOFF:bigint, PUBLICATION_SOURCE_SEQUENCESOffset:flatbuffers.Offset, DAYOffset:flatbuffers.Offset, HAS_NORAD_CAT_ID:boolean, NORAD_CAT_ID:number, ENTITY_IDOffset:flatbuffers.Offset, OBJECT_TYPEOffset:flatbuffers.Offset, OPS_STATUS_CODEOffset:flatbuffers.Offset, ACTIVE_PAYLOADS:boolean, CA_READY_RESIDENT_SET:boolean, ALLOW_LARGE_RESULT_SET:boolean):flatbuffers.Offset {
   DPMQueryBinding.startDPMQueryBinding(builder);
   DPMQueryBinding.addCanonicalQuery(builder, CANONICAL_QUERYOffset);
   DPMQueryBinding.addQuerySha256(builder, QUERY_SHA256Offset);
@@ -356,6 +527,18 @@ static createDPMQueryBinding(builder:flatbuffers.Builder, CANONICAL_QUERYOffset:
   DPMQueryBinding.addRowOffset(builder, ROW_OFFSET);
   DPMQueryBinding.addRowLimit(builder, ROW_LIMIT);
   DPMQueryBinding.addTotalCount(builder, TOTAL_COUNT);
+  DPMQueryBinding.addPublicationCutoff(builder, PUBLICATION_CUTOFF);
+  DPMQueryBinding.addPublicationSourceCutoff(builder, PUBLICATION_SOURCE_CUTOFF);
+  DPMQueryBinding.addPublicationSourceSequences(builder, PUBLICATION_SOURCE_SEQUENCESOffset);
+  DPMQueryBinding.addDay(builder, DAYOffset);
+  DPMQueryBinding.addHasNoradCatId(builder, HAS_NORAD_CAT_ID);
+  DPMQueryBinding.addNoradCatId(builder, NORAD_CAT_ID);
+  DPMQueryBinding.addEntityId(builder, ENTITY_IDOffset);
+  DPMQueryBinding.addObjectType(builder, OBJECT_TYPEOffset);
+  DPMQueryBinding.addOpsStatusCode(builder, OPS_STATUS_CODEOffset);
+  DPMQueryBinding.addActivePayloads(builder, ACTIVE_PAYLOADS);
+  DPMQueryBinding.addCaReadyResidentSet(builder, CA_READY_RESIDENT_SET);
+  DPMQueryBinding.addAllowLargeResultSet(builder, ALLOW_LARGE_RESULT_SET);
   return DPMQueryBinding.endDPMQueryBinding(builder);
 }
 
@@ -376,7 +559,19 @@ unpack(): DPMQueryBindingT {
     this.WINDOW_END(),
     this.ROW_OFFSET(),
     this.ROW_LIMIT(),
-    this.TOTAL_COUNT()
+    this.TOTAL_COUNT(),
+    this.PUBLICATION_CUTOFF(),
+    this.PUBLICATION_SOURCE_CUTOFF(),
+    this.bb!.createScalarList<bigint>(this.PUBLICATION_SOURCE_SEQUENCES.bind(this), this.publicationSourceSequencesLength()),
+    this.DAY(),
+    this.HAS_NORAD_CAT_ID(),
+    this.NORAD_CAT_ID(),
+    this.ENTITY_ID(),
+    this.OBJECT_TYPE(),
+    this.OPS_STATUS_CODE(),
+    this.ACTIVE_PAYLOADS(),
+    this.CA_READY_RESIDENT_SET(),
+    this.ALLOW_LARGE_RESULT_SET()
   );
 }
 
@@ -398,6 +593,18 @@ unpackTo(_o: DPMQueryBindingT): void {
   _o.ROW_OFFSET = this.ROW_OFFSET();
   _o.ROW_LIMIT = this.ROW_LIMIT();
   _o.TOTAL_COUNT = this.TOTAL_COUNT();
+  _o.PUBLICATION_CUTOFF = this.PUBLICATION_CUTOFF();
+  _o.PUBLICATION_SOURCE_CUTOFF = this.PUBLICATION_SOURCE_CUTOFF();
+  _o.PUBLICATION_SOURCE_SEQUENCES = this.bb!.createScalarList<bigint>(this.PUBLICATION_SOURCE_SEQUENCES.bind(this), this.publicationSourceSequencesLength());
+  _o.DAY = this.DAY();
+  _o.HAS_NORAD_CAT_ID = this.HAS_NORAD_CAT_ID();
+  _o.NORAD_CAT_ID = this.NORAD_CAT_ID();
+  _o.ENTITY_ID = this.ENTITY_ID();
+  _o.OBJECT_TYPE = this.OBJECT_TYPE();
+  _o.OPS_STATUS_CODE = this.OPS_STATUS_CODE();
+  _o.ACTIVE_PAYLOADS = this.ACTIVE_PAYLOADS();
+  _o.CA_READY_RESIDENT_SET = this.CA_READY_RESIDENT_SET();
+  _o.ALLOW_LARGE_RESULT_SET = this.ALLOW_LARGE_RESULT_SET();
 }
 }
 
@@ -418,7 +625,19 @@ constructor(
   public WINDOW_END: string|Uint8Array|null = null,
   public ROW_OFFSET: bigint = BigInt('0'),
   public ROW_LIMIT: bigint = BigInt('0'),
-  public TOTAL_COUNT: bigint = BigInt('0')
+  public TOTAL_COUNT: bigint = BigInt('0'),
+  public PUBLICATION_CUTOFF: bigint = BigInt('0'),
+  public PUBLICATION_SOURCE_CUTOFF: bigint = BigInt('0'),
+  public PUBLICATION_SOURCE_SEQUENCES: (bigint)[] = [],
+  public DAY: string|Uint8Array|null = null,
+  public HAS_NORAD_CAT_ID: boolean = false,
+  public NORAD_CAT_ID: number = 0,
+  public ENTITY_ID: string|Uint8Array|null = null,
+  public OBJECT_TYPE: string|Uint8Array|null = null,
+  public OPS_STATUS_CODE: string|Uint8Array|null = null,
+  public ACTIVE_PAYLOADS: boolean = false,
+  public CA_READY_RESIDENT_SET: boolean = false,
+  public ALLOW_LARGE_RESULT_SET: boolean = false
 ){}
 
 
@@ -436,6 +655,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const BATCH_IDS = DPMQueryBinding.createBatchIdsVector(builder, builder.createObjectOffsetList(this.BATCH_IDS));
   const WINDOW_START = (this.WINDOW_START !== null ? builder.createString(this.WINDOW_START!) : 0);
   const WINDOW_END = (this.WINDOW_END !== null ? builder.createString(this.WINDOW_END!) : 0);
+  const PUBLICATION_SOURCE_SEQUENCES = DPMQueryBinding.createPublicationSourceSequencesVector(builder, this.PUBLICATION_SOURCE_SEQUENCES);
+  const DAY = (this.DAY !== null ? builder.createString(this.DAY!) : 0);
+  const ENTITY_ID = (this.ENTITY_ID !== null ? builder.createString(this.ENTITY_ID!) : 0);
+  const OBJECT_TYPE = (this.OBJECT_TYPE !== null ? builder.createString(this.OBJECT_TYPE!) : 0);
+  const OPS_STATUS_CODE = (this.OPS_STATUS_CODE !== null ? builder.createString(this.OPS_STATUS_CODE!) : 0);
 
   return DPMQueryBinding.createDPMQueryBinding(builder,
     CANONICAL_QUERY,
@@ -453,7 +677,19 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     WINDOW_END,
     this.ROW_OFFSET,
     this.ROW_LIMIT,
-    this.TOTAL_COUNT
+    this.TOTAL_COUNT,
+    this.PUBLICATION_CUTOFF,
+    this.PUBLICATION_SOURCE_CUTOFF,
+    PUBLICATION_SOURCE_SEQUENCES,
+    DAY,
+    this.HAS_NORAD_CAT_ID,
+    this.NORAD_CAT_ID,
+    ENTITY_ID,
+    OBJECT_TYPE,
+    OPS_STATUS_CODE,
+    this.ACTIVE_PAYLOADS,
+    this.CA_READY_RESIDENT_SET,
+    this.ALLOW_LARGE_RESULT_SET
   );
 }
 }

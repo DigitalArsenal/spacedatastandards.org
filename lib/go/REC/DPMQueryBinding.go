@@ -42,7 +42,8 @@ func (rcv *DPMQueryBinding) Table() flatbuffers.Table {
 	return rcv._tab
 }
 
-/// Canonical query text or canonical JSON representation.
+/// Canonical query text or canonical JSON representation. FlatSQL/1
+/// requires the exact non-JSON text defined above.
 func (rcv *DPMQueryBinding) CANONICAL_QUERY() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(4))
 	if o != 0 {
@@ -55,7 +56,8 @@ func (rcv *DPMQueryBinding) CanonicalQuery() []byte {
 	return rcv.CANONICAL_QUERY()
 }
 
-/// Canonical query text or canonical JSON representation.
+/// Canonical query text or canonical JSON representation. FlatSQL/1
+/// requires the exact non-JSON text defined above.
 /// SHA-256 hash of CANONICAL_QUERY, lowercase hex.
 func (rcv *DPMQueryBinding) QUERY_SHA256() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(6))
@@ -368,8 +370,260 @@ func (rcv *DPMQueryBinding) MutateTotalCount(n uint64) bool {
 	return rcv.MutateTOTAL_COUNT(n)
 }
 
+/// Inclusive journal sequence of this snapshot. Zero selects no journal.
+func (rcv *DPMQueryBinding) PUBLICATION_CUTOFF() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *DPMQueryBinding) PublicationCutoff() uint64 {
+	return rcv.PUBLICATION_CUTOFF()
+}
+
+/// Inclusive journal sequence of this snapshot. Zero selects no journal.
+func (rcv *DPMQueryBinding) MutatePUBLICATION_CUTOFF(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(36, n)
+}
+
+func (rcv *DPMQueryBinding) MutatePublicationCutoff(n uint64) bool {
+	return rcv.MutatePUBLICATION_CUTOFF(n)
+}
+
+/// Inclusive sequence in the selected source, zero without a journal.
+func (rcv *DPMQueryBinding) PUBLICATION_SOURCE_CUTOFF() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *DPMQueryBinding) PublicationSourceCutoff() uint64 {
+	return rcv.PUBLICATION_SOURCE_CUTOFF()
+}
+
+/// Inclusive sequence in the selected source, zero without a journal.
+func (rcv *DPMQueryBinding) MutatePUBLICATION_SOURCE_CUTOFF(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(38, n)
+}
+
+func (rcv *DPMQueryBinding) MutatePublicationSourceCutoff(n uint64) bool {
+	return rcv.MutatePUBLICATION_SOURCE_CUTOFF(n)
+}
+
+/// Exact source sequences contributing to the retained batch, in order.
+/// Gaps are significant. Empty for a whole source or without a journal.
+func (rcv *DPMQueryBinding) PUBLICATION_SOURCE_SEQUENCES(j int) uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetUint64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *DPMQueryBinding) PublicationSourceSequences(j int) uint64 {
+	return rcv.PUBLICATION_SOURCE_SEQUENCES(j)
+}
+
+func (rcv *DPMQueryBinding) PUBLICATION_SOURCE_SEQUENCESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *DPMQueryBinding) PublicationSourceSequencesLength() int {
+	return rcv.PUBLICATION_SOURCE_SEQUENCESLength()
+}
+
+/// Exact source sequences contributing to the retained batch, in order.
+/// Gaps are significant. Empty for a whole source or without a journal.
+func (rcv *DPMQueryBinding) MutatePUBLICATION_SOURCE_SEQUENCES(j int, n uint64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateUint64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *DPMQueryBinding) MutatePublicationSourceSequences(j int, n uint64) bool {
+	return rcv.MutatePUBLICATION_SOURCE_SEQUENCES(j, n)
+}
+
+/// UTC epoch day (YYYY-MM-DD). Empty leaves the day unrestricted.
+func (rcv *DPMQueryBinding) DAY() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DPMQueryBinding) Day() []byte {
+	return rcv.DAY()
+}
+
+/// UTC epoch day (YYYY-MM-DD). Empty leaves the day unrestricted.
+/// True when the query filters by catalog number, including zero.
+func (rcv *DPMQueryBinding) HAS_NORAD_CAT_ID() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *DPMQueryBinding) HasNoradCatId() bool {
+	return rcv.HAS_NORAD_CAT_ID()
+}
+
+/// True when the query filters by catalog number, including zero.
+func (rcv *DPMQueryBinding) MutateHAS_NORAD_CAT_ID(n bool) bool {
+	return rcv._tab.MutateBoolSlot(44, n)
+}
+
+func (rcv *DPMQueryBinding) MutateHasNoradCatId(n bool) bool {
+	return rcv.MutateHAS_NORAD_CAT_ID(n)
+}
+
+/// Exact catalog number. Must be zero when HAS_NORAD_CAT_ID is false.
+func (rcv *DPMQueryBinding) NORAD_CAT_ID() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *DPMQueryBinding) NoradCatId() uint32 {
+	return rcv.NORAD_CAT_ID()
+}
+
+/// Exact catalog number. Must be zero when HAS_NORAD_CAT_ID is false.
+func (rcv *DPMQueryBinding) MutateNORAD_CAT_ID(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(46, n)
+}
+
+func (rcv *DPMQueryBinding) MutateNoradCatId(n uint32) bool {
+	return rcv.MutateNORAD_CAT_ID(n)
+}
+
+/// Exact entity identifier. Empty leaves the entity unrestricted.
+func (rcv *DPMQueryBinding) ENTITY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DPMQueryBinding) EntityId() []byte {
+	return rcv.ENTITY_ID()
+}
+
+/// Exact entity identifier. Empty leaves the entity unrestricted.
+/// Indexed object type. Empty leaves the type unrestricted.
+func (rcv *DPMQueryBinding) OBJECT_TYPE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DPMQueryBinding) ObjectType() []byte {
+	return rcv.OBJECT_TYPE()
+}
+
+/// Indexed object type. Empty leaves the type unrestricted.
+/// Indexed operational status. Empty leaves the status unrestricted.
+func (rcv *DPMQueryBinding) OPS_STATUS_CODE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DPMQueryBinding) OpsStatusCode() []byte {
+	return rcv.OPS_STATUS_CODE()
+}
+
+/// Indexed operational status. Empty leaves the status unrestricted.
+/// Apply the engine's active payload predicate. Default false.
+func (rcv *DPMQueryBinding) ACTIVE_PAYLOADS() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *DPMQueryBinding) ActivePayloads() bool {
+	return rcv.ACTIVE_PAYLOADS()
+}
+
+/// Apply the engine's active payload predicate. Default false.
+func (rcv *DPMQueryBinding) MutateACTIVE_PAYLOADS(n bool) bool {
+	return rcv._tab.MutateBoolSlot(54, n)
+}
+
+func (rcv *DPMQueryBinding) MutateActivePayloads(n bool) bool {
+	return rcv.MutateACTIVE_PAYLOADS(n)
+}
+
+/// Apply the engine's conjunction assessment resident set predicate. Default false.
+func (rcv *DPMQueryBinding) CA_READY_RESIDENT_SET() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *DPMQueryBinding) CaReadyResidentSet() bool {
+	return rcv.CA_READY_RESIDENT_SET()
+}
+
+/// Apply the engine's conjunction assessment resident set predicate. Default false.
+func (rcv *DPMQueryBinding) MutateCA_READY_RESIDENT_SET(n bool) bool {
+	return rcv._tab.MutateBoolSlot(56, n)
+}
+
+func (rcv *DPMQueryBinding) MutateCaReadyResidentSet(n bool) bool {
+	return rcv.MutateCA_READY_RESIDENT_SET(n)
+}
+
+/// Request the engine's large result limit. Default false.
+func (rcv *DPMQueryBinding) ALLOW_LARGE_RESULT_SET() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *DPMQueryBinding) AllowLargeResultSet() bool {
+	return rcv.ALLOW_LARGE_RESULT_SET()
+}
+
+/// Request the engine's large result limit. Default false.
+func (rcv *DPMQueryBinding) MutateALLOW_LARGE_RESULT_SET(n bool) bool {
+	return rcv._tab.MutateBoolSlot(58, n)
+}
+
+func (rcv *DPMQueryBinding) MutateAllowLargeResultSet(n bool) bool {
+	return rcv.MutateALLOW_LARGE_RESULT_SET(n)
+}
+
 func DPMQueryBindingStart(builder *flatbuffers.Builder) {
-	builder.StartObject(16)
+	builder.StartObject(28)
 }
 func DPMQueryBindingAddCANONICAL_QUERY(builder *flatbuffers.Builder, CANONICAL_QUERY flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(CANONICAL_QUERY), 0)
@@ -490,6 +744,84 @@ func DPMQueryBindingAddTOTAL_COUNT(builder *flatbuffers.Builder, TOTAL_COUNT uin
 }
 func DPMQueryBindingAddTotalCount(builder *flatbuffers.Builder, TOTAL_COUNT uint64) {
 	DPMQueryBindingAddTOTAL_COUNT(builder, TOTAL_COUNT)
+}
+func DPMQueryBindingAddPUBLICATION_CUTOFF(builder *flatbuffers.Builder, PUBLICATION_CUTOFF uint64) {
+	builder.PrependUint64Slot(16, PUBLICATION_CUTOFF, 0)
+}
+func DPMQueryBindingAddPublicationCutoff(builder *flatbuffers.Builder, PUBLICATION_CUTOFF uint64) {
+	DPMQueryBindingAddPUBLICATION_CUTOFF(builder, PUBLICATION_CUTOFF)
+}
+func DPMQueryBindingAddPUBLICATION_SOURCE_CUTOFF(builder *flatbuffers.Builder, PUBLICATION_SOURCE_CUTOFF uint64) {
+	builder.PrependUint64Slot(17, PUBLICATION_SOURCE_CUTOFF, 0)
+}
+func DPMQueryBindingAddPublicationSourceCutoff(builder *flatbuffers.Builder, PUBLICATION_SOURCE_CUTOFF uint64) {
+	DPMQueryBindingAddPUBLICATION_SOURCE_CUTOFF(builder, PUBLICATION_SOURCE_CUTOFF)
+}
+func DPMQueryBindingAddPUBLICATION_SOURCE_SEQUENCES(builder *flatbuffers.Builder, PUBLICATION_SOURCE_SEQUENCES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(18, flatbuffers.UOffsetT(PUBLICATION_SOURCE_SEQUENCES), 0)
+}
+func DPMQueryBindingAddPublicationSourceSequences(builder *flatbuffers.Builder, PUBLICATION_SOURCE_SEQUENCES flatbuffers.UOffsetT) {
+	DPMQueryBindingAddPUBLICATION_SOURCE_SEQUENCES(builder, PUBLICATION_SOURCE_SEQUENCES)
+}
+func DPMQueryBindingStartPUBLICATION_SOURCE_SEQUENCESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func DPMQueryBindingStartPublicationSourceSequencesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return DPMQueryBindingStartPUBLICATION_SOURCE_SEQUENCESVector(builder, numElems)
+}
+func DPMQueryBindingAddDAY(builder *flatbuffers.Builder, DAY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(19, flatbuffers.UOffsetT(DAY), 0)
+}
+func DPMQueryBindingAddDay(builder *flatbuffers.Builder, DAY flatbuffers.UOffsetT) {
+	DPMQueryBindingAddDAY(builder, DAY)
+}
+func DPMQueryBindingAddHAS_NORAD_CAT_ID(builder *flatbuffers.Builder, HAS_NORAD_CAT_ID bool) {
+	builder.PrependBoolSlot(20, HAS_NORAD_CAT_ID, false)
+}
+func DPMQueryBindingAddHasNoradCatId(builder *flatbuffers.Builder, HAS_NORAD_CAT_ID bool) {
+	DPMQueryBindingAddHAS_NORAD_CAT_ID(builder, HAS_NORAD_CAT_ID)
+}
+func DPMQueryBindingAddNORAD_CAT_ID(builder *flatbuffers.Builder, NORAD_CAT_ID uint32) {
+	builder.PrependUint32Slot(21, NORAD_CAT_ID, 0)
+}
+func DPMQueryBindingAddNoradCatId(builder *flatbuffers.Builder, NORAD_CAT_ID uint32) {
+	DPMQueryBindingAddNORAD_CAT_ID(builder, NORAD_CAT_ID)
+}
+func DPMQueryBindingAddENTITY_ID(builder *flatbuffers.Builder, ENTITY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(ENTITY_ID), 0)
+}
+func DPMQueryBindingAddEntityId(builder *flatbuffers.Builder, ENTITY_ID flatbuffers.UOffsetT) {
+	DPMQueryBindingAddENTITY_ID(builder, ENTITY_ID)
+}
+func DPMQueryBindingAddOBJECT_TYPE(builder *flatbuffers.Builder, OBJECT_TYPE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(OBJECT_TYPE), 0)
+}
+func DPMQueryBindingAddObjectType(builder *flatbuffers.Builder, OBJECT_TYPE flatbuffers.UOffsetT) {
+	DPMQueryBindingAddOBJECT_TYPE(builder, OBJECT_TYPE)
+}
+func DPMQueryBindingAddOPS_STATUS_CODE(builder *flatbuffers.Builder, OPS_STATUS_CODE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(OPS_STATUS_CODE), 0)
+}
+func DPMQueryBindingAddOpsStatusCode(builder *flatbuffers.Builder, OPS_STATUS_CODE flatbuffers.UOffsetT) {
+	DPMQueryBindingAddOPS_STATUS_CODE(builder, OPS_STATUS_CODE)
+}
+func DPMQueryBindingAddACTIVE_PAYLOADS(builder *flatbuffers.Builder, ACTIVE_PAYLOADS bool) {
+	builder.PrependBoolSlot(25, ACTIVE_PAYLOADS, false)
+}
+func DPMQueryBindingAddActivePayloads(builder *flatbuffers.Builder, ACTIVE_PAYLOADS bool) {
+	DPMQueryBindingAddACTIVE_PAYLOADS(builder, ACTIVE_PAYLOADS)
+}
+func DPMQueryBindingAddCA_READY_RESIDENT_SET(builder *flatbuffers.Builder, CA_READY_RESIDENT_SET bool) {
+	builder.PrependBoolSlot(26, CA_READY_RESIDENT_SET, false)
+}
+func DPMQueryBindingAddCaReadyResidentSet(builder *flatbuffers.Builder, CA_READY_RESIDENT_SET bool) {
+	DPMQueryBindingAddCA_READY_RESIDENT_SET(builder, CA_READY_RESIDENT_SET)
+}
+func DPMQueryBindingAddALLOW_LARGE_RESULT_SET(builder *flatbuffers.Builder, ALLOW_LARGE_RESULT_SET bool) {
+	builder.PrependBoolSlot(27, ALLOW_LARGE_RESULT_SET, false)
+}
+func DPMQueryBindingAddAllowLargeResultSet(builder *flatbuffers.Builder, ALLOW_LARGE_RESULT_SET bool) {
+	DPMQueryBindingAddALLOW_LARGE_RESULT_SET(builder, ALLOW_LARGE_RESULT_SET)
 }
 func DPMQueryBindingEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

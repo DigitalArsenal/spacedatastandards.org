@@ -9,7 +9,8 @@ export declare class DPMQueryBinding implements flatbuffers.IUnpackableObject<DP
     static getRootAsDPMQueryBinding(bb: flatbuffers.ByteBuffer, obj?: DPMQueryBinding): DPMQueryBinding;
     static getSizePrefixedRootAsDPMQueryBinding(bb: flatbuffers.ByteBuffer, obj?: DPMQueryBinding): DPMQueryBinding;
     /**
-     * Canonical query text or canonical JSON representation.
+     * Canonical query text or canonical JSON representation. FlatSQL/1
+     * requires the exact non-JSON text defined above.
      */
     CANONICAL_QUERY(): string;
     CANONICAL_QUERY(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
@@ -102,6 +103,60 @@ export declare class DPMQueryBinding implements flatbuffers.IUnpackableObject<DP
      * interval exactly once and ends at TOTAL_COUNT.
      */
     TOTAL_COUNT(): bigint;
+    /**
+     * Inclusive journal sequence of this snapshot. Zero selects no journal.
+     */
+    PUBLICATION_CUTOFF(): bigint;
+    /**
+     * Inclusive sequence in the selected source, zero without a journal.
+     */
+    PUBLICATION_SOURCE_CUTOFF(): bigint;
+    /**
+     * Exact source sequences contributing to the retained batch, in order.
+     * Gaps are significant. Empty for a whole source or without a journal.
+     */
+    PUBLICATION_SOURCE_SEQUENCES(index: number): bigint | null;
+    publicationSourceSequencesLength(): number;
+    /**
+     * UTC epoch day (YYYY-MM-DD). Empty leaves the day unrestricted.
+     */
+    DAY(): string | null;
+    DAY(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * True when the query filters by catalog number, including zero.
+     */
+    HAS_NORAD_CAT_ID(): boolean;
+    /**
+     * Exact catalog number. Must be zero when HAS_NORAD_CAT_ID is false.
+     */
+    NORAD_CAT_ID(): number;
+    /**
+     * Exact entity identifier. Empty leaves the entity unrestricted.
+     */
+    ENTITY_ID(): string | null;
+    ENTITY_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Indexed object type. Empty leaves the type unrestricted.
+     */
+    OBJECT_TYPE(): string | null;
+    OBJECT_TYPE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Indexed operational status. Empty leaves the status unrestricted.
+     */
+    OPS_STATUS_CODE(): string | null;
+    OPS_STATUS_CODE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Apply the engine's active payload predicate. Default false.
+     */
+    ACTIVE_PAYLOADS(): boolean;
+    /**
+     * Apply the engine's conjunction assessment resident set predicate. Default false.
+     */
+    CA_READY_RESIDENT_SET(): boolean;
+    /**
+     * Request the engine's large result limit. Default false.
+     */
+    ALLOW_LARGE_RESULT_SET(): boolean;
     static startDPMQueryBinding(builder: flatbuffers.Builder): void;
     static addCanonicalQuery(builder: flatbuffers.Builder, CANONICAL_QUERYOffset: flatbuffers.Offset): void;
     static addQuerySha256(builder: flatbuffers.Builder, QUERY_SHA256Offset: flatbuffers.Offset): void;
@@ -127,8 +182,22 @@ export declare class DPMQueryBinding implements flatbuffers.IUnpackableObject<DP
     static addRowOffset(builder: flatbuffers.Builder, ROW_OFFSET: bigint): void;
     static addRowLimit(builder: flatbuffers.Builder, ROW_LIMIT: bigint): void;
     static addTotalCount(builder: flatbuffers.Builder, TOTAL_COUNT: bigint): void;
+    static addPublicationCutoff(builder: flatbuffers.Builder, PUBLICATION_CUTOFF: bigint): void;
+    static addPublicationSourceCutoff(builder: flatbuffers.Builder, PUBLICATION_SOURCE_CUTOFF: bigint): void;
+    static addPublicationSourceSequences(builder: flatbuffers.Builder, PUBLICATION_SOURCE_SEQUENCESOffset: flatbuffers.Offset): void;
+    static createPublicationSourceSequencesVector(builder: flatbuffers.Builder, data: bigint[]): flatbuffers.Offset;
+    static startPublicationSourceSequencesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addDay(builder: flatbuffers.Builder, DAYOffset: flatbuffers.Offset): void;
+    static addHasNoradCatId(builder: flatbuffers.Builder, HAS_NORAD_CAT_ID: boolean): void;
+    static addNoradCatId(builder: flatbuffers.Builder, NORAD_CAT_ID: number): void;
+    static addEntityId(builder: flatbuffers.Builder, ENTITY_IDOffset: flatbuffers.Offset): void;
+    static addObjectType(builder: flatbuffers.Builder, OBJECT_TYPEOffset: flatbuffers.Offset): void;
+    static addOpsStatusCode(builder: flatbuffers.Builder, OPS_STATUS_CODEOffset: flatbuffers.Offset): void;
+    static addActivePayloads(builder: flatbuffers.Builder, ACTIVE_PAYLOADS: boolean): void;
+    static addCaReadyResidentSet(builder: flatbuffers.Builder, CA_READY_RESIDENT_SET: boolean): void;
+    static addAllowLargeResultSet(builder: flatbuffers.Builder, ALLOW_LARGE_RESULT_SET: boolean): void;
     static endDPMQueryBinding(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createDPMQueryBinding(builder: flatbuffers.Builder, CANONICAL_QUERYOffset: flatbuffers.Offset, QUERY_SHA256Offset: flatbuffers.Offset, RESULT_SHA256Offset: flatbuffers.Offset, QUERY_ENGINEOffset: flatbuffers.Offset, QUERY_ENGINE_VERSIONOffset: flatbuffers.Offset, CANONICAL_ORDEROffset: flatbuffers.Offset, QUERY_PROTOCOLOffset: flatbuffers.Offset, SCHEMA_NAMESOffset: flatbuffers.Offset, PROVIDER_IDSOffset: flatbuffers.Offset, SOURCE_NAMESOffset: flatbuffers.Offset, BATCH_IDSOffset: flatbuffers.Offset, WINDOW_STARTOffset: flatbuffers.Offset, WINDOW_ENDOffset: flatbuffers.Offset, ROW_OFFSET: bigint, ROW_LIMIT: bigint, TOTAL_COUNT: bigint): flatbuffers.Offset;
+    static createDPMQueryBinding(builder: flatbuffers.Builder, CANONICAL_QUERYOffset: flatbuffers.Offset, QUERY_SHA256Offset: flatbuffers.Offset, RESULT_SHA256Offset: flatbuffers.Offset, QUERY_ENGINEOffset: flatbuffers.Offset, QUERY_ENGINE_VERSIONOffset: flatbuffers.Offset, CANONICAL_ORDEROffset: flatbuffers.Offset, QUERY_PROTOCOLOffset: flatbuffers.Offset, SCHEMA_NAMESOffset: flatbuffers.Offset, PROVIDER_IDSOffset: flatbuffers.Offset, SOURCE_NAMESOffset: flatbuffers.Offset, BATCH_IDSOffset: flatbuffers.Offset, WINDOW_STARTOffset: flatbuffers.Offset, WINDOW_ENDOffset: flatbuffers.Offset, ROW_OFFSET: bigint, ROW_LIMIT: bigint, TOTAL_COUNT: bigint, PUBLICATION_CUTOFF: bigint, PUBLICATION_SOURCE_CUTOFF: bigint, PUBLICATION_SOURCE_SEQUENCESOffset: flatbuffers.Offset, DAYOffset: flatbuffers.Offset, HAS_NORAD_CAT_ID: boolean, NORAD_CAT_ID: number, ENTITY_IDOffset: flatbuffers.Offset, OBJECT_TYPEOffset: flatbuffers.Offset, OPS_STATUS_CODEOffset: flatbuffers.Offset, ACTIVE_PAYLOADS: boolean, CA_READY_RESIDENT_SET: boolean, ALLOW_LARGE_RESULT_SET: boolean): flatbuffers.Offset;
     unpack(): DPMQueryBindingT;
     unpackTo(_o: DPMQueryBindingT): void;
 }
@@ -149,7 +218,19 @@ export declare class DPMQueryBindingT implements flatbuffers.IGeneratedObject {
     ROW_OFFSET: bigint;
     ROW_LIMIT: bigint;
     TOTAL_COUNT: bigint;
-    constructor(CANONICAL_QUERY?: string | Uint8Array | null, QUERY_SHA256?: string | Uint8Array | null, RESULT_SHA256?: string | Uint8Array | null, QUERY_ENGINE?: string | Uint8Array | null, QUERY_ENGINE_VERSION?: string | Uint8Array | null, CANONICAL_ORDER?: string | Uint8Array | null, QUERY_PROTOCOL?: string | Uint8Array | null, SCHEMA_NAMES?: (string)[], PROVIDER_IDS?: (string)[], SOURCE_NAMES?: (string)[], BATCH_IDS?: (string)[], WINDOW_START?: string | Uint8Array | null, WINDOW_END?: string | Uint8Array | null, ROW_OFFSET?: bigint, ROW_LIMIT?: bigint, TOTAL_COUNT?: bigint);
+    PUBLICATION_CUTOFF: bigint;
+    PUBLICATION_SOURCE_CUTOFF: bigint;
+    PUBLICATION_SOURCE_SEQUENCES: (bigint)[];
+    DAY: string | Uint8Array | null;
+    HAS_NORAD_CAT_ID: boolean;
+    NORAD_CAT_ID: number;
+    ENTITY_ID: string | Uint8Array | null;
+    OBJECT_TYPE: string | Uint8Array | null;
+    OPS_STATUS_CODE: string | Uint8Array | null;
+    ACTIVE_PAYLOADS: boolean;
+    CA_READY_RESIDENT_SET: boolean;
+    ALLOW_LARGE_RESULT_SET: boolean;
+    constructor(CANONICAL_QUERY?: string | Uint8Array | null, QUERY_SHA256?: string | Uint8Array | null, RESULT_SHA256?: string | Uint8Array | null, QUERY_ENGINE?: string | Uint8Array | null, QUERY_ENGINE_VERSION?: string | Uint8Array | null, CANONICAL_ORDER?: string | Uint8Array | null, QUERY_PROTOCOL?: string | Uint8Array | null, SCHEMA_NAMES?: (string)[], PROVIDER_IDS?: (string)[], SOURCE_NAMES?: (string)[], BATCH_IDS?: (string)[], WINDOW_START?: string | Uint8Array | null, WINDOW_END?: string | Uint8Array | null, ROW_OFFSET?: bigint, ROW_LIMIT?: bigint, TOTAL_COUNT?: bigint, PUBLICATION_CUTOFF?: bigint, PUBLICATION_SOURCE_CUTOFF?: bigint, PUBLICATION_SOURCE_SEQUENCES?: (bigint)[], DAY?: string | Uint8Array | null, HAS_NORAD_CAT_ID?: boolean, NORAD_CAT_ID?: number, ENTITY_ID?: string | Uint8Array | null, OBJECT_TYPE?: string | Uint8Array | null, OPS_STATUS_CODE?: string | Uint8Array | null, ACTIVE_PAYLOADS?: boolean, CA_READY_RESIDENT_SET?: boolean, ALLOW_LARGE_RESULT_SET?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=DPMQueryBinding.d.ts.map

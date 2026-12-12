@@ -2129,6 +2129,18 @@ impl<'a> DPMQueryBinding<'a> {
     pub const VT_ROW_OFFSET: ::flatbuffers::VOffsetT = 30;
     pub const VT_ROW_LIMIT: ::flatbuffers::VOffsetT = 32;
     pub const VT_TOTAL_COUNT: ::flatbuffers::VOffsetT = 34;
+    pub const VT_PUBLICATION_CUTOFF: ::flatbuffers::VOffsetT = 36;
+    pub const VT_PUBLICATION_SOURCE_CUTOFF: ::flatbuffers::VOffsetT = 38;
+    pub const VT_PUBLICATION_SOURCE_SEQUENCES: ::flatbuffers::VOffsetT = 40;
+    pub const VT_DAY: ::flatbuffers::VOffsetT = 42;
+    pub const VT_HAS_NORAD_CAT_ID: ::flatbuffers::VOffsetT = 44;
+    pub const VT_NORAD_CAT_ID: ::flatbuffers::VOffsetT = 46;
+    pub const VT_ENTITY_ID: ::flatbuffers::VOffsetT = 48;
+    pub const VT_OBJECT_TYPE: ::flatbuffers::VOffsetT = 50;
+    pub const VT_OPS_STATUS_CODE: ::flatbuffers::VOffsetT = 52;
+    pub const VT_ACTIVE_PAYLOADS: ::flatbuffers::VOffsetT = 54;
+    pub const VT_CA_READY_RESIDENT_SET: ::flatbuffers::VOffsetT = 56;
+    pub const VT_ALLOW_LARGE_RESULT_SET: ::flatbuffers::VOffsetT = 58;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2141,9 +2153,17 @@ impl<'a> DPMQueryBinding<'a> {
         args: &'args DPMQueryBindingArgs<'args>
     ) -> ::flatbuffers::WIPOffset<DPMQueryBinding<'bldr>> {
         let mut builder = DPMQueryBindingBuilder::new(_fbb);
+        builder.add_PUBLICATION_SOURCE_CUTOFF(args.PUBLICATION_SOURCE_CUTOFF);
+        builder.add_PUBLICATION_CUTOFF(args.PUBLICATION_CUTOFF);
         builder.add_TOTAL_COUNT(args.TOTAL_COUNT);
         builder.add_ROW_LIMIT(args.ROW_LIMIT);
         builder.add_ROW_OFFSET(args.ROW_OFFSET);
+        if let Some(x) = args.OPS_STATUS_CODE { builder.add_OPS_STATUS_CODE(x); }
+        if let Some(x) = args.OBJECT_TYPE { builder.add_OBJECT_TYPE(x); }
+        if let Some(x) = args.ENTITY_ID { builder.add_ENTITY_ID(x); }
+        builder.add_NORAD_CAT_ID(args.NORAD_CAT_ID);
+        if let Some(x) = args.DAY { builder.add_DAY(x); }
+        if let Some(x) = args.PUBLICATION_SOURCE_SEQUENCES { builder.add_PUBLICATION_SOURCE_SEQUENCES(x); }
         if let Some(x) = args.WINDOW_END { builder.add_WINDOW_END(x); }
         if let Some(x) = args.WINDOW_START { builder.add_WINDOW_START(x); }
         if let Some(x) = args.BATCH_IDS { builder.add_BATCH_IDS(x); }
@@ -2157,6 +2177,10 @@ impl<'a> DPMQueryBinding<'a> {
         if let Some(x) = args.RESULT_SHA256 { builder.add_RESULT_SHA256(x); }
         if let Some(x) = args.QUERY_SHA256 { builder.add_QUERY_SHA256(x); }
         if let Some(x) = args.CANONICAL_QUERY { builder.add_CANONICAL_QUERY(x); }
+        builder.add_ALLOW_LARGE_RESULT_SET(args.ALLOW_LARGE_RESULT_SET);
+        builder.add_CA_READY_RESIDENT_SET(args.CA_READY_RESIDENT_SET);
+        builder.add_ACTIVE_PAYLOADS(args.ACTIVE_PAYLOADS);
+        builder.add_HAS_NORAD_CAT_ID(args.HAS_NORAD_CAT_ID);
         builder.finish()
     }
 
@@ -2206,6 +2230,28 @@ impl<'a> DPMQueryBinding<'a> {
         let ROW_OFFSET = self.ROW_OFFSET();
         let ROW_LIMIT = self.ROW_LIMIT();
         let TOTAL_COUNT = self.TOTAL_COUNT();
+        let PUBLICATION_CUTOFF = self.PUBLICATION_CUTOFF();
+        let PUBLICATION_SOURCE_CUTOFF = self.PUBLICATION_SOURCE_CUTOFF();
+        let PUBLICATION_SOURCE_SEQUENCES = self.PUBLICATION_SOURCE_SEQUENCES().map(|x| {
+            x.into_iter().collect()
+        });
+        let DAY = self.DAY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let HAS_NORAD_CAT_ID = self.HAS_NORAD_CAT_ID();
+        let NORAD_CAT_ID = self.NORAD_CAT_ID();
+        let ENTITY_ID = self.ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OBJECT_TYPE = self.OBJECT_TYPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OPS_STATUS_CODE = self.OPS_STATUS_CODE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ACTIVE_PAYLOADS = self.ACTIVE_PAYLOADS();
+        let CA_READY_RESIDENT_SET = self.CA_READY_RESIDENT_SET();
+        let ALLOW_LARGE_RESULT_SET = self.ALLOW_LARGE_RESULT_SET();
         DPMQueryBindingT {
             CANONICAL_QUERY,
             QUERY_SHA256,
@@ -2223,10 +2269,23 @@ impl<'a> DPMQueryBinding<'a> {
             ROW_OFFSET,
             ROW_LIMIT,
             TOTAL_COUNT,
+            PUBLICATION_CUTOFF,
+            PUBLICATION_SOURCE_CUTOFF,
+            PUBLICATION_SOURCE_SEQUENCES,
+            DAY,
+            HAS_NORAD_CAT_ID,
+            NORAD_CAT_ID,
+            ENTITY_ID,
+            OBJECT_TYPE,
+            OPS_STATUS_CODE,
+            ACTIVE_PAYLOADS,
+            CA_READY_RESIDENT_SET,
+            ALLOW_LARGE_RESULT_SET,
         }
     }
 
-    /// Canonical query text or canonical JSON representation.
+    /// Canonical query text or canonical JSON representation. FlatSQL/1
+    /// requires the exact non-JSON text defined above.
     #[inline]
     pub fn CANONICAL_QUERY(&self) -> &'a str {
         // Safety:
@@ -2382,6 +2441,115 @@ impl<'a> DPMQueryBinding<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u64>(DPMQueryBinding::VT_TOTAL_COUNT, Some(0)).unwrap()}
     }
+
+    /// Inclusive journal sequence of this snapshot. Zero selects no journal.
+    #[inline]
+    pub fn PUBLICATION_CUTOFF(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(DPMQueryBinding::VT_PUBLICATION_CUTOFF, Some(0)).unwrap()}
+    }
+
+    /// Inclusive sequence in the selected source, zero without a journal.
+    #[inline]
+    pub fn PUBLICATION_SOURCE_CUTOFF(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(DPMQueryBinding::VT_PUBLICATION_SOURCE_CUTOFF, Some(0)).unwrap()}
+    }
+
+    /// Exact source sequences contributing to the retained batch, in order.
+    /// Gaps are significant. Empty for a whole source or without a journal.
+    #[inline]
+    pub fn PUBLICATION_SOURCE_SEQUENCES(&self) -> Option<::flatbuffers::Vector<'a, u64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u64>>>(DPMQueryBinding::VT_PUBLICATION_SOURCE_SEQUENCES, None)}
+    }
+
+    /// UTC epoch day (YYYY-MM-DD). Empty leaves the day unrestricted.
+    #[inline]
+    pub fn DAY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DPMQueryBinding::VT_DAY, None)}
+    }
+
+    /// True when the query filters by catalog number, including zero.
+    #[inline]
+    pub fn HAS_NORAD_CAT_ID(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(DPMQueryBinding::VT_HAS_NORAD_CAT_ID, Some(false)).unwrap()}
+    }
+
+    /// Exact catalog number. Must be zero when HAS_NORAD_CAT_ID is false.
+    #[inline]
+    pub fn NORAD_CAT_ID(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(DPMQueryBinding::VT_NORAD_CAT_ID, Some(0)).unwrap()}
+    }
+
+    /// Exact entity identifier. Empty leaves the entity unrestricted.
+    #[inline]
+    pub fn ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DPMQueryBinding::VT_ENTITY_ID, None)}
+    }
+
+    /// Indexed object type. Empty leaves the type unrestricted.
+    #[inline]
+    pub fn OBJECT_TYPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DPMQueryBinding::VT_OBJECT_TYPE, None)}
+    }
+
+    /// Indexed operational status. Empty leaves the status unrestricted.
+    #[inline]
+    pub fn OPS_STATUS_CODE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DPMQueryBinding::VT_OPS_STATUS_CODE, None)}
+    }
+
+    /// Apply the engine's active payload predicate. Default false.
+    #[inline]
+    pub fn ACTIVE_PAYLOADS(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(DPMQueryBinding::VT_ACTIVE_PAYLOADS, Some(false)).unwrap()}
+    }
+
+    /// Apply the engine's conjunction assessment resident set predicate. Default false.
+    #[inline]
+    pub fn CA_READY_RESIDENT_SET(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(DPMQueryBinding::VT_CA_READY_RESIDENT_SET, Some(false)).unwrap()}
+    }
+
+    /// Request the engine's large result limit. Default false.
+    #[inline]
+    pub fn ALLOW_LARGE_RESULT_SET(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(DPMQueryBinding::VT_ALLOW_LARGE_RESULT_SET, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for DPMQueryBinding<'_> {
@@ -2406,6 +2574,18 @@ impl ::flatbuffers::Verifiable for DPMQueryBinding<'_> {
             .visit_field::<u64>("ROW_OFFSET", Self::VT_ROW_OFFSET, false)?
             .visit_field::<u64>("ROW_LIMIT", Self::VT_ROW_LIMIT, false)?
             .visit_field::<u64>("TOTAL_COUNT", Self::VT_TOTAL_COUNT, false)?
+            .visit_field::<u64>("PUBLICATION_CUTOFF", Self::VT_PUBLICATION_CUTOFF, false)?
+            .visit_field::<u64>("PUBLICATION_SOURCE_CUTOFF", Self::VT_PUBLICATION_SOURCE_CUTOFF, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u64>>>("PUBLICATION_SOURCE_SEQUENCES", Self::VT_PUBLICATION_SOURCE_SEQUENCES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DAY", Self::VT_DAY, false)?
+            .visit_field::<bool>("HAS_NORAD_CAT_ID", Self::VT_HAS_NORAD_CAT_ID, false)?
+            .visit_field::<u32>("NORAD_CAT_ID", Self::VT_NORAD_CAT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ENTITY_ID", Self::VT_ENTITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBJECT_TYPE", Self::VT_OBJECT_TYPE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OPS_STATUS_CODE", Self::VT_OPS_STATUS_CODE, false)?
+            .visit_field::<bool>("ACTIVE_PAYLOADS", Self::VT_ACTIVE_PAYLOADS, false)?
+            .visit_field::<bool>("CA_READY_RESIDENT_SET", Self::VT_CA_READY_RESIDENT_SET, false)?
+            .visit_field::<bool>("ALLOW_LARGE_RESULT_SET", Self::VT_ALLOW_LARGE_RESULT_SET, false)?
             .finish();
         Ok(())
     }
@@ -2428,6 +2608,18 @@ pub struct DPMQueryBindingArgs<'a> {
     pub ROW_OFFSET: u64,
     pub ROW_LIMIT: u64,
     pub TOTAL_COUNT: u64,
+    pub PUBLICATION_CUTOFF: u64,
+    pub PUBLICATION_SOURCE_CUTOFF: u64,
+    pub PUBLICATION_SOURCE_SEQUENCES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u64>>>,
+    pub DAY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub HAS_NORAD_CAT_ID: bool,
+    pub NORAD_CAT_ID: u32,
+    pub ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OBJECT_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OPS_STATUS_CODE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ACTIVE_PAYLOADS: bool,
+    pub CA_READY_RESIDENT_SET: bool,
+    pub ALLOW_LARGE_RESULT_SET: bool,
 }
 
 impl<'a> Default for DPMQueryBindingArgs<'a> {
@@ -2450,6 +2642,18 @@ impl<'a> Default for DPMQueryBindingArgs<'a> {
             ROW_OFFSET: 0,
             ROW_LIMIT: 0,
             TOTAL_COUNT: 0,
+            PUBLICATION_CUTOFF: 0,
+            PUBLICATION_SOURCE_CUTOFF: 0,
+            PUBLICATION_SOURCE_SEQUENCES: None,
+            DAY: None,
+            HAS_NORAD_CAT_ID: false,
+            NORAD_CAT_ID: 0,
+            ENTITY_ID: None,
+            OBJECT_TYPE: None,
+            OPS_STATUS_CODE: None,
+            ACTIVE_PAYLOADS: false,
+            CA_READY_RESIDENT_SET: false,
+            ALLOW_LARGE_RESULT_SET: false,
         }
     }
 }
@@ -2541,6 +2745,66 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> DPMQueryBindingBuilder<'a, 'b
     }
 
     #[inline]
+    pub fn add_PUBLICATION_CUTOFF(&mut self, PUBLICATION_CUTOFF: u64) {
+        self.fbb_.push_slot::<u64>(DPMQueryBinding::VT_PUBLICATION_CUTOFF, PUBLICATION_CUTOFF, 0);
+    }
+
+    #[inline]
+    pub fn add_PUBLICATION_SOURCE_CUTOFF(&mut self, PUBLICATION_SOURCE_CUTOFF: u64) {
+        self.fbb_.push_slot::<u64>(DPMQueryBinding::VT_PUBLICATION_SOURCE_CUTOFF, PUBLICATION_SOURCE_CUTOFF, 0);
+    }
+
+    #[inline]
+    pub fn add_PUBLICATION_SOURCE_SEQUENCES(&mut self, PUBLICATION_SOURCE_SEQUENCES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DPMQueryBinding::VT_PUBLICATION_SOURCE_SEQUENCES, PUBLICATION_SOURCE_SEQUENCES);
+    }
+
+    #[inline]
+    pub fn add_DAY(&mut self, DAY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DPMQueryBinding::VT_DAY, DAY);
+    }
+
+    #[inline]
+    pub fn add_HAS_NORAD_CAT_ID(&mut self, HAS_NORAD_CAT_ID: bool) {
+        self.fbb_.push_slot::<bool>(DPMQueryBinding::VT_HAS_NORAD_CAT_ID, HAS_NORAD_CAT_ID, false);
+    }
+
+    #[inline]
+    pub fn add_NORAD_CAT_ID(&mut self, NORAD_CAT_ID: u32) {
+        self.fbb_.push_slot::<u32>(DPMQueryBinding::VT_NORAD_CAT_ID, NORAD_CAT_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_ENTITY_ID(&mut self, ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DPMQueryBinding::VT_ENTITY_ID, ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_OBJECT_TYPE(&mut self, OBJECT_TYPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DPMQueryBinding::VT_OBJECT_TYPE, OBJECT_TYPE);
+    }
+
+    #[inline]
+    pub fn add_OPS_STATUS_CODE(&mut self, OPS_STATUS_CODE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(DPMQueryBinding::VT_OPS_STATUS_CODE, OPS_STATUS_CODE);
+    }
+
+    #[inline]
+    pub fn add_ACTIVE_PAYLOADS(&mut self, ACTIVE_PAYLOADS: bool) {
+        self.fbb_.push_slot::<bool>(DPMQueryBinding::VT_ACTIVE_PAYLOADS, ACTIVE_PAYLOADS, false);
+    }
+
+    #[inline]
+    pub fn add_CA_READY_RESIDENT_SET(&mut self, CA_READY_RESIDENT_SET: bool) {
+        self.fbb_.push_slot::<bool>(DPMQueryBinding::VT_CA_READY_RESIDENT_SET, CA_READY_RESIDENT_SET, false);
+    }
+
+    #[inline]
+    pub fn add_ALLOW_LARGE_RESULT_SET(&mut self, ALLOW_LARGE_RESULT_SET: bool) {
+        self.fbb_.push_slot::<bool>(DPMQueryBinding::VT_ALLOW_LARGE_RESULT_SET, ALLOW_LARGE_RESULT_SET, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> DPMQueryBindingBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         DPMQueryBindingBuilder {
@@ -2578,6 +2842,18 @@ impl ::core::fmt::Debug for DPMQueryBinding<'_> {
         ds.field("ROW_OFFSET", &self.ROW_OFFSET());
         ds.field("ROW_LIMIT", &self.ROW_LIMIT());
         ds.field("TOTAL_COUNT", &self.TOTAL_COUNT());
+        ds.field("PUBLICATION_CUTOFF", &self.PUBLICATION_CUTOFF());
+        ds.field("PUBLICATION_SOURCE_CUTOFF", &self.PUBLICATION_SOURCE_CUTOFF());
+        ds.field("PUBLICATION_SOURCE_SEQUENCES", &self.PUBLICATION_SOURCE_SEQUENCES());
+        ds.field("DAY", &self.DAY());
+        ds.field("HAS_NORAD_CAT_ID", &self.HAS_NORAD_CAT_ID());
+        ds.field("NORAD_CAT_ID", &self.NORAD_CAT_ID());
+        ds.field("ENTITY_ID", &self.ENTITY_ID());
+        ds.field("OBJECT_TYPE", &self.OBJECT_TYPE());
+        ds.field("OPS_STATUS_CODE", &self.OPS_STATUS_CODE());
+        ds.field("ACTIVE_PAYLOADS", &self.ACTIVE_PAYLOADS());
+        ds.field("CA_READY_RESIDENT_SET", &self.CA_READY_RESIDENT_SET());
+        ds.field("ALLOW_LARGE_RESULT_SET", &self.ALLOW_LARGE_RESULT_SET());
         ds.finish()
     }
 }
@@ -2601,6 +2877,18 @@ pub struct DPMQueryBindingT {
     pub ROW_OFFSET: u64,
     pub ROW_LIMIT: u64,
     pub TOTAL_COUNT: u64,
+    pub PUBLICATION_CUTOFF: u64,
+    pub PUBLICATION_SOURCE_CUTOFF: u64,
+    pub PUBLICATION_SOURCE_SEQUENCES: Option<alloc::vec::Vec<u64>>,
+    pub DAY: Option<alloc::string::String>,
+    pub HAS_NORAD_CAT_ID: bool,
+    pub NORAD_CAT_ID: u32,
+    pub ENTITY_ID: Option<alloc::string::String>,
+    pub OBJECT_TYPE: Option<alloc::string::String>,
+    pub OPS_STATUS_CODE: Option<alloc::string::String>,
+    pub ACTIVE_PAYLOADS: bool,
+    pub CA_READY_RESIDENT_SET: bool,
+    pub ALLOW_LARGE_RESULT_SET: bool,
 }
 
 impl Default for DPMQueryBindingT {
@@ -2622,6 +2910,18 @@ impl Default for DPMQueryBindingT {
             ROW_OFFSET: 0,
             ROW_LIMIT: 0,
             TOTAL_COUNT: 0,
+            PUBLICATION_CUTOFF: 0,
+            PUBLICATION_SOURCE_CUTOFF: 0,
+            PUBLICATION_SOURCE_SEQUENCES: None,
+            DAY: None,
+            HAS_NORAD_CAT_ID: false,
+            NORAD_CAT_ID: 0,
+            ENTITY_ID: None,
+            OBJECT_TYPE: None,
+            OPS_STATUS_CODE: None,
+            ACTIVE_PAYLOADS: false,
+            CA_READY_RESIDENT_SET: false,
+            ALLOW_LARGE_RESULT_SET: false,
         }
     }
 }
@@ -2676,6 +2976,28 @@ impl DPMQueryBindingT {
         let ROW_OFFSET = self.ROW_OFFSET;
         let ROW_LIMIT = self.ROW_LIMIT;
         let TOTAL_COUNT = self.TOTAL_COUNT;
+        let PUBLICATION_CUTOFF = self.PUBLICATION_CUTOFF;
+        let PUBLICATION_SOURCE_CUTOFF = self.PUBLICATION_SOURCE_CUTOFF;
+        let PUBLICATION_SOURCE_SEQUENCES = self.PUBLICATION_SOURCE_SEQUENCES.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let DAY = self.DAY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let HAS_NORAD_CAT_ID = self.HAS_NORAD_CAT_ID;
+        let NORAD_CAT_ID = self.NORAD_CAT_ID;
+        let ENTITY_ID = self.ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OBJECT_TYPE = self.OBJECT_TYPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OPS_STATUS_CODE = self.OPS_STATUS_CODE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ACTIVE_PAYLOADS = self.ACTIVE_PAYLOADS;
+        let CA_READY_RESIDENT_SET = self.CA_READY_RESIDENT_SET;
+        let ALLOW_LARGE_RESULT_SET = self.ALLOW_LARGE_RESULT_SET;
         DPMQueryBinding::create(_fbb, &DPMQueryBindingArgs{
             CANONICAL_QUERY,
             QUERY_SHA256,
@@ -2693,6 +3015,18 @@ impl DPMQueryBindingT {
             ROW_OFFSET,
             ROW_LIMIT,
             TOTAL_COUNT,
+            PUBLICATION_CUTOFF,
+            PUBLICATION_SOURCE_CUTOFF,
+            PUBLICATION_SOURCE_SEQUENCES,
+            DAY,
+            HAS_NORAD_CAT_ID,
+            NORAD_CAT_ID,
+            ENTITY_ID,
+            OBJECT_TYPE,
+            OPS_STATUS_CODE,
+            ACTIVE_PAYLOADS,
+            CA_READY_RESIDENT_SET,
+            ALLOW_LARGE_RESULT_SET,
         })
     }
 }

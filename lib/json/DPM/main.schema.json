@@ -400,7 +400,7 @@
       "properties" : {
         "CANONICAL_QUERY" : {
                 "type" : "string",
-                "description" : "Canonical query text or canonical JSON representation."
+                "description" : "Canonical query text or canonical JSON representation. FlatSQL/1\nrequires the exact non-JSON text defined above."
               },
         "QUERY_SHA256" : {
                 "type" : "string",
@@ -461,6 +461,54 @@
         "TOTAL_COUNT" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
                 "description" : "Complete record count after filtering and before pagination, bound to\nthis revision and query order. For a signed page, ROW_OFFSET must not\nexceed TOTAL_COUNT. The page holds min(ROW_LIMIT, TOTAL_COUNT minus\nROW_OFFSET) records. Reassembly starts at zero, covers each successive\ninterval exactly once and ends at TOTAL_COUNT."
+              },
+        "PUBLICATION_CUTOFF" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Inclusive journal sequence of this snapshot. Zero selects no journal."
+              },
+        "PUBLICATION_SOURCE_CUTOFF" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Inclusive sequence in the selected source, zero without a journal."
+              },
+        "PUBLICATION_SOURCE_SEQUENCES" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615},
+                "description" : "Exact source sequences contributing to the retained batch, in order.\nGaps are significant. Empty for a whole source or without a journal."
+              },
+        "DAY" : {
+                "type" : "string",
+                "description" : "UTC epoch day (YYYY-MM-DD). Empty leaves the day unrestricted."
+              },
+        "HAS_NORAD_CAT_ID" : {
+                "type" : "boolean",
+                "description" : "True when the query filters by catalog number, including zero."
+              },
+        "NORAD_CAT_ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Exact catalog number. Must be zero when HAS_NORAD_CAT_ID is false."
+              },
+        "ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Exact entity identifier. Empty leaves the entity unrestricted."
+              },
+        "OBJECT_TYPE" : {
+                "type" : "string",
+                "description" : "Indexed object type. Empty leaves the type unrestricted."
+              },
+        "OPS_STATUS_CODE" : {
+                "type" : "string",
+                "description" : "Indexed operational status. Empty leaves the status unrestricted."
+              },
+        "ACTIVE_PAYLOADS" : {
+                "type" : "boolean",
+                "description" : "Apply the engine's active payload predicate. Default false."
+              },
+        "CA_READY_RESIDENT_SET" : {
+                "type" : "boolean",
+                "description" : "Apply the engine's conjunction assessment resident set predicate. Default false."
+              },
+        "ALLOW_LARGE_RESULT_SET" : {
+                "type" : "boolean",
+                "description" : "Request the engine's large result limit. Default false."
               }
       },
       "required" : ["CANONICAL_QUERY", "QUERY_SHA256", "RESULT_SHA256"],

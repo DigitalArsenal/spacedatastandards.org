@@ -17,7 +17,8 @@ public struct DPMQueryBinding : IFlatbufferObject
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
   public DPMQueryBinding __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  /// Canonical query text or canonical JSON representation.
+  /// Canonical query text or canonical JSON representation. FlatSQL/1
+  /// requires the exact non-JSON text defined above.
   public string CANONICAL_QUERY { get { int o = __p.__offset(4); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
 #if ENABLE_SPAN_T
   public Span<byte> GetCANONICAL_QUERYBytes() { return __p.__vector_as_span<byte>(4, 1); }
@@ -120,6 +121,62 @@ public struct DPMQueryBinding : IFlatbufferObject
   /// ROW_OFFSET) records. Reassembly starts at zero, covers each successive
   /// interval exactly once and ends at TOTAL_COUNT.
   public ulong TOTAL_COUNT { get { int o = __p.__offset(34); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Inclusive journal sequence of this snapshot. Zero selects no journal.
+  public ulong PUBLICATION_CUTOFF { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Inclusive sequence in the selected source, zero without a journal.
+  public ulong PUBLICATION_SOURCE_CUTOFF { get { int o = __p.__offset(38); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Exact source sequences contributing to the retained batch, in order.
+  /// Gaps are significant. Empty for a whole source or without a journal.
+  public ulong PUBLICATION_SOURCE_SEQUENCES(int j) { int o = __p.__offset(40); return o != 0 ? __p.bb.GetUlong(__p.__vector(o) + j * 8) : (ulong)0; }
+  public int PUBLICATION_SOURCE_SEQUENCESLength { get { int o = __p.__offset(40); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<ulong> GetPUBLICATION_SOURCE_SEQUENCESBytes() { return __p.__vector_as_span<ulong>(40, 8); }
+#else
+  public ArraySegment<byte>? GetPUBLICATION_SOURCE_SEQUENCESBytes() { return __p.__vector_as_arraysegment(40); }
+#endif
+  public ulong[] GetPUBLICATION_SOURCE_SEQUENCESArray() { return __p.__vector_as_array<ulong>(40); }
+  /// UTC epoch day (YYYY-MM-DD). Empty leaves the day unrestricted.
+  public string DAY { get { int o = __p.__offset(42); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetDAYBytes() { return __p.__vector_as_span<byte>(42, 1); }
+#else
+  public ArraySegment<byte>? GetDAYBytes() { return __p.__vector_as_arraysegment(42); }
+#endif
+  public byte[] GetDAYArray() { return __p.__vector_as_array<byte>(42); }
+  /// True when the query filters by catalog number, including zero.
+  public bool HAS_NORAD_CAT_ID { get { int o = __p.__offset(44); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Exact catalog number. Must be zero when HAS_NORAD_CAT_ID is false.
+  public uint NORAD_CAT_ID { get { int o = __p.__offset(46); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// Exact entity identifier. Empty leaves the entity unrestricted.
+  public string ENTITY_ID { get { int o = __p.__offset(48); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetENTITY_IDBytes() { return __p.__vector_as_span<byte>(48, 1); }
+#else
+  public ArraySegment<byte>? GetENTITY_IDBytes() { return __p.__vector_as_arraysegment(48); }
+#endif
+  public byte[] GetENTITY_IDArray() { return __p.__vector_as_array<byte>(48); }
+  /// Indexed object type. Empty leaves the type unrestricted.
+  public string OBJECT_TYPE { get { int o = __p.__offset(50); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetOBJECT_TYPEBytes() { return __p.__vector_as_span<byte>(50, 1); }
+#else
+  public ArraySegment<byte>? GetOBJECT_TYPEBytes() { return __p.__vector_as_arraysegment(50); }
+#endif
+  public byte[] GetOBJECT_TYPEArray() { return __p.__vector_as_array<byte>(50); }
+  /// Indexed operational status. Empty leaves the status unrestricted.
+  public string OPS_STATUS_CODE { get { int o = __p.__offset(52); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetOPS_STATUS_CODEBytes() { return __p.__vector_as_span<byte>(52, 1); }
+#else
+  public ArraySegment<byte>? GetOPS_STATUS_CODEBytes() { return __p.__vector_as_arraysegment(52); }
+#endif
+  public byte[] GetOPS_STATUS_CODEArray() { return __p.__vector_as_array<byte>(52); }
+  /// Apply the engine's active payload predicate. Default false.
+  public bool ACTIVE_PAYLOADS { get { int o = __p.__offset(54); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Apply the engine's conjunction assessment resident set predicate. Default false.
+  public bool CA_READY_RESIDENT_SET { get { int o = __p.__offset(56); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Request the engine's large result limit. Default false.
+  public bool ALLOW_LARGE_RESULT_SET { get { int o = __p.__offset(58); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<DPMQueryBinding> CreateDPMQueryBinding(FlatBufferBuilder builder,
       StringOffset CANONICAL_QUERYOffset = default(StringOffset),
@@ -137,11 +194,31 @@ public struct DPMQueryBinding : IFlatbufferObject
       StringOffset WINDOW_ENDOffset = default(StringOffset),
       ulong ROW_OFFSET = 0,
       ulong ROW_LIMIT = 0,
-      ulong TOTAL_COUNT = 0) {
-    builder.StartTable(16);
+      ulong TOTAL_COUNT = 0,
+      ulong PUBLICATION_CUTOFF = 0,
+      ulong PUBLICATION_SOURCE_CUTOFF = 0,
+      VectorOffset PUBLICATION_SOURCE_SEQUENCESOffset = default(VectorOffset),
+      StringOffset DAYOffset = default(StringOffset),
+      bool HAS_NORAD_CAT_ID = false,
+      uint NORAD_CAT_ID = 0,
+      StringOffset ENTITY_IDOffset = default(StringOffset),
+      StringOffset OBJECT_TYPEOffset = default(StringOffset),
+      StringOffset OPS_STATUS_CODEOffset = default(StringOffset),
+      bool ACTIVE_PAYLOADS = false,
+      bool CA_READY_RESIDENT_SET = false,
+      bool ALLOW_LARGE_RESULT_SET = false) {
+    builder.StartTable(28);
+    DPMQueryBinding.AddPUBLICATION_SOURCE_CUTOFF(builder, PUBLICATION_SOURCE_CUTOFF);
+    DPMQueryBinding.AddPUBLICATION_CUTOFF(builder, PUBLICATION_CUTOFF);
     DPMQueryBinding.AddTOTAL_COUNT(builder, TOTAL_COUNT);
     DPMQueryBinding.AddROW_LIMIT(builder, ROW_LIMIT);
     DPMQueryBinding.AddROW_OFFSET(builder, ROW_OFFSET);
+    DPMQueryBinding.AddOPS_STATUS_CODE(builder, OPS_STATUS_CODEOffset);
+    DPMQueryBinding.AddOBJECT_TYPE(builder, OBJECT_TYPEOffset);
+    DPMQueryBinding.AddENTITY_ID(builder, ENTITY_IDOffset);
+    DPMQueryBinding.AddNORAD_CAT_ID(builder, NORAD_CAT_ID);
+    DPMQueryBinding.AddDAY(builder, DAYOffset);
+    DPMQueryBinding.AddPUBLICATION_SOURCE_SEQUENCES(builder, PUBLICATION_SOURCE_SEQUENCESOffset);
     DPMQueryBinding.AddWINDOW_END(builder, WINDOW_ENDOffset);
     DPMQueryBinding.AddWINDOW_START(builder, WINDOW_STARTOffset);
     DPMQueryBinding.AddBATCH_IDS(builder, BATCH_IDSOffset);
@@ -155,10 +232,14 @@ public struct DPMQueryBinding : IFlatbufferObject
     DPMQueryBinding.AddRESULT_SHA256(builder, RESULT_SHA256Offset);
     DPMQueryBinding.AddQUERY_SHA256(builder, QUERY_SHA256Offset);
     DPMQueryBinding.AddCANONICAL_QUERY(builder, CANONICAL_QUERYOffset);
+    DPMQueryBinding.AddALLOW_LARGE_RESULT_SET(builder, ALLOW_LARGE_RESULT_SET);
+    DPMQueryBinding.AddCA_READY_RESIDENT_SET(builder, CA_READY_RESIDENT_SET);
+    DPMQueryBinding.AddACTIVE_PAYLOADS(builder, ACTIVE_PAYLOADS);
+    DPMQueryBinding.AddHAS_NORAD_CAT_ID(builder, HAS_NORAD_CAT_ID);
     return DPMQueryBinding.EndDPMQueryBinding(builder);
   }
 
-  public static void StartDPMQueryBinding(FlatBufferBuilder builder) { builder.StartTable(16); }
+  public static void StartDPMQueryBinding(FlatBufferBuilder builder) { builder.StartTable(28); }
   public static void AddCANONICAL_QUERY(FlatBufferBuilder builder, StringOffset CANONICAL_QUERYOffset) { builder.AddOffset(0, CANONICAL_QUERYOffset.Value, 0); }
   public static void AddQUERY_SHA256(FlatBufferBuilder builder, StringOffset QUERY_SHA256Offset) { builder.AddOffset(1, QUERY_SHA256Offset.Value, 0); }
   public static void AddRESULT_SHA256(FlatBufferBuilder builder, StringOffset RESULT_SHA256Offset) { builder.AddOffset(2, RESULT_SHA256Offset.Value, 0); }
@@ -195,6 +276,23 @@ public struct DPMQueryBinding : IFlatbufferObject
   public static void AddROW_OFFSET(FlatBufferBuilder builder, ulong ROW_OFFSET) { builder.AddUlong(13, ROW_OFFSET, 0); }
   public static void AddROW_LIMIT(FlatBufferBuilder builder, ulong ROW_LIMIT) { builder.AddUlong(14, ROW_LIMIT, 0); }
   public static void AddTOTAL_COUNT(FlatBufferBuilder builder, ulong TOTAL_COUNT) { builder.AddUlong(15, TOTAL_COUNT, 0); }
+  public static void AddPUBLICATION_CUTOFF(FlatBufferBuilder builder, ulong PUBLICATION_CUTOFF) { builder.AddUlong(16, PUBLICATION_CUTOFF, 0); }
+  public static void AddPUBLICATION_SOURCE_CUTOFF(FlatBufferBuilder builder, ulong PUBLICATION_SOURCE_CUTOFF) { builder.AddUlong(17, PUBLICATION_SOURCE_CUTOFF, 0); }
+  public static void AddPUBLICATION_SOURCE_SEQUENCES(FlatBufferBuilder builder, VectorOffset PUBLICATION_SOURCE_SEQUENCESOffset) { builder.AddOffset(18, PUBLICATION_SOURCE_SEQUENCESOffset.Value, 0); }
+  public static VectorOffset CreatePUBLICATION_SOURCE_SEQUENCESVector(FlatBufferBuilder builder, ulong[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddUlong(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreatePUBLICATION_SOURCE_SEQUENCESVectorBlock(FlatBufferBuilder builder, ulong[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePUBLICATION_SOURCE_SEQUENCESVectorBlock(FlatBufferBuilder builder, ArraySegment<ulong> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePUBLICATION_SOURCE_SEQUENCESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<ulong>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPUBLICATION_SOURCE_SEQUENCESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddDAY(FlatBufferBuilder builder, StringOffset DAYOffset) { builder.AddOffset(19, DAYOffset.Value, 0); }
+  public static void AddHAS_NORAD_CAT_ID(FlatBufferBuilder builder, bool HAS_NORAD_CAT_ID) { builder.AddBool(20, HAS_NORAD_CAT_ID, false); }
+  public static void AddNORAD_CAT_ID(FlatBufferBuilder builder, uint NORAD_CAT_ID) { builder.AddUint(21, NORAD_CAT_ID, 0); }
+  public static void AddENTITY_ID(FlatBufferBuilder builder, StringOffset ENTITY_IDOffset) { builder.AddOffset(22, ENTITY_IDOffset.Value, 0); }
+  public static void AddOBJECT_TYPE(FlatBufferBuilder builder, StringOffset OBJECT_TYPEOffset) { builder.AddOffset(23, OBJECT_TYPEOffset.Value, 0); }
+  public static void AddOPS_STATUS_CODE(FlatBufferBuilder builder, StringOffset OPS_STATUS_CODEOffset) { builder.AddOffset(24, OPS_STATUS_CODEOffset.Value, 0); }
+  public static void AddACTIVE_PAYLOADS(FlatBufferBuilder builder, bool ACTIVE_PAYLOADS) { builder.AddBool(25, ACTIVE_PAYLOADS, false); }
+  public static void AddCA_READY_RESIDENT_SET(FlatBufferBuilder builder, bool CA_READY_RESIDENT_SET) { builder.AddBool(26, CA_READY_RESIDENT_SET, false); }
+  public static void AddALLOW_LARGE_RESULT_SET(FlatBufferBuilder builder, bool ALLOW_LARGE_RESULT_SET) { builder.AddBool(27, ALLOW_LARGE_RESULT_SET, false); }
   public static Offset<DPMQueryBinding> EndDPMQueryBinding(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // CANONICAL_QUERY
@@ -228,6 +326,19 @@ public struct DPMQueryBinding : IFlatbufferObject
     _o.ROW_OFFSET = this.ROW_OFFSET;
     _o.ROW_LIMIT = this.ROW_LIMIT;
     _o.TOTAL_COUNT = this.TOTAL_COUNT;
+    _o.PUBLICATION_CUTOFF = this.PUBLICATION_CUTOFF;
+    _o.PUBLICATION_SOURCE_CUTOFF = this.PUBLICATION_SOURCE_CUTOFF;
+    _o.PUBLICATION_SOURCE_SEQUENCES = new List<ulong>();
+    for (var _j = 0; _j < this.PUBLICATION_SOURCE_SEQUENCESLength; ++_j) {_o.PUBLICATION_SOURCE_SEQUENCES.Add(this.PUBLICATION_SOURCE_SEQUENCES(_j));}
+    _o.DAY = this.DAY;
+    _o.HAS_NORAD_CAT_ID = this.HAS_NORAD_CAT_ID;
+    _o.NORAD_CAT_ID = this.NORAD_CAT_ID;
+    _o.ENTITY_ID = this.ENTITY_ID;
+    _o.OBJECT_TYPE = this.OBJECT_TYPE;
+    _o.OPS_STATUS_CODE = this.OPS_STATUS_CODE;
+    _o.ACTIVE_PAYLOADS = this.ACTIVE_PAYLOADS;
+    _o.CA_READY_RESIDENT_SET = this.CA_READY_RESIDENT_SET;
+    _o.ALLOW_LARGE_RESULT_SET = this.ALLOW_LARGE_RESULT_SET;
   }
   public static Offset<DPMQueryBinding> Pack(FlatBufferBuilder builder, DPMQueryBindingT _o) {
     if (_o == null) return default(Offset<DPMQueryBinding>);
@@ -264,6 +375,15 @@ public struct DPMQueryBinding : IFlatbufferObject
     }
     var _WINDOW_START = _o.WINDOW_START == null ? default(StringOffset) : builder.CreateString(_o.WINDOW_START);
     var _WINDOW_END = _o.WINDOW_END == null ? default(StringOffset) : builder.CreateString(_o.WINDOW_END);
+    var _PUBLICATION_SOURCE_SEQUENCES = default(VectorOffset);
+    if (_o.PUBLICATION_SOURCE_SEQUENCES != null) {
+      var __PUBLICATION_SOURCE_SEQUENCES = _o.PUBLICATION_SOURCE_SEQUENCES.ToArray();
+      _PUBLICATION_SOURCE_SEQUENCES = CreatePUBLICATION_SOURCE_SEQUENCESVector(builder, __PUBLICATION_SOURCE_SEQUENCES);
+    }
+    var _DAY = _o.DAY == null ? default(StringOffset) : builder.CreateString(_o.DAY);
+    var _ENTITY_ID = _o.ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.ENTITY_ID);
+    var _OBJECT_TYPE = _o.OBJECT_TYPE == null ? default(StringOffset) : builder.CreateString(_o.OBJECT_TYPE);
+    var _OPS_STATUS_CODE = _o.OPS_STATUS_CODE == null ? default(StringOffset) : builder.CreateString(_o.OPS_STATUS_CODE);
     return CreateDPMQueryBinding(
       builder,
       _CANONICAL_QUERY,
@@ -281,7 +401,19 @@ public struct DPMQueryBinding : IFlatbufferObject
       _WINDOW_END,
       _o.ROW_OFFSET,
       _o.ROW_LIMIT,
-      _o.TOTAL_COUNT);
+      _o.TOTAL_COUNT,
+      _o.PUBLICATION_CUTOFF,
+      _o.PUBLICATION_SOURCE_CUTOFF,
+      _PUBLICATION_SOURCE_SEQUENCES,
+      _DAY,
+      _o.HAS_NORAD_CAT_ID,
+      _o.NORAD_CAT_ID,
+      _ENTITY_ID,
+      _OBJECT_TYPE,
+      _OPS_STATUS_CODE,
+      _o.ACTIVE_PAYLOADS,
+      _o.CA_READY_RESIDENT_SET,
+      _o.ALLOW_LARGE_RESULT_SET);
   }
 }
 
@@ -303,6 +435,18 @@ public class DPMQueryBindingT
   public ulong ROW_OFFSET { get; set; }
   public ulong ROW_LIMIT { get; set; }
   public ulong TOTAL_COUNT { get; set; }
+  public ulong PUBLICATION_CUTOFF { get; set; }
+  public ulong PUBLICATION_SOURCE_CUTOFF { get; set; }
+  public List<ulong> PUBLICATION_SOURCE_SEQUENCES { get; set; }
+  public string DAY { get; set; }
+  public bool HAS_NORAD_CAT_ID { get; set; }
+  public uint NORAD_CAT_ID { get; set; }
+  public string ENTITY_ID { get; set; }
+  public string OBJECT_TYPE { get; set; }
+  public string OPS_STATUS_CODE { get; set; }
+  public bool ACTIVE_PAYLOADS { get; set; }
+  public bool CA_READY_RESIDENT_SET { get; set; }
+  public bool ALLOW_LARGE_RESULT_SET { get; set; }
 
   public DPMQueryBindingT() {
     this.CANONICAL_QUERY = null;
@@ -321,6 +465,18 @@ public class DPMQueryBindingT
     this.ROW_OFFSET = 0;
     this.ROW_LIMIT = 0;
     this.TOTAL_COUNT = 0;
+    this.PUBLICATION_CUTOFF = 0;
+    this.PUBLICATION_SOURCE_CUTOFF = 0;
+    this.PUBLICATION_SOURCE_SEQUENCES = null;
+    this.DAY = null;
+    this.HAS_NORAD_CAT_ID = false;
+    this.NORAD_CAT_ID = 0;
+    this.ENTITY_ID = null;
+    this.OBJECT_TYPE = null;
+    this.OPS_STATUS_CODE = null;
+    this.ACTIVE_PAYLOADS = false;
+    this.CA_READY_RESIDENT_SET = false;
+    this.ALLOW_LARGE_RESULT_SET = false;
   }
 }
 
@@ -346,6 +502,18 @@ static public class DPMQueryBindingVerify
       && verifier.VerifyField(tablePos, 30 /*ROW_OFFSET*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyField(tablePos, 32 /*ROW_LIMIT*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyField(tablePos, 34 /*TOTAL_COUNT*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 36 /*PUBLICATION_CUTOFF*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 38 /*PUBLICATION_SOURCE_CUTOFF*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyVectorOfData(tablePos, 40 /*PUBLICATION_SOURCE_SEQUENCES*/, 8 /*ulong*/, false)
+      && verifier.VerifyString(tablePos, 42 /*DAY*/, false)
+      && verifier.VerifyField(tablePos, 44 /*HAS_NORAD_CAT_ID*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 46 /*NORAD_CAT_ID*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyString(tablePos, 48 /*ENTITY_ID*/, false)
+      && verifier.VerifyString(tablePos, 50 /*OBJECT_TYPE*/, false)
+      && verifier.VerifyString(tablePos, 52 /*OPS_STATUS_CODE*/, false)
+      && verifier.VerifyField(tablePos, 54 /*ACTIVE_PAYLOADS*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 56 /*CA_READY_RESIDENT_SET*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 58 /*ALLOW_LARGE_RESULT_SET*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

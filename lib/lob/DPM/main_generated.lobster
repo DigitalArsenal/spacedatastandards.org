@@ -484,7 +484,8 @@ def DPMSourceBatchCreateWARNINGSVector(b_:flatbuffers.builder, v_:[flatbuffers.o
 
 /// Canonical query metadata that can replay the dataset selection.
 class DPMQueryBinding : flatbuffers.handle
-    /// Canonical query text or canonical JSON representation.
+    /// Canonical query text or canonical JSON representation. FlatSQL/1
+    /// requires the exact non-JSON text defined above.
     def CANONICAL_QUERY() -> string:
         return flatbuffers.field_string(buf_, pos_, 4)
     /// SHA-256 hash of CANONICAL_QUERY, lowercase hex.
@@ -553,13 +554,52 @@ class DPMQueryBinding : flatbuffers.handle
     /// interval exactly once and ends at TOTAL_COUNT.
     def TOTAL_COUNT() -> int:
         return flatbuffers.field_uint64(buf_, pos_, 34, 0)
+    /// Inclusive journal sequence of this snapshot. Zero selects no journal.
+    def PUBLICATION_CUTOFF() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 36, 0)
+    /// Inclusive sequence in the selected source, zero without a journal.
+    def PUBLICATION_SOURCE_CUTOFF() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 38, 0)
+    /// Exact source sequences contributing to the retained batch, in order.
+    /// Gaps are significant. Empty for a whole source or without a journal.
+    def PUBLICATION_SOURCE_SEQUENCES(i:int) -> int:
+        return read_uint64_le(buf_, buf_.flatbuffers.field_vector(pos_, 40) + i * 8)
+    def PUBLICATION_SOURCE_SEQUENCES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 40)
+    /// UTC epoch day (YYYY-MM-DD). Empty leaves the day unrestricted.
+    def DAY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 42)
+    /// True when the query filters by catalog number, including zero.
+    def HAS_NORAD_CAT_ID() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 44, 0))
+    /// Exact catalog number. Must be zero when HAS_NORAD_CAT_ID is false.
+    def NORAD_CAT_ID() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 46, 0)
+    /// Exact entity identifier. Empty leaves the entity unrestricted.
+    def ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 48)
+    /// Indexed object type. Empty leaves the type unrestricted.
+    def OBJECT_TYPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 50)
+    /// Indexed operational status. Empty leaves the status unrestricted.
+    def OPS_STATUS_CODE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 52)
+    /// Apply the engine's active payload predicate. Default false.
+    def ACTIVE_PAYLOADS() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 54, 0))
+    /// Apply the engine's conjunction assessment resident set predicate. Default false.
+    def CA_READY_RESIDENT_SET() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 56, 0))
+    /// Request the engine's large result limit. Default false.
+    def ALLOW_LARGE_RESULT_SET() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 58, 0))
 
 def GetRootAsDPMQueryBinding(buf:string): return DPMQueryBinding { buf, flatbuffers.indirect(buf, 0) }
 
 struct DPMQueryBindingBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(16)
+        b_.StartObject(28)
         return this
     def add_CANONICAL_QUERY(CANONICAL_QUERY:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, CANONICAL_QUERY)
@@ -609,6 +649,42 @@ struct DPMQueryBindingBuilder:
     def add_TOTAL_COUNT(TOTAL_COUNT:int):
         b_.PrependUint64Slot(15, TOTAL_COUNT, 0)
         return this
+    def add_PUBLICATION_CUTOFF(PUBLICATION_CUTOFF:int):
+        b_.PrependUint64Slot(16, PUBLICATION_CUTOFF, 0)
+        return this
+    def add_PUBLICATION_SOURCE_CUTOFF(PUBLICATION_SOURCE_CUTOFF:int):
+        b_.PrependUint64Slot(17, PUBLICATION_SOURCE_CUTOFF, 0)
+        return this
+    def add_PUBLICATION_SOURCE_SEQUENCES(PUBLICATION_SOURCE_SEQUENCES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(18, PUBLICATION_SOURCE_SEQUENCES)
+        return this
+    def add_DAY(DAY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(19, DAY)
+        return this
+    def add_HAS_NORAD_CAT_ID(HAS_NORAD_CAT_ID:bool):
+        b_.PrependBoolSlot(20, HAS_NORAD_CAT_ID, 0)
+        return this
+    def add_NORAD_CAT_ID(NORAD_CAT_ID:int):
+        b_.PrependUint32Slot(21, NORAD_CAT_ID, 0)
+        return this
+    def add_ENTITY_ID(ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, ENTITY_ID)
+        return this
+    def add_OBJECT_TYPE(OBJECT_TYPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, OBJECT_TYPE)
+        return this
+    def add_OPS_STATUS_CODE(OPS_STATUS_CODE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, OPS_STATUS_CODE)
+        return this
+    def add_ACTIVE_PAYLOADS(ACTIVE_PAYLOADS:bool):
+        b_.PrependBoolSlot(25, ACTIVE_PAYLOADS, 0)
+        return this
+    def add_CA_READY_RESIDENT_SET(CA_READY_RESIDENT_SET:bool):
+        b_.PrependBoolSlot(26, CA_READY_RESIDENT_SET, 0)
+        return this
+    def add_ALLOW_LARGE_RESULT_SET(ALLOW_LARGE_RESULT_SET:bool):
+        b_.PrependBoolSlot(27, ALLOW_LARGE_RESULT_SET, 0)
+        return this
     def end():
         return b_.EndObject()
 
@@ -638,6 +714,13 @@ def DPMQueryBindingStartBATCHIDSVector(b_:flatbuffers.builder, n_:int):
 def DPMQueryBindingCreateBATCHIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def DPMQueryBindingStartPUBLICATIONSOURCESEQUENCESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def DPMQueryBindingCreatePUBLICATIONSOURCESEQUENCESVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependUint64(e_)
     return b_.EndVector(v_.length)
 
 /// Encryption metadata for protected dataset artifacts.

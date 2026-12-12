@@ -1,5 +1,5 @@
-// Hash: 83e07dc0dd319e6d8dc0ce34f8bb7e758ef089e9841a4e8942dfdb5f087f80d0
-// Version: 1.0.12
+// Hash: b8bc8928b05c6a0168a2e41ce14d9d27f3b8444cd678f9f9266e15fd3120c063
+// Version: 1.0.13
 // -----------------------------------END_HEADER
 include "../CVR/main.fbs";
 include "../PVN/main.fbs";
@@ -218,9 +218,57 @@ table DPMSourceBatch {
   CITATION: string;
 }
 
+// FlatSQL/1 signed selection profile
+//
+// QUERY_ENGINE must be "FlatSQL". Use this profile for new indexed exports.
+// A reader executes the typed fields only. It must regenerate CANONICAL_QUERY
+// and reject any byte difference or QUERY_SHA256 mismatch before use.
+// Reject an unsupported engine version, order, predicate or bound.
+//
+// CANONICAL_QUERY is ASCII "FlatSQL/1" followed by LF, then one NAME=value
+// line per field below, in this exact order. Every line ends in LF (0x0A).
+// Include empty values. No BOM, CR, whitespace padding or extra lines.
+//
+//   QUERY_ENGINE_VERSION QUERY_PROTOCOL CANONICAL_ORDER
+//   SCHEMA_NAMES PROVIDER_IDS SOURCE_NAMES BATCH_IDS
+//   DAY WINDOW_START WINDOW_END NORAD_CAT_ID ENTITY_ID OBJECT_TYPE OPS_STATUS_CODE
+//   ACTIVE_PAYLOADS CA_READY_RESIDENT_SET ALLOW_LARGE_RESULT_SET
+//   PUBLICATION_CUTOFF PUBLICATION_SOURCE_CUTOFF PUBLICATION_SOURCE_SEQUENCES
+//   ROW_OFFSET ROW_LIMIT TOTAL_COUNT
+//
+// Strings use their exact UTF-8 bytes without normalization. Emit only
+// ASCII letters, digits, "-", ".", "_" and "~" literally. Encode every other
+// byte as "%" and two uppercase hexadecimal digits. Missing strings equal
+// empty strings. Each scope list is empty or has one nonempty member. Emit the
+// member itself or an empty value for no filter. Require one schema and a
+// nonempty engine version. Scope lists identify the requested predicates,
+// independent of the sources present in the result.
+//
+// Unsigned integers use decimal without leading zeros except "0". Booleans
+// use "0" or "1". Emit an empty NORAD_CAT_ID iff HAS_NORAD_CAT_ID is false.
+// Join source sequences with literal commas, empty if none. A retained
+// selection requires a provider, a source and 0 < PUBLICATION_SOURCE_CUTOFF
+// <= PUBLICATION_CUTOFF. For a retained batch require strictly increasing
+// positive source sequences ending at PUBLICATION_SOURCE_CUTOFF.
+//
+// Nonempty time bounds use UTC YYYY-MM-DDTHH:MM:SS[.fraction]Z with 1 to 9
+// fractional digits, omitting trailing zeros and a zero fraction. Start must
+// not exceed end. Apply all filters before ordering. CANONICAL_ORDER is
+// "CID_ASC" (ascending record CID text by ASCII byte) or "TIME_DESC_CID_ASC"
+// (indexed epoch, or source time when absent, descending, then CID_ASC).
+// ROW_LIMIT zero requires zero ROW_OFFSET and TOTAL_COUNT and no pagination.
+// A paged query binds the effective requested limit and full count.
+//
+// Verify the publisher and exact signed manifest identity for each page.
+// RESULT_SHA256 covers the ordered concatenation of the returned records,
+// each preceded by its four-byte little-endian byte length. Across a series,
+// require the same publisher, dataset and canonical selection except for
+// ROW_OFFSET and ROW_LIMIT. A query digest alone identifies no result bytes.
+
 /// Canonical query metadata that can replay the dataset selection.
 table DPMQueryBinding {
-  /// Canonical query text or canonical JSON representation.
+  /// Canonical query text or canonical JSON representation. FlatSQL/1
+  /// requires the exact non-JSON text defined above.
   CANONICAL_QUERY: string (required);
   /// SHA-256 hash of CANONICAL_QUERY, lowercase hex.
   QUERY_SHA256: string (required);
@@ -265,6 +313,31 @@ table DPMQueryBinding {
   /// ROW_OFFSET) records. Reassembly starts at zero, covers each successive
   /// interval exactly once and ends at TOTAL_COUNT.
   TOTAL_COUNT: uint64;
+  /// Inclusive journal sequence of this snapshot. Zero selects no journal.
+  PUBLICATION_CUTOFF: uint64;
+  /// Inclusive sequence in the selected source, zero without a journal.
+  PUBLICATION_SOURCE_CUTOFF: uint64;
+  /// Exact source sequences contributing to the retained batch, in order.
+  /// Gaps are significant. Empty for a whole source or without a journal.
+  PUBLICATION_SOURCE_SEQUENCES: [uint64];
+  /// UTC epoch day (YYYY-MM-DD). Empty leaves the day unrestricted.
+  DAY: string;
+  /// True when the query filters by catalog number, including zero.
+  HAS_NORAD_CAT_ID: bool;
+  /// Exact catalog number. Must be zero when HAS_NORAD_CAT_ID is false.
+  NORAD_CAT_ID: uint32;
+  /// Exact entity identifier. Empty leaves the entity unrestricted.
+  ENTITY_ID: string;
+  /// Indexed object type. Empty leaves the type unrestricted.
+  OBJECT_TYPE: string;
+  /// Indexed operational status. Empty leaves the status unrestricted.
+  OPS_STATUS_CODE: string;
+  /// Apply the engine's active payload predicate. Default false.
+  ACTIVE_PAYLOADS: bool;
+  /// Apply the engine's conjunction assessment resident set predicate. Default false.
+  CA_READY_RESIDENT_SET: bool;
+  /// Request the engine's large result limit. Default false.
+  ALLOW_LARGE_RESULT_SET: bool;
 }
 
 /// Encryption metadata for protected dataset artifacts.

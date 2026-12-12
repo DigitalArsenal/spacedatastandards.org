@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Stack #2090 and #2111. Exercise the generated data contracts across hosts. Synthetic
+// Stack #2090, #2111 and #2151. Exercise the generated contracts across hosts. Synthetic
 // wire records only, with two revisions of one object and a second target.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -36,6 +36,63 @@ const unpack = (code, bytes) => {
   return type["getRootAs" + code](bb).unpack();
 };
 
+// Reference encoding for the FlatSQL/1 profile in schema/DPM/main.fbs.
+// Query text is a check on the typed selection. No host parses it to run a query.
+function flatSql(q) {
+  assert.equal(q.QUERY_ENGINE, "FlatSQL");
+  assert.equal(q.QUERY_ENGINE_VERSION, "sdn-index-v1");
+  assert.ok(["CID_ASC", "TIME_DESC_CID_ASC"].includes(q.CANONICAL_ORDER));
+  for (const list of [q.SCHEMA_NAMES, q.PROVIDER_IDS, q.SOURCE_NAMES, q.BATCH_IDS]) {
+    assert.ok(!list.length || (list.length === 1 && list[0]), "scope");
+  }
+  assert.equal(q.SCHEMA_NAMES.length, 1);
+  const instant = value => {
+    if (!value) return;
+    const match = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{0,8}[1-9]))?Z$/.exec(value);
+    assert.ok(match, "UTC format");
+    const [, whole, fraction = ""] = match;
+    const ms = Date.parse(whole + "Z");
+    assert.ok(Number.isFinite(ms) && new Date(ms).toISOString().startsWith(whole), "UTC calendar");
+    return whole + fraction.padEnd(9, "0");
+  };
+  if (q.DAY) instant(q.DAY + "T00:00:00Z");
+  const start = instant(q.WINDOW_START), end = instant(q.WINDOW_END);
+  assert.ok(!start || !end || start <= end, "UTC range");
+  assert.ok(q.HAS_NORAD_CAT_ID || !q.NORAD_CAT_ID, "catalog number presence");
+  const seq = q.PUBLICATION_SOURCE_SEQUENCES;
+  if (q.PUBLICATION_CUTOFF) {
+    assert.ok(q.PROVIDER_IDS[0] && q.SOURCE_NAMES[0], "journal scope");
+    assert.ok(q.PUBLICATION_SOURCE_CUTOFF > 0n && q.PUBLICATION_SOURCE_CUTOFF <= q.PUBLICATION_CUTOFF, "cutoff");
+  } else {
+    assert.equal(q.PUBLICATION_SOURCE_CUTOFF, 0n, "cutoff");
+  }
+  if (q.PUBLICATION_CUTOFF && q.BATCH_IDS[0]) {
+    assert.equal(seq.at(-1), q.PUBLICATION_SOURCE_CUTOFF, "last source sequence");
+    assert.ok(seq.every((n, i) => n > (seq[i - 1] ?? 0n)), "source sequence order");
+  } else {
+    assert.equal(seq.length, 0, "unexpected source sequences");
+  }
+  assert.ok(q.ROW_OFFSET <= q.TOTAL_COUNT && (q.ROW_LIMIT || !q.TOTAL_COUNT), "row bounds");
+
+  const escape = value => encodeURIComponent(value ?? "").replace(/[!'()*]/g,
+    c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  const lines = ["FlatSQL/1"];
+  const put = (name, value) => lines.push(name + "=" + value);
+  for (const name of ["QUERY_ENGINE_VERSION", "QUERY_PROTOCOL", "CANONICAL_ORDER"]) put(name, escape(q[name]));
+  for (const name of ["SCHEMA_NAMES", "PROVIDER_IDS", "SOURCE_NAMES", "BATCH_IDS"]) put(name, escape(q[name][0]));
+  put("DAY", escape(q.DAY));
+  put("WINDOW_START", escape(q.WINDOW_START));
+  put("WINDOW_END", escape(q.WINDOW_END));
+  put("NORAD_CAT_ID", q.HAS_NORAD_CAT_ID ? q.NORAD_CAT_ID : "");
+  for (const name of ["ENTITY_ID", "OBJECT_TYPE", "OPS_STATUS_CODE"]) put(name, escape(q[name]));
+  for (const name of ["ACTIVE_PAYLOADS", "CA_READY_RESIDENT_SET", "ALLOW_LARGE_RESULT_SET"]) put(name, Number(q[name]));
+  put("PUBLICATION_CUTOFF", q.PUBLICATION_CUTOFF);
+  put("PUBLICATION_SOURCE_CUTOFF", q.PUBLICATION_SOURCE_CUTOFF);
+  put("PUBLICATION_SOURCE_SEQUENCES", seq.join(","));
+  for (const name of ["ROW_OFFSET", "ROW_LIMIT", "TOTAL_COUNT"]) put(name, q[name]);
+  return lines.join("\n") + "\n";
+}
+
 function exchange(code, values) {
   const model = parseIdl(join(root, "schema"), code);
   const opts = { model, root: code, populated: closure(model, code, { arms: allArms }) };
@@ -50,8 +107,12 @@ function exchange(code, values) {
   run(join(dir, "copy"), values.flatMap((_, i) => [file(i, "js"), file(i, "cpp")]));
   fs.cpSync(join(root, "lib/go", code), join(dir, code), { recursive: true });
   fs.writeFileSync(join(dir, code, "wire.go"), goCopySource({ ...opts, pkg: code }));
-  fs.writeFileSync(join(dir, "main.go"),
-    `package main\nimport ("os"\n p "missionarchive/${code}")\nfunc main(){ p.WireE2E(os.Args[1:]) }\n`);
+  if (code === "DPM") {
+    fs.copyFileSync(join(root, "scripts/e2e/lib/mission-query.go"), join(dir, "main.go"));
+  } else {
+    fs.writeFileSync(join(dir, "main.go"),
+      `package main\nimport ("os"\n p "missionarchive/${code}")\nfunc main(){ p.WireE2E(os.Args[1:]) }\n`);
+  }
   run("go", ["run", "-mod=mod", "./main.go", ...values.flatMap((_, i) => [file(i, "cpp"), file(i, "go")])]);
   return values.map((original, i) => {
     const bytes = fs.readFileSync(file(i, "js"));
@@ -128,59 +189,117 @@ try {
     size.writeUInt32LE(frame.byteLength);
     return [size, frame];
   }));
+  const byCid = (a, b) => Buffer.compare(Buffer.from(cid(a)), Buffer.from(cid(b)));
+  index.sort(byCid);
   const batch = digestHex(shard(index));
-  function publish(offset, limit, total, rows) {
-    const text = `SELECT * FROM MLS ORDER BY ID LIMIT ${limit} OFFSET ${offset}`;
-    const manifest = make(D.DPMT, {
+  const last = (1n << 53n) + 11n;
+  const cutoff = (1n << 64n) - 1n;
+  function seal(manifest) {
+    manifest.PROVIDER_SIGNATURE = [];
+    manifest.PROVIDER_SIGNATURE = [...sign(null, sha(encode("DPM", manifest)), privateKey)];
+    return manifest;
+  }
+  function publish(offset, limit, total, rows, fields = {}) {
+    const q = make(D.DPMQueryBindingT, {
+      QUERY_ENGINE: "FlatSQL", QUERY_ENGINE_VERSION: "sdn-index-v1",
+      BATCH_IDS: [batch], SCHEMA_NAMES: ["MLS.fbs"], CANONICAL_ORDER: "CID_ASC",
+      PROVIDER_IDS: ["publisher"], SOURCE_NAMES: ["archive"],
+      ROW_OFFSET: offset, ROW_LIMIT: limit, TOTAL_COUNT: total,
+      ...fields,
+    });
+    q.CANONICAL_QUERY = flatSql(q);
+    q.QUERY_SHA256 = digestHex(q.CANONICAL_QUERY);
+    q.RESULT_SHA256 = digestHex(shard(rows));
+    return seal(make(D.DPMT, {
       DATASET_ID: "missions", PROVIDER_PEER_ID: "publisher", UPDATE_ID: batch,
       FILE_ID: "missions:MLS:" + batch, PUBLISH_TIMESTAMP: at(41),
       SIGNATURE_TYPE: "Ed25519",
       SOURCES: [make(D.DPMSourceBatchT, { SOURCE_NAME: "archive", RECORD_COUNT: BigInt(rows.length) })],
-      QUERY: make(D.DPMQueryBindingT, {
-        CANONICAL_QUERY: text, QUERY_SHA256: digestHex(text), RESULT_SHA256: digestHex(shard(rows)),
-        BATCH_IDS: [batch], SCHEMA_NAMES: ["MLS"], CANONICAL_ORDER: "ID",
-        ROW_OFFSET: offset, ROW_LIMIT: limit, TOTAL_COUNT: total,
-      }),
-    });
-    manifest.PROVIDER_SIGNATURE = [...sign(null, sha(encode("DPM", manifest)), privateKey)];
-    return manifest;
+      QUERY: q,
+    }));
   }
-  const last = (1n << 53n) + 11n;
   const total = BigInt(index.length);
   const contents = [index.slice(0, 2), index.slice(2)];
   assert.deepEqual(contents.map(c => c.length), [2, 1]);
-  const [first, final, wide] = exchange("DPM", [
-    publish(0n, 2n, total, contents[0]), publish(2n, 2n, total, contents[1]),
-    publish(last - 1n, 2n, last, contents[1]),
-  ]);
-  assert.equal(unpack("DPM", wide).QUERY.TOTAL_COUNT, last);
-  const open = pages => {
+  const retained = {
+    PUBLICATION_CUTOFF: cutoff, PUBLICATION_SOURCE_CUTOFF: last,
+    PUBLICATION_SOURCE_SEQUENCES: [3n, 5n, last], ALLOW_LARGE_RESULT_SET: true,
+  };
+  const signed = [
+    publish(0n, 2n, total, contents[0], retained), publish(2n, 2n, total, contents[1], retained),
+    publish(last - 1n, 2n, last, contents[1], retained),
+    publish(0n, total, total, index),
+    publish(0n, 1n, 0n, [], {
+      CANONICAL_ORDER: "TIME_DESC_CID_ASC", QUERY_PROTOCOL: "/sdn/dataset-query/1.0.0",
+      WINDOW_START: "2030-01-01T00:00:00.123456789Z", WINDOW_END: "2030-01-01T23:59:59Z",
+      BATCH_IDS: [],
+      DAY: "2030-01-01", HAS_NORAD_CAT_ID: true, NORAD_CAT_ID: 0, ENTITY_ID: "Δ+ A=1%\n!*",
+      OBJECT_TYPE: "PAYLOAD", OPS_STATUS_CODE: "SPARE", ACTIVE_PAYLOADS: true, CA_READY_RESIDENT_SET: true,
+    }),
+  ];
+  // Pin the publisher's bare manifest identities before the transfer.
+  const pins = signed.map(dpm => cid(encode("DPM", dpm)));
+  const [first, final, wide, ordinary, filtered] = exchange("DPM", signed);
+  assert.deepEqual([first, final, wide, ordinary, filtered].map(cid), pins);
+  const read = bytes => {
+    const dpm = unpack("DPM", bytes);
+    const signature = Buffer.from(dpm.PROVIDER_SIGNATURE);
+    dpm.PROVIDER_SIGNATURE = [];
+    assert.ok(verify(null, sha(encode("DPM", dpm)), publicKey, signature), "signature");
+    assert.equal(dpm.PROVIDER_PEER_ID, "publisher");
+    assert.equal(dpm.DATASET_ID, "missions");
+    const q = dpm.QUERY;
+    assert.equal(flatSql(q), q.CANONICAL_QUERY, "canonical text");
+    assert.equal(digestHex(q.CANONICAL_QUERY), q.QUERY_SHA256, "query digest");
+    return dpm;
+  };
+  assert.equal(read(wide).QUERY.TOTAL_COUNT, last);
+  assert.equal(read(filtered).QUERY.CANONICAL_QUERY, [
+    "FlatSQL/1", "QUERY_ENGINE_VERSION=sdn-index-v1", "QUERY_PROTOCOL=%2Fsdn%2Fdataset-query%2F1.0.0",
+    "CANONICAL_ORDER=TIME_DESC_CID_ASC", "SCHEMA_NAMES=MLS.fbs", "PROVIDER_IDS=publisher",
+    "SOURCE_NAMES=archive", "BATCH_IDS=", "DAY=2030-01-01", "WINDOW_START=2030-01-01T00%3A00%3A00.123456789Z",
+    "WINDOW_END=2030-01-01T23%3A59%3A59Z", "NORAD_CAT_ID=0", "ENTITY_ID=%CE%94%2B%20A%3D1%25%0A%21%2A",
+    "OBJECT_TYPE=PAYLOAD", "OPS_STATUS_CODE=SPARE", "ACTIVE_PAYLOADS=1", "CA_READY_RESIDENT_SET=1",
+    "ALLOW_LARGE_RESULT_SET=0", "PUBLICATION_CUTOFF=0", "PUBLICATION_SOURCE_CUTOFF=0",
+    "PUBLICATION_SOURCE_SEQUENCES=", "ROW_OFFSET=0", "ROW_LIMIT=1", "TOTAL_COUNT=0", "",
+  ].join("\n"));
+  assert.match(read(first).QUERY.CANONICAL_QUERY, /\nNORAD_CAT_ID=\n/);
+  assert.match(read(first).QUERY.CANONICAL_QUERY,
+    /\nPUBLICATION_CUTOFF=18446744073709551615\nPUBLICATION_SOURCE_CUTOFF=9007199254741003\nPUBLICATION_SOURCE_SEQUENCES=3,5,9007199254741003\n/);
+  const open = (pages, expected = pins.slice(0, 2)) => {
     const out = [];
-    let count;
-    for (const [bytes, rows] of pages) {
-      const dpm = unpack("DPM", bytes);
-      const signature = Buffer.from(dpm.PROVIDER_SIGNATURE);
-      dpm.PROVIDER_SIGNATURE = [];
-      assert.ok(verify(null, sha(encode("DPM", dpm)), publicKey, signature), "signature");
+    let count, selection;
+    for (const [i, [bytes, rows]] of pages.entries()) {
+      const dpm = read(bytes);
       const q = dpm.QUERY;
+      const { ROW_OFFSET, ROW_LIMIT, CANONICAL_QUERY, QUERY_SHA256, RESULT_SHA256, ...scope } = q;
+      selection ??= scope;
+      assert.deepEqual(scope, selection, "publication snapshot");
       count ??= q.TOTAL_COUNT;
       assert.equal(dpm.UPDATE_ID, batch);
       assert.equal(q.BATCH_IDS[0], batch);
       assert.equal(q.TOTAL_COUNT, count);
       assert.equal(q.ROW_OFFSET, BigInt(out.length), "offset");
+      assert.equal(cid(bytes), expected[i], "manifest CID");
       assert.ok(q.ROW_LIMIT > 0n && q.ROW_OFFSET < count);
       const remaining = count - q.ROW_OFFSET;
       assert.equal(BigInt(rows.length), remaining < q.ROW_LIMIT ? remaining : q.ROW_LIMIT, "page size");
       assert.equal(dpm.SOURCES[0].RECORD_COUNT, BigInt(rows.length));
       assert.equal(digestHex(shard(rows)), q.RESULT_SHA256, "shard digest");
-      out.push(...rows);
+      assert.equal(q.CANONICAL_ORDER, "CID_ASC");
+      for (const row of rows) {
+        if (out.length) assert.ok(byCid(out.at(-1), row) < 0, "record order");
+        out.push(row);
+      }
     }
     assert.equal(BigInt(out.length), count, "incomplete");
+    assert.equal(pages.length, expected.length);
     assert.equal(digestHex(shard(out)), batch);
     return out;
   };
   const left = [first, contents[0]], right = [final, contents[1]];
   assert.deepEqual(open([left, right]), index);
+  assert.deepEqual(open([[ordinary, index]], [pins[3]]), index);
   assert.throws(() => open([left]), /incomplete/);
   assert.throws(() => open([right, left]), /offset/);
   assert.throws(() => open([left, left, right]), /offset/);
@@ -189,7 +308,42 @@ try {
   const forged = unpack("DPM", first);
   forged.QUERY.TOTAL_COUNT = 2n;
   assert.throws(() => open([[encode("DPM", forged), contents[0]]]), /signature/);
-  console.log("PASS signed $DPM windows, short final page, uint64 counts and six rejected transfers.");
+  // Even valid signatures cannot authorize an inconsistent projection, an
+  // invalid retained sequence or a splice between two signed snapshots.
+  function changed(edit) {
+    const manifest = unpack("DPM", final);
+    edit(manifest.QUERY, manifest);
+    return [encode("DPM", seal(manifest)), contents[1]];
+  }
+  for (const [edit, reason] of [
+    [q => q.QUERY_ENGINE = null, /FlatSQL/],
+    [q => q.NORAD_CAT_ID = 1, /catalog number presence/],
+    [q => q.PUBLICATION_SOURCE_SEQUENCES.reverse(), /last source sequence/],
+    [q => q.PUBLICATION_SOURCE_SEQUENCES[0] = 5n, /source sequence order/],
+    [q => q.PUBLICATION_SOURCE_CUTOFF = 0n, /cutoff/],
+    [q => q.SOURCE_NAMES.push("second"), /scope/],
+    [q => q.WINDOW_START = "2030-01-01T00:00:00.010Z", /UTC format/],
+    [q => q.DAY = "2030-02-29", /UTC calendar/],
+    [q => {
+      q.WINDOW_START = "2030-01-01T00:00:00.000000002Z";
+      q.WINDOW_END = "2030-01-01T00:00:00.000000001Z";
+    }, /UTC range/],
+    [q => q.ROW_LIMIT = 0n, /row bounds/],
+    [q => q.ROW_OFFSET = q.TOTAL_COUNT + 1n, /row bounds/],
+    [q => q.ROW_OFFSET = 1n, /canonical text/],
+    [q => {
+      q.CANONICAL_QUERY = '{"schemaName":"MLS.fbs"}';
+      q.QUERY_SHA256 = digestHex(q.CANONICAL_QUERY);
+    }, /canonical text/],
+    [q => q.QUERY_SHA256 = read(first).QUERY.QUERY_SHA256, /query digest/],
+    [q => {
+      q.PUBLICATION_CUTOFF -= 1n;
+      q.CANONICAL_QUERY = flatSql(q);
+      q.QUERY_SHA256 = digestHex(q.CANONICAL_QUERY);
+    }, /publication snapshot/],
+    [(_, manifest) => manifest.PUBLISH_TIMESTAMP = at(42), /manifest CID/],
+  ]) assert.throws(() => open([left, changed(edit)]), reason);
+  console.log("PASS signed $DPM FlatSQL/1 text and digest in JS and Go, retained and ordinary windows, short final page, uint64 bounds and rejected transfers.");
   console.log("PASS $MLS discovery and $PPE provenance for two objects, two revisions and a linked extension through JS, C++ and Go.");
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });

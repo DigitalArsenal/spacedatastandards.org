@@ -1026,9 +1026,22 @@ struct DPMQueryBinding FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_WINDOW_END = 28,
     VT_ROW_OFFSET = 30,
     VT_ROW_LIMIT = 32,
-    VT_TOTAL_COUNT = 34
+    VT_TOTAL_COUNT = 34,
+    VT_PUBLICATION_CUTOFF = 36,
+    VT_PUBLICATION_SOURCE_CUTOFF = 38,
+    VT_PUBLICATION_SOURCE_SEQUENCES = 40,
+    VT_DAY = 42,
+    VT_HAS_NORAD_CAT_ID = 44,
+    VT_NORAD_CAT_ID = 46,
+    VT_ENTITY_ID = 48,
+    VT_OBJECT_TYPE = 50,
+    VT_OPS_STATUS_CODE = 52,
+    VT_ACTIVE_PAYLOADS = 54,
+    VT_CA_READY_RESIDENT_SET = 56,
+    VT_ALLOW_LARGE_RESULT_SET = 58
   };
-  /// Canonical query text or canonical JSON representation.
+  /// Canonical query text or canonical JSON representation. FlatSQL/1
+  /// requires the exact non-JSON text defined above.
   const ::flatbuffers::String *CANONICAL_QUERY() const {
     return GetPointer<const ::flatbuffers::String *>(VT_CANONICAL_QUERY);
   }
@@ -1105,6 +1118,55 @@ struct DPMQueryBinding FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint64_t TOTAL_COUNT() const {
     return GetField<uint64_t>(VT_TOTAL_COUNT, 0);
   }
+  /// Inclusive journal sequence of this snapshot. Zero selects no journal.
+  uint64_t PUBLICATION_CUTOFF() const {
+    return GetField<uint64_t>(VT_PUBLICATION_CUTOFF, 0);
+  }
+  /// Inclusive sequence in the selected source, zero without a journal.
+  uint64_t PUBLICATION_SOURCE_CUTOFF() const {
+    return GetField<uint64_t>(VT_PUBLICATION_SOURCE_CUTOFF, 0);
+  }
+  /// Exact source sequences contributing to the retained batch, in order.
+  /// Gaps are significant. Empty for a whole source or without a journal.
+  const ::flatbuffers::Vector<uint64_t> *PUBLICATION_SOURCE_SEQUENCES() const {
+    return GetPointer<const ::flatbuffers::Vector<uint64_t> *>(VT_PUBLICATION_SOURCE_SEQUENCES);
+  }
+  /// UTC epoch day (YYYY-MM-DD). Empty leaves the day unrestricted.
+  const ::flatbuffers::String *DAY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DAY);
+  }
+  /// True when the query filters by catalog number, including zero.
+  bool HAS_NORAD_CAT_ID() const {
+    return GetField<uint8_t>(VT_HAS_NORAD_CAT_ID, 0) != 0;
+  }
+  /// Exact catalog number. Must be zero when HAS_NORAD_CAT_ID is false.
+  uint32_t NORAD_CAT_ID() const {
+    return GetField<uint32_t>(VT_NORAD_CAT_ID, 0);
+  }
+  /// Exact entity identifier. Empty leaves the entity unrestricted.
+  const ::flatbuffers::String *ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ENTITY_ID);
+  }
+  /// Indexed object type. Empty leaves the type unrestricted.
+  const ::flatbuffers::String *OBJECT_TYPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBJECT_TYPE);
+  }
+  /// Indexed operational status. Empty leaves the status unrestricted.
+  const ::flatbuffers::String *OPS_STATUS_CODE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OPS_STATUS_CODE);
+  }
+  /// Apply the engine's active payload predicate. Default false.
+  bool ACTIVE_PAYLOADS() const {
+    return GetField<uint8_t>(VT_ACTIVE_PAYLOADS, 0) != 0;
+  }
+  /// Apply the engine's conjunction assessment resident set predicate. Default false.
+  bool CA_READY_RESIDENT_SET() const {
+    return GetField<uint8_t>(VT_CA_READY_RESIDENT_SET, 0) != 0;
+  }
+  /// Request the engine's large result limit. Default false.
+  bool ALLOW_LARGE_RESULT_SET() const {
+    return GetField<uint8_t>(VT_ALLOW_LARGE_RESULT_SET, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1141,6 +1203,23 @@ struct DPMQueryBinding FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint64_t>(verifier, VT_ROW_OFFSET, 8) &&
            VerifyField<uint64_t>(verifier, VT_ROW_LIMIT, 8) &&
            VerifyField<uint64_t>(verifier, VT_TOTAL_COUNT, 8) &&
+           VerifyField<uint64_t>(verifier, VT_PUBLICATION_CUTOFF, 8) &&
+           VerifyField<uint64_t>(verifier, VT_PUBLICATION_SOURCE_CUTOFF, 8) &&
+           VerifyOffset(verifier, VT_PUBLICATION_SOURCE_SEQUENCES) &&
+           verifier.VerifyVector(PUBLICATION_SOURCE_SEQUENCES()) &&
+           VerifyOffset(verifier, VT_DAY) &&
+           verifier.VerifyString(DAY()) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_NORAD_CAT_ID, 1) &&
+           VerifyField<uint32_t>(verifier, VT_NORAD_CAT_ID, 4) &&
+           VerifyOffset(verifier, VT_ENTITY_ID) &&
+           verifier.VerifyString(ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_OBJECT_TYPE) &&
+           verifier.VerifyString(OBJECT_TYPE()) &&
+           VerifyOffset(verifier, VT_OPS_STATUS_CODE) &&
+           verifier.VerifyString(OPS_STATUS_CODE()) &&
+           VerifyField<uint8_t>(verifier, VT_ACTIVE_PAYLOADS, 1) &&
+           VerifyField<uint8_t>(verifier, VT_CA_READY_RESIDENT_SET, 1) &&
+           VerifyField<uint8_t>(verifier, VT_ALLOW_LARGE_RESULT_SET, 1) &&
            verifier.EndTable();
   }
 };
@@ -1197,6 +1276,42 @@ struct DPMQueryBindingBuilder {
   void add_TOTAL_COUNT(uint64_t TOTAL_COUNT) {
     fbb_.AddElement<uint64_t>(DPMQueryBinding::VT_TOTAL_COUNT, TOTAL_COUNT, 0);
   }
+  void add_PUBLICATION_CUTOFF(uint64_t PUBLICATION_CUTOFF) {
+    fbb_.AddElement<uint64_t>(DPMQueryBinding::VT_PUBLICATION_CUTOFF, PUBLICATION_CUTOFF, 0);
+  }
+  void add_PUBLICATION_SOURCE_CUTOFF(uint64_t PUBLICATION_SOURCE_CUTOFF) {
+    fbb_.AddElement<uint64_t>(DPMQueryBinding::VT_PUBLICATION_SOURCE_CUTOFF, PUBLICATION_SOURCE_CUTOFF, 0);
+  }
+  void add_PUBLICATION_SOURCE_SEQUENCES(::flatbuffers::Offset<::flatbuffers::Vector<uint64_t>> PUBLICATION_SOURCE_SEQUENCES) {
+    fbb_.AddOffset(DPMQueryBinding::VT_PUBLICATION_SOURCE_SEQUENCES, PUBLICATION_SOURCE_SEQUENCES);
+  }
+  void add_DAY(::flatbuffers::Offset<::flatbuffers::String> DAY) {
+    fbb_.AddOffset(DPMQueryBinding::VT_DAY, DAY);
+  }
+  void add_HAS_NORAD_CAT_ID(bool HAS_NORAD_CAT_ID) {
+    fbb_.AddElement<uint8_t>(DPMQueryBinding::VT_HAS_NORAD_CAT_ID, static_cast<uint8_t>(HAS_NORAD_CAT_ID), 0);
+  }
+  void add_NORAD_CAT_ID(uint32_t NORAD_CAT_ID) {
+    fbb_.AddElement<uint32_t>(DPMQueryBinding::VT_NORAD_CAT_ID, NORAD_CAT_ID, 0);
+  }
+  void add_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID) {
+    fbb_.AddOffset(DPMQueryBinding::VT_ENTITY_ID, ENTITY_ID);
+  }
+  void add_OBJECT_TYPE(::flatbuffers::Offset<::flatbuffers::String> OBJECT_TYPE) {
+    fbb_.AddOffset(DPMQueryBinding::VT_OBJECT_TYPE, OBJECT_TYPE);
+  }
+  void add_OPS_STATUS_CODE(::flatbuffers::Offset<::flatbuffers::String> OPS_STATUS_CODE) {
+    fbb_.AddOffset(DPMQueryBinding::VT_OPS_STATUS_CODE, OPS_STATUS_CODE);
+  }
+  void add_ACTIVE_PAYLOADS(bool ACTIVE_PAYLOADS) {
+    fbb_.AddElement<uint8_t>(DPMQueryBinding::VT_ACTIVE_PAYLOADS, static_cast<uint8_t>(ACTIVE_PAYLOADS), 0);
+  }
+  void add_CA_READY_RESIDENT_SET(bool CA_READY_RESIDENT_SET) {
+    fbb_.AddElement<uint8_t>(DPMQueryBinding::VT_CA_READY_RESIDENT_SET, static_cast<uint8_t>(CA_READY_RESIDENT_SET), 0);
+  }
+  void add_ALLOW_LARGE_RESULT_SET(bool ALLOW_LARGE_RESULT_SET) {
+    fbb_.AddElement<uint8_t>(DPMQueryBinding::VT_ALLOW_LARGE_RESULT_SET, static_cast<uint8_t>(ALLOW_LARGE_RESULT_SET), 0);
+  }
   explicit DPMQueryBindingBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1228,11 +1343,31 @@ inline ::flatbuffers::Offset<DPMQueryBinding> CreateDPMQueryBinding(
     ::flatbuffers::Offset<::flatbuffers::String> WINDOW_END = 0,
     uint64_t ROW_OFFSET = 0,
     uint64_t ROW_LIMIT = 0,
-    uint64_t TOTAL_COUNT = 0) {
+    uint64_t TOTAL_COUNT = 0,
+    uint64_t PUBLICATION_CUTOFF = 0,
+    uint64_t PUBLICATION_SOURCE_CUTOFF = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint64_t>> PUBLICATION_SOURCE_SEQUENCES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> DAY = 0,
+    bool HAS_NORAD_CAT_ID = false,
+    uint32_t NORAD_CAT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OBJECT_TYPE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OPS_STATUS_CODE = 0,
+    bool ACTIVE_PAYLOADS = false,
+    bool CA_READY_RESIDENT_SET = false,
+    bool ALLOW_LARGE_RESULT_SET = false) {
   DPMQueryBindingBuilder builder_(_fbb);
+  builder_.add_PUBLICATION_SOURCE_CUTOFF(PUBLICATION_SOURCE_CUTOFF);
+  builder_.add_PUBLICATION_CUTOFF(PUBLICATION_CUTOFF);
   builder_.add_TOTAL_COUNT(TOTAL_COUNT);
   builder_.add_ROW_LIMIT(ROW_LIMIT);
   builder_.add_ROW_OFFSET(ROW_OFFSET);
+  builder_.add_OPS_STATUS_CODE(OPS_STATUS_CODE);
+  builder_.add_OBJECT_TYPE(OBJECT_TYPE);
+  builder_.add_ENTITY_ID(ENTITY_ID);
+  builder_.add_NORAD_CAT_ID(NORAD_CAT_ID);
+  builder_.add_DAY(DAY);
+  builder_.add_PUBLICATION_SOURCE_SEQUENCES(PUBLICATION_SOURCE_SEQUENCES);
   builder_.add_WINDOW_END(WINDOW_END);
   builder_.add_WINDOW_START(WINDOW_START);
   builder_.add_BATCH_IDS(BATCH_IDS);
@@ -1246,6 +1381,10 @@ inline ::flatbuffers::Offset<DPMQueryBinding> CreateDPMQueryBinding(
   builder_.add_RESULT_SHA256(RESULT_SHA256);
   builder_.add_QUERY_SHA256(QUERY_SHA256);
   builder_.add_CANONICAL_QUERY(CANONICAL_QUERY);
+  builder_.add_ALLOW_LARGE_RESULT_SET(ALLOW_LARGE_RESULT_SET);
+  builder_.add_CA_READY_RESIDENT_SET(CA_READY_RESIDENT_SET);
+  builder_.add_ACTIVE_PAYLOADS(ACTIVE_PAYLOADS);
+  builder_.add_HAS_NORAD_CAT_ID(HAS_NORAD_CAT_ID);
   return builder_.Finish();
 }
 
@@ -1266,7 +1405,19 @@ inline ::flatbuffers::Offset<DPMQueryBinding> CreateDPMQueryBindingDirect(
     const char *WINDOW_END = nullptr,
     uint64_t ROW_OFFSET = 0,
     uint64_t ROW_LIMIT = 0,
-    uint64_t TOTAL_COUNT = 0) {
+    uint64_t TOTAL_COUNT = 0,
+    uint64_t PUBLICATION_CUTOFF = 0,
+    uint64_t PUBLICATION_SOURCE_CUTOFF = 0,
+    const std::vector<uint64_t> *PUBLICATION_SOURCE_SEQUENCES = nullptr,
+    const char *DAY = nullptr,
+    bool HAS_NORAD_CAT_ID = false,
+    uint32_t NORAD_CAT_ID = 0,
+    const char *ENTITY_ID = nullptr,
+    const char *OBJECT_TYPE = nullptr,
+    const char *OPS_STATUS_CODE = nullptr,
+    bool ACTIVE_PAYLOADS = false,
+    bool CA_READY_RESIDENT_SET = false,
+    bool ALLOW_LARGE_RESULT_SET = false) {
   auto CANONICAL_QUERY__ = CANONICAL_QUERY ? _fbb.CreateString(CANONICAL_QUERY) : 0;
   auto QUERY_SHA256__ = QUERY_SHA256 ? _fbb.CreateString(QUERY_SHA256) : 0;
   auto RESULT_SHA256__ = RESULT_SHA256 ? _fbb.CreateString(RESULT_SHA256) : 0;
@@ -1280,6 +1431,11 @@ inline ::flatbuffers::Offset<DPMQueryBinding> CreateDPMQueryBindingDirect(
   auto BATCH_IDS__ = BATCH_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*BATCH_IDS) : 0;
   auto WINDOW_START__ = WINDOW_START ? _fbb.CreateString(WINDOW_START) : 0;
   auto WINDOW_END__ = WINDOW_END ? _fbb.CreateString(WINDOW_END) : 0;
+  auto PUBLICATION_SOURCE_SEQUENCES__ = PUBLICATION_SOURCE_SEQUENCES ? _fbb.CreateVector<uint64_t>(*PUBLICATION_SOURCE_SEQUENCES) : 0;
+  auto DAY__ = DAY ? _fbb.CreateString(DAY) : 0;
+  auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
+  auto OBJECT_TYPE__ = OBJECT_TYPE ? _fbb.CreateString(OBJECT_TYPE) : 0;
+  auto OPS_STATUS_CODE__ = OPS_STATUS_CODE ? _fbb.CreateString(OPS_STATUS_CODE) : 0;
   return CreateDPMQueryBinding(
       _fbb,
       CANONICAL_QUERY__,
@@ -1297,7 +1453,19 @@ inline ::flatbuffers::Offset<DPMQueryBinding> CreateDPMQueryBindingDirect(
       WINDOW_END__,
       ROW_OFFSET,
       ROW_LIMIT,
-      TOTAL_COUNT);
+      TOTAL_COUNT,
+      PUBLICATION_CUTOFF,
+      PUBLICATION_SOURCE_CUTOFF,
+      PUBLICATION_SOURCE_SEQUENCES__,
+      DAY__,
+      HAS_NORAD_CAT_ID,
+      NORAD_CAT_ID,
+      ENTITY_ID__,
+      OBJECT_TYPE__,
+      OPS_STATUS_CODE__,
+      ACTIVE_PAYLOADS,
+      CA_READY_RESIDENT_SET,
+      ALLOW_LARGE_RESULT_SET);
 }
 
 /// Encryption metadata for protected dataset artifacts.
