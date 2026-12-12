@@ -1408,6 +1408,7 @@ public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     static let CAT_OBJECT_ID: VOffset = 16
     static let ENTITY_ID: VOffset = 18
     static let SEPARATION_MILESTONE_ID: VOffset = 20
+    static let DEPLOYMENT_MILESTONE_ID: VOffset = 22
   }
 
   ///  Identifier of the part, unique within this VAM. PARENT_PART_ID names a part by it.
@@ -1435,7 +1436,14 @@ public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   ///  ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated.
   public var SEPARATION_MILESTONE_ID: String? { let o = _accessor.offset(VT.SEPARATION_MILESTONE_ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var SEPARATION_MILESTONE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SEPARATION_MILESTONE_ID) }
-  public static func startVAMPart(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  ///  ID of the $MLS milestone that makes this part visible in its deployed
+  ///  configuration. Draw it from EPOCH inclusive until END_EPOCH exclusive
+  ///  when stated, within its parent's availability and before separation.
+  ///  Empty means no deployment restriction. A stated ID must resolve to
+  ///  a timed milestone of this flight.
+  public var DEPLOYMENT_MILESTONE_ID: String? { let o = _accessor.offset(VT.DEPLOYMENT_MILESTONE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DEPLOYMENT_MILESTONE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DEPLOYMENT_MILESTONE_ID) }
+  public static func startVAMPart(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(KIND: visualAssetPartKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
@@ -1445,6 +1453,7 @@ public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   public static func add(CAT_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CAT_OBJECT_ID, at: VT.CAT_OBJECT_ID) }
   public static func add(ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTITY_ID, at: VT.ENTITY_ID) }
   public static func add(SEPARATION_MILESTONE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SEPARATION_MILESTONE_ID, at: VT.SEPARATION_MILESTONE_ID) }
+  public static func add(DEPLOYMENT_MILESTONE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DEPLOYMENT_MILESTONE_ID, at: VT.DEPLOYMENT_MILESTONE_ID) }
   public static func endVAMPart(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createVAMPart(
     _ fbb: inout FlatBufferBuilder,
@@ -1456,7 +1465,8 @@ public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     STAGE_NUMBER: Int32 = -1,
     CAT_OBJECT_IDOffset CAT_OBJECT_ID: Offset = Offset(),
     ENTITY_IDOffset ENTITY_ID: Offset = Offset(),
-    SEPARATION_MILESTONE_IDOffset SEPARATION_MILESTONE_ID: Offset = Offset()
+    SEPARATION_MILESTONE_IDOffset SEPARATION_MILESTONE_ID: Offset = Offset(),
+    DEPLOYMENT_MILESTONE_IDOffset DEPLOYMENT_MILESTONE_ID: Offset = Offset()
   ) -> Offset {
     let __start = VAMPart.startVAMPart(&fbb)
     VAMPart.add(ID: ID, &fbb)
@@ -1468,6 +1478,7 @@ public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     VAMPart.add(CAT_OBJECT_ID: CAT_OBJECT_ID, &fbb)
     VAMPart.add(ENTITY_ID: ENTITY_ID, &fbb)
     VAMPart.add(SEPARATION_MILESTONE_ID: SEPARATION_MILESTONE_ID, &fbb)
+    VAMPart.add(DEPLOYMENT_MILESTONE_ID: DEPLOYMENT_MILESTONE_ID, &fbb)
     return VAMPart.endVAMPart(&fbb, start: __start)
   }
 
@@ -1482,6 +1493,7 @@ public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     try _v.visit(field: VT.CAT_OBJECT_ID, fieldName: "CAT_OBJECT_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.ENTITY_ID, fieldName: "ENTITY_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SEPARATION_MILESTONE_ID, fieldName: "SEPARATION_MILESTONE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DEPLOYMENT_MILESTONE_ID, fieldName: "DEPLOYMENT_MILESTONE_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

@@ -76,6 +76,16 @@ public final class VAMPart extends com.google.flatbuffers.Table {
   public String SEPARATION_MILESTONE_ID() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer SEPARATION_MILESTONE_IDAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
   public ByteBuffer SEPARATION_MILESTONE_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  /**
+   * ID of the $MLS milestone that makes this part visible in its deployed
+   * configuration. Draw it from EPOCH inclusive until END_EPOCH exclusive
+   * when stated, within its parent's availability and before separation.
+   * Empty means no deployment restriction. A stated ID must resolve to
+   * a timed milestone of this flight.
+   */
+  public String DEPLOYMENT_MILESTONE_ID() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer DEPLOYMENT_MILESTONE_IDAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer DEPLOYMENT_MILESTONE_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
 
   public static int createVAMPart(FlatBufferBuilder builder,
       int IDOffset,
@@ -86,8 +96,10 @@ public final class VAMPart extends com.google.flatbuffers.Table {
       int STAGE_NUMBER,
       int CAT_OBJECT_IDOffset,
       int ENTITY_IDOffset,
-      int SEPARATION_MILESTONE_IDOffset) {
-    builder.startTable(9);
+      int SEPARATION_MILESTONE_IDOffset,
+      int DEPLOYMENT_MILESTONE_IDOffset) {
+    builder.startTable(10);
+    VAMPart.addDeploymentMilestoneId(builder, DEPLOYMENT_MILESTONE_IDOffset);
     VAMPart.addSeparationMilestoneId(builder, SEPARATION_MILESTONE_IDOffset);
     VAMPart.addEntityId(builder, ENTITY_IDOffset);
     VAMPart.addCatObjectId(builder, CAT_OBJECT_IDOffset);
@@ -100,7 +112,7 @@ public final class VAMPart extends com.google.flatbuffers.Table {
     return VAMPart.endVAMPart(builder);
   }
 
-  public static void startVAMPart(FlatBufferBuilder builder) { builder.startTable(9); }
+  public static void startVAMPart(FlatBufferBuilder builder) { builder.startTable(10); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, byte KIND) { builder.addByte(2, KIND, 0); }
@@ -110,6 +122,7 @@ public final class VAMPart extends com.google.flatbuffers.Table {
   public static void addCatObjectId(FlatBufferBuilder builder, int CAT_OBJECT_IDOffset) { builder.addOffset(6, CAT_OBJECT_IDOffset, 0); }
   public static void addEntityId(FlatBufferBuilder builder, int ENTITY_IDOffset) { builder.addOffset(7, ENTITY_IDOffset, 0); }
   public static void addSeparationMilestoneId(FlatBufferBuilder builder, int SEPARATION_MILESTONE_IDOffset) { builder.addOffset(8, SEPARATION_MILESTONE_IDOffset, 0); }
+  public static void addDeploymentMilestoneId(FlatBufferBuilder builder, int DEPLOYMENT_MILESTONE_IDOffset) { builder.addOffset(9, DEPLOYMENT_MILESTONE_IDOffset, 0); }
   public static int endVAMPart(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

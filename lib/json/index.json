@@ -230630,6 +230630,10 @@
                         "SEPARATION_MILESTONE_ID": {
                             "type": "string",
                             "description": "ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated."
+                        },
+                        "DEPLOYMENT_MILESTONE_ID": {
+                            "type": "string",
+                            "description": "ID of the $MLS milestone that makes this part visible in its deployed\nconfiguration. Draw it from EPOCH inclusive until END_EPOCH exclusive\nwhen stated, within its parent's availability and before separation.\nEmpty means no deployment restriction. A stated ID must resolve to\na timed milestone of this flight."
                         }
                     },
                     "required": [
@@ -343701,6 +343705,10 @@
                         "SEPARATION_MILESTONE_ID": {
                             "type": "string",
                             "description": "ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated."
+                        },
+                        "DEPLOYMENT_MILESTONE_ID": {
+                            "type": "string",
+                            "description": "ID of the $MLS milestone that makes this part visible in its deployed\nconfiguration. Draw it from EPOCH inclusive until END_EPOCH exclusive\nwhen stated, within its parent's availability and before separation.\nEmpty means no deployment restriction. A stated ID must resolve to\na timed milestone of this flight."
                         }
                     },
                     "required": [

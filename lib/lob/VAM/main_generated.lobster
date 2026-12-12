@@ -1073,13 +1073,20 @@ class VAMPart : flatbuffers.handle
     /// ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated.
     def SEPARATION_MILESTONE_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 20)
+    /// ID of the $MLS milestone that makes this part visible in its deployed
+    /// configuration. Draw it from EPOCH inclusive until END_EPOCH exclusive
+    /// when stated, within its parent's availability and before separation.
+    /// Empty means no deployment restriction. A stated ID must resolve to
+    /// a timed milestone of this flight.
+    def DEPLOYMENT_MILESTONE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
 
 def GetRootAsVAMPart(buf:string): return VAMPart { buf, flatbuffers.indirect(buf, 0) }
 
 struct VAMPartBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(9)
+        b_.StartObject(10)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -1107,6 +1114,9 @@ struct VAMPartBuilder:
         return this
     def add_SEPARATION_MILESTONE_ID(SEPARATION_MILESTONE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(8, SEPARATION_MILESTONE_ID)
+        return this
+    def add_DEPLOYMENT_MILESTONE_ID(DEPLOYMENT_MILESTONE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, DEPLOYMENT_MILESTONE_ID)
         return this
     def end():
         return b_.EndObject()

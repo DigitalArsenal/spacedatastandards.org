@@ -2663,10 +2663,17 @@ class VAMPart {
   ///  ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated.
   String? get SEPARATION_MILESTONE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
   String? get separationMilestoneId => SEPARATION_MILESTONE_ID;
+  ///  ID of the $MLS milestone that makes this part visible in its deployed
+  ///  configuration. Draw it from EPOCH inclusive until END_EPOCH exclusive
+  ///  when stated, within its parent's availability and before separation.
+  ///  Empty means no deployment restriction. A stated ID must resolve to
+  ///  a timed milestone of this flight.
+  String? get DEPLOYMENT_MILESTONE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get deploymentMilestoneId => DEPLOYMENT_MILESTONE_ID;
 
   @override
   String toString() {
-    return 'VAMPart{ID: ${ID}, NAME: ${NAME}, KIND: ${KIND}, parentPartId: ${parentPartId}, gltfNodeName: ${gltfNodeName}, stageNumber: ${stageNumber}, catObjectId: ${catObjectId}, entityId: ${entityId}, separationMilestoneId: ${separationMilestoneId}}';
+    return 'VAMPart{ID: ${ID}, NAME: ${NAME}, KIND: ${KIND}, parentPartId: ${parentPartId}, gltfNodeName: ${gltfNodeName}, stageNumber: ${stageNumber}, catObjectId: ${catObjectId}, entityId: ${entityId}, separationMilestoneId: ${separationMilestoneId}, deploymentMilestoneId: ${deploymentMilestoneId}}';
   }
 }
 
@@ -2684,7 +2691,7 @@ class VAMPartBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(9);
+    fbBuilder.startTable(10);
   }
 
   int addIdOffset(int? offset) {
@@ -2723,6 +2730,10 @@ class VAMPartBuilder {
     fbBuilder.addOffset(8, offset);
     return fbBuilder.offset;
   }
+  int addDeploymentMilestoneIdOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2739,6 +2750,7 @@ class VAMPartObjectBuilder extends fb.ObjectBuilder {
   final String? _CAT_OBJECT_ID;
   final String? _ENTITY_ID;
   final String? _SEPARATION_MILESTONE_ID;
+  final String? _DEPLOYMENT_MILESTONE_ID;
 
   VAMPartObjectBuilder({
     String? ID,
@@ -2756,6 +2768,8 @@ class VAMPartObjectBuilder extends fb.ObjectBuilder {
     String? entityId,
     String? SEPARATION_MILESTONE_ID,
     String? separationMilestoneId,
+    String? DEPLOYMENT_MILESTONE_ID,
+    String? deploymentMilestoneId,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -2765,7 +2779,8 @@ class VAMPartObjectBuilder extends fb.ObjectBuilder {
         _STAGE_NUMBER = stageNumber ?? STAGE_NUMBER,
         _CAT_OBJECT_ID = catObjectId ?? CAT_OBJECT_ID,
         _ENTITY_ID = entityId ?? ENTITY_ID,
-        _SEPARATION_MILESTONE_ID = separationMilestoneId ?? SEPARATION_MILESTONE_ID;
+        _SEPARATION_MILESTONE_ID = separationMilestoneId ?? SEPARATION_MILESTONE_ID,
+        _DEPLOYMENT_MILESTONE_ID = deploymentMilestoneId ?? DEPLOYMENT_MILESTONE_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2784,7 +2799,9 @@ class VAMPartObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_ENTITY_ID!);
     final int? SEPARATION_MILESTONE_IDOffset = _SEPARATION_MILESTONE_ID == null ? null
         : fbBuilder.writeString(_SEPARATION_MILESTONE_ID!);
-    fbBuilder.startTable(9);
+    final int? DEPLOYMENT_MILESTONE_IDOffset = _DEPLOYMENT_MILESTONE_ID == null ? null
+        : fbBuilder.writeString(_DEPLOYMENT_MILESTONE_ID!);
+    fbBuilder.startTable(10);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addInt8(2, _KIND?.value);
@@ -2794,6 +2811,7 @@ class VAMPartObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(6, CAT_OBJECT_IDOffset);
     fbBuilder.addOffset(7, ENTITY_IDOffset);
     fbBuilder.addOffset(8, SEPARATION_MILESTONE_IDOffset);
+    fbBuilder.addOffset(9, DEPLOYMENT_MILESTONE_IDOffset);
     return fbBuilder.endTable();
   }
 

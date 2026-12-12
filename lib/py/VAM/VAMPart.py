@@ -102,8 +102,20 @@ class VAMPart(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # ID of the $MLS milestone that makes this part visible in its deployed
+    # configuration. Draw it from EPOCH inclusive until END_EPOCH exclusive
+    # when stated, within its parent's availability and before separation.
+    # Empty means no deployment restriction. A stated ID must resolve to
+    # a timed milestone of this flight.
+    # VAMPart
+    def DEPLOYMENT_MILESTONE_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def VAMPartStart(builder):
-    builder.StartObject(9)
+    builder.StartObject(10)
 
 def Start(builder):
     VAMPartStart(builder)
@@ -162,6 +174,12 @@ def VAMPartAddSEPARATION_MILESTONE_ID(builder, SEPARATION_MILESTONE_ID):
 def AddSEPARATION_MILESTONE_ID(builder, SEPARATION_MILESTONE_ID):
     VAMPartAddSEPARATION_MILESTONE_ID(builder, SEPARATION_MILESTONE_ID)
 
+def VAMPartAddDEPLOYMENT_MILESTONE_ID(builder, DEPLOYMENT_MILESTONE_ID):
+    builder.PrependUOffsetTRelativeSlot(9, flatbuffers.number_types.UOffsetTFlags.py_type(DEPLOYMENT_MILESTONE_ID), 0)
+
+def AddDEPLOYMENT_MILESTONE_ID(builder, DEPLOYMENT_MILESTONE_ID):
+    VAMPartAddDEPLOYMENT_MILESTONE_ID(builder, DEPLOYMENT_MILESTONE_ID)
+
 def VAMPartEnd(builder):
     return builder.EndObject()
 
@@ -183,6 +201,7 @@ class VAMPartT(object):
         CAT_OBJECT_ID = None,
         ENTITY_ID = None,
         SEPARATION_MILESTONE_ID = None,
+        DEPLOYMENT_MILESTONE_ID = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -193,6 +212,7 @@ class VAMPartT(object):
         self.CAT_OBJECT_ID = CAT_OBJECT_ID  # type: Optional[str]
         self.ENTITY_ID = ENTITY_ID  # type: Optional[str]
         self.SEPARATION_MILESTONE_ID = SEPARATION_MILESTONE_ID  # type: Optional[str]
+        self.DEPLOYMENT_MILESTONE_ID = DEPLOYMENT_MILESTONE_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -224,6 +244,7 @@ class VAMPartT(object):
         self.CAT_OBJECT_ID = VAMPart.CAT_OBJECT_ID()
         self.ENTITY_ID = VAMPart.ENTITY_ID()
         self.SEPARATION_MILESTONE_ID = VAMPart.SEPARATION_MILESTONE_ID()
+        self.DEPLOYMENT_MILESTONE_ID = VAMPart.DEPLOYMENT_MILESTONE_ID()
 
     # VAMPartT
     def Pack(self, builder):
@@ -241,6 +262,8 @@ class VAMPartT(object):
             ENTITY_ID = builder.CreateString(self.ENTITY_ID)
         if self.SEPARATION_MILESTONE_ID is not None:
             SEPARATION_MILESTONE_ID = builder.CreateString(self.SEPARATION_MILESTONE_ID)
+        if self.DEPLOYMENT_MILESTONE_ID is not None:
+            DEPLOYMENT_MILESTONE_ID = builder.CreateString(self.DEPLOYMENT_MILESTONE_ID)
         VAMPartStart(builder)
         if self.ID is not None:
             VAMPartAddID(builder, ID)
@@ -258,5 +281,7 @@ class VAMPartT(object):
             VAMPartAddENTITY_ID(builder, ENTITY_ID)
         if self.SEPARATION_MILESTONE_ID is not None:
             VAMPartAddSEPARATION_MILESTONE_ID(builder, SEPARATION_MILESTONE_ID)
+        if self.DEPLOYMENT_MILESTONE_ID is not None:
+            VAMPartAddDEPLOYMENT_MILESTONE_ID(builder, DEPLOYMENT_MILESTONE_ID)
         VAMPart = VAMPartEnd(builder)
         return VAMPart

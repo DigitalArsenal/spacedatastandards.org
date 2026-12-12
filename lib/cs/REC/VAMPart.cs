@@ -78,6 +78,18 @@ public struct VAMPart : IFlatbufferObject
   public ArraySegment<byte>? GetSEPARATION_MILESTONE_IDBytes() { return __p.__vector_as_arraysegment(20); }
 #endif
   public byte[] GetSEPARATION_MILESTONE_IDArray() { return __p.__vector_as_array<byte>(20); }
+  /// ID of the $MLS milestone that makes this part visible in its deployed
+  /// configuration. Draw it from EPOCH inclusive until END_EPOCH exclusive
+  /// when stated, within its parent's availability and before separation.
+  /// Empty means no deployment restriction. A stated ID must resolve to
+  /// a timed milestone of this flight.
+  public string DEPLOYMENT_MILESTONE_ID { get { int o = __p.__offset(22); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetDEPLOYMENT_MILESTONE_IDBytes() { return __p.__vector_as_span<byte>(22, 1); }
+#else
+  public ArraySegment<byte>? GetDEPLOYMENT_MILESTONE_IDBytes() { return __p.__vector_as_arraysegment(22); }
+#endif
+  public byte[] GetDEPLOYMENT_MILESTONE_IDArray() { return __p.__vector_as_array<byte>(22); }
 
   public static Offset<VAMPart> CreateVAMPart(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -88,8 +100,10 @@ public struct VAMPart : IFlatbufferObject
       int STAGE_NUMBER = -1,
       StringOffset CAT_OBJECT_IDOffset = default(StringOffset),
       StringOffset ENTITY_IDOffset = default(StringOffset),
-      StringOffset SEPARATION_MILESTONE_IDOffset = default(StringOffset)) {
-    builder.StartTable(9);
+      StringOffset SEPARATION_MILESTONE_IDOffset = default(StringOffset),
+      StringOffset DEPLOYMENT_MILESTONE_IDOffset = default(StringOffset)) {
+    builder.StartTable(10);
+    VAMPart.AddDEPLOYMENT_MILESTONE_ID(builder, DEPLOYMENT_MILESTONE_IDOffset);
     VAMPart.AddSEPARATION_MILESTONE_ID(builder, SEPARATION_MILESTONE_IDOffset);
     VAMPart.AddENTITY_ID(builder, ENTITY_IDOffset);
     VAMPart.AddCAT_OBJECT_ID(builder, CAT_OBJECT_IDOffset);
@@ -102,7 +116,7 @@ public struct VAMPart : IFlatbufferObject
     return VAMPart.EndVAMPart(builder);
   }
 
-  public static void StartVAMPart(FlatBufferBuilder builder) { builder.StartTable(9); }
+  public static void StartVAMPart(FlatBufferBuilder builder) { builder.StartTable(10); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddKIND(FlatBufferBuilder builder, visualAssetPartKind KIND) { builder.AddSbyte(2, (sbyte)KIND, 0); }
@@ -112,6 +126,7 @@ public struct VAMPart : IFlatbufferObject
   public static void AddCAT_OBJECT_ID(FlatBufferBuilder builder, StringOffset CAT_OBJECT_IDOffset) { builder.AddOffset(6, CAT_OBJECT_IDOffset.Value, 0); }
   public static void AddENTITY_ID(FlatBufferBuilder builder, StringOffset ENTITY_IDOffset) { builder.AddOffset(7, ENTITY_IDOffset.Value, 0); }
   public static void AddSEPARATION_MILESTONE_ID(FlatBufferBuilder builder, StringOffset SEPARATION_MILESTONE_IDOffset) { builder.AddOffset(8, SEPARATION_MILESTONE_IDOffset.Value, 0); }
+  public static void AddDEPLOYMENT_MILESTONE_ID(FlatBufferBuilder builder, StringOffset DEPLOYMENT_MILESTONE_IDOffset) { builder.AddOffset(9, DEPLOYMENT_MILESTONE_IDOffset.Value, 0); }
   public static Offset<VAMPart> EndVAMPart(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -132,6 +147,7 @@ public struct VAMPart : IFlatbufferObject
     _o.CAT_OBJECT_ID = this.CAT_OBJECT_ID;
     _o.ENTITY_ID = this.ENTITY_ID;
     _o.SEPARATION_MILESTONE_ID = this.SEPARATION_MILESTONE_ID;
+    _o.DEPLOYMENT_MILESTONE_ID = this.DEPLOYMENT_MILESTONE_ID;
   }
   public static Offset<VAMPart> Pack(FlatBufferBuilder builder, VAMPartT _o) {
     if (_o == null) return default(Offset<VAMPart>);
@@ -142,6 +158,7 @@ public struct VAMPart : IFlatbufferObject
     var _CAT_OBJECT_ID = _o.CAT_OBJECT_ID == null ? default(StringOffset) : builder.CreateString(_o.CAT_OBJECT_ID);
     var _ENTITY_ID = _o.ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.ENTITY_ID);
     var _SEPARATION_MILESTONE_ID = _o.SEPARATION_MILESTONE_ID == null ? default(StringOffset) : builder.CreateString(_o.SEPARATION_MILESTONE_ID);
+    var _DEPLOYMENT_MILESTONE_ID = _o.DEPLOYMENT_MILESTONE_ID == null ? default(StringOffset) : builder.CreateString(_o.DEPLOYMENT_MILESTONE_ID);
     return CreateVAMPart(
       builder,
       _ID,
@@ -152,7 +169,8 @@ public struct VAMPart : IFlatbufferObject
       _o.STAGE_NUMBER,
       _CAT_OBJECT_ID,
       _ENTITY_ID,
-      _SEPARATION_MILESTONE_ID);
+      _SEPARATION_MILESTONE_ID,
+      _DEPLOYMENT_MILESTONE_ID);
   }
 }
 
@@ -167,6 +185,7 @@ public class VAMPartT
   public string CAT_OBJECT_ID { get; set; }
   public string ENTITY_ID { get; set; }
   public string SEPARATION_MILESTONE_ID { get; set; }
+  public string DEPLOYMENT_MILESTONE_ID { get; set; }
 
   public VAMPartT() {
     this.ID = null;
@@ -178,6 +197,7 @@ public class VAMPartT
     this.CAT_OBJECT_ID = null;
     this.ENTITY_ID = null;
     this.SEPARATION_MILESTONE_ID = null;
+    this.DEPLOYMENT_MILESTONE_ID = null;
   }
 }
 
@@ -196,6 +216,7 @@ static public class VAMPartVerify
       && verifier.VerifyString(tablePos, 16 /*CAT_OBJECT_ID*/, false)
       && verifier.VerifyString(tablePos, 18 /*ENTITY_ID*/, false)
       && verifier.VerifyString(tablePos, 20 /*SEPARATION_MILESTONE_ID*/, false)
+      && verifier.VerifyString(tablePos, 22 /*DEPLOYMENT_MILESTONE_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

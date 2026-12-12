@@ -113,8 +113,22 @@ SEPARATION_MILESTONE_ID(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * ID of the $MLS milestone that makes this part visible in its deployed
+ * configuration. Draw it from EPOCH inclusive until END_EPOCH exclusive
+ * when stated, within its parent's availability and before separation.
+ * Empty means no deployment restriction. A stated ID must resolve to
+ * a timed milestone of this flight.
+ */
+DEPLOYMENT_MILESTONE_ID():string|null
+DEPLOYMENT_MILESTONE_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+DEPLOYMENT_MILESTONE_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startVAMPart(builder:flatbuffers.Builder) {
-  builder.startObject(9);
+  builder.startObject(10);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -153,13 +167,17 @@ static addSeparationMilestoneId(builder:flatbuffers.Builder, SEPARATION_MILESTON
   builder.addFieldOffset(8, SEPARATION_MILESTONE_IDOffset, 0);
 }
 
+static addDeploymentMilestoneId(builder:flatbuffers.Builder, DEPLOYMENT_MILESTONE_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(9, DEPLOYMENT_MILESTONE_IDOffset, 0);
+}
+
 static endVAMPart(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
   return offset;
 }
 
-static createVAMPart(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, KIND:visualAssetPartKind, PARENT_PART_IDOffset:flatbuffers.Offset, GLTF_NODE_NAMEOffset:flatbuffers.Offset, STAGE_NUMBER:number, CAT_OBJECT_IDOffset:flatbuffers.Offset, ENTITY_IDOffset:flatbuffers.Offset, SEPARATION_MILESTONE_IDOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createVAMPart(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, KIND:visualAssetPartKind, PARENT_PART_IDOffset:flatbuffers.Offset, GLTF_NODE_NAMEOffset:flatbuffers.Offset, STAGE_NUMBER:number, CAT_OBJECT_IDOffset:flatbuffers.Offset, ENTITY_IDOffset:flatbuffers.Offset, SEPARATION_MILESTONE_IDOffset:flatbuffers.Offset, DEPLOYMENT_MILESTONE_IDOffset:flatbuffers.Offset):flatbuffers.Offset {
   VAMPart.startVAMPart(builder);
   VAMPart.addId(builder, IDOffset);
   VAMPart.addName(builder, NAMEOffset);
@@ -170,6 +188,7 @@ static createVAMPart(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, N
   VAMPart.addCatObjectId(builder, CAT_OBJECT_IDOffset);
   VAMPart.addEntityId(builder, ENTITY_IDOffset);
   VAMPart.addSeparationMilestoneId(builder, SEPARATION_MILESTONE_IDOffset);
+  VAMPart.addDeploymentMilestoneId(builder, DEPLOYMENT_MILESTONE_IDOffset);
   return VAMPart.endVAMPart(builder);
 }
 
@@ -183,7 +202,8 @@ unpack(): VAMPartT {
     this.STAGE_NUMBER(),
     this.CAT_OBJECT_ID(),
     this.ENTITY_ID(),
-    this.SEPARATION_MILESTONE_ID()
+    this.SEPARATION_MILESTONE_ID(),
+    this.DEPLOYMENT_MILESTONE_ID()
   );
 }
 
@@ -198,6 +218,7 @@ unpackTo(_o: VAMPartT): void {
   _o.CAT_OBJECT_ID = this.CAT_OBJECT_ID();
   _o.ENTITY_ID = this.ENTITY_ID();
   _o.SEPARATION_MILESTONE_ID = this.SEPARATION_MILESTONE_ID();
+  _o.DEPLOYMENT_MILESTONE_ID = this.DEPLOYMENT_MILESTONE_ID();
 }
 }
 
@@ -211,7 +232,8 @@ constructor(
   public STAGE_NUMBER: number = -1,
   public CAT_OBJECT_ID: string|Uint8Array|null = null,
   public ENTITY_ID: string|Uint8Array|null = null,
-  public SEPARATION_MILESTONE_ID: string|Uint8Array|null = null
+  public SEPARATION_MILESTONE_ID: string|Uint8Array|null = null,
+  public DEPLOYMENT_MILESTONE_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -223,6 +245,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const CAT_OBJECT_ID = (this.CAT_OBJECT_ID !== null ? builder.createString(this.CAT_OBJECT_ID!) : 0);
   const ENTITY_ID = (this.ENTITY_ID !== null ? builder.createString(this.ENTITY_ID!) : 0);
   const SEPARATION_MILESTONE_ID = (this.SEPARATION_MILESTONE_ID !== null ? builder.createString(this.SEPARATION_MILESTONE_ID!) : 0);
+  const DEPLOYMENT_MILESTONE_ID = (this.DEPLOYMENT_MILESTONE_ID !== null ? builder.createString(this.DEPLOYMENT_MILESTONE_ID!) : 0);
 
   return VAMPart.createVAMPart(builder,
     ID,
@@ -233,7 +256,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.STAGE_NUMBER,
     CAT_OBJECT_ID,
     ENTITY_ID,
-    SEPARATION_MILESTONE_ID
+    SEPARATION_MILESTONE_ID,
+    DEPLOYMENT_MILESTONE_ID
   );
 }
 }
