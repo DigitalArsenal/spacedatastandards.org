@@ -56,6 +56,21 @@ enum scnAxesFrame:
     scnAxesFrame_ENU = 3
     scnAxesFrame_FIXED = 4
     scnAxesFrame_INERTIAL = 5
+    /// True equator, mean equinox of date.
+    scnAxesFrame_TEME = 6
+    /// OrbPro's native VVLH. X follows the horizontal component of
+    /// body-fixed velocity, Z points along geodetic up and Y is Z cross X.
+    scnAxesFrame_VVLH = 7
+    /// Local north, east and down.
+    scnAxesFrame_NED = 8
+    /// OrbPro's NEU transform orders its axes north, up and east.
+    scnAxesFrame_NEU = 9
+    /// Nadir-pointing LVLH. X follows the horizontal component of inertial
+    /// velocity, Y points opposite the orbit normal and Z points toward
+    /// the central body's center. In RIC coordinates these are +I, -C, -R.
+    scnAxesFrame_LVLH = 10
+    /// The object's own orientation at the scene time.
+    scnAxesFrame_BODY = 11
 
 /// Coordinate convention for a relative-motion RIC box.
 enum scnRicCoordinates:

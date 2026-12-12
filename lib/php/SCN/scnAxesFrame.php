@@ -11,6 +11,21 @@ class scnAxesFrame
     const ENU = 3;
     const FIXED = 4;
     const INERTIAL = 5;
+    /// True equator, mean equinox of date.
+    const TEME = 6;
+    /// OrbPro's native VVLH. X follows the horizontal component of
+    /// body-fixed velocity, Z points along geodetic up and Y is Z cross X.
+    const VVLH = 7;
+    /// Local north, east and down.
+    const NED = 8;
+    /// OrbPro's NEU transform orders its axes north, up and east.
+    const NEU = 9;
+    /// Nadir-pointing LVLH. X follows the horizontal component of inertial
+    /// velocity, Y points opposite the orbit normal and Z points toward
+    /// the central body's center. In RIC coordinates these are +I, -C, -R.
+    const LVLH = 10;
+    /// The object's own orientation at the scene time.
+    const BODY = 11;
 
     private static $names = array(
         scnAxesFrame::UNSET=>"UNSET",
@@ -19,6 +34,12 @@ class scnAxesFrame
         scnAxesFrame::ENU=>"ENU",
         scnAxesFrame::FIXED=>"FIXED",
         scnAxesFrame::INERTIAL=>"INERTIAL",
+        scnAxesFrame::TEME=>"TEME",
+        scnAxesFrame::VVLH=>"VVLH",
+        scnAxesFrame::NED=>"NED",
+        scnAxesFrame::NEU=>"NEU",
+        scnAxesFrame::LVLH=>"LVLH",
+        scnAxesFrame::BODY=>"BODY",
     );
 
     public static function Name($e)

@@ -124,7 +124,13 @@ enum scnAxesFrame {
   RIC(2),
   ENU(3),
   FIXED(4),
-  INERTIAL(5);
+  INERTIAL(5),
+  TEME(6),
+  VVLH(7),
+  NED(8),
+  NEU(9),
+  LVLH(10),
+  BODY(11);
 
   final int value;
   const scnAxesFrame(this.value);
@@ -137,6 +143,12 @@ enum scnAxesFrame {
       case 3: return scnAxesFrame.ENU;
       case 4: return scnAxesFrame.FIXED;
       case 5: return scnAxesFrame.INERTIAL;
+      case 6: return scnAxesFrame.TEME;
+      case 7: return scnAxesFrame.VVLH;
+      case 8: return scnAxesFrame.NED;
+      case 9: return scnAxesFrame.NEU;
+      case 10: return scnAxesFrame.LVLH;
+      case 11: return scnAxesFrame.BODY;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -145,7 +157,7 @@ enum scnAxesFrame {
       value == null ? null : scnAxesFrame.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 5;
+  static const int maxValue = 11;
   static const fb.Reader<scnAxesFrame> reader = _scnAxesFrameReader();
 }
 

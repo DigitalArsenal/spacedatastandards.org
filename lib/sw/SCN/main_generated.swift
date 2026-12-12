@@ -67,8 +67,23 @@ public enum scnAxesFrame: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
   case enu = 3
   case fixed = 4
   case inertial = 5
+  ///  True equator, mean equinox of date.
+  case teme = 6
+  ///  OrbPro's native VVLH. X follows the horizontal component of
+  ///  body-fixed velocity, Z points along geodetic up and Y is Z cross X.
+  case vvlh = 7
+  ///  Local north, east and down.
+  case ned = 8
+  ///  OrbPro's NEU transform orders its axes north, up and east.
+  case neu = 9
+  ///  Nadir-pointing LVLH. X follows the horizontal component of inertial
+  ///  velocity, Y points opposite the orbit normal and Z points toward
+  ///  the central body's center. In RIC coordinates these are +I, -C, -R.
+  case lvlh = 10
+  ///  The object's own orientation at the scene time.
+  case body = 11
 
-  public static var max: scnAxesFrame { return .inertial }
+  public static var max: scnAxesFrame { return .body }
   public static var min: scnAxesFrame { return .unset }
 }
 

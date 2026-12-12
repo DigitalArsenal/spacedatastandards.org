@@ -180,37 +180,64 @@ enum scnAxesFrame : int8_t {
   scnAxesFrame_ENU = 3,
   scnAxesFrame_FIXED = 4,
   scnAxesFrame_INERTIAL = 5,
+  /// True equator, mean equinox of date.
+  scnAxesFrame_TEME = 6,
+  /// OrbPro's native VVLH. X follows the horizontal component of
+  /// body-fixed velocity, Z points along geodetic up and Y is Z cross X.
+  scnAxesFrame_VVLH = 7,
+  /// Local north, east and down.
+  scnAxesFrame_NED = 8,
+  /// OrbPro's NEU transform orders its axes north, up and east.
+  scnAxesFrame_NEU = 9,
+  /// Nadir-pointing LVLH. X follows the horizontal component of inertial
+  /// velocity, Y points opposite the orbit normal and Z points toward
+  /// the central body's center. In RIC coordinates these are +I, -C, -R.
+  scnAxesFrame_LVLH = 10,
+  /// The object's own orientation at the scene time.
+  scnAxesFrame_BODY = 11,
   scnAxesFrame_MIN = scnAxesFrame_UNSET,
-  scnAxesFrame_MAX = scnAxesFrame_INERTIAL
+  scnAxesFrame_MAX = scnAxesFrame_BODY
 };
 
-inline const scnAxesFrame (&EnumValuesscnAxesFrame())[6] {
+inline const scnAxesFrame (&EnumValuesscnAxesFrame())[12] {
   static const scnAxesFrame values[] = {
     scnAxesFrame_UNSET,
     scnAxesFrame_VELOCITY,
     scnAxesFrame_RIC,
     scnAxesFrame_ENU,
     scnAxesFrame_FIXED,
-    scnAxesFrame_INERTIAL
+    scnAxesFrame_INERTIAL,
+    scnAxesFrame_TEME,
+    scnAxesFrame_VVLH,
+    scnAxesFrame_NED,
+    scnAxesFrame_NEU,
+    scnAxesFrame_LVLH,
+    scnAxesFrame_BODY
   };
   return values;
 }
 
 inline const char * const *EnumNamesscnAxesFrame() {
-  static const char * const names[7] = {
+  static const char * const names[13] = {
     "UNSET",
     "VELOCITY",
     "RIC",
     "ENU",
     "FIXED",
     "INERTIAL",
+    "TEME",
+    "VVLH",
+    "NED",
+    "NEU",
+    "LVLH",
+    "BODY",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamescnAxesFrame(scnAxesFrame e) {
-  if (::flatbuffers::IsOutRange(e, scnAxesFrame_UNSET, scnAxesFrame_INERTIAL)) return "";
+  if (::flatbuffers::IsOutRange(e, scnAxesFrame_UNSET, scnAxesFrame_BODY)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesscnAxesFrame()[index];
 }

@@ -13,8 +13,35 @@ public final class scnAxesFrame {
   public static final byte ENU = 3;
   public static final byte FIXED = 4;
   public static final byte INERTIAL = 5;
+  /**
+   * True equator, mean equinox of date.
+   */
+  public static final byte TEME = 6;
+  /**
+   * OrbPro's native VVLH. X follows the horizontal component of
+   * body-fixed velocity, Z points along geodetic up and Y is Z cross X.
+   */
+  public static final byte VVLH = 7;
+  /**
+   * Local north, east and down.
+   */
+  public static final byte NED = 8;
+  /**
+   * OrbPro's NEU transform orders its axes north, up and east.
+   */
+  public static final byte NEU = 9;
+  /**
+   * Nadir-pointing LVLH. X follows the horizontal component of inertial
+   * velocity, Y points opposite the orbit normal and Z points toward
+   * the central body's center. In RIC coordinates these are +I, -C, -R.
+   */
+  public static final byte LVLH = 10;
+  /**
+   * The object's own orientation at the scene time.
+   */
+  public static final byte BODY = 11;
 
-  public static final String[] names = { "UNSET", "VELOCITY", "RIC", "ENU", "FIXED", "INERTIAL", };
+  public static final String[] names = { "UNSET", "VELOCITY", "RIC", "ENU", "FIXED", "INERTIAL", "TEME", "VVLH", "NED", "NEU", "LVLH", "BODY", };
 
   public static String name(int e) { return names[e]; }
 }

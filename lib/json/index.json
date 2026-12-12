@@ -89283,7 +89283,13 @@
                         "RIC",
                         "ENU",
                         "FIXED",
-                        "INERTIAL"
+                        "INERTIAL",
+                        "TEME",
+                        "VVLH",
+                        "NED",
+                        "NEU",
+                        "LVLH",
+                        "BODY"
                     ]
                 },
                 "scnRicCoordinates": {
@@ -146700,7 +146706,13 @@
                         "RIC",
                         "ENU",
                         "FIXED",
-                        "INERTIAL"
+                        "INERTIAL",
+                        "TEME",
+                        "VVLH",
+                        "NED",
+                        "NEU",
+                        "LVLH",
+                        "BODY"
                     ]
                 },
                 "scnRicCoordinates": {
@@ -318617,7 +318629,13 @@
                         "RIC",
                         "ENU",
                         "FIXED",
-                        "INERTIAL"
+                        "INERTIAL",
+                        "TEME",
+                        "VVLH",
+                        "NED",
+                        "NEU",
+                        "LVLH",
+                        "BODY"
                     ]
                 },
                 "scnRicCoordinates": {

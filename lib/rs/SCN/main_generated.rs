@@ -267,17 +267,23 @@ impl ::flatbuffers::SimpleToVerifyInSlice for scnToggle {}
 pub const ENUM_MIN_SCN_AXES_FRAME: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SCN_AXES_FRAME: i8 = 5;
+pub const ENUM_MAX_SCN_AXES_FRAME: i8 = 11;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SCN_AXES_FRAME: [scnAxesFrame; 6] = [
+pub const ENUM_VALUES_SCN_AXES_FRAME: [scnAxesFrame; 12] = [
     scnAxesFrame::UNSET,
     scnAxesFrame::VELOCITY,
     scnAxesFrame::RIC,
     scnAxesFrame::ENU,
     scnAxesFrame::FIXED,
     scnAxesFrame::INERTIAL,
+    scnAxesFrame::TEME,
+    scnAxesFrame::VVLH,
+    scnAxesFrame::NED,
+    scnAxesFrame::NEU,
+    scnAxesFrame::LVLH,
+    scnAxesFrame::BODY,
 ];
 
 /// Orientation of the axes drawn at a scenario reference. UNSET leaves
@@ -294,9 +300,24 @@ impl scnAxesFrame {
     pub const ENU: Self = Self(3);
     pub const FIXED: Self = Self(4);
     pub const INERTIAL: Self = Self(5);
+    /// True equator, mean equinox of date.
+    pub const TEME: Self = Self(6);
+    /// OrbPro's native VVLH. X follows the horizontal component of
+    /// body-fixed velocity, Z points along geodetic up and Y is Z cross X.
+    pub const VVLH: Self = Self(7);
+    /// Local north, east and down.
+    pub const NED: Self = Self(8);
+    /// OrbPro's NEU transform orders its axes north, up and east.
+    pub const NEU: Self = Self(9);
+    /// Nadir-pointing LVLH. X follows the horizontal component of inertial
+    /// velocity, Y points opposite the orbit normal and Z points toward
+    /// the central body's center. In RIC coordinates these are +I, -C, -R.
+    pub const LVLH: Self = Self(10);
+    /// The object's own orientation at the scene time.
+    pub const BODY: Self = Self(11);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_MAX: i8 = 11;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSET,
         Self::VELOCITY,
@@ -304,6 +325,12 @@ impl scnAxesFrame {
         Self::ENU,
         Self::FIXED,
         Self::INERTIAL,
+        Self::TEME,
+        Self::VVLH,
+        Self::NED,
+        Self::NEU,
+        Self::LVLH,
+        Self::BODY,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -315,6 +342,12 @@ impl scnAxesFrame {
             Self::ENU => Some("ENU"),
             Self::FIXED => Some("FIXED"),
             Self::INERTIAL => Some("INERTIAL"),
+            Self::TEME => Some("TEME"),
+            Self::VVLH => Some("VVLH"),
+            Self::NED => Some("NED"),
+            Self::NEU => Some("NEU"),
+            Self::LVLH => Some("LVLH"),
+            Self::BODY => Some("BODY"),
             _ => None,
         }
     }
