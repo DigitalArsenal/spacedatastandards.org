@@ -120,7 +120,7 @@ enum xrcStatus : int8_t {
   xrcStatus_SUCCEEDED = 1,
   xrcStatus_FAILED = 2,
   xrcStatus_REFUSED = 3,
-  xrcStatus_CANCELLED = 4,
+  xrcStatus_CANCELED = 4,
   xrcStatus_SUPERSEDED = 5,
   xrcStatus_MIN = xrcStatus_UNKNOWN,
   xrcStatus_MAX = xrcStatus_SUPERSEDED
@@ -132,7 +132,7 @@ inline const xrcStatus (&EnumValuesxrcStatus())[6] {
     xrcStatus_SUCCEEDED,
     xrcStatus_FAILED,
     xrcStatus_REFUSED,
-    xrcStatus_CANCELLED,
+    xrcStatus_CANCELED,
     xrcStatus_SUPERSEDED
   };
   return values;
@@ -144,7 +144,7 @@ inline const char * const *EnumNamesxrcStatus() {
     "SUCCEEDED",
     "FAILED",
     "REFUSED",
-    "CANCELLED",
+    "CANCELED",
     "SUPERSEDED",
     nullptr
   };

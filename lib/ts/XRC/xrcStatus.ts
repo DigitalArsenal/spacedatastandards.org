@@ -11,6 +11,6 @@ export enum xrcStatus {
   SUCCEEDED = 1,
   FAILED = 2,
   REFUSED = 3,
-  CANCELLED = 4,
+  CANCELED = 4,
   SUPERSEDED = 5
 }

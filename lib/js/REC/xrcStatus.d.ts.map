@@ -1,1 +1,1 @@
-{"version":3,"file":"xrcStatus.d.ts","sourceRoot":"","sources":["../../../ts/REC/xrcStatus.ts"],"names":[],"mappings":"AAIA;;;GAGG;AACH,oBAAY,SAAS;IACnB,OAAO,IAAI;IACX,SAAS,IAAI;IACb,MAAM,IAAI;IACV,OAAO,IAAI;IACX,SAAS,IAAI;IACb,UAAU,IAAI;CACf"}
+{"version":3,"file":"xrcStatus.d.ts","sourceRoot":"","sources":["../../ts/REC/xrcStatus.ts"],"names":[],"mappings":"AAIA;;;GAGG;AACH,oBAAY,SAAS;IACnB,OAAO,IAAI;IACX,SAAS,IAAI;IACb,MAAM,IAAI;IACV,OAAO,IAAI;IACX,QAAQ,IAAI;IACZ,UAAU,IAAI;CACf"}
