@@ -8661,6 +8661,48 @@
             },
             "INERTIAL": {
               "value": 5
+            },
+            "TEME": {
+              "value": 6,
+              "description": "True equator, mean equinox of date."
+            },
+            "VVLH": {
+              "value": 7,
+              "description": "OrbPro's native VVLH. X follows the horizontal component of body-fixed velocity, Z points along geodetic up and Y is Z cross X."
+            },
+            "NED": {
+              "value": 8,
+              "description": "Local north, east and down."
+            },
+            "NEU": {
+              "value": 9,
+              "description": "OrbPro's NEU transform orders its axes north, up and east."
+            },
+            "LVLH": {
+              "value": 10,
+              "description": "Nadir-pointing LVLH. X follows the horizontal component of inertial velocity, Y points opposite the orbit normal and Z points toward the central body's center. In RIC coordinates these are +I, -C, -R."
+            },
+            "BODY": {
+              "value": 11,
+              "description": "The object's own orientation at the scene time."
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
+        },
+        "SENSOR_PATTERN_AT_RANGE": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "Explicit display choice. Physical link budget and access range are unchanged.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
             }
           },
           "x-flatbuffer-default": "UNSET"

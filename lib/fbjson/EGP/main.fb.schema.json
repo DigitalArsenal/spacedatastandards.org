@@ -116,7 +116,7 @@
         },
         "ALTITUDE_KM": {
           "type": "number",
-          "description": "Circular height above the WGS 84 equatorial radius, km.",
+          "description": "Circular height above the center body equatorial radius, km.",
           "x-flatbuffer-type": "double"
         },
         "RA_OF_ASC_NODE_SPREAD": {
@@ -153,6 +153,18 @@
           "maximum": 4294967295,
           "description": "Catalog number of the first satellite; the others follow it in order.",
           "x-flatbuffer-type": "uint"
+        },
+        "CENTER_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF ID and name of the body whose equatorial radius and gravity define the orbit.",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "399"
+        },
+        "CENTER_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

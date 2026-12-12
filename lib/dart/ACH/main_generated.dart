@@ -767,6 +767,391 @@ class ACHRankedSampleObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  A selected three-hop route for [START_S, END_S), in seconds from EPOCH.
+///  Each relay indexes the corresponding ordered list in ACHRelayNetwork.
+class ACHRelayContact {
+  ACHRelayContact._(this._bc, this._bcOffset);
+  factory ACHRelayContact(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ACHRelayContact> reader = _ACHRelayContactReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  double get START_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get startS => START_S;
+  double get END_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get endS => END_S;
+  int get FIRST_INDEX => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  int get firstIndex => FIRST_INDEX;
+  int get SECOND_INDEX => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
+  int get secondIndex => SECOND_INDEX;
+
+  @override
+  String toString() {
+    return 'ACHRelayContact{startS: ${startS}, endS: ${endS}, firstIndex: ${firstIndex}, secondIndex: ${secondIndex}}';
+  }
+}
+
+class _ACHRelayContactReader extends fb.TableReader<ACHRelayContact> {
+  const _ACHRelayContactReader();
+
+  @override
+  ACHRelayContact createObject(fb.BufferContext bc, int offset) =>
+    ACHRelayContact._(bc, offset);
+}
+
+class ACHRelayContactBuilder {
+  ACHRelayContactBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(4);
+  }
+
+  int addStartS(double? START_S) {
+    fbBuilder.addFloat64(0, START_S);
+    return fbBuilder.offset;
+  }
+  int addEndS(double? END_S) {
+    fbBuilder.addFloat64(1, END_S);
+    return fbBuilder.offset;
+  }
+  int addFirstIndex(int? FIRST_INDEX) {
+    fbBuilder.addUint32(2, FIRST_INDEX);
+    return fbBuilder.offset;
+  }
+  int addSecondIndex(int? SECOND_INDEX) {
+    fbBuilder.addUint32(3, SECOND_INDEX);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ACHRelayContactObjectBuilder extends fb.ObjectBuilder {
+  final double? _START_S;
+  final double? _END_S;
+  final int? _FIRST_INDEX;
+  final int? _SECOND_INDEX;
+
+  ACHRelayContactObjectBuilder({
+    double? START_S,
+    double? startS,
+    double? END_S,
+    double? endS,
+    int? FIRST_INDEX,
+    int? firstIndex,
+    int? SECOND_INDEX,
+    int? secondIndex,
+  })
+      : _START_S = startS ?? START_S,
+        _END_S = endS ?? END_S,
+        _FIRST_INDEX = firstIndex ?? FIRST_INDEX,
+        _SECOND_INDEX = secondIndex ?? SECOND_INDEX;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(4);
+    fbBuilder.addFloat64(0, _START_S);
+    fbBuilder.addFloat64(1, _END_S);
+    fbBuilder.addUint32(2, _FIRST_INDEX);
+    fbBuilder.addUint32(3, _SECOND_INDEX);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Geometric surface to orbit to orbit to surface optical access.
+///  SOURCE_OBJECT_ID and DESTINATION_SITE_IDS[0] identify the surface endpoints.
+///  The two ordered relay lists contain actual scene object references. All
+///  positions are supplied by the caller's explicit propagator and ephemeris.
+///  Only the request carries the dense arrays. The result binds that request
+///  by SOURCE_DIGEST_SHA256 and carries the selected contacts for replay.
+class ACHRelayNetwork {
+  ACHRelayNetwork._(this._bc, this._bcOffset);
+  factory ACHRelayNetwork(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ACHRelayNetwork> reader = _ACHRelayNetworkReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  String? get EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  int get FIRST_CENTER_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get firstCenterNaifId => FIRST_CENTER_NAIF_ID;
+  int get SECOND_CENTER_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  int get secondCenterNaifId => SECOND_CENTER_NAIF_ID;
+  double get FIRST_RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get firstRadiusM => FIRST_RADIUS_M;
+  double get SECOND_RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get secondRadiusM => SECOND_RADIUS_M;
+  double get MIN_ELEVATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get minElevationDeg => MIN_ELEVATION_DEG;
+  double get MIN_SEPARATION_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get minSeparationM => MIN_SEPARATION_M;
+  ///  A conservative bound on the acceleration of any supplied position
+  ///  vector, in m/s^2. The linear interpolation error over h is at most
+  ///  MAX_ACCELERATION_M_S2 times h squared divided by eight.
+  double get MAX_ACCELERATION_M_S2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  double get maxAccelerationMS2 => MAX_ACCELERATION_M_S2;
+  ///  The surface normal on either body rotates no faster than this.
+  double get MAX_NORMAL_RATE_RAD_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, 0.0);
+  double get maxNormalRateRadS => MAX_NORMAL_RATE_RAD_S;
+  ///  Result. A lower bound over the entire window, including between samples.
+  double get SEPARATION_LOWER_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get separationLowerM => SEPARATION_LOWER_M;
+  ///  Result. Total seconds of intervals which the supplied motion bounds
+  ///  cannot resolve. These count against availability.
+  double get UNRESOLVED_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, 0.0);
+  double get unresolvedS => UNRESOLVED_S;
+  ///  Identifies the source of the states used to compute the link windows.
+  String? get PROPAGATOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+  List<String>? get FIRST_RELAY_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 28);
+  List<String>? get firstRelayIds => FIRST_RELAY_IDS;
+  List<String>? get SECOND_RELAY_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 30);
+  List<String>? get secondRelayIds => SECOND_RELAY_IDS;
+  ///  Increasing seconds from EPOCH, including the study endpoints.
+  List<double>? get SAMPLE_TIMES_S => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 32);
+  List<double>? get sampleTimesS => SAMPLE_TIMES_S;
+  ///  Each time has 5 + N + M consecutive ICRF XYZ triples. In order,
+  ///  second center from first, first site from first center, first zenith
+  ///  (unit), second site from second center, second zenith (unit), then
+  ///  each first relay from first center and each second relay from second
+  ///  center. All displacements are meters. No retarded-time correction.
+  List<double>? get SAMPLE_VECTORS => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 34);
+  List<double>? get sampleVectors => SAMPLE_VECTORS;
+  List<ACHRelayContact>? get CONTACTS => const fb.ListReader<ACHRelayContact>(ACHRelayContact.reader).vTableGetNullable(_bc, _bcOffset, 36);
+
+  @override
+  String toString() {
+    return 'ACHRelayNetwork{EPOCH: ${EPOCH}, firstCenterNaifId: ${firstCenterNaifId}, secondCenterNaifId: ${secondCenterNaifId}, firstRadiusM: ${firstRadiusM}, secondRadiusM: ${secondRadiusM}, minElevationDeg: ${minElevationDeg}, minSeparationM: ${minSeparationM}, maxAccelerationMS2: ${maxAccelerationMS2}, maxNormalRateRadS: ${maxNormalRateRadS}, separationLowerM: ${separationLowerM}, unresolvedS: ${unresolvedS}, PROPAGATOR: ${PROPAGATOR}, firstRelayIds: ${firstRelayIds}, secondRelayIds: ${secondRelayIds}, sampleTimesS: ${sampleTimesS}, sampleVectors: ${sampleVectors}, CONTACTS: ${CONTACTS}}';
+  }
+}
+
+class _ACHRelayNetworkReader extends fb.TableReader<ACHRelayNetwork> {
+  const _ACHRelayNetworkReader();
+
+  @override
+  ACHRelayNetwork createObject(fb.BufferContext bc, int offset) =>
+    ACHRelayNetwork._(bc, offset);
+}
+
+class ACHRelayNetworkBuilder {
+  ACHRelayNetworkBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(17);
+  }
+
+  int addEpochOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addFirstCenterNaifId(int? FIRST_CENTER_NAIF_ID) {
+    fbBuilder.addInt32(1, FIRST_CENTER_NAIF_ID);
+    return fbBuilder.offset;
+  }
+  int addSecondCenterNaifId(int? SECOND_CENTER_NAIF_ID) {
+    fbBuilder.addInt32(2, SECOND_CENTER_NAIF_ID);
+    return fbBuilder.offset;
+  }
+  int addFirstRadiusM(double? FIRST_RADIUS_M) {
+    fbBuilder.addFloat64(3, FIRST_RADIUS_M);
+    return fbBuilder.offset;
+  }
+  int addSecondRadiusM(double? SECOND_RADIUS_M) {
+    fbBuilder.addFloat64(4, SECOND_RADIUS_M);
+    return fbBuilder.offset;
+  }
+  int addMinElevationDeg(double? MIN_ELEVATION_DEG) {
+    fbBuilder.addFloat64(5, MIN_ELEVATION_DEG);
+    return fbBuilder.offset;
+  }
+  int addMinSeparationM(double? MIN_SEPARATION_M) {
+    fbBuilder.addFloat64(6, MIN_SEPARATION_M);
+    return fbBuilder.offset;
+  }
+  int addMaxAccelerationMS2(double? MAX_ACCELERATION_M_S2) {
+    fbBuilder.addFloat64(7, MAX_ACCELERATION_M_S2);
+    return fbBuilder.offset;
+  }
+  int addMaxNormalRateRadS(double? MAX_NORMAL_RATE_RAD_S) {
+    fbBuilder.addFloat64(8, MAX_NORMAL_RATE_RAD_S);
+    return fbBuilder.offset;
+  }
+  int addSeparationLowerM(double? SEPARATION_LOWER_M) {
+    fbBuilder.addFloat64(9, SEPARATION_LOWER_M);
+    return fbBuilder.offset;
+  }
+  int addUnresolvedS(double? UNRESOLVED_S) {
+    fbBuilder.addFloat64(10, UNRESOLVED_S);
+    return fbBuilder.offset;
+  }
+  int addPropagatorOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+  int addFirstRelayIdsOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addSecondRelayIdsOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addSampleTimesSOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+  int addSampleVectorsOffset(int? offset) {
+    fbBuilder.addOffset(15, offset);
+    return fbBuilder.offset;
+  }
+  int addContactsOffset(int? offset) {
+    fbBuilder.addOffset(16, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ACHRelayNetworkObjectBuilder extends fb.ObjectBuilder {
+  final String? _EPOCH;
+  final int? _FIRST_CENTER_NAIF_ID;
+  final int? _SECOND_CENTER_NAIF_ID;
+  final double? _FIRST_RADIUS_M;
+  final double? _SECOND_RADIUS_M;
+  final double? _MIN_ELEVATION_DEG;
+  final double? _MIN_SEPARATION_M;
+  final double? _MAX_ACCELERATION_M_S2;
+  final double? _MAX_NORMAL_RATE_RAD_S;
+  final double? _SEPARATION_LOWER_M;
+  final double? _UNRESOLVED_S;
+  final String? _PROPAGATOR;
+  final List<String>? _FIRST_RELAY_IDS;
+  final List<String>? _SECOND_RELAY_IDS;
+  final List<double>? _SAMPLE_TIMES_S;
+  final List<double>? _SAMPLE_VECTORS;
+  final List<ACHRelayContactObjectBuilder>? _CONTACTS;
+
+  ACHRelayNetworkObjectBuilder({
+    String? EPOCH,
+    int? FIRST_CENTER_NAIF_ID,
+    int? firstCenterNaifId,
+    int? SECOND_CENTER_NAIF_ID,
+    int? secondCenterNaifId,
+    double? FIRST_RADIUS_M,
+    double? firstRadiusM,
+    double? SECOND_RADIUS_M,
+    double? secondRadiusM,
+    double? MIN_ELEVATION_DEG,
+    double? minElevationDeg,
+    double? MIN_SEPARATION_M,
+    double? minSeparationM,
+    double? MAX_ACCELERATION_M_S2,
+    double? maxAccelerationMS2,
+    double? MAX_NORMAL_RATE_RAD_S,
+    double? maxNormalRateRadS,
+    double? SEPARATION_LOWER_M,
+    double? separationLowerM,
+    double? UNRESOLVED_S,
+    double? unresolvedS,
+    String? PROPAGATOR,
+    List<String>? FIRST_RELAY_IDS,
+    List<String>? firstRelayIds,
+    List<String>? SECOND_RELAY_IDS,
+    List<String>? secondRelayIds,
+    List<double>? SAMPLE_TIMES_S,
+    List<double>? sampleTimesS,
+    List<double>? SAMPLE_VECTORS,
+    List<double>? sampleVectors,
+    List<ACHRelayContactObjectBuilder>? CONTACTS,
+  })
+      : _EPOCH = EPOCH,
+        _FIRST_CENTER_NAIF_ID = firstCenterNaifId ?? FIRST_CENTER_NAIF_ID,
+        _SECOND_CENTER_NAIF_ID = secondCenterNaifId ?? SECOND_CENTER_NAIF_ID,
+        _FIRST_RADIUS_M = firstRadiusM ?? FIRST_RADIUS_M,
+        _SECOND_RADIUS_M = secondRadiusM ?? SECOND_RADIUS_M,
+        _MIN_ELEVATION_DEG = minElevationDeg ?? MIN_ELEVATION_DEG,
+        _MIN_SEPARATION_M = minSeparationM ?? MIN_SEPARATION_M,
+        _MAX_ACCELERATION_M_S2 = maxAccelerationMS2 ?? MAX_ACCELERATION_M_S2,
+        _MAX_NORMAL_RATE_RAD_S = maxNormalRateRadS ?? MAX_NORMAL_RATE_RAD_S,
+        _SEPARATION_LOWER_M = separationLowerM ?? SEPARATION_LOWER_M,
+        _UNRESOLVED_S = unresolvedS ?? UNRESOLVED_S,
+        _PROPAGATOR = PROPAGATOR,
+        _FIRST_RELAY_IDS = firstRelayIds ?? FIRST_RELAY_IDS,
+        _SECOND_RELAY_IDS = secondRelayIds ?? SECOND_RELAY_IDS,
+        _SAMPLE_TIMES_S = sampleTimesS ?? SAMPLE_TIMES_S,
+        _SAMPLE_VECTORS = sampleVectors ?? SAMPLE_VECTORS,
+        _CONTACTS = CONTACTS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? EPOCHOffset = _EPOCH == null ? null
+        : fbBuilder.writeString(_EPOCH!);
+    final int? PROPAGATOROffset = _PROPAGATOR == null ? null
+        : fbBuilder.writeString(_PROPAGATOR!);
+    final int? FIRST_RELAY_IDSOffset = _FIRST_RELAY_IDS == null ? null
+        : fbBuilder.writeList(_FIRST_RELAY_IDS!.map(fbBuilder.writeString).toList());
+    final int? SECOND_RELAY_IDSOffset = _SECOND_RELAY_IDS == null ? null
+        : fbBuilder.writeList(_SECOND_RELAY_IDS!.map(fbBuilder.writeString).toList());
+    final int? SAMPLE_TIMES_SOffset = _SAMPLE_TIMES_S == null ? null
+        : fbBuilder.writeListFloat64(_SAMPLE_TIMES_S!);
+    final int? SAMPLE_VECTORSOffset = _SAMPLE_VECTORS == null ? null
+        : fbBuilder.writeListFloat64(_SAMPLE_VECTORS!);
+    final int? CONTACTSOffset = _CONTACTS == null ? null
+        : fbBuilder.writeList(_CONTACTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(17);
+    fbBuilder.addOffset(0, EPOCHOffset);
+    fbBuilder.addInt32(1, _FIRST_CENTER_NAIF_ID);
+    fbBuilder.addInt32(2, _SECOND_CENTER_NAIF_ID);
+    fbBuilder.addFloat64(3, _FIRST_RADIUS_M);
+    fbBuilder.addFloat64(4, _SECOND_RADIUS_M);
+    fbBuilder.addFloat64(5, _MIN_ELEVATION_DEG);
+    fbBuilder.addFloat64(6, _MIN_SEPARATION_M);
+    fbBuilder.addFloat64(7, _MAX_ACCELERATION_M_S2);
+    fbBuilder.addFloat64(8, _MAX_NORMAL_RATE_RAD_S);
+    fbBuilder.addFloat64(9, _SEPARATION_LOWER_M);
+    fbBuilder.addFloat64(10, _UNRESOLVED_S);
+    fbBuilder.addOffset(11, PROPAGATOROffset);
+    fbBuilder.addOffset(12, FIRST_RELAY_IDSOffset);
+    fbBuilder.addOffset(13, SECOND_RELAY_IDSOffset);
+    fbBuilder.addOffset(14, SAMPLE_TIMES_SOffset);
+    fbBuilder.addOffset(15, SAMPLE_VECTORSOffset);
+    fbBuilder.addOffset(16, CONTACTSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Access Chain Analysis request or result.
 class ACH {
   ACH._(this._bc, this._bcOffset);
@@ -832,10 +1217,12 @@ class ACH {
   List<ACHWindow>? get lostWindows => LOST_WINDOWS;
   List<ACHRankedSample>? get RANKED_SAMPLES => const fb.ListReader<ACHRankedSample>(ACHRankedSample.reader).vTableGetNullable(_bc, _bcOffset, 54);
   List<ACHRankedSample>? get rankedSamples => RANKED_SAMPLES;
+  ACHRelayNetwork? get RELAY_NETWORK => ACHRelayNetwork.reader.vTableGetNullable(_bc, _bcOffset, 56);
+  ACHRelayNetwork? get relayNetwork => RELAY_NETWORK;
 
   @override
   String toString() {
-    return 'ACH{analysisId: ${analysisId}, envelopeKind: ${envelopeKind}, resultState: ${resultState}, searchMode: ${searchMode}, sourceObjectId: ${sourceObjectId}, serviceRateBps: ${serviceRateBps}, maxHops: ${maxHops}, maxCandidatePaths: ${maxCandidatePaths}, studyStartS: ${studyStartS}, studyEndS: ${studyEndS}, totalServiceDurationS: ${totalServiceDurationS}, serviceAvailabilityFraction: ${serviceAvailabilityFraction}, lostDurationS: ${lostDurationS}, sourceDigestSha256: ${sourceDigestSha256}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, simultaneousRelays: ${simultaneousRelays}, destinationSiteIds: ${destinationSiteIds}, linkAnalysisFilter: ${linkAnalysisFilter}, excludedGroundStations: ${excludedGroundStations}, sensorGate: ${sensorGate}, explicitPaths: ${explicitPaths}, pathResults: ${pathResults}, unionWindows: ${unionWindows}, lostWindows: ${lostWindows}, rankedSamples: ${rankedSamples}}';
+    return 'ACH{analysisId: ${analysisId}, envelopeKind: ${envelopeKind}, resultState: ${resultState}, searchMode: ${searchMode}, sourceObjectId: ${sourceObjectId}, serviceRateBps: ${serviceRateBps}, maxHops: ${maxHops}, maxCandidatePaths: ${maxCandidatePaths}, studyStartS: ${studyStartS}, studyEndS: ${studyEndS}, totalServiceDurationS: ${totalServiceDurationS}, serviceAvailabilityFraction: ${serviceAvailabilityFraction}, lostDurationS: ${lostDurationS}, sourceDigestSha256: ${sourceDigestSha256}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, simultaneousRelays: ${simultaneousRelays}, destinationSiteIds: ${destinationSiteIds}, linkAnalysisFilter: ${linkAnalysisFilter}, excludedGroundStations: ${excludedGroundStations}, sensorGate: ${sensorGate}, explicitPaths: ${explicitPaths}, pathResults: ${pathResults}, unionWindows: ${unionWindows}, lostWindows: ${lostWindows}, rankedSamples: ${rankedSamples}, relayNetwork: ${relayNetwork}}';
   }
 }
 
@@ -853,7 +1240,7 @@ class ACHBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(26);
+    fbBuilder.startTable(27);
   }
 
   int addAnalysisIdOffset(int? offset) {
@@ -960,6 +1347,10 @@ class ACHBuilder {
     fbBuilder.addOffset(25, offset);
     return fbBuilder.offset;
   }
+  int addRelayNetworkOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -993,6 +1384,7 @@ class ACHObjectBuilder extends fb.ObjectBuilder {
   final List<ACHWindowObjectBuilder>? _UNION_WINDOWS;
   final List<ACHWindowObjectBuilder>? _LOST_WINDOWS;
   final List<ACHRankedSampleObjectBuilder>? _RANKED_SAMPLES;
+  final ACHRelayNetworkObjectBuilder? _RELAY_NETWORK;
 
   ACHObjectBuilder({
     String? ANALYSIS_ID,
@@ -1047,6 +1439,8 @@ class ACHObjectBuilder extends fb.ObjectBuilder {
     List<ACHWindowObjectBuilder>? lostWindows,
     List<ACHRankedSampleObjectBuilder>? RANKED_SAMPLES,
     List<ACHRankedSampleObjectBuilder>? rankedSamples,
+    ACHRelayNetworkObjectBuilder? RELAY_NETWORK,
+    ACHRelayNetworkObjectBuilder? relayNetwork,
   })
       : _ANALYSIS_ID = analysisId ?? ANALYSIS_ID,
         _ENVELOPE_KIND = envelopeKind ?? ENVELOPE_KIND,
@@ -1073,7 +1467,8 @@ class ACHObjectBuilder extends fb.ObjectBuilder {
         _PATH_RESULTS = pathResults ?? PATH_RESULTS,
         _UNION_WINDOWS = unionWindows ?? UNION_WINDOWS,
         _LOST_WINDOWS = lostWindows ?? LOST_WINDOWS,
-        _RANKED_SAMPLES = rankedSamples ?? RANKED_SAMPLES;
+        _RANKED_SAMPLES = rankedSamples ?? RANKED_SAMPLES,
+        _RELAY_NETWORK = relayNetwork ?? RELAY_NETWORK;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1107,7 +1502,8 @@ class ACHObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_LOST_WINDOWS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? RANKED_SAMPLESOffset = _RANKED_SAMPLES == null ? null
         : fbBuilder.writeList(_RANKED_SAMPLES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(26);
+    final int? RELAY_NETWORKOffset = _RELAY_NETWORK?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(27);
     fbBuilder.addOffset(0, ANALYSIS_IDOffset);
     fbBuilder.addInt8(1, _ENVELOPE_KIND?.value);
     fbBuilder.addInt8(2, _RESULT_STATE?.value);
@@ -1134,6 +1530,7 @@ class ACHObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(23, UNION_WINDOWSOffset);
     fbBuilder.addOffset(24, LOST_WINDOWSOffset);
     fbBuilder.addOffset(25, RANKED_SAMPLESOffset);
+    fbBuilder.addOffset(26, RELAY_NETWORKOffset);
     return fbBuilder.endTable();
   }
 

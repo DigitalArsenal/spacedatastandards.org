@@ -760,6 +760,7 @@ impl<'a> SCNDisplayStyle<'a> {
     pub const VT_MODEL_COUNT: ::flatbuffers::VOffsetT = 68;
     pub const VT_COVARIANCE_COUNT: ::flatbuffers::VOffsetT = 70;
     pub const VT_AXES_FRAME: ::flatbuffers::VOffsetT = 72;
+    pub const VT_SENSOR_PATTERN_AT_RANGE: ::flatbuffers::VOffsetT = 74;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -799,6 +800,7 @@ impl<'a> SCNDisplayStyle<'a> {
         if let Some(x) = args.PATH_RELATIVE_TO { builder.add_PATH_RELATIVE_TO(x); }
         if let Some(x) = args.OUTLINE_COLOR { builder.add_OUTLINE_COLOR(x); }
         if let Some(x) = args.DOT_COLOR { builder.add_DOT_COLOR(x); }
+        builder.add_SENSOR_PATTERN_AT_RANGE(args.SENSOR_PATTERN_AT_RANGE);
         builder.add_AXES_FRAME(args.AXES_FRAME);
         builder.add_SHOW_SELECTOR_LABEL(args.SHOW_SELECTOR_LABEL);
         builder.add_SHOW_SELECTOR(args.SHOW_SELECTOR);
@@ -860,6 +862,7 @@ impl<'a> SCNDisplayStyle<'a> {
         let MODEL_COUNT = self.MODEL_COUNT();
         let COVARIANCE_COUNT = self.COVARIANCE_COUNT();
         let AXES_FRAME = self.AXES_FRAME();
+        let SENSOR_PATTERN_AT_RANGE = self.SENSOR_PATTERN_AT_RANGE();
         SCNDisplayStyleT {
             DOT_COLOR,
             DOT_SIZE,
@@ -896,6 +899,7 @@ impl<'a> SCNDisplayStyle<'a> {
             MODEL_COUNT,
             COVARIANCE_COUNT,
             AXES_FRAME,
+            SENSOR_PATTERN_AT_RANGE,
         }
     }
 
@@ -1179,6 +1183,15 @@ impl<'a> SCNDisplayStyle<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<scnAxesFrame>(SCNDisplayStyle::VT_AXES_FRAME, Some(scnAxesFrame::UNSET)).unwrap()}
     }
+
+    /// Explicit display choice. Physical link budget and access range are unchanged.
+    #[inline]
+    pub fn SENSOR_PATTERN_AT_RANGE(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNDisplayStyle::VT_SENSOR_PATTERN_AT_RANGE, Some(scnToggle::UNSET)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCNDisplayStyle<'_> {
@@ -1222,6 +1235,7 @@ impl ::flatbuffers::Verifiable for SCNDisplayStyle<'_> {
             .visit_field::<f64>("MODEL_COUNT", Self::VT_MODEL_COUNT, false)?
             .visit_field::<f64>("COVARIANCE_COUNT", Self::VT_COVARIANCE_COUNT, false)?
             .visit_field::<scnAxesFrame>("AXES_FRAME", Self::VT_AXES_FRAME, false)?
+            .visit_field::<scnToggle>("SENSOR_PATTERN_AT_RANGE", Self::VT_SENSOR_PATTERN_AT_RANGE, false)?
             .finish();
         Ok(())
     }
@@ -1263,6 +1277,7 @@ pub struct SCNDisplayStyleArgs<'a> {
     pub MODEL_COUNT: f64,
     pub COVARIANCE_COUNT: f64,
     pub AXES_FRAME: scnAxesFrame,
+    pub SENSOR_PATTERN_AT_RANGE: scnToggle,
 }
 
 impl<'a> Default for SCNDisplayStyleArgs<'a> {
@@ -1304,6 +1319,7 @@ impl<'a> Default for SCNDisplayStyleArgs<'a> {
             MODEL_COUNT: f64::NAN,
             COVARIANCE_COUNT: f64::NAN,
             AXES_FRAME: scnAxesFrame::UNSET,
+            SENSOR_PATTERN_AT_RANGE: scnToggle::UNSET,
         }
     }
 }
@@ -1490,6 +1506,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNDisplayStyleBuilder<'a, 'b
     }
 
     #[inline]
+    pub fn add_SENSOR_PATTERN_AT_RANGE(&mut self, SENSOR_PATTERN_AT_RANGE: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNDisplayStyle::VT_SENSOR_PATTERN_AT_RANGE, SENSOR_PATTERN_AT_RANGE, scnToggle::UNSET);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNDisplayStyleBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNDisplayStyleBuilder {
@@ -1543,6 +1564,7 @@ impl ::core::fmt::Debug for SCNDisplayStyle<'_> {
         ds.field("MODEL_COUNT", &self.MODEL_COUNT());
         ds.field("COVARIANCE_COUNT", &self.COVARIANCE_COUNT());
         ds.field("AXES_FRAME", &self.AXES_FRAME());
+        ds.field("SENSOR_PATTERN_AT_RANGE", &self.SENSOR_PATTERN_AT_RANGE());
         ds.finish()
     }
 }
@@ -1585,6 +1607,7 @@ pub struct SCNDisplayStyleT {
     pub MODEL_COUNT: f64,
     pub COVARIANCE_COUNT: f64,
     pub AXES_FRAME: scnAxesFrame,
+    pub SENSOR_PATTERN_AT_RANGE: scnToggle,
 }
 
 impl Default for SCNDisplayStyleT {
@@ -1625,6 +1648,7 @@ impl Default for SCNDisplayStyleT {
             MODEL_COUNT: f64::NAN,
             COVARIANCE_COUNT: f64::NAN,
             AXES_FRAME: scnAxesFrame::UNSET,
+            SENSOR_PATTERN_AT_RANGE: scnToggle::UNSET,
         }
     }
 }
@@ -1683,6 +1707,7 @@ impl SCNDisplayStyleT {
         let MODEL_COUNT = self.MODEL_COUNT;
         let COVARIANCE_COUNT = self.COVARIANCE_COUNT;
         let AXES_FRAME = self.AXES_FRAME;
+        let SENSOR_PATTERN_AT_RANGE = self.SENSOR_PATTERN_AT_RANGE;
         SCNDisplayStyle::create(_fbb, &SCNDisplayStyleArgs{
             DOT_COLOR,
             DOT_SIZE,
@@ -1719,6 +1744,7 @@ impl SCNDisplayStyleT {
             MODEL_COUNT,
             COVARIANCE_COUNT,
             AXES_FRAME,
+            SENSOR_PATTERN_AT_RANGE,
         })
     }
 }

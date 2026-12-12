@@ -84,6 +84,7 @@ public struct ACH : IFlatbufferObject
   public int LOST_WINDOWSLength { get { int o = __p.__offset(52); return o != 0 ? __p.__vector_len(o) : 0; } }
   public ACHRankedSample? RANKED_SAMPLES(int j) { int o = __p.__offset(54); return o != 0 ? (ACHRankedSample?)(new ACHRankedSample()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int RANKED_SAMPLESLength { get { int o = __p.__offset(54); return o != 0 ? __p.__vector_len(o) : 0; } }
+  public ACHRelayNetwork? RELAY_NETWORK { get { int o = __p.__offset(56); return o != 0 ? (ACHRelayNetwork?)(new ACHRelayNetwork()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<ACH> CreateACH(FlatBufferBuilder builder,
       StringOffset ANALYSIS_IDOffset = default(StringOffset),
@@ -111,14 +112,16 @@ public struct ACH : IFlatbufferObject
       VectorOffset PATH_RESULTSOffset = default(VectorOffset),
       VectorOffset UNION_WINDOWSOffset = default(VectorOffset),
       VectorOffset LOST_WINDOWSOffset = default(VectorOffset),
-      VectorOffset RANKED_SAMPLESOffset = default(VectorOffset)) {
-    builder.StartTable(26);
+      VectorOffset RANKED_SAMPLESOffset = default(VectorOffset),
+      Offset<ACHRelayNetwork> RELAY_NETWORKOffset = default(Offset<ACHRelayNetwork>)) {
+    builder.StartTable(27);
     ACH.AddLOST_DURATION_S(builder, LOST_DURATION_S);
     ACH.AddSERVICE_AVAILABILITY_FRACTION(builder, SERVICE_AVAILABILITY_FRACTION);
     ACH.AddTOTAL_SERVICE_DURATION_S(builder, TOTAL_SERVICE_DURATION_S);
     ACH.AddSTUDY_END_S(builder, STUDY_END_S);
     ACH.AddSTUDY_START_S(builder, STUDY_START_S);
     ACH.AddSERVICE_RATE_BPS(builder, SERVICE_RATE_BPS);
+    ACH.AddRELAY_NETWORK(builder, RELAY_NETWORKOffset);
     ACH.AddRANKED_SAMPLES(builder, RANKED_SAMPLESOffset);
     ACH.AddLOST_WINDOWS(builder, LOST_WINDOWSOffset);
     ACH.AddUNION_WINDOWS(builder, UNION_WINDOWSOffset);
@@ -142,7 +145,7 @@ public struct ACH : IFlatbufferObject
     return ACH.EndACH(builder);
   }
 
-  public static void StartACH(FlatBufferBuilder builder) { builder.StartTable(26); }
+  public static void StartACH(FlatBufferBuilder builder) { builder.StartTable(27); }
   public static void AddANALYSIS_ID(FlatBufferBuilder builder, StringOffset ANALYSIS_IDOffset) { builder.AddOffset(0, ANALYSIS_IDOffset.Value, 0); }
   public static void AddENVELOPE_KIND(FlatBufferBuilder builder, achEnvelopeKind ENVELOPE_KIND) { builder.AddSbyte(1, (sbyte)ENVELOPE_KIND, 1); }
   public static void AddRESULT_STATE(FlatBufferBuilder builder, achResultState RESULT_STATE) { builder.AddSbyte(2, (sbyte)RESULT_STATE, 0); }
@@ -214,6 +217,7 @@ public struct ACH : IFlatbufferObject
   public static VectorOffset CreateRANKED_SAMPLESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ACHRankedSample>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateRANKED_SAMPLESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ACHRankedSample>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartRANKED_SAMPLESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddRELAY_NETWORK(FlatBufferBuilder builder, Offset<ACHRelayNetwork> RELAY_NETWORKOffset) { builder.AddOffset(26, RELAY_NETWORKOffset.Value, 0); }
   public static Offset<ACH> EndACH(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ACH>(o);
@@ -261,6 +265,7 @@ public struct ACH : IFlatbufferObject
     for (var _j = 0; _j < this.LOST_WINDOWSLength; ++_j) {_o.LOST_WINDOWS.Add(this.LOST_WINDOWS(_j).HasValue ? this.LOST_WINDOWS(_j).Value.UnPack() : null);}
     _o.RANKED_SAMPLES = new List<ACHRankedSampleT>();
     for (var _j = 0; _j < this.RANKED_SAMPLESLength; ++_j) {_o.RANKED_SAMPLES.Add(this.RANKED_SAMPLES(_j).HasValue ? this.RANKED_SAMPLES(_j).Value.UnPack() : null);}
+    _o.RELAY_NETWORK = this.RELAY_NETWORK.HasValue ? this.RELAY_NETWORK.Value.UnPack() : null;
   }
   public static Offset<ACH> Pack(FlatBufferBuilder builder, ACHT _o) {
     if (_o == null) return default(Offset<ACH>);
@@ -324,6 +329,7 @@ public struct ACH : IFlatbufferObject
       for (var _j = 0; _j < __RANKED_SAMPLES.Length; ++_j) { __RANKED_SAMPLES[_j] = ACHRankedSample.Pack(builder, _o.RANKED_SAMPLES[_j]); }
       _RANKED_SAMPLES = CreateRANKED_SAMPLESVector(builder, __RANKED_SAMPLES);
     }
+    var _RELAY_NETWORK = _o.RELAY_NETWORK == null ? default(Offset<ACHRelayNetwork>) : ACHRelayNetwork.Pack(builder, _o.RELAY_NETWORK);
     return CreateACH(
       builder,
       _ANALYSIS_ID,
@@ -351,7 +357,8 @@ public struct ACH : IFlatbufferObject
       _PATH_RESULTS,
       _UNION_WINDOWS,
       _LOST_WINDOWS,
-      _RANKED_SAMPLES);
+      _RANKED_SAMPLES,
+      _RELAY_NETWORK);
   }
 }
 
@@ -383,6 +390,7 @@ public class ACHT
   public List<ACHWindowT> UNION_WINDOWS { get; set; }
   public List<ACHWindowT> LOST_WINDOWS { get; set; }
   public List<ACHRankedSampleT> RANKED_SAMPLES { get; set; }
+  public ACHRelayNetworkT RELAY_NETWORK { get; set; }
 
   public ACHT() {
     this.ANALYSIS_ID = null;
@@ -411,6 +419,7 @@ public class ACHT
     this.UNION_WINDOWS = null;
     this.LOST_WINDOWS = null;
     this.RANKED_SAMPLES = null;
+    this.RELAY_NETWORK = null;
   }
   public static ACHT DeserializeFromBinary(byte[] fbBuffer) {
     return ACH.GetRootAsACH(new ByteBuffer(fbBuffer)).UnPack();
@@ -454,6 +463,7 @@ static public class ACHVerify
       && verifier.VerifyVectorOfTables(tablePos, 50 /*UNION_WINDOWS*/, ACHWindowVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 52 /*LOST_WINDOWS*/, ACHWindowVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 54 /*RANKED_SAMPLES*/, ACHRankedSampleVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 56 /*RELAY_NETWORK*/, ACHRelayNetworkVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

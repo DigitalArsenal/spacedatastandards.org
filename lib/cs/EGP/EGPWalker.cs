@@ -26,7 +26,7 @@ public struct EGPWalker : IFlatbufferObject
   /// F: relative phasing, 0 to PLANES - 1.
   public uint PHASING { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
   public double INCLINATION { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  /// Circular height above the WGS 84 equatorial radius, km.
+  /// Circular height above the center body equatorial radius, km.
   public double ALTITUDE_KM { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// CUSTOM only: the right ascension the ascending nodes are spread over.
   public double RA_OF_ASC_NODE_SPREAD { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
@@ -46,6 +46,15 @@ public struct EGPWalker : IFlatbufferObject
   public byte[] GetEPOCHArray() { return __p.__vector_as_array<byte>(26); }
   /// Catalog number of the first satellite; the others follow it in order.
   public uint FIRST_NORAD_CAT_ID { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// NAIF ID and name of the body whose equatorial radius and gravity define the orbit.
+  public int CENTER_NAIF_ID { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)399; } }
+  public string CENTER_NAME { get { int o = __p.__offset(32); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetCENTER_NAMEBytes() { return __p.__vector_as_span<byte>(32, 1); }
+#else
+  public ArraySegment<byte>? GetCENTER_NAMEBytes() { return __p.__vector_as_arraysegment(32); }
+#endif
+  public byte[] GetCENTER_NAMEArray() { return __p.__vector_as_array<byte>(32); }
 
   public static Offset<EGPWalker> CreateEGPWalker(FlatBufferBuilder builder,
       egpWalkerPattern PATTERN = egpWalkerPattern.UNSPECIFIED,
@@ -60,8 +69,10 @@ public struct EGPWalker : IFlatbufferObject
       double ECCENTRICITY = 0.0,
       double ARG_OF_PERICENTER = 0.0,
       StringOffset EPOCHOffset = default(StringOffset),
-      uint FIRST_NORAD_CAT_ID = 0) {
-    builder.StartTable(13);
+      uint FIRST_NORAD_CAT_ID = 0,
+      int CENTER_NAIF_ID = 399,
+      StringOffset CENTER_NAMEOffset = default(StringOffset)) {
+    builder.StartTable(15);
     EGPWalker.AddARG_OF_PERICENTER(builder, ARG_OF_PERICENTER);
     EGPWalker.AddECCENTRICITY(builder, ECCENTRICITY);
     EGPWalker.AddFIRST_MEAN_ANOMALY(builder, FIRST_MEAN_ANOMALY);
@@ -69,6 +80,8 @@ public struct EGPWalker : IFlatbufferObject
     EGPWalker.AddRA_OF_ASC_NODE_SPREAD(builder, RA_OF_ASC_NODE_SPREAD);
     EGPWalker.AddALTITUDE_KM(builder, ALTITUDE_KM);
     EGPWalker.AddINCLINATION(builder, INCLINATION);
+    EGPWalker.AddCENTER_NAME(builder, CENTER_NAMEOffset);
+    EGPWalker.AddCENTER_NAIF_ID(builder, CENTER_NAIF_ID);
     EGPWalker.AddFIRST_NORAD_CAT_ID(builder, FIRST_NORAD_CAT_ID);
     EGPWalker.AddEPOCH(builder, EPOCHOffset);
     EGPWalker.AddPHASING(builder, PHASING);
@@ -78,7 +91,7 @@ public struct EGPWalker : IFlatbufferObject
     return EGPWalker.EndEGPWalker(builder);
   }
 
-  public static void StartEGPWalker(FlatBufferBuilder builder) { builder.StartTable(13); }
+  public static void StartEGPWalker(FlatBufferBuilder builder) { builder.StartTable(15); }
   public static void AddPATTERN(FlatBufferBuilder builder, egpWalkerPattern PATTERN) { builder.AddSbyte(0, (sbyte)PATTERN, 0); }
   public static void AddTOTAL_SATELLITES(FlatBufferBuilder builder, uint TOTAL_SATELLITES) { builder.AddUint(1, TOTAL_SATELLITES, 0); }
   public static void AddPLANES(FlatBufferBuilder builder, uint PLANES) { builder.AddUint(2, PLANES, 0); }
@@ -92,6 +105,8 @@ public struct EGPWalker : IFlatbufferObject
   public static void AddARG_OF_PERICENTER(FlatBufferBuilder builder, double ARG_OF_PERICENTER) { builder.AddDouble(10, ARG_OF_PERICENTER, 0.0); }
   public static void AddEPOCH(FlatBufferBuilder builder, StringOffset EPOCHOffset) { builder.AddOffset(11, EPOCHOffset.Value, 0); }
   public static void AddFIRST_NORAD_CAT_ID(FlatBufferBuilder builder, uint FIRST_NORAD_CAT_ID) { builder.AddUint(12, FIRST_NORAD_CAT_ID, 0); }
+  public static void AddCENTER_NAIF_ID(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.AddInt(13, CENTER_NAIF_ID, 399); }
+  public static void AddCENTER_NAME(FlatBufferBuilder builder, StringOffset CENTER_NAMEOffset) { builder.AddOffset(14, CENTER_NAMEOffset.Value, 0); }
   public static Offset<EGPWalker> EndEGPWalker(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<EGPWalker>(o);
@@ -115,10 +130,13 @@ public struct EGPWalker : IFlatbufferObject
     _o.ARG_OF_PERICENTER = this.ARG_OF_PERICENTER;
     _o.EPOCH = this.EPOCH;
     _o.FIRST_NORAD_CAT_ID = this.FIRST_NORAD_CAT_ID;
+    _o.CENTER_NAIF_ID = this.CENTER_NAIF_ID;
+    _o.CENTER_NAME = this.CENTER_NAME;
   }
   public static Offset<EGPWalker> Pack(FlatBufferBuilder builder, EGPWalkerT _o) {
     if (_o == null) return default(Offset<EGPWalker>);
     var _EPOCH = _o.EPOCH == null ? default(StringOffset) : builder.CreateString(_o.EPOCH);
+    var _CENTER_NAME = _o.CENTER_NAME == null ? default(StringOffset) : builder.CreateString(_o.CENTER_NAME);
     return CreateEGPWalker(
       builder,
       _o.PATTERN,
@@ -133,7 +151,9 @@ public struct EGPWalker : IFlatbufferObject
       _o.ECCENTRICITY,
       _o.ARG_OF_PERICENTER,
       _EPOCH,
-      _o.FIRST_NORAD_CAT_ID);
+      _o.FIRST_NORAD_CAT_ID,
+      _o.CENTER_NAIF_ID,
+      _CENTER_NAME);
   }
 }
 
@@ -152,6 +172,8 @@ public class EGPWalkerT
   public double ARG_OF_PERICENTER { get; set; }
   public string EPOCH { get; set; }
   public uint FIRST_NORAD_CAT_ID { get; set; }
+  public int CENTER_NAIF_ID { get; set; }
+  public string CENTER_NAME { get; set; }
 
   public EGPWalkerT() {
     this.PATTERN = egpWalkerPattern.UNSPECIFIED;
@@ -167,6 +189,8 @@ public class EGPWalkerT
     this.ARG_OF_PERICENTER = 0.0;
     this.EPOCH = null;
     this.FIRST_NORAD_CAT_ID = 0;
+    this.CENTER_NAIF_ID = 399;
+    this.CENTER_NAME = null;
   }
 }
 
@@ -189,6 +213,8 @@ static public class EGPWalkerVerify
       && verifier.VerifyField(tablePos, 24 /*ARG_OF_PERICENTER*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 26 /*EPOCH*/, false)
       && verifier.VerifyField(tablePos, 28 /*FIRST_NORAD_CAT_ID*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 30 /*CENTER_NAIF_ID*/, 4 /*int*/, 4, false)
+      && verifier.VerifyString(tablePos, 32 /*CENTER_NAME*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

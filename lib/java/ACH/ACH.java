@@ -97,6 +97,8 @@ public final class ACH extends com.google.flatbuffers.Table {
   public int RANKED_SAMPLESLength() { int o = __offset(54); return o != 0 ? __vector_len(o) : 0; }
   public ACHRankedSample.Vector rankedSamplesVector() { return rankedSamplesVector(new ACHRankedSample.Vector()); }
   public ACHRankedSample.Vector rankedSamplesVector(ACHRankedSample.Vector obj) { int o = __offset(54); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public ACHRelayNetwork RELAY_NETWORK() { return RELAY_NETWORK(new ACHRelayNetwork()); }
+  public ACHRelayNetwork RELAY_NETWORK(ACHRelayNetwork obj) { int o = __offset(56); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createACH(FlatBufferBuilder builder,
       int ANALYSIS_IDOffset,
@@ -124,14 +126,16 @@ public final class ACH extends com.google.flatbuffers.Table {
       int PATH_RESULTSOffset,
       int UNION_WINDOWSOffset,
       int LOST_WINDOWSOffset,
-      int RANKED_SAMPLESOffset) {
-    builder.startTable(26);
+      int RANKED_SAMPLESOffset,
+      int RELAY_NETWORKOffset) {
+    builder.startTable(27);
     ACH.addLostDurationS(builder, LOST_DURATION_S);
     ACH.addServiceAvailabilityFraction(builder, SERVICE_AVAILABILITY_FRACTION);
     ACH.addTotalServiceDurationS(builder, TOTAL_SERVICE_DURATION_S);
     ACH.addStudyEndS(builder, STUDY_END_S);
     ACH.addStudyStartS(builder, STUDY_START_S);
     ACH.addServiceRateBps(builder, SERVICE_RATE_BPS);
+    ACH.addRelayNetwork(builder, RELAY_NETWORKOffset);
     ACH.addRankedSamples(builder, RANKED_SAMPLESOffset);
     ACH.addLostWindows(builder, LOST_WINDOWSOffset);
     ACH.addUnionWindows(builder, UNION_WINDOWSOffset);
@@ -155,7 +159,7 @@ public final class ACH extends com.google.flatbuffers.Table {
     return ACH.endACH(builder);
   }
 
-  public static void startACH(FlatBufferBuilder builder) { builder.startTable(26); }
+  public static void startACH(FlatBufferBuilder builder) { builder.startTable(27); }
   public static void addAnalysisId(FlatBufferBuilder builder, int ANALYSIS_IDOffset) { builder.addOffset(0, ANALYSIS_IDOffset, 0); }
   public static void addEnvelopeKind(FlatBufferBuilder builder, byte ENVELOPE_KIND) { builder.addByte(1, ENVELOPE_KIND, 1); }
   public static void addResultState(FlatBufferBuilder builder, byte RESULT_STATE) { builder.addByte(2, RESULT_STATE, 0); }
@@ -200,6 +204,7 @@ public final class ACH extends com.google.flatbuffers.Table {
   public static void addRankedSamples(FlatBufferBuilder builder, int RANKED_SAMPLESOffset) { builder.addOffset(25, RANKED_SAMPLESOffset, 0); }
   public static int createRankedSamplesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startRankedSamplesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addRelayNetwork(FlatBufferBuilder builder, int RELAY_NETWORKOffset) { builder.addOffset(26, RELAY_NETWORKOffset, 0); }
   public static int endACH(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

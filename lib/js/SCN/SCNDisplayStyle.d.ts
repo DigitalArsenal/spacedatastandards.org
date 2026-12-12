@@ -57,6 +57,10 @@ export declare class SCNDisplayStyle implements flatbuffers.IUnpackableObject<SC
      * Reference frame of the axes controlled by SHOW_RIC_AXES.
      */
     AXES_FRAME(): scnAxesFrame;
+    /**
+     * Explicit display choice. Physical link budget and access range are unchanged.
+     */
+    SENSOR_PATTERN_AT_RANGE(): scnToggle;
     static startSCNDisplayStyle(builder: flatbuffers.Builder): void;
     static addDotColor(builder: flatbuffers.Builder, DOT_COLOROffset: flatbuffers.Offset): void;
     static addDotSize(builder: flatbuffers.Builder, DOT_SIZE: number): void;
@@ -93,8 +97,9 @@ export declare class SCNDisplayStyle implements flatbuffers.IUnpackableObject<SC
     static addModelCount(builder: flatbuffers.Builder, MODEL_COUNT: number): void;
     static addCovarianceCount(builder: flatbuffers.Builder, COVARIANCE_COUNT: number): void;
     static addAxesFrame(builder: flatbuffers.Builder, AXES_FRAME: scnAxesFrame): void;
+    static addSensorPatternAtRange(builder: flatbuffers.Builder, SENSOR_PATTERN_AT_RANGE: scnToggle): void;
     static endSCNDisplayStyle(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createSCNDisplayStyle(builder: flatbuffers.Builder, DOT_COLOROffset: flatbuffers.Offset, DOT_SIZE: number, OUTLINE_COLOROffset: flatbuffers.Offset, OUTLINE_WIDTH: number, SHOW_PATH: scnToggle, PATH_RELATIVE_TOOffset: flatbuffers.Offset, PATH_COLOROffset: flatbuffers.Offset, PATH_WIDTH: number, PATH_AHEAD_MIN: number, PATH_BEHIND_MIN: number, SHOW_LABEL: scnToggle, LABEL_COLOROffset: flatbuffers.Offset, LABEL_SIZE: number, LABEL_OPACITY: number, SHOW_RIC_AXES: scnToggle, RIC_AXES_LENGTH_KM: number, SHOW_MODEL: scnToggle, SHOW_COVARIANCE: scnToggle, SHOW_SELECTOR: scnToggle, SHOW_SELECTOR_LABEL: scnToggle, SELECTOR_COLOROffset: flatbuffers.Offset, SELECTOR_WIDTH: number, SELECTOR_SEGMENTS: number, SELECTOR_FILL: number, SELECTOR_BINDINGOffset: flatbuffers.Offset, SELECTOR_MIN: number, SELECTOR_MAX: number, ORIENT_RADIAL_DEG: number, ORIENT_CROSS_TRACK_DEG: number, ORIENT_IN_TRACK_DEG: number, LABEL_COUNT: number, RIC_AXES_COUNT: number, MODEL_COUNT: number, COVARIANCE_COUNT: number, AXES_FRAME: scnAxesFrame): flatbuffers.Offset;
+    static createSCNDisplayStyle(builder: flatbuffers.Builder, DOT_COLOROffset: flatbuffers.Offset, DOT_SIZE: number, OUTLINE_COLOROffset: flatbuffers.Offset, OUTLINE_WIDTH: number, SHOW_PATH: scnToggle, PATH_RELATIVE_TOOffset: flatbuffers.Offset, PATH_COLOROffset: flatbuffers.Offset, PATH_WIDTH: number, PATH_AHEAD_MIN: number, PATH_BEHIND_MIN: number, SHOW_LABEL: scnToggle, LABEL_COLOROffset: flatbuffers.Offset, LABEL_SIZE: number, LABEL_OPACITY: number, SHOW_RIC_AXES: scnToggle, RIC_AXES_LENGTH_KM: number, SHOW_MODEL: scnToggle, SHOW_COVARIANCE: scnToggle, SHOW_SELECTOR: scnToggle, SHOW_SELECTOR_LABEL: scnToggle, SELECTOR_COLOROffset: flatbuffers.Offset, SELECTOR_WIDTH: number, SELECTOR_SEGMENTS: number, SELECTOR_FILL: number, SELECTOR_BINDINGOffset: flatbuffers.Offset, SELECTOR_MIN: number, SELECTOR_MAX: number, ORIENT_RADIAL_DEG: number, ORIENT_CROSS_TRACK_DEG: number, ORIENT_IN_TRACK_DEG: number, LABEL_COUNT: number, RIC_AXES_COUNT: number, MODEL_COUNT: number, COVARIANCE_COUNT: number, AXES_FRAME: scnAxesFrame, SENSOR_PATTERN_AT_RANGE: scnToggle): flatbuffers.Offset;
     unpack(): SCNDisplayStyleT;
     unpackTo(_o: SCNDisplayStyleT): void;
 }
@@ -134,7 +139,8 @@ export declare class SCNDisplayStyleT implements flatbuffers.IGeneratedObject {
     MODEL_COUNT: number;
     COVARIANCE_COUNT: number;
     AXES_FRAME: scnAxesFrame;
-    constructor(DOT_COLOR?: string | Uint8Array | null, DOT_SIZE?: number, OUTLINE_COLOR?: string | Uint8Array | null, OUTLINE_WIDTH?: number, SHOW_PATH?: scnToggle, PATH_RELATIVE_TO?: string | Uint8Array | null, PATH_COLOR?: string | Uint8Array | null, PATH_WIDTH?: number, PATH_AHEAD_MIN?: number, PATH_BEHIND_MIN?: number, SHOW_LABEL?: scnToggle, LABEL_COLOR?: string | Uint8Array | null, LABEL_SIZE?: number, LABEL_OPACITY?: number, SHOW_RIC_AXES?: scnToggle, RIC_AXES_LENGTH_KM?: number, SHOW_MODEL?: scnToggle, SHOW_COVARIANCE?: scnToggle, SHOW_SELECTOR?: scnToggle, SHOW_SELECTOR_LABEL?: scnToggle, SELECTOR_COLOR?: string | Uint8Array | null, SELECTOR_WIDTH?: number, SELECTOR_SEGMENTS?: number, SELECTOR_FILL?: number, SELECTOR_BINDING?: string | Uint8Array | null, SELECTOR_MIN?: number, SELECTOR_MAX?: number, ORIENT_RADIAL_DEG?: number, ORIENT_CROSS_TRACK_DEG?: number, ORIENT_IN_TRACK_DEG?: number, LABEL_COUNT?: number, RIC_AXES_COUNT?: number, MODEL_COUNT?: number, COVARIANCE_COUNT?: number, AXES_FRAME?: scnAxesFrame);
+    SENSOR_PATTERN_AT_RANGE: scnToggle;
+    constructor(DOT_COLOR?: string | Uint8Array | null, DOT_SIZE?: number, OUTLINE_COLOR?: string | Uint8Array | null, OUTLINE_WIDTH?: number, SHOW_PATH?: scnToggle, PATH_RELATIVE_TO?: string | Uint8Array | null, PATH_COLOR?: string | Uint8Array | null, PATH_WIDTH?: number, PATH_AHEAD_MIN?: number, PATH_BEHIND_MIN?: number, SHOW_LABEL?: scnToggle, LABEL_COLOR?: string | Uint8Array | null, LABEL_SIZE?: number, LABEL_OPACITY?: number, SHOW_RIC_AXES?: scnToggle, RIC_AXES_LENGTH_KM?: number, SHOW_MODEL?: scnToggle, SHOW_COVARIANCE?: scnToggle, SHOW_SELECTOR?: scnToggle, SHOW_SELECTOR_LABEL?: scnToggle, SELECTOR_COLOR?: string | Uint8Array | null, SELECTOR_WIDTH?: number, SELECTOR_SEGMENTS?: number, SELECTOR_FILL?: number, SELECTOR_BINDING?: string | Uint8Array | null, SELECTOR_MIN?: number, SELECTOR_MAX?: number, ORIENT_RADIAL_DEG?: number, ORIENT_CROSS_TRACK_DEG?: number, ORIENT_IN_TRACK_DEG?: number, LABEL_COUNT?: number, RIC_AXES_COUNT?: number, MODEL_COUNT?: number, COVARIANCE_COUNT?: number, AXES_FRAME?: scnAxesFrame, SENSOR_PATTERN_AT_RANGE?: scnToggle);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SCNDisplayStyle.d.ts.map

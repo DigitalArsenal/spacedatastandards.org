@@ -34,6 +34,10 @@ class ACHPathResult
 
 class ACHRankedSample
 
+class ACHRelayContact
+
+class ACHRelayNetwork
+
 class ACH
 
 /// One explicit ordered route of directed-link analysis IDs.
@@ -258,6 +262,202 @@ struct ACHRankedSampleBuilder:
     def end():
         return b_.EndObject()
 
+/// A selected three-hop route for [START_S, END_S), in seconds from EPOCH.
+/// Each relay indexes the corresponding ordered list in ACHRelayNetwork.
+class ACHRelayContact : flatbuffers.handle
+    def START_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    def END_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+    def FIRST_INDEX() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 8, 0)
+    def SECOND_INDEX() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 10, 0)
+
+def GetRootAsACHRelayContact(buf:string): return ACHRelayContact { buf, flatbuffers.indirect(buf, 0) }
+
+struct ACHRelayContactBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(4)
+        return this
+    def add_START_S(START_S:float):
+        b_.PrependFloat64Slot(0, START_S, 0.0)
+        return this
+    def add_END_S(END_S:float):
+        b_.PrependFloat64Slot(1, END_S, 0.0)
+        return this
+    def add_FIRST_INDEX(FIRST_INDEX:int):
+        b_.PrependUint32Slot(2, FIRST_INDEX, 0)
+        return this
+    def add_SECOND_INDEX(SECOND_INDEX:int):
+        b_.PrependUint32Slot(3, SECOND_INDEX, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Geometric surface to orbit to orbit to surface optical access.
+/// SOURCE_OBJECT_ID and DESTINATION_SITE_IDS[0] identify the surface endpoints.
+/// The two ordered relay lists contain actual scene object references. All
+/// positions are supplied by the caller's explicit propagator and ephemeris.
+/// Only the request carries the dense arrays. The result binds that request
+/// by SOURCE_DIGEST_SHA256 and carries the selected contacts for replay.
+class ACHRelayNetwork : flatbuffers.handle
+    def EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def FIRST_CENTER_NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 6, 0)
+    def SECOND_CENTER_NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 8, 0)
+    def FIRST_RADIUS_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    def SECOND_RADIUS_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    def MIN_ELEVATION_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    def MIN_SEPARATION_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+    /// A conservative bound on the acceleration of any supplied position
+    /// vector, in m/s^2. The linear interpolation error over h is at most
+    /// MAX_ACCELERATION_M_S2 times h squared divided by eight.
+    def MAX_ACCELERATION_M_S2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, 0.0)
+    /// The surface normal on either body rotates no faster than this.
+    def MAX_NORMAL_RATE_RAD_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, 0.0)
+    /// Result. A lower bound over the entire window, including between samples.
+    def SEPARATION_LOWER_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// Result. Total seconds of intervals which the supplied motion bounds
+    /// cannot resolve. These count against availability.
+    def UNRESOLVED_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, 0.0)
+    /// Identifies the source of the states used to compute the link windows.
+    def PROPAGATOR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
+    def FIRST_RELAY_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 28) + i * 4)
+    def FIRST_RELAY_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 28)
+    def SECOND_RELAY_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 30) + i * 4)
+    def SECOND_RELAY_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 30)
+    /// Increasing seconds from EPOCH, including the study endpoints.
+    def SAMPLE_TIMES_S(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 32) + i * 8)
+    def SAMPLE_TIMES_S_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 32)
+    /// Each time has 5 + N + M consecutive ICRF XYZ triples. In order,
+    /// second center from first, first site from first center, first zenith
+    /// (unit), second site from second center, second zenith (unit), then
+    /// each first relay from first center and each second relay from second
+    /// center. All displacements are meters. No retarded-time correction.
+    def SAMPLE_VECTORS(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 34) + i * 8)
+    def SAMPLE_VECTORS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 34)
+    def CONTACTS(i:int) -> ACHRelayContact:
+        return ACHRelayContact { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 36) + i * 4) }
+    def CONTACTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 36)
+
+def GetRootAsACHRelayNetwork(buf:string): return ACHRelayNetwork { buf, flatbuffers.indirect(buf, 0) }
+
+struct ACHRelayNetworkBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(17)
+        return this
+    def add_EPOCH(EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, EPOCH)
+        return this
+    def add_FIRST_CENTER_NAIF_ID(FIRST_CENTER_NAIF_ID:int):
+        b_.PrependInt32Slot(1, FIRST_CENTER_NAIF_ID, 0)
+        return this
+    def add_SECOND_CENTER_NAIF_ID(SECOND_CENTER_NAIF_ID:int):
+        b_.PrependInt32Slot(2, SECOND_CENTER_NAIF_ID, 0)
+        return this
+    def add_FIRST_RADIUS_M(FIRST_RADIUS_M:float):
+        b_.PrependFloat64Slot(3, FIRST_RADIUS_M, 0.0)
+        return this
+    def add_SECOND_RADIUS_M(SECOND_RADIUS_M:float):
+        b_.PrependFloat64Slot(4, SECOND_RADIUS_M, 0.0)
+        return this
+    def add_MIN_ELEVATION_DEG(MIN_ELEVATION_DEG:float):
+        b_.PrependFloat64Slot(5, MIN_ELEVATION_DEG, 0.0)
+        return this
+    def add_MIN_SEPARATION_M(MIN_SEPARATION_M:float):
+        b_.PrependFloat64Slot(6, MIN_SEPARATION_M, 0.0)
+        return this
+    def add_MAX_ACCELERATION_M_S2(MAX_ACCELERATION_M_S2:float):
+        b_.PrependFloat64Slot(7, MAX_ACCELERATION_M_S2, 0.0)
+        return this
+    def add_MAX_NORMAL_RATE_RAD_S(MAX_NORMAL_RATE_RAD_S:float):
+        b_.PrependFloat64Slot(8, MAX_NORMAL_RATE_RAD_S, 0.0)
+        return this
+    def add_SEPARATION_LOWER_M(SEPARATION_LOWER_M:float):
+        b_.PrependFloat64Slot(9, SEPARATION_LOWER_M, nan)
+        return this
+    def add_UNRESOLVED_S(UNRESOLVED_S:float):
+        b_.PrependFloat64Slot(10, UNRESOLVED_S, 0.0)
+        return this
+    def add_PROPAGATOR(PROPAGATOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, PROPAGATOR)
+        return this
+    def add_FIRST_RELAY_IDS(FIRST_RELAY_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, FIRST_RELAY_IDS)
+        return this
+    def add_SECOND_RELAY_IDS(SECOND_RELAY_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, SECOND_RELAY_IDS)
+        return this
+    def add_SAMPLE_TIMES_S(SAMPLE_TIMES_S:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, SAMPLE_TIMES_S)
+        return this
+    def add_SAMPLE_VECTORS(SAMPLE_VECTORS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(15, SAMPLE_VECTORS)
+        return this
+    def add_CONTACTS(CONTACTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(16, CONTACTS)
+        return this
+    def end():
+        return b_.EndObject()
+
+def ACHRelayNetworkStartFIRSTRELAYIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ACHRelayNetworkCreateFIRSTRELAYIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ACHRelayNetworkStartSECONDRELAYIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ACHRelayNetworkCreateSECONDRELAYIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ACHRelayNetworkStartSAMPLETIMESSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def ACHRelayNetworkCreateSAMPLETIMESSVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def ACHRelayNetworkStartSAMPLEVECTORSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def ACHRelayNetworkCreateSAMPLEVECTORSVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def ACHRelayNetworkStartCONTACTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ACHRelayNetworkCreateCONTACTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// Access Chain Analysis request or result.
 class ACH : flatbuffers.handle
     def ANALYSIS_ID() -> string:
@@ -331,13 +531,16 @@ class ACH : flatbuffers.handle
         return ACHRankedSample { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 54) + i * 4) }
     def RANKED_SAMPLES_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 54)
+    def RELAY_NETWORK() -> ACHRelayNetwork?:
+        let o = flatbuffers.field_table(buf_, pos_, 56)
+        return if o: ACHRelayNetwork { buf_, o } else: nil
 
 def GetRootAsACH(buf:string): return ACH { buf, flatbuffers.indirect(buf, 0) }
 
 struct ACHBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(26)
+        b_.StartObject(27)
         return this
     def add_ANALYSIS_ID(ANALYSIS_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ANALYSIS_ID)
@@ -416,6 +619,9 @@ struct ACHBuilder:
         return this
     def add_RANKED_SAMPLES(RANKED_SAMPLES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(25, RANKED_SAMPLES)
+        return this
+    def add_RELAY_NETWORK(RELAY_NETWORK:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, RELAY_NETWORK)
         return this
     def end():
         return b_.EndObject()

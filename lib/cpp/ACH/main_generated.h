@@ -28,6 +28,12 @@ struct ACHPathResultBuilder;
 struct ACHRankedSample;
 struct ACHRankedSampleBuilder;
 
+struct ACHRelayContact;
+struct ACHRelayContactBuilder;
+
+struct ACHRelayNetwork;
+struct ACHRelayNetworkBuilder;
+
 struct ACH;
 struct ACHBuilder;
 
@@ -690,6 +696,359 @@ inline ::flatbuffers::Offset<ACHRankedSample> CreateACHRankedSampleDirect(
       AVAILABLE_PATH_COUNT);
 }
 
+/// A selected three-hop route for [START_S, END_S), in seconds from EPOCH.
+/// Each relay indexes the corresponding ordered list in ACHRelayNetwork.
+struct ACHRelayContact FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ACHRelayContactBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_START_S = 4,
+    VT_END_S = 6,
+    VT_FIRST_INDEX = 8,
+    VT_SECOND_INDEX = 10
+  };
+  double START_S() const {
+    return GetField<double>(VT_START_S, 0.0);
+  }
+  double END_S() const {
+    return GetField<double>(VT_END_S, 0.0);
+  }
+  uint32_t FIRST_INDEX() const {
+    return GetField<uint32_t>(VT_FIRST_INDEX, 0);
+  }
+  uint32_t SECOND_INDEX() const {
+    return GetField<uint32_t>(VT_SECOND_INDEX, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_START_S, 8) &&
+           VerifyField<double>(verifier, VT_END_S, 8) &&
+           VerifyField<uint32_t>(verifier, VT_FIRST_INDEX, 4) &&
+           VerifyField<uint32_t>(verifier, VT_SECOND_INDEX, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct ACHRelayContactBuilder {
+  typedef ACHRelayContact Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_START_S(double START_S) {
+    fbb_.AddElement<double>(ACHRelayContact::VT_START_S, START_S, 0.0);
+  }
+  void add_END_S(double END_S) {
+    fbb_.AddElement<double>(ACHRelayContact::VT_END_S, END_S, 0.0);
+  }
+  void add_FIRST_INDEX(uint32_t FIRST_INDEX) {
+    fbb_.AddElement<uint32_t>(ACHRelayContact::VT_FIRST_INDEX, FIRST_INDEX, 0);
+  }
+  void add_SECOND_INDEX(uint32_t SECOND_INDEX) {
+    fbb_.AddElement<uint32_t>(ACHRelayContact::VT_SECOND_INDEX, SECOND_INDEX, 0);
+  }
+  explicit ACHRelayContactBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ACHRelayContact> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ACHRelayContact>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ACHRelayContact> CreateACHRelayContact(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double START_S = 0.0,
+    double END_S = 0.0,
+    uint32_t FIRST_INDEX = 0,
+    uint32_t SECOND_INDEX = 0) {
+  ACHRelayContactBuilder builder_(_fbb);
+  builder_.add_END_S(END_S);
+  builder_.add_START_S(START_S);
+  builder_.add_SECOND_INDEX(SECOND_INDEX);
+  builder_.add_FIRST_INDEX(FIRST_INDEX);
+  return builder_.Finish();
+}
+
+/// Geometric surface to orbit to orbit to surface optical access.
+/// SOURCE_OBJECT_ID and DESTINATION_SITE_IDS[0] identify the surface endpoints.
+/// The two ordered relay lists contain actual scene object references. All
+/// positions are supplied by the caller's explicit propagator and ephemeris.
+/// Only the request carries the dense arrays. The result binds that request
+/// by SOURCE_DIGEST_SHA256 and carries the selected contacts for replay.
+struct ACHRelayNetwork FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ACHRelayNetworkBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_EPOCH = 4,
+    VT_FIRST_CENTER_NAIF_ID = 6,
+    VT_SECOND_CENTER_NAIF_ID = 8,
+    VT_FIRST_RADIUS_M = 10,
+    VT_SECOND_RADIUS_M = 12,
+    VT_MIN_ELEVATION_DEG = 14,
+    VT_MIN_SEPARATION_M = 16,
+    VT_MAX_ACCELERATION_M_S2 = 18,
+    VT_MAX_NORMAL_RATE_RAD_S = 20,
+    VT_SEPARATION_LOWER_M = 22,
+    VT_UNRESOLVED_S = 24,
+    VT_PROPAGATOR = 26,
+    VT_FIRST_RELAY_IDS = 28,
+    VT_SECOND_RELAY_IDS = 30,
+    VT_SAMPLE_TIMES_S = 32,
+    VT_SAMPLE_VECTORS = 34,
+    VT_CONTACTS = 36
+  };
+  const ::flatbuffers::String *EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH);
+  }
+  int32_t FIRST_CENTER_NAIF_ID() const {
+    return GetField<int32_t>(VT_FIRST_CENTER_NAIF_ID, 0);
+  }
+  int32_t SECOND_CENTER_NAIF_ID() const {
+    return GetField<int32_t>(VT_SECOND_CENTER_NAIF_ID, 0);
+  }
+  double FIRST_RADIUS_M() const {
+    return GetField<double>(VT_FIRST_RADIUS_M, 0.0);
+  }
+  double SECOND_RADIUS_M() const {
+    return GetField<double>(VT_SECOND_RADIUS_M, 0.0);
+  }
+  double MIN_ELEVATION_DEG() const {
+    return GetField<double>(VT_MIN_ELEVATION_DEG, 0.0);
+  }
+  double MIN_SEPARATION_M() const {
+    return GetField<double>(VT_MIN_SEPARATION_M, 0.0);
+  }
+  /// A conservative bound on the acceleration of any supplied position
+  /// vector, in m/s^2. The linear interpolation error over h is at most
+  /// MAX_ACCELERATION_M_S2 times h squared divided by eight.
+  double MAX_ACCELERATION_M_S2() const {
+    return GetField<double>(VT_MAX_ACCELERATION_M_S2, 0.0);
+  }
+  /// The surface normal on either body rotates no faster than this.
+  double MAX_NORMAL_RATE_RAD_S() const {
+    return GetField<double>(VT_MAX_NORMAL_RATE_RAD_S, 0.0);
+  }
+  /// Result. A lower bound over the entire window, including between samples.
+  double SEPARATION_LOWER_M() const {
+    return GetField<double>(VT_SEPARATION_LOWER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Result. Total seconds of intervals which the supplied motion bounds
+  /// cannot resolve. These count against availability.
+  double UNRESOLVED_S() const {
+    return GetField<double>(VT_UNRESOLVED_S, 0.0);
+  }
+  /// Identifies the source of the states used to compute the link windows.
+  const ::flatbuffers::String *PROPAGATOR() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROPAGATOR);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *FIRST_RELAY_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_FIRST_RELAY_IDS);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *SECOND_RELAY_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_SECOND_RELAY_IDS);
+  }
+  /// Increasing seconds from EPOCH, including the study endpoints.
+  const ::flatbuffers::Vector<double> *SAMPLE_TIMES_S() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_SAMPLE_TIMES_S);
+  }
+  /// Each time has 5 + N + M consecutive ICRF XYZ triples. In order,
+  /// second center from first, first site from first center, first zenith
+  /// (unit), second site from second center, second zenith (unit), then
+  /// each first relay from first center and each second relay from second
+  /// center. All displacements are meters. No retarded-time correction.
+  const ::flatbuffers::Vector<double> *SAMPLE_VECTORS() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_SAMPLE_VECTORS);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ACHRelayContact>> *CONTACTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ACHRelayContact>> *>(VT_CONTACTS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_EPOCH) &&
+           verifier.VerifyString(EPOCH()) &&
+           VerifyField<int32_t>(verifier, VT_FIRST_CENTER_NAIF_ID, 4) &&
+           VerifyField<int32_t>(verifier, VT_SECOND_CENTER_NAIF_ID, 4) &&
+           VerifyField<double>(verifier, VT_FIRST_RADIUS_M, 8) &&
+           VerifyField<double>(verifier, VT_SECOND_RADIUS_M, 8) &&
+           VerifyField<double>(verifier, VT_MIN_ELEVATION_DEG, 8) &&
+           VerifyField<double>(verifier, VT_MIN_SEPARATION_M, 8) &&
+           VerifyField<double>(verifier, VT_MAX_ACCELERATION_M_S2, 8) &&
+           VerifyField<double>(verifier, VT_MAX_NORMAL_RATE_RAD_S, 8) &&
+           VerifyField<double>(verifier, VT_SEPARATION_LOWER_M, 8) &&
+           VerifyField<double>(verifier, VT_UNRESOLVED_S, 8) &&
+           VerifyOffset(verifier, VT_PROPAGATOR) &&
+           verifier.VerifyString(PROPAGATOR()) &&
+           VerifyOffset(verifier, VT_FIRST_RELAY_IDS) &&
+           verifier.VerifyVector(FIRST_RELAY_IDS()) &&
+           verifier.VerifyVectorOfStrings(FIRST_RELAY_IDS()) &&
+           VerifyOffset(verifier, VT_SECOND_RELAY_IDS) &&
+           verifier.VerifyVector(SECOND_RELAY_IDS()) &&
+           verifier.VerifyVectorOfStrings(SECOND_RELAY_IDS()) &&
+           VerifyOffset(verifier, VT_SAMPLE_TIMES_S) &&
+           verifier.VerifyVector(SAMPLE_TIMES_S()) &&
+           VerifyOffset(verifier, VT_SAMPLE_VECTORS) &&
+           verifier.VerifyVector(SAMPLE_VECTORS()) &&
+           VerifyOffset(verifier, VT_CONTACTS) &&
+           verifier.VerifyVector(CONTACTS()) &&
+           verifier.VerifyVectorOfTables(CONTACTS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ACHRelayNetworkBuilder {
+  typedef ACHRelayNetwork Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_EPOCH(::flatbuffers::Offset<::flatbuffers::String> EPOCH) {
+    fbb_.AddOffset(ACHRelayNetwork::VT_EPOCH, EPOCH);
+  }
+  void add_FIRST_CENTER_NAIF_ID(int32_t FIRST_CENTER_NAIF_ID) {
+    fbb_.AddElement<int32_t>(ACHRelayNetwork::VT_FIRST_CENTER_NAIF_ID, FIRST_CENTER_NAIF_ID, 0);
+  }
+  void add_SECOND_CENTER_NAIF_ID(int32_t SECOND_CENTER_NAIF_ID) {
+    fbb_.AddElement<int32_t>(ACHRelayNetwork::VT_SECOND_CENTER_NAIF_ID, SECOND_CENTER_NAIF_ID, 0);
+  }
+  void add_FIRST_RADIUS_M(double FIRST_RADIUS_M) {
+    fbb_.AddElement<double>(ACHRelayNetwork::VT_FIRST_RADIUS_M, FIRST_RADIUS_M, 0.0);
+  }
+  void add_SECOND_RADIUS_M(double SECOND_RADIUS_M) {
+    fbb_.AddElement<double>(ACHRelayNetwork::VT_SECOND_RADIUS_M, SECOND_RADIUS_M, 0.0);
+  }
+  void add_MIN_ELEVATION_DEG(double MIN_ELEVATION_DEG) {
+    fbb_.AddElement<double>(ACHRelayNetwork::VT_MIN_ELEVATION_DEG, MIN_ELEVATION_DEG, 0.0);
+  }
+  void add_MIN_SEPARATION_M(double MIN_SEPARATION_M) {
+    fbb_.AddElement<double>(ACHRelayNetwork::VT_MIN_SEPARATION_M, MIN_SEPARATION_M, 0.0);
+  }
+  void add_MAX_ACCELERATION_M_S2(double MAX_ACCELERATION_M_S2) {
+    fbb_.AddElement<double>(ACHRelayNetwork::VT_MAX_ACCELERATION_M_S2, MAX_ACCELERATION_M_S2, 0.0);
+  }
+  void add_MAX_NORMAL_RATE_RAD_S(double MAX_NORMAL_RATE_RAD_S) {
+    fbb_.AddElement<double>(ACHRelayNetwork::VT_MAX_NORMAL_RATE_RAD_S, MAX_NORMAL_RATE_RAD_S, 0.0);
+  }
+  void add_SEPARATION_LOWER_M(double SEPARATION_LOWER_M) {
+    fbb_.AddElement<double>(ACHRelayNetwork::VT_SEPARATION_LOWER_M, SEPARATION_LOWER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_UNRESOLVED_S(double UNRESOLVED_S) {
+    fbb_.AddElement<double>(ACHRelayNetwork::VT_UNRESOLVED_S, UNRESOLVED_S, 0.0);
+  }
+  void add_PROPAGATOR(::flatbuffers::Offset<::flatbuffers::String> PROPAGATOR) {
+    fbb_.AddOffset(ACHRelayNetwork::VT_PROPAGATOR, PROPAGATOR);
+  }
+  void add_FIRST_RELAY_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> FIRST_RELAY_IDS) {
+    fbb_.AddOffset(ACHRelayNetwork::VT_FIRST_RELAY_IDS, FIRST_RELAY_IDS);
+  }
+  void add_SECOND_RELAY_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SECOND_RELAY_IDS) {
+    fbb_.AddOffset(ACHRelayNetwork::VT_SECOND_RELAY_IDS, SECOND_RELAY_IDS);
+  }
+  void add_SAMPLE_TIMES_S(::flatbuffers::Offset<::flatbuffers::Vector<double>> SAMPLE_TIMES_S) {
+    fbb_.AddOffset(ACHRelayNetwork::VT_SAMPLE_TIMES_S, SAMPLE_TIMES_S);
+  }
+  void add_SAMPLE_VECTORS(::flatbuffers::Offset<::flatbuffers::Vector<double>> SAMPLE_VECTORS) {
+    fbb_.AddOffset(ACHRelayNetwork::VT_SAMPLE_VECTORS, SAMPLE_VECTORS);
+  }
+  void add_CONTACTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHRelayContact>>> CONTACTS) {
+    fbb_.AddOffset(ACHRelayNetwork::VT_CONTACTS, CONTACTS);
+  }
+  explicit ACHRelayNetworkBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ACHRelayNetwork> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ACHRelayNetwork>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ACHRelayNetwork> CreateACHRelayNetwork(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH = 0,
+    int32_t FIRST_CENTER_NAIF_ID = 0,
+    int32_t SECOND_CENTER_NAIF_ID = 0,
+    double FIRST_RADIUS_M = 0.0,
+    double SECOND_RADIUS_M = 0.0,
+    double MIN_ELEVATION_DEG = 0.0,
+    double MIN_SEPARATION_M = 0.0,
+    double MAX_ACCELERATION_M_S2 = 0.0,
+    double MAX_NORMAL_RATE_RAD_S = 0.0,
+    double SEPARATION_LOWER_M = std::numeric_limits<double>::quiet_NaN(),
+    double UNRESOLVED_S = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> PROPAGATOR = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> FIRST_RELAY_IDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SECOND_RELAY_IDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> SAMPLE_TIMES_S = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> SAMPLE_VECTORS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHRelayContact>>> CONTACTS = 0) {
+  ACHRelayNetworkBuilder builder_(_fbb);
+  builder_.add_UNRESOLVED_S(UNRESOLVED_S);
+  builder_.add_SEPARATION_LOWER_M(SEPARATION_LOWER_M);
+  builder_.add_MAX_NORMAL_RATE_RAD_S(MAX_NORMAL_RATE_RAD_S);
+  builder_.add_MAX_ACCELERATION_M_S2(MAX_ACCELERATION_M_S2);
+  builder_.add_MIN_SEPARATION_M(MIN_SEPARATION_M);
+  builder_.add_MIN_ELEVATION_DEG(MIN_ELEVATION_DEG);
+  builder_.add_SECOND_RADIUS_M(SECOND_RADIUS_M);
+  builder_.add_FIRST_RADIUS_M(FIRST_RADIUS_M);
+  builder_.add_CONTACTS(CONTACTS);
+  builder_.add_SAMPLE_VECTORS(SAMPLE_VECTORS);
+  builder_.add_SAMPLE_TIMES_S(SAMPLE_TIMES_S);
+  builder_.add_SECOND_RELAY_IDS(SECOND_RELAY_IDS);
+  builder_.add_FIRST_RELAY_IDS(FIRST_RELAY_IDS);
+  builder_.add_PROPAGATOR(PROPAGATOR);
+  builder_.add_SECOND_CENTER_NAIF_ID(SECOND_CENTER_NAIF_ID);
+  builder_.add_FIRST_CENTER_NAIF_ID(FIRST_CENTER_NAIF_ID);
+  builder_.add_EPOCH(EPOCH);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ACHRelayNetwork> CreateACHRelayNetworkDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *EPOCH = nullptr,
+    int32_t FIRST_CENTER_NAIF_ID = 0,
+    int32_t SECOND_CENTER_NAIF_ID = 0,
+    double FIRST_RADIUS_M = 0.0,
+    double SECOND_RADIUS_M = 0.0,
+    double MIN_ELEVATION_DEG = 0.0,
+    double MIN_SEPARATION_M = 0.0,
+    double MAX_ACCELERATION_M_S2 = 0.0,
+    double MAX_NORMAL_RATE_RAD_S = 0.0,
+    double SEPARATION_LOWER_M = std::numeric_limits<double>::quiet_NaN(),
+    double UNRESOLVED_S = 0.0,
+    const char *PROPAGATOR = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *FIRST_RELAY_IDS = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *SECOND_RELAY_IDS = nullptr,
+    const std::vector<double> *SAMPLE_TIMES_S = nullptr,
+    const std::vector<double> *SAMPLE_VECTORS = nullptr,
+    const std::vector<::flatbuffers::Offset<ACHRelayContact>> *CONTACTS = nullptr) {
+  auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
+  auto PROPAGATOR__ = PROPAGATOR ? _fbb.CreateString(PROPAGATOR) : 0;
+  auto FIRST_RELAY_IDS__ = FIRST_RELAY_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*FIRST_RELAY_IDS) : 0;
+  auto SECOND_RELAY_IDS__ = SECOND_RELAY_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*SECOND_RELAY_IDS) : 0;
+  auto SAMPLE_TIMES_S__ = SAMPLE_TIMES_S ? _fbb.CreateVector<double>(*SAMPLE_TIMES_S) : 0;
+  auto SAMPLE_VECTORS__ = SAMPLE_VECTORS ? _fbb.CreateVector<double>(*SAMPLE_VECTORS) : 0;
+  auto CONTACTS__ = CONTACTS ? _fbb.CreateVector<::flatbuffers::Offset<ACHRelayContact>>(*CONTACTS) : 0;
+  return CreateACHRelayNetwork(
+      _fbb,
+      EPOCH__,
+      FIRST_CENTER_NAIF_ID,
+      SECOND_CENTER_NAIF_ID,
+      FIRST_RADIUS_M,
+      SECOND_RADIUS_M,
+      MIN_ELEVATION_DEG,
+      MIN_SEPARATION_M,
+      MAX_ACCELERATION_M_S2,
+      MAX_NORMAL_RATE_RAD_S,
+      SEPARATION_LOWER_M,
+      UNRESOLVED_S,
+      PROPAGATOR__,
+      FIRST_RELAY_IDS__,
+      SECOND_RELAY_IDS__,
+      SAMPLE_TIMES_S__,
+      SAMPLE_VECTORS__,
+      CONTACTS__);
+}
+
 /// Access Chain Analysis request or result.
 struct ACH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef ACHBuilder Builder;
@@ -719,7 +1078,8 @@ struct ACH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PATH_RESULTS = 48,
     VT_UNION_WINDOWS = 50,
     VT_LOST_WINDOWS = 52,
-    VT_RANKED_SAMPLES = 54
+    VT_RANKED_SAMPLES = 54,
+    VT_RELAY_NETWORK = 56
   };
   const ::flatbuffers::String *ANALYSIS_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_ANALYSIS_ID);
@@ -799,6 +1159,9 @@ struct ACH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<ACHRankedSample>> *RANKED_SAMPLES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ACHRankedSample>> *>(VT_RANKED_SAMPLES);
   }
+  const ACHRelayNetwork *RELAY_NETWORK() const {
+    return GetPointer<const ACHRelayNetwork *>(VT_RELAY_NETWORK);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -852,6 +1215,8 @@ struct ACH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_RANKED_SAMPLES) &&
            verifier.VerifyVector(RANKED_SAMPLES()) &&
            verifier.VerifyVectorOfTables(RANKED_SAMPLES()) &&
+           VerifyOffset(verifier, VT_RELAY_NETWORK) &&
+           verifier.VerifyTable(RELAY_NETWORK()) &&
            verifier.EndTable();
   }
 };
@@ -938,6 +1303,9 @@ struct ACHBuilder {
   void add_RANKED_SAMPLES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHRankedSample>>> RANKED_SAMPLES) {
     fbb_.AddOffset(ACH::VT_RANKED_SAMPLES, RANKED_SAMPLES);
   }
+  void add_RELAY_NETWORK(::flatbuffers::Offset<ACHRelayNetwork> RELAY_NETWORK) {
+    fbb_.AddOffset(ACH::VT_RELAY_NETWORK, RELAY_NETWORK);
+  }
   explicit ACHBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -976,7 +1344,8 @@ inline ::flatbuffers::Offset<ACH> CreateACH(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHPathResult>>> PATH_RESULTS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHWindow>>> UNION_WINDOWS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHWindow>>> LOST_WINDOWS = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHRankedSample>>> RANKED_SAMPLES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHRankedSample>>> RANKED_SAMPLES = 0,
+    ::flatbuffers::Offset<ACHRelayNetwork> RELAY_NETWORK = 0) {
   ACHBuilder builder_(_fbb);
   builder_.add_LOST_DURATION_S(LOST_DURATION_S);
   builder_.add_SERVICE_AVAILABILITY_FRACTION(SERVICE_AVAILABILITY_FRACTION);
@@ -984,6 +1353,7 @@ inline ::flatbuffers::Offset<ACH> CreateACH(
   builder_.add_STUDY_END_S(STUDY_END_S);
   builder_.add_STUDY_START_S(STUDY_START_S);
   builder_.add_SERVICE_RATE_BPS(SERVICE_RATE_BPS);
+  builder_.add_RELAY_NETWORK(RELAY_NETWORK);
   builder_.add_RANKED_SAMPLES(RANKED_SAMPLES);
   builder_.add_LOST_WINDOWS(LOST_WINDOWS);
   builder_.add_UNION_WINDOWS(UNION_WINDOWS);
@@ -1034,7 +1404,8 @@ inline ::flatbuffers::Offset<ACH> CreateACHDirect(
     const std::vector<::flatbuffers::Offset<ACHPathResult>> *PATH_RESULTS = nullptr,
     const std::vector<::flatbuffers::Offset<ACHWindow>> *UNION_WINDOWS = nullptr,
     const std::vector<::flatbuffers::Offset<ACHWindow>> *LOST_WINDOWS = nullptr,
-    const std::vector<::flatbuffers::Offset<ACHRankedSample>> *RANKED_SAMPLES = nullptr) {
+    const std::vector<::flatbuffers::Offset<ACHRankedSample>> *RANKED_SAMPLES = nullptr,
+    ::flatbuffers::Offset<ACHRelayNetwork> RELAY_NETWORK = 0) {
   auto ANALYSIS_ID__ = ANALYSIS_ID ? _fbb.CreateString(ANALYSIS_ID) : 0;
   auto SOURCE_OBJECT_ID__ = SOURCE_OBJECT_ID ? _fbb.CreateString(SOURCE_OBJECT_ID) : 0;
   auto SOURCE_DIGEST_SHA256__ = SOURCE_DIGEST_SHA256 ? _fbb.CreateString(SOURCE_DIGEST_SHA256) : 0;
@@ -1076,7 +1447,8 @@ inline ::flatbuffers::Offset<ACH> CreateACHDirect(
       PATH_RESULTS__,
       UNION_WINDOWS__,
       LOST_WINDOWS__,
-      RANKED_SAMPLES__);
+      RANKED_SAMPLES__,
+      RELAY_NETWORK);
 }
 
 inline const ACH *GetACH(const void *buf) {

@@ -2,6 +2,7 @@ import * as flatbuffers from 'flatbuffers';
 import { ACHPathResult, ACHPathResultT } from './ACHPathResult.js';
 import { ACHPathSpec, ACHPathSpecT } from './ACHPathSpec.js';
 import { ACHRankedSample, ACHRankedSampleT } from './ACHRankedSample.js';
+import { ACHRelayNetwork, ACHRelayNetworkT } from './ACHRelayNetwork.js';
 import { ACHSensorGate, ACHSensorGateT } from './ACHSensorGate.js';
 import { ACHWindow, ACHWindowT } from './ACHWindow.js';
 import { achEnvelopeKind } from './achEnvelopeKind.js';
@@ -61,6 +62,7 @@ export declare class ACH implements flatbuffers.IUnpackableObject<ACHT> {
     lostWindowsLength(): number;
     RANKED_SAMPLES(index: number, obj?: ACHRankedSample): ACHRankedSample | null;
     rankedSamplesLength(): number;
+    RELAY_NETWORK(obj?: ACHRelayNetwork): ACHRelayNetwork | null;
     static startACH(builder: flatbuffers.Builder): void;
     static addAnalysisId(builder: flatbuffers.Builder, ANALYSIS_IDOffset: flatbuffers.Offset): void;
     static addEnvelopeKind(builder: flatbuffers.Builder, ENVELOPE_KIND: achEnvelopeKind): void;
@@ -106,6 +108,7 @@ export declare class ACH implements flatbuffers.IUnpackableObject<ACHT> {
     static addRankedSamples(builder: flatbuffers.Builder, RANKED_SAMPLESOffset: flatbuffers.Offset): void;
     static createRankedSamplesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startRankedSamplesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addRelayNetwork(builder: flatbuffers.Builder, RELAY_NETWORKOffset: flatbuffers.Offset): void;
     static endACH(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishACHBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedACHBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -139,7 +142,8 @@ export declare class ACHT implements flatbuffers.IGeneratedObject {
     UNION_WINDOWS: (ACHWindowT)[];
     LOST_WINDOWS: (ACHWindowT)[];
     RANKED_SAMPLES: (ACHRankedSampleT)[];
-    constructor(ANALYSIS_ID?: string | Uint8Array | null, ENVELOPE_KIND?: achEnvelopeKind, RESULT_STATE?: achResultState, SEARCH_MODE?: achSearchMode, SOURCE_OBJECT_ID?: string | Uint8Array | null, SERVICE_RATE_BPS?: number, MAX_HOPS?: number, MAX_CANDIDATE_PATHS?: number, STUDY_START_S?: number, STUDY_END_S?: number, TOTAL_SERVICE_DURATION_S?: number, SERVICE_AVAILABILITY_FRACTION?: number, LOST_DURATION_S?: number, SOURCE_DIGEST_SHA256?: string | Uint8Array | null, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, SIMULTANEOUS_RELAYS?: (string)[], DESTINATION_SITE_IDS?: (string)[], LINK_ANALYSIS_FILTER?: (string)[], EXCLUDED_GROUND_STATIONS?: (string)[], SENSOR_GATE?: ACHSensorGateT | null, EXPLICIT_PATHS?: (ACHPathSpecT)[], PATH_RESULTS?: (ACHPathResultT)[], UNION_WINDOWS?: (ACHWindowT)[], LOST_WINDOWS?: (ACHWindowT)[], RANKED_SAMPLES?: (ACHRankedSampleT)[]);
+    RELAY_NETWORK: ACHRelayNetworkT | null;
+    constructor(ANALYSIS_ID?: string | Uint8Array | null, ENVELOPE_KIND?: achEnvelopeKind, RESULT_STATE?: achResultState, SEARCH_MODE?: achSearchMode, SOURCE_OBJECT_ID?: string | Uint8Array | null, SERVICE_RATE_BPS?: number, MAX_HOPS?: number, MAX_CANDIDATE_PATHS?: number, STUDY_START_S?: number, STUDY_END_S?: number, TOTAL_SERVICE_DURATION_S?: number, SERVICE_AVAILABILITY_FRACTION?: number, LOST_DURATION_S?: number, SOURCE_DIGEST_SHA256?: string | Uint8Array | null, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, SIMULTANEOUS_RELAYS?: (string)[], DESTINATION_SITE_IDS?: (string)[], LINK_ANALYSIS_FILTER?: (string)[], EXCLUDED_GROUND_STATIONS?: (string)[], SENSOR_GATE?: ACHSensorGateT | null, EXPLICIT_PATHS?: (ACHPathSpecT)[], PATH_RESULTS?: (ACHPathResultT)[], UNION_WINDOWS?: (ACHWindowT)[], LOST_WINDOWS?: (ACHWindowT)[], RANKED_SAMPLES?: (ACHRankedSampleT)[], RELAY_NETWORK?: ACHRelayNetworkT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ACH.d.ts.map

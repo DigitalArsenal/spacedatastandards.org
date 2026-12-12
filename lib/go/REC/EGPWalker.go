@@ -149,7 +149,7 @@ func (rcv *EGPWalker) MutateInclination(n float64) bool {
 	return rcv.MutateINCLINATION(n)
 }
 
-/// Circular height above the WGS 84 equatorial radius, km.
+/// Circular height above the center body equatorial radius, km.
 func (rcv *EGPWalker) ALTITUDE_KM() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
 	if o != 0 {
@@ -162,7 +162,7 @@ func (rcv *EGPWalker) AltitudeKm() float64 {
 	return rcv.ALTITUDE_KM()
 }
 
-/// Circular height above the WGS 84 equatorial radius, km.
+/// Circular height above the center body equatorial radius, km.
 func (rcv *EGPWalker) MutateALTITUDE_KM(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(14, n)
 }
@@ -313,8 +313,42 @@ func (rcv *EGPWalker) MutateFirstNoradCatId(n uint32) bool {
 	return rcv.MutateFIRST_NORAD_CAT_ID(n)
 }
 
+/// NAIF ID and name of the body whose equatorial radius and gravity define the orbit.
+func (rcv *EGPWalker) CENTER_NAIF_ID() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return 399
+}
+
+func (rcv *EGPWalker) CenterNaifId() int32 {
+	return rcv.CENTER_NAIF_ID()
+}
+
+/// NAIF ID and name of the body whose equatorial radius and gravity define the orbit.
+func (rcv *EGPWalker) MutateCENTER_NAIF_ID(n int32) bool {
+	return rcv._tab.MutateInt32Slot(30, n)
+}
+
+func (rcv *EGPWalker) MutateCenterNaifId(n int32) bool {
+	return rcv.MutateCENTER_NAIF_ID(n)
+}
+
+func (rcv *EGPWalker) CENTER_NAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EGPWalker) CenterName() []byte {
+	return rcv.CENTER_NAME()
+}
+
 func EGPWalkerStart(builder *flatbuffers.Builder) {
-	builder.StartObject(13)
+	builder.StartObject(15)
 }
 func EGPWalkerAddPATTERN(builder *flatbuffers.Builder, PATTERN egpWalkerPattern) {
 	builder.PrependInt8Slot(0, int8(PATTERN), 0)
@@ -393,6 +427,18 @@ func EGPWalkerAddFIRST_NORAD_CAT_ID(builder *flatbuffers.Builder, FIRST_NORAD_CA
 }
 func EGPWalkerAddFirstNoradCatId(builder *flatbuffers.Builder, FIRST_NORAD_CAT_ID uint32) {
 	EGPWalkerAddFIRST_NORAD_CAT_ID(builder, FIRST_NORAD_CAT_ID)
+}
+func EGPWalkerAddCENTER_NAIF_ID(builder *flatbuffers.Builder, CENTER_NAIF_ID int32) {
+	builder.PrependInt32Slot(13, CENTER_NAIF_ID, 399)
+}
+func EGPWalkerAddCenterNaifId(builder *flatbuffers.Builder, CENTER_NAIF_ID int32) {
+	EGPWalkerAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID)
+}
+func EGPWalkerAddCENTER_NAME(builder *flatbuffers.Builder, CENTER_NAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(14, flatbuffers.UOffsetT(CENTER_NAME), 0)
+}
+func EGPWalkerAddCenterName(builder *flatbuffers.Builder, CENTER_NAME flatbuffers.UOffsetT) {
+	EGPWalkerAddCENTER_NAME(builder, CENTER_NAME)
 }
 func EGPWalkerEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

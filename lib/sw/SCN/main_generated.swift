@@ -179,6 +179,7 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     static let MODEL_COUNT: VOffset = 68
     static let COVARIANCE_COUNT: VOffset = 70
     static let AXES_FRAME: VOffset = 72
+    static let SENSOR_PATTERN_AT_RANGE: VOffset = 74
   }
 
   public var DOT_COLOR: String? { let o = _accessor.offset(VT.DOT_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
@@ -224,7 +225,9 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public var COVARIANCE_COUNT: Double { let o = _accessor.offset(VT.COVARIANCE_COUNT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Reference frame of the axes controlled by SHOW_RIC_AXES.
   public var AXES_FRAME: scnAxesFrame { let o = _accessor.offset(VT.AXES_FRAME); return o == 0 ? .unset : scnAxesFrame(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
-  public static func startSCNDisplayStyle(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 35) }
+  ///  Explicit display choice. Physical link budget and access range are unchanged.
+  public var SENSOR_PATTERN_AT_RANGE: scnToggle { let o = _accessor.offset(VT.SENSOR_PATTERN_AT_RANGE); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  public static func startSCNDisplayStyle(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
   public static func add(DOT_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DOT_COLOR, at: VT.DOT_COLOR) }
   public static func add(DOT_SIZE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DOT_SIZE, def: .nan, at: VT.DOT_SIZE) }
   public static func add(OUTLINE_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OUTLINE_COLOR, at: VT.OUTLINE_COLOR) }
@@ -260,6 +263,7 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public static func add(MODEL_COUNT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MODEL_COUNT, def: .nan, at: VT.MODEL_COUNT) }
   public static func add(COVARIANCE_COUNT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COVARIANCE_COUNT, def: .nan, at: VT.COVARIANCE_COUNT) }
   public static func add(AXES_FRAME: scnAxesFrame, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AXES_FRAME.rawValue, def: 0, at: VT.AXES_FRAME) }
+  public static func add(SENSOR_PATTERN_AT_RANGE: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_PATTERN_AT_RANGE.rawValue, def: 0, at: VT.SENSOR_PATTERN_AT_RANGE) }
   public static func endSCNDisplayStyle(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCNDisplayStyle(
     _ fbb: inout FlatBufferBuilder,
@@ -297,7 +301,8 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     RIC_AXES_COUNT: Double = .nan,
     MODEL_COUNT: Double = .nan,
     COVARIANCE_COUNT: Double = .nan,
-    AXES_FRAME: scnAxesFrame = .unset
+    AXES_FRAME: scnAxesFrame = .unset,
+    SENSOR_PATTERN_AT_RANGE: scnToggle = .unset
   ) -> Offset {
     let __start = SCNDisplayStyle.startSCNDisplayStyle(&fbb)
     SCNDisplayStyle.add(DOT_COLOR: DOT_COLOR, &fbb)
@@ -335,6 +340,7 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     SCNDisplayStyle.add(MODEL_COUNT: MODEL_COUNT, &fbb)
     SCNDisplayStyle.add(COVARIANCE_COUNT: COVARIANCE_COUNT, &fbb)
     SCNDisplayStyle.add(AXES_FRAME: AXES_FRAME, &fbb)
+    SCNDisplayStyle.add(SENSOR_PATTERN_AT_RANGE: SENSOR_PATTERN_AT_RANGE, &fbb)
     return SCNDisplayStyle.endSCNDisplayStyle(&fbb, start: __start)
   }
 
@@ -375,6 +381,7 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     try _v.visit(field: VT.MODEL_COUNT, fieldName: "MODEL_COUNT", required: false, type: Double.self)
     try _v.visit(field: VT.COVARIANCE_COUNT, fieldName: "COVARIANCE_COUNT", required: false, type: Double.self)
     try _v.visit(field: VT.AXES_FRAME, fieldName: "AXES_FRAME", required: false, type: scnAxesFrame.self)
+    try _v.visit(field: VT.SENSOR_PATTERN_AT_RANGE, fieldName: "SENSOR_PATTERN_AT_RANGE", required: false, type: scnToggle.self)
     _v.finish()
   }
 }

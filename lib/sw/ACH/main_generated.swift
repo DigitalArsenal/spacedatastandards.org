@@ -376,6 +376,216 @@ public struct ACHRankedSample: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   }
 }
 
+///  A selected three-hop route for [START_S, END_S), in seconds from EPOCH.
+///  Each relay indexes the corresponding ordered list in ACHRelayNetwork.
+public struct ACHRelayContact: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ACH" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ACHRelayContact.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let START_S: VOffset = 4
+    static let END_S: VOffset = 6
+    static let FIRST_INDEX: VOffset = 8
+    static let SECOND_INDEX: VOffset = 10
+  }
+
+  public var START_S: Double { let o = _accessor.offset(VT.START_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var END_S: Double { let o = _accessor.offset(VT.END_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var FIRST_INDEX: UInt32 { let o = _accessor.offset(VT.FIRST_INDEX); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public var SECOND_INDEX: UInt32 { let o = _accessor.offset(VT.SECOND_INDEX); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startACHRelayContact(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  public static func add(START_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: START_S, def: 0.0, at: VT.START_S) }
+  public static func add(END_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: END_S, def: 0.0, at: VT.END_S) }
+  public static func add(FIRST_INDEX: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIRST_INDEX, def: 0, at: VT.FIRST_INDEX) }
+  public static func add(SECOND_INDEX: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SECOND_INDEX, def: 0, at: VT.SECOND_INDEX) }
+  public static func endACHRelayContact(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createACHRelayContact(
+    _ fbb: inout FlatBufferBuilder,
+    START_S: Double = 0.0,
+    END_S: Double = 0.0,
+    FIRST_INDEX: UInt32 = 0,
+    SECOND_INDEX: UInt32 = 0
+  ) -> Offset {
+    let __start = ACHRelayContact.startACHRelayContact(&fbb)
+    ACHRelayContact.add(START_S: START_S, &fbb)
+    ACHRelayContact.add(END_S: END_S, &fbb)
+    ACHRelayContact.add(FIRST_INDEX: FIRST_INDEX, &fbb)
+    ACHRelayContact.add(SECOND_INDEX: SECOND_INDEX, &fbb)
+    return ACHRelayContact.endACHRelayContact(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.START_S, fieldName: "START_S", required: false, type: Double.self)
+    try _v.visit(field: VT.END_S, fieldName: "END_S", required: false, type: Double.self)
+    try _v.visit(field: VT.FIRST_INDEX, fieldName: "FIRST_INDEX", required: false, type: UInt32.self)
+    try _v.visit(field: VT.SECOND_INDEX, fieldName: "SECOND_INDEX", required: false, type: UInt32.self)
+    _v.finish()
+  }
+}
+
+///  Geometric surface to orbit to orbit to surface optical access.
+///  SOURCE_OBJECT_ID and DESTINATION_SITE_IDS[0] identify the surface endpoints.
+///  The two ordered relay lists contain actual scene object references. All
+///  positions are supplied by the caller's explicit propagator and ephemeris.
+///  Only the request carries the dense arrays. The result binds that request
+///  by SOURCE_DIGEST_SHA256 and carries the selected contacts for replay.
+public struct ACHRelayNetwork: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ACH" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ACHRelayNetwork.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let EPOCH: VOffset = 4
+    static let FIRST_CENTER_NAIF_ID: VOffset = 6
+    static let SECOND_CENTER_NAIF_ID: VOffset = 8
+    static let FIRST_RADIUS_M: VOffset = 10
+    static let SECOND_RADIUS_M: VOffset = 12
+    static let MIN_ELEVATION_DEG: VOffset = 14
+    static let MIN_SEPARATION_M: VOffset = 16
+    static let MAX_ACCELERATION_M_S2: VOffset = 18
+    static let MAX_NORMAL_RATE_RAD_S: VOffset = 20
+    static let SEPARATION_LOWER_M: VOffset = 22
+    static let UNRESOLVED_S: VOffset = 24
+    static let PROPAGATOR: VOffset = 26
+    static let FIRST_RELAY_IDS: VOffset = 28
+    static let SECOND_RELAY_IDS: VOffset = 30
+    static let SAMPLE_TIMES_S: VOffset = 32
+    static let SAMPLE_VECTORS: VOffset = 34
+    static let CONTACTS: VOffset = 36
+  }
+
+  public var EPOCH: String? { let o = _accessor.offset(VT.EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH) }
+  public var FIRST_CENTER_NAIF_ID: Int32 { let o = _accessor.offset(VT.FIRST_CENTER_NAIF_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public var SECOND_CENTER_NAIF_ID: Int32 { let o = _accessor.offset(VT.SECOND_CENTER_NAIF_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public var FIRST_RADIUS_M: Double { let o = _accessor.offset(VT.FIRST_RADIUS_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var SECOND_RADIUS_M: Double { let o = _accessor.offset(VT.SECOND_RADIUS_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var MIN_ELEVATION_DEG: Double { let o = _accessor.offset(VT.MIN_ELEVATION_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var MIN_SEPARATION_M: Double { let o = _accessor.offset(VT.MIN_SEPARATION_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  A conservative bound on the acceleration of any supplied position
+  ///  vector, in m/s^2. The linear interpolation error over h is at most
+  ///  MAX_ACCELERATION_M_S2 times h squared divided by eight.
+  public var MAX_ACCELERATION_M_S2: Double { let o = _accessor.offset(VT.MAX_ACCELERATION_M_S2); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The surface normal on either body rotates no faster than this.
+  public var MAX_NORMAL_RATE_RAD_S: Double { let o = _accessor.offset(VT.MAX_NORMAL_RATE_RAD_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Result. A lower bound over the entire window, including between samples.
+  public var SEPARATION_LOWER_M: Double { let o = _accessor.offset(VT.SEPARATION_LOWER_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Result. Total seconds of intervals which the supplied motion bounds
+  ///  cannot resolve. These count against availability.
+  public var UNRESOLVED_S: Double { let o = _accessor.offset(VT.UNRESOLVED_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Identifies the source of the states used to compute the link windows.
+  public var PROPAGATOR: String? { let o = _accessor.offset(VT.PROPAGATOR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROPAGATORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROPAGATOR) }
+  public var FIRST_RELAY_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.FIRST_RELAY_IDS, byteSize: 4) }
+  public var SECOND_RELAY_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.SECOND_RELAY_IDS, byteSize: 4) }
+  ///  Increasing seconds from EPOCH, including the study endpoints.
+  public var SAMPLE_TIMES_S: FlatbufferVector<Double> { return _accessor.vector(at: VT.SAMPLE_TIMES_S, byteSize: 8) }
+  public func withUnsafePointerToSampleTimesS<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SAMPLE_TIMES_S, body: body) }
+  ///  Each time has 5 + N + M consecutive ICRF XYZ triples. In order,
+  ///  second center from first, first site from first center, first zenith
+  ///  (unit), second site from second center, second zenith (unit), then
+  ///  each first relay from first center and each second relay from second
+  ///  center. All displacements are meters. No retarded-time correction.
+  public var SAMPLE_VECTORS: FlatbufferVector<Double> { return _accessor.vector(at: VT.SAMPLE_VECTORS, byteSize: 8) }
+  public func withUnsafePointerToSampleVectors<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SAMPLE_VECTORS, body: body) }
+  public var CONTACTS: FlatbufferVector<ACHRelayContact> { return _accessor.vector(at: VT.CONTACTS, byteSize: 4) }
+  public static func startACHRelayNetwork(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
+  public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
+  public static func add(FIRST_CENTER_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIRST_CENTER_NAIF_ID, def: 0, at: VT.FIRST_CENTER_NAIF_ID) }
+  public static func add(SECOND_CENTER_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SECOND_CENTER_NAIF_ID, def: 0, at: VT.SECOND_CENTER_NAIF_ID) }
+  public static func add(FIRST_RADIUS_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIRST_RADIUS_M, def: 0.0, at: VT.FIRST_RADIUS_M) }
+  public static func add(SECOND_RADIUS_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SECOND_RADIUS_M, def: 0.0, at: VT.SECOND_RADIUS_M) }
+  public static func add(MIN_ELEVATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_ELEVATION_DEG, def: 0.0, at: VT.MIN_ELEVATION_DEG) }
+  public static func add(MIN_SEPARATION_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_SEPARATION_M, def: 0.0, at: VT.MIN_SEPARATION_M) }
+  public static func add(MAX_ACCELERATION_M_S2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_ACCELERATION_M_S2, def: 0.0, at: VT.MAX_ACCELERATION_M_S2) }
+  public static func add(MAX_NORMAL_RATE_RAD_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_NORMAL_RATE_RAD_S, def: 0.0, at: VT.MAX_NORMAL_RATE_RAD_S) }
+  public static func add(SEPARATION_LOWER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEPARATION_LOWER_M, def: .nan, at: VT.SEPARATION_LOWER_M) }
+  public static func add(UNRESOLVED_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UNRESOLVED_S, def: 0.0, at: VT.UNRESOLVED_S) }
+  public static func add(PROPAGATOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROPAGATOR, at: VT.PROPAGATOR) }
+  public static func addVectorOf(FIRST_RELAY_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FIRST_RELAY_IDS, at: VT.FIRST_RELAY_IDS) }
+  public static func addVectorOf(SECOND_RELAY_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SECOND_RELAY_IDS, at: VT.SECOND_RELAY_IDS) }
+  public static func addVectorOf(SAMPLE_TIMES_S: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SAMPLE_TIMES_S, at: VT.SAMPLE_TIMES_S) }
+  public static func addVectorOf(SAMPLE_VECTORS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SAMPLE_VECTORS, at: VT.SAMPLE_VECTORS) }
+  public static func addVectorOf(CONTACTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CONTACTS, at: VT.CONTACTS) }
+  public static func endACHRelayNetwork(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createACHRelayNetwork(
+    _ fbb: inout FlatBufferBuilder,
+    EPOCHOffset EPOCH: Offset = Offset(),
+    FIRST_CENTER_NAIF_ID: Int32 = 0,
+    SECOND_CENTER_NAIF_ID: Int32 = 0,
+    FIRST_RADIUS_M: Double = 0.0,
+    SECOND_RADIUS_M: Double = 0.0,
+    MIN_ELEVATION_DEG: Double = 0.0,
+    MIN_SEPARATION_M: Double = 0.0,
+    MAX_ACCELERATION_M_S2: Double = 0.0,
+    MAX_NORMAL_RATE_RAD_S: Double = 0.0,
+    SEPARATION_LOWER_M: Double = .nan,
+    UNRESOLVED_S: Double = 0.0,
+    PROPAGATOROffset PROPAGATOR: Offset = Offset(),
+    FIRST_RELAY_IDSVectorOffset FIRST_RELAY_IDS: Offset = Offset(),
+    SECOND_RELAY_IDSVectorOffset SECOND_RELAY_IDS: Offset = Offset(),
+    SAMPLE_TIMES_SVectorOffset SAMPLE_TIMES_S: Offset = Offset(),
+    SAMPLE_VECTORSVectorOffset SAMPLE_VECTORS: Offset = Offset(),
+    CONTACTSVectorOffset CONTACTS: Offset = Offset()
+  ) -> Offset {
+    let __start = ACHRelayNetwork.startACHRelayNetwork(&fbb)
+    ACHRelayNetwork.add(EPOCH: EPOCH, &fbb)
+    ACHRelayNetwork.add(FIRST_CENTER_NAIF_ID: FIRST_CENTER_NAIF_ID, &fbb)
+    ACHRelayNetwork.add(SECOND_CENTER_NAIF_ID: SECOND_CENTER_NAIF_ID, &fbb)
+    ACHRelayNetwork.add(FIRST_RADIUS_M: FIRST_RADIUS_M, &fbb)
+    ACHRelayNetwork.add(SECOND_RADIUS_M: SECOND_RADIUS_M, &fbb)
+    ACHRelayNetwork.add(MIN_ELEVATION_DEG: MIN_ELEVATION_DEG, &fbb)
+    ACHRelayNetwork.add(MIN_SEPARATION_M: MIN_SEPARATION_M, &fbb)
+    ACHRelayNetwork.add(MAX_ACCELERATION_M_S2: MAX_ACCELERATION_M_S2, &fbb)
+    ACHRelayNetwork.add(MAX_NORMAL_RATE_RAD_S: MAX_NORMAL_RATE_RAD_S, &fbb)
+    ACHRelayNetwork.add(SEPARATION_LOWER_M: SEPARATION_LOWER_M, &fbb)
+    ACHRelayNetwork.add(UNRESOLVED_S: UNRESOLVED_S, &fbb)
+    ACHRelayNetwork.add(PROPAGATOR: PROPAGATOR, &fbb)
+    ACHRelayNetwork.addVectorOf(FIRST_RELAY_IDS: FIRST_RELAY_IDS, &fbb)
+    ACHRelayNetwork.addVectorOf(SECOND_RELAY_IDS: SECOND_RELAY_IDS, &fbb)
+    ACHRelayNetwork.addVectorOf(SAMPLE_TIMES_S: SAMPLE_TIMES_S, &fbb)
+    ACHRelayNetwork.addVectorOf(SAMPLE_VECTORS: SAMPLE_VECTORS, &fbb)
+    ACHRelayNetwork.addVectorOf(CONTACTS: CONTACTS, &fbb)
+    return ACHRelayNetwork.endACHRelayNetwork(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.EPOCH, fieldName: "EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FIRST_CENTER_NAIF_ID, fieldName: "FIRST_CENTER_NAIF_ID", required: false, type: Int32.self)
+    try _v.visit(field: VT.SECOND_CENTER_NAIF_ID, fieldName: "SECOND_CENTER_NAIF_ID", required: false, type: Int32.self)
+    try _v.visit(field: VT.FIRST_RADIUS_M, fieldName: "FIRST_RADIUS_M", required: false, type: Double.self)
+    try _v.visit(field: VT.SECOND_RADIUS_M, fieldName: "SECOND_RADIUS_M", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_ELEVATION_DEG, fieldName: "MIN_ELEVATION_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_SEPARATION_M, fieldName: "MIN_SEPARATION_M", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_ACCELERATION_M_S2, fieldName: "MAX_ACCELERATION_M_S2", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_NORMAL_RATE_RAD_S, fieldName: "MAX_NORMAL_RATE_RAD_S", required: false, type: Double.self)
+    try _v.visit(field: VT.SEPARATION_LOWER_M, fieldName: "SEPARATION_LOWER_M", required: false, type: Double.self)
+    try _v.visit(field: VT.UNRESOLVED_S, fieldName: "UNRESOLVED_S", required: false, type: Double.self)
+    try _v.visit(field: VT.PROPAGATOR, fieldName: "PROPAGATOR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FIRST_RELAY_IDS, fieldName: "FIRST_RELAY_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.SECOND_RELAY_IDS, fieldName: "SECOND_RELAY_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.SAMPLE_TIMES_S, fieldName: "SAMPLE_TIMES_S", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.SAMPLE_VECTORS, fieldName: "SAMPLE_VECTORS", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.CONTACTS, fieldName: "CONTACTS", required: false, type: ForwardOffset<Vector<ForwardOffset<ACHRelayContact>, ACHRelayContact>>.self)
+    _v.finish()
+  }
+}
+
 ///  Access Chain Analysis request or result.
 public struct ACH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -415,6 +625,7 @@ public struct ACH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let UNION_WINDOWS: VOffset = 50
     static let LOST_WINDOWS: VOffset = 52
     static let RANKED_SAMPLES: VOffset = 54
+    static let RELAY_NETWORK: VOffset = 56
   }
 
   public var ANALYSIS_ID: String? { let o = _accessor.offset(VT.ANALYSIS_ID); return o == 0 ? nil : _accessor.string(at: o) }
@@ -448,7 +659,8 @@ public struct ACH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var UNION_WINDOWS: FlatbufferVector<ACHWindow> { return _accessor.vector(at: VT.UNION_WINDOWS, byteSize: 4) }
   public var LOST_WINDOWS: FlatbufferVector<ACHWindow> { return _accessor.vector(at: VT.LOST_WINDOWS, byteSize: 4) }
   public var RANKED_SAMPLES: FlatbufferVector<ACHRankedSample> { return _accessor.vector(at: VT.RANKED_SAMPLES, byteSize: 4) }
-  public static func startACH(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 26) }
+  public var RELAY_NETWORK: ACHRelayNetwork? { let o = _accessor.offset(VT.RELAY_NETWORK); return o == 0 ? nil : ACHRelayNetwork(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startACH(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 27) }
   public static func add(ANALYSIS_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ANALYSIS_ID, at: VT.ANALYSIS_ID) }
   public static func add(ENVELOPE_KIND: achEnvelopeKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENVELOPE_KIND.rawValue, def: 1, at: VT.ENVELOPE_KIND) }
   public static func add(RESULT_STATE: achResultState, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RESULT_STATE.rawValue, def: 0, at: VT.RESULT_STATE) }
@@ -475,6 +687,7 @@ public struct ACH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(UNION_WINDOWS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNION_WINDOWS, at: VT.UNION_WINDOWS) }
   public static func addVectorOf(LOST_WINDOWS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LOST_WINDOWS, at: VT.LOST_WINDOWS) }
   public static func addVectorOf(RANKED_SAMPLES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RANKED_SAMPLES, at: VT.RANKED_SAMPLES) }
+  public static func add(RELAY_NETWORK: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RELAY_NETWORK, at: VT.RELAY_NETWORK) }
   public static func endACH(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createACH(
     _ fbb: inout FlatBufferBuilder,
@@ -503,7 +716,8 @@ public struct ACH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PATH_RESULTSVectorOffset PATH_RESULTS: Offset = Offset(),
     UNION_WINDOWSVectorOffset UNION_WINDOWS: Offset = Offset(),
     LOST_WINDOWSVectorOffset LOST_WINDOWS: Offset = Offset(),
-    RANKED_SAMPLESVectorOffset RANKED_SAMPLES: Offset = Offset()
+    RANKED_SAMPLESVectorOffset RANKED_SAMPLES: Offset = Offset(),
+    RELAY_NETWORKOffset RELAY_NETWORK: Offset = Offset()
   ) -> Offset {
     let __start = ACH.startACH(&fbb)
     ACH.add(ANALYSIS_ID: ANALYSIS_ID, &fbb)
@@ -532,6 +746,7 @@ public struct ACH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ACH.addVectorOf(UNION_WINDOWS: UNION_WINDOWS, &fbb)
     ACH.addVectorOf(LOST_WINDOWS: LOST_WINDOWS, &fbb)
     ACH.addVectorOf(RANKED_SAMPLES: RANKED_SAMPLES, &fbb)
+    ACH.add(RELAY_NETWORK: RELAY_NETWORK, &fbb)
     return ACH.endACH(&fbb, start: __start)
   }
 
@@ -563,6 +778,7 @@ public struct ACH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.UNION_WINDOWS, fieldName: "UNION_WINDOWS", required: false, type: ForwardOffset<Vector<ForwardOffset<ACHWindow>, ACHWindow>>.self)
     try _v.visit(field: VT.LOST_WINDOWS, fieldName: "LOST_WINDOWS", required: false, type: ForwardOffset<Vector<ForwardOffset<ACHWindow>, ACHWindow>>.self)
     try _v.visit(field: VT.RANKED_SAMPLES, fieldName: "RANKED_SAMPLES", required: false, type: ForwardOffset<Vector<ForwardOffset<ACHRankedSample>, ACHRankedSample>>.self)
+    try _v.visit(field: VT.RELAY_NETWORK, fieldName: "RELAY_NETWORK", required: false, type: ForwardOffset<ACHRelayNetwork>.self)
     _v.finish()
   }
 }

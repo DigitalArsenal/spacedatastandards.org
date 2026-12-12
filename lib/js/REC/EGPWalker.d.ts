@@ -25,7 +25,7 @@ export declare class EGPWalker implements flatbuffers.IUnpackableObject<EGPWalke
     PHASING(): number;
     INCLINATION(): number;
     /**
-     * Circular height above the WGS 84 equatorial radius, km.
+     * Circular height above the center body equatorial radius, km.
      */
     ALTITUDE_KM(): number;
     /**
@@ -51,6 +51,12 @@ export declare class EGPWalker implements flatbuffers.IUnpackableObject<EGPWalke
      * Catalog number of the first satellite; the others follow it in order.
      */
     FIRST_NORAD_CAT_ID(): number;
+    /**
+     * NAIF ID and name of the body whose equatorial radius and gravity define the orbit.
+     */
+    CENTER_NAIF_ID(): number;
+    CENTER_NAME(): string | null;
+    CENTER_NAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startEGPWalker(builder: flatbuffers.Builder): void;
     static addPattern(builder: flatbuffers.Builder, PATTERN: egpWalkerPattern): void;
     static addTotalSatellites(builder: flatbuffers.Builder, TOTAL_SATELLITES: number): void;
@@ -65,8 +71,10 @@ export declare class EGPWalker implements flatbuffers.IUnpackableObject<EGPWalke
     static addArgOfPericenter(builder: flatbuffers.Builder, ARG_OF_PERICENTER: number): void;
     static addEpoch(builder: flatbuffers.Builder, EPOCHOffset: flatbuffers.Offset): void;
     static addFirstNoradCatId(builder: flatbuffers.Builder, FIRST_NORAD_CAT_ID: number): void;
+    static addCenterNaifId(builder: flatbuffers.Builder, CENTER_NAIF_ID: number): void;
+    static addCenterName(builder: flatbuffers.Builder, CENTER_NAMEOffset: flatbuffers.Offset): void;
     static endEGPWalker(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createEGPWalker(builder: flatbuffers.Builder, PATTERN: egpWalkerPattern, TOTAL_SATELLITES: number, PLANES: number, PHASING: number, INCLINATION: number, ALTITUDE_KM: number, RA_OF_ASC_NODE_SPREAD: number, FIRST_RA_OF_ASC_NODE: number, FIRST_MEAN_ANOMALY: number, ECCENTRICITY: number, ARG_OF_PERICENTER: number, EPOCHOffset: flatbuffers.Offset, FIRST_NORAD_CAT_ID: number): flatbuffers.Offset;
+    static createEGPWalker(builder: flatbuffers.Builder, PATTERN: egpWalkerPattern, TOTAL_SATELLITES: number, PLANES: number, PHASING: number, INCLINATION: number, ALTITUDE_KM: number, RA_OF_ASC_NODE_SPREAD: number, FIRST_RA_OF_ASC_NODE: number, FIRST_MEAN_ANOMALY: number, ECCENTRICITY: number, ARG_OF_PERICENTER: number, EPOCHOffset: flatbuffers.Offset, FIRST_NORAD_CAT_ID: number, CENTER_NAIF_ID: number, CENTER_NAMEOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): EGPWalkerT;
     unpackTo(_o: EGPWalkerT): void;
 }
@@ -84,7 +92,9 @@ export declare class EGPWalkerT implements flatbuffers.IGeneratedObject {
     ARG_OF_PERICENTER: number;
     EPOCH: string | Uint8Array | null;
     FIRST_NORAD_CAT_ID: number;
-    constructor(PATTERN?: egpWalkerPattern, TOTAL_SATELLITES?: number, PLANES?: number, PHASING?: number, INCLINATION?: number, ALTITUDE_KM?: number, RA_OF_ASC_NODE_SPREAD?: number, FIRST_RA_OF_ASC_NODE?: number, FIRST_MEAN_ANOMALY?: number, ECCENTRICITY?: number, ARG_OF_PERICENTER?: number, EPOCH?: string | Uint8Array | null, FIRST_NORAD_CAT_ID?: number);
+    CENTER_NAIF_ID: number;
+    CENTER_NAME: string | Uint8Array | null;
+    constructor(PATTERN?: egpWalkerPattern, TOTAL_SATELLITES?: number, PLANES?: number, PHASING?: number, INCLINATION?: number, ALTITUDE_KM?: number, RA_OF_ASC_NODE_SPREAD?: number, FIRST_RA_OF_ASC_NODE?: number, FIRST_MEAN_ANOMALY?: number, ECCENTRICITY?: number, ARG_OF_PERICENTER?: number, EPOCH?: string | Uint8Array | null, FIRST_NORAD_CAT_ID?: number, CENTER_NAIF_ID?: number, CENTER_NAME?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=EGPWalker.d.ts.map

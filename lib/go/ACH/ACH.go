@@ -606,8 +606,25 @@ func (rcv *ACH) RankedSamplesLength() int {
 	return rcv.RANKED_SAMPLESLength()
 }
 
+func (rcv *ACH) RELAY_NETWORK(obj *ACHRelayNetwork) *ACHRelayNetwork {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(ACHRelayNetwork)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *ACH) RelayNetwork(obj *ACHRelayNetwork) *ACHRelayNetwork {
+	return rcv.RELAY_NETWORK(obj)
+}
+
 func ACHStart(builder *flatbuffers.Builder) {
-	builder.StartObject(26)
+	builder.StartObject(27)
 }
 func ACHAddANALYSIS_ID(builder *flatbuffers.Builder, ANALYSIS_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ANALYSIS_ID), 0)
@@ -818,6 +835,12 @@ func ACHStartRANKED_SAMPLESVector(builder *flatbuffers.Builder, numElems int) fl
 }
 func ACHStartRankedSamplesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return ACHStartRANKED_SAMPLESVector(builder, numElems)
+}
+func ACHAddRELAY_NETWORK(builder *flatbuffers.Builder, RELAY_NETWORK flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(RELAY_NETWORK), 0)
+}
+func ACHAddRelayNetwork(builder *flatbuffers.Builder, RELAY_NETWORK flatbuffers.UOffsetT) {
+	ACHAddRELAY_NETWORK(builder, RELAY_NETWORK)
 }
 func ACHEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

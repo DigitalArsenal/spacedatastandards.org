@@ -256,6 +256,8 @@ impl<'a> EGPWalker<'a> {
     pub const VT_ARG_OF_PERICENTER: ::flatbuffers::VOffsetT = 24;
     pub const VT_EPOCH: ::flatbuffers::VOffsetT = 26;
     pub const VT_FIRST_NORAD_CAT_ID: ::flatbuffers::VOffsetT = 28;
+    pub const VT_CENTER_NAIF_ID: ::flatbuffers::VOffsetT = 30;
+    pub const VT_CENTER_NAME: ::flatbuffers::VOffsetT = 32;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -275,6 +277,8 @@ impl<'a> EGPWalker<'a> {
         builder.add_RA_OF_ASC_NODE_SPREAD(args.RA_OF_ASC_NODE_SPREAD);
         builder.add_ALTITUDE_KM(args.ALTITUDE_KM);
         builder.add_INCLINATION(args.INCLINATION);
+        if let Some(x) = args.CENTER_NAME { builder.add_CENTER_NAME(x); }
+        builder.add_CENTER_NAIF_ID(args.CENTER_NAIF_ID);
         builder.add_FIRST_NORAD_CAT_ID(args.FIRST_NORAD_CAT_ID);
         if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
         builder.add_PHASING(args.PHASING);
@@ -300,6 +304,10 @@ impl<'a> EGPWalker<'a> {
             alloc::string::ToString::to_string(x)
         });
         let FIRST_NORAD_CAT_ID = self.FIRST_NORAD_CAT_ID();
+        let CENTER_NAIF_ID = self.CENTER_NAIF_ID();
+        let CENTER_NAME = self.CENTER_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         EGPWalkerT {
             PATTERN,
             TOTAL_SATELLITES,
@@ -314,6 +322,8 @@ impl<'a> EGPWalker<'a> {
             ARG_OF_PERICENTER,
             EPOCH,
             FIRST_NORAD_CAT_ID,
+            CENTER_NAIF_ID,
+            CENTER_NAME,
         }
     }
 
@@ -360,7 +370,7 @@ impl<'a> EGPWalker<'a> {
         unsafe { self._tab.get::<f64>(EGPWalker::VT_INCLINATION, Some(0.0)).unwrap()}
     }
 
-    /// Circular height above the WGS 84 equatorial radius, km.
+    /// Circular height above the center body equatorial radius, km.
     #[inline]
     pub fn ALTITUDE_KM(&self) -> f64 {
         // Safety:
@@ -429,6 +439,23 @@ impl<'a> EGPWalker<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u32>(EGPWalker::VT_FIRST_NORAD_CAT_ID, Some(0)).unwrap()}
     }
+
+    /// NAIF ID and name of the body whose equatorial radius and gravity define the orbit.
+    #[inline]
+    pub fn CENTER_NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(EGPWalker::VT_CENTER_NAIF_ID, Some(399)).unwrap()}
+    }
+
+    #[inline]
+    pub fn CENTER_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EGPWalker::VT_CENTER_NAME, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for EGPWalker<'_> {
@@ -450,6 +477,8 @@ impl ::flatbuffers::Verifiable for EGPWalker<'_> {
             .visit_field::<f64>("ARG_OF_PERICENTER", Self::VT_ARG_OF_PERICENTER, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH", Self::VT_EPOCH, false)?
             .visit_field::<u32>("FIRST_NORAD_CAT_ID", Self::VT_FIRST_NORAD_CAT_ID, false)?
+            .visit_field::<i32>("CENTER_NAIF_ID", Self::VT_CENTER_NAIF_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CENTER_NAME", Self::VT_CENTER_NAME, false)?
             .finish();
         Ok(())
     }
@@ -469,6 +498,8 @@ pub struct EGPWalkerArgs<'a> {
     pub ARG_OF_PERICENTER: f64,
     pub EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub FIRST_NORAD_CAT_ID: u32,
+    pub CENTER_NAIF_ID: i32,
+    pub CENTER_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for EGPWalkerArgs<'a> {
@@ -488,6 +519,8 @@ impl<'a> Default for EGPWalkerArgs<'a> {
             ARG_OF_PERICENTER: 0.0,
             EPOCH: None,
             FIRST_NORAD_CAT_ID: 0,
+            CENTER_NAIF_ID: 399,
+            CENTER_NAME: None,
         }
     }
 }
@@ -564,6 +597,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EGPWalkerBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_CENTER_NAIF_ID(&mut self, CENTER_NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(EGPWalker::VT_CENTER_NAIF_ID, CENTER_NAIF_ID, 399);
+    }
+
+    #[inline]
+    pub fn add_CENTER_NAME(&mut self, CENTER_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGPWalker::VT_CENTER_NAME, CENTER_NAME);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EGPWalkerBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         EGPWalkerBuilder {
@@ -595,6 +638,8 @@ impl ::core::fmt::Debug for EGPWalker<'_> {
         ds.field("ARG_OF_PERICENTER", &self.ARG_OF_PERICENTER());
         ds.field("EPOCH", &self.EPOCH());
         ds.field("FIRST_NORAD_CAT_ID", &self.FIRST_NORAD_CAT_ID());
+        ds.field("CENTER_NAIF_ID", &self.CENTER_NAIF_ID());
+        ds.field("CENTER_NAME", &self.CENTER_NAME());
         ds.finish()
     }
 }
@@ -615,6 +660,8 @@ pub struct EGPWalkerT {
     pub ARG_OF_PERICENTER: f64,
     pub EPOCH: Option<alloc::string::String>,
     pub FIRST_NORAD_CAT_ID: u32,
+    pub CENTER_NAIF_ID: i32,
+    pub CENTER_NAME: Option<alloc::string::String>,
 }
 
 impl Default for EGPWalkerT {
@@ -633,6 +680,8 @@ impl Default for EGPWalkerT {
             ARG_OF_PERICENTER: 0.0,
             EPOCH: None,
             FIRST_NORAD_CAT_ID: 0,
+            CENTER_NAIF_ID: 399,
+            CENTER_NAME: None,
         }
     }
 }
@@ -657,6 +706,10 @@ impl EGPWalkerT {
             _fbb.create_string(x)
         });
         let FIRST_NORAD_CAT_ID = self.FIRST_NORAD_CAT_ID;
+        let CENTER_NAIF_ID = self.CENTER_NAIF_ID;
+        let CENTER_NAME = self.CENTER_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         EGPWalker::create(_fbb, &EGPWalkerArgs{
             PATTERN,
             TOTAL_SATELLITES,
@@ -671,6 +724,8 @@ impl EGPWalkerT {
             ARG_OF_PERICENTER,
             EPOCH,
             FIRST_NORAD_CAT_ID,
+            CENTER_NAIF_ID,
+            CENTER_NAME,
         })
     }
 }

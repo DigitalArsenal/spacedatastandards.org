@@ -7,6 +7,7 @@ import * as flatbuffers from 'flatbuffers';
 import { ACHPathResult, ACHPathResultT } from './ACHPathResult.js';
 import { ACHPathSpec, ACHPathSpecT } from './ACHPathSpec.js';
 import { ACHRankedSample, ACHRankedSampleT } from './ACHRankedSample.js';
+import { ACHRelayNetwork, ACHRelayNetworkT } from './ACHRelayNetwork.js';
 import { ACHSensorGate, ACHSensorGateT } from './ACHSensorGate.js';
 import { ACHWindow, ACHWindowT } from './ACHWindow.js';
 import { achEnvelopeKind } from './achEnvelopeKind.js';
@@ -232,8 +233,13 @@ rankedSamplesLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+RELAY_NETWORK(obj?:ACHRelayNetwork):ACHRelayNetwork|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? (obj || new ACHRelayNetwork()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startACH(builder:flatbuffers.Builder) {
-  builder.startObject(26);
+  builder.startObject(27);
 }
 
 static addAnalysisId(builder:flatbuffers.Builder, ANALYSIS_IDOffset:flatbuffers.Offset) {
@@ -448,6 +454,10 @@ static startRankedSamplesVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addRelayNetwork(builder:flatbuffers.Builder, RELAY_NETWORKOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, RELAY_NETWORKOffset, 0);
+}
+
 static endACH(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -489,7 +499,8 @@ unpack(): ACHT {
     this.bb!.createObjList<ACHPathResult, ACHPathResultT>(this.PATH_RESULTS.bind(this), this.pathResultsLength()),
     this.bb!.createObjList<ACHWindow, ACHWindowT>(this.UNION_WINDOWS.bind(this), this.unionWindowsLength()),
     this.bb!.createObjList<ACHWindow, ACHWindowT>(this.LOST_WINDOWS.bind(this), this.lostWindowsLength()),
-    this.bb!.createObjList<ACHRankedSample, ACHRankedSampleT>(this.RANKED_SAMPLES.bind(this), this.rankedSamplesLength())
+    this.bb!.createObjList<ACHRankedSample, ACHRankedSampleT>(this.RANKED_SAMPLES.bind(this), this.rankedSamplesLength()),
+    (this.RELAY_NETWORK() !== null ? this.RELAY_NETWORK()!.unpack() : null)
   );
 }
 
@@ -521,6 +532,7 @@ unpackTo(_o: ACHT): void {
   _o.UNION_WINDOWS = this.bb!.createObjList<ACHWindow, ACHWindowT>(this.UNION_WINDOWS.bind(this), this.unionWindowsLength());
   _o.LOST_WINDOWS = this.bb!.createObjList<ACHWindow, ACHWindowT>(this.LOST_WINDOWS.bind(this), this.lostWindowsLength());
   _o.RANKED_SAMPLES = this.bb!.createObjList<ACHRankedSample, ACHRankedSampleT>(this.RANKED_SAMPLES.bind(this), this.rankedSamplesLength());
+  _o.RELAY_NETWORK = (this.RELAY_NETWORK() !== null ? this.RELAY_NETWORK()!.unpack() : null);
 }
 }
 
@@ -551,7 +563,8 @@ constructor(
   public PATH_RESULTS: (ACHPathResultT)[] = [],
   public UNION_WINDOWS: (ACHWindowT)[] = [],
   public LOST_WINDOWS: (ACHWindowT)[] = [],
-  public RANKED_SAMPLES: (ACHRankedSampleT)[] = []
+  public RANKED_SAMPLES: (ACHRankedSampleT)[] = [],
+  public RELAY_NETWORK: ACHRelayNetworkT|null = null
 ){}
 
 
@@ -571,6 +584,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const UNION_WINDOWS = ACH.createUnionWindowsVector(builder, builder.createObjectOffsetList(this.UNION_WINDOWS));
   const LOST_WINDOWS = ACH.createLostWindowsVector(builder, builder.createObjectOffsetList(this.LOST_WINDOWS));
   const RANKED_SAMPLES = ACH.createRankedSamplesVector(builder, builder.createObjectOffsetList(this.RANKED_SAMPLES));
+  const RELAY_NETWORK = (this.RELAY_NETWORK !== null ? this.RELAY_NETWORK!.pack(builder) : 0);
 
   ACH.startACH(builder);
   ACH.addAnalysisId(builder, ANALYSIS_ID);
@@ -599,6 +613,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   ACH.addUnionWindows(builder, UNION_WINDOWS);
   ACH.addLostWindows(builder, LOST_WINDOWS);
   ACH.addRankedSamples(builder, RANKED_SAMPLES);
+  ACH.addRelayNetwork(builder, RELAY_NETWORK);
 
   return ACH.endACH(builder);
 }

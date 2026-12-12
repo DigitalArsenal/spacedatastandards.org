@@ -81,6 +81,10 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
    * Reference frame of the axes controlled by SHOW_RIC_AXES.
    */
   public byte AXES_FRAME() { int o = __offset(72); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Explicit display choice. Physical link budget and access range are unchanged.
+   */
+  public byte SENSOR_PATTERN_AT_RANGE() { int o = __offset(74); return o != 0 ? bb.get(o + bb_pos) : 0; }
 
   public static int createSCNDisplayStyle(FlatBufferBuilder builder,
       int DOT_COLOROffset,
@@ -117,8 +121,9 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
       double RIC_AXES_COUNT,
       double MODEL_COUNT,
       double COVARIANCE_COUNT,
-      byte AXES_FRAME) {
-    builder.startTable(35);
+      byte AXES_FRAME,
+      byte SENSOR_PATTERN_AT_RANGE) {
+    builder.startTable(36);
     SCNDisplayStyle.addCovarianceCount(builder, COVARIANCE_COUNT);
     SCNDisplayStyle.addModelCount(builder, MODEL_COUNT);
     SCNDisplayStyle.addRicAxesCount(builder, RIC_AXES_COUNT);
@@ -146,6 +151,7 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
     SCNDisplayStyle.addPathRelativeTo(builder, PATH_RELATIVE_TOOffset);
     SCNDisplayStyle.addOutlineColor(builder, OUTLINE_COLOROffset);
     SCNDisplayStyle.addDotColor(builder, DOT_COLOROffset);
+    SCNDisplayStyle.addSensorPatternAtRange(builder, SENSOR_PATTERN_AT_RANGE);
     SCNDisplayStyle.addAxesFrame(builder, AXES_FRAME);
     SCNDisplayStyle.addShowSelectorLabel(builder, SHOW_SELECTOR_LABEL);
     SCNDisplayStyle.addShowSelector(builder, SHOW_SELECTOR);
@@ -157,7 +163,7 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
     return SCNDisplayStyle.endSCNDisplayStyle(builder);
   }
 
-  public static void startSCNDisplayStyle(FlatBufferBuilder builder) { builder.startTable(35); }
+  public static void startSCNDisplayStyle(FlatBufferBuilder builder) { builder.startTable(36); }
   public static void addDotColor(FlatBufferBuilder builder, int DOT_COLOROffset) { builder.addOffset(0, DOT_COLOROffset, 0); }
   public static void addDotSize(FlatBufferBuilder builder, double DOT_SIZE) { builder.addDouble(1, DOT_SIZE, Double.NaN); }
   public static void addOutlineColor(FlatBufferBuilder builder, int OUTLINE_COLOROffset) { builder.addOffset(2, OUTLINE_COLOROffset, 0); }
@@ -193,6 +199,7 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
   public static void addModelCount(FlatBufferBuilder builder, double MODEL_COUNT) { builder.addDouble(32, MODEL_COUNT, Double.NaN); }
   public static void addCovarianceCount(FlatBufferBuilder builder, double COVARIANCE_COUNT) { builder.addDouble(33, COVARIANCE_COUNT, Double.NaN); }
   public static void addAxesFrame(FlatBufferBuilder builder, byte AXES_FRAME) { builder.addByte(34, AXES_FRAME, 0); }
+  public static void addSensorPatternAtRange(FlatBufferBuilder builder, byte SENSOR_PATTERN_AT_RANGE) { builder.addByte(35, SENSOR_PATTERN_AT_RANGE, 0); }
   public static int endSCNDisplayStyle(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

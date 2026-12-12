@@ -1640,6 +1640,803 @@ impl ACHRankedSampleT {
     }
 }
 
+pub enum ACHRelayContactOffset {}
+
+/// A selected three-hop route for [START_S, END_S), in seconds from EPOCH.
+/// Each relay indexes the corresponding ordered list in ACHRelayNetwork.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ACHRelayContact<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ACHRelayContact<'a> {
+    type Inner = ACHRelayContact<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ACHRelayContact<'a> {
+    pub const VT_START_S: ::flatbuffers::VOffsetT = 4;
+    pub const VT_END_S: ::flatbuffers::VOffsetT = 6;
+    pub const VT_FIRST_INDEX: ::flatbuffers::VOffsetT = 8;
+    pub const VT_SECOND_INDEX: ::flatbuffers::VOffsetT = 10;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ACHRelayContact { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ACHRelayContactArgs
+    ) -> ::flatbuffers::WIPOffset<ACHRelayContact<'bldr>> {
+        let mut builder = ACHRelayContactBuilder::new(_fbb);
+        builder.add_END_S(args.END_S);
+        builder.add_START_S(args.START_S);
+        builder.add_SECOND_INDEX(args.SECOND_INDEX);
+        builder.add_FIRST_INDEX(args.FIRST_INDEX);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ACHRelayContactT {
+        let START_S = self.START_S();
+        let END_S = self.END_S();
+        let FIRST_INDEX = self.FIRST_INDEX();
+        let SECOND_INDEX = self.SECOND_INDEX();
+        ACHRelayContactT {
+            START_S,
+            END_S,
+            FIRST_INDEX,
+            SECOND_INDEX,
+        }
+    }
+
+    #[inline]
+    pub fn START_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayContact::VT_START_S, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn END_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayContact::VT_END_S, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn FIRST_INDEX(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(ACHRelayContact::VT_FIRST_INDEX, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SECOND_INDEX(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(ACHRelayContact::VT_SECOND_INDEX, Some(0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ACHRelayContact<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("START_S", Self::VT_START_S, false)?
+            .visit_field::<f64>("END_S", Self::VT_END_S, false)?
+            .visit_field::<u32>("FIRST_INDEX", Self::VT_FIRST_INDEX, false)?
+            .visit_field::<u32>("SECOND_INDEX", Self::VT_SECOND_INDEX, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ACHRelayContactArgs {
+    pub START_S: f64,
+    pub END_S: f64,
+    pub FIRST_INDEX: u32,
+    pub SECOND_INDEX: u32,
+}
+
+impl<'a> Default for ACHRelayContactArgs {
+    #[inline]
+    fn default() -> Self {
+        ACHRelayContactArgs {
+            START_S: 0.0,
+            END_S: 0.0,
+            FIRST_INDEX: 0,
+            SECOND_INDEX: 0,
+        }
+    }
+}
+
+pub struct ACHRelayContactBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACHRelayContactBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_START_S(&mut self, START_S: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayContact::VT_START_S, START_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_END_S(&mut self, END_S: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayContact::VT_END_S, END_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_FIRST_INDEX(&mut self, FIRST_INDEX: u32) {
+        self.fbb_.push_slot::<u32>(ACHRelayContact::VT_FIRST_INDEX, FIRST_INDEX, 0);
+    }
+
+    #[inline]
+    pub fn add_SECOND_INDEX(&mut self, SECOND_INDEX: u32) {
+        self.fbb_.push_slot::<u32>(ACHRelayContact::VT_SECOND_INDEX, SECOND_INDEX, 0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACHRelayContactBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ACHRelayContactBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ACHRelayContact<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ACHRelayContact<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ACHRelayContact");
+        ds.field("START_S", &self.START_S());
+        ds.field("END_S", &self.END_S());
+        ds.field("FIRST_INDEX", &self.FIRST_INDEX());
+        ds.field("SECOND_INDEX", &self.SECOND_INDEX());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ACHRelayContactT {
+    pub START_S: f64,
+    pub END_S: f64,
+    pub FIRST_INDEX: u32,
+    pub SECOND_INDEX: u32,
+}
+
+impl Default for ACHRelayContactT {
+    fn default() -> Self {
+        Self {
+            START_S: 0.0,
+            END_S: 0.0,
+            FIRST_INDEX: 0,
+            SECOND_INDEX: 0,
+        }
+    }
+}
+
+impl ACHRelayContactT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ACHRelayContact<'b>> {
+        let START_S = self.START_S;
+        let END_S = self.END_S;
+        let FIRST_INDEX = self.FIRST_INDEX;
+        let SECOND_INDEX = self.SECOND_INDEX;
+        ACHRelayContact::create(_fbb, &ACHRelayContactArgs{
+            START_S,
+            END_S,
+            FIRST_INDEX,
+            SECOND_INDEX,
+        })
+    }
+}
+
+pub enum ACHRelayNetworkOffset {}
+
+/// Geometric surface to orbit to orbit to surface optical access.
+/// SOURCE_OBJECT_ID and DESTINATION_SITE_IDS[0] identify the surface endpoints.
+/// The two ordered relay lists contain actual scene object references. All
+/// positions are supplied by the caller's explicit propagator and ephemeris.
+/// Only the request carries the dense arrays. The result binds that request
+/// by SOURCE_DIGEST_SHA256 and carries the selected contacts for replay.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ACHRelayNetwork<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ACHRelayNetwork<'a> {
+    type Inner = ACHRelayNetwork<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ACHRelayNetwork<'a> {
+    pub const VT_EPOCH: ::flatbuffers::VOffsetT = 4;
+    pub const VT_FIRST_CENTER_NAIF_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SECOND_CENTER_NAIF_ID: ::flatbuffers::VOffsetT = 8;
+    pub const VT_FIRST_RADIUS_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SECOND_RADIUS_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_MIN_ELEVATION_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_MIN_SEPARATION_M: ::flatbuffers::VOffsetT = 16;
+    pub const VT_MAX_ACCELERATION_M_S2: ::flatbuffers::VOffsetT = 18;
+    pub const VT_MAX_NORMAL_RATE_RAD_S: ::flatbuffers::VOffsetT = 20;
+    pub const VT_SEPARATION_LOWER_M: ::flatbuffers::VOffsetT = 22;
+    pub const VT_UNRESOLVED_S: ::flatbuffers::VOffsetT = 24;
+    pub const VT_PROPAGATOR: ::flatbuffers::VOffsetT = 26;
+    pub const VT_FIRST_RELAY_IDS: ::flatbuffers::VOffsetT = 28;
+    pub const VT_SECOND_RELAY_IDS: ::flatbuffers::VOffsetT = 30;
+    pub const VT_SAMPLE_TIMES_S: ::flatbuffers::VOffsetT = 32;
+    pub const VT_SAMPLE_VECTORS: ::flatbuffers::VOffsetT = 34;
+    pub const VT_CONTACTS: ::flatbuffers::VOffsetT = 36;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ACHRelayNetwork { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ACHRelayNetworkArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ACHRelayNetwork<'bldr>> {
+        let mut builder = ACHRelayNetworkBuilder::new(_fbb);
+        builder.add_UNRESOLVED_S(args.UNRESOLVED_S);
+        builder.add_SEPARATION_LOWER_M(args.SEPARATION_LOWER_M);
+        builder.add_MAX_NORMAL_RATE_RAD_S(args.MAX_NORMAL_RATE_RAD_S);
+        builder.add_MAX_ACCELERATION_M_S2(args.MAX_ACCELERATION_M_S2);
+        builder.add_MIN_SEPARATION_M(args.MIN_SEPARATION_M);
+        builder.add_MIN_ELEVATION_DEG(args.MIN_ELEVATION_DEG);
+        builder.add_SECOND_RADIUS_M(args.SECOND_RADIUS_M);
+        builder.add_FIRST_RADIUS_M(args.FIRST_RADIUS_M);
+        if let Some(x) = args.CONTACTS { builder.add_CONTACTS(x); }
+        if let Some(x) = args.SAMPLE_VECTORS { builder.add_SAMPLE_VECTORS(x); }
+        if let Some(x) = args.SAMPLE_TIMES_S { builder.add_SAMPLE_TIMES_S(x); }
+        if let Some(x) = args.SECOND_RELAY_IDS { builder.add_SECOND_RELAY_IDS(x); }
+        if let Some(x) = args.FIRST_RELAY_IDS { builder.add_FIRST_RELAY_IDS(x); }
+        if let Some(x) = args.PROPAGATOR { builder.add_PROPAGATOR(x); }
+        builder.add_SECOND_CENTER_NAIF_ID(args.SECOND_CENTER_NAIF_ID);
+        builder.add_FIRST_CENTER_NAIF_ID(args.FIRST_CENTER_NAIF_ID);
+        if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ACHRelayNetworkT {
+        let EPOCH = self.EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FIRST_CENTER_NAIF_ID = self.FIRST_CENTER_NAIF_ID();
+        let SECOND_CENTER_NAIF_ID = self.SECOND_CENTER_NAIF_ID();
+        let FIRST_RADIUS_M = self.FIRST_RADIUS_M();
+        let SECOND_RADIUS_M = self.SECOND_RADIUS_M();
+        let MIN_ELEVATION_DEG = self.MIN_ELEVATION_DEG();
+        let MIN_SEPARATION_M = self.MIN_SEPARATION_M();
+        let MAX_ACCELERATION_M_S2 = self.MAX_ACCELERATION_M_S2();
+        let MAX_NORMAL_RATE_RAD_S = self.MAX_NORMAL_RATE_RAD_S();
+        let SEPARATION_LOWER_M = self.SEPARATION_LOWER_M();
+        let UNRESOLVED_S = self.UNRESOLVED_S();
+        let PROPAGATOR = self.PROPAGATOR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FIRST_RELAY_IDS = self.FIRST_RELAY_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let SECOND_RELAY_IDS = self.SECOND_RELAY_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let SAMPLE_TIMES_S = self.SAMPLE_TIMES_S().map(|x| {
+            x.into_iter().collect()
+        });
+        let SAMPLE_VECTORS = self.SAMPLE_VECTORS().map(|x| {
+            x.into_iter().collect()
+        });
+        let CONTACTS = self.CONTACTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        ACHRelayNetworkT {
+            EPOCH,
+            FIRST_CENTER_NAIF_ID,
+            SECOND_CENTER_NAIF_ID,
+            FIRST_RADIUS_M,
+            SECOND_RADIUS_M,
+            MIN_ELEVATION_DEG,
+            MIN_SEPARATION_M,
+            MAX_ACCELERATION_M_S2,
+            MAX_NORMAL_RATE_RAD_S,
+            SEPARATION_LOWER_M,
+            UNRESOLVED_S,
+            PROPAGATOR,
+            FIRST_RELAY_IDS,
+            SECOND_RELAY_IDS,
+            SAMPLE_TIMES_S,
+            SAMPLE_VECTORS,
+            CONTACTS,
+        }
+    }
+
+    #[inline]
+    pub fn EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHRelayNetwork::VT_EPOCH, None)}
+    }
+
+    #[inline]
+    pub fn FIRST_CENTER_NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(ACHRelayNetwork::VT_FIRST_CENTER_NAIF_ID, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SECOND_CENTER_NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(ACHRelayNetwork::VT_SECOND_CENTER_NAIF_ID, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn FIRST_RADIUS_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNetwork::VT_FIRST_RADIUS_M, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SECOND_RADIUS_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNetwork::VT_SECOND_RADIUS_M, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn MIN_ELEVATION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNetwork::VT_MIN_ELEVATION_DEG, Some(0.0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn MIN_SEPARATION_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNetwork::VT_MIN_SEPARATION_M, Some(0.0)).unwrap()}
+    }
+
+    /// A conservative bound on the acceleration of any supplied position
+    /// vector, in m/s^2. The linear interpolation error over h is at most
+    /// MAX_ACCELERATION_M_S2 times h squared divided by eight.
+    #[inline]
+    pub fn MAX_ACCELERATION_M_S2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNetwork::VT_MAX_ACCELERATION_M_S2, Some(0.0)).unwrap()}
+    }
+
+    /// The surface normal on either body rotates no faster than this.
+    #[inline]
+    pub fn MAX_NORMAL_RATE_RAD_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNetwork::VT_MAX_NORMAL_RATE_RAD_S, Some(0.0)).unwrap()}
+    }
+
+    /// Result. A lower bound over the entire window, including between samples.
+    #[inline]
+    pub fn SEPARATION_LOWER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNetwork::VT_SEPARATION_LOWER_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Result. Total seconds of intervals which the supplied motion bounds
+    /// cannot resolve. These count against availability.
+    #[inline]
+    pub fn UNRESOLVED_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNetwork::VT_UNRESOLVED_S, Some(0.0)).unwrap()}
+    }
+
+    /// Identifies the source of the states used to compute the link windows.
+    #[inline]
+    pub fn PROPAGATOR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHRelayNetwork::VT_PROPAGATOR, None)}
+    }
+
+    #[inline]
+    pub fn FIRST_RELAY_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(ACHRelayNetwork::VT_FIRST_RELAY_IDS, None)}
+    }
+
+    #[inline]
+    pub fn SECOND_RELAY_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(ACHRelayNetwork::VT_SECOND_RELAY_IDS, None)}
+    }
+
+    /// Increasing seconds from EPOCH, including the study endpoints.
+    #[inline]
+    pub fn SAMPLE_TIMES_S(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(ACHRelayNetwork::VT_SAMPLE_TIMES_S, None)}
+    }
+
+    /// Each time has 5 + N + M consecutive ICRF XYZ triples. In order,
+    /// second center from first, first site from first center, first zenith
+    /// (unit), second site from second center, second zenith (unit), then
+    /// each first relay from first center and each second relay from second
+    /// center. All displacements are meters. No retarded-time correction.
+    #[inline]
+    pub fn SAMPLE_VECTORS(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(ACHRelayNetwork::VT_SAMPLE_VECTORS, None)}
+    }
+
+    #[inline]
+    pub fn CONTACTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRelayContact<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRelayContact>>>>(ACHRelayNetwork::VT_CONTACTS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ACHRelayNetwork<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH", Self::VT_EPOCH, false)?
+            .visit_field::<i32>("FIRST_CENTER_NAIF_ID", Self::VT_FIRST_CENTER_NAIF_ID, false)?
+            .visit_field::<i32>("SECOND_CENTER_NAIF_ID", Self::VT_SECOND_CENTER_NAIF_ID, false)?
+            .visit_field::<f64>("FIRST_RADIUS_M", Self::VT_FIRST_RADIUS_M, false)?
+            .visit_field::<f64>("SECOND_RADIUS_M", Self::VT_SECOND_RADIUS_M, false)?
+            .visit_field::<f64>("MIN_ELEVATION_DEG", Self::VT_MIN_ELEVATION_DEG, false)?
+            .visit_field::<f64>("MIN_SEPARATION_M", Self::VT_MIN_SEPARATION_M, false)?
+            .visit_field::<f64>("MAX_ACCELERATION_M_S2", Self::VT_MAX_ACCELERATION_M_S2, false)?
+            .visit_field::<f64>("MAX_NORMAL_RATE_RAD_S", Self::VT_MAX_NORMAL_RATE_RAD_S, false)?
+            .visit_field::<f64>("SEPARATION_LOWER_M", Self::VT_SEPARATION_LOWER_M, false)?
+            .visit_field::<f64>("UNRESOLVED_S", Self::VT_UNRESOLVED_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROPAGATOR", Self::VT_PROPAGATOR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("FIRST_RELAY_IDS", Self::VT_FIRST_RELAY_IDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("SECOND_RELAY_IDS", Self::VT_SECOND_RELAY_IDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("SAMPLE_TIMES_S", Self::VT_SAMPLE_TIMES_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("SAMPLE_VECTORS", Self::VT_SAMPLE_VECTORS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ACHRelayContact>>>>("CONTACTS", Self::VT_CONTACTS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ACHRelayNetworkArgs<'a> {
+    pub EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FIRST_CENTER_NAIF_ID: i32,
+    pub SECOND_CENTER_NAIF_ID: i32,
+    pub FIRST_RADIUS_M: f64,
+    pub SECOND_RADIUS_M: f64,
+    pub MIN_ELEVATION_DEG: f64,
+    pub MIN_SEPARATION_M: f64,
+    pub MAX_ACCELERATION_M_S2: f64,
+    pub MAX_NORMAL_RATE_RAD_S: f64,
+    pub SEPARATION_LOWER_M: f64,
+    pub UNRESOLVED_S: f64,
+    pub PROPAGATOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FIRST_RELAY_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub SECOND_RELAY_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub SAMPLE_TIMES_S: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub SAMPLE_VECTORS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub CONTACTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRelayContact<'a>>>>>,
+}
+
+impl<'a> Default for ACHRelayNetworkArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ACHRelayNetworkArgs {
+            EPOCH: None,
+            FIRST_CENTER_NAIF_ID: 0,
+            SECOND_CENTER_NAIF_ID: 0,
+            FIRST_RADIUS_M: 0.0,
+            SECOND_RADIUS_M: 0.0,
+            MIN_ELEVATION_DEG: 0.0,
+            MIN_SEPARATION_M: 0.0,
+            MAX_ACCELERATION_M_S2: 0.0,
+            MAX_NORMAL_RATE_RAD_S: 0.0,
+            SEPARATION_LOWER_M: f64::NAN,
+            UNRESOLVED_S: 0.0,
+            PROPAGATOR: None,
+            FIRST_RELAY_IDS: None,
+            SECOND_RELAY_IDS: None,
+            SAMPLE_TIMES_S: None,
+            SAMPLE_VECTORS: None,
+            CONTACTS: None,
+        }
+    }
+}
+
+pub struct ACHRelayNetworkBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACHRelayNetworkBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_EPOCH(&mut self, EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRelayNetwork::VT_EPOCH, EPOCH);
+    }
+
+    #[inline]
+    pub fn add_FIRST_CENTER_NAIF_ID(&mut self, FIRST_CENTER_NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(ACHRelayNetwork::VT_FIRST_CENTER_NAIF_ID, FIRST_CENTER_NAIF_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_SECOND_CENTER_NAIF_ID(&mut self, SECOND_CENTER_NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(ACHRelayNetwork::VT_SECOND_CENTER_NAIF_ID, SECOND_CENTER_NAIF_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_FIRST_RADIUS_M(&mut self, FIRST_RADIUS_M: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNetwork::VT_FIRST_RADIUS_M, FIRST_RADIUS_M, 0.0);
+    }
+
+    #[inline]
+    pub fn add_SECOND_RADIUS_M(&mut self, SECOND_RADIUS_M: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNetwork::VT_SECOND_RADIUS_M, SECOND_RADIUS_M, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MIN_ELEVATION_DEG(&mut self, MIN_ELEVATION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNetwork::VT_MIN_ELEVATION_DEG, MIN_ELEVATION_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MIN_SEPARATION_M(&mut self, MIN_SEPARATION_M: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNetwork::VT_MIN_SEPARATION_M, MIN_SEPARATION_M, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MAX_ACCELERATION_M_S2(&mut self, MAX_ACCELERATION_M_S2: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNetwork::VT_MAX_ACCELERATION_M_S2, MAX_ACCELERATION_M_S2, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MAX_NORMAL_RATE_RAD_S(&mut self, MAX_NORMAL_RATE_RAD_S: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNetwork::VT_MAX_NORMAL_RATE_RAD_S, MAX_NORMAL_RATE_RAD_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_SEPARATION_LOWER_M(&mut self, SEPARATION_LOWER_M: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNetwork::VT_SEPARATION_LOWER_M, SEPARATION_LOWER_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_UNRESOLVED_S(&mut self, UNRESOLVED_S: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNetwork::VT_UNRESOLVED_S, UNRESOLVED_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_PROPAGATOR(&mut self, PROPAGATOR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRelayNetwork::VT_PROPAGATOR, PROPAGATOR);
+    }
+
+    #[inline]
+    pub fn add_FIRST_RELAY_IDS(&mut self, FIRST_RELAY_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRelayNetwork::VT_FIRST_RELAY_IDS, FIRST_RELAY_IDS);
+    }
+
+    #[inline]
+    pub fn add_SECOND_RELAY_IDS(&mut self, SECOND_RELAY_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRelayNetwork::VT_SECOND_RELAY_IDS, SECOND_RELAY_IDS);
+    }
+
+    #[inline]
+    pub fn add_SAMPLE_TIMES_S(&mut self, SAMPLE_TIMES_S: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRelayNetwork::VT_SAMPLE_TIMES_S, SAMPLE_TIMES_S);
+    }
+
+    #[inline]
+    pub fn add_SAMPLE_VECTORS(&mut self, SAMPLE_VECTORS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRelayNetwork::VT_SAMPLE_VECTORS, SAMPLE_VECTORS);
+    }
+
+    #[inline]
+    pub fn add_CONTACTS(&mut self, CONTACTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ACHRelayContact<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRelayNetwork::VT_CONTACTS, CONTACTS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACHRelayNetworkBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ACHRelayNetworkBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ACHRelayNetwork<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ACHRelayNetwork<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ACHRelayNetwork");
+        ds.field("EPOCH", &self.EPOCH());
+        ds.field("FIRST_CENTER_NAIF_ID", &self.FIRST_CENTER_NAIF_ID());
+        ds.field("SECOND_CENTER_NAIF_ID", &self.SECOND_CENTER_NAIF_ID());
+        ds.field("FIRST_RADIUS_M", &self.FIRST_RADIUS_M());
+        ds.field("SECOND_RADIUS_M", &self.SECOND_RADIUS_M());
+        ds.field("MIN_ELEVATION_DEG", &self.MIN_ELEVATION_DEG());
+        ds.field("MIN_SEPARATION_M", &self.MIN_SEPARATION_M());
+        ds.field("MAX_ACCELERATION_M_S2", &self.MAX_ACCELERATION_M_S2());
+        ds.field("MAX_NORMAL_RATE_RAD_S", &self.MAX_NORMAL_RATE_RAD_S());
+        ds.field("SEPARATION_LOWER_M", &self.SEPARATION_LOWER_M());
+        ds.field("UNRESOLVED_S", &self.UNRESOLVED_S());
+        ds.field("PROPAGATOR", &self.PROPAGATOR());
+        ds.field("FIRST_RELAY_IDS", &self.FIRST_RELAY_IDS());
+        ds.field("SECOND_RELAY_IDS", &self.SECOND_RELAY_IDS());
+        ds.field("SAMPLE_TIMES_S", &self.SAMPLE_TIMES_S());
+        ds.field("SAMPLE_VECTORS", &self.SAMPLE_VECTORS());
+        ds.field("CONTACTS", &self.CONTACTS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ACHRelayNetworkT {
+    pub EPOCH: Option<alloc::string::String>,
+    pub FIRST_CENTER_NAIF_ID: i32,
+    pub SECOND_CENTER_NAIF_ID: i32,
+    pub FIRST_RADIUS_M: f64,
+    pub SECOND_RADIUS_M: f64,
+    pub MIN_ELEVATION_DEG: f64,
+    pub MIN_SEPARATION_M: f64,
+    pub MAX_ACCELERATION_M_S2: f64,
+    pub MAX_NORMAL_RATE_RAD_S: f64,
+    pub SEPARATION_LOWER_M: f64,
+    pub UNRESOLVED_S: f64,
+    pub PROPAGATOR: Option<alloc::string::String>,
+    pub FIRST_RELAY_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub SECOND_RELAY_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub SAMPLE_TIMES_S: Option<alloc::vec::Vec<f64>>,
+    pub SAMPLE_VECTORS: Option<alloc::vec::Vec<f64>>,
+    pub CONTACTS: Option<alloc::vec::Vec<ACHRelayContactT>>,
+}
+
+impl Default for ACHRelayNetworkT {
+    fn default() -> Self {
+        Self {
+            EPOCH: None,
+            FIRST_CENTER_NAIF_ID: 0,
+            SECOND_CENTER_NAIF_ID: 0,
+            FIRST_RADIUS_M: 0.0,
+            SECOND_RADIUS_M: 0.0,
+            MIN_ELEVATION_DEG: 0.0,
+            MIN_SEPARATION_M: 0.0,
+            MAX_ACCELERATION_M_S2: 0.0,
+            MAX_NORMAL_RATE_RAD_S: 0.0,
+            SEPARATION_LOWER_M: f64::NAN,
+            UNRESOLVED_S: 0.0,
+            PROPAGATOR: None,
+            FIRST_RELAY_IDS: None,
+            SECOND_RELAY_IDS: None,
+            SAMPLE_TIMES_S: None,
+            SAMPLE_VECTORS: None,
+            CONTACTS: None,
+        }
+    }
+}
+
+impl ACHRelayNetworkT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ACHRelayNetwork<'b>> {
+        let EPOCH = self.EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FIRST_CENTER_NAIF_ID = self.FIRST_CENTER_NAIF_ID;
+        let SECOND_CENTER_NAIF_ID = self.SECOND_CENTER_NAIF_ID;
+        let FIRST_RADIUS_M = self.FIRST_RADIUS_M;
+        let SECOND_RADIUS_M = self.SECOND_RADIUS_M;
+        let MIN_ELEVATION_DEG = self.MIN_ELEVATION_DEG;
+        let MIN_SEPARATION_M = self.MIN_SEPARATION_M;
+        let MAX_ACCELERATION_M_S2 = self.MAX_ACCELERATION_M_S2;
+        let MAX_NORMAL_RATE_RAD_S = self.MAX_NORMAL_RATE_RAD_S;
+        let SEPARATION_LOWER_M = self.SEPARATION_LOWER_M;
+        let UNRESOLVED_S = self.UNRESOLVED_S;
+        let PROPAGATOR = self.PROPAGATOR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FIRST_RELAY_IDS = self.FIRST_RELAY_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let SECOND_RELAY_IDS = self.SECOND_RELAY_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let SAMPLE_TIMES_S = self.SAMPLE_TIMES_S.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let SAMPLE_VECTORS = self.SAMPLE_VECTORS.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let CONTACTS = self.CONTACTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        ACHRelayNetwork::create(_fbb, &ACHRelayNetworkArgs{
+            EPOCH,
+            FIRST_CENTER_NAIF_ID,
+            SECOND_CENTER_NAIF_ID,
+            FIRST_RADIUS_M,
+            SECOND_RADIUS_M,
+            MIN_ELEVATION_DEG,
+            MIN_SEPARATION_M,
+            MAX_ACCELERATION_M_S2,
+            MAX_NORMAL_RATE_RAD_S,
+            SEPARATION_LOWER_M,
+            UNRESOLVED_S,
+            PROPAGATOR,
+            FIRST_RELAY_IDS,
+            SECOND_RELAY_IDS,
+            SAMPLE_TIMES_S,
+            SAMPLE_VECTORS,
+            CONTACTS,
+        })
+    }
+}
+
 pub enum ACHOffset {}
 
 /// Access Chain Analysis request or result.
@@ -1684,6 +2481,7 @@ impl<'a> ACH<'a> {
     pub const VT_UNION_WINDOWS: ::flatbuffers::VOffsetT = 50;
     pub const VT_LOST_WINDOWS: ::flatbuffers::VOffsetT = 52;
     pub const VT_RANKED_SAMPLES: ::flatbuffers::VOffsetT = 54;
+    pub const VT_RELAY_NETWORK: ::flatbuffers::VOffsetT = 56;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1702,6 +2500,7 @@ impl<'a> ACH<'a> {
         builder.add_STUDY_END_S(args.STUDY_END_S);
         builder.add_STUDY_START_S(args.STUDY_START_S);
         builder.add_SERVICE_RATE_BPS(args.SERVICE_RATE_BPS);
+        if let Some(x) = args.RELAY_NETWORK { builder.add_RELAY_NETWORK(x); }
         if let Some(x) = args.RANKED_SAMPLES { builder.add_RANKED_SAMPLES(x); }
         if let Some(x) = args.LOST_WINDOWS { builder.add_LOST_WINDOWS(x); }
         if let Some(x) = args.UNION_WINDOWS { builder.add_UNION_WINDOWS(x); }
@@ -1782,6 +2581,9 @@ impl<'a> ACH<'a> {
         let RANKED_SAMPLES = self.RANKED_SAMPLES().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let RELAY_NETWORK = self.RELAY_NETWORK().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         ACHT {
             ANALYSIS_ID,
             ENVELOPE_KIND,
@@ -1809,6 +2611,7 @@ impl<'a> ACH<'a> {
             UNION_WINDOWS,
             LOST_WINDOWS,
             RANKED_SAMPLES,
+            RELAY_NETWORK,
         }
     }
 
@@ -2019,6 +2822,14 @@ impl<'a> ACH<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRankedSample>>>>(ACH::VT_RANKED_SAMPLES, None)}
     }
+
+    #[inline]
+    pub fn RELAY_NETWORK(&self) -> Option<ACHRelayNetwork<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ACHRelayNetwork>>(ACH::VT_RELAY_NETWORK, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ACH<'_> {
@@ -2053,6 +2864,7 @@ impl ::flatbuffers::Verifiable for ACH<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ACHWindow>>>>("UNION_WINDOWS", Self::VT_UNION_WINDOWS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ACHWindow>>>>("LOST_WINDOWS", Self::VT_LOST_WINDOWS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ACHRankedSample>>>>("RANKED_SAMPLES", Self::VT_RANKED_SAMPLES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<ACHRelayNetwork>>("RELAY_NETWORK", Self::VT_RELAY_NETWORK, false)?
             .finish();
         Ok(())
     }
@@ -2085,6 +2897,7 @@ pub struct ACHArgs<'a> {
     pub UNION_WINDOWS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHWindow<'a>>>>>,
     pub LOST_WINDOWS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHWindow<'a>>>>>,
     pub RANKED_SAMPLES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRankedSample<'a>>>>>,
+    pub RELAY_NETWORK: Option<::flatbuffers::WIPOffset<ACHRelayNetwork<'a>>>,
 }
 
 impl<'a> Default for ACHArgs<'a> {
@@ -2117,6 +2930,7 @@ impl<'a> Default for ACHArgs<'a> {
             UNION_WINDOWS: None,
             LOST_WINDOWS: None,
             RANKED_SAMPLES: None,
+            RELAY_NETWORK: None,
         }
     }
 }
@@ -2258,6 +3072,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACHBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_RELAY_NETWORK(&mut self, RELAY_NETWORK: ::flatbuffers::WIPOffset<ACHRelayNetwork<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<ACHRelayNetwork>>(ACH::VT_RELAY_NETWORK, RELAY_NETWORK);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACHBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ACHBuilder {
@@ -2302,6 +3121,7 @@ impl ::core::fmt::Debug for ACH<'_> {
         ds.field("UNION_WINDOWS", &self.UNION_WINDOWS());
         ds.field("LOST_WINDOWS", &self.LOST_WINDOWS());
         ds.field("RANKED_SAMPLES", &self.RANKED_SAMPLES());
+        ds.field("RELAY_NETWORK", &self.RELAY_NETWORK());
         ds.finish()
     }
 }
@@ -2335,6 +3155,7 @@ pub struct ACHT {
     pub UNION_WINDOWS: Option<alloc::vec::Vec<ACHWindowT>>,
     pub LOST_WINDOWS: Option<alloc::vec::Vec<ACHWindowT>>,
     pub RANKED_SAMPLES: Option<alloc::vec::Vec<ACHRankedSampleT>>,
+    pub RELAY_NETWORK: Option<alloc::boxed::Box<ACHRelayNetworkT>>,
 }
 
 impl Default for ACHT {
@@ -2366,6 +3187,7 @@ impl Default for ACHT {
             UNION_WINDOWS: None,
             LOST_WINDOWS: None,
             RANKED_SAMPLES: None,
+            RELAY_NETWORK: None,
         }
     }
 }
@@ -2431,6 +3253,9 @@ impl ACHT {
         let RANKED_SAMPLES = self.RANKED_SAMPLES.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let RELAY_NETWORK = self.RELAY_NETWORK.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         ACH::create(_fbb, &ACHArgs{
             ANALYSIS_ID,
             ENVELOPE_KIND,
@@ -2458,6 +3283,7 @@ impl ACHT {
             UNION_WINDOWS,
             LOST_WINDOWS,
             RANKED_SAMPLES,
+            RELAY_NETWORK,
         })
     }
 }

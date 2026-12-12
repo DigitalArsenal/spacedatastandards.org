@@ -1,5 +1,5 @@
-// Hash: 2c95c5988d0dc4422e80f3a4eb064a3de6e6e33c44221942cb6eca46a711a148
-// Version: 0.0.2
+// Hash: 0ae4356a3c1706b31e0b4233885c047b2c78c538eddf3494868da0ed0303d4e8
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 // Entity Group (EGP)
 // Description
@@ -97,7 +97,7 @@ table EGPWalker {
   /// F: relative phasing, 0 to PLANES - 1.
   PHASING:uint;
   INCLINATION:double;
-  /// Circular height above the WGS 84 equatorial radius, km.
+  /// Circular height above the center body equatorial radius, km.
   ALTITUDE_KM:double;
   /// CUSTOM only: the right ascension the ascending nodes are spread over.
   RA_OF_ASC_NODE_SPREAD:double;
@@ -111,6 +111,9 @@ table EGPWalker {
   EPOCH:string;
   /// Catalog number of the first satellite; the others follow it in order.
   FIRST_NORAD_CAT_ID:uint;
+  /// NAIF ID and name of the body whose equatorial radius and gravity define the orbit.
+  CENTER_NAIF_ID:int = 399;
+  CENTER_NAME:string;
 }
 
 /// Provenance of the assertions behind a group. Field-for-field the

@@ -223,8 +223,16 @@ AXES_FRAME():scnAxesFrame {
   return offset ? this.bb!.readInt8(this.bb_pos + offset) : scnAxesFrame.UNSET;
 }
 
+/**
+ * Explicit display choice. Physical link budget and access range are unchanged.
+ */
+SENSOR_PATTERN_AT_RANGE():scnToggle {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : scnToggle.UNSET;
+}
+
 static startSCNDisplayStyle(builder:flatbuffers.Builder) {
-  builder.startObject(35);
+  builder.startObject(36);
 }
 
 static addDotColor(builder:flatbuffers.Builder, DOT_COLOROffset:flatbuffers.Offset) {
@@ -367,12 +375,16 @@ static addAxesFrame(builder:flatbuffers.Builder, AXES_FRAME:scnAxesFrame) {
   builder.addFieldInt8(34, AXES_FRAME, scnAxesFrame.UNSET);
 }
 
+static addSensorPatternAtRange(builder:flatbuffers.Builder, SENSOR_PATTERN_AT_RANGE:scnToggle) {
+  builder.addFieldInt8(35, SENSOR_PATTERN_AT_RANGE, scnToggle.UNSET);
+}
+
 static endSCNDisplayStyle(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createSCNDisplayStyle(builder:flatbuffers.Builder, DOT_COLOROffset:flatbuffers.Offset, DOT_SIZE:number, OUTLINE_COLOROffset:flatbuffers.Offset, OUTLINE_WIDTH:number, SHOW_PATH:scnToggle, PATH_RELATIVE_TOOffset:flatbuffers.Offset, PATH_COLOROffset:flatbuffers.Offset, PATH_WIDTH:number, PATH_AHEAD_MIN:number, PATH_BEHIND_MIN:number, SHOW_LABEL:scnToggle, LABEL_COLOROffset:flatbuffers.Offset, LABEL_SIZE:number, LABEL_OPACITY:number, SHOW_RIC_AXES:scnToggle, RIC_AXES_LENGTH_KM:number, SHOW_MODEL:scnToggle, SHOW_COVARIANCE:scnToggle, SHOW_SELECTOR:scnToggle, SHOW_SELECTOR_LABEL:scnToggle, SELECTOR_COLOROffset:flatbuffers.Offset, SELECTOR_WIDTH:number, SELECTOR_SEGMENTS:number, SELECTOR_FILL:number, SELECTOR_BINDINGOffset:flatbuffers.Offset, SELECTOR_MIN:number, SELECTOR_MAX:number, ORIENT_RADIAL_DEG:number, ORIENT_CROSS_TRACK_DEG:number, ORIENT_IN_TRACK_DEG:number, LABEL_COUNT:number, RIC_AXES_COUNT:number, MODEL_COUNT:number, COVARIANCE_COUNT:number, AXES_FRAME:scnAxesFrame):flatbuffers.Offset {
+static createSCNDisplayStyle(builder:flatbuffers.Builder, DOT_COLOROffset:flatbuffers.Offset, DOT_SIZE:number, OUTLINE_COLOROffset:flatbuffers.Offset, OUTLINE_WIDTH:number, SHOW_PATH:scnToggle, PATH_RELATIVE_TOOffset:flatbuffers.Offset, PATH_COLOROffset:flatbuffers.Offset, PATH_WIDTH:number, PATH_AHEAD_MIN:number, PATH_BEHIND_MIN:number, SHOW_LABEL:scnToggle, LABEL_COLOROffset:flatbuffers.Offset, LABEL_SIZE:number, LABEL_OPACITY:number, SHOW_RIC_AXES:scnToggle, RIC_AXES_LENGTH_KM:number, SHOW_MODEL:scnToggle, SHOW_COVARIANCE:scnToggle, SHOW_SELECTOR:scnToggle, SHOW_SELECTOR_LABEL:scnToggle, SELECTOR_COLOROffset:flatbuffers.Offset, SELECTOR_WIDTH:number, SELECTOR_SEGMENTS:number, SELECTOR_FILL:number, SELECTOR_BINDINGOffset:flatbuffers.Offset, SELECTOR_MIN:number, SELECTOR_MAX:number, ORIENT_RADIAL_DEG:number, ORIENT_CROSS_TRACK_DEG:number, ORIENT_IN_TRACK_DEG:number, LABEL_COUNT:number, RIC_AXES_COUNT:number, MODEL_COUNT:number, COVARIANCE_COUNT:number, AXES_FRAME:scnAxesFrame, SENSOR_PATTERN_AT_RANGE:scnToggle):flatbuffers.Offset {
   SCNDisplayStyle.startSCNDisplayStyle(builder);
   SCNDisplayStyle.addDotColor(builder, DOT_COLOROffset);
   SCNDisplayStyle.addDotSize(builder, DOT_SIZE);
@@ -409,6 +421,7 @@ static createSCNDisplayStyle(builder:flatbuffers.Builder, DOT_COLOROffset:flatbu
   SCNDisplayStyle.addModelCount(builder, MODEL_COUNT);
   SCNDisplayStyle.addCovarianceCount(builder, COVARIANCE_COUNT);
   SCNDisplayStyle.addAxesFrame(builder, AXES_FRAME);
+  SCNDisplayStyle.addSensorPatternAtRange(builder, SENSOR_PATTERN_AT_RANGE);
   return SCNDisplayStyle.endSCNDisplayStyle(builder);
 }
 
@@ -448,7 +461,8 @@ unpack(): SCNDisplayStyleT {
     this.RIC_AXES_COUNT(),
     this.MODEL_COUNT(),
     this.COVARIANCE_COUNT(),
-    this.AXES_FRAME()
+    this.AXES_FRAME(),
+    this.SENSOR_PATTERN_AT_RANGE()
   );
 }
 
@@ -489,6 +503,7 @@ unpackTo(_o: SCNDisplayStyleT): void {
   _o.MODEL_COUNT = this.MODEL_COUNT();
   _o.COVARIANCE_COUNT = this.COVARIANCE_COUNT();
   _o.AXES_FRAME = this.AXES_FRAME();
+  _o.SENSOR_PATTERN_AT_RANGE = this.SENSOR_PATTERN_AT_RANGE();
 }
 }
 
@@ -528,7 +543,8 @@ constructor(
   public RIC_AXES_COUNT: number = NaN,
   public MODEL_COUNT: number = NaN,
   public COVARIANCE_COUNT: number = NaN,
-  public AXES_FRAME: scnAxesFrame = scnAxesFrame.UNSET
+  public AXES_FRAME: scnAxesFrame = scnAxesFrame.UNSET,
+  public SENSOR_PATTERN_AT_RANGE: scnToggle = scnToggle.UNSET
 ){}
 
 
@@ -576,7 +592,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.RIC_AXES_COUNT,
     this.MODEL_COUNT,
     this.COVARIANCE_COUNT,
-    this.AXES_FRAME
+    this.AXES_FRAME,
+    this.SENSOR_PATTERN_AT_RANGE
   );
 }
 }

@@ -357,8 +357,19 @@ class ACH(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
         return o == 0
 
+    # ACH
+    def RELAY_NETWORK(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from ACHRelayNetwork import ACHRelayNetwork
+            obj = ACHRelayNetwork()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def ACHStart(builder):
-    builder.StartObject(26)
+    builder.StartObject(27)
 
 def Start(builder):
     ACHStart(builder)
@@ -627,6 +638,12 @@ def ACHCreateRANKED_SAMPLESVector(builder, data):
 def CreateRANKED_SAMPLESVector(builder, data):
     return ACHCreateRANKED_SAMPLESVector(builder, data)
 
+def ACHAddRELAY_NETWORK(builder, RELAY_NETWORK):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(RELAY_NETWORK), 0)
+
+def AddRELAY_NETWORK(builder, RELAY_NETWORK):
+    ACHAddRELAY_NETWORK(builder, RELAY_NETWORK)
+
 def ACHEnd(builder):
     return builder.EndObject()
 
@@ -636,6 +653,7 @@ def End(builder):
 import ACHPathResult
 import ACHPathSpec
 import ACHRankedSample
+import ACHRelayNetwork
 import ACHSensorGate
 import ACHWindow
 try:
@@ -674,6 +692,7 @@ class ACHT(object):
         UNION_WINDOWS = None,
         LOST_WINDOWS = None,
         RANKED_SAMPLES = None,
+        RELAY_NETWORK = None,
     ):
         self.ANALYSIS_ID = ANALYSIS_ID  # type: Optional[str]
         self.ENVELOPE_KIND = ENVELOPE_KIND  # type: int
@@ -701,6 +720,7 @@ class ACHT(object):
         self.UNION_WINDOWS = UNION_WINDOWS  # type: Optional[List[ACHWindow.ACHWindowT]]
         self.LOST_WINDOWS = LOST_WINDOWS  # type: Optional[List[ACHWindow.ACHWindowT]]
         self.RANKED_SAMPLES = RANKED_SAMPLES  # type: Optional[List[ACHRankedSample.ACHRankedSampleT]]
+        self.RELAY_NETWORK = RELAY_NETWORK  # type: Optional[ACHRelayNetwork.ACHRelayNetworkT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -797,6 +817,8 @@ class ACHT(object):
                 else:
                     aCHRankedSample_ = ACHRankedSample.ACHRankedSampleT.InitFromObj(ACH.RANKED_SAMPLES(i))
                     self.RANKED_SAMPLES.append(aCHRankedSample_)
+        if ACH.RELAY_NETWORK() is not None:
+            self.RELAY_NETWORK = ACHRelayNetwork.ACHRelayNetworkT.InitFromObj(ACH.RELAY_NETWORK())
 
     # ACHT
     def Pack(self, builder):
@@ -884,6 +906,8 @@ class ACHT(object):
             for i in reversed(range(len(self.RANKED_SAMPLES))):
                 builder.PrependUOffsetTRelative(RANKED_SAMPLESlist[i])
             RANKED_SAMPLES = builder.EndVector()
+        if self.RELAY_NETWORK is not None:
+            RELAY_NETWORK = self.RELAY_NETWORK.Pack(builder)
         ACHStart(builder)
         if self.ANALYSIS_ID is not None:
             ACHAddANALYSIS_ID(builder, ANALYSIS_ID)
@@ -926,5 +950,7 @@ class ACHT(object):
             ACHAddLOST_WINDOWS(builder, LOST_WINDOWS)
         if self.RANKED_SAMPLES is not None:
             ACHAddRANKED_SAMPLES(builder, RANKED_SAMPLES)
+        if self.RELAY_NETWORK is not None:
+            ACHAddRELAY_NETWORK(builder, RELAY_NETWORK)
         ACH = ACHEnd(builder)
         return ACH

@@ -192,13 +192,16 @@ class SCNDisplayStyle : flatbuffers.handle
     /// Reference frame of the axes controlled by SHOW_RIC_AXES.
     def AXES_FRAME() -> scnAxesFrame:
         return scnAxesFrame(flatbuffers.field_int8(buf_, pos_, 72, 0))
+    /// Explicit display choice. Physical link budget and access range are unchanged.
+    def SENSOR_PATTERN_AT_RANGE() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 74, 0))
 
 def GetRootAsSCNDisplayStyle(buf:string): return SCNDisplayStyle { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNDisplayStyleBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(35)
+        b_.StartObject(36)
         return this
     def add_DOT_COLOR(DOT_COLOR:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, DOT_COLOR)
@@ -304,6 +307,9 @@ struct SCNDisplayStyleBuilder:
         return this
     def add_AXES_FRAME(AXES_FRAME:scnAxesFrame):
         b_.PrependInt8Slot(34, AXES_FRAME, 0)
+        return this
+    def add_SENSOR_PATTERN_AT_RANGE(SENSOR_PATTERN_AT_RANGE:scnToggle):
+        b_.PrependInt8Slot(35, SENSOR_PATTERN_AT_RANGE, 0)
         return this
     def end():
         return b_.EndObject()

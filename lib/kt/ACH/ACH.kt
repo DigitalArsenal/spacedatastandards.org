@@ -261,6 +261,15 @@ class ACH : Table() {
         get() {
             val o = __offset(54); return if (o != 0) __vector_len(o) else 0
         }
+    val relayNetwork : ACHRelayNetwork? get() = relayNetwork(ACHRelayNetwork())
+    fun relayNetwork(obj: ACHRelayNetwork) : ACHRelayNetwork? {
+        val o = __offset(56)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsACH(_bb: ByteBuffer): ACH = getRootAsACH(_bb, ACH())
@@ -269,14 +278,15 @@ class ACH : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun ACHBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ACH")
-        fun createACH(builder: FlatBufferBuilder, analysisIdOffset: Int, envelopeKind: Byte, resultState: Byte, searchMode: Byte, sourceObjectIdOffset: Int, serviceRateBps: Double, maxHops: UShort, maxCandidatePaths: UShort, studyStartS: Double, studyEndS: Double, totalServiceDurationS: Double, serviceAvailabilityFraction: Double, lostDurationS: Double, sourceDigestSha256Offset: Int, errorCodeOffset: Int, errorMessageOffset: Int, simultaneousRelaysOffset: Int, destinationSiteIdsOffset: Int, linkAnalysisFilterOffset: Int, excludedGroundStationsOffset: Int, sensorGateOffset: Int, explicitPathsOffset: Int, pathResultsOffset: Int, unionWindowsOffset: Int, lostWindowsOffset: Int, rankedSamplesOffset: Int) : Int {
-            builder.startTable(26)
+        fun createACH(builder: FlatBufferBuilder, analysisIdOffset: Int, envelopeKind: Byte, resultState: Byte, searchMode: Byte, sourceObjectIdOffset: Int, serviceRateBps: Double, maxHops: UShort, maxCandidatePaths: UShort, studyStartS: Double, studyEndS: Double, totalServiceDurationS: Double, serviceAvailabilityFraction: Double, lostDurationS: Double, sourceDigestSha256Offset: Int, errorCodeOffset: Int, errorMessageOffset: Int, simultaneousRelaysOffset: Int, destinationSiteIdsOffset: Int, linkAnalysisFilterOffset: Int, excludedGroundStationsOffset: Int, sensorGateOffset: Int, explicitPathsOffset: Int, pathResultsOffset: Int, unionWindowsOffset: Int, lostWindowsOffset: Int, rankedSamplesOffset: Int, relayNetworkOffset: Int) : Int {
+            builder.startTable(27)
             addLOSTDURATIONS(builder, lostDurationS)
             addSERVICEAVAILABILITYFRACTION(builder, serviceAvailabilityFraction)
             addTOTALSERVICEDURATIONS(builder, totalServiceDurationS)
             addSTUDYENDS(builder, studyEndS)
             addSTUDYSTARTS(builder, studyStartS)
             addSERVICERATEBPS(builder, serviceRateBps)
+            addRELAYNETWORK(builder, relayNetworkOffset)
             addRANKEDSAMPLES(builder, rankedSamplesOffset)
             addLOSTWINDOWS(builder, lostWindowsOffset)
             addUNIONWINDOWS(builder, unionWindowsOffset)
@@ -299,7 +309,7 @@ class ACH : Table() {
             addENVELOPEKIND(builder, envelopeKind)
             return endACH(builder)
         }
-        fun startACH(builder: FlatBufferBuilder) = builder.startTable(26)
+        fun startACH(builder: FlatBufferBuilder) = builder.startTable(27)
         fun addANALYSISID(builder: FlatBufferBuilder, analysisId: Int) = builder.addOffset(0, analysisId, 0)
         fun addENVELOPEKIND(builder: FlatBufferBuilder, envelopeKind: Byte) = builder.addByte(1, envelopeKind, 1)
         fun addRESULTSTATE(builder: FlatBufferBuilder, resultState: Byte) = builder.addByte(2, resultState, 0)
@@ -398,6 +408,7 @@ class ACH : Table() {
             return builder.endVector()
         }
         fun startRankedSamplesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addRELAYNETWORK(builder: FlatBufferBuilder, relayNetwork: Int) = builder.addOffset(26, relayNetwork, 0)
         fun endACH(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

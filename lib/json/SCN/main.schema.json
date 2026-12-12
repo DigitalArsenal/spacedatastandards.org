@@ -3241,6 +3241,10 @@
         "AXES_FRAME" : {
                 "$ref" : "#/definitions/scnAxesFrame",
                 "description" : "Reference frame of the axes controlled by SHOW_RIC_AXES."
+              },
+        "SENSOR_PATTERN_AT_RANGE" : {
+                "$ref" : "#/definitions/scnToggle",
+                "description" : "Explicit display choice. Physical link budget and access range are unchanged."
               }
       },
       "additionalProperties" : false

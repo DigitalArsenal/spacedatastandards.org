@@ -348,22 +348,29 @@ class ACH extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    public function getRELAY_NETWORK()
+    {
+        $obj = new ACHRelayNetwork();
+        $o = $this->__offset(56);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startACH(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(26);
+        $builder->StartObject(27);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ACH
      */
-    public static function createACH(FlatBufferBuilder $builder, $ANALYSIS_ID, $ENVELOPE_KIND, $RESULT_STATE, $SEARCH_MODE, $SOURCE_OBJECT_ID, $SERVICE_RATE_BPS, $MAX_HOPS, $MAX_CANDIDATE_PATHS, $STUDY_START_S, $STUDY_END_S, $TOTAL_SERVICE_DURATION_S, $SERVICE_AVAILABILITY_FRACTION, $LOST_DURATION_S, $SOURCE_DIGEST_SHA256, $ERROR_CODE, $ERROR_MESSAGE, $SIMULTANEOUS_RELAYS, $DESTINATION_SITE_IDS, $LINK_ANALYSIS_FILTER, $EXCLUDED_GROUND_STATIONS, $SENSOR_GATE, $EXPLICIT_PATHS, $PATH_RESULTS, $UNION_WINDOWS, $LOST_WINDOWS, $RANKED_SAMPLES)
+    public static function createACH(FlatBufferBuilder $builder, $ANALYSIS_ID, $ENVELOPE_KIND, $RESULT_STATE, $SEARCH_MODE, $SOURCE_OBJECT_ID, $SERVICE_RATE_BPS, $MAX_HOPS, $MAX_CANDIDATE_PATHS, $STUDY_START_S, $STUDY_END_S, $TOTAL_SERVICE_DURATION_S, $SERVICE_AVAILABILITY_FRACTION, $LOST_DURATION_S, $SOURCE_DIGEST_SHA256, $ERROR_CODE, $ERROR_MESSAGE, $SIMULTANEOUS_RELAYS, $DESTINATION_SITE_IDS, $LINK_ANALYSIS_FILTER, $EXCLUDED_GROUND_STATIONS, $SENSOR_GATE, $EXPLICIT_PATHS, $PATH_RESULTS, $UNION_WINDOWS, $LOST_WINDOWS, $RANKED_SAMPLES, $RELAY_NETWORK)
     {
-        $builder->startObject(26);
+        $builder->startObject(27);
         self::addANALYSIS_ID($builder, $ANALYSIS_ID);
         self::addENVELOPE_KIND($builder, $ENVELOPE_KIND);
         self::addRESULT_STATE($builder, $RESULT_STATE);
@@ -390,6 +397,7 @@ class ACH extends Table
         self::addUNION_WINDOWS($builder, $UNION_WINDOWS);
         self::addLOST_WINDOWS($builder, $LOST_WINDOWS);
         self::addRANKED_SAMPLES($builder, $RANKED_SAMPLES);
+        self::addRELAY_NETWORK($builder, $RELAY_NETWORK);
         $o = $builder->endObject();
         return $o;
     }
@@ -868,6 +876,16 @@ class ACH extends Table
     public static function startRANKED_SAMPLESVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRELAY_NETWORK(FlatBufferBuilder $builder, $RELAY_NETWORK)
+    {
+        $builder->addOffsetX(26, $RELAY_NETWORK, 0);
     }
 
     /**

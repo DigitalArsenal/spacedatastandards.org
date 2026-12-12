@@ -43,7 +43,7 @@ public final class EGPWalker extends com.google.flatbuffers.Table {
   public long PHASING() { int o = __offset(10); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
   public double INCLINATION() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
-   * Circular height above the WGS 84 equatorial radius, km.
+   * Circular height above the center body equatorial radius, km.
    */
   public double ALTITUDE_KM() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
@@ -70,6 +70,13 @@ public final class EGPWalker extends com.google.flatbuffers.Table {
    * Catalog number of the first satellite; the others follow it in order.
    */
   public long FIRST_NORAD_CAT_ID() { int o = __offset(28); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * NAIF ID and name of the body whose equatorial radius and gravity define the orbit.
+   */
+  public int CENTER_NAIF_ID() { int o = __offset(30); return o != 0 ? bb.getInt(o + bb_pos) : 399; }
+  public String CENTER_NAME() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer CENTER_NAMEAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
+  public ByteBuffer CENTER_NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
 
   public static int createEGPWalker(FlatBufferBuilder builder,
       byte PATTERN,
@@ -84,8 +91,10 @@ public final class EGPWalker extends com.google.flatbuffers.Table {
       double ECCENTRICITY,
       double ARG_OF_PERICENTER,
       int EPOCHOffset,
-      long FIRST_NORAD_CAT_ID) {
-    builder.startTable(13);
+      long FIRST_NORAD_CAT_ID,
+      int CENTER_NAIF_ID,
+      int CENTER_NAMEOffset) {
+    builder.startTable(15);
     EGPWalker.addArgOfPericenter(builder, ARG_OF_PERICENTER);
     EGPWalker.addEccentricity(builder, ECCENTRICITY);
     EGPWalker.addFirstMeanAnomaly(builder, FIRST_MEAN_ANOMALY);
@@ -93,6 +102,8 @@ public final class EGPWalker extends com.google.flatbuffers.Table {
     EGPWalker.addRaOfAscNodeSpread(builder, RA_OF_ASC_NODE_SPREAD);
     EGPWalker.addAltitudeKm(builder, ALTITUDE_KM);
     EGPWalker.addInclination(builder, INCLINATION);
+    EGPWalker.addCenterName(builder, CENTER_NAMEOffset);
+    EGPWalker.addCenterNaifId(builder, CENTER_NAIF_ID);
     EGPWalker.addFirstNoradCatId(builder, FIRST_NORAD_CAT_ID);
     EGPWalker.addEpoch(builder, EPOCHOffset);
     EGPWalker.addPhasing(builder, PHASING);
@@ -102,7 +113,7 @@ public final class EGPWalker extends com.google.flatbuffers.Table {
     return EGPWalker.endEGPWalker(builder);
   }
 
-  public static void startEGPWalker(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startEGPWalker(FlatBufferBuilder builder) { builder.startTable(15); }
   public static void addPattern(FlatBufferBuilder builder, byte PATTERN) { builder.addByte(0, PATTERN, 0); }
   public static void addTotalSatellites(FlatBufferBuilder builder, long TOTAL_SATELLITES) { builder.addInt(1, (int) TOTAL_SATELLITES, (int) 0L); }
   public static void addPlanes(FlatBufferBuilder builder, long PLANES) { builder.addInt(2, (int) PLANES, (int) 0L); }
@@ -116,6 +127,8 @@ public final class EGPWalker extends com.google.flatbuffers.Table {
   public static void addArgOfPericenter(FlatBufferBuilder builder, double ARG_OF_PERICENTER) { builder.addDouble(10, ARG_OF_PERICENTER, 0.0); }
   public static void addEpoch(FlatBufferBuilder builder, int EPOCHOffset) { builder.addOffset(11, EPOCHOffset, 0); }
   public static void addFirstNoradCatId(FlatBufferBuilder builder, long FIRST_NORAD_CAT_ID) { builder.addInt(12, (int) FIRST_NORAD_CAT_ID, (int) 0L); }
+  public static void addCenterNaifId(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.addInt(13, CENTER_NAIF_ID, 399); }
+  public static void addCenterName(FlatBufferBuilder builder, int CENTER_NAMEOffset) { builder.addOffset(14, CENTER_NAMEOffset, 0); }
   public static int endEGPWalker(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

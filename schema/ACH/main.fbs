@@ -1,5 +1,5 @@
-// Hash: 401bcbe161c74c3a20d7e1eae07fe70ab5e4f090d9651e524cc68155b38fadfe
-// Version: 1.326.0
+// Hash: e5c3f387b3e497051e27602afc760fea2da34e51a20fcc93720b2fbfb336bd67
+// Version: 1.326.1
 // -----------------------------------END_HEADER
 // Access Chain Analysis (ACH)
 //
@@ -83,6 +83,55 @@ table ACHRankedSample {
   AVAILABLE_PATH_COUNT: uint16 = 0;
 }
 
+/// A selected three-hop route for [START_S, END_S), in seconds from EPOCH.
+/// Each relay indexes the corresponding ordered list in ACHRelayNetwork.
+table ACHRelayContact {
+  START_S:double;
+  END_S:double;
+  FIRST_INDEX:uint;
+  SECOND_INDEX:uint;
+}
+
+/// Geometric surface to orbit to orbit to surface optical access.
+/// SOURCE_OBJECT_ID and DESTINATION_SITE_IDS[0] identify the surface endpoints.
+/// The two ordered relay lists contain actual scene object references. All
+/// positions are supplied by the caller's explicit propagator and ephemeris.
+/// Only the request carries the dense arrays. The result binds that request
+/// by SOURCE_DIGEST_SHA256 and carries the selected contacts for replay.
+table ACHRelayNetwork {
+  EPOCH:string;
+  FIRST_CENTER_NAIF_ID:int;
+  SECOND_CENTER_NAIF_ID:int;
+  FIRST_RADIUS_M:double;
+  SECOND_RADIUS_M:double;
+  MIN_ELEVATION_DEG:double;
+  MIN_SEPARATION_M:double;
+  /// A conservative bound on the acceleration of any supplied position
+  /// vector, in m/s^2. The linear interpolation error over h is at most
+  /// MAX_ACCELERATION_M_S2 times h squared divided by eight.
+  MAX_ACCELERATION_M_S2:double;
+  /// The surface normal on either body rotates no faster than this.
+  MAX_NORMAL_RATE_RAD_S:double;
+  /// Result. A lower bound over the entire window, including between samples.
+  SEPARATION_LOWER_M:double = nan;
+  /// Result. Total seconds of intervals which the supplied motion bounds
+  /// cannot resolve. These count against availability.
+  UNRESOLVED_S:double;
+  /// Identifies the source of the states used to compute the link windows.
+  PROPAGATOR:string;
+  FIRST_RELAY_IDS:[string];
+  SECOND_RELAY_IDS:[string];
+  /// Increasing seconds from EPOCH, including the study endpoints.
+  SAMPLE_TIMES_S:[double];
+  /// Each time has 5 + N + M consecutive ICRF XYZ triples. In order,
+  /// second center from first, first site from first center, first zenith
+  /// (unit), second site from second center, second zenith (unit), then
+  /// each first relay from first center and each second relay from second
+  /// center. All displacements are meters. No retarded-time correction.
+  SAMPLE_VECTORS:[double];
+  CONTACTS:[ACHRelayContact];
+}
+
 /// Access Chain Analysis request or result.
 table ACH {
   ANALYSIS_ID: string;
@@ -111,6 +160,7 @@ table ACH {
   UNION_WINDOWS: [ACHWindow];
   LOST_WINDOWS: [ACHWindow];
   RANKED_SAMPLES: [ACHRankedSample];
+  RELAY_NETWORK: ACHRelayNetwork;
 }
 
 root_type ACH;

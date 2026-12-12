@@ -691,8 +691,30 @@ func (rcv *SCNDisplayStyle) MutateAxesFrame(n scnAxesFrame) bool {
 	return rcv.MutateAXES_FRAME(n)
 }
 
+/// Explicit display choice. Physical link budget and access range are unchanged.
+func (rcv *SCNDisplayStyle) SENSOR_PATTERN_AT_RANGE() scnToggle {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return scnToggle(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SCNDisplayStyle) SensorPatternAtRange() scnToggle {
+	return rcv.SENSOR_PATTERN_AT_RANGE()
+}
+
+/// Explicit display choice. Physical link budget and access range are unchanged.
+func (rcv *SCNDisplayStyle) MutateSENSOR_PATTERN_AT_RANGE(n scnToggle) bool {
+	return rcv._tab.MutateInt8Slot(74, int8(n))
+}
+
+func (rcv *SCNDisplayStyle) MutateSensorPatternAtRange(n scnToggle) bool {
+	return rcv.MutateSENSOR_PATTERN_AT_RANGE(n)
+}
+
 func SCNDisplayStyleStart(builder *flatbuffers.Builder) {
-	builder.StartObject(35)
+	builder.StartObject(36)
 }
 func SCNDisplayStyleAddDOT_COLOR(builder *flatbuffers.Builder, DOT_COLOR flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(DOT_COLOR), 0)
@@ -903,6 +925,12 @@ func SCNDisplayStyleAddAXES_FRAME(builder *flatbuffers.Builder, AXES_FRAME scnAx
 }
 func SCNDisplayStyleAddAxesFrame(builder *flatbuffers.Builder, AXES_FRAME scnAxesFrame) {
 	SCNDisplayStyleAddAXES_FRAME(builder, AXES_FRAME)
+}
+func SCNDisplayStyleAddSENSOR_PATTERN_AT_RANGE(builder *flatbuffers.Builder, SENSOR_PATTERN_AT_RANGE scnToggle) {
+	builder.PrependInt8Slot(35, int8(SENSOR_PATTERN_AT_RANGE), 0)
+}
+func SCNDisplayStyleAddSensorPatternAtRange(builder *flatbuffers.Builder, SENSOR_PATTERN_AT_RANGE scnToggle) {
+	SCNDisplayStyleAddSENSOR_PATTERN_AT_RANGE(builder, SENSOR_PATTERN_AT_RANGE)
 }
 func SCNDisplayStyleEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

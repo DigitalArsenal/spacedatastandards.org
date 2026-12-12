@@ -52,7 +52,7 @@ class EGPWalker : flatbuffers.handle
         return flatbuffers.field_uint32(buf_, pos_, 10, 0)
     def INCLINATION() -> float:
         return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
-    /// Circular height above the WGS 84 equatorial radius, km.
+    /// Circular height above the center body equatorial radius, km.
     def ALTITUDE_KM() -> float:
         return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
     /// CUSTOM only: the right ascension the ascending nodes are spread over.
@@ -74,13 +74,18 @@ class EGPWalker : flatbuffers.handle
     /// Catalog number of the first satellite; the others follow it in order.
     def FIRST_NORAD_CAT_ID() -> int:
         return flatbuffers.field_uint32(buf_, pos_, 28, 0)
+    /// NAIF ID and name of the body whose equatorial radius and gravity define the orbit.
+    def CENTER_NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 30, 399)
+    def CENTER_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 32)
 
 def GetRootAsEGPWalker(buf:string): return EGPWalker { buf, flatbuffers.indirect(buf, 0) }
 
 struct EGPWalkerBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(13)
+        b_.StartObject(15)
         return this
     def add_PATTERN(PATTERN:egpWalkerPattern):
         b_.PrependInt8Slot(0, PATTERN, 0)
@@ -120,6 +125,12 @@ struct EGPWalkerBuilder:
         return this
     def add_FIRST_NORAD_CAT_ID(FIRST_NORAD_CAT_ID:int):
         b_.PrependUint32Slot(12, FIRST_NORAD_CAT_ID, 0)
+        return this
+    def add_CENTER_NAIF_ID(CENTER_NAIF_ID:int):
+        b_.PrependInt32Slot(13, CENTER_NAIF_ID, 399)
+        return this
+    def add_CENTER_NAME(CENTER_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, CENTER_NAME)
         return this
     def end():
         return b_.EndObject()

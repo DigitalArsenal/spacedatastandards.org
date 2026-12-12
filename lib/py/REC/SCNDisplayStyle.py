@@ -277,8 +277,16 @@ class SCNDisplayStyle(object):
             return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
         return 0
 
+    # Explicit display choice. Physical link budget and access range are unchanged.
+    # SCNDisplayStyle
+    def SENSOR_PATTERN_AT_RANGE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def SCNDisplayStyleStart(builder):
-    builder.StartObject(35)
+    builder.StartObject(36)
 
 def Start(builder):
     SCNDisplayStyleStart(builder)
@@ -493,6 +501,12 @@ def SCNDisplayStyleAddAXES_FRAME(builder, AXES_FRAME):
 def AddAXES_FRAME(builder, AXES_FRAME):
     SCNDisplayStyleAddAXES_FRAME(builder, AXES_FRAME)
 
+def SCNDisplayStyleAddSENSOR_PATTERN_AT_RANGE(builder, SENSOR_PATTERN_AT_RANGE):
+    builder.PrependInt8Slot(35, SENSOR_PATTERN_AT_RANGE, 0)
+
+def AddSENSOR_PATTERN_AT_RANGE(builder, SENSOR_PATTERN_AT_RANGE):
+    SCNDisplayStyleAddSENSOR_PATTERN_AT_RANGE(builder, SENSOR_PATTERN_AT_RANGE)
+
 def SCNDisplayStyleEnd(builder):
     return builder.EndObject()
 
@@ -540,6 +554,7 @@ class SCNDisplayStyleT(object):
         MODEL_COUNT = float('nan'),
         COVARIANCE_COUNT = float('nan'),
         AXES_FRAME = 0,
+        SENSOR_PATTERN_AT_RANGE = 0,
     ):
         self.DOT_COLOR = DOT_COLOR  # type: Optional[str]
         self.DOT_SIZE = DOT_SIZE  # type: float
@@ -576,6 +591,7 @@ class SCNDisplayStyleT(object):
         self.MODEL_COUNT = MODEL_COUNT  # type: float
         self.COVARIANCE_COUNT = COVARIANCE_COUNT  # type: float
         self.AXES_FRAME = AXES_FRAME  # type: int
+        self.SENSOR_PATTERN_AT_RANGE = SENSOR_PATTERN_AT_RANGE  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -633,6 +649,7 @@ class SCNDisplayStyleT(object):
         self.MODEL_COUNT = SCNDisplayStyle.MODEL_COUNT()
         self.COVARIANCE_COUNT = SCNDisplayStyle.COVARIANCE_COUNT()
         self.AXES_FRAME = SCNDisplayStyle.AXES_FRAME()
+        self.SENSOR_PATTERN_AT_RANGE = SCNDisplayStyle.SENSOR_PATTERN_AT_RANGE()
 
     # SCNDisplayStyleT
     def Pack(self, builder):
@@ -693,5 +710,6 @@ class SCNDisplayStyleT(object):
         SCNDisplayStyleAddMODEL_COUNT(builder, self.MODEL_COUNT)
         SCNDisplayStyleAddCOVARIANCE_COUNT(builder, self.COVARIANCE_COUNT)
         SCNDisplayStyleAddAXES_FRAME(builder, self.AXES_FRAME)
+        SCNDisplayStyleAddSENSOR_PATTERN_AT_RANGE(builder, self.SENSOR_PATTERN_AT_RANGE)
         SCNDisplayStyle = SCNDisplayStyleEnd(builder)
         return SCNDisplayStyle

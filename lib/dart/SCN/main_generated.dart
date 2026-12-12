@@ -367,10 +367,13 @@ class SCNDisplayStyle {
   ///  Reference frame of the axes controlled by SHOW_RIC_AXES.
   scnAxesFrame get AXES_FRAME => scnAxesFrame.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 72, 0));
   scnAxesFrame get axesFrame => AXES_FRAME;
+  ///  Explicit display choice. Physical link budget and access range are unchanged.
+  scnToggle get SENSOR_PATTERN_AT_RANGE => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 74, 0));
+  scnToggle get sensorPatternAtRange => SENSOR_PATTERN_AT_RANGE;
 
   @override
   String toString() {
-    return 'SCNDisplayStyle{dotColor: ${dotColor}, dotSize: ${dotSize}, outlineColor: ${outlineColor}, outlineWidth: ${outlineWidth}, showPath: ${showPath}, pathRelativeTo: ${pathRelativeTo}, pathColor: ${pathColor}, pathWidth: ${pathWidth}, pathAheadMin: ${pathAheadMin}, pathBehindMin: ${pathBehindMin}, showLabel: ${showLabel}, labelColor: ${labelColor}, labelSize: ${labelSize}, labelOpacity: ${labelOpacity}, showRicAxes: ${showRicAxes}, ricAxesLengthKm: ${ricAxesLengthKm}, showModel: ${showModel}, showCovariance: ${showCovariance}, showSelector: ${showSelector}, showSelectorLabel: ${showSelectorLabel}, selectorColor: ${selectorColor}, selectorWidth: ${selectorWidth}, selectorSegments: ${selectorSegments}, selectorFill: ${selectorFill}, selectorBinding: ${selectorBinding}, selectorMin: ${selectorMin}, selectorMax: ${selectorMax}, orientRadialDeg: ${orientRadialDeg}, orientCrossTrackDeg: ${orientCrossTrackDeg}, orientInTrackDeg: ${orientInTrackDeg}, labelCount: ${labelCount}, ricAxesCount: ${ricAxesCount}, modelCount: ${modelCount}, covarianceCount: ${covarianceCount}, axesFrame: ${axesFrame}}';
+    return 'SCNDisplayStyle{dotColor: ${dotColor}, dotSize: ${dotSize}, outlineColor: ${outlineColor}, outlineWidth: ${outlineWidth}, showPath: ${showPath}, pathRelativeTo: ${pathRelativeTo}, pathColor: ${pathColor}, pathWidth: ${pathWidth}, pathAheadMin: ${pathAheadMin}, pathBehindMin: ${pathBehindMin}, showLabel: ${showLabel}, labelColor: ${labelColor}, labelSize: ${labelSize}, labelOpacity: ${labelOpacity}, showRicAxes: ${showRicAxes}, ricAxesLengthKm: ${ricAxesLengthKm}, showModel: ${showModel}, showCovariance: ${showCovariance}, showSelector: ${showSelector}, showSelectorLabel: ${showSelectorLabel}, selectorColor: ${selectorColor}, selectorWidth: ${selectorWidth}, selectorSegments: ${selectorSegments}, selectorFill: ${selectorFill}, selectorBinding: ${selectorBinding}, selectorMin: ${selectorMin}, selectorMax: ${selectorMax}, orientRadialDeg: ${orientRadialDeg}, orientCrossTrackDeg: ${orientCrossTrackDeg}, orientInTrackDeg: ${orientInTrackDeg}, labelCount: ${labelCount}, ricAxesCount: ${ricAxesCount}, modelCount: ${modelCount}, covarianceCount: ${covarianceCount}, axesFrame: ${axesFrame}, sensorPatternAtRange: ${sensorPatternAtRange}}';
   }
 }
 
@@ -388,7 +391,7 @@ class SCNDisplayStyleBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(35);
+    fbBuilder.startTable(36);
   }
 
   int addDotColorOffset(int? offset) {
@@ -531,6 +534,10 @@ class SCNDisplayStyleBuilder {
     fbBuilder.addInt8(34, AXES_FRAME?.value);
     return fbBuilder.offset;
   }
+  int addSensorPatternAtRange(scnToggle? SENSOR_PATTERN_AT_RANGE) {
+    fbBuilder.addInt8(35, SENSOR_PATTERN_AT_RANGE?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -573,6 +580,7 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
   final double? _MODEL_COUNT;
   final double? _COVARIANCE_COUNT;
   final scnAxesFrame? _AXES_FRAME;
+  final scnToggle? _SENSOR_PATTERN_AT_RANGE;
 
   SCNDisplayStyleObjectBuilder({
     String? DOT_COLOR,
@@ -645,6 +653,8 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
     double? covarianceCount,
     scnAxesFrame? AXES_FRAME,
     scnAxesFrame? axesFrame,
+    scnToggle? SENSOR_PATTERN_AT_RANGE,
+    scnToggle? sensorPatternAtRange,
   })
       : _DOT_COLOR = dotColor ?? DOT_COLOR,
         _DOT_SIZE = dotSize ?? DOT_SIZE,
@@ -680,7 +690,8 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
         _RIC_AXES_COUNT = ricAxesCount ?? RIC_AXES_COUNT,
         _MODEL_COUNT = modelCount ?? MODEL_COUNT,
         _COVARIANCE_COUNT = covarianceCount ?? COVARIANCE_COUNT,
-        _AXES_FRAME = axesFrame ?? AXES_FRAME;
+        _AXES_FRAME = axesFrame ?? AXES_FRAME,
+        _SENSOR_PATTERN_AT_RANGE = sensorPatternAtRange ?? SENSOR_PATTERN_AT_RANGE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -699,7 +710,7 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SELECTOR_COLOR!);
     final int? SELECTOR_BINDINGOffset = _SELECTOR_BINDING == null ? null
         : fbBuilder.writeString(_SELECTOR_BINDING!);
-    fbBuilder.startTable(35);
+    fbBuilder.startTable(36);
     fbBuilder.addOffset(0, DOT_COLOROffset);
     fbBuilder.addFloat64(1, _DOT_SIZE);
     fbBuilder.addOffset(2, OUTLINE_COLOROffset);
@@ -735,6 +746,7 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(32, _MODEL_COUNT);
     fbBuilder.addFloat64(33, _COVARIANCE_COUNT);
     fbBuilder.addInt8(34, _AXES_FRAME?.value);
+    fbBuilder.addInt8(35, _SENSOR_PATTERN_AT_RANGE?.value);
     return fbBuilder.endTable();
   }
 

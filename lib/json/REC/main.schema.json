@@ -3850,6 +3850,90 @@
       },
       "additionalProperties" : false
     },
+    "ACHRelayContact" : {
+      "type" : "object",
+      "description" : "A selected three-hop route for [START_S, END_S), in seconds from EPOCH.\nEach relay indexes the corresponding ordered list in ACHRelayNetwork.",
+      "properties" : {
+        "START_S" : {
+                "type" : "number"
+              },
+        "END_S" : {
+                "type" : "number"
+              },
+        "FIRST_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "SECOND_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACHRelayNetwork" : {
+      "type" : "object",
+      "description" : "Geometric surface to orbit to orbit to surface optical access.\nSOURCE_OBJECT_ID and DESTINATION_SITE_IDS[0] identify the surface endpoints.\nThe two ordered relay lists contain actual scene object references. All\npositions are supplied by the caller's explicit propagator and ephemeris.\nOnly the request carries the dense arrays. The result binds that request\nby SOURCE_DIGEST_SHA256 and carries the selected contacts for replay.",
+      "properties" : {
+        "EPOCH" : {
+                "type" : "string"
+              },
+        "FIRST_CENTER_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "SECOND_CENTER_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "FIRST_RADIUS_M" : {
+                "type" : "number"
+              },
+        "SECOND_RADIUS_M" : {
+                "type" : "number"
+              },
+        "MIN_ELEVATION_DEG" : {
+                "type" : "number"
+              },
+        "MIN_SEPARATION_M" : {
+                "type" : "number"
+              },
+        "MAX_ACCELERATION_M_S2" : {
+                "type" : "number",
+                "description" : "A conservative bound on the acceleration of any supplied position\nvector, in m/s^2. The linear interpolation error over h is at most\nMAX_ACCELERATION_M_S2 times h squared divided by eight."
+              },
+        "MAX_NORMAL_RATE_RAD_S" : {
+                "type" : "number",
+                "description" : "The surface normal on either body rotates no faster than this."
+              },
+        "SEPARATION_LOWER_M" : {
+                "type" : "number",
+                "description" : "Result. A lower bound over the entire window, including between samples."
+              },
+        "UNRESOLVED_S" : {
+                "type" : "number",
+                "description" : "Result. Total seconds of intervals which the supplied motion bounds\ncannot resolve. These count against availability."
+              },
+        "PROPAGATOR" : {
+                "type" : "string",
+                "description" : "Identifies the source of the states used to compute the link windows."
+              },
+        "FIRST_RELAY_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "SECOND_RELAY_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "SAMPLE_TIMES_S" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Increasing seconds from EPOCH, including the study endpoints."
+              },
+        "SAMPLE_VECTORS" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Each time has 5 + N + M consecutive ICRF XYZ triples. In order,\nsecond center from first, first site from first center, first zenith\n(unit), second site from second center, second zenith (unit), then\neach first relay from first center and each second relay from second\ncenter. All displacements are meters. No retarded-time correction."
+              },
+        "CONTACTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ACHRelayContact"}
+              }
+      },
+      "additionalProperties" : false
+    },
     "ACH" : {
       "type" : "object",
       "description" : "Access Chain Analysis request or result.",
@@ -3931,6 +4015,9 @@
               },
         "RANKED_SAMPLES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/ACHRankedSample"}
+              },
+        "RELAY_NETWORK" : {
+                "$ref" : "#/definitions/ACHRelayNetwork"
               }
       },
       "additionalProperties" : false
@@ -30202,7 +30289,7 @@
               },
         "ALTITUDE_KM" : {
                 "type" : "number",
-                "description" : "Circular height above the WGS 84 equatorial radius, km."
+                "description" : "Circular height above the center body equatorial radius, km."
               },
         "RA_OF_ASC_NODE_SPREAD" : {
                 "type" : "number",
@@ -30229,6 +30316,13 @@
         "FIRST_NORAD_CAT_ID" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
                 "description" : "Catalog number of the first satellite; the others follow it in order."
+              },
+        "CENTER_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF ID and name of the body whose equatorial radius and gravity define the orbit."
+              },
+        "CENTER_NAME" : {
+                "type" : "string"
               }
       },
       "additionalProperties" : false
@@ -59687,6 +59781,10 @@
         "AXES_FRAME" : {
                 "$ref" : "#/definitions/scnAxesFrame",
                 "description" : "Reference frame of the axes controlled by SHOW_RIC_AXES."
+              },
+        "SENSOR_PATTERN_AT_RANGE" : {
+                "$ref" : "#/definitions/scnToggle",
+                "description" : "Explicit display choice. Physical link budget and access range are unchanged."
               }
       },
       "additionalProperties" : false

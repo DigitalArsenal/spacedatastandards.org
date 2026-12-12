@@ -1,5 +1,5 @@
-// Hash: f023d1158faba02fa20bce01b04a77247aadd08d6b03c3497400d4c2da70302d
-// Version: 1.136.17
+// Hash: cb3ec97e92c9e5c4b2f4b0a1e78dfd1fbf5baabc4859c629ca9826eb34972709
+// Version: 1.136.18
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -111,6 +111,8 @@ table SCNDisplayStyle {
   COVARIANCE_COUNT:double = nan;
   /// Reference frame of the axes controlled by SHOW_RIC_AXES.
   AXES_FRAME:scnAxesFrame = UNSET;
+  /// Explicit display choice. Physical link budget and access range are unchanged.
+  SENSOR_PATTERN_AT_RANGE:scnToggle = UNSET;
 }
 
 /// Coordinate convention for a relative-motion RIC box.
