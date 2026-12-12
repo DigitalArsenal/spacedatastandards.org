@@ -1385,6 +1385,78 @@ public struct VAMMetadataOnlyReview: FlatBufferVerifiableTable, FlatbuffersVecto
   }
 }
 
+///  A visual exhaust anchor on one part for one continuous display interval.
+///  Geometry follows the prepared model. This record supplies no propulsion
+///  or trajectory inputs. Both event IDs must resolve to distinct, ordered,
+///  timed milestones of this flight. Draw only while the part is visible.
+public struct VAMPlume: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$VAM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: VAMPlume.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let OFFSET: VOffset = 4
+    static let DIRECTION: VOffset = 6
+    static let RADIUS_METERS: VOffset = 8
+    static let IGNITION_MILESTONE_ID: VOffset = 10
+    static let CUTOFF_MILESTONE_ID: VOffset = 12
+  }
+
+  ///  Center of the outlet in canonical part-local meters, relative to the
+  ///  prepared part model origin before its assembly rotation and translation.
+  ///  +X points forward, +Y laterally and +Z up.
+  public var OFFSET: VAMVector3! { let o = _accessor.offset(VT.OFFSET); return VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Outward unit vector in the same local axes, before assembly rotation.
+  public var DIRECTION: VAMVector3! { let o = _accessor.offset(VT.DIRECTION); return VAMVector3(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Finite positive visual outlet radius in meters.
+  public var RADIUS_METERS: Double { let o = _accessor.offset(VT.RADIUS_METERS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  ID of the $MLS event starting the display interval, inclusive.
+  public var IGNITION_MILESTONE_ID: String! { let o = _accessor.offset(VT.IGNITION_MILESTONE_ID); return _accessor.string(at: o) }
+  public var IGNITION_MILESTONE_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.IGNITION_MILESTONE_ID) }
+  ///  ID of the $MLS event ending the display interval, exclusive.
+  public var CUTOFF_MILESTONE_ID: String! { let o = _accessor.offset(VT.CUTOFF_MILESTONE_ID); return _accessor.string(at: o) }
+  public var CUTOFF_MILESTONE_IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.CUTOFF_MILESTONE_ID) }
+  public static func startVAMPlume(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(OFFSET: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OFFSET, at: VT.OFFSET) }
+  public static func add(DIRECTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DIRECTION, at: VT.DIRECTION) }
+  public static func add(RADIUS_METERS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RADIUS_METERS, def: .nan, at: VT.RADIUS_METERS) }
+  public static func add(IGNITION_MILESTONE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IGNITION_MILESTONE_ID, at: VT.IGNITION_MILESTONE_ID) }
+  public static func add(CUTOFF_MILESTONE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CUTOFF_MILESTONE_ID, at: VT.CUTOFF_MILESTONE_ID) }
+  public static func endVAMPlume(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6, 10, 12]); return end }
+  public static func createVAMPlume(
+    _ fbb: inout FlatBufferBuilder,
+    OFFSETOffset OFFSET: Offset,
+    DIRECTIONOffset DIRECTION: Offset,
+    RADIUS_METERS: Double = .nan,
+    IGNITION_MILESTONE_IDOffset IGNITION_MILESTONE_ID: Offset,
+    CUTOFF_MILESTONE_IDOffset CUTOFF_MILESTONE_ID: Offset
+  ) -> Offset {
+    let __start = VAMPlume.startVAMPlume(&fbb)
+    VAMPlume.add(OFFSET: OFFSET, &fbb)
+    VAMPlume.add(DIRECTION: DIRECTION, &fbb)
+    VAMPlume.add(RADIUS_METERS: RADIUS_METERS, &fbb)
+    VAMPlume.add(IGNITION_MILESTONE_ID: IGNITION_MILESTONE_ID, &fbb)
+    VAMPlume.add(CUTOFF_MILESTONE_ID: CUTOFF_MILESTONE_ID, &fbb)
+    return VAMPlume.endVAMPlume(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.OFFSET, fieldName: "OFFSET", required: true, type: ForwardOffset<VAMVector3>.self)
+    try _v.visit(field: VT.DIRECTION, fieldName: "DIRECTION", required: true, type: ForwardOffset<VAMVector3>.self)
+    try _v.visit(field: VT.RADIUS_METERS, fieldName: "RADIUS_METERS", required: false, type: Double.self)
+    try _v.visit(field: VT.IGNITION_MILESTONE_ID, fieldName: "IGNITION_MILESTONE_ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CUTOFF_MILESTONE_ID, fieldName: "CUTOFF_MILESTONE_ID", required: true, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:
 ///  they are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.
 public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
@@ -1409,6 +1481,7 @@ public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     static let ENTITY_ID: VOffset = 18
     static let SEPARATION_MILESTONE_ID: VOffset = 20
     static let DEPLOYMENT_MILESTONE_ID: VOffset = 22
+    static let PLUMES: VOffset = 24
   }
 
   ///  Identifier of the part, unique within this VAM. PARENT_PART_ID names a part by it.
@@ -1443,7 +1516,10 @@ public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   ///  a timed milestone of this flight.
   public var DEPLOYMENT_MILESTONE_ID: String? { let o = _accessor.offset(VT.DEPLOYMENT_MILESTONE_ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var DEPLOYMENT_MILESTONE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DEPLOYMENT_MILESTONE_ID) }
-  public static func startVAMPart(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  ///  Optional visual exhaust anchors. Use a separate entry for each outlet
+  ///  and each display interval. An absent or empty list draws no exhaust.
+  public var PLUMES: FlatbufferVector<VAMPlume> { return _accessor.vector(at: VT.PLUMES, byteSize: 4) }
+  public static func startVAMPart(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(KIND: visualAssetPartKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
@@ -1454,6 +1530,7 @@ public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   public static func add(ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTITY_ID, at: VT.ENTITY_ID) }
   public static func add(SEPARATION_MILESTONE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SEPARATION_MILESTONE_ID, at: VT.SEPARATION_MILESTONE_ID) }
   public static func add(DEPLOYMENT_MILESTONE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DEPLOYMENT_MILESTONE_ID, at: VT.DEPLOYMENT_MILESTONE_ID) }
+  public static func addVectorOf(PLUMES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLUMES, at: VT.PLUMES) }
   public static func endVAMPart(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createVAMPart(
     _ fbb: inout FlatBufferBuilder,
@@ -1466,7 +1543,8 @@ public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     CAT_OBJECT_IDOffset CAT_OBJECT_ID: Offset = Offset(),
     ENTITY_IDOffset ENTITY_ID: Offset = Offset(),
     SEPARATION_MILESTONE_IDOffset SEPARATION_MILESTONE_ID: Offset = Offset(),
-    DEPLOYMENT_MILESTONE_IDOffset DEPLOYMENT_MILESTONE_ID: Offset = Offset()
+    DEPLOYMENT_MILESTONE_IDOffset DEPLOYMENT_MILESTONE_ID: Offset = Offset(),
+    PLUMESVectorOffset PLUMES: Offset = Offset()
   ) -> Offset {
     let __start = VAMPart.startVAMPart(&fbb)
     VAMPart.add(ID: ID, &fbb)
@@ -1479,6 +1557,7 @@ public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     VAMPart.add(ENTITY_ID: ENTITY_ID, &fbb)
     VAMPart.add(SEPARATION_MILESTONE_ID: SEPARATION_MILESTONE_ID, &fbb)
     VAMPart.add(DEPLOYMENT_MILESTONE_ID: DEPLOYMENT_MILESTONE_ID, &fbb)
+    VAMPart.addVectorOf(PLUMES: PLUMES, &fbb)
     return VAMPart.endVAMPart(&fbb, start: __start)
   }
 
@@ -1494,6 +1573,7 @@ public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     try _v.visit(field: VT.ENTITY_ID, fieldName: "ENTITY_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SEPARATION_MILESTONE_ID, fieldName: "SEPARATION_MILESTONE_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.DEPLOYMENT_MILESTONE_ID, fieldName: "DEPLOYMENT_MILESTONE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PLUMES, fieldName: "PLUMES", required: false, type: ForwardOffset<Vector<ForwardOffset<VAMPlume>, VAMPlume>>.self)
     _v.finish()
   }
 }

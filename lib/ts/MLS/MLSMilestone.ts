@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { PVN, PVNT } from './PVN.js';
 import { mlsMilestoneKind } from './mlsMilestoneKind.js';
 
 
@@ -141,8 +142,18 @@ DESCRIPTION(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Source and lineage specific to this event, including a modeled time
+ * derived from observations. When absent, use the flight record's
+ * PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
+ */
+PROVENANCE(obj?:PVN):PVN|null {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? (obj || new PVN()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startMLSMilestone(builder:flatbuffers.Builder) {
-  builder.startObject(11);
+  builder.startObject(12);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -189,27 +200,16 @@ static addDescription(builder:flatbuffers.Builder, DESCRIPTIONOffset:flatbuffers
   builder.addFieldOffset(10, DESCRIPTIONOffset, 0);
 }
 
+static addProvenance(builder:flatbuffers.Builder, PROVENANCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(11, PROVENANCEOffset, 0);
+}
+
 static endMLSMilestone(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
   return offset;
 }
 
-static createMLSMilestone(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, KIND:mlsMilestoneKind, EPOCHOffset:flatbuffers.Offset, END_EPOCHOffset:flatbuffers.Offset, ELAPSED_S:number, BODY_NAIF_ID:number, SITE_IDOffset:flatbuffers.Offset, PARENT_IDOffset:flatbuffers.Offset, RECORD_CIDOffset:flatbuffers.Offset, DESCRIPTIONOffset:flatbuffers.Offset):flatbuffers.Offset {
-  MLSMilestone.startMLSMilestone(builder);
-  MLSMilestone.addId(builder, IDOffset);
-  MLSMilestone.addName(builder, NAMEOffset);
-  MLSMilestone.addKind(builder, KIND);
-  MLSMilestone.addEpoch(builder, EPOCHOffset);
-  MLSMilestone.addEndEpoch(builder, END_EPOCHOffset);
-  MLSMilestone.addElapsedS(builder, ELAPSED_S);
-  MLSMilestone.addBodyNaifId(builder, BODY_NAIF_ID);
-  MLSMilestone.addSiteId(builder, SITE_IDOffset);
-  MLSMilestone.addParentId(builder, PARENT_IDOffset);
-  MLSMilestone.addRecordCid(builder, RECORD_CIDOffset);
-  MLSMilestone.addDescription(builder, DESCRIPTIONOffset);
-  return MLSMilestone.endMLSMilestone(builder);
-}
 
 unpack(): MLSMilestoneT {
   return new MLSMilestoneT(
@@ -223,7 +223,8 @@ unpack(): MLSMilestoneT {
     this.SITE_ID(),
     this.PARENT_ID(),
     this.RECORD_CID(),
-    this.DESCRIPTION()
+    this.DESCRIPTION(),
+    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null)
   );
 }
 
@@ -240,6 +241,7 @@ unpackTo(_o: MLSMilestoneT): void {
   _o.PARENT_ID = this.PARENT_ID();
   _o.RECORD_CID = this.RECORD_CID();
   _o.DESCRIPTION = this.DESCRIPTION();
+  _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
 }
 }
 
@@ -255,7 +257,8 @@ constructor(
   public SITE_ID: string|Uint8Array|null = null,
   public PARENT_ID: string|Uint8Array|null = null,
   public RECORD_CID: string|Uint8Array|null = null,
-  public DESCRIPTION: string|Uint8Array|null = null
+  public DESCRIPTION: string|Uint8Array|null = null,
+  public PROVENANCE: PVNT|null = null
 ){}
 
 
@@ -268,19 +271,22 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PARENT_ID = (this.PARENT_ID !== null ? builder.createString(this.PARENT_ID!) : 0);
   const RECORD_CID = (this.RECORD_CID !== null ? builder.createString(this.RECORD_CID!) : 0);
   const DESCRIPTION = (this.DESCRIPTION !== null ? builder.createString(this.DESCRIPTION!) : 0);
+  const PROVENANCE = (this.PROVENANCE !== null ? this.PROVENANCE!.pack(builder) : 0);
 
-  return MLSMilestone.createMLSMilestone(builder,
-    ID,
-    NAME,
-    this.KIND,
-    EPOCH,
-    END_EPOCH,
-    this.ELAPSED_S,
-    this.BODY_NAIF_ID,
-    SITE_ID,
-    PARENT_ID,
-    RECORD_CID,
-    DESCRIPTION
-  );
+  MLSMilestone.startMLSMilestone(builder);
+  MLSMilestone.addId(builder, ID);
+  MLSMilestone.addName(builder, NAME);
+  MLSMilestone.addKind(builder, this.KIND);
+  MLSMilestone.addEpoch(builder, EPOCH);
+  MLSMilestone.addEndEpoch(builder, END_EPOCH);
+  MLSMilestone.addElapsedS(builder, this.ELAPSED_S);
+  MLSMilestone.addBodyNaifId(builder, this.BODY_NAIF_ID);
+  MLSMilestone.addSiteId(builder, SITE_ID);
+  MLSMilestone.addParentId(builder, PARENT_ID);
+  MLSMilestone.addRecordCid(builder, RECORD_CID);
+  MLSMilestone.addDescription(builder, DESCRIPTION);
+  MLSMilestone.addProvenance(builder, PROVENANCE);
+
+  return MLSMilestone.endMLSMilestone(builder);
 }
 }

@@ -122,22 +122,43 @@ class VAMPart extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Optional visual exhaust anchors. Use a separate entry for each outlet
+    /// and each display interval. An absent or empty list draws no exhaust.
+    /**
+     * @returnVectorOffset
+     */
+    public function getPLUMES($j)
+    {
+        $o = $this->__offset(24);
+        $obj = new VAMPlume();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPLUMESLength()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startVAMPart(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(10);
+        $builder->StartObject(11);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return VAMPart
      */
-    public static function createVAMPart(FlatBufferBuilder $builder, $ID, $NAME, $KIND, $PARENT_PART_ID, $GLTF_NODE_NAME, $STAGE_NUMBER, $CAT_OBJECT_ID, $ENTITY_ID, $SEPARATION_MILESTONE_ID, $DEPLOYMENT_MILESTONE_ID)
+    public static function createVAMPart(FlatBufferBuilder $builder, $ID, $NAME, $KIND, $PARENT_PART_ID, $GLTF_NODE_NAME, $STAGE_NUMBER, $CAT_OBJECT_ID, $ENTITY_ID, $SEPARATION_MILESTONE_ID, $DEPLOYMENT_MILESTONE_ID, $PLUMES)
     {
-        $builder->startObject(10);
+        $builder->startObject(11);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addKIND($builder, $KIND);
@@ -148,6 +169,7 @@ class VAMPart extends Table
         self::addENTITY_ID($builder, $ENTITY_ID);
         self::addSEPARATION_MILESTONE_ID($builder, $SEPARATION_MILESTONE_ID);
         self::addDEPLOYMENT_MILESTONE_ID($builder, $DEPLOYMENT_MILESTONE_ID);
+        self::addPLUMES($builder, $PLUMES);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -251,6 +273,40 @@ class VAMPart extends Table
     public static function addDEPLOYMENT_MILESTONE_ID(FlatBufferBuilder $builder, $DEPLOYMENT_MILESTONE_ID)
     {
         $builder->addOffsetX(9, $DEPLOYMENT_MILESTONE_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPLUMES(FlatBufferBuilder $builder, $PLUMES)
+    {
+        $builder->addOffsetX(10, $PLUMES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPLUMESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPLUMESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

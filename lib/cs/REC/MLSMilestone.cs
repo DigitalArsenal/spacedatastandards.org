@@ -98,6 +98,10 @@ public struct MLSMilestone : IFlatbufferObject
   public ArraySegment<byte>? GetDESCRIPTIONBytes() { return __p.__vector_as_arraysegment(24); }
 #endif
   public byte[] GetDESCRIPTIONArray() { return __p.__vector_as_array<byte>(24); }
+  /// Source and lineage specific to this event, including a modeled time
+  /// derived from observations. When absent, use the flight record's
+  /// PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
+  public PVN? PROVENANCE { get { int o = __p.__offset(26); return o != 0 ? (PVN?)(new PVN()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<MLSMilestone> CreateMLSMilestone(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -110,9 +114,11 @@ public struct MLSMilestone : IFlatbufferObject
       StringOffset SITE_IDOffset = default(StringOffset),
       StringOffset PARENT_IDOffset = default(StringOffset),
       StringOffset RECORD_CIDOffset = default(StringOffset),
-      StringOffset DESCRIPTIONOffset = default(StringOffset)) {
-    builder.StartTable(11);
+      StringOffset DESCRIPTIONOffset = default(StringOffset),
+      Offset<PVN> PROVENANCEOffset = default(Offset<PVN>)) {
+    builder.StartTable(12);
     MLSMilestone.AddELAPSED_S(builder, ELAPSED_S);
+    MLSMilestone.AddPROVENANCE(builder, PROVENANCEOffset);
     MLSMilestone.AddDESCRIPTION(builder, DESCRIPTIONOffset);
     MLSMilestone.AddRECORD_CID(builder, RECORD_CIDOffset);
     MLSMilestone.AddPARENT_ID(builder, PARENT_IDOffset);
@@ -126,7 +132,7 @@ public struct MLSMilestone : IFlatbufferObject
     return MLSMilestone.EndMLSMilestone(builder);
   }
 
-  public static void StartMLSMilestone(FlatBufferBuilder builder) { builder.StartTable(11); }
+  public static void StartMLSMilestone(FlatBufferBuilder builder) { builder.StartTable(12); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddKIND(FlatBufferBuilder builder, mlsMilestoneKind KIND) { builder.AddSbyte(2, (sbyte)KIND, 0); }
@@ -138,6 +144,7 @@ public struct MLSMilestone : IFlatbufferObject
   public static void AddPARENT_ID(FlatBufferBuilder builder, StringOffset PARENT_IDOffset) { builder.AddOffset(8, PARENT_IDOffset.Value, 0); }
   public static void AddRECORD_CID(FlatBufferBuilder builder, StringOffset RECORD_CIDOffset) { builder.AddOffset(9, RECORD_CIDOffset.Value, 0); }
   public static void AddDESCRIPTION(FlatBufferBuilder builder, StringOffset DESCRIPTIONOffset) { builder.AddOffset(10, DESCRIPTIONOffset.Value, 0); }
+  public static void AddPROVENANCE(FlatBufferBuilder builder, Offset<PVN> PROVENANCEOffset) { builder.AddOffset(11, PROVENANCEOffset.Value, 0); }
   public static Offset<MLSMilestone> EndMLSMilestone(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -160,6 +167,7 @@ public struct MLSMilestone : IFlatbufferObject
     _o.PARENT_ID = this.PARENT_ID;
     _o.RECORD_CID = this.RECORD_CID;
     _o.DESCRIPTION = this.DESCRIPTION;
+    _o.PROVENANCE = this.PROVENANCE.HasValue ? this.PROVENANCE.Value.UnPack() : null;
   }
   public static Offset<MLSMilestone> Pack(FlatBufferBuilder builder, MLSMilestoneT _o) {
     if (_o == null) return default(Offset<MLSMilestone>);
@@ -171,6 +179,7 @@ public struct MLSMilestone : IFlatbufferObject
     var _PARENT_ID = _o.PARENT_ID == null ? default(StringOffset) : builder.CreateString(_o.PARENT_ID);
     var _RECORD_CID = _o.RECORD_CID == null ? default(StringOffset) : builder.CreateString(_o.RECORD_CID);
     var _DESCRIPTION = _o.DESCRIPTION == null ? default(StringOffset) : builder.CreateString(_o.DESCRIPTION);
+    var _PROVENANCE = _o.PROVENANCE == null ? default(Offset<PVN>) : PVN.Pack(builder, _o.PROVENANCE);
     return CreateMLSMilestone(
       builder,
       _ID,
@@ -183,7 +192,8 @@ public struct MLSMilestone : IFlatbufferObject
       _SITE_ID,
       _PARENT_ID,
       _RECORD_CID,
-      _DESCRIPTION);
+      _DESCRIPTION,
+      _PROVENANCE);
   }
 }
 
@@ -200,6 +210,7 @@ public class MLSMilestoneT
   public string PARENT_ID { get; set; }
   public string RECORD_CID { get; set; }
   public string DESCRIPTION { get; set; }
+  public PVNT PROVENANCE { get; set; }
 
   public MLSMilestoneT() {
     this.ID = null;
@@ -213,6 +224,7 @@ public class MLSMilestoneT
     this.PARENT_ID = null;
     this.RECORD_CID = null;
     this.DESCRIPTION = null;
+    this.PROVENANCE = null;
   }
 }
 
@@ -233,6 +245,7 @@ static public class MLSMilestoneVerify
       && verifier.VerifyString(tablePos, 20 /*PARENT_ID*/, false)
       && verifier.VerifyString(tablePos, 22 /*RECORD_CID*/, false)
       && verifier.VerifyString(tablePos, 24 /*DESCRIPTION*/, false)
+      && verifier.VerifyTable(tablePos, 26 /*PROVENANCE*/, PVNVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

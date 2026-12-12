@@ -5922,6 +5922,281 @@ impl VAMMetadataOnlyReviewT {
     }
 }
 
+pub enum VAMPlumeOffset {}
+
+/// A visual exhaust anchor on one part for one continuous display interval.
+/// Geometry follows the prepared model. This record supplies no propulsion
+/// or trajectory inputs. Both event IDs must resolve to distinct, ordered,
+/// timed milestones of this flight. Draw only while the part is visible.
+#[derive(Copy, Clone, PartialEq)]
+pub struct VAMPlume<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for VAMPlume<'a> {
+    type Inner = VAMPlume<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> VAMPlume<'a> {
+    pub const VT_OFFSET: ::flatbuffers::VOffsetT = 4;
+    pub const VT_DIRECTION: ::flatbuffers::VOffsetT = 6;
+    pub const VT_RADIUS_METERS: ::flatbuffers::VOffsetT = 8;
+    pub const VT_IGNITION_MILESTONE_ID: ::flatbuffers::VOffsetT = 10;
+    pub const VT_CUTOFF_MILESTONE_ID: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        VAMPlume { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args VAMPlumeArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<VAMPlume<'bldr>> {
+        let mut builder = VAMPlumeBuilder::new(_fbb);
+        builder.add_RADIUS_METERS(args.RADIUS_METERS);
+        if let Some(x) = args.CUTOFF_MILESTONE_ID { builder.add_CUTOFF_MILESTONE_ID(x); }
+        if let Some(x) = args.IGNITION_MILESTONE_ID { builder.add_IGNITION_MILESTONE_ID(x); }
+        if let Some(x) = args.DIRECTION { builder.add_DIRECTION(x); }
+        if let Some(x) = args.OFFSET { builder.add_OFFSET(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> VAMPlumeT {
+        let OFFSET = {
+            let x = self.OFFSET();
+            alloc::boxed::Box::new(x.unpack())
+        };
+        let DIRECTION = {
+            let x = self.DIRECTION();
+            alloc::boxed::Box::new(x.unpack())
+        };
+        let RADIUS_METERS = self.RADIUS_METERS();
+        let IGNITION_MILESTONE_ID = {
+            let x = self.IGNITION_MILESTONE_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        let CUTOFF_MILESTONE_ID = {
+            let x = self.CUTOFF_MILESTONE_ID();
+            alloc::string::ToString::to_string(x)
+        };
+        VAMPlumeT {
+            OFFSET,
+            DIRECTION,
+            RADIUS_METERS,
+            IGNITION_MILESTONE_ID,
+            CUTOFF_MILESTONE_ID,
+        }
+    }
+
+    /// Center of the outlet in canonical part-local meters, relative to the
+    /// prepared part model origin before its assembly rotation and translation.
+    /// +X points forward, +Y laterally and +Z up.
+    #[inline]
+    pub fn OFFSET(&self) -> VAMVector3<'a> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMVector3>>(VAMPlume::VT_OFFSET, None).unwrap()}
+    }
+
+    /// Outward unit vector in the same local axes, before assembly rotation.
+    #[inline]
+    pub fn DIRECTION(&self) -> VAMVector3<'a> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VAMVector3>>(VAMPlume::VT_DIRECTION, None).unwrap()}
+    }
+
+    /// Finite positive visual outlet radius in meters.
+    #[inline]
+    pub fn RADIUS_METERS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(VAMPlume::VT_RADIUS_METERS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// ID of the $MLS event starting the display interval, inclusive.
+    #[inline]
+    pub fn IGNITION_MILESTONE_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMPlume::VT_IGNITION_MILESTONE_ID, None).unwrap()}
+    }
+
+    /// ID of the $MLS event ending the display interval, exclusive.
+    #[inline]
+    pub fn CUTOFF_MILESTONE_ID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMPlume::VT_CUTOFF_MILESTONE_ID, None).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for VAMPlume<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("OFFSET", Self::VT_OFFSET, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<VAMVector3>>("DIRECTION", Self::VT_DIRECTION, true)?
+            .visit_field::<f64>("RADIUS_METERS", Self::VT_RADIUS_METERS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("IGNITION_MILESTONE_ID", Self::VT_IGNITION_MILESTONE_ID, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CUTOFF_MILESTONE_ID", Self::VT_CUTOFF_MILESTONE_ID, true)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct VAMPlumeArgs<'a> {
+    pub OFFSET: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
+    pub DIRECTION: Option<::flatbuffers::WIPOffset<VAMVector3<'a>>>,
+    pub RADIUS_METERS: f64,
+    pub IGNITION_MILESTONE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CUTOFF_MILESTONE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for VAMPlumeArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        VAMPlumeArgs {
+            OFFSET: None, // required field
+            DIRECTION: None, // required field
+            RADIUS_METERS: f64::NAN,
+            IGNITION_MILESTONE_ID: None, // required field
+            CUTOFF_MILESTONE_ID: None, // required field
+        }
+    }
+}
+
+pub struct VAMPlumeBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VAMPlumeBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_OFFSET(&mut self, OFFSET: ::flatbuffers::WIPOffset<VAMVector3<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMVector3>>(VAMPlume::VT_OFFSET, OFFSET);
+    }
+
+    #[inline]
+    pub fn add_DIRECTION(&mut self, DIRECTION: ::flatbuffers::WIPOffset<VAMVector3<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<VAMVector3>>(VAMPlume::VT_DIRECTION, DIRECTION);
+    }
+
+    #[inline]
+    pub fn add_RADIUS_METERS(&mut self, RADIUS_METERS: f64) {
+        self.fbb_.push_slot::<f64>(VAMPlume::VT_RADIUS_METERS, RADIUS_METERS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_IGNITION_MILESTONE_ID(&mut self, IGNITION_MILESTONE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMPlume::VT_IGNITION_MILESTONE_ID, IGNITION_MILESTONE_ID);
+    }
+
+    #[inline]
+    pub fn add_CUTOFF_MILESTONE_ID(&mut self, CUTOFF_MILESTONE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMPlume::VT_CUTOFF_MILESTONE_ID, CUTOFF_MILESTONE_ID);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VAMPlumeBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        VAMPlumeBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<VAMPlume<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, VAMPlume::VT_OFFSET,"OFFSET");
+        self.fbb_.required(o, VAMPlume::VT_DIRECTION,"DIRECTION");
+        self.fbb_.required(o, VAMPlume::VT_IGNITION_MILESTONE_ID,"IGNITION_MILESTONE_ID");
+        self.fbb_.required(o, VAMPlume::VT_CUTOFF_MILESTONE_ID,"CUTOFF_MILESTONE_ID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for VAMPlume<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("VAMPlume");
+        ds.field("OFFSET", &self.OFFSET());
+        ds.field("DIRECTION", &self.DIRECTION());
+        ds.field("RADIUS_METERS", &self.RADIUS_METERS());
+        ds.field("IGNITION_MILESTONE_ID", &self.IGNITION_MILESTONE_ID());
+        ds.field("CUTOFF_MILESTONE_ID", &self.CUTOFF_MILESTONE_ID());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct VAMPlumeT {
+    pub OFFSET: alloc::boxed::Box<VAMVector3T>,
+    pub DIRECTION: alloc::boxed::Box<VAMVector3T>,
+    pub RADIUS_METERS: f64,
+    pub IGNITION_MILESTONE_ID: alloc::string::String,
+    pub CUTOFF_MILESTONE_ID: alloc::string::String,
+}
+
+impl Default for VAMPlumeT {
+    fn default() -> Self {
+        Self {
+            OFFSET: Default::default(),
+            DIRECTION: Default::default(),
+            RADIUS_METERS: f64::NAN,
+            IGNITION_MILESTONE_ID: alloc::string::ToString::to_string(""),
+            CUTOFF_MILESTONE_ID: alloc::string::ToString::to_string(""),
+        }
+    }
+}
+
+impl VAMPlumeT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<VAMPlume<'b>> {
+        let OFFSET = Some({
+            let x = &self.OFFSET;
+            x.pack(_fbb)
+        });
+        let DIRECTION = Some({
+            let x = &self.DIRECTION;
+            x.pack(_fbb)
+        });
+        let RADIUS_METERS = self.RADIUS_METERS;
+        let IGNITION_MILESTONE_ID = Some({
+            let x = &self.IGNITION_MILESTONE_ID;
+            _fbb.create_string(x)
+        });
+        let CUTOFF_MILESTONE_ID = Some({
+            let x = &self.CUTOFF_MILESTONE_ID;
+            _fbb.create_string(x)
+        });
+        VAMPlume::create(_fbb, &VAMPlumeArgs{
+            OFFSET,
+            DIRECTION,
+            RADIUS_METERS,
+            IGNITION_MILESTONE_ID,
+            CUTOFF_MILESTONE_ID,
+        })
+    }
+}
+
 pub enum VAMPartOffset {}
 
 /// One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:
@@ -5951,6 +6226,7 @@ impl<'a> VAMPart<'a> {
     pub const VT_ENTITY_ID: ::flatbuffers::VOffsetT = 18;
     pub const VT_SEPARATION_MILESTONE_ID: ::flatbuffers::VOffsetT = 20;
     pub const VT_DEPLOYMENT_MILESTONE_ID: ::flatbuffers::VOffsetT = 22;
+    pub const VT_PLUMES: ::flatbuffers::VOffsetT = 24;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5963,6 +6239,7 @@ impl<'a> VAMPart<'a> {
         args: &'args VAMPartArgs<'args>
     ) -> ::flatbuffers::WIPOffset<VAMPart<'bldr>> {
         let mut builder = VAMPartBuilder::new(_fbb);
+        if let Some(x) = args.PLUMES { builder.add_PLUMES(x); }
         if let Some(x) = args.DEPLOYMENT_MILESTONE_ID { builder.add_DEPLOYMENT_MILESTONE_ID(x); }
         if let Some(x) = args.SEPARATION_MILESTONE_ID { builder.add_SEPARATION_MILESTONE_ID(x); }
         if let Some(x) = args.ENTITY_ID { builder.add_ENTITY_ID(x); }
@@ -6004,6 +6281,9 @@ impl<'a> VAMPart<'a> {
         let DEPLOYMENT_MILESTONE_ID = self.DEPLOYMENT_MILESTONE_ID().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let PLUMES = self.PLUMES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         VAMPartT {
             ID,
             NAME,
@@ -6015,6 +6295,7 @@ impl<'a> VAMPart<'a> {
             ENTITY_ID,
             SEPARATION_MILESTONE_ID,
             DEPLOYMENT_MILESTONE_ID,
+            PLUMES,
         }
     }
 
@@ -6111,6 +6392,16 @@ impl<'a> VAMPart<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMPart::VT_DEPLOYMENT_MILESTONE_ID, None)}
     }
+
+    /// Optional visual exhaust anchors. Use a separate entry for each outlet
+    /// and each display interval. An absent or empty list draws no exhaust.
+    #[inline]
+    pub fn PLUMES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMPlume<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMPlume>>>>(VAMPart::VT_PLUMES, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for VAMPart<'_> {
@@ -6129,6 +6420,7 @@ impl ::flatbuffers::Verifiable for VAMPart<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ENTITY_ID", Self::VT_ENTITY_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SEPARATION_MILESTONE_ID", Self::VT_SEPARATION_MILESTONE_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DEPLOYMENT_MILESTONE_ID", Self::VT_DEPLOYMENT_MILESTONE_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<VAMPlume>>>>("PLUMES", Self::VT_PLUMES, false)?
             .finish();
         Ok(())
     }
@@ -6145,6 +6437,7 @@ pub struct VAMPartArgs<'a> {
     pub ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SEPARATION_MILESTONE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub DEPLOYMENT_MILESTONE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PLUMES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMPlume<'a>>>>>,
 }
 
 impl<'a> Default for VAMPartArgs<'a> {
@@ -6161,6 +6454,7 @@ impl<'a> Default for VAMPartArgs<'a> {
             ENTITY_ID: None,
             SEPARATION_MILESTONE_ID: None,
             DEPLOYMENT_MILESTONE_ID: None,
+            PLUMES: None,
         }
     }
 }
@@ -6222,6 +6516,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VAMPartBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PLUMES(&mut self, PLUMES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<VAMPlume<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMPart::VT_PLUMES, PLUMES);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VAMPartBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         VAMPartBuilder {
@@ -6251,6 +6550,7 @@ impl ::core::fmt::Debug for VAMPart<'_> {
         ds.field("ENTITY_ID", &self.ENTITY_ID());
         ds.field("SEPARATION_MILESTONE_ID", &self.SEPARATION_MILESTONE_ID());
         ds.field("DEPLOYMENT_MILESTONE_ID", &self.DEPLOYMENT_MILESTONE_ID());
+        ds.field("PLUMES", &self.PLUMES());
         ds.finish()
     }
 }
@@ -6268,6 +6568,7 @@ pub struct VAMPartT {
     pub ENTITY_ID: Option<alloc::string::String>,
     pub SEPARATION_MILESTONE_ID: Option<alloc::string::String>,
     pub DEPLOYMENT_MILESTONE_ID: Option<alloc::string::String>,
+    pub PLUMES: Option<alloc::vec::Vec<VAMPlumeT>>,
 }
 
 impl Default for VAMPartT {
@@ -6283,6 +6584,7 @@ impl Default for VAMPartT {
             ENTITY_ID: None,
             SEPARATION_MILESTONE_ID: None,
             DEPLOYMENT_MILESTONE_ID: None,
+            PLUMES: None,
         }
     }
 }
@@ -6319,6 +6621,9 @@ impl VAMPartT {
         let DEPLOYMENT_MILESTONE_ID = self.DEPLOYMENT_MILESTONE_ID.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let PLUMES = self.PLUMES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         VAMPart::create(_fbb, &VAMPartArgs{
             ID,
             NAME,
@@ -6330,6 +6635,7 @@ impl VAMPartT {
             ENTITY_ID,
             SEPARATION_MILESTONE_ID,
             DEPLOYMENT_MILESTONE_ID,
+            PLUMES,
         })
     }
 }

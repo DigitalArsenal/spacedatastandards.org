@@ -86,6 +86,15 @@ public final class VAMPart extends com.google.flatbuffers.Table {
   public String DEPLOYMENT_MILESTONE_ID() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer DEPLOYMENT_MILESTONE_IDAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
   public ByteBuffer DEPLOYMENT_MILESTONE_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  /**
+   * Optional visual exhaust anchors. Use a separate entry for each outlet
+   * and each display interval. An absent or empty list draws no exhaust.
+   */
+  public VAMPlume PLUMES(int j) { return PLUMES(new VAMPlume(), j); }
+  public VAMPlume PLUMES(VAMPlume obj, int j) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int PLUMESLength() { int o = __offset(24); return o != 0 ? __vector_len(o) : 0; }
+  public VAMPlume.Vector plumesVector() { return plumesVector(new VAMPlume.Vector()); }
+  public VAMPlume.Vector plumesVector(VAMPlume.Vector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createVAMPart(FlatBufferBuilder builder,
       int IDOffset,
@@ -97,8 +106,10 @@ public final class VAMPart extends com.google.flatbuffers.Table {
       int CAT_OBJECT_IDOffset,
       int ENTITY_IDOffset,
       int SEPARATION_MILESTONE_IDOffset,
-      int DEPLOYMENT_MILESTONE_IDOffset) {
-    builder.startTable(10);
+      int DEPLOYMENT_MILESTONE_IDOffset,
+      int PLUMESOffset) {
+    builder.startTable(11);
+    VAMPart.addPlumes(builder, PLUMESOffset);
     VAMPart.addDeploymentMilestoneId(builder, DEPLOYMENT_MILESTONE_IDOffset);
     VAMPart.addSeparationMilestoneId(builder, SEPARATION_MILESTONE_IDOffset);
     VAMPart.addEntityId(builder, ENTITY_IDOffset);
@@ -112,7 +123,7 @@ public final class VAMPart extends com.google.flatbuffers.Table {
     return VAMPart.endVAMPart(builder);
   }
 
-  public static void startVAMPart(FlatBufferBuilder builder) { builder.startTable(10); }
+  public static void startVAMPart(FlatBufferBuilder builder) { builder.startTable(11); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, byte KIND) { builder.addByte(2, KIND, 0); }
@@ -123,6 +134,9 @@ public final class VAMPart extends com.google.flatbuffers.Table {
   public static void addEntityId(FlatBufferBuilder builder, int ENTITY_IDOffset) { builder.addOffset(7, ENTITY_IDOffset, 0); }
   public static void addSeparationMilestoneId(FlatBufferBuilder builder, int SEPARATION_MILESTONE_IDOffset) { builder.addOffset(8, SEPARATION_MILESTONE_IDOffset, 0); }
   public static void addDeploymentMilestoneId(FlatBufferBuilder builder, int DEPLOYMENT_MILESTONE_IDOffset) { builder.addOffset(9, DEPLOYMENT_MILESTONE_IDOffset, 0); }
+  public static void addPlumes(FlatBufferBuilder builder, int PLUMESOffset) { builder.addOffset(10, PLUMESOffset, 0); }
+  public static int createPlumesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startPlumesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endVAMPart(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

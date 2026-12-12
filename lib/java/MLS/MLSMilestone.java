@@ -96,6 +96,13 @@ public final class MLSMilestone extends com.google.flatbuffers.Table {
   public String DESCRIPTION() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer DESCRIPTIONAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
   public ByteBuffer DESCRIPTIONInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  /**
+   * Source and lineage specific to this event, including a modeled time
+   * derived from observations. When absent, use the flight record's
+   * PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
+   */
+  public PVN PROVENANCE() { return PROVENANCE(new PVN()); }
+  public PVN PROVENANCE(PVN obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createMLSMilestone(FlatBufferBuilder builder,
       int IDOffset,
@@ -108,9 +115,11 @@ public final class MLSMilestone extends com.google.flatbuffers.Table {
       int SITE_IDOffset,
       int PARENT_IDOffset,
       int RECORD_CIDOffset,
-      int DESCRIPTIONOffset) {
-    builder.startTable(11);
+      int DESCRIPTIONOffset,
+      int PROVENANCEOffset) {
+    builder.startTable(12);
     MLSMilestone.addElapsedS(builder, ELAPSED_S);
+    MLSMilestone.addProvenance(builder, PROVENANCEOffset);
     MLSMilestone.addDescription(builder, DESCRIPTIONOffset);
     MLSMilestone.addRecordCid(builder, RECORD_CIDOffset);
     MLSMilestone.addParentId(builder, PARENT_IDOffset);
@@ -124,7 +133,7 @@ public final class MLSMilestone extends com.google.flatbuffers.Table {
     return MLSMilestone.endMLSMilestone(builder);
   }
 
-  public static void startMLSMilestone(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startMLSMilestone(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, byte KIND) { builder.addByte(2, KIND, 0); }
@@ -136,6 +145,7 @@ public final class MLSMilestone extends com.google.flatbuffers.Table {
   public static void addParentId(FlatBufferBuilder builder, int PARENT_IDOffset) { builder.addOffset(8, PARENT_IDOffset, 0); }
   public static void addRecordCid(FlatBufferBuilder builder, int RECORD_CIDOffset) { builder.addOffset(9, RECORD_CIDOffset, 0); }
   public static void addDescription(FlatBufferBuilder builder, int DESCRIPTIONOffset) { builder.addOffset(10, DESCRIPTIONOffset, 0); }
+  public static void addProvenance(FlatBufferBuilder builder, int PROVENANCEOffset) { builder.addOffset(11, PROVENANCEOffset, 0); }
   public static int endMLSMilestone(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

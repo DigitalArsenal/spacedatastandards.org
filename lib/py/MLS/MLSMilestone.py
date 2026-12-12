@@ -128,8 +128,22 @@ class MLSMilestone(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Source and lineage specific to this event, including a modeled time
+    # derived from observations. When absent, use the flight record's
+    # PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
+    # MLSMilestone
+    def PROVENANCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from PVN import PVN
+            obj = PVN()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def MLSMilestoneStart(builder):
-    builder.StartObject(11)
+    builder.StartObject(12)
 
 def Start(builder):
     MLSMilestoneStart(builder)
@@ -200,12 +214,23 @@ def MLSMilestoneAddDESCRIPTION(builder, DESCRIPTION):
 def AddDESCRIPTION(builder, DESCRIPTION):
     MLSMilestoneAddDESCRIPTION(builder, DESCRIPTION)
 
+def MLSMilestoneAddPROVENANCE(builder, PROVENANCE):
+    builder.PrependUOffsetTRelativeSlot(11, flatbuffers.number_types.UOffsetTFlags.py_type(PROVENANCE), 0)
+
+def AddPROVENANCE(builder, PROVENANCE):
+    MLSMilestoneAddPROVENANCE(builder, PROVENANCE)
+
 def MLSMilestoneEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return MLSMilestoneEnd(builder)
 
+import PVN
+try:
+    from typing import Optional
+except:
+    pass
 
 class MLSMilestoneT(object):
 
@@ -223,6 +248,7 @@ class MLSMilestoneT(object):
         PARENT_ID = None,
         RECORD_CID = None,
         DESCRIPTION = None,
+        PROVENANCE = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -235,6 +261,7 @@ class MLSMilestoneT(object):
         self.PARENT_ID = PARENT_ID  # type: Optional[str]
         self.RECORD_CID = RECORD_CID  # type: Optional[str]
         self.DESCRIPTION = DESCRIPTION  # type: Optional[str]
+        self.PROVENANCE = PROVENANCE  # type: Optional[PVN.PVNT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -268,6 +295,8 @@ class MLSMilestoneT(object):
         self.PARENT_ID = MLSMilestone.PARENT_ID()
         self.RECORD_CID = MLSMilestone.RECORD_CID()
         self.DESCRIPTION = MLSMilestone.DESCRIPTION()
+        if MLSMilestone.PROVENANCE() is not None:
+            self.PROVENANCE = PVN.PVNT.InitFromObj(MLSMilestone.PROVENANCE())
 
     # MLSMilestoneT
     def Pack(self, builder):
@@ -287,6 +316,8 @@ class MLSMilestoneT(object):
             RECORD_CID = builder.CreateString(self.RECORD_CID)
         if self.DESCRIPTION is not None:
             DESCRIPTION = builder.CreateString(self.DESCRIPTION)
+        if self.PROVENANCE is not None:
+            PROVENANCE = self.PROVENANCE.Pack(builder)
         MLSMilestoneStart(builder)
         if self.ID is not None:
             MLSMilestoneAddID(builder, ID)
@@ -307,5 +338,7 @@ class MLSMilestoneT(object):
             MLSMilestoneAddRECORD_CID(builder, RECORD_CID)
         if self.DESCRIPTION is not None:
             MLSMilestoneAddDESCRIPTION(builder, DESCRIPTION)
+        if self.PROVENANCE is not None:
+            MLSMilestoneAddPROVENANCE(builder, PROVENANCE)
         MLSMilestone = MLSMilestoneEnd(builder)
         return MLSMilestone

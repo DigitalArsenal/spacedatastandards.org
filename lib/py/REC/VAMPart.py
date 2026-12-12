@@ -114,8 +114,35 @@ class VAMPart(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Optional visual exhaust anchors. Use a separate entry for each outlet
+    # and each display interval. An absent or empty list draws no exhaust.
+    # VAMPart
+    def PLUMES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from VAMPlume import VAMPlume
+            obj = VAMPlume()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # VAMPart
+    def PLUMESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # VAMPart
+    def PLUMESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        return o == 0
+
 def VAMPartStart(builder):
-    builder.StartObject(10)
+    builder.StartObject(11)
 
 def Start(builder):
     VAMPartStart(builder)
@@ -180,12 +207,35 @@ def VAMPartAddDEPLOYMENT_MILESTONE_ID(builder, DEPLOYMENT_MILESTONE_ID):
 def AddDEPLOYMENT_MILESTONE_ID(builder, DEPLOYMENT_MILESTONE_ID):
     VAMPartAddDEPLOYMENT_MILESTONE_ID(builder, DEPLOYMENT_MILESTONE_ID)
 
+def VAMPartAddPLUMES(builder, PLUMES):
+    builder.PrependUOffsetTRelativeSlot(10, flatbuffers.number_types.UOffsetTFlags.py_type(PLUMES), 0)
+
+def AddPLUMES(builder, PLUMES):
+    VAMPartAddPLUMES(builder, PLUMES)
+
+def VAMPartStartPLUMESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartPLUMESVector(builder, numElems):
+    return VAMPartStartPLUMESVector(builder, numElems)
+
+def VAMPartCreatePLUMESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePLUMESVector(builder, data):
+    return VAMPartCreatePLUMESVector(builder, data)
+
 def VAMPartEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return VAMPartEnd(builder)
 
+import VAMPlume
+try:
+    from typing import List
+except:
+    pass
 
 class VAMPartT(object):
 
@@ -202,6 +252,7 @@ class VAMPartT(object):
         ENTITY_ID = None,
         SEPARATION_MILESTONE_ID = None,
         DEPLOYMENT_MILESTONE_ID = None,
+        PLUMES = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -213,6 +264,7 @@ class VAMPartT(object):
         self.ENTITY_ID = ENTITY_ID  # type: Optional[str]
         self.SEPARATION_MILESTONE_ID = SEPARATION_MILESTONE_ID  # type: Optional[str]
         self.DEPLOYMENT_MILESTONE_ID = DEPLOYMENT_MILESTONE_ID  # type: Optional[str]
+        self.PLUMES = PLUMES  # type: Optional[List[VAMPlume.VAMPlumeT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -245,6 +297,14 @@ class VAMPartT(object):
         self.ENTITY_ID = VAMPart.ENTITY_ID()
         self.SEPARATION_MILESTONE_ID = VAMPart.SEPARATION_MILESTONE_ID()
         self.DEPLOYMENT_MILESTONE_ID = VAMPart.DEPLOYMENT_MILESTONE_ID()
+        if not VAMPart.PLUMESIsNone():
+            self.PLUMES = []
+            for i in range(VAMPart.PLUMESLength()):
+                if VAMPart.PLUMES(i) is None:
+                    self.PLUMES.append(None)
+                else:
+                    vAMPlume_ = VAMPlume.VAMPlumeT.InitFromObj(VAMPart.PLUMES(i))
+                    self.PLUMES.append(vAMPlume_)
 
     # VAMPartT
     def Pack(self, builder):
@@ -264,6 +324,14 @@ class VAMPartT(object):
             SEPARATION_MILESTONE_ID = builder.CreateString(self.SEPARATION_MILESTONE_ID)
         if self.DEPLOYMENT_MILESTONE_ID is not None:
             DEPLOYMENT_MILESTONE_ID = builder.CreateString(self.DEPLOYMENT_MILESTONE_ID)
+        if self.PLUMES is not None:
+            PLUMESlist = []
+            for i in range(len(self.PLUMES)):
+                PLUMESlist.append(self.PLUMES[i].Pack(builder))
+            VAMPartStartPLUMESVector(builder, len(self.PLUMES))
+            for i in reversed(range(len(self.PLUMES))):
+                builder.PrependUOffsetTRelative(PLUMESlist[i])
+            PLUMES = builder.EndVector()
         VAMPartStart(builder)
         if self.ID is not None:
             VAMPartAddID(builder, ID)
@@ -283,5 +351,7 @@ class VAMPartT(object):
             VAMPartAddSEPARATION_MILESTONE_ID(builder, SEPARATION_MILESTONE_ID)
         if self.DEPLOYMENT_MILESTONE_ID is not None:
             VAMPartAddDEPLOYMENT_MILESTONE_ID(builder, DEPLOYMENT_MILESTONE_ID)
+        if self.PLUMES is not None:
+            VAMPartAddPLUMES(builder, PLUMES)
         VAMPart = VAMPartEnd(builder)
         return VAMPart

@@ -102,7 +102,8 @@ struct MLSMilestone FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SITE_ID = 18,
     VT_PARENT_ID = 20,
     VT_RECORD_CID = 22,
-    VT_DESCRIPTION = 24
+    VT_DESCRIPTION = 24,
+    VT_PROVENANCE = 26
   };
   /// Identifier of the milestone, unique within its $MLS. PARENT_ID and
   /// $VAM VAMPart.SEPARATION_MILESTONE_ID name a milestone by it.
@@ -158,6 +159,12 @@ struct MLSMilestone FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *DESCRIPTION() const {
     return GetPointer<const ::flatbuffers::String *>(VT_DESCRIPTION);
   }
+  /// Source and lineage specific to this event, including a modeled time
+  /// derived from observations. When absent, use the flight record's
+  /// PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
+  const PVN *PROVENANCE() const {
+    return GetPointer<const PVN *>(VT_PROVENANCE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -180,6 +187,8 @@ struct MLSMilestone FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(RECORD_CID()) &&
            VerifyOffset(verifier, VT_DESCRIPTION) &&
            verifier.VerifyString(DESCRIPTION()) &&
+           VerifyOffset(verifier, VT_PROVENANCE) &&
+           verifier.VerifyTable(PROVENANCE()) &&
            verifier.EndTable();
   }
 };
@@ -221,6 +230,9 @@ struct MLSMilestoneBuilder {
   void add_DESCRIPTION(::flatbuffers::Offset<::flatbuffers::String> DESCRIPTION) {
     fbb_.AddOffset(MLSMilestone::VT_DESCRIPTION, DESCRIPTION);
   }
+  void add_PROVENANCE(::flatbuffers::Offset<PVN> PROVENANCE) {
+    fbb_.AddOffset(MLSMilestone::VT_PROVENANCE, PROVENANCE);
+  }
   explicit MLSMilestoneBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -245,9 +257,11 @@ inline ::flatbuffers::Offset<MLSMilestone> CreateMLSMilestone(
     ::flatbuffers::Offset<::flatbuffers::String> SITE_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> PARENT_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> RECORD_CID = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> DESCRIPTION = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> DESCRIPTION = 0,
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0) {
   MLSMilestoneBuilder builder_(_fbb);
   builder_.add_ELAPSED_S(ELAPSED_S);
+  builder_.add_PROVENANCE(PROVENANCE);
   builder_.add_DESCRIPTION(DESCRIPTION);
   builder_.add_RECORD_CID(RECORD_CID);
   builder_.add_PARENT_ID(PARENT_ID);
@@ -273,7 +287,8 @@ inline ::flatbuffers::Offset<MLSMilestone> CreateMLSMilestoneDirect(
     const char *SITE_ID = nullptr,
     const char *PARENT_ID = nullptr,
     const char *RECORD_CID = nullptr,
-    const char *DESCRIPTION = nullptr) {
+    const char *DESCRIPTION = nullptr,
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
@@ -294,7 +309,8 @@ inline ::flatbuffers::Offset<MLSMilestone> CreateMLSMilestoneDirect(
       SITE_ID__,
       PARENT_ID__,
       RECORD_CID__,
-      DESCRIPTION__);
+      DESCRIPTION__,
+      PROVENANCE);
 }
 
 /// Milestones - a flight's timed milestones, for its timeline.

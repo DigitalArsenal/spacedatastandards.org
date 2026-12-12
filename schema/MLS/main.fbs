@@ -76,6 +76,10 @@ table MLSMilestone {
   RECORD_CID:string;
   /// Free text about the milestone, such as the source's own note.
   DESCRIPTION:string;
+  /// Source and lineage specific to this event, including a modeled time
+  /// derived from observations. When absent, use the flight record's
+  /// PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
+  PROVENANCE:PVN;
 }
 
 /// Milestones - a flight's timed milestones, for its timeline.

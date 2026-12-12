@@ -65,6 +65,7 @@ public struct MLSMilestone: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     static let PARENT_ID: VOffset = 20
     static let RECORD_CID: VOffset = 22
     static let DESCRIPTION: VOffset = 24
+    static let PROVENANCE: VOffset = 26
   }
 
   ///  Identifier of the milestone, unique within its $MLS. PARENT_ID and
@@ -107,7 +108,11 @@ public struct MLSMilestone: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   ///  Free text about the milestone, such as the source's own note.
   public var DESCRIPTION: String? { let o = _accessor.offset(VT.DESCRIPTION); return o == 0 ? nil : _accessor.string(at: o) }
   public var DESCRIPTIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DESCRIPTION) }
-  public static func startMLSMilestone(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  ///  Source and lineage specific to this event, including a modeled time
+  ///  derived from observations. When absent, use the flight record's
+  ///  PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
+  public var PROVENANCE: PVN? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : PVN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startMLSMilestone(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(KIND: mlsMilestoneKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
@@ -119,6 +124,7 @@ public struct MLSMilestone: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   public static func add(PARENT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARENT_ID, at: VT.PARENT_ID) }
   public static func add(RECORD_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECORD_CID, at: VT.RECORD_CID) }
   public static func add(DESCRIPTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DESCRIPTION, at: VT.DESCRIPTION) }
+  public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
   public static func endMLSMilestone(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createMLSMilestone(
     _ fbb: inout FlatBufferBuilder,
@@ -132,7 +138,8 @@ public struct MLSMilestone: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     SITE_IDOffset SITE_ID: Offset = Offset(),
     PARENT_IDOffset PARENT_ID: Offset = Offset(),
     RECORD_CIDOffset RECORD_CID: Offset = Offset(),
-    DESCRIPTIONOffset DESCRIPTION: Offset = Offset()
+    DESCRIPTIONOffset DESCRIPTION: Offset = Offset(),
+    PROVENANCEOffset PROVENANCE: Offset = Offset()
   ) -> Offset {
     let __start = MLSMilestone.startMLSMilestone(&fbb)
     MLSMilestone.add(ID: ID, &fbb)
@@ -146,6 +153,7 @@ public struct MLSMilestone: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     MLSMilestone.add(PARENT_ID: PARENT_ID, &fbb)
     MLSMilestone.add(RECORD_CID: RECORD_CID, &fbb)
     MLSMilestone.add(DESCRIPTION: DESCRIPTION, &fbb)
+    MLSMilestone.add(PROVENANCE: PROVENANCE, &fbb)
     return MLSMilestone.endMLSMilestone(&fbb, start: __start)
   }
 
@@ -162,6 +170,7 @@ public struct MLSMilestone: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     try _v.visit(field: VT.PARENT_ID, fieldName: "PARENT_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.RECORD_CID, fieldName: "RECORD_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.DESCRIPTION, fieldName: "DESCRIPTION", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<PVN>.self)
     _v.finish()
   }
 }

@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { PVN, PVNT } from './PVN.js';
 import { mlsMilestoneKind } from './mlsMilestoneKind.js';
 /**
  * One timed milestone of a flight: an instant, or a span when END_EPOCH is
@@ -70,6 +71,12 @@ export declare class MLSMilestone implements flatbuffers.IUnpackableObject<MLSMi
      */
     DESCRIPTION(): string | null;
     DESCRIPTION(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Source and lineage specific to this event, including a modeled time
+     * derived from observations. When absent, use the flight record's
+     * PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
+     */
+    PROVENANCE(obj?: PVN): PVN | null;
     static startMLSMilestone(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -82,8 +89,8 @@ export declare class MLSMilestone implements flatbuffers.IUnpackableObject<MLSMi
     static addParentId(builder: flatbuffers.Builder, PARENT_IDOffset: flatbuffers.Offset): void;
     static addRecordCid(builder: flatbuffers.Builder, RECORD_CIDOffset: flatbuffers.Offset): void;
     static addDescription(builder: flatbuffers.Builder, DESCRIPTIONOffset: flatbuffers.Offset): void;
+    static addProvenance(builder: flatbuffers.Builder, PROVENANCEOffset: flatbuffers.Offset): void;
     static endMLSMilestone(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createMLSMilestone(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, KIND: mlsMilestoneKind, EPOCHOffset: flatbuffers.Offset, END_EPOCHOffset: flatbuffers.Offset, ELAPSED_S: number, BODY_NAIF_ID: number, SITE_IDOffset: flatbuffers.Offset, PARENT_IDOffset: flatbuffers.Offset, RECORD_CIDOffset: flatbuffers.Offset, DESCRIPTIONOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): MLSMilestoneT;
     unpackTo(_o: MLSMilestoneT): void;
 }
@@ -99,7 +106,8 @@ export declare class MLSMilestoneT implements flatbuffers.IGeneratedObject {
     PARENT_ID: string | Uint8Array | null;
     RECORD_CID: string | Uint8Array | null;
     DESCRIPTION: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, KIND?: mlsMilestoneKind, EPOCH?: string | Uint8Array | null, END_EPOCH?: string | Uint8Array | null, ELAPSED_S?: number, BODY_NAIF_ID?: number, SITE_ID?: string | Uint8Array | null, PARENT_ID?: string | Uint8Array | null, RECORD_CID?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null);
+    PROVENANCE: PVNT | null;
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, KIND?: mlsMilestoneKind, EPOCH?: string | Uint8Array | null, END_EPOCH?: string | Uint8Array | null, ELAPSED_S?: number, BODY_NAIF_ID?: number, SITE_ID?: string | Uint8Array | null, PARENT_ID?: string | Uint8Array | null, RECORD_CID?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, PROVENANCE?: PVNT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=MLSMilestone.d.ts.map

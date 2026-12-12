@@ -122,6 +122,10 @@
         "DESCRIPTION" : {
                 "type" : "string",
                 "description" : "Free text about the milestone, such as the source's own note."
+              },
+        "PROVENANCE" : {
+                "$ref" : "#/definitions/PVN",
+                "description" : "Source and lineage specific to this event, including a modeled time\nderived from observations. When absent, use the flight record's\nPROVENANCE. Describe timing precision and assumptions in DESCRIPTION."
               }
       },
       "required" : ["ID"],

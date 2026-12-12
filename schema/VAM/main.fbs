@@ -296,6 +296,25 @@ table VAMMetadataOnlyReview {
   PREVIOUS_DECISION_SHA256:string;
 }
 
+/// A visual exhaust anchor on one part for one continuous display interval.
+/// Geometry follows the prepared model. This record supplies no propulsion
+/// or trajectory inputs. Both event IDs must resolve to distinct, ordered,
+/// timed milestones of this flight. Draw only while the part is visible.
+table VAMPlume {
+  /// Center of the outlet in canonical part-local meters, relative to the
+  /// prepared part model origin before its assembly rotation and translation.
+  /// +X points forward, +Y laterally and +Z up.
+  OFFSET:VAMVector3 (required);
+  /// Outward unit vector in the same local axes, before assembly rotation.
+  DIRECTION:VAMVector3 (required);
+  /// Finite positive visual outlet radius in meters.
+  RADIUS_METERS:double = nan;
+  /// ID of the $MLS event starting the display interval, inclusive.
+  IGNITION_MILESTONE_ID:string (required);
+  /// ID of the $MLS event ending the display interval, exclusive.
+  CUTOFF_MILESTONE_ID:string (required);
+}
+
 /// One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:
 /// they are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.
 table VAMPart {
@@ -323,6 +342,9 @@ table VAMPart {
   /// Empty means no deployment restriction. A stated ID must resolve to
   /// a timed milestone of this flight.
   DEPLOYMENT_MILESTONE_ID:string;
+  /// Optional visual exhaust anchors. Use a separate entry for each outlet
+  /// and each display interval. An absent or empty list draws no exhaust.
+  PLUMES:[VAMPlume];
 }
 
 /// Visual Asset Manifest — ranked visual representations for one stable entity.

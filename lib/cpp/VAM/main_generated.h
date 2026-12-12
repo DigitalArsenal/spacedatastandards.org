@@ -52,6 +52,9 @@ struct VAMReviewBuilder;
 struct VAMMetadataOnlyReview;
 struct VAMMetadataOnlyReviewBuilder;
 
+struct VAMPlume;
+struct VAMPlumeBuilder;
+
 struct VAMPart;
 struct VAMPartBuilder;
 
@@ -2561,6 +2564,125 @@ inline ::flatbuffers::Offset<VAMMetadataOnlyReview> CreateVAMMetadataOnlyReviewD
       PREVIOUS_DECISION_SHA256__);
 }
 
+/// A visual exhaust anchor on one part for one continuous display interval.
+/// Geometry follows the prepared model. This record supplies no propulsion
+/// or trajectory inputs. Both event IDs must resolve to distinct, ordered,
+/// timed milestones of this flight. Draw only while the part is visible.
+struct VAMPlume FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef VAMPlumeBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_OFFSET = 4,
+    VT_DIRECTION = 6,
+    VT_RADIUS_METERS = 8,
+    VT_IGNITION_MILESTONE_ID = 10,
+    VT_CUTOFF_MILESTONE_ID = 12
+  };
+  /// Center of the outlet in canonical part-local meters, relative to the
+  /// prepared part model origin before its assembly rotation and translation.
+  /// +X points forward, +Y laterally and +Z up.
+  const VAMVector3 *OFFSET() const {
+    return GetPointer<const VAMVector3 *>(VT_OFFSET);
+  }
+  /// Outward unit vector in the same local axes, before assembly rotation.
+  const VAMVector3 *DIRECTION() const {
+    return GetPointer<const VAMVector3 *>(VT_DIRECTION);
+  }
+  /// Finite positive visual outlet radius in meters.
+  double RADIUS_METERS() const {
+    return GetField<double>(VT_RADIUS_METERS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// ID of the $MLS event starting the display interval, inclusive.
+  const ::flatbuffers::String *IGNITION_MILESTONE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_IGNITION_MILESTONE_ID);
+  }
+  /// ID of the $MLS event ending the display interval, exclusive.
+  const ::flatbuffers::String *CUTOFF_MILESTONE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CUTOFF_MILESTONE_ID);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_OFFSET) &&
+           verifier.VerifyTable(OFFSET()) &&
+           VerifyOffsetRequired(verifier, VT_DIRECTION) &&
+           verifier.VerifyTable(DIRECTION()) &&
+           VerifyField<double>(verifier, VT_RADIUS_METERS, 8) &&
+           VerifyOffsetRequired(verifier, VT_IGNITION_MILESTONE_ID) &&
+           verifier.VerifyString(IGNITION_MILESTONE_ID()) &&
+           VerifyOffsetRequired(verifier, VT_CUTOFF_MILESTONE_ID) &&
+           verifier.VerifyString(CUTOFF_MILESTONE_ID()) &&
+           verifier.EndTable();
+  }
+};
+
+struct VAMPlumeBuilder {
+  typedef VAMPlume Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_OFFSET(::flatbuffers::Offset<VAMVector3> OFFSET) {
+    fbb_.AddOffset(VAMPlume::VT_OFFSET, OFFSET);
+  }
+  void add_DIRECTION(::flatbuffers::Offset<VAMVector3> DIRECTION) {
+    fbb_.AddOffset(VAMPlume::VT_DIRECTION, DIRECTION);
+  }
+  void add_RADIUS_METERS(double RADIUS_METERS) {
+    fbb_.AddElement<double>(VAMPlume::VT_RADIUS_METERS, RADIUS_METERS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_IGNITION_MILESTONE_ID(::flatbuffers::Offset<::flatbuffers::String> IGNITION_MILESTONE_ID) {
+    fbb_.AddOffset(VAMPlume::VT_IGNITION_MILESTONE_ID, IGNITION_MILESTONE_ID);
+  }
+  void add_CUTOFF_MILESTONE_ID(::flatbuffers::Offset<::flatbuffers::String> CUTOFF_MILESTONE_ID) {
+    fbb_.AddOffset(VAMPlume::VT_CUTOFF_MILESTONE_ID, CUTOFF_MILESTONE_ID);
+  }
+  explicit VAMPlumeBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<VAMPlume> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<VAMPlume>(end);
+    fbb_.Required(o, VAMPlume::VT_OFFSET);
+    fbb_.Required(o, VAMPlume::VT_DIRECTION);
+    fbb_.Required(o, VAMPlume::VT_IGNITION_MILESTONE_ID);
+    fbb_.Required(o, VAMPlume::VT_CUTOFF_MILESTONE_ID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<VAMPlume> CreateVAMPlume(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<VAMVector3> OFFSET = 0,
+    ::flatbuffers::Offset<VAMVector3> DIRECTION = 0,
+    double RADIUS_METERS = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> IGNITION_MILESTONE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CUTOFF_MILESTONE_ID = 0) {
+  VAMPlumeBuilder builder_(_fbb);
+  builder_.add_RADIUS_METERS(RADIUS_METERS);
+  builder_.add_CUTOFF_MILESTONE_ID(CUTOFF_MILESTONE_ID);
+  builder_.add_IGNITION_MILESTONE_ID(IGNITION_MILESTONE_ID);
+  builder_.add_DIRECTION(DIRECTION);
+  builder_.add_OFFSET(OFFSET);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<VAMPlume> CreateVAMPlumeDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<VAMVector3> OFFSET = 0,
+    ::flatbuffers::Offset<VAMVector3> DIRECTION = 0,
+    double RADIUS_METERS = std::numeric_limits<double>::quiet_NaN(),
+    const char *IGNITION_MILESTONE_ID = nullptr,
+    const char *CUTOFF_MILESTONE_ID = nullptr) {
+  auto IGNITION_MILESTONE_ID__ = IGNITION_MILESTONE_ID ? _fbb.CreateString(IGNITION_MILESTONE_ID) : 0;
+  auto CUTOFF_MILESTONE_ID__ = CUTOFF_MILESTONE_ID ? _fbb.CreateString(CUTOFF_MILESTONE_ID) : 0;
+  return CreateVAMPlume(
+      _fbb,
+      OFFSET,
+      DIRECTION,
+      RADIUS_METERS,
+      IGNITION_MILESTONE_ID__,
+      CUTOFF_MILESTONE_ID__);
+}
+
 /// One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:
 /// they are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.
 struct VAMPart FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
@@ -2575,7 +2697,8 @@ struct VAMPart FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CAT_OBJECT_ID = 16,
     VT_ENTITY_ID = 18,
     VT_SEPARATION_MILESTONE_ID = 20,
-    VT_DEPLOYMENT_MILESTONE_ID = 22
+    VT_DEPLOYMENT_MILESTONE_ID = 22,
+    VT_PLUMES = 24
   };
   /// Identifier of the part, unique within this VAM. PARENT_PART_ID names a part by it.
   const ::flatbuffers::String *ID() const {
@@ -2621,6 +2744,11 @@ struct VAMPart FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *DEPLOYMENT_MILESTONE_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_DEPLOYMENT_MILESTONE_ID);
   }
+  /// Optional visual exhaust anchors. Use a separate entry for each outlet
+  /// and each display interval. An absent or empty list draws no exhaust.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<VAMPlume>> *PLUMES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<VAMPlume>> *>(VT_PLUMES);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2642,6 +2770,9 @@ struct VAMPart FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(SEPARATION_MILESTONE_ID()) &&
            VerifyOffset(verifier, VT_DEPLOYMENT_MILESTONE_ID) &&
            verifier.VerifyString(DEPLOYMENT_MILESTONE_ID()) &&
+           VerifyOffset(verifier, VT_PLUMES) &&
+           verifier.VerifyVector(PLUMES()) &&
+           verifier.VerifyVectorOfTables(PLUMES()) &&
            verifier.EndTable();
   }
 };
@@ -2680,6 +2811,9 @@ struct VAMPartBuilder {
   void add_DEPLOYMENT_MILESTONE_ID(::flatbuffers::Offset<::flatbuffers::String> DEPLOYMENT_MILESTONE_ID) {
     fbb_.AddOffset(VAMPart::VT_DEPLOYMENT_MILESTONE_ID, DEPLOYMENT_MILESTONE_ID);
   }
+  void add_PLUMES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMPlume>>> PLUMES) {
+    fbb_.AddOffset(VAMPart::VT_PLUMES, PLUMES);
+  }
   explicit VAMPartBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2703,8 +2837,10 @@ inline ::flatbuffers::Offset<VAMPart> CreateVAMPart(
     ::flatbuffers::Offset<::flatbuffers::String> CAT_OBJECT_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SEPARATION_MILESTONE_ID = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> DEPLOYMENT_MILESTONE_ID = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> DEPLOYMENT_MILESTONE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMPlume>>> PLUMES = 0) {
   VAMPartBuilder builder_(_fbb);
+  builder_.add_PLUMES(PLUMES);
   builder_.add_DEPLOYMENT_MILESTONE_ID(DEPLOYMENT_MILESTONE_ID);
   builder_.add_SEPARATION_MILESTONE_ID(SEPARATION_MILESTONE_ID);
   builder_.add_ENTITY_ID(ENTITY_ID);
@@ -2729,7 +2865,8 @@ inline ::flatbuffers::Offset<VAMPart> CreateVAMPartDirect(
     const char *CAT_OBJECT_ID = nullptr,
     const char *ENTITY_ID = nullptr,
     const char *SEPARATION_MILESTONE_ID = nullptr,
-    const char *DEPLOYMENT_MILESTONE_ID = nullptr) {
+    const char *DEPLOYMENT_MILESTONE_ID = nullptr,
+    const std::vector<::flatbuffers::Offset<VAMPlume>> *PLUMES = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto PARENT_PART_ID__ = PARENT_PART_ID ? _fbb.CreateString(PARENT_PART_ID) : 0;
@@ -2738,6 +2875,7 @@ inline ::flatbuffers::Offset<VAMPart> CreateVAMPartDirect(
   auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
   auto SEPARATION_MILESTONE_ID__ = SEPARATION_MILESTONE_ID ? _fbb.CreateString(SEPARATION_MILESTONE_ID) : 0;
   auto DEPLOYMENT_MILESTONE_ID__ = DEPLOYMENT_MILESTONE_ID ? _fbb.CreateString(DEPLOYMENT_MILESTONE_ID) : 0;
+  auto PLUMES__ = PLUMES ? _fbb.CreateVector<::flatbuffers::Offset<VAMPlume>>(*PLUMES) : 0;
   return CreateVAMPart(
       _fbb,
       ID__,
@@ -2749,7 +2887,8 @@ inline ::flatbuffers::Offset<VAMPart> CreateVAMPartDirect(
       CAT_OBJECT_ID__,
       ENTITY_ID__,
       SEPARATION_MILESTONE_ID__,
-      DEPLOYMENT_MILESTONE_ID__);
+      DEPLOYMENT_MILESTONE_ID__,
+      PLUMES__);
 }
 
 /// Visual Asset Manifest — ranked visual representations for one stable entity.

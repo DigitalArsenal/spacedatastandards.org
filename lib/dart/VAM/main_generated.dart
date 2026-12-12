@@ -2625,6 +2625,136 @@ class VAMMetadataOnlyReviewObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  A visual exhaust anchor on one part for one continuous display interval.
+///  Geometry follows the prepared model. This record supplies no propulsion
+///  or trajectory inputs. Both event IDs must resolve to distinct, ordered,
+///  timed milestones of this flight. Draw only while the part is visible.
+class VAMPlume {
+  VAMPlume._(this._bc, this._bcOffset);
+  factory VAMPlume(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<VAMPlume> reader = _VAMPlumeReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Center of the outlet in canonical part-local meters, relative to the
+  ///  prepared part model origin before its assembly rotation and translation.
+  ///  +X points forward, +Y laterally and +Z up.
+  VAMVector3? get OFFSET => VAMVector3.reader.vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Outward unit vector in the same local axes, before assembly rotation.
+  VAMVector3? get DIRECTION => VAMVector3.reader.vTableGetNullable(_bc, _bcOffset, 6);
+  ///  Finite positive visual outlet radius in meters.
+  double get RADIUS_METERS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get radiusMeters => RADIUS_METERS;
+  ///  ID of the $MLS event starting the display interval, inclusive.
+  String? get IGNITION_MILESTONE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get ignitionMilestoneId => IGNITION_MILESTONE_ID;
+  ///  ID of the $MLS event ending the display interval, exclusive.
+  String? get CUTOFF_MILESTONE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get cutoffMilestoneId => CUTOFF_MILESTONE_ID;
+
+  @override
+  String toString() {
+    return 'VAMPlume{OFFSET: ${OFFSET}, DIRECTION: ${DIRECTION}, radiusMeters: ${radiusMeters}, ignitionMilestoneId: ${ignitionMilestoneId}, cutoffMilestoneId: ${cutoffMilestoneId}}';
+  }
+}
+
+class _VAMPlumeReader extends fb.TableReader<VAMPlume> {
+  const _VAMPlumeReader();
+
+  @override
+  VAMPlume createObject(fb.BufferContext bc, int offset) =>
+    VAMPlume._(bc, offset);
+}
+
+class VAMPlumeBuilder {
+  VAMPlumeBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addOffsetOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addDirectionOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addRadiusMeters(double? RADIUS_METERS) {
+    fbBuilder.addFloat64(2, RADIUS_METERS);
+    return fbBuilder.offset;
+  }
+  int addIgnitionMilestoneIdOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addCutoffMilestoneIdOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class VAMPlumeObjectBuilder extends fb.ObjectBuilder {
+  final VAMVector3ObjectBuilder? _OFFSET;
+  final VAMVector3ObjectBuilder? _DIRECTION;
+  final double? _RADIUS_METERS;
+  final String? _IGNITION_MILESTONE_ID;
+  final String? _CUTOFF_MILESTONE_ID;
+
+  VAMPlumeObjectBuilder({
+    VAMVector3ObjectBuilder? OFFSET,
+    VAMVector3ObjectBuilder? DIRECTION,
+    double? RADIUS_METERS,
+    double? radiusMeters,
+    String? IGNITION_MILESTONE_ID,
+    String? ignitionMilestoneId,
+    String? CUTOFF_MILESTONE_ID,
+    String? cutoffMilestoneId,
+  })
+      : _OFFSET = OFFSET,
+        _DIRECTION = DIRECTION,
+        _RADIUS_METERS = radiusMeters ?? RADIUS_METERS,
+        _IGNITION_MILESTONE_ID = ignitionMilestoneId ?? IGNITION_MILESTONE_ID,
+        _CUTOFF_MILESTONE_ID = cutoffMilestoneId ?? CUTOFF_MILESTONE_ID;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? OFFSETOffset = _OFFSET?.getOrCreateOffset(fbBuilder);
+    final int? DIRECTIONOffset = _DIRECTION?.getOrCreateOffset(fbBuilder);
+    final int? IGNITION_MILESTONE_IDOffset = _IGNITION_MILESTONE_ID == null ? null
+        : fbBuilder.writeString(_IGNITION_MILESTONE_ID!);
+    final int? CUTOFF_MILESTONE_IDOffset = _CUTOFF_MILESTONE_ID == null ? null
+        : fbBuilder.writeString(_CUTOFF_MILESTONE_ID!);
+    fbBuilder.startTable(5);
+    fbBuilder.addOffset(0, OFFSETOffset);
+    fbBuilder.addOffset(1, DIRECTIONOffset);
+    fbBuilder.addFloat64(2, _RADIUS_METERS);
+    fbBuilder.addOffset(3, IGNITION_MILESTONE_IDOffset);
+    fbBuilder.addOffset(4, CUTOFF_MILESTONE_IDOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:
 ///  they are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.
 class VAMPart {
@@ -2670,10 +2800,13 @@ class VAMPart {
   ///  a timed milestone of this flight.
   String? get DEPLOYMENT_MILESTONE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
   String? get deploymentMilestoneId => DEPLOYMENT_MILESTONE_ID;
+  ///  Optional visual exhaust anchors. Use a separate entry for each outlet
+  ///  and each display interval. An absent or empty list draws no exhaust.
+  List<VAMPlume>? get PLUMES => const fb.ListReader<VAMPlume>(VAMPlume.reader).vTableGetNullable(_bc, _bcOffset, 24);
 
   @override
   String toString() {
-    return 'VAMPart{ID: ${ID}, NAME: ${NAME}, KIND: ${KIND}, parentPartId: ${parentPartId}, gltfNodeName: ${gltfNodeName}, stageNumber: ${stageNumber}, catObjectId: ${catObjectId}, entityId: ${entityId}, separationMilestoneId: ${separationMilestoneId}, deploymentMilestoneId: ${deploymentMilestoneId}}';
+    return 'VAMPart{ID: ${ID}, NAME: ${NAME}, KIND: ${KIND}, parentPartId: ${parentPartId}, gltfNodeName: ${gltfNodeName}, stageNumber: ${stageNumber}, catObjectId: ${catObjectId}, entityId: ${entityId}, separationMilestoneId: ${separationMilestoneId}, deploymentMilestoneId: ${deploymentMilestoneId}, PLUMES: ${PLUMES}}';
   }
 }
 
@@ -2691,7 +2824,7 @@ class VAMPartBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(10);
+    fbBuilder.startTable(11);
   }
 
   int addIdOffset(int? offset) {
@@ -2734,6 +2867,10 @@ class VAMPartBuilder {
     fbBuilder.addOffset(9, offset);
     return fbBuilder.offset;
   }
+  int addPlumesOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2751,6 +2888,7 @@ class VAMPartObjectBuilder extends fb.ObjectBuilder {
   final String? _ENTITY_ID;
   final String? _SEPARATION_MILESTONE_ID;
   final String? _DEPLOYMENT_MILESTONE_ID;
+  final List<VAMPlumeObjectBuilder>? _PLUMES;
 
   VAMPartObjectBuilder({
     String? ID,
@@ -2770,6 +2908,7 @@ class VAMPartObjectBuilder extends fb.ObjectBuilder {
     String? separationMilestoneId,
     String? DEPLOYMENT_MILESTONE_ID,
     String? deploymentMilestoneId,
+    List<VAMPlumeObjectBuilder>? PLUMES,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -2780,7 +2919,8 @@ class VAMPartObjectBuilder extends fb.ObjectBuilder {
         _CAT_OBJECT_ID = catObjectId ?? CAT_OBJECT_ID,
         _ENTITY_ID = entityId ?? ENTITY_ID,
         _SEPARATION_MILESTONE_ID = separationMilestoneId ?? SEPARATION_MILESTONE_ID,
-        _DEPLOYMENT_MILESTONE_ID = deploymentMilestoneId ?? DEPLOYMENT_MILESTONE_ID;
+        _DEPLOYMENT_MILESTONE_ID = deploymentMilestoneId ?? DEPLOYMENT_MILESTONE_ID,
+        _PLUMES = PLUMES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2801,7 +2941,9 @@ class VAMPartObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SEPARATION_MILESTONE_ID!);
     final int? DEPLOYMENT_MILESTONE_IDOffset = _DEPLOYMENT_MILESTONE_ID == null ? null
         : fbBuilder.writeString(_DEPLOYMENT_MILESTONE_ID!);
-    fbBuilder.startTable(10);
+    final int? PLUMESOffset = _PLUMES == null ? null
+        : fbBuilder.writeList(_PLUMES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(11);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addInt8(2, _KIND?.value);
@@ -2812,6 +2954,7 @@ class VAMPartObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(7, ENTITY_IDOffset);
     fbBuilder.addOffset(8, SEPARATION_MILESTONE_IDOffset);
     fbBuilder.addOffset(9, DEPLOYMENT_MILESTONE_IDOffset);
+    fbBuilder.addOffset(10, PLUMESOffset);
     return fbBuilder.endTable();
   }
 

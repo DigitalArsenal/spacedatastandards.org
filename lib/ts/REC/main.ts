@@ -2323,6 +2323,7 @@ export * from './VAMApprovedAlternate.js';
 export * from './VAMMetadataOnlyReview.js';
 export * from './VAMMetrics.js';
 export * from './VAMPart.js';
+export * from './VAMPlume.js';
 export * from './VAMQualityDimension.js';
 export * from './VAMQuaternion.js';
 export * from './VAMReview.js';

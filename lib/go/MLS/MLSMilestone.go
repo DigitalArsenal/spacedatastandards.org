@@ -242,8 +242,31 @@ func (rcv *MLSMilestone) Description() []byte {
 }
 
 /// Free text about the milestone, such as the source's own note.
+/// Source and lineage specific to this event, including a modeled time
+/// derived from observations. When absent, use the flight record's
+/// PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
+func (rcv *MLSMilestone) PROVENANCE(obj *PVN) *PVN {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(PVN)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *MLSMilestone) Provenance(obj *PVN) *PVN {
+	return rcv.PROVENANCE(obj)
+}
+
+/// Source and lineage specific to this event, including a modeled time
+/// derived from observations. When absent, use the flight record's
+/// PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
 func MLSMilestoneStart(builder *flatbuffers.Builder) {
-	builder.StartObject(11)
+	builder.StartObject(12)
 }
 func MLSMilestoneAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -310,6 +333,12 @@ func MLSMilestoneAddDESCRIPTION(builder *flatbuffers.Builder, DESCRIPTION flatbu
 }
 func MLSMilestoneAddDescription(builder *flatbuffers.Builder, DESCRIPTION flatbuffers.UOffsetT) {
 	MLSMilestoneAddDESCRIPTION(builder, DESCRIPTION)
+}
+func MLSMilestoneAddPROVENANCE(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(11, flatbuffers.UOffsetT(PROVENANCE), 0)
+}
+func MLSMilestoneAddProvenance(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
+	MLSMilestoneAddPROVENANCE(builder, PROVENANCE)
 }
 func MLSMilestoneEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

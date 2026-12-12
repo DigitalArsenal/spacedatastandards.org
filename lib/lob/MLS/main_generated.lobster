@@ -76,13 +76,19 @@ class MLSMilestone : flatbuffers.handle
     /// Free text about the milestone, such as the source's own note.
     def DESCRIPTION() -> string:
         return flatbuffers.field_string(buf_, pos_, 24)
+    /// Source and lineage specific to this event, including a modeled time
+    /// derived from observations. When absent, use the flight record's
+    /// PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
+    def PROVENANCE() -> PVN?:
+        let o = flatbuffers.field_table(buf_, pos_, 26)
+        return if o: PVN { buf_, o } else: nil
 
 def GetRootAsMLSMilestone(buf:string): return MLSMilestone { buf, flatbuffers.indirect(buf, 0) }
 
 struct MLSMilestoneBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(11)
+        b_.StartObject(12)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -116,6 +122,9 @@ struct MLSMilestoneBuilder:
         return this
     def add_DESCRIPTION(DESCRIPTION:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(10, DESCRIPTION)
+        return this
+    def add_PROVENANCE(PROVENANCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, PROVENANCE)
         return this
     def end():
         return b_.EndObject()

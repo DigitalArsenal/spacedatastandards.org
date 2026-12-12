@@ -138,22 +138,32 @@ class MLSMilestone extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Source and lineage specific to this event, including a modeled time
+    /// derived from observations. When absent, use the flight record's
+    /// PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
+    public function getPROVENANCE()
+    {
+        $obj = new PVN();
+        $o = $this->__offset(26);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMLSMilestone(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(11);
+        $builder->StartObject(12);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MLSMilestone
      */
-    public static function createMLSMilestone(FlatBufferBuilder $builder, $ID, $NAME, $KIND, $EPOCH, $END_EPOCH, $ELAPSED_S, $BODY_NAIF_ID, $SITE_ID, $PARENT_ID, $RECORD_CID, $DESCRIPTION)
+    public static function createMLSMilestone(FlatBufferBuilder $builder, $ID, $NAME, $KIND, $EPOCH, $END_EPOCH, $ELAPSED_S, $BODY_NAIF_ID, $SITE_ID, $PARENT_ID, $RECORD_CID, $DESCRIPTION, $PROVENANCE)
     {
-        $builder->startObject(11);
+        $builder->startObject(12);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addKIND($builder, $KIND);
@@ -165,6 +175,7 @@ class MLSMilestone extends Table
         self::addPARENT_ID($builder, $PARENT_ID);
         self::addRECORD_CID($builder, $RECORD_CID);
         self::addDESCRIPTION($builder, $DESCRIPTION);
+        self::addPROVENANCE($builder, $PROVENANCE);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -278,6 +289,16 @@ class MLSMilestone extends Table
     public static function addDESCRIPTION(FlatBufferBuilder $builder, $DESCRIPTION)
     {
         $builder->addOffsetX(10, $DESCRIPTION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPROVENANCE(FlatBufferBuilder $builder, $PROVENANCE)
+    {
+        $builder->addOffsetX(11, $PROVENANCE, 0);
     }
 
     /**

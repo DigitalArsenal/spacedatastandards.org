@@ -111,10 +111,14 @@ class MLSMilestone {
   String? get recordCid => RECORD_CID;
   ///  Free text about the milestone, such as the source's own note.
   String? get DESCRIPTION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  ///  Source and lineage specific to this event, including a modeled time
+  ///  derived from observations. When absent, use the flight record's
+  ///  PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
+  PVN? get PROVENANCE => PVN.reader.vTableGetNullable(_bc, _bcOffset, 26);
 
   @override
   String toString() {
-    return 'MLSMilestone{ID: ${ID}, NAME: ${NAME}, KIND: ${KIND}, EPOCH: ${EPOCH}, endEpoch: ${endEpoch}, elapsedS: ${elapsedS}, bodyNaifId: ${bodyNaifId}, siteId: ${siteId}, parentId: ${parentId}, recordCid: ${recordCid}, DESCRIPTION: ${DESCRIPTION}}';
+    return 'MLSMilestone{ID: ${ID}, NAME: ${NAME}, KIND: ${KIND}, EPOCH: ${EPOCH}, endEpoch: ${endEpoch}, elapsedS: ${elapsedS}, bodyNaifId: ${bodyNaifId}, siteId: ${siteId}, parentId: ${parentId}, recordCid: ${recordCid}, DESCRIPTION: ${DESCRIPTION}, PROVENANCE: ${PROVENANCE}}';
   }
 }
 
@@ -132,7 +136,7 @@ class MLSMilestoneBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(11);
+    fbBuilder.startTable(12);
   }
 
   int addIdOffset(int? offset) {
@@ -179,6 +183,10 @@ class MLSMilestoneBuilder {
     fbBuilder.addOffset(10, offset);
     return fbBuilder.offset;
   }
+  int addProvenanceOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -197,6 +205,7 @@ class MLSMilestoneObjectBuilder extends fb.ObjectBuilder {
   final String? _PARENT_ID;
   final String? _RECORD_CID;
   final String? _DESCRIPTION;
+  final PVNObjectBuilder? _PROVENANCE;
 
   MLSMilestoneObjectBuilder({
     String? ID,
@@ -216,6 +225,7 @@ class MLSMilestoneObjectBuilder extends fb.ObjectBuilder {
     String? RECORD_CID,
     String? recordCid,
     String? DESCRIPTION,
+    PVNObjectBuilder? PROVENANCE,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -227,7 +237,8 @@ class MLSMilestoneObjectBuilder extends fb.ObjectBuilder {
         _SITE_ID = siteId ?? SITE_ID,
         _PARENT_ID = parentId ?? PARENT_ID,
         _RECORD_CID = recordCid ?? RECORD_CID,
-        _DESCRIPTION = DESCRIPTION;
+        _DESCRIPTION = DESCRIPTION,
+        _PROVENANCE = PROVENANCE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -248,7 +259,8 @@ class MLSMilestoneObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_RECORD_CID!);
     final int? DESCRIPTIONOffset = _DESCRIPTION == null ? null
         : fbBuilder.writeString(_DESCRIPTION!);
-    fbBuilder.startTable(11);
+    final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(12);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addInt8(2, _KIND?.value);
@@ -260,6 +272,7 @@ class MLSMilestoneObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(8, PARENT_IDOffset);
     fbBuilder.addOffset(9, RECORD_CIDOffset);
     fbBuilder.addOffset(10, DESCRIPTIONOffset);
+    fbBuilder.addOffset(11, PROVENANCEOffset);
     return fbBuilder.endTable();
   }
 

@@ -160,6 +160,23 @@ class VAMPart : Table() {
         }
     val deploymentMilestoneIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(22, 1)
     fun deploymentMilestoneIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 22, 1)
+    /**
+     * Optional visual exhaust anchors. Use a separate entry for each outlet
+     * and each display interval. An absent or empty list draws no exhaust.
+     */
+    fun plumes(j: Int) : VAMPlume? = plumes(VAMPlume(), j)
+    fun plumes(obj: VAMPlume, j: Int) : VAMPlume? {
+        val o = __offset(24)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val plumesLength : Int
+        get() {
+            val o = __offset(24); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsVAMPart(_bb: ByteBuffer): VAMPart = getRootAsVAMPart(_bb, VAMPart())
@@ -167,8 +184,9 @@ class VAMPart : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createVAMPart(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, kind: Byte, parentPartIdOffset: Int, gltfNodeNameOffset: Int, stageNumber: Int, catObjectIdOffset: Int, entityIdOffset: Int, separationMilestoneIdOffset: Int, deploymentMilestoneIdOffset: Int) : Int {
-            builder.startTable(10)
+        fun createVAMPart(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, kind: Byte, parentPartIdOffset: Int, gltfNodeNameOffset: Int, stageNumber: Int, catObjectIdOffset: Int, entityIdOffset: Int, separationMilestoneIdOffset: Int, deploymentMilestoneIdOffset: Int, plumesOffset: Int) : Int {
+            builder.startTable(11)
+            addPLUMES(builder, plumesOffset)
             addDEPLOYMENTMILESTONEID(builder, deploymentMilestoneIdOffset)
             addSEPARATIONMILESTONEID(builder, separationMilestoneIdOffset)
             addENTITYID(builder, entityIdOffset)
@@ -181,7 +199,7 @@ class VAMPart : Table() {
             addKIND(builder, kind)
             return endVAMPart(builder)
         }
-        fun startVAMPart(builder: FlatBufferBuilder) = builder.startTable(10)
+        fun startVAMPart(builder: FlatBufferBuilder) = builder.startTable(11)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addKIND(builder: FlatBufferBuilder, kind: Byte) = builder.addByte(2, kind, 0)
@@ -192,6 +210,15 @@ class VAMPart : Table() {
         fun addENTITYID(builder: FlatBufferBuilder, entityId: Int) = builder.addOffset(7, entityId, 0)
         fun addSEPARATIONMILESTONEID(builder: FlatBufferBuilder, separationMilestoneId: Int) = builder.addOffset(8, separationMilestoneId, 0)
         fun addDEPLOYMENTMILESTONEID(builder: FlatBufferBuilder, deploymentMilestoneId: Int) = builder.addOffset(9, deploymentMilestoneId, 0)
+        fun addPLUMES(builder: FlatBufferBuilder, plumes: Int) = builder.addOffset(10, plumes, 0)
+        fun createPlumesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startPlumesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endVAMPart(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

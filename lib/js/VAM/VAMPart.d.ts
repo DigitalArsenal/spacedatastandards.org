@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { VAMPlume, VAMPlumeT } from './VAMPlume.js';
 import { visualAssetPartKind } from './visualAssetPartKind.js';
 /**
  * One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:
@@ -60,6 +61,12 @@ export declare class VAMPart implements flatbuffers.IUnpackableObject<VAMPartT> 
      */
     DEPLOYMENT_MILESTONE_ID(): string | null;
     DEPLOYMENT_MILESTONE_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Optional visual exhaust anchors. Use a separate entry for each outlet
+     * and each display interval. An absent or empty list draws no exhaust.
+     */
+    PLUMES(index: number, obj?: VAMPlume): VAMPlume | null;
+    plumesLength(): number;
     static startVAMPart(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -71,8 +78,11 @@ export declare class VAMPart implements flatbuffers.IUnpackableObject<VAMPartT> 
     static addEntityId(builder: flatbuffers.Builder, ENTITY_IDOffset: flatbuffers.Offset): void;
     static addSeparationMilestoneId(builder: flatbuffers.Builder, SEPARATION_MILESTONE_IDOffset: flatbuffers.Offset): void;
     static addDeploymentMilestoneId(builder: flatbuffers.Builder, DEPLOYMENT_MILESTONE_IDOffset: flatbuffers.Offset): void;
+    static addPlumes(builder: flatbuffers.Builder, PLUMESOffset: flatbuffers.Offset): void;
+    static createPlumesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startPlumesVector(builder: flatbuffers.Builder, numElems: number): void;
     static endVAMPart(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createVAMPart(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, KIND: visualAssetPartKind, PARENT_PART_IDOffset: flatbuffers.Offset, GLTF_NODE_NAMEOffset: flatbuffers.Offset, STAGE_NUMBER: number, CAT_OBJECT_IDOffset: flatbuffers.Offset, ENTITY_IDOffset: flatbuffers.Offset, SEPARATION_MILESTONE_IDOffset: flatbuffers.Offset, DEPLOYMENT_MILESTONE_IDOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createVAMPart(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, KIND: visualAssetPartKind, PARENT_PART_IDOffset: flatbuffers.Offset, GLTF_NODE_NAMEOffset: flatbuffers.Offset, STAGE_NUMBER: number, CAT_OBJECT_IDOffset: flatbuffers.Offset, ENTITY_IDOffset: flatbuffers.Offset, SEPARATION_MILESTONE_IDOffset: flatbuffers.Offset, DEPLOYMENT_MILESTONE_IDOffset: flatbuffers.Offset, PLUMESOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): VAMPartT;
     unpackTo(_o: VAMPartT): void;
 }
@@ -87,7 +97,8 @@ export declare class VAMPartT implements flatbuffers.IGeneratedObject {
     ENTITY_ID: string | Uint8Array | null;
     SEPARATION_MILESTONE_ID: string | Uint8Array | null;
     DEPLOYMENT_MILESTONE_ID: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, KIND?: visualAssetPartKind, PARENT_PART_ID?: string | Uint8Array | null, GLTF_NODE_NAME?: string | Uint8Array | null, STAGE_NUMBER?: number, CAT_OBJECT_ID?: string | Uint8Array | null, ENTITY_ID?: string | Uint8Array | null, SEPARATION_MILESTONE_ID?: string | Uint8Array | null, DEPLOYMENT_MILESTONE_ID?: string | Uint8Array | null);
+    PLUMES: (VAMPlumeT)[];
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, KIND?: visualAssetPartKind, PARENT_PART_ID?: string | Uint8Array | null, GLTF_NODE_NAME?: string | Uint8Array | null, STAGE_NUMBER?: number, CAT_OBJECT_ID?: string | Uint8Array | null, ENTITY_ID?: string | Uint8Array | null, SEPARATION_MILESTONE_ID?: string | Uint8Array | null, DEPLOYMENT_MILESTONE_ID?: string | Uint8Array | null, PLUMES?: (VAMPlumeT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=VAMPart.d.ts.map

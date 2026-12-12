@@ -97,6 +97,8 @@ class VAMReview
 
 class VAMMetadataOnlyReview
 
+class VAMPlume
+
 class VAMPart
 
 class VAM
@@ -1043,6 +1045,56 @@ def VAMMetadataOnlyReviewCreateSIGNATUREVector(b_:flatbuffers.builder, v_:[int])
     reverse(v_) e_: b_.PrependUint8(e_)
     return b_.EndVector(v_.length)
 
+/// A visual exhaust anchor on one part for one continuous display interval.
+/// Geometry follows the prepared model. This record supplies no propulsion
+/// or trajectory inputs. Both event IDs must resolve to distinct, ordered,
+/// timed milestones of this flight. Draw only while the part is visible.
+class VAMPlume : flatbuffers.handle
+    /// Center of the outlet in canonical part-local meters, relative to the
+    /// prepared part model origin before its assembly rotation and translation.
+    /// +X points forward, +Y laterally and +Z up.
+    def OFFSET() -> VAMVector3:
+        let o = flatbuffers.field_table(buf_, pos_, 4)
+        return VAMVector3 { buf_, assert o }
+    /// Outward unit vector in the same local axes, before assembly rotation.
+    def DIRECTION() -> VAMVector3:
+        let o = flatbuffers.field_table(buf_, pos_, 6)
+        return VAMVector3 { buf_, assert o }
+    /// Finite positive visual outlet radius in meters.
+    def RADIUS_METERS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// ID of the $MLS event starting the display interval, inclusive.
+    def IGNITION_MILESTONE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// ID of the $MLS event ending the display interval, exclusive.
+    def CUTOFF_MILESTONE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+
+def GetRootAsVAMPlume(buf:string): return VAMPlume { buf, flatbuffers.indirect(buf, 0) }
+
+struct VAMPlumeBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_OFFSET(OFFSET:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, OFFSET)
+        return this
+    def add_DIRECTION(DIRECTION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, DIRECTION)
+        return this
+    def add_RADIUS_METERS(RADIUS_METERS:float):
+        b_.PrependFloat64Slot(2, RADIUS_METERS, nan)
+        return this
+    def add_IGNITION_MILESTONE_ID(IGNITION_MILESTONE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, IGNITION_MILESTONE_ID)
+        return this
+    def add_CUTOFF_MILESTONE_ID(CUTOFF_MILESTONE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, CUTOFF_MILESTONE_ID)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:
 /// they are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.
 class VAMPart : flatbuffers.handle
@@ -1080,13 +1132,19 @@ class VAMPart : flatbuffers.handle
     /// a timed milestone of this flight.
     def DEPLOYMENT_MILESTONE_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 22)
+    /// Optional visual exhaust anchors. Use a separate entry for each outlet
+    /// and each display interval. An absent or empty list draws no exhaust.
+    def PLUMES(i:int) -> VAMPlume:
+        return VAMPlume { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 24) + i * 4) }
+    def PLUMES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 24)
 
 def GetRootAsVAMPart(buf:string): return VAMPart { buf, flatbuffers.indirect(buf, 0) }
 
 struct VAMPartBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(10)
+        b_.StartObject(11)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -1118,8 +1176,18 @@ struct VAMPartBuilder:
     def add_DEPLOYMENT_MILESTONE_ID(DEPLOYMENT_MILESTONE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(9, DEPLOYMENT_MILESTONE_ID)
         return this
+    def add_PLUMES(PLUMES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, PLUMES)
+        return this
     def end():
         return b_.EndObject()
+
+def VAMPartStartPLUMESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def VAMPartCreatePLUMESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
 
 /// Visual Asset Manifest — ranked visual representations for one stable entity.
 class VAM : flatbuffers.handle

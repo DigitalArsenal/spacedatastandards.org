@@ -121325,6 +121325,11 @@
           "type": "string",
           "description": "Free text about the milestone, such as the source's own note.",
           "x-flatbuffer-type": "string"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "description": "Source and lineage specific to this event, including a modeled time\nderived from observations. When absent, use the flight record's\nPROVENANCE. Describe timing precision and assumptions in DESCRIPTION.",
+          "x-flatbuffer-type": "PVN"
         }
       },
       "required": [
@@ -171048,6 +171053,49 @@
       ],
       "additionalProperties": false
     },
+    "VAMPlume": {
+      "type": "object",
+      "description": "A visual exhaust anchor on one part for one continuous display interval.\nGeometry follows the prepared model. This record supplies no propulsion\nor trajectory inputs. Both event IDs must resolve to distinct, ordered,\ntimed milestones of this flight. Draw only while the part is visible.",
+      "properties": {
+        "OFFSET": {
+          "$ref": "#/definitions/VAMVector3",
+          "description": "Center of the outlet in canonical part-local meters, relative to the\nprepared part model origin before its assembly rotation and translation.\n+X points forward, +Y laterally and +Z up.",
+          "x-flatbuffer-type": "VAMVector3",
+          "x-flatbuffer-required": true
+        },
+        "DIRECTION": {
+          "$ref": "#/definitions/VAMVector3",
+          "description": "Outward unit vector in the same local axes, before assembly rotation.",
+          "x-flatbuffer-type": "VAMVector3",
+          "x-flatbuffer-required": true
+        },
+        "RADIUS_METERS": {
+          "type": "number",
+          "description": "Finite positive visual outlet radius in meters.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IGNITION_MILESTONE_ID": {
+          "type": "string",
+          "description": "ID of the $MLS event starting the display interval, inclusive.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "CUTOFF_MILESTONE_ID": {
+          "type": "string",
+          "description": "ID of the $MLS event ending the display interval, exclusive.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        }
+      },
+      "required": [
+        "OFFSET",
+        "DIRECTION",
+        "IGNITION_MILESTONE_ID",
+        "CUTOFF_MILESTONE_ID"
+      ],
+      "additionalProperties": false
+    },
     "VAMPart": {
       "type": "object",
       "description": "One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:\nthey are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.",
@@ -171132,6 +171180,14 @@
           "type": "string",
           "description": "ID of the $MLS milestone that makes this part visible in its deployed\nconfiguration. Draw it from EPOCH inclusive until END_EPOCH exclusive\nwhen stated, within its parent's availability and before separation.\nEmpty means no deployment restriction. A stated ID must resolve to\na timed milestone of this flight.",
           "x-flatbuffer-type": "string"
+        },
+        "PLUMES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VAMPlume"
+          },
+          "description": "Optional visual exhaust anchors. Use a separate entry for each outlet\nand each display interval. An absent or empty list draws no exhaust.",
+          "x-flatbuffer-type": "[VAMPlume]"
         }
       },
       "required": [

@@ -174,6 +174,20 @@ class MLSMilestone : Table() {
         }
     val descriptionAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(24, 1)
     fun descriptionInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 24, 1)
+    /**
+     * Source and lineage specific to this event, including a modeled time
+     * derived from observations. When absent, use the flight record's
+     * PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
+     */
+    val provenance : PVN? get() = provenance(PVN())
+    fun provenance(obj: PVN) : PVN? {
+        val o = __offset(26)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMLSMilestone(_bb: ByteBuffer): MLSMilestone = getRootAsMLSMilestone(_bb, MLSMilestone())
@@ -181,9 +195,10 @@ class MLSMilestone : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createMLSMilestone(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, kind: Byte, epochOffset: Int, endEpochOffset: Int, elapsedS: Double, bodyNaifId: Int, siteIdOffset: Int, parentIdOffset: Int, recordCidOffset: Int, descriptionOffset: Int) : Int {
-            builder.startTable(11)
+        fun createMLSMilestone(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, kind: Byte, epochOffset: Int, endEpochOffset: Int, elapsedS: Double, bodyNaifId: Int, siteIdOffset: Int, parentIdOffset: Int, recordCidOffset: Int, descriptionOffset: Int, provenanceOffset: Int) : Int {
+            builder.startTable(12)
             addELAPSEDS(builder, elapsedS)
+            addPROVENANCE(builder, provenanceOffset)
             addDESCRIPTION(builder, descriptionOffset)
             addRECORDCID(builder, recordCidOffset)
             addPARENTID(builder, parentIdOffset)
@@ -196,7 +211,7 @@ class MLSMilestone : Table() {
             addKIND(builder, kind)
             return endMLSMilestone(builder)
         }
-        fun startMLSMilestone(builder: FlatBufferBuilder) = builder.startTable(11)
+        fun startMLSMilestone(builder: FlatBufferBuilder) = builder.startTable(12)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addKIND(builder: FlatBufferBuilder, kind: Byte) = builder.addByte(2, kind, 0)
@@ -208,6 +223,7 @@ class MLSMilestone : Table() {
         fun addPARENTID(builder: FlatBufferBuilder, parentId: Int) = builder.addOffset(8, parentId, 0)
         fun addRECORDCID(builder: FlatBufferBuilder, recordCid: Int) = builder.addOffset(9, recordCid, 0)
         fun addDESCRIPTION(builder: FlatBufferBuilder, description: Int) = builder.addOffset(10, description, 0)
+        fun addPROVENANCE(builder: FlatBufferBuilder, provenance: Int) = builder.addOffset(11, provenance, 0)
         fun endMLSMilestone(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

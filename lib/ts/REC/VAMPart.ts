@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { VAMPlume, VAMPlumeT } from './VAMPlume.js';
 import { visualAssetPartKind } from './visualAssetPartKind.js';
 
 
@@ -127,8 +128,22 @@ DEPLOYMENT_MILESTONE_ID(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Optional visual exhaust anchors. Use a separate entry for each outlet
+ * and each display interval. An absent or empty list draws no exhaust.
+ */
+PLUMES(index: number, obj?:VAMPlume):VAMPlume|null {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? (obj || new VAMPlume()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+plumesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startVAMPart(builder:flatbuffers.Builder) {
-  builder.startObject(10);
+  builder.startObject(11);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -171,13 +186,29 @@ static addDeploymentMilestoneId(builder:flatbuffers.Builder, DEPLOYMENT_MILESTON
   builder.addFieldOffset(9, DEPLOYMENT_MILESTONE_IDOffset, 0);
 }
 
+static addPlumes(builder:flatbuffers.Builder, PLUMESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(10, PLUMESOffset, 0);
+}
+
+static createPlumesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startPlumesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endVAMPart(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
   return offset;
 }
 
-static createVAMPart(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, KIND:visualAssetPartKind, PARENT_PART_IDOffset:flatbuffers.Offset, GLTF_NODE_NAMEOffset:flatbuffers.Offset, STAGE_NUMBER:number, CAT_OBJECT_IDOffset:flatbuffers.Offset, ENTITY_IDOffset:flatbuffers.Offset, SEPARATION_MILESTONE_IDOffset:flatbuffers.Offset, DEPLOYMENT_MILESTONE_IDOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createVAMPart(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, KIND:visualAssetPartKind, PARENT_PART_IDOffset:flatbuffers.Offset, GLTF_NODE_NAMEOffset:flatbuffers.Offset, STAGE_NUMBER:number, CAT_OBJECT_IDOffset:flatbuffers.Offset, ENTITY_IDOffset:flatbuffers.Offset, SEPARATION_MILESTONE_IDOffset:flatbuffers.Offset, DEPLOYMENT_MILESTONE_IDOffset:flatbuffers.Offset, PLUMESOffset:flatbuffers.Offset):flatbuffers.Offset {
   VAMPart.startVAMPart(builder);
   VAMPart.addId(builder, IDOffset);
   VAMPart.addName(builder, NAMEOffset);
@@ -189,6 +220,7 @@ static createVAMPart(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, N
   VAMPart.addEntityId(builder, ENTITY_IDOffset);
   VAMPart.addSeparationMilestoneId(builder, SEPARATION_MILESTONE_IDOffset);
   VAMPart.addDeploymentMilestoneId(builder, DEPLOYMENT_MILESTONE_IDOffset);
+  VAMPart.addPlumes(builder, PLUMESOffset);
   return VAMPart.endVAMPart(builder);
 }
 
@@ -203,7 +235,8 @@ unpack(): VAMPartT {
     this.CAT_OBJECT_ID(),
     this.ENTITY_ID(),
     this.SEPARATION_MILESTONE_ID(),
-    this.DEPLOYMENT_MILESTONE_ID()
+    this.DEPLOYMENT_MILESTONE_ID(),
+    this.bb!.createObjList<VAMPlume, VAMPlumeT>(this.PLUMES.bind(this), this.plumesLength())
   );
 }
 
@@ -219,6 +252,7 @@ unpackTo(_o: VAMPartT): void {
   _o.ENTITY_ID = this.ENTITY_ID();
   _o.SEPARATION_MILESTONE_ID = this.SEPARATION_MILESTONE_ID();
   _o.DEPLOYMENT_MILESTONE_ID = this.DEPLOYMENT_MILESTONE_ID();
+  _o.PLUMES = this.bb!.createObjList<VAMPlume, VAMPlumeT>(this.PLUMES.bind(this), this.plumesLength());
 }
 }
 
@@ -233,7 +267,8 @@ constructor(
   public CAT_OBJECT_ID: string|Uint8Array|null = null,
   public ENTITY_ID: string|Uint8Array|null = null,
   public SEPARATION_MILESTONE_ID: string|Uint8Array|null = null,
-  public DEPLOYMENT_MILESTONE_ID: string|Uint8Array|null = null
+  public DEPLOYMENT_MILESTONE_ID: string|Uint8Array|null = null,
+  public PLUMES: (VAMPlumeT)[] = []
 ){}
 
 
@@ -246,6 +281,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ENTITY_ID = (this.ENTITY_ID !== null ? builder.createString(this.ENTITY_ID!) : 0);
   const SEPARATION_MILESTONE_ID = (this.SEPARATION_MILESTONE_ID !== null ? builder.createString(this.SEPARATION_MILESTONE_ID!) : 0);
   const DEPLOYMENT_MILESTONE_ID = (this.DEPLOYMENT_MILESTONE_ID !== null ? builder.createString(this.DEPLOYMENT_MILESTONE_ID!) : 0);
+  const PLUMES = VAMPart.createPlumesVector(builder, builder.createObjectOffsetList(this.PLUMES));
 
   return VAMPart.createVAMPart(builder,
     ID,
@@ -257,7 +293,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     CAT_OBJECT_ID,
     ENTITY_ID,
     SEPARATION_MILESTONE_ID,
-    DEPLOYMENT_MILESTONE_ID
+    DEPLOYMENT_MILESTONE_ID,
+    PLUMES
   );
 }
 }

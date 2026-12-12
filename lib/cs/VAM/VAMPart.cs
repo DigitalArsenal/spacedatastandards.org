@@ -90,6 +90,10 @@ public struct VAMPart : IFlatbufferObject
   public ArraySegment<byte>? GetDEPLOYMENT_MILESTONE_IDBytes() { return __p.__vector_as_arraysegment(22); }
 #endif
   public byte[] GetDEPLOYMENT_MILESTONE_IDArray() { return __p.__vector_as_array<byte>(22); }
+  /// Optional visual exhaust anchors. Use a separate entry for each outlet
+  /// and each display interval. An absent or empty list draws no exhaust.
+  public VAMPlume? PLUMES(int j) { int o = __p.__offset(24); return o != 0 ? (VAMPlume?)(new VAMPlume()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int PLUMESLength { get { int o = __p.__offset(24); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<VAMPart> CreateVAMPart(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -101,8 +105,10 @@ public struct VAMPart : IFlatbufferObject
       StringOffset CAT_OBJECT_IDOffset = default(StringOffset),
       StringOffset ENTITY_IDOffset = default(StringOffset),
       StringOffset SEPARATION_MILESTONE_IDOffset = default(StringOffset),
-      StringOffset DEPLOYMENT_MILESTONE_IDOffset = default(StringOffset)) {
-    builder.StartTable(10);
+      StringOffset DEPLOYMENT_MILESTONE_IDOffset = default(StringOffset),
+      VectorOffset PLUMESOffset = default(VectorOffset)) {
+    builder.StartTable(11);
+    VAMPart.AddPLUMES(builder, PLUMESOffset);
     VAMPart.AddDEPLOYMENT_MILESTONE_ID(builder, DEPLOYMENT_MILESTONE_IDOffset);
     VAMPart.AddSEPARATION_MILESTONE_ID(builder, SEPARATION_MILESTONE_IDOffset);
     VAMPart.AddENTITY_ID(builder, ENTITY_IDOffset);
@@ -116,7 +122,7 @@ public struct VAMPart : IFlatbufferObject
     return VAMPart.EndVAMPart(builder);
   }
 
-  public static void StartVAMPart(FlatBufferBuilder builder) { builder.StartTable(10); }
+  public static void StartVAMPart(FlatBufferBuilder builder) { builder.StartTable(11); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddKIND(FlatBufferBuilder builder, visualAssetPartKind KIND) { builder.AddSbyte(2, (sbyte)KIND, 0); }
@@ -127,6 +133,12 @@ public struct VAMPart : IFlatbufferObject
   public static void AddENTITY_ID(FlatBufferBuilder builder, StringOffset ENTITY_IDOffset) { builder.AddOffset(7, ENTITY_IDOffset.Value, 0); }
   public static void AddSEPARATION_MILESTONE_ID(FlatBufferBuilder builder, StringOffset SEPARATION_MILESTONE_IDOffset) { builder.AddOffset(8, SEPARATION_MILESTONE_IDOffset.Value, 0); }
   public static void AddDEPLOYMENT_MILESTONE_ID(FlatBufferBuilder builder, StringOffset DEPLOYMENT_MILESTONE_IDOffset) { builder.AddOffset(9, DEPLOYMENT_MILESTONE_IDOffset.Value, 0); }
+  public static void AddPLUMES(FlatBufferBuilder builder, VectorOffset PLUMESOffset) { builder.AddOffset(10, PLUMESOffset.Value, 0); }
+  public static VectorOffset CreatePLUMESVector(FlatBufferBuilder builder, Offset<VAMPlume>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreatePLUMESVectorBlock(FlatBufferBuilder builder, Offset<VAMPlume>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePLUMESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<VAMPlume>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePLUMESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<VAMPlume>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPLUMESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<VAMPart> EndVAMPart(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -148,6 +160,8 @@ public struct VAMPart : IFlatbufferObject
     _o.ENTITY_ID = this.ENTITY_ID;
     _o.SEPARATION_MILESTONE_ID = this.SEPARATION_MILESTONE_ID;
     _o.DEPLOYMENT_MILESTONE_ID = this.DEPLOYMENT_MILESTONE_ID;
+    _o.PLUMES = new List<VAMPlumeT>();
+    for (var _j = 0; _j < this.PLUMESLength; ++_j) {_o.PLUMES.Add(this.PLUMES(_j).HasValue ? this.PLUMES(_j).Value.UnPack() : null);}
   }
   public static Offset<VAMPart> Pack(FlatBufferBuilder builder, VAMPartT _o) {
     if (_o == null) return default(Offset<VAMPart>);
@@ -159,6 +173,12 @@ public struct VAMPart : IFlatbufferObject
     var _ENTITY_ID = _o.ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.ENTITY_ID);
     var _SEPARATION_MILESTONE_ID = _o.SEPARATION_MILESTONE_ID == null ? default(StringOffset) : builder.CreateString(_o.SEPARATION_MILESTONE_ID);
     var _DEPLOYMENT_MILESTONE_ID = _o.DEPLOYMENT_MILESTONE_ID == null ? default(StringOffset) : builder.CreateString(_o.DEPLOYMENT_MILESTONE_ID);
+    var _PLUMES = default(VectorOffset);
+    if (_o.PLUMES != null) {
+      var __PLUMES = new Offset<VAMPlume>[_o.PLUMES.Count];
+      for (var _j = 0; _j < __PLUMES.Length; ++_j) { __PLUMES[_j] = VAMPlume.Pack(builder, _o.PLUMES[_j]); }
+      _PLUMES = CreatePLUMESVector(builder, __PLUMES);
+    }
     return CreateVAMPart(
       builder,
       _ID,
@@ -170,7 +190,8 @@ public struct VAMPart : IFlatbufferObject
       _CAT_OBJECT_ID,
       _ENTITY_ID,
       _SEPARATION_MILESTONE_ID,
-      _DEPLOYMENT_MILESTONE_ID);
+      _DEPLOYMENT_MILESTONE_ID,
+      _PLUMES);
   }
 }
 
@@ -186,6 +207,7 @@ public class VAMPartT
   public string ENTITY_ID { get; set; }
   public string SEPARATION_MILESTONE_ID { get; set; }
   public string DEPLOYMENT_MILESTONE_ID { get; set; }
+  public List<VAMPlumeT> PLUMES { get; set; }
 
   public VAMPartT() {
     this.ID = null;
@@ -198,6 +220,7 @@ public class VAMPartT
     this.ENTITY_ID = null;
     this.SEPARATION_MILESTONE_ID = null;
     this.DEPLOYMENT_MILESTONE_ID = null;
+    this.PLUMES = null;
   }
 }
 
@@ -217,6 +240,7 @@ static public class VAMPartVerify
       && verifier.VerifyString(tablePos, 18 /*ENTITY_ID*/, false)
       && verifier.VerifyString(tablePos, 20 /*SEPARATION_MILESTONE_ID*/, false)
       && verifier.VerifyString(tablePos, 22 /*DEPLOYMENT_MILESTONE_ID*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 24 /*PLUMES*/, VAMPlumeVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

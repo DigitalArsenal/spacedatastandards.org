@@ -207,8 +207,43 @@ func (rcv *VAMPart) DeploymentMilestoneId() []byte {
 /// when stated, within its parent's availability and before separation.
 /// Empty means no deployment restriction. A stated ID must resolve to
 /// a timed milestone of this flight.
+/// Optional visual exhaust anchors. Use a separate entry for each outlet
+/// and each display interval. An absent or empty list draws no exhaust.
+func (rcv *VAMPart) PLUMES(obj *VAMPlume, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(VAMPlume)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *VAMPart) Plumes(obj *VAMPlume, j int) bool {
+	return rcv.PLUMES(obj, j)
+}
+
+func (rcv *VAMPart) PLUMESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *VAMPart) PlumesLength() int {
+	return rcv.PLUMESLength()
+}
+
+/// Optional visual exhaust anchors. Use a separate entry for each outlet
+/// and each display interval. An absent or empty list draws no exhaust.
 func VAMPartStart(builder *flatbuffers.Builder) {
-	builder.StartObject(10)
+	builder.StartObject(11)
 }
 func VAMPartAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -269,6 +304,18 @@ func VAMPartAddDEPLOYMENT_MILESTONE_ID(builder *flatbuffers.Builder, DEPLOYMENT_
 }
 func VAMPartAddDeploymentMilestoneId(builder *flatbuffers.Builder, DEPLOYMENT_MILESTONE_ID flatbuffers.UOffsetT) {
 	VAMPartAddDEPLOYMENT_MILESTONE_ID(builder, DEPLOYMENT_MILESTONE_ID)
+}
+func VAMPartAddPLUMES(builder *flatbuffers.Builder, PLUMES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(10, flatbuffers.UOffsetT(PLUMES), 0)
+}
+func VAMPartAddPlumes(builder *flatbuffers.Builder, PLUMES flatbuffers.UOffsetT) {
+	VAMPartAddPLUMES(builder, PLUMES)
+}
+func VAMPartStartPLUMESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func VAMPartStartPlumesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return VAMPartStartPLUMESVector(builder, numElems)
 }
 func VAMPartEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

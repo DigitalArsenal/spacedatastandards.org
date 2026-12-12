@@ -172,6 +172,7 @@ impl<'a> MLSMilestone<'a> {
     pub const VT_PARENT_ID: ::flatbuffers::VOffsetT = 20;
     pub const VT_RECORD_CID: ::flatbuffers::VOffsetT = 22;
     pub const VT_DESCRIPTION: ::flatbuffers::VOffsetT = 24;
+    pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 26;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -185,6 +186,7 @@ impl<'a> MLSMilestone<'a> {
     ) -> ::flatbuffers::WIPOffset<MLSMilestone<'bldr>> {
         let mut builder = MLSMilestoneBuilder::new(_fbb);
         builder.add_ELAPSED_S(args.ELAPSED_S);
+        if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
         if let Some(x) = args.DESCRIPTION { builder.add_DESCRIPTION(x); }
         if let Some(x) = args.RECORD_CID { builder.add_RECORD_CID(x); }
         if let Some(x) = args.PARENT_ID { builder.add_PARENT_ID(x); }
@@ -227,6 +229,9 @@ impl<'a> MLSMilestone<'a> {
         let DESCRIPTION = self.DESCRIPTION().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let PROVENANCE = self.PROVENANCE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         MLSMilestoneT {
             ID,
             NAME,
@@ -239,6 +244,7 @@ impl<'a> MLSMilestone<'a> {
             PARENT_ID,
             RECORD_CID,
             DESCRIPTION,
+            PROVENANCE,
         }
     }
 
@@ -350,6 +356,17 @@ impl<'a> MLSMilestone<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MLSMilestone::VT_DESCRIPTION, None)}
     }
+
+    /// Source and lineage specific to this event, including a modeled time
+    /// derived from observations. When absent, use the flight record's
+    /// PROVENANCE. Describe timing precision and assumptions in DESCRIPTION.
+    #[inline]
+    pub fn PROVENANCE(&self) -> Option<PVN<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PVN>>(MLSMilestone::VT_PROVENANCE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MLSMilestone<'_> {
@@ -369,6 +386,7 @@ impl ::flatbuffers::Verifiable for MLSMilestone<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PARENT_ID", Self::VT_PARENT_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RECORD_CID", Self::VT_RECORD_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DESCRIPTION", Self::VT_DESCRIPTION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<PVN>>("PROVENANCE", Self::VT_PROVENANCE, false)?
             .finish();
         Ok(())
     }
@@ -386,6 +404,7 @@ pub struct MLSMilestoneArgs<'a> {
     pub PARENT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub RECORD_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub DESCRIPTION: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PROVENANCE: Option<::flatbuffers::WIPOffset<PVN<'a>>>,
 }
 
 impl<'a> Default for MLSMilestoneArgs<'a> {
@@ -403,6 +422,7 @@ impl<'a> Default for MLSMilestoneArgs<'a> {
             PARENT_ID: None,
             RECORD_CID: None,
             DESCRIPTION: None,
+            PROVENANCE: None,
         }
     }
 }
@@ -469,6 +489,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MLSMilestoneBuilder<'a, 'b, A
     }
 
     #[inline]
+    pub fn add_PROVENANCE(&mut self, PROVENANCE: ::flatbuffers::WIPOffset<PVN<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<PVN>>(MLSMilestone::VT_PROVENANCE, PROVENANCE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MLSMilestoneBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MLSMilestoneBuilder {
@@ -499,6 +524,7 @@ impl ::core::fmt::Debug for MLSMilestone<'_> {
         ds.field("PARENT_ID", &self.PARENT_ID());
         ds.field("RECORD_CID", &self.RECORD_CID());
         ds.field("DESCRIPTION", &self.DESCRIPTION());
+        ds.field("PROVENANCE", &self.PROVENANCE());
         ds.finish()
     }
 }
@@ -517,6 +543,7 @@ pub struct MLSMilestoneT {
     pub PARENT_ID: Option<alloc::string::String>,
     pub RECORD_CID: Option<alloc::string::String>,
     pub DESCRIPTION: Option<alloc::string::String>,
+    pub PROVENANCE: Option<alloc::boxed::Box<PVNT>>,
 }
 
 impl Default for MLSMilestoneT {
@@ -533,6 +560,7 @@ impl Default for MLSMilestoneT {
             PARENT_ID: None,
             RECORD_CID: None,
             DESCRIPTION: None,
+            PROVENANCE: None,
         }
     }
 }
@@ -570,6 +598,9 @@ impl MLSMilestoneT {
         let DESCRIPTION = self.DESCRIPTION.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let PROVENANCE = self.PROVENANCE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         MLSMilestone::create(_fbb, &MLSMilestoneArgs{
             ID,
             NAME,
@@ -582,6 +613,7 @@ impl MLSMilestoneT {
             PARENT_ID,
             RECORD_CID,
             DESCRIPTION,
+            PROVENANCE,
         })
     }
 }
