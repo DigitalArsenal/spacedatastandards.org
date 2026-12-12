@@ -6821,16 +6821,194 @@ impl SCNSceneSettingsT {
     }
 }
 
+pub enum SCNInputRecordOffset {}
+
+/// One companion input to a scenario, identified by its exact record bytes.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SCNInputRecord<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SCNInputRecord<'a> {
+    type Inner = SCNInputRecord<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SCNInputRecord<'a> {
+    pub const VT_STANDARD: ::flatbuffers::VOffsetT = 4;
+    pub const VT_CID: ::flatbuffers::VOffsetT = 6;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SCNInputRecord { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SCNInputRecordArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SCNInputRecord<'bldr>> {
+        let mut builder = SCNInputRecordBuilder::new(_fbb);
+        if let Some(x) = args.CID { builder.add_CID(x); }
+        if let Some(x) = args.STANDARD { builder.add_STANDARD(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SCNInputRecordT {
+        let STANDARD = {
+            let x = self.STANDARD();
+            alloc::string::ToString::to_string(x)
+        };
+        let CID = {
+            let x = self.CID();
+            alloc::string::ToString::to_string(x)
+        };
+        SCNInputRecordT {
+            STANDARD,
+            CID,
+        }
+    }
+
+    /// Three-letter SDS code without the dollar sign, such as EGP or OOE.
+    #[inline]
+    pub fn STANDARD(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNInputRecord::VT_STANDARD, None).unwrap()}
+    }
+
+    /// CIDv1 raw SHA-256 of the root FlatBuffer with its file identifier and
+    /// no length prefix. The identifier must match STANDARD.
+    #[inline]
+    pub fn CID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNInputRecord::VT_CID, None).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SCNInputRecord<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STANDARD", Self::VT_STANDARD, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CID", Self::VT_CID, true)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SCNInputRecordArgs<'a> {
+    pub STANDARD: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for SCNInputRecordArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SCNInputRecordArgs {
+            STANDARD: None, // required field
+            CID: None, // required field
+        }
+    }
+}
+
+pub struct SCNInputRecordBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNInputRecordBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_STANDARD(&mut self, STANDARD: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNInputRecord::VT_STANDARD, STANDARD);
+    }
+
+    #[inline]
+    pub fn add_CID(&mut self, CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNInputRecord::VT_CID, CID);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNInputRecordBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SCNInputRecordBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SCNInputRecord<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, SCNInputRecord::VT_STANDARD,"STANDARD");
+        self.fbb_.required(o, SCNInputRecord::VT_CID,"CID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SCNInputRecord<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SCNInputRecord");
+        ds.field("STANDARD", &self.STANDARD());
+        ds.field("CID", &self.CID());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SCNInputRecordT {
+    pub STANDARD: alloc::string::String,
+    pub CID: alloc::string::String,
+}
+
+impl Default for SCNInputRecordT {
+    fn default() -> Self {
+        Self {
+            STANDARD: alloc::string::ToString::to_string(""),
+            CID: alloc::string::ToString::to_string(""),
+        }
+    }
+}
+
+impl SCNInputRecordT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SCNInputRecord<'b>> {
+        let STANDARD = Some({
+            let x = &self.STANDARD;
+            _fbb.create_string(x)
+        });
+        let CID = Some({
+            let x = &self.CID;
+            _fbb.create_string(x)
+        });
+        SCNInputRecord::create(_fbb, &SCNInputRecordArgs{
+            STANDARD,
+            CID,
+        })
+    }
+}
+
 pub enum SCNOffset {}
 
 /// Scenario - canonical scene composition and simulation state for external
-/// scenario controls integrations. Domain records remain in their native SDS
-/// schemas and are referenced or embedded here only as scenario content.
+/// scenario controls integrations. Domain records retain their native SDS
+/// schemas. A standalone $SCN identifies companion inputs in INPUT_RECORDS.
 ///
-/// A scenario that carries other records is one $REC whose first record is
-/// this $SCN; the other records follow under their own standards. A stored
-/// request carries only its request arm, with derived fields left empty to be
-/// computed again.
+/// When records travel together in a $REC, this $SCN comes first. A stored
+/// request carries only its request arm, with derived fields left empty to
+/// be computed again.
 #[derive(Copy, Clone, PartialEq)]
 pub struct SCN<'a> {
     pub _tab: ::flatbuffers::Table<'a>,
@@ -6875,6 +7053,8 @@ impl<'a> SCN<'a> {
     pub const VT_REVISION_NOTE: ::flatbuffers::VOffsetT = 56;
     pub const VT_REVISION_SEQ: ::flatbuffers::VOffsetT = 58;
     pub const VT_CREATED_AT: ::flatbuffers::VOffsetT = 60;
+    pub const VT_EXECUTION_RECEIPT_CIDS: ::flatbuffers::VOffsetT = 62;
+    pub const VT_INPUT_RECORDS: ::flatbuffers::VOffsetT = 64;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -6889,6 +7069,8 @@ impl<'a> SCN<'a> {
         let mut builder = SCNBuilder::new(_fbb);
         builder.add_CREATED_AT(args.CREATED_AT);
         builder.add_SIM_SPEED(args.SIM_SPEED);
+        if let Some(x) = args.INPUT_RECORDS { builder.add_INPUT_RECORDS(x); }
+        if let Some(x) = args.EXECUTION_RECEIPT_CIDS { builder.add_EXECUTION_RECEIPT_CIDS(x); }
         builder.add_REVISION_SEQ(args.REVISION_SEQ);
         if let Some(x) = args.REVISION_NOTE { builder.add_REVISION_NOTE(x); }
         if let Some(x) = args.DESCRIPTION { builder.add_DESCRIPTION(x); }
@@ -6993,6 +7175,12 @@ impl<'a> SCN<'a> {
         });
         let REVISION_SEQ = self.REVISION_SEQ();
         let CREATED_AT = self.CREATED_AT();
+        let EXECUTION_RECEIPT_CIDS = self.EXECUTION_RECEIPT_CIDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let INPUT_RECORDS = self.INPUT_RECORDS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         SCNT {
             SCENARIO_ID,
             REFERENCES,
@@ -7023,6 +7211,8 @@ impl<'a> SCN<'a> {
             REVISION_NOTE,
             REVISION_SEQ,
             CREATED_AT,
+            EXECUTION_RECEIPT_CIDS,
+            INPUT_RECORDS,
         }
     }
 
@@ -7293,6 +7483,28 @@ impl<'a> SCN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u64>(SCN::VT_CREATED_AT, Some(0)).unwrap()}
     }
+
+    /// CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+    /// Hash each root FlatBuffer with its identifier and no length prefix.
+    /// The receipt's SCENARIO_ID must match this scenario. Different runs
+    /// of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+    #[inline]
+    pub fn EXECUTION_RECEIPT_CIDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(SCN::VT_EXECUTION_RECEIPT_CIDS, None)}
+    }
+
+    /// Companion inputs in record order. Preserve repeated occurrences, even
+    /// when they have identical CIDs.
+    #[inline]
+    pub fn INPUT_RECORDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCNInputRecord<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCNInputRecord>>>>(SCN::VT_INPUT_RECORDS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCN<'_> {
@@ -7330,6 +7542,8 @@ impl ::flatbuffers::Verifiable for SCN<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REVISION_NOTE", Self::VT_REVISION_NOTE, false)?
             .visit_field::<u32>("REVISION_SEQ", Self::VT_REVISION_SEQ, false)?
             .visit_field::<u64>("CREATED_AT", Self::VT_CREATED_AT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("EXECUTION_RECEIPT_CIDS", Self::VT_EXECUTION_RECEIPT_CIDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SCNInputRecord>>>>("INPUT_RECORDS", Self::VT_INPUT_RECORDS, false)?
             .finish();
         Ok(())
     }
@@ -7365,6 +7579,8 @@ pub struct SCNArgs<'a> {
     pub REVISION_NOTE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub REVISION_SEQ: u32,
     pub CREATED_AT: u64,
+    pub EXECUTION_RECEIPT_CIDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub INPUT_RECORDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SCNInputRecord<'a>>>>>,
 }
 
 impl<'a> Default for SCNArgs<'a> {
@@ -7400,6 +7616,8 @@ impl<'a> Default for SCNArgs<'a> {
             REVISION_NOTE: None,
             REVISION_SEQ: 0,
             CREATED_AT: 0,
+            EXECUTION_RECEIPT_CIDS: None,
+            INPUT_RECORDS: None,
         }
     }
 }
@@ -7556,6 +7774,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_EXECUTION_RECEIPT_CIDS(&mut self, EXECUTION_RECEIPT_CIDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCN::VT_EXECUTION_RECEIPT_CIDS, EXECUTION_RECEIPT_CIDS);
+    }
+
+    #[inline]
+    pub fn add_INPUT_RECORDS(&mut self, INPUT_RECORDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SCNInputRecord<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCN::VT_INPUT_RECORDS, INPUT_RECORDS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNBuilder {
@@ -7603,6 +7831,8 @@ impl ::core::fmt::Debug for SCN<'_> {
         ds.field("REVISION_NOTE", &self.REVISION_NOTE());
         ds.field("REVISION_SEQ", &self.REVISION_SEQ());
         ds.field("CREATED_AT", &self.CREATED_AT());
+        ds.field("EXECUTION_RECEIPT_CIDS", &self.EXECUTION_RECEIPT_CIDS());
+        ds.field("INPUT_RECORDS", &self.INPUT_RECORDS());
         ds.finish()
     }
 }
@@ -7639,6 +7869,8 @@ pub struct SCNT {
     pub REVISION_NOTE: Option<alloc::string::String>,
     pub REVISION_SEQ: u32,
     pub CREATED_AT: u64,
+    pub EXECUTION_RECEIPT_CIDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub INPUT_RECORDS: Option<alloc::vec::Vec<SCNInputRecordT>>,
 }
 
 impl Default for SCNT {
@@ -7673,6 +7905,8 @@ impl Default for SCNT {
             REVISION_NOTE: None,
             REVISION_SEQ: 0,
             CREATED_AT: 0,
+            EXECUTION_RECEIPT_CIDS: None,
+            INPUT_RECORDS: None,
         }
     }
 }
@@ -7755,6 +7989,12 @@ impl SCNT {
         });
         let REVISION_SEQ = self.REVISION_SEQ;
         let CREATED_AT = self.CREATED_AT;
+        let EXECUTION_RECEIPT_CIDS = self.EXECUTION_RECEIPT_CIDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let INPUT_RECORDS = self.INPUT_RECORDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         SCN::create(_fbb, &SCNArgs{
             SCENARIO_ID,
             REFERENCES,
@@ -7785,6 +8025,8 @@ impl SCNT {
             REVISION_NOTE,
             REVISION_SEQ,
             CREATED_AT,
+            EXECUTION_RECEIPT_CIDS,
+            INPUT_RECORDS,
         })
     }
 }

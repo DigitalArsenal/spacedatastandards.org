@@ -60,6 +60,9 @@ struct SCNBodyDisplayBuilder;
 struct SCNSceneSettings;
 struct SCNSceneSettingsBuilder;
 
+struct SCNInputRecord;
+struct SCNInputRecordBuilder;
+
 struct SCN;
 struct SCNBuilder;
 
@@ -3240,14 +3243,85 @@ inline ::flatbuffers::Offset<SCNSceneSettings> CreateSCNSceneSettingsDirect(
       ORBIT_MINIMUM_VISIBLE_FRACTION);
 }
 
+/// One companion input to a scenario, identified by its exact record bytes.
+struct SCNInputRecord FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SCNInputRecordBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_STANDARD = 4,
+    VT_CID = 6
+  };
+  /// Three-letter SDS code without the dollar sign, such as EGP or OOE.
+  const ::flatbuffers::String *STANDARD() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STANDARD);
+  }
+  /// CIDv1 raw SHA-256 of the root FlatBuffer with its file identifier and
+  /// no length prefix. The identifier must match STANDARD.
+  const ::flatbuffers::String *CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CID);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_STANDARD) &&
+           verifier.VerifyString(STANDARD()) &&
+           VerifyOffsetRequired(verifier, VT_CID) &&
+           verifier.VerifyString(CID()) &&
+           verifier.EndTable();
+  }
+};
+
+struct SCNInputRecordBuilder {
+  typedef SCNInputRecord Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_STANDARD(::flatbuffers::Offset<::flatbuffers::String> STANDARD) {
+    fbb_.AddOffset(SCNInputRecord::VT_STANDARD, STANDARD);
+  }
+  void add_CID(::flatbuffers::Offset<::flatbuffers::String> CID) {
+    fbb_.AddOffset(SCNInputRecord::VT_CID, CID);
+  }
+  explicit SCNInputRecordBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SCNInputRecord> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SCNInputRecord>(end);
+    fbb_.Required(o, SCNInputRecord::VT_STANDARD);
+    fbb_.Required(o, SCNInputRecord::VT_CID);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SCNInputRecord> CreateSCNInputRecord(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> STANDARD = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CID = 0) {
+  SCNInputRecordBuilder builder_(_fbb);
+  builder_.add_CID(CID);
+  builder_.add_STANDARD(STANDARD);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SCNInputRecord> CreateSCNInputRecordDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *STANDARD = nullptr,
+    const char *CID = nullptr) {
+  auto STANDARD__ = STANDARD ? _fbb.CreateString(STANDARD) : 0;
+  auto CID__ = CID ? _fbb.CreateString(CID) : 0;
+  return CreateSCNInputRecord(
+      _fbb,
+      STANDARD__,
+      CID__);
+}
+
 /// Scenario - canonical scene composition and simulation state for external
-/// scenario controls integrations. Domain records remain in their native SDS
-/// schemas and are referenced or embedded here only as scenario content.
+/// scenario controls integrations. Domain records retain their native SDS
+/// schemas. A standalone $SCN identifies companion inputs in INPUT_RECORDS.
 ///
-/// A scenario that carries other records is one $REC whose first record is
-/// this $SCN; the other records follow under their own standards. A stored
-/// request carries only its request arm, with derived fields left empty to be
-/// computed again.
+/// When records travel together in a $REC, this $SCN comes first. A stored
+/// request carries only its request arm, with derived fields left empty to
+/// be computed again.
 struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SCNBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
@@ -3280,7 +3354,8 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_REVISION_NOTE = 56,
     VT_REVISION_SEQ = 58,
     VT_CREATED_AT = 60,
-    VT_EXECUTION_RECEIPT_CIDS = 62
+    VT_EXECUTION_RECEIPT_CIDS = 62,
+    VT_INPUT_RECORDS = 64
   };
   /// Stable id for the scenario.
   const ::flatbuffers::String *SCENARIO_ID() const {
@@ -3412,6 +3487,11 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *EXECUTION_RECEIPT_CIDS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_EXECUTION_RECEIPT_CIDS);
   }
+  /// Companion inputs in record order. Preserve repeated occurrences, even
+  /// when they have identical CIDs.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SCNInputRecord>> *INPUT_RECORDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SCNInputRecord>> *>(VT_INPUT_RECORDS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3471,6 +3551,9 @@ struct SCN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_EXECUTION_RECEIPT_CIDS) &&
            verifier.VerifyVector(EXECUTION_RECEIPT_CIDS()) &&
            verifier.VerifyVectorOfStrings(EXECUTION_RECEIPT_CIDS()) &&
+           VerifyOffset(verifier, VT_INPUT_RECORDS) &&
+           verifier.VerifyVector(INPUT_RECORDS()) &&
+           verifier.VerifyVectorOfTables(INPUT_RECORDS()) &&
            verifier.EndTable();
   }
 };
@@ -3569,6 +3652,9 @@ struct SCNBuilder {
   void add_EXECUTION_RECEIPT_CIDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> EXECUTION_RECEIPT_CIDS) {
     fbb_.AddOffset(SCN::VT_EXECUTION_RECEIPT_CIDS, EXECUTION_RECEIPT_CIDS);
   }
+  void add_INPUT_RECORDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SCNInputRecord>>> INPUT_RECORDS) {
+    fbb_.AddOffset(SCN::VT_INPUT_RECORDS, INPUT_RECORDS);
+  }
   explicit SCNBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -3611,10 +3697,12 @@ inline ::flatbuffers::Offset<SCN> CreateSCN(
     ::flatbuffers::Offset<::flatbuffers::String> REVISION_NOTE = 0,
     uint32_t REVISION_SEQ = 0,
     uint64_t CREATED_AT = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> EXECUTION_RECEIPT_CIDS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> EXECUTION_RECEIPT_CIDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SCNInputRecord>>> INPUT_RECORDS = 0) {
   SCNBuilder builder_(_fbb);
   builder_.add_CREATED_AT(CREATED_AT);
   builder_.add_SIM_SPEED(SIM_SPEED);
+  builder_.add_INPUT_RECORDS(INPUT_RECORDS);
   builder_.add_EXECUTION_RECEIPT_CIDS(EXECUTION_RECEIPT_CIDS);
   builder_.add_REVISION_SEQ(REVISION_SEQ);
   builder_.add_REVISION_NOTE(REVISION_NOTE);
@@ -3677,7 +3765,8 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
     const char *REVISION_NOTE = nullptr,
     uint32_t REVISION_SEQ = 0,
     uint64_t CREATED_AT = 0,
-    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *EXECUTION_RECEIPT_CIDS = nullptr) {
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *EXECUTION_RECEIPT_CIDS = nullptr,
+    const std::vector<::flatbuffers::Offset<SCNInputRecord>> *INPUT_RECORDS = nullptr) {
   auto SCENARIO_ID__ = SCENARIO_ID ? _fbb.CreateString(SCENARIO_ID) : 0;
   auto REFERENCES__ = REFERENCES ? _fbb.CreateVector<::flatbuffers::Offset<SCNReference>>(*REFERENCES) : 0;
   auto FOCUSED_REFERENCE_ID__ = FOCUSED_REFERENCE_ID ? _fbb.CreateString(FOCUSED_REFERENCE_ID) : 0;
@@ -3695,6 +3784,7 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
   auto DESCRIPTION__ = DESCRIPTION ? _fbb.CreateString(DESCRIPTION) : 0;
   auto REVISION_NOTE__ = REVISION_NOTE ? _fbb.CreateString(REVISION_NOTE) : 0;
   auto EXECUTION_RECEIPT_CIDS__ = EXECUTION_RECEIPT_CIDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*EXECUTION_RECEIPT_CIDS) : 0;
+  auto INPUT_RECORDS__ = INPUT_RECORDS ? _fbb.CreateVector<::flatbuffers::Offset<SCNInputRecord>>(*INPUT_RECORDS) : 0;
   return CreateSCN(
       _fbb,
       SCENARIO_ID__,
@@ -3726,7 +3816,8 @@ inline ::flatbuffers::Offset<SCN> CreateSCNDirect(
       REVISION_NOTE__,
       REVISION_SEQ,
       CREATED_AT,
-      EXECUTION_RECEIPT_CIDS__);
+      EXECUTION_RECEIPT_CIDS__,
+      INPUT_RECORDS__);
 }
 
 inline const SCN *GetSCN(const void *buf) {

@@ -3189,14 +3189,101 @@ class SCNSceneSettingsObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One companion input to a scenario, identified by its exact record bytes.
+class SCNInputRecord {
+  SCNInputRecord._(this._bc, this._bcOffset);
+  factory SCNInputRecord(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SCNInputRecord> reader = _SCNInputRecordReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Three-letter SDS code without the dollar sign, such as EGP or OOE.
+  String? get STANDARD => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  CIDv1 raw SHA-256 of the root FlatBuffer with its file identifier and
+  ///  no length prefix. The identifier must match STANDARD.
+  String? get CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+
+  @override
+  String toString() {
+    return 'SCNInputRecord{STANDARD: ${STANDARD}, CID: ${CID}}';
+  }
+}
+
+class _SCNInputRecordReader extends fb.TableReader<SCNInputRecord> {
+  const _SCNInputRecordReader();
+
+  @override
+  SCNInputRecord createObject(fb.BufferContext bc, int offset) =>
+    SCNInputRecord._(bc, offset);
+}
+
+class SCNInputRecordBuilder {
+  SCNInputRecordBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(2);
+  }
+
+  int addStandardOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addCidOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SCNInputRecordObjectBuilder extends fb.ObjectBuilder {
+  final String? _STANDARD;
+  final String? _CID;
+
+  SCNInputRecordObjectBuilder({
+    String? STANDARD,
+    String? CID,
+  })
+      : _STANDARD = STANDARD,
+        _CID = CID;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? STANDARDOffset = _STANDARD == null ? null
+        : fbBuilder.writeString(_STANDARD!);
+    final int? CIDOffset = _CID == null ? null
+        : fbBuilder.writeString(_CID!);
+    fbBuilder.startTable(2);
+    fbBuilder.addOffset(0, STANDARDOffset);
+    fbBuilder.addOffset(1, CIDOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Scenario - canonical scene composition and simulation state for external
-///  scenario controls integrations. Domain records remain in their native SDS
-///  schemas and are referenced or embedded here only as scenario content.
+///  scenario controls integrations. Domain records retain their native SDS
+///  schemas. A standalone $SCN identifies companion inputs in INPUT_RECORDS.
 ///
-///  A scenario that carries other records is one $REC whose first record is
-///  this $SCN; the other records follow under their own standards. A stored
-///  request carries only its request arm, with derived fields left empty to be
-///  computed again.
+///  When records travel together in a $REC, this $SCN comes first. A stored
+///  request carries only its request arm, with derived fields left empty to
+///  be computed again.
 class SCN {
   SCN._(this._bc, this._bcOffset);
   factory SCN(List<int> bytes) {
@@ -3295,10 +3382,20 @@ class SCN {
   ///  Unix timestamp in milliseconds when this scenario revision was authored.
   int get CREATED_AT => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 60, 0);
   int get createdAt => CREATED_AT;
+  ///  CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+  ///  Hash each root FlatBuffer with its identifier and no length prefix.
+  ///  The receipt's SCENARIO_ID must match this scenario. Different runs
+  ///  of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+  List<String>? get EXECUTION_RECEIPT_CIDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 62);
+  List<String>? get executionReceiptCids => EXECUTION_RECEIPT_CIDS;
+  ///  Companion inputs in record order. Preserve repeated occurrences, even
+  ///  when they have identical CIDs.
+  List<SCNInputRecord>? get INPUT_RECORDS => const fb.ListReader<SCNInputRecord>(SCNInputRecord.reader).vTableGetNullable(_bc, _bcOffset, 64);
+  List<SCNInputRecord>? get inputRecords => INPUT_RECORDS;
 
   @override
   String toString() {
-    return 'SCN{scenarioId: ${scenarioId}, REFERENCES: ${REFERENCES}, EVENT: ${EVENT}, focusedReferenceIndex: ${focusedReferenceIndex}, focusedReferenceId: ${focusedReferenceId}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, useBodyFixedFrame: ${useBodyFixedFrame}, referenceFrame: ${referenceFrame}, ACTION: ${ACTION}, viewState: ${viewState}, assetsChanged: ${assetsChanged}, startEpoch: ${startEpoch}, stopEpoch: ${stopEpoch}, ANIMATING: ${ANIMATING}, windowStart: ${windowStart}, windowStop: ${windowStop}, propagatorModuleId: ${propagatorModuleId}, pinnedRows: ${pinnedRows}, SIGNATURE: ${SIGNATURE}, ricBox: ${ricBox}, sceneSettings: ${sceneSettings}, parentCid: ${parentCid}, roomId: ${roomId}, TITLE: ${TITLE}, DESCRIPTION: ${DESCRIPTION}, revisionNote: ${revisionNote}, revisionSeq: ${revisionSeq}, createdAt: ${createdAt}}';
+    return 'SCN{scenarioId: ${scenarioId}, REFERENCES: ${REFERENCES}, EVENT: ${EVENT}, focusedReferenceIndex: ${focusedReferenceIndex}, focusedReferenceId: ${focusedReferenceId}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, useBodyFixedFrame: ${useBodyFixedFrame}, referenceFrame: ${referenceFrame}, ACTION: ${ACTION}, viewState: ${viewState}, assetsChanged: ${assetsChanged}, startEpoch: ${startEpoch}, stopEpoch: ${stopEpoch}, ANIMATING: ${ANIMATING}, windowStart: ${windowStart}, windowStop: ${windowStop}, propagatorModuleId: ${propagatorModuleId}, pinnedRows: ${pinnedRows}, SIGNATURE: ${SIGNATURE}, ricBox: ${ricBox}, sceneSettings: ${sceneSettings}, parentCid: ${parentCid}, roomId: ${roomId}, TITLE: ${TITLE}, DESCRIPTION: ${DESCRIPTION}, revisionNote: ${revisionNote}, revisionSeq: ${revisionSeq}, createdAt: ${createdAt}, executionReceiptCids: ${executionReceiptCids}, inputRecords: ${inputRecords}}';
   }
 }
 
@@ -3316,7 +3413,7 @@ class SCNBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(29);
+    fbBuilder.startTable(31);
   }
 
   int addScenarioIdOffset(int? offset) {
@@ -3435,6 +3532,14 @@ class SCNBuilder {
     fbBuilder.addUint64(28, CREATED_AT);
     return fbBuilder.offset;
   }
+  int addExecutionReceiptCidsOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
+  int addInputRecordsOffset(int? offset) {
+    fbBuilder.addOffset(30, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3471,6 +3576,8 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
   final String? _REVISION_NOTE;
   final int? _REVISION_SEQ;
   final int? _CREATED_AT;
+  final List<String>? _EXECUTION_RECEIPT_CIDS;
+  final List<SCNInputRecordObjectBuilder>? _INPUT_RECORDS;
 
   SCNObjectBuilder({
     String? SCENARIO_ID,
@@ -3523,6 +3630,10 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
     int? revisionSeq,
     int? CREATED_AT,
     int? createdAt,
+    List<String>? EXECUTION_RECEIPT_CIDS,
+    List<String>? executionReceiptCids,
+    List<SCNInputRecordObjectBuilder>? INPUT_RECORDS,
+    List<SCNInputRecordObjectBuilder>? inputRecords,
   })
       : _SCENARIO_ID = scenarioId ?? SCENARIO_ID,
         _REFERENCES = REFERENCES,
@@ -3552,7 +3663,9 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
         _DESCRIPTION = DESCRIPTION,
         _REVISION_NOTE = revisionNote ?? REVISION_NOTE,
         _REVISION_SEQ = revisionSeq ?? REVISION_SEQ,
-        _CREATED_AT = createdAt ?? CREATED_AT;
+        _CREATED_AT = createdAt ?? CREATED_AT,
+        _EXECUTION_RECEIPT_CIDS = executionReceiptCids ?? EXECUTION_RECEIPT_CIDS,
+        _INPUT_RECORDS = inputRecords ?? INPUT_RECORDS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3595,7 +3708,11 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_DESCRIPTION!);
     final int? REVISION_NOTEOffset = _REVISION_NOTE == null ? null
         : fbBuilder.writeString(_REVISION_NOTE!);
-    fbBuilder.startTable(29);
+    final int? EXECUTION_RECEIPT_CIDSOffset = _EXECUTION_RECEIPT_CIDS == null ? null
+        : fbBuilder.writeList(_EXECUTION_RECEIPT_CIDS!.map(fbBuilder.writeString).toList());
+    final int? INPUT_RECORDSOffset = _INPUT_RECORDS == null ? null
+        : fbBuilder.writeList(_INPUT_RECORDS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(31);
     fbBuilder.addOffset(0, SCENARIO_IDOffset);
     fbBuilder.addOffset(1, REFERENCESOffset);
     fbBuilder.addOffset(2, EVENTOffset);
@@ -3625,6 +3742,8 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(26, REVISION_NOTEOffset);
     fbBuilder.addUint32(27, _REVISION_SEQ);
     fbBuilder.addUint64(28, _CREATED_AT);
+    fbBuilder.addOffset(29, EXECUTION_RECEIPT_CIDSOffset);
+    fbBuilder.addOffset(30, INPUT_RECORDSOffset);
     return fbBuilder.endTable();
   }
 

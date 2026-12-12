@@ -98,6 +98,8 @@ class SCNBodyDisplay
 
 class SCNSceneSettings
 
+class SCNInputRecord
+
 class SCN
 
 /// Typed display customization for a scenario reference (object, group, or
@@ -1521,14 +1523,39 @@ def SCNSceneSettingsCreateBODIESVector(b_:flatbuffers.builder, v_:[flatbuffers.o
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
+/// One companion input to a scenario, identified by its exact record bytes.
+class SCNInputRecord : flatbuffers.handle
+    /// Three-letter SDS code without the dollar sign, such as EGP or OOE.
+    def STANDARD() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// CIDv1 raw SHA-256 of the root FlatBuffer with its file identifier and
+    /// no length prefix. The identifier must match STANDARD.
+    def CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+
+def GetRootAsSCNInputRecord(buf:string): return SCNInputRecord { buf, flatbuffers.indirect(buf, 0) }
+
+struct SCNInputRecordBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(2)
+        return this
+    def add_STANDARD(STANDARD:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, STANDARD)
+        return this
+    def add_CID(CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, CID)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Scenario - canonical scene composition and simulation state for external
-/// scenario controls integrations. Domain records remain in their native SDS
-/// schemas and are referenced or embedded here only as scenario content.
+/// scenario controls integrations. Domain records retain their native SDS
+/// schemas. A standalone $SCN identifies companion inputs in INPUT_RECORDS.
 ///
-/// A scenario that carries other records is one $REC whose first record is
-/// this $SCN; the other records follow under their own standards. A stored
-/// request carries only its request arm, with derived fields left empty to be
-/// computed again.
+/// When records travel together in a $REC, this $SCN comes first. A stored
+/// request carries only its request arm, with derived fields left empty to
+/// be computed again.
 class SCN : flatbuffers.handle
     /// Stable id for the scenario.
     def SCENARIO_ID() -> string:
@@ -1636,13 +1663,27 @@ class SCN : flatbuffers.handle
     /// Unix timestamp in milliseconds when this scenario revision was authored.
     def CREATED_AT() -> int:
         return flatbuffers.field_uint64(buf_, pos_, 60, 0)
+    /// CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+    /// Hash each root FlatBuffer with its identifier and no length prefix.
+    /// The receipt's SCENARIO_ID must match this scenario. Different runs
+    /// of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+    def EXECUTION_RECEIPT_CIDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 62) + i * 4)
+    def EXECUTION_RECEIPT_CIDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 62)
+    /// Companion inputs in record order. Preserve repeated occurrences, even
+    /// when they have identical CIDs.
+    def INPUT_RECORDS(i:int) -> SCNInputRecord:
+        return SCNInputRecord { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 64) + i * 4) }
+    def INPUT_RECORDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 64)
 
 def GetRootAsSCN(buf:string): return SCN { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(29)
+        b_.StartObject(31)
         return this
     def add_SCENARIO_ID(SCENARIO_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SCENARIO_ID)
@@ -1731,6 +1772,12 @@ struct SCNBuilder:
     def add_CREATED_AT(CREATED_AT:int):
         b_.PrependUint64Slot(28, CREATED_AT, 0)
         return this
+    def add_EXECUTION_RECEIPT_CIDS(EXECUTION_RECEIPT_CIDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, EXECUTION_RECEIPT_CIDS)
+        return this
+    def add_INPUT_RECORDS(INPUT_RECORDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(30, INPUT_RECORDS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1753,4 +1800,18 @@ def SCNStartSIGNATUREVector(b_:flatbuffers.builder, n_:int):
 def SCNCreateSIGNATUREVector(b_:flatbuffers.builder, v_:[int]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def SCNStartEXECUTIONRECEIPTCIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SCNCreateEXECUTIONRECEIPTCIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def SCNStartINPUTRECORDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SCNCreateINPUTRECORDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

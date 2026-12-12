@@ -62,6 +62,7 @@ export * from './SCNDisplayStyle.js';
 export * from './SCNEvent.js';
 export * from './SCNExclusionZone.js';
 export * from './scnGlobeDisplay.js';
+export * from './SCNInputRecord.js';
 export * from './SCNPinnedRow.js';
 export * from './SCNPointOfInterest.js';
 export * from './SCNReference.js';

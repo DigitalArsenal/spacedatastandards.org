@@ -1729,14 +1729,60 @@ public struct SCNSceneSettings: FlatBufferVerifiableTable, FlatbuffersVectorInit
   }
 }
 
+///  One companion input to a scenario, identified by its exact record bytes.
+public struct SCNInputRecord: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SCN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SCNInputRecord.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let STANDARD: VOffset = 4
+    static let CID: VOffset = 6
+  }
+
+  ///  Three-letter SDS code without the dollar sign, such as EGP or OOE.
+  public var STANDARD: String! { let o = _accessor.offset(VT.STANDARD); return _accessor.string(at: o) }
+  public var STANDARDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.STANDARD) }
+  ///  CIDv1 raw SHA-256 of the root FlatBuffer with its file identifier and
+  ///  no length prefix. The identifier must match STANDARD.
+  public var CID: String! { let o = _accessor.offset(VT.CID); return _accessor.string(at: o) }
+  public var CIDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.CID) }
+  public static func startSCNInputRecord(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 2) }
+  public static func add(STANDARD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STANDARD, at: VT.STANDARD) }
+  public static func add(CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CID, at: VT.CID) }
+  public static func endSCNInputRecord(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6]); return end }
+  public static func createSCNInputRecord(
+    _ fbb: inout FlatBufferBuilder,
+    STANDARDOffset STANDARD: Offset,
+    CIDOffset CID: Offset
+  ) -> Offset {
+    let __start = SCNInputRecord.startSCNInputRecord(&fbb)
+    SCNInputRecord.add(STANDARD: STANDARD, &fbb)
+    SCNInputRecord.add(CID: CID, &fbb)
+    return SCNInputRecord.endSCNInputRecord(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.STANDARD, fieldName: "STANDARD", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CID, fieldName: "CID", required: true, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Scenario - canonical scene composition and simulation state for external
-///  scenario controls integrations. Domain records remain in their native SDS
-///  schemas and are referenced or embedded here only as scenario content.
+///  scenario controls integrations. Domain records retain their native SDS
+///  schemas. A standalone $SCN identifies companion inputs in INPUT_RECORDS.
 ///
-///  A scenario that carries other records is one $REC whose first record is
-///  this $SCN; the other records follow under their own standards. A stored
-///  request carries only its request arm, with derived fields left empty to be
-///  computed again.
+///  When records travel together in a $REC, this $SCN comes first. A stored
+///  request carries only its request arm, with derived fields left empty to
+///  be computed again.
 public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
   static func validateVersion() { FlatBuffersVersion_25_12_19() }
@@ -1778,6 +1824,8 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let REVISION_NOTE: VOffset = 56
     static let REVISION_SEQ: VOffset = 58
     static let CREATED_AT: VOffset = 60
+    static let EXECUTION_RECEIPT_CIDS: VOffset = 62
+    static let INPUT_RECORDS: VOffset = 64
   }
 
   ///  Stable id for the scenario.
@@ -1859,7 +1907,15 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var REVISION_SEQ: UInt32 { let o = _accessor.offset(VT.REVISION_SEQ); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
   ///  Unix timestamp in milliseconds when this scenario revision was authored.
   public var CREATED_AT: UInt64 { let o = _accessor.offset(VT.CREATED_AT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
-  public static func startSCN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 29) }
+  ///  CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+  ///  Hash each root FlatBuffer with its identifier and no length prefix.
+  ///  The receipt's SCENARIO_ID must match this scenario. Different runs
+  ///  of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+  public var EXECUTION_RECEIPT_CIDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.EXECUTION_RECEIPT_CIDS, byteSize: 4) }
+  ///  Companion inputs in record order. Preserve repeated occurrences, even
+  ///  when they have identical CIDs.
+  public var INPUT_RECORDS: FlatbufferVector<SCNInputRecord> { return _accessor.vector(at: VT.INPUT_RECORDS, byteSize: 4) }
+  public static func startSCN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
   public static func add(SCENARIO_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCENARIO_ID, at: VT.SCENARIO_ID) }
   public static func addVectorOf(REFERENCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCES, at: VT.REFERENCES) }
   public static func add(EVENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT, at: VT.EVENT) }
@@ -1891,6 +1947,8 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(REVISION_NOTE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REVISION_NOTE, at: VT.REVISION_NOTE) }
   public static func add(REVISION_SEQ: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVISION_SEQ, def: 0, at: VT.REVISION_SEQ) }
   public static func add(CREATED_AT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CREATED_AT, def: 0, at: VT.CREATED_AT) }
+  public static func addVectorOf(EXECUTION_RECEIPT_CIDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EXECUTION_RECEIPT_CIDS, at: VT.EXECUTION_RECEIPT_CIDS) }
+  public static func addVectorOf(INPUT_RECORDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INPUT_RECORDS, at: VT.INPUT_RECORDS) }
   public static func endSCN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCN(
     _ fbb: inout FlatBufferBuilder,
@@ -1922,7 +1980,9 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DESCRIPTIONOffset DESCRIPTION: Offset = Offset(),
     REVISION_NOTEOffset REVISION_NOTE: Offset = Offset(),
     REVISION_SEQ: UInt32 = 0,
-    CREATED_AT: UInt64 = 0
+    CREATED_AT: UInt64 = 0,
+    EXECUTION_RECEIPT_CIDSVectorOffset EXECUTION_RECEIPT_CIDS: Offset = Offset(),
+    INPUT_RECORDSVectorOffset INPUT_RECORDS: Offset = Offset()
   ) -> Offset {
     let __start = SCN.startSCN(&fbb)
     SCN.add(SCENARIO_ID: SCENARIO_ID, &fbb)
@@ -1954,6 +2014,8 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SCN.add(REVISION_NOTE: REVISION_NOTE, &fbb)
     SCN.add(REVISION_SEQ: REVISION_SEQ, &fbb)
     SCN.add(CREATED_AT: CREATED_AT, &fbb)
+    SCN.addVectorOf(EXECUTION_RECEIPT_CIDS: EXECUTION_RECEIPT_CIDS, &fbb)
+    SCN.addVectorOf(INPUT_RECORDS: INPUT_RECORDS, &fbb)
     return SCN.endSCN(&fbb, start: __start)
   }
 
@@ -1988,6 +2050,8 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.REVISION_NOTE, fieldName: "REVISION_NOTE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.REVISION_SEQ, fieldName: "REVISION_SEQ", required: false, type: UInt32.self)
     try _v.visit(field: VT.CREATED_AT, fieldName: "CREATED_AT", required: false, type: UInt64.self)
+    try _v.visit(field: VT.EXECUTION_RECEIPT_CIDS, fieldName: "EXECUTION_RECEIPT_CIDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.INPUT_RECORDS, fieldName: "INPUT_RECORDS", required: false, type: ForwardOffset<Vector<ForwardOffset<SCNInputRecord>, SCNInputRecord>>.self)
     _v.finish()
   }
 }

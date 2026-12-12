@@ -7,6 +7,7 @@ import * as flatbuffers from 'flatbuffers';
 import { RFM, RFMT } from './RFM.js';
 import { SCNAssetsChanged, SCNAssetsChangedT } from './SCNAssetsChanged.js';
 import { SCNEvent, SCNEventT } from './SCNEvent.js';
+import { SCNInputRecord, SCNInputRecordT } from './SCNInputRecord.js';
 import { SCNPinnedRow, SCNPinnedRowT } from './SCNPinnedRow.js';
 import { SCNReference, SCNReferenceT } from './SCNReference.js';
 import { SCNRicBox, SCNRicBoxT } from './SCNRicBox.js';
@@ -17,13 +18,12 @@ import { scenarioActionCode } from './scenarioActionCode.js';
 
 /**
  * Scenario - canonical scene composition and simulation state for external
- * scenario controls integrations. Domain records remain in their native SDS
- * schemas and are referenced or embedded here only as scenario content.
+ * scenario controls integrations. Domain records retain their native SDS
+ * schemas. A standalone $SCN identifies companion inputs in INPUT_RECORDS.
  *
- * A scenario that carries other records is one $REC whose first record is
- * this $SCN; the other records follow under their own standards. A stored
- * request carries only its request arm, with derived fields left empty to be
- * computed again.
+ * When records travel together in a $REC, this $SCN comes first. A stored
+ * request carries only its request arm, with derived fields left empty to
+ * be computed again.
  */
 export class SCN implements flatbuffers.IUnpackableObject<SCNT> {
   bb: flatbuffers.ByteBuffer|null = null;
@@ -350,8 +350,22 @@ executionReceiptCidsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Companion inputs in record order. Preserve repeated occurrences, even
+ * when they have identical CIDs.
+ */
+INPUT_RECORDS(index: number, obj?:SCNInputRecord):SCNInputRecord|null {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? (obj || new SCNInputRecord()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+inputRecordsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startSCN(builder:flatbuffers.Builder) {
-  builder.startObject(30);
+  builder.startObject(31);
 }
 
 static addScenarioId(builder:flatbuffers.Builder, SCENARIO_IDOffset:flatbuffers.Offset) {
@@ -522,6 +536,22 @@ static startExecutionReceiptCidsVector(builder:flatbuffers.Builder, numElems:num
   builder.startVector(4, numElems, 4);
 }
 
+static addInputRecords(builder:flatbuffers.Builder, INPUT_RECORDSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(30, INPUT_RECORDSOffset, 0);
+}
+
+static createInputRecordsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startInputRecordsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endSCN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -567,7 +597,8 @@ unpack(): SCNT {
     this.REVISION_NOTE(),
     this.REVISION_SEQ(),
     this.CREATED_AT(),
-    this.bb!.createScalarList<string>(this.EXECUTION_RECEIPT_CIDS.bind(this), this.executionReceiptCidsLength())
+    this.bb!.createScalarList<string>(this.EXECUTION_RECEIPT_CIDS.bind(this), this.executionReceiptCidsLength()),
+    this.bb!.createObjList<SCNInputRecord, SCNInputRecordT>(this.INPUT_RECORDS.bind(this), this.inputRecordsLength())
   );
 }
 
@@ -603,6 +634,7 @@ unpackTo(_o: SCNT): void {
   _o.REVISION_SEQ = this.REVISION_SEQ();
   _o.CREATED_AT = this.CREATED_AT();
   _o.EXECUTION_RECEIPT_CIDS = this.bb!.createScalarList<string>(this.EXECUTION_RECEIPT_CIDS.bind(this), this.executionReceiptCidsLength());
+  _o.INPUT_RECORDS = this.bb!.createObjList<SCNInputRecord, SCNInputRecordT>(this.INPUT_RECORDS.bind(this), this.inputRecordsLength());
 }
 }
 
@@ -637,7 +669,8 @@ constructor(
   public REVISION_NOTE: string|Uint8Array|null = null,
   public REVISION_SEQ: number = 0,
   public CREATED_AT: bigint = BigInt('0'),
-  public EXECUTION_RECEIPT_CIDS: (string)[] = []
+  public EXECUTION_RECEIPT_CIDS: (string)[] = [],
+  public INPUT_RECORDS: (SCNInputRecordT)[] = []
 ){}
 
 
@@ -665,6 +698,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const DESCRIPTION = (this.DESCRIPTION !== null ? builder.createString(this.DESCRIPTION!) : 0);
   const REVISION_NOTE = (this.REVISION_NOTE !== null ? builder.createString(this.REVISION_NOTE!) : 0);
   const EXECUTION_RECEIPT_CIDS = SCN.createExecutionReceiptCidsVector(builder, builder.createObjectOffsetList(this.EXECUTION_RECEIPT_CIDS));
+  const INPUT_RECORDS = SCN.createInputRecordsVector(builder, builder.createObjectOffsetList(this.INPUT_RECORDS));
 
   SCN.startSCN(builder);
   SCN.addScenarioId(builder, SCENARIO_ID);
@@ -697,6 +731,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SCN.addRevisionSeq(builder, this.REVISION_SEQ);
   SCN.addCreatedAt(builder, this.CREATED_AT);
   SCN.addExecutionReceiptCids(builder, EXECUTION_RECEIPT_CIDS);
+  SCN.addInputRecords(builder, INPUT_RECORDS);
 
   return SCN.endSCN(builder);
 }

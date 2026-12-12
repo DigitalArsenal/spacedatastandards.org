@@ -7,13 +7,12 @@ use \Google\FlatBuffers\ByteBuffer;
 use \Google\FlatBuffers\FlatBufferBuilder;
 
 /// Scenario - canonical scene composition and simulation state for external
-/// scenario controls integrations. Domain records remain in their native SDS
-/// schemas and are referenced or embedded here only as scenario content.
+/// scenario controls integrations. Domain records retain their native SDS
+/// schemas. A standalone $SCN identifies companion inputs in INPUT_RECORDS.
 ///
-/// A scenario that carries other records is one $REC whose first record is
-/// this $SCN; the other records follow under their own standards. A stored
-/// request carries only its request arm, with derived fields left empty to be
-/// computed again.
+/// When records travel together in a $REC, this $SCN comes first. A stored
+/// request carries only its request arm, with derived fields left empty to
+/// be computed again.
 class SCN extends Table
 {
     /**
@@ -332,22 +331,66 @@ class SCN extends Table
         return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
     }
 
+    /// CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+    /// Hash each root FlatBuffer with its identifier and no length prefix.
+    /// The receipt's SCENARIO_ID must match this scenario. Different runs
+    /// of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+    /**
+     * @param int offset
+     * @return string
+     */
+    public function getEXECUTION_RECEIPT_CIDS($j)
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getEXECUTION_RECEIPT_CIDSLength()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Companion inputs in record order. Preserve repeated occurrences, even
+    /// when they have identical CIDs.
+    /**
+     * @returnVectorOffset
+     */
+    public function getINPUT_RECORDS($j)
+    {
+        $o = $this->__offset(64);
+        $obj = new SCNInputRecord();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getINPUT_RECORDSLength()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(29);
+        $builder->StartObject(31);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCN
      */
-    public static function createSCN(FlatBufferBuilder $builder, $SCENARIO_ID, $REFERENCES, $EVENT, $FOCUSED_REFERENCE_INDEX, $FOCUSED_REFERENCE_ID, $EPOCH, $SIM_SPEED, $USE_BODY_FIXED_FRAME, $REFERENCE_FRAME, $ACTION, $VIEW_STATE, $ASSETS_CHANGED, $START_EPOCH, $STOP_EPOCH, $ANIMATING, $WINDOW_START, $WINDOW_STOP, $PROPAGATOR_MODULE_ID, $PINNED_ROWS, $SIGNATURE, $RIC_BOX, $SCENE_SETTINGS, $PARENT_CID, $ROOM_ID, $TITLE, $DESCRIPTION, $REVISION_NOTE, $REVISION_SEQ, $CREATED_AT)
+    public static function createSCN(FlatBufferBuilder $builder, $SCENARIO_ID, $REFERENCES, $EVENT, $FOCUSED_REFERENCE_INDEX, $FOCUSED_REFERENCE_ID, $EPOCH, $SIM_SPEED, $USE_BODY_FIXED_FRAME, $REFERENCE_FRAME, $ACTION, $VIEW_STATE, $ASSETS_CHANGED, $START_EPOCH, $STOP_EPOCH, $ANIMATING, $WINDOW_START, $WINDOW_STOP, $PROPAGATOR_MODULE_ID, $PINNED_ROWS, $SIGNATURE, $RIC_BOX, $SCENE_SETTINGS, $PARENT_CID, $ROOM_ID, $TITLE, $DESCRIPTION, $REVISION_NOTE, $REVISION_SEQ, $CREATED_AT, $EXECUTION_RECEIPT_CIDS, $INPUT_RECORDS)
     {
-        $builder->startObject(29);
+        $builder->startObject(31);
         self::addSCENARIO_ID($builder, $SCENARIO_ID);
         self::addREFERENCES($builder, $REFERENCES);
         self::addEVENT($builder, $EVENT);
@@ -377,6 +420,8 @@ class SCN extends Table
         self::addREVISION_NOTE($builder, $REVISION_NOTE);
         self::addREVISION_SEQ($builder, $REVISION_SEQ);
         self::addCREATED_AT($builder, $CREATED_AT);
+        self::addEXECUTION_RECEIPT_CIDS($builder, $EXECUTION_RECEIPT_CIDS);
+        self::addINPUT_RECORDS($builder, $INPUT_RECORDS);
         $o = $builder->endObject();
         return $o;
     }
@@ -741,6 +786,74 @@ class SCN extends Table
     public static function addCREATED_AT(FlatBufferBuilder $builder, $CREATED_AT)
     {
         $builder->addUlongX(28, $CREATED_AT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addEXECUTION_RECEIPT_CIDS(FlatBufferBuilder $builder, $EXECUTION_RECEIPT_CIDS)
+    {
+        $builder->addOffsetX(29, $EXECUTION_RECEIPT_CIDS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createEXECUTION_RECEIPT_CIDSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startEXECUTION_RECEIPT_CIDSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addINPUT_RECORDS(FlatBufferBuilder $builder, $INPUT_RECORDS)
+    {
+        $builder->addOffsetX(30, $INPUT_RECORDS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createINPUT_RECORDSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startINPUT_RECORDSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

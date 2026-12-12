@@ -18,13 +18,12 @@ import java.nio.ByteOrder;
 
 /**
  * Scenario - canonical scene composition and simulation state for external
- * scenario controls integrations. Domain records remain in their native SDS
- * schemas and are referenced or embedded here only as scenario content.
+ * scenario controls integrations. Domain records retain their native SDS
+ * schemas. A standalone $SCN identifies companion inputs in INPUT_RECORDS.
  *
- * A scenario that carries other records is one $REC whose first record is
- * this $SCN; the other records follow under their own standards. A stored
- * request carries only its request arm, with derived fields left empty to be
- * computed again.
+ * When records travel together in a $REC, this $SCN comes first. A stored
+ * request carries only its request arm, with derived fields left empty to
+ * be computed again.
  */
 @SuppressWarnings("unused")
 public final class SCN extends com.google.flatbuffers.Table {
@@ -203,6 +202,25 @@ public final class SCN extends com.google.flatbuffers.Table {
    * Unix timestamp in milliseconds when this scenario revision was authored.
    */
   public long CREATED_AT() { int o = __offset(60); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+   * Hash each root FlatBuffer with its identifier and no length prefix.
+   * The receipt's SCENARIO_ID must match this scenario. Different runs
+   * of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+   */
+  public String EXECUTION_RECEIPT_CIDS(int j) { int o = __offset(62); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int EXECUTION_RECEIPT_CIDSLength() { int o = __offset(62); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector executionReceiptCidsVector() { return executionReceiptCidsVector(new StringVector()); }
+  public StringVector executionReceiptCidsVector(StringVector obj) { int o = __offset(62); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Companion inputs in record order. Preserve repeated occurrences, even
+   * when they have identical CIDs.
+   */
+  public SCNInputRecord INPUT_RECORDS(int j) { return INPUT_RECORDS(new SCNInputRecord(), j); }
+  public SCNInputRecord INPUT_RECORDS(SCNInputRecord obj, int j) { int o = __offset(64); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int INPUT_RECORDSLength() { int o = __offset(64); return o != 0 ? __vector_len(o) : 0; }
+  public SCNInputRecord.Vector inputRecordsVector() { return inputRecordsVector(new SCNInputRecord.Vector()); }
+  public SCNInputRecord.Vector inputRecordsVector(SCNInputRecord.Vector obj) { int o = __offset(64); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createSCN(FlatBufferBuilder builder,
       int SCENARIO_IDOffset,
@@ -233,10 +251,14 @@ public final class SCN extends com.google.flatbuffers.Table {
       int DESCRIPTIONOffset,
       int REVISION_NOTEOffset,
       long REVISION_SEQ,
-      long CREATED_AT) {
-    builder.startTable(29);
+      long CREATED_AT,
+      int EXECUTION_RECEIPT_CIDSOffset,
+      int INPUT_RECORDSOffset) {
+    builder.startTable(31);
     SCN.addCreatedAt(builder, CREATED_AT);
     SCN.addSimSpeed(builder, SIM_SPEED);
+    SCN.addInputRecords(builder, INPUT_RECORDSOffset);
+    SCN.addExecutionReceiptCids(builder, EXECUTION_RECEIPT_CIDSOffset);
     SCN.addRevisionSeq(builder, REVISION_SEQ);
     SCN.addRevisionNote(builder, REVISION_NOTEOffset);
     SCN.addDescription(builder, DESCRIPTIONOffset);
@@ -267,7 +289,7 @@ public final class SCN extends com.google.flatbuffers.Table {
     return SCN.endSCN(builder);
   }
 
-  public static void startSCN(FlatBufferBuilder builder) { builder.startTable(29); }
+  public static void startSCN(FlatBufferBuilder builder) { builder.startTable(31); }
   public static void addScenarioId(FlatBufferBuilder builder, int SCENARIO_IDOffset) { builder.addOffset(0, SCENARIO_IDOffset, 0); }
   public static void addReferences(FlatBufferBuilder builder, int REFERENCESOffset) { builder.addOffset(1, REFERENCESOffset, 0); }
   public static int createReferencesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
@@ -304,6 +326,12 @@ public final class SCN extends com.google.flatbuffers.Table {
   public static void addRevisionNote(FlatBufferBuilder builder, int REVISION_NOTEOffset) { builder.addOffset(26, REVISION_NOTEOffset, 0); }
   public static void addRevisionSeq(FlatBufferBuilder builder, long REVISION_SEQ) { builder.addInt(27, (int) REVISION_SEQ, (int) 0L); }
   public static void addCreatedAt(FlatBufferBuilder builder, long CREATED_AT) { builder.addLong(28, CREATED_AT, 0L); }
+  public static void addExecutionReceiptCids(FlatBufferBuilder builder, int EXECUTION_RECEIPT_CIDSOffset) { builder.addOffset(29, EXECUTION_RECEIPT_CIDSOffset, 0); }
+  public static int createExecutionReceiptCidsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startExecutionReceiptCidsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addInputRecords(FlatBufferBuilder builder, int INPUT_RECORDSOffset) { builder.addOffset(30, INPUT_RECORDSOffset, 0); }
+  public static int createInputRecordsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startInputRecordsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endSCN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

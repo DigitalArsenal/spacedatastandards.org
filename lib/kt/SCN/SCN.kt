@@ -18,13 +18,12 @@ import kotlin.math.sign
 
 /**
  * Scenario - canonical scene composition and simulation state for external
- * scenario controls integrations. Domain records remain in their native SDS
- * schemas and are referenced or embedded here only as scenario content.
+ * scenario controls integrations. Domain records retain their native SDS
+ * schemas. A standalone $SCN identifies companion inputs in INPUT_RECORDS.
  *
- * A scenario that carries other records is one $REC whose first record is
- * this $SCN; the other records follow under their own standards. A stored
- * request carries only its request arm, with derived fields left empty to be
- * computed again.
+ * When records travel together in a $REC, this $SCN comes first. A stored
+ * request carries only its request arm, with derived fields left empty to
+ * be computed again.
  */
 @Suppress("unused")
 class SCN : Table() {
@@ -402,6 +401,41 @@ class SCN : Table() {
             val o = __offset(60)
             return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
         }
+    /**
+     * CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+     * Hash each root FlatBuffer with its identifier and no length prefix.
+     * The receipt's SCENARIO_ID must match this scenario. Different runs
+     * of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+     */
+    fun executionReceiptCids(j: Int) : String? {
+        val o = __offset(62)
+        return if (o != 0) {
+            __string(__vector(o) + j * 4)
+        } else {
+            null
+        }
+    }
+    val executionReceiptCidsLength : Int
+        get() {
+            val o = __offset(62); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Companion inputs in record order. Preserve repeated occurrences, even
+     * when they have identical CIDs.
+     */
+    fun inputRecords(j: Int) : SCNInputRecord? = inputRecords(SCNInputRecord(), j)
+    fun inputRecords(obj: SCNInputRecord, j: Int) : SCNInputRecord? {
+        val o = __offset(64)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val inputRecordsLength : Int
+        get() {
+            val o = __offset(64); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCN(_bb: ByteBuffer): SCN = getRootAsSCN(_bb, SCN())
@@ -410,10 +444,12 @@ class SCN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SCNBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SCN")
-        fun createSCN(builder: FlatBufferBuilder, scenarioIdOffset: Int, referencesOffset: Int, eventOffset: Int, focusedReferenceIndex: Int, focusedReferenceIdOffset: Int, epochOffset: Int, simSpeed: Double, useBodyFixedFrame: Boolean, referenceFrameOffset: Int, action: Byte, viewStateOffset: Int, assetsChangedOffset: Int, startEpochOffset: Int, stopEpochOffset: Int, animating: Boolean, windowStartOffset: Int, windowStopOffset: Int, propagatorModuleIdOffset: Int, pinnedRowsOffset: Int, signatureOffset: Int, ricBoxOffset: Int, sceneSettingsOffset: Int, parentCidOffset: Int, roomIdOffset: Int, titleOffset: Int, descriptionOffset: Int, revisionNoteOffset: Int, revisionSeq: UInt, createdAt: ULong) : Int {
-            builder.startTable(29)
+        fun createSCN(builder: FlatBufferBuilder, scenarioIdOffset: Int, referencesOffset: Int, eventOffset: Int, focusedReferenceIndex: Int, focusedReferenceIdOffset: Int, epochOffset: Int, simSpeed: Double, useBodyFixedFrame: Boolean, referenceFrameOffset: Int, action: Byte, viewStateOffset: Int, assetsChangedOffset: Int, startEpochOffset: Int, stopEpochOffset: Int, animating: Boolean, windowStartOffset: Int, windowStopOffset: Int, propagatorModuleIdOffset: Int, pinnedRowsOffset: Int, signatureOffset: Int, ricBoxOffset: Int, sceneSettingsOffset: Int, parentCidOffset: Int, roomIdOffset: Int, titleOffset: Int, descriptionOffset: Int, revisionNoteOffset: Int, revisionSeq: UInt, createdAt: ULong, executionReceiptCidsOffset: Int, inputRecordsOffset: Int) : Int {
+            builder.startTable(31)
             addCREATEDAT(builder, createdAt)
             addSIMSPEED(builder, simSpeed)
+            addINPUTRECORDS(builder, inputRecordsOffset)
+            addEXECUTIONRECEIPTCIDS(builder, executionReceiptCidsOffset)
             addREVISIONSEQ(builder, revisionSeq)
             addREVISIONNOTE(builder, revisionNoteOffset)
             addDESCRIPTION(builder, descriptionOffset)
@@ -443,7 +479,7 @@ class SCN : Table() {
             addUSEBODYFIXEDFRAME(builder, useBodyFixedFrame)
             return endSCN(builder)
         }
-        fun startSCN(builder: FlatBufferBuilder) = builder.startTable(29)
+        fun startSCN(builder: FlatBufferBuilder) = builder.startTable(31)
         fun addSCENARIOID(builder: FlatBufferBuilder, scenarioId: Int) = builder.addOffset(0, scenarioId, 0)
         fun addREFERENCES(builder: FlatBufferBuilder, references: Int) = builder.addOffset(1, references, 0)
         fun createReferencesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
@@ -498,6 +534,24 @@ class SCN : Table() {
         fun addREVISIONNOTE(builder: FlatBufferBuilder, revisionNote: Int) = builder.addOffset(26, revisionNote, 0)
         fun addREVISIONSEQ(builder: FlatBufferBuilder, revisionSeq: UInt) = builder.addInt(27, revisionSeq.toInt(), 0)
         fun addCREATEDAT(builder: FlatBufferBuilder, createdAt: ULong) = builder.addLong(28, createdAt.toLong(), 0)
+        fun addEXECUTIONRECEIPTCIDS(builder: FlatBufferBuilder, executionReceiptCids: Int) = builder.addOffset(29, executionReceiptCids, 0)
+        fun createExecutionReceiptCidsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startExecutionReceiptCidsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addINPUTRECORDS(builder: FlatBufferBuilder, inputRecords: Int) = builder.addOffset(30, inputRecords, 0)
+        fun createInputRecordsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startInputRecordsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endSCN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

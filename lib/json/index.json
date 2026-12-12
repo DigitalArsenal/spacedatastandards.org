@@ -93296,9 +93296,28 @@
                     },
                     "additionalProperties": false
                 },
+                "SCNInputRecord": {
+                    "type": "object",
+                    "description": "One companion input to a scenario, identified by its exact record bytes.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Three-letter SDS code without the dollar sign, such as EGP or OOE."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "CIDv1 raw SHA-256 of the root FlatBuffer with its file identifier and\nno length prefix. The identifier must match STANDARD."
+                        }
+                    },
+                    "required": [
+                        "STANDARD",
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
                 "SCN": {
                     "type": "object",
-                    "description": "Scenario - canonical scene composition and simulation state for external\nscenario controls integrations. Domain records remain in their native SDS\nschemas and are referenced or embedded here only as scenario content.\n\nA scenario that carries other records is one $REC whose first record is\nthis $SCN; the other records follow under their own standards. A stored\nrequest carries only its request arm, with derived fields left empty to be\ncomputed again.",
+                    "description": "Scenario - canonical scene composition and simulation state for external\nscenario controls integrations. Domain records retain their native SDS\nschemas. A standalone $SCN identifies companion inputs in INPUT_RECORDS.\n\nWhen records travel together in a $REC, this $SCN comes first. A stored\nrequest carries only its request arm, with derived fields left empty to\nbe computed again.",
                     "properties": {
                         "SCENARIO_ID": {
                             "type": "string",
@@ -93432,6 +93451,20 @@
                             "minimum": 0,
                             "maximum": 18446744073709551615,
                             "description": "Unix timestamp in milliseconds when this scenario revision was authored."
+                        },
+                        "EXECUTION_RECEIPT_CIDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC."
+                        },
+                        "INPUT_RECORDS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SCNInputRecord"
+                            },
+                            "description": "Companion inputs in record order. Preserve repeated occurrences, even\nwhen they have identical CIDs."
                         }
                     },
                     "additionalProperties": false
@@ -215672,9 +215705,28 @@
                     },
                     "additionalProperties": false
                 },
+                "SCNInputRecord": {
+                    "type": "object",
+                    "description": "One companion input to a scenario, identified by its exact record bytes.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Three-letter SDS code without the dollar sign, such as EGP or OOE."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "CIDv1 raw SHA-256 of the root FlatBuffer with its file identifier and\nno length prefix. The identifier must match STANDARD."
+                        }
+                    },
+                    "required": [
+                        "STANDARD",
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
                 "SCN": {
                     "type": "object",
-                    "description": "Scenario - canonical scene composition and simulation state for external\nscenario controls integrations. Domain records remain in their native SDS\nschemas and are referenced or embedded here only as scenario content.\n\nA scenario that carries other records is one $REC whose first record is\nthis $SCN; the other records follow under their own standards. A stored\nrequest carries only its request arm, with derived fields left empty to be\ncomputed again.",
+                    "description": "Scenario - canonical scene composition and simulation state for external\nscenario controls integrations. Domain records retain their native SDS\nschemas. A standalone $SCN identifies companion inputs in INPUT_RECORDS.\n\nWhen records travel together in a $REC, this $SCN comes first. A stored\nrequest carries only its request arm, with derived fields left empty to\nbe computed again.",
                     "properties": {
                         "SCENARIO_ID": {
                             "type": "string",
@@ -215808,6 +215860,20 @@
                             "minimum": 0,
                             "maximum": 18446744073709551615,
                             "description": "Unix timestamp in milliseconds when this scenario revision was authored."
+                        },
+                        "EXECUTION_RECEIPT_CIDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC."
+                        },
+                        "INPUT_RECORDS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SCNInputRecord"
+                            },
+                            "description": "Companion inputs in record order. Preserve repeated occurrences, even\nwhen they have identical CIDs."
                         }
                     },
                     "additionalProperties": false
@@ -322593,9 +322659,28 @@
                     },
                     "additionalProperties": false
                 },
+                "SCNInputRecord": {
+                    "type": "object",
+                    "description": "One companion input to a scenario, identified by its exact record bytes.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Three-letter SDS code without the dollar sign, such as EGP or OOE."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "CIDv1 raw SHA-256 of the root FlatBuffer with its file identifier and\nno length prefix. The identifier must match STANDARD."
+                        }
+                    },
+                    "required": [
+                        "STANDARD",
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
                 "SCN": {
                     "type": "object",
-                    "description": "Scenario - canonical scene composition and simulation state for external\nscenario controls integrations. Domain records remain in their native SDS\nschemas and are referenced or embedded here only as scenario content.\n\nA scenario that carries other records is one $REC whose first record is\nthis $SCN; the other records follow under their own standards. A stored\nrequest carries only its request arm, with derived fields left empty to be\ncomputed again.",
+                    "description": "Scenario - canonical scene composition and simulation state for external\nscenario controls integrations. Domain records retain their native SDS\nschemas. A standalone $SCN identifies companion inputs in INPUT_RECORDS.\n\nWhen records travel together in a $REC, this $SCN comes first. A stored\nrequest carries only its request arm, with derived fields left empty to\nbe computed again.",
                     "properties": {
                         "SCENARIO_ID": {
                             "type": "string",
@@ -322729,6 +322814,20 @@
                             "minimum": 0,
                             "maximum": 18446744073709551615,
                             "description": "Unix timestamp in milliseconds when this scenario revision was authored."
+                        },
+                        "EXECUTION_RECEIPT_CIDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC."
+                        },
+                        "INPUT_RECORDS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SCNInputRecord"
+                            },
+                            "description": "Companion inputs in record order. Preserve repeated occurrences, even\nwhen they have identical CIDs."
                         }
                     },
                     "additionalProperties": false
