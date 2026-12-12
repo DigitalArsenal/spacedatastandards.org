@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { scnAxesFrame } from './scnAxesFrame.js';
 import { scnToggle } from './scnToggle.js';
 
 
@@ -214,8 +215,16 @@ COVARIANCE_COUNT():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Reference frame of the axes controlled by SHOW_RIC_AXES.
+ */
+AXES_FRAME():scnAxesFrame {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : scnAxesFrame.UNSET;
+}
+
 static startSCNDisplayStyle(builder:flatbuffers.Builder) {
-  builder.startObject(34);
+  builder.startObject(35);
 }
 
 static addDotColor(builder:flatbuffers.Builder, DOT_COLOROffset:flatbuffers.Offset) {
@@ -354,12 +363,16 @@ static addCovarianceCount(builder:flatbuffers.Builder, COVARIANCE_COUNT:number) 
   builder.addFieldFloat64(33, COVARIANCE_COUNT, NaN);
 }
 
+static addAxesFrame(builder:flatbuffers.Builder, AXES_FRAME:scnAxesFrame) {
+  builder.addFieldInt8(34, AXES_FRAME, scnAxesFrame.UNSET);
+}
+
 static endSCNDisplayStyle(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createSCNDisplayStyle(builder:flatbuffers.Builder, DOT_COLOROffset:flatbuffers.Offset, DOT_SIZE:number, OUTLINE_COLOROffset:flatbuffers.Offset, OUTLINE_WIDTH:number, SHOW_PATH:scnToggle, PATH_RELATIVE_TOOffset:flatbuffers.Offset, PATH_COLOROffset:flatbuffers.Offset, PATH_WIDTH:number, PATH_AHEAD_MIN:number, PATH_BEHIND_MIN:number, SHOW_LABEL:scnToggle, LABEL_COLOROffset:flatbuffers.Offset, LABEL_SIZE:number, LABEL_OPACITY:number, SHOW_RIC_AXES:scnToggle, RIC_AXES_LENGTH_KM:number, SHOW_MODEL:scnToggle, SHOW_COVARIANCE:scnToggle, SHOW_SELECTOR:scnToggle, SHOW_SELECTOR_LABEL:scnToggle, SELECTOR_COLOROffset:flatbuffers.Offset, SELECTOR_WIDTH:number, SELECTOR_SEGMENTS:number, SELECTOR_FILL:number, SELECTOR_BINDINGOffset:flatbuffers.Offset, SELECTOR_MIN:number, SELECTOR_MAX:number, ORIENT_RADIAL_DEG:number, ORIENT_CROSS_TRACK_DEG:number, ORIENT_IN_TRACK_DEG:number, LABEL_COUNT:number, RIC_AXES_COUNT:number, MODEL_COUNT:number, COVARIANCE_COUNT:number):flatbuffers.Offset {
+static createSCNDisplayStyle(builder:flatbuffers.Builder, DOT_COLOROffset:flatbuffers.Offset, DOT_SIZE:number, OUTLINE_COLOROffset:flatbuffers.Offset, OUTLINE_WIDTH:number, SHOW_PATH:scnToggle, PATH_RELATIVE_TOOffset:flatbuffers.Offset, PATH_COLOROffset:flatbuffers.Offset, PATH_WIDTH:number, PATH_AHEAD_MIN:number, PATH_BEHIND_MIN:number, SHOW_LABEL:scnToggle, LABEL_COLOROffset:flatbuffers.Offset, LABEL_SIZE:number, LABEL_OPACITY:number, SHOW_RIC_AXES:scnToggle, RIC_AXES_LENGTH_KM:number, SHOW_MODEL:scnToggle, SHOW_COVARIANCE:scnToggle, SHOW_SELECTOR:scnToggle, SHOW_SELECTOR_LABEL:scnToggle, SELECTOR_COLOROffset:flatbuffers.Offset, SELECTOR_WIDTH:number, SELECTOR_SEGMENTS:number, SELECTOR_FILL:number, SELECTOR_BINDINGOffset:flatbuffers.Offset, SELECTOR_MIN:number, SELECTOR_MAX:number, ORIENT_RADIAL_DEG:number, ORIENT_CROSS_TRACK_DEG:number, ORIENT_IN_TRACK_DEG:number, LABEL_COUNT:number, RIC_AXES_COUNT:number, MODEL_COUNT:number, COVARIANCE_COUNT:number, AXES_FRAME:scnAxesFrame):flatbuffers.Offset {
   SCNDisplayStyle.startSCNDisplayStyle(builder);
   SCNDisplayStyle.addDotColor(builder, DOT_COLOROffset);
   SCNDisplayStyle.addDotSize(builder, DOT_SIZE);
@@ -395,6 +408,7 @@ static createSCNDisplayStyle(builder:flatbuffers.Builder, DOT_COLOROffset:flatbu
   SCNDisplayStyle.addRicAxesCount(builder, RIC_AXES_COUNT);
   SCNDisplayStyle.addModelCount(builder, MODEL_COUNT);
   SCNDisplayStyle.addCovarianceCount(builder, COVARIANCE_COUNT);
+  SCNDisplayStyle.addAxesFrame(builder, AXES_FRAME);
   return SCNDisplayStyle.endSCNDisplayStyle(builder);
 }
 
@@ -433,7 +447,8 @@ unpack(): SCNDisplayStyleT {
     this.LABEL_COUNT(),
     this.RIC_AXES_COUNT(),
     this.MODEL_COUNT(),
-    this.COVARIANCE_COUNT()
+    this.COVARIANCE_COUNT(),
+    this.AXES_FRAME()
   );
 }
 
@@ -473,6 +488,7 @@ unpackTo(_o: SCNDisplayStyleT): void {
   _o.RIC_AXES_COUNT = this.RIC_AXES_COUNT();
   _o.MODEL_COUNT = this.MODEL_COUNT();
   _o.COVARIANCE_COUNT = this.COVARIANCE_COUNT();
+  _o.AXES_FRAME = this.AXES_FRAME();
 }
 }
 
@@ -511,7 +527,8 @@ constructor(
   public LABEL_COUNT: number = NaN,
   public RIC_AXES_COUNT: number = NaN,
   public MODEL_COUNT: number = NaN,
-  public COVARIANCE_COUNT: number = NaN
+  public COVARIANCE_COUNT: number = NaN,
+  public AXES_FRAME: scnAxesFrame = scnAxesFrame.UNSET
 ){}
 
 
@@ -558,7 +575,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.LABEL_COUNT,
     this.RIC_AXES_COUNT,
     this.MODEL_COUNT,
-    this.COVARIANCE_COUNT
+    this.COVARIANCE_COUNT,
+    this.AXES_FRAME
   );
 }
 }

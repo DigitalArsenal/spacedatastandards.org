@@ -1827,6 +1827,7 @@ export * from './SCHEMA_STANDARD.js';
 export * from './SCM.js';
 export * from './SCN.js';
 export * from './SCNAssetsChanged.js';
+export * from './scnAxesFrame.js';
 export * from './SCNBodyDisplay.js';
 export * from './SCNDisplayStyle.js';
 export * from './SCNEvent.js';

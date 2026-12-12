@@ -95,6 +95,8 @@ public struct SCNDisplayStyle : IFlatbufferObject
   public double RIC_AXES_COUNT { get { int o = __p.__offset(66); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   public double MODEL_COUNT { get { int o = __p.__offset(68); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   public double COVARIANCE_COUNT { get { int o = __p.__offset(70); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Reference frame of the axes controlled by SHOW_RIC_AXES.
+  public scnAxesFrame AXES_FRAME { get { int o = __p.__offset(72); return o != 0 ? (scnAxesFrame)__p.bb.GetSbyte(o + __p.bb_pos) : scnAxesFrame.UNSET; } }
 
   public static Offset<SCNDisplayStyle> CreateSCNDisplayStyle(FlatBufferBuilder builder,
       StringOffset DOT_COLOROffset = default(StringOffset),
@@ -130,8 +132,9 @@ public struct SCNDisplayStyle : IFlatbufferObject
       double LABEL_COUNT = Double.NaN,
       double RIC_AXES_COUNT = Double.NaN,
       double MODEL_COUNT = Double.NaN,
-      double COVARIANCE_COUNT = Double.NaN) {
-    builder.StartTable(34);
+      double COVARIANCE_COUNT = Double.NaN,
+      scnAxesFrame AXES_FRAME = scnAxesFrame.UNSET) {
+    builder.StartTable(35);
     SCNDisplayStyle.AddCOVARIANCE_COUNT(builder, COVARIANCE_COUNT);
     SCNDisplayStyle.AddMODEL_COUNT(builder, MODEL_COUNT);
     SCNDisplayStyle.AddRIC_AXES_COUNT(builder, RIC_AXES_COUNT);
@@ -159,6 +162,7 @@ public struct SCNDisplayStyle : IFlatbufferObject
     SCNDisplayStyle.AddPATH_RELATIVE_TO(builder, PATH_RELATIVE_TOOffset);
     SCNDisplayStyle.AddOUTLINE_COLOR(builder, OUTLINE_COLOROffset);
     SCNDisplayStyle.AddDOT_COLOR(builder, DOT_COLOROffset);
+    SCNDisplayStyle.AddAXES_FRAME(builder, AXES_FRAME);
     SCNDisplayStyle.AddSHOW_SELECTOR_LABEL(builder, SHOW_SELECTOR_LABEL);
     SCNDisplayStyle.AddSHOW_SELECTOR(builder, SHOW_SELECTOR);
     SCNDisplayStyle.AddSHOW_COVARIANCE(builder, SHOW_COVARIANCE);
@@ -169,7 +173,7 @@ public struct SCNDisplayStyle : IFlatbufferObject
     return SCNDisplayStyle.EndSCNDisplayStyle(builder);
   }
 
-  public static void StartSCNDisplayStyle(FlatBufferBuilder builder) { builder.StartTable(34); }
+  public static void StartSCNDisplayStyle(FlatBufferBuilder builder) { builder.StartTable(35); }
   public static void AddDOT_COLOR(FlatBufferBuilder builder, StringOffset DOT_COLOROffset) { builder.AddOffset(0, DOT_COLOROffset.Value, 0); }
   public static void AddDOT_SIZE(FlatBufferBuilder builder, double DOT_SIZE) { builder.AddDouble(1, DOT_SIZE, Double.NaN); }
   public static void AddOUTLINE_COLOR(FlatBufferBuilder builder, StringOffset OUTLINE_COLOROffset) { builder.AddOffset(2, OUTLINE_COLOROffset.Value, 0); }
@@ -204,6 +208,7 @@ public struct SCNDisplayStyle : IFlatbufferObject
   public static void AddRIC_AXES_COUNT(FlatBufferBuilder builder, double RIC_AXES_COUNT) { builder.AddDouble(31, RIC_AXES_COUNT, Double.NaN); }
   public static void AddMODEL_COUNT(FlatBufferBuilder builder, double MODEL_COUNT) { builder.AddDouble(32, MODEL_COUNT, Double.NaN); }
   public static void AddCOVARIANCE_COUNT(FlatBufferBuilder builder, double COVARIANCE_COUNT) { builder.AddDouble(33, COVARIANCE_COUNT, Double.NaN); }
+  public static void AddAXES_FRAME(FlatBufferBuilder builder, scnAxesFrame AXES_FRAME) { builder.AddSbyte(34, (sbyte)AXES_FRAME, 0); }
   public static Offset<SCNDisplayStyle> EndSCNDisplayStyle(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCNDisplayStyle>(o);
@@ -248,6 +253,7 @@ public struct SCNDisplayStyle : IFlatbufferObject
     _o.RIC_AXES_COUNT = this.RIC_AXES_COUNT;
     _o.MODEL_COUNT = this.MODEL_COUNT;
     _o.COVARIANCE_COUNT = this.COVARIANCE_COUNT;
+    _o.AXES_FRAME = this.AXES_FRAME;
   }
   public static Offset<SCNDisplayStyle> Pack(FlatBufferBuilder builder, SCNDisplayStyleT _o) {
     if (_o == null) return default(Offset<SCNDisplayStyle>);
@@ -293,7 +299,8 @@ public struct SCNDisplayStyle : IFlatbufferObject
       _o.LABEL_COUNT,
       _o.RIC_AXES_COUNT,
       _o.MODEL_COUNT,
-      _o.COVARIANCE_COUNT);
+      _o.COVARIANCE_COUNT,
+      _o.AXES_FRAME);
   }
 }
 
@@ -333,6 +340,7 @@ public class SCNDisplayStyleT
   public double RIC_AXES_COUNT { get; set; }
   public double MODEL_COUNT { get; set; }
   public double COVARIANCE_COUNT { get; set; }
+  public scnAxesFrame AXES_FRAME { get; set; }
 
   public SCNDisplayStyleT() {
     this.DOT_COLOR = null;
@@ -369,6 +377,7 @@ public class SCNDisplayStyleT
     this.RIC_AXES_COUNT = Double.NaN;
     this.MODEL_COUNT = Double.NaN;
     this.COVARIANCE_COUNT = Double.NaN;
+    this.AXES_FRAME = scnAxesFrame.UNSET;
   }
 }
 
@@ -412,6 +421,7 @@ static public class SCNDisplayStyleVerify
       && verifier.VerifyField(tablePos, 66 /*RIC_AXES_COUNT*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 68 /*MODEL_COUNT*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 70 /*COVARIANCE_COUNT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 72 /*AXES_FRAME*/, 1 /*scnAxesFrame*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -116,6 +116,50 @@ class _scnToggleReader extends fb.Reader<scnToggle> {
       scnToggle.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Orientation of the axes drawn at a scenario reference. UNSET leaves
+///  the frame to the inherited display style or the viewer's default.
+enum scnAxesFrame {
+  UNSET(0),
+  VELOCITY(1),
+  RIC(2),
+  ENU(3),
+  FIXED(4),
+  INERTIAL(5);
+
+  final int value;
+  const scnAxesFrame(this.value);
+
+  factory scnAxesFrame.fromValue(int value) {
+    switch (value) {
+      case 0: return scnAxesFrame.UNSET;
+      case 1: return scnAxesFrame.VELOCITY;
+      case 2: return scnAxesFrame.RIC;
+      case 3: return scnAxesFrame.ENU;
+      case 4: return scnAxesFrame.FIXED;
+      case 5: return scnAxesFrame.INERTIAL;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static scnAxesFrame? _createOrNull(int? value) =>
+      value == null ? null : scnAxesFrame.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<scnAxesFrame> reader = _scnAxesFrameReader();
+}
+
+class _scnAxesFrameReader extends fb.Reader<scnAxesFrame> {
+  const _scnAxesFrameReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  scnAxesFrame read(fb.BufferContext bc, int offset) =>
+      scnAxesFrame.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Coordinate convention for a relative-motion RIC box.
 enum scnRicCoordinates {
   CURVILINEAR(0),
@@ -308,10 +352,13 @@ class SCNDisplayStyle {
   double get modelCount => MODEL_COUNT;
   double get COVARIANCE_COUNT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 70, double.nan);
   double get covarianceCount => COVARIANCE_COUNT;
+  ///  Reference frame of the axes controlled by SHOW_RIC_AXES.
+  scnAxesFrame get AXES_FRAME => scnAxesFrame.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 72, 0));
+  scnAxesFrame get axesFrame => AXES_FRAME;
 
   @override
   String toString() {
-    return 'SCNDisplayStyle{dotColor: ${dotColor}, dotSize: ${dotSize}, outlineColor: ${outlineColor}, outlineWidth: ${outlineWidth}, showPath: ${showPath}, pathRelativeTo: ${pathRelativeTo}, pathColor: ${pathColor}, pathWidth: ${pathWidth}, pathAheadMin: ${pathAheadMin}, pathBehindMin: ${pathBehindMin}, showLabel: ${showLabel}, labelColor: ${labelColor}, labelSize: ${labelSize}, labelOpacity: ${labelOpacity}, showRicAxes: ${showRicAxes}, ricAxesLengthKm: ${ricAxesLengthKm}, showModel: ${showModel}, showCovariance: ${showCovariance}, showSelector: ${showSelector}, showSelectorLabel: ${showSelectorLabel}, selectorColor: ${selectorColor}, selectorWidth: ${selectorWidth}, selectorSegments: ${selectorSegments}, selectorFill: ${selectorFill}, selectorBinding: ${selectorBinding}, selectorMin: ${selectorMin}, selectorMax: ${selectorMax}, orientRadialDeg: ${orientRadialDeg}, orientCrossTrackDeg: ${orientCrossTrackDeg}, orientInTrackDeg: ${orientInTrackDeg}, labelCount: ${labelCount}, ricAxesCount: ${ricAxesCount}, modelCount: ${modelCount}, covarianceCount: ${covarianceCount}}';
+    return 'SCNDisplayStyle{dotColor: ${dotColor}, dotSize: ${dotSize}, outlineColor: ${outlineColor}, outlineWidth: ${outlineWidth}, showPath: ${showPath}, pathRelativeTo: ${pathRelativeTo}, pathColor: ${pathColor}, pathWidth: ${pathWidth}, pathAheadMin: ${pathAheadMin}, pathBehindMin: ${pathBehindMin}, showLabel: ${showLabel}, labelColor: ${labelColor}, labelSize: ${labelSize}, labelOpacity: ${labelOpacity}, showRicAxes: ${showRicAxes}, ricAxesLengthKm: ${ricAxesLengthKm}, showModel: ${showModel}, showCovariance: ${showCovariance}, showSelector: ${showSelector}, showSelectorLabel: ${showSelectorLabel}, selectorColor: ${selectorColor}, selectorWidth: ${selectorWidth}, selectorSegments: ${selectorSegments}, selectorFill: ${selectorFill}, selectorBinding: ${selectorBinding}, selectorMin: ${selectorMin}, selectorMax: ${selectorMax}, orientRadialDeg: ${orientRadialDeg}, orientCrossTrackDeg: ${orientCrossTrackDeg}, orientInTrackDeg: ${orientInTrackDeg}, labelCount: ${labelCount}, ricAxesCount: ${ricAxesCount}, modelCount: ${modelCount}, covarianceCount: ${covarianceCount}, axesFrame: ${axesFrame}}';
   }
 }
 
@@ -329,7 +376,7 @@ class SCNDisplayStyleBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(34);
+    fbBuilder.startTable(35);
   }
 
   int addDotColorOffset(int? offset) {
@@ -468,6 +515,10 @@ class SCNDisplayStyleBuilder {
     fbBuilder.addFloat64(33, COVARIANCE_COUNT);
     return fbBuilder.offset;
   }
+  int addAxesFrame(scnAxesFrame? AXES_FRAME) {
+    fbBuilder.addInt8(34, AXES_FRAME?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -509,6 +560,7 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
   final double? _RIC_AXES_COUNT;
   final double? _MODEL_COUNT;
   final double? _COVARIANCE_COUNT;
+  final scnAxesFrame? _AXES_FRAME;
 
   SCNDisplayStyleObjectBuilder({
     String? DOT_COLOR,
@@ -579,6 +631,8 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
     double? modelCount,
     double? COVARIANCE_COUNT,
     double? covarianceCount,
+    scnAxesFrame? AXES_FRAME,
+    scnAxesFrame? axesFrame,
   })
       : _DOT_COLOR = dotColor ?? DOT_COLOR,
         _DOT_SIZE = dotSize ?? DOT_SIZE,
@@ -613,7 +667,8 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
         _LABEL_COUNT = labelCount ?? LABEL_COUNT,
         _RIC_AXES_COUNT = ricAxesCount ?? RIC_AXES_COUNT,
         _MODEL_COUNT = modelCount ?? MODEL_COUNT,
-        _COVARIANCE_COUNT = covarianceCount ?? COVARIANCE_COUNT;
+        _COVARIANCE_COUNT = covarianceCount ?? COVARIANCE_COUNT,
+        _AXES_FRAME = axesFrame ?? AXES_FRAME;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -632,7 +687,7 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SELECTOR_COLOR!);
     final int? SELECTOR_BINDINGOffset = _SELECTOR_BINDING == null ? null
         : fbBuilder.writeString(_SELECTOR_BINDING!);
-    fbBuilder.startTable(34);
+    fbBuilder.startTable(35);
     fbBuilder.addOffset(0, DOT_COLOROffset);
     fbBuilder.addFloat64(1, _DOT_SIZE);
     fbBuilder.addOffset(2, OUTLINE_COLOROffset);
@@ -667,6 +722,7 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(31, _RIC_AXES_COUNT);
     fbBuilder.addFloat64(32, _MODEL_COUNT);
     fbBuilder.addFloat64(33, _COVARIANCE_COUNT);
+    fbBuilder.addInt8(34, _AXES_FRAME?.value);
     return fbBuilder.endTable();
   }
 

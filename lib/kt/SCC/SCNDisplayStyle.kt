@@ -243,6 +243,14 @@ class SCNDisplayStyle : Table() {
             val o = __offset(70)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Reference frame of the axes controlled by SHOW_RIC_AXES.
+     */
+    val axesFrame : Byte
+        get() {
+            val o = __offset(72)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCNDisplayStyle(_bb: ByteBuffer): SCNDisplayStyle = getRootAsSCNDisplayStyle(_bb, SCNDisplayStyle())
@@ -250,8 +258,8 @@ class SCNDisplayStyle : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSCNDisplayStyle(builder: FlatBufferBuilder, dotColorOffset: Int, dotSize: Double, outlineColorOffset: Int, outlineWidth: Double, showPath: Byte, pathRelativeToOffset: Int, pathColorOffset: Int, pathWidth: Double, pathAheadMin: Double, pathBehindMin: Double, showLabel: Byte, labelColorOffset: Int, labelSize: Double, labelOpacity: Double, showRicAxes: Byte, ricAxesLengthKm: Double, showModel: Byte, showCovariance: Byte, showSelector: Byte, showSelectorLabel: Byte, selectorColorOffset: Int, selectorWidth: Double, selectorSegments: Double, selectorFill: Double, selectorBindingOffset: Int, selectorMin: Double, selectorMax: Double, orientRadialDeg: Double, orientCrossTrackDeg: Double, orientInTrackDeg: Double, labelCount: Double, ricAxesCount: Double, modelCount: Double, covarianceCount: Double) : Int {
-            builder.startTable(34)
+        fun createSCNDisplayStyle(builder: FlatBufferBuilder, dotColorOffset: Int, dotSize: Double, outlineColorOffset: Int, outlineWidth: Double, showPath: Byte, pathRelativeToOffset: Int, pathColorOffset: Int, pathWidth: Double, pathAheadMin: Double, pathBehindMin: Double, showLabel: Byte, labelColorOffset: Int, labelSize: Double, labelOpacity: Double, showRicAxes: Byte, ricAxesLengthKm: Double, showModel: Byte, showCovariance: Byte, showSelector: Byte, showSelectorLabel: Byte, selectorColorOffset: Int, selectorWidth: Double, selectorSegments: Double, selectorFill: Double, selectorBindingOffset: Int, selectorMin: Double, selectorMax: Double, orientRadialDeg: Double, orientCrossTrackDeg: Double, orientInTrackDeg: Double, labelCount: Double, ricAxesCount: Double, modelCount: Double, covarianceCount: Double, axesFrame: Byte) : Int {
+            builder.startTable(35)
             addCOVARIANCECOUNT(builder, covarianceCount)
             addMODELCOUNT(builder, modelCount)
             addRICAXESCOUNT(builder, ricAxesCount)
@@ -279,6 +287,7 @@ class SCNDisplayStyle : Table() {
             addPATHRELATIVETO(builder, pathRelativeToOffset)
             addOUTLINECOLOR(builder, outlineColorOffset)
             addDOTCOLOR(builder, dotColorOffset)
+            addAXESFRAME(builder, axesFrame)
             addSHOWSELECTORLABEL(builder, showSelectorLabel)
             addSHOWSELECTOR(builder, showSelector)
             addSHOWCOVARIANCE(builder, showCovariance)
@@ -288,7 +297,7 @@ class SCNDisplayStyle : Table() {
             addSHOWPATH(builder, showPath)
             return endSCNDisplayStyle(builder)
         }
-        fun startSCNDisplayStyle(builder: FlatBufferBuilder) = builder.startTable(34)
+        fun startSCNDisplayStyle(builder: FlatBufferBuilder) = builder.startTable(35)
         fun addDOTCOLOR(builder: FlatBufferBuilder, dotColor: Int) = builder.addOffset(0, dotColor, 0)
         fun addDOTSIZE(builder: FlatBufferBuilder, dotSize: Double) = builder.addDouble(1, dotSize, Double.NaN)
         fun addOUTLINECOLOR(builder: FlatBufferBuilder, outlineColor: Int) = builder.addOffset(2, outlineColor, 0)
@@ -323,6 +332,7 @@ class SCNDisplayStyle : Table() {
         fun addRICAXESCOUNT(builder: FlatBufferBuilder, ricAxesCount: Double) = builder.addDouble(31, ricAxesCount, Double.NaN)
         fun addMODELCOUNT(builder: FlatBufferBuilder, modelCount: Double) = builder.addDouble(32, modelCount, Double.NaN)
         fun addCOVARIANCECOUNT(builder: FlatBufferBuilder, covarianceCount: Double) = builder.addDouble(33, covarianceCount, Double.NaN)
+        fun addAXESFRAME(builder: FlatBufferBuilder, axesFrame: Byte) = builder.addByte(34, axesFrame, 0)
         fun endSCNDisplayStyle(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

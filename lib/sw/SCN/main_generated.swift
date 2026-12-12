@@ -55,6 +55,24 @@ public enum scnToggle: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
 }
 
 
+///  Orientation of the axes drawn at a scenario reference. UNSET leaves
+///  the frame to the inherited display style or the viewer's default.
+public enum scnAxesFrame: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unset = 0
+  case velocity = 1
+  case ric = 2
+  case enu = 3
+  case fixed = 4
+  case inertial = 5
+
+  public static var max: scnAxesFrame { return .inertial }
+  public static var min: scnAxesFrame { return .unset }
+}
+
+
 ///  Coordinate convention for a relative-motion RIC box.
 public enum scnRicCoordinates: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = Int8
@@ -145,6 +163,7 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     static let RIC_AXES_COUNT: VOffset = 66
     static let MODEL_COUNT: VOffset = 68
     static let COVARIANCE_COUNT: VOffset = 70
+    static let AXES_FRAME: VOffset = 72
   }
 
   public var DOT_COLOR: String? { let o = _accessor.offset(VT.DOT_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
@@ -188,7 +207,9 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public var RIC_AXES_COUNT: Double { let o = _accessor.offset(VT.RIC_AXES_COUNT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   public var MODEL_COUNT: Double { let o = _accessor.offset(VT.MODEL_COUNT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   public var COVARIANCE_COUNT: Double { let o = _accessor.offset(VT.COVARIANCE_COUNT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startSCNDisplayStyle(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 34) }
+  ///  Reference frame of the axes controlled by SHOW_RIC_AXES.
+  public var AXES_FRAME: scnAxesFrame { let o = _accessor.offset(VT.AXES_FRAME); return o == 0 ? .unset : scnAxesFrame(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  public static func startSCNDisplayStyle(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 35) }
   public static func add(DOT_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DOT_COLOR, at: VT.DOT_COLOR) }
   public static func add(DOT_SIZE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DOT_SIZE, def: .nan, at: VT.DOT_SIZE) }
   public static func add(OUTLINE_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OUTLINE_COLOR, at: VT.OUTLINE_COLOR) }
@@ -223,6 +244,7 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public static func add(RIC_AXES_COUNT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RIC_AXES_COUNT, def: .nan, at: VT.RIC_AXES_COUNT) }
   public static func add(MODEL_COUNT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MODEL_COUNT, def: .nan, at: VT.MODEL_COUNT) }
   public static func add(COVARIANCE_COUNT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COVARIANCE_COUNT, def: .nan, at: VT.COVARIANCE_COUNT) }
+  public static func add(AXES_FRAME: scnAxesFrame, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AXES_FRAME.rawValue, def: 0, at: VT.AXES_FRAME) }
   public static func endSCNDisplayStyle(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCNDisplayStyle(
     _ fbb: inout FlatBufferBuilder,
@@ -259,7 +281,8 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     LABEL_COUNT: Double = .nan,
     RIC_AXES_COUNT: Double = .nan,
     MODEL_COUNT: Double = .nan,
-    COVARIANCE_COUNT: Double = .nan
+    COVARIANCE_COUNT: Double = .nan,
+    AXES_FRAME: scnAxesFrame = .unset
   ) -> Offset {
     let __start = SCNDisplayStyle.startSCNDisplayStyle(&fbb)
     SCNDisplayStyle.add(DOT_COLOR: DOT_COLOR, &fbb)
@@ -296,6 +319,7 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     SCNDisplayStyle.add(RIC_AXES_COUNT: RIC_AXES_COUNT, &fbb)
     SCNDisplayStyle.add(MODEL_COUNT: MODEL_COUNT, &fbb)
     SCNDisplayStyle.add(COVARIANCE_COUNT: COVARIANCE_COUNT, &fbb)
+    SCNDisplayStyle.add(AXES_FRAME: AXES_FRAME, &fbb)
     return SCNDisplayStyle.endSCNDisplayStyle(&fbb, start: __start)
   }
 
@@ -335,6 +359,7 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     try _v.visit(field: VT.RIC_AXES_COUNT, fieldName: "RIC_AXES_COUNT", required: false, type: Double.self)
     try _v.visit(field: VT.MODEL_COUNT, fieldName: "MODEL_COUNT", required: false, type: Double.self)
     try _v.visit(field: VT.COVARIANCE_COUNT, fieldName: "COVARIANCE_COUNT", required: false, type: Double.self)
+    try _v.visit(field: VT.AXES_FRAME, fieldName: "AXES_FRAME", required: false, type: scnAxesFrame.self)
     _v.finish()
   }
 }

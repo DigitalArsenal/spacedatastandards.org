@@ -669,8 +669,30 @@ func (rcv *SCNDisplayStyle) MutateCovarianceCount(n float64) bool {
 	return rcv.MutateCOVARIANCE_COUNT(n)
 }
 
+/// Reference frame of the axes controlled by SHOW_RIC_AXES.
+func (rcv *SCNDisplayStyle) AXES_FRAME() scnAxesFrame {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return scnAxesFrame(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SCNDisplayStyle) AxesFrame() scnAxesFrame {
+	return rcv.AXES_FRAME()
+}
+
+/// Reference frame of the axes controlled by SHOW_RIC_AXES.
+func (rcv *SCNDisplayStyle) MutateAXES_FRAME(n scnAxesFrame) bool {
+	return rcv._tab.MutateInt8Slot(72, int8(n))
+}
+
+func (rcv *SCNDisplayStyle) MutateAxesFrame(n scnAxesFrame) bool {
+	return rcv.MutateAXES_FRAME(n)
+}
+
 func SCNDisplayStyleStart(builder *flatbuffers.Builder) {
-	builder.StartObject(34)
+	builder.StartObject(35)
 }
 func SCNDisplayStyleAddDOT_COLOR(builder *flatbuffers.Builder, DOT_COLOR flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(DOT_COLOR), 0)
@@ -875,6 +897,12 @@ func SCNDisplayStyleAddCOVARIANCE_COUNT(builder *flatbuffers.Builder, COVARIANCE
 }
 func SCNDisplayStyleAddCovarianceCount(builder *flatbuffers.Builder, COVARIANCE_COUNT float64) {
 	SCNDisplayStyleAddCOVARIANCE_COUNT(builder, COVARIANCE_COUNT)
+}
+func SCNDisplayStyleAddAXES_FRAME(builder *flatbuffers.Builder, AXES_FRAME scnAxesFrame) {
+	builder.PrependInt8Slot(34, int8(AXES_FRAME), 0)
+}
+func SCNDisplayStyleAddAxesFrame(builder *flatbuffers.Builder, AXES_FRAME scnAxesFrame) {
+	SCNDisplayStyleAddAXES_FRAME(builder, AXES_FRAME)
 }
 func SCNDisplayStyleEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

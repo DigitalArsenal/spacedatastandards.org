@@ -2218,6 +2218,39 @@
         }
       }
     },
+    "scnAxesFrame": {
+      "type": "string",
+      "enum": [
+        "UNSET",
+        "VELOCITY",
+        "RIC",
+        "ENU",
+        "FIXED",
+        "INERTIAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSET": {
+          "value": 0
+        },
+        "VELOCITY": {
+          "value": 1
+        },
+        "RIC": {
+          "value": 2
+        },
+        "ENU": {
+          "value": 3
+        },
+        "FIXED": {
+          "value": 4
+        },
+        "INERTIAL": {
+          "value": 5
+        }
+      }
+    },
     "scnRicCoordinates": {
       "type": "string",
       "enum": [
@@ -8491,6 +8524,33 @@
           "type": "number",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "AXES_FRAME": {
+          "$ref": "#/definitions/scnAxesFrame",
+          "description": "Reference frame of the axes controlled by SHOW_RIC_AXES.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "VELOCITY": {
+              "value": 1
+            },
+            "RIC": {
+              "value": 2
+            },
+            "ENU": {
+              "value": 3
+            },
+            "FIXED": {
+              "value": 4
+            },
+            "INERTIAL": {
+              "value": 5
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
         }
       },
       "additionalProperties": false

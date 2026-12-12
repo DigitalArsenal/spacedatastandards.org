@@ -328,22 +328,32 @@ class SCNDisplayStyle extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Reference frame of the axes controlled by SHOW_RIC_AXES.
+    /**
+     * @return sbyte
+     */
+    public function getAXES_FRAME()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \scnAxesFrame::UNSET;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCNDisplayStyle(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(34);
+        $builder->StartObject(35);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCNDisplayStyle
      */
-    public static function createSCNDisplayStyle(FlatBufferBuilder $builder, $DOT_COLOR, $DOT_SIZE, $OUTLINE_COLOR, $OUTLINE_WIDTH, $SHOW_PATH, $PATH_RELATIVE_TO, $PATH_COLOR, $PATH_WIDTH, $PATH_AHEAD_MIN, $PATH_BEHIND_MIN, $SHOW_LABEL, $LABEL_COLOR, $LABEL_SIZE, $LABEL_OPACITY, $SHOW_RIC_AXES, $RIC_AXES_LENGTH_KM, $SHOW_MODEL, $SHOW_COVARIANCE, $SHOW_SELECTOR, $SHOW_SELECTOR_LABEL, $SELECTOR_COLOR, $SELECTOR_WIDTH, $SELECTOR_SEGMENTS, $SELECTOR_FILL, $SELECTOR_BINDING, $SELECTOR_MIN, $SELECTOR_MAX, $ORIENT_RADIAL_DEG, $ORIENT_CROSS_TRACK_DEG, $ORIENT_IN_TRACK_DEG, $LABEL_COUNT, $RIC_AXES_COUNT, $MODEL_COUNT, $COVARIANCE_COUNT)
+    public static function createSCNDisplayStyle(FlatBufferBuilder $builder, $DOT_COLOR, $DOT_SIZE, $OUTLINE_COLOR, $OUTLINE_WIDTH, $SHOW_PATH, $PATH_RELATIVE_TO, $PATH_COLOR, $PATH_WIDTH, $PATH_AHEAD_MIN, $PATH_BEHIND_MIN, $SHOW_LABEL, $LABEL_COLOR, $LABEL_SIZE, $LABEL_OPACITY, $SHOW_RIC_AXES, $RIC_AXES_LENGTH_KM, $SHOW_MODEL, $SHOW_COVARIANCE, $SHOW_SELECTOR, $SHOW_SELECTOR_LABEL, $SELECTOR_COLOR, $SELECTOR_WIDTH, $SELECTOR_SEGMENTS, $SELECTOR_FILL, $SELECTOR_BINDING, $SELECTOR_MIN, $SELECTOR_MAX, $ORIENT_RADIAL_DEG, $ORIENT_CROSS_TRACK_DEG, $ORIENT_IN_TRACK_DEG, $LABEL_COUNT, $RIC_AXES_COUNT, $MODEL_COUNT, $COVARIANCE_COUNT, $AXES_FRAME)
     {
-        $builder->startObject(34);
+        $builder->startObject(35);
         self::addDOT_COLOR($builder, $DOT_COLOR);
         self::addDOT_SIZE($builder, $DOT_SIZE);
         self::addOUTLINE_COLOR($builder, $OUTLINE_COLOR);
@@ -378,6 +388,7 @@ class SCNDisplayStyle extends Table
         self::addRIC_AXES_COUNT($builder, $RIC_AXES_COUNT);
         self::addMODEL_COUNT($builder, $MODEL_COUNT);
         self::addCOVARIANCE_COUNT($builder, $COVARIANCE_COUNT);
+        self::addAXES_FRAME($builder, $AXES_FRAME);
         $o = $builder->endObject();
         return $o;
     }
@@ -720,6 +731,16 @@ class SCNDisplayStyle extends Table
     public static function addCOVARIANCE_COUNT(FlatBufferBuilder $builder, $COVARIANCE_COUNT)
     {
         $builder->addDoubleX(33, $COVARIANCE_COUNT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addAXES_FRAME(FlatBufferBuilder $builder, $AXES_FRAME)
+    {
+        $builder->addSbyteX(34, $AXES_FRAME, 0);
     }
 
     /**

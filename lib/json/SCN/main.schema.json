@@ -169,6 +169,10 @@
       "type" : "string",
       "enum": ["UNSET", "OFF", "ON"]
     },
+    "scnAxesFrame" : {
+      "type" : "string",
+      "enum": ["UNSET", "VELOCITY", "RIC", "ENU", "FIXED", "INERTIAL"]
+    },
     "scnRicCoordinates" : {
       "type" : "string",
       "enum": ["CURVILINEAR", "RECTILINEAR"]
@@ -3233,6 +3237,10 @@
               },
         "COVARIANCE_COUNT" : {
                 "type" : "number"
+              },
+        "AXES_FRAME" : {
+                "$ref" : "#/definitions/scnAxesFrame",
+                "description" : "Reference frame of the axes controlled by SHOW_RIC_AXES."
               }
       },
       "additionalProperties" : false

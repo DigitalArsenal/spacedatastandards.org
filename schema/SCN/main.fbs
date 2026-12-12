@@ -1,5 +1,5 @@
-// Hash: 17598b38ab168217bd16f41bc1ecf2acec42316fe43bee47159d209f9a58328b
-// Version: 1.136.14
+// Hash: a2490c038b8111b8f869483957d752370e531e0641099b1ff4675a8a773a7da4
+// Version: 1.136.15
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -45,6 +45,17 @@ enum scnToggle : byte {
   ON
 }
 
+/// Orientation of the axes drawn at a scenario reference. UNSET leaves
+/// the frame to the inherited display style or the viewer's default.
+enum scnAxesFrame : byte {
+  UNSET,
+  VELOCITY,
+  RIC,
+  ENU,
+  FIXED,
+  INERTIAL
+}
+
 /// Typed display customization for a scenario reference (object, group, or
 /// top-level folder). Unset strings are null, unset numeric fields are NaN,
 /// and unset switches are UNSET.
@@ -83,6 +94,8 @@ table SCNDisplayStyle {
   RIC_AXES_COUNT:double = nan;
   MODEL_COUNT:double = nan;
   COVARIANCE_COUNT:double = nan;
+  /// Reference frame of the axes controlled by SHOW_RIC_AXES.
+  AXES_FRAME:scnAxesFrame = UNSET;
 }
 
 /// Coordinate convention for a relative-motion RIC box.

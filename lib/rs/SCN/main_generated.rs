@@ -264,6 +264,119 @@ impl<'a> ::flatbuffers::Verifiable for scnToggle {
 impl ::flatbuffers::SimpleToVerifyInSlice for scnToggle {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SCN_AXES_FRAME: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SCN_AXES_FRAME: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SCN_AXES_FRAME: [scnAxesFrame; 6] = [
+    scnAxesFrame::UNSET,
+    scnAxesFrame::VELOCITY,
+    scnAxesFrame::RIC,
+    scnAxesFrame::ENU,
+    scnAxesFrame::FIXED,
+    scnAxesFrame::INERTIAL,
+];
+
+/// Orientation of the axes drawn at a scenario reference. UNSET leaves
+/// the frame to the inherited display style or the viewer's default.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct scnAxesFrame(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl scnAxesFrame {
+    pub const UNSET: Self = Self(0);
+    pub const VELOCITY: Self = Self(1);
+    pub const RIC: Self = Self(2);
+    pub const ENU: Self = Self(3);
+    pub const FIXED: Self = Self(4);
+    pub const INERTIAL: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSET,
+        Self::VELOCITY,
+        Self::RIC,
+        Self::ENU,
+        Self::FIXED,
+        Self::INERTIAL,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSET => Some("UNSET"),
+            Self::VELOCITY => Some("VELOCITY"),
+            Self::RIC => Some("RIC"),
+            Self::ENU => Some("ENU"),
+            Self::FIXED => Some("FIXED"),
+            Self::INERTIAL => Some("INERTIAL"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for scnAxesFrame {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for scnAxesFrame {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for scnAxesFrame {
+    type Output = scnAxesFrame;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for scnAxesFrame {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for scnAxesFrame {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for scnAxesFrame {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_SCN_RIC_COORDINATES: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -613,6 +726,7 @@ impl<'a> SCNDisplayStyle<'a> {
     pub const VT_RIC_AXES_COUNT: ::flatbuffers::VOffsetT = 66;
     pub const VT_MODEL_COUNT: ::flatbuffers::VOffsetT = 68;
     pub const VT_COVARIANCE_COUNT: ::flatbuffers::VOffsetT = 70;
+    pub const VT_AXES_FRAME: ::flatbuffers::VOffsetT = 72;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -652,6 +766,7 @@ impl<'a> SCNDisplayStyle<'a> {
         if let Some(x) = args.PATH_RELATIVE_TO { builder.add_PATH_RELATIVE_TO(x); }
         if let Some(x) = args.OUTLINE_COLOR { builder.add_OUTLINE_COLOR(x); }
         if let Some(x) = args.DOT_COLOR { builder.add_DOT_COLOR(x); }
+        builder.add_AXES_FRAME(args.AXES_FRAME);
         builder.add_SHOW_SELECTOR_LABEL(args.SHOW_SELECTOR_LABEL);
         builder.add_SHOW_SELECTOR(args.SHOW_SELECTOR);
         builder.add_SHOW_COVARIANCE(args.SHOW_COVARIANCE);
@@ -711,6 +826,7 @@ impl<'a> SCNDisplayStyle<'a> {
         let RIC_AXES_COUNT = self.RIC_AXES_COUNT();
         let MODEL_COUNT = self.MODEL_COUNT();
         let COVARIANCE_COUNT = self.COVARIANCE_COUNT();
+        let AXES_FRAME = self.AXES_FRAME();
         SCNDisplayStyleT {
             DOT_COLOR,
             DOT_SIZE,
@@ -746,6 +862,7 @@ impl<'a> SCNDisplayStyle<'a> {
             RIC_AXES_COUNT,
             MODEL_COUNT,
             COVARIANCE_COUNT,
+            AXES_FRAME,
         }
     }
 
@@ -1020,6 +1137,15 @@ impl<'a> SCNDisplayStyle<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_COVARIANCE_COUNT, Some(f64::NAN)).unwrap()}
     }
+
+    /// Reference frame of the axes controlled by SHOW_RIC_AXES.
+    #[inline]
+    pub fn AXES_FRAME(&self) -> scnAxesFrame {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnAxesFrame>(SCNDisplayStyle::VT_AXES_FRAME, Some(scnAxesFrame::UNSET)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCNDisplayStyle<'_> {
@@ -1062,6 +1188,7 @@ impl ::flatbuffers::Verifiable for SCNDisplayStyle<'_> {
             .visit_field::<f64>("RIC_AXES_COUNT", Self::VT_RIC_AXES_COUNT, false)?
             .visit_field::<f64>("MODEL_COUNT", Self::VT_MODEL_COUNT, false)?
             .visit_field::<f64>("COVARIANCE_COUNT", Self::VT_COVARIANCE_COUNT, false)?
+            .visit_field::<scnAxesFrame>("AXES_FRAME", Self::VT_AXES_FRAME, false)?
             .finish();
         Ok(())
     }
@@ -1102,6 +1229,7 @@ pub struct SCNDisplayStyleArgs<'a> {
     pub RIC_AXES_COUNT: f64,
     pub MODEL_COUNT: f64,
     pub COVARIANCE_COUNT: f64,
+    pub AXES_FRAME: scnAxesFrame,
 }
 
 impl<'a> Default for SCNDisplayStyleArgs<'a> {
@@ -1142,6 +1270,7 @@ impl<'a> Default for SCNDisplayStyleArgs<'a> {
             RIC_AXES_COUNT: f64::NAN,
             MODEL_COUNT: f64::NAN,
             COVARIANCE_COUNT: f64::NAN,
+            AXES_FRAME: scnAxesFrame::UNSET,
         }
     }
 }
@@ -1323,6 +1452,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNDisplayStyleBuilder<'a, 'b
     }
 
     #[inline]
+    pub fn add_AXES_FRAME(&mut self, AXES_FRAME: scnAxesFrame) {
+        self.fbb_.push_slot::<scnAxesFrame>(SCNDisplayStyle::VT_AXES_FRAME, AXES_FRAME, scnAxesFrame::UNSET);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNDisplayStyleBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNDisplayStyleBuilder {
@@ -1375,6 +1509,7 @@ impl ::core::fmt::Debug for SCNDisplayStyle<'_> {
         ds.field("RIC_AXES_COUNT", &self.RIC_AXES_COUNT());
         ds.field("MODEL_COUNT", &self.MODEL_COUNT());
         ds.field("COVARIANCE_COUNT", &self.COVARIANCE_COUNT());
+        ds.field("AXES_FRAME", &self.AXES_FRAME());
         ds.finish()
     }
 }
@@ -1416,6 +1551,7 @@ pub struct SCNDisplayStyleT {
     pub RIC_AXES_COUNT: f64,
     pub MODEL_COUNT: f64,
     pub COVARIANCE_COUNT: f64,
+    pub AXES_FRAME: scnAxesFrame,
 }
 
 impl Default for SCNDisplayStyleT {
@@ -1455,6 +1591,7 @@ impl Default for SCNDisplayStyleT {
             RIC_AXES_COUNT: f64::NAN,
             MODEL_COUNT: f64::NAN,
             COVARIANCE_COUNT: f64::NAN,
+            AXES_FRAME: scnAxesFrame::UNSET,
         }
     }
 }
@@ -1512,6 +1649,7 @@ impl SCNDisplayStyleT {
         let RIC_AXES_COUNT = self.RIC_AXES_COUNT;
         let MODEL_COUNT = self.MODEL_COUNT;
         let COVARIANCE_COUNT = self.COVARIANCE_COUNT;
+        let AXES_FRAME = self.AXES_FRAME;
         SCNDisplayStyle::create(_fbb, &SCNDisplayStyleArgs{
             DOT_COLOR,
             DOT_SIZE,
@@ -1547,6 +1685,7 @@ impl SCNDisplayStyleT {
             RIC_AXES_COUNT,
             MODEL_COUNT,
             COVARIANCE_COUNT,
+            AXES_FRAME,
         })
     }
 }

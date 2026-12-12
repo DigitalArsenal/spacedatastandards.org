@@ -168,6 +168,50 @@ inline const char *EnumNamescnToggle(scnToggle e) {
   return EnumNamesscnToggle()[index];
 }
 
+/// Orientation of the axes drawn at a scenario reference. UNSET leaves
+/// the frame to the inherited display style or the viewer's default.
+enum scnAxesFrame : int8_t {
+  scnAxesFrame_UNSET = 0,
+  scnAxesFrame_VELOCITY = 1,
+  scnAxesFrame_RIC = 2,
+  scnAxesFrame_ENU = 3,
+  scnAxesFrame_FIXED = 4,
+  scnAxesFrame_INERTIAL = 5,
+  scnAxesFrame_MIN = scnAxesFrame_UNSET,
+  scnAxesFrame_MAX = scnAxesFrame_INERTIAL
+};
+
+inline const scnAxesFrame (&EnumValuesscnAxesFrame())[6] {
+  static const scnAxesFrame values[] = {
+    scnAxesFrame_UNSET,
+    scnAxesFrame_VELOCITY,
+    scnAxesFrame_RIC,
+    scnAxesFrame_ENU,
+    scnAxesFrame_FIXED,
+    scnAxesFrame_INERTIAL
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesscnAxesFrame() {
+  static const char * const names[7] = {
+    "UNSET",
+    "VELOCITY",
+    "RIC",
+    "ENU",
+    "FIXED",
+    "INERTIAL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamescnAxesFrame(scnAxesFrame e) {
+  if (::flatbuffers::IsOutRange(e, scnAxesFrame_UNSET, scnAxesFrame_INERTIAL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesscnAxesFrame()[index];
+}
+
 /// Coordinate convention for a relative-motion RIC box.
 enum scnRicCoordinates : int8_t {
   scnRicCoordinates_CURVILINEAR = 0,
@@ -306,7 +350,8 @@ struct SCNDisplayStyle FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_LABEL_COUNT = 64,
     VT_RIC_AXES_COUNT = 66,
     VT_MODEL_COUNT = 68,
-    VT_COVARIANCE_COUNT = 70
+    VT_COVARIANCE_COUNT = 70,
+    VT_AXES_FRAME = 72
   };
   const ::flatbuffers::String *DOT_COLOR() const {
     return GetPointer<const ::flatbuffers::String *>(VT_DOT_COLOR);
@@ -410,6 +455,10 @@ struct SCNDisplayStyle FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double COVARIANCE_COUNT() const {
     return GetField<double>(VT_COVARIANCE_COUNT, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Reference frame of the axes controlled by SHOW_RIC_AXES.
+  scnAxesFrame AXES_FRAME() const {
+    return static_cast<scnAxesFrame>(GetField<int8_t>(VT_AXES_FRAME, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -454,6 +503,7 @@ struct SCNDisplayStyle FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_RIC_AXES_COUNT, 8) &&
            VerifyField<double>(verifier, VT_MODEL_COUNT, 8) &&
            VerifyField<double>(verifier, VT_COVARIANCE_COUNT, 8) &&
+           VerifyField<int8_t>(verifier, VT_AXES_FRAME, 1) &&
            verifier.EndTable();
   }
 };
@@ -564,6 +614,9 @@ struct SCNDisplayStyleBuilder {
   void add_COVARIANCE_COUNT(double COVARIANCE_COUNT) {
     fbb_.AddElement<double>(SCNDisplayStyle::VT_COVARIANCE_COUNT, COVARIANCE_COUNT, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_AXES_FRAME(scnAxesFrame AXES_FRAME) {
+    fbb_.AddElement<int8_t>(SCNDisplayStyle::VT_AXES_FRAME, static_cast<int8_t>(AXES_FRAME), 0);
+  }
   explicit SCNDisplayStyleBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -610,7 +663,8 @@ inline ::flatbuffers::Offset<SCNDisplayStyle> CreateSCNDisplayStyle(
     double LABEL_COUNT = std::numeric_limits<double>::quiet_NaN(),
     double RIC_AXES_COUNT = std::numeric_limits<double>::quiet_NaN(),
     double MODEL_COUNT = std::numeric_limits<double>::quiet_NaN(),
-    double COVARIANCE_COUNT = std::numeric_limits<double>::quiet_NaN()) {
+    double COVARIANCE_COUNT = std::numeric_limits<double>::quiet_NaN(),
+    scnAxesFrame AXES_FRAME = scnAxesFrame_UNSET) {
   SCNDisplayStyleBuilder builder_(_fbb);
   builder_.add_COVARIANCE_COUNT(COVARIANCE_COUNT);
   builder_.add_MODEL_COUNT(MODEL_COUNT);
@@ -639,6 +693,7 @@ inline ::flatbuffers::Offset<SCNDisplayStyle> CreateSCNDisplayStyle(
   builder_.add_PATH_RELATIVE_TO(PATH_RELATIVE_TO);
   builder_.add_OUTLINE_COLOR(OUTLINE_COLOR);
   builder_.add_DOT_COLOR(DOT_COLOR);
+  builder_.add_AXES_FRAME(AXES_FRAME);
   builder_.add_SHOW_SELECTOR_LABEL(SHOW_SELECTOR_LABEL);
   builder_.add_SHOW_SELECTOR(SHOW_SELECTOR);
   builder_.add_SHOW_COVARIANCE(SHOW_COVARIANCE);
@@ -684,7 +739,8 @@ inline ::flatbuffers::Offset<SCNDisplayStyle> CreateSCNDisplayStyleDirect(
     double LABEL_COUNT = std::numeric_limits<double>::quiet_NaN(),
     double RIC_AXES_COUNT = std::numeric_limits<double>::quiet_NaN(),
     double MODEL_COUNT = std::numeric_limits<double>::quiet_NaN(),
-    double COVARIANCE_COUNT = std::numeric_limits<double>::quiet_NaN()) {
+    double COVARIANCE_COUNT = std::numeric_limits<double>::quiet_NaN(),
+    scnAxesFrame AXES_FRAME = scnAxesFrame_UNSET) {
   auto DOT_COLOR__ = DOT_COLOR ? _fbb.CreateString(DOT_COLOR) : 0;
   auto OUTLINE_COLOR__ = OUTLINE_COLOR ? _fbb.CreateString(OUTLINE_COLOR) : 0;
   auto PATH_RELATIVE_TO__ = PATH_RELATIVE_TO ? _fbb.CreateString(PATH_RELATIVE_TO) : 0;
@@ -727,7 +783,8 @@ inline ::flatbuffers::Offset<SCNDisplayStyle> CreateSCNDisplayStyleDirect(
       LABEL_COUNT,
       RIC_AXES_COUNT,
       MODEL_COUNT,
-      COVARIANCE_COUNT);
+      COVARIANCE_COUNT,
+      AXES_FRAME);
 }
 
 /// Relative-motion RIC box and RPO time-lapse settings kept with a scenario.

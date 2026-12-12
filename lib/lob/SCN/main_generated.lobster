@@ -47,6 +47,16 @@ enum scnToggle:
     scnToggle_OFF = 1
     scnToggle_ON = 2
 
+/// Orientation of the axes drawn at a scenario reference. UNSET leaves
+/// the frame to the inherited display style or the viewer's default.
+enum scnAxesFrame:
+    scnAxesFrame_UNSET = 0
+    scnAxesFrame_VELOCITY = 1
+    scnAxesFrame_RIC = 2
+    scnAxesFrame_ENU = 3
+    scnAxesFrame_FIXED = 4
+    scnAxesFrame_INERTIAL = 5
+
 /// Coordinate convention for a relative-motion RIC box.
 enum scnRicCoordinates:
     scnRicCoordinates_CURVILINEAR = 0
@@ -162,13 +172,16 @@ class SCNDisplayStyle : flatbuffers.handle
         return flatbuffers.field_float64(buf_, pos_, 68, nan)
     def COVARIANCE_COUNT() -> float:
         return flatbuffers.field_float64(buf_, pos_, 70, nan)
+    /// Reference frame of the axes controlled by SHOW_RIC_AXES.
+    def AXES_FRAME() -> scnAxesFrame:
+        return scnAxesFrame(flatbuffers.field_int8(buf_, pos_, 72, 0))
 
 def GetRootAsSCNDisplayStyle(buf:string): return SCNDisplayStyle { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNDisplayStyleBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(34)
+        b_.StartObject(35)
         return this
     def add_DOT_COLOR(DOT_COLOR:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, DOT_COLOR)
@@ -271,6 +284,9 @@ struct SCNDisplayStyleBuilder:
         return this
     def add_COVARIANCE_COUNT(COVARIANCE_COUNT:float):
         b_.PrependFloat64Slot(33, COVARIANCE_COUNT, nan)
+        return this
+    def add_AXES_FRAME(AXES_FRAME:scnAxesFrame):
+        b_.PrependInt8Slot(34, AXES_FRAME, 0)
         return this
     def end():
         return b_.EndObject()

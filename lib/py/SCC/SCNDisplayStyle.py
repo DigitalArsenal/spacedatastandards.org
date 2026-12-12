@@ -269,8 +269,16 @@ class SCNDisplayStyle(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Reference frame of the axes controlled by SHOW_RIC_AXES.
+    # SCNDisplayStyle
+    def AXES_FRAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def SCNDisplayStyleStart(builder):
-    builder.StartObject(34)
+    builder.StartObject(35)
 
 def Start(builder):
     SCNDisplayStyleStart(builder)
@@ -479,6 +487,12 @@ def SCNDisplayStyleAddCOVARIANCE_COUNT(builder, COVARIANCE_COUNT):
 def AddCOVARIANCE_COUNT(builder, COVARIANCE_COUNT):
     SCNDisplayStyleAddCOVARIANCE_COUNT(builder, COVARIANCE_COUNT)
 
+def SCNDisplayStyleAddAXES_FRAME(builder, AXES_FRAME):
+    builder.PrependInt8Slot(34, AXES_FRAME, 0)
+
+def AddAXES_FRAME(builder, AXES_FRAME):
+    SCNDisplayStyleAddAXES_FRAME(builder, AXES_FRAME)
+
 def SCNDisplayStyleEnd(builder):
     return builder.EndObject()
 
@@ -525,6 +539,7 @@ class SCNDisplayStyleT(object):
         RIC_AXES_COUNT = float('nan'),
         MODEL_COUNT = float('nan'),
         COVARIANCE_COUNT = float('nan'),
+        AXES_FRAME = 0,
     ):
         self.DOT_COLOR = DOT_COLOR  # type: Optional[str]
         self.DOT_SIZE = DOT_SIZE  # type: float
@@ -560,6 +575,7 @@ class SCNDisplayStyleT(object):
         self.RIC_AXES_COUNT = RIC_AXES_COUNT  # type: float
         self.MODEL_COUNT = MODEL_COUNT  # type: float
         self.COVARIANCE_COUNT = COVARIANCE_COUNT  # type: float
+        self.AXES_FRAME = AXES_FRAME  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -616,6 +632,7 @@ class SCNDisplayStyleT(object):
         self.RIC_AXES_COUNT = SCNDisplayStyle.RIC_AXES_COUNT()
         self.MODEL_COUNT = SCNDisplayStyle.MODEL_COUNT()
         self.COVARIANCE_COUNT = SCNDisplayStyle.COVARIANCE_COUNT()
+        self.AXES_FRAME = SCNDisplayStyle.AXES_FRAME()
 
     # SCNDisplayStyleT
     def Pack(self, builder):
@@ -675,5 +692,6 @@ class SCNDisplayStyleT(object):
         SCNDisplayStyleAddRIC_AXES_COUNT(builder, self.RIC_AXES_COUNT)
         SCNDisplayStyleAddMODEL_COUNT(builder, self.MODEL_COUNT)
         SCNDisplayStyleAddCOVARIANCE_COUNT(builder, self.COVARIANCE_COUNT)
+        SCNDisplayStyleAddAXES_FRAME(builder, self.AXES_FRAME)
         SCNDisplayStyle = SCNDisplayStyleEnd(builder)
         return SCNDisplayStyle
