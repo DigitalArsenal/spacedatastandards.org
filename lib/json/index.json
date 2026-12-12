@@ -66589,6 +66589,248 @@
             },
             "$ref": "#/definitions/OSM"
         },
+        "XRC": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "xrcStepKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNKNOWN",
+                        "API",
+                        "TOOL",
+                        "MODULE",
+                        "MODEL",
+                        "SOLVER",
+                        "DECISION"
+                    ]
+                },
+                "xrcBasis": {
+                    "type": "string",
+                    "enum": [
+                        "UNKNOWN",
+                        "OBSERVED",
+                        "PLANNED",
+                        "DERIVED",
+                        "HYPOTHETICAL"
+                    ]
+                },
+                "xrcStatus": {
+                    "type": "string",
+                    "enum": [
+                        "UNKNOWN",
+                        "SUCCEEDED",
+                        "FAILED",
+                        "REFUSED",
+                        "CANCELED",
+                        "SUPERSEDED"
+                    ]
+                },
+                "XRCArtifact": {
+                    "type": "object",
+                    "description": "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
+                    "properties": {
+                        "PORT_ID": {
+                            "type": "string",
+                            "description": "Port or role on this step, such as the $PIV frame's port identifier."
+                        },
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Three-letter SDS code without the dollar sign."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "CIDv1 raw SHA-256 of the referenced bytes."
+                        },
+                        "MEDIA_TYPE": {
+                            "type": "string",
+                            "description": "Media type of the referenced bytes, when known."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase hexadecimal SHA-256 of the same bytes as CID."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Public source location actually used. Omit private or signed URLs."
+                        },
+                        "AVAILABLE_AT": {
+                            "type": "string",
+                            "description": "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record."
+                        },
+                        "BASIS": {
+                            "$ref": "#/definitions/xrcBasis",
+                            "description": "How the referenced information was obtained."
+                        },
+                        "PUBLICATION_CID": {
+                            "type": "string",
+                            "description": "CID of the signed $DPM covering the publication, when known."
+                        },
+                        "PROVENANCE_CID": {
+                            "type": "string",
+                            "description": "CID of the $PVN describing the source lineage, when known."
+                        },
+                        "SOURCE_STEP_ID": {
+                            "type": "string",
+                            "description": "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "XRCStep": {
+                    "type": "object",
+                    "description": "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
+                    "properties": {
+                        "STEP_ID": {
+                            "type": "string",
+                            "description": "Unique within the enclosing RUN_ID."
+                        },
+                        "PARENT_STEP_ID": {
+                            "type": "string",
+                            "description": "Calling step in this run. Empty for a top-level action."
+                        },
+                        "SUPERSEDES_STEP_ID": {
+                            "type": "string",
+                            "description": "Earlier step in this run which this attempt replaces."
+                        },
+                        "ACTOR_ID": {
+                            "type": "string",
+                            "description": "Public identifier of the actor making the call, when known."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/xrcStepKind",
+                            "description": "Which kind of operation was attempted."
+                        },
+                        "METHOD_ID": {
+                            "type": "string",
+                            "description": "Actual operation identifier, such as $PIVRequest.METHOD_ID."
+                        },
+                        "IMPLEMENTATION_ID": {
+                            "type": "string",
+                            "description": "Module, model, solver or service identifier as resolved at execution."
+                        },
+                        "IMPLEMENTATION_VERSION": {
+                            "type": "string",
+                            "description": "Version or revision of the implementation that handled the call."
+                        },
+                        "IMPLEMENTATION_CID": {
+                            "type": "string",
+                            "description": "Published artifact CID using the publisher's codec, when available."
+                        },
+                        "IMPLEMENTATION_SHA256": {
+                            "type": "string",
+                            "description": "Lowercase hexadecimal SHA-256 of the exact published artifact."
+                        },
+                        "CODE_SHA256": {
+                            "type": "string",
+                            "description": "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer."
+                        },
+                        "TRACE_ID": {
+                            "type": "string",
+                            "description": "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID."
+                        },
+                        "BASIS": {
+                            "$ref": "#/definitions/xrcBasis",
+                            "description": "Evidence for the occurrence of the step."
+                        },
+                        "STATUS": {
+                            "$ref": "#/definitions/xrcStatus",
+                            "description": "Reported disposition of this attempt."
+                        },
+                        "HAS_STATUS_CODE": {
+                            "type": "boolean",
+                            "description": "True when an integer status code was reported, including zero."
+                        },
+                        "STATUS_CODE": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE."
+                        },
+                        "FAILURE_CODE": {
+                            "type": "string",
+                            "description": "Stable public failure or refusal code. Omit private diagnostics."
+                        },
+                        "STARTED_AT": {
+                            "type": "string",
+                            "description": "Start of this attempt, RFC 3339 UTC."
+                        },
+                        "ENDED_AT": {
+                            "type": "string",
+                            "description": "End of this attempt, RFC 3339 UTC."
+                        },
+                        "DURATION_MS": {
+                            "type": "number",
+                            "description": "Measured elapsed milliseconds. -1 means unavailable."
+                        },
+                        "INPUTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/XRCArtifact"
+                            },
+                            "description": "Inputs actually supplied, or intended inputs on a planned step."
+                        },
+                        "OUTPUTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/XRCArtifact"
+                            },
+                            "description": "Results of this attempt, including any partial outputs."
+                        },
+                        "CONFIGURATION": {
+                            "$ref": "#/definitions/XRCArtifact",
+                            "description": "Configuration in effect for this step, such as a $PCF record."
+                        },
+                        "SELECTION_BASIS": {
+                            "type": "string",
+                            "description": "Concise public selection criterion or stated reason for the decision."
+                        },
+                        "EVIDENCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/XRCArtifact"
+                            },
+                            "description": "Evidence available when that selection was made."
+                        }
+                    },
+                    "required": [
+                        "STEP_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "XRC": {
+                    "type": "object",
+                    "description": "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
+                    "properties": {
+                        "SCENARIO_ID": {
+                            "type": "string",
+                            "description": "SCENARIO_ID of the referring $SCN, if there is one."
+                        },
+                        "TASK_ID": {
+                            "type": "string",
+                            "description": "Stable across separate attempts to perform the same task."
+                        },
+                        "RUN_ID": {
+                            "type": "string",
+                            "description": "Unique identifier for this run of TASK_ID."
+                        },
+                        "STEPS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/XRCStep"
+                            },
+                            "description": "Steps in recording order. Concurrent calls may overlap."
+                        }
+                    },
+                    "required": [
+                        "TASK_ID",
+                        "RUN_ID",
+                        "STEPS"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/XRC"
+        },
         "SDI": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -114295,6 +114537,30 @@
                                 "$ref": "#/definitions/MLSMilestone"
                             },
                             "description": "The milestones, in EPOCH order."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Search keys for the exact revision named by PPE_CID. A consumer\nmust verify the identity and coverage against that $PPE on opening.\nNAIF body ID of the moving object, including negative spacecraft IDs."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF body ID of the trajectory origin (0 is the solar system barycenter)."
+                        },
+                        "OBJECT_ID": {
+                            "type": "string",
+                            "description": "International designator or other object ID from PPE.OBJECT.OBJECT_ID."
+                        },
+                        "TRAJECTORY_START_EPOCH": {
+                            "type": "string",
+                            "description": "First instant of PPE_CID in UTC (RFC 3339). This need not be launch."
+                        },
+                        "TRAJECTORY_STOP_EPOCH": {
+                            "type": "string",
+                            "description": "Last instant of PPE_CID in UTC (RFC 3339). Extensions of the primary\ntrajectory are separate $PPE records with PARENT_PPE_CID."
                         }
                     },
                     "required": [

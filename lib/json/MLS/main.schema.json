@@ -162,6 +162,26 @@
         "MILESTONES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/MLSMilestone"},
                 "description" : "The milestones, in EPOCH order."
+              },
+        "OBJECT_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Search keys for the exact revision named by PPE_CID. A consumer\nmust verify the identity and coverage against that $PPE on opening.\nNAIF body ID of the moving object, including negative spacecraft IDs."
+              },
+        "CENTER_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF body ID of the trajectory origin (0 is the solar system barycenter)."
+              },
+        "OBJECT_ID" : {
+                "type" : "string",
+                "description" : "International designator or other object ID from PPE.OBJECT.OBJECT_ID."
+              },
+        "TRAJECTORY_START_EPOCH" : {
+                "type" : "string",
+                "description" : "First instant of PPE_CID in UTC (RFC 3339). This need not be launch."
+              },
+        "TRAJECTORY_STOP_EPOCH" : {
+                "type" : "string",
+                "description" : "Last instant of PPE_CID in UTC (RFC 3339). Extensions of the primary\ntrajectory are separate $PPE records with PARENT_PPE_CID."
               }
       },
       "required" : ["ID"],
