@@ -1552,10 +1552,22 @@ class SCNReference {
   ///  as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
   String? get BRANCH_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 74);
   String? get branchEpoch => BRANCH_EPOCH;
+  ///  Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+  ///  Empty leaves this end of the reference unbounded within its coverage.
+  String? get TRAJECTORY_START_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 76);
+  String? get trajectoryStartEpoch => TRAJECTORY_START_EPOCH;
+  ///  Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+  ///  When both bounds are set this must be at or after the start.
+  String? get TRAJECTORY_STOP_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 78);
+  String? get trajectoryStopEpoch => TRAJECTORY_STOP_EPOCH;
+  ///  NAIF integer code of the encounter target. Zero means no encounter
+  ///  target selected. This does not change the trajectory's central body.
+  int get TARGET_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 80, 0);
+  int get targetNaifId => TARGET_NAIF_ID;
 
   @override
   String toString() {
-    return 'SCNReference{referenceId: ${referenceId}, NAME: ${NAME}, referenceKind: ${referenceKind}, REMOVE: ${REMOVE}, noradCatId: ${noradCatId}, objectId: ${objectId}, COUNTRY: ${COUNTRY}, OWNER: ${OWNER}, SOURCES: ${SOURCES}, dataModes: ${dataModes}, meanElements: ${meanElements}, stateVectors: ${stateVectors}, MANEUVERS: ${MANEUVERS}, SITE: ${SITE}, SENSOR: ${SENSOR}, sensorSystemId: ${sensorSystemId}, sensorId: ${sensorId}, sitePosition: ${sitePosition}, variableSatelliteId: ${variableSatelliteId}, variableSiteId: ${variableSiteId}, POINTS: ${POINTS}, viewCone: ${viewCone}, sunAdvantageTarget: ${sunAdvantageTarget}, exclusionZone: ${exclusionZone}, observationEo: ${observationEo}, observationRadar: ${observationRadar}, COLOR: ${COLOR}, showCovariance: ${showCovariance}, displayStyle: ${displayStyle}, trajectoryCid: ${trajectoryCid}, modelCid: ${modelCid}, milestonesCid: ${milestonesCid}, maneuverPlanCid: ${maneuverPlanCid}, propagatorConfigCid: ${propagatorConfigCid}, parentReferenceId: ${parentReferenceId}, branchEpoch: ${branchEpoch}}';
+    return 'SCNReference{referenceId: ${referenceId}, NAME: ${NAME}, referenceKind: ${referenceKind}, REMOVE: ${REMOVE}, noradCatId: ${noradCatId}, objectId: ${objectId}, COUNTRY: ${COUNTRY}, OWNER: ${OWNER}, SOURCES: ${SOURCES}, dataModes: ${dataModes}, meanElements: ${meanElements}, stateVectors: ${stateVectors}, MANEUVERS: ${MANEUVERS}, SITE: ${SITE}, SENSOR: ${SENSOR}, sensorSystemId: ${sensorSystemId}, sensorId: ${sensorId}, sitePosition: ${sitePosition}, variableSatelliteId: ${variableSatelliteId}, variableSiteId: ${variableSiteId}, POINTS: ${POINTS}, viewCone: ${viewCone}, sunAdvantageTarget: ${sunAdvantageTarget}, exclusionZone: ${exclusionZone}, observationEo: ${observationEo}, observationRadar: ${observationRadar}, COLOR: ${COLOR}, showCovariance: ${showCovariance}, displayStyle: ${displayStyle}, trajectoryCid: ${trajectoryCid}, modelCid: ${modelCid}, milestonesCid: ${milestonesCid}, maneuverPlanCid: ${maneuverPlanCid}, propagatorConfigCid: ${propagatorConfigCid}, parentReferenceId: ${parentReferenceId}, branchEpoch: ${branchEpoch}, trajectoryStartEpoch: ${trajectoryStartEpoch}, trajectoryStopEpoch: ${trajectoryStopEpoch}, targetNaifId: ${targetNaifId}}';
   }
 }
 
@@ -1573,7 +1585,7 @@ class SCNReferenceBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(36);
+    fbBuilder.startTable(39);
   }
 
   int addReferenceIdOffset(int? offset) {
@@ -1720,6 +1732,18 @@ class SCNReferenceBuilder {
     fbBuilder.addOffset(35, offset);
     return fbBuilder.offset;
   }
+  int addTrajectoryStartEpochOffset(int? offset) {
+    fbBuilder.addOffset(36, offset);
+    return fbBuilder.offset;
+  }
+  int addTrajectoryStopEpochOffset(int? offset) {
+    fbBuilder.addOffset(37, offset);
+    return fbBuilder.offset;
+  }
+  int addTargetNaifId(int? TARGET_NAIF_ID) {
+    fbBuilder.addInt32(38, TARGET_NAIF_ID);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1763,6 +1787,9 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
   final String? _PROPAGATOR_CONFIG_CID;
   final String? _PARENT_REFERENCE_ID;
   final String? _BRANCH_EPOCH;
+  final String? _TRAJECTORY_START_EPOCH;
+  final String? _TRAJECTORY_STOP_EPOCH;
+  final int? _TARGET_NAIF_ID;
 
   SCNReferenceObjectBuilder({
     String? REFERENCE_ID,
@@ -1827,6 +1854,12 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
     String? parentReferenceId,
     String? BRANCH_EPOCH,
     String? branchEpoch,
+    String? TRAJECTORY_START_EPOCH,
+    String? trajectoryStartEpoch,
+    String? TRAJECTORY_STOP_EPOCH,
+    String? trajectoryStopEpoch,
+    int? TARGET_NAIF_ID,
+    int? targetNaifId,
   })
       : _REFERENCE_ID = referenceId ?? REFERENCE_ID,
         _NAME = NAME,
@@ -1863,7 +1896,10 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
         _MANEUVER_PLAN_CID = maneuverPlanCid ?? MANEUVER_PLAN_CID,
         _PROPAGATOR_CONFIG_CID = propagatorConfigCid ?? PROPAGATOR_CONFIG_CID,
         _PARENT_REFERENCE_ID = parentReferenceId ?? PARENT_REFERENCE_ID,
-        _BRANCH_EPOCH = branchEpoch ?? BRANCH_EPOCH;
+        _BRANCH_EPOCH = branchEpoch ?? BRANCH_EPOCH,
+        _TRAJECTORY_START_EPOCH = trajectoryStartEpoch ?? TRAJECTORY_START_EPOCH,
+        _TRAJECTORY_STOP_EPOCH = trajectoryStopEpoch ?? TRAJECTORY_STOP_EPOCH,
+        _TARGET_NAIF_ID = targetNaifId ?? TARGET_NAIF_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1923,7 +1959,11 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_PARENT_REFERENCE_ID!);
     final int? BRANCH_EPOCHOffset = _BRANCH_EPOCH == null ? null
         : fbBuilder.writeString(_BRANCH_EPOCH!);
-    fbBuilder.startTable(36);
+    final int? TRAJECTORY_START_EPOCHOffset = _TRAJECTORY_START_EPOCH == null ? null
+        : fbBuilder.writeString(_TRAJECTORY_START_EPOCH!);
+    final int? TRAJECTORY_STOP_EPOCHOffset = _TRAJECTORY_STOP_EPOCH == null ? null
+        : fbBuilder.writeString(_TRAJECTORY_STOP_EPOCH!);
+    fbBuilder.startTable(39);
     fbBuilder.addOffset(0, REFERENCE_IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addInt8(2, _REFERENCE_KIND?.value);
@@ -1960,6 +2000,9 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(33, PROPAGATOR_CONFIG_CIDOffset);
     fbBuilder.addOffset(34, PARENT_REFERENCE_IDOffset);
     fbBuilder.addOffset(35, BRANCH_EPOCHOffset);
+    fbBuilder.addOffset(36, TRAJECTORY_START_EPOCHOffset);
+    fbBuilder.addOffset(37, TRAJECTORY_STOP_EPOCHOffset);
+    fbBuilder.addInt32(38, _TARGET_NAIF_ID);
     return fbBuilder.endTable();
   }
 
@@ -3211,10 +3254,16 @@ class SCN {
   ///  Unix timestamp in milliseconds when this scenario revision was authored.
   int get CREATED_AT => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 60, 0);
   int get createdAt => CREATED_AT;
+  ///  CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+  ///  Hash each root FlatBuffer with its identifier and no length prefix.
+  ///  The receipt's SCENARIO_ID must match this scenario. Different runs
+  ///  of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+  List<String>? get EXECUTION_RECEIPT_CIDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 62);
+  List<String>? get executionReceiptCids => EXECUTION_RECEIPT_CIDS;
 
   @override
   String toString() {
-    return 'SCN{scenarioId: ${scenarioId}, REFERENCES: ${REFERENCES}, EVENT: ${EVENT}, focusedReferenceIndex: ${focusedReferenceIndex}, focusedReferenceId: ${focusedReferenceId}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, useBodyFixedFrame: ${useBodyFixedFrame}, referenceFrame: ${referenceFrame}, ACTION: ${ACTION}, viewState: ${viewState}, assetsChanged: ${assetsChanged}, startEpoch: ${startEpoch}, stopEpoch: ${stopEpoch}, ANIMATING: ${ANIMATING}, windowStart: ${windowStart}, windowStop: ${windowStop}, propagatorModuleId: ${propagatorModuleId}, pinnedRows: ${pinnedRows}, SIGNATURE: ${SIGNATURE}, ricBox: ${ricBox}, sceneSettings: ${sceneSettings}, parentCid: ${parentCid}, roomId: ${roomId}, TITLE: ${TITLE}, DESCRIPTION: ${DESCRIPTION}, revisionNote: ${revisionNote}, revisionSeq: ${revisionSeq}, createdAt: ${createdAt}}';
+    return 'SCN{scenarioId: ${scenarioId}, REFERENCES: ${REFERENCES}, EVENT: ${EVENT}, focusedReferenceIndex: ${focusedReferenceIndex}, focusedReferenceId: ${focusedReferenceId}, EPOCH: ${EPOCH}, simSpeed: ${simSpeed}, useBodyFixedFrame: ${useBodyFixedFrame}, referenceFrame: ${referenceFrame}, ACTION: ${ACTION}, viewState: ${viewState}, assetsChanged: ${assetsChanged}, startEpoch: ${startEpoch}, stopEpoch: ${stopEpoch}, ANIMATING: ${ANIMATING}, windowStart: ${windowStart}, windowStop: ${windowStop}, propagatorModuleId: ${propagatorModuleId}, pinnedRows: ${pinnedRows}, SIGNATURE: ${SIGNATURE}, ricBox: ${ricBox}, sceneSettings: ${sceneSettings}, parentCid: ${parentCid}, roomId: ${roomId}, TITLE: ${TITLE}, DESCRIPTION: ${DESCRIPTION}, revisionNote: ${revisionNote}, revisionSeq: ${revisionSeq}, createdAt: ${createdAt}, executionReceiptCids: ${executionReceiptCids}}';
   }
 }
 
@@ -3232,7 +3281,7 @@ class SCNBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(29);
+    fbBuilder.startTable(30);
   }
 
   int addScenarioIdOffset(int? offset) {
@@ -3351,6 +3400,10 @@ class SCNBuilder {
     fbBuilder.addUint64(28, CREATED_AT);
     return fbBuilder.offset;
   }
+  int addExecutionReceiptCidsOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3387,6 +3440,7 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
   final String? _REVISION_NOTE;
   final int? _REVISION_SEQ;
   final int? _CREATED_AT;
+  final List<String>? _EXECUTION_RECEIPT_CIDS;
 
   SCNObjectBuilder({
     String? SCENARIO_ID,
@@ -3439,6 +3493,8 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
     int? revisionSeq,
     int? CREATED_AT,
     int? createdAt,
+    List<String>? EXECUTION_RECEIPT_CIDS,
+    List<String>? executionReceiptCids,
   })
       : _SCENARIO_ID = scenarioId ?? SCENARIO_ID,
         _REFERENCES = REFERENCES,
@@ -3468,7 +3524,8 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
         _DESCRIPTION = DESCRIPTION,
         _REVISION_NOTE = revisionNote ?? REVISION_NOTE,
         _REVISION_SEQ = revisionSeq ?? REVISION_SEQ,
-        _CREATED_AT = createdAt ?? CREATED_AT;
+        _CREATED_AT = createdAt ?? CREATED_AT,
+        _EXECUTION_RECEIPT_CIDS = executionReceiptCids ?? EXECUTION_RECEIPT_CIDS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3511,7 +3568,9 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_DESCRIPTION!);
     final int? REVISION_NOTEOffset = _REVISION_NOTE == null ? null
         : fbBuilder.writeString(_REVISION_NOTE!);
-    fbBuilder.startTable(29);
+    final int? EXECUTION_RECEIPT_CIDSOffset = _EXECUTION_RECEIPT_CIDS == null ? null
+        : fbBuilder.writeList(_EXECUTION_RECEIPT_CIDS!.map(fbBuilder.writeString).toList());
+    fbBuilder.startTable(30);
     fbBuilder.addOffset(0, SCENARIO_IDOffset);
     fbBuilder.addOffset(1, REFERENCESOffset);
     fbBuilder.addOffset(2, EVENTOffset);
@@ -3541,6 +3600,7 @@ class SCNObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(26, REVISION_NOTEOffset);
     fbBuilder.addUint32(27, _REVISION_SEQ);
     fbBuilder.addUint64(28, _CREATED_AT);
+    fbBuilder.addOffset(29, EXECUTION_RECEIPT_CIDSOffset);
     return fbBuilder.endTable();
   }
 

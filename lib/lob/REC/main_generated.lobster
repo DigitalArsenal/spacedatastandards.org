@@ -329,6 +329,7 @@ import WTH.main_generated
 import WXA.main_generated
 import WXF.main_generated
 import XMT.main_generated
+import XRC.main_generated
 import XTC.main_generated
 
 // Field-encryption format 3: encrypts or decrypts every (encrypted) field
@@ -1066,6 +1067,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_STD = 328
     RecordTypeExtended_WXA = 329
     RecordTypeExtended_MLS = 330
+    RecordTypeExtended_XRC = 331
 
 class Record
 

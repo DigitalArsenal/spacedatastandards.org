@@ -329,5 +329,6 @@ export * as WTH from './WTH/main.js';
 export * as WXA from './WXA/main.js';
 export * as WXF from './WXF/main.js';
 export * as XMT from './XMT/main.js';
+export * as XRC from './XRC/main.js';
 export * as XTC from './XTC/main.js';
 //# sourceMappingURL=index.d.ts.map

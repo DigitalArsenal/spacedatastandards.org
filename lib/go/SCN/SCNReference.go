@@ -734,8 +734,64 @@ func (rcv *SCNReference) BranchEpoch() []byte {
 
 /// The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
 /// as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
+/// Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+/// Empty leaves this end of the reference unbounded within its coverage.
+func (rcv *SCNReference) TRAJECTORY_START_EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNReference) TrajectoryStartEpoch() []byte {
+	return rcv.TRAJECTORY_START_EPOCH()
+}
+
+/// Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+/// Empty leaves this end of the reference unbounded within its coverage.
+/// Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+/// When both bounds are set this must be at or after the start.
+func (rcv *SCNReference) TRAJECTORY_STOP_EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNReference) TrajectoryStopEpoch() []byte {
+	return rcv.TRAJECTORY_STOP_EPOCH()
+}
+
+/// Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+/// When both bounds are set this must be at or after the start.
+/// NAIF integer code of the encounter target. Zero means no encounter
+/// target selected. This does not change the trajectory's central body.
+func (rcv *SCNReference) TARGET_NAIF_ID() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *SCNReference) TargetNaifId() int32 {
+	return rcv.TARGET_NAIF_ID()
+}
+
+/// NAIF integer code of the encounter target. Zero means no encounter
+/// target selected. This does not change the trajectory's central body.
+func (rcv *SCNReference) MutateTARGET_NAIF_ID(n int32) bool {
+	return rcv._tab.MutateInt32Slot(80, n)
+}
+
+func (rcv *SCNReference) MutateTargetNaifId(n int32) bool {
+	return rcv.MutateTARGET_NAIF_ID(n)
+}
+
 func SCNReferenceStart(builder *flatbuffers.Builder) {
-	builder.StartObject(36)
+	builder.StartObject(39)
 }
 func SCNReferenceAddREFERENCE_ID(builder *flatbuffers.Builder, REFERENCE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(REFERENCE_ID), 0)
@@ -988,6 +1044,24 @@ func SCNReferenceAddBRANCH_EPOCH(builder *flatbuffers.Builder, BRANCH_EPOCH flat
 }
 func SCNReferenceAddBranchEpoch(builder *flatbuffers.Builder, BRANCH_EPOCH flatbuffers.UOffsetT) {
 	SCNReferenceAddBRANCH_EPOCH(builder, BRANCH_EPOCH)
+}
+func SCNReferenceAddTRAJECTORY_START_EPOCH(builder *flatbuffers.Builder, TRAJECTORY_START_EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(36, flatbuffers.UOffsetT(TRAJECTORY_START_EPOCH), 0)
+}
+func SCNReferenceAddTrajectoryStartEpoch(builder *flatbuffers.Builder, TRAJECTORY_START_EPOCH flatbuffers.UOffsetT) {
+	SCNReferenceAddTRAJECTORY_START_EPOCH(builder, TRAJECTORY_START_EPOCH)
+}
+func SCNReferenceAddTRAJECTORY_STOP_EPOCH(builder *flatbuffers.Builder, TRAJECTORY_STOP_EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(37, flatbuffers.UOffsetT(TRAJECTORY_STOP_EPOCH), 0)
+}
+func SCNReferenceAddTrajectoryStopEpoch(builder *flatbuffers.Builder, TRAJECTORY_STOP_EPOCH flatbuffers.UOffsetT) {
+	SCNReferenceAddTRAJECTORY_STOP_EPOCH(builder, TRAJECTORY_STOP_EPOCH)
+}
+func SCNReferenceAddTARGET_NAIF_ID(builder *flatbuffers.Builder, TARGET_NAIF_ID int32) {
+	builder.PrependInt32Slot(38, TARGET_NAIF_ID, 0)
+}
+func SCNReferenceAddTargetNaifId(builder *flatbuffers.Builder, TARGET_NAIF_ID int32) {
+	SCNReferenceAddTARGET_NAIF_ID(builder, TARGET_NAIF_ID)
 }
 func SCNReferenceEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

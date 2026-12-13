@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.334.0+1797018018822",
+  version: "1.335.0+1797121195695",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: ca32eaad1aafc8b8c90f72bf1a3c9e5f3bf0906a0b6097d79626021e7ce5e75f
@@ -9402,6 +9402,180 @@ file_identifier "$SNR";`,
         "./dist/OSM/OSM.ts.tar.gz"
       ]
     },
+    XRC: {
+      IDL: `// Hash: 10ec596a2f2533e5f6029e7fdc1b99fe292cf53366e62e4a778d97d5c2dbcc63
+// Version: 1.335.1
+// -----------------------------------END_HEADER
+// Execution Receipt (XRC)
+// Description
+// A portable account of one run. Each attempted action has its own step,
+// including refusals and failed or superseded attempts. A separate run of
+// the same task gets a new RUN_ID even when its inputs are identical.
+// $SCN.EXECUTION_RECEIPT_CIDS identifies the exact receipts for a scenario.
+//
+// Record only facts available to the recorder. Omit private session content,
+// credentials, prompts and internal reasoning. A digest identifies bytes.
+// Authenticating a recorder or a publication requires separate evidence.
+// A receipt does not imply that repeating a call will reproduce its output.
+
+/// The interface or operation the step used.
+enum xrcStepKind : byte {
+  UNKNOWN = 0,
+  API = 1,
+  TOOL = 2,
+  MODULE = 3,
+  MODEL = 4,
+  SOLVER = 5,
+  DECISION = 6
+}
+
+/// Basis of a step or artifact. An observed call can return a derived
+/// product or a hypothetical scenario. Each carries its own basis.
+enum xrcBasis : byte {
+  UNKNOWN = 0,
+  /// Directly recorded from the call or the source.
+  OBSERVED = 1,
+  /// Scheduled or proposed, with no assertion of execution.
+  PLANNED = 2,
+  /// Computed or inferred from other evidence.
+  DERIVED = 3,
+  /// Describes a counterfactual case.
+  HYPOTHETICAL = 4
+}
+
+/// Outcome as reported. A replacement step may supersede an earlier
+/// attempt without changing its original status.
+enum xrcStatus : byte {
+  UNKNOWN = 0,
+  SUCCEEDED = 1,
+  FAILED = 2,
+  REFUSED = 3,
+  CANCELED = 4,
+  SUPERSEDED = 5
+}
+
+/// One input, output, configuration or piece of decision evidence. For
+/// SDS records name the standard and use the exact root FlatBuffer with
+/// file identifier, excluding the stream length. A stream contributes one
+/// reference per record in wire order. For other artifacts use the exact
+/// payload bytes and their media type. Leave unavailable fields empty.
+table XRCArtifact {
+  /// Port or role on this step, such as the $PIV frame's port identifier.
+  PORT_ID:string;
+  /// Three-letter SDS code without the dollar sign.
+  STANDARD:string;
+  /// CIDv1 raw SHA-256 of the referenced bytes.
+  CID:string;
+  /// Media type of the referenced bytes, when known.
+  MEDIA_TYPE:string;
+  /// Lowercase hexadecimal SHA-256 of the same bytes as CID.
+  SHA256:string;
+  /// Public source location actually used. Omit private or signed URLs.
+  SOURCE_URL:string;
+  /// First time the bytes were available to this run, RFC 3339 UTC.
+  /// The epoch modeled by the data belongs to the referenced record.
+  AVAILABLE_AT:string;
+  /// How the referenced information was obtained.
+  BASIS:xrcBasis = UNKNOWN;
+  /// CID of the signed $DPM covering the publication, when known.
+  PUBLICATION_CID:string;
+  /// CID of the $PVN describing the source lineage, when known.
+  PROVENANCE_CID:string;
+  /// For a reused result, STEP_ID of the step that produced these bytes
+  /// in this run. Match against the producer's outputs by content identity.
+  SOURCE_STEP_ID:string;
+}
+
+/// One action in a run. The recorder retains the actual method, invocation
+/// and results separately from any plans. Parentage denotes a calling
+/// relationship. Data dependencies are explicit on the artifact references.
+table XRCStep {
+  /// Unique within the enclosing RUN_ID.
+  STEP_ID:string (required);
+  /// Calling step in this run. Empty for a top-level action.
+  PARENT_STEP_ID:string;
+  /// Earlier step in this run which this attempt replaces.
+  SUPERSEDES_STEP_ID:string;
+  /// Public identifier of the actor making the call, when known.
+  ACTOR_ID:string;
+  /// Which kind of operation was attempted.
+  KIND:xrcStepKind = UNKNOWN;
+  /// Actual operation identifier, such as $PIVRequest.METHOD_ID.
+  METHOD_ID:string;
+  /// Module, model, solver or service identifier as resolved at execution.
+  IMPLEMENTATION_ID:string;
+  /// Version or revision of the implementation that handled the call.
+  IMPLEMENTATION_VERSION:string;
+  /// Published artifact CID using the publisher's codec, when available.
+  IMPLEMENTATION_CID:string;
+  /// Lowercase hexadecimal SHA-256 of the exact published artifact.
+  IMPLEMENTATION_SHA256:string;
+  /// Lowercase hexadecimal SHA-256 of the executable bytes actually run.
+  /// They can differ from the artifact that carries a publication trailer.
+  CODE_SHA256:string;
+  /// Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID.
+  TRACE_ID:string;
+  /// Evidence for the occurrence of the step.
+  BASIS:xrcBasis = UNKNOWN;
+  /// Reported disposition of this attempt.
+  STATUS:xrcStatus = UNKNOWN;
+  /// True when an integer status code was reported, including zero.
+  HAS_STATUS_CODE:bool;
+  /// Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE.
+  STATUS_CODE:int;
+  /// Stable public failure or refusal code. Omit private diagnostics.
+  FAILURE_CODE:string;
+  /// Start of this attempt, RFC 3339 UTC.
+  STARTED_AT:string;
+  /// End of this attempt, RFC 3339 UTC.
+  ENDED_AT:string;
+  /// Measured elapsed milliseconds. -1 means unavailable.
+  DURATION_MS:double = -1;
+  /// Inputs actually supplied, or intended inputs on a planned step.
+  INPUTS:[XRCArtifact];
+  /// Results of this attempt, including any partial outputs.
+  OUTPUTS:[XRCArtifact];
+  /// Configuration in effect for this step, such as a $PCF record.
+  CONFIGURATION:XRCArtifact;
+  /// Concise public selection criterion or stated reason for the decision.
+  SELECTION_BASIS:string;
+  /// Evidence available when that selection was made.
+  EVIDENCE:[XRCArtifact];
+}
+
+/// One run of one task. The scenario is identified by stable ID so the
+/// enclosing $SCN can link to these bytes without a circular content hash.
+table XRC {
+  /// SCENARIO_ID of the referring $SCN, if there is one.
+  SCENARIO_ID:string;
+  /// Stable across separate attempts to perform the same task.
+  TASK_ID:string (required);
+  /// Unique identifier for this run of TASK_ID.
+  RUN_ID:string (required);
+  /// Steps in recording order. Concurrent calls may overlap.
+  STEPS:[XRCStep] (required);
+}
+
+root_type XRC;
+file_identifier "$XRC";`,
+      files: [
+        "./dist/XRC/XRC.sw.tar.gz",
+        "./dist/XRC/XRC.py.tar.gz",
+        "./dist/XRC/XRC.lob.tar.gz",
+        "./dist/XRC/XRC.go.tar.gz",
+        "./dist/XRC/XRC.js.tar.gz",
+        "./dist/XRC/XRC.dart.tar.gz",
+        "./dist/XRC/XRC.cs.tar.gz",
+        "./dist/XRC/XRC.java.tar.gz",
+        "./dist/XRC/XRC.rs.tar.gz",
+        "./dist/XRC/XRC.php.tar.gz",
+        "./dist/XRC/XRC.json.tar.gz",
+        "./dist/XRC/XRC.fbjson.tar.gz",
+        "./dist/XRC/XRC.cpp.tar.gz",
+        "./dist/XRC/XRC.kt.tar.gz",
+        "./dist/XRC/XRC.ts.tar.gz"
+      ]
+    },
     SDI: {
       IDL: `// Hash: f5030fa426c48c2b77c2002390a9ed78fb150d6f2295e21d9fc580fe1a4b2dfd
 // Version: 1.259.0
@@ -11756,8 +11930,8 @@ file_identifier "$PUR";`,
       ]
     },
     SCN: {
-      IDL: `// Hash: c51dbe9c7f45c4f3ae002c3e34d3964dbb2bc963b196f4fe1fdf72c52ce744a6
-// Version: 1.136.12
+      IDL: `// Hash: ddd46285c0f70c057a96ccbc64c854a3f4a4463812bed25bd6c8d7109b8ef65a
+// Version: 1.136.13
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -12035,6 +12209,15 @@ table SCNReference {
   /// The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
   /// as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
   BRANCH_EPOCH:string;
+  /// Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+  /// Empty leaves this end of the reference unbounded within its coverage.
+  TRAJECTORY_START_EPOCH:string;
+  /// Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+  /// When both bounds are set this must be at or after the start.
+  TRAJECTORY_STOP_EPOCH:string;
+  /// NAIF integer code of the encounter target. Zero means no encounter
+  /// target selected. This does not change the trajectory's central body.
+  TARGET_NAIF_ID:int;
 }
 
 /// Imported scenario event payload composed from existing SDS records.
@@ -12276,6 +12459,11 @@ table SCN {
   REVISION_SEQ:uint32;
   /// Unix timestamp in milliseconds when this scenario revision was authored.
   CREATED_AT:uint64;
+  /// CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+  /// Hash each root FlatBuffer with its identifier and no length prefix.
+  /// The receipt's SCENARIO_ID must match this scenario. Different runs
+  /// of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+  EXECUTION_RECEIPT_CIDS:[string];
 }
 
 root_type SCN;
@@ -17943,8 +18131,8 @@ file_identifier "$RND";`,
       ]
     },
     REC: {
-      IDL: `// Hash: e260fabd22d781abff687adf8ff14334acf5f453e08d9fe91d732234dbcfcb80
-// Version: 1.44.106
+      IDL: `// Hash: 794198a30e53e5959ffc496a7a8b32c9acbff106155179e3753c630a01dc74bd
+// Version: 1.44.107
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -18275,6 +18463,7 @@ include "../WTH/main.fbs";
 include "../WXA/main.fbs";
 include "../WXF/main.fbs";
 include "../XMT/main.fbs";
+include "../XRC/main.fbs";
 include "../XTC/main.fbs";
 
 /// ORDINAL FREEZE -- APPEND ONLY, FOREVER.
@@ -18441,7 +18630,8 @@ enum RecordTypeExtended : ushort {
   CMP = 327,
   STD = 328,
   WXA = 329,
-  MLS = 330
+  MLS = 330,
+  XRC = 331
 }  // Wide record types
 
 /// Individual record wrapper for any standard type
@@ -106901,6 +107091,248 @@ the configuration, not one physical sensor, so it has no $SEN.`,
       },
       $ref: "#/definitions/OSM"
     },
+    XRC: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        xrcStepKind: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "API",
+            "TOOL",
+            "MODULE",
+            "MODEL",
+            "SOLVER",
+            "DECISION"
+          ]
+        },
+        xrcBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OBSERVED",
+            "PLANNED",
+            "DERIVED",
+            "HYPOTHETICAL"
+          ]
+        },
+        xrcStatus: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "SUCCEEDED",
+            "FAILED",
+            "REFUSED",
+            "CANCELED",
+            "SUPERSEDED"
+          ]
+        },
+        XRCArtifact: {
+          type: "object",
+          description: "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
+          properties: {
+            PORT_ID: {
+              type: "string",
+              description: "Port or role on this step, such as the $PIV frame's port identifier."
+            },
+            STANDARD: {
+              type: "string",
+              description: "Three-letter SDS code without the dollar sign."
+            },
+            CID: {
+              type: "string",
+              description: "CIDv1 raw SHA-256 of the referenced bytes."
+            },
+            MEDIA_TYPE: {
+              type: "string",
+              description: "Media type of the referenced bytes, when known."
+            },
+            SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the same bytes as CID."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public source location actually used. Omit private or signed URLs."
+            },
+            AVAILABLE_AT: {
+              type: "string",
+              description: "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record."
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "How the referenced information was obtained."
+            },
+            PUBLICATION_CID: {
+              type: "string",
+              description: "CID of the signed $DPM covering the publication, when known."
+            },
+            PROVENANCE_CID: {
+              type: "string",
+              description: "CID of the $PVN describing the source lineage, when known."
+            },
+            SOURCE_STEP_ID: {
+              type: "string",
+              description: "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity."
+            }
+          },
+          additionalProperties: false
+        },
+        XRCStep: {
+          type: "object",
+          description: "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
+          properties: {
+            STEP_ID: {
+              type: "string",
+              description: "Unique within the enclosing RUN_ID."
+            },
+            PARENT_STEP_ID: {
+              type: "string",
+              description: "Calling step in this run. Empty for a top-level action."
+            },
+            SUPERSEDES_STEP_ID: {
+              type: "string",
+              description: "Earlier step in this run which this attempt replaces."
+            },
+            ACTOR_ID: {
+              type: "string",
+              description: "Public identifier of the actor making the call, when known."
+            },
+            KIND: {
+              $ref: "#/definitions/xrcStepKind",
+              description: "Which kind of operation was attempted."
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "Actual operation identifier, such as $PIVRequest.METHOD_ID."
+            },
+            IMPLEMENTATION_ID: {
+              type: "string",
+              description: "Module, model, solver or service identifier as resolved at execution."
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string",
+              description: "Version or revision of the implementation that handled the call."
+            },
+            IMPLEMENTATION_CID: {
+              type: "string",
+              description: "Published artifact CID using the publisher's codec, when available."
+            },
+            IMPLEMENTATION_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the exact published artifact."
+            },
+            CODE_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer."
+            },
+            TRACE_ID: {
+              type: "string",
+              description: "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID."
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "Evidence for the occurrence of the step."
+            },
+            STATUS: {
+              $ref: "#/definitions/xrcStatus",
+              description: "Reported disposition of this attempt."
+            },
+            HAS_STATUS_CODE: {
+              type: "boolean",
+              description: "True when an integer status code was reported, including zero."
+            },
+            STATUS_CODE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE."
+            },
+            FAILURE_CODE: {
+              type: "string",
+              description: "Stable public failure or refusal code. Omit private diagnostics."
+            },
+            STARTED_AT: {
+              type: "string",
+              description: "Start of this attempt, RFC 3339 UTC."
+            },
+            ENDED_AT: {
+              type: "string",
+              description: "End of this attempt, RFC 3339 UTC."
+            },
+            DURATION_MS: {
+              type: "number",
+              description: "Measured elapsed milliseconds. -1 means unavailable."
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Inputs actually supplied, or intended inputs on a planned step."
+            },
+            OUTPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Results of this attempt, including any partial outputs."
+            },
+            CONFIGURATION: {
+              $ref: "#/definitions/XRCArtifact",
+              description: "Configuration in effect for this step, such as a $PCF record."
+            },
+            SELECTION_BASIS: {
+              type: "string",
+              description: "Concise public selection criterion or stated reason for the decision."
+            },
+            EVIDENCE: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Evidence available when that selection was made."
+            }
+          },
+          required: [
+            "STEP_ID"
+          ],
+          additionalProperties: false
+        },
+        XRC: {
+          type: "object",
+          description: "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
+          properties: {
+            SCENARIO_ID: {
+              type: "string",
+              description: "SCENARIO_ID of the referring $SCN, if there is one."
+            },
+            TASK_ID: {
+              type: "string",
+              description: "Stable across separate attempts to perform the same task."
+            },
+            RUN_ID: {
+              type: "string",
+              description: "Unique identifier for this run of TASK_ID."
+            },
+            STEPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCStep"
+              },
+              description: "Steps in recording order. Concurrent calls may overlap."
+            }
+          },
+          required: [
+            "TASK_ID",
+            "RUN_ID",
+            "STEPS"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/XRC"
+    },
     SDI: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -133065,6 +133497,20 @@ provider's reviewed register). Never free text.`
             BRANCH_EPOCH: {
               type: "string",
               description: "The instant this branch leaves the flight named by PARENT_REFERENCE_ID,\nas an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set."
+            },
+            TRAJECTORY_START_EPOCH: {
+              type: "string",
+              description: "Inclusive start of the selected trajectory interval, ISO-8601 UTC.\nEmpty leaves this end of the reference unbounded within its coverage."
+            },
+            TRAJECTORY_STOP_EPOCH: {
+              type: "string",
+              description: "Inclusive end of the selected trajectory interval, ISO-8601 UTC.\nWhen both bounds are set this must be at or after the start."
+            },
+            TARGET_NAIF_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "NAIF integer code of the encounter target. Zero means no encounter\ntarget selected. This does not change the trajectory's central body."
             }
           },
           additionalProperties: false
@@ -133543,6 +133989,13 @@ zero. The record's CID is computed over the signed bytes.`
               minimum: 0,
               maximum: 18446744073709552e3,
               description: "Unix timestamp in milliseconds when this scenario revision was authored."
+            },
+            EXECUTION_RECEIPT_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC."
             }
           },
           additionalProperties: false
@@ -189342,6 +189795,39 @@ stated.`
             "NoProduct"
           ]
         },
+        xrcStepKind: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "API",
+            "TOOL",
+            "MODULE",
+            "MODEL",
+            "SOLVER",
+            "DECISION"
+          ]
+        },
+        xrcBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OBSERVED",
+            "PLANNED",
+            "DERIVED",
+            "HYPOTHETICAL"
+          ]
+        },
+        xrcStatus: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "SUCCEEDED",
+            "FAILED",
+            "REFUSED",
+            "CANCELED",
+            "SUPERSEDED"
+          ]
+        },
         ComparisonOperator: {
           type: "string",
           enum: [
@@ -189826,7 +190312,8 @@ stated.`
             "CMP",
             "STD",
             "WXA",
-            "MLS"
+            "MLS",
+            "XRC"
           ]
         },
         ABA: {
@@ -255605,6 +256092,20 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
             BRANCH_EPOCH: {
               type: "string",
               description: "The instant this branch leaves the flight named by PARENT_REFERENCE_ID,\nas an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set."
+            },
+            TRAJECTORY_START_EPOCH: {
+              type: "string",
+              description: "Inclusive start of the selected trajectory interval, ISO-8601 UTC.\nEmpty leaves this end of the reference unbounded within its coverage."
+            },
+            TRAJECTORY_STOP_EPOCH: {
+              type: "string",
+              description: "Inclusive end of the selected trajectory interval, ISO-8601 UTC.\nWhen both bounds are set this must be at or after the start."
+            },
+            TARGET_NAIF_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "NAIF integer code of the encounter target. Zero means no encounter\ntarget selected. This does not change the trajectory's central body."
             }
           },
           additionalProperties: false
@@ -256083,6 +256584,13 @@ zero. The record's CID is computed over the signed bytes.`
               minimum: 0,
               maximum: 18446744073709552e3,
               description: "Unix timestamp in milliseconds when this scenario revision was authored."
+            },
+            EXECUTION_RECEIPT_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC."
             }
           },
           additionalProperties: false
@@ -274107,6 +274615,209 @@ balance service's own rate.`
               $ref: "#/definitions/XMTCausalFreeze"
             }
           },
+          additionalProperties: false
+        },
+        XRCArtifact: {
+          type: "object",
+          description: "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
+          properties: {
+            PORT_ID: {
+              type: "string",
+              description: "Port or role on this step, such as the $PIV frame's port identifier."
+            },
+            STANDARD: {
+              type: "string",
+              description: "Three-letter SDS code without the dollar sign."
+            },
+            CID: {
+              type: "string",
+              description: "CIDv1 raw SHA-256 of the referenced bytes."
+            },
+            MEDIA_TYPE: {
+              type: "string",
+              description: "Media type of the referenced bytes, when known."
+            },
+            SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the same bytes as CID."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public source location actually used. Omit private or signed URLs."
+            },
+            AVAILABLE_AT: {
+              type: "string",
+              description: "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record."
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "How the referenced information was obtained."
+            },
+            PUBLICATION_CID: {
+              type: "string",
+              description: "CID of the signed $DPM covering the publication, when known."
+            },
+            PROVENANCE_CID: {
+              type: "string",
+              description: "CID of the $PVN describing the source lineage, when known."
+            },
+            SOURCE_STEP_ID: {
+              type: "string",
+              description: "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity."
+            }
+          },
+          additionalProperties: false
+        },
+        XRCStep: {
+          type: "object",
+          description: "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
+          properties: {
+            STEP_ID: {
+              type: "string",
+              description: "Unique within the enclosing RUN_ID."
+            },
+            PARENT_STEP_ID: {
+              type: "string",
+              description: "Calling step in this run. Empty for a top-level action."
+            },
+            SUPERSEDES_STEP_ID: {
+              type: "string",
+              description: "Earlier step in this run which this attempt replaces."
+            },
+            ACTOR_ID: {
+              type: "string",
+              description: "Public identifier of the actor making the call, when known."
+            },
+            KIND: {
+              $ref: "#/definitions/xrcStepKind",
+              description: "Which kind of operation was attempted."
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "Actual operation identifier, such as $PIVRequest.METHOD_ID."
+            },
+            IMPLEMENTATION_ID: {
+              type: "string",
+              description: "Module, model, solver or service identifier as resolved at execution."
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string",
+              description: "Version or revision of the implementation that handled the call."
+            },
+            IMPLEMENTATION_CID: {
+              type: "string",
+              description: "Published artifact CID using the publisher's codec, when available."
+            },
+            IMPLEMENTATION_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the exact published artifact."
+            },
+            CODE_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer."
+            },
+            TRACE_ID: {
+              type: "string",
+              description: "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID."
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "Evidence for the occurrence of the step."
+            },
+            STATUS: {
+              $ref: "#/definitions/xrcStatus",
+              description: "Reported disposition of this attempt."
+            },
+            HAS_STATUS_CODE: {
+              type: "boolean",
+              description: "True when an integer status code was reported, including zero."
+            },
+            STATUS_CODE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE."
+            },
+            FAILURE_CODE: {
+              type: "string",
+              description: "Stable public failure or refusal code. Omit private diagnostics."
+            },
+            STARTED_AT: {
+              type: "string",
+              description: "Start of this attempt, RFC 3339 UTC."
+            },
+            ENDED_AT: {
+              type: "string",
+              description: "End of this attempt, RFC 3339 UTC."
+            },
+            DURATION_MS: {
+              type: "number",
+              description: "Measured elapsed milliseconds. -1 means unavailable."
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Inputs actually supplied, or intended inputs on a planned step."
+            },
+            OUTPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Results of this attempt, including any partial outputs."
+            },
+            CONFIGURATION: {
+              $ref: "#/definitions/XRCArtifact",
+              description: "Configuration in effect for this step, such as a $PCF record."
+            },
+            SELECTION_BASIS: {
+              type: "string",
+              description: "Concise public selection criterion or stated reason for the decision."
+            },
+            EVIDENCE: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Evidence available when that selection was made."
+            }
+          },
+          required: [
+            "STEP_ID"
+          ],
+          additionalProperties: false
+        },
+        XRC: {
+          type: "object",
+          description: "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
+          properties: {
+            SCENARIO_ID: {
+              type: "string",
+              description: "SCENARIO_ID of the referring $SCN, if there is one."
+            },
+            TASK_ID: {
+              type: "string",
+              description: "Stable across separate attempts to perform the same task."
+            },
+            RUN_ID: {
+              type: "string",
+              description: "Unique identifier for this run of TASK_ID."
+            },
+            STEPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCStep"
+              },
+              description: "Steps in recording order. Concurrent calls may overlap."
+            }
+          },
+          required: [
+            "TASK_ID",
+            "RUN_ID",
+            "STEPS"
+          ],
           additionalProperties: false
         },
         IntegerDataEncoding: {
@@ -362725,6 +363436,20 @@ provider's reviewed register). Never free text.`
             BRANCH_EPOCH: {
               type: "string",
               description: "The instant this branch leaves the flight named by PARENT_REFERENCE_ID,\nas an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set."
+            },
+            TRAJECTORY_START_EPOCH: {
+              type: "string",
+              description: "Inclusive start of the selected trajectory interval, ISO-8601 UTC.\nEmpty leaves this end of the reference unbounded within its coverage."
+            },
+            TRAJECTORY_STOP_EPOCH: {
+              type: "string",
+              description: "Inclusive end of the selected trajectory interval, ISO-8601 UTC.\nWhen both bounds are set this must be at or after the start."
+            },
+            TARGET_NAIF_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "NAIF integer code of the encounter target. Zero means no encounter\ntarget selected. This does not change the trajectory's central body."
             }
           },
           additionalProperties: false
@@ -363203,6 +363928,13 @@ zero. The record's CID is computed over the signed bytes.`
               minimum: 0,
               maximum: 18446744073709552e3,
               description: "Unix timestamp in milliseconds when this scenario revision was authored."
+            },
+            EXECUTION_RECEIPT_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC."
             }
           },
           additionalProperties: false
@@ -575755,6 +576487,458 @@ the configuration, not one physical sensor, so it has no $SEN.`,
       "x-flatbuffer-root-type": "OSM",
       "x-flatbuffer-file-identifier": "$OSM"
     },
+    XRC: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        xrcStepKind: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "API",
+            "TOOL",
+            "MODULE",
+            "MODEL",
+            "SOLVER",
+            "DECISION"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            API: {
+              value: 1
+            },
+            TOOL: {
+              value: 2
+            },
+            MODULE: {
+              value: 3
+            },
+            MODEL: {
+              value: 4
+            },
+            SOLVER: {
+              value: 5
+            },
+            DECISION: {
+              value: 6
+            }
+          }
+        },
+        xrcBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OBSERVED",
+            "PLANNED",
+            "DERIVED",
+            "HYPOTHETICAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            OBSERVED: {
+              value: 1,
+              description: "Directly recorded from the call or the source."
+            },
+            PLANNED: {
+              value: 2,
+              description: "Scheduled or proposed, with no assertion of execution."
+            },
+            DERIVED: {
+              value: 3,
+              description: "Computed or inferred from other evidence."
+            },
+            HYPOTHETICAL: {
+              value: 4,
+              description: "Describes a counterfactual case."
+            }
+          }
+        },
+        xrcStatus: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "SUCCEEDED",
+            "FAILED",
+            "REFUSED",
+            "CANCELED",
+            "SUPERSEDED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            SUCCEEDED: {
+              value: 1
+            },
+            FAILED: {
+              value: 2
+            },
+            REFUSED: {
+              value: 3
+            },
+            CANCELED: {
+              value: 4
+            },
+            SUPERSEDED: {
+              value: 5
+            }
+          }
+        },
+        XRCArtifact: {
+          type: "object",
+          description: "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
+          properties: {
+            PORT_ID: {
+              type: "string",
+              description: "Port or role on this step, such as the $PIV frame's port identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            STANDARD: {
+              type: "string",
+              description: "Three-letter SDS code without the dollar sign.",
+              "x-flatbuffer-type": "string"
+            },
+            CID: {
+              type: "string",
+              description: "CIDv1 raw SHA-256 of the referenced bytes.",
+              "x-flatbuffer-type": "string"
+            },
+            MEDIA_TYPE: {
+              type: "string",
+              description: "Media type of the referenced bytes, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the same bytes as CID.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public source location actually used. Omit private or signed URLs.",
+              "x-flatbuffer-type": "string"
+            },
+            AVAILABLE_AT: {
+              type: "string",
+              description: "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record.",
+              "x-flatbuffer-type": "string"
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "How the referenced information was obtained.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                OBSERVED: {
+                  value: 1,
+                  description: "Directly recorded from the call or the source."
+                },
+                PLANNED: {
+                  value: 2,
+                  description: "Scheduled or proposed, with no assertion of execution."
+                },
+                DERIVED: {
+                  value: 3,
+                  description: "Computed or inferred from other evidence."
+                },
+                HYPOTHETICAL: {
+                  value: 4,
+                  description: "Describes a counterfactual case."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PUBLICATION_CID: {
+              type: "string",
+              description: "CID of the signed $DPM covering the publication, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE_CID: {
+              type: "string",
+              description: "CID of the $PVN describing the source lineage, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_STEP_ID: {
+              type: "string",
+              description: "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        XRCStep: {
+          type: "object",
+          description: "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
+          properties: {
+            STEP_ID: {
+              type: "string",
+              description: "Unique within the enclosing RUN_ID.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PARENT_STEP_ID: {
+              type: "string",
+              description: "Calling step in this run. Empty for a top-level action.",
+              "x-flatbuffer-type": "string"
+            },
+            SUPERSEDES_STEP_ID: {
+              type: "string",
+              description: "Earlier step in this run which this attempt replaces.",
+              "x-flatbuffer-type": "string"
+            },
+            ACTOR_ID: {
+              type: "string",
+              description: "Public identifier of the actor making the call, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            KIND: {
+              $ref: "#/definitions/xrcStepKind",
+              description: "Which kind of operation was attempted.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                API: {
+                  value: 1
+                },
+                TOOL: {
+                  value: 2
+                },
+                MODULE: {
+                  value: 3
+                },
+                MODEL: {
+                  value: 4
+                },
+                SOLVER: {
+                  value: 5
+                },
+                DECISION: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "Actual operation identifier, such as $PIVRequest.METHOD_ID.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_ID: {
+              type: "string",
+              description: "Module, model, solver or service identifier as resolved at execution.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string",
+              description: "Version or revision of the implementation that handled the call.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_CID: {
+              type: "string",
+              description: "Published artifact CID using the publisher's codec, when available.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the exact published artifact.",
+              "x-flatbuffer-type": "string"
+            },
+            CODE_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer.",
+              "x-flatbuffer-type": "string"
+            },
+            TRACE_ID: {
+              type: "string",
+              description: "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID.",
+              "x-flatbuffer-type": "string"
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "Evidence for the occurrence of the step.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                OBSERVED: {
+                  value: 1,
+                  description: "Directly recorded from the call or the source."
+                },
+                PLANNED: {
+                  value: 2,
+                  description: "Scheduled or proposed, with no assertion of execution."
+                },
+                DERIVED: {
+                  value: 3,
+                  description: "Computed or inferred from other evidence."
+                },
+                HYPOTHETICAL: {
+                  value: 4,
+                  description: "Describes a counterfactual case."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            STATUS: {
+              $ref: "#/definitions/xrcStatus",
+              description: "Reported disposition of this attempt.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                SUCCEEDED: {
+                  value: 1
+                },
+                FAILED: {
+                  value: 2
+                },
+                REFUSED: {
+                  value: 3
+                },
+                CANCELED: {
+                  value: 4
+                },
+                SUPERSEDED: {
+                  value: 5
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            HAS_STATUS_CODE: {
+              type: "boolean",
+              description: "True when an integer status code was reported, including zero.",
+              "x-flatbuffer-type": "bool"
+            },
+            STATUS_CODE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE.",
+              "x-flatbuffer-type": "int"
+            },
+            FAILURE_CODE: {
+              type: "string",
+              description: "Stable public failure or refusal code. Omit private diagnostics.",
+              "x-flatbuffer-type": "string"
+            },
+            STARTED_AT: {
+              type: "string",
+              description: "Start of this attempt, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            ENDED_AT: {
+              type: "string",
+              description: "End of this attempt, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            DURATION_MS: {
+              type: "number",
+              description: "Measured elapsed milliseconds. -1 means unavailable.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "-1"
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Inputs actually supplied, or intended inputs on a planned step.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            },
+            OUTPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Results of this attempt, including any partial outputs.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            },
+            CONFIGURATION: {
+              $ref: "#/definitions/XRCArtifact",
+              description: "Configuration in effect for this step, such as a $PCF record.",
+              "x-flatbuffer-type": "XRCArtifact"
+            },
+            SELECTION_BASIS: {
+              type: "string",
+              description: "Concise public selection criterion or stated reason for the decision.",
+              "x-flatbuffer-type": "string"
+            },
+            EVIDENCE: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Evidence available when that selection was made.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            }
+          },
+          required: [
+            "STEP_ID"
+          ],
+          additionalProperties: false
+        },
+        XRC: {
+          type: "object",
+          description: "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
+          properties: {
+            SCENARIO_ID: {
+              type: "string",
+              description: "SCENARIO_ID of the referring $SCN, if there is one.",
+              "x-flatbuffer-type": "string"
+            },
+            TASK_ID: {
+              type: "string",
+              description: "Stable across separate attempts to perform the same task.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            RUN_ID: {
+              type: "string",
+              description: "Unique identifier for this run of TASK_ID.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            STEPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCStep"
+              },
+              description: "Steps in recording order. Concurrent calls may overlap.",
+              "x-flatbuffer-type": "[XRCStep]",
+              "x-flatbuffer-required": true
+            }
+          },
+          required: [
+            "TASK_ID",
+            "RUN_ID",
+            "STEPS"
+          ],
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/XRC",
+      "x-flatbuffer-root-type": "XRC",
+      "x-flatbuffer-file-identifier": "$XRC"
+    },
     SDI: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -644712,6 +645896,23 @@ provider's reviewed register). Never free text.`,
               type: "string",
               description: "The instant this branch leaves the flight named by PARENT_REFERENCE_ID,\nas an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.",
               "x-flatbuffer-type": "string"
+            },
+            TRAJECTORY_START_EPOCH: {
+              type: "string",
+              description: "Inclusive start of the selected trajectory interval, ISO-8601 UTC.\nEmpty leaves this end of the reference unbounded within its coverage.",
+              "x-flatbuffer-type": "string"
+            },
+            TRAJECTORY_STOP_EPOCH: {
+              type: "string",
+              description: "Inclusive end of the selected trajectory interval, ISO-8601 UTC.\nWhen both bounds are set this must be at or after the start.",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_NAIF_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "NAIF integer code of the encounter target. Zero means no encounter\ntarget selected. This does not change the trajectory's central body.",
+              "x-flatbuffer-type": "int"
             }
           },
           additionalProperties: false
@@ -645568,6 +646769,14 @@ zero. The record's CID is computed over the signed bytes.`,
               maximum: 18446744073709552e3,
               description: "Unix timestamp in milliseconds when this scenario revision was authored.",
               "x-flatbuffer-type": "uint64"
+            },
+            EXECUTION_RECEIPT_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC.",
+              "x-flatbuffer-type": "[string]"
             }
           },
           additionalProperties: false
@@ -779016,6 +780225,109 @@ stated.`,
             }
           }
         },
+        xrcStepKind: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "API",
+            "TOOL",
+            "MODULE",
+            "MODEL",
+            "SOLVER",
+            "DECISION"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            API: {
+              value: 1
+            },
+            TOOL: {
+              value: 2
+            },
+            MODULE: {
+              value: 3
+            },
+            MODEL: {
+              value: 4
+            },
+            SOLVER: {
+              value: 5
+            },
+            DECISION: {
+              value: 6
+            }
+          }
+        },
+        xrcBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OBSERVED",
+            "PLANNED",
+            "DERIVED",
+            "HYPOTHETICAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            OBSERVED: {
+              value: 1,
+              description: "Directly recorded from the call or the source."
+            },
+            PLANNED: {
+              value: 2,
+              description: "Scheduled or proposed, with no assertion of execution."
+            },
+            DERIVED: {
+              value: 3,
+              description: "Computed or inferred from other evidence."
+            },
+            HYPOTHETICAL: {
+              value: 4,
+              description: "Describes a counterfactual case."
+            }
+          }
+        },
+        xrcStatus: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "SUCCEEDED",
+            "FAILED",
+            "REFUSED",
+            "CANCELED",
+            "SUPERSEDED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            SUCCEEDED: {
+              value: 1
+            },
+            FAILED: {
+              value: 2
+            },
+            REFUSED: {
+              value: 3
+            },
+            CANCELED: {
+              value: 4
+            },
+            SUPERSEDED: {
+              value: 5
+            }
+          }
+        },
         ComparisonOperator: {
           type: "string",
           enum: [
@@ -779840,7 +781152,8 @@ stated.`,
             "CMP",
             "STD",
             "WXA",
-            "MLS"
+            "MLS",
+            "XRC"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ushort",
@@ -780072,6 +781385,9 @@ stated.`,
             },
             MLS: {
               value: 330
+            },
+            XRC: {
+              value: 331
             }
           }
         },
@@ -887472,6 +888788,23 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
               type: "string",
               description: "The instant this branch leaves the flight named by PARENT_REFERENCE_ID,\nas an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.",
               "x-flatbuffer-type": "string"
+            },
+            TRAJECTORY_START_EPOCH: {
+              type: "string",
+              description: "Inclusive start of the selected trajectory interval, ISO-8601 UTC.\nEmpty leaves this end of the reference unbounded within its coverage.",
+              "x-flatbuffer-type": "string"
+            },
+            TRAJECTORY_STOP_EPOCH: {
+              type: "string",
+              description: "Inclusive end of the selected trajectory interval, ISO-8601 UTC.\nWhen both bounds are set this must be at or after the start.",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_NAIF_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "NAIF integer code of the encounter target. Zero means no encounter\ntarget selected. This does not change the trajectory's central body.",
+              "x-flatbuffer-type": "int"
             }
           },
           additionalProperties: false
@@ -888328,6 +889661,14 @@ zero. The record's CID is computed over the signed bytes.`,
               maximum: 18446744073709552e3,
               description: "Unix timestamp in milliseconds when this scenario revision was authored.",
               "x-flatbuffer-type": "uint64"
+            },
+            EXECUTION_RECEIPT_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC.",
+              "x-flatbuffer-type": "[string]"
             }
           },
           additionalProperties: false
@@ -919546,6 +920887,347 @@ balance service's own rate.`,
           },
           additionalProperties: false
         },
+        XRCArtifact: {
+          type: "object",
+          description: "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
+          properties: {
+            PORT_ID: {
+              type: "string",
+              description: "Port or role on this step, such as the $PIV frame's port identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            STANDARD: {
+              type: "string",
+              description: "Three-letter SDS code without the dollar sign.",
+              "x-flatbuffer-type": "string"
+            },
+            CID: {
+              type: "string",
+              description: "CIDv1 raw SHA-256 of the referenced bytes.",
+              "x-flatbuffer-type": "string"
+            },
+            MEDIA_TYPE: {
+              type: "string",
+              description: "Media type of the referenced bytes, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the same bytes as CID.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public source location actually used. Omit private or signed URLs.",
+              "x-flatbuffer-type": "string"
+            },
+            AVAILABLE_AT: {
+              type: "string",
+              description: "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record.",
+              "x-flatbuffer-type": "string"
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "How the referenced information was obtained.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                OBSERVED: {
+                  value: 1,
+                  description: "Directly recorded from the call or the source."
+                },
+                PLANNED: {
+                  value: 2,
+                  description: "Scheduled or proposed, with no assertion of execution."
+                },
+                DERIVED: {
+                  value: 3,
+                  description: "Computed or inferred from other evidence."
+                },
+                HYPOTHETICAL: {
+                  value: 4,
+                  description: "Describes a counterfactual case."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PUBLICATION_CID: {
+              type: "string",
+              description: "CID of the signed $DPM covering the publication, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE_CID: {
+              type: "string",
+              description: "CID of the $PVN describing the source lineage, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_STEP_ID: {
+              type: "string",
+              description: "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        XRCStep: {
+          type: "object",
+          description: "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
+          properties: {
+            STEP_ID: {
+              type: "string",
+              description: "Unique within the enclosing RUN_ID.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PARENT_STEP_ID: {
+              type: "string",
+              description: "Calling step in this run. Empty for a top-level action.",
+              "x-flatbuffer-type": "string"
+            },
+            SUPERSEDES_STEP_ID: {
+              type: "string",
+              description: "Earlier step in this run which this attempt replaces.",
+              "x-flatbuffer-type": "string"
+            },
+            ACTOR_ID: {
+              type: "string",
+              description: "Public identifier of the actor making the call, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            KIND: {
+              $ref: "#/definitions/xrcStepKind",
+              description: "Which kind of operation was attempted.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                API: {
+                  value: 1
+                },
+                TOOL: {
+                  value: 2
+                },
+                MODULE: {
+                  value: 3
+                },
+                MODEL: {
+                  value: 4
+                },
+                SOLVER: {
+                  value: 5
+                },
+                DECISION: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "Actual operation identifier, such as $PIVRequest.METHOD_ID.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_ID: {
+              type: "string",
+              description: "Module, model, solver or service identifier as resolved at execution.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string",
+              description: "Version or revision of the implementation that handled the call.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_CID: {
+              type: "string",
+              description: "Published artifact CID using the publisher's codec, when available.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the exact published artifact.",
+              "x-flatbuffer-type": "string"
+            },
+            CODE_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer.",
+              "x-flatbuffer-type": "string"
+            },
+            TRACE_ID: {
+              type: "string",
+              description: "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID.",
+              "x-flatbuffer-type": "string"
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "Evidence for the occurrence of the step.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                OBSERVED: {
+                  value: 1,
+                  description: "Directly recorded from the call or the source."
+                },
+                PLANNED: {
+                  value: 2,
+                  description: "Scheduled or proposed, with no assertion of execution."
+                },
+                DERIVED: {
+                  value: 3,
+                  description: "Computed or inferred from other evidence."
+                },
+                HYPOTHETICAL: {
+                  value: 4,
+                  description: "Describes a counterfactual case."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            STATUS: {
+              $ref: "#/definitions/xrcStatus",
+              description: "Reported disposition of this attempt.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                SUCCEEDED: {
+                  value: 1
+                },
+                FAILED: {
+                  value: 2
+                },
+                REFUSED: {
+                  value: 3
+                },
+                CANCELED: {
+                  value: 4
+                },
+                SUPERSEDED: {
+                  value: 5
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            HAS_STATUS_CODE: {
+              type: "boolean",
+              description: "True when an integer status code was reported, including zero.",
+              "x-flatbuffer-type": "bool"
+            },
+            STATUS_CODE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE.",
+              "x-flatbuffer-type": "int"
+            },
+            FAILURE_CODE: {
+              type: "string",
+              description: "Stable public failure or refusal code. Omit private diagnostics.",
+              "x-flatbuffer-type": "string"
+            },
+            STARTED_AT: {
+              type: "string",
+              description: "Start of this attempt, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            ENDED_AT: {
+              type: "string",
+              description: "End of this attempt, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            DURATION_MS: {
+              type: "number",
+              description: "Measured elapsed milliseconds. -1 means unavailable.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "-1"
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Inputs actually supplied, or intended inputs on a planned step.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            },
+            OUTPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Results of this attempt, including any partial outputs.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            },
+            CONFIGURATION: {
+              $ref: "#/definitions/XRCArtifact",
+              description: "Configuration in effect for this step, such as a $PCF record.",
+              "x-flatbuffer-type": "XRCArtifact"
+            },
+            SELECTION_BASIS: {
+              type: "string",
+              description: "Concise public selection criterion or stated reason for the decision.",
+              "x-flatbuffer-type": "string"
+            },
+            EVIDENCE: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Evidence available when that selection was made.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            }
+          },
+          required: [
+            "STEP_ID"
+          ],
+          additionalProperties: false
+        },
+        XRC: {
+          type: "object",
+          description: "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
+          properties: {
+            SCENARIO_ID: {
+              type: "string",
+              description: "SCENARIO_ID of the referring $SCN, if there is one.",
+              "x-flatbuffer-type": "string"
+            },
+            TASK_ID: {
+              type: "string",
+              description: "Stable across separate attempts to perform the same task.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            RUN_ID: {
+              type: "string",
+              description: "Unique identifier for this run of TASK_ID.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            STEPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCStep"
+              },
+              description: "Steps in recording order. Concurrent calls may overlap.",
+              "x-flatbuffer-type": "[XRCStep]",
+              "x-flatbuffer-required": true
+            }
+          },
+          required: [
+            "TASK_ID",
+            "RUN_ID",
+            "STEPS"
+          ],
+          additionalProperties: false
+        },
         IntegerDataEncoding: {
           type: "object",
           description: "Integer data encoding specification",
@@ -923709,6 +925391,9 @@ balance service's own rate.`,
                 },
                 MLS: {
                   value: 330
+                },
+                XRC: {
+                  value: 331
                 }
               },
               "x-flatbuffer-default": "NONE"
@@ -1121260,6 +1122945,23 @@ provider's reviewed register). Never free text.`,
               type: "string",
               description: "The instant this branch leaves the flight named by PARENT_REFERENCE_ID,\nas an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.",
               "x-flatbuffer-type": "string"
+            },
+            TRAJECTORY_START_EPOCH: {
+              type: "string",
+              description: "Inclusive start of the selected trajectory interval, ISO-8601 UTC.\nEmpty leaves this end of the reference unbounded within its coverage.",
+              "x-flatbuffer-type": "string"
+            },
+            TRAJECTORY_STOP_EPOCH: {
+              type: "string",
+              description: "Inclusive end of the selected trajectory interval, ISO-8601 UTC.\nWhen both bounds are set this must be at or after the start.",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_NAIF_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "NAIF integer code of the encounter target. Zero means no encounter\ntarget selected. This does not change the trajectory's central body.",
+              "x-flatbuffer-type": "int"
             }
           },
           additionalProperties: false
@@ -1122116,6 +1123818,14 @@ zero. The record's CID is computed over the signed bytes.`,
               maximum: 18446744073709552e3,
               description: "Unix timestamp in milliseconds when this scenario revision was authored.",
               "x-flatbuffer-type": "uint64"
+            },
+            EXECUTION_RECEIPT_CIDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.\nHash each root FlatBuffer with its identifier and no length prefix.\nThe receipt's SCENARIO_ID must match this scenario. Different runs\nof a task have distinct RUN_IDs. A receipt may travel in this $REC.",
+              "x-flatbuffer-type": "[string]"
             }
           },
           additionalProperties: false

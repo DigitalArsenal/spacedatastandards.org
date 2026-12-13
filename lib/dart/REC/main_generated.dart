@@ -334,6 +334,7 @@ import '../WTH/main_generated.dart';
 import '../WXA/main_generated.dart';
 import '../WXF/main_generated.dart';
 import '../XMT/main_generated.dart';
+import '../XRC/main_generated.dart';
 import '../XTC/main_generated.dart';
 
 ///  ORDINAL FREEZE -- APPEND ONLY, FOREVER.
@@ -975,7 +976,8 @@ enum RecordTypeExtended {
   CMP(327),
   STD(328),
   WXA(329),
-  MLS(330);
+  MLS(330),
+  XRC(331);
 
   final int value;
   const RecordTypeExtended(this.value);
@@ -1058,6 +1060,7 @@ enum RecordTypeExtended {
       case 328: return RecordTypeExtended.STD;
       case 329: return RecordTypeExtended.WXA;
       case 330: return RecordTypeExtended.MLS;
+      case 331: return RecordTypeExtended.XRC;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -1066,7 +1069,7 @@ enum RecordTypeExtended {
       value == null ? null : RecordTypeExtended.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 330;
+  static const int maxValue = 331;
   static const fb.Reader<RecordTypeExtended> reader = _RecordTypeExtendedReader();
 }
 

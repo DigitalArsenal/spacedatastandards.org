@@ -241,6 +241,25 @@ public final class SCNReference extends com.google.flatbuffers.Table {
   public String BRANCH_EPOCH() { int o = __offset(74); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer BRANCH_EPOCHAsByteBuffer() { return __vector_as_bytebuffer(74, 1); }
   public ByteBuffer BRANCH_EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 74, 1); }
+  /**
+   * Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+   * Empty leaves this end of the reference unbounded within its coverage.
+   */
+  public String TRAJECTORY_START_EPOCH() { int o = __offset(76); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer TRAJECTORY_START_EPOCHAsByteBuffer() { return __vector_as_bytebuffer(76, 1); }
+  public ByteBuffer TRAJECTORY_START_EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 76, 1); }
+  /**
+   * Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+   * When both bounds are set this must be at or after the start.
+   */
+  public String TRAJECTORY_STOP_EPOCH() { int o = __offset(78); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer TRAJECTORY_STOP_EPOCHAsByteBuffer() { return __vector_as_bytebuffer(78, 1); }
+  public ByteBuffer TRAJECTORY_STOP_EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 78, 1); }
+  /**
+   * NAIF integer code of the encounter target. Zero means no encounter
+   * target selected. This does not change the trajectory's central body.
+   */
+  public int TARGET_NAIF_ID() { int o = __offset(80); return o != 0 ? bb.getInt(o + bb_pos) : 0; }
 
   public static int createSCNReference(FlatBufferBuilder builder,
       int REFERENCE_IDOffset,
@@ -278,8 +297,14 @@ public final class SCNReference extends com.google.flatbuffers.Table {
       int MANEUVER_PLAN_CIDOffset,
       int PROPAGATOR_CONFIG_CIDOffset,
       int PARENT_REFERENCE_IDOffset,
-      int BRANCH_EPOCHOffset) {
-    builder.startTable(36);
+      int BRANCH_EPOCHOffset,
+      int TRAJECTORY_START_EPOCHOffset,
+      int TRAJECTORY_STOP_EPOCHOffset,
+      int TARGET_NAIF_ID) {
+    builder.startTable(39);
+    SCNReference.addTargetNaifId(builder, TARGET_NAIF_ID);
+    SCNReference.addTrajectoryStopEpoch(builder, TRAJECTORY_STOP_EPOCHOffset);
+    SCNReference.addTrajectoryStartEpoch(builder, TRAJECTORY_START_EPOCHOffset);
     SCNReference.addBranchEpoch(builder, BRANCH_EPOCHOffset);
     SCNReference.addParentReferenceId(builder, PARENT_REFERENCE_IDOffset);
     SCNReference.addPropagatorConfigCid(builder, PROPAGATOR_CONFIG_CIDOffset);
@@ -319,7 +344,7 @@ public final class SCNReference extends com.google.flatbuffers.Table {
     return SCNReference.endSCNReference(builder);
   }
 
-  public static void startSCNReference(FlatBufferBuilder builder) { builder.startTable(36); }
+  public static void startSCNReference(FlatBufferBuilder builder) { builder.startTable(39); }
   public static void addReferenceId(FlatBufferBuilder builder, int REFERENCE_IDOffset) { builder.addOffset(0, REFERENCE_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addReferenceKind(FlatBufferBuilder builder, byte REFERENCE_KIND) { builder.addByte(2, REFERENCE_KIND, 0); }
@@ -368,6 +393,9 @@ public final class SCNReference extends com.google.flatbuffers.Table {
   public static void addPropagatorConfigCid(FlatBufferBuilder builder, int PROPAGATOR_CONFIG_CIDOffset) { builder.addOffset(33, PROPAGATOR_CONFIG_CIDOffset, 0); }
   public static void addParentReferenceId(FlatBufferBuilder builder, int PARENT_REFERENCE_IDOffset) { builder.addOffset(34, PARENT_REFERENCE_IDOffset, 0); }
   public static void addBranchEpoch(FlatBufferBuilder builder, int BRANCH_EPOCHOffset) { builder.addOffset(35, BRANCH_EPOCHOffset, 0); }
+  public static void addTrajectoryStartEpoch(FlatBufferBuilder builder, int TRAJECTORY_START_EPOCHOffset) { builder.addOffset(36, TRAJECTORY_START_EPOCHOffset, 0); }
+  public static void addTrajectoryStopEpoch(FlatBufferBuilder builder, int TRAJECTORY_STOP_EPOCHOffset) { builder.addOffset(37, TRAJECTORY_STOP_EPOCHOffset, 0); }
+  public static void addTargetNaifId(FlatBufferBuilder builder, int TARGET_NAIF_ID) { builder.addInt(38, TARGET_NAIF_ID, 0); }
   public static int endSCNReference(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;
