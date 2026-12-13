@@ -800,6 +800,13 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     static let COLOR: VOffset = 56
     static let SHOW_COVARIANCE: VOffset = 58
     static let DISPLAY_STYLE: VOffset = 60
+    static let TRAJECTORY_CID: VOffset = 62
+    static let MODEL_CID: VOffset = 64
+    static let MILESTONES_CID: VOffset = 66
+    static let MANEUVER_PLAN_CID: VOffset = 68
+    static let PROPAGATOR_CONFIG_CID: VOffset = 70
+    static let PARENT_REFERENCE_ID: VOffset = 72
+    static let BRANCH_EPOCH: VOffset = 74
   }
 
   ///  Stable scenario-local id for this reference.
@@ -870,7 +877,32 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   public var SHOW_COVARIANCE: Bool { let o = _accessor.offset(VT.SHOW_COVARIANCE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
   ///  Typed display-style overrides for this reference (object, group, or folder).
   public var DISPLAY_STYLE: SCNDisplayStyle? { let o = _accessor.offset(VT.DISPLAY_STYLE); return o == 0 ? nil : SCNDisplayStyle(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startSCNReference(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 29) }
+  ///  CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A
+  ///  reader dispatches on their file identifier.
+  public var TRAJECTORY_CID: String? { let o = _accessor.offset(VT.TRAJECTORY_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TRAJECTORY_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TRAJECTORY_CID) }
+  ///  CIDv1 of the exact $VAM bytes of the model that draws this reference.
+  public var MODEL_CID: String? { let o = _accessor.offset(VT.MODEL_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MODEL_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MODEL_CID) }
+  ///  CIDv1 of the exact $MLS bytes that time this reference's flight.
+  public var MILESTONES_CID: String? { let o = _accessor.offset(VT.MILESTONES_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MILESTONES_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MILESTONES_CID) }
+  ///  CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies.
+  public var MANEUVER_PLAN_CID: String? { let o = _accessor.offset(VT.MANEUVER_PLAN_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MANEUVER_PLAN_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MANEUVER_PLAN_CID) }
+  ///  CIDv1 of the exact $PCF bytes that configured the propagator this
+  ///  reference's trajectory was flown with.
+  public var PROPAGATOR_CONFIG_CID: String? { let o = _accessor.offset(VT.PROPAGATOR_CONFIG_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROPAGATOR_CONFIG_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROPAGATOR_CONFIG_CID) }
+  ///  REFERENCE_ID of the flight this reference branches from. Set only on a
+  ///  branch: the branch is that flight until BRANCH_EPOCH and leaves it there.
+  public var PARENT_REFERENCE_ID: String? { let o = _accessor.offset(VT.PARENT_REFERENCE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PARENT_REFERENCE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PARENT_REFERENCE_ID) }
+  ///  The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
+  ///  as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
+  public var BRANCH_EPOCH: String? { let o = _accessor.offset(VT.BRANCH_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BRANCH_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BRANCH_EPOCH) }
+  public static func startSCNReference(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
   public static func add(REFERENCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE_ID, at: VT.REFERENCE_ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(REFERENCE_KIND: scenarioReferenceKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REFERENCE_KIND.rawValue, def: 0, at: VT.REFERENCE_KIND) }
@@ -902,6 +934,13 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   public static func add(SHOW_COVARIANCE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHOW_COVARIANCE, def: false,
    at: VT.SHOW_COVARIANCE) }
   public static func add(DISPLAY_STYLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DISPLAY_STYLE, at: VT.DISPLAY_STYLE) }
+  public static func add(TRAJECTORY_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRAJECTORY_CID, at: VT.TRAJECTORY_CID) }
+  public static func add(MODEL_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODEL_CID, at: VT.MODEL_CID) }
+  public static func add(MILESTONES_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MILESTONES_CID, at: VT.MILESTONES_CID) }
+  public static func add(MANEUVER_PLAN_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANEUVER_PLAN_CID, at: VT.MANEUVER_PLAN_CID) }
+  public static func add(PROPAGATOR_CONFIG_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROPAGATOR_CONFIG_CID, at: VT.PROPAGATOR_CONFIG_CID) }
+  public static func add(PARENT_REFERENCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARENT_REFERENCE_ID, at: VT.PARENT_REFERENCE_ID) }
+  public static func add(BRANCH_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BRANCH_EPOCH, at: VT.BRANCH_EPOCH) }
   public static func endSCNReference(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCNReference(
     _ fbb: inout FlatBufferBuilder,
@@ -933,7 +972,14 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     OBSERVATION_RADAROffset OBSERVATION_RADAR: Offset = Offset(),
     COLOROffset COLOR: Offset = Offset(),
     SHOW_COVARIANCE: Bool = false,
-    DISPLAY_STYLEOffset DISPLAY_STYLE: Offset = Offset()
+    DISPLAY_STYLEOffset DISPLAY_STYLE: Offset = Offset(),
+    TRAJECTORY_CIDOffset TRAJECTORY_CID: Offset = Offset(),
+    MODEL_CIDOffset MODEL_CID: Offset = Offset(),
+    MILESTONES_CIDOffset MILESTONES_CID: Offset = Offset(),
+    MANEUVER_PLAN_CIDOffset MANEUVER_PLAN_CID: Offset = Offset(),
+    PROPAGATOR_CONFIG_CIDOffset PROPAGATOR_CONFIG_CID: Offset = Offset(),
+    PARENT_REFERENCE_IDOffset PARENT_REFERENCE_ID: Offset = Offset(),
+    BRANCH_EPOCHOffset BRANCH_EPOCH: Offset = Offset()
   ) -> Offset {
     let __start = SCNReference.startSCNReference(&fbb)
     SCNReference.add(REFERENCE_ID: REFERENCE_ID, &fbb)
@@ -965,6 +1011,13 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     SCNReference.add(COLOR: COLOR, &fbb)
     SCNReference.add(SHOW_COVARIANCE: SHOW_COVARIANCE, &fbb)
     SCNReference.add(DISPLAY_STYLE: DISPLAY_STYLE, &fbb)
+    SCNReference.add(TRAJECTORY_CID: TRAJECTORY_CID, &fbb)
+    SCNReference.add(MODEL_CID: MODEL_CID, &fbb)
+    SCNReference.add(MILESTONES_CID: MILESTONES_CID, &fbb)
+    SCNReference.add(MANEUVER_PLAN_CID: MANEUVER_PLAN_CID, &fbb)
+    SCNReference.add(PROPAGATOR_CONFIG_CID: PROPAGATOR_CONFIG_CID, &fbb)
+    SCNReference.add(PARENT_REFERENCE_ID: PARENT_REFERENCE_ID, &fbb)
+    SCNReference.add(BRANCH_EPOCH: BRANCH_EPOCH, &fbb)
     return SCNReference.endSCNReference(&fbb, start: __start)
   }
 
@@ -999,6 +1052,13 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     try _v.visit(field: VT.COLOR, fieldName: "COLOR", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SHOW_COVARIANCE, fieldName: "SHOW_COVARIANCE", required: false, type: Bool.self)
     try _v.visit(field: VT.DISPLAY_STYLE, fieldName: "DISPLAY_STYLE", required: false, type: ForwardOffset<SCNDisplayStyle>.self)
+    try _v.visit(field: VT.TRAJECTORY_CID, fieldName: "TRAJECTORY_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MODEL_CID, fieldName: "MODEL_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MILESTONES_CID, fieldName: "MILESTONES_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MANEUVER_PLAN_CID, fieldName: "MANEUVER_PLAN_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PROPAGATOR_CONFIG_CID, fieldName: "PROPAGATOR_CONFIG_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PARENT_REFERENCE_ID, fieldName: "PARENT_REFERENCE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BRANCH_EPOCH, fieldName: "BRANCH_EPOCH", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

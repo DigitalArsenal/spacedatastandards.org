@@ -1,5 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
 import { VAMMetadataOnlyReview, VAMMetadataOnlyReviewT } from './VAMMetadataOnlyReview.js';
+import { VAMPart, VAMPartT } from './VAMPart.js';
 import { VAMReview, VAMReviewT } from './VAMReview.js';
 import { VAMVariant, VAMVariantT } from './VAMVariant.js';
 import { visualAssetReviewState } from './visualAssetReviewState.js';
@@ -63,6 +64,11 @@ export declare class VAM implements flatbuffers.IUnpackableObject<VAMT> {
      * Mutually exclusive with REVIEW; metadata-only decisions use METADATA_REVIEW.
      */
     METADATA_REVIEW(obj?: VAMMetadataOnlyReview): VAMMetadataOnlyReview | null;
+    /**
+     * The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+     */
+    PARTS(index: number, obj?: VAMPart): VAMPart | null;
+    partsLength(): number;
     static startVAM(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addVersion(builder: flatbuffers.Builder, VERSIONOffset: flatbuffers.Offset): void;
@@ -82,6 +88,9 @@ export declare class VAM implements flatbuffers.IUnpackableObject<VAMT> {
     static addSupersedesVamCid(builder: flatbuffers.Builder, SUPERSEDES_VAM_CIDOffset: flatbuffers.Offset): void;
     static addDpmCid(builder: flatbuffers.Builder, DPM_CIDOffset: flatbuffers.Offset): void;
     static addMetadataReview(builder: flatbuffers.Builder, METADATA_REVIEWOffset: flatbuffers.Offset): void;
+    static addParts(builder: flatbuffers.Builder, PARTSOffset: flatbuffers.Offset): void;
+    static createPartsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startPartsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endVAM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishVAMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedVAMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -103,7 +112,8 @@ export declare class VAMT implements flatbuffers.IGeneratedObject {
     SUPERSEDES_VAM_CID: string | Uint8Array | null;
     DPM_CID: string | Uint8Array | null;
     METADATA_REVIEW: VAMMetadataOnlyReviewT | null;
-    constructor(ID?: string | Uint8Array | null, VERSION?: string | Uint8Array | null, ENTITY_ID?: string | Uint8Array | null, ENTITY_KIND?: string | Uint8Array | null, CANONICAL_VARIANT_ID?: string | Uint8Array | null, ALTERNATE_VARIANT_IDS?: (string)[], VARIANTS?: (VAMVariantT)[], REVIEW?: VAMReviewT | null, REVIEW_STATE?: visualAssetReviewState, CREATED_AT?: string | Uint8Array | null, UPDATED_AT?: string | Uint8Array | null, SUPERSEDES_VAM_CID?: string | Uint8Array | null, DPM_CID?: string | Uint8Array | null, METADATA_REVIEW?: VAMMetadataOnlyReviewT | null);
+    PARTS: (VAMPartT)[];
+    constructor(ID?: string | Uint8Array | null, VERSION?: string | Uint8Array | null, ENTITY_ID?: string | Uint8Array | null, ENTITY_KIND?: string | Uint8Array | null, CANONICAL_VARIANT_ID?: string | Uint8Array | null, ALTERNATE_VARIANT_IDS?: (string)[], VARIANTS?: (VAMVariantT)[], REVIEW?: VAMReviewT | null, REVIEW_STATE?: visualAssetReviewState, CREATED_AT?: string | Uint8Array | null, UPDATED_AT?: string | Uint8Array | null, SUPERSEDES_VAM_CID?: string | Uint8Array | null, DPM_CID?: string | Uint8Array | null, METADATA_REVIEW?: VAMMetadataOnlyReviewT | null, PARTS?: (VAMPartT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=VAM.d.ts.map

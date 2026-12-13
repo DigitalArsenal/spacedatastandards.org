@@ -97,22 +97,36 @@ class XMT extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    public function getCAUSAL_RULE()
+    {
+        $obj = new XMTCausalRule();
+        $o = $this->__offset(20);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    public function getCAUSAL_FREEZE()
+    {
+        $obj = new XMTCausalFreeze();
+        $o = $this->__offset(22);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startXMT(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(8);
+        $builder->StartObject(10);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return XMT
      */
-    public static function createXMT(FlatBufferBuilder $builder, $MATCH_REQUEST, $MATCH_REPORT, $COMPOSE_RECIPE, $COMPOSE_REPORT, $INTEGRATE_RECIPE, $INTEGRATE_REPORT, $EPOCH_FIT_POLICY, $EPOCH_FIT_REPORT)
+    public static function createXMT(FlatBufferBuilder $builder, $MATCH_REQUEST, $MATCH_REPORT, $COMPOSE_RECIPE, $COMPOSE_REPORT, $INTEGRATE_RECIPE, $INTEGRATE_REPORT, $EPOCH_FIT_POLICY, $EPOCH_FIT_REPORT, $CAUSAL_RULE, $CAUSAL_FREEZE)
     {
-        $builder->startObject(8);
+        $builder->startObject(10);
         self::addMATCH_REQUEST($builder, $MATCH_REQUEST);
         self::addMATCH_REPORT($builder, $MATCH_REPORT);
         self::addCOMPOSE_RECIPE($builder, $COMPOSE_RECIPE);
@@ -121,6 +135,8 @@ class XMT extends Table
         self::addINTEGRATE_REPORT($builder, $INTEGRATE_REPORT);
         self::addEPOCH_FIT_POLICY($builder, $EPOCH_FIT_POLICY);
         self::addEPOCH_FIT_REPORT($builder, $EPOCH_FIT_REPORT);
+        self::addCAUSAL_RULE($builder, $CAUSAL_RULE);
+        self::addCAUSAL_FREEZE($builder, $CAUSAL_FREEZE);
         $o = $builder->endObject();
         return $o;
     }
@@ -203,6 +219,26 @@ class XMT extends Table
     public static function addEPOCH_FIT_REPORT(FlatBufferBuilder $builder, $EPOCH_FIT_REPORT)
     {
         $builder->addOffsetX(7, $EPOCH_FIT_REPORT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCAUSAL_RULE(FlatBufferBuilder $builder, $CAUSAL_RULE)
+    {
+        $builder->addOffsetX(8, $CAUSAL_RULE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCAUSAL_FREEZE(FlatBufferBuilder $builder, $CAUSAL_FREEZE)
+    {
+        $builder->addOffsetX(9, $CAUSAL_FREEZE, 0);
     }
 
     /**

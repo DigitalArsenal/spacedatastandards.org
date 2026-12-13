@@ -160,6 +160,16 @@ public final class PPE extends com.google.flatbuffers.Table {
   public ByteVector unservedStatusVector(ByteVector obj) { int o = __offset(40); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer UNSERVED_STATUSAsByteBuffer() { return __vector_as_bytebuffer(40, 1); }
   public ByteBuffer UNSERVED_STATUSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 40, 1); }
+  /**
+   * NAIF integer code of the ephemeris target (SPK segment target), as
+   * $OEM OBJECT_NAIF_ID.
+   */
+  public int OBJECT_NAIF_ID() { int o = __offset(42); return o != 0 ? bb.getInt(o + bb_pos) : 0; }
+  /**
+   * NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
+   * segment center), as $OEM CENTER_NAIF_ID.
+   */
+  public int CENTER_NAIF_ID() { int o = __offset(44); return o != 0 ? bb.getInt(o + bb_pos) : 0; }
 
   public static int createPPE(FlatBufferBuilder builder,
       int COMMENTOffset,
@@ -180,9 +190,13 @@ public final class PPE extends com.google.flatbuffers.Table {
       int BUILDOffset,
       int UNSERVED_MID_SECONDSOffset,
       int UNSERVED_HALF_SPANOffset,
-      int UNSERVED_STATUSOffset) {
-    builder.startTable(19);
+      int UNSERVED_STATUSOffset,
+      int OBJECT_NAIF_ID,
+      int CENTER_NAIF_ID) {
+    builder.startTable(21);
     PPE.addNominalSegmentSpan(builder, NOMINAL_SEGMENT_SPAN);
+    PPE.addCenterNaifId(builder, CENTER_NAIF_ID);
+    PPE.addObjectNaifId(builder, OBJECT_NAIF_ID);
     PPE.addUnservedStatus(builder, UNSERVED_STATUSOffset);
     PPE.addUnservedHalfSpan(builder, UNSERVED_HALF_SPANOffset);
     PPE.addUnservedMidSeconds(builder, UNSERVED_MID_SECONDSOffset);
@@ -204,7 +218,7 @@ public final class PPE extends com.google.flatbuffers.Table {
     return PPE.endPPE(builder);
   }
 
-  public static void startPPE(FlatBufferBuilder builder) { builder.startTable(19); }
+  public static void startPPE(FlatBufferBuilder builder) { builder.startTable(21); }
   public static void addComment(FlatBufferBuilder builder, int COMMENTOffset) { builder.addOffset(0, COMMENTOffset, 0); }
   public static int createCommentVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startCommentVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
@@ -237,6 +251,8 @@ public final class PPE extends com.google.flatbuffers.Table {
   public static int createUnservedStatusVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createUnservedStatusVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startUnservedStatusVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addObjectNaifId(FlatBufferBuilder builder, int OBJECT_NAIF_ID) { builder.addInt(19, OBJECT_NAIF_ID, 0); }
+  public static void addCenterNaifId(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.addInt(20, CENTER_NAIF_ID, 0); }
   public static int endPPE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

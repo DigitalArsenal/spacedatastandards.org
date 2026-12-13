@@ -56,6 +56,21 @@ enum visualAssetReviewerRole:
     visualAssetReviewerRole_REVIEWER = 1
     visualAssetReviewerRole_ADMIN = 2
 
+/// What a part of a vehicle model is. Append new values only; never reorder or reuse existing values.
+enum visualAssetPartKind:
+    /// Not stated.
+    visualAssetPartKind_UNSPECIFIED = 0
+    /// A stage of the vehicle, numbered by STAGE_NUMBER.
+    visualAssetPartKind_STAGE = 1
+    /// A strap-on booster.
+    visualAssetPartKind_BOOSTER = 2
+    /// A payload fairing or one of its panels.
+    visualAssetPartKind_FAIRING = 3
+    /// A capsule, crewed or not.
+    visualAssetPartKind_CAPSULE = 4
+    /// A part of a kind not listed here; NAME says what it is.
+    visualAssetPartKind_OTHER = 5
+
 class VAMVector3
 
 class VAMScale3
@@ -81,6 +96,8 @@ class VAMApprovedAlternate
 class VAMReview
 
 class VAMMetadataOnlyReview
+
+class VAMPart
 
 class VAM
 
@@ -1026,6 +1043,74 @@ def VAMMetadataOnlyReviewCreateSIGNATUREVector(b_:flatbuffers.builder, v_:[int])
     reverse(v_) e_: b_.PrependUint8(e_)
     return b_.EndVector(v_.length)
 
+/// One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:
+/// they are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.
+class VAMPart : flatbuffers.handle
+    /// Identifier of the part, unique within this VAM. PARENT_PART_ID names a part by it.
+    def ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Name as the source states it, such as "Interim Cryogenic Propulsion Stage".
+    def NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    def KIND() -> visualAssetPartKind:
+        return visualAssetPartKind(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// ID of the part this one hangs from. The root, the part that flies on (such as the capsule), hangs from none; a part
+    /// leaves its parent at SEPARATION_MILESTONE_ID and takes the parts that hang from it along.
+    def PARENT_PART_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Name of the glTF node that draws the part, with its descendants that no other part names; the same in every variant of this VAM.
+    def GLTF_NODE_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// STAGE_NUMBER of the $ROC STAGE this part is. -1 when the part is no stage.
+    def STAGE_NUMBER() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 14, -1)
+    /// $CAT OBJECT_ID (COSPAR international designator) of the part once cataloged, such as "2026-069A". Empty for a part never cataloged.
+    def CAT_OBJECT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// Stable entity key of the part, in the namespace of VAM.ENTITY_ID. The $OPP whose ENTITY_ID equals it carries the part's sourced mass and dimensions.
+    def ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+    /// ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated.
+    def SEPARATION_MILESTONE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 20)
+
+def GetRootAsVAMPart(buf:string): return VAMPart { buf, flatbuffers.indirect(buf, 0) }
+
+struct VAMPartBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(9)
+        return this
+    def add_ID(ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, ID)
+        return this
+    def add_NAME(NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, NAME)
+        return this
+    def add_KIND(KIND:visualAssetPartKind):
+        b_.PrependInt8Slot(2, KIND, 0)
+        return this
+    def add_PARENT_PART_ID(PARENT_PART_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, PARENT_PART_ID)
+        return this
+    def add_GLTF_NODE_NAME(GLTF_NODE_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, GLTF_NODE_NAME)
+        return this
+    def add_STAGE_NUMBER(STAGE_NUMBER:int):
+        b_.PrependInt32Slot(5, STAGE_NUMBER, -1)
+        return this
+    def add_CAT_OBJECT_ID(CAT_OBJECT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, CAT_OBJECT_ID)
+        return this
+    def add_ENTITY_ID(ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, ENTITY_ID)
+        return this
+    def add_SEPARATION_MILESTONE_ID(SEPARATION_MILESTONE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, SEPARATION_MILESTONE_ID)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Visual Asset Manifest — ranked visual representations for one stable entity.
 class VAM : flatbuffers.handle
     def ID() -> string:
@@ -1070,13 +1155,18 @@ class VAM : flatbuffers.handle
     def METADATA_REVIEW() -> VAMMetadataOnlyReview?:
         let o = flatbuffers.field_table(buf_, pos_, 30)
         return if o: VAMMetadataOnlyReview { buf_, o } else: nil
+    /// The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+    def PARTS(i:int) -> VAMPart:
+        return VAMPart { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 32) + i * 4) }
+    def PARTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 32)
 
 def GetRootAsVAM(buf:string): return VAM { buf, flatbuffers.indirect(buf, 0) }
 
 struct VAMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(14)
+        b_.StartObject(15)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -1120,6 +1210,9 @@ struct VAMBuilder:
     def add_METADATA_REVIEW(METADATA_REVIEW:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(13, METADATA_REVIEW)
         return this
+    def add_PARTS(PARTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, PARTS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1133,6 +1226,13 @@ def VAMCreateALTERNATEVARIANTIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.o
 def VAMStartVARIANTSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def VAMCreateVARIANTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def VAMStartPARTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def VAMCreatePARTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

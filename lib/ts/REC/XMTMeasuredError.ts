@@ -78,8 +78,42 @@ SAMPLES():number {
   return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Stable object identity for a causal per-object report; empty for an
+ * aggregate-only historical row. Uses XMTIntegratedObject.KEY.
+ */
+OBJECT_KEY():string|null
+OBJECT_KEY(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OBJECT_KEY(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Nearest-rank 95th percentile of the same unrounded errors, km.
+ */
+P95_3D_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Causal report lead interval, hours after prediction origin: inclusive
+ * start and exclusive end. NaN means absent. HORIZON_DAYS is not used by
+ * the causal selector.
+ */
+LEAD_START_HOURS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+LEAD_END_HOURS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startXMTMeasuredError(builder:flatbuffers.Builder) {
-  builder.startObject(6);
+  builder.startObject(10);
 }
 
 static addSourceId(builder:flatbuffers.Builder, SOURCE_IDOffset:flatbuffers.Offset) {
@@ -106,12 +140,28 @@ static addSamples(builder:flatbuffers.Builder, SAMPLES:number) {
   builder.addFieldInt32(5, SAMPLES, 0);
 }
 
+static addObjectKey(builder:flatbuffers.Builder, OBJECT_KEYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(6, OBJECT_KEYOffset, 0);
+}
+
+static addP953DKm(builder:flatbuffers.Builder, P95_3D_KM:number) {
+  builder.addFieldFloat64(7, P95_3D_KM, NaN);
+}
+
+static addLeadStartHours(builder:flatbuffers.Builder, LEAD_START_HOURS:number) {
+  builder.addFieldFloat64(8, LEAD_START_HOURS, NaN);
+}
+
+static addLeadEndHours(builder:flatbuffers.Builder, LEAD_END_HOURS:number) {
+  builder.addFieldFloat64(9, LEAD_END_HOURS, NaN);
+}
+
 static endXMTMeasuredError(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createXMTMeasuredError(builder:flatbuffers.Builder, SOURCE_IDOffset:flatbuffers.Offset, PRODUCTOffset:flatbuffers.Offset, REGIMEOffset:flatbuffers.Offset, HORIZON_DAYS:number, MEDIAN_3D_KM:number, SAMPLES:number):flatbuffers.Offset {
+static createXMTMeasuredError(builder:flatbuffers.Builder, SOURCE_IDOffset:flatbuffers.Offset, PRODUCTOffset:flatbuffers.Offset, REGIMEOffset:flatbuffers.Offset, HORIZON_DAYS:number, MEDIAN_3D_KM:number, SAMPLES:number, OBJECT_KEYOffset:flatbuffers.Offset, P95_3D_KM:number, LEAD_START_HOURS:number, LEAD_END_HOURS:number):flatbuffers.Offset {
   XMTMeasuredError.startXMTMeasuredError(builder);
   XMTMeasuredError.addSourceId(builder, SOURCE_IDOffset);
   XMTMeasuredError.addProduct(builder, PRODUCTOffset);
@@ -119,6 +169,10 @@ static createXMTMeasuredError(builder:flatbuffers.Builder, SOURCE_IDOffset:flatb
   XMTMeasuredError.addHorizonDays(builder, HORIZON_DAYS);
   XMTMeasuredError.addMedian3DKm(builder, MEDIAN_3D_KM);
   XMTMeasuredError.addSamples(builder, SAMPLES);
+  XMTMeasuredError.addObjectKey(builder, OBJECT_KEYOffset);
+  XMTMeasuredError.addP953DKm(builder, P95_3D_KM);
+  XMTMeasuredError.addLeadStartHours(builder, LEAD_START_HOURS);
+  XMTMeasuredError.addLeadEndHours(builder, LEAD_END_HOURS);
   return XMTMeasuredError.endXMTMeasuredError(builder);
 }
 
@@ -129,7 +183,11 @@ unpack(): XMTMeasuredErrorT {
     this.REGIME(),
     this.HORIZON_DAYS(),
     this.MEDIAN_3D_KM(),
-    this.SAMPLES()
+    this.SAMPLES(),
+    this.OBJECT_KEY(),
+    this.P95_3D_KM(),
+    this.LEAD_START_HOURS(),
+    this.LEAD_END_HOURS()
   );
 }
 
@@ -141,6 +199,10 @@ unpackTo(_o: XMTMeasuredErrorT): void {
   _o.HORIZON_DAYS = this.HORIZON_DAYS();
   _o.MEDIAN_3D_KM = this.MEDIAN_3D_KM();
   _o.SAMPLES = this.SAMPLES();
+  _o.OBJECT_KEY = this.OBJECT_KEY();
+  _o.P95_3D_KM = this.P95_3D_KM();
+  _o.LEAD_START_HOURS = this.LEAD_START_HOURS();
+  _o.LEAD_END_HOURS = this.LEAD_END_HOURS();
 }
 }
 
@@ -151,7 +213,11 @@ constructor(
   public REGIME: string|Uint8Array|null = null,
   public HORIZON_DAYS: number = 0.0,
   public MEDIAN_3D_KM: number = 0.0,
-  public SAMPLES: number = 0
+  public SAMPLES: number = 0,
+  public OBJECT_KEY: string|Uint8Array|null = null,
+  public P95_3D_KM: number = NaN,
+  public LEAD_START_HOURS: number = NaN,
+  public LEAD_END_HOURS: number = NaN
 ){}
 
 
@@ -159,6 +225,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SOURCE_ID = (this.SOURCE_ID !== null ? builder.createString(this.SOURCE_ID!) : 0);
   const PRODUCT = (this.PRODUCT !== null ? builder.createString(this.PRODUCT!) : 0);
   const REGIME = (this.REGIME !== null ? builder.createString(this.REGIME!) : 0);
+  const OBJECT_KEY = (this.OBJECT_KEY !== null ? builder.createString(this.OBJECT_KEY!) : 0);
 
   return XMTMeasuredError.createXMTMeasuredError(builder,
     SOURCE_ID,
@@ -166,7 +233,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     REGIME,
     this.HORIZON_DAYS,
     this.MEDIAN_3D_KM,
-    this.SAMPLES
+    this.SAMPLES,
+    OBJECT_KEY,
+    this.P95_3D_KM,
+    this.LEAD_START_HOURS,
+    this.LEAD_END_HOURS
   );
 }
 }

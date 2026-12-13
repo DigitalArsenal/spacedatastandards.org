@@ -146,21 +146,40 @@ class XMTIntegratedObject extends Table
     }
 
     /**
+     * @returnVectorOffset
+     */
+    public function getRECOMMENDATIONS($j)
+    {
+        $o = $this->__offset(24);
+        $obj = new XMTCausalRecommendation();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getRECOMMENDATIONSLength()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startXMTIntegratedObject(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(10);
+        $builder->StartObject(11);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return XMTIntegratedObject
      */
-    public static function createXMTIntegratedObject(FlatBufferBuilder $builder, $KEY, $NORAD_CAT_ID, $INTERNATIONAL_DESIGNATOR, $NAME, $MANEUVERABLE, $MANEUVERABLE_FROM_HISTORY, $MANEUVERS, $REGIME, $PRODUCTS, $OUTCOME)
+    public static function createXMTIntegratedObject(FlatBufferBuilder $builder, $KEY, $NORAD_CAT_ID, $INTERNATIONAL_DESIGNATOR, $NAME, $MANEUVERABLE, $MANEUVERABLE_FROM_HISTORY, $MANEUVERS, $REGIME, $PRODUCTS, $OUTCOME, $RECOMMENDATIONS)
     {
-        $builder->startObject(10);
+        $builder->startObject(11);
         self::addKEY($builder, $KEY);
         self::addNORAD_CAT_ID($builder, $NORAD_CAT_ID);
         self::addINTERNATIONAL_DESIGNATOR($builder, $INTERNATIONAL_DESIGNATOR);
@@ -171,6 +190,7 @@ class XMTIntegratedObject extends Table
         self::addREGIME($builder, $REGIME);
         self::addPRODUCTS($builder, $PRODUCTS);
         self::addOUTCOME($builder, $OUTCOME);
+        self::addRECOMMENDATIONS($builder, $RECOMMENDATIONS);
         $o = $builder->endObject();
         return $o;
     }
@@ -321,6 +341,40 @@ class XMTIntegratedObject extends Table
     public static function addOUTCOME(FlatBufferBuilder $builder, $OUTCOME)
     {
         $builder->addByteX(9, $OUTCOME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRECOMMENDATIONS(FlatBufferBuilder $builder, $RECOMMENDATIONS)
+    {
+        $builder->addOffsetX(10, $RECOMMENDATIONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createRECOMMENDATIONSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startRECOMMENDATIONSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

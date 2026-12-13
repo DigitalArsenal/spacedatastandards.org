@@ -1,0 +1,107 @@
+// Hash: 867fe980055de19d54f84213d67b6630a855120e9ef7ae0848504fca471ae155
+// Version: 1.333.0
+// -----------------------------------END_HEADER
+include "../PVN/main.fbs";
+// Milestones (MLS)
+// Description
+// A flight's timed milestones, for its timeline: liftoff, staging, orbit
+// insertion, trans-lunar injection, flyby, entry interface, landing or
+// splashdown. Each milestone is an instant, or a span when it has an end.
+// Times are UTC; ELAPSED_S counts from the flight's T0_EPOCH as the source
+// states it. Links: the trajectory the milestones are placed on is the $PPE
+// named by PPE_CID; a milestone's site is a $SIT (SITE_TYPE LANDING_SITE for
+// a landing or splashdown); the record that details a milestone ($LNE for a
+// liftoff, $LAM for an ascent, $MNV for a burn) is named by RECORD_CID; a $VAM
+// part leaves its parent at the milestone named by
+// VAMPart.SEPARATION_MILESTONE_ID; a $SCN reference names this record by
+// SCNReference.MILESTONES_CID.
+
+/// What a milestone is. Append new values only; never reorder or reuse
+/// existing values.
+enum mlsMilestoneKind : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// The vehicle leaves the pad.
+  LIFTOFF = 1,
+  /// A part leaves the vehicle: a booster, a stage, a fairing, a module.
+  STAGING = 2,
+  /// The vehicle reaches orbit.
+  ORBIT_INSERTION = 3,
+  /// Trans-lunar injection: the burn that leaves Earth orbit for the Moon.
+  TLI = 4,
+  /// Closest approach to the body named by BODY_NAIF_ID.
+  FLYBY = 5,
+  /// The vehicle enters the atmosphere of the body named by BODY_NAIF_ID.
+  ENTRY_INTERFACE = 6,
+  /// Touchdown on land.
+  LANDING = 7,
+  /// Touchdown on water.
+  SPLASHDOWN = 8,
+  /// A stated milestone of a kind not listed here; NAME says what it is.
+  OTHER = 9
+}
+
+/// One timed milestone of a flight: an instant, or a span when END_EPOCH is
+/// set.
+table MLSMilestone {
+  /// Identifier of the milestone, unique within its $MLS. PARENT_ID and
+  /// $VAM VAMPart.SEPARATION_MILESTONE_ID name a milestone by it.
+  ID:string (required);
+  /// Name as the source states it, such as "Orion/ICPS separation".
+  NAME:string;
+  KIND:mlsMilestoneKind = UNSPECIFIED;
+  /// The instant, or the start of a span, as an ISO-8601 UTC timestamp at the
+  /// precision the source states.
+  EPOCH:string;
+  /// End of a span, such as the cutoff of a burn, as an ISO-8601 UTC
+  /// timestamp. Absent for an instant.
+  END_EPOCH:string;
+  /// Seconds from the flight's T0_EPOCH to EPOCH as the source states them
+  /// (mission elapsed time). NaN when the source states none.
+  ELAPSED_S:double = nan;
+  /// NAIF integer code of the body the milestone happens at: the body flown
+  /// by, entered, landed on or splashed down on (301 the Moon, 399 the
+  /// Earth). 0, the solar-system barycenter and never a milestone's body,
+  /// when none is stated.
+  BODY_NAIF_ID:int;
+  /// ID of the $SIT where the milestone happens: the launch pad of a
+  /// liftoff, the LANDING_SITE of a landing or splashdown. Empty when none
+  /// is stated.
+  SITE_ID:string;
+  /// ID of the milestone this one is part of, such as the phase that holds
+  /// it. Empty for a top-level milestone.
+  PARENT_ID:string;
+  /// CIDv1 of the exact bytes of the record that details this milestone: the
+  /// $LNE of a liftoff, the $LAM of an ascent, the $MNV of a burn.
+  RECORD_CID:string;
+  /// Free text about the milestone, such as the source's own note.
+  DESCRIPTION:string;
+}
+
+/// Milestones - a flight's timed milestones, for its timeline.
+table MLS {
+  /// Stable identifier of this record.
+  ID:string (required);
+  /// Name of the flight, such as "Artemis II".
+  NAME:string;
+  /// Stable identifier of the mission the flight belongs to. Every record of
+  /// one mission carries the same value; a mission can fly more than one
+  /// flight.
+  MISSION_ID:string;
+  /// T-zero of the flight as an ISO-8601 UTC timestamp: the instant every
+  /// ELAPSED_S counts from, liftoff for a launch.
+  T0_EPOCH:string;
+  /// REFERENCE_ID of the $SCN reference whose flight these milestones time,
+  /// when the record was written for a scenario. Empty otherwise.
+  REFERENCE_ID:string;
+  /// CIDv1 of the exact $PPE bytes of the trajectory the milestones are
+  /// placed on.
+  PPE_CID:string;
+  /// Where the milestones come from and the terms they travel under.
+  PROVENANCE:PVN;
+  /// The milestones, in EPOCH order.
+  MILESTONES:[MLSMilestone];
+}
+
+root_type MLS;
+file_identifier "$MLS";

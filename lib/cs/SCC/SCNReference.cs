@@ -142,6 +142,66 @@ public struct SCNReference : IFlatbufferObject
   public bool SHOW_COVARIANCE { get { int o = __p.__offset(58); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
   /// Typed display-style overrides for this reference (object, group, or folder).
   public SCNDisplayStyle? DISPLAY_STYLE { get { int o = __p.__offset(60); return o != 0 ? (SCNDisplayStyle?)(new SCNDisplayStyle()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A
+  /// reader dispatches on their file identifier.
+  public string TRAJECTORY_CID { get { int o = __p.__offset(62); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTRAJECTORY_CIDBytes() { return __p.__vector_as_span<byte>(62, 1); }
+#else
+  public ArraySegment<byte>? GetTRAJECTORY_CIDBytes() { return __p.__vector_as_arraysegment(62); }
+#endif
+  public byte[] GetTRAJECTORY_CIDArray() { return __p.__vector_as_array<byte>(62); }
+  /// CIDv1 of the exact $VAM bytes of the model that draws this reference.
+  public string MODEL_CID { get { int o = __p.__offset(64); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetMODEL_CIDBytes() { return __p.__vector_as_span<byte>(64, 1); }
+#else
+  public ArraySegment<byte>? GetMODEL_CIDBytes() { return __p.__vector_as_arraysegment(64); }
+#endif
+  public byte[] GetMODEL_CIDArray() { return __p.__vector_as_array<byte>(64); }
+  /// CIDv1 of the exact $MLS bytes that time this reference's flight.
+  public string MILESTONES_CID { get { int o = __p.__offset(66); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetMILESTONES_CIDBytes() { return __p.__vector_as_span<byte>(66, 1); }
+#else
+  public ArraySegment<byte>? GetMILESTONES_CIDBytes() { return __p.__vector_as_arraysegment(66); }
+#endif
+  public byte[] GetMILESTONES_CIDArray() { return __p.__vector_as_array<byte>(66); }
+  /// CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies.
+  public string MANEUVER_PLAN_CID { get { int o = __p.__offset(68); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetMANEUVER_PLAN_CIDBytes() { return __p.__vector_as_span<byte>(68, 1); }
+#else
+  public ArraySegment<byte>? GetMANEUVER_PLAN_CIDBytes() { return __p.__vector_as_arraysegment(68); }
+#endif
+  public byte[] GetMANEUVER_PLAN_CIDArray() { return __p.__vector_as_array<byte>(68); }
+  /// CIDv1 of the exact $PCF bytes that configured the propagator this
+  /// reference's trajectory was flown with.
+  public string PROPAGATOR_CONFIG_CID { get { int o = __p.__offset(70); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPROPAGATOR_CONFIG_CIDBytes() { return __p.__vector_as_span<byte>(70, 1); }
+#else
+  public ArraySegment<byte>? GetPROPAGATOR_CONFIG_CIDBytes() { return __p.__vector_as_arraysegment(70); }
+#endif
+  public byte[] GetPROPAGATOR_CONFIG_CIDArray() { return __p.__vector_as_array<byte>(70); }
+  /// REFERENCE_ID of the flight this reference branches from. Set only on a
+  /// branch: the branch is that flight until BRANCH_EPOCH and leaves it there.
+  public string PARENT_REFERENCE_ID { get { int o = __p.__offset(72); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPARENT_REFERENCE_IDBytes() { return __p.__vector_as_span<byte>(72, 1); }
+#else
+  public ArraySegment<byte>? GetPARENT_REFERENCE_IDBytes() { return __p.__vector_as_arraysegment(72); }
+#endif
+  public byte[] GetPARENT_REFERENCE_IDArray() { return __p.__vector_as_array<byte>(72); }
+  /// The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
+  /// as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
+  public string BRANCH_EPOCH { get { int o = __p.__offset(74); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetBRANCH_EPOCHBytes() { return __p.__vector_as_span<byte>(74, 1); }
+#else
+  public ArraySegment<byte>? GetBRANCH_EPOCHBytes() { return __p.__vector_as_arraysegment(74); }
+#endif
+  public byte[] GetBRANCH_EPOCHArray() { return __p.__vector_as_array<byte>(74); }
 
   public static Offset<SCNReference> CreateSCNReference(FlatBufferBuilder builder,
       StringOffset REFERENCE_IDOffset = default(StringOffset),
@@ -172,8 +232,22 @@ public struct SCNReference : IFlatbufferObject
       Offset<RDO> OBSERVATION_RADAROffset = default(Offset<RDO>),
       StringOffset COLOROffset = default(StringOffset),
       bool SHOW_COVARIANCE = false,
-      Offset<SCNDisplayStyle> DISPLAY_STYLEOffset = default(Offset<SCNDisplayStyle>)) {
-    builder.StartTable(29);
+      Offset<SCNDisplayStyle> DISPLAY_STYLEOffset = default(Offset<SCNDisplayStyle>),
+      StringOffset TRAJECTORY_CIDOffset = default(StringOffset),
+      StringOffset MODEL_CIDOffset = default(StringOffset),
+      StringOffset MILESTONES_CIDOffset = default(StringOffset),
+      StringOffset MANEUVER_PLAN_CIDOffset = default(StringOffset),
+      StringOffset PROPAGATOR_CONFIG_CIDOffset = default(StringOffset),
+      StringOffset PARENT_REFERENCE_IDOffset = default(StringOffset),
+      StringOffset BRANCH_EPOCHOffset = default(StringOffset)) {
+    builder.StartTable(36);
+    SCNReference.AddBRANCH_EPOCH(builder, BRANCH_EPOCHOffset);
+    SCNReference.AddPARENT_REFERENCE_ID(builder, PARENT_REFERENCE_IDOffset);
+    SCNReference.AddPROPAGATOR_CONFIG_CID(builder, PROPAGATOR_CONFIG_CIDOffset);
+    SCNReference.AddMANEUVER_PLAN_CID(builder, MANEUVER_PLAN_CIDOffset);
+    SCNReference.AddMILESTONES_CID(builder, MILESTONES_CIDOffset);
+    SCNReference.AddMODEL_CID(builder, MODEL_CIDOffset);
+    SCNReference.AddTRAJECTORY_CID(builder, TRAJECTORY_CIDOffset);
     SCNReference.AddDISPLAY_STYLE(builder, DISPLAY_STYLEOffset);
     SCNReference.AddCOLOR(builder, COLOROffset);
     SCNReference.AddOBSERVATION_RADAR(builder, OBSERVATION_RADAROffset);
@@ -206,7 +280,7 @@ public struct SCNReference : IFlatbufferObject
     return SCNReference.EndSCNReference(builder);
   }
 
-  public static void StartSCNReference(FlatBufferBuilder builder) { builder.StartTable(29); }
+  public static void StartSCNReference(FlatBufferBuilder builder) { builder.StartTable(36); }
   public static void AddREFERENCE_ID(FlatBufferBuilder builder, StringOffset REFERENCE_IDOffset) { builder.AddOffset(0, REFERENCE_IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddREFERENCE_KIND(FlatBufferBuilder builder, scenarioReferenceKind REFERENCE_KIND) { builder.AddSbyte(2, (sbyte)REFERENCE_KIND, 0); }
@@ -266,6 +340,13 @@ public struct SCNReference : IFlatbufferObject
   public static void AddCOLOR(FlatBufferBuilder builder, StringOffset COLOROffset) { builder.AddOffset(26, COLOROffset.Value, 0); }
   public static void AddSHOW_COVARIANCE(FlatBufferBuilder builder, bool SHOW_COVARIANCE) { builder.AddBool(27, SHOW_COVARIANCE, false); }
   public static void AddDISPLAY_STYLE(FlatBufferBuilder builder, Offset<SCNDisplayStyle> DISPLAY_STYLEOffset) { builder.AddOffset(28, DISPLAY_STYLEOffset.Value, 0); }
+  public static void AddTRAJECTORY_CID(FlatBufferBuilder builder, StringOffset TRAJECTORY_CIDOffset) { builder.AddOffset(29, TRAJECTORY_CIDOffset.Value, 0); }
+  public static void AddMODEL_CID(FlatBufferBuilder builder, StringOffset MODEL_CIDOffset) { builder.AddOffset(30, MODEL_CIDOffset.Value, 0); }
+  public static void AddMILESTONES_CID(FlatBufferBuilder builder, StringOffset MILESTONES_CIDOffset) { builder.AddOffset(31, MILESTONES_CIDOffset.Value, 0); }
+  public static void AddMANEUVER_PLAN_CID(FlatBufferBuilder builder, StringOffset MANEUVER_PLAN_CIDOffset) { builder.AddOffset(32, MANEUVER_PLAN_CIDOffset.Value, 0); }
+  public static void AddPROPAGATOR_CONFIG_CID(FlatBufferBuilder builder, StringOffset PROPAGATOR_CONFIG_CIDOffset) { builder.AddOffset(33, PROPAGATOR_CONFIG_CIDOffset.Value, 0); }
+  public static void AddPARENT_REFERENCE_ID(FlatBufferBuilder builder, StringOffset PARENT_REFERENCE_IDOffset) { builder.AddOffset(34, PARENT_REFERENCE_IDOffset.Value, 0); }
+  public static void AddBRANCH_EPOCH(FlatBufferBuilder builder, StringOffset BRANCH_EPOCHOffset) { builder.AddOffset(35, BRANCH_EPOCHOffset.Value, 0); }
   public static Offset<SCNReference> EndSCNReference(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCNReference>(o);
@@ -311,6 +392,13 @@ public struct SCNReference : IFlatbufferObject
     _o.COLOR = this.COLOR;
     _o.SHOW_COVARIANCE = this.SHOW_COVARIANCE;
     _o.DISPLAY_STYLE = this.DISPLAY_STYLE.HasValue ? this.DISPLAY_STYLE.Value.UnPack() : null;
+    _o.TRAJECTORY_CID = this.TRAJECTORY_CID;
+    _o.MODEL_CID = this.MODEL_CID;
+    _o.MILESTONES_CID = this.MILESTONES_CID;
+    _o.MANEUVER_PLAN_CID = this.MANEUVER_PLAN_CID;
+    _o.PROPAGATOR_CONFIG_CID = this.PROPAGATOR_CONFIG_CID;
+    _o.PARENT_REFERENCE_ID = this.PARENT_REFERENCE_ID;
+    _o.BRANCH_EPOCH = this.BRANCH_EPOCH;
   }
   public static Offset<SCNReference> Pack(FlatBufferBuilder builder, SCNReferenceT _o) {
     if (_o == null) return default(Offset<SCNReference>);
@@ -369,6 +457,13 @@ public struct SCNReference : IFlatbufferObject
     var _OBSERVATION_RADAR = _o.OBSERVATION_RADAR == null ? default(Offset<RDO>) : RDO.Pack(builder, _o.OBSERVATION_RADAR);
     var _COLOR = _o.COLOR == null ? default(StringOffset) : builder.CreateString(_o.COLOR);
     var _DISPLAY_STYLE = _o.DISPLAY_STYLE == null ? default(Offset<SCNDisplayStyle>) : SCNDisplayStyle.Pack(builder, _o.DISPLAY_STYLE);
+    var _TRAJECTORY_CID = _o.TRAJECTORY_CID == null ? default(StringOffset) : builder.CreateString(_o.TRAJECTORY_CID);
+    var _MODEL_CID = _o.MODEL_CID == null ? default(StringOffset) : builder.CreateString(_o.MODEL_CID);
+    var _MILESTONES_CID = _o.MILESTONES_CID == null ? default(StringOffset) : builder.CreateString(_o.MILESTONES_CID);
+    var _MANEUVER_PLAN_CID = _o.MANEUVER_PLAN_CID == null ? default(StringOffset) : builder.CreateString(_o.MANEUVER_PLAN_CID);
+    var _PROPAGATOR_CONFIG_CID = _o.PROPAGATOR_CONFIG_CID == null ? default(StringOffset) : builder.CreateString(_o.PROPAGATOR_CONFIG_CID);
+    var _PARENT_REFERENCE_ID = _o.PARENT_REFERENCE_ID == null ? default(StringOffset) : builder.CreateString(_o.PARENT_REFERENCE_ID);
+    var _BRANCH_EPOCH = _o.BRANCH_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.BRANCH_EPOCH);
     return CreateSCNReference(
       builder,
       _REFERENCE_ID,
@@ -399,7 +494,14 @@ public struct SCNReference : IFlatbufferObject
       _OBSERVATION_RADAR,
       _COLOR,
       _o.SHOW_COVARIANCE,
-      _DISPLAY_STYLE);
+      _DISPLAY_STYLE,
+      _TRAJECTORY_CID,
+      _MODEL_CID,
+      _MILESTONES_CID,
+      _MANEUVER_PLAN_CID,
+      _PROPAGATOR_CONFIG_CID,
+      _PARENT_REFERENCE_ID,
+      _BRANCH_EPOCH);
   }
 }
 
@@ -434,6 +536,13 @@ public class SCNReferenceT
   public string COLOR { get; set; }
   public bool SHOW_COVARIANCE { get; set; }
   public SCNDisplayStyleT DISPLAY_STYLE { get; set; }
+  public string TRAJECTORY_CID { get; set; }
+  public string MODEL_CID { get; set; }
+  public string MILESTONES_CID { get; set; }
+  public string MANEUVER_PLAN_CID { get; set; }
+  public string PROPAGATOR_CONFIG_CID { get; set; }
+  public string PARENT_REFERENCE_ID { get; set; }
+  public string BRANCH_EPOCH { get; set; }
 
   public SCNReferenceT() {
     this.REFERENCE_ID = null;
@@ -465,6 +574,13 @@ public class SCNReferenceT
     this.COLOR = null;
     this.SHOW_COVARIANCE = false;
     this.DISPLAY_STYLE = null;
+    this.TRAJECTORY_CID = null;
+    this.MODEL_CID = null;
+    this.MILESTONES_CID = null;
+    this.MANEUVER_PLAN_CID = null;
+    this.PROPAGATOR_CONFIG_CID = null;
+    this.PARENT_REFERENCE_ID = null;
+    this.BRANCH_EPOCH = null;
   }
 }
 
@@ -503,6 +619,13 @@ static public class SCNReferenceVerify
       && verifier.VerifyString(tablePos, 56 /*COLOR*/, false)
       && verifier.VerifyField(tablePos, 58 /*SHOW_COVARIANCE*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTable(tablePos, 60 /*DISPLAY_STYLE*/, SCNDisplayStyleVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 62 /*TRAJECTORY_CID*/, false)
+      && verifier.VerifyString(tablePos, 64 /*MODEL_CID*/, false)
+      && verifier.VerifyString(tablePos, 66 /*MILESTONES_CID*/, false)
+      && verifier.VerifyString(tablePos, 68 /*MANEUVER_PLAN_CID*/, false)
+      && verifier.VerifyString(tablePos, 70 /*PROPAGATOR_CONFIG_CID*/, false)
+      && verifier.VerifyString(tablePos, 72 /*PARENT_REFERENCE_ID*/, false)
+      && verifier.VerifyString(tablePos, 74 /*BRANCH_EPOCH*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

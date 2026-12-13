@@ -344,22 +344,75 @@ class SCNReference extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A
+    /// reader dispatches on their file identifier.
+    public function getTRAJECTORY_CID()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// CIDv1 of the exact $VAM bytes of the model that draws this reference.
+    public function getMODEL_CID()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// CIDv1 of the exact $MLS bytes that time this reference's flight.
+    public function getMILESTONES_CID()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies.
+    public function getMANEUVER_PLAN_CID()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// CIDv1 of the exact $PCF bytes that configured the propagator this
+    /// reference's trajectory was flown with.
+    public function getPROPAGATOR_CONFIG_CID()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// REFERENCE_ID of the flight this reference branches from. Set only on a
+    /// branch: the branch is that flight until BRANCH_EPOCH and leaves it there.
+    public function getPARENT_REFERENCE_ID()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
+    /// as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
+    public function getBRANCH_EPOCH()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCNReference(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(29);
+        $builder->StartObject(36);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCNReference
      */
-    public static function createSCNReference(FlatBufferBuilder $builder, $REFERENCE_ID, $NAME, $REFERENCE_KIND, $REMOVE, $NORAD_CAT_ID, $OBJECT_ID, $COUNTRY, $OWNER, $SOURCES, $DATA_MODES, $MEAN_ELEMENTS, $STATE_VECTORS, $MANEUVERS, $SITE, $SENSOR, $SENSOR_SYSTEM_ID, $SENSOR_ID, $SITE_POSITION, $VARIABLE_SATELLITE_ID, $VARIABLE_SITE_ID, $POINTS, $VIEW_CONE, $SUN_ADVANTAGE_TARGET, $EXCLUSION_ZONE, $OBSERVATION_EO, $OBSERVATION_RADAR, $COLOR, $SHOW_COVARIANCE, $DISPLAY_STYLE)
+    public static function createSCNReference(FlatBufferBuilder $builder, $REFERENCE_ID, $NAME, $REFERENCE_KIND, $REMOVE, $NORAD_CAT_ID, $OBJECT_ID, $COUNTRY, $OWNER, $SOURCES, $DATA_MODES, $MEAN_ELEMENTS, $STATE_VECTORS, $MANEUVERS, $SITE, $SENSOR, $SENSOR_SYSTEM_ID, $SENSOR_ID, $SITE_POSITION, $VARIABLE_SATELLITE_ID, $VARIABLE_SITE_ID, $POINTS, $VIEW_CONE, $SUN_ADVANTAGE_TARGET, $EXCLUSION_ZONE, $OBSERVATION_EO, $OBSERVATION_RADAR, $COLOR, $SHOW_COVARIANCE, $DISPLAY_STYLE, $TRAJECTORY_CID, $MODEL_CID, $MILESTONES_CID, $MANEUVER_PLAN_CID, $PROPAGATOR_CONFIG_CID, $PARENT_REFERENCE_ID, $BRANCH_EPOCH)
     {
-        $builder->startObject(29);
+        $builder->startObject(36);
         self::addREFERENCE_ID($builder, $REFERENCE_ID);
         self::addNAME($builder, $NAME);
         self::addREFERENCE_KIND($builder, $REFERENCE_KIND);
@@ -389,6 +442,13 @@ class SCNReference extends Table
         self::addCOLOR($builder, $COLOR);
         self::addSHOW_COVARIANCE($builder, $SHOW_COVARIANCE);
         self::addDISPLAY_STYLE($builder, $DISPLAY_STYLE);
+        self::addTRAJECTORY_CID($builder, $TRAJECTORY_CID);
+        self::addMODEL_CID($builder, $MODEL_CID);
+        self::addMILESTONES_CID($builder, $MILESTONES_CID);
+        self::addMANEUVER_PLAN_CID($builder, $MANEUVER_PLAN_CID);
+        self::addPROPAGATOR_CONFIG_CID($builder, $PROPAGATOR_CONFIG_CID);
+        self::addPARENT_REFERENCE_ID($builder, $PARENT_REFERENCE_ID);
+        self::addBRANCH_EPOCH($builder, $BRANCH_EPOCH);
         $o = $builder->endObject();
         return $o;
     }
@@ -825,6 +885,76 @@ class SCNReference extends Table
     public static function addDISPLAY_STYLE(FlatBufferBuilder $builder, $DISPLAY_STYLE)
     {
         $builder->addOffsetX(28, $DISPLAY_STYLE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTRAJECTORY_CID(FlatBufferBuilder $builder, $TRAJECTORY_CID)
+    {
+        $builder->addOffsetX(29, $TRAJECTORY_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addMODEL_CID(FlatBufferBuilder $builder, $MODEL_CID)
+    {
+        $builder->addOffsetX(30, $MODEL_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addMILESTONES_CID(FlatBufferBuilder $builder, $MILESTONES_CID)
+    {
+        $builder->addOffsetX(31, $MILESTONES_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addMANEUVER_PLAN_CID(FlatBufferBuilder $builder, $MANEUVER_PLAN_CID)
+    {
+        $builder->addOffsetX(32, $MANEUVER_PLAN_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPROPAGATOR_CONFIG_CID(FlatBufferBuilder $builder, $PROPAGATOR_CONFIG_CID)
+    {
+        $builder->addOffsetX(33, $PROPAGATOR_CONFIG_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPARENT_REFERENCE_ID(FlatBufferBuilder $builder, $PARENT_REFERENCE_ID)
+    {
+        $builder->addOffsetX(34, $PARENT_REFERENCE_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addBRANCH_EPOCH(FlatBufferBuilder $builder, $BRANCH_EPOCH)
+    {
+        $builder->addOffsetX(35, $BRANCH_EPOCH, 0);
     }
 
     /**

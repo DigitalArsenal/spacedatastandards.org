@@ -125,6 +125,16 @@ export declare class PPE implements flatbuffers.IUnpackableObject<PPET> {
     UNSERVED_STATUS(index: number): ppeWindowStatus | null;
     unservedStatusLength(): number;
     unservedStatusArray(): Uint8Array | null;
+    /**
+     * NAIF integer code of the ephemeris target (SPK segment target), as
+     * $OEM OBJECT_NAIF_ID.
+     */
+    OBJECT_NAIF_ID(): number;
+    /**
+     * NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
+     * segment center), as $OEM CENTER_NAIF_ID.
+     */
+    CENTER_NAIF_ID(): number;
     static startPPE(builder: flatbuffers.Builder): void;
     static addComment(builder: flatbuffers.Builder, COMMENTOffset: flatbuffers.Offset): void;
     static createCommentVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
@@ -165,6 +175,8 @@ export declare class PPE implements flatbuffers.IUnpackableObject<PPET> {
     static addUnservedStatus(builder: flatbuffers.Builder, UNSERVED_STATUSOffset: flatbuffers.Offset): void;
     static createUnservedStatusVector(builder: flatbuffers.Builder, data: ppeWindowStatus[]): flatbuffers.Offset;
     static startUnservedStatusVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addObjectNaifId(builder: flatbuffers.Builder, OBJECT_NAIF_ID: number): void;
+    static addCenterNaifId(builder: flatbuffers.Builder, CENTER_NAIF_ID: number): void;
     static endPPE(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishPPEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedPPEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -191,7 +203,9 @@ export declare class PPET implements flatbuffers.IGeneratedObject {
     UNSERVED_MID_SECONDS: (number)[];
     UNSERVED_HALF_SPAN: (number)[];
     UNSERVED_STATUS: (ppeWindowStatus)[];
-    constructor(COMMENT?: (string)[], OBJECT?: CATT | null, CENTER_NAME?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, TIME_SYSTEM?: timingStandard, START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, DEFAULT_BASIS_TYPE?: polynomialBasisType, POSITION_RECORDS?: (PPEPositionRecordT)[], ORBITAL_ELEMENT_RECORDS?: (PPEOrbitalElementRecordT)[], EPHEMERIS_SOURCE?: string | Uint8Array | null, NOMINAL_SEGMENT_SPAN?: number, NOMINAL_NUM_COEFFICIENTS?: number, PROVENANCE?: PVNT | null, REFERENCE_EPOCH?: string | Uint8Array | null, BUILD?: PPEBuildT | null, UNSERVED_MID_SECONDS?: (number)[], UNSERVED_HALF_SPAN?: (number)[], UNSERVED_STATUS?: (ppeWindowStatus)[]);
+    OBJECT_NAIF_ID: number;
+    CENTER_NAIF_ID: number;
+    constructor(COMMENT?: (string)[], OBJECT?: CATT | null, CENTER_NAME?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, TIME_SYSTEM?: timingStandard, START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, DEFAULT_BASIS_TYPE?: polynomialBasisType, POSITION_RECORDS?: (PPEPositionRecordT)[], ORBITAL_ELEMENT_RECORDS?: (PPEOrbitalElementRecordT)[], EPHEMERIS_SOURCE?: string | Uint8Array | null, NOMINAL_SEGMENT_SPAN?: number, NOMINAL_NUM_COEFFICIENTS?: number, PROVENANCE?: PVNT | null, REFERENCE_EPOCH?: string | Uint8Array | null, BUILD?: PPEBuildT | null, UNSERVED_MID_SECONDS?: (number)[], UNSERVED_HALF_SPAN?: (number)[], UNSERVED_STATUS?: (ppeWindowStatus)[], OBJECT_NAIF_ID?: number, CENTER_NAIF_ID?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PPE.d.ts.map

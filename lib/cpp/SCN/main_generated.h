@@ -1460,7 +1460,14 @@ struct SCNReference FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_OBSERVATION_RADAR = 54,
     VT_COLOR = 56,
     VT_SHOW_COVARIANCE = 58,
-    VT_DISPLAY_STYLE = 60
+    VT_DISPLAY_STYLE = 60,
+    VT_TRAJECTORY_CID = 62,
+    VT_MODEL_CID = 64,
+    VT_MILESTONES_CID = 66,
+    VT_MANEUVER_PLAN_CID = 68,
+    VT_PROPAGATOR_CONFIG_CID = 70,
+    VT_PARENT_REFERENCE_ID = 72,
+    VT_BRANCH_EPOCH = 74
   };
   /// Stable scenario-local id for this reference.
   const ::flatbuffers::String *REFERENCE_ID() const {
@@ -1578,6 +1585,38 @@ struct SCNReference FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const SCNDisplayStyle *DISPLAY_STYLE() const {
     return GetPointer<const SCNDisplayStyle *>(VT_DISPLAY_STYLE);
   }
+  /// CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A
+  /// reader dispatches on their file identifier.
+  const ::flatbuffers::String *TRAJECTORY_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TRAJECTORY_CID);
+  }
+  /// CIDv1 of the exact $VAM bytes of the model that draws this reference.
+  const ::flatbuffers::String *MODEL_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MODEL_CID);
+  }
+  /// CIDv1 of the exact $MLS bytes that time this reference's flight.
+  const ::flatbuffers::String *MILESTONES_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MILESTONES_CID);
+  }
+  /// CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies.
+  const ::flatbuffers::String *MANEUVER_PLAN_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MANEUVER_PLAN_CID);
+  }
+  /// CIDv1 of the exact $PCF bytes that configured the propagator this
+  /// reference's trajectory was flown with.
+  const ::flatbuffers::String *PROPAGATOR_CONFIG_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROPAGATOR_CONFIG_CID);
+  }
+  /// REFERENCE_ID of the flight this reference branches from. Set only on a
+  /// branch: the branch is that flight until BRANCH_EPOCH and leaves it there.
+  const ::flatbuffers::String *PARENT_REFERENCE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PARENT_REFERENCE_ID);
+  }
+  /// The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
+  /// as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
+  const ::flatbuffers::String *BRANCH_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BRANCH_EPOCH);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1641,6 +1680,20 @@ struct SCNReference FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_SHOW_COVARIANCE, 1) &&
            VerifyOffset(verifier, VT_DISPLAY_STYLE) &&
            verifier.VerifyTable(DISPLAY_STYLE()) &&
+           VerifyOffset(verifier, VT_TRAJECTORY_CID) &&
+           verifier.VerifyString(TRAJECTORY_CID()) &&
+           VerifyOffset(verifier, VT_MODEL_CID) &&
+           verifier.VerifyString(MODEL_CID()) &&
+           VerifyOffset(verifier, VT_MILESTONES_CID) &&
+           verifier.VerifyString(MILESTONES_CID()) &&
+           VerifyOffset(verifier, VT_MANEUVER_PLAN_CID) &&
+           verifier.VerifyString(MANEUVER_PLAN_CID()) &&
+           VerifyOffset(verifier, VT_PROPAGATOR_CONFIG_CID) &&
+           verifier.VerifyString(PROPAGATOR_CONFIG_CID()) &&
+           VerifyOffset(verifier, VT_PARENT_REFERENCE_ID) &&
+           verifier.VerifyString(PARENT_REFERENCE_ID()) &&
+           VerifyOffset(verifier, VT_BRANCH_EPOCH) &&
+           verifier.VerifyString(BRANCH_EPOCH()) &&
            verifier.EndTable();
   }
 };
@@ -1736,6 +1789,27 @@ struct SCNReferenceBuilder {
   void add_DISPLAY_STYLE(::flatbuffers::Offset<SCNDisplayStyle> DISPLAY_STYLE) {
     fbb_.AddOffset(SCNReference::VT_DISPLAY_STYLE, DISPLAY_STYLE);
   }
+  void add_TRAJECTORY_CID(::flatbuffers::Offset<::flatbuffers::String> TRAJECTORY_CID) {
+    fbb_.AddOffset(SCNReference::VT_TRAJECTORY_CID, TRAJECTORY_CID);
+  }
+  void add_MODEL_CID(::flatbuffers::Offset<::flatbuffers::String> MODEL_CID) {
+    fbb_.AddOffset(SCNReference::VT_MODEL_CID, MODEL_CID);
+  }
+  void add_MILESTONES_CID(::flatbuffers::Offset<::flatbuffers::String> MILESTONES_CID) {
+    fbb_.AddOffset(SCNReference::VT_MILESTONES_CID, MILESTONES_CID);
+  }
+  void add_MANEUVER_PLAN_CID(::flatbuffers::Offset<::flatbuffers::String> MANEUVER_PLAN_CID) {
+    fbb_.AddOffset(SCNReference::VT_MANEUVER_PLAN_CID, MANEUVER_PLAN_CID);
+  }
+  void add_PROPAGATOR_CONFIG_CID(::flatbuffers::Offset<::flatbuffers::String> PROPAGATOR_CONFIG_CID) {
+    fbb_.AddOffset(SCNReference::VT_PROPAGATOR_CONFIG_CID, PROPAGATOR_CONFIG_CID);
+  }
+  void add_PARENT_REFERENCE_ID(::flatbuffers::Offset<::flatbuffers::String> PARENT_REFERENCE_ID) {
+    fbb_.AddOffset(SCNReference::VT_PARENT_REFERENCE_ID, PARENT_REFERENCE_ID);
+  }
+  void add_BRANCH_EPOCH(::flatbuffers::Offset<::flatbuffers::String> BRANCH_EPOCH) {
+    fbb_.AddOffset(SCNReference::VT_BRANCH_EPOCH, BRANCH_EPOCH);
+  }
   explicit SCNReferenceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1777,8 +1851,22 @@ inline ::flatbuffers::Offset<SCNReference> CreateSCNReference(
     ::flatbuffers::Offset<RDO> OBSERVATION_RADAR = 0,
     ::flatbuffers::Offset<::flatbuffers::String> COLOR = 0,
     bool SHOW_COVARIANCE = false,
-    ::flatbuffers::Offset<SCNDisplayStyle> DISPLAY_STYLE = 0) {
+    ::flatbuffers::Offset<SCNDisplayStyle> DISPLAY_STYLE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TRAJECTORY_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MODEL_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MILESTONES_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MANEUVER_PLAN_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PROPAGATOR_CONFIG_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PARENT_REFERENCE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> BRANCH_EPOCH = 0) {
   SCNReferenceBuilder builder_(_fbb);
+  builder_.add_BRANCH_EPOCH(BRANCH_EPOCH);
+  builder_.add_PARENT_REFERENCE_ID(PARENT_REFERENCE_ID);
+  builder_.add_PROPAGATOR_CONFIG_CID(PROPAGATOR_CONFIG_CID);
+  builder_.add_MANEUVER_PLAN_CID(MANEUVER_PLAN_CID);
+  builder_.add_MILESTONES_CID(MILESTONES_CID);
+  builder_.add_MODEL_CID(MODEL_CID);
+  builder_.add_TRAJECTORY_CID(TRAJECTORY_CID);
   builder_.add_DISPLAY_STYLE(DISPLAY_STYLE);
   builder_.add_COLOR(COLOR);
   builder_.add_OBSERVATION_RADAR(OBSERVATION_RADAR);
@@ -1841,7 +1929,14 @@ inline ::flatbuffers::Offset<SCNReference> CreateSCNReferenceDirect(
     ::flatbuffers::Offset<RDO> OBSERVATION_RADAR = 0,
     const char *COLOR = nullptr,
     bool SHOW_COVARIANCE = false,
-    ::flatbuffers::Offset<SCNDisplayStyle> DISPLAY_STYLE = 0) {
+    ::flatbuffers::Offset<SCNDisplayStyle> DISPLAY_STYLE = 0,
+    const char *TRAJECTORY_CID = nullptr,
+    const char *MODEL_CID = nullptr,
+    const char *MILESTONES_CID = nullptr,
+    const char *MANEUVER_PLAN_CID = nullptr,
+    const char *PROPAGATOR_CONFIG_CID = nullptr,
+    const char *PARENT_REFERENCE_ID = nullptr,
+    const char *BRANCH_EPOCH = nullptr) {
   auto REFERENCE_ID__ = REFERENCE_ID ? _fbb.CreateString(REFERENCE_ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
@@ -1858,6 +1953,13 @@ inline ::flatbuffers::Offset<SCNReference> CreateSCNReferenceDirect(
   auto VARIABLE_SITE_ID__ = VARIABLE_SITE_ID ? _fbb.CreateString(VARIABLE_SITE_ID) : 0;
   auto POINTS__ = POINTS ? _fbb.CreateVector<::flatbuffers::Offset<SCNPointOfInterest>>(*POINTS) : 0;
   auto COLOR__ = COLOR ? _fbb.CreateString(COLOR) : 0;
+  auto TRAJECTORY_CID__ = TRAJECTORY_CID ? _fbb.CreateString(TRAJECTORY_CID) : 0;
+  auto MODEL_CID__ = MODEL_CID ? _fbb.CreateString(MODEL_CID) : 0;
+  auto MILESTONES_CID__ = MILESTONES_CID ? _fbb.CreateString(MILESTONES_CID) : 0;
+  auto MANEUVER_PLAN_CID__ = MANEUVER_PLAN_CID ? _fbb.CreateString(MANEUVER_PLAN_CID) : 0;
+  auto PROPAGATOR_CONFIG_CID__ = PROPAGATOR_CONFIG_CID ? _fbb.CreateString(PROPAGATOR_CONFIG_CID) : 0;
+  auto PARENT_REFERENCE_ID__ = PARENT_REFERENCE_ID ? _fbb.CreateString(PARENT_REFERENCE_ID) : 0;
+  auto BRANCH_EPOCH__ = BRANCH_EPOCH ? _fbb.CreateString(BRANCH_EPOCH) : 0;
   return CreateSCNReference(
       _fbb,
       REFERENCE_ID__,
@@ -1888,7 +1990,14 @@ inline ::flatbuffers::Offset<SCNReference> CreateSCNReferenceDirect(
       OBSERVATION_RADAR,
       COLOR__,
       SHOW_COVARIANCE,
-      DISPLAY_STYLE);
+      DISPLAY_STYLE,
+      TRAJECTORY_CID__,
+      MODEL_CID__,
+      MILESTONES_CID__,
+      MANEUVER_PLAN_CID__,
+      PROPAGATOR_CONFIG_CID__,
+      PARENT_REFERENCE_ID__,
+      BRANCH_EPOCH__);
 }
 
 /// Imported scenario event payload composed from existing SDS records.

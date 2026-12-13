@@ -2157,6 +2157,10 @@
       "type" : "string",
       "enum": ["NONE", "DEPARTURE", "ARRIVAL", "EITHER_END"]
     },
+    "mlsMilestoneKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "LIFTOFF", "STAGING", "ORBIT_INSERTION", "TLI", "FLYBY", "ENTRY_INTERFACE", "LANDING", "SPLASHDOWN", "OTHER"]
+    },
     "manifoldStatus" : {
       "type" : "string",
       "enum": ["CANDIDATE", "CONFIRMED", "REJECTED", "CORRELATED", "EXPIRED"]
@@ -3433,6 +3437,10 @@
       "type" : "string",
       "enum": ["VIEWER", "REVIEWER", "ADMIN"]
     },
+    "visualAssetPartKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "STAGE", "BOOSTER", "FAIRING", "CAPSULE", "OTHER"]
+    },
     "vcfCardForm" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "FULL", "COMPACT"]
@@ -3667,7 +3675,7 @@
     },
     "RecordTypeExtended" : {
       "type" : "string",
-      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA"]
+      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS"]
     },
     "ABA" : {
       "type" : "object",
@@ -18822,6 +18830,14 @@
         "UNSERVED_STATUS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/ppeWindowStatus"},
                 "description" : "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+              },
+        "OBJECT_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+              },
+        "CENTER_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
               }
       },
       "additionalProperties" : false
@@ -46941,6 +46957,97 @@
       },
       "additionalProperties" : false
     },
+    "MLSMilestone" : {
+      "type" : "object",
+      "description" : "One timed milestone of a flight: an instant, or a span when END_EPOCH is\nset.",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Identifier of the milestone, unique within its $MLS. PARENT_ID and\n$VAM VAMPart.SEPARATION_MILESTONE_ID name a milestone by it."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Name as the source states it, such as \"Orion/ICPS separation\"."
+              },
+        "KIND" : {
+                "$ref" : "#/definitions/mlsMilestoneKind"
+              },
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "The instant, or the start of a span, as an ISO-8601 UTC timestamp at the\nprecision the source states."
+              },
+        "END_EPOCH" : {
+                "type" : "string",
+                "description" : "End of a span, such as the cutoff of a burn, as an ISO-8601 UTC\ntimestamp. Absent for an instant."
+              },
+        "ELAPSED_S" : {
+                "type" : "number",
+                "description" : "Seconds from the flight's T0_EPOCH to EPOCH as the source states them\n(mission elapsed time). NaN when the source states none."
+              },
+        "BODY_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF integer code of the body the milestone happens at: the body flown\nby, entered, landed on or splashed down on (301 the Moon, 399 the\nEarth). 0, the solar-system barycenter and never a milestone's body,\nwhen none is stated."
+              },
+        "SITE_ID" : {
+                "type" : "string",
+                "description" : "ID of the $SIT where the milestone happens: the launch pad of a\nliftoff, the LANDING_SITE of a landing or splashdown. Empty when none\nis stated."
+              },
+        "PARENT_ID" : {
+                "type" : "string",
+                "description" : "ID of the milestone this one is part of, such as the phase that holds\nit. Empty for a top-level milestone."
+              },
+        "RECORD_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the exact bytes of the record that details this milestone: the\n$LNE of a liftoff, the $LAM of an ascent, the $MNV of a burn."
+              },
+        "DESCRIPTION" : {
+                "type" : "string",
+                "description" : "Free text about the milestone, such as the source's own note."
+              }
+      },
+      "required" : ["ID"],
+      "additionalProperties" : false
+    },
+    "MLS" : {
+      "type" : "object",
+      "description" : "Milestones - a flight's timed milestones, for its timeline.",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Stable identifier of this record."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Name of the flight, such as \"Artemis II\"."
+              },
+        "MISSION_ID" : {
+                "type" : "string",
+                "description" : "Stable identifier of the mission the flight belongs to. Every record of\none mission carries the same value; a mission can fly more than one\nflight."
+              },
+        "T0_EPOCH" : {
+                "type" : "string",
+                "description" : "T-zero of the flight as an ISO-8601 UTC timestamp: the instant every\nELAPSED_S counts from, liftoff for a launch."
+              },
+        "REFERENCE_ID" : {
+                "type" : "string",
+                "description" : "REFERENCE_ID of the $SCN reference whose flight these milestones time,\nwhen the record was written for a scenario. Empty otherwise."
+              },
+        "PPE_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the exact $PPE bytes of the trajectory the milestones are\nplaced on."
+              },
+        "PROVENANCE" : {
+                "$ref" : "#/definitions/PVN",
+                "description" : "Where the milestones come from and the terms they travel under."
+              },
+        "MILESTONES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MLSMilestone"},
+                "description" : "The milestones, in EPOCH order."
+              }
+      },
+      "required" : ["ID"],
+      "additionalProperties" : false
+    },
     "manifoldElset" : {
       "type" : "object",
       "description" : "Manifold Element Set",
@@ -59870,6 +59977,34 @@
         "DISPLAY_STYLE" : {
                 "$ref" : "#/definitions/SCNDisplayStyle",
                 "description" : "Typed display-style overrides for this reference (object, group, or folder)."
+              },
+        "TRAJECTORY_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A\nreader dispatches on their file identifier."
+              },
+        "MODEL_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the exact $VAM bytes of the model that draws this reference."
+              },
+        "MILESTONES_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the exact $MLS bytes that time this reference's flight."
+              },
+        "MANEUVER_PLAN_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies."
+              },
+        "PROPAGATOR_CONFIG_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the exact $PCF bytes that configured the propagator this\nreference's trajectory was flown with."
+              },
+        "PARENT_REFERENCE_ID" : {
+                "type" : "string",
+                "description" : "REFERENCE_ID of the flight this reference branches from. Set only on a\nbranch: the branch is that flight until BRANCH_EPOCH and leaves it there."
+              },
+        "BRANCH_EPOCH" : {
+                "type" : "string",
+                "description" : "The instant this branch leaves the flight named by PARENT_REFERENCE_ID,\nas an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set."
               }
       },
       "additionalProperties" : false
@@ -72726,6 +72861,49 @@
       "required" : ["REVIEWER_ID", "CAPABILITY_ID", "REPOSITORY", "ISSUE_NUMBER", "ENTITY_ID", "VAM_ID", "NONCE", "CANDIDATE_ID", "CANDIDATE_METADATA_SHA256", "DECIDED_AT", "ENVELOPE_SHA256", "SIGNATURE", "SIGNATURE_TYPE"],
       "additionalProperties" : false
     },
+    "VAMPart" : {
+      "type" : "object",
+      "description" : "One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:\nthey are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Identifier of the part, unique within this VAM. PARENT_PART_ID names a part by it."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Name as the source states it, such as \"Interim Cryogenic Propulsion Stage\"."
+              },
+        "KIND" : {
+                "$ref" : "#/definitions/visualAssetPartKind"
+              },
+        "PARENT_PART_ID" : {
+                "type" : "string",
+                "description" : "ID of the part this one hangs from. The root, the part that flies on (such as the capsule), hangs from none; a part\nleaves its parent at SEPARATION_MILESTONE_ID and takes the parts that hang from it along."
+              },
+        "GLTF_NODE_NAME" : {
+                "type" : "string",
+                "description" : "Name of the glTF node that draws the part, with its descendants that no other part names; the same in every variant of this VAM."
+              },
+        "STAGE_NUMBER" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "STAGE_NUMBER of the $ROC STAGE this part is. -1 when the part is no stage."
+              },
+        "CAT_OBJECT_ID" : {
+                "type" : "string",
+                "description" : "$CAT OBJECT_ID (COSPAR international designator) of the part once cataloged, such as \"2026-069A\". Empty for a part never cataloged."
+              },
+        "ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Stable entity key of the part, in the namespace of VAM.ENTITY_ID. The $OPP whose ENTITY_ID equals it carries the part's sourced mass and dimensions."
+              },
+        "SEPARATION_MILESTONE_ID" : {
+                "type" : "string",
+                "description" : "ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated."
+              }
+      },
+      "required" : ["ID"],
+      "additionalProperties" : false
+    },
     "VAM" : {
       "type" : "object",
       "description" : "Visual Asset Manifest — ranked visual representations for one stable entity.",
@@ -72779,6 +72957,10 @@
         "METADATA_REVIEW" : {
                 "$ref" : "#/definitions/VAMMetadataOnlyReview",
                 "description" : "Mutually exclusive with REVIEW; metadata-only decisions use METADATA_REVIEW."
+              },
+        "PARTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/VAMPart"},
+                "description" : "The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part."
               }
       },
       "required" : ["ID", "ENTITY_ID"],

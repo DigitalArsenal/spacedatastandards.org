@@ -119,6 +119,29 @@ public enum visualAssetReviewerRole: Int8, FlatbuffersVectorInitializable, Enum,
 }
 
 
+///  What a part of a vehicle model is. Append new values only; never reorder or reuse existing values.
+public enum visualAssetPartKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated.
+  case unspecified = 0
+  ///  A stage of the vehicle, numbered by STAGE_NUMBER.
+  case stage = 1
+  ///  A strap-on booster.
+  case booster = 2
+  ///  A payload fairing or one of its panels.
+  case fairing = 3
+  ///  A capsule, crewed or not.
+  case capsule = 4
+  ///  A part of a kind not listed here; NAME says what it is.
+  case other = 5
+
+  public static var max: visualAssetPartKind { return .other }
+  public static var min: visualAssetPartKind { return .unspecified }
+}
+
+
 ///  Three-dimensional vector.
 public struct VAMVector3: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -1362,6 +1385,107 @@ public struct VAMMetadataOnlyReview: FlatBufferVerifiableTable, FlatbuffersVecto
   }
 }
 
+///  One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:
+///  they are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.
+public struct VAMPart: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$VAM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: VAMPart.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let ID: VOffset = 4
+    static let NAME: VOffset = 6
+    static let KIND: VOffset = 8
+    static let PARENT_PART_ID: VOffset = 10
+    static let GLTF_NODE_NAME: VOffset = 12
+    static let STAGE_NUMBER: VOffset = 14
+    static let CAT_OBJECT_ID: VOffset = 16
+    static let ENTITY_ID: VOffset = 18
+    static let SEPARATION_MILESTONE_ID: VOffset = 20
+  }
+
+  ///  Identifier of the part, unique within this VAM. PARENT_PART_ID names a part by it.
+  public var ID: String! { let o = _accessor.offset(VT.ID); return _accessor.string(at: o) }
+  public var IDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.ID) }
+  ///  Name as the source states it, such as "Interim Cryogenic Propulsion Stage".
+  public var NAME: String? { let o = _accessor.offset(VT.NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NAME) }
+  public var KIND: visualAssetPartKind { let o = _accessor.offset(VT.KIND); return o == 0 ? .unspecified : visualAssetPartKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  ID of the part this one hangs from. The root, the part that flies on (such as the capsule), hangs from none; a part
+  ///  leaves its parent at SEPARATION_MILESTONE_ID and takes the parts that hang from it along.
+  public var PARENT_PART_ID: String? { let o = _accessor.offset(VT.PARENT_PART_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PARENT_PART_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PARENT_PART_ID) }
+  ///  Name of the glTF node that draws the part, with its descendants that no other part names; the same in every variant of this VAM.
+  public var GLTF_NODE_NAME: String? { let o = _accessor.offset(VT.GLTF_NODE_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GLTF_NODE_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GLTF_NODE_NAME) }
+  ///  STAGE_NUMBER of the $ROC STAGE this part is. -1 when the part is no stage.
+  public var STAGE_NUMBER: Int32 { let o = _accessor.offset(VT.STAGE_NUMBER); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  $CAT OBJECT_ID (COSPAR international designator) of the part once cataloged, such as "2026-069A". Empty for a part never cataloged.
+  public var CAT_OBJECT_ID: String? { let o = _accessor.offset(VT.CAT_OBJECT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CAT_OBJECT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CAT_OBJECT_ID) }
+  ///  Stable entity key of the part, in the namespace of VAM.ENTITY_ID. The $OPP whose ENTITY_ID equals it carries the part's sourced mass and dimensions.
+  public var ENTITY_ID: String? { let o = _accessor.offset(VT.ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ENTITY_ID) }
+  ///  ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated.
+  public var SEPARATION_MILESTONE_ID: String? { let o = _accessor.offset(VT.SEPARATION_MILESTONE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SEPARATION_MILESTONE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SEPARATION_MILESTONE_ID) }
+  public static func startVAMPart(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
+  public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
+  public static func add(KIND: visualAssetPartKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
+  public static func add(PARENT_PART_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARENT_PART_ID, at: VT.PARENT_PART_ID) }
+  public static func add(GLTF_NODE_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GLTF_NODE_NAME, at: VT.GLTF_NODE_NAME) }
+  public static func add(STAGE_NUMBER: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STAGE_NUMBER, def: -1, at: VT.STAGE_NUMBER) }
+  public static func add(CAT_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CAT_OBJECT_ID, at: VT.CAT_OBJECT_ID) }
+  public static func add(ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTITY_ID, at: VT.ENTITY_ID) }
+  public static func add(SEPARATION_MILESTONE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SEPARATION_MILESTONE_ID, at: VT.SEPARATION_MILESTONE_ID) }
+  public static func endVAMPart(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createVAMPart(
+    _ fbb: inout FlatBufferBuilder,
+    IDOffset ID: Offset,
+    NAMEOffset NAME: Offset = Offset(),
+    KIND: visualAssetPartKind = .unspecified,
+    PARENT_PART_IDOffset PARENT_PART_ID: Offset = Offset(),
+    GLTF_NODE_NAMEOffset GLTF_NODE_NAME: Offset = Offset(),
+    STAGE_NUMBER: Int32 = -1,
+    CAT_OBJECT_IDOffset CAT_OBJECT_ID: Offset = Offset(),
+    ENTITY_IDOffset ENTITY_ID: Offset = Offset(),
+    SEPARATION_MILESTONE_IDOffset SEPARATION_MILESTONE_ID: Offset = Offset()
+  ) -> Offset {
+    let __start = VAMPart.startVAMPart(&fbb)
+    VAMPart.add(ID: ID, &fbb)
+    VAMPart.add(NAME: NAME, &fbb)
+    VAMPart.add(KIND: KIND, &fbb)
+    VAMPart.add(PARENT_PART_ID: PARENT_PART_ID, &fbb)
+    VAMPart.add(GLTF_NODE_NAME: GLTF_NODE_NAME, &fbb)
+    VAMPart.add(STAGE_NUMBER: STAGE_NUMBER, &fbb)
+    VAMPart.add(CAT_OBJECT_ID: CAT_OBJECT_ID, &fbb)
+    VAMPart.add(ENTITY_ID: ENTITY_ID, &fbb)
+    VAMPart.add(SEPARATION_MILESTONE_ID: SEPARATION_MILESTONE_ID, &fbb)
+    return VAMPart.endVAMPart(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.ID, fieldName: "ID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.NAME, fieldName: "NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.KIND, fieldName: "KIND", required: false, type: visualAssetPartKind.self)
+    try _v.visit(field: VT.PARENT_PART_ID, fieldName: "PARENT_PART_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GLTF_NODE_NAME, fieldName: "GLTF_NODE_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STAGE_NUMBER, fieldName: "STAGE_NUMBER", required: false, type: Int32.self)
+    try _v.visit(field: VT.CAT_OBJECT_ID, fieldName: "CAT_OBJECT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ENTITY_ID, fieldName: "ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SEPARATION_MILESTONE_ID, fieldName: "SEPARATION_MILESTONE_ID", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Visual Asset Manifest — ranked visual representations for one stable entity.
 public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -1389,6 +1513,7 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SUPERSEDES_VAM_CID: VOffset = 26
     static let DPM_CID: VOffset = 28
     static let METADATA_REVIEW: VOffset = 30
+    static let PARTS: VOffset = 32
   }
 
   public var ID: String! { let o = _accessor.offset(VT.ID); return _accessor.string(at: o) }
@@ -1422,7 +1547,9 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var DPM_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DPM_CID) }
   ///  Mutually exclusive with REVIEW; metadata-only decisions use METADATA_REVIEW.
   public var METADATA_REVIEW: VAMMetadataOnlyReview? { let o = _accessor.offset(VT.METADATA_REVIEW); return o == 0 ? nil : VAMMetadataOnlyReview(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startVAM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
+  ///  The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+  public var PARTS: FlatbufferVector<VAMPart> { return _accessor.vector(at: VT.PARTS, byteSize: 4) }
+  public static func startVAM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(VERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VERSION, at: VT.VERSION) }
   public static func add(ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTITY_ID, at: VT.ENTITY_ID) }
@@ -1437,6 +1564,7 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(SUPERSEDES_VAM_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUPERSEDES_VAM_CID, at: VT.SUPERSEDES_VAM_CID) }
   public static func add(DPM_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DPM_CID, at: VT.DPM_CID) }
   public static func add(METADATA_REVIEW: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: METADATA_REVIEW, at: VT.METADATA_REVIEW) }
+  public static func addVectorOf(PARTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARTS, at: VT.PARTS) }
   public static func endVAM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 8]); return end }
   public static func createVAM(
     _ fbb: inout FlatBufferBuilder,
@@ -1453,7 +1581,8 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     UPDATED_ATOffset UPDATED_AT: Offset = Offset(),
     SUPERSEDES_VAM_CIDOffset SUPERSEDES_VAM_CID: Offset = Offset(),
     DPM_CIDOffset DPM_CID: Offset = Offset(),
-    METADATA_REVIEWOffset METADATA_REVIEW: Offset = Offset()
+    METADATA_REVIEWOffset METADATA_REVIEW: Offset = Offset(),
+    PARTSVectorOffset PARTS: Offset = Offset()
   ) -> Offset {
     let __start = VAM.startVAM(&fbb)
     VAM.add(ID: ID, &fbb)
@@ -1470,6 +1599,7 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     VAM.add(SUPERSEDES_VAM_CID: SUPERSEDES_VAM_CID, &fbb)
     VAM.add(DPM_CID: DPM_CID, &fbb)
     VAM.add(METADATA_REVIEW: METADATA_REVIEW, &fbb)
+    VAM.addVectorOf(PARTS: PARTS, &fbb)
     return VAM.endVAM(&fbb, start: __start)
   }
 
@@ -1489,6 +1619,7 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SUPERSEDES_VAM_CID, fieldName: "SUPERSEDES_VAM_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.DPM_CID, fieldName: "DPM_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.METADATA_REVIEW, fieldName: "METADATA_REVIEW", required: false, type: ForwardOffset<VAMMetadataOnlyReview>.self)
+    try _v.visit(field: VT.PARTS, fieldName: "PARTS", required: false, type: ForwardOffset<Vector<ForwardOffset<VAMPart>, VAMPart>>.self)
     _v.finish()
   }
 }

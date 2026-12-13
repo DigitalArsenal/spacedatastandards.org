@@ -76,6 +76,18 @@ export declare class XMTIntegrateReport implements flatbuffers.IUnpackableObject
      */
     REFUSED(index: number, obj?: XMTUnplacedRecord): XMTUnplacedRecord | null;
     refusedLength(): number;
+    /**
+     * CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,
+     * binding current products, causal scores and every supplied receipt.
+     */
+    RECIPE_CID(): string | null;
+    RECIPE_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Causal score rows rejected by reason. Counts do not alter the raw
+     * evidence or the registered held-out comparison's denominator.
+     */
+    CAUSAL_REJECTIONS(index: number, obj?: XMTReasonCount): XMTReasonCount | null;
+    causalRejectionsLength(): number;
     static startXMTIntegrateReport(builder: flatbuffers.Builder): void;
     static addAsOfMs(builder: flatbuffers.Builder, AS_OF_MS: bigint): void;
     static addSelection(builder: flatbuffers.Builder, SELECTIONOffset: flatbuffers.Offset): void;
@@ -106,6 +118,10 @@ export declare class XMTIntegrateReport implements flatbuffers.IUnpackableObject
     static addRefused(builder: flatbuffers.Builder, REFUSEDOffset: flatbuffers.Offset): void;
     static createRefusedVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startRefusedVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addRecipeCid(builder: flatbuffers.Builder, RECIPE_CIDOffset: flatbuffers.Offset): void;
+    static addCausalRejections(builder: flatbuffers.Builder, CAUSAL_REJECTIONSOffset: flatbuffers.Offset): void;
+    static createCausalRejectionsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startCausalRejectionsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endXMTIntegrateReport(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): XMTIntegrateReportT;
     unpackTo(_o: XMTIntegrateReportT): void;
@@ -132,7 +148,9 @@ export declare class XMTIntegrateReportT implements flatbuffers.IGeneratedObject
     OBJECTS: (XMTIntegratedObjectT)[];
     UNLINKED: (XMTUnplacedRecordT)[];
     REFUSED: (XMTUnplacedRecordT)[];
-    constructor(AS_OF_MS?: bigint, SELECTION?: XMTSelectionPolicyT | null, MANEUVERS?: XMTManeuverPolicyT | null, CATALOG_RECORDS?: number, OMM_RECORDS?: number, OCM_RECORDS?: number, MNV_RECORDS?: number, SELECTED_COUNT?: number, STALE_COUNT?: number, NO_PRODUCT_COUNT?: number, UNMEASURED_COUNT?: number, WITHOUT_OCM_COUNT?: number, MANEUVERABLE_COUNT?: number, MANEUVER_EVENT_COUNT?: number, MERGED_EVENT_COUNT?: number, UNLINKED_COUNTS?: (XMTReasonCountT)[], REFUSED_COUNT?: number, IDENTITY?: XMTMatchReportT | null, OBJECTS?: (XMTIntegratedObjectT)[], UNLINKED?: (XMTUnplacedRecordT)[], REFUSED?: (XMTUnplacedRecordT)[]);
+    RECIPE_CID: string | Uint8Array | null;
+    CAUSAL_REJECTIONS: (XMTReasonCountT)[];
+    constructor(AS_OF_MS?: bigint, SELECTION?: XMTSelectionPolicyT | null, MANEUVERS?: XMTManeuverPolicyT | null, CATALOG_RECORDS?: number, OMM_RECORDS?: number, OCM_RECORDS?: number, MNV_RECORDS?: number, SELECTED_COUNT?: number, STALE_COUNT?: number, NO_PRODUCT_COUNT?: number, UNMEASURED_COUNT?: number, WITHOUT_OCM_COUNT?: number, MANEUVERABLE_COUNT?: number, MANEUVER_EVENT_COUNT?: number, MERGED_EVENT_COUNT?: number, UNLINKED_COUNTS?: (XMTReasonCountT)[], REFUSED_COUNT?: number, IDENTITY?: XMTMatchReportT | null, OBJECTS?: (XMTIntegratedObjectT)[], UNLINKED?: (XMTUnplacedRecordT)[], REFUSED?: (XMTUnplacedRecordT)[], RECIPE_CID?: string | Uint8Array | null, CAUSAL_REJECTIONS?: (XMTReasonCountT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=XMTIntegrateReport.d.ts.map

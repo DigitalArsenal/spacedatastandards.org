@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { VAMMetadataOnlyReview, VAMMetadataOnlyReviewT } from './VAMMetadataOnlyReview.js';
+import { VAMPart, VAMPartT } from './VAMPart.js';
 import { VAMReview, VAMReviewT } from './VAMReview.js';
 import { VAMVariant, VAMVariantT } from './VAMVariant.js';
 import { visualAssetReviewState } from './visualAssetReviewState.js';
@@ -159,8 +160,21 @@ METADATA_REVIEW(obj?:VAMMetadataOnlyReview):VAMMetadataOnlyReview|null {
   return offset ? (obj || new VAMMetadataOnlyReview()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+ */
+PARTS(index: number, obj?:VAMPart):VAMPart|null {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? (obj || new VAMPart()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+partsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startVAM(builder:flatbuffers.Builder) {
-  builder.startObject(14);
+  builder.startObject(15);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -243,6 +257,22 @@ static addMetadataReview(builder:flatbuffers.Builder, METADATA_REVIEWOffset:flat
   builder.addFieldOffset(13, METADATA_REVIEWOffset, 0);
 }
 
+static addParts(builder:flatbuffers.Builder, PARTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(14, PARTSOffset, 0);
+}
+
+static createPartsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startPartsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endVAM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -274,7 +304,8 @@ unpack(): VAMT {
     this.UPDATED_AT(),
     this.SUPERSEDES_VAM_CID(),
     this.DPM_CID(),
-    (this.METADATA_REVIEW() !== null ? this.METADATA_REVIEW()!.unpack() : null)
+    (this.METADATA_REVIEW() !== null ? this.METADATA_REVIEW()!.unpack() : null),
+    this.bb!.createObjList<VAMPart, VAMPartT>(this.PARTS.bind(this), this.partsLength())
   );
 }
 
@@ -294,6 +325,7 @@ unpackTo(_o: VAMT): void {
   _o.SUPERSEDES_VAM_CID = this.SUPERSEDES_VAM_CID();
   _o.DPM_CID = this.DPM_CID();
   _o.METADATA_REVIEW = (this.METADATA_REVIEW() !== null ? this.METADATA_REVIEW()!.unpack() : null);
+  _o.PARTS = this.bb!.createObjList<VAMPart, VAMPartT>(this.PARTS.bind(this), this.partsLength());
 }
 }
 
@@ -312,7 +344,8 @@ constructor(
   public UPDATED_AT: string|Uint8Array|null = null,
   public SUPERSEDES_VAM_CID: string|Uint8Array|null = null,
   public DPM_CID: string|Uint8Array|null = null,
-  public METADATA_REVIEW: VAMMetadataOnlyReviewT|null = null
+  public METADATA_REVIEW: VAMMetadataOnlyReviewT|null = null,
+  public PARTS: (VAMPartT)[] = []
 ){}
 
 
@@ -330,6 +363,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SUPERSEDES_VAM_CID = (this.SUPERSEDES_VAM_CID !== null ? builder.createString(this.SUPERSEDES_VAM_CID!) : 0);
   const DPM_CID = (this.DPM_CID !== null ? builder.createString(this.DPM_CID!) : 0);
   const METADATA_REVIEW = (this.METADATA_REVIEW !== null ? this.METADATA_REVIEW!.pack(builder) : 0);
+  const PARTS = VAM.createPartsVector(builder, builder.createObjectOffsetList(this.PARTS));
 
   VAM.startVAM(builder);
   VAM.addId(builder, ID);
@@ -346,6 +380,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   VAM.addSupersedesVamCid(builder, SUPERSEDES_VAM_CID);
   VAM.addDpmCid(builder, DPM_CID);
   VAM.addMetadataReview(builder, METADATA_REVIEW);
+  VAM.addParts(builder, PARTS);
 
   return VAM.endVAM(builder);
 }

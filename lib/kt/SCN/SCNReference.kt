@@ -404,6 +404,108 @@ class SCNReference : Table() {
             null
         }
     }
+    /**
+     * CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A
+     * reader dispatches on their file identifier.
+     */
+    val trajectoryCid : String?
+        get() {
+            val o = __offset(62)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val trajectoryCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(62, 1)
+    fun trajectoryCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 62, 1)
+    /**
+     * CIDv1 of the exact $VAM bytes of the model that draws this reference.
+     */
+    val modelCid : String?
+        get() {
+            val o = __offset(64)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val modelCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(64, 1)
+    fun modelCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 64, 1)
+    /**
+     * CIDv1 of the exact $MLS bytes that time this reference's flight.
+     */
+    val milestonesCid : String?
+        get() {
+            val o = __offset(66)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val milestonesCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
+    fun milestonesCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
+    /**
+     * CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies.
+     */
+    val maneuverPlanCid : String?
+        get() {
+            val o = __offset(68)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val maneuverPlanCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(68, 1)
+    fun maneuverPlanCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 68, 1)
+    /**
+     * CIDv1 of the exact $PCF bytes that configured the propagator this
+     * reference's trajectory was flown with.
+     */
+    val propagatorConfigCid : String?
+        get() {
+            val o = __offset(70)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val propagatorConfigCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(70, 1)
+    fun propagatorConfigCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 70, 1)
+    /**
+     * REFERENCE_ID of the flight this reference branches from. Set only on a
+     * branch: the branch is that flight until BRANCH_EPOCH and leaves it there.
+     */
+    val parentReferenceId : String?
+        get() {
+            val o = __offset(72)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val parentReferenceIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(72, 1)
+    fun parentReferenceIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 72, 1)
+    /**
+     * The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
+     * as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
+     */
+    val branchEpoch : String?
+        get() {
+            val o = __offset(74)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val branchEpochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(74, 1)
+    fun branchEpochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 74, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCNReference(_bb: ByteBuffer): SCNReference = getRootAsSCNReference(_bb, SCNReference())
@@ -411,8 +513,15 @@ class SCNReference : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSCNReference(builder: FlatBufferBuilder, referenceIdOffset: Int, nameOffset: Int, referenceKind: Byte, remove: Boolean, noradCatId: UInt, objectIdOffset: Int, countryOffset: Int, ownerOffset: Int, sourcesOffset: Int, dataModesOffset: Int, meanElementsOffset: Int, stateVectorsOffset: Int, maneuversOffset: Int, siteOffset: Int, sensorOffset: Int, sensorSystemIdOffset: Int, sensorIdOffset: Int, sitePositionOffset: Int, variableSatelliteIdOffset: Int, variableSiteIdOffset: Int, pointsOffset: Int, viewConeOffset: Int, sunAdvantageTargetOffset: Int, exclusionZoneOffset: Int, observationEoOffset: Int, observationRadarOffset: Int, colorOffset: Int, showCovariance: Boolean, displayStyleOffset: Int) : Int {
-            builder.startTable(29)
+        fun createSCNReference(builder: FlatBufferBuilder, referenceIdOffset: Int, nameOffset: Int, referenceKind: Byte, remove: Boolean, noradCatId: UInt, objectIdOffset: Int, countryOffset: Int, ownerOffset: Int, sourcesOffset: Int, dataModesOffset: Int, meanElementsOffset: Int, stateVectorsOffset: Int, maneuversOffset: Int, siteOffset: Int, sensorOffset: Int, sensorSystemIdOffset: Int, sensorIdOffset: Int, sitePositionOffset: Int, variableSatelliteIdOffset: Int, variableSiteIdOffset: Int, pointsOffset: Int, viewConeOffset: Int, sunAdvantageTargetOffset: Int, exclusionZoneOffset: Int, observationEoOffset: Int, observationRadarOffset: Int, colorOffset: Int, showCovariance: Boolean, displayStyleOffset: Int, trajectoryCidOffset: Int, modelCidOffset: Int, milestonesCidOffset: Int, maneuverPlanCidOffset: Int, propagatorConfigCidOffset: Int, parentReferenceIdOffset: Int, branchEpochOffset: Int) : Int {
+            builder.startTable(36)
+            addBRANCHEPOCH(builder, branchEpochOffset)
+            addPARENTREFERENCEID(builder, parentReferenceIdOffset)
+            addPROPAGATORCONFIGCID(builder, propagatorConfigCidOffset)
+            addMANEUVERPLANCID(builder, maneuverPlanCidOffset)
+            addMILESTONESCID(builder, milestonesCidOffset)
+            addMODELCID(builder, modelCidOffset)
+            addTRAJECTORYCID(builder, trajectoryCidOffset)
             addDISPLAYSTYLE(builder, displayStyleOffset)
             addCOLOR(builder, colorOffset)
             addOBSERVATIONRADAR(builder, observationRadarOffset)
@@ -444,7 +553,7 @@ class SCNReference : Table() {
             addREFERENCEKIND(builder, referenceKind)
             return endSCNReference(builder)
         }
-        fun startSCNReference(builder: FlatBufferBuilder) = builder.startTable(29)
+        fun startSCNReference(builder: FlatBufferBuilder) = builder.startTable(36)
         fun addREFERENCEID(builder: FlatBufferBuilder, referenceId: Int) = builder.addOffset(0, referenceId, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addREFERENCEKIND(builder: FlatBufferBuilder, referenceKind: Byte) = builder.addByte(2, referenceKind, 0)
@@ -522,6 +631,13 @@ class SCNReference : Table() {
         fun addCOLOR(builder: FlatBufferBuilder, color: Int) = builder.addOffset(26, color, 0)
         fun addSHOWCOVARIANCE(builder: FlatBufferBuilder, showCovariance: Boolean) = builder.addBoolean(27, showCovariance, false)
         fun addDISPLAYSTYLE(builder: FlatBufferBuilder, displayStyle: Int) = builder.addOffset(28, displayStyle, 0)
+        fun addTRAJECTORYCID(builder: FlatBufferBuilder, trajectoryCid: Int) = builder.addOffset(29, trajectoryCid, 0)
+        fun addMODELCID(builder: FlatBufferBuilder, modelCid: Int) = builder.addOffset(30, modelCid, 0)
+        fun addMILESTONESCID(builder: FlatBufferBuilder, milestonesCid: Int) = builder.addOffset(31, milestonesCid, 0)
+        fun addMANEUVERPLANCID(builder: FlatBufferBuilder, maneuverPlanCid: Int) = builder.addOffset(32, maneuverPlanCid, 0)
+        fun addPROPAGATORCONFIGCID(builder: FlatBufferBuilder, propagatorConfigCid: Int) = builder.addOffset(33, propagatorConfigCid, 0)
+        fun addPARENTREFERENCEID(builder: FlatBufferBuilder, parentReferenceId: Int) = builder.addOffset(34, parentReferenceId, 0)
+        fun addBRANCHEPOCH(builder: FlatBufferBuilder, branchEpoch: Int) = builder.addOffset(35, branchEpoch, 0)
         fun endSCNReference(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

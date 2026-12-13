@@ -195,8 +195,33 @@ refusedLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * CIDv1/raw/sha2-256 of the exact size-prefixed input $XMT recipe,
+ * binding current products, causal scores and every supplied receipt.
+ */
+RECIPE_CID():string|null
+RECIPE_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+RECIPE_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Causal score rows rejected by reason. Counts do not alter the raw
+ * evidence or the registered held-out comparison's denominator.
+ */
+CAUSAL_REJECTIONS(index: number, obj?:XMTReasonCount):XMTReasonCount|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? (obj || new XMTReasonCount()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+causalRejectionsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startXMTIntegrateReport(builder:flatbuffers.Builder) {
-  builder.startObject(21);
+  builder.startObject(23);
 }
 
 static addAsOfMs(builder:flatbuffers.Builder, AS_OF_MS:bigint) {
@@ -331,6 +356,26 @@ static startRefusedVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addRecipeCid(builder:flatbuffers.Builder, RECIPE_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, RECIPE_CIDOffset, 0);
+}
+
+static addCausalRejections(builder:flatbuffers.Builder, CAUSAL_REJECTIONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, CAUSAL_REJECTIONSOffset, 0);
+}
+
+static createCausalRejectionsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startCausalRejectionsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endXMTIntegrateReport(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -359,7 +404,9 @@ unpack(): XMTIntegrateReportT {
     (this.IDENTITY() !== null ? this.IDENTITY()!.unpack() : null),
     this.bb!.createObjList<XMTIntegratedObject, XMTIntegratedObjectT>(this.OBJECTS.bind(this), this.objectsLength()),
     this.bb!.createObjList<XMTUnplacedRecord, XMTUnplacedRecordT>(this.UNLINKED.bind(this), this.unlinkedLength()),
-    this.bb!.createObjList<XMTUnplacedRecord, XMTUnplacedRecordT>(this.REFUSED.bind(this), this.refusedLength())
+    this.bb!.createObjList<XMTUnplacedRecord, XMTUnplacedRecordT>(this.REFUSED.bind(this), this.refusedLength()),
+    this.RECIPE_CID(),
+    this.bb!.createObjList<XMTReasonCount, XMTReasonCountT>(this.CAUSAL_REJECTIONS.bind(this), this.causalRejectionsLength())
   );
 }
 
@@ -386,6 +433,8 @@ unpackTo(_o: XMTIntegrateReportT): void {
   _o.OBJECTS = this.bb!.createObjList<XMTIntegratedObject, XMTIntegratedObjectT>(this.OBJECTS.bind(this), this.objectsLength());
   _o.UNLINKED = this.bb!.createObjList<XMTUnplacedRecord, XMTUnplacedRecordT>(this.UNLINKED.bind(this), this.unlinkedLength());
   _o.REFUSED = this.bb!.createObjList<XMTUnplacedRecord, XMTUnplacedRecordT>(this.REFUSED.bind(this), this.refusedLength());
+  _o.RECIPE_CID = this.RECIPE_CID();
+  _o.CAUSAL_REJECTIONS = this.bb!.createObjList<XMTReasonCount, XMTReasonCountT>(this.CAUSAL_REJECTIONS.bind(this), this.causalRejectionsLength());
 }
 }
 
@@ -411,7 +460,9 @@ constructor(
   public IDENTITY: XMTMatchReportT|null = null,
   public OBJECTS: (XMTIntegratedObjectT)[] = [],
   public UNLINKED: (XMTUnplacedRecordT)[] = [],
-  public REFUSED: (XMTUnplacedRecordT)[] = []
+  public REFUSED: (XMTUnplacedRecordT)[] = [],
+  public RECIPE_CID: string|Uint8Array|null = null,
+  public CAUSAL_REJECTIONS: (XMTReasonCountT)[] = []
 ){}
 
 
@@ -423,6 +474,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const OBJECTS = XMTIntegrateReport.createObjectsVector(builder, builder.createObjectOffsetList(this.OBJECTS));
   const UNLINKED = XMTIntegrateReport.createUnlinkedVector(builder, builder.createObjectOffsetList(this.UNLINKED));
   const REFUSED = XMTIntegrateReport.createRefusedVector(builder, builder.createObjectOffsetList(this.REFUSED));
+  const RECIPE_CID = (this.RECIPE_CID !== null ? builder.createString(this.RECIPE_CID!) : 0);
+  const CAUSAL_REJECTIONS = XMTIntegrateReport.createCausalRejectionsVector(builder, builder.createObjectOffsetList(this.CAUSAL_REJECTIONS));
 
   XMTIntegrateReport.startXMTIntegrateReport(builder);
   XMTIntegrateReport.addAsOfMs(builder, this.AS_OF_MS);
@@ -446,6 +499,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   XMTIntegrateReport.addObjects(builder, OBJECTS);
   XMTIntegrateReport.addUnlinked(builder, UNLINKED);
   XMTIntegrateReport.addRefused(builder, REFUSED);
+  XMTIntegrateReport.addRecipeCid(builder, RECIPE_CID);
+  XMTIntegrateReport.addCausalRejections(builder, CAUSAL_REJECTIONS);
 
   return XMTIntegrateReport.endXMTIntegrateReport(builder);
 }

@@ -292,22 +292,44 @@ class PPE extends Table
         return $this->__vector_as_bytes(40);
     }
 
+    /// NAIF integer code of the ephemeris target (SPK segment target), as
+    /// $OEM OBJECT_NAIF_ID.
+    /**
+     * @return int
+     */
+    public function getOBJECT_NAIF_ID()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : 0;
+    }
+
+    /// NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
+    /// segment center), as $OEM CENTER_NAIF_ID.
+    /**
+     * @return int
+     */
+    public function getCENTER_NAIF_ID()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPPE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(19);
+        $builder->StartObject(21);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PPE
      */
-    public static function createPPE(FlatBufferBuilder $builder, $COMMENT, $OBJECT, $CENTER_NAME, $REFERENCE_FRAME, $TIME_SYSTEM, $START_TIME, $STOP_TIME, $DEFAULT_BASIS_TYPE, $POSITION_RECORDS, $ORBITAL_ELEMENT_RECORDS, $EPHEMERIS_SOURCE, $NOMINAL_SEGMENT_SPAN, $NOMINAL_NUM_COEFFICIENTS, $PROVENANCE, $REFERENCE_EPOCH, $BUILD, $UNSERVED_MID_SECONDS, $UNSERVED_HALF_SPAN, $UNSERVED_STATUS)
+    public static function createPPE(FlatBufferBuilder $builder, $COMMENT, $OBJECT, $CENTER_NAME, $REFERENCE_FRAME, $TIME_SYSTEM, $START_TIME, $STOP_TIME, $DEFAULT_BASIS_TYPE, $POSITION_RECORDS, $ORBITAL_ELEMENT_RECORDS, $EPHEMERIS_SOURCE, $NOMINAL_SEGMENT_SPAN, $NOMINAL_NUM_COEFFICIENTS, $PROVENANCE, $REFERENCE_EPOCH, $BUILD, $UNSERVED_MID_SECONDS, $UNSERVED_HALF_SPAN, $UNSERVED_STATUS, $OBJECT_NAIF_ID, $CENTER_NAIF_ID)
     {
-        $builder->startObject(19);
+        $builder->startObject(21);
         self::addCOMMENT($builder, $COMMENT);
         self::addOBJECT($builder, $OBJECT);
         self::addCENTER_NAME($builder, $CENTER_NAME);
@@ -327,6 +349,8 @@ class PPE extends Table
         self::addUNSERVED_MID_SECONDS($builder, $UNSERVED_MID_SECONDS);
         self::addUNSERVED_HALF_SPAN($builder, $UNSERVED_HALF_SPAN);
         self::addUNSERVED_STATUS($builder, $UNSERVED_STATUS);
+        self::addOBJECT_NAIF_ID($builder, $OBJECT_NAIF_ID);
+        self::addCENTER_NAIF_ID($builder, $CENTER_NAIF_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -663,6 +687,26 @@ class PPE extends Table
     public static function startUNSERVED_STATUSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addOBJECT_NAIF_ID(FlatBufferBuilder $builder, $OBJECT_NAIF_ID)
+    {
+        $builder->addIntX(19, $OBJECT_NAIF_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addCENTER_NAIF_ID(FlatBufferBuilder $builder, $CENTER_NAIF_ID)
+    {
+        $builder->addIntX(20, $CENTER_NAIF_ID, 0);
     }
 
     /**

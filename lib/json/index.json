@@ -27340,6 +27340,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false
@@ -44652,6 +44664,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false
@@ -58415,6 +58439,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false
@@ -68990,6 +69026,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false
@@ -76620,6 +76668,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false
@@ -92604,6 +92664,34 @@
                         "DISPLAY_STYLE": {
                             "$ref": "#/definitions/SCNDisplayStyle",
                             "description": "Typed display-style overrides for this reference (object, group, or folder)."
+                        },
+                        "TRAJECTORY_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A\nreader dispatches on their file identifier."
+                        },
+                        "MODEL_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $VAM bytes of the model that draws this reference."
+                        },
+                        "MILESTONES_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $MLS bytes that time this reference's flight."
+                        },
+                        "MANEUVER_PLAN_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies."
+                        },
+                        "PROPAGATOR_CONFIG_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $PCF bytes that configured the propagator this\nreference's trajectory was flown with."
+                        },
+                        "PARENT_REFERENCE_ID": {
+                            "type": "string",
+                            "description": "REFERENCE_ID of the flight this reference branches from. Set only on a\nbranch: the branch is that flight until BRANCH_EPOCH and leaves it there."
+                        },
+                        "BRANCH_EPOCH": {
+                            "type": "string",
+                            "description": "The instant this branch leaves the flight named by PARENT_REFERENCE_ID,\nas an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set."
                         }
                     },
                     "additionalProperties": false
@@ -106537,6 +106625,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false
@@ -113995,6 +114095,212 @@
             },
             "$ref": "#/definitions/RDM"
         },
+        "MLS": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "pvnSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "Unspecified",
+                        "ElementSet",
+                        "Ephemeris",
+                        "Observation",
+                        "Reference"
+                    ]
+                },
+                "pvnLicenseClass": {
+                    "type": "string",
+                    "enum": [
+                        "Unspecified",
+                        "Reproducible",
+                        "CiteOnly",
+                        "ShareAlike",
+                        "NonCommercial"
+                    ]
+                },
+                "mlsMilestoneKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LIFTOFF",
+                        "STAGING",
+                        "ORBIT_INSERTION",
+                        "TLI",
+                        "FLYBY",
+                        "ENTRY_INTERFACE",
+                        "LANDING",
+                        "SPLASHDOWN",
+                        "OTHER"
+                    ]
+                },
+                "PVN": {
+                    "type": "object",
+                    "description": "Product Provenance",
+                    "properties": {
+                        "SOURCE_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/pvnSourceKind",
+                            "description": "What kind of data the source supplies."
+                        },
+                        "ORIGINATOR": {
+                            "type": "string",
+                            "description": "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+                        },
+                        "PROVIDER_ID": {
+                            "type": "string",
+                            "description": "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+                        },
+                        "PRODUCER": {
+                            "type": "string",
+                            "description": "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+                        },
+                        "LICENSE_CLASS": {
+                            "$ref": "#/definitions/pvnLicenseClass",
+                            "description": "What the source's terms permit for the product."
+                        },
+                        "LICENSE_ID": {
+                            "type": "string",
+                            "description": "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+                        },
+                        "LINEAGE": {
+                            "type": "string",
+                            "description": "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+                        },
+                        "SOURCE_VERSION": {
+                            "type": "string",
+                            "description": "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC fixed-millisecond time the source material was retrieved."
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+                        },
+                        "SOURCE_BYTES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+                        },
+                        "PRODUCER_SHA256": {
+                            "type": "string",
+                            "description": "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "MLSMilestone": {
+                    "type": "object",
+                    "description": "One timed milestone of a flight: an instant, or a span when END_EPOCH is\nset.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Identifier of the milestone, unique within its $MLS. PARENT_ID and\n$VAM VAMPart.SEPARATION_MILESTONE_ID name a milestone by it."
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name as the source states it, such as \"Orion/ICPS separation\"."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/mlsMilestoneKind"
+                        },
+                        "EPOCH": {
+                            "type": "string",
+                            "description": "The instant, or the start of a span, as an ISO-8601 UTC timestamp at the\nprecision the source states."
+                        },
+                        "END_EPOCH": {
+                            "type": "string",
+                            "description": "End of a span, such as the cutoff of a burn, as an ISO-8601 UTC\ntimestamp. Absent for an instant."
+                        },
+                        "ELAPSED_S": {
+                            "type": "number",
+                            "description": "Seconds from the flight's T0_EPOCH to EPOCH as the source states them\n(mission elapsed time). NaN when the source states none."
+                        },
+                        "BODY_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the body the milestone happens at: the body flown\nby, entered, landed on or splashed down on (301 the Moon, 399 the\nEarth). 0, the solar-system barycenter and never a milestone's body,\nwhen none is stated."
+                        },
+                        "SITE_ID": {
+                            "type": "string",
+                            "description": "ID of the $SIT where the milestone happens: the launch pad of a\nliftoff, the LANDING_SITE of a landing or splashdown. Empty when none\nis stated."
+                        },
+                        "PARENT_ID": {
+                            "type": "string",
+                            "description": "ID of the milestone this one is part of, such as the phase that holds\nit. Empty for a top-level milestone."
+                        },
+                        "RECORD_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact bytes of the record that details this milestone: the\n$LNE of a liftoff, the $LAM of an ascent, the $MNV of a burn."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Free text about the milestone, such as the source's own note."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "MLS": {
+                    "type": "object",
+                    "description": "Milestones - a flight's timed milestones, for its timeline.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Stable identifier of this record."
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name of the flight, such as \"Artemis II\"."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable identifier of the mission the flight belongs to. Every record of\none mission carries the same value; a mission can fly more than one\nflight."
+                        },
+                        "T0_EPOCH": {
+                            "type": "string",
+                            "description": "T-zero of the flight as an ISO-8601 UTC timestamp: the instant every\nELAPSED_S counts from, liftoff for a launch."
+                        },
+                        "REFERENCE_ID": {
+                            "type": "string",
+                            "description": "REFERENCE_ID of the $SCN reference whose flight these milestones time,\nwhen the record was written for a scenario. Empty otherwise."
+                        },
+                        "PPE_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $PPE bytes of the trajectory the milestones are\nplaced on."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Where the milestones come from and the terms they travel under."
+                        },
+                        "MILESTONES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/MLSMilestone"
+                            },
+                            "description": "The milestones, in EPOCH order."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/MLS"
+        },
         "WXF": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -118749,6 +119055,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false
@@ -126884,6 +127202,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false
@@ -144326,6 +144656,21 @@
                         "EITHER_END"
                     ]
                 },
+                "mlsMilestoneKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "LIFTOFF",
+                        "STAGING",
+                        "ORBIT_INSERTION",
+                        "TLI",
+                        "FLYBY",
+                        "ENTRY_INTERFACE",
+                        "LANDING",
+                        "SPLASHDOWN",
+                        "OTHER"
+                    ]
+                },
                 "manifoldStatus": {
                     "type": "string",
                     "enum": [
@@ -148078,6 +148423,17 @@
                         "ADMIN"
                     ]
                 },
+                "visualAssetPartKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "STAGE",
+                        "BOOSTER",
+                        "FAIRING",
+                        "CAPSULE",
+                        "OTHER"
+                    ]
+                },
                 "vcfCardForm": {
                     "type": "string",
                     "enum": [
@@ -149000,7 +149356,8 @@
                         "SCA",
                         "CMP",
                         "STD",
-                        "WXA"
+                        "WXA",
+                        "MLS"
                     ]
                 },
                 "ABA": {
@@ -166624,6 +166981,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false
@@ -199734,6 +200103,106 @@
                     },
                     "additionalProperties": false
                 },
+                "MLSMilestone": {
+                    "type": "object",
+                    "description": "One timed milestone of a flight: an instant, or a span when END_EPOCH is\nset.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Identifier of the milestone, unique within its $MLS. PARENT_ID and\n$VAM VAMPart.SEPARATION_MILESTONE_ID name a milestone by it."
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name as the source states it, such as \"Orion/ICPS separation\"."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/mlsMilestoneKind"
+                        },
+                        "EPOCH": {
+                            "type": "string",
+                            "description": "The instant, or the start of a span, as an ISO-8601 UTC timestamp at the\nprecision the source states."
+                        },
+                        "END_EPOCH": {
+                            "type": "string",
+                            "description": "End of a span, such as the cutoff of a burn, as an ISO-8601 UTC\ntimestamp. Absent for an instant."
+                        },
+                        "ELAPSED_S": {
+                            "type": "number",
+                            "description": "Seconds from the flight's T0_EPOCH to EPOCH as the source states them\n(mission elapsed time). NaN when the source states none."
+                        },
+                        "BODY_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the body the milestone happens at: the body flown\nby, entered, landed on or splashed down on (301 the Moon, 399 the\nEarth). 0, the solar-system barycenter and never a milestone's body,\nwhen none is stated."
+                        },
+                        "SITE_ID": {
+                            "type": "string",
+                            "description": "ID of the $SIT where the milestone happens: the launch pad of a\nliftoff, the LANDING_SITE of a landing or splashdown. Empty when none\nis stated."
+                        },
+                        "PARENT_ID": {
+                            "type": "string",
+                            "description": "ID of the milestone this one is part of, such as the phase that holds\nit. Empty for a top-level milestone."
+                        },
+                        "RECORD_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact bytes of the record that details this milestone: the\n$LNE of a liftoff, the $LAM of an ascent, the $MNV of a burn."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Free text about the milestone, such as the source's own note."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "MLS": {
+                    "type": "object",
+                    "description": "Milestones - a flight's timed milestones, for its timeline.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Stable identifier of this record."
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name of the flight, such as \"Artemis II\"."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable identifier of the mission the flight belongs to. Every record of\none mission carries the same value; a mission can fly more than one\nflight."
+                        },
+                        "T0_EPOCH": {
+                            "type": "string",
+                            "description": "T-zero of the flight as an ISO-8601 UTC timestamp: the instant every\nELAPSED_S counts from, liftoff for a launch."
+                        },
+                        "REFERENCE_ID": {
+                            "type": "string",
+                            "description": "REFERENCE_ID of the $SCN reference whose flight these milestones time,\nwhen the record was written for a scenario. Empty otherwise."
+                        },
+                        "PPE_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $PPE bytes of the trajectory the milestones are\nplaced on."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Where the milestones come from and the terms they travel under."
+                        },
+                        "MILESTONES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/MLSMilestone"
+                            },
+                            "description": "The milestones, in EPOCH order."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
                 "manifoldElset": {
                     "type": "object",
                     "description": "Manifold Element Set",
@@ -214524,6 +214993,34 @@
                         "DISPLAY_STYLE": {
                             "$ref": "#/definitions/SCNDisplayStyle",
                             "description": "Typed display-style overrides for this reference (object, group, or folder)."
+                        },
+                        "TRAJECTORY_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A\nreader dispatches on their file identifier."
+                        },
+                        "MODEL_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $VAM bytes of the model that draws this reference."
+                        },
+                        "MILESTONES_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $MLS bytes that time this reference's flight."
+                        },
+                        "MANEUVER_PLAN_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies."
+                        },
+                        "PROPAGATOR_CONFIG_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $PCF bytes that configured the propagator this\nreference's trajectory was flown with."
+                        },
+                        "PARENT_REFERENCE_ID": {
+                            "type": "string",
+                            "description": "REFERENCE_ID of the flight this reference branches from. Set only on a\nbranch: the branch is that flight until BRANCH_EPOCH and leaves it there."
+                        },
+                        "BRANCH_EPOCH": {
+                            "type": "string",
+                            "description": "The instant this branch leaves the flight named by PARENT_REFERENCE_ID,\nas an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set."
                         }
                     },
                     "additionalProperties": false
@@ -229703,6 +230200,53 @@
                     ],
                     "additionalProperties": false
                 },
+                "VAMPart": {
+                    "type": "object",
+                    "description": "One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:\nthey are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Identifier of the part, unique within this VAM. PARENT_PART_ID names a part by it."
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name as the source states it, such as \"Interim Cryogenic Propulsion Stage\"."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/visualAssetPartKind"
+                        },
+                        "PARENT_PART_ID": {
+                            "type": "string",
+                            "description": "ID of the part this one hangs from. The root, the part that flies on (such as the capsule), hangs from none; a part\nleaves its parent at SEPARATION_MILESTONE_ID and takes the parts that hang from it along."
+                        },
+                        "GLTF_NODE_NAME": {
+                            "type": "string",
+                            "description": "Name of the glTF node that draws the part, with its descendants that no other part names; the same in every variant of this VAM."
+                        },
+                        "STAGE_NUMBER": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "STAGE_NUMBER of the $ROC STAGE this part is. -1 when the part is no stage."
+                        },
+                        "CAT_OBJECT_ID": {
+                            "type": "string",
+                            "description": "$CAT OBJECT_ID (COSPAR international designator) of the part once cataloged, such as \"2026-069A\". Empty for a part never cataloged."
+                        },
+                        "ENTITY_ID": {
+                            "type": "string",
+                            "description": "Stable entity key of the part, in the namespace of VAM.ENTITY_ID. The $OPP whose ENTITY_ID equals it carries the part's sourced mass and dimensions."
+                        },
+                        "SEPARATION_MILESTONE_ID": {
+                            "type": "string",
+                            "description": "ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
                 "VAM": {
                     "type": "object",
                     "description": "Visual Asset Manifest \u2014 ranked visual representations for one stable entity.",
@@ -229762,6 +230306,13 @@
                         "METADATA_REVIEW": {
                             "$ref": "#/definitions/VAMMetadataOnlyReview",
                             "description": "Mutually exclusive with REVIEW; metadata-only decisions use METADATA_REVIEW."
+                        },
+                        "PARTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/VAMPart"
+                            },
+                            "description": "The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part."
                         }
                     },
                     "required": [
@@ -262622,6 +263173,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false
@@ -274838,6 +275401,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false
@@ -293715,6 +294290,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false
@@ -304207,6 +304794,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false
@@ -321292,6 +321891,34 @@
                         "DISPLAY_STYLE": {
                             "$ref": "#/definitions/SCNDisplayStyle",
                             "description": "Typed display-style overrides for this reference (object, group, or folder)."
+                        },
+                        "TRAJECTORY_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A\nreader dispatches on their file identifier."
+                        },
+                        "MODEL_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $VAM bytes of the model that draws this reference."
+                        },
+                        "MILESTONES_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $MLS bytes that time this reference's flight."
+                        },
+                        "MANEUVER_PLAN_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies."
+                        },
+                        "PROPAGATOR_CONFIG_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact $PCF bytes that configured the propagator this\nreference's trajectory was flown with."
+                        },
+                        "PARENT_REFERENCE_ID": {
+                            "type": "string",
+                            "description": "REFERENCE_ID of the flight this reference branches from. Set only on a\nbranch: the branch is that flight until BRANCH_EPOCH and leaves it there."
+                        },
+                        "BRANCH_EPOCH": {
+                            "type": "string",
+                            "description": "The instant this branch leaves the flight named by PARENT_REFERENCE_ID,\nas an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set."
                         }
                     },
                     "additionalProperties": false
@@ -333816,6 +334443,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false
@@ -341967,6 +342606,17 @@
                         "ADMIN"
                     ]
                 },
+                "visualAssetPartKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "STAGE",
+                        "BOOSTER",
+                        "FAIRING",
+                        "CAPSULE",
+                        "OTHER"
+                    ]
+                },
                 "VAMVector3": {
                     "type": "object",
                     "description": "Three-dimensional vector.",
@@ -342559,6 +343209,53 @@
                     ],
                     "additionalProperties": false
                 },
+                "VAMPart": {
+                    "type": "object",
+                    "description": "One part of the vehicle a model draws: a stage, a booster, a fairing, a capsule. A part's mass and dimensions are not here:\nthey are physical properties, published as the part's own $OPP, which joins by ENTITY_ID, or by CAT_OBJECT_ID once the part is cataloged.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Identifier of the part, unique within this VAM. PARENT_PART_ID names a part by it."
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name as the source states it, such as \"Interim Cryogenic Propulsion Stage\"."
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/visualAssetPartKind"
+                        },
+                        "PARENT_PART_ID": {
+                            "type": "string",
+                            "description": "ID of the part this one hangs from. The root, the part that flies on (such as the capsule), hangs from none; a part\nleaves its parent at SEPARATION_MILESTONE_ID and takes the parts that hang from it along."
+                        },
+                        "GLTF_NODE_NAME": {
+                            "type": "string",
+                            "description": "Name of the glTF node that draws the part, with its descendants that no other part names; the same in every variant of this VAM."
+                        },
+                        "STAGE_NUMBER": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "STAGE_NUMBER of the $ROC STAGE this part is. -1 when the part is no stage."
+                        },
+                        "CAT_OBJECT_ID": {
+                            "type": "string",
+                            "description": "$CAT OBJECT_ID (COSPAR international designator) of the part once cataloged, such as \"2026-069A\". Empty for a part never cataloged."
+                        },
+                        "ENTITY_ID": {
+                            "type": "string",
+                            "description": "Stable entity key of the part, in the namespace of VAM.ENTITY_ID. The $OPP whose ENTITY_ID equals it carries the part's sourced mass and dimensions."
+                        },
+                        "SEPARATION_MILESTONE_ID": {
+                            "type": "string",
+                            "description": "ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                },
                 "VAM": {
                     "type": "object",
                     "description": "Visual Asset Manifest \u2014 ranked visual representations for one stable entity.",
@@ -342618,6 +343315,13 @@
                         "METADATA_REVIEW": {
                             "$ref": "#/definitions/VAMMetadataOnlyReview",
                             "description": "Mutually exclusive with REVIEW; metadata-only decisions use METADATA_REVIEW."
+                        },
+                        "PARTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/VAMPart"
+                            },
+                            "description": "The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part."
                         }
                     },
                     "required": [
@@ -358600,6 +359304,18 @@
                                 "$ref": "#/definitions/ppeWindowStatus"
                             },
                             "description": "Why each unserved window is not served, in the order of UNSERVED_MID_SECONDS."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris target (SPK segment target), as\n$OEM OBJECT_NAIF_ID."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
                         }
                     },
                     "additionalProperties": false

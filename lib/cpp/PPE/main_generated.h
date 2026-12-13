@@ -915,7 +915,9 @@ struct PPE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_BUILD = 34,
     VT_UNSERVED_MID_SECONDS = 36,
     VT_UNSERVED_HALF_SPAN = 38,
-    VT_UNSERVED_STATUS = 40
+    VT_UNSERVED_STATUS = 40,
+    VT_OBJECT_NAIF_ID = 42,
+    VT_CENTER_NAIF_ID = 44
   };
   /// Plain-text comments.
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *COMMENT() const {
@@ -1003,6 +1005,16 @@ struct PPE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *UNSERVED_STATUS() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_UNSERVED_STATUS);
   }
+  /// NAIF integer code of the ephemeris target (SPK segment target), as
+  /// $OEM OBJECT_NAIF_ID.
+  int32_t OBJECT_NAIF_ID() const {
+    return GetField<int32_t>(VT_OBJECT_NAIF_ID, 0);
+  }
+  /// NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
+  /// segment center), as $OEM CENTER_NAIF_ID.
+  int32_t CENTER_NAIF_ID() const {
+    return GetField<int32_t>(VT_CENTER_NAIF_ID, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1043,6 +1055,8 @@ struct PPE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(UNSERVED_HALF_SPAN()) &&
            VerifyOffset(verifier, VT_UNSERVED_STATUS) &&
            verifier.VerifyVector(UNSERVED_STATUS()) &&
+           VerifyField<int32_t>(verifier, VT_OBJECT_NAIF_ID, 4) &&
+           VerifyField<int32_t>(verifier, VT_CENTER_NAIF_ID, 4) &&
            verifier.EndTable();
   }
 };
@@ -1108,6 +1122,12 @@ struct PPEBuilder {
   void add_UNSERVED_STATUS(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> UNSERVED_STATUS) {
     fbb_.AddOffset(PPE::VT_UNSERVED_STATUS, UNSERVED_STATUS);
   }
+  void add_OBJECT_NAIF_ID(int32_t OBJECT_NAIF_ID) {
+    fbb_.AddElement<int32_t>(PPE::VT_OBJECT_NAIF_ID, OBJECT_NAIF_ID, 0);
+  }
+  void add_CENTER_NAIF_ID(int32_t CENTER_NAIF_ID) {
+    fbb_.AddElement<int32_t>(PPE::VT_CENTER_NAIF_ID, CENTER_NAIF_ID, 0);
+  }
   explicit PPEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1139,9 +1159,13 @@ inline ::flatbuffers::Offset<PPE> CreatePPE(
     ::flatbuffers::Offset<PPEBuild> BUILD = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> UNSERVED_MID_SECONDS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> UNSERVED_HALF_SPAN = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> UNSERVED_STATUS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> UNSERVED_STATUS = 0,
+    int32_t OBJECT_NAIF_ID = 0,
+    int32_t CENTER_NAIF_ID = 0) {
   PPEBuilder builder_(_fbb);
   builder_.add_NOMINAL_SEGMENT_SPAN(NOMINAL_SEGMENT_SPAN);
+  builder_.add_CENTER_NAIF_ID(CENTER_NAIF_ID);
+  builder_.add_OBJECT_NAIF_ID(OBJECT_NAIF_ID);
   builder_.add_UNSERVED_STATUS(UNSERVED_STATUS);
   builder_.add_UNSERVED_HALF_SPAN(UNSERVED_HALF_SPAN);
   builder_.add_UNSERVED_MID_SECONDS(UNSERVED_MID_SECONDS);
@@ -1183,7 +1207,9 @@ inline ::flatbuffers::Offset<PPE> CreatePPEDirect(
     ::flatbuffers::Offset<PPEBuild> BUILD = 0,
     const std::vector<double> *UNSERVED_MID_SECONDS = nullptr,
     const std::vector<double> *UNSERVED_HALF_SPAN = nullptr,
-    const std::vector<uint8_t> *UNSERVED_STATUS = nullptr) {
+    const std::vector<uint8_t> *UNSERVED_STATUS = nullptr,
+    int32_t OBJECT_NAIF_ID = 0,
+    int32_t CENTER_NAIF_ID = 0) {
   auto COMMENT__ = COMMENT ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*COMMENT) : 0;
   auto CENTER_NAME__ = CENTER_NAME ? _fbb.CreateString(CENTER_NAME) : 0;
   auto START_TIME__ = START_TIME ? _fbb.CreateString(START_TIME) : 0;
@@ -1215,7 +1241,9 @@ inline ::flatbuffers::Offset<PPE> CreatePPEDirect(
       BUILD,
       UNSERVED_MID_SECONDS__,
       UNSERVED_HALF_SPAN__,
-      UNSERVED_STATUS__);
+      UNSERVED_STATUS__,
+      OBJECT_NAIF_ID,
+      CENTER_NAIF_ID);
 }
 
 inline const PPE *GetPPE(const void *buf) {

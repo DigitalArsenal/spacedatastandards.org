@@ -328,8 +328,82 @@ DISPLAY_STYLE(obj?:SCNDisplayStyle):SCNDisplayStyle|null {
   return offset ? (obj || new SCNDisplayStyle()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A
+ * reader dispatches on their file identifier.
+ */
+TRAJECTORY_CID():string|null
+TRAJECTORY_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TRAJECTORY_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * CIDv1 of the exact $VAM bytes of the model that draws this reference.
+ */
+MODEL_CID():string|null
+MODEL_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+MODEL_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * CIDv1 of the exact $MLS bytes that time this reference's flight.
+ */
+MILESTONES_CID():string|null
+MILESTONES_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+MILESTONES_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies.
+ */
+MANEUVER_PLAN_CID():string|null
+MANEUVER_PLAN_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+MANEUVER_PLAN_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * CIDv1 of the exact $PCF bytes that configured the propagator this
+ * reference's trajectory was flown with.
+ */
+PROPAGATOR_CONFIG_CID():string|null
+PROPAGATOR_CONFIG_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PROPAGATOR_CONFIG_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * REFERENCE_ID of the flight this reference branches from. Set only on a
+ * branch: the branch is that flight until BRANCH_EPOCH and leaves it there.
+ */
+PARENT_REFERENCE_ID():string|null
+PARENT_REFERENCE_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PARENT_REFERENCE_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
+ * as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
+ */
+BRANCH_EPOCH():string|null
+BRANCH_EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+BRANCH_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startSCNReference(builder:flatbuffers.Builder) {
-  builder.startObject(29);
+  builder.startObject(36);
 }
 
 static addReferenceId(builder:flatbuffers.Builder, REFERENCE_IDOffset:flatbuffers.Offset) {
@@ -520,6 +594,34 @@ static addDisplayStyle(builder:flatbuffers.Builder, DISPLAY_STYLEOffset:flatbuff
   builder.addFieldOffset(28, DISPLAY_STYLEOffset, 0);
 }
 
+static addTrajectoryCid(builder:flatbuffers.Builder, TRAJECTORY_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, TRAJECTORY_CIDOffset, 0);
+}
+
+static addModelCid(builder:flatbuffers.Builder, MODEL_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(30, MODEL_CIDOffset, 0);
+}
+
+static addMilestonesCid(builder:flatbuffers.Builder, MILESTONES_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, MILESTONES_CIDOffset, 0);
+}
+
+static addManeuverPlanCid(builder:flatbuffers.Builder, MANEUVER_PLAN_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(32, MANEUVER_PLAN_CIDOffset, 0);
+}
+
+static addPropagatorConfigCid(builder:flatbuffers.Builder, PROPAGATOR_CONFIG_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(33, PROPAGATOR_CONFIG_CIDOffset, 0);
+}
+
+static addParentReferenceId(builder:flatbuffers.Builder, PARENT_REFERENCE_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(34, PARENT_REFERENCE_IDOffset, 0);
+}
+
+static addBranchEpoch(builder:flatbuffers.Builder, BRANCH_EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(35, BRANCH_EPOCHOffset, 0);
+}
+
 static endSCNReference(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -556,7 +658,14 @@ unpack(): SCNReferenceT {
     (this.OBSERVATION_RADAR() !== null ? this.OBSERVATION_RADAR()!.unpack() : null),
     this.COLOR(),
     this.SHOW_COVARIANCE(),
-    (this.DISPLAY_STYLE() !== null ? this.DISPLAY_STYLE()!.unpack() : null)
+    (this.DISPLAY_STYLE() !== null ? this.DISPLAY_STYLE()!.unpack() : null),
+    this.TRAJECTORY_CID(),
+    this.MODEL_CID(),
+    this.MILESTONES_CID(),
+    this.MANEUVER_PLAN_CID(),
+    this.PROPAGATOR_CONFIG_CID(),
+    this.PARENT_REFERENCE_ID(),
+    this.BRANCH_EPOCH()
   );
 }
 
@@ -591,6 +700,13 @@ unpackTo(_o: SCNReferenceT): void {
   _o.COLOR = this.COLOR();
   _o.SHOW_COVARIANCE = this.SHOW_COVARIANCE();
   _o.DISPLAY_STYLE = (this.DISPLAY_STYLE() !== null ? this.DISPLAY_STYLE()!.unpack() : null);
+  _o.TRAJECTORY_CID = this.TRAJECTORY_CID();
+  _o.MODEL_CID = this.MODEL_CID();
+  _o.MILESTONES_CID = this.MILESTONES_CID();
+  _o.MANEUVER_PLAN_CID = this.MANEUVER_PLAN_CID();
+  _o.PROPAGATOR_CONFIG_CID = this.PROPAGATOR_CONFIG_CID();
+  _o.PARENT_REFERENCE_ID = this.PARENT_REFERENCE_ID();
+  _o.BRANCH_EPOCH = this.BRANCH_EPOCH();
 }
 }
 
@@ -624,7 +740,14 @@ constructor(
   public OBSERVATION_RADAR: RDOT|null = null,
   public COLOR: string|Uint8Array|null = null,
   public SHOW_COVARIANCE: boolean = false,
-  public DISPLAY_STYLE: SCNDisplayStyleT|null = null
+  public DISPLAY_STYLE: SCNDisplayStyleT|null = null,
+  public TRAJECTORY_CID: string|Uint8Array|null = null,
+  public MODEL_CID: string|Uint8Array|null = null,
+  public MILESTONES_CID: string|Uint8Array|null = null,
+  public MANEUVER_PLAN_CID: string|Uint8Array|null = null,
+  public PROPAGATOR_CONFIG_CID: string|Uint8Array|null = null,
+  public PARENT_REFERENCE_ID: string|Uint8Array|null = null,
+  public BRANCH_EPOCH: string|Uint8Array|null = null
 ){}
 
 
@@ -654,6 +777,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const OBSERVATION_RADAR = (this.OBSERVATION_RADAR !== null ? this.OBSERVATION_RADAR!.pack(builder) : 0);
   const COLOR = (this.COLOR !== null ? builder.createString(this.COLOR!) : 0);
   const DISPLAY_STYLE = (this.DISPLAY_STYLE !== null ? this.DISPLAY_STYLE!.pack(builder) : 0);
+  const TRAJECTORY_CID = (this.TRAJECTORY_CID !== null ? builder.createString(this.TRAJECTORY_CID!) : 0);
+  const MODEL_CID = (this.MODEL_CID !== null ? builder.createString(this.MODEL_CID!) : 0);
+  const MILESTONES_CID = (this.MILESTONES_CID !== null ? builder.createString(this.MILESTONES_CID!) : 0);
+  const MANEUVER_PLAN_CID = (this.MANEUVER_PLAN_CID !== null ? builder.createString(this.MANEUVER_PLAN_CID!) : 0);
+  const PROPAGATOR_CONFIG_CID = (this.PROPAGATOR_CONFIG_CID !== null ? builder.createString(this.PROPAGATOR_CONFIG_CID!) : 0);
+  const PARENT_REFERENCE_ID = (this.PARENT_REFERENCE_ID !== null ? builder.createString(this.PARENT_REFERENCE_ID!) : 0);
+  const BRANCH_EPOCH = (this.BRANCH_EPOCH !== null ? builder.createString(this.BRANCH_EPOCH!) : 0);
 
   SCNReference.startSCNReference(builder);
   SCNReference.addReferenceId(builder, REFERENCE_ID);
@@ -685,6 +815,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SCNReference.addColor(builder, COLOR);
   SCNReference.addShowCovariance(builder, this.SHOW_COVARIANCE);
   SCNReference.addDisplayStyle(builder, DISPLAY_STYLE);
+  SCNReference.addTrajectoryCid(builder, TRAJECTORY_CID);
+  SCNReference.addModelCid(builder, MODEL_CID);
+  SCNReference.addMilestonesCid(builder, MILESTONES_CID);
+  SCNReference.addManeuverPlanCid(builder, MANEUVER_PLAN_CID);
+  SCNReference.addPropagatorConfigCid(builder, PROPAGATOR_CONFIG_CID);
+  SCNReference.addParentReferenceId(builder, PARENT_REFERENCE_ID);
+  SCNReference.addBranchEpoch(builder, BRANCH_EPOCH);
 
   return SCNReference.endSCNReference(builder);
 }

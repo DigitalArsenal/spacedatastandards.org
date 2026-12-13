@@ -164,22 +164,42 @@ class VAM extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+    /**
+     * @returnVectorOffset
+     */
+    public function getPARTS($j)
+    {
+        $o = $this->__offset(32);
+        $obj = new VAMPart();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPARTSLength()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startVAM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(14);
+        $builder->StartObject(15);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return VAM
      */
-    public static function createVAM(FlatBufferBuilder $builder, $ID, $VERSION, $ENTITY_ID, $ENTITY_KIND, $CANONICAL_VARIANT_ID, $ALTERNATE_VARIANT_IDS, $VARIANTS, $REVIEW, $REVIEW_STATE, $CREATED_AT, $UPDATED_AT, $SUPERSEDES_VAM_CID, $DPM_CID, $METADATA_REVIEW)
+    public static function createVAM(FlatBufferBuilder $builder, $ID, $VERSION, $ENTITY_ID, $ENTITY_KIND, $CANONICAL_VARIANT_ID, $ALTERNATE_VARIANT_IDS, $VARIANTS, $REVIEW, $REVIEW_STATE, $CREATED_AT, $UPDATED_AT, $SUPERSEDES_VAM_CID, $DPM_CID, $METADATA_REVIEW, $PARTS)
     {
-        $builder->startObject(14);
+        $builder->startObject(15);
         self::addID($builder, $ID);
         self::addVERSION($builder, $VERSION);
         self::addENTITY_ID($builder, $ENTITY_ID);
@@ -194,6 +214,7 @@ class VAM extends Table
         self::addSUPERSEDES_VAM_CID($builder, $SUPERSEDES_VAM_CID);
         self::addDPM_CID($builder, $DPM_CID);
         self::addMETADATA_REVIEW($builder, $METADATA_REVIEW);
+        self::addPARTS($builder, $PARTS);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         $builder->required($o, 8);  // ENTITY_ID
@@ -386,6 +407,40 @@ class VAM extends Table
     public static function addMETADATA_REVIEW(FlatBufferBuilder $builder, $METADATA_REVIEW)
     {
         $builder->addOffsetX(13, $METADATA_REVIEW, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPARTS(FlatBufferBuilder $builder, $PARTS)
+    {
+        $builder->addOffsetX(14, $PARTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPARTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPARTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

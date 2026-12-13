@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { XMTCausalPolicy, XMTCausalPolicyT } from './XMTCausalPolicy.js';
 import { XMTMeasuredError, XMTMeasuredErrorT } from './XMTMeasuredError.js';
 
 
@@ -88,8 +89,22 @@ MEASURED_ROWS():number {
   return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Canonical causal selection input. Its consumer requires this table
+ * even when object scoring is disabled; it never executes MEASURED,
+ * MEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.
+ * MAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.
+ * The decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used
+ * score was actually available strictly before it; current products and
+ * all selection inputs were available no later than it.
+ */
+CAUSAL(obj?:XMTCausalPolicy):XMTCausalPolicy|null {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? (obj || new XMTCausalPolicy()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startXMTSelectionPolicy(builder:flatbuffers.Builder) {
-  builder.startObject(6);
+  builder.startObject(7);
 }
 
 static addHorizonDays(builder:flatbuffers.Builder, HORIZON_DAYS:number) {
@@ -140,21 +155,15 @@ static addMeasuredRows(builder:flatbuffers.Builder, MEASURED_ROWS:number) {
   builder.addFieldInt32(5, MEASURED_ROWS, 0);
 }
 
+static addCausal(builder:flatbuffers.Builder, CAUSALOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(6, CAUSALOffset, 0);
+}
+
 static endXMTSelectionPolicy(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createXMTSelectionPolicy(builder:flatbuffers.Builder, HORIZON_DAYS:number, MIN_SAMPLES:number, MAX_AGE_DAYS:number, SOURCE_ORDEROffset:flatbuffers.Offset, MEASUREDOffset:flatbuffers.Offset, MEASURED_ROWS:number):flatbuffers.Offset {
-  XMTSelectionPolicy.startXMTSelectionPolicy(builder);
-  XMTSelectionPolicy.addHorizonDays(builder, HORIZON_DAYS);
-  XMTSelectionPolicy.addMinSamples(builder, MIN_SAMPLES);
-  XMTSelectionPolicy.addMaxAgeDays(builder, MAX_AGE_DAYS);
-  XMTSelectionPolicy.addSourceOrder(builder, SOURCE_ORDEROffset);
-  XMTSelectionPolicy.addMeasured(builder, MEASUREDOffset);
-  XMTSelectionPolicy.addMeasuredRows(builder, MEASURED_ROWS);
-  return XMTSelectionPolicy.endXMTSelectionPolicy(builder);
-}
 
 unpack(): XMTSelectionPolicyT {
   return new XMTSelectionPolicyT(
@@ -163,7 +172,8 @@ unpack(): XMTSelectionPolicyT {
     this.MAX_AGE_DAYS(),
     this.bb!.createScalarList<string>(this.SOURCE_ORDER.bind(this), this.sourceOrderLength()),
     this.bb!.createObjList<XMTMeasuredError, XMTMeasuredErrorT>(this.MEASURED.bind(this), this.measuredLength()),
-    this.MEASURED_ROWS()
+    this.MEASURED_ROWS(),
+    (this.CAUSAL() !== null ? this.CAUSAL()!.unpack() : null)
   );
 }
 
@@ -175,6 +185,7 @@ unpackTo(_o: XMTSelectionPolicyT): void {
   _o.SOURCE_ORDER = this.bb!.createScalarList<string>(this.SOURCE_ORDER.bind(this), this.sourceOrderLength());
   _o.MEASURED = this.bb!.createObjList<XMTMeasuredError, XMTMeasuredErrorT>(this.MEASURED.bind(this), this.measuredLength());
   _o.MEASURED_ROWS = this.MEASURED_ROWS();
+  _o.CAUSAL = (this.CAUSAL() !== null ? this.CAUSAL()!.unpack() : null);
 }
 }
 
@@ -185,21 +196,25 @@ constructor(
   public MAX_AGE_DAYS: number = Infinity,
   public SOURCE_ORDER: (string)[] = [],
   public MEASURED: (XMTMeasuredErrorT)[] = [],
-  public MEASURED_ROWS: number = 0
+  public MEASURED_ROWS: number = 0,
+  public CAUSAL: XMTCausalPolicyT|null = null
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SOURCE_ORDER = XMTSelectionPolicy.createSourceOrderVector(builder, builder.createObjectOffsetList(this.SOURCE_ORDER));
   const MEASURED = XMTSelectionPolicy.createMeasuredVector(builder, builder.createObjectOffsetList(this.MEASURED));
+  const CAUSAL = (this.CAUSAL !== null ? this.CAUSAL!.pack(builder) : 0);
 
-  return XMTSelectionPolicy.createXMTSelectionPolicy(builder,
-    this.HORIZON_DAYS,
-    this.MIN_SAMPLES,
-    this.MAX_AGE_DAYS,
-    SOURCE_ORDER,
-    MEASURED,
-    this.MEASURED_ROWS
-  );
+  XMTSelectionPolicy.startXMTSelectionPolicy(builder);
+  XMTSelectionPolicy.addHorizonDays(builder, this.HORIZON_DAYS);
+  XMTSelectionPolicy.addMinSamples(builder, this.MIN_SAMPLES);
+  XMTSelectionPolicy.addMaxAgeDays(builder, this.MAX_AGE_DAYS);
+  XMTSelectionPolicy.addSourceOrder(builder, SOURCE_ORDER);
+  XMTSelectionPolicy.addMeasured(builder, MEASURED);
+  XMTSelectionPolicy.addMeasuredRows(builder, this.MEASURED_ROWS);
+  XMTSelectionPolicy.addCausal(builder, CAUSAL);
+
+  return XMTSelectionPolicy.endXMTSelectionPolicy(builder);
 }
 }

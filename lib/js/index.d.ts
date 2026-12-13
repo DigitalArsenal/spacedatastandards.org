@@ -154,6 +154,7 @@ export * as MDS from './MDS/main.js';
 export * as MEM from './MEM/main.js';
 export * as MET from './MET/main.js';
 export * as MFE from './MFE/main.js';
+export * as MLS from './MLS/main.js';
 export * as MNF from './MNF/main.js';
 export * as MNV from './MNV/main.js';
 export * as MOR from './MOR/main.js';

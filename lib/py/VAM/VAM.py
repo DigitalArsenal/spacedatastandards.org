@@ -174,8 +174,34 @@ class VAM(object):
             return obj
         return None
 
+    # The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+    # VAM
+    def PARTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from VAMPart import VAMPart
+            obj = VAMPart()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # VAM
+    def PARTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # VAM
+    def PARTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        return o == 0
+
 def VAMStart(builder):
-    builder.StartObject(14)
+    builder.StartObject(15)
 
 def Start(builder):
     VAMStart(builder)
@@ -288,6 +314,24 @@ def VAMAddMETADATA_REVIEW(builder, METADATA_REVIEW):
 def AddMETADATA_REVIEW(builder, METADATA_REVIEW):
     VAMAddMETADATA_REVIEW(builder, METADATA_REVIEW)
 
+def VAMAddPARTS(builder, PARTS):
+    builder.PrependUOffsetTRelativeSlot(14, flatbuffers.number_types.UOffsetTFlags.py_type(PARTS), 0)
+
+def AddPARTS(builder, PARTS):
+    VAMAddPARTS(builder, PARTS)
+
+def VAMStartPARTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartPARTSVector(builder, numElems):
+    return VAMStartPARTSVector(builder, numElems)
+
+def VAMCreatePARTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePARTSVector(builder, data):
+    return VAMCreatePARTSVector(builder, data)
+
 def VAMEnd(builder):
     return builder.EndObject()
 
@@ -295,6 +339,7 @@ def End(builder):
     return VAMEnd(builder)
 
 import VAMMetadataOnlyReview
+import VAMPart
 import VAMReview
 import VAMVariant
 try:
@@ -321,6 +366,7 @@ class VAMT(object):
         SUPERSEDES_VAM_CID = None,
         DPM_CID = None,
         METADATA_REVIEW = None,
+        PARTS = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.VERSION = VERSION  # type: Optional[str]
@@ -336,6 +382,7 @@ class VAMT(object):
         self.SUPERSEDES_VAM_CID = SUPERSEDES_VAM_CID  # type: Optional[str]
         self.DPM_CID = DPM_CID  # type: Optional[str]
         self.METADATA_REVIEW = METADATA_REVIEW  # type: Optional[VAMMetadataOnlyReview.VAMMetadataOnlyReviewT]
+        self.PARTS = PARTS  # type: Optional[List[VAMPart.VAMPartT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -384,6 +431,14 @@ class VAMT(object):
         self.DPM_CID = VAM.DPM_CID()
         if VAM.METADATA_REVIEW() is not None:
             self.METADATA_REVIEW = VAMMetadataOnlyReview.VAMMetadataOnlyReviewT.InitFromObj(VAM.METADATA_REVIEW())
+        if not VAM.PARTSIsNone():
+            self.PARTS = []
+            for i in range(VAM.PARTSLength()):
+                if VAM.PARTS(i) is None:
+                    self.PARTS.append(None)
+                else:
+                    vAMPart_ = VAMPart.VAMPartT.InitFromObj(VAM.PARTS(i))
+                    self.PARTS.append(vAMPart_)
 
     # VAMT
     def Pack(self, builder):
@@ -425,6 +480,14 @@ class VAMT(object):
             DPM_CID = builder.CreateString(self.DPM_CID)
         if self.METADATA_REVIEW is not None:
             METADATA_REVIEW = self.METADATA_REVIEW.Pack(builder)
+        if self.PARTS is not None:
+            PARTSlist = []
+            for i in range(len(self.PARTS)):
+                PARTSlist.append(self.PARTS[i].Pack(builder))
+            VAMStartPARTSVector(builder, len(self.PARTS))
+            for i in reversed(range(len(self.PARTS))):
+                builder.PrependUOffsetTRelative(PARTSlist[i])
+            PARTS = builder.EndVector()
         VAMStart(builder)
         if self.ID is not None:
             VAMAddID(builder, ID)
@@ -453,5 +516,7 @@ class VAMT(object):
             VAMAddDPM_CID(builder, DPM_CID)
         if self.METADATA_REVIEW is not None:
             VAMAddMETADATA_REVIEW(builder, METADATA_REVIEW)
+        if self.PARTS is not None:
+            VAMAddPARTS(builder, PARTS)
         VAM = VAMEnd(builder)
         return VAM

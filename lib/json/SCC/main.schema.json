@@ -3547,6 +3547,34 @@
         "DISPLAY_STYLE" : {
                 "$ref" : "#/definitions/SCNDisplayStyle",
                 "description" : "Typed display-style overrides for this reference (object, group, or folder)."
+              },
+        "TRAJECTORY_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A\nreader dispatches on their file identifier."
+              },
+        "MODEL_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the exact $VAM bytes of the model that draws this reference."
+              },
+        "MILESTONES_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the exact $MLS bytes that time this reference's flight."
+              },
+        "MANEUVER_PLAN_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies."
+              },
+        "PROPAGATOR_CONFIG_CID" : {
+                "type" : "string",
+                "description" : "CIDv1 of the exact $PCF bytes that configured the propagator this\nreference's trajectory was flown with."
+              },
+        "PARENT_REFERENCE_ID" : {
+                "type" : "string",
+                "description" : "REFERENCE_ID of the flight this reference branches from. Set only on a\nbranch: the branch is that flight until BRANCH_EPOCH and leaves it there."
+              },
+        "BRANCH_EPOCH" : {
+                "type" : "string",
+                "description" : "The instant this branch leaves the flight named by PARENT_REFERENCE_ID,\nas an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set."
               }
       },
       "additionalProperties" : false

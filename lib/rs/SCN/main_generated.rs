@@ -3160,6 +3160,13 @@ impl<'a> SCNReference<'a> {
     pub const VT_COLOR: ::flatbuffers::VOffsetT = 56;
     pub const VT_SHOW_COVARIANCE: ::flatbuffers::VOffsetT = 58;
     pub const VT_DISPLAY_STYLE: ::flatbuffers::VOffsetT = 60;
+    pub const VT_TRAJECTORY_CID: ::flatbuffers::VOffsetT = 62;
+    pub const VT_MODEL_CID: ::flatbuffers::VOffsetT = 64;
+    pub const VT_MILESTONES_CID: ::flatbuffers::VOffsetT = 66;
+    pub const VT_MANEUVER_PLAN_CID: ::flatbuffers::VOffsetT = 68;
+    pub const VT_PROPAGATOR_CONFIG_CID: ::flatbuffers::VOffsetT = 70;
+    pub const VT_PARENT_REFERENCE_ID: ::flatbuffers::VOffsetT = 72;
+    pub const VT_BRANCH_EPOCH: ::flatbuffers::VOffsetT = 74;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -3172,6 +3179,13 @@ impl<'a> SCNReference<'a> {
         args: &'args SCNReferenceArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SCNReference<'bldr>> {
         let mut builder = SCNReferenceBuilder::new(_fbb);
+        if let Some(x) = args.BRANCH_EPOCH { builder.add_BRANCH_EPOCH(x); }
+        if let Some(x) = args.PARENT_REFERENCE_ID { builder.add_PARENT_REFERENCE_ID(x); }
+        if let Some(x) = args.PROPAGATOR_CONFIG_CID { builder.add_PROPAGATOR_CONFIG_CID(x); }
+        if let Some(x) = args.MANEUVER_PLAN_CID { builder.add_MANEUVER_PLAN_CID(x); }
+        if let Some(x) = args.MILESTONES_CID { builder.add_MILESTONES_CID(x); }
+        if let Some(x) = args.MODEL_CID { builder.add_MODEL_CID(x); }
+        if let Some(x) = args.TRAJECTORY_CID { builder.add_TRAJECTORY_CID(x); }
         if let Some(x) = args.DISPLAY_STYLE { builder.add_DISPLAY_STYLE(x); }
         if let Some(x) = args.COLOR { builder.add_COLOR(x); }
         if let Some(x) = args.OBSERVATION_RADAR { builder.add_OBSERVATION_RADAR(x); }
@@ -3284,6 +3298,27 @@ impl<'a> SCNReference<'a> {
         let DISPLAY_STYLE = self.DISPLAY_STYLE().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let TRAJECTORY_CID = self.TRAJECTORY_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MODEL_CID = self.MODEL_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MILESTONES_CID = self.MILESTONES_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MANEUVER_PLAN_CID = self.MANEUVER_PLAN_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PROPAGATOR_CONFIG_CID = self.PROPAGATOR_CONFIG_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PARENT_REFERENCE_ID = self.PARENT_REFERENCE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BRANCH_EPOCH = self.BRANCH_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         SCNReferenceT {
             REFERENCE_ID,
             NAME,
@@ -3314,6 +3349,13 @@ impl<'a> SCNReference<'a> {
             COLOR,
             SHOW_COVARIANCE,
             DISPLAY_STYLE,
+            TRAJECTORY_CID,
+            MODEL_CID,
+            MILESTONES_CID,
+            MANEUVER_PLAN_CID,
+            PROPAGATOR_CONFIG_CID,
+            PARENT_REFERENCE_ID,
+            BRANCH_EPOCH,
         }
     }
 
@@ -3577,6 +3619,73 @@ impl<'a> SCNReference<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SCNDisplayStyle>>(SCNReference::VT_DISPLAY_STYLE, None)}
     }
+
+    /// CIDv1 of the exact $PPE or $OEM bytes of this reference's trajectory. A
+    /// reader dispatches on their file identifier.
+    #[inline]
+    pub fn TRAJECTORY_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNReference::VT_TRAJECTORY_CID, None)}
+    }
+
+    /// CIDv1 of the exact $VAM bytes of the model that draws this reference.
+    #[inline]
+    pub fn MODEL_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNReference::VT_MODEL_CID, None)}
+    }
+
+    /// CIDv1 of the exact $MLS bytes that time this reference's flight.
+    #[inline]
+    pub fn MILESTONES_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNReference::VT_MILESTONES_CID, None)}
+    }
+
+    /// CIDv1 of the exact $MPL bytes of the maneuver plan this reference flies.
+    #[inline]
+    pub fn MANEUVER_PLAN_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNReference::VT_MANEUVER_PLAN_CID, None)}
+    }
+
+    /// CIDv1 of the exact $PCF bytes that configured the propagator this
+    /// reference's trajectory was flown with.
+    #[inline]
+    pub fn PROPAGATOR_CONFIG_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNReference::VT_PROPAGATOR_CONFIG_CID, None)}
+    }
+
+    /// REFERENCE_ID of the flight this reference branches from. Set only on a
+    /// branch: the branch is that flight until BRANCH_EPOCH and leaves it there.
+    #[inline]
+    pub fn PARENT_REFERENCE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNReference::VT_PARENT_REFERENCE_ID, None)}
+    }
+
+    /// The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
+    /// as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
+    #[inline]
+    pub fn BRANCH_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNReference::VT_BRANCH_EPOCH, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCNReference<'_> {
@@ -3614,6 +3723,13 @@ impl ::flatbuffers::Verifiable for SCNReference<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COLOR", Self::VT_COLOR, false)?
             .visit_field::<bool>("SHOW_COVARIANCE", Self::VT_SHOW_COVARIANCE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<SCNDisplayStyle>>("DISPLAY_STYLE", Self::VT_DISPLAY_STYLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TRAJECTORY_CID", Self::VT_TRAJECTORY_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MODEL_CID", Self::VT_MODEL_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MILESTONES_CID", Self::VT_MILESTONES_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MANEUVER_PLAN_CID", Self::VT_MANEUVER_PLAN_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROPAGATOR_CONFIG_CID", Self::VT_PROPAGATOR_CONFIG_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PARENT_REFERENCE_ID", Self::VT_PARENT_REFERENCE_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BRANCH_EPOCH", Self::VT_BRANCH_EPOCH, false)?
             .finish();
         Ok(())
     }
@@ -3649,6 +3765,13 @@ pub struct SCNReferenceArgs<'a> {
     pub COLOR: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SHOW_COVARIANCE: bool,
     pub DISPLAY_STYLE: Option<::flatbuffers::WIPOffset<SCNDisplayStyle<'a>>>,
+    pub TRAJECTORY_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MODEL_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MILESTONES_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MANEUVER_PLAN_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PROPAGATOR_CONFIG_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PARENT_REFERENCE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BRANCH_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for SCNReferenceArgs<'a> {
@@ -3684,6 +3807,13 @@ impl<'a> Default for SCNReferenceArgs<'a> {
             COLOR: None,
             SHOW_COVARIANCE: false,
             DISPLAY_STYLE: None,
+            TRAJECTORY_CID: None,
+            MODEL_CID: None,
+            MILESTONES_CID: None,
+            MANEUVER_PLAN_CID: None,
+            PROPAGATOR_CONFIG_CID: None,
+            PARENT_REFERENCE_ID: None,
+            BRANCH_EPOCH: None,
         }
     }
 }
@@ -3840,6 +3970,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNReferenceBuilder<'a, 'b, A
     }
 
     #[inline]
+    pub fn add_TRAJECTORY_CID(&mut self, TRAJECTORY_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNReference::VT_TRAJECTORY_CID, TRAJECTORY_CID);
+    }
+
+    #[inline]
+    pub fn add_MODEL_CID(&mut self, MODEL_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNReference::VT_MODEL_CID, MODEL_CID);
+    }
+
+    #[inline]
+    pub fn add_MILESTONES_CID(&mut self, MILESTONES_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNReference::VT_MILESTONES_CID, MILESTONES_CID);
+    }
+
+    #[inline]
+    pub fn add_MANEUVER_PLAN_CID(&mut self, MANEUVER_PLAN_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNReference::VT_MANEUVER_PLAN_CID, MANEUVER_PLAN_CID);
+    }
+
+    #[inline]
+    pub fn add_PROPAGATOR_CONFIG_CID(&mut self, PROPAGATOR_CONFIG_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNReference::VT_PROPAGATOR_CONFIG_CID, PROPAGATOR_CONFIG_CID);
+    }
+
+    #[inline]
+    pub fn add_PARENT_REFERENCE_ID(&mut self, PARENT_REFERENCE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNReference::VT_PARENT_REFERENCE_ID, PARENT_REFERENCE_ID);
+    }
+
+    #[inline]
+    pub fn add_BRANCH_EPOCH(&mut self, BRANCH_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNReference::VT_BRANCH_EPOCH, BRANCH_EPOCH);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNReferenceBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNReferenceBuilder {
@@ -3887,6 +4052,13 @@ impl ::core::fmt::Debug for SCNReference<'_> {
         ds.field("COLOR", &self.COLOR());
         ds.field("SHOW_COVARIANCE", &self.SHOW_COVARIANCE());
         ds.field("DISPLAY_STYLE", &self.DISPLAY_STYLE());
+        ds.field("TRAJECTORY_CID", &self.TRAJECTORY_CID());
+        ds.field("MODEL_CID", &self.MODEL_CID());
+        ds.field("MILESTONES_CID", &self.MILESTONES_CID());
+        ds.field("MANEUVER_PLAN_CID", &self.MANEUVER_PLAN_CID());
+        ds.field("PROPAGATOR_CONFIG_CID", &self.PROPAGATOR_CONFIG_CID());
+        ds.field("PARENT_REFERENCE_ID", &self.PARENT_REFERENCE_ID());
+        ds.field("BRANCH_EPOCH", &self.BRANCH_EPOCH());
         ds.finish()
     }
 }
@@ -3923,6 +4095,13 @@ pub struct SCNReferenceT {
     pub COLOR: Option<alloc::string::String>,
     pub SHOW_COVARIANCE: bool,
     pub DISPLAY_STYLE: Option<alloc::boxed::Box<SCNDisplayStyleT>>,
+    pub TRAJECTORY_CID: Option<alloc::string::String>,
+    pub MODEL_CID: Option<alloc::string::String>,
+    pub MILESTONES_CID: Option<alloc::string::String>,
+    pub MANEUVER_PLAN_CID: Option<alloc::string::String>,
+    pub PROPAGATOR_CONFIG_CID: Option<alloc::string::String>,
+    pub PARENT_REFERENCE_ID: Option<alloc::string::String>,
+    pub BRANCH_EPOCH: Option<alloc::string::String>,
 }
 
 impl Default for SCNReferenceT {
@@ -3957,6 +4136,13 @@ impl Default for SCNReferenceT {
             COLOR: None,
             SHOW_COVARIANCE: false,
             DISPLAY_STYLE: None,
+            TRAJECTORY_CID: None,
+            MODEL_CID: None,
+            MILESTONES_CID: None,
+            MANEUVER_PLAN_CID: None,
+            PROPAGATOR_CONFIG_CID: None,
+            PARENT_REFERENCE_ID: None,
+            BRANCH_EPOCH: None,
         }
     }
 }
@@ -4045,6 +4231,27 @@ impl SCNReferenceT {
         let DISPLAY_STYLE = self.DISPLAY_STYLE.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let TRAJECTORY_CID = self.TRAJECTORY_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MODEL_CID = self.MODEL_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MILESTONES_CID = self.MILESTONES_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MANEUVER_PLAN_CID = self.MANEUVER_PLAN_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PROPAGATOR_CONFIG_CID = self.PROPAGATOR_CONFIG_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PARENT_REFERENCE_ID = self.PARENT_REFERENCE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BRANCH_EPOCH = self.BRANCH_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         SCNReference::create(_fbb, &SCNReferenceArgs{
             REFERENCE_ID,
             NAME,
@@ -4075,6 +4282,13 @@ impl SCNReferenceT {
             COLOR,
             SHOW_COVARIANCE,
             DISPLAY_STYLE,
+            TRAJECTORY_CID,
+            MODEL_CID,
+            MILESTONES_CID,
+            MANEUVER_PLAN_CID,
+            PROPAGATOR_CONFIG_CID,
+            PARENT_REFERENCE_ID,
+            BRANCH_EPOCH,
         })
     }
 }

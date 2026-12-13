@@ -539,8 +539,56 @@ func (rcv *PPE) MutateUnservedStatus(j int, n ppeWindowStatus) bool {
 	return rcv.MutateUNSERVED_STATUS(j, n)
 }
 
+/// NAIF integer code of the ephemeris target (SPK segment target), as
+/// $OEM OBJECT_NAIF_ID.
+func (rcv *PPE) OBJECT_NAIF_ID() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *PPE) ObjectNaifId() int32 {
+	return rcv.OBJECT_NAIF_ID()
+}
+
+/// NAIF integer code of the ephemeris target (SPK segment target), as
+/// $OEM OBJECT_NAIF_ID.
+func (rcv *PPE) MutateOBJECT_NAIF_ID(n int32) bool {
+	return rcv._tab.MutateInt32Slot(42, n)
+}
+
+func (rcv *PPE) MutateObjectNaifId(n int32) bool {
+	return rcv.MutateOBJECT_NAIF_ID(n)
+}
+
+/// NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
+/// segment center), as $OEM CENTER_NAIF_ID.
+func (rcv *PPE) CENTER_NAIF_ID() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *PPE) CenterNaifId() int32 {
+	return rcv.CENTER_NAIF_ID()
+}
+
+/// NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
+/// segment center), as $OEM CENTER_NAIF_ID.
+func (rcv *PPE) MutateCENTER_NAIF_ID(n int32) bool {
+	return rcv._tab.MutateInt32Slot(44, n)
+}
+
+func (rcv *PPE) MutateCenterNaifId(n int32) bool {
+	return rcv.MutateCENTER_NAIF_ID(n)
+}
+
 func PPEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(19)
+	builder.StartObject(21)
 }
 func PPEAddCOMMENT(builder *flatbuffers.Builder, COMMENT flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(COMMENT), 0)
@@ -691,6 +739,18 @@ func PPEStartUNSERVED_STATUSVector(builder *flatbuffers.Builder, numElems int) f
 }
 func PPEStartUnservedStatusVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return PPEStartUNSERVED_STATUSVector(builder, numElems)
+}
+func PPEAddOBJECT_NAIF_ID(builder *flatbuffers.Builder, OBJECT_NAIF_ID int32) {
+	builder.PrependInt32Slot(19, OBJECT_NAIF_ID, 0)
+}
+func PPEAddObjectNaifId(builder *flatbuffers.Builder, OBJECT_NAIF_ID int32) {
+	PPEAddOBJECT_NAIF_ID(builder, OBJECT_NAIF_ID)
+}
+func PPEAddCENTER_NAIF_ID(builder *flatbuffers.Builder, CENTER_NAIF_ID int32) {
+	builder.PrependInt32Slot(20, CENTER_NAIF_ID, 0)
+}
+func PPEAddCenterNaifId(builder *flatbuffers.Builder, CENTER_NAIF_ID int32) {
+	PPEAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID)
 }
 func PPEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

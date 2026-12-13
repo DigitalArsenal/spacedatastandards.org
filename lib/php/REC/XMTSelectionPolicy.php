@@ -121,28 +121,43 @@ class XMTSelectionPolicy extends Table
         return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
     }
 
+    /// Canonical causal selection input. Its consumer requires this table
+    /// even when object scoring is disabled; it never executes MEASURED,
+    /// MEASURED_ROWS, HORIZON_DAYS or MIN_SAMPLES as a legacy selection path.
+    /// MAX_AGE_DAYS and SOURCE_ORDER still govern current source eligibility.
+    /// The decision/score cutoff is XMTIntegrateRecipe.AS_OF_MS: every used
+    /// score was actually available strictly before it; current products and
+    /// all selection inputs were available no later than it.
+    public function getCAUSAL()
+    {
+        $obj = new XMTCausalPolicy();
+        $o = $this->__offset(16);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startXMTSelectionPolicy(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(6);
+        $builder->StartObject(7);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return XMTSelectionPolicy
      */
-    public static function createXMTSelectionPolicy(FlatBufferBuilder $builder, $HORIZON_DAYS, $MIN_SAMPLES, $MAX_AGE_DAYS, $SOURCE_ORDER, $MEASURED, $MEASURED_ROWS)
+    public static function createXMTSelectionPolicy(FlatBufferBuilder $builder, $HORIZON_DAYS, $MIN_SAMPLES, $MAX_AGE_DAYS, $SOURCE_ORDER, $MEASURED, $MEASURED_ROWS, $CAUSAL)
     {
-        $builder->startObject(6);
+        $builder->startObject(7);
         self::addHORIZON_DAYS($builder, $HORIZON_DAYS);
         self::addMIN_SAMPLES($builder, $MIN_SAMPLES);
         self::addMAX_AGE_DAYS($builder, $MAX_AGE_DAYS);
         self::addSOURCE_ORDER($builder, $SOURCE_ORDER);
         self::addMEASURED($builder, $MEASURED);
         self::addMEASURED_ROWS($builder, $MEASURED_ROWS);
+        self::addCAUSAL($builder, $CAUSAL);
         $o = $builder->endObject();
         return $o;
     }
@@ -253,6 +268,16 @@ class XMTSelectionPolicy extends Table
     public static function addMEASURED_ROWS(FlatBufferBuilder $builder, $MEASURED_ROWS)
     {
         $builder->addUintX(5, $MEASURED_ROWS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCAUSAL(FlatBufferBuilder $builder, $CAUSAL)
+    {
+        $builder->addOffsetX(6, $CAUSAL, 0);
     }
 
     /**
