@@ -397,22 +397,49 @@ class SCNReference extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+    /// Empty leaves this end of the reference unbounded within its coverage.
+    public function getTRAJECTORY_START_EPOCH()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+    /// When both bounds are set this must be at or after the start.
+    public function getTRAJECTORY_STOP_EPOCH()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// NAIF integer code of the encounter target. Zero means no encounter
+    /// target selected. This does not change the trajectory's central body.
+    /**
+     * @return int
+     */
+    public function getTARGET_NAIF_ID()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCNReference(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(36);
+        $builder->StartObject(39);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCNReference
      */
-    public static function createSCNReference(FlatBufferBuilder $builder, $REFERENCE_ID, $NAME, $REFERENCE_KIND, $REMOVE, $NORAD_CAT_ID, $OBJECT_ID, $COUNTRY, $OWNER, $SOURCES, $DATA_MODES, $MEAN_ELEMENTS, $STATE_VECTORS, $MANEUVERS, $SITE, $SENSOR, $SENSOR_SYSTEM_ID, $SENSOR_ID, $SITE_POSITION, $VARIABLE_SATELLITE_ID, $VARIABLE_SITE_ID, $POINTS, $VIEW_CONE, $SUN_ADVANTAGE_TARGET, $EXCLUSION_ZONE, $OBSERVATION_EO, $OBSERVATION_RADAR, $COLOR, $SHOW_COVARIANCE, $DISPLAY_STYLE, $TRAJECTORY_CID, $MODEL_CID, $MILESTONES_CID, $MANEUVER_PLAN_CID, $PROPAGATOR_CONFIG_CID, $PARENT_REFERENCE_ID, $BRANCH_EPOCH)
+    public static function createSCNReference(FlatBufferBuilder $builder, $REFERENCE_ID, $NAME, $REFERENCE_KIND, $REMOVE, $NORAD_CAT_ID, $OBJECT_ID, $COUNTRY, $OWNER, $SOURCES, $DATA_MODES, $MEAN_ELEMENTS, $STATE_VECTORS, $MANEUVERS, $SITE, $SENSOR, $SENSOR_SYSTEM_ID, $SENSOR_ID, $SITE_POSITION, $VARIABLE_SATELLITE_ID, $VARIABLE_SITE_ID, $POINTS, $VIEW_CONE, $SUN_ADVANTAGE_TARGET, $EXCLUSION_ZONE, $OBSERVATION_EO, $OBSERVATION_RADAR, $COLOR, $SHOW_COVARIANCE, $DISPLAY_STYLE, $TRAJECTORY_CID, $MODEL_CID, $MILESTONES_CID, $MANEUVER_PLAN_CID, $PROPAGATOR_CONFIG_CID, $PARENT_REFERENCE_ID, $BRANCH_EPOCH, $TRAJECTORY_START_EPOCH, $TRAJECTORY_STOP_EPOCH, $TARGET_NAIF_ID)
     {
-        $builder->startObject(36);
+        $builder->startObject(39);
         self::addREFERENCE_ID($builder, $REFERENCE_ID);
         self::addNAME($builder, $NAME);
         self::addREFERENCE_KIND($builder, $REFERENCE_KIND);
@@ -449,6 +476,9 @@ class SCNReference extends Table
         self::addPROPAGATOR_CONFIG_CID($builder, $PROPAGATOR_CONFIG_CID);
         self::addPARENT_REFERENCE_ID($builder, $PARENT_REFERENCE_ID);
         self::addBRANCH_EPOCH($builder, $BRANCH_EPOCH);
+        self::addTRAJECTORY_START_EPOCH($builder, $TRAJECTORY_START_EPOCH);
+        self::addTRAJECTORY_STOP_EPOCH($builder, $TRAJECTORY_STOP_EPOCH);
+        self::addTARGET_NAIF_ID($builder, $TARGET_NAIF_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -955,6 +985,36 @@ class SCNReference extends Table
     public static function addBRANCH_EPOCH(FlatBufferBuilder $builder, $BRANCH_EPOCH)
     {
         $builder->addOffsetX(35, $BRANCH_EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTRAJECTORY_START_EPOCH(FlatBufferBuilder $builder, $TRAJECTORY_START_EPOCH)
+    {
+        $builder->addOffsetX(36, $TRAJECTORY_START_EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTRAJECTORY_STOP_EPOCH(FlatBufferBuilder $builder, $TRAJECTORY_STOP_EPOCH)
+    {
+        $builder->addOffsetX(37, $TRAJECTORY_STOP_EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addTARGET_NAIF_ID(FlatBufferBuilder $builder, $TARGET_NAIF_ID)
+    {
+        $builder->addIntX(38, $TARGET_NAIF_ID, 0);
     }
 
     /**

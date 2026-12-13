@@ -355,8 +355,32 @@ class SCN(object):
             return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
         return 0
 
+    # CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+    # Hash each root FlatBuffer with its identifier and no length prefix.
+    # The receipt's SCENARIO_ID must match this scenario. Different runs
+    # of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+    # SCN
+    def EXECUTION_RECEIPT_CIDS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
+        return ""
+
+    # SCN
+    def EXECUTION_RECEIPT_CIDSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # SCN
+    def EXECUTION_RECEIPT_CIDSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        return o == 0
+
 def SCNStart(builder):
-    builder.StartObject(29)
+    builder.StartObject(30)
 
 def Start(builder):
     SCNStart(builder)
@@ -575,6 +599,24 @@ def SCNAddCREATED_AT(builder, CREATED_AT):
 def AddCREATED_AT(builder, CREATED_AT):
     SCNAddCREATED_AT(builder, CREATED_AT)
 
+def SCNAddEXECUTION_RECEIPT_CIDS(builder, EXECUTION_RECEIPT_CIDS):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(EXECUTION_RECEIPT_CIDS), 0)
+
+def AddEXECUTION_RECEIPT_CIDS(builder, EXECUTION_RECEIPT_CIDS):
+    SCNAddEXECUTION_RECEIPT_CIDS(builder, EXECUTION_RECEIPT_CIDS)
+
+def SCNStartEXECUTION_RECEIPT_CIDSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartEXECUTION_RECEIPT_CIDSVector(builder, numElems):
+    return SCNStartEXECUTION_RECEIPT_CIDSVector(builder, numElems)
+
+def SCNCreateEXECUTION_RECEIPT_CIDSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateEXECUTION_RECEIPT_CIDSVector(builder, data):
+    return SCNCreateEXECUTION_RECEIPT_CIDSVector(builder, data)
+
 def SCNEnd(builder):
     return builder.EndObject()
 
@@ -628,6 +670,7 @@ class SCNT(object):
         REVISION_NOTE = None,
         REVISION_SEQ = 0,
         CREATED_AT = 0,
+        EXECUTION_RECEIPT_CIDS = None,
     ):
         self.SCENARIO_ID = SCENARIO_ID  # type: Optional[str]
         self.REFERENCES = REFERENCES  # type: Optional[List[SCNReference.SCNReferenceT]]
@@ -658,6 +701,7 @@ class SCNT(object):
         self.REVISION_NOTE = REVISION_NOTE  # type: Optional[str]
         self.REVISION_SEQ = REVISION_SEQ  # type: int
         self.CREATED_AT = CREATED_AT  # type: int
+        self.EXECUTION_RECEIPT_CIDS = EXECUTION_RECEIPT_CIDS  # type: Optional[List[Optional[str]]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -735,6 +779,10 @@ class SCNT(object):
         self.REVISION_NOTE = SCN.REVISION_NOTE()
         self.REVISION_SEQ = SCN.REVISION_SEQ()
         self.CREATED_AT = SCN.CREATED_AT()
+        if not SCN.EXECUTION_RECEIPT_CIDSIsNone():
+            self.EXECUTION_RECEIPT_CIDS = []
+            for i in range(SCN.EXECUTION_RECEIPT_CIDSLength()):
+                self.EXECUTION_RECEIPT_CIDS.append(SCN.EXECUTION_RECEIPT_CIDS(i))
 
     # SCNT
     def Pack(self, builder):
@@ -800,6 +848,14 @@ class SCNT(object):
             DESCRIPTION = builder.CreateString(self.DESCRIPTION)
         if self.REVISION_NOTE is not None:
             REVISION_NOTE = builder.CreateString(self.REVISION_NOTE)
+        if self.EXECUTION_RECEIPT_CIDS is not None:
+            EXECUTION_RECEIPT_CIDSlist = []
+            for i in range(len(self.EXECUTION_RECEIPT_CIDS)):
+                EXECUTION_RECEIPT_CIDSlist.append(builder.CreateString(self.EXECUTION_RECEIPT_CIDS[i]))
+            SCNStartEXECUTION_RECEIPT_CIDSVector(builder, len(self.EXECUTION_RECEIPT_CIDS))
+            for i in reversed(range(len(self.EXECUTION_RECEIPT_CIDS))):
+                builder.PrependUOffsetTRelative(EXECUTION_RECEIPT_CIDSlist[i])
+            EXECUTION_RECEIPT_CIDS = builder.EndVector()
         SCNStart(builder)
         if self.SCENARIO_ID is not None:
             SCNAddSCENARIO_ID(builder, SCENARIO_ID)
@@ -852,5 +908,7 @@ class SCNT(object):
             SCNAddREVISION_NOTE(builder, REVISION_NOTE)
         SCNAddREVISION_SEQ(builder, self.REVISION_SEQ)
         SCNAddCREATED_AT(builder, self.CREATED_AT)
+        if self.EXECUTION_RECEIPT_CIDS is not None:
+            SCNAddEXECUTION_RECEIPT_CIDS(builder, EXECUTION_RECEIPT_CIDS)
         SCN = SCNEnd(builder)
         return SCN

@@ -196,6 +196,23 @@ export declare class SCNReference implements flatbuffers.IUnpackableObject<SCNRe
      */
     BRANCH_EPOCH(): string | null;
     BRANCH_EPOCH(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+     * Empty leaves this end of the reference unbounded within its coverage.
+     */
+    TRAJECTORY_START_EPOCH(): string | null;
+    TRAJECTORY_START_EPOCH(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+     * When both bounds are set this must be at or after the start.
+     */
+    TRAJECTORY_STOP_EPOCH(): string | null;
+    TRAJECTORY_STOP_EPOCH(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * NAIF integer code of the encounter target. Zero means no encounter
+     * target selected. This does not change the trajectory's central body.
+     */
+    TARGET_NAIF_ID(): number;
     static startSCNReference(builder: flatbuffers.Builder): void;
     static addReferenceId(builder: flatbuffers.Builder, REFERENCE_IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -245,6 +262,9 @@ export declare class SCNReference implements flatbuffers.IUnpackableObject<SCNRe
     static addPropagatorConfigCid(builder: flatbuffers.Builder, PROPAGATOR_CONFIG_CIDOffset: flatbuffers.Offset): void;
     static addParentReferenceId(builder: flatbuffers.Builder, PARENT_REFERENCE_IDOffset: flatbuffers.Offset): void;
     static addBranchEpoch(builder: flatbuffers.Builder, BRANCH_EPOCHOffset: flatbuffers.Offset): void;
+    static addTrajectoryStartEpoch(builder: flatbuffers.Builder, TRAJECTORY_START_EPOCHOffset: flatbuffers.Offset): void;
+    static addTrajectoryStopEpoch(builder: flatbuffers.Builder, TRAJECTORY_STOP_EPOCHOffset: flatbuffers.Offset): void;
+    static addTargetNaifId(builder: flatbuffers.Builder, TARGET_NAIF_ID: number): void;
     static endSCNReference(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): SCNReferenceT;
     unpackTo(_o: SCNReferenceT): void;
@@ -286,7 +306,10 @@ export declare class SCNReferenceT implements flatbuffers.IGeneratedObject {
     PROPAGATOR_CONFIG_CID: string | Uint8Array | null;
     PARENT_REFERENCE_ID: string | Uint8Array | null;
     BRANCH_EPOCH: string | Uint8Array | null;
-    constructor(REFERENCE_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, REFERENCE_KIND?: scenarioReferenceKind, REMOVE?: boolean, NORAD_CAT_ID?: number, OBJECT_ID?: string | Uint8Array | null, COUNTRY?: string | Uint8Array | null, OWNER?: string | Uint8Array | null, SOURCES?: (string)[], DATA_MODES?: (string)[], MEAN_ELEMENTS?: (OMMT)[], STATE_VECTORS?: (STVT)[], MANEUVERS?: (MNVT)[], SITE?: SITT | null, SENSOR?: SENT | null, SENSOR_SYSTEM_ID?: string | Uint8Array | null, SENSOR_ID?: string | Uint8Array | null, SITE_POSITION?: GJNPositionT | null, VARIABLE_SATELLITE_ID?: string | Uint8Array | null, VARIABLE_SITE_ID?: string | Uint8Array | null, POINTS?: (SCNPointOfInterestT)[], VIEW_CONE?: SCNViewConeT | null, SUN_ADVANTAGE_TARGET?: SCNSunAdvantageTargetT | null, EXCLUSION_ZONE?: SCNExclusionZoneT | null, OBSERVATION_EO?: EOOT | null, OBSERVATION_RADAR?: RDOT | null, COLOR?: string | Uint8Array | null, SHOW_COVARIANCE?: boolean, DISPLAY_STYLE?: SCNDisplayStyleT | null, TRAJECTORY_CID?: string | Uint8Array | null, MODEL_CID?: string | Uint8Array | null, MILESTONES_CID?: string | Uint8Array | null, MANEUVER_PLAN_CID?: string | Uint8Array | null, PROPAGATOR_CONFIG_CID?: string | Uint8Array | null, PARENT_REFERENCE_ID?: string | Uint8Array | null, BRANCH_EPOCH?: string | Uint8Array | null);
+    TRAJECTORY_START_EPOCH: string | Uint8Array | null;
+    TRAJECTORY_STOP_EPOCH: string | Uint8Array | null;
+    TARGET_NAIF_ID: number;
+    constructor(REFERENCE_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, REFERENCE_KIND?: scenarioReferenceKind, REMOVE?: boolean, NORAD_CAT_ID?: number, OBJECT_ID?: string | Uint8Array | null, COUNTRY?: string | Uint8Array | null, OWNER?: string | Uint8Array | null, SOURCES?: (string)[], DATA_MODES?: (string)[], MEAN_ELEMENTS?: (OMMT)[], STATE_VECTORS?: (STVT)[], MANEUVERS?: (MNVT)[], SITE?: SITT | null, SENSOR?: SENT | null, SENSOR_SYSTEM_ID?: string | Uint8Array | null, SENSOR_ID?: string | Uint8Array | null, SITE_POSITION?: GJNPositionT | null, VARIABLE_SATELLITE_ID?: string | Uint8Array | null, VARIABLE_SITE_ID?: string | Uint8Array | null, POINTS?: (SCNPointOfInterestT)[], VIEW_CONE?: SCNViewConeT | null, SUN_ADVANTAGE_TARGET?: SCNSunAdvantageTargetT | null, EXCLUSION_ZONE?: SCNExclusionZoneT | null, OBSERVATION_EO?: EOOT | null, OBSERVATION_RADAR?: RDOT | null, COLOR?: string | Uint8Array | null, SHOW_COVARIANCE?: boolean, DISPLAY_STYLE?: SCNDisplayStyleT | null, TRAJECTORY_CID?: string | Uint8Array | null, MODEL_CID?: string | Uint8Array | null, MILESTONES_CID?: string | Uint8Array | null, MANEUVER_PLAN_CID?: string | Uint8Array | null, PROPAGATOR_CONFIG_CID?: string | Uint8Array | null, PARENT_REFERENCE_ID?: string | Uint8Array | null, BRANCH_EPOCH?: string | Uint8Array | null, TRAJECTORY_START_EPOCH?: string | Uint8Array | null, TRAJECTORY_STOP_EPOCH?: string | Uint8Array | null, TARGET_NAIF_ID?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SCNReference.d.ts.map

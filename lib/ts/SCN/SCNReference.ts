@@ -402,8 +402,39 @@ BRANCH_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+ * Empty leaves this end of the reference unbounded within its coverage.
+ */
+TRAJECTORY_START_EPOCH():string|null
+TRAJECTORY_START_EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TRAJECTORY_START_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+ * When both bounds are set this must be at or after the start.
+ */
+TRAJECTORY_STOP_EPOCH():string|null
+TRAJECTORY_STOP_EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TRAJECTORY_STOP_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * NAIF integer code of the encounter target. Zero means no encounter
+ * target selected. This does not change the trajectory's central body.
+ */
+TARGET_NAIF_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+}
+
 static startSCNReference(builder:flatbuffers.Builder) {
-  builder.startObject(36);
+  builder.startObject(39);
 }
 
 static addReferenceId(builder:flatbuffers.Builder, REFERENCE_IDOffset:flatbuffers.Offset) {
@@ -622,6 +653,18 @@ static addBranchEpoch(builder:flatbuffers.Builder, BRANCH_EPOCHOffset:flatbuffer
   builder.addFieldOffset(35, BRANCH_EPOCHOffset, 0);
 }
 
+static addTrajectoryStartEpoch(builder:flatbuffers.Builder, TRAJECTORY_START_EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(36, TRAJECTORY_START_EPOCHOffset, 0);
+}
+
+static addTrajectoryStopEpoch(builder:flatbuffers.Builder, TRAJECTORY_STOP_EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(37, TRAJECTORY_STOP_EPOCHOffset, 0);
+}
+
+static addTargetNaifId(builder:flatbuffers.Builder, TARGET_NAIF_ID:number) {
+  builder.addFieldInt32(38, TARGET_NAIF_ID, 0);
+}
+
 static endSCNReference(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -665,7 +708,10 @@ unpack(): SCNReferenceT {
     this.MANEUVER_PLAN_CID(),
     this.PROPAGATOR_CONFIG_CID(),
     this.PARENT_REFERENCE_ID(),
-    this.BRANCH_EPOCH()
+    this.BRANCH_EPOCH(),
+    this.TRAJECTORY_START_EPOCH(),
+    this.TRAJECTORY_STOP_EPOCH(),
+    this.TARGET_NAIF_ID()
   );
 }
 
@@ -707,6 +753,9 @@ unpackTo(_o: SCNReferenceT): void {
   _o.PROPAGATOR_CONFIG_CID = this.PROPAGATOR_CONFIG_CID();
   _o.PARENT_REFERENCE_ID = this.PARENT_REFERENCE_ID();
   _o.BRANCH_EPOCH = this.BRANCH_EPOCH();
+  _o.TRAJECTORY_START_EPOCH = this.TRAJECTORY_START_EPOCH();
+  _o.TRAJECTORY_STOP_EPOCH = this.TRAJECTORY_STOP_EPOCH();
+  _o.TARGET_NAIF_ID = this.TARGET_NAIF_ID();
 }
 }
 
@@ -747,7 +796,10 @@ constructor(
   public MANEUVER_PLAN_CID: string|Uint8Array|null = null,
   public PROPAGATOR_CONFIG_CID: string|Uint8Array|null = null,
   public PARENT_REFERENCE_ID: string|Uint8Array|null = null,
-  public BRANCH_EPOCH: string|Uint8Array|null = null
+  public BRANCH_EPOCH: string|Uint8Array|null = null,
+  public TRAJECTORY_START_EPOCH: string|Uint8Array|null = null,
+  public TRAJECTORY_STOP_EPOCH: string|Uint8Array|null = null,
+  public TARGET_NAIF_ID: number = 0
 ){}
 
 
@@ -784,6 +836,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PROPAGATOR_CONFIG_CID = (this.PROPAGATOR_CONFIG_CID !== null ? builder.createString(this.PROPAGATOR_CONFIG_CID!) : 0);
   const PARENT_REFERENCE_ID = (this.PARENT_REFERENCE_ID !== null ? builder.createString(this.PARENT_REFERENCE_ID!) : 0);
   const BRANCH_EPOCH = (this.BRANCH_EPOCH !== null ? builder.createString(this.BRANCH_EPOCH!) : 0);
+  const TRAJECTORY_START_EPOCH = (this.TRAJECTORY_START_EPOCH !== null ? builder.createString(this.TRAJECTORY_START_EPOCH!) : 0);
+  const TRAJECTORY_STOP_EPOCH = (this.TRAJECTORY_STOP_EPOCH !== null ? builder.createString(this.TRAJECTORY_STOP_EPOCH!) : 0);
 
   SCNReference.startSCNReference(builder);
   SCNReference.addReferenceId(builder, REFERENCE_ID);
@@ -822,6 +876,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SCNReference.addPropagatorConfigCid(builder, PROPAGATOR_CONFIG_CID);
   SCNReference.addParentReferenceId(builder, PARENT_REFERENCE_ID);
   SCNReference.addBranchEpoch(builder, BRANCH_EPOCH);
+  SCNReference.addTrajectoryStartEpoch(builder, TRAJECTORY_START_EPOCH);
+  SCNReference.addTrajectoryStopEpoch(builder, TRAJECTORY_STOP_EPOCH);
+  SCNReference.addTargetNaifId(builder, this.TARGET_NAIF_ID);
 
   return SCNReference.endSCNReference(builder);
 }

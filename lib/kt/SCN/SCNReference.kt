@@ -506,6 +506,45 @@ class SCNReference : Table() {
         }
     val branchEpochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(74, 1)
     fun branchEpochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 74, 1)
+    /**
+     * Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+     * Empty leaves this end of the reference unbounded within its coverage.
+     */
+    val trajectoryStartEpoch : String?
+        get() {
+            val o = __offset(76)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val trajectoryStartEpochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(76, 1)
+    fun trajectoryStartEpochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 76, 1)
+    /**
+     * Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+     * When both bounds are set this must be at or after the start.
+     */
+    val trajectoryStopEpoch : String?
+        get() {
+            val o = __offset(78)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val trajectoryStopEpochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(78, 1)
+    fun trajectoryStopEpochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 78, 1)
+    /**
+     * NAIF integer code of the encounter target. Zero means no encounter
+     * target selected. This does not change the trajectory's central body.
+     */
+    val targetNaifId : Int
+        get() {
+            val o = __offset(80)
+            return if(o != 0) bb.getInt(o + bb_pos) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCNReference(_bb: ByteBuffer): SCNReference = getRootAsSCNReference(_bb, SCNReference())
@@ -513,8 +552,11 @@ class SCNReference : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSCNReference(builder: FlatBufferBuilder, referenceIdOffset: Int, nameOffset: Int, referenceKind: Byte, remove: Boolean, noradCatId: UInt, objectIdOffset: Int, countryOffset: Int, ownerOffset: Int, sourcesOffset: Int, dataModesOffset: Int, meanElementsOffset: Int, stateVectorsOffset: Int, maneuversOffset: Int, siteOffset: Int, sensorOffset: Int, sensorSystemIdOffset: Int, sensorIdOffset: Int, sitePositionOffset: Int, variableSatelliteIdOffset: Int, variableSiteIdOffset: Int, pointsOffset: Int, viewConeOffset: Int, sunAdvantageTargetOffset: Int, exclusionZoneOffset: Int, observationEoOffset: Int, observationRadarOffset: Int, colorOffset: Int, showCovariance: Boolean, displayStyleOffset: Int, trajectoryCidOffset: Int, modelCidOffset: Int, milestonesCidOffset: Int, maneuverPlanCidOffset: Int, propagatorConfigCidOffset: Int, parentReferenceIdOffset: Int, branchEpochOffset: Int) : Int {
-            builder.startTable(36)
+        fun createSCNReference(builder: FlatBufferBuilder, referenceIdOffset: Int, nameOffset: Int, referenceKind: Byte, remove: Boolean, noradCatId: UInt, objectIdOffset: Int, countryOffset: Int, ownerOffset: Int, sourcesOffset: Int, dataModesOffset: Int, meanElementsOffset: Int, stateVectorsOffset: Int, maneuversOffset: Int, siteOffset: Int, sensorOffset: Int, sensorSystemIdOffset: Int, sensorIdOffset: Int, sitePositionOffset: Int, variableSatelliteIdOffset: Int, variableSiteIdOffset: Int, pointsOffset: Int, viewConeOffset: Int, sunAdvantageTargetOffset: Int, exclusionZoneOffset: Int, observationEoOffset: Int, observationRadarOffset: Int, colorOffset: Int, showCovariance: Boolean, displayStyleOffset: Int, trajectoryCidOffset: Int, modelCidOffset: Int, milestonesCidOffset: Int, maneuverPlanCidOffset: Int, propagatorConfigCidOffset: Int, parentReferenceIdOffset: Int, branchEpochOffset: Int, trajectoryStartEpochOffset: Int, trajectoryStopEpochOffset: Int, targetNaifId: Int) : Int {
+            builder.startTable(39)
+            addTARGETNAIFID(builder, targetNaifId)
+            addTRAJECTORYSTOPEPOCH(builder, trajectoryStopEpochOffset)
+            addTRAJECTORYSTARTEPOCH(builder, trajectoryStartEpochOffset)
             addBRANCHEPOCH(builder, branchEpochOffset)
             addPARENTREFERENCEID(builder, parentReferenceIdOffset)
             addPROPAGATORCONFIGCID(builder, propagatorConfigCidOffset)
@@ -553,7 +595,7 @@ class SCNReference : Table() {
             addREFERENCEKIND(builder, referenceKind)
             return endSCNReference(builder)
         }
-        fun startSCNReference(builder: FlatBufferBuilder) = builder.startTable(36)
+        fun startSCNReference(builder: FlatBufferBuilder) = builder.startTable(39)
         fun addREFERENCEID(builder: FlatBufferBuilder, referenceId: Int) = builder.addOffset(0, referenceId, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addREFERENCEKIND(builder: FlatBufferBuilder, referenceKind: Byte) = builder.addByte(2, referenceKind, 0)
@@ -638,6 +680,9 @@ class SCNReference : Table() {
         fun addPROPAGATORCONFIGCID(builder: FlatBufferBuilder, propagatorConfigCid: Int) = builder.addOffset(33, propagatorConfigCid, 0)
         fun addPARENTREFERENCEID(builder: FlatBufferBuilder, parentReferenceId: Int) = builder.addOffset(34, parentReferenceId, 0)
         fun addBRANCHEPOCH(builder: FlatBufferBuilder, branchEpoch: Int) = builder.addOffset(35, branchEpoch, 0)
+        fun addTRAJECTORYSTARTEPOCH(builder: FlatBufferBuilder, trajectoryStartEpoch: Int) = builder.addOffset(36, trajectoryStartEpoch, 0)
+        fun addTRAJECTORYSTOPEPOCH(builder: FlatBufferBuilder, trajectoryStopEpoch: Int) = builder.addOffset(37, trajectoryStopEpoch, 0)
+        fun addTARGETNAIFID(builder: FlatBufferBuilder, targetNaifId: Int) = builder.addInt(38, targetNaifId, 0)
         fun endSCNReference(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

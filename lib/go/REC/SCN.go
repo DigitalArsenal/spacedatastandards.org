@@ -643,8 +643,41 @@ func (rcv *SCN) MutateCreatedAt(n uint64) bool {
 	return rcv.MutateCREATED_AT(n)
 }
 
+/// CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+/// Hash each root FlatBuffer with its identifier and no length prefix.
+/// The receipt's SCENARIO_ID must match this scenario. Different runs
+/// of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+func (rcv *SCN) EXECUTION_RECEIPT_CIDS(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *SCN) ExecutionReceiptCids(j int) []byte {
+	return rcv.EXECUTION_RECEIPT_CIDS(j)
+}
+
+func (rcv *SCN) EXECUTION_RECEIPT_CIDSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *SCN) ExecutionReceiptCidsLength() int {
+	return rcv.EXECUTION_RECEIPT_CIDSLength()
+}
+
+/// CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+/// Hash each root FlatBuffer with its identifier and no length prefix.
+/// The receipt's SCENARIO_ID must match this scenario. Different runs
+/// of a task have distinct RUN_IDs. A receipt may travel in this $REC.
 func SCNStart(builder *flatbuffers.Builder) {
-	builder.StartObject(29)
+	builder.StartObject(30)
 }
 func SCNAddSCENARIO_ID(builder *flatbuffers.Builder, SCENARIO_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SCENARIO_ID), 0)
@@ -837,6 +870,18 @@ func SCNAddCREATED_AT(builder *flatbuffers.Builder, CREATED_AT uint64) {
 }
 func SCNAddCreatedAt(builder *flatbuffers.Builder, CREATED_AT uint64) {
 	SCNAddCREATED_AT(builder, CREATED_AT)
+}
+func SCNAddEXECUTION_RECEIPT_CIDS(builder *flatbuffers.Builder, EXECUTION_RECEIPT_CIDS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(29, flatbuffers.UOffsetT(EXECUTION_RECEIPT_CIDS), 0)
+}
+func SCNAddExecutionReceiptCids(builder *flatbuffers.Builder, EXECUTION_RECEIPT_CIDS flatbuffers.UOffsetT) {
+	SCNAddEXECUTION_RECEIPT_CIDS(builder, EXECUTION_RECEIPT_CIDS)
+}
+func SCNStartEXECUTION_RECEIPT_CIDSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func SCNStartExecutionReceiptCidsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return SCNStartEXECUTION_RECEIPT_CIDSVector(builder, numElems)
 }
 func SCNEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -3167,6 +3167,9 @@ impl<'a> SCNReference<'a> {
     pub const VT_PROPAGATOR_CONFIG_CID: ::flatbuffers::VOffsetT = 70;
     pub const VT_PARENT_REFERENCE_ID: ::flatbuffers::VOffsetT = 72;
     pub const VT_BRANCH_EPOCH: ::flatbuffers::VOffsetT = 74;
+    pub const VT_TRAJECTORY_START_EPOCH: ::flatbuffers::VOffsetT = 76;
+    pub const VT_TRAJECTORY_STOP_EPOCH: ::flatbuffers::VOffsetT = 78;
+    pub const VT_TARGET_NAIF_ID: ::flatbuffers::VOffsetT = 80;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -3179,6 +3182,9 @@ impl<'a> SCNReference<'a> {
         args: &'args SCNReferenceArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SCNReference<'bldr>> {
         let mut builder = SCNReferenceBuilder::new(_fbb);
+        builder.add_TARGET_NAIF_ID(args.TARGET_NAIF_ID);
+        if let Some(x) = args.TRAJECTORY_STOP_EPOCH { builder.add_TRAJECTORY_STOP_EPOCH(x); }
+        if let Some(x) = args.TRAJECTORY_START_EPOCH { builder.add_TRAJECTORY_START_EPOCH(x); }
         if let Some(x) = args.BRANCH_EPOCH { builder.add_BRANCH_EPOCH(x); }
         if let Some(x) = args.PARENT_REFERENCE_ID { builder.add_PARENT_REFERENCE_ID(x); }
         if let Some(x) = args.PROPAGATOR_CONFIG_CID { builder.add_PROPAGATOR_CONFIG_CID(x); }
@@ -3319,6 +3325,13 @@ impl<'a> SCNReference<'a> {
         let BRANCH_EPOCH = self.BRANCH_EPOCH().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let TRAJECTORY_START_EPOCH = self.TRAJECTORY_START_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TRAJECTORY_STOP_EPOCH = self.TRAJECTORY_STOP_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TARGET_NAIF_ID = self.TARGET_NAIF_ID();
         SCNReferenceT {
             REFERENCE_ID,
             NAME,
@@ -3356,6 +3369,9 @@ impl<'a> SCNReference<'a> {
             PROPAGATOR_CONFIG_CID,
             PARENT_REFERENCE_ID,
             BRANCH_EPOCH,
+            TRAJECTORY_START_EPOCH,
+            TRAJECTORY_STOP_EPOCH,
+            TARGET_NAIF_ID,
         }
     }
 
@@ -3686,6 +3702,36 @@ impl<'a> SCNReference<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNReference::VT_BRANCH_EPOCH, None)}
     }
+
+    /// Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+    /// Empty leaves this end of the reference unbounded within its coverage.
+    #[inline]
+    pub fn TRAJECTORY_START_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNReference::VT_TRAJECTORY_START_EPOCH, None)}
+    }
+
+    /// Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+    /// When both bounds are set this must be at or after the start.
+    #[inline]
+    pub fn TRAJECTORY_STOP_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNReference::VT_TRAJECTORY_STOP_EPOCH, None)}
+    }
+
+    /// NAIF integer code of the encounter target. Zero means no encounter
+    /// target selected. This does not change the trajectory's central body.
+    #[inline]
+    pub fn TARGET_NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(SCNReference::VT_TARGET_NAIF_ID, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCNReference<'_> {
@@ -3730,6 +3776,9 @@ impl ::flatbuffers::Verifiable for SCNReference<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROPAGATOR_CONFIG_CID", Self::VT_PROPAGATOR_CONFIG_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PARENT_REFERENCE_ID", Self::VT_PARENT_REFERENCE_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BRANCH_EPOCH", Self::VT_BRANCH_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TRAJECTORY_START_EPOCH", Self::VT_TRAJECTORY_START_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TRAJECTORY_STOP_EPOCH", Self::VT_TRAJECTORY_STOP_EPOCH, false)?
+            .visit_field::<i32>("TARGET_NAIF_ID", Self::VT_TARGET_NAIF_ID, false)?
             .finish();
         Ok(())
     }
@@ -3772,6 +3821,9 @@ pub struct SCNReferenceArgs<'a> {
     pub PROPAGATOR_CONFIG_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PARENT_REFERENCE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub BRANCH_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TRAJECTORY_START_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TRAJECTORY_STOP_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TARGET_NAIF_ID: i32,
 }
 
 impl<'a> Default for SCNReferenceArgs<'a> {
@@ -3814,6 +3866,9 @@ impl<'a> Default for SCNReferenceArgs<'a> {
             PROPAGATOR_CONFIG_CID: None,
             PARENT_REFERENCE_ID: None,
             BRANCH_EPOCH: None,
+            TRAJECTORY_START_EPOCH: None,
+            TRAJECTORY_STOP_EPOCH: None,
+            TARGET_NAIF_ID: 0,
         }
     }
 }
@@ -4005,6 +4060,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNReferenceBuilder<'a, 'b, A
     }
 
     #[inline]
+    pub fn add_TRAJECTORY_START_EPOCH(&mut self, TRAJECTORY_START_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNReference::VT_TRAJECTORY_START_EPOCH, TRAJECTORY_START_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_TRAJECTORY_STOP_EPOCH(&mut self, TRAJECTORY_STOP_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNReference::VT_TRAJECTORY_STOP_EPOCH, TRAJECTORY_STOP_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_TARGET_NAIF_ID(&mut self, TARGET_NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(SCNReference::VT_TARGET_NAIF_ID, TARGET_NAIF_ID, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNReferenceBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNReferenceBuilder {
@@ -4059,6 +4129,9 @@ impl ::core::fmt::Debug for SCNReference<'_> {
         ds.field("PROPAGATOR_CONFIG_CID", &self.PROPAGATOR_CONFIG_CID());
         ds.field("PARENT_REFERENCE_ID", &self.PARENT_REFERENCE_ID());
         ds.field("BRANCH_EPOCH", &self.BRANCH_EPOCH());
+        ds.field("TRAJECTORY_START_EPOCH", &self.TRAJECTORY_START_EPOCH());
+        ds.field("TRAJECTORY_STOP_EPOCH", &self.TRAJECTORY_STOP_EPOCH());
+        ds.field("TARGET_NAIF_ID", &self.TARGET_NAIF_ID());
         ds.finish()
     }
 }
@@ -4102,6 +4175,9 @@ pub struct SCNReferenceT {
     pub PROPAGATOR_CONFIG_CID: Option<alloc::string::String>,
     pub PARENT_REFERENCE_ID: Option<alloc::string::String>,
     pub BRANCH_EPOCH: Option<alloc::string::String>,
+    pub TRAJECTORY_START_EPOCH: Option<alloc::string::String>,
+    pub TRAJECTORY_STOP_EPOCH: Option<alloc::string::String>,
+    pub TARGET_NAIF_ID: i32,
 }
 
 impl Default for SCNReferenceT {
@@ -4143,6 +4219,9 @@ impl Default for SCNReferenceT {
             PROPAGATOR_CONFIG_CID: None,
             PARENT_REFERENCE_ID: None,
             BRANCH_EPOCH: None,
+            TRAJECTORY_START_EPOCH: None,
+            TRAJECTORY_STOP_EPOCH: None,
+            TARGET_NAIF_ID: 0,
         }
     }
 }
@@ -4252,6 +4331,13 @@ impl SCNReferenceT {
         let BRANCH_EPOCH = self.BRANCH_EPOCH.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let TRAJECTORY_START_EPOCH = self.TRAJECTORY_START_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TRAJECTORY_STOP_EPOCH = self.TRAJECTORY_STOP_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TARGET_NAIF_ID = self.TARGET_NAIF_ID;
         SCNReference::create(_fbb, &SCNReferenceArgs{
             REFERENCE_ID,
             NAME,
@@ -4289,6 +4375,9 @@ impl SCNReferenceT {
             PROPAGATOR_CONFIG_CID,
             PARENT_REFERENCE_ID,
             BRANCH_EPOCH,
+            TRAJECTORY_START_EPOCH,
+            TRAJECTORY_STOP_EPOCH,
+            TARGET_NAIF_ID,
         })
     }
 }
@@ -6680,6 +6769,7 @@ impl<'a> SCN<'a> {
     pub const VT_REVISION_NOTE: ::flatbuffers::VOffsetT = 56;
     pub const VT_REVISION_SEQ: ::flatbuffers::VOffsetT = 58;
     pub const VT_CREATED_AT: ::flatbuffers::VOffsetT = 60;
+    pub const VT_EXECUTION_RECEIPT_CIDS: ::flatbuffers::VOffsetT = 62;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -6694,6 +6784,7 @@ impl<'a> SCN<'a> {
         let mut builder = SCNBuilder::new(_fbb);
         builder.add_CREATED_AT(args.CREATED_AT);
         builder.add_SIM_SPEED(args.SIM_SPEED);
+        if let Some(x) = args.EXECUTION_RECEIPT_CIDS { builder.add_EXECUTION_RECEIPT_CIDS(x); }
         builder.add_REVISION_SEQ(args.REVISION_SEQ);
         if let Some(x) = args.REVISION_NOTE { builder.add_REVISION_NOTE(x); }
         if let Some(x) = args.DESCRIPTION { builder.add_DESCRIPTION(x); }
@@ -6798,6 +6889,9 @@ impl<'a> SCN<'a> {
         });
         let REVISION_SEQ = self.REVISION_SEQ();
         let CREATED_AT = self.CREATED_AT();
+        let EXECUTION_RECEIPT_CIDS = self.EXECUTION_RECEIPT_CIDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
         SCNT {
             SCENARIO_ID,
             REFERENCES,
@@ -6828,6 +6922,7 @@ impl<'a> SCN<'a> {
             REVISION_NOTE,
             REVISION_SEQ,
             CREATED_AT,
+            EXECUTION_RECEIPT_CIDS,
         }
     }
 
@@ -7098,6 +7193,18 @@ impl<'a> SCN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u64>(SCN::VT_CREATED_AT, Some(0)).unwrap()}
     }
+
+    /// CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+    /// Hash each root FlatBuffer with its identifier and no length prefix.
+    /// The receipt's SCENARIO_ID must match this scenario. Different runs
+    /// of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+    #[inline]
+    pub fn EXECUTION_RECEIPT_CIDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(SCN::VT_EXECUTION_RECEIPT_CIDS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCN<'_> {
@@ -7135,6 +7242,7 @@ impl ::flatbuffers::Verifiable for SCN<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REVISION_NOTE", Self::VT_REVISION_NOTE, false)?
             .visit_field::<u32>("REVISION_SEQ", Self::VT_REVISION_SEQ, false)?
             .visit_field::<u64>("CREATED_AT", Self::VT_CREATED_AT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("EXECUTION_RECEIPT_CIDS", Self::VT_EXECUTION_RECEIPT_CIDS, false)?
             .finish();
         Ok(())
     }
@@ -7170,6 +7278,7 @@ pub struct SCNArgs<'a> {
     pub REVISION_NOTE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub REVISION_SEQ: u32,
     pub CREATED_AT: u64,
+    pub EXECUTION_RECEIPT_CIDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
 }
 
 impl<'a> Default for SCNArgs<'a> {
@@ -7205,6 +7314,7 @@ impl<'a> Default for SCNArgs<'a> {
             REVISION_NOTE: None,
             REVISION_SEQ: 0,
             CREATED_AT: 0,
+            EXECUTION_RECEIPT_CIDS: None,
         }
     }
 }
@@ -7361,6 +7471,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_EXECUTION_RECEIPT_CIDS(&mut self, EXECUTION_RECEIPT_CIDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCN::VT_EXECUTION_RECEIPT_CIDS, EXECUTION_RECEIPT_CIDS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNBuilder {
@@ -7408,6 +7523,7 @@ impl ::core::fmt::Debug for SCN<'_> {
         ds.field("REVISION_NOTE", &self.REVISION_NOTE());
         ds.field("REVISION_SEQ", &self.REVISION_SEQ());
         ds.field("CREATED_AT", &self.CREATED_AT());
+        ds.field("EXECUTION_RECEIPT_CIDS", &self.EXECUTION_RECEIPT_CIDS());
         ds.finish()
     }
 }
@@ -7444,6 +7560,7 @@ pub struct SCNT {
     pub REVISION_NOTE: Option<alloc::string::String>,
     pub REVISION_SEQ: u32,
     pub CREATED_AT: u64,
+    pub EXECUTION_RECEIPT_CIDS: Option<alloc::vec::Vec<alloc::string::String>>,
 }
 
 impl Default for SCNT {
@@ -7478,6 +7595,7 @@ impl Default for SCNT {
             REVISION_NOTE: None,
             REVISION_SEQ: 0,
             CREATED_AT: 0,
+            EXECUTION_RECEIPT_CIDS: None,
         }
     }
 }
@@ -7560,6 +7678,9 @@ impl SCNT {
         });
         let REVISION_SEQ = self.REVISION_SEQ;
         let CREATED_AT = self.CREATED_AT;
+        let EXECUTION_RECEIPT_CIDS = self.EXECUTION_RECEIPT_CIDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
         SCN::create(_fbb, &SCNArgs{
             SCENARIO_ID,
             REFERENCES,
@@ -7590,6 +7711,7 @@ impl SCNT {
             REVISION_NOTE,
             REVISION_SEQ,
             CREATED_AT,
+            EXECUTION_RECEIPT_CIDS,
         })
     }
 }

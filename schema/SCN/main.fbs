@@ -1,5 +1,5 @@
-// Hash: c51dbe9c7f45c4f3ae002c3e34d3964dbb2bc963b196f4fe1fdf72c52ce744a6
-// Version: 1.136.12
+// Hash: ddd46285c0f70c057a96ccbc64c854a3f4a4463812bed25bd6c8d7109b8ef65a
+// Version: 1.136.13
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -277,6 +277,15 @@ table SCNReference {
   /// The instant this branch leaves the flight named by PARENT_REFERENCE_ID,
   /// as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
   BRANCH_EPOCH:string;
+  /// Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+  /// Empty leaves this end of the reference unbounded within its coverage.
+  TRAJECTORY_START_EPOCH:string;
+  /// Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+  /// When both bounds are set this must be at or after the start.
+  TRAJECTORY_STOP_EPOCH:string;
+  /// NAIF integer code of the encounter target. Zero means no encounter
+  /// target selected. This does not change the trajectory's central body.
+  TARGET_NAIF_ID:int;
 }
 
 /// Imported scenario event payload composed from existing SDS records.
@@ -518,6 +527,11 @@ table SCN {
   REVISION_SEQ:uint32;
   /// Unix timestamp in milliseconds when this scenario revision was authored.
   CREATED_AT:uint64;
+  /// CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+  /// Hash each root FlatBuffer with its identifier and no length prefix.
+  /// The receipt's SCENARIO_ID must match this scenario. Different runs
+  /// of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+  EXECUTION_RECEIPT_CIDS:[string];
 }
 
 root_type SCN;

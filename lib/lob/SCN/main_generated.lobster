@@ -722,13 +722,25 @@ class SCNReference : flatbuffers.handle
     /// as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
     def BRANCH_EPOCH() -> string:
         return flatbuffers.field_string(buf_, pos_, 74)
+    /// Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+    /// Empty leaves this end of the reference unbounded within its coverage.
+    def TRAJECTORY_START_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 76)
+    /// Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+    /// When both bounds are set this must be at or after the start.
+    def TRAJECTORY_STOP_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 78)
+    /// NAIF integer code of the encounter target. Zero means no encounter
+    /// target selected. This does not change the trajectory's central body.
+    def TARGET_NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 80, 0)
 
 def GetRootAsSCNReference(buf:string): return SCNReference { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNReferenceBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(36)
+        b_.StartObject(39)
         return this
     def add_REFERENCE_ID(REFERENCE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, REFERENCE_ID)
@@ -837,6 +849,15 @@ struct SCNReferenceBuilder:
         return this
     def add_BRANCH_EPOCH(BRANCH_EPOCH:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(35, BRANCH_EPOCH)
+        return this
+    def add_TRAJECTORY_START_EPOCH(TRAJECTORY_START_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(36, TRAJECTORY_START_EPOCH)
+        return this
+    def add_TRAJECTORY_STOP_EPOCH(TRAJECTORY_STOP_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(37, TRAJECTORY_STOP_EPOCH)
+        return this
+    def add_TARGET_NAIF_ID(TARGET_NAIF_ID:int):
+        b_.PrependInt32Slot(38, TARGET_NAIF_ID, 0)
         return this
     def end():
         return b_.EndObject()
@@ -1604,13 +1625,21 @@ class SCN : flatbuffers.handle
     /// Unix timestamp in milliseconds when this scenario revision was authored.
     def CREATED_AT() -> int:
         return flatbuffers.field_uint64(buf_, pos_, 60, 0)
+    /// CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+    /// Hash each root FlatBuffer with its identifier and no length prefix.
+    /// The receipt's SCENARIO_ID must match this scenario. Different runs
+    /// of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+    def EXECUTION_RECEIPT_CIDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 62) + i * 4)
+    def EXECUTION_RECEIPT_CIDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 62)
 
 def GetRootAsSCN(buf:string): return SCN { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(29)
+        b_.StartObject(30)
         return this
     def add_SCENARIO_ID(SCENARIO_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SCENARIO_ID)
@@ -1699,6 +1728,9 @@ struct SCNBuilder:
     def add_CREATED_AT(CREATED_AT:int):
         b_.PrependUint64Slot(28, CREATED_AT, 0)
         return this
+    def add_EXECUTION_RECEIPT_CIDS(EXECUTION_RECEIPT_CIDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, EXECUTION_RECEIPT_CIDS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1721,4 +1753,11 @@ def SCNStartSIGNATUREVector(b_:flatbuffers.builder, n_:int):
 def SCNCreateSIGNATUREVector(b_:flatbuffers.builder, v_:[int]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def SCNStartEXECUTIONRECEIPTCIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SCNCreateEXECUTIONRECEIPTCIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

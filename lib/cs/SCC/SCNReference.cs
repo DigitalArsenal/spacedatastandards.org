@@ -202,6 +202,27 @@ public struct SCNReference : IFlatbufferObject
   public ArraySegment<byte>? GetBRANCH_EPOCHBytes() { return __p.__vector_as_arraysegment(74); }
 #endif
   public byte[] GetBRANCH_EPOCHArray() { return __p.__vector_as_array<byte>(74); }
+  /// Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+  /// Empty leaves this end of the reference unbounded within its coverage.
+  public string TRAJECTORY_START_EPOCH { get { int o = __p.__offset(76); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTRAJECTORY_START_EPOCHBytes() { return __p.__vector_as_span<byte>(76, 1); }
+#else
+  public ArraySegment<byte>? GetTRAJECTORY_START_EPOCHBytes() { return __p.__vector_as_arraysegment(76); }
+#endif
+  public byte[] GetTRAJECTORY_START_EPOCHArray() { return __p.__vector_as_array<byte>(76); }
+  /// Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+  /// When both bounds are set this must be at or after the start.
+  public string TRAJECTORY_STOP_EPOCH { get { int o = __p.__offset(78); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTRAJECTORY_STOP_EPOCHBytes() { return __p.__vector_as_span<byte>(78, 1); }
+#else
+  public ArraySegment<byte>? GetTRAJECTORY_STOP_EPOCHBytes() { return __p.__vector_as_arraysegment(78); }
+#endif
+  public byte[] GetTRAJECTORY_STOP_EPOCHArray() { return __p.__vector_as_array<byte>(78); }
+  /// NAIF integer code of the encounter target. Zero means no encounter
+  /// target selected. This does not change the trajectory's central body.
+  public int TARGET_NAIF_ID { get { int o = __p.__offset(80); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)0; } }
 
   public static Offset<SCNReference> CreateSCNReference(FlatBufferBuilder builder,
       StringOffset REFERENCE_IDOffset = default(StringOffset),
@@ -239,8 +260,14 @@ public struct SCNReference : IFlatbufferObject
       StringOffset MANEUVER_PLAN_CIDOffset = default(StringOffset),
       StringOffset PROPAGATOR_CONFIG_CIDOffset = default(StringOffset),
       StringOffset PARENT_REFERENCE_IDOffset = default(StringOffset),
-      StringOffset BRANCH_EPOCHOffset = default(StringOffset)) {
-    builder.StartTable(36);
+      StringOffset BRANCH_EPOCHOffset = default(StringOffset),
+      StringOffset TRAJECTORY_START_EPOCHOffset = default(StringOffset),
+      StringOffset TRAJECTORY_STOP_EPOCHOffset = default(StringOffset),
+      int TARGET_NAIF_ID = 0) {
+    builder.StartTable(39);
+    SCNReference.AddTARGET_NAIF_ID(builder, TARGET_NAIF_ID);
+    SCNReference.AddTRAJECTORY_STOP_EPOCH(builder, TRAJECTORY_STOP_EPOCHOffset);
+    SCNReference.AddTRAJECTORY_START_EPOCH(builder, TRAJECTORY_START_EPOCHOffset);
     SCNReference.AddBRANCH_EPOCH(builder, BRANCH_EPOCHOffset);
     SCNReference.AddPARENT_REFERENCE_ID(builder, PARENT_REFERENCE_IDOffset);
     SCNReference.AddPROPAGATOR_CONFIG_CID(builder, PROPAGATOR_CONFIG_CIDOffset);
@@ -280,7 +307,7 @@ public struct SCNReference : IFlatbufferObject
     return SCNReference.EndSCNReference(builder);
   }
 
-  public static void StartSCNReference(FlatBufferBuilder builder) { builder.StartTable(36); }
+  public static void StartSCNReference(FlatBufferBuilder builder) { builder.StartTable(39); }
   public static void AddREFERENCE_ID(FlatBufferBuilder builder, StringOffset REFERENCE_IDOffset) { builder.AddOffset(0, REFERENCE_IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddREFERENCE_KIND(FlatBufferBuilder builder, scenarioReferenceKind REFERENCE_KIND) { builder.AddSbyte(2, (sbyte)REFERENCE_KIND, 0); }
@@ -347,6 +374,9 @@ public struct SCNReference : IFlatbufferObject
   public static void AddPROPAGATOR_CONFIG_CID(FlatBufferBuilder builder, StringOffset PROPAGATOR_CONFIG_CIDOffset) { builder.AddOffset(33, PROPAGATOR_CONFIG_CIDOffset.Value, 0); }
   public static void AddPARENT_REFERENCE_ID(FlatBufferBuilder builder, StringOffset PARENT_REFERENCE_IDOffset) { builder.AddOffset(34, PARENT_REFERENCE_IDOffset.Value, 0); }
   public static void AddBRANCH_EPOCH(FlatBufferBuilder builder, StringOffset BRANCH_EPOCHOffset) { builder.AddOffset(35, BRANCH_EPOCHOffset.Value, 0); }
+  public static void AddTRAJECTORY_START_EPOCH(FlatBufferBuilder builder, StringOffset TRAJECTORY_START_EPOCHOffset) { builder.AddOffset(36, TRAJECTORY_START_EPOCHOffset.Value, 0); }
+  public static void AddTRAJECTORY_STOP_EPOCH(FlatBufferBuilder builder, StringOffset TRAJECTORY_STOP_EPOCHOffset) { builder.AddOffset(37, TRAJECTORY_STOP_EPOCHOffset.Value, 0); }
+  public static void AddTARGET_NAIF_ID(FlatBufferBuilder builder, int TARGET_NAIF_ID) { builder.AddInt(38, TARGET_NAIF_ID, 0); }
   public static Offset<SCNReference> EndSCNReference(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCNReference>(o);
@@ -399,6 +429,9 @@ public struct SCNReference : IFlatbufferObject
     _o.PROPAGATOR_CONFIG_CID = this.PROPAGATOR_CONFIG_CID;
     _o.PARENT_REFERENCE_ID = this.PARENT_REFERENCE_ID;
     _o.BRANCH_EPOCH = this.BRANCH_EPOCH;
+    _o.TRAJECTORY_START_EPOCH = this.TRAJECTORY_START_EPOCH;
+    _o.TRAJECTORY_STOP_EPOCH = this.TRAJECTORY_STOP_EPOCH;
+    _o.TARGET_NAIF_ID = this.TARGET_NAIF_ID;
   }
   public static Offset<SCNReference> Pack(FlatBufferBuilder builder, SCNReferenceT _o) {
     if (_o == null) return default(Offset<SCNReference>);
@@ -464,6 +497,8 @@ public struct SCNReference : IFlatbufferObject
     var _PROPAGATOR_CONFIG_CID = _o.PROPAGATOR_CONFIG_CID == null ? default(StringOffset) : builder.CreateString(_o.PROPAGATOR_CONFIG_CID);
     var _PARENT_REFERENCE_ID = _o.PARENT_REFERENCE_ID == null ? default(StringOffset) : builder.CreateString(_o.PARENT_REFERENCE_ID);
     var _BRANCH_EPOCH = _o.BRANCH_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.BRANCH_EPOCH);
+    var _TRAJECTORY_START_EPOCH = _o.TRAJECTORY_START_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.TRAJECTORY_START_EPOCH);
+    var _TRAJECTORY_STOP_EPOCH = _o.TRAJECTORY_STOP_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.TRAJECTORY_STOP_EPOCH);
     return CreateSCNReference(
       builder,
       _REFERENCE_ID,
@@ -501,7 +536,10 @@ public struct SCNReference : IFlatbufferObject
       _MANEUVER_PLAN_CID,
       _PROPAGATOR_CONFIG_CID,
       _PARENT_REFERENCE_ID,
-      _BRANCH_EPOCH);
+      _BRANCH_EPOCH,
+      _TRAJECTORY_START_EPOCH,
+      _TRAJECTORY_STOP_EPOCH,
+      _o.TARGET_NAIF_ID);
   }
 }
 
@@ -543,6 +581,9 @@ public class SCNReferenceT
   public string PROPAGATOR_CONFIG_CID { get; set; }
   public string PARENT_REFERENCE_ID { get; set; }
   public string BRANCH_EPOCH { get; set; }
+  public string TRAJECTORY_START_EPOCH { get; set; }
+  public string TRAJECTORY_STOP_EPOCH { get; set; }
+  public int TARGET_NAIF_ID { get; set; }
 
   public SCNReferenceT() {
     this.REFERENCE_ID = null;
@@ -581,6 +622,9 @@ public class SCNReferenceT
     this.PROPAGATOR_CONFIG_CID = null;
     this.PARENT_REFERENCE_ID = null;
     this.BRANCH_EPOCH = null;
+    this.TRAJECTORY_START_EPOCH = null;
+    this.TRAJECTORY_STOP_EPOCH = null;
+    this.TARGET_NAIF_ID = 0;
   }
 }
 
@@ -626,6 +670,9 @@ static public class SCNReferenceVerify
       && verifier.VerifyString(tablePos, 70 /*PROPAGATOR_CONFIG_CID*/, false)
       && verifier.VerifyString(tablePos, 72 /*PARENT_REFERENCE_ID*/, false)
       && verifier.VerifyString(tablePos, 74 /*BRANCH_EPOCH*/, false)
+      && verifier.VerifyString(tablePos, 76 /*TRAJECTORY_START_EPOCH*/, false)
+      && verifier.VerifyString(tablePos, 78 /*TRAJECTORY_STOP_EPOCH*/, false)
+      && verifier.VerifyField(tablePos, 80 /*TARGET_NAIF_ID*/, 4 /*int*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

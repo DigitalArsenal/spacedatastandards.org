@@ -456,8 +456,35 @@ class SCNReference(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+    # Empty leaves this end of the reference unbounded within its coverage.
+    # SCNReference
+    def TRAJECTORY_START_EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+    # When both bounds are set this must be at or after the start.
+    # SCNReference
+    def TRAJECTORY_STOP_EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # NAIF integer code of the encounter target. Zero means no encounter
+    # target selected. This does not change the trajectory's central body.
+    # SCNReference
+    def TARGET_NAIF_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return 0
+
 def SCNReferenceStart(builder):
-    builder.StartObject(36)
+    builder.StartObject(39)
 
 def Start(builder):
     SCNReferenceStart(builder)
@@ -750,6 +777,24 @@ def SCNReferenceAddBRANCH_EPOCH(builder, BRANCH_EPOCH):
 def AddBRANCH_EPOCH(builder, BRANCH_EPOCH):
     SCNReferenceAddBRANCH_EPOCH(builder, BRANCH_EPOCH)
 
+def SCNReferenceAddTRAJECTORY_START_EPOCH(builder, TRAJECTORY_START_EPOCH):
+    builder.PrependUOffsetTRelativeSlot(36, flatbuffers.number_types.UOffsetTFlags.py_type(TRAJECTORY_START_EPOCH), 0)
+
+def AddTRAJECTORY_START_EPOCH(builder, TRAJECTORY_START_EPOCH):
+    SCNReferenceAddTRAJECTORY_START_EPOCH(builder, TRAJECTORY_START_EPOCH)
+
+def SCNReferenceAddTRAJECTORY_STOP_EPOCH(builder, TRAJECTORY_STOP_EPOCH):
+    builder.PrependUOffsetTRelativeSlot(37, flatbuffers.number_types.UOffsetTFlags.py_type(TRAJECTORY_STOP_EPOCH), 0)
+
+def AddTRAJECTORY_STOP_EPOCH(builder, TRAJECTORY_STOP_EPOCH):
+    SCNReferenceAddTRAJECTORY_STOP_EPOCH(builder, TRAJECTORY_STOP_EPOCH)
+
+def SCNReferenceAddTARGET_NAIF_ID(builder, TARGET_NAIF_ID):
+    builder.PrependInt32Slot(38, TARGET_NAIF_ID, 0)
+
+def AddTARGET_NAIF_ID(builder, TARGET_NAIF_ID):
+    SCNReferenceAddTARGET_NAIF_ID(builder, TARGET_NAIF_ID)
+
 def SCNReferenceEnd(builder):
     return builder.EndObject()
 
@@ -815,6 +860,9 @@ class SCNReferenceT(object):
         PROPAGATOR_CONFIG_CID = None,
         PARENT_REFERENCE_ID = None,
         BRANCH_EPOCH = None,
+        TRAJECTORY_START_EPOCH = None,
+        TRAJECTORY_STOP_EPOCH = None,
+        TARGET_NAIF_ID = 0,
     ):
         self.REFERENCE_ID = REFERENCE_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -852,6 +900,9 @@ class SCNReferenceT(object):
         self.PROPAGATOR_CONFIG_CID = PROPAGATOR_CONFIG_CID  # type: Optional[str]
         self.PARENT_REFERENCE_ID = PARENT_REFERENCE_ID  # type: Optional[str]
         self.BRANCH_EPOCH = BRANCH_EPOCH  # type: Optional[str]
+        self.TRAJECTORY_START_EPOCH = TRAJECTORY_START_EPOCH  # type: Optional[str]
+        self.TRAJECTORY_STOP_EPOCH = TRAJECTORY_STOP_EPOCH  # type: Optional[str]
+        self.TARGET_NAIF_ID = TARGET_NAIF_ID  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -953,6 +1004,9 @@ class SCNReferenceT(object):
         self.PROPAGATOR_CONFIG_CID = SCNReference.PROPAGATOR_CONFIG_CID()
         self.PARENT_REFERENCE_ID = SCNReference.PARENT_REFERENCE_ID()
         self.BRANCH_EPOCH = SCNReference.BRANCH_EPOCH()
+        self.TRAJECTORY_START_EPOCH = SCNReference.TRAJECTORY_START_EPOCH()
+        self.TRAJECTORY_STOP_EPOCH = SCNReference.TRAJECTORY_STOP_EPOCH()
+        self.TARGET_NAIF_ID = SCNReference.TARGET_NAIF_ID()
 
     # SCNReferenceT
     def Pack(self, builder):
@@ -1056,6 +1110,10 @@ class SCNReferenceT(object):
             PARENT_REFERENCE_ID = builder.CreateString(self.PARENT_REFERENCE_ID)
         if self.BRANCH_EPOCH is not None:
             BRANCH_EPOCH = builder.CreateString(self.BRANCH_EPOCH)
+        if self.TRAJECTORY_START_EPOCH is not None:
+            TRAJECTORY_START_EPOCH = builder.CreateString(self.TRAJECTORY_START_EPOCH)
+        if self.TRAJECTORY_STOP_EPOCH is not None:
+            TRAJECTORY_STOP_EPOCH = builder.CreateString(self.TRAJECTORY_STOP_EPOCH)
         SCNReferenceStart(builder)
         if self.REFERENCE_ID is not None:
             SCNReferenceAddREFERENCE_ID(builder, REFERENCE_ID)
@@ -1125,5 +1183,10 @@ class SCNReferenceT(object):
             SCNReferenceAddPARENT_REFERENCE_ID(builder, PARENT_REFERENCE_ID)
         if self.BRANCH_EPOCH is not None:
             SCNReferenceAddBRANCH_EPOCH(builder, BRANCH_EPOCH)
+        if self.TRAJECTORY_START_EPOCH is not None:
+            SCNReferenceAddTRAJECTORY_START_EPOCH(builder, TRAJECTORY_START_EPOCH)
+        if self.TRAJECTORY_STOP_EPOCH is not None:
+            SCNReferenceAddTRAJECTORY_STOP_EPOCH(builder, TRAJECTORY_STOP_EPOCH)
+        SCNReferenceAddTARGET_NAIF_ID(builder, self.TARGET_NAIF_ID)
         SCNReference = SCNReferenceEnd(builder)
         return SCNReference

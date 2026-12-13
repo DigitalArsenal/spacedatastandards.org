@@ -807,6 +807,9 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     static let PROPAGATOR_CONFIG_CID: VOffset = 70
     static let PARENT_REFERENCE_ID: VOffset = 72
     static let BRANCH_EPOCH: VOffset = 74
+    static let TRAJECTORY_START_EPOCH: VOffset = 76
+    static let TRAJECTORY_STOP_EPOCH: VOffset = 78
+    static let TARGET_NAIF_ID: VOffset = 80
   }
 
   ///  Stable scenario-local id for this reference.
@@ -902,7 +905,18 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   ///  as an ISO-8601 UTC timestamp. Empty unless PARENT_REFERENCE_ID is set.
   public var BRANCH_EPOCH: String? { let o = _accessor.offset(VT.BRANCH_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
   public var BRANCH_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BRANCH_EPOCH) }
-  public static func startSCNReference(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
+  ///  Inclusive start of the selected trajectory interval, ISO-8601 UTC.
+  ///  Empty leaves this end of the reference unbounded within its coverage.
+  public var TRAJECTORY_START_EPOCH: String? { let o = _accessor.offset(VT.TRAJECTORY_START_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TRAJECTORY_START_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TRAJECTORY_START_EPOCH) }
+  ///  Inclusive end of the selected trajectory interval, ISO-8601 UTC.
+  ///  When both bounds are set this must be at or after the start.
+  public var TRAJECTORY_STOP_EPOCH: String? { let o = _accessor.offset(VT.TRAJECTORY_STOP_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TRAJECTORY_STOP_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TRAJECTORY_STOP_EPOCH) }
+  ///  NAIF integer code of the encounter target. Zero means no encounter
+  ///  target selected. This does not change the trajectory's central body.
+  public var TARGET_NAIF_ID: Int32 { let o = _accessor.offset(VT.TARGET_NAIF_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public static func startSCNReference(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 39) }
   public static func add(REFERENCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE_ID, at: VT.REFERENCE_ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(REFERENCE_KIND: scenarioReferenceKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REFERENCE_KIND.rawValue, def: 0, at: VT.REFERENCE_KIND) }
@@ -941,6 +955,9 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   public static func add(PROPAGATOR_CONFIG_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROPAGATOR_CONFIG_CID, at: VT.PROPAGATOR_CONFIG_CID) }
   public static func add(PARENT_REFERENCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARENT_REFERENCE_ID, at: VT.PARENT_REFERENCE_ID) }
   public static func add(BRANCH_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BRANCH_EPOCH, at: VT.BRANCH_EPOCH) }
+  public static func add(TRAJECTORY_START_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRAJECTORY_START_EPOCH, at: VT.TRAJECTORY_START_EPOCH) }
+  public static func add(TRAJECTORY_STOP_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRAJECTORY_STOP_EPOCH, at: VT.TRAJECTORY_STOP_EPOCH) }
+  public static func add(TARGET_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_NAIF_ID, def: 0, at: VT.TARGET_NAIF_ID) }
   public static func endSCNReference(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCNReference(
     _ fbb: inout FlatBufferBuilder,
@@ -979,7 +996,10 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     MANEUVER_PLAN_CIDOffset MANEUVER_PLAN_CID: Offset = Offset(),
     PROPAGATOR_CONFIG_CIDOffset PROPAGATOR_CONFIG_CID: Offset = Offset(),
     PARENT_REFERENCE_IDOffset PARENT_REFERENCE_ID: Offset = Offset(),
-    BRANCH_EPOCHOffset BRANCH_EPOCH: Offset = Offset()
+    BRANCH_EPOCHOffset BRANCH_EPOCH: Offset = Offset(),
+    TRAJECTORY_START_EPOCHOffset TRAJECTORY_START_EPOCH: Offset = Offset(),
+    TRAJECTORY_STOP_EPOCHOffset TRAJECTORY_STOP_EPOCH: Offset = Offset(),
+    TARGET_NAIF_ID: Int32 = 0
   ) -> Offset {
     let __start = SCNReference.startSCNReference(&fbb)
     SCNReference.add(REFERENCE_ID: REFERENCE_ID, &fbb)
@@ -1018,6 +1038,9 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     SCNReference.add(PROPAGATOR_CONFIG_CID: PROPAGATOR_CONFIG_CID, &fbb)
     SCNReference.add(PARENT_REFERENCE_ID: PARENT_REFERENCE_ID, &fbb)
     SCNReference.add(BRANCH_EPOCH: BRANCH_EPOCH, &fbb)
+    SCNReference.add(TRAJECTORY_START_EPOCH: TRAJECTORY_START_EPOCH, &fbb)
+    SCNReference.add(TRAJECTORY_STOP_EPOCH: TRAJECTORY_STOP_EPOCH, &fbb)
+    SCNReference.add(TARGET_NAIF_ID: TARGET_NAIF_ID, &fbb)
     return SCNReference.endSCNReference(&fbb, start: __start)
   }
 
@@ -1059,6 +1082,9 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     try _v.visit(field: VT.PROPAGATOR_CONFIG_CID, fieldName: "PROPAGATOR_CONFIG_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PARENT_REFERENCE_ID, fieldName: "PARENT_REFERENCE_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.BRANCH_EPOCH, fieldName: "BRANCH_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TRAJECTORY_START_EPOCH, fieldName: "TRAJECTORY_START_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TRAJECTORY_STOP_EPOCH, fieldName: "TRAJECTORY_STOP_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TARGET_NAIF_ID, fieldName: "TARGET_NAIF_ID", required: false, type: Int32.self)
     _v.finish()
   }
 }
@@ -1735,6 +1761,7 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let REVISION_NOTE: VOffset = 56
     static let REVISION_SEQ: VOffset = 58
     static let CREATED_AT: VOffset = 60
+    static let EXECUTION_RECEIPT_CIDS: VOffset = 62
   }
 
   ///  Stable id for the scenario.
@@ -1816,7 +1843,12 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var REVISION_SEQ: UInt32 { let o = _accessor.offset(VT.REVISION_SEQ); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
   ///  Unix timestamp in milliseconds when this scenario revision was authored.
   public var CREATED_AT: UInt64 { let o = _accessor.offset(VT.CREATED_AT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
-  public static func startSCN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 29) }
+  ///  CIDv1 raw SHA-256 of each $XRC execution receipt for this scenario.
+  ///  Hash each root FlatBuffer with its identifier and no length prefix.
+  ///  The receipt's SCENARIO_ID must match this scenario. Different runs
+  ///  of a task have distinct RUN_IDs. A receipt may travel in this $REC.
+  public var EXECUTION_RECEIPT_CIDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.EXECUTION_RECEIPT_CIDS, byteSize: 4) }
+  public static func startSCN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
   public static func add(SCENARIO_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCENARIO_ID, at: VT.SCENARIO_ID) }
   public static func addVectorOf(REFERENCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCES, at: VT.REFERENCES) }
   public static func add(EVENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT, at: VT.EVENT) }
@@ -1848,6 +1880,7 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(REVISION_NOTE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REVISION_NOTE, at: VT.REVISION_NOTE) }
   public static func add(REVISION_SEQ: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVISION_SEQ, def: 0, at: VT.REVISION_SEQ) }
   public static func add(CREATED_AT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CREATED_AT, def: 0, at: VT.CREATED_AT) }
+  public static func addVectorOf(EXECUTION_RECEIPT_CIDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EXECUTION_RECEIPT_CIDS, at: VT.EXECUTION_RECEIPT_CIDS) }
   public static func endSCN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCN(
     _ fbb: inout FlatBufferBuilder,
@@ -1879,7 +1912,8 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DESCRIPTIONOffset DESCRIPTION: Offset = Offset(),
     REVISION_NOTEOffset REVISION_NOTE: Offset = Offset(),
     REVISION_SEQ: UInt32 = 0,
-    CREATED_AT: UInt64 = 0
+    CREATED_AT: UInt64 = 0,
+    EXECUTION_RECEIPT_CIDSVectorOffset EXECUTION_RECEIPT_CIDS: Offset = Offset()
   ) -> Offset {
     let __start = SCN.startSCN(&fbb)
     SCN.add(SCENARIO_ID: SCENARIO_ID, &fbb)
@@ -1911,6 +1945,7 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SCN.add(REVISION_NOTE: REVISION_NOTE, &fbb)
     SCN.add(REVISION_SEQ: REVISION_SEQ, &fbb)
     SCN.add(CREATED_AT: CREATED_AT, &fbb)
+    SCN.addVectorOf(EXECUTION_RECEIPT_CIDS: EXECUTION_RECEIPT_CIDS, &fbb)
     return SCN.endSCN(&fbb, start: __start)
   }
 
@@ -1945,6 +1980,7 @@ public struct SCN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.REVISION_NOTE, fieldName: "REVISION_NOTE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.REVISION_SEQ, fieldName: "REVISION_SEQ", required: false, type: UInt32.self)
     try _v.visit(field: VT.CREATED_AT, fieldName: "CREATED_AT", required: false, type: UInt64.self)
+    try _v.visit(field: VT.EXECUTION_RECEIPT_CIDS, fieldName: "EXECUTION_RECEIPT_CIDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     _v.finish()
   }
 }

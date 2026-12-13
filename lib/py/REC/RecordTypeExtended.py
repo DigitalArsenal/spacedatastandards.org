@@ -86,3 +86,4 @@ class RecordTypeExtended(object):
     STD = 328
     WXA = 329
     MLS = 330
+    XRC = 331
