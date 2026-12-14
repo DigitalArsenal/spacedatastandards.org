@@ -1,5 +1,6 @@
 export * from './linkCategory.js';
 export * from './linkCondition.js';
+export * from './linkSignalContent.js';
 export * from './LKS.js';
 export * from './PAP.js';
 export * from './papArrayGeometry.js';

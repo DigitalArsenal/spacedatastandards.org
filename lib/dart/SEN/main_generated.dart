@@ -582,10 +582,32 @@ class SEN {
   List<sensorStats>? get STATISTICS => const fb.ListReader<sensorStats>(sensorStats.reader).vTableGetNullable(_bc, _bcOffset, 26);
   ///  Additional notes
   String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  ///  Current activity as the operator states it, verbatim (DSN Now dish
+  ///  activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+  String? get ACTIVITY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
+  ///  Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+  double get AZIMUTH_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, double.nan);
+  double get azimuthDeg => AZIMUTH_DEG;
+  ///  Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+  double get ELEVATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, double.nan);
+  double get elevationDeg => ELEVATION_DEG;
+  ///  Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+  double get WIND_SPEED_KMH => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, double.nan);
+  double get windSpeedKmh => WIND_SPEED_KMH;
+  ///  True when the antenna serves more than one spacecraft at STATUS_TIME
+  ///  (DSN Multiple Spacecraft Per Aperture)
+  bool get IS_MSPA => const fb.BoolReader().vTableGet(_bc, _bcOffset, 38, false);
+  bool get isMspa => IS_MSPA;
+  ///  True when the antenna is arrayed with other antennas at STATUS_TIME
+  bool get IS_ARRAYED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 40, false);
+  bool get isArrayed => IS_ARRAYED;
+  ///  True when the antenna is taking delta-DOR measurements at STATUS_TIME
+  bool get IS_DDOR => const fb.BoolReader().vTableGet(_bc, _bcOffset, 42, false);
+  bool get isDdor => IS_DDOR;
 
   @override
   String toString() {
-    return 'SEN{ID: ${ID}, NAME: ${NAME}, TYPE: ${TYPE}, STATUS: ${STATUS}, siteId: ${siteId}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, statusTime: ${statusTime}, MAINTENANCE: ${MAINTENANCE}, PLANS: ${PLANS}, STATISTICS: ${STATISTICS}, NOTES: ${NOTES}}';
+    return 'SEN{ID: ${ID}, NAME: ${NAME}, TYPE: ${TYPE}, STATUS: ${STATUS}, siteId: ${siteId}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, statusTime: ${statusTime}, MAINTENANCE: ${MAINTENANCE}, PLANS: ${PLANS}, STATISTICS: ${STATISTICS}, NOTES: ${NOTES}, ACTIVITY: ${ACTIVITY}, azimuthDeg: ${azimuthDeg}, elevationDeg: ${elevationDeg}, windSpeedKmh: ${windSpeedKmh}, isMspa: ${isMspa}, isArrayed: ${isArrayed}, isDdor: ${isDdor}}';
   }
 }
 
@@ -603,7 +625,7 @@ class SENBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(13);
+    fbBuilder.startTable(20);
   }
 
   int addIdOffset(int? offset) {
@@ -658,6 +680,34 @@ class SENBuilder {
     fbBuilder.addOffset(12, offset);
     return fbBuilder.offset;
   }
+  int addActivityOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addAzimuthDeg(double? AZIMUTH_DEG) {
+    fbBuilder.addFloat64(14, AZIMUTH_DEG);
+    return fbBuilder.offset;
+  }
+  int addElevationDeg(double? ELEVATION_DEG) {
+    fbBuilder.addFloat64(15, ELEVATION_DEG);
+    return fbBuilder.offset;
+  }
+  int addWindSpeedKmh(double? WIND_SPEED_KMH) {
+    fbBuilder.addFloat64(16, WIND_SPEED_KMH);
+    return fbBuilder.offset;
+  }
+  int addIsMspa(bool? IS_MSPA) {
+    fbBuilder.addBool(17, IS_MSPA);
+    return fbBuilder.offset;
+  }
+  int addIsArrayed(bool? IS_ARRAYED) {
+    fbBuilder.addBool(18, IS_ARRAYED);
+    return fbBuilder.offset;
+  }
+  int addIsDdor(bool? IS_DDOR) {
+    fbBuilder.addBool(19, IS_DDOR);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -678,6 +728,13 @@ class SENObjectBuilder extends fb.ObjectBuilder {
   final List<sensorPlanObjectBuilder>? _PLANS;
   final List<sensorStatsObjectBuilder>? _STATISTICS;
   final String? _NOTES;
+  final String? _ACTIVITY;
+  final double? _AZIMUTH_DEG;
+  final double? _ELEVATION_DEG;
+  final double? _WIND_SPEED_KMH;
+  final bool? _IS_MSPA;
+  final bool? _IS_ARRAYED;
+  final bool? _IS_DDOR;
 
   SENObjectBuilder({
     String? ID,
@@ -695,6 +752,19 @@ class SENObjectBuilder extends fb.ObjectBuilder {
     List<sensorPlanObjectBuilder>? PLANS,
     List<sensorStatsObjectBuilder>? STATISTICS,
     String? NOTES,
+    String? ACTIVITY,
+    double? AZIMUTH_DEG,
+    double? azimuthDeg,
+    double? ELEVATION_DEG,
+    double? elevationDeg,
+    double? WIND_SPEED_KMH,
+    double? windSpeedKmh,
+    bool? IS_MSPA,
+    bool? isMspa,
+    bool? IS_ARRAYED,
+    bool? isArrayed,
+    bool? IS_DDOR,
+    bool? isDdor,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -708,7 +778,14 @@ class SENObjectBuilder extends fb.ObjectBuilder {
         _MAINTENANCE = MAINTENANCE,
         _PLANS = PLANS,
         _STATISTICS = STATISTICS,
-        _NOTES = NOTES;
+        _NOTES = NOTES,
+        _ACTIVITY = ACTIVITY,
+        _AZIMUTH_DEG = azimuthDeg ?? AZIMUTH_DEG,
+        _ELEVATION_DEG = elevationDeg ?? ELEVATION_DEG,
+        _WIND_SPEED_KMH = windSpeedKmh ?? WIND_SPEED_KMH,
+        _IS_MSPA = isMspa ?? IS_MSPA,
+        _IS_ARRAYED = isArrayed ?? IS_ARRAYED,
+        _IS_DDOR = isDdor ?? IS_DDOR;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -731,7 +808,9 @@ class SENObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_STATISTICS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? NOTESOffset = _NOTES == null ? null
         : fbBuilder.writeString(_NOTES!);
-    fbBuilder.startTable(13);
+    final int? ACTIVITYOffset = _ACTIVITY == null ? null
+        : fbBuilder.writeString(_ACTIVITY!);
+    fbBuilder.startTable(20);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, TYPEOffset);
@@ -745,6 +824,13 @@ class SENObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(10, PLANSOffset);
     fbBuilder.addOffset(11, STATISTICSOffset);
     fbBuilder.addOffset(12, NOTESOffset);
+    fbBuilder.addOffset(13, ACTIVITYOffset);
+    fbBuilder.addFloat64(14, _AZIMUTH_DEG);
+    fbBuilder.addFloat64(15, _ELEVATION_DEG);
+    fbBuilder.addFloat64(16, _WIND_SPEED_KMH);
+    fbBuilder.addBool(17, _IS_MSPA);
+    fbBuilder.addBool(18, _IS_ARRAYED);
+    fbBuilder.addBool(19, _IS_DDOR);
     return fbBuilder.endTable();
   }
 

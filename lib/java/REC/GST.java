@@ -170,6 +170,17 @@ public final class GST extends com.google.flatbuffers.Table {
   public String SOURCE() { int o = __offset(64); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer SOURCEAsByteBuffer() { return __vector_as_bytebuffer(64, 1); }
   public ByteBuffer SOURCEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 64, 1); }
+  /**
+   * Antenna type as the operating network names it, verbatim (DSN: "70M";
+   * "34M" beam waveguide; "34MHEF" high efficiency).
+   */
+  public String ANTENNA_TYPE() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ANTENNA_TYPEAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
+  public ByteBuffer ANTENNA_TYPEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
+  /**
+   * Main reflector diameter, metres; NaN when not stated.
+   */
+  public double ANTENNA_DIAMETER_M() { int o = __offset(68); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createGST(FlatBufferBuilder builder,
       int STATION_IDOffset,
@@ -202,8 +213,11 @@ public final class GST extends com.google.flatbuffers.Table {
       int CLOCK_TIME_SCALEOffset,
       int VALID_FROMOffset,
       int VALID_TOOffset,
-      int SOURCEOffset) {
-    builder.startTable(31);
+      int SOURCEOffset,
+      int ANTENNA_TYPEOffset,
+      double ANTENNA_DIAMETER_M) {
+    builder.startTable(33);
+    GST.addAntennaDiameterM(builder, ANTENNA_DIAMETER_M);
     GST.addClockRateSPerS(builder, CLOCK_RATE_S_PER_S);
     GST.addClockOffsetS(builder, CLOCK_OFFSET_S);
     GST.addEccentricityZ(builder, ECCENTRICITY_Z);
@@ -219,6 +233,7 @@ public final class GST extends com.google.flatbuffers.Table {
     GST.addPositionZ(builder, POSITION_Z);
     GST.addPositionY(builder, POSITION_Y);
     GST.addPositionX(builder, POSITION_X);
+    GST.addAntennaType(builder, ANTENNA_TYPEOffset);
     GST.addSource(builder, SOURCEOffset);
     GST.addValidTo(builder, VALID_TOOffset);
     GST.addValidFrom(builder, VALID_FROMOffset);
@@ -238,7 +253,7 @@ public final class GST extends com.google.flatbuffers.Table {
     return GST.endGST(builder);
   }
 
-  public static void startGST(FlatBufferBuilder builder) { builder.startTable(31); }
+  public static void startGST(FlatBufferBuilder builder) { builder.startTable(33); }
   public static void addStationId(FlatBufferBuilder builder, int STATION_IDOffset) { builder.addOffset(0, STATION_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addNetwork(FlatBufferBuilder builder, int NETWORK) { builder.addByte(2, (byte) NETWORK, (byte) 0); }
@@ -274,6 +289,8 @@ public final class GST extends com.google.flatbuffers.Table {
   public static void addValidFrom(FlatBufferBuilder builder, int VALID_FROMOffset) { builder.addOffset(28, VALID_FROMOffset, 0); }
   public static void addValidTo(FlatBufferBuilder builder, int VALID_TOOffset) { builder.addOffset(29, VALID_TOOffset, 0); }
   public static void addSource(FlatBufferBuilder builder, int SOURCEOffset) { builder.addOffset(30, SOURCEOffset, 0); }
+  public static void addAntennaType(FlatBufferBuilder builder, int ANTENNA_TYPEOffset) { builder.addOffset(31, ANTENNA_TYPEOffset, 0); }
+  public static void addAntennaDiameterM(FlatBufferBuilder builder, double ANTENNA_DIAMETER_M) { builder.addDouble(32, ANTENNA_DIAMETER_M, Double.NaN); }
   public static int endGST(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // STATION_ID

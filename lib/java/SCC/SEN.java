@@ -104,6 +104,38 @@ public final class SEN extends com.google.flatbuffers.Table {
   public String NOTES() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer NOTESAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
   public ByteBuffer NOTESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  /**
+   * Current activity as the operator states it, verbatim (DSN Now dish
+   * activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+   */
+  public String ACTIVITY() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ACTIVITYAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
+  public ByteBuffer ACTIVITYInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
+  /**
+   * Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+   */
+  public double AZIMUTH_DEG() { int o = __offset(32); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+   */
+  public double ELEVATION_DEG() { int o = __offset(34); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+   */
+  public double WIND_SPEED_KMH() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * True when the antenna serves more than one spacecraft at STATUS_TIME
+   * (DSN Multiple Spacecraft Per Aperture)
+   */
+  public boolean IS_MSPA() { int o = __offset(38); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * True when the antenna is arrayed with other antennas at STATUS_TIME
+   */
+  public boolean IS_ARRAYED() { int o = __offset(40); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * True when the antenna is taking delta-DOR measurements at STATUS_TIME
+   */
+  public boolean IS_DDOR() { int o = __offset(42); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createSEN(FlatBufferBuilder builder,
       int IDOffset,
@@ -118,11 +150,22 @@ public final class SEN extends com.google.flatbuffers.Table {
       int MAINTENANCEOffset,
       int PLANSOffset,
       int STATISTICSOffset,
-      int NOTESOffset) {
-    builder.startTable(13);
+      int NOTESOffset,
+      int ACTIVITYOffset,
+      double AZIMUTH_DEG,
+      double ELEVATION_DEG,
+      double WIND_SPEED_KMH,
+      boolean IS_MSPA,
+      boolean IS_ARRAYED,
+      boolean IS_DDOR) {
+    builder.startTable(20);
+    SEN.addWindSpeedKmh(builder, WIND_SPEED_KMH);
+    SEN.addElevationDeg(builder, ELEVATION_DEG);
+    SEN.addAzimuthDeg(builder, AZIMUTH_DEG);
     SEN.addAltitude(builder, ALTITUDE);
     SEN.addLongitude(builder, LONGITUDE);
     SEN.addLatitude(builder, LATITUDE);
+    SEN.addActivity(builder, ACTIVITYOffset);
     SEN.addNotes(builder, NOTESOffset);
     SEN.addStatistics(builder, STATISTICSOffset);
     SEN.addPlans(builder, PLANSOffset);
@@ -132,11 +175,14 @@ public final class SEN extends com.google.flatbuffers.Table {
     SEN.addType(builder, TYPEOffset);
     SEN.addName(builder, NAMEOffset);
     SEN.addId(builder, IDOffset);
+    SEN.addIsDdor(builder, IS_DDOR);
+    SEN.addIsArrayed(builder, IS_ARRAYED);
+    SEN.addIsMspa(builder, IS_MSPA);
     SEN.addStatus(builder, STATUS);
     return SEN.endSEN(builder);
   }
 
-  public static void startSEN(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startSEN(FlatBufferBuilder builder) { builder.startTable(20); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addType(FlatBufferBuilder builder, int TYPEOffset) { builder.addOffset(2, TYPEOffset, 0); }
@@ -156,6 +202,13 @@ public final class SEN extends com.google.flatbuffers.Table {
   public static int createStatisticsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startStatisticsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addNotes(FlatBufferBuilder builder, int NOTESOffset) { builder.addOffset(12, NOTESOffset, 0); }
+  public static void addActivity(FlatBufferBuilder builder, int ACTIVITYOffset) { builder.addOffset(13, ACTIVITYOffset, 0); }
+  public static void addAzimuthDeg(FlatBufferBuilder builder, double AZIMUTH_DEG) { builder.addDouble(14, AZIMUTH_DEG, Double.NaN); }
+  public static void addElevationDeg(FlatBufferBuilder builder, double ELEVATION_DEG) { builder.addDouble(15, ELEVATION_DEG, Double.NaN); }
+  public static void addWindSpeedKmh(FlatBufferBuilder builder, double WIND_SPEED_KMH) { builder.addDouble(16, WIND_SPEED_KMH, Double.NaN); }
+  public static void addIsMspa(FlatBufferBuilder builder, boolean IS_MSPA) { builder.addBoolean(17, IS_MSPA, false); }
+  public static void addIsArrayed(FlatBufferBuilder builder, boolean IS_ARRAYED) { builder.addBoolean(18, IS_ARRAYED, false); }
+  public static void addIsDdor(FlatBufferBuilder builder, boolean IS_DDOR) { builder.addBoolean(19, IS_DDOR, false); }
   public static int endSEN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

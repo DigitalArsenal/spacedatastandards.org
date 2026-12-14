@@ -323,13 +323,19 @@ class CAT : flatbuffers.handle
     /// "sdn-ap/maneuver-detection+catalog-composer").
     def DELTA_V_PROVENANCE() -> string:
         return flatbuffers.field_string(buf_, pos_, 74)
+    /// Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+    /// case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+    /// Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+    /// matching short name never shows that two records describe one object.
+    def CATALOG_SHORT_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 76)
 
 def GetRootAsCAT(buf:string): return CAT { buf, flatbuffers.indirect(buf, 0) }
 
 struct CATBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(36)
+        b_.StartObject(37)
         return this
     def add_OBJECT_NAME(OBJECT_NAME:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, OBJECT_NAME)
@@ -438,6 +444,9 @@ struct CATBuilder:
         return this
     def add_DELTA_V_PROVENANCE(DELTA_V_PROVENANCE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(35, DELTA_V_PROVENANCE)
+        return this
+    def add_CATALOG_SHORT_NAME(CATALOG_SHORT_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(36, CATALOG_SHORT_NAME)
         return this
     def end():
         return b_.EndObject()

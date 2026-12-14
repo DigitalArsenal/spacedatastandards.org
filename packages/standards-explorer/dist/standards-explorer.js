@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.337.0+1797263121648",
+  version: "1.338.0+1797263688608",
   STANDARDS: {
     PCF: {
       IDL: `// Hash: ca32eaad1aafc8b8c90f72bf1a3c9e5f3bf0906a0b6097d79626021e7ce5e75f
@@ -1044,8 +1044,8 @@ file_identifier "$GNM";`,
       ]
     },
     CAT: {
-      IDL: `// Hash: 878e3d2679f2dd31046539fe1ccf0ebba740a72c1912a5dfc8a4b60581a74607
-// Version: 1.0.10
+      IDL: `// Hash: 8236f36ebce8e1bc1ff27417d9fae7180b1f19fa991319582fc7ed66369a3f66
+// Version: 1.0.11
 // -----------------------------------END_HEADER
 include "../PLD/main.fbs";
 include "../LCC/main.fbs";
@@ -1267,6 +1267,11 @@ table CAT {
   /// Method and source provenance for the delta-V estimate (for example
   /// "sdn-ap/maneuver-detection+catalog-composer").
   DELTA_V_PROVENANCE: string;
+  /// Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+  /// case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+  /// Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+  /// matching short name never shows that two records describe one object.
+  CATALOG_SHORT_NAME: string;
 }
 
 root_type CAT;
@@ -6200,7 +6205,7 @@ file_identifier "$LFV";`,
       ]
     },
     GST: {
-      IDL: '// Hash: 873e99b02f3f229a2dc2cc48e8276a8b48dea055baa562b122f146f388603660\n// Version: 1.166.0\n// -----------------------------------END_HEADER\n/// Network a tracking station belongs to. Append new values only; never\n/// reorder or reuse existing values.\nenum gstNetwork : ubyte {\n  UNSPECIFIED = 0,\n  /// NASA Deep Space Network.\n  DSN = 1,\n  /// ESA tracking station network.\n  ESTRACK = 2,\n  /// European VLBI Network.\n  EVN = 3,\n  /// International Laser Ranging Service.\n  ILRS = 4,\n  /// International GNSS Service.\n  IGS = 5,\n  /// A network not covered above.\n  OTHER = 6\n}\n\n/// Terrestrial reference frame realization the station coordinates are given\n/// in. A position without its realization is not usable at the centimetre\n/// level. Append new values only.\nenum gstFrameRealization : ubyte {\n  UNSPECIFIED = 0,\n  ITRF93 = 1,\n  ITRF2000 = 2,\n  ITRF2005 = 3,\n  ITRF2008 = 4,\n  ITRF2014 = 5,\n  ITRF2020 = 6,\n  /// A realization not covered above; name it in FRAME_REALIZATION_NAME.\n  OTHER = 7\n}\n\n/// Antenna mount geometry, which determines how the axis offset is applied.\n/// Append new values only.\nenum gstAntennaAxisType : ubyte {\n  UNSPECIFIED = 0,\n  AZ_EL = 1,\n  X_Y_EAST = 2,\n  X_Y_NORTH = 3,\n  HA_DEC = 4,\n  /// Fixed / non-steerable.\n  FIXED = 5,\n  OTHER = 6\n}\n\n/// Ground/Tracking Station Definition \u2014 the geodetic identity and geometry of\n/// one tracking station, sufficient to reduce a radiometric or laser\n/// observation taken from it.\n///\n/// This is deliberately NOT $SEN. $SEN describes an SSA sensor site by\n/// latitude/longitude/altitude with tasking plans and statistics; it carries no\n/// terrestrial frame realization, no station velocity, no reference epoch, and\n/// no antenna axis geometry. Station coordinates without a frame realization\n/// and an epoch cannot be propagated for plate motion and are therefore not\n/// usable for orbit determination.\ntable GST {\n  /// Stable station identifier as used by the operating network, e.g. "DSS-63".\n  STATION_ID: string (required);\n\n  /// Human-readable station name.\n  NAME: string;\n\n  /// Operating network.\n  NETWORK: gstNetwork = UNSPECIFIED;\n\n  /// IERS DOMES number, when the station has one.\n  DOMES_NUMBER: string;\n\n  /// NASA CDP / SLR site number, when the station has one.\n  CDP_NUMBER: string;\n\n  /// Terrestrial reference frame realization of POSITION_* and VELOCITY_*.\n  FRAME_REALIZATION: gstFrameRealization = UNSPECIFIED;\n\n  /// Free-text realization name, required when FRAME_REALIZATION is OTHER.\n  FRAME_REALIZATION_NAME: string;\n\n  /// Epoch at which POSITION_* is valid, ISO 8601. Positions MUST be\n  /// propagated to the observation epoch with VELOCITY_* before use.\n  REFERENCE_EPOCH: string;\n\n  /// Station position in the stated realization, metres.\n  POSITION_X: double;\n  POSITION_Y: double;\n  POSITION_Z: double;\n\n  /// Station velocity (plate motion) in the stated realization, metres per\n  /// year. Zero is a claim that the station does not move, not a default.\n  VELOCITY_X: double;\n  VELOCITY_Y: double;\n  VELOCITY_Z: double;\n\n  /// 1-sigma position uncertainty, metres.\n  POSITION_SIGMA_X: double;\n  POSITION_SIGMA_Y: double;\n  POSITION_SIGMA_Z: double;\n\n  /// Antenna mount geometry.\n  ANTENNA_AXIS_TYPE: gstAntennaAxisType = UNSPECIFIED;\n\n  /// Distance between the two mount axes, metres. Zero for an intersecting-axis\n  /// mount.\n  AXIS_OFFSET_M: double;\n\n  /// Vector from the monument marker to the antenna reference point, metres.\n  ECCENTRICITY_X: double;\n  ECCENTRICITY_Y: double;\n  ECCENTRICITY_Z: double;\n\n  /// Frame the eccentricity vector is expressed in, e.g. "XYZ" (geocentric\n  /// Cartesian) or "NEU" (local north-east-up).\n  ECCENTRICITY_FRAME: string;\n\n  /// Uplink bands the station can transmit, e.g. ["S", "X", "Ka"].\n  TRANSMIT_BANDS: [string];\n\n  /// Downlink bands the station can receive.\n  RECEIVE_BANDS: [string];\n\n  /// Station clock offset from the stated time scale, seconds.\n  CLOCK_OFFSET_S: double;\n\n  /// Station clock rate, seconds per second.\n  CLOCK_RATE_S_PER_S: double;\n\n  /// Time scale the clock terms are referenced to, e.g. "UTC", "TAI".\n  CLOCK_TIME_SCALE: string;\n\n  /// Start of the interval over which this definition applies, ISO 8601.\n  VALID_FROM: string;\n\n  /// End of the interval over which this definition applies, ISO 8601.\n  VALID_TO: string;\n\n  /// Provenance of these coordinates, e.g. "DSN 810-005 rev. E", an ILRS SINEX\n  /// file name, or a VLBI station catalogue identifier.\n  SOURCE: string;\n}\n\nroot_type GST;\nfile_identifier "$GST";',
+      IDL: '// Hash: 694ba1168c166fe77b5754d729061adf223a1bc9591697bc85596a74c47c1b2a\n// Version: 1.166.1\n// -----------------------------------END_HEADER\n/// Network a tracking station belongs to. Append new values only; never\n/// reorder or reuse existing values.\nenum gstNetwork : ubyte {\n  UNSPECIFIED = 0,\n  /// NASA Deep Space Network.\n  DSN = 1,\n  /// ESA tracking station network.\n  ESTRACK = 2,\n  /// European VLBI Network.\n  EVN = 3,\n  /// International Laser Ranging Service.\n  ILRS = 4,\n  /// International GNSS Service.\n  IGS = 5,\n  /// A network not covered above.\n  OTHER = 6\n}\n\n/// Terrestrial reference frame realization the station coordinates are given\n/// in. A position without its realization is not usable at the centimetre\n/// level. Append new values only.\nenum gstFrameRealization : ubyte {\n  UNSPECIFIED = 0,\n  ITRF93 = 1,\n  ITRF2000 = 2,\n  ITRF2005 = 3,\n  ITRF2008 = 4,\n  ITRF2014 = 5,\n  ITRF2020 = 6,\n  /// A realization not covered above; name it in FRAME_REALIZATION_NAME.\n  OTHER = 7\n}\n\n/// Antenna mount geometry, which determines how the axis offset is applied.\n/// Append new values only.\nenum gstAntennaAxisType : ubyte {\n  UNSPECIFIED = 0,\n  AZ_EL = 1,\n  X_Y_EAST = 2,\n  X_Y_NORTH = 3,\n  HA_DEC = 4,\n  /// Fixed / non-steerable.\n  FIXED = 5,\n  OTHER = 6\n}\n\n/// Ground/Tracking Station Definition \u2014 the geodetic identity and geometry of\n/// one tracking station, sufficient to reduce a radiometric or laser\n/// observation taken from it.\n///\n/// This is deliberately NOT $SEN. $SEN describes an SSA sensor site by\n/// latitude/longitude/altitude with tasking plans and statistics; it carries no\n/// terrestrial frame realization, no station velocity, no reference epoch, and\n/// no antenna axis geometry. Station coordinates without a frame realization\n/// and an epoch cannot be propagated for plate motion and are therefore not\n/// usable for orbit determination.\ntable GST {\n  /// Stable station identifier as used by the operating network, e.g. "DSS-63".\n  STATION_ID: string (required);\n\n  /// Human-readable station name.\n  NAME: string;\n\n  /// Operating network.\n  NETWORK: gstNetwork = UNSPECIFIED;\n\n  /// IERS DOMES number, when the station has one.\n  DOMES_NUMBER: string;\n\n  /// NASA CDP / SLR site number, when the station has one.\n  CDP_NUMBER: string;\n\n  /// Terrestrial reference frame realization of POSITION_* and VELOCITY_*.\n  FRAME_REALIZATION: gstFrameRealization = UNSPECIFIED;\n\n  /// Free-text realization name, required when FRAME_REALIZATION is OTHER.\n  FRAME_REALIZATION_NAME: string;\n\n  /// Epoch at which POSITION_* is valid, ISO 8601. Positions MUST be\n  /// propagated to the observation epoch with VELOCITY_* before use.\n  REFERENCE_EPOCH: string;\n\n  /// Station position in the stated realization, metres.\n  POSITION_X: double;\n  POSITION_Y: double;\n  POSITION_Z: double;\n\n  /// Station velocity (plate motion) in the stated realization, metres per\n  /// year. Zero is a claim that the station does not move, not a default.\n  VELOCITY_X: double;\n  VELOCITY_Y: double;\n  VELOCITY_Z: double;\n\n  /// 1-sigma position uncertainty, metres.\n  POSITION_SIGMA_X: double;\n  POSITION_SIGMA_Y: double;\n  POSITION_SIGMA_Z: double;\n\n  /// Antenna mount geometry.\n  ANTENNA_AXIS_TYPE: gstAntennaAxisType = UNSPECIFIED;\n\n  /// Distance between the two mount axes, metres. Zero for an intersecting-axis\n  /// mount.\n  AXIS_OFFSET_M: double;\n\n  /// Vector from the monument marker to the antenna reference point, metres.\n  ECCENTRICITY_X: double;\n  ECCENTRICITY_Y: double;\n  ECCENTRICITY_Z: double;\n\n  /// Frame the eccentricity vector is expressed in, e.g. "XYZ" (geocentric\n  /// Cartesian) or "NEU" (local north-east-up).\n  ECCENTRICITY_FRAME: string;\n\n  /// Uplink bands the station can transmit, e.g. ["S", "X", "Ka"].\n  TRANSMIT_BANDS: [string];\n\n  /// Downlink bands the station can receive.\n  RECEIVE_BANDS: [string];\n\n  /// Station clock offset from the stated time scale, seconds.\n  CLOCK_OFFSET_S: double;\n\n  /// Station clock rate, seconds per second.\n  CLOCK_RATE_S_PER_S: double;\n\n  /// Time scale the clock terms are referenced to, e.g. "UTC", "TAI".\n  CLOCK_TIME_SCALE: string;\n\n  /// Start of the interval over which this definition applies, ISO 8601.\n  VALID_FROM: string;\n\n  /// End of the interval over which this definition applies, ISO 8601.\n  VALID_TO: string;\n\n  /// Provenance of these coordinates, e.g. "DSN 810-005 rev. E", an ILRS SINEX\n  /// file name, or a VLBI station catalogue identifier.\n  SOURCE: string;\n  /// Antenna type as the operating network names it, verbatim (DSN: "70M";\n  /// "34M" beam waveguide; "34MHEF" high efficiency).\n  ANTENNA_TYPE: string;\n  /// Main reflector diameter, metres; NaN when not stated.\n  ANTENNA_DIAMETER_M: double = nan;\n}\n\nroot_type GST;\nfile_identifier "$GST";',
       files: [
         "./dist/GST/GST.sw.tar.gz",
         "./dist/GST/GST.py.tar.gz",
@@ -29865,7 +29870,7 @@ file_identifier "$DAV";`,
       ]
     },
     SEN: {
-      IDL: '// Hash: 7b54b4fce9b7f14c75c3c4d80929b8e5ec3bc09c3e0a542c2f562426cf6a08da\n// Version: 0.0.2\n// -----------------------------------END_HEADER\nenum sensorStatus : byte {\n  OPERATIONAL,\n  DEGRADED,\n  MAINTENANCE,\n  OFFLINE,\n  CALIBRATING,\n  TESTING,\n  DECOMMISSIONED\n}\n\nenum maintenanceType : byte {\n  SCHEDULED,\n  UNSCHEDULED,\n  CORRECTIVE,\n  PREVENTIVE,\n  CALIBRATION,\n  UPGRADE,\n  INSPECTION\n}\n\n/// Sensor Maintenance Event\ntable sensorMaintenanceEvent {\n  /// Maintenance start time (ISO 8601)\n  START_TIME:string;\n  /// Maintenance end time (ISO 8601)\n  END_TIME:string;\n  /// Type of maintenance\n  TYPE:maintenanceType;\n  /// Description of maintenance performed\n  DESCRIPTION:string;\n  /// Components affected\n  COMPONENTS:[string];\n}\n\n/// Sensor Tasking Plan\ntable sensorPlan {\n  /// Plan start time (ISO 8601)\n  START_TIME:string;\n  /// Plan end time (ISO 8601)\n  END_TIME:string;\n  /// Target satellite number or designator\n  TARGET_ID:string;\n  /// Priority level (1=highest)\n  PRIORITY:uint8;\n  /// Requested observation mode\n  MODE:string;\n  /// Minimum elevation in degrees\n  MIN_ELEVATION:double;\n  /// Maximum range in km\n  MAX_RANGE:double;\n}\n\n/// Sensor Operational Statistics\ntable sensorStats {\n  /// Statistics period start (ISO 8601)\n  PERIOD_START:string;\n  /// Statistics period end (ISO 8601)\n  PERIOD_END:string;\n  /// Total observation attempts\n  OBS_ATTEMPTED:uint;\n  /// Successful observations\n  OBS_SUCCESSFUL:uint;\n  /// Failed observations\n  OBS_FAILED:uint;\n  /// Uptime fraction (0.0-1.0)\n  UPTIME:double;\n  /// Average tracking accuracy in arcseconds\n  AVG_ACCURACY:double;\n  /// Detected objects count\n  DETECTIONS:uint;\n  /// Uncorrelated tracks count\n  UCT_COUNT:uint;\n}\n\n/// Sensor Management\ntable SEN {\n  /// Unique sensor identifier\n  ID:string;\n  /// Sensor name\n  NAME:string;\n  /// Sensor type\n  TYPE:string;\n  /// Current operational status\n  STATUS:sensorStatus;\n  /// Site identifier\n  SITE_ID:string;\n  /// Geodetic latitude in degrees\n  LATITUDE:double;\n  /// Geodetic longitude in degrees\n  LONGITUDE:double;\n  /// Altitude in meters above WGS-84\n  ALTITUDE:double;\n  /// Last status update (ISO 8601)\n  STATUS_TIME:string;\n  /// Maintenance history\n  MAINTENANCE:[sensorMaintenanceEvent];\n  /// Observation plans/taskings\n  PLANS:[sensorPlan];\n  /// Operational statistics\n  STATISTICS:[sensorStats];\n  /// Additional notes\n  NOTES:string;\n}\n\nroot_type SEN;\nfile_identifier "$SEN";',
+      IDL: '// Hash: bfefae94540ca1c8c37ce70d4f57a9f24665c87f59f96553e40edff801d1f6ef\n// Version: 0.0.3\n// -----------------------------------END_HEADER\nenum sensorStatus : byte {\n  OPERATIONAL,\n  DEGRADED,\n  MAINTENANCE,\n  OFFLINE,\n  CALIBRATING,\n  TESTING,\n  DECOMMISSIONED\n}\n\nenum maintenanceType : byte {\n  SCHEDULED,\n  UNSCHEDULED,\n  CORRECTIVE,\n  PREVENTIVE,\n  CALIBRATION,\n  UPGRADE,\n  INSPECTION\n}\n\n/// Sensor Maintenance Event\ntable sensorMaintenanceEvent {\n  /// Maintenance start time (ISO 8601)\n  START_TIME:string;\n  /// Maintenance end time (ISO 8601)\n  END_TIME:string;\n  /// Type of maintenance\n  TYPE:maintenanceType;\n  /// Description of maintenance performed\n  DESCRIPTION:string;\n  /// Components affected\n  COMPONENTS:[string];\n}\n\n/// Sensor Tasking Plan\ntable sensorPlan {\n  /// Plan start time (ISO 8601)\n  START_TIME:string;\n  /// Plan end time (ISO 8601)\n  END_TIME:string;\n  /// Target satellite number or designator\n  TARGET_ID:string;\n  /// Priority level (1=highest)\n  PRIORITY:uint8;\n  /// Requested observation mode\n  MODE:string;\n  /// Minimum elevation in degrees\n  MIN_ELEVATION:double;\n  /// Maximum range in km\n  MAX_RANGE:double;\n}\n\n/// Sensor Operational Statistics\ntable sensorStats {\n  /// Statistics period start (ISO 8601)\n  PERIOD_START:string;\n  /// Statistics period end (ISO 8601)\n  PERIOD_END:string;\n  /// Total observation attempts\n  OBS_ATTEMPTED:uint;\n  /// Successful observations\n  OBS_SUCCESSFUL:uint;\n  /// Failed observations\n  OBS_FAILED:uint;\n  /// Uptime fraction (0.0-1.0)\n  UPTIME:double;\n  /// Average tracking accuracy in arcseconds\n  AVG_ACCURACY:double;\n  /// Detected objects count\n  DETECTIONS:uint;\n  /// Uncorrelated tracks count\n  UCT_COUNT:uint;\n}\n\n/// Sensor Management\ntable SEN {\n  /// Unique sensor identifier\n  ID:string;\n  /// Sensor name\n  NAME:string;\n  /// Sensor type\n  TYPE:string;\n  /// Current operational status\n  STATUS:sensorStatus;\n  /// Site identifier\n  SITE_ID:string;\n  /// Geodetic latitude in degrees\n  LATITUDE:double;\n  /// Geodetic longitude in degrees\n  LONGITUDE:double;\n  /// Altitude in meters above WGS-84\n  ALTITUDE:double;\n  /// Last status update (ISO 8601)\n  STATUS_TIME:string;\n  /// Maintenance history\n  MAINTENANCE:[sensorMaintenanceEvent];\n  /// Observation plans/taskings\n  PLANS:[sensorPlan];\n  /// Operational statistics\n  STATISTICS:[sensorStats];\n  /// Additional notes\n  NOTES:string;\n  /// Current activity as the operator states it, verbatim (DSN Now dish\n  /// activity, e.g. "Spacecraft Telemetry, Tracking, and Command")\n  ACTIVITY:string;\n  /// Antenna azimuth at STATUS_TIME in degrees; NaN when not reported\n  AZIMUTH_DEG:double = nan;\n  /// Antenna elevation at STATUS_TIME in degrees; NaN when not reported\n  ELEVATION_DEG:double = nan;\n  /// Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported\n  WIND_SPEED_KMH:double = nan;\n  /// True when the antenna serves more than one spacecraft at STATUS_TIME\n  /// (DSN Multiple Spacecraft Per Aperture)\n  IS_MSPA:bool = false;\n  /// True when the antenna is arrayed with other antennas at STATUS_TIME\n  IS_ARRAYED:bool = false;\n  /// True when the antenna is taking delta-DOR measurements at STATUS_TIME\n  IS_DDOR:bool = false;\n}\n\nroot_type SEN;\nfile_identifier "$SEN";',
       files: [
         "./dist/SEN/SEN.sw.tar.gz",
         "./dist/SEN/SEN.py.tar.gz",
@@ -32081,7 +32086,7 @@ file_identifier "$ERM";`,
       ]
     },
     LKS: {
-      IDL: '// Hash: 7826576bb9c9c8ff2104c786e1c38a0443983d56247007425afc7762dfc1311f\n// Version: 0.0.4\n// -----------------------------------END_HEADER\nenum linkCategory : byte {\n  UPLINK,\n  DOWNLINK,\n  CROSSLINK,\n  INTER_SATELLITE,\n  GROUND_TO_GROUND,\n  RELAY\n}\n\nenum linkCondition : byte {\n  ESTABLISHED,\n  DEGRADED,\n  INTERRUPTED,\n  PLANNED,\n  TERMINATED,\n  UNKNOWN\n}\n\n/// Link Status\ntable LKS {\n  /// Unique identifier\n  ID:string;\n  /// First endpoint on-orbit identifier\n  ID_ON_ORBIT1:string;\n  /// First endpoint satellite catalog number\n  SAT_NO1:uint32;\n  /// Second endpoint on-orbit identifier\n  ID_ON_ORBIT2:string;\n  /// Second endpoint satellite catalog number\n  SAT_NO2:uint32;\n  /// Constellation name\n  CONSTELLATION:string;\n  /// Link name or identifier\n  LINK_NAME:string;\n  /// Link type\n  LINK_TYPE:linkCategory;\n  /// Link state\n  LINK_STATE:linkCondition;\n  /// RF band\n  BAND:string;\n  /// Link start time (ISO 8601)\n  LINK_START_TIME:string;\n  /// Link stop time (ISO 8601)\n  LINK_STOP_TIME:string;\n  /// First endpoint beam identifier\n  ID_BEAM1:string;\n  /// First endpoint name\n  END_POINT1_NAME:string;\n  /// First endpoint latitude (degrees)\n  END_POINT1_LAT:double;\n  /// First endpoint longitude (degrees)\n  END_POINT1_LON:double;\n  /// Second endpoint beam identifier\n  ID_BEAM2:string;\n  /// Second endpoint name\n  END_POINT2_NAME:string;\n  /// Second endpoint latitude (degrees)\n  END_POINT2_LAT:double;\n  /// Second endpoint longitude (degrees)\n  END_POINT2_LON:double;\n  /// Data rate from endpoint 1 to 2 (Mbps)\n  DATA_RATE1_TO2:double;\n  /// Data rate from endpoint 2 to 1 (Mbps)\n  DATA_RATE2_TO1:double;\n  /// System capability status\n  SYS_CAP:string;\n  /// Operational capability status\n  OPS_CAP:string;\n}\n\nroot_type LKS;\nfile_identifier "$LKS";',
+      IDL: '// Hash: 31ff8541ca0aead9e21c8de6a7e1d135d3e4fd128c4e519a204546de7db4375d\n// Version: 0.0.5\n// -----------------------------------END_HEADER\nenum linkCategory : byte {\n  UPLINK,\n  DOWNLINK,\n  CROSSLINK,\n  INTER_SATELLITE,\n  GROUND_TO_GROUND,\n  RELAY\n}\n\nenum linkCondition : byte {\n  ESTABLISHED,\n  DEGRADED,\n  INTERRUPTED,\n  PLANNED,\n  TERMINATED,\n  UNKNOWN\n}\n\n/// What one direction of a link carries. Append new values only.\nenum linkSignalContent : byte {\n  /// Not stated.\n  UNSPECIFIED = 0,\n  /// No signal (DSN Now signalType "none").\n  NONE = 1,\n  /// Unmodulated carrier only (DSN Now signalType "carrier").\n  CARRIER = 2,\n  /// Carrier modulated with data (DSN Now signalType "data").\n  DATA = 3\n}\n\n/// Link Status\ntable LKS {\n  /// Unique identifier\n  ID:string;\n  /// First endpoint on-orbit identifier\n  ID_ON_ORBIT1:string;\n  /// First endpoint satellite catalog number\n  SAT_NO1:uint32;\n  /// Second endpoint on-orbit identifier\n  ID_ON_ORBIT2:string;\n  /// Second endpoint satellite catalog number\n  SAT_NO2:uint32;\n  /// Constellation name\n  CONSTELLATION:string;\n  /// Link name or identifier\n  LINK_NAME:string;\n  /// Link type\n  LINK_TYPE:linkCategory;\n  /// Link state\n  LINK_STATE:linkCondition;\n  /// RF band\n  BAND:string;\n  /// Link start time (ISO 8601)\n  LINK_START_TIME:string;\n  /// Link stop time (ISO 8601)\n  LINK_STOP_TIME:string;\n  /// First endpoint beam identifier\n  ID_BEAM1:string;\n  /// First endpoint name\n  END_POINT1_NAME:string;\n  /// First endpoint latitude (degrees)\n  END_POINT1_LAT:double;\n  /// First endpoint longitude (degrees)\n  END_POINT1_LON:double;\n  /// Second endpoint beam identifier\n  ID_BEAM2:string;\n  /// Second endpoint name\n  END_POINT2_NAME:string;\n  /// Second endpoint latitude (degrees)\n  END_POINT2_LAT:double;\n  /// Second endpoint longitude (degrees)\n  END_POINT2_LON:double;\n  /// Data rate from endpoint 1 to 2 (Mbps)\n  DATA_RATE1_TO2:double;\n  /// Data rate from endpoint 2 to 1 (Mbps)\n  DATA_RATE2_TO1:double;\n  /// System capability status\n  SYS_CAP:string;\n  /// Operational capability status\n  OPS_CAP:string;\n  /// What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\n  /// is the ground antenna, so this is the uplink.\n  SIGNAL_TYPE1_TO2:linkSignalContent = UNSPECIFIED;\n  /// What the signal from endpoint 2 to 1 carries (the downlink of a ground link)\n  SIGNAL_TYPE2_TO1:linkSignalContent = UNSPECIFIED;\n  /// Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated\n  FREQUENCY1_TO2_HZ:double = nan;\n  /// Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated\n  FREQUENCY2_TO1_HZ:double = nan;\n  /// Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\n  /// NaN when not stated\n  TRANSMIT_POWER1_TO2_KW:double = nan;\n  /// Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\n  /// downlink power); NaN when not stated\n  RECEIVED_POWER2_TO1_DBM:double = nan;\n}\n\nroot_type LKS;\nfile_identifier "$LKS";',
       files: [
         "./dist/LKS/LKS.sw.tar.gz",
         "./dist/LKS/LKS.py.tar.gz",
@@ -45524,6 +45529,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -46519,6 +46531,15 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -46765,6 +46786,30 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -55181,6 +55226,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -64455,6 +64507,14 @@ Decoding applies the inverses from the last back.`
             SOURCE: {
               type: "string",
               description: 'Provenance of these coordinates, e.g. "DSN 810-005 rev. E", an ILRS SINEX\nfile name, or a VLBI station catalogue identifier.'
+            },
+            ANTENNA_TYPE: {
+              type: "string",
+              description: 'Antenna type as the operating network names it, verbatim (DSN: "70M";\n"34M" beam waveguide; "34MHEF" high efficiency).'
+            },
+            ANTENNA_DIAMETER_M: {
+              type: "number",
+              description: "Main reflector diameter, metres; NaN when not stated."
             }
           },
           required: [
@@ -67835,6 +67895,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -75182,6 +75249,15 @@ stated.`
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -75532,6 +75608,30 @@ stated.`
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -85141,6 +85241,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -93034,6 +93141,15 @@ verbatim what that source states about itself.`,
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -93426,6 +93542,30 @@ verbatim what that source states about itself.`,
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -99004,6 +99144,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -104611,6 +104758,15 @@ rotation rate (rad/s; 0 = 7.292115e-5).`
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -105483,6 +105639,30 @@ turned into a number.`
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -109857,6 +110037,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -117482,6 +117669,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -127373,6 +127567,15 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -127539,6 +127742,30 @@ compressed). Nothing hashes the payload before the protocol hash.`
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -133119,6 +133346,34 @@ provider's reviewed register). Never free text.`
             NOTES: {
               type: "string",
               description: "Additional notes"
+            },
+            ACTIVITY: {
+              type: "string",
+              description: 'Current activity as the operator states it, verbatim (DSN Now dish\nactivity, e.g. "Spacecraft Telemetry, Tracking, and Command")'
+            },
+            AZIMUTH_DEG: {
+              type: "number",
+              description: "Antenna azimuth at STATUS_TIME in degrees; NaN when not reported"
+            },
+            ELEVATION_DEG: {
+              type: "number",
+              description: "Antenna elevation at STATUS_TIME in degrees; NaN when not reported"
+            },
+            WIND_SPEED_KMH: {
+              type: "number",
+              description: "Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported"
+            },
+            IS_MSPA: {
+              type: "boolean",
+              description: "True when the antenna serves more than one spacecraft at STATUS_TIME\n(DSN Multiple Spacecraft Per Aperture)"
+            },
+            IS_ARRAYED: {
+              type: "boolean",
+              description: "True when the antenna is arrayed with other antennas at STATUS_TIME"
+            },
+            IS_DDOR: {
+              type: "boolean",
+              description: "True when the antenna is taking delta-DOR measurements at STATUS_TIME"
             }
           },
           additionalProperties: false
@@ -140813,6 +141068,15 @@ verbatim what that source states about itself.`,
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -141197,6 +141461,30 @@ verbatim what that source states about itself.`,
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -147679,6 +147967,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -156376,6 +156671,15 @@ Decoding applies the inverses from the last back.`
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -156750,6 +157054,30 @@ Decoding applies the inverses from the last back.`
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -160162,6 +160490,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -168313,6 +168648,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -177159,6 +177501,15 @@ stated.`
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -177307,6 +177658,30 @@ stated.`
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -178027,6 +178402,15 @@ stated.`
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -178377,6 +178761,30 @@ stated.`
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -179700,6 +180108,15 @@ stated.`
             "PLANNED",
             "TERMINATED",
             "UNKNOWN"
+          ]
+        },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
           ]
         },
         rfBandDesignation: {
@@ -191381,6 +191798,30 @@ stated.`
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -203202,6 +203643,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -233170,6 +233618,14 @@ Decoding applies the inverses from the last back.`
             SOURCE: {
               type: "string",
               description: 'Provenance of these coordinates, e.g. "DSN 810-005 rev. E", an ILRS SINEX\nfile name, or a VLBI station catalogue identifier.'
+            },
+            ANTENNA_TYPE: {
+              type: "string",
+              description: 'Antenna type as the operating network names it, verbatim (DSN: "70M";\n"34M" beam waveguide; "34MHEF" high efficiency).'
+            },
+            ANTENNA_DIAMETER_M: {
+              type: "number",
+              description: "Main reflector diameter, metres; NaN when not stated."
             }
           },
           required: [
@@ -256417,6 +256873,34 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
             NOTES: {
               type: "string",
               description: "Additional notes"
+            },
+            ACTIVITY: {
+              type: "string",
+              description: 'Current activity as the operator states it, verbatim (DSN Now dish\nactivity, e.g. "Spacecraft Telemetry, Tracking, and Command")'
+            },
+            AZIMUTH_DEG: {
+              type: "number",
+              description: "Antenna azimuth at STATUS_TIME in degrees; NaN when not reported"
+            },
+            ELEVATION_DEG: {
+              type: "number",
+              description: "Antenna elevation at STATUS_TIME in degrees; NaN when not reported"
+            },
+            WIND_SPEED_KMH: {
+              type: "number",
+              description: "Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported"
+            },
+            IS_MSPA: {
+              type: "boolean",
+              description: "True when the antenna serves more than one spacecraft at STATUS_TIME\n(DSN Multiple Spacecraft Per Aperture)"
+            },
+            IS_ARRAYED: {
+              type: "boolean",
+              description: "True when the antenna is arrayed with other antennas at STATUS_TIME"
+            },
+            IS_DDOR: {
+              type: "boolean",
+              description: "True when the antenna is taking delta-DOR measurements at STATUS_TIME"
             }
           },
           additionalProperties: false
@@ -285152,6 +285636,15 @@ balance service's own rate.`
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -285530,6 +286023,30 @@ balance service's own rate.`
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -291640,6 +292157,15 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -292129,6 +292655,30 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -305083,6 +305633,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -309500,6 +310057,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -317253,6 +317817,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -325830,6 +326401,15 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -326192,6 +326772,30 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -331188,6 +331792,15 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -332084,6 +332697,30 @@ turned into a number.`
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -336205,6 +336842,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -337945,6 +338589,15 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -338340,6 +338993,30 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -340653,6 +341330,34 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             NOTES: {
               type: "string",
               description: "Additional notes"
+            },
+            ACTIVITY: {
+              type: "string",
+              description: 'Current activity as the operator states it, verbatim (DSN Now dish\nactivity, e.g. "Spacecraft Telemetry, Tracking, and Command")'
+            },
+            AZIMUTH_DEG: {
+              type: "number",
+              description: "Antenna azimuth at STATUS_TIME in degrees; NaN when not reported"
+            },
+            ELEVATION_DEG: {
+              type: "number",
+              description: "Antenna elevation at STATUS_TIME in degrees; NaN when not reported"
+            },
+            WIND_SPEED_KMH: {
+              type: "number",
+              description: "Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported"
+            },
+            IS_MSPA: {
+              type: "boolean",
+              description: "True when the antenna serves more than one spacecraft at STATUS_TIME\n(DSN Multiple Spacecraft Per Aperture)"
+            },
+            IS_ARRAYED: {
+              type: "boolean",
+              description: "True when the antenna is arrayed with other antennas at STATUS_TIME"
+            },
+            IS_DDOR: {
+              type: "boolean",
+              description: "True when the antenna is taking delta-DOR measurements at STATUS_TIME"
             }
           },
           additionalProperties: false
@@ -342703,6 +343408,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -346809,6 +347521,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -359335,6 +360054,15 @@ assumptions".`
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         LKS: {
           type: "object",
           description: "Link Status",
@@ -359438,6 +360166,30 @@ assumptions".`
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -363481,6 +364233,34 @@ provider's reviewed register). Never free text.`
             NOTES: {
               type: "string",
               description: "Additional notes"
+            },
+            ACTIVITY: {
+              type: "string",
+              description: 'Current activity as the operator states it, verbatim (DSN Now dish\nactivity, e.g. "Spacecraft Telemetry, Tracking, and Command")'
+            },
+            AZIMUTH_DEG: {
+              type: "number",
+              description: "Antenna azimuth at STATUS_TIME in degrees; NaN when not reported"
+            },
+            ELEVATION_DEG: {
+              type: "number",
+              description: "Antenna elevation at STATUS_TIME in degrees; NaN when not reported"
+            },
+            WIND_SPEED_KMH: {
+              type: "number",
+              description: "Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported"
+            },
+            IS_MSPA: {
+              type: "boolean",
+              description: "True when the antenna serves more than one spacecraft at STATUS_TIME\n(DSN Multiple Spacecraft Per Aperture)"
+            },
+            IS_ARRAYED: {
+              type: "boolean",
+              description: "True when the antenna is arrayed with other antennas at STATUS_TIME"
+            },
+            IS_DDOR: {
+              type: "boolean",
+              description: "True when the antenna is taking delta-DOR measurements at STATUS_TIME"
             }
           },
           additionalProperties: false
@@ -376712,6 +377492,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -387539,6 +388326,15 @@ stated.`
             "UNKNOWN"
           ]
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ]
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -387910,6 +388706,30 @@ stated.`
             OPS_CAP: {
               type: "string",
               description: "Operational capability status"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
             }
           },
           additionalProperties: false
@@ -401600,6 +402420,13 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").'
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`
             }
           },
           additionalProperties: false
@@ -426913,6 +427740,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
               "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -428593,6 +429428,35 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -429271,6 +430135,80 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -453156,6 +454094,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
               "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -471816,6 +472762,17 @@ Decoding applies the inverses from the last back.`,
               type: "string",
               description: 'Provenance of these coordinates, e.g. "DSN 810-005 rev. E", an ILRS SINEX\nfile name, or a VLBI station catalogue identifier.',
               "x-flatbuffer-type": "string"
+            },
+            ANTENNA_TYPE: {
+              type: "string",
+              description: 'Antenna type as the operating network names it, verbatim (DSN: "70M";\n"34M" beam waveguide; "34MHEF" high efficiency).',
+              "x-flatbuffer-type": "string"
+            },
+            ANTENNA_DIAMETER_M: {
+              type: "number",
+              description: "Main reflector diameter, metres; NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           required: [
@@ -483003,6 +483960,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
+              "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
               "x-flatbuffer-type": "string"
             }
           },
@@ -499524,6 +500489,35 @@ stated.`,
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -500593,6 +501587,80 @@ stated.`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -524036,6 +525104,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
               "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -541976,6 +543052,35 @@ verbatim what that source states about itself.`,
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -543183,6 +544288,80 @@ verbatim what that source states about itself.`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -561844,6 +563023,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
               "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -572247,6 +573434,35 @@ rotation rate (rad/s; 0 = 7.292115e-5).`,
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -574143,6 +575359,80 @@ turned into a number.`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -585166,6 +586456,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
+              "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
               "x-flatbuffer-type": "string"
             }
           },
@@ -613808,6 +615106,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
               "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -634207,6 +635513,35 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -634588,6 +635923,80 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -646021,6 +647430,47 @@ provider's reviewed register). Never free text.`,
               type: "string",
               description: "Additional notes",
               "x-flatbuffer-type": "string"
+            },
+            ACTIVITY: {
+              type: "string",
+              description: 'Current activity as the operator states it, verbatim (DSN Now dish\nactivity, e.g. "Spacecraft Telemetry, Tracking, and Command")',
+              "x-flatbuffer-type": "string"
+            },
+            AZIMUTH_DEG: {
+              type: "number",
+              description: "Antenna azimuth at STATUS_TIME in degrees; NaN when not reported",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_DEG: {
+              type: "number",
+              description: "Antenna elevation at STATUS_TIME in degrees; NaN when not reported",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_SPEED_KMH: {
+              type: "number",
+              description: "Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            IS_MSPA: {
+              type: "boolean",
+              description: "True when the antenna serves more than one spacecraft at STATUS_TIME\n(DSN Multiple Spacecraft Per Aperture)",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            IS_ARRAYED: {
+              type: "boolean",
+              description: "True when the antenna is arrayed with other antennas at STATUS_TIME",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            IS_DDOR: {
+              type: "boolean",
+              description: "True when the antenna is taking delta-DOR measurements at STATUS_TIME",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           additionalProperties: false
@@ -660172,6 +661622,35 @@ verbatim what that source states about itself.`,
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -661344,6 +662823,80 @@ verbatim what that source states about itself.`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -676878,6 +678431,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
               "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -691620,6 +693181,35 @@ Decoding applies the inverses from the last back.`,
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -692775,6 +694365,80 @@ Decoding applies the inverses from the last back.`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -702975,6 +704639,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
+              "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
               "x-flatbuffer-type": "string"
             }
           },
@@ -722405,6 +724077,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
               "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -741057,6 +742737,35 @@ stated.`,
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -741380,6 +743089,80 @@ stated.`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -742833,6 +744616,35 @@ stated.`,
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -743902,6 +745714,80 @@ stated.`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -746542,6 +748428,35 @@ stated.`,
             },
             UNKNOWN: {
               value: 5
+            }
+          }
+        },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
             }
           }
         },
@@ -783769,6 +785684,80 @@ stated.`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -804410,6 +806399,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
+              "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
               "x-flatbuffer-type": "string"
             }
           },
@@ -855207,6 +857204,17 @@ Decoding applies the inverses from the last back.`,
               type: "string",
               description: 'Provenance of these coordinates, e.g. "DSN 810-005 rev. E", an ILRS SINEX\nfile name, or a VLBI station catalogue identifier.',
               "x-flatbuffer-type": "string"
+            },
+            ANTENNA_TYPE: {
+              type: "string",
+              description: 'Antenna type as the operating network names it, verbatim (DSN: "70M";\n"34M" beam waveguide; "34MHEF" high efficiency).',
+              "x-flatbuffer-type": "string"
+            },
+            ANTENNA_DIAMETER_M: {
+              type: "number",
+              description: "Main reflector diameter, metres; NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           required: [
@@ -890000,6 +892008,47 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
               type: "string",
               description: "Additional notes",
               "x-flatbuffer-type": "string"
+            },
+            ACTIVITY: {
+              type: "string",
+              description: 'Current activity as the operator states it, verbatim (DSN Now dish\nactivity, e.g. "Spacecraft Telemetry, Tracking, and Command")',
+              "x-flatbuffer-type": "string"
+            },
+            AZIMUTH_DEG: {
+              type: "number",
+              description: "Antenna azimuth at STATUS_TIME in degrees; NaN when not reported",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_DEG: {
+              type: "number",
+              description: "Antenna elevation at STATUS_TIME in degrees; NaN when not reported",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_SPEED_KMH: {
+              type: "number",
+              description: "Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            IS_MSPA: {
+              type: "boolean",
+              description: "True when the antenna serves more than one spacecraft at STATUS_TIME\n(DSN Multiple Spacecraft Per Aperture)",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            IS_ARRAYED: {
+              type: "boolean",
+              description: "True when the antenna is arrayed with other antennas at STATUS_TIME",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            IS_DDOR: {
+              type: "boolean",
+              description: "True when the antenna is taking delta-DOR measurements at STATUS_TIME",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           additionalProperties: false
@@ -946301,6 +948350,35 @@ balance service's own rate.`,
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -947459,6 +949537,80 @@ balance service's own rate.`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -960306,6 +962458,35 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -961861,6 +964042,80 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -993261,6 +995516,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
               "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1003972,6 +1006235,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
+              "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
               "x-flatbuffer-type": "string"
             }
           },
@@ -1027655,6 +1029926,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
               "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1041353,6 +1043632,35 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -1042459,6 +1044767,80 @@ the delta-v (rad). Applied as an impulse at the burn's middle
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1051672,6 +1054054,35 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -1053656,6 +1056067,80 @@ turned into a number.`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1064085,6 +1066570,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
               "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1066897,6 +1069390,35 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -1068102,6 +1070624,80 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1072287,6 +1074883,47 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               type: "string",
               description: "Additional notes",
               "x-flatbuffer-type": "string"
+            },
+            ACTIVITY: {
+              type: "string",
+              description: 'Current activity as the operator states it, verbatim (DSN Now dish\nactivity, e.g. "Spacecraft Telemetry, Tracking, and Command")',
+              "x-flatbuffer-type": "string"
+            },
+            AZIMUTH_DEG: {
+              type: "number",
+              description: "Antenna azimuth at STATUS_TIME in degrees; NaN when not reported",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_DEG: {
+              type: "number",
+              description: "Antenna elevation at STATUS_TIME in degrees; NaN when not reported",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_SPEED_KMH: {
+              type: "number",
+              description: "Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            IS_MSPA: {
+              type: "boolean",
+              description: "True when the antenna serves more than one spacecraft at STATUS_TIME\n(DSN Multiple Spacecraft Per Aperture)",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            IS_ARRAYED: {
+              type: "boolean",
+              description: "True when the antenna is arrayed with other antennas at STATUS_TIME",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            IS_DDOR: {
+              type: "boolean",
+              description: "True when the antenna is taking delta-DOR measurements at STATUS_TIME",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           additionalProperties: false
@@ -1078845,6 +1081482,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
+              "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
               "x-flatbuffer-type": "string"
             }
           },
@@ -1094620,6 +1097265,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
+              "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
               "x-flatbuffer-type": "string"
             }
           },
@@ -1114824,6 +1117477,35 @@ assumptions".`,
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         LKS: {
           type: "object",
           description: "Link Status",
@@ -1114993,6 +1117675,80 @@ assumptions".`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1123851,6 +1126607,47 @@ provider's reviewed register). Never free text.`,
               type: "string",
               description: "Additional notes",
               "x-flatbuffer-type": "string"
+            },
+            ACTIVITY: {
+              type: "string",
+              description: 'Current activity as the operator states it, verbatim (DSN Now dish\nactivity, e.g. "Spacecraft Telemetry, Tracking, and Command")',
+              "x-flatbuffer-type": "string"
+            },
+            AZIMUTH_DEG: {
+              type: "number",
+              description: "Antenna azimuth at STATUS_TIME in degrees; NaN when not reported",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_DEG: {
+              type: "number",
+              description: "Antenna elevation at STATUS_TIME in degrees; NaN when not reported",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_SPEED_KMH: {
+              type: "number",
+              description: "Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            IS_MSPA: {
+              type: "boolean",
+              description: "True when the antenna serves more than one spacecraft at STATUS_TIME\n(DSN Multiple Spacecraft Per Aperture)",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            IS_ARRAYED: {
+              type: "boolean",
+              description: "True when the antenna is arrayed with other antennas at STATUS_TIME",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            IS_DDOR: {
+              type: "boolean",
+              description: "True when the antenna is taking delta-DOR measurements at STATUS_TIME",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           additionalProperties: false
@@ -1154820,6 +1157617,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
               "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1179116,6 +1181921,35 @@ stated.`,
             }
           }
         },
+        linkSignalContent: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "CARRIER",
+            "DATA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            NONE: {
+              value: 1,
+              description: 'No signal (DSN Now signalType "none").'
+            },
+            CARRIER: {
+              value: 2,
+              description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+            },
+            DATA: {
+              value: 3,
+              description: 'Carrier modulated with data (DSN Now signalType "data").'
+            }
+          }
+        },
         rfBandDesignation: {
           type: "string",
           enum: [
@@ -1180247,6 +1183081,80 @@ stated.`,
               type: "string",
               description: "Operational capability status",
               "x-flatbuffer-type": "string"
+            },
+            SIGNAL_TYPE1_TO2: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGNAL_TYPE2_TO1: {
+              $ref: "#/definitions/linkSignalContent",
+              description: "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                NONE: {
+                  value: 1,
+                  description: 'No signal (DSN Now signalType "none").'
+                },
+                CARRIER: {
+                  value: 2,
+                  description: 'Unmodulated carrier only (DSN Now signalType "carrier").'
+                },
+                DATA: {
+                  value: 3,
+                  description: 'Carrier modulated with data (DSN Now signalType "data").'
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            FREQUENCY1_TO2_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FREQUENCY2_TO1_HZ: {
+              type: "number",
+              description: "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSMIT_POWER1_TO2_KW: {
+              type: "number",
+              description: "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RECEIVED_POWER2_TO1_DBM: {
+              type: "number",
+              description: "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1213151,6 +1216059,14 @@ cell the object fell in (for example "catalog-serve/2 public/meo").`,
             DELTA_V_PROVENANCE: {
               type: "string",
               description: 'Method and source provenance for the delta-V estimate (for example\n"sdn-ap/maneuver-detection+catalog-composer").',
+              "x-flatbuffer-type": "string"
+            },
+            CATALOG_SHORT_NAME: {
+              type: "string",
+              description: `Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+matching short name never shows that two records describe one object.`,
               "x-flatbuffer-type": "string"
             }
           },

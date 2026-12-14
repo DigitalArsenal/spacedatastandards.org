@@ -1185,6 +1185,13 @@ impl<'a> SEN<'a> {
     pub const VT_PLANS: ::flatbuffers::VOffsetT = 24;
     pub const VT_STATISTICS: ::flatbuffers::VOffsetT = 26;
     pub const VT_NOTES: ::flatbuffers::VOffsetT = 28;
+    pub const VT_ACTIVITY: ::flatbuffers::VOffsetT = 30;
+    pub const VT_AZIMUTH_DEG: ::flatbuffers::VOffsetT = 32;
+    pub const VT_ELEVATION_DEG: ::flatbuffers::VOffsetT = 34;
+    pub const VT_WIND_SPEED_KMH: ::flatbuffers::VOffsetT = 36;
+    pub const VT_IS_MSPA: ::flatbuffers::VOffsetT = 38;
+    pub const VT_IS_ARRAYED: ::flatbuffers::VOffsetT = 40;
+    pub const VT_IS_DDOR: ::flatbuffers::VOffsetT = 42;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1197,9 +1204,13 @@ impl<'a> SEN<'a> {
         args: &'args SENArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SEN<'bldr>> {
         let mut builder = SENBuilder::new(_fbb);
+        builder.add_WIND_SPEED_KMH(args.WIND_SPEED_KMH);
+        builder.add_ELEVATION_DEG(args.ELEVATION_DEG);
+        builder.add_AZIMUTH_DEG(args.AZIMUTH_DEG);
         builder.add_ALTITUDE(args.ALTITUDE);
         builder.add_LONGITUDE(args.LONGITUDE);
         builder.add_LATITUDE(args.LATITUDE);
+        if let Some(x) = args.ACTIVITY { builder.add_ACTIVITY(x); }
         if let Some(x) = args.NOTES { builder.add_NOTES(x); }
         if let Some(x) = args.STATISTICS { builder.add_STATISTICS(x); }
         if let Some(x) = args.PLANS { builder.add_PLANS(x); }
@@ -1209,6 +1220,9 @@ impl<'a> SEN<'a> {
         if let Some(x) = args.TYPE { builder.add_TYPE(x); }
         if let Some(x) = args.NAME { builder.add_NAME(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_IS_DDOR(args.IS_DDOR);
+        builder.add_IS_ARRAYED(args.IS_ARRAYED);
+        builder.add_IS_MSPA(args.IS_MSPA);
         builder.add_STATUS(args.STATUS);
         builder.finish()
     }
@@ -1245,6 +1259,15 @@ impl<'a> SEN<'a> {
         let NOTES = self.NOTES().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let ACTIVITY = self.ACTIVITY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let AZIMUTH_DEG = self.AZIMUTH_DEG();
+        let ELEVATION_DEG = self.ELEVATION_DEG();
+        let WIND_SPEED_KMH = self.WIND_SPEED_KMH();
+        let IS_MSPA = self.IS_MSPA();
+        let IS_ARRAYED = self.IS_ARRAYED();
+        let IS_DDOR = self.IS_DDOR();
         SENT {
             ID,
             NAME,
@@ -1259,6 +1282,13 @@ impl<'a> SEN<'a> {
             PLANS,
             STATISTICS,
             NOTES,
+            ACTIVITY,
+            AZIMUTH_DEG,
+            ELEVATION_DEG,
+            WIND_SPEED_KMH,
+            IS_MSPA,
+            IS_ARRAYED,
+            IS_DDOR,
         }
     }
 
@@ -1378,6 +1408,71 @@ impl<'a> SEN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SEN::VT_NOTES, None)}
     }
+
+    /// Current activity as the operator states it, verbatim (DSN Now dish
+    /// activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+    #[inline]
+    pub fn ACTIVITY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SEN::VT_ACTIVITY, None)}
+    }
+
+    /// Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+    #[inline]
+    pub fn AZIMUTH_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SEN::VT_AZIMUTH_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+    #[inline]
+    pub fn ELEVATION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SEN::VT_ELEVATION_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+    #[inline]
+    pub fn WIND_SPEED_KMH(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SEN::VT_WIND_SPEED_KMH, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when the antenna serves more than one spacecraft at STATUS_TIME
+    /// (DSN Multiple Spacecraft Per Aperture)
+    #[inline]
+    pub fn IS_MSPA(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(SEN::VT_IS_MSPA, Some(false)).unwrap()}
+    }
+
+    /// True when the antenna is arrayed with other antennas at STATUS_TIME
+    #[inline]
+    pub fn IS_ARRAYED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(SEN::VT_IS_ARRAYED, Some(false)).unwrap()}
+    }
+
+    /// True when the antenna is taking delta-DOR measurements at STATUS_TIME
+    #[inline]
+    pub fn IS_DDOR(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(SEN::VT_IS_DDOR, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SEN<'_> {
@@ -1399,6 +1494,13 @@ impl ::flatbuffers::Verifiable for SEN<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<sensorPlan>>>>("PLANS", Self::VT_PLANS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<sensorStats>>>>("STATISTICS", Self::VT_STATISTICS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ACTIVITY", Self::VT_ACTIVITY, false)?
+            .visit_field::<f64>("AZIMUTH_DEG", Self::VT_AZIMUTH_DEG, false)?
+            .visit_field::<f64>("ELEVATION_DEG", Self::VT_ELEVATION_DEG, false)?
+            .visit_field::<f64>("WIND_SPEED_KMH", Self::VT_WIND_SPEED_KMH, false)?
+            .visit_field::<bool>("IS_MSPA", Self::VT_IS_MSPA, false)?
+            .visit_field::<bool>("IS_ARRAYED", Self::VT_IS_ARRAYED, false)?
+            .visit_field::<bool>("IS_DDOR", Self::VT_IS_DDOR, false)?
             .finish();
         Ok(())
     }
@@ -1418,6 +1520,13 @@ pub struct SENArgs<'a> {
     pub PLANS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<sensorPlan<'a>>>>>,
     pub STATISTICS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<sensorStats<'a>>>>>,
     pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ACTIVITY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub AZIMUTH_DEG: f64,
+    pub ELEVATION_DEG: f64,
+    pub WIND_SPEED_KMH: f64,
+    pub IS_MSPA: bool,
+    pub IS_ARRAYED: bool,
+    pub IS_DDOR: bool,
 }
 
 impl<'a> Default for SENArgs<'a> {
@@ -1437,6 +1546,13 @@ impl<'a> Default for SENArgs<'a> {
             PLANS: None,
             STATISTICS: None,
             NOTES: None,
+            ACTIVITY: None,
+            AZIMUTH_DEG: f64::NAN,
+            ELEVATION_DEG: f64::NAN,
+            WIND_SPEED_KMH: f64::NAN,
+            IS_MSPA: false,
+            IS_ARRAYED: false,
+            IS_DDOR: false,
         }
     }
 }
@@ -1513,6 +1629,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SENBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ACTIVITY(&mut self, ACTIVITY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SEN::VT_ACTIVITY, ACTIVITY);
+    }
+
+    #[inline]
+    pub fn add_AZIMUTH_DEG(&mut self, AZIMUTH_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SEN::VT_AZIMUTH_DEG, AZIMUTH_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ELEVATION_DEG(&mut self, ELEVATION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SEN::VT_ELEVATION_DEG, ELEVATION_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WIND_SPEED_KMH(&mut self, WIND_SPEED_KMH: f64) {
+        self.fbb_.push_slot::<f64>(SEN::VT_WIND_SPEED_KMH, WIND_SPEED_KMH, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_IS_MSPA(&mut self, IS_MSPA: bool) {
+        self.fbb_.push_slot::<bool>(SEN::VT_IS_MSPA, IS_MSPA, false);
+    }
+
+    #[inline]
+    pub fn add_IS_ARRAYED(&mut self, IS_ARRAYED: bool) {
+        self.fbb_.push_slot::<bool>(SEN::VT_IS_ARRAYED, IS_ARRAYED, false);
+    }
+
+    #[inline]
+    pub fn add_IS_DDOR(&mut self, IS_DDOR: bool) {
+        self.fbb_.push_slot::<bool>(SEN::VT_IS_DDOR, IS_DDOR, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SENBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SENBuilder {
@@ -1544,6 +1695,13 @@ impl ::core::fmt::Debug for SEN<'_> {
         ds.field("PLANS", &self.PLANS());
         ds.field("STATISTICS", &self.STATISTICS());
         ds.field("NOTES", &self.NOTES());
+        ds.field("ACTIVITY", &self.ACTIVITY());
+        ds.field("AZIMUTH_DEG", &self.AZIMUTH_DEG());
+        ds.field("ELEVATION_DEG", &self.ELEVATION_DEG());
+        ds.field("WIND_SPEED_KMH", &self.WIND_SPEED_KMH());
+        ds.field("IS_MSPA", &self.IS_MSPA());
+        ds.field("IS_ARRAYED", &self.IS_ARRAYED());
+        ds.field("IS_DDOR", &self.IS_DDOR());
         ds.finish()
     }
 }
@@ -1564,6 +1722,13 @@ pub struct SENT {
     pub PLANS: Option<alloc::vec::Vec<sensorPlanT>>,
     pub STATISTICS: Option<alloc::vec::Vec<sensorStatsT>>,
     pub NOTES: Option<alloc::string::String>,
+    pub ACTIVITY: Option<alloc::string::String>,
+    pub AZIMUTH_DEG: f64,
+    pub ELEVATION_DEG: f64,
+    pub WIND_SPEED_KMH: f64,
+    pub IS_MSPA: bool,
+    pub IS_ARRAYED: bool,
+    pub IS_DDOR: bool,
 }
 
 impl Default for SENT {
@@ -1582,6 +1747,13 @@ impl Default for SENT {
             PLANS: None,
             STATISTICS: None,
             NOTES: None,
+            ACTIVITY: None,
+            AZIMUTH_DEG: f64::NAN,
+            ELEVATION_DEG: f64::NAN,
+            WIND_SPEED_KMH: f64::NAN,
+            IS_MSPA: false,
+            IS_ARRAYED: false,
+            IS_DDOR: false,
         }
     }
 }
@@ -1622,6 +1794,15 @@ impl SENT {
         let NOTES = self.NOTES.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let ACTIVITY = self.ACTIVITY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let AZIMUTH_DEG = self.AZIMUTH_DEG;
+        let ELEVATION_DEG = self.ELEVATION_DEG;
+        let WIND_SPEED_KMH = self.WIND_SPEED_KMH;
+        let IS_MSPA = self.IS_MSPA;
+        let IS_ARRAYED = self.IS_ARRAYED;
+        let IS_DDOR = self.IS_DDOR;
         SEN::create(_fbb, &SENArgs{
             ID,
             NAME,
@@ -1636,6 +1817,13 @@ impl SENT {
             PLANS,
             STATISTICS,
             NOTES,
+            ACTIVITY,
+            AZIMUTH_DEG,
+            ELEVATION_DEG,
+            WIND_SPEED_KMH,
+            IS_MSPA,
+            IS_ARRAYED,
+            IS_DDOR,
         })
     }
 }

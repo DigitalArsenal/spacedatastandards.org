@@ -221,8 +221,59 @@ class LKS(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1
+    # is the ground antenna, so this is the uplink.
+    # LKS
+    def SIGNAL_TYPE1_TO2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What the signal from endpoint 2 to 1 carries (the downlink of a ground link)
+    # LKS
+    def SIGNAL_TYPE2_TO1(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated
+    # LKS
+    def FREQUENCY1_TO2_HZ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated
+    # LKS
+    def FREQUENCY2_TO1_HZ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);
+    # NaN when not stated
+    # LKS
+    def TRANSMIT_POWER1_TO2_KW(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now
+    # downlink power); NaN when not stated
+    # LKS
+    def RECEIVED_POWER2_TO1_DBM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def LKSStart(builder):
-    builder.StartObject(24)
+    builder.StartObject(30)
 
 def Start(builder):
     LKSStart(builder)
@@ -371,6 +422,42 @@ def LKSAddOPS_CAP(builder, OPS_CAP):
 def AddOPS_CAP(builder, OPS_CAP):
     LKSAddOPS_CAP(builder, OPS_CAP)
 
+def LKSAddSIGNAL_TYPE1_TO2(builder, SIGNAL_TYPE1_TO2):
+    builder.PrependInt8Slot(24, SIGNAL_TYPE1_TO2, 0)
+
+def AddSIGNAL_TYPE1_TO2(builder, SIGNAL_TYPE1_TO2):
+    LKSAddSIGNAL_TYPE1_TO2(builder, SIGNAL_TYPE1_TO2)
+
+def LKSAddSIGNAL_TYPE2_TO1(builder, SIGNAL_TYPE2_TO1):
+    builder.PrependInt8Slot(25, SIGNAL_TYPE2_TO1, 0)
+
+def AddSIGNAL_TYPE2_TO1(builder, SIGNAL_TYPE2_TO1):
+    LKSAddSIGNAL_TYPE2_TO1(builder, SIGNAL_TYPE2_TO1)
+
+def LKSAddFREQUENCY1_TO2_HZ(builder, FREQUENCY1_TO2_HZ):
+    builder.PrependFloat64Slot(26, FREQUENCY1_TO2_HZ, float('nan'))
+
+def AddFREQUENCY1_TO2_HZ(builder, FREQUENCY1_TO2_HZ):
+    LKSAddFREQUENCY1_TO2_HZ(builder, FREQUENCY1_TO2_HZ)
+
+def LKSAddFREQUENCY2_TO1_HZ(builder, FREQUENCY2_TO1_HZ):
+    builder.PrependFloat64Slot(27, FREQUENCY2_TO1_HZ, float('nan'))
+
+def AddFREQUENCY2_TO1_HZ(builder, FREQUENCY2_TO1_HZ):
+    LKSAddFREQUENCY2_TO1_HZ(builder, FREQUENCY2_TO1_HZ)
+
+def LKSAddTRANSMIT_POWER1_TO2_KW(builder, TRANSMIT_POWER1_TO2_KW):
+    builder.PrependFloat64Slot(28, TRANSMIT_POWER1_TO2_KW, float('nan'))
+
+def AddTRANSMIT_POWER1_TO2_KW(builder, TRANSMIT_POWER1_TO2_KW):
+    LKSAddTRANSMIT_POWER1_TO2_KW(builder, TRANSMIT_POWER1_TO2_KW)
+
+def LKSAddRECEIVED_POWER2_TO1_DBM(builder, RECEIVED_POWER2_TO1_DBM):
+    builder.PrependFloat64Slot(29, RECEIVED_POWER2_TO1_DBM, float('nan'))
+
+def AddRECEIVED_POWER2_TO1_DBM(builder, RECEIVED_POWER2_TO1_DBM):
+    LKSAddRECEIVED_POWER2_TO1_DBM(builder, RECEIVED_POWER2_TO1_DBM)
+
 def LKSEnd(builder):
     return builder.EndObject()
 
@@ -407,6 +494,12 @@ class LKST(object):
         DATA_RATE2_TO1 = 0.0,
         SYS_CAP = None,
         OPS_CAP = None,
+        SIGNAL_TYPE1_TO2 = 0,
+        SIGNAL_TYPE2_TO1 = 0,
+        FREQUENCY1_TO2_HZ = float('nan'),
+        FREQUENCY2_TO1_HZ = float('nan'),
+        TRANSMIT_POWER1_TO2_KW = float('nan'),
+        RECEIVED_POWER2_TO1_DBM = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_ON_ORBIT1 = ID_ON_ORBIT1  # type: Optional[str]
@@ -432,6 +525,12 @@ class LKST(object):
         self.DATA_RATE2_TO1 = DATA_RATE2_TO1  # type: float
         self.SYS_CAP = SYS_CAP  # type: Optional[str]
         self.OPS_CAP = OPS_CAP  # type: Optional[str]
+        self.SIGNAL_TYPE1_TO2 = SIGNAL_TYPE1_TO2  # type: int
+        self.SIGNAL_TYPE2_TO1 = SIGNAL_TYPE2_TO1  # type: int
+        self.FREQUENCY1_TO2_HZ = FREQUENCY1_TO2_HZ  # type: float
+        self.FREQUENCY2_TO1_HZ = FREQUENCY2_TO1_HZ  # type: float
+        self.TRANSMIT_POWER1_TO2_KW = TRANSMIT_POWER1_TO2_KW  # type: float
+        self.RECEIVED_POWER2_TO1_DBM = RECEIVED_POWER2_TO1_DBM  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -478,6 +577,12 @@ class LKST(object):
         self.DATA_RATE2_TO1 = LKS.DATA_RATE2_TO1()
         self.SYS_CAP = LKS.SYS_CAP()
         self.OPS_CAP = LKS.OPS_CAP()
+        self.SIGNAL_TYPE1_TO2 = LKS.SIGNAL_TYPE1_TO2()
+        self.SIGNAL_TYPE2_TO1 = LKS.SIGNAL_TYPE2_TO1()
+        self.FREQUENCY1_TO2_HZ = LKS.FREQUENCY1_TO2_HZ()
+        self.FREQUENCY2_TO1_HZ = LKS.FREQUENCY2_TO1_HZ()
+        self.TRANSMIT_POWER1_TO2_KW = LKS.TRANSMIT_POWER1_TO2_KW()
+        self.RECEIVED_POWER2_TO1_DBM = LKS.RECEIVED_POWER2_TO1_DBM()
 
     # LKST
     def Pack(self, builder):
@@ -548,5 +653,11 @@ class LKST(object):
             LKSAddSYS_CAP(builder, SYS_CAP)
         if self.OPS_CAP is not None:
             LKSAddOPS_CAP(builder, OPS_CAP)
+        LKSAddSIGNAL_TYPE1_TO2(builder, self.SIGNAL_TYPE1_TO2)
+        LKSAddSIGNAL_TYPE2_TO1(builder, self.SIGNAL_TYPE2_TO1)
+        LKSAddFREQUENCY1_TO2_HZ(builder, self.FREQUENCY1_TO2_HZ)
+        LKSAddFREQUENCY2_TO1_HZ(builder, self.FREQUENCY2_TO1_HZ)
+        LKSAddTRANSMIT_POWER1_TO2_KW(builder, self.TRANSMIT_POWER1_TO2_KW)
+        LKSAddRECEIVED_POWER2_TO1_DBM(builder, self.RECEIVED_POWER2_TO1_DBM)
         LKS = LKSEnd(builder)
         return LKS

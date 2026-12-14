@@ -151,6 +151,21 @@ public struct LKS : IFlatbufferObject
   public ArraySegment<byte>? GetOPS_CAPBytes() { return __p.__vector_as_arraysegment(50); }
 #endif
   public byte[] GetOPS_CAPArray() { return __p.__vector_as_array<byte>(50); }
+  /// What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1
+  /// is the ground antenna, so this is the uplink.
+  public linkSignalContent SIGNAL_TYPE1_TO2 { get { int o = __p.__offset(52); return o != 0 ? (linkSignalContent)__p.bb.GetSbyte(o + __p.bb_pos) : linkSignalContent.UNSPECIFIED; } }
+  /// What the signal from endpoint 2 to 1 carries (the downlink of a ground link)
+  public linkSignalContent SIGNAL_TYPE2_TO1 { get { int o = __p.__offset(54); return o != 0 ? (linkSignalContent)__p.bb.GetSbyte(o + __p.bb_pos) : linkSignalContent.UNSPECIFIED; } }
+  /// Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated
+  public double FREQUENCY1_TO2_HZ { get { int o = __p.__offset(56); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated
+  public double FREQUENCY2_TO1_HZ { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);
+  /// NaN when not stated
+  public double TRANSMIT_POWER1_TO2_KW { get { int o = __p.__offset(60); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now
+  /// downlink power); NaN when not stated
+  public double RECEIVED_POWER2_TO1_DBM { get { int o = __p.__offset(62); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<LKS> CreateLKS(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -176,8 +191,18 @@ public struct LKS : IFlatbufferObject
       double DATA_RATE1_TO2 = 0.0,
       double DATA_RATE2_TO1 = 0.0,
       StringOffset SYS_CAPOffset = default(StringOffset),
-      StringOffset OPS_CAPOffset = default(StringOffset)) {
-    builder.StartTable(24);
+      StringOffset OPS_CAPOffset = default(StringOffset),
+      linkSignalContent SIGNAL_TYPE1_TO2 = linkSignalContent.UNSPECIFIED,
+      linkSignalContent SIGNAL_TYPE2_TO1 = linkSignalContent.UNSPECIFIED,
+      double FREQUENCY1_TO2_HZ = Double.NaN,
+      double FREQUENCY2_TO1_HZ = Double.NaN,
+      double TRANSMIT_POWER1_TO2_KW = Double.NaN,
+      double RECEIVED_POWER2_TO1_DBM = Double.NaN) {
+    builder.StartTable(30);
+    LKS.AddRECEIVED_POWER2_TO1_DBM(builder, RECEIVED_POWER2_TO1_DBM);
+    LKS.AddTRANSMIT_POWER1_TO2_KW(builder, TRANSMIT_POWER1_TO2_KW);
+    LKS.AddFREQUENCY2_TO1_HZ(builder, FREQUENCY2_TO1_HZ);
+    LKS.AddFREQUENCY1_TO2_HZ(builder, FREQUENCY1_TO2_HZ);
     LKS.AddDATA_RATE2_TO1(builder, DATA_RATE2_TO1);
     LKS.AddDATA_RATE1_TO2(builder, DATA_RATE1_TO2);
     LKS.AddEND_POINT2_LON(builder, END_POINT2_LON);
@@ -200,12 +225,14 @@ public struct LKS : IFlatbufferObject
     LKS.AddSAT_NO1(builder, SAT_NO1);
     LKS.AddID_ON_ORBIT1(builder, ID_ON_ORBIT1Offset);
     LKS.AddID(builder, IDOffset);
+    LKS.AddSIGNAL_TYPE2_TO1(builder, SIGNAL_TYPE2_TO1);
+    LKS.AddSIGNAL_TYPE1_TO2(builder, SIGNAL_TYPE1_TO2);
     LKS.AddLINK_STATE(builder, LINK_STATE);
     LKS.AddLINK_TYPE(builder, LINK_TYPE);
     return LKS.EndLKS(builder);
   }
 
-  public static void StartLKS(FlatBufferBuilder builder) { builder.StartTable(24); }
+  public static void StartLKS(FlatBufferBuilder builder) { builder.StartTable(30); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddID_ON_ORBIT1(FlatBufferBuilder builder, StringOffset ID_ON_ORBIT1Offset) { builder.AddOffset(1, ID_ON_ORBIT1Offset.Value, 0); }
   public static void AddSAT_NO1(FlatBufferBuilder builder, uint SAT_NO1) { builder.AddUint(2, SAT_NO1, 0); }
@@ -230,6 +257,12 @@ public struct LKS : IFlatbufferObject
   public static void AddDATA_RATE2_TO1(FlatBufferBuilder builder, double DATA_RATE2_TO1) { builder.AddDouble(21, DATA_RATE2_TO1, 0.0); }
   public static void AddSYS_CAP(FlatBufferBuilder builder, StringOffset SYS_CAPOffset) { builder.AddOffset(22, SYS_CAPOffset.Value, 0); }
   public static void AddOPS_CAP(FlatBufferBuilder builder, StringOffset OPS_CAPOffset) { builder.AddOffset(23, OPS_CAPOffset.Value, 0); }
+  public static void AddSIGNAL_TYPE1_TO2(FlatBufferBuilder builder, linkSignalContent SIGNAL_TYPE1_TO2) { builder.AddSbyte(24, (sbyte)SIGNAL_TYPE1_TO2, 0); }
+  public static void AddSIGNAL_TYPE2_TO1(FlatBufferBuilder builder, linkSignalContent SIGNAL_TYPE2_TO1) { builder.AddSbyte(25, (sbyte)SIGNAL_TYPE2_TO1, 0); }
+  public static void AddFREQUENCY1_TO2_HZ(FlatBufferBuilder builder, double FREQUENCY1_TO2_HZ) { builder.AddDouble(26, FREQUENCY1_TO2_HZ, Double.NaN); }
+  public static void AddFREQUENCY2_TO1_HZ(FlatBufferBuilder builder, double FREQUENCY2_TO1_HZ) { builder.AddDouble(27, FREQUENCY2_TO1_HZ, Double.NaN); }
+  public static void AddTRANSMIT_POWER1_TO2_KW(FlatBufferBuilder builder, double TRANSMIT_POWER1_TO2_KW) { builder.AddDouble(28, TRANSMIT_POWER1_TO2_KW, Double.NaN); }
+  public static void AddRECEIVED_POWER2_TO1_DBM(FlatBufferBuilder builder, double RECEIVED_POWER2_TO1_DBM) { builder.AddDouble(29, RECEIVED_POWER2_TO1_DBM, Double.NaN); }
   public static Offset<LKS> EndLKS(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<LKS>(o);
@@ -266,6 +299,12 @@ public struct LKS : IFlatbufferObject
     _o.DATA_RATE2_TO1 = this.DATA_RATE2_TO1;
     _o.SYS_CAP = this.SYS_CAP;
     _o.OPS_CAP = this.OPS_CAP;
+    _o.SIGNAL_TYPE1_TO2 = this.SIGNAL_TYPE1_TO2;
+    _o.SIGNAL_TYPE2_TO1 = this.SIGNAL_TYPE2_TO1;
+    _o.FREQUENCY1_TO2_HZ = this.FREQUENCY1_TO2_HZ;
+    _o.FREQUENCY2_TO1_HZ = this.FREQUENCY2_TO1_HZ;
+    _o.TRANSMIT_POWER1_TO2_KW = this.TRANSMIT_POWER1_TO2_KW;
+    _o.RECEIVED_POWER2_TO1_DBM = this.RECEIVED_POWER2_TO1_DBM;
   }
   public static Offset<LKS> Pack(FlatBufferBuilder builder, LKST _o) {
     if (_o == null) return default(Offset<LKS>);
@@ -308,7 +347,13 @@ public struct LKS : IFlatbufferObject
       _o.DATA_RATE1_TO2,
       _o.DATA_RATE2_TO1,
       _SYS_CAP,
-      _OPS_CAP);
+      _OPS_CAP,
+      _o.SIGNAL_TYPE1_TO2,
+      _o.SIGNAL_TYPE2_TO1,
+      _o.FREQUENCY1_TO2_HZ,
+      _o.FREQUENCY2_TO1_HZ,
+      _o.TRANSMIT_POWER1_TO2_KW,
+      _o.RECEIVED_POWER2_TO1_DBM);
   }
 }
 
@@ -338,6 +383,12 @@ public class LKST
   public double DATA_RATE2_TO1 { get; set; }
   public string SYS_CAP { get; set; }
   public string OPS_CAP { get; set; }
+  public linkSignalContent SIGNAL_TYPE1_TO2 { get; set; }
+  public linkSignalContent SIGNAL_TYPE2_TO1 { get; set; }
+  public double FREQUENCY1_TO2_HZ { get; set; }
+  public double FREQUENCY2_TO1_HZ { get; set; }
+  public double TRANSMIT_POWER1_TO2_KW { get; set; }
+  public double RECEIVED_POWER2_TO1_DBM { get; set; }
 
   public LKST() {
     this.ID = null;
@@ -364,6 +415,12 @@ public class LKST
     this.DATA_RATE2_TO1 = 0.0;
     this.SYS_CAP = null;
     this.OPS_CAP = null;
+    this.SIGNAL_TYPE1_TO2 = linkSignalContent.UNSPECIFIED;
+    this.SIGNAL_TYPE2_TO1 = linkSignalContent.UNSPECIFIED;
+    this.FREQUENCY1_TO2_HZ = Double.NaN;
+    this.FREQUENCY2_TO1_HZ = Double.NaN;
+    this.TRANSMIT_POWER1_TO2_KW = Double.NaN;
+    this.RECEIVED_POWER2_TO1_DBM = Double.NaN;
   }
   public static LKST DeserializeFromBinary(byte[] fbBuffer) {
     return LKS.GetRootAsLKS(new ByteBuffer(fbBuffer)).UnPack();
@@ -405,6 +462,12 @@ static public class LKSVerify
       && verifier.VerifyField(tablePos, 46 /*DATA_RATE2_TO1*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 48 /*SYS_CAP*/, false)
       && verifier.VerifyString(tablePos, 50 /*OPS_CAP*/, false)
+      && verifier.VerifyField(tablePos, 52 /*SIGNAL_TYPE1_TO2*/, 1 /*linkSignalContent*/, 1, false)
+      && verifier.VerifyField(tablePos, 54 /*SIGNAL_TYPE2_TO1*/, 1 /*linkSignalContent*/, 1, false)
+      && verifier.VerifyField(tablePos, 56 /*FREQUENCY1_TO2_HZ*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 58 /*FREQUENCY2_TO1_HZ*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 60 /*TRANSMIT_POWER1_TO2_KW*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 62 /*RECEIVED_POWER2_TO1_DBM*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

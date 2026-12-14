@@ -151,13 +151,20 @@ class GST : flatbuffers.handle
     /// file name, or a VLBI station catalogue identifier.
     def SOURCE() -> string:
         return flatbuffers.field_string(buf_, pos_, 64)
+    /// Antenna type as the operating network names it, verbatim (DSN: "70M";
+    /// "34M" beam waveguide; "34MHEF" high efficiency).
+    def ANTENNA_TYPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 66)
+    /// Main reflector diameter, metres; NaN when not stated.
+    def ANTENNA_DIAMETER_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 68, nan)
 
 def GetRootAsGST(buf:string): return GST { buf, flatbuffers.indirect(buf, 0) }
 
 struct GSTBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(31)
+        b_.StartObject(33)
         return this
     def add_STATION_ID(STATION_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, STATION_ID)
@@ -251,6 +258,12 @@ struct GSTBuilder:
         return this
     def add_SOURCE(SOURCE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(30, SOURCE)
+        return this
+    def add_ANTENNA_TYPE(ANTENNA_TYPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(31, ANTENNA_TYPE)
+        return this
+    def add_ANTENNA_DIAMETER_M(ANTENNA_DIAMETER_M:float):
+        b_.PrependFloat64Slot(32, ANTENNA_DIAMETER_M, nan)
         return this
     def end():
         return b_.EndObject()

@@ -100,6 +100,47 @@ inline const char *EnumNamelinkCondition(linkCondition e) {
   return EnumNameslinkCondition()[index];
 }
 
+/// What one direction of a link carries. Append new values only.
+enum linkSignalContent : int8_t {
+  /// Not stated.
+  linkSignalContent_UNSPECIFIED = 0,
+  /// No signal (DSN Now signalType "none").
+  linkSignalContent_NONE = 1,
+  /// Unmodulated carrier only (DSN Now signalType "carrier").
+  linkSignalContent_CARRIER = 2,
+  /// Carrier modulated with data (DSN Now signalType "data").
+  linkSignalContent_DATA = 3,
+  linkSignalContent_MIN = linkSignalContent_UNSPECIFIED,
+  linkSignalContent_MAX = linkSignalContent_DATA
+};
+
+inline const linkSignalContent (&EnumValueslinkSignalContent())[4] {
+  static const linkSignalContent values[] = {
+    linkSignalContent_UNSPECIFIED,
+    linkSignalContent_NONE,
+    linkSignalContent_CARRIER,
+    linkSignalContent_DATA
+  };
+  return values;
+}
+
+inline const char * const *EnumNameslinkSignalContent() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "NONE",
+    "CARRIER",
+    "DATA",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamelinkSignalContent(linkSignalContent e) {
+  if (::flatbuffers::IsOutRange(e, linkSignalContent_UNSPECIFIED, linkSignalContent_DATA)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNameslinkSignalContent()[index];
+}
+
 /// Link Status
 struct LKS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef LKSBuilder Builder;
@@ -127,7 +168,13 @@ struct LKS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DATA_RATE1_TO2 = 44,
     VT_DATA_RATE2_TO1 = 46,
     VT_SYS_CAP = 48,
-    VT_OPS_CAP = 50
+    VT_OPS_CAP = 50,
+    VT_SIGNAL_TYPE1_TO2 = 52,
+    VT_SIGNAL_TYPE2_TO1 = 54,
+    VT_FREQUENCY1_TO2_HZ = 56,
+    VT_FREQUENCY2_TO1_HZ = 58,
+    VT_TRANSMIT_POWER1_TO2_KW = 60,
+    VT_RECEIVED_POWER2_TO1_DBM = 62
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -225,6 +272,33 @@ struct LKS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *OPS_CAP() const {
     return GetPointer<const ::flatbuffers::String *>(VT_OPS_CAP);
   }
+  /// What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1
+  /// is the ground antenna, so this is the uplink.
+  linkSignalContent SIGNAL_TYPE1_TO2() const {
+    return static_cast<linkSignalContent>(GetField<int8_t>(VT_SIGNAL_TYPE1_TO2, 0));
+  }
+  /// What the signal from endpoint 2 to 1 carries (the downlink of a ground link)
+  linkSignalContent SIGNAL_TYPE2_TO1() const {
+    return static_cast<linkSignalContent>(GetField<int8_t>(VT_SIGNAL_TYPE2_TO1, 0));
+  }
+  /// Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated
+  double FREQUENCY1_TO2_HZ() const {
+    return GetField<double>(VT_FREQUENCY1_TO2_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated
+  double FREQUENCY2_TO1_HZ() const {
+    return GetField<double>(VT_FREQUENCY2_TO1_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);
+  /// NaN when not stated
+  double TRANSMIT_POWER1_TO2_KW() const {
+    return GetField<double>(VT_TRANSMIT_POWER1_TO2_KW, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now
+  /// downlink power); NaN when not stated
+  double RECEIVED_POWER2_TO1_DBM() const {
+    return GetField<double>(VT_RECEIVED_POWER2_TO1_DBM, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -266,6 +340,12 @@ struct LKS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(SYS_CAP()) &&
            VerifyOffset(verifier, VT_OPS_CAP) &&
            verifier.VerifyString(OPS_CAP()) &&
+           VerifyField<int8_t>(verifier, VT_SIGNAL_TYPE1_TO2, 1) &&
+           VerifyField<int8_t>(verifier, VT_SIGNAL_TYPE2_TO1, 1) &&
+           VerifyField<double>(verifier, VT_FREQUENCY1_TO2_HZ, 8) &&
+           VerifyField<double>(verifier, VT_FREQUENCY2_TO1_HZ, 8) &&
+           VerifyField<double>(verifier, VT_TRANSMIT_POWER1_TO2_KW, 8) &&
+           VerifyField<double>(verifier, VT_RECEIVED_POWER2_TO1_DBM, 8) &&
            verifier.EndTable();
   }
 };
@@ -346,6 +426,24 @@ struct LKSBuilder {
   void add_OPS_CAP(::flatbuffers::Offset<::flatbuffers::String> OPS_CAP) {
     fbb_.AddOffset(LKS::VT_OPS_CAP, OPS_CAP);
   }
+  void add_SIGNAL_TYPE1_TO2(linkSignalContent SIGNAL_TYPE1_TO2) {
+    fbb_.AddElement<int8_t>(LKS::VT_SIGNAL_TYPE1_TO2, static_cast<int8_t>(SIGNAL_TYPE1_TO2), 0);
+  }
+  void add_SIGNAL_TYPE2_TO1(linkSignalContent SIGNAL_TYPE2_TO1) {
+    fbb_.AddElement<int8_t>(LKS::VT_SIGNAL_TYPE2_TO1, static_cast<int8_t>(SIGNAL_TYPE2_TO1), 0);
+  }
+  void add_FREQUENCY1_TO2_HZ(double FREQUENCY1_TO2_HZ) {
+    fbb_.AddElement<double>(LKS::VT_FREQUENCY1_TO2_HZ, FREQUENCY1_TO2_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FREQUENCY2_TO1_HZ(double FREQUENCY2_TO1_HZ) {
+    fbb_.AddElement<double>(LKS::VT_FREQUENCY2_TO1_HZ, FREQUENCY2_TO1_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TRANSMIT_POWER1_TO2_KW(double TRANSMIT_POWER1_TO2_KW) {
+    fbb_.AddElement<double>(LKS::VT_TRANSMIT_POWER1_TO2_KW, TRANSMIT_POWER1_TO2_KW, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RECEIVED_POWER2_TO1_DBM(double RECEIVED_POWER2_TO1_DBM) {
+    fbb_.AddElement<double>(LKS::VT_RECEIVED_POWER2_TO1_DBM, RECEIVED_POWER2_TO1_DBM, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit LKSBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -382,8 +480,18 @@ inline ::flatbuffers::Offset<LKS> CreateLKS(
     double DATA_RATE1_TO2 = 0.0,
     double DATA_RATE2_TO1 = 0.0,
     ::flatbuffers::Offset<::flatbuffers::String> SYS_CAP = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> OPS_CAP = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> OPS_CAP = 0,
+    linkSignalContent SIGNAL_TYPE1_TO2 = linkSignalContent_UNSPECIFIED,
+    linkSignalContent SIGNAL_TYPE2_TO1 = linkSignalContent_UNSPECIFIED,
+    double FREQUENCY1_TO2_HZ = std::numeric_limits<double>::quiet_NaN(),
+    double FREQUENCY2_TO1_HZ = std::numeric_limits<double>::quiet_NaN(),
+    double TRANSMIT_POWER1_TO2_KW = std::numeric_limits<double>::quiet_NaN(),
+    double RECEIVED_POWER2_TO1_DBM = std::numeric_limits<double>::quiet_NaN()) {
   LKSBuilder builder_(_fbb);
+  builder_.add_RECEIVED_POWER2_TO1_DBM(RECEIVED_POWER2_TO1_DBM);
+  builder_.add_TRANSMIT_POWER1_TO2_KW(TRANSMIT_POWER1_TO2_KW);
+  builder_.add_FREQUENCY2_TO1_HZ(FREQUENCY2_TO1_HZ);
+  builder_.add_FREQUENCY1_TO2_HZ(FREQUENCY1_TO2_HZ);
   builder_.add_DATA_RATE2_TO1(DATA_RATE2_TO1);
   builder_.add_DATA_RATE1_TO2(DATA_RATE1_TO2);
   builder_.add_END_POINT2_LON(END_POINT2_LON);
@@ -406,6 +514,8 @@ inline ::flatbuffers::Offset<LKS> CreateLKS(
   builder_.add_SAT_NO1(SAT_NO1);
   builder_.add_ID_ON_ORBIT1(ID_ON_ORBIT1);
   builder_.add_ID(ID);
+  builder_.add_SIGNAL_TYPE2_TO1(SIGNAL_TYPE2_TO1);
+  builder_.add_SIGNAL_TYPE1_TO2(SIGNAL_TYPE1_TO2);
   builder_.add_LINK_STATE(LINK_STATE);
   builder_.add_LINK_TYPE(LINK_TYPE);
   return builder_.Finish();
@@ -436,7 +546,13 @@ inline ::flatbuffers::Offset<LKS> CreateLKSDirect(
     double DATA_RATE1_TO2 = 0.0,
     double DATA_RATE2_TO1 = 0.0,
     const char *SYS_CAP = nullptr,
-    const char *OPS_CAP = nullptr) {
+    const char *OPS_CAP = nullptr,
+    linkSignalContent SIGNAL_TYPE1_TO2 = linkSignalContent_UNSPECIFIED,
+    linkSignalContent SIGNAL_TYPE2_TO1 = linkSignalContent_UNSPECIFIED,
+    double FREQUENCY1_TO2_HZ = std::numeric_limits<double>::quiet_NaN(),
+    double FREQUENCY2_TO1_HZ = std::numeric_limits<double>::quiet_NaN(),
+    double TRANSMIT_POWER1_TO2_KW = std::numeric_limits<double>::quiet_NaN(),
+    double RECEIVED_POWER2_TO1_DBM = std::numeric_limits<double>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_ON_ORBIT1__ = ID_ON_ORBIT1 ? _fbb.CreateString(ID_ON_ORBIT1) : 0;
   auto ID_ON_ORBIT2__ = ID_ON_ORBIT2 ? _fbb.CreateString(ID_ON_ORBIT2) : 0;
@@ -476,7 +592,13 @@ inline ::flatbuffers::Offset<LKS> CreateLKSDirect(
       DATA_RATE1_TO2,
       DATA_RATE2_TO1,
       SYS_CAP__,
-      OPS_CAP__);
+      OPS_CAP__,
+      SIGNAL_TYPE1_TO2,
+      SIGNAL_TYPE2_TO1,
+      FREQUENCY1_TO2_HZ,
+      FREQUENCY2_TO1_HZ,
+      TRANSMIT_POWER1_TO2_KW,
+      RECEIVED_POWER2_TO1_DBM);
 }
 
 inline const LKS *GetLKS(const void *buf) {

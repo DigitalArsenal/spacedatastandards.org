@@ -4903,6 +4903,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -5898,6 +5902,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -6144,6 +6157,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -14559,6 +14596,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -23796,6 +23837,14 @@
                         "SOURCE": {
                             "type": "string",
                             "description": "Provenance of these coordinates, e.g. \"DSN 810-005 rev. E\", an ILRS SINEX\nfile name, or a VLBI station catalogue identifier."
+                        },
+                        "ANTENNA_TYPE": {
+                            "type": "string",
+                            "description": "Antenna type as the operating network names it, verbatim (DSN: \"70M\";\n\"34M\" beam waveguide; \"34MHEF\" high efficiency)."
+                        },
+                        "ANTENNA_DIAMETER_M": {
+                            "type": "number",
+                            "description": "Main reflector diameter, metres; NaN when not stated."
                         }
                     },
                     "required": [
@@ -27175,6 +27224,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -34506,6 +34559,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -34856,6 +34918,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -44434,6 +44520,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -52305,6 +52395,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -52697,6 +52796,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -58274,6 +58397,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -63876,6 +64003,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -64746,6 +64882,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -69103,6 +69263,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -76722,6 +76886,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -86564,6 +86732,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -86730,6 +86907,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -92305,6 +92506,34 @@
                         "NOTES": {
                             "type": "string",
                             "description": "Additional notes"
+                        },
+                        "ACTIVITY": {
+                            "type": "string",
+                            "description": "Current activity as the operator states it, verbatim (DSN Now dish\nactivity, e.g. \"Spacecraft Telemetry, Tracking, and Command\")"
+                        },
+                        "AZIMUTH_DEG": {
+                            "type": "number",
+                            "description": "Antenna azimuth at STATUS_TIME in degrees; NaN when not reported"
+                        },
+                        "ELEVATION_DEG": {
+                            "type": "number",
+                            "description": "Antenna elevation at STATUS_TIME in degrees; NaN when not reported"
+                        },
+                        "WIND_SPEED_KMH": {
+                            "type": "number",
+                            "description": "Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported"
+                        },
+                        "IS_MSPA": {
+                            "type": "boolean",
+                            "description": "True when the antenna serves more than one spacecraft at STATUS_TIME\n(DSN Multiple Spacecraft Per Aperture)"
+                        },
+                        "IS_ARRAYED": {
+                            "type": "boolean",
+                            "description": "True when the antenna is arrayed with other antennas at STATUS_TIME"
+                        },
+                        "IS_DDOR": {
+                            "type": "boolean",
+                            "description": "True when the antenna is taking delta-DOR measurements at STATUS_TIME"
                         }
                     },
                     "additionalProperties": false
@@ -99990,6 +100219,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -100374,6 +100612,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -106842,6 +107104,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -115487,6 +115753,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -115861,6 +116136,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -119272,6 +119571,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -127419,6 +127722,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -136249,6 +136556,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -136397,6 +136713,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -137117,6 +137457,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -137467,6 +137816,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -138790,6 +139163,15 @@
                         "PLANNED",
                         "TERMINATED",
                         "UNKNOWN"
+                    ]
+                },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
                     ]
                 },
                 "rfBandDesignation": {
@@ -150471,6 +150853,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -162271,6 +162677,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -192175,6 +192585,14 @@
                         "SOURCE": {
                             "type": "string",
                             "description": "Provenance of these coordinates, e.g. \"DSN 810-005 rev. E\", an ILRS SINEX\nfile name, or a VLBI station catalogue identifier."
+                        },
+                        "ANTENNA_TYPE": {
+                            "type": "string",
+                            "description": "Antenna type as the operating network names it, verbatim (DSN: \"70M\";\n\"34M\" beam waveguide; \"34MHEF\" high efficiency)."
+                        },
+                        "ANTENNA_DIAMETER_M": {
+                            "type": "number",
+                            "description": "Main reflector diameter, metres; NaN when not stated."
                         }
                     },
                     "required": [
@@ -215392,6 +215810,34 @@
                         "NOTES": {
                             "type": "string",
                             "description": "Additional notes"
+                        },
+                        "ACTIVITY": {
+                            "type": "string",
+                            "description": "Current activity as the operator states it, verbatim (DSN Now dish\nactivity, e.g. \"Spacecraft Telemetry, Tracking, and Command\")"
+                        },
+                        "AZIMUTH_DEG": {
+                            "type": "number",
+                            "description": "Antenna azimuth at STATUS_TIME in degrees; NaN when not reported"
+                        },
+                        "ELEVATION_DEG": {
+                            "type": "number",
+                            "description": "Antenna elevation at STATUS_TIME in degrees; NaN when not reported"
+                        },
+                        "WIND_SPEED_KMH": {
+                            "type": "number",
+                            "description": "Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported"
+                        },
+                        "IS_MSPA": {
+                            "type": "boolean",
+                            "description": "True when the antenna serves more than one spacecraft at STATUS_TIME\n(DSN Multiple Spacecraft Per Aperture)"
+                        },
+                        "IS_ARRAYED": {
+                            "type": "boolean",
+                            "description": "True when the antenna is arrayed with other antennas at STATUS_TIME"
+                        },
+                        "IS_DDOR": {
+                            "type": "boolean",
+                            "description": "True when the antenna is taking delta-DOR measurements at STATUS_TIME"
                         }
                     },
                     "additionalProperties": false
@@ -244089,6 +244535,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -244467,6 +244922,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -250554,6 +251033,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -251043,6 +251531,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -263994,6 +264506,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -268407,6 +268923,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -276157,6 +276677,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -284691,6 +285215,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -285053,6 +285586,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -290049,6 +290606,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -290943,6 +291509,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -295046,6 +295636,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -296786,6 +297380,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -297181,6 +297784,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -299494,6 +300121,34 @@
                         "NOTES": {
                             "type": "string",
                             "description": "Additional notes"
+                        },
+                        "ACTIVITY": {
+                            "type": "string",
+                            "description": "Current activity as the operator states it, verbatim (DSN Now dish\nactivity, e.g. \"Spacecraft Telemetry, Tracking, and Command\")"
+                        },
+                        "AZIMUTH_DEG": {
+                            "type": "number",
+                            "description": "Antenna azimuth at STATUS_TIME in degrees; NaN when not reported"
+                        },
+                        "ELEVATION_DEG": {
+                            "type": "number",
+                            "description": "Antenna elevation at STATUS_TIME in degrees; NaN when not reported"
+                        },
+                        "WIND_SPEED_KMH": {
+                            "type": "number",
+                            "description": "Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported"
+                        },
+                        "IS_MSPA": {
+                            "type": "boolean",
+                            "description": "True when the antenna serves more than one spacecraft at STATUS_TIME\n(DSN Multiple Spacecraft Per Aperture)"
+                        },
+                        "IS_ARRAYED": {
+                            "type": "boolean",
+                            "description": "True when the antenna is arrayed with other antennas at STATUS_TIME"
+                        },
+                        "IS_DDOR": {
+                            "type": "boolean",
+                            "description": "True when the antenna is taking delta-DOR measurements at STATUS_TIME"
                         }
                     },
                     "additionalProperties": false
@@ -301510,6 +302165,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -305615,6 +306274,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -318093,6 +318756,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "LKS": {
                     "type": "object",
                     "description": "Link Status",
@@ -318196,6 +318868,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -322234,6 +322930,34 @@
                         "NOTES": {
                             "type": "string",
                             "description": "Additional notes"
+                        },
+                        "ACTIVITY": {
+                            "type": "string",
+                            "description": "Current activity as the operator states it, verbatim (DSN Now dish\nactivity, e.g. \"Spacecraft Telemetry, Tracking, and Command\")"
+                        },
+                        "AZIMUTH_DEG": {
+                            "type": "number",
+                            "description": "Antenna azimuth at STATUS_TIME in degrees; NaN when not reported"
+                        },
+                        "ELEVATION_DEG": {
+                            "type": "number",
+                            "description": "Antenna elevation at STATUS_TIME in degrees; NaN when not reported"
+                        },
+                        "WIND_SPEED_KMH": {
+                            "type": "number",
+                            "description": "Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported"
+                        },
+                        "IS_MSPA": {
+                            "type": "boolean",
+                            "description": "True when the antenna serves more than one spacecraft at STATUS_TIME\n(DSN Multiple Spacecraft Per Aperture)"
+                        },
+                        "IS_ARRAYED": {
+                            "type": "boolean",
+                            "description": "True when the antenna is arrayed with other antennas at STATUS_TIME"
+                        },
+                        "IS_DDOR": {
+                            "type": "boolean",
+                            "description": "True when the antenna is taking delta-DOR measurements at STATUS_TIME"
                         }
                     },
                     "additionalProperties": false
@@ -335427,6 +336151,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false
@@ -346238,6 +346966,15 @@
                         "UNKNOWN"
                     ]
                 },
+                "linkSignalContent": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "CARRIER",
+                        "DATA"
+                    ]
+                },
                 "rfBandDesignation": {
                     "type": "string",
                     "enum": [
@@ -346609,6 +347346,30 @@
                         "OPS_CAP": {
                             "type": "string",
                             "description": "Operational capability status"
+                        },
+                        "SIGNAL_TYPE1_TO2": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink."
+                        },
+                        "SIGNAL_TYPE2_TO1": {
+                            "$ref": "#/definitions/linkSignalContent",
+                            "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)"
+                        },
+                        "FREQUENCY1_TO2_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated"
+                        },
+                        "FREQUENCY2_TO1_HZ": {
+                            "type": "number",
+                            "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated"
+                        },
+                        "TRANSMIT_POWER1_TO2_KW": {
+                            "type": "number",
+                            "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated"
+                        },
+                        "RECEIVED_POWER2_TO1_DBM": {
+                            "type": "number",
+                            "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated"
                         }
                     },
                     "additionalProperties": false
@@ -360288,6 +361049,10 @@
                         "DELTA_V_PROVENANCE": {
                             "type": "string",
                             "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\")."
+                        },
+                        "CATALOG_SHORT_NAME": {
+                            "type": "string",
+                            "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
                         }
                     },
                     "additionalProperties": false

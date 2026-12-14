@@ -562,7 +562,8 @@ struct CAT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MANEUVER_COUNT = 68,
     VT_LAST_MANEUVER_EPOCH = 70,
     VT_DELTA_V_AS_OF = 72,
-    VT_DELTA_V_PROVENANCE = 74
+    VT_DELTA_V_PROVENANCE = 74,
+    VT_CATALOG_SHORT_NAME = 76
   };
   /// Satellite Name(s)
   const ::flatbuffers::String *OBJECT_NAME() const {
@@ -734,6 +735,13 @@ struct CAT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *DELTA_V_PROVENANCE() const {
     return GetPointer<const ::flatbuffers::String *>(VT_DELTA_V_PROVENANCE);
   }
+  /// Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+  /// case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+  /// Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+  /// matching short name never shows that two records describe one object.
+  const ::flatbuffers::String *CATALOG_SHORT_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CATALOG_SHORT_NAME);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -793,6 +801,8 @@ struct CAT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(DELTA_V_AS_OF()) &&
            VerifyOffset(verifier, VT_DELTA_V_PROVENANCE) &&
            verifier.VerifyString(DELTA_V_PROVENANCE()) &&
+           VerifyOffset(verifier, VT_CATALOG_SHORT_NAME) &&
+           verifier.VerifyString(CATALOG_SHORT_NAME()) &&
            verifier.EndTable();
   }
 };
@@ -909,6 +919,9 @@ struct CATBuilder {
   void add_DELTA_V_PROVENANCE(::flatbuffers::Offset<::flatbuffers::String> DELTA_V_PROVENANCE) {
     fbb_.AddOffset(CAT::VT_DELTA_V_PROVENANCE, DELTA_V_PROVENANCE);
   }
+  void add_CATALOG_SHORT_NAME(::flatbuffers::Offset<::flatbuffers::String> CATALOG_SHORT_NAME) {
+    fbb_.AddOffset(CAT::VT_CATALOG_SHORT_NAME, CATALOG_SHORT_NAME);
+  }
   explicit CATBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -957,7 +970,8 @@ inline ::flatbuffers::Offset<CAT> CreateCAT(
     uint32_t MANEUVER_COUNT = 0,
     ::flatbuffers::Offset<::flatbuffers::String> LAST_MANEUVER_EPOCH = 0,
     ::flatbuffers::Offset<::flatbuffers::String> DELTA_V_AS_OF = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> DELTA_V_PROVENANCE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> DELTA_V_PROVENANCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CATALOG_SHORT_NAME = 0) {
   CATBuilder builder_(_fbb);
   builder_.add_HISTORICAL_DELTA_V_MPS(HISTORICAL_DELTA_V_MPS);
   builder_.add_ESTIMATED_DELTA_V_UNC_MPS(ESTIMATED_DELTA_V_UNC_MPS);
@@ -969,6 +983,7 @@ inline ::flatbuffers::Offset<CAT> CreateCAT(
   builder_.add_APOGEE(APOGEE);
   builder_.add_INCLINATION(INCLINATION);
   builder_.add_PERIOD(PERIOD);
+  builder_.add_CATALOG_SHORT_NAME(CATALOG_SHORT_NAME);
   builder_.add_DELTA_V_PROVENANCE(DELTA_V_PROVENANCE);
   builder_.add_DELTA_V_AS_OF(DELTA_V_AS_OF);
   builder_.add_LAST_MANEUVER_EPOCH(LAST_MANEUVER_EPOCH);
@@ -1035,7 +1050,8 @@ inline ::flatbuffers::Offset<CAT> CreateCATDirect(
     uint32_t MANEUVER_COUNT = 0,
     const char *LAST_MANEUVER_EPOCH = nullptr,
     const char *DELTA_V_AS_OF = nullptr,
-    const char *DELTA_V_PROVENANCE = nullptr) {
+    const char *DELTA_V_PROVENANCE = nullptr,
+    const char *CATALOG_SHORT_NAME = nullptr) {
   auto OBJECT_NAME__ = OBJECT_NAME ? _fbb.CreateString(OBJECT_NAME) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
   auto LAUNCH_DATE__ = LAUNCH_DATE ? _fbb.CreateString(LAUNCH_DATE) : 0;
@@ -1053,6 +1069,7 @@ inline ::flatbuffers::Offset<CAT> CreateCATDirect(
   auto LAST_MANEUVER_EPOCH__ = LAST_MANEUVER_EPOCH ? _fbb.CreateString(LAST_MANEUVER_EPOCH) : 0;
   auto DELTA_V_AS_OF__ = DELTA_V_AS_OF ? _fbb.CreateString(DELTA_V_AS_OF) : 0;
   auto DELTA_V_PROVENANCE__ = DELTA_V_PROVENANCE ? _fbb.CreateString(DELTA_V_PROVENANCE) : 0;
+  auto CATALOG_SHORT_NAME__ = CATALOG_SHORT_NAME ? _fbb.CreateString(CATALOG_SHORT_NAME) : 0;
   return CreateCAT(
       _fbb,
       OBJECT_NAME__,
@@ -1090,7 +1107,8 @@ inline ::flatbuffers::Offset<CAT> CreateCATDirect(
       MANEUVER_COUNT,
       LAST_MANEUVER_EPOCH__,
       DELTA_V_AS_OF__,
-      DELTA_V_PROVENANCE__);
+      DELTA_V_PROVENANCE__,
+      CATALOG_SHORT_NAME__);
 }
 
 inline const CAT *GetCAT(const void *buf) {

@@ -341,6 +341,47 @@
           "type": "string",
           "description": "Additional notes",
           "x-flatbuffer-type": "string"
+        },
+        "ACTIVITY": {
+          "type": "string",
+          "description": "Current activity as the operator states it, verbatim (DSN Now dish\nactivity, e.g. \"Spacecraft Telemetry, Tracking, and Command\")",
+          "x-flatbuffer-type": "string"
+        },
+        "AZIMUTH_DEG": {
+          "type": "number",
+          "description": "Antenna azimuth at STATUS_TIME in degrees; NaN when not reported",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ELEVATION_DEG": {
+          "type": "number",
+          "description": "Antenna elevation at STATUS_TIME in degrees; NaN when not reported",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_SPEED_KMH": {
+          "type": "number",
+          "description": "Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IS_MSPA": {
+          "type": "boolean",
+          "description": "True when the antenna serves more than one spacecraft at STATUS_TIME\n(DSN Multiple Spacecraft Per Aperture)",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "IS_ARRAYED": {
+          "type": "boolean",
+          "description": "True when the antenna is arrayed with other antennas at STATUS_TIME",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "IS_DDOR": {
+          "type": "boolean",
+          "description": "True when the antenna is taking delta-DOR measurements at STATUS_TIME",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
         }
       },
       "additionalProperties": false

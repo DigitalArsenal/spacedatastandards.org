@@ -819,8 +819,28 @@ func (rcv *CAT) DeltaVProvenance() []byte {
 
 /// Method and source provenance for the delta-V estimate (for example
 /// "sdn-ap/maneuver-detection+catalog-composer").
+/// Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+/// case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+/// Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+/// matching short name never shows that two records describe one object.
+func (rcv *CAT) CATALOG_SHORT_NAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *CAT) CatalogShortName() []byte {
+	return rcv.CATALOG_SHORT_NAME()
+}
+
+/// Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+/// case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+/// Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+/// matching short name never shows that two records describe one object.
 func CATStart(builder *flatbuffers.Builder) {
-	builder.StartObject(36)
+	builder.StartObject(37)
 }
 func CATAddOBJECT_NAME(builder *flatbuffers.Builder, OBJECT_NAME flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(OBJECT_NAME), 0)
@@ -1055,6 +1075,12 @@ func CATAddDELTA_V_PROVENANCE(builder *flatbuffers.Builder, DELTA_V_PROVENANCE f
 }
 func CATAddDeltaVProvenance(builder *flatbuffers.Builder, DELTA_V_PROVENANCE flatbuffers.UOffsetT) {
 	CATAddDELTA_V_PROVENANCE(builder, DELTA_V_PROVENANCE)
+}
+func CATAddCATALOG_SHORT_NAME(builder *flatbuffers.Builder, CATALOG_SHORT_NAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(36, flatbuffers.UOffsetT(CATALOG_SHORT_NAME), 0)
+}
+func CATAddCatalogShortName(builder *flatbuffers.Builder, CATALOG_SHORT_NAME flatbuffers.UOffsetT) {
+	CATAddCATALOG_SHORT_NAME(builder, CATALOG_SHORT_NAME)
 }
 func CATEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

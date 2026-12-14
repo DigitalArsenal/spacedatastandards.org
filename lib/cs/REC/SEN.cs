@@ -84,6 +84,28 @@ public struct SEN : IFlatbufferObject
   public ArraySegment<byte>? GetNOTESBytes() { return __p.__vector_as_arraysegment(28); }
 #endif
   public byte[] GetNOTESArray() { return __p.__vector_as_array<byte>(28); }
+  /// Current activity as the operator states it, verbatim (DSN Now dish
+  /// activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+  public string ACTIVITY { get { int o = __p.__offset(30); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetACTIVITYBytes() { return __p.__vector_as_span<byte>(30, 1); }
+#else
+  public ArraySegment<byte>? GetACTIVITYBytes() { return __p.__vector_as_arraysegment(30); }
+#endif
+  public byte[] GetACTIVITYArray() { return __p.__vector_as_array<byte>(30); }
+  /// Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+  public double AZIMUTH_DEG { get { int o = __p.__offset(32); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+  public double ELEVATION_DEG { get { int o = __p.__offset(34); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+  public double WIND_SPEED_KMH { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// True when the antenna serves more than one spacecraft at STATUS_TIME
+  /// (DSN Multiple Spacecraft Per Aperture)
+  public bool IS_MSPA { get { int o = __p.__offset(38); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// True when the antenna is arrayed with other antennas at STATUS_TIME
+  public bool IS_ARRAYED { get { int o = __p.__offset(40); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// True when the antenna is taking delta-DOR measurements at STATUS_TIME
+  public bool IS_DDOR { get { int o = __p.__offset(42); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<SEN> CreateSEN(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -98,11 +120,22 @@ public struct SEN : IFlatbufferObject
       VectorOffset MAINTENANCEOffset = default(VectorOffset),
       VectorOffset PLANSOffset = default(VectorOffset),
       VectorOffset STATISTICSOffset = default(VectorOffset),
-      StringOffset NOTESOffset = default(StringOffset)) {
-    builder.StartTable(13);
+      StringOffset NOTESOffset = default(StringOffset),
+      StringOffset ACTIVITYOffset = default(StringOffset),
+      double AZIMUTH_DEG = Double.NaN,
+      double ELEVATION_DEG = Double.NaN,
+      double WIND_SPEED_KMH = Double.NaN,
+      bool IS_MSPA = false,
+      bool IS_ARRAYED = false,
+      bool IS_DDOR = false) {
+    builder.StartTable(20);
+    SEN.AddWIND_SPEED_KMH(builder, WIND_SPEED_KMH);
+    SEN.AddELEVATION_DEG(builder, ELEVATION_DEG);
+    SEN.AddAZIMUTH_DEG(builder, AZIMUTH_DEG);
     SEN.AddALTITUDE(builder, ALTITUDE);
     SEN.AddLONGITUDE(builder, LONGITUDE);
     SEN.AddLATITUDE(builder, LATITUDE);
+    SEN.AddACTIVITY(builder, ACTIVITYOffset);
     SEN.AddNOTES(builder, NOTESOffset);
     SEN.AddSTATISTICS(builder, STATISTICSOffset);
     SEN.AddPLANS(builder, PLANSOffset);
@@ -112,11 +145,14 @@ public struct SEN : IFlatbufferObject
     SEN.AddTYPE(builder, TYPEOffset);
     SEN.AddNAME(builder, NAMEOffset);
     SEN.AddID(builder, IDOffset);
+    SEN.AddIS_DDOR(builder, IS_DDOR);
+    SEN.AddIS_ARRAYED(builder, IS_ARRAYED);
+    SEN.AddIS_MSPA(builder, IS_MSPA);
     SEN.AddSTATUS(builder, STATUS);
     return SEN.EndSEN(builder);
   }
 
-  public static void StartSEN(FlatBufferBuilder builder) { builder.StartTable(13); }
+  public static void StartSEN(FlatBufferBuilder builder) { builder.StartTable(20); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddTYPE(FlatBufferBuilder builder, StringOffset TYPEOffset) { builder.AddOffset(2, TYPEOffset.Value, 0); }
@@ -145,6 +181,13 @@ public struct SEN : IFlatbufferObject
   public static VectorOffset CreateSTATISTICSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<sensorStats>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSTATISTICSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddNOTES(FlatBufferBuilder builder, StringOffset NOTESOffset) { builder.AddOffset(12, NOTESOffset.Value, 0); }
+  public static void AddACTIVITY(FlatBufferBuilder builder, StringOffset ACTIVITYOffset) { builder.AddOffset(13, ACTIVITYOffset.Value, 0); }
+  public static void AddAZIMUTH_DEG(FlatBufferBuilder builder, double AZIMUTH_DEG) { builder.AddDouble(14, AZIMUTH_DEG, Double.NaN); }
+  public static void AddELEVATION_DEG(FlatBufferBuilder builder, double ELEVATION_DEG) { builder.AddDouble(15, ELEVATION_DEG, Double.NaN); }
+  public static void AddWIND_SPEED_KMH(FlatBufferBuilder builder, double WIND_SPEED_KMH) { builder.AddDouble(16, WIND_SPEED_KMH, Double.NaN); }
+  public static void AddIS_MSPA(FlatBufferBuilder builder, bool IS_MSPA) { builder.AddBool(17, IS_MSPA, false); }
+  public static void AddIS_ARRAYED(FlatBufferBuilder builder, bool IS_ARRAYED) { builder.AddBool(18, IS_ARRAYED, false); }
+  public static void AddIS_DDOR(FlatBufferBuilder builder, bool IS_DDOR) { builder.AddBool(19, IS_DDOR, false); }
   public static Offset<SEN> EndSEN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SEN>(o);
@@ -173,6 +216,13 @@ public struct SEN : IFlatbufferObject
     _o.STATISTICS = new List<sensorStatsT>();
     for (var _j = 0; _j < this.STATISTICSLength; ++_j) {_o.STATISTICS.Add(this.STATISTICS(_j).HasValue ? this.STATISTICS(_j).Value.UnPack() : null);}
     _o.NOTES = this.NOTES;
+    _o.ACTIVITY = this.ACTIVITY;
+    _o.AZIMUTH_DEG = this.AZIMUTH_DEG;
+    _o.ELEVATION_DEG = this.ELEVATION_DEG;
+    _o.WIND_SPEED_KMH = this.WIND_SPEED_KMH;
+    _o.IS_MSPA = this.IS_MSPA;
+    _o.IS_ARRAYED = this.IS_ARRAYED;
+    _o.IS_DDOR = this.IS_DDOR;
   }
   public static Offset<SEN> Pack(FlatBufferBuilder builder, SENT _o) {
     if (_o == null) return default(Offset<SEN>);
@@ -200,6 +250,7 @@ public struct SEN : IFlatbufferObject
       _STATISTICS = CreateSTATISTICSVector(builder, __STATISTICS);
     }
     var _NOTES = _o.NOTES == null ? default(StringOffset) : builder.CreateString(_o.NOTES);
+    var _ACTIVITY = _o.ACTIVITY == null ? default(StringOffset) : builder.CreateString(_o.ACTIVITY);
     return CreateSEN(
       builder,
       _ID,
@@ -214,7 +265,14 @@ public struct SEN : IFlatbufferObject
       _MAINTENANCE,
       _PLANS,
       _STATISTICS,
-      _NOTES);
+      _NOTES,
+      _ACTIVITY,
+      _o.AZIMUTH_DEG,
+      _o.ELEVATION_DEG,
+      _o.WIND_SPEED_KMH,
+      _o.IS_MSPA,
+      _o.IS_ARRAYED,
+      _o.IS_DDOR);
   }
 }
 
@@ -233,6 +291,13 @@ public class SENT
   public List<sensorPlanT> PLANS { get; set; }
   public List<sensorStatsT> STATISTICS { get; set; }
   public string NOTES { get; set; }
+  public string ACTIVITY { get; set; }
+  public double AZIMUTH_DEG { get; set; }
+  public double ELEVATION_DEG { get; set; }
+  public double WIND_SPEED_KMH { get; set; }
+  public bool IS_MSPA { get; set; }
+  public bool IS_ARRAYED { get; set; }
+  public bool IS_DDOR { get; set; }
 
   public SENT() {
     this.ID = null;
@@ -248,6 +313,13 @@ public class SENT
     this.PLANS = null;
     this.STATISTICS = null;
     this.NOTES = null;
+    this.ACTIVITY = null;
+    this.AZIMUTH_DEG = Double.NaN;
+    this.ELEVATION_DEG = Double.NaN;
+    this.WIND_SPEED_KMH = Double.NaN;
+    this.IS_MSPA = false;
+    this.IS_ARRAYED = false;
+    this.IS_DDOR = false;
   }
   public static SENT DeserializeFromBinary(byte[] fbBuffer) {
     return SEN.GetRootAsSEN(new ByteBuffer(fbBuffer)).UnPack();
@@ -278,6 +350,13 @@ static public class SENVerify
       && verifier.VerifyVectorOfTables(tablePos, 24 /*PLANS*/, sensorPlanVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 26 /*STATISTICS*/, sensorStatsVerify.Verify, false)
       && verifier.VerifyString(tablePos, 28 /*NOTES*/, false)
+      && verifier.VerifyString(tablePos, 30 /*ACTIVITY*/, false)
+      && verifier.VerifyField(tablePos, 32 /*AZIMUTH_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 34 /*ELEVATION_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 36 /*WIND_SPEED_KMH*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 38 /*IS_MSPA*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 40 /*IS_ARRAYED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 42 /*IS_DDOR*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

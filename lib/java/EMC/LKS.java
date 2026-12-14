@@ -152,6 +152,33 @@ public final class LKS extends com.google.flatbuffers.Table {
   public String OPS_CAP() { int o = __offset(50); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer OPS_CAPAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
   public ByteBuffer OPS_CAPInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
+  /**
+   * What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1
+   * is the ground antenna, so this is the uplink.
+   */
+  public byte SIGNAL_TYPE1_TO2() { int o = __offset(52); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What the signal from endpoint 2 to 1 carries (the downlink of a ground link)
+   */
+  public byte SIGNAL_TYPE2_TO1() { int o = __offset(54); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated
+   */
+  public double FREQUENCY1_TO2_HZ() { int o = __offset(56); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated
+   */
+  public double FREQUENCY2_TO1_HZ() { int o = __offset(58); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);
+   * NaN when not stated
+   */
+  public double TRANSMIT_POWER1_TO2_KW() { int o = __offset(60); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now
+   * downlink power); NaN when not stated
+   */
+  public double RECEIVED_POWER2_TO1_DBM() { int o = __offset(62); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createLKS(FlatBufferBuilder builder,
       int IDOffset,
@@ -177,8 +204,18 @@ public final class LKS extends com.google.flatbuffers.Table {
       double DATA_RATE1_TO2,
       double DATA_RATE2_TO1,
       int SYS_CAPOffset,
-      int OPS_CAPOffset) {
-    builder.startTable(24);
+      int OPS_CAPOffset,
+      byte SIGNAL_TYPE1_TO2,
+      byte SIGNAL_TYPE2_TO1,
+      double FREQUENCY1_TO2_HZ,
+      double FREQUENCY2_TO1_HZ,
+      double TRANSMIT_POWER1_TO2_KW,
+      double RECEIVED_POWER2_TO1_DBM) {
+    builder.startTable(30);
+    LKS.addReceivedPower2To1Dbm(builder, RECEIVED_POWER2_TO1_DBM);
+    LKS.addTransmitPower1To2Kw(builder, TRANSMIT_POWER1_TO2_KW);
+    LKS.addFrequency2To1Hz(builder, FREQUENCY2_TO1_HZ);
+    LKS.addFrequency1To2Hz(builder, FREQUENCY1_TO2_HZ);
     LKS.addDataRate2To1(builder, DATA_RATE2_TO1);
     LKS.addDataRate1To2(builder, DATA_RATE1_TO2);
     LKS.addEndPoint2Lon(builder, END_POINT2_LON);
@@ -201,12 +238,14 @@ public final class LKS extends com.google.flatbuffers.Table {
     LKS.addSatNo1(builder, SAT_NO1);
     LKS.addIdOnOrbit1(builder, ID_ON_ORBIT1Offset);
     LKS.addId(builder, IDOffset);
+    LKS.addSignalType2To1(builder, SIGNAL_TYPE2_TO1);
+    LKS.addSignalType1To2(builder, SIGNAL_TYPE1_TO2);
     LKS.addLinkState(builder, LINK_STATE);
     LKS.addLinkType(builder, LINK_TYPE);
     return LKS.endLKS(builder);
   }
 
-  public static void startLKS(FlatBufferBuilder builder) { builder.startTable(24); }
+  public static void startLKS(FlatBufferBuilder builder) { builder.startTable(30); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdOnOrbit1(FlatBufferBuilder builder, int ID_ON_ORBIT1Offset) { builder.addOffset(1, ID_ON_ORBIT1Offset, 0); }
   public static void addSatNo1(FlatBufferBuilder builder, long SAT_NO1) { builder.addInt(2, (int) SAT_NO1, (int) 0L); }
@@ -231,6 +270,12 @@ public final class LKS extends com.google.flatbuffers.Table {
   public static void addDataRate2To1(FlatBufferBuilder builder, double DATA_RATE2_TO1) { builder.addDouble(21, DATA_RATE2_TO1, 0.0); }
   public static void addSysCap(FlatBufferBuilder builder, int SYS_CAPOffset) { builder.addOffset(22, SYS_CAPOffset, 0); }
   public static void addOpsCap(FlatBufferBuilder builder, int OPS_CAPOffset) { builder.addOffset(23, OPS_CAPOffset, 0); }
+  public static void addSignalType1To2(FlatBufferBuilder builder, byte SIGNAL_TYPE1_TO2) { builder.addByte(24, SIGNAL_TYPE1_TO2, 0); }
+  public static void addSignalType2To1(FlatBufferBuilder builder, byte SIGNAL_TYPE2_TO1) { builder.addByte(25, SIGNAL_TYPE2_TO1, 0); }
+  public static void addFrequency1To2Hz(FlatBufferBuilder builder, double FREQUENCY1_TO2_HZ) { builder.addDouble(26, FREQUENCY1_TO2_HZ, Double.NaN); }
+  public static void addFrequency2To1Hz(FlatBufferBuilder builder, double FREQUENCY2_TO1_HZ) { builder.addDouble(27, FREQUENCY2_TO1_HZ, Double.NaN); }
+  public static void addTransmitPower1To2Kw(FlatBufferBuilder builder, double TRANSMIT_POWER1_TO2_KW) { builder.addDouble(28, TRANSMIT_POWER1_TO2_KW, Double.NaN); }
+  public static void addReceivedPower2To1Dbm(FlatBufferBuilder builder, double RECEIVED_POWER2_TO1_DBM) { builder.addDouble(29, RECEIVED_POWER2_TO1_DBM, Double.NaN); }
   public static int endLKS(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

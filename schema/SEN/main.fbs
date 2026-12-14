@@ -1,5 +1,5 @@
-// Hash: 7b54b4fce9b7f14c75c3c4d80929b8e5ec3bc09c3e0a542c2f562426cf6a08da
-// Version: 0.0.2
+// Hash: bfefae94540ca1c8c37ce70d4f57a9f24665c87f59f96553e40edff801d1f6ef
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 enum sensorStatus : byte {
   OPERATIONAL,
@@ -103,6 +103,22 @@ table SEN {
   STATISTICS:[sensorStats];
   /// Additional notes
   NOTES:string;
+  /// Current activity as the operator states it, verbatim (DSN Now dish
+  /// activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+  ACTIVITY:string;
+  /// Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+  AZIMUTH_DEG:double = nan;
+  /// Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+  ELEVATION_DEG:double = nan;
+  /// Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+  WIND_SPEED_KMH:double = nan;
+  /// True when the antenna serves more than one spacecraft at STATUS_TIME
+  /// (DSN Multiple Spacecraft Per Aperture)
+  IS_MSPA:bool = false;
+  /// True when the antenna is arrayed with other antennas at STATUS_TIME
+  IS_ARRAYED:bool = false;
+  /// True when the antenna is taking delta-DOR measurements at STATUS_TIME
+  IS_DDOR:bool = false;
 }
 
 root_type SEN;

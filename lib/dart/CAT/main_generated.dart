@@ -648,10 +648,16 @@ class CAT {
   ///  "sdn-ap/maneuver-detection+catalog-composer").
   String? get DELTA_V_PROVENANCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 74);
   String? get deltaVProvenance => DELTA_V_PROVENANCE;
+  ///  Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+  ///  case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+  ///  Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+  ///  matching short name never shows that two records describe one object.
+  String? get CATALOG_SHORT_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 76);
+  String? get catalogShortName => CATALOG_SHORT_NAME;
 
   @override
   String toString() {
-    return 'CAT{objectName: ${objectName}, objectId: ${objectId}, noradCatId: ${noradCatId}, objectType: ${objectType}, opsStatusCode: ${opsStatusCode}, OWNER: ${OWNER}, launchDate: ${launchDate}, launchSite: ${launchSite}, decayDate: ${decayDate}, PERIOD: ${PERIOD}, INCLINATION: ${INCLINATION}, APOGEE: ${APOGEE}, PERIGEE: ${PERIGEE}, RCS: ${RCS}, dataStatusCode: ${dataStatusCode}, orbitCenter: ${orbitCenter}, orbitType: ${orbitType}, deploymentDate: ${deploymentDate}, MANEUVERABLE: ${MANEUVERABLE}, SIZE: ${SIZE}, MASS: ${MASS}, massType: ${massType}, PAYLOADS: ${PAYLOADS}, busId: ${busId}, catalogUri: ${catalogUri}, catalogObjectId: ${catalogObjectId}, PRODUCTS: ${PRODUCTS}, productsAsOf: ${productsAsOf}, RECOMMENDED: ${RECOMMENDED}, estimatedDeltaVMps: ${estimatedDeltaVMps}, estimatedDeltaVUncMps: ${estimatedDeltaVUncMps}, historicalDeltaVMps: ${historicalDeltaVMps}, maneuverCount: ${maneuverCount}, lastManeuverEpoch: ${lastManeuverEpoch}, deltaVAsOf: ${deltaVAsOf}, deltaVProvenance: ${deltaVProvenance}}';
+    return 'CAT{objectName: ${objectName}, objectId: ${objectId}, noradCatId: ${noradCatId}, objectType: ${objectType}, opsStatusCode: ${opsStatusCode}, OWNER: ${OWNER}, launchDate: ${launchDate}, launchSite: ${launchSite}, decayDate: ${decayDate}, PERIOD: ${PERIOD}, INCLINATION: ${INCLINATION}, APOGEE: ${APOGEE}, PERIGEE: ${PERIGEE}, RCS: ${RCS}, dataStatusCode: ${dataStatusCode}, orbitCenter: ${orbitCenter}, orbitType: ${orbitType}, deploymentDate: ${deploymentDate}, MANEUVERABLE: ${MANEUVERABLE}, SIZE: ${SIZE}, MASS: ${MASS}, massType: ${massType}, PAYLOADS: ${PAYLOADS}, busId: ${busId}, catalogUri: ${catalogUri}, catalogObjectId: ${catalogObjectId}, PRODUCTS: ${PRODUCTS}, productsAsOf: ${productsAsOf}, RECOMMENDED: ${RECOMMENDED}, estimatedDeltaVMps: ${estimatedDeltaVMps}, estimatedDeltaVUncMps: ${estimatedDeltaVUncMps}, historicalDeltaVMps: ${historicalDeltaVMps}, maneuverCount: ${maneuverCount}, lastManeuverEpoch: ${lastManeuverEpoch}, deltaVAsOf: ${deltaVAsOf}, deltaVProvenance: ${deltaVProvenance}, catalogShortName: ${catalogShortName}}';
   }
 }
 
@@ -669,7 +675,7 @@ class CATBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(36);
+    fbBuilder.startTable(37);
   }
 
   int addObjectNameOffset(int? offset) {
@@ -816,6 +822,10 @@ class CATBuilder {
     fbBuilder.addOffset(35, offset);
     return fbBuilder.offset;
   }
+  int addCatalogShortNameOffset(int? offset) {
+    fbBuilder.addOffset(36, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -859,6 +869,7 @@ class CATObjectBuilder extends fb.ObjectBuilder {
   final String? _LAST_MANEUVER_EPOCH;
   final String? _DELTA_V_AS_OF;
   final String? _DELTA_V_PROVENANCE;
+  final String? _CATALOG_SHORT_NAME;
 
   CATObjectBuilder({
     String? OBJECT_NAME,
@@ -921,6 +932,8 @@ class CATObjectBuilder extends fb.ObjectBuilder {
     String? deltaVAsOf,
     String? DELTA_V_PROVENANCE,
     String? deltaVProvenance,
+    String? CATALOG_SHORT_NAME,
+    String? catalogShortName,
   })
       : _OBJECT_NAME = objectName ?? OBJECT_NAME,
         _OBJECT_ID = objectId ?? OBJECT_ID,
@@ -957,7 +970,8 @@ class CATObjectBuilder extends fb.ObjectBuilder {
         _MANEUVER_COUNT = maneuverCount ?? MANEUVER_COUNT,
         _LAST_MANEUVER_EPOCH = lastManeuverEpoch ?? LAST_MANEUVER_EPOCH,
         _DELTA_V_AS_OF = deltaVAsOf ?? DELTA_V_AS_OF,
-        _DELTA_V_PROVENANCE = deltaVProvenance ?? DELTA_V_PROVENANCE;
+        _DELTA_V_PROVENANCE = deltaVProvenance ?? DELTA_V_PROVENANCE,
+        _CATALOG_SHORT_NAME = catalogShortName ?? CATALOG_SHORT_NAME;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -996,7 +1010,9 @@ class CATObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_DELTA_V_AS_OF!);
     final int? DELTA_V_PROVENANCEOffset = _DELTA_V_PROVENANCE == null ? null
         : fbBuilder.writeString(_DELTA_V_PROVENANCE!);
-    fbBuilder.startTable(36);
+    final int? CATALOG_SHORT_NAMEOffset = _CATALOG_SHORT_NAME == null ? null
+        : fbBuilder.writeString(_CATALOG_SHORT_NAME!);
+    fbBuilder.startTable(37);
     fbBuilder.addOffset(0, OBJECT_NAMEOffset);
     fbBuilder.addOffset(1, OBJECT_IDOffset);
     fbBuilder.addUint32(2, _NORAD_CAT_ID);
@@ -1033,6 +1049,7 @@ class CATObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(33, LAST_MANEUVER_EPOCHOffset);
     fbBuilder.addOffset(34, DELTA_V_AS_OFOffset);
     fbBuilder.addOffset(35, DELTA_V_PROVENANCEOffset);
+    fbBuilder.addOffset(36, CATALOG_SHORT_NAMEOffset);
     return fbBuilder.endTable();
   }
 

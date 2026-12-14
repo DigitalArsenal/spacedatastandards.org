@@ -238,6 +238,15 @@ public final class CAT extends com.google.flatbuffers.Table {
   public String DELTA_V_PROVENANCE() { int o = __offset(74); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer DELTA_V_PROVENANCEAsByteBuffer() { return __vector_as_bytebuffer(74, 1); }
   public ByteBuffer DELTA_V_PROVENANCEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 74, 1); }
+  /**
+   * Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+   * case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+   * Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+   * matching short name never shows that two records describe one object.
+   */
+  public String CATALOG_SHORT_NAME() { int o = __offset(76); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer CATALOG_SHORT_NAMEAsByteBuffer() { return __vector_as_bytebuffer(76, 1); }
+  public ByteBuffer CATALOG_SHORT_NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 76, 1); }
 
   public static int createCAT(FlatBufferBuilder builder,
       int OBJECT_NAMEOffset,
@@ -275,8 +284,9 @@ public final class CAT extends com.google.flatbuffers.Table {
       long MANEUVER_COUNT,
       int LAST_MANEUVER_EPOCHOffset,
       int DELTA_V_AS_OFOffset,
-      int DELTA_V_PROVENANCEOffset) {
-    builder.startTable(36);
+      int DELTA_V_PROVENANCEOffset,
+      int CATALOG_SHORT_NAMEOffset) {
+    builder.startTable(37);
     CAT.addHistoricalDeltaVMps(builder, HISTORICAL_DELTA_V_MPS);
     CAT.addEstimatedDeltaVUncMps(builder, ESTIMATED_DELTA_V_UNC_MPS);
     CAT.addEstimatedDeltaVMps(builder, ESTIMATED_DELTA_V_MPS);
@@ -287,6 +297,7 @@ public final class CAT extends com.google.flatbuffers.Table {
     CAT.addApogee(builder, APOGEE);
     CAT.addInclination(builder, INCLINATION);
     CAT.addPeriod(builder, PERIOD);
+    CAT.addCatalogShortName(builder, CATALOG_SHORT_NAMEOffset);
     CAT.addDeltaVProvenance(builder, DELTA_V_PROVENANCEOffset);
     CAT.addDeltaVAsOf(builder, DELTA_V_AS_OFOffset);
     CAT.addLastManeuverEpoch(builder, LAST_MANEUVER_EPOCHOffset);
@@ -316,7 +327,7 @@ public final class CAT extends com.google.flatbuffers.Table {
     return CAT.endCAT(builder);
   }
 
-  public static void startCAT(FlatBufferBuilder builder) { builder.startTable(36); }
+  public static void startCAT(FlatBufferBuilder builder) { builder.startTable(37); }
   public static void addObjectName(FlatBufferBuilder builder, int OBJECT_NAMEOffset) { builder.addOffset(0, OBJECT_NAMEOffset, 0); }
   public static void addObjectId(FlatBufferBuilder builder, int OBJECT_IDOffset) { builder.addOffset(1, OBJECT_IDOffset, 0); }
   public static void addNoradCatId(FlatBufferBuilder builder, long NORAD_CAT_ID) { builder.addInt(2, (int) NORAD_CAT_ID, (int) 0L); }
@@ -359,6 +370,7 @@ public final class CAT extends com.google.flatbuffers.Table {
   public static void addLastManeuverEpoch(FlatBufferBuilder builder, int LAST_MANEUVER_EPOCHOffset) { builder.addOffset(33, LAST_MANEUVER_EPOCHOffset, 0); }
   public static void addDeltaVAsOf(FlatBufferBuilder builder, int DELTA_V_AS_OFOffset) { builder.addOffset(34, DELTA_V_AS_OFOffset, 0); }
   public static void addDeltaVProvenance(FlatBufferBuilder builder, int DELTA_V_PROVENANCEOffset) { builder.addOffset(35, DELTA_V_PROVENANCEOffset, 0); }
+  public static void addCatalogShortName(FlatBufferBuilder builder, int CATALOG_SHORT_NAMEOffset) { builder.addOffset(36, CATALOG_SHORT_NAMEOffset, 0); }
   public static int endCAT(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

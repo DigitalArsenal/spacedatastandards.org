@@ -397,8 +397,19 @@ class CAT(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+    # case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+    # Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+    # matching short name never shows that two records describe one object.
+    # CAT
+    def CATALOG_SHORT_NAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def CATStart(builder):
-    builder.StartObject(36)
+    builder.StartObject(37)
 
 def Start(builder):
     CATStart(builder)
@@ -655,6 +666,12 @@ def CATAddDELTA_V_PROVENANCE(builder, DELTA_V_PROVENANCE):
 def AddDELTA_V_PROVENANCE(builder, DELTA_V_PROVENANCE):
     CATAddDELTA_V_PROVENANCE(builder, DELTA_V_PROVENANCE)
 
+def CATAddCATALOG_SHORT_NAME(builder, CATALOG_SHORT_NAME):
+    builder.PrependUOffsetTRelativeSlot(36, flatbuffers.number_types.UOffsetTFlags.py_type(CATALOG_SHORT_NAME), 0)
+
+def AddCATALOG_SHORT_NAME(builder, CATALOG_SHORT_NAME):
+    CATAddCATALOG_SHORT_NAME(builder, CATALOG_SHORT_NAME)
+
 def CATEnd(builder):
     return builder.EndObject()
 
@@ -710,6 +727,7 @@ class CATT(object):
         LAST_MANEUVER_EPOCH = None,
         DELTA_V_AS_OF = None,
         DELTA_V_PROVENANCE = None,
+        CATALOG_SHORT_NAME = None,
     ):
         self.OBJECT_NAME = OBJECT_NAME  # type: Optional[str]
         self.OBJECT_ID = OBJECT_ID  # type: Optional[str]
@@ -747,6 +765,7 @@ class CATT(object):
         self.LAST_MANEUVER_EPOCH = LAST_MANEUVER_EPOCH  # type: Optional[str]
         self.DELTA_V_AS_OF = DELTA_V_AS_OF  # type: Optional[str]
         self.DELTA_V_PROVENANCE = DELTA_V_PROVENANCE  # type: Optional[str]
+        self.CATALOG_SHORT_NAME = CATALOG_SHORT_NAME  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -826,6 +845,7 @@ class CATT(object):
         self.LAST_MANEUVER_EPOCH = CAT.LAST_MANEUVER_EPOCH()
         self.DELTA_V_AS_OF = CAT.DELTA_V_AS_OF()
         self.DELTA_V_PROVENANCE = CAT.DELTA_V_PROVENANCE()
+        self.CATALOG_SHORT_NAME = CAT.CATALOG_SHORT_NAME()
 
     # CATT
     def Pack(self, builder):
@@ -881,6 +901,8 @@ class CATT(object):
             DELTA_V_AS_OF = builder.CreateString(self.DELTA_V_AS_OF)
         if self.DELTA_V_PROVENANCE is not None:
             DELTA_V_PROVENANCE = builder.CreateString(self.DELTA_V_PROVENANCE)
+        if self.CATALOG_SHORT_NAME is not None:
+            CATALOG_SHORT_NAME = builder.CreateString(self.CATALOG_SHORT_NAME)
         CATStart(builder)
         if self.OBJECT_NAME is not None:
             CATAddOBJECT_NAME(builder, OBJECT_NAME)
@@ -935,5 +957,7 @@ class CATT(object):
             CATAddDELTA_V_AS_OF(builder, DELTA_V_AS_OF)
         if self.DELTA_V_PROVENANCE is not None:
             CATAddDELTA_V_PROVENANCE(builder, DELTA_V_PROVENANCE)
+        if self.CATALOG_SHORT_NAME is not None:
+            CATAddCATALOG_SHORT_NAME(builder, CATALOG_SHORT_NAME)
         CAT = CATEnd(builder)
         return CAT

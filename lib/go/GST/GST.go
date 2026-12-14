@@ -4,6 +4,7 @@ package GST
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Ground/Tracking Station Definition — the geodetic identity and geometry of
@@ -661,8 +662,46 @@ func (rcv *GST) Source() []byte {
 
 /// Provenance of these coordinates, e.g. "DSN 810-005 rev. E", an ILRS SINEX
 /// file name, or a VLBI station catalogue identifier.
+/// Antenna type as the operating network names it, verbatim (DSN: "70M";
+/// "34M" beam waveguide; "34MHEF" high efficiency).
+func (rcv *GST) ANTENNA_TYPE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GST) AntennaType() []byte {
+	return rcv.ANTENNA_TYPE()
+}
+
+/// Antenna type as the operating network names it, verbatim (DSN: "70M";
+/// "34M" beam waveguide; "34MHEF" high efficiency).
+/// Main reflector diameter, metres; NaN when not stated.
+func (rcv *GST) ANTENNA_DIAMETER_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *GST) AntennaDiameterM() float64 {
+	return rcv.ANTENNA_DIAMETER_M()
+}
+
+/// Main reflector diameter, metres; NaN when not stated.
+func (rcv *GST) MutateANTENNA_DIAMETER_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(68, n)
+}
+
+func (rcv *GST) MutateAntennaDiameterM(n float64) bool {
+	return rcv.MutateANTENNA_DIAMETER_M(n)
+}
+
 func GSTStart(builder *flatbuffers.Builder) {
-	builder.StartObject(31)
+	builder.StartObject(33)
 }
 func GSTAddSTATION_ID(builder *flatbuffers.Builder, STATION_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(STATION_ID), 0)
@@ -861,6 +900,18 @@ func GSTAddSOURCE(builder *flatbuffers.Builder, SOURCE flatbuffers.UOffsetT) {
 }
 func GSTAddSource(builder *flatbuffers.Builder, SOURCE flatbuffers.UOffsetT) {
 	GSTAddSOURCE(builder, SOURCE)
+}
+func GSTAddANTENNA_TYPE(builder *flatbuffers.Builder, ANTENNA_TYPE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(31, flatbuffers.UOffsetT(ANTENNA_TYPE), 0)
+}
+func GSTAddAntennaType(builder *flatbuffers.Builder, ANTENNA_TYPE flatbuffers.UOffsetT) {
+	GSTAddANTENNA_TYPE(builder, ANTENNA_TYPE)
+}
+func GSTAddANTENNA_DIAMETER_M(builder *flatbuffers.Builder, ANTENNA_DIAMETER_M float64) {
+	builder.PrependFloat64Slot(32, ANTENNA_DIAMETER_M, float64(math.NaN()))
+}
+func GSTAddAntennaDiameterM(builder *flatbuffers.Builder, ANTENNA_DIAMETER_M float64) {
+	GSTAddANTENNA_DIAMETER_M(builder, ANTENNA_DIAMETER_M)
 }
 func GSTEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

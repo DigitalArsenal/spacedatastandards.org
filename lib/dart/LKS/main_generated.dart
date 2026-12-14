@@ -90,6 +90,45 @@ class _linkConditionReader extends fb.Reader<linkCondition> {
       linkCondition.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  What one direction of a link carries. Append new values only.
+enum linkSignalContent {
+  UNSPECIFIED(0),
+  NONE(1),
+  CARRIER(2),
+  DATA(3);
+
+  final int value;
+  const linkSignalContent(this.value);
+
+  factory linkSignalContent.fromValue(int value) {
+    switch (value) {
+      case 0: return linkSignalContent.UNSPECIFIED;
+      case 1: return linkSignalContent.NONE;
+      case 2: return linkSignalContent.CARRIER;
+      case 3: return linkSignalContent.DATA;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static linkSignalContent? _createOrNull(int? value) =>
+      value == null ? null : linkSignalContent.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<linkSignalContent> reader = _linkSignalContentReader();
+}
+
+class _linkSignalContentReader extends fb.Reader<linkSignalContent> {
+  const _linkSignalContentReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  linkSignalContent read(fb.BufferContext bc, int offset) =>
+      linkSignalContent.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Link Status
 class LKS {
   LKS._(this._bc, this._bcOffset);
@@ -172,10 +211,31 @@ class LKS {
   ///  Operational capability status
   String? get OPS_CAP => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 50);
   String? get opsCap => OPS_CAP;
+  ///  What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1
+  ///  is the ground antenna, so this is the uplink.
+  linkSignalContent get SIGNAL_TYPE1_TO2 => linkSignalContent.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 52, 0));
+  linkSignalContent get signalType1To2 => SIGNAL_TYPE1_TO2;
+  ///  What the signal from endpoint 2 to 1 carries (the downlink of a ground link)
+  linkSignalContent get SIGNAL_TYPE2_TO1 => linkSignalContent.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 54, 0));
+  linkSignalContent get signalType2To1 => SIGNAL_TYPE2_TO1;
+  ///  Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated
+  double get FREQUENCY1_TO2_HZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 56, double.nan);
+  double get frequency1To2Hz => FREQUENCY1_TO2_HZ;
+  ///  Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated
+  double get FREQUENCY2_TO1_HZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 58, double.nan);
+  double get frequency2To1Hz => FREQUENCY2_TO1_HZ;
+  ///  Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);
+  ///  NaN when not stated
+  double get TRANSMIT_POWER1_TO2_KW => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 60, double.nan);
+  double get transmitPower1To2Kw => TRANSMIT_POWER1_TO2_KW;
+  ///  Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now
+  ///  downlink power); NaN when not stated
+  double get RECEIVED_POWER2_TO1_DBM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 62, double.nan);
+  double get receivedPower2To1Dbm => RECEIVED_POWER2_TO1_DBM;
 
   @override
   String toString() {
-    return 'LKS{ID: ${ID}, idOnOrbit1: ${idOnOrbit1}, satNo1: ${satNo1}, idOnOrbit2: ${idOnOrbit2}, satNo2: ${satNo2}, CONSTELLATION: ${CONSTELLATION}, linkName: ${linkName}, linkType: ${linkType}, linkState: ${linkState}, BAND: ${BAND}, linkStartTime: ${linkStartTime}, linkStopTime: ${linkStopTime}, idBeam1: ${idBeam1}, endPoint1Name: ${endPoint1Name}, endPoint1Lat: ${endPoint1Lat}, endPoint1Lon: ${endPoint1Lon}, idBeam2: ${idBeam2}, endPoint2Name: ${endPoint2Name}, endPoint2Lat: ${endPoint2Lat}, endPoint2Lon: ${endPoint2Lon}, dataRate1To2: ${dataRate1To2}, dataRate2To1: ${dataRate2To1}, sysCap: ${sysCap}, opsCap: ${opsCap}}';
+    return 'LKS{ID: ${ID}, idOnOrbit1: ${idOnOrbit1}, satNo1: ${satNo1}, idOnOrbit2: ${idOnOrbit2}, satNo2: ${satNo2}, CONSTELLATION: ${CONSTELLATION}, linkName: ${linkName}, linkType: ${linkType}, linkState: ${linkState}, BAND: ${BAND}, linkStartTime: ${linkStartTime}, linkStopTime: ${linkStopTime}, idBeam1: ${idBeam1}, endPoint1Name: ${endPoint1Name}, endPoint1Lat: ${endPoint1Lat}, endPoint1Lon: ${endPoint1Lon}, idBeam2: ${idBeam2}, endPoint2Name: ${endPoint2Name}, endPoint2Lat: ${endPoint2Lat}, endPoint2Lon: ${endPoint2Lon}, dataRate1To2: ${dataRate1To2}, dataRate2To1: ${dataRate2To1}, sysCap: ${sysCap}, opsCap: ${opsCap}, signalType1To2: ${signalType1To2}, signalType2To1: ${signalType2To1}, frequency1To2Hz: ${frequency1To2Hz}, frequency2To1Hz: ${frequency2To1Hz}, transmitPower1To2Kw: ${transmitPower1To2Kw}, receivedPower2To1Dbm: ${receivedPower2To1Dbm}}';
   }
 }
 
@@ -193,7 +253,7 @@ class LKSBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(30);
   }
 
   int addIdOffset(int? offset) {
@@ -292,6 +352,30 @@ class LKSBuilder {
     fbBuilder.addOffset(23, offset);
     return fbBuilder.offset;
   }
+  int addSignalType1To2(linkSignalContent? SIGNAL_TYPE1_TO2) {
+    fbBuilder.addInt8(24, SIGNAL_TYPE1_TO2?.value);
+    return fbBuilder.offset;
+  }
+  int addSignalType2To1(linkSignalContent? SIGNAL_TYPE2_TO1) {
+    fbBuilder.addInt8(25, SIGNAL_TYPE2_TO1?.value);
+    return fbBuilder.offset;
+  }
+  int addFrequency1To2Hz(double? FREQUENCY1_TO2_HZ) {
+    fbBuilder.addFloat64(26, FREQUENCY1_TO2_HZ);
+    return fbBuilder.offset;
+  }
+  int addFrequency2To1Hz(double? FREQUENCY2_TO1_HZ) {
+    fbBuilder.addFloat64(27, FREQUENCY2_TO1_HZ);
+    return fbBuilder.offset;
+  }
+  int addTransmitPower1To2Kw(double? TRANSMIT_POWER1_TO2_KW) {
+    fbBuilder.addFloat64(28, TRANSMIT_POWER1_TO2_KW);
+    return fbBuilder.offset;
+  }
+  int addReceivedPower2To1Dbm(double? RECEIVED_POWER2_TO1_DBM) {
+    fbBuilder.addFloat64(29, RECEIVED_POWER2_TO1_DBM);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -323,6 +407,12 @@ class LKSObjectBuilder extends fb.ObjectBuilder {
   final double? _DATA_RATE2_TO1;
   final String? _SYS_CAP;
   final String? _OPS_CAP;
+  final linkSignalContent? _SIGNAL_TYPE1_TO2;
+  final linkSignalContent? _SIGNAL_TYPE2_TO1;
+  final double? _FREQUENCY1_TO2_HZ;
+  final double? _FREQUENCY2_TO1_HZ;
+  final double? _TRANSMIT_POWER1_TO2_KW;
+  final double? _RECEIVED_POWER2_TO1_DBM;
 
   LKSObjectBuilder({
     String? ID,
@@ -370,6 +460,18 @@ class LKSObjectBuilder extends fb.ObjectBuilder {
     String? sysCap,
     String? OPS_CAP,
     String? opsCap,
+    linkSignalContent? SIGNAL_TYPE1_TO2,
+    linkSignalContent? signalType1To2,
+    linkSignalContent? SIGNAL_TYPE2_TO1,
+    linkSignalContent? signalType2To1,
+    double? FREQUENCY1_TO2_HZ,
+    double? frequency1To2Hz,
+    double? FREQUENCY2_TO1_HZ,
+    double? frequency2To1Hz,
+    double? TRANSMIT_POWER1_TO2_KW,
+    double? transmitPower1To2Kw,
+    double? RECEIVED_POWER2_TO1_DBM,
+    double? receivedPower2To1Dbm,
   })
       : _ID = ID,
         _ID_ON_ORBIT1 = idOnOrbit1 ?? ID_ON_ORBIT1,
@@ -394,7 +496,13 @@ class LKSObjectBuilder extends fb.ObjectBuilder {
         _DATA_RATE1_TO2 = dataRate1To2 ?? DATA_RATE1_TO2,
         _DATA_RATE2_TO1 = dataRate2To1 ?? DATA_RATE2_TO1,
         _SYS_CAP = sysCap ?? SYS_CAP,
-        _OPS_CAP = opsCap ?? OPS_CAP;
+        _OPS_CAP = opsCap ?? OPS_CAP,
+        _SIGNAL_TYPE1_TO2 = signalType1To2 ?? SIGNAL_TYPE1_TO2,
+        _SIGNAL_TYPE2_TO1 = signalType2To1 ?? SIGNAL_TYPE2_TO1,
+        _FREQUENCY1_TO2_HZ = frequency1To2Hz ?? FREQUENCY1_TO2_HZ,
+        _FREQUENCY2_TO1_HZ = frequency2To1Hz ?? FREQUENCY2_TO1_HZ,
+        _TRANSMIT_POWER1_TO2_KW = transmitPower1To2Kw ?? TRANSMIT_POWER1_TO2_KW,
+        _RECEIVED_POWER2_TO1_DBM = receivedPower2To1Dbm ?? RECEIVED_POWER2_TO1_DBM;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -427,7 +535,7 @@ class LKSObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SYS_CAP!);
     final int? OPS_CAPOffset = _OPS_CAP == null ? null
         : fbBuilder.writeString(_OPS_CAP!);
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(30);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_ON_ORBIT1Offset);
     fbBuilder.addUint32(2, _SAT_NO1);
@@ -452,6 +560,12 @@ class LKSObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(21, _DATA_RATE2_TO1);
     fbBuilder.addOffset(22, SYS_CAPOffset);
     fbBuilder.addOffset(23, OPS_CAPOffset);
+    fbBuilder.addInt8(24, _SIGNAL_TYPE1_TO2?.value);
+    fbBuilder.addInt8(25, _SIGNAL_TYPE2_TO1?.value);
+    fbBuilder.addFloat64(26, _FREQUENCY1_TO2_HZ);
+    fbBuilder.addFloat64(27, _FREQUENCY2_TO1_HZ);
+    fbBuilder.addFloat64(28, _TRANSMIT_POWER1_TO2_KW);
+    fbBuilder.addFloat64(29, _RECEIVED_POWER2_TO1_DBM);
     return fbBuilder.endTable();
   }
 

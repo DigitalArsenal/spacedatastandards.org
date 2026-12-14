@@ -308,8 +308,27 @@ SOURCE(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Antenna type as the operating network names it, verbatim (DSN: "70M";
+ * "34M" beam waveguide; "34MHEF" high efficiency).
+ */
+ANTENNA_TYPE():string|null
+ANTENNA_TYPE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ANTENNA_TYPE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Main reflector diameter, metres; NaN when not stated.
+ */
+ANTENNA_DIAMETER_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startGST(builder:flatbuffers.Builder) {
-  builder.startObject(31);
+  builder.startObject(33);
 }
 
 static addStationId(builder:flatbuffers.Builder, STATION_IDOffset:flatbuffers.Offset) {
@@ -460,6 +479,14 @@ static addSource(builder:flatbuffers.Builder, SOURCEOffset:flatbuffers.Offset) {
   builder.addFieldOffset(30, SOURCEOffset, 0);
 }
 
+static addAntennaType(builder:flatbuffers.Builder, ANTENNA_TYPEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, ANTENNA_TYPEOffset, 0);
+}
+
+static addAntennaDiameterM(builder:flatbuffers.Builder, ANTENNA_DIAMETER_M:number) {
+  builder.addFieldFloat64(32, ANTENNA_DIAMETER_M, NaN);
+}
+
 static endGST(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // STATION_ID
@@ -474,7 +501,7 @@ static finishSizePrefixedGSTBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$GST', true);
 }
 
-static createGST(builder:flatbuffers.Builder, STATION_IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, NETWORK:gstNetwork, DOMES_NUMBEROffset:flatbuffers.Offset, CDP_NUMBEROffset:flatbuffers.Offset, FRAME_REALIZATION:gstFrameRealization, FRAME_REALIZATION_NAMEOffset:flatbuffers.Offset, REFERENCE_EPOCHOffset:flatbuffers.Offset, POSITION_X:number, POSITION_Y:number, POSITION_Z:number, VELOCITY_X:number, VELOCITY_Y:number, VELOCITY_Z:number, POSITION_SIGMA_X:number, POSITION_SIGMA_Y:number, POSITION_SIGMA_Z:number, ANTENNA_AXIS_TYPE:gstAntennaAxisType, AXIS_OFFSET_M:number, ECCENTRICITY_X:number, ECCENTRICITY_Y:number, ECCENTRICITY_Z:number, ECCENTRICITY_FRAMEOffset:flatbuffers.Offset, TRANSMIT_BANDSOffset:flatbuffers.Offset, RECEIVE_BANDSOffset:flatbuffers.Offset, CLOCK_OFFSET_S:number, CLOCK_RATE_S_PER_S:number, CLOCK_TIME_SCALEOffset:flatbuffers.Offset, VALID_FROMOffset:flatbuffers.Offset, VALID_TOOffset:flatbuffers.Offset, SOURCEOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createGST(builder:flatbuffers.Builder, STATION_IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, NETWORK:gstNetwork, DOMES_NUMBEROffset:flatbuffers.Offset, CDP_NUMBEROffset:flatbuffers.Offset, FRAME_REALIZATION:gstFrameRealization, FRAME_REALIZATION_NAMEOffset:flatbuffers.Offset, REFERENCE_EPOCHOffset:flatbuffers.Offset, POSITION_X:number, POSITION_Y:number, POSITION_Z:number, VELOCITY_X:number, VELOCITY_Y:number, VELOCITY_Z:number, POSITION_SIGMA_X:number, POSITION_SIGMA_Y:number, POSITION_SIGMA_Z:number, ANTENNA_AXIS_TYPE:gstAntennaAxisType, AXIS_OFFSET_M:number, ECCENTRICITY_X:number, ECCENTRICITY_Y:number, ECCENTRICITY_Z:number, ECCENTRICITY_FRAMEOffset:flatbuffers.Offset, TRANSMIT_BANDSOffset:flatbuffers.Offset, RECEIVE_BANDSOffset:flatbuffers.Offset, CLOCK_OFFSET_S:number, CLOCK_RATE_S_PER_S:number, CLOCK_TIME_SCALEOffset:flatbuffers.Offset, VALID_FROMOffset:flatbuffers.Offset, VALID_TOOffset:flatbuffers.Offset, SOURCEOffset:flatbuffers.Offset, ANTENNA_TYPEOffset:flatbuffers.Offset, ANTENNA_DIAMETER_M:number):flatbuffers.Offset {
   GST.startGST(builder);
   GST.addStationId(builder, STATION_IDOffset);
   GST.addName(builder, NAMEOffset);
@@ -507,6 +534,8 @@ static createGST(builder:flatbuffers.Builder, STATION_IDOffset:flatbuffers.Offse
   GST.addValidFrom(builder, VALID_FROMOffset);
   GST.addValidTo(builder, VALID_TOOffset);
   GST.addSource(builder, SOURCEOffset);
+  GST.addAntennaType(builder, ANTENNA_TYPEOffset);
+  GST.addAntennaDiameterM(builder, ANTENNA_DIAMETER_M);
   return GST.endGST(builder);
 }
 
@@ -542,7 +571,9 @@ unpack(): GSTT {
     this.CLOCK_TIME_SCALE(),
     this.VALID_FROM(),
     this.VALID_TO(),
-    this.SOURCE()
+    this.SOURCE(),
+    this.ANTENNA_TYPE(),
+    this.ANTENNA_DIAMETER_M()
   );
 }
 
@@ -579,6 +610,8 @@ unpackTo(_o: GSTT): void {
   _o.VALID_FROM = this.VALID_FROM();
   _o.VALID_TO = this.VALID_TO();
   _o.SOURCE = this.SOURCE();
+  _o.ANTENNA_TYPE = this.ANTENNA_TYPE();
+  _o.ANTENNA_DIAMETER_M = this.ANTENNA_DIAMETER_M();
 }
 }
 
@@ -614,7 +647,9 @@ constructor(
   public CLOCK_TIME_SCALE: string|Uint8Array|null = null,
   public VALID_FROM: string|Uint8Array|null = null,
   public VALID_TO: string|Uint8Array|null = null,
-  public SOURCE: string|Uint8Array|null = null
+  public SOURCE: string|Uint8Array|null = null,
+  public ANTENNA_TYPE: string|Uint8Array|null = null,
+  public ANTENNA_DIAMETER_M: number = NaN
 ){}
 
 
@@ -632,6 +667,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const VALID_FROM = (this.VALID_FROM !== null ? builder.createString(this.VALID_FROM!) : 0);
   const VALID_TO = (this.VALID_TO !== null ? builder.createString(this.VALID_TO!) : 0);
   const SOURCE = (this.SOURCE !== null ? builder.createString(this.SOURCE!) : 0);
+  const ANTENNA_TYPE = (this.ANTENNA_TYPE !== null ? builder.createString(this.ANTENNA_TYPE!) : 0);
 
   return GST.createGST(builder,
     STATION_ID,
@@ -664,7 +700,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     CLOCK_TIME_SCALE,
     VALID_FROM,
     VALID_TO,
-    SOURCE
+    SOURCE,
+    ANTENNA_TYPE,
+    this.ANTENNA_DIAMETER_M
   );
 }
 }

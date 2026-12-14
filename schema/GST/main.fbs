@@ -1,5 +1,5 @@
-// Hash: 873e99b02f3f229a2dc2cc48e8276a8b48dea055baa562b122f146f388603660
-// Version: 1.166.0
+// Hash: 694ba1168c166fe77b5754d729061adf223a1bc9591697bc85596a74c47c1b2a
+// Version: 1.166.1
 // -----------------------------------END_HEADER
 /// Network a tracking station belongs to. Append new values only; never
 /// reorder or reuse existing values.
@@ -139,6 +139,11 @@ table GST {
   /// Provenance of these coordinates, e.g. "DSN 810-005 rev. E", an ILRS SINEX
   /// file name, or a VLBI station catalogue identifier.
   SOURCE: string;
+  /// Antenna type as the operating network names it, verbatim (DSN: "70M";
+  /// "34M" beam waveguide; "34MHEF" high efficiency).
+  ANTENNA_TYPE: string;
+  /// Main reflector diameter, metres; NaN when not stated.
+  ANTENNA_DIAMETER_M: double = nan;
 }
 
 root_type GST;

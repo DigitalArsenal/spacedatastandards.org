@@ -347,6 +347,29 @@ class GST : Table() {
         }
     val sourceAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(64, 1)
     fun sourceInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 64, 1)
+    /**
+     * Antenna type as the operating network names it, verbatim (DSN: "70M";
+     * "34M" beam waveguide; "34MHEF" high efficiency).
+     */
+    val antennaType : String?
+        get() {
+            val o = __offset(66)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val antennaTypeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
+    fun antennaTypeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
+    /**
+     * Main reflector diameter, metres; NaN when not stated.
+     */
+    val antennaDiameterM : Double
+        get() {
+            val o = __offset(68)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsGST(_bb: ByteBuffer): GST = getRootAsGST(_bb, GST())
@@ -355,8 +378,9 @@ class GST : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun GSTBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$GST")
-        fun createGST(builder: FlatBufferBuilder, stationIdOffset: Int, nameOffset: Int, network: UByte, domesNumberOffset: Int, cdpNumberOffset: Int, frameRealization: UByte, frameRealizationNameOffset: Int, referenceEpochOffset: Int, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, positionSigmaX: Double, positionSigmaY: Double, positionSigmaZ: Double, antennaAxisType: UByte, axisOffsetM: Double, eccentricityX: Double, eccentricityY: Double, eccentricityZ: Double, eccentricityFrameOffset: Int, transmitBandsOffset: Int, receiveBandsOffset: Int, clockOffsetS: Double, clockRateSPerS: Double, clockTimeScaleOffset: Int, validFromOffset: Int, validToOffset: Int, sourceOffset: Int) : Int {
-            builder.startTable(31)
+        fun createGST(builder: FlatBufferBuilder, stationIdOffset: Int, nameOffset: Int, network: UByte, domesNumberOffset: Int, cdpNumberOffset: Int, frameRealization: UByte, frameRealizationNameOffset: Int, referenceEpochOffset: Int, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, positionSigmaX: Double, positionSigmaY: Double, positionSigmaZ: Double, antennaAxisType: UByte, axisOffsetM: Double, eccentricityX: Double, eccentricityY: Double, eccentricityZ: Double, eccentricityFrameOffset: Int, transmitBandsOffset: Int, receiveBandsOffset: Int, clockOffsetS: Double, clockRateSPerS: Double, clockTimeScaleOffset: Int, validFromOffset: Int, validToOffset: Int, sourceOffset: Int, antennaTypeOffset: Int, antennaDiameterM: Double) : Int {
+            builder.startTable(33)
+            addANTENNADIAMETERM(builder, antennaDiameterM)
             addCLOCKRATESPERS(builder, clockRateSPerS)
             addCLOCKOFFSETS(builder, clockOffsetS)
             addECCENTRICITYZ(builder, eccentricityZ)
@@ -372,6 +396,7 @@ class GST : Table() {
             addPOSITIONZ(builder, positionZ)
             addPOSITIONY(builder, positionY)
             addPOSITIONX(builder, positionX)
+            addANTENNATYPE(builder, antennaTypeOffset)
             addSOURCE(builder, sourceOffset)
             addVALIDTO(builder, validToOffset)
             addVALIDFROM(builder, validFromOffset)
@@ -390,7 +415,7 @@ class GST : Table() {
             addNETWORK(builder, network)
             return endGST(builder)
         }
-        fun startGST(builder: FlatBufferBuilder) = builder.startTable(31)
+        fun startGST(builder: FlatBufferBuilder) = builder.startTable(33)
         fun addSTATIONID(builder: FlatBufferBuilder, stationId: Int) = builder.addOffset(0, stationId, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addNETWORK(builder: FlatBufferBuilder, network: UByte) = builder.addByte(2, network.toByte(), 0)
@@ -438,6 +463,8 @@ class GST : Table() {
         fun addVALIDFROM(builder: FlatBufferBuilder, validFrom: Int) = builder.addOffset(28, validFrom, 0)
         fun addVALIDTO(builder: FlatBufferBuilder, validTo: Int) = builder.addOffset(29, validTo, 0)
         fun addSOURCE(builder: FlatBufferBuilder, source: Int) = builder.addOffset(30, source, 0)
+        fun addANTENNATYPE(builder: FlatBufferBuilder, antennaType: Int) = builder.addOffset(31, antennaType, 0)
+        fun addANTENNADIAMETERM(builder: FlatBufferBuilder, antennaDiameterM: Double) = builder.addDouble(32, antennaDiameterM, Double.NaN)
         fun endGST(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

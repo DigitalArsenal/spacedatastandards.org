@@ -212,7 +212,9 @@ struct GST FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CLOCK_TIME_SCALE = 58,
     VT_VALID_FROM = 60,
     VT_VALID_TO = 62,
-    VT_SOURCE = 64
+    VT_SOURCE = 64,
+    VT_ANTENNA_TYPE = 66,
+    VT_ANTENNA_DIAMETER_M = 68
   };
   /// Stable station identifier as used by the operating network, e.g. "DSS-63".
   const ::flatbuffers::String *STATION_ID() const {
@@ -335,6 +337,15 @@ struct GST FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *SOURCE() const {
     return GetPointer<const ::flatbuffers::String *>(VT_SOURCE);
   }
+  /// Antenna type as the operating network names it, verbatim (DSN: "70M";
+  /// "34M" beam waveguide; "34MHEF" high efficiency).
+  const ::flatbuffers::String *ANTENNA_TYPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ANTENNA_TYPE);
+  }
+  /// Main reflector diameter, metres; NaN when not stated.
+  double ANTENNA_DIAMETER_M() const {
+    return GetField<double>(VT_ANTENNA_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -384,6 +395,9 @@ struct GST FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(VALID_TO()) &&
            VerifyOffset(verifier, VT_SOURCE) &&
            verifier.VerifyString(SOURCE()) &&
+           VerifyOffset(verifier, VT_ANTENNA_TYPE) &&
+           verifier.VerifyString(ANTENNA_TYPE()) &&
+           VerifyField<double>(verifier, VT_ANTENNA_DIAMETER_M, 8) &&
            verifier.EndTable();
   }
 };
@@ -485,6 +499,12 @@ struct GSTBuilder {
   void add_SOURCE(::flatbuffers::Offset<::flatbuffers::String> SOURCE) {
     fbb_.AddOffset(GST::VT_SOURCE, SOURCE);
   }
+  void add_ANTENNA_TYPE(::flatbuffers::Offset<::flatbuffers::String> ANTENNA_TYPE) {
+    fbb_.AddOffset(GST::VT_ANTENNA_TYPE, ANTENNA_TYPE);
+  }
+  void add_ANTENNA_DIAMETER_M(double ANTENNA_DIAMETER_M) {
+    fbb_.AddElement<double>(GST::VT_ANTENNA_DIAMETER_M, ANTENNA_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit GSTBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -529,8 +549,11 @@ inline ::flatbuffers::Offset<GST> CreateGST(
     ::flatbuffers::Offset<::flatbuffers::String> CLOCK_TIME_SCALE = 0,
     ::flatbuffers::Offset<::flatbuffers::String> VALID_FROM = 0,
     ::flatbuffers::Offset<::flatbuffers::String> VALID_TO = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> SOURCE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ANTENNA_TYPE = 0,
+    double ANTENNA_DIAMETER_M = std::numeric_limits<double>::quiet_NaN()) {
   GSTBuilder builder_(_fbb);
+  builder_.add_ANTENNA_DIAMETER_M(ANTENNA_DIAMETER_M);
   builder_.add_CLOCK_RATE_S_PER_S(CLOCK_RATE_S_PER_S);
   builder_.add_CLOCK_OFFSET_S(CLOCK_OFFSET_S);
   builder_.add_ECCENTRICITY_Z(ECCENTRICITY_Z);
@@ -546,6 +569,7 @@ inline ::flatbuffers::Offset<GST> CreateGST(
   builder_.add_POSITION_Z(POSITION_Z);
   builder_.add_POSITION_Y(POSITION_Y);
   builder_.add_POSITION_X(POSITION_X);
+  builder_.add_ANTENNA_TYPE(ANTENNA_TYPE);
   builder_.add_SOURCE(SOURCE);
   builder_.add_VALID_TO(VALID_TO);
   builder_.add_VALID_FROM(VALID_FROM);
@@ -597,7 +621,9 @@ inline ::flatbuffers::Offset<GST> CreateGSTDirect(
     const char *CLOCK_TIME_SCALE = nullptr,
     const char *VALID_FROM = nullptr,
     const char *VALID_TO = nullptr,
-    const char *SOURCE = nullptr) {
+    const char *SOURCE = nullptr,
+    const char *ANTENNA_TYPE = nullptr,
+    double ANTENNA_DIAMETER_M = std::numeric_limits<double>::quiet_NaN()) {
   auto STATION_ID__ = STATION_ID ? _fbb.CreateString(STATION_ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto DOMES_NUMBER__ = DOMES_NUMBER ? _fbb.CreateString(DOMES_NUMBER) : 0;
@@ -611,6 +637,7 @@ inline ::flatbuffers::Offset<GST> CreateGSTDirect(
   auto VALID_FROM__ = VALID_FROM ? _fbb.CreateString(VALID_FROM) : 0;
   auto VALID_TO__ = VALID_TO ? _fbb.CreateString(VALID_TO) : 0;
   auto SOURCE__ = SOURCE ? _fbb.CreateString(SOURCE) : 0;
+  auto ANTENNA_TYPE__ = ANTENNA_TYPE ? _fbb.CreateString(ANTENNA_TYPE) : 0;
   return CreateGST(
       _fbb,
       STATION_ID__,
@@ -643,7 +670,9 @@ inline ::flatbuffers::Offset<GST> CreateGSTDirect(
       CLOCK_TIME_SCALE__,
       VALID_FROM__,
       VALID_TO__,
-      SOURCE__);
+      SOURCE__,
+      ANTENNA_TYPE__,
+      ANTENNA_DIAMETER_M);
 }
 
 inline const GST *GetGST(const void *buf) {
