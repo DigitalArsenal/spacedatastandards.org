@@ -29,7 +29,53 @@ enum pvnLicenseClass:
     /// The records may be republished for non-commercial use only.
     pvnLicenseClass_NonCommercial = 4
 
+class PVNSourceReceipt
+
 class PVN
+
+/// One retrieval of the source identified by the enclosing PVN.
+class PVNSourceReceipt : flatbuffers.handle
+    /// RFC 3339 UTC time of retrieval with three fractional digits.
+    def RETRIEVED_AT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters.
+    def SOURCE_SHA256() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Number of bytes covered by SOURCE_SHA256, including only the bytes
+    /// received for a range request.
+    def SOURCE_BYTES() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 8, 0)
+    /// Public location of the retrieved material, free of access credentials.
+    def SOURCE_URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Verbatim revision, edition or update marker when the source supplies one.
+    def SOURCE_VERSION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+
+def GetRootAsPVNSourceReceipt(buf:string): return PVNSourceReceipt { buf, flatbuffers.indirect(buf, 0) }
+
+struct PVNSourceReceiptBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_RETRIEVED_AT(RETRIEVED_AT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, RETRIEVED_AT)
+        return this
+    def add_SOURCE_SHA256(SOURCE_SHA256:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, SOURCE_SHA256)
+        return this
+    def add_SOURCE_BYTES(SOURCE_BYTES:int):
+        b_.PrependUint64Slot(2, SOURCE_BYTES, 0)
+        return this
+    def add_SOURCE_URL(SOURCE_URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, SOURCE_URL)
+        return this
+    def add_SOURCE_VERSION(SOURCE_VERSION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, SOURCE_VERSION)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Product Provenance
 class PVN : flatbuffers.handle
@@ -75,6 +121,7 @@ class PVN : flatbuffers.handle
     def SOURCE_VERSION() -> string:
         return flatbuffers.field_string(buf_, pos_, 22)
     /// RFC 3339 UTC fixed-millisecond time the source material was retrieved.
+    /// For several retrievals this is the latest time in SOURCE_RECEIPTS.
     def RETRIEVED_AT() -> string:
         return flatbuffers.field_string(buf_, pos_, 24)
     /// SHA-256 of the exact source payload bytes as retrieved, 64 lowercase
@@ -92,13 +139,25 @@ class PVN : flatbuffers.handle
     /// Empty when not stated.
     def PRODUCER_SHA256() -> string:
         return flatbuffers.field_string(buf_, pos_, 30)
+    /// An absent or empty vector leaves the scalar fields above in effect
+    /// for one retrieval.
+    /// For several retrievals, list every capture of the same SOURCE_ID
+    /// and SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.
+    /// Order by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,
+    /// ascending by UTF-8 bytes with an absent revision treated as empty.
+    /// Leave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and
+    /// SOURCE_BYTES at zero. Each digest and length describes one retrieval.
+    def SOURCE_RECEIPTS(i:int) -> PVNSourceReceipt:
+        return PVNSourceReceipt { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 32) + i * 4) }
+    def SOURCE_RECEIPTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 32)
 
 def GetRootAsPVN(buf:string): return PVN { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVNBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(14)
+        b_.StartObject(15)
         return this
     def add_SOURCE_ID(SOURCE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SOURCE_ID)
@@ -142,5 +201,15 @@ struct PVNBuilder:
     def add_PRODUCER_SHA256(PRODUCER_SHA256:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(13, PRODUCER_SHA256)
         return this
+    def add_SOURCE_RECEIPTS(SOURCE_RECEIPTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, SOURCE_RECEIPTS)
+        return this
     def end():
         return b_.EndObject()
+
+def PVNStartSOURCERECEIPTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def PVNCreateSOURCERECEIPTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)

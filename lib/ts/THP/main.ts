@@ -5,6 +5,7 @@
 export * from './PVN.js';
 export * from './pvnLicenseClass.js';
 export * from './pvnSourceKind.js';
+export * from './PVNSourceReceipt.js';
 export * from './THP.js';
 export * from './thpAccessTier.js';
 export * from './thpCertaintyLevel.js';

@@ -1,5 +1,5 @@
-// Hash: 0fdc7397212b0ee65c0a9363d9ee1df5ca323b23e863b4ba899809934c30c936
-// Version: 1.245.3
+// Hash: 01c1f63c23728f69b1ad02a79d3ab4d82a9e4731cd8fa246f01a5526f3446f84
+// Version: 1.245.4
 // -----------------------------------END_HEADER
 // Product Provenance (PVN)
 //
@@ -42,6 +42,21 @@ enum pvnLicenseClass : byte {
   NonCommercial
 }
 
+/// One retrieval of the source identified by the enclosing PVN.
+table PVNSourceReceipt {
+  /// RFC 3339 UTC time of retrieval with three fractional digits.
+  RETRIEVED_AT: string;
+  /// SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters.
+  SOURCE_SHA256: string;
+  /// Number of bytes covered by SOURCE_SHA256, including only the bytes
+  /// received for a range request.
+  SOURCE_BYTES: uint64;
+  /// Public location of the retrieved material, free of access credentials.
+  SOURCE_URL: string;
+  /// Verbatim revision, edition or update marker when the source supplies one.
+  SOURCE_VERSION: string;
+}
+
 /// Product Provenance
 table PVN {
   /// Publisher-stable, lowercase identifier of the source in the provider's
@@ -76,6 +91,7 @@ table PVN {
   /// its originator stamps, the stamp.
   SOURCE_VERSION: string;
   /// RFC 3339 UTC fixed-millisecond time the source material was retrieved.
+  /// For several retrievals this is the latest time in SOURCE_RECEIPTS.
   RETRIEVED_AT: string;
   /// SHA-256 of the exact source payload bytes as retrieved, 64 lowercase
   /// hexadecimal characters. Empty when the source cannot expose replayable
@@ -89,6 +105,15 @@ table PVN {
   /// that loaded the producing module: a module cannot hash its own bytes.
   /// Empty when not stated.
   PRODUCER_SHA256: string;
+  /// An absent or empty vector leaves the scalar fields above in effect
+  /// for one retrieval.
+  /// For several retrievals, list every capture of the same SOURCE_ID
+  /// and SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.
+  /// Order by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,
+  /// ascending by UTF-8 bytes with an absent revision treated as empty.
+  /// Leave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and
+  /// SOURCE_BYTES at zero. Each digest and length describes one retrieval.
+  SOURCE_RECEIPTS: [PVNSourceReceipt];
 }
 
 root_type PVN;

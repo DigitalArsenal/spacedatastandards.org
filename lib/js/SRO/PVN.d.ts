@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { PVNSourceReceipt, PVNSourceReceiptT } from './PVNSourceReceipt.js';
 import { pvnLicenseClass } from './pvnLicenseClass.js';
 import { pvnSourceKind } from './pvnSourceKind.js';
 /**
@@ -72,6 +73,7 @@ export declare class PVN implements flatbuffers.IUnpackableObject<PVNT> {
     SOURCE_VERSION(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     /**
      * RFC 3339 UTC fixed-millisecond time the source material was retrieved.
+     * For several retrievals this is the latest time in SOURCE_RECEIPTS.
      */
     RETRIEVED_AT(): string | null;
     RETRIEVED_AT(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
@@ -95,6 +97,18 @@ export declare class PVN implements flatbuffers.IUnpackableObject<PVNT> {
      */
     PRODUCER_SHA256(): string | null;
     PRODUCER_SHA256(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * An absent or empty vector leaves the scalar fields above in effect
+     * for one retrieval.
+     * For several retrievals, list every capture of the same SOURCE_ID
+     * and SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.
+     * Order by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,
+     * ascending by UTF-8 bytes with an absent revision treated as empty.
+     * Leave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and
+     * SOURCE_BYTES at zero. Each digest and length describes one retrieval.
+     */
+    SOURCE_RECEIPTS(index: number, obj?: PVNSourceReceipt): PVNSourceReceipt | null;
+    sourceReceiptsLength(): number;
     static startPVN(builder: flatbuffers.Builder): void;
     static addSourceId(builder: flatbuffers.Builder, SOURCE_IDOffset: flatbuffers.Offset): void;
     static addSourceKind(builder: flatbuffers.Builder, SOURCE_KIND: pvnSourceKind): void;
@@ -110,10 +124,13 @@ export declare class PVN implements flatbuffers.IUnpackableObject<PVNT> {
     static addSourceSha256(builder: flatbuffers.Builder, SOURCE_SHA256Offset: flatbuffers.Offset): void;
     static addSourceBytes(builder: flatbuffers.Builder, SOURCE_BYTES: bigint): void;
     static addProducerSha256(builder: flatbuffers.Builder, PRODUCER_SHA256Offset: flatbuffers.Offset): void;
+    static addSourceReceipts(builder: flatbuffers.Builder, SOURCE_RECEIPTSOffset: flatbuffers.Offset): void;
+    static createSourceReceiptsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startSourceReceiptsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endPVN(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishPVNBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedPVNBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createPVN(builder: flatbuffers.Builder, SOURCE_IDOffset: flatbuffers.Offset, SOURCE_KIND: pvnSourceKind, ORIGINATOROffset: flatbuffers.Offset, PROVIDER_IDOffset: flatbuffers.Offset, PRODUCEROffset: flatbuffers.Offset, LICENSE_CLASS: pvnLicenseClass, LICENSE_IDOffset: flatbuffers.Offset, LINEAGEOffset: flatbuffers.Offset, SOURCE_URLOffset: flatbuffers.Offset, SOURCE_VERSIONOffset: flatbuffers.Offset, RETRIEVED_ATOffset: flatbuffers.Offset, SOURCE_SHA256Offset: flatbuffers.Offset, SOURCE_BYTES: bigint, PRODUCER_SHA256Offset: flatbuffers.Offset): flatbuffers.Offset;
+    static createPVN(builder: flatbuffers.Builder, SOURCE_IDOffset: flatbuffers.Offset, SOURCE_KIND: pvnSourceKind, ORIGINATOROffset: flatbuffers.Offset, PROVIDER_IDOffset: flatbuffers.Offset, PRODUCEROffset: flatbuffers.Offset, LICENSE_CLASS: pvnLicenseClass, LICENSE_IDOffset: flatbuffers.Offset, LINEAGEOffset: flatbuffers.Offset, SOURCE_URLOffset: flatbuffers.Offset, SOURCE_VERSIONOffset: flatbuffers.Offset, RETRIEVED_ATOffset: flatbuffers.Offset, SOURCE_SHA256Offset: flatbuffers.Offset, SOURCE_BYTES: bigint, PRODUCER_SHA256Offset: flatbuffers.Offset, SOURCE_RECEIPTSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): PVNT;
     unpackTo(_o: PVNT): void;
 }
@@ -132,7 +149,8 @@ export declare class PVNT implements flatbuffers.IGeneratedObject {
     SOURCE_SHA256: string | Uint8Array | null;
     SOURCE_BYTES: bigint;
     PRODUCER_SHA256: string | Uint8Array | null;
-    constructor(SOURCE_ID?: string | Uint8Array | null, SOURCE_KIND?: pvnSourceKind, ORIGINATOR?: string | Uint8Array | null, PROVIDER_ID?: string | Uint8Array | null, PRODUCER?: string | Uint8Array | null, LICENSE_CLASS?: pvnLicenseClass, LICENSE_ID?: string | Uint8Array | null, LINEAGE?: string | Uint8Array | null, SOURCE_URL?: string | Uint8Array | null, SOURCE_VERSION?: string | Uint8Array | null, RETRIEVED_AT?: string | Uint8Array | null, SOURCE_SHA256?: string | Uint8Array | null, SOURCE_BYTES?: bigint, PRODUCER_SHA256?: string | Uint8Array | null);
+    SOURCE_RECEIPTS: (PVNSourceReceiptT)[];
+    constructor(SOURCE_ID?: string | Uint8Array | null, SOURCE_KIND?: pvnSourceKind, ORIGINATOR?: string | Uint8Array | null, PROVIDER_ID?: string | Uint8Array | null, PRODUCER?: string | Uint8Array | null, LICENSE_CLASS?: pvnLicenseClass, LICENSE_ID?: string | Uint8Array | null, LINEAGE?: string | Uint8Array | null, SOURCE_URL?: string | Uint8Array | null, SOURCE_VERSION?: string | Uint8Array | null, RETRIEVED_AT?: string | Uint8Array | null, SOURCE_SHA256?: string | Uint8Array | null, SOURCE_BYTES?: bigint, PRODUCER_SHA256?: string | Uint8Array | null, SOURCE_RECEIPTS?: (PVNSourceReceiptT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PVN.d.ts.map

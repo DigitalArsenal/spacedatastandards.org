@@ -233,6 +233,7 @@ func (rcv *PVN) SourceVersion() []byte {
 /// Source revision, edition or upstream update marker verbatim: for a file
 /// its originator stamps, the stamp.
 /// RFC 3339 UTC fixed-millisecond time the source material was retrieved.
+/// For several retrievals this is the latest time in SOURCE_RECEIPTS.
 func (rcv *PVN) RETRIEVED_AT() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
 	if o != 0 {
@@ -246,6 +247,7 @@ func (rcv *PVN) RetrievedAt() []byte {
 }
 
 /// RFC 3339 UTC fixed-millisecond time the source material was retrieved.
+/// For several retrievals this is the latest time in SOURCE_RECEIPTS.
 /// SHA-256 of the exact source payload bytes as retrieved, 64 lowercase
 /// hexadecimal characters. Empty when the source cannot expose replayable
 /// bytes.
@@ -308,8 +310,55 @@ func (rcv *PVN) ProducerSha256() []byte {
 /// module.wasm), 64 lowercase hexadecimal characters. Stamped by the host
 /// that loaded the producing module: a module cannot hash its own bytes.
 /// Empty when not stated.
+/// An absent or empty vector leaves the scalar fields above in effect
+/// for one retrieval.
+/// For several retrievals, list every capture of the same SOURCE_ID
+/// and SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.
+/// Order by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,
+/// ascending by UTF-8 bytes with an absent revision treated as empty.
+/// Leave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and
+/// SOURCE_BYTES at zero. Each digest and length describes one retrieval.
+func (rcv *PVN) SOURCE_RECEIPTS(obj *PVNSourceReceipt, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(PVNSourceReceipt)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *PVN) SourceReceipts(obj *PVNSourceReceipt, j int) bool {
+	return rcv.SOURCE_RECEIPTS(obj, j)
+}
+
+func (rcv *PVN) SOURCE_RECEIPTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PVN) SourceReceiptsLength() int {
+	return rcv.SOURCE_RECEIPTSLength()
+}
+
+/// An absent or empty vector leaves the scalar fields above in effect
+/// for one retrieval.
+/// For several retrievals, list every capture of the same SOURCE_ID
+/// and SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.
+/// Order by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,
+/// ascending by UTF-8 bytes with an absent revision treated as empty.
+/// Leave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and
+/// SOURCE_BYTES at zero. Each digest and length describes one retrieval.
 func PVNStart(builder *flatbuffers.Builder) {
-	builder.StartObject(14)
+	builder.StartObject(15)
 }
 func PVNAddSOURCE_ID(builder *flatbuffers.Builder, SOURCE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SOURCE_ID), 0)
@@ -394,6 +443,18 @@ func PVNAddPRODUCER_SHA256(builder *flatbuffers.Builder, PRODUCER_SHA256 flatbuf
 }
 func PVNAddProducerSha256(builder *flatbuffers.Builder, PRODUCER_SHA256 flatbuffers.UOffsetT) {
 	PVNAddPRODUCER_SHA256(builder, PRODUCER_SHA256)
+}
+func PVNAddSOURCE_RECEIPTS(builder *flatbuffers.Builder, SOURCE_RECEIPTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(14, flatbuffers.UOffsetT(SOURCE_RECEIPTS), 0)
+}
+func PVNAddSourceReceipts(builder *flatbuffers.Builder, SOURCE_RECEIPTS flatbuffers.UOffsetT) {
+	PVNAddSOURCE_RECEIPTS(builder, SOURCE_RECEIPTS)
+}
+func PVNStartSOURCE_RECEIPTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func PVNStartSourceReceiptsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PVNStartSOURCE_RECEIPTSVector(builder, numElems)
 }
 func PVNEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -13,6 +13,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct PVNSourceReceipt;
+struct PVNSourceReceiptBuilder;
+
 struct PVN;
 struct PVNBuilder;
 
@@ -108,6 +111,119 @@ inline const char *EnumNamepvnLicenseClass(pvnLicenseClass e) {
   return EnumNamespvnLicenseClass()[index];
 }
 
+/// One retrieval of the source identified by the enclosing PVN.
+struct PVNSourceReceipt FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PVNSourceReceiptBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_RETRIEVED_AT = 4,
+    VT_SOURCE_SHA256 = 6,
+    VT_SOURCE_BYTES = 8,
+    VT_SOURCE_URL = 10,
+    VT_SOURCE_VERSION = 12
+  };
+  /// RFC 3339 UTC time of retrieval with three fractional digits.
+  const ::flatbuffers::String *RETRIEVED_AT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RETRIEVED_AT);
+  }
+  /// SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters.
+  const ::flatbuffers::String *SOURCE_SHA256() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_SHA256);
+  }
+  /// Number of bytes covered by SOURCE_SHA256, including only the bytes
+  /// received for a range request.
+  uint64_t SOURCE_BYTES() const {
+    return GetField<uint64_t>(VT_SOURCE_BYTES, 0);
+  }
+  /// Public location of the retrieved material, free of access credentials.
+  const ::flatbuffers::String *SOURCE_URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_URL);
+  }
+  /// Verbatim revision, edition or update marker when the source supplies one.
+  const ::flatbuffers::String *SOURCE_VERSION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_VERSION);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_RETRIEVED_AT) &&
+           verifier.VerifyString(RETRIEVED_AT()) &&
+           VerifyOffset(verifier, VT_SOURCE_SHA256) &&
+           verifier.VerifyString(SOURCE_SHA256()) &&
+           VerifyField<uint64_t>(verifier, VT_SOURCE_BYTES, 8) &&
+           VerifyOffset(verifier, VT_SOURCE_URL) &&
+           verifier.VerifyString(SOURCE_URL()) &&
+           VerifyOffset(verifier, VT_SOURCE_VERSION) &&
+           verifier.VerifyString(SOURCE_VERSION()) &&
+           verifier.EndTable();
+  }
+};
+
+struct PVNSourceReceiptBuilder {
+  typedef PVNSourceReceipt Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_RETRIEVED_AT(::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT) {
+    fbb_.AddOffset(PVNSourceReceipt::VT_RETRIEVED_AT, RETRIEVED_AT);
+  }
+  void add_SOURCE_SHA256(::flatbuffers::Offset<::flatbuffers::String> SOURCE_SHA256) {
+    fbb_.AddOffset(PVNSourceReceipt::VT_SOURCE_SHA256, SOURCE_SHA256);
+  }
+  void add_SOURCE_BYTES(uint64_t SOURCE_BYTES) {
+    fbb_.AddElement<uint64_t>(PVNSourceReceipt::VT_SOURCE_BYTES, SOURCE_BYTES, 0);
+  }
+  void add_SOURCE_URL(::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL) {
+    fbb_.AddOffset(PVNSourceReceipt::VT_SOURCE_URL, SOURCE_URL);
+  }
+  void add_SOURCE_VERSION(::flatbuffers::Offset<::flatbuffers::String> SOURCE_VERSION) {
+    fbb_.AddOffset(PVNSourceReceipt::VT_SOURCE_VERSION, SOURCE_VERSION);
+  }
+  explicit PVNSourceReceiptBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PVNSourceReceipt> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PVNSourceReceipt>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PVNSourceReceipt> CreatePVNSourceReceipt(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_SHA256 = 0,
+    uint64_t SOURCE_BYTES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_VERSION = 0) {
+  PVNSourceReceiptBuilder builder_(_fbb);
+  builder_.add_SOURCE_BYTES(SOURCE_BYTES);
+  builder_.add_SOURCE_VERSION(SOURCE_VERSION);
+  builder_.add_SOURCE_URL(SOURCE_URL);
+  builder_.add_SOURCE_SHA256(SOURCE_SHA256);
+  builder_.add_RETRIEVED_AT(RETRIEVED_AT);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<PVNSourceReceipt> CreatePVNSourceReceiptDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *RETRIEVED_AT = nullptr,
+    const char *SOURCE_SHA256 = nullptr,
+    uint64_t SOURCE_BYTES = 0,
+    const char *SOURCE_URL = nullptr,
+    const char *SOURCE_VERSION = nullptr) {
+  auto RETRIEVED_AT__ = RETRIEVED_AT ? _fbb.CreateString(RETRIEVED_AT) : 0;
+  auto SOURCE_SHA256__ = SOURCE_SHA256 ? _fbb.CreateString(SOURCE_SHA256) : 0;
+  auto SOURCE_URL__ = SOURCE_URL ? _fbb.CreateString(SOURCE_URL) : 0;
+  auto SOURCE_VERSION__ = SOURCE_VERSION ? _fbb.CreateString(SOURCE_VERSION) : 0;
+  return CreatePVNSourceReceipt(
+      _fbb,
+      RETRIEVED_AT__,
+      SOURCE_SHA256__,
+      SOURCE_BYTES,
+      SOURCE_URL__,
+      SOURCE_VERSION__);
+}
+
 /// Product Provenance
 struct PVN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef PVNBuilder Builder;
@@ -125,7 +241,8 @@ struct PVN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_RETRIEVED_AT = 24,
     VT_SOURCE_SHA256 = 26,
     VT_SOURCE_BYTES = 28,
-    VT_PRODUCER_SHA256 = 30
+    VT_PRODUCER_SHA256 = 30,
+    VT_SOURCE_RECEIPTS = 32
   };
   /// Publisher-stable, lowercase identifier of the source in the provider's
   /// registry of sources.
@@ -179,6 +296,7 @@ struct PVN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_VERSION);
   }
   /// RFC 3339 UTC fixed-millisecond time the source material was retrieved.
+  /// For several retrievals this is the latest time in SOURCE_RECEIPTS.
   const ::flatbuffers::String *RETRIEVED_AT() const {
     return GetPointer<const ::flatbuffers::String *>(VT_RETRIEVED_AT);
   }
@@ -199,6 +317,17 @@ struct PVN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   /// Empty when not stated.
   const ::flatbuffers::String *PRODUCER_SHA256() const {
     return GetPointer<const ::flatbuffers::String *>(VT_PRODUCER_SHA256);
+  }
+  /// An absent or empty vector leaves the scalar fields above in effect
+  /// for one retrieval.
+  /// For several retrievals, list every capture of the same SOURCE_ID
+  /// and SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.
+  /// Order by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,
+  /// ascending by UTF-8 bytes with an absent revision treated as empty.
+  /// Leave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and
+  /// SOURCE_BYTES at zero. Each digest and length describes one retrieval.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<PVNSourceReceipt>> *SOURCE_RECEIPTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PVNSourceReceipt>> *>(VT_SOURCE_RECEIPTS);
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -228,6 +357,9 @@ struct PVN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint64_t>(verifier, VT_SOURCE_BYTES, 8) &&
            VerifyOffset(verifier, VT_PRODUCER_SHA256) &&
            verifier.VerifyString(PRODUCER_SHA256()) &&
+           VerifyOffset(verifier, VT_SOURCE_RECEIPTS) &&
+           verifier.VerifyVector(SOURCE_RECEIPTS()) &&
+           verifier.VerifyVectorOfTables(SOURCE_RECEIPTS()) &&
            verifier.EndTable();
   }
 };
@@ -278,6 +410,9 @@ struct PVNBuilder {
   void add_PRODUCER_SHA256(::flatbuffers::Offset<::flatbuffers::String> PRODUCER_SHA256) {
     fbb_.AddOffset(PVN::VT_PRODUCER_SHA256, PRODUCER_SHA256);
   }
+  void add_SOURCE_RECEIPTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVNSourceReceipt>>> SOURCE_RECEIPTS) {
+    fbb_.AddOffset(PVN::VT_SOURCE_RECEIPTS, SOURCE_RECEIPTS);
+  }
   explicit PVNBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -304,9 +439,11 @@ inline ::flatbuffers::Offset<PVN> CreatePVN(
     ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SOURCE_SHA256 = 0,
     uint64_t SOURCE_BYTES = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> PRODUCER_SHA256 = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> PRODUCER_SHA256 = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVNSourceReceipt>>> SOURCE_RECEIPTS = 0) {
   PVNBuilder builder_(_fbb);
   builder_.add_SOURCE_BYTES(SOURCE_BYTES);
+  builder_.add_SOURCE_RECEIPTS(SOURCE_RECEIPTS);
   builder_.add_PRODUCER_SHA256(PRODUCER_SHA256);
   builder_.add_SOURCE_SHA256(SOURCE_SHA256);
   builder_.add_RETRIEVED_AT(RETRIEVED_AT);
@@ -338,7 +475,8 @@ inline ::flatbuffers::Offset<PVN> CreatePVNDirect(
     const char *RETRIEVED_AT = nullptr,
     const char *SOURCE_SHA256 = nullptr,
     uint64_t SOURCE_BYTES = 0,
-    const char *PRODUCER_SHA256 = nullptr) {
+    const char *PRODUCER_SHA256 = nullptr,
+    const std::vector<::flatbuffers::Offset<PVNSourceReceipt>> *SOURCE_RECEIPTS = nullptr) {
   auto SOURCE_ID__ = SOURCE_ID ? _fbb.CreateString(SOURCE_ID) : 0;
   auto ORIGINATOR__ = ORIGINATOR ? _fbb.CreateString(ORIGINATOR) : 0;
   auto PROVIDER_ID__ = PROVIDER_ID ? _fbb.CreateString(PROVIDER_ID) : 0;
@@ -350,6 +488,7 @@ inline ::flatbuffers::Offset<PVN> CreatePVNDirect(
   auto RETRIEVED_AT__ = RETRIEVED_AT ? _fbb.CreateString(RETRIEVED_AT) : 0;
   auto SOURCE_SHA256__ = SOURCE_SHA256 ? _fbb.CreateString(SOURCE_SHA256) : 0;
   auto PRODUCER_SHA256__ = PRODUCER_SHA256 ? _fbb.CreateString(PRODUCER_SHA256) : 0;
+  auto SOURCE_RECEIPTS__ = SOURCE_RECEIPTS ? _fbb.CreateVector<::flatbuffers::Offset<PVNSourceReceipt>>(*SOURCE_RECEIPTS) : 0;
   return CreatePVN(
       _fbb,
       SOURCE_ID__,
@@ -365,7 +504,8 @@ inline ::flatbuffers::Offset<PVN> CreatePVNDirect(
       RETRIEVED_AT__,
       SOURCE_SHA256__,
       SOURCE_BYTES,
-      PRODUCER_SHA256__);
+      PRODUCER_SHA256__,
+      SOURCE_RECEIPTS__);
 }
 
 inline const PVN *GetPVN(const void *buf) {

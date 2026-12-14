@@ -45,6 +45,7 @@ export * from './PolarizationType.js';
 export * from './PVN.js';
 export * from './pvnLicenseClass.js';
 export * from './pvnSourceKind.js';
+export * from './PVNSourceReceipt.js';
 export * from './radarObsType.js';
 export * from './RDO.js';
 export * from './RFM.js';
