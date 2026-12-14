@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { ADFFollowUp, ADFFollowUpT } from './ADFFollowUp.js';
 import { ADFHeliocentricOrbit, ADFHeliocentricOrbitT } from './ADFHeliocentricOrbit.js';
 import { ADFMediaRef, ADFMediaRefT } from './ADFMediaRef.js';
 import { ADFReproFile, ADFReproFileT } from './ADFReproFile.js';
@@ -631,8 +632,21 @@ PROVENANCE(obj?:PVN):PVN|null {
   return offset ? (obj || new PVN()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Follow-ups and corrections attached to this finding, in source order.
+ */
+FOLLOW_UPS(index: number, obj?:ADFFollowUp):ADFFollowUp|null {
+  const offset = this.bb!.__offset(this.bb_pos, 122);
+  return offset ? (obj || new ADFFollowUp()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+followUpsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 122);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startADF(builder:flatbuffers.Builder) {
-  builder.startObject(59);
+  builder.startObject(60);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -967,6 +981,22 @@ static addProvenance(builder:flatbuffers.Builder, PROVENANCEOffset:flatbuffers.O
   builder.addFieldOffset(58, PROVENANCEOffset, 0);
 }
 
+static addFollowUps(builder:flatbuffers.Builder, FOLLOW_UPSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(59, FOLLOW_UPSOffset, 0);
+}
+
+static createFollowUpsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startFollowUpsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endADF(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -1042,7 +1072,8 @@ unpack(): ADFT {
     this.bb!.createObjList<ADFReproFile, ADFReproFileT>(this.REPRODUCE_FILES.bind(this), this.reproduceFilesLength()),
     this.bb!.createObjList<ADFVettingCheck, ADFVettingCheckT>(this.VETTING_CHECKS.bind(this), this.vettingChecksLength()),
     this.bb!.createScalarList<string>(this.HARD_ERRORS.bind(this), this.hardErrorsLength()),
-    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null)
+    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
+    this.bb!.createObjList<ADFFollowUp, ADFFollowUpT>(this.FOLLOW_UPS.bind(this), this.followUpsLength())
   );
 }
 
@@ -1107,6 +1138,7 @@ unpackTo(_o: ADFT): void {
   _o.VETTING_CHECKS = this.bb!.createObjList<ADFVettingCheck, ADFVettingCheckT>(this.VETTING_CHECKS.bind(this), this.vettingChecksLength());
   _o.HARD_ERRORS = this.bb!.createScalarList<string>(this.HARD_ERRORS.bind(this), this.hardErrorsLength());
   _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
+  _o.FOLLOW_UPS = this.bb!.createObjList<ADFFollowUp, ADFFollowUpT>(this.FOLLOW_UPS.bind(this), this.followUpsLength());
 }
 }
 
@@ -1170,7 +1202,8 @@ constructor(
   public REPRODUCE_FILES: (ADFReproFileT)[] = [],
   public VETTING_CHECKS: (ADFVettingCheckT)[] = [],
   public HARD_ERRORS: (string)[] = [],
-  public PROVENANCE: PVNT|null = null
+  public PROVENANCE: PVNT|null = null,
+  public FOLLOW_UPS: (ADFFollowUpT)[] = []
 ){}
 
 
@@ -1221,6 +1254,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const VETTING_CHECKS = ADF.createVettingChecksVector(builder, builder.createObjectOffsetList(this.VETTING_CHECKS));
   const HARD_ERRORS = ADF.createHardErrorsVector(builder, builder.createObjectOffsetList(this.HARD_ERRORS));
   const PROVENANCE = (this.PROVENANCE !== null ? this.PROVENANCE!.pack(builder) : 0);
+  const FOLLOW_UPS = ADF.createFollowUpsVector(builder, builder.createObjectOffsetList(this.FOLLOW_UPS));
 
   ADF.startADF(builder);
   ADF.addId(builder, ID);
@@ -1282,6 +1316,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   ADF.addVettingChecks(builder, VETTING_CHECKS);
   ADF.addHardErrors(builder, HARD_ERRORS);
   ADF.addProvenance(builder, PROVENANCE);
+  ADF.addFollowUps(builder, FOLLOW_UPS);
 
   return ADF.endADF(builder);
 }

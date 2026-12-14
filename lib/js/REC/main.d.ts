@@ -75,6 +75,8 @@ export * from './ADF.js';
 export * from './adfCheckResult.js';
 export * from './adfClaimType.js';
 export * from './ADFCOLLECTION.js';
+export * from './ADFFollowUp.js';
+export * from './adfFollowUpKind.js';
 export * from './ADFHeliocentricOrbit.js';
 export * from './ADFMediaRef.js';
 export * from './ADFObsNight.js';

@@ -783,6 +783,22 @@ class ADF : Table() {
             null
         }
     }
+    /**
+     * Follow-ups and corrections attached to this finding, in source order.
+     */
+    fun followUps(j: Int) : ADFFollowUp? = followUps(ADFFollowUp(), j)
+    fun followUps(obj: ADFFollowUp, j: Int) : ADFFollowUp? {
+        val o = __offset(122)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val followUpsLength : Int
+        get() {
+            val o = __offset(122); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsADF(_bb: ByteBuffer): ADF = getRootAsADF(_bb, ADF())
@@ -791,12 +807,13 @@ class ADF : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun ADFBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ADF")
-        fun createADF(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, shortDescriptionOffset: Int, subtitleOffset: Int, claimOffset: Int, claimKind: Byte, claimTypeTextOffset: Int, lifecycleStatus: Byte, statusTextOffset: Int, kindOffset: Int, moving: Boolean, knownHost: Boolean, batchCount: UInt, viewerKind: Byte, raDeg: Double, decDeg: Double, hasCoords: Boolean, epochMjd: Double, hasEpochMjd: Boolean, discovererOffset: Int, discoveredDateOffset: Int, observedByOffset: Int, measuredByOffset: Int, foundByOffset: Int, surveyOffset: Int, dataReleaseOffset: Int, usageRulesOffset: Int, knownCheckDateOffset: Int, knownCheckResultOffset: Int, reportedToOffset: Int, registryNameOffset: Int, sourceRepoOffset: Int, sourceUrlOffset: Int, previewUrlOffset: Int, prNumber: UInt, commitShaOffset: Int, contentSha256Offset: Int, publishedAtMs: Long, reproduceCommandOffset: Int, reproduceRepoOffset: Int, dataInputsOffset: Int, evidenceOffset: Int, measuredOffset: Int, inferredOffset: Int, confidenceOffset: Int, leftOutOffset: Int, openQuestionsOffset: Int, correctionsOffset: Int, discovererHandlesOffset: Int, identifiersOffset: Int, knownCheckSourcesOffset: Int, summaryRowsOffset: Int, orbitOffset: Int, viewerDataOffset: Int, imagesOffset: Int, reproduceFilesOffset: Int, vettingChecksOffset: Int, hardErrorsOffset: Int, provenanceOffset: Int) : Int {
-            builder.startTable(59)
+        fun createADF(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, shortDescriptionOffset: Int, subtitleOffset: Int, claimOffset: Int, claimKind: Byte, claimTypeTextOffset: Int, lifecycleStatus: Byte, statusTextOffset: Int, kindOffset: Int, moving: Boolean, knownHost: Boolean, batchCount: UInt, viewerKind: Byte, raDeg: Double, decDeg: Double, hasCoords: Boolean, epochMjd: Double, hasEpochMjd: Boolean, discovererOffset: Int, discoveredDateOffset: Int, observedByOffset: Int, measuredByOffset: Int, foundByOffset: Int, surveyOffset: Int, dataReleaseOffset: Int, usageRulesOffset: Int, knownCheckDateOffset: Int, knownCheckResultOffset: Int, reportedToOffset: Int, registryNameOffset: Int, sourceRepoOffset: Int, sourceUrlOffset: Int, previewUrlOffset: Int, prNumber: UInt, commitShaOffset: Int, contentSha256Offset: Int, publishedAtMs: Long, reproduceCommandOffset: Int, reproduceRepoOffset: Int, dataInputsOffset: Int, evidenceOffset: Int, measuredOffset: Int, inferredOffset: Int, confidenceOffset: Int, leftOutOffset: Int, openQuestionsOffset: Int, correctionsOffset: Int, discovererHandlesOffset: Int, identifiersOffset: Int, knownCheckSourcesOffset: Int, summaryRowsOffset: Int, orbitOffset: Int, viewerDataOffset: Int, imagesOffset: Int, reproduceFilesOffset: Int, vettingChecksOffset: Int, hardErrorsOffset: Int, provenanceOffset: Int, followUpsOffset: Int) : Int {
+            builder.startTable(60)
             addPUBLISHEDATMS(builder, publishedAtMs)
             addEPOCHMJD(builder, epochMjd)
             addDECDEG(builder, decDeg)
             addRADEG(builder, raDeg)
+            addFOLLOWUPS(builder, followUpsOffset)
             addPROVENANCE(builder, provenanceOffset)
             addHARDERRORS(builder, hardErrorsOffset)
             addVETTINGCHECKS(builder, vettingChecksOffset)
@@ -854,7 +871,7 @@ class ADF : Table() {
             addCLAIMKIND(builder, claimKind)
             return endADF(builder)
         }
-        fun startADF(builder: FlatBufferBuilder) = builder.startTable(59)
+        fun startADF(builder: FlatBufferBuilder) = builder.startTable(60)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addSHORTDESCRIPTION(builder: FlatBufferBuilder, shortDescription: Int) = builder.addOffset(2, shortDescription, 0)
@@ -978,6 +995,15 @@ class ADF : Table() {
         }
         fun startHardErrorsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addPROVENANCE(builder: FlatBufferBuilder, provenance: Int) = builder.addOffset(58, provenance, 0)
+        fun addFOLLOWUPS(builder: FlatBufferBuilder, followUps: Int) = builder.addOffset(59, followUps, 0)
+        fun createFollowUpsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startFollowUpsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endADF(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

@@ -191,6 +191,54 @@ class _adfCheckResultReader extends fb.Reader<adfCheckResult> {
       adfCheckResult.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Kind of a follow-up attached to an existing finding, as the source names it
+///  (verbatim in ADFFollowUp.KIND_TEXT). Append new values only.
+enum adfFollowUpKind {
+  UNSPECIFIED(0),
+  FOLLOW_UP(1),
+  CORRECTION(2),
+  AUDIT(3),
+  NOTE(4),
+  PRECOVERY(5),
+  REFUTATION(6),
+  REFINEMENT(7);
+
+  final int value;
+  const adfFollowUpKind(this.value);
+
+  factory adfFollowUpKind.fromValue(int value) {
+    switch (value) {
+      case 0: return adfFollowUpKind.UNSPECIFIED;
+      case 1: return adfFollowUpKind.FOLLOW_UP;
+      case 2: return adfFollowUpKind.CORRECTION;
+      case 3: return adfFollowUpKind.AUDIT;
+      case 4: return adfFollowUpKind.NOTE;
+      case 5: return adfFollowUpKind.PRECOVERY;
+      case 6: return adfFollowUpKind.REFUTATION;
+      case 7: return adfFollowUpKind.REFINEMENT;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static adfFollowUpKind? _createOrNull(int? value) =>
+      value == null ? null : adfFollowUpKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 7;
+  static const fb.Reader<adfFollowUpKind> reader = _adfFollowUpKindReader();
+}
+
+class _adfFollowUpKindReader extends fb.Reader<adfFollowUpKind> {
+  const _adfFollowUpKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  adfFollowUpKind read(fb.BufferContext bc, int offset) =>
+      adfFollowUpKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Compact key/value display row on a finding ledger card.
 class ADFSummaryRow {
   ADFSummaryRow._(this._bc, this._bcOffset);
@@ -1727,6 +1775,384 @@ class ADFVettingCheckObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Follow-up or correction attached to an existing finding without editing it
+///  (Skydex findings/followups/<parent-id>/<slug>.md). Scalar, string, and enum
+///  fields precede vector and nested table fields so FlatSQL projects them.
+class ADFFollowUp {
+  ADFFollowUp._(this._bc, this._bcOffset);
+  factory ADFFollowUp(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ADFFollowUp> reader = _ADFFollowUpReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  ID (ADF.ID) of the existing parent finding this follow-up is attached to.
+  String? get PARENT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get parentId => PARENT_ID;
+  ///  Unique lowercase slug of this follow-up under its parent.
+  String? get ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  ///  Concise headline of the follow-up, audit, or refinement.
+  String? get TITLE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  Structured follow-up kind.
+  adfFollowUpKind get KIND => adfFollowUpKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 10, 0));
+  ///  Verbatim kind string preserved from the source document (e.g., "follow-up", "refinement").
+  String? get KIND_TEXT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get kindText => KIND_TEXT;
+  ///  Author attribution line with GitHub handle (e.g., "Name (@github-handle)"); the handle owns edits.
+  String? get AUTHOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  ///  UTC calendar date of the follow-up (ISO YYYY-MM-DD).
+  String? get DATE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  ///  One or two sentences stating the result, data checked, and conclusion (24-280 chars for Skydex).
+  String? get SUMMARY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  ///  Optional external repository, notebook, or paper URL holding the full reproduction.
+  String? get REPO => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  ///  Command line that reproduces the follow-up's calculation.
+  String? get REPRODUCE_COMMAND => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get reproduceCommand => REPRODUCE_COMMAND;
+  ///  Description of the public archive or TAP query inputs the follow-up used.
+  String? get DATA_INPUTS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  String? get dataInputs => DATA_INPUTS;
+  ///  Credit: telescope / observatory / team that acquired the follow-up's data.
+  String? get OBSERVED_BY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+  String? get observedBy => OBSERVED_BY;
+  ///  Credit: pipeline or person who reduced the follow-up's measurements.
+  String? get MEASURED_BY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  String? get measuredBy => MEASURED_BY;
+  ///  Credit: person(s) credited with the follow-up's result.
+  String? get FOUND_BY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
+  String? get foundBy => FOUND_BY;
+  ///  Official clearing-house submission status or receipt for the follow-up ("not yet", MPC/TNS/VSX ID).
+  String? get REPORTED_TO => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 32);
+  String? get reportedTo => REPORTED_TO;
+  ///  ICRS Right Ascension in degrees [0, 360]; meaningful when HAS_COORDS.
+  double get RA_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, 0.0);
+  double get raDeg => RA_DEG;
+  ///  ICRS Declination in degrees [-90, +90]; meaningful when HAS_COORDS.
+  double get DEC_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, 0.0);
+  double get decDeg => DEC_DEG;
+  ///  True when RA_DEG and DEC_DEG are populated.
+  bool get HAS_COORDS => const fb.BoolReader().vTableGet(_bc, _bcOffset, 38, false);
+  bool get hasCoords => HAS_COORDS;
+  ///  True when the author has retracted this follow-up (kept, never deleted).
+  bool get WITHDRAWN => const fb.BoolReader().vTableGet(_bc, _bcOffset, 40, false);
+  ///  Markdown body of the follow-up after its front matter (e.g., its Findings section).
+  String? get BODY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 42);
+  ///  Lowercase GitHub handles authorized to update this follow-up (source "github" list, else extracted from AUTHOR).
+  List<String>? get AUTHOR_HANDLES => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 44);
+  List<String>? get authorHandles => AUTHOR_HANDLES;
+  ///  Compact label/value evidence rows shown in the follow-up ledger.
+  List<ADFSummaryRow>? get EVIDENCE => const fb.ListReader<ADFSummaryRow>(ADFSummaryRow.reader).vTableGetNullable(_bc, _bcOffset, 46);
+  ///  Attached reproduction scripts and derived tables.
+  List<ADFReproFile>? get REPRODUCE => const fb.ListReader<ADFReproFile>(ADFReproFile.reader).vTableGetNullable(_bc, _bcOffset, 48);
+  ///  Optional interactive plot, in the same viewer schema as the parent finding's VIEWER_DATA.
+  ADFViewerData? get PLOT => ADFViewerData.reader.vTableGetNullable(_bc, _bcOffset, 50);
+  ///  Sky cutouts and figures for the follow-up.
+  List<ADFMediaRef>? get IMAGES => const fb.ListReader<ADFMediaRef>(ADFMediaRef.reader).vTableGetNullable(_bc, _bcOffset, 52);
+
+  @override
+  String toString() {
+    return 'ADFFollowUp{parentId: ${parentId}, ID: ${ID}, TITLE: ${TITLE}, KIND: ${KIND}, kindText: ${kindText}, AUTHOR: ${AUTHOR}, DATE: ${DATE}, SUMMARY: ${SUMMARY}, REPO: ${REPO}, reproduceCommand: ${reproduceCommand}, dataInputs: ${dataInputs}, observedBy: ${observedBy}, measuredBy: ${measuredBy}, foundBy: ${foundBy}, reportedTo: ${reportedTo}, raDeg: ${raDeg}, decDeg: ${decDeg}, hasCoords: ${hasCoords}, WITHDRAWN: ${WITHDRAWN}, BODY: ${BODY}, authorHandles: ${authorHandles}, EVIDENCE: ${EVIDENCE}, REPRODUCE: ${REPRODUCE}, PLOT: ${PLOT}, IMAGES: ${IMAGES}}';
+  }
+}
+
+class _ADFFollowUpReader extends fb.TableReader<ADFFollowUp> {
+  const _ADFFollowUpReader();
+
+  @override
+  ADFFollowUp createObject(fb.BufferContext bc, int offset) =>
+    ADFFollowUp._(bc, offset);
+}
+
+class ADFFollowUpBuilder {
+  ADFFollowUpBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(25);
+  }
+
+  int addParentIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addTitleOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addKind(adfFollowUpKind? KIND) {
+    fbBuilder.addInt8(3, KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addKindTextOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addAuthorOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addDateOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addSummaryOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addRepoOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addReproduceCommandOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addDataInputsOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+  int addObservedByOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+  int addMeasuredByOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addFoundByOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addReportedToOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+  int addRaDeg(double? RA_DEG) {
+    fbBuilder.addFloat64(15, RA_DEG);
+    return fbBuilder.offset;
+  }
+  int addDecDeg(double? DEC_DEG) {
+    fbBuilder.addFloat64(16, DEC_DEG);
+    return fbBuilder.offset;
+  }
+  int addHasCoords(bool? HAS_COORDS) {
+    fbBuilder.addBool(17, HAS_COORDS);
+    return fbBuilder.offset;
+  }
+  int addWithdrawn(bool? WITHDRAWN) {
+    fbBuilder.addBool(18, WITHDRAWN);
+    return fbBuilder.offset;
+  }
+  int addBodyOffset(int? offset) {
+    fbBuilder.addOffset(19, offset);
+    return fbBuilder.offset;
+  }
+  int addAuthorHandlesOffset(int? offset) {
+    fbBuilder.addOffset(20, offset);
+    return fbBuilder.offset;
+  }
+  int addEvidenceOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addReproduceOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addPlotOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
+  int addImagesOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ADFFollowUpObjectBuilder extends fb.ObjectBuilder {
+  final String? _PARENT_ID;
+  final String? _ID;
+  final String? _TITLE;
+  final adfFollowUpKind? _KIND;
+  final String? _KIND_TEXT;
+  final String? _AUTHOR;
+  final String? _DATE;
+  final String? _SUMMARY;
+  final String? _REPO;
+  final String? _REPRODUCE_COMMAND;
+  final String? _DATA_INPUTS;
+  final String? _OBSERVED_BY;
+  final String? _MEASURED_BY;
+  final String? _FOUND_BY;
+  final String? _REPORTED_TO;
+  final double? _RA_DEG;
+  final double? _DEC_DEG;
+  final bool? _HAS_COORDS;
+  final bool? _WITHDRAWN;
+  final String? _BODY;
+  final List<String>? _AUTHOR_HANDLES;
+  final List<ADFSummaryRowObjectBuilder>? _EVIDENCE;
+  final List<ADFReproFileObjectBuilder>? _REPRODUCE;
+  final ADFViewerDataObjectBuilder? _PLOT;
+  final List<ADFMediaRefObjectBuilder>? _IMAGES;
+
+  ADFFollowUpObjectBuilder({
+    String? PARENT_ID,
+    String? parentId,
+    String? ID,
+    String? TITLE,
+    adfFollowUpKind? KIND,
+    String? KIND_TEXT,
+    String? kindText,
+    String? AUTHOR,
+    String? DATE,
+    String? SUMMARY,
+    String? REPO,
+    String? REPRODUCE_COMMAND,
+    String? reproduceCommand,
+    String? DATA_INPUTS,
+    String? dataInputs,
+    String? OBSERVED_BY,
+    String? observedBy,
+    String? MEASURED_BY,
+    String? measuredBy,
+    String? FOUND_BY,
+    String? foundBy,
+    String? REPORTED_TO,
+    String? reportedTo,
+    double? RA_DEG,
+    double? raDeg,
+    double? DEC_DEG,
+    double? decDeg,
+    bool? HAS_COORDS,
+    bool? hasCoords,
+    bool? WITHDRAWN,
+    String? BODY,
+    List<String>? AUTHOR_HANDLES,
+    List<String>? authorHandles,
+    List<ADFSummaryRowObjectBuilder>? EVIDENCE,
+    List<ADFReproFileObjectBuilder>? REPRODUCE,
+    ADFViewerDataObjectBuilder? PLOT,
+    List<ADFMediaRefObjectBuilder>? IMAGES,
+  })
+      : _PARENT_ID = parentId ?? PARENT_ID,
+        _ID = ID,
+        _TITLE = TITLE,
+        _KIND = KIND,
+        _KIND_TEXT = kindText ?? KIND_TEXT,
+        _AUTHOR = AUTHOR,
+        _DATE = DATE,
+        _SUMMARY = SUMMARY,
+        _REPO = REPO,
+        _REPRODUCE_COMMAND = reproduceCommand ?? REPRODUCE_COMMAND,
+        _DATA_INPUTS = dataInputs ?? DATA_INPUTS,
+        _OBSERVED_BY = observedBy ?? OBSERVED_BY,
+        _MEASURED_BY = measuredBy ?? MEASURED_BY,
+        _FOUND_BY = foundBy ?? FOUND_BY,
+        _REPORTED_TO = reportedTo ?? REPORTED_TO,
+        _RA_DEG = raDeg ?? RA_DEG,
+        _DEC_DEG = decDeg ?? DEC_DEG,
+        _HAS_COORDS = hasCoords ?? HAS_COORDS,
+        _WITHDRAWN = WITHDRAWN,
+        _BODY = BODY,
+        _AUTHOR_HANDLES = authorHandles ?? AUTHOR_HANDLES,
+        _EVIDENCE = EVIDENCE,
+        _REPRODUCE = REPRODUCE,
+        _PLOT = PLOT,
+        _IMAGES = IMAGES;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? PARENT_IDOffset = _PARENT_ID == null ? null
+        : fbBuilder.writeString(_PARENT_ID!);
+    final int? IDOffset = _ID == null ? null
+        : fbBuilder.writeString(_ID!);
+    final int? TITLEOffset = _TITLE == null ? null
+        : fbBuilder.writeString(_TITLE!);
+    final int? KIND_TEXTOffset = _KIND_TEXT == null ? null
+        : fbBuilder.writeString(_KIND_TEXT!);
+    final int? AUTHOROffset = _AUTHOR == null ? null
+        : fbBuilder.writeString(_AUTHOR!);
+    final int? DATEOffset = _DATE == null ? null
+        : fbBuilder.writeString(_DATE!);
+    final int? SUMMARYOffset = _SUMMARY == null ? null
+        : fbBuilder.writeString(_SUMMARY!);
+    final int? REPOOffset = _REPO == null ? null
+        : fbBuilder.writeString(_REPO!);
+    final int? REPRODUCE_COMMANDOffset = _REPRODUCE_COMMAND == null ? null
+        : fbBuilder.writeString(_REPRODUCE_COMMAND!);
+    final int? DATA_INPUTSOffset = _DATA_INPUTS == null ? null
+        : fbBuilder.writeString(_DATA_INPUTS!);
+    final int? OBSERVED_BYOffset = _OBSERVED_BY == null ? null
+        : fbBuilder.writeString(_OBSERVED_BY!);
+    final int? MEASURED_BYOffset = _MEASURED_BY == null ? null
+        : fbBuilder.writeString(_MEASURED_BY!);
+    final int? FOUND_BYOffset = _FOUND_BY == null ? null
+        : fbBuilder.writeString(_FOUND_BY!);
+    final int? REPORTED_TOOffset = _REPORTED_TO == null ? null
+        : fbBuilder.writeString(_REPORTED_TO!);
+    final int? BODYOffset = _BODY == null ? null
+        : fbBuilder.writeString(_BODY!);
+    final int? AUTHOR_HANDLESOffset = _AUTHOR_HANDLES == null ? null
+        : fbBuilder.writeList(_AUTHOR_HANDLES!.map(fbBuilder.writeString).toList());
+    final int? EVIDENCEOffset = _EVIDENCE == null ? null
+        : fbBuilder.writeList(_EVIDENCE!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? REPRODUCEOffset = _REPRODUCE == null ? null
+        : fbBuilder.writeList(_REPRODUCE!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? PLOTOffset = _PLOT?.getOrCreateOffset(fbBuilder);
+    final int? IMAGESOffset = _IMAGES == null ? null
+        : fbBuilder.writeList(_IMAGES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(25);
+    fbBuilder.addOffset(0, PARENT_IDOffset);
+    fbBuilder.addOffset(1, IDOffset);
+    fbBuilder.addOffset(2, TITLEOffset);
+    fbBuilder.addInt8(3, _KIND?.value);
+    fbBuilder.addOffset(4, KIND_TEXTOffset);
+    fbBuilder.addOffset(5, AUTHOROffset);
+    fbBuilder.addOffset(6, DATEOffset);
+    fbBuilder.addOffset(7, SUMMARYOffset);
+    fbBuilder.addOffset(8, REPOOffset);
+    fbBuilder.addOffset(9, REPRODUCE_COMMANDOffset);
+    fbBuilder.addOffset(10, DATA_INPUTSOffset);
+    fbBuilder.addOffset(11, OBSERVED_BYOffset);
+    fbBuilder.addOffset(12, MEASURED_BYOffset);
+    fbBuilder.addOffset(13, FOUND_BYOffset);
+    fbBuilder.addOffset(14, REPORTED_TOOffset);
+    fbBuilder.addFloat64(15, _RA_DEG);
+    fbBuilder.addFloat64(16, _DEC_DEG);
+    fbBuilder.addBool(17, _HAS_COORDS);
+    fbBuilder.addBool(18, _WITHDRAWN);
+    fbBuilder.addOffset(19, BODYOffset);
+    fbBuilder.addOffset(20, AUTHOR_HANDLESOffset);
+    fbBuilder.addOffset(21, EVIDENCEOffset);
+    fbBuilder.addOffset(22, REPRODUCEOffset);
+    fbBuilder.addOffset(23, PLOTOffset);
+    fbBuilder.addOffset(24, IMAGESOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Astronomical Discovery Finding (ADF)
 class ADF {
   ADF._(this._bc, this._bcOffset);
@@ -1900,10 +2326,13 @@ class ADF {
   List<String>? get hardErrors => HARD_ERRORS;
   ///  Per-record source, provider, software, license terms, and lineage.
   PVN? get PROVENANCE => PVN.reader.vTableGetNullable(_bc, _bcOffset, 120);
+  ///  Follow-ups and corrections attached to this finding, in source order.
+  List<ADFFollowUp>? get FOLLOW_UPS => const fb.ListReader<ADFFollowUp>(ADFFollowUp.reader).vTableGetNullable(_bc, _bcOffset, 122);
+  List<ADFFollowUp>? get followUps => FOLLOW_UPS;
 
   @override
   String toString() {
-    return 'ADF{ID: ${ID}, NAME: ${NAME}, shortDescription: ${shortDescription}, SUBTITLE: ${SUBTITLE}, CLAIM: ${CLAIM}, claimKind: ${claimKind}, claimTypeText: ${claimTypeText}, lifecycleStatus: ${lifecycleStatus}, statusText: ${statusText}, KIND: ${KIND}, MOVING: ${MOVING}, knownHost: ${knownHost}, batchCount: ${batchCount}, viewerKind: ${viewerKind}, raDeg: ${raDeg}, decDeg: ${decDeg}, hasCoords: ${hasCoords}, epochMjd: ${epochMjd}, hasEpochMjd: ${hasEpochMjd}, DISCOVERER: ${DISCOVERER}, discoveredDate: ${discoveredDate}, observedBy: ${observedBy}, measuredBy: ${measuredBy}, foundBy: ${foundBy}, SURVEY: ${SURVEY}, dataRelease: ${dataRelease}, usageRules: ${usageRules}, knownCheckDate: ${knownCheckDate}, knownCheckResult: ${knownCheckResult}, reportedTo: ${reportedTo}, registryName: ${registryName}, sourceRepo: ${sourceRepo}, sourceUrl: ${sourceUrl}, previewUrl: ${previewUrl}, prNumber: ${prNumber}, commitSha: ${commitSha}, contentSha256: ${contentSha256}, publishedAtMs: ${publishedAtMs}, reproduceCommand: ${reproduceCommand}, reproduceRepo: ${reproduceRepo}, dataInputs: ${dataInputs}, EVIDENCE: ${EVIDENCE}, MEASURED: ${MEASURED}, INFERRED: ${INFERRED}, CONFIDENCE: ${CONFIDENCE}, leftOut: ${leftOut}, openQuestions: ${openQuestions}, CORRECTIONS: ${CORRECTIONS}, discovererHandles: ${discovererHandles}, IDENTIFIERS: ${IDENTIFIERS}, knownCheckSources: ${knownCheckSources}, summaryRows: ${summaryRows}, ORBIT: ${ORBIT}, viewerData: ${viewerData}, IMAGES: ${IMAGES}, reproduceFiles: ${reproduceFiles}, vettingChecks: ${vettingChecks}, hardErrors: ${hardErrors}, PROVENANCE: ${PROVENANCE}}';
+    return 'ADF{ID: ${ID}, NAME: ${NAME}, shortDescription: ${shortDescription}, SUBTITLE: ${SUBTITLE}, CLAIM: ${CLAIM}, claimKind: ${claimKind}, claimTypeText: ${claimTypeText}, lifecycleStatus: ${lifecycleStatus}, statusText: ${statusText}, KIND: ${KIND}, MOVING: ${MOVING}, knownHost: ${knownHost}, batchCount: ${batchCount}, viewerKind: ${viewerKind}, raDeg: ${raDeg}, decDeg: ${decDeg}, hasCoords: ${hasCoords}, epochMjd: ${epochMjd}, hasEpochMjd: ${hasEpochMjd}, DISCOVERER: ${DISCOVERER}, discoveredDate: ${discoveredDate}, observedBy: ${observedBy}, measuredBy: ${measuredBy}, foundBy: ${foundBy}, SURVEY: ${SURVEY}, dataRelease: ${dataRelease}, usageRules: ${usageRules}, knownCheckDate: ${knownCheckDate}, knownCheckResult: ${knownCheckResult}, reportedTo: ${reportedTo}, registryName: ${registryName}, sourceRepo: ${sourceRepo}, sourceUrl: ${sourceUrl}, previewUrl: ${previewUrl}, prNumber: ${prNumber}, commitSha: ${commitSha}, contentSha256: ${contentSha256}, publishedAtMs: ${publishedAtMs}, reproduceCommand: ${reproduceCommand}, reproduceRepo: ${reproduceRepo}, dataInputs: ${dataInputs}, EVIDENCE: ${EVIDENCE}, MEASURED: ${MEASURED}, INFERRED: ${INFERRED}, CONFIDENCE: ${CONFIDENCE}, leftOut: ${leftOut}, openQuestions: ${openQuestions}, CORRECTIONS: ${CORRECTIONS}, discovererHandles: ${discovererHandles}, IDENTIFIERS: ${IDENTIFIERS}, knownCheckSources: ${knownCheckSources}, summaryRows: ${summaryRows}, ORBIT: ${ORBIT}, viewerData: ${viewerData}, IMAGES: ${IMAGES}, reproduceFiles: ${reproduceFiles}, vettingChecks: ${vettingChecks}, hardErrors: ${hardErrors}, PROVENANCE: ${PROVENANCE}, followUps: ${followUps}}';
   }
 }
 
@@ -1921,7 +2350,7 @@ class ADFBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(59);
+    fbBuilder.startTable(60);
   }
 
   int addIdOffset(int? offset) {
@@ -2160,6 +2589,10 @@ class ADFBuilder {
     fbBuilder.addOffset(58, offset);
     return fbBuilder.offset;
   }
+  int addFollowUpsOffset(int? offset) {
+    fbBuilder.addOffset(59, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2226,6 +2659,7 @@ class ADFObjectBuilder extends fb.ObjectBuilder {
   final List<ADFVettingCheckObjectBuilder>? _VETTING_CHECKS;
   final List<String>? _HARD_ERRORS;
   final PVNObjectBuilder? _PROVENANCE;
+  final List<ADFFollowUpObjectBuilder>? _FOLLOW_UPS;
 
   ADFObjectBuilder({
     String? ID,
@@ -2329,6 +2763,8 @@ class ADFObjectBuilder extends fb.ObjectBuilder {
     List<String>? HARD_ERRORS,
     List<String>? hardErrors,
     PVNObjectBuilder? PROVENANCE,
+    List<ADFFollowUpObjectBuilder>? FOLLOW_UPS,
+    List<ADFFollowUpObjectBuilder>? followUps,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -2388,7 +2824,8 @@ class ADFObjectBuilder extends fb.ObjectBuilder {
         _REPRODUCE_FILES = reproduceFiles ?? REPRODUCE_FILES,
         _VETTING_CHECKS = vettingChecks ?? VETTING_CHECKS,
         _HARD_ERRORS = hardErrors ?? HARD_ERRORS,
-        _PROVENANCE = PROVENANCE;
+        _PROVENANCE = PROVENANCE,
+        _FOLLOW_UPS = followUps ?? FOLLOW_UPS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2482,7 +2919,9 @@ class ADFObjectBuilder extends fb.ObjectBuilder {
     final int? HARD_ERRORSOffset = _HARD_ERRORS == null ? null
         : fbBuilder.writeList(_HARD_ERRORS!.map(fbBuilder.writeString).toList());
     final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(59);
+    final int? FOLLOW_UPSOffset = _FOLLOW_UPS == null ? null
+        : fbBuilder.writeList(_FOLLOW_UPS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(60);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, SHORT_DESCRIPTIONOffset);
@@ -2542,6 +2981,7 @@ class ADFObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(56, VETTING_CHECKSOffset);
     fbBuilder.addOffset(57, HARD_ERRORSOffset);
     fbBuilder.addOffset(58, PROVENANCEOffset);
+    fbBuilder.addOffset(59, FOLLOW_UPSOffset);
     return fbBuilder.endTable();
   }
 

@@ -74,6 +74,26 @@ enum adfCheckResult:
     /// Check intentionally skipped for this finding class or offline mode.
     adfCheckResult_SKIPPED = 7
 
+/// Kind of a follow-up attached to an existing finding, as the source names it
+/// (verbatim in ADFFollowUp.KIND_TEXT). Append new values only.
+enum adfFollowUpKind:
+    /// Follow-up kind not stated, or a kind not listed here (see KIND_TEXT).
+    adfFollowUpKind_UNSPECIFIED = 0
+    /// Further observation or analysis of the parent finding (source kind "follow-up").
+    adfFollowUpKind_FOLLOW_UP = 1
+    /// Correction of a claim in the parent finding (source kind "correction").
+    adfFollowUpKind_CORRECTION = 2
+    /// Independent audit of the parent finding's data and method (source kind "audit").
+    adfFollowUpKind_AUDIT = 3
+    /// Short note on the parent finding (source kind "note").
+    adfFollowUpKind_NOTE = 4
+    /// Earlier archival detection of the parent finding's object (source kind "precovery").
+    adfFollowUpKind_PRECOVERY = 5
+    /// Refutation of the parent finding's claim (source kind "refutation").
+    adfFollowUpKind_REFUTATION = 6
+    /// Refined measurement or model of the parent finding (source kind "refinement").
+    adfFollowUpKind_REFINEMENT = 7
+
 class ADFSummaryRow
 
 class ADFHeliocentricOrbit
@@ -93,6 +113,8 @@ class ADFMediaRef
 class ADFReproFile
 
 class ADFVettingCheck
+
+class ADFFollowUp
 
 class ADF
 
@@ -753,6 +775,208 @@ struct ADFVettingCheckBuilder:
     def end():
         return b_.EndObject()
 
+/// Follow-up or correction attached to an existing finding without editing it
+/// (Skydex findings/followups/<parent-id>/<slug>.md). Scalar, string, and enum
+/// fields precede vector and nested table fields so FlatSQL projects them.
+class ADFFollowUp : flatbuffers.handle
+    /// ID (ADF.ID) of the existing parent finding this follow-up is attached to.
+    def PARENT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Unique lowercase slug of this follow-up under its parent.
+    def ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Concise headline of the follow-up, audit, or refinement.
+    def TITLE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Structured follow-up kind.
+    def KIND() -> adfFollowUpKind:
+        return adfFollowUpKind(flatbuffers.field_int8(buf_, pos_, 10, 0))
+    /// Verbatim kind string preserved from the source document (e.g., "follow-up", "refinement").
+    def KIND_TEXT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Author attribution line with GitHub handle (e.g., "Name (@github-handle)"); the handle owns edits.
+    def AUTHOR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// UTC calendar date of the follow-up (ISO YYYY-MM-DD).
+    def DATE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// One or two sentences stating the result, data checked, and conclusion (24-280 chars for Skydex).
+    def SUMMARY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+    /// Optional external repository, notebook, or paper URL holding the full reproduction.
+    def REPO() -> string:
+        return flatbuffers.field_string(buf_, pos_, 20)
+    /// Command line that reproduces the follow-up's calculation.
+    def REPRODUCE_COMMAND() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+    /// Description of the public archive or TAP query inputs the follow-up used.
+    def DATA_INPUTS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+    /// Credit: telescope / observatory / team that acquired the follow-up's data.
+    def OBSERVED_BY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
+    /// Credit: pipeline or person who reduced the follow-up's measurements.
+    def MEASURED_BY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 28)
+    /// Credit: person(s) credited with the follow-up's result.
+    def FOUND_BY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 30)
+    /// Official clearing-house submission status or receipt for the follow-up ("not yet", MPC/TNS/VSX ID).
+    def REPORTED_TO() -> string:
+        return flatbuffers.field_string(buf_, pos_, 32)
+    /// ICRS Right Ascension in degrees [0, 360]; meaningful when HAS_COORDS.
+    def RA_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 34, 0.0)
+    /// ICRS Declination in degrees [-90, +90]; meaningful when HAS_COORDS.
+    def DEC_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, 0.0)
+    /// True when RA_DEG and DEC_DEG are populated.
+    def HAS_COORDS() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 38, 0))
+    /// True when the author has retracted this follow-up (kept, never deleted).
+    def WITHDRAWN() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 40, 0))
+    /// Markdown body of the follow-up after its front matter (e.g., its Findings section).
+    def BODY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 42)
+    /// Lowercase GitHub handles authorized to update this follow-up (source "github" list, else extracted from AUTHOR).
+    def AUTHOR_HANDLES(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 44) + i * 4)
+    def AUTHOR_HANDLES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 44)
+    /// Compact label/value evidence rows shown in the follow-up ledger.
+    def EVIDENCE(i:int) -> ADFSummaryRow:
+        return ADFSummaryRow { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 46) + i * 4) }
+    def EVIDENCE_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 46)
+    /// Attached reproduction scripts and derived tables.
+    def REPRODUCE(i:int) -> ADFReproFile:
+        return ADFReproFile { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 48) + i * 4) }
+    def REPRODUCE_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 48)
+    /// Optional interactive plot, in the same viewer schema as the parent finding's VIEWER_DATA.
+    def PLOT() -> ADFViewerData?:
+        let o = flatbuffers.field_table(buf_, pos_, 50)
+        return if o: ADFViewerData { buf_, o } else: nil
+    /// Sky cutouts and figures for the follow-up.
+    def IMAGES(i:int) -> ADFMediaRef:
+        return ADFMediaRef { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 52) + i * 4) }
+    def IMAGES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 52)
+
+def GetRootAsADFFollowUp(buf:string): return ADFFollowUp { buf, flatbuffers.indirect(buf, 0) }
+
+struct ADFFollowUpBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(25)
+        return this
+    def add_PARENT_ID(PARENT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, PARENT_ID)
+        return this
+    def add_ID(ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, ID)
+        return this
+    def add_TITLE(TITLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, TITLE)
+        return this
+    def add_KIND(KIND:adfFollowUpKind):
+        b_.PrependInt8Slot(3, KIND, 0)
+        return this
+    def add_KIND_TEXT(KIND_TEXT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, KIND_TEXT)
+        return this
+    def add_AUTHOR(AUTHOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, AUTHOR)
+        return this
+    def add_DATE(DATE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, DATE)
+        return this
+    def add_SUMMARY(SUMMARY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, SUMMARY)
+        return this
+    def add_REPO(REPO:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, REPO)
+        return this
+    def add_REPRODUCE_COMMAND(REPRODUCE_COMMAND:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, REPRODUCE_COMMAND)
+        return this
+    def add_DATA_INPUTS(DATA_INPUTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, DATA_INPUTS)
+        return this
+    def add_OBSERVED_BY(OBSERVED_BY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, OBSERVED_BY)
+        return this
+    def add_MEASURED_BY(MEASURED_BY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, MEASURED_BY)
+        return this
+    def add_FOUND_BY(FOUND_BY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, FOUND_BY)
+        return this
+    def add_REPORTED_TO(REPORTED_TO:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, REPORTED_TO)
+        return this
+    def add_RA_DEG(RA_DEG:float):
+        b_.PrependFloat64Slot(15, RA_DEG, 0.0)
+        return this
+    def add_DEC_DEG(DEC_DEG:float):
+        b_.PrependFloat64Slot(16, DEC_DEG, 0.0)
+        return this
+    def add_HAS_COORDS(HAS_COORDS:bool):
+        b_.PrependBoolSlot(17, HAS_COORDS, 0)
+        return this
+    def add_WITHDRAWN(WITHDRAWN:bool):
+        b_.PrependBoolSlot(18, WITHDRAWN, 0)
+        return this
+    def add_BODY(BODY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(19, BODY)
+        return this
+    def add_AUTHOR_HANDLES(AUTHOR_HANDLES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(20, AUTHOR_HANDLES)
+        return this
+    def add_EVIDENCE(EVIDENCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, EVIDENCE)
+        return this
+    def add_REPRODUCE(REPRODUCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, REPRODUCE)
+        return this
+    def add_PLOT(PLOT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, PLOT)
+        return this
+    def add_IMAGES(IMAGES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, IMAGES)
+        return this
+    def end():
+        return b_.EndObject()
+
+def ADFFollowUpStartAUTHORHANDLESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ADFFollowUpCreateAUTHORHANDLESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ADFFollowUpStartEVIDENCEVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ADFFollowUpCreateEVIDENCEVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ADFFollowUpStartREPRODUCEVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ADFFollowUpCreateREPRODUCEVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ADFFollowUpStartIMAGESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ADFFollowUpCreateIMAGESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// Astronomical Discovery Finding (ADF)
 class ADF : flatbuffers.handle
     /// Stable lowercase slug identifier (e.g., "2017-ht119", "gaia-bh-4041396").
@@ -951,13 +1175,18 @@ class ADF : flatbuffers.handle
     def PROVENANCE() -> PVN?:
         let o = flatbuffers.field_table(buf_, pos_, 120)
         return if o: PVN { buf_, o } else: nil
+    /// Follow-ups and corrections attached to this finding, in source order.
+    def FOLLOW_UPS(i:int) -> ADFFollowUp:
+        return ADFFollowUp { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 122) + i * 4) }
+    def FOLLOW_UPS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 122)
 
 def GetRootAsADF(buf:string): return ADF { buf, flatbuffers.indirect(buf, 0) }
 
 struct ADFBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(59)
+        b_.StartObject(60)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -1136,6 +1365,9 @@ struct ADFBuilder:
     def add_PROVENANCE(PROVENANCE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(58, PROVENANCE)
         return this
+    def add_FOLLOW_UPS(FOLLOW_UPS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(59, FOLLOW_UPS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1191,6 +1423,13 @@ def ADFCreateVETTINGCHECKSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]
 def ADFStartHARDERRORSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def ADFCreateHARDERRORSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ADFStartFOLLOWUPSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ADFCreateFOLLOWUPSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

@@ -637,8 +637,34 @@ class ADF(object):
             return obj
         return None
 
+    # Follow-ups and corrections attached to this finding, in source order.
+    # ADF
+    def FOLLOW_UPS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(122))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ADFFollowUp import ADFFollowUp
+            obj = ADFFollowUp()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # ADF
+    def FOLLOW_UPSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(122))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ADF
+    def FOLLOW_UPSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(122))
+        return o == 0
+
 def ADFStart(builder):
-    builder.StartObject(59)
+    builder.StartObject(60)
 
 def Start(builder):
     ADFStart(builder)
@@ -1093,12 +1119,31 @@ def ADFAddPROVENANCE(builder, PROVENANCE):
 def AddPROVENANCE(builder, PROVENANCE):
     ADFAddPROVENANCE(builder, PROVENANCE)
 
+def ADFAddFOLLOW_UPS(builder, FOLLOW_UPS):
+    builder.PrependUOffsetTRelativeSlot(59, flatbuffers.number_types.UOffsetTFlags.py_type(FOLLOW_UPS), 0)
+
+def AddFOLLOW_UPS(builder, FOLLOW_UPS):
+    ADFAddFOLLOW_UPS(builder, FOLLOW_UPS)
+
+def ADFStartFOLLOW_UPSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartFOLLOW_UPSVector(builder, numElems):
+    return ADFStartFOLLOW_UPSVector(builder, numElems)
+
+def ADFCreateFOLLOW_UPSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateFOLLOW_UPSVector(builder, data):
+    return ADFCreateFOLLOW_UPSVector(builder, data)
+
 def ADFEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return ADFEnd(builder)
 
+import ADFFollowUp
 import ADFHeliocentricOrbit
 import ADFMediaRef
 import ADFReproFile
@@ -1175,6 +1220,7 @@ class ADFT(object):
         VETTING_CHECKS = None,
         HARD_ERRORS = None,
         PROVENANCE = None,
+        FOLLOW_UPS = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -1235,6 +1281,7 @@ class ADFT(object):
         self.VETTING_CHECKS = VETTING_CHECKS  # type: Optional[List[ADFVettingCheck.ADFVettingCheckT]]
         self.HARD_ERRORS = HARD_ERRORS  # type: Optional[List[Optional[str]]]
         self.PROVENANCE = PROVENANCE  # type: Optional[PVN.PVNT]
+        self.FOLLOW_UPS = FOLLOW_UPS  # type: Optional[List[ADFFollowUp.ADFFollowUpT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1359,6 +1406,14 @@ class ADFT(object):
                 self.HARD_ERRORS.append(ADF.HARD_ERRORS(i))
         if ADF.PROVENANCE() is not None:
             self.PROVENANCE = PVN.PVNT.InitFromObj(ADF.PROVENANCE())
+        if not ADF.FOLLOW_UPSIsNone():
+            self.FOLLOW_UPS = []
+            for i in range(ADF.FOLLOW_UPSLength()):
+                if ADF.FOLLOW_UPS(i) is None:
+                    self.FOLLOW_UPS.append(None)
+                else:
+                    aDFFollowUp_ = ADFFollowUp.ADFFollowUpT.InitFromObj(ADF.FOLLOW_UPS(i))
+                    self.FOLLOW_UPS.append(aDFFollowUp_)
 
     # ADFT
     def Pack(self, builder):
@@ -1502,6 +1557,14 @@ class ADFT(object):
             HARD_ERRORS = builder.EndVector()
         if self.PROVENANCE is not None:
             PROVENANCE = self.PROVENANCE.Pack(builder)
+        if self.FOLLOW_UPS is not None:
+            FOLLOW_UPSlist = []
+            for i in range(len(self.FOLLOW_UPS)):
+                FOLLOW_UPSlist.append(self.FOLLOW_UPS[i].Pack(builder))
+            ADFStartFOLLOW_UPSVector(builder, len(self.FOLLOW_UPS))
+            for i in reversed(range(len(self.FOLLOW_UPS))):
+                builder.PrependUOffsetTRelative(FOLLOW_UPSlist[i])
+            FOLLOW_UPS = builder.EndVector()
         ADFStart(builder)
         if self.ID is not None:
             ADFAddID(builder, ID)
@@ -1608,5 +1671,7 @@ class ADFT(object):
             ADFAddHARD_ERRORS(builder, HARD_ERRORS)
         if self.PROVENANCE is not None:
             ADFAddPROVENANCE(builder, PROVENANCE)
+        if self.FOLLOW_UPS is not None:
+            ADFAddFOLLOW_UPS(builder, FOLLOW_UPS)
         ADF = ADFEnd(builder)
         return ADF

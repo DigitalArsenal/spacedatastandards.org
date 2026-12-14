@@ -505,6 +505,135 @@ impl<'a> ::flatbuffers::Verifiable for adfCheckResult {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for adfCheckResult {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_ADF_FOLLOW_UP_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_ADF_FOLLOW_UP_KIND: i8 = 7;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_ADF_FOLLOW_UP_KIND: [adfFollowUpKind; 8] = [
+    adfFollowUpKind::UNSPECIFIED,
+    adfFollowUpKind::FOLLOW_UP,
+    adfFollowUpKind::CORRECTION,
+    adfFollowUpKind::AUDIT,
+    adfFollowUpKind::NOTE,
+    adfFollowUpKind::PRECOVERY,
+    adfFollowUpKind::REFUTATION,
+    adfFollowUpKind::REFINEMENT,
+];
+
+/// Kind of a follow-up attached to an existing finding, as the source names it
+/// (verbatim in ADFFollowUp.KIND_TEXT). Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct adfFollowUpKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl adfFollowUpKind {
+    /// Follow-up kind not stated, or a kind not listed here (see KIND_TEXT).
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Further observation or analysis of the parent finding (source kind "follow-up").
+    pub const FOLLOW_UP: Self = Self(1);
+    /// Correction of a claim in the parent finding (source kind "correction").
+    pub const CORRECTION: Self = Self(2);
+    /// Independent audit of the parent finding's data and method (source kind "audit").
+    pub const AUDIT: Self = Self(3);
+    /// Short note on the parent finding (source kind "note").
+    pub const NOTE: Self = Self(4);
+    /// Earlier archival detection of the parent finding's object (source kind "precovery").
+    pub const PRECOVERY: Self = Self(5);
+    /// Refutation of the parent finding's claim (source kind "refutation").
+    pub const REFUTATION: Self = Self(6);
+    /// Refined measurement or model of the parent finding (source kind "refinement").
+    pub const REFINEMENT: Self = Self(7);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::FOLLOW_UP,
+        Self::CORRECTION,
+        Self::AUDIT,
+        Self::NOTE,
+        Self::PRECOVERY,
+        Self::REFUTATION,
+        Self::REFINEMENT,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::FOLLOW_UP => Some("FOLLOW_UP"),
+            Self::CORRECTION => Some("CORRECTION"),
+            Self::AUDIT => Some("AUDIT"),
+            Self::NOTE => Some("NOTE"),
+            Self::PRECOVERY => Some("PRECOVERY"),
+            Self::REFUTATION => Some("REFUTATION"),
+            Self::REFINEMENT => Some("REFINEMENT"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for adfFollowUpKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for adfFollowUpKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for adfFollowUpKind {
+    type Output = adfFollowUpKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for adfFollowUpKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for adfFollowUpKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for adfFollowUpKind {}
+
 pub enum ADFSummaryRowOffset {}
 
 /// Compact key/value display row on a finding ledger card.
@@ -3701,6 +3830,850 @@ impl ADFVettingCheckT {
     }
 }
 
+pub enum ADFFollowUpOffset {}
+
+/// Follow-up or correction attached to an existing finding without editing it
+/// (Skydex findings/followups/<parent-id>/<slug>.md). Scalar, string, and enum
+/// fields precede vector and nested table fields so FlatSQL projects them.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ADFFollowUp<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ADFFollowUp<'a> {
+    type Inner = ADFFollowUp<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ADFFollowUp<'a> {
+    pub const VT_PARENT_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_TITLE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_KIND: ::flatbuffers::VOffsetT = 10;
+    pub const VT_KIND_TEXT: ::flatbuffers::VOffsetT = 12;
+    pub const VT_AUTHOR: ::flatbuffers::VOffsetT = 14;
+    pub const VT_DATE: ::flatbuffers::VOffsetT = 16;
+    pub const VT_SUMMARY: ::flatbuffers::VOffsetT = 18;
+    pub const VT_REPO: ::flatbuffers::VOffsetT = 20;
+    pub const VT_REPRODUCE_COMMAND: ::flatbuffers::VOffsetT = 22;
+    pub const VT_DATA_INPUTS: ::flatbuffers::VOffsetT = 24;
+    pub const VT_OBSERVED_BY: ::flatbuffers::VOffsetT = 26;
+    pub const VT_MEASURED_BY: ::flatbuffers::VOffsetT = 28;
+    pub const VT_FOUND_BY: ::flatbuffers::VOffsetT = 30;
+    pub const VT_REPORTED_TO: ::flatbuffers::VOffsetT = 32;
+    pub const VT_RA_DEG: ::flatbuffers::VOffsetT = 34;
+    pub const VT_DEC_DEG: ::flatbuffers::VOffsetT = 36;
+    pub const VT_HAS_COORDS: ::flatbuffers::VOffsetT = 38;
+    pub const VT_WITHDRAWN: ::flatbuffers::VOffsetT = 40;
+    pub const VT_BODY: ::flatbuffers::VOffsetT = 42;
+    pub const VT_AUTHOR_HANDLES: ::flatbuffers::VOffsetT = 44;
+    pub const VT_EVIDENCE: ::flatbuffers::VOffsetT = 46;
+    pub const VT_REPRODUCE: ::flatbuffers::VOffsetT = 48;
+    pub const VT_PLOT: ::flatbuffers::VOffsetT = 50;
+    pub const VT_IMAGES: ::flatbuffers::VOffsetT = 52;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ADFFollowUp { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ADFFollowUpArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ADFFollowUp<'bldr>> {
+        let mut builder = ADFFollowUpBuilder::new(_fbb);
+        builder.add_DEC_DEG(args.DEC_DEG);
+        builder.add_RA_DEG(args.RA_DEG);
+        if let Some(x) = args.IMAGES { builder.add_IMAGES(x); }
+        if let Some(x) = args.PLOT { builder.add_PLOT(x); }
+        if let Some(x) = args.REPRODUCE { builder.add_REPRODUCE(x); }
+        if let Some(x) = args.EVIDENCE { builder.add_EVIDENCE(x); }
+        if let Some(x) = args.AUTHOR_HANDLES { builder.add_AUTHOR_HANDLES(x); }
+        if let Some(x) = args.BODY { builder.add_BODY(x); }
+        if let Some(x) = args.REPORTED_TO { builder.add_REPORTED_TO(x); }
+        if let Some(x) = args.FOUND_BY { builder.add_FOUND_BY(x); }
+        if let Some(x) = args.MEASURED_BY { builder.add_MEASURED_BY(x); }
+        if let Some(x) = args.OBSERVED_BY { builder.add_OBSERVED_BY(x); }
+        if let Some(x) = args.DATA_INPUTS { builder.add_DATA_INPUTS(x); }
+        if let Some(x) = args.REPRODUCE_COMMAND { builder.add_REPRODUCE_COMMAND(x); }
+        if let Some(x) = args.REPO { builder.add_REPO(x); }
+        if let Some(x) = args.SUMMARY { builder.add_SUMMARY(x); }
+        if let Some(x) = args.DATE { builder.add_DATE(x); }
+        if let Some(x) = args.AUTHOR { builder.add_AUTHOR(x); }
+        if let Some(x) = args.KIND_TEXT { builder.add_KIND_TEXT(x); }
+        if let Some(x) = args.TITLE { builder.add_TITLE(x); }
+        if let Some(x) = args.ID { builder.add_ID(x); }
+        if let Some(x) = args.PARENT_ID { builder.add_PARENT_ID(x); }
+        builder.add_WITHDRAWN(args.WITHDRAWN);
+        builder.add_HAS_COORDS(args.HAS_COORDS);
+        builder.add_KIND(args.KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ADFFollowUpT {
+        let PARENT_ID = self.PARENT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ID = self.ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TITLE = self.TITLE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let KIND = self.KIND();
+        let KIND_TEXT = self.KIND_TEXT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let AUTHOR = self.AUTHOR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DATE = self.DATE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SUMMARY = self.SUMMARY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REPO = self.REPO().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REPRODUCE_COMMAND = self.REPRODUCE_COMMAND().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DATA_INPUTS = self.DATA_INPUTS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OBSERVED_BY = self.OBSERVED_BY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MEASURED_BY = self.MEASURED_BY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FOUND_BY = self.FOUND_BY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REPORTED_TO = self.REPORTED_TO().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let RA_DEG = self.RA_DEG();
+        let DEC_DEG = self.DEC_DEG();
+        let HAS_COORDS = self.HAS_COORDS();
+        let WITHDRAWN = self.WITHDRAWN();
+        let BODY = self.BODY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let AUTHOR_HANDLES = self.AUTHOR_HANDLES().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let EVIDENCE = self.EVIDENCE().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let REPRODUCE = self.REPRODUCE().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let PLOT = self.PLOT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let IMAGES = self.IMAGES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        ADFFollowUpT {
+            PARENT_ID,
+            ID,
+            TITLE,
+            KIND,
+            KIND_TEXT,
+            AUTHOR,
+            DATE,
+            SUMMARY,
+            REPO,
+            REPRODUCE_COMMAND,
+            DATA_INPUTS,
+            OBSERVED_BY,
+            MEASURED_BY,
+            FOUND_BY,
+            REPORTED_TO,
+            RA_DEG,
+            DEC_DEG,
+            HAS_COORDS,
+            WITHDRAWN,
+            BODY,
+            AUTHOR_HANDLES,
+            EVIDENCE,
+            REPRODUCE,
+            PLOT,
+            IMAGES,
+        }
+    }
+
+    /// ID (ADF.ID) of the existing parent finding this follow-up is attached to.
+    #[inline]
+    pub fn PARENT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_PARENT_ID, None)}
+    }
+
+    /// Unique lowercase slug of this follow-up under its parent.
+    #[inline]
+    pub fn ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_ID, None)}
+    }
+
+    /// Concise headline of the follow-up, audit, or refinement.
+    #[inline]
+    pub fn TITLE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_TITLE, None)}
+    }
+
+    /// Structured follow-up kind.
+    #[inline]
+    pub fn KIND(&self) -> adfFollowUpKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<adfFollowUpKind>(ADFFollowUp::VT_KIND, Some(adfFollowUpKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Verbatim kind string preserved from the source document (e.g., "follow-up", "refinement").
+    #[inline]
+    pub fn KIND_TEXT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_KIND_TEXT, None)}
+    }
+
+    /// Author attribution line with GitHub handle (e.g., "Name (@github-handle)"); the handle owns edits.
+    #[inline]
+    pub fn AUTHOR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_AUTHOR, None)}
+    }
+
+    /// UTC calendar date of the follow-up (ISO YYYY-MM-DD).
+    #[inline]
+    pub fn DATE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_DATE, None)}
+    }
+
+    /// One or two sentences stating the result, data checked, and conclusion (24-280 chars for Skydex).
+    #[inline]
+    pub fn SUMMARY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_SUMMARY, None)}
+    }
+
+    /// Optional external repository, notebook, or paper URL holding the full reproduction.
+    #[inline]
+    pub fn REPO(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_REPO, None)}
+    }
+
+    /// Command line that reproduces the follow-up's calculation.
+    #[inline]
+    pub fn REPRODUCE_COMMAND(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_REPRODUCE_COMMAND, None)}
+    }
+
+    /// Description of the public archive or TAP query inputs the follow-up used.
+    #[inline]
+    pub fn DATA_INPUTS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_DATA_INPUTS, None)}
+    }
+
+    /// Credit: telescope / observatory / team that acquired the follow-up's data.
+    #[inline]
+    pub fn OBSERVED_BY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_OBSERVED_BY, None)}
+    }
+
+    /// Credit: pipeline or person who reduced the follow-up's measurements.
+    #[inline]
+    pub fn MEASURED_BY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_MEASURED_BY, None)}
+    }
+
+    /// Credit: person(s) credited with the follow-up's result.
+    #[inline]
+    pub fn FOUND_BY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_FOUND_BY, None)}
+    }
+
+    /// Official clearing-house submission status or receipt for the follow-up ("not yet", MPC/TNS/VSX ID).
+    #[inline]
+    pub fn REPORTED_TO(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_REPORTED_TO, None)}
+    }
+
+    /// ICRS Right Ascension in degrees [0, 360]; meaningful when HAS_COORDS.
+    #[inline]
+    pub fn RA_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ADFFollowUp::VT_RA_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// ICRS Declination in degrees [-90, +90]; meaningful when HAS_COORDS.
+    #[inline]
+    pub fn DEC_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ADFFollowUp::VT_DEC_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// True when RA_DEG and DEC_DEG are populated.
+    #[inline]
+    pub fn HAS_COORDS(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ADFFollowUp::VT_HAS_COORDS, Some(false)).unwrap()}
+    }
+
+    /// True when the author has retracted this follow-up (kept, never deleted).
+    #[inline]
+    pub fn WITHDRAWN(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ADFFollowUp::VT_WITHDRAWN, Some(false)).unwrap()}
+    }
+
+    /// Markdown body of the follow-up after its front matter (e.g., its Findings section).
+    #[inline]
+    pub fn BODY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ADFFollowUp::VT_BODY, None)}
+    }
+
+    /// Lowercase GitHub handles authorized to update this follow-up (source "github" list, else extracted from AUTHOR).
+    #[inline]
+    pub fn AUTHOR_HANDLES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(ADFFollowUp::VT_AUTHOR_HANDLES, None)}
+    }
+
+    /// Compact label/value evidence rows shown in the follow-up ledger.
+    #[inline]
+    pub fn EVIDENCE(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFSummaryRow<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFSummaryRow>>>>(ADFFollowUp::VT_EVIDENCE, None)}
+    }
+
+    /// Attached reproduction scripts and derived tables.
+    #[inline]
+    pub fn REPRODUCE(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFReproFile<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFReproFile>>>>(ADFFollowUp::VT_REPRODUCE, None)}
+    }
+
+    /// Optional interactive plot, in the same viewer schema as the parent finding's VIEWER_DATA.
+    #[inline]
+    pub fn PLOT(&self) -> Option<ADFViewerData<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ADFViewerData>>(ADFFollowUp::VT_PLOT, None)}
+    }
+
+    /// Sky cutouts and figures for the follow-up.
+    #[inline]
+    pub fn IMAGES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFMediaRef<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFMediaRef>>>>(ADFFollowUp::VT_IMAGES, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ADFFollowUp<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PARENT_ID", Self::VT_PARENT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ID", Self::VT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TITLE", Self::VT_TITLE, false)?
+            .visit_field::<adfFollowUpKind>("KIND", Self::VT_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("KIND_TEXT", Self::VT_KIND_TEXT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("AUTHOR", Self::VT_AUTHOR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DATE", Self::VT_DATE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SUMMARY", Self::VT_SUMMARY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REPO", Self::VT_REPO, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REPRODUCE_COMMAND", Self::VT_REPRODUCE_COMMAND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DATA_INPUTS", Self::VT_DATA_INPUTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBSERVED_BY", Self::VT_OBSERVED_BY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MEASURED_BY", Self::VT_MEASURED_BY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FOUND_BY", Self::VT_FOUND_BY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REPORTED_TO", Self::VT_REPORTED_TO, false)?
+            .visit_field::<f64>("RA_DEG", Self::VT_RA_DEG, false)?
+            .visit_field::<f64>("DEC_DEG", Self::VT_DEC_DEG, false)?
+            .visit_field::<bool>("HAS_COORDS", Self::VT_HAS_COORDS, false)?
+            .visit_field::<bool>("WITHDRAWN", Self::VT_WITHDRAWN, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BODY", Self::VT_BODY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("AUTHOR_HANDLES", Self::VT_AUTHOR_HANDLES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ADFSummaryRow>>>>("EVIDENCE", Self::VT_EVIDENCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ADFReproFile>>>>("REPRODUCE", Self::VT_REPRODUCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<ADFViewerData>>("PLOT", Self::VT_PLOT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ADFMediaRef>>>>("IMAGES", Self::VT_IMAGES, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ADFFollowUpArgs<'a> {
+    pub PARENT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TITLE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub KIND: adfFollowUpKind,
+    pub KIND_TEXT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub AUTHOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DATE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SUMMARY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REPO: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REPRODUCE_COMMAND: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DATA_INPUTS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OBSERVED_BY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MEASURED_BY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FOUND_BY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REPORTED_TO: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RA_DEG: f64,
+    pub DEC_DEG: f64,
+    pub HAS_COORDS: bool,
+    pub WITHDRAWN: bool,
+    pub BODY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub AUTHOR_HANDLES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub EVIDENCE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFSummaryRow<'a>>>>>,
+    pub REPRODUCE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFReproFile<'a>>>>>,
+    pub PLOT: Option<::flatbuffers::WIPOffset<ADFViewerData<'a>>>,
+    pub IMAGES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFMediaRef<'a>>>>>,
+}
+
+impl<'a> Default for ADFFollowUpArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ADFFollowUpArgs {
+            PARENT_ID: None,
+            ID: None,
+            TITLE: None,
+            KIND: adfFollowUpKind::UNSPECIFIED,
+            KIND_TEXT: None,
+            AUTHOR: None,
+            DATE: None,
+            SUMMARY: None,
+            REPO: None,
+            REPRODUCE_COMMAND: None,
+            DATA_INPUTS: None,
+            OBSERVED_BY: None,
+            MEASURED_BY: None,
+            FOUND_BY: None,
+            REPORTED_TO: None,
+            RA_DEG: 0.0,
+            DEC_DEG: 0.0,
+            HAS_COORDS: false,
+            WITHDRAWN: false,
+            BODY: None,
+            AUTHOR_HANDLES: None,
+            EVIDENCE: None,
+            REPRODUCE: None,
+            PLOT: None,
+            IMAGES: None,
+        }
+    }
+}
+
+pub struct ADFFollowUpBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ADFFollowUpBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_PARENT_ID(&mut self, PARENT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_PARENT_ID, PARENT_ID);
+    }
+
+    #[inline]
+    pub fn add_ID(&mut self, ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_ID, ID);
+    }
+
+    #[inline]
+    pub fn add_TITLE(&mut self, TITLE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_TITLE, TITLE);
+    }
+
+    #[inline]
+    pub fn add_KIND(&mut self, KIND: adfFollowUpKind) {
+        self.fbb_.push_slot::<adfFollowUpKind>(ADFFollowUp::VT_KIND, KIND, adfFollowUpKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_KIND_TEXT(&mut self, KIND_TEXT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_KIND_TEXT, KIND_TEXT);
+    }
+
+    #[inline]
+    pub fn add_AUTHOR(&mut self, AUTHOR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_AUTHOR, AUTHOR);
+    }
+
+    #[inline]
+    pub fn add_DATE(&mut self, DATE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_DATE, DATE);
+    }
+
+    #[inline]
+    pub fn add_SUMMARY(&mut self, SUMMARY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_SUMMARY, SUMMARY);
+    }
+
+    #[inline]
+    pub fn add_REPO(&mut self, REPO: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_REPO, REPO);
+    }
+
+    #[inline]
+    pub fn add_REPRODUCE_COMMAND(&mut self, REPRODUCE_COMMAND: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_REPRODUCE_COMMAND, REPRODUCE_COMMAND);
+    }
+
+    #[inline]
+    pub fn add_DATA_INPUTS(&mut self, DATA_INPUTS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_DATA_INPUTS, DATA_INPUTS);
+    }
+
+    #[inline]
+    pub fn add_OBSERVED_BY(&mut self, OBSERVED_BY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_OBSERVED_BY, OBSERVED_BY);
+    }
+
+    #[inline]
+    pub fn add_MEASURED_BY(&mut self, MEASURED_BY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_MEASURED_BY, MEASURED_BY);
+    }
+
+    #[inline]
+    pub fn add_FOUND_BY(&mut self, FOUND_BY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_FOUND_BY, FOUND_BY);
+    }
+
+    #[inline]
+    pub fn add_REPORTED_TO(&mut self, REPORTED_TO: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_REPORTED_TO, REPORTED_TO);
+    }
+
+    #[inline]
+    pub fn add_RA_DEG(&mut self, RA_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ADFFollowUp::VT_RA_DEG, RA_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DEC_DEG(&mut self, DEC_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ADFFollowUp::VT_DEC_DEG, DEC_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HAS_COORDS(&mut self, HAS_COORDS: bool) {
+        self.fbb_.push_slot::<bool>(ADFFollowUp::VT_HAS_COORDS, HAS_COORDS, false);
+    }
+
+    #[inline]
+    pub fn add_WITHDRAWN(&mut self, WITHDRAWN: bool) {
+        self.fbb_.push_slot::<bool>(ADFFollowUp::VT_WITHDRAWN, WITHDRAWN, false);
+    }
+
+    #[inline]
+    pub fn add_BODY(&mut self, BODY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_BODY, BODY);
+    }
+
+    #[inline]
+    pub fn add_AUTHOR_HANDLES(&mut self, AUTHOR_HANDLES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_AUTHOR_HANDLES, AUTHOR_HANDLES);
+    }
+
+    #[inline]
+    pub fn add_EVIDENCE(&mut self, EVIDENCE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ADFSummaryRow<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_EVIDENCE, EVIDENCE);
+    }
+
+    #[inline]
+    pub fn add_REPRODUCE(&mut self, REPRODUCE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ADFReproFile<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_REPRODUCE, REPRODUCE);
+    }
+
+    #[inline]
+    pub fn add_PLOT(&mut self, PLOT: ::flatbuffers::WIPOffset<ADFViewerData<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<ADFViewerData>>(ADFFollowUp::VT_PLOT, PLOT);
+    }
+
+    #[inline]
+    pub fn add_IMAGES(&mut self, IMAGES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ADFMediaRef<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADFFollowUp::VT_IMAGES, IMAGES);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ADFFollowUpBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ADFFollowUpBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ADFFollowUp<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ADFFollowUp<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ADFFollowUp");
+        ds.field("PARENT_ID", &self.PARENT_ID());
+        ds.field("ID", &self.ID());
+        ds.field("TITLE", &self.TITLE());
+        ds.field("KIND", &self.KIND());
+        ds.field("KIND_TEXT", &self.KIND_TEXT());
+        ds.field("AUTHOR", &self.AUTHOR());
+        ds.field("DATE", &self.DATE());
+        ds.field("SUMMARY", &self.SUMMARY());
+        ds.field("REPO", &self.REPO());
+        ds.field("REPRODUCE_COMMAND", &self.REPRODUCE_COMMAND());
+        ds.field("DATA_INPUTS", &self.DATA_INPUTS());
+        ds.field("OBSERVED_BY", &self.OBSERVED_BY());
+        ds.field("MEASURED_BY", &self.MEASURED_BY());
+        ds.field("FOUND_BY", &self.FOUND_BY());
+        ds.field("REPORTED_TO", &self.REPORTED_TO());
+        ds.field("RA_DEG", &self.RA_DEG());
+        ds.field("DEC_DEG", &self.DEC_DEG());
+        ds.field("HAS_COORDS", &self.HAS_COORDS());
+        ds.field("WITHDRAWN", &self.WITHDRAWN());
+        ds.field("BODY", &self.BODY());
+        ds.field("AUTHOR_HANDLES", &self.AUTHOR_HANDLES());
+        ds.field("EVIDENCE", &self.EVIDENCE());
+        ds.field("REPRODUCE", &self.REPRODUCE());
+        ds.field("PLOT", &self.PLOT());
+        ds.field("IMAGES", &self.IMAGES());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ADFFollowUpT {
+    pub PARENT_ID: Option<alloc::string::String>,
+    pub ID: Option<alloc::string::String>,
+    pub TITLE: Option<alloc::string::String>,
+    pub KIND: adfFollowUpKind,
+    pub KIND_TEXT: Option<alloc::string::String>,
+    pub AUTHOR: Option<alloc::string::String>,
+    pub DATE: Option<alloc::string::String>,
+    pub SUMMARY: Option<alloc::string::String>,
+    pub REPO: Option<alloc::string::String>,
+    pub REPRODUCE_COMMAND: Option<alloc::string::String>,
+    pub DATA_INPUTS: Option<alloc::string::String>,
+    pub OBSERVED_BY: Option<alloc::string::String>,
+    pub MEASURED_BY: Option<alloc::string::String>,
+    pub FOUND_BY: Option<alloc::string::String>,
+    pub REPORTED_TO: Option<alloc::string::String>,
+    pub RA_DEG: f64,
+    pub DEC_DEG: f64,
+    pub HAS_COORDS: bool,
+    pub WITHDRAWN: bool,
+    pub BODY: Option<alloc::string::String>,
+    pub AUTHOR_HANDLES: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub EVIDENCE: Option<alloc::vec::Vec<ADFSummaryRowT>>,
+    pub REPRODUCE: Option<alloc::vec::Vec<ADFReproFileT>>,
+    pub PLOT: Option<alloc::boxed::Box<ADFViewerDataT>>,
+    pub IMAGES: Option<alloc::vec::Vec<ADFMediaRefT>>,
+}
+
+impl Default for ADFFollowUpT {
+    fn default() -> Self {
+        Self {
+            PARENT_ID: None,
+            ID: None,
+            TITLE: None,
+            KIND: adfFollowUpKind::UNSPECIFIED,
+            KIND_TEXT: None,
+            AUTHOR: None,
+            DATE: None,
+            SUMMARY: None,
+            REPO: None,
+            REPRODUCE_COMMAND: None,
+            DATA_INPUTS: None,
+            OBSERVED_BY: None,
+            MEASURED_BY: None,
+            FOUND_BY: None,
+            REPORTED_TO: None,
+            RA_DEG: 0.0,
+            DEC_DEG: 0.0,
+            HAS_COORDS: false,
+            WITHDRAWN: false,
+            BODY: None,
+            AUTHOR_HANDLES: None,
+            EVIDENCE: None,
+            REPRODUCE: None,
+            PLOT: None,
+            IMAGES: None,
+        }
+    }
+}
+
+impl ADFFollowUpT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ADFFollowUp<'b>> {
+        let PARENT_ID = self.PARENT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ID = self.ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TITLE = self.TITLE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let KIND = self.KIND;
+        let KIND_TEXT = self.KIND_TEXT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let AUTHOR = self.AUTHOR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DATE = self.DATE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SUMMARY = self.SUMMARY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REPO = self.REPO.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REPRODUCE_COMMAND = self.REPRODUCE_COMMAND.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DATA_INPUTS = self.DATA_INPUTS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OBSERVED_BY = self.OBSERVED_BY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MEASURED_BY = self.MEASURED_BY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FOUND_BY = self.FOUND_BY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REPORTED_TO = self.REPORTED_TO.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let RA_DEG = self.RA_DEG;
+        let DEC_DEG = self.DEC_DEG;
+        let HAS_COORDS = self.HAS_COORDS;
+        let WITHDRAWN = self.WITHDRAWN;
+        let BODY = self.BODY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let AUTHOR_HANDLES = self.AUTHOR_HANDLES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let EVIDENCE = self.EVIDENCE.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let REPRODUCE = self.REPRODUCE.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let PLOT = self.PLOT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let IMAGES = self.IMAGES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        ADFFollowUp::create(_fbb, &ADFFollowUpArgs{
+            PARENT_ID,
+            ID,
+            TITLE,
+            KIND,
+            KIND_TEXT,
+            AUTHOR,
+            DATE,
+            SUMMARY,
+            REPO,
+            REPRODUCE_COMMAND,
+            DATA_INPUTS,
+            OBSERVED_BY,
+            MEASURED_BY,
+            FOUND_BY,
+            REPORTED_TO,
+            RA_DEG,
+            DEC_DEG,
+            HAS_COORDS,
+            WITHDRAWN,
+            BODY,
+            AUTHOR_HANDLES,
+            EVIDENCE,
+            REPRODUCE,
+            PLOT,
+            IMAGES,
+        })
+    }
+}
+
 pub enum ADFOffset {}
 
 /// Astronomical Discovery Finding (ADF)
@@ -3778,6 +4751,7 @@ impl<'a> ADF<'a> {
     pub const VT_VETTING_CHECKS: ::flatbuffers::VOffsetT = 116;
     pub const VT_HARD_ERRORS: ::flatbuffers::VOffsetT = 118;
     pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 120;
+    pub const VT_FOLLOW_UPS: ::flatbuffers::VOffsetT = 122;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -3794,6 +4768,7 @@ impl<'a> ADF<'a> {
         builder.add_EPOCH_MJD(args.EPOCH_MJD);
         builder.add_DEC_DEG(args.DEC_DEG);
         builder.add_RA_DEG(args.RA_DEG);
+        if let Some(x) = args.FOLLOW_UPS { builder.add_FOLLOW_UPS(x); }
         if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
         if let Some(x) = args.HARD_ERRORS { builder.add_HARD_ERRORS(x); }
         if let Some(x) = args.VETTING_CHECKS { builder.add_VETTING_CHECKS(x); }
@@ -4005,6 +4980,9 @@ impl<'a> ADF<'a> {
         let PROVENANCE = self.PROVENANCE().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let FOLLOW_UPS = self.FOLLOW_UPS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         ADFT {
             ID,
             NAME,
@@ -4065,6 +5043,7 @@ impl<'a> ADF<'a> {
             VETTING_CHECKS,
             HARD_ERRORS,
             PROVENANCE,
+            FOLLOW_UPS,
         }
     }
 
@@ -4598,6 +5577,15 @@ impl<'a> ADF<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PVN>>(ADF::VT_PROVENANCE, None)}
     }
+
+    /// Follow-ups and corrections attached to this finding, in source order.
+    #[inline]
+    pub fn FOLLOW_UPS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFFollowUp<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFFollowUp>>>>(ADF::VT_FOLLOW_UPS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ADF<'_> {
@@ -4665,6 +5653,7 @@ impl ::flatbuffers::Verifiable for ADF<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ADFVettingCheck>>>>("VETTING_CHECKS", Self::VT_VETTING_CHECKS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("HARD_ERRORS", Self::VT_HARD_ERRORS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<PVN>>("PROVENANCE", Self::VT_PROVENANCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ADFFollowUp>>>>("FOLLOW_UPS", Self::VT_FOLLOW_UPS, false)?
             .finish();
         Ok(())
     }
@@ -4730,6 +5719,7 @@ pub struct ADFArgs<'a> {
     pub VETTING_CHECKS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFVettingCheck<'a>>>>>,
     pub HARD_ERRORS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub PROVENANCE: Option<::flatbuffers::WIPOffset<PVN<'a>>>,
+    pub FOLLOW_UPS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ADFFollowUp<'a>>>>>,
 }
 
 impl<'a> Default for ADFArgs<'a> {
@@ -4795,6 +5785,7 @@ impl<'a> Default for ADFArgs<'a> {
             VETTING_CHECKS: None,
             HARD_ERRORS: None,
             PROVENANCE: None,
+            FOLLOW_UPS: None,
         }
     }
 }
@@ -5101,6 +6092,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ADFBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_FOLLOW_UPS(&mut self, FOLLOW_UPS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ADFFollowUp<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ADF::VT_FOLLOW_UPS, FOLLOW_UPS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ADFBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ADFBuilder {
@@ -5179,6 +6175,7 @@ impl ::core::fmt::Debug for ADF<'_> {
         ds.field("VETTING_CHECKS", &self.VETTING_CHECKS());
         ds.field("HARD_ERRORS", &self.HARD_ERRORS());
         ds.field("PROVENANCE", &self.PROVENANCE());
+        ds.field("FOLLOW_UPS", &self.FOLLOW_UPS());
         ds.finish()
     }
 }
@@ -5245,6 +6242,7 @@ pub struct ADFT {
     pub VETTING_CHECKS: Option<alloc::vec::Vec<ADFVettingCheckT>>,
     pub HARD_ERRORS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub PROVENANCE: Option<alloc::boxed::Box<PVNT>>,
+    pub FOLLOW_UPS: Option<alloc::vec::Vec<ADFFollowUpT>>,
 }
 
 impl Default for ADFT {
@@ -5309,6 +6307,7 @@ impl Default for ADFT {
             VETTING_CHECKS: None,
             HARD_ERRORS: None,
             PROVENANCE: None,
+            FOLLOW_UPS: None,
         }
     }
 }
@@ -5470,6 +6469,9 @@ impl ADFT {
         let PROVENANCE = self.PROVENANCE.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let FOLLOW_UPS = self.FOLLOW_UPS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         ADF::create(_fbb, &ADFArgs{
             ID,
             NAME,
@@ -5530,6 +6532,7 @@ impl ADFT {
             VETTING_CHECKS,
             HARD_ERRORS,
             PROVENANCE,
+            FOLLOW_UPS,
         })
     }
 }

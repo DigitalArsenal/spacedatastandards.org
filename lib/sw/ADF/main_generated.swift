@@ -112,6 +112,34 @@ public enum adfCheckResult: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
 }
 
 
+///  Kind of a follow-up attached to an existing finding, as the source names it
+///  (verbatim in ADFFollowUp.KIND_TEXT). Append new values only.
+public enum adfFollowUpKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Follow-up kind not stated, or a kind not listed here (see KIND_TEXT).
+  case unspecified = 0
+  ///  Further observation or analysis of the parent finding (source kind "follow-up").
+  case followUp = 1
+  ///  Correction of a claim in the parent finding (source kind "correction").
+  case correction = 2
+  ///  Independent audit of the parent finding's data and method (source kind "audit").
+  case audit = 3
+  ///  Short note on the parent finding (source kind "note").
+  case note = 4
+  ///  Earlier archival detection of the parent finding's object (source kind "precovery").
+  case precovery = 5
+  ///  Refutation of the parent finding's claim (source kind "refutation").
+  case refutation = 6
+  ///  Refined measurement or model of the parent finding (source kind "refinement").
+  case refinement = 7
+
+  public static var max: adfFollowUpKind { return .refinement }
+  public static var min: adfFollowUpKind { return .unspecified }
+}
+
+
 ///  Compact key/value display row on a finding ledger card.
 public struct ADFSummaryRow: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -976,6 +1004,230 @@ public struct ADFVettingCheck: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   }
 }
 
+///  Follow-up or correction attached to an existing finding without editing it
+///  (Skydex findings/followups/<parent-id>/<slug>.md). Scalar, string, and enum
+///  fields precede vector and nested table fields so FlatSQL projects them.
+public struct ADFFollowUp: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ADF" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ADFFollowUp.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let PARENT_ID: VOffset = 4
+    static let ID: VOffset = 6
+    static let TITLE: VOffset = 8
+    static let KIND: VOffset = 10
+    static let KIND_TEXT: VOffset = 12
+    static let AUTHOR: VOffset = 14
+    static let DATE: VOffset = 16
+    static let SUMMARY: VOffset = 18
+    static let REPO: VOffset = 20
+    static let REPRODUCE_COMMAND: VOffset = 22
+    static let DATA_INPUTS: VOffset = 24
+    static let OBSERVED_BY: VOffset = 26
+    static let MEASURED_BY: VOffset = 28
+    static let FOUND_BY: VOffset = 30
+    static let REPORTED_TO: VOffset = 32
+    static let RA_DEG: VOffset = 34
+    static let DEC_DEG: VOffset = 36
+    static let HAS_COORDS: VOffset = 38
+    static let WITHDRAWN: VOffset = 40
+    static let BODY: VOffset = 42
+    static let AUTHOR_HANDLES: VOffset = 44
+    static let EVIDENCE: VOffset = 46
+    static let REPRODUCE: VOffset = 48
+    static let PLOT: VOffset = 50
+    static let IMAGES: VOffset = 52
+  }
+
+  ///  ID (ADF.ID) of the existing parent finding this follow-up is attached to.
+  public var PARENT_ID: String? { let o = _accessor.offset(VT.PARENT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PARENT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PARENT_ID) }
+  ///  Unique lowercase slug of this follow-up under its parent.
+  public var ID: String? { let o = _accessor.offset(VT.ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ID) }
+  ///  Concise headline of the follow-up, audit, or refinement.
+  public var TITLE: String? { let o = _accessor.offset(VT.TITLE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TITLESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TITLE) }
+  ///  Structured follow-up kind.
+  public var KIND: adfFollowUpKind { let o = _accessor.offset(VT.KIND); return o == 0 ? .unspecified : adfFollowUpKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Verbatim kind string preserved from the source document (e.g., "follow-up", "refinement").
+  public var KIND_TEXT: String? { let o = _accessor.offset(VT.KIND_TEXT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var KIND_TEXTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.KIND_TEXT) }
+  ///  Author attribution line with GitHub handle (e.g., "Name (@github-handle)"); the handle owns edits.
+  public var AUTHOR: String? { let o = _accessor.offset(VT.AUTHOR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var AUTHORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.AUTHOR) }
+  ///  UTC calendar date of the follow-up (ISO YYYY-MM-DD).
+  public var DATE: String? { let o = _accessor.offset(VT.DATE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DATESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DATE) }
+  ///  One or two sentences stating the result, data checked, and conclusion (24-280 chars for Skydex).
+  public var SUMMARY: String? { let o = _accessor.offset(VT.SUMMARY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SUMMARYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SUMMARY) }
+  ///  Optional external repository, notebook, or paper URL holding the full reproduction.
+  public var REPO: String? { let o = _accessor.offset(VT.REPO); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REPOSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REPO) }
+  ///  Command line that reproduces the follow-up's calculation.
+  public var REPRODUCE_COMMAND: String? { let o = _accessor.offset(VT.REPRODUCE_COMMAND); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REPRODUCE_COMMANDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REPRODUCE_COMMAND) }
+  ///  Description of the public archive or TAP query inputs the follow-up used.
+  public var DATA_INPUTS: String? { let o = _accessor.offset(VT.DATA_INPUTS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DATA_INPUTSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DATA_INPUTS) }
+  ///  Credit: telescope / observatory / team that acquired the follow-up's data.
+  public var OBSERVED_BY: String? { let o = _accessor.offset(VT.OBSERVED_BY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBSERVED_BYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBSERVED_BY) }
+  ///  Credit: pipeline or person who reduced the follow-up's measurements.
+  public var MEASURED_BY: String? { let o = _accessor.offset(VT.MEASURED_BY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MEASURED_BYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MEASURED_BY) }
+  ///  Credit: person(s) credited with the follow-up's result.
+  public var FOUND_BY: String? { let o = _accessor.offset(VT.FOUND_BY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FOUND_BYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FOUND_BY) }
+  ///  Official clearing-house submission status or receipt for the follow-up ("not yet", MPC/TNS/VSX ID).
+  public var REPORTED_TO: String? { let o = _accessor.offset(VT.REPORTED_TO); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REPORTED_TOSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REPORTED_TO) }
+  ///  ICRS Right Ascension in degrees [0, 360]; meaningful when HAS_COORDS.
+  public var RA_DEG: Double { let o = _accessor.offset(VT.RA_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  ICRS Declination in degrees [-90, +90]; meaningful when HAS_COORDS.
+  public var DEC_DEG: Double { let o = _accessor.offset(VT.DEC_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when RA_DEG and DEC_DEG are populated.
+  public var HAS_COORDS: Bool { let o = _accessor.offset(VT.HAS_COORDS); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when the author has retracted this follow-up (kept, never deleted).
+  public var WITHDRAWN: Bool { let o = _accessor.offset(VT.WITHDRAWN); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Markdown body of the follow-up after its front matter (e.g., its Findings section).
+  public var BODY: String? { let o = _accessor.offset(VT.BODY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BODYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BODY) }
+  ///  Lowercase GitHub handles authorized to update this follow-up (source "github" list, else extracted from AUTHOR).
+  public var AUTHOR_HANDLES: FlatbufferVector<String?> { return _accessor.vector(at: VT.AUTHOR_HANDLES, byteSize: 4) }
+  ///  Compact label/value evidence rows shown in the follow-up ledger.
+  public var EVIDENCE: FlatbufferVector<ADFSummaryRow> { return _accessor.vector(at: VT.EVIDENCE, byteSize: 4) }
+  ///  Attached reproduction scripts and derived tables.
+  public var REPRODUCE: FlatbufferVector<ADFReproFile> { return _accessor.vector(at: VT.REPRODUCE, byteSize: 4) }
+  ///  Optional interactive plot, in the same viewer schema as the parent finding's VIEWER_DATA.
+  public var PLOT: ADFViewerData? { let o = _accessor.offset(VT.PLOT); return o == 0 ? nil : ADFViewerData(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Sky cutouts and figures for the follow-up.
+  public var IMAGES: FlatbufferVector<ADFMediaRef> { return _accessor.vector(at: VT.IMAGES, byteSize: 4) }
+  public static func startADFFollowUp(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
+  public static func add(PARENT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARENT_ID, at: VT.PARENT_ID) }
+  public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
+  public static func add(TITLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TITLE, at: VT.TITLE) }
+  public static func add(KIND: adfFollowUpKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
+  public static func add(KIND_TEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: KIND_TEXT, at: VT.KIND_TEXT) }
+  public static func add(AUTHOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AUTHOR, at: VT.AUTHOR) }
+  public static func add(DATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DATE, at: VT.DATE) }
+  public static func add(SUMMARY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUMMARY, at: VT.SUMMARY) }
+  public static func add(REPO: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REPO, at: VT.REPO) }
+  public static func add(REPRODUCE_COMMAND: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REPRODUCE_COMMAND, at: VT.REPRODUCE_COMMAND) }
+  public static func add(DATA_INPUTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DATA_INPUTS, at: VT.DATA_INPUTS) }
+  public static func add(OBSERVED_BY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBSERVED_BY, at: VT.OBSERVED_BY) }
+  public static func add(MEASURED_BY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MEASURED_BY, at: VT.MEASURED_BY) }
+  public static func add(FOUND_BY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FOUND_BY, at: VT.FOUND_BY) }
+  public static func add(REPORTED_TO: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REPORTED_TO, at: VT.REPORTED_TO) }
+  public static func add(RA_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RA_DEG, def: 0.0, at: VT.RA_DEG) }
+  public static func add(DEC_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEC_DEG, def: 0.0, at: VT.DEC_DEG) }
+  public static func add(HAS_COORDS: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_COORDS, def: false,
+   at: VT.HAS_COORDS) }
+  public static func add(WITHDRAWN: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WITHDRAWN, def: false,
+   at: VT.WITHDRAWN) }
+  public static func add(BODY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BODY, at: VT.BODY) }
+  public static func addVectorOf(AUTHOR_HANDLES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AUTHOR_HANDLES, at: VT.AUTHOR_HANDLES) }
+  public static func addVectorOf(EVIDENCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVIDENCE, at: VT.EVIDENCE) }
+  public static func addVectorOf(REPRODUCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REPRODUCE, at: VT.REPRODUCE) }
+  public static func add(PLOT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLOT, at: VT.PLOT) }
+  public static func addVectorOf(IMAGES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IMAGES, at: VT.IMAGES) }
+  public static func endADFFollowUp(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createADFFollowUp(
+    _ fbb: inout FlatBufferBuilder,
+    PARENT_IDOffset PARENT_ID: Offset = Offset(),
+    IDOffset ID: Offset = Offset(),
+    TITLEOffset TITLE: Offset = Offset(),
+    KIND: adfFollowUpKind = .unspecified,
+    KIND_TEXTOffset KIND_TEXT: Offset = Offset(),
+    AUTHOROffset AUTHOR: Offset = Offset(),
+    DATEOffset DATE: Offset = Offset(),
+    SUMMARYOffset SUMMARY: Offset = Offset(),
+    REPOOffset REPO: Offset = Offset(),
+    REPRODUCE_COMMANDOffset REPRODUCE_COMMAND: Offset = Offset(),
+    DATA_INPUTSOffset DATA_INPUTS: Offset = Offset(),
+    OBSERVED_BYOffset OBSERVED_BY: Offset = Offset(),
+    MEASURED_BYOffset MEASURED_BY: Offset = Offset(),
+    FOUND_BYOffset FOUND_BY: Offset = Offset(),
+    REPORTED_TOOffset REPORTED_TO: Offset = Offset(),
+    RA_DEG: Double = 0.0,
+    DEC_DEG: Double = 0.0,
+    HAS_COORDS: Bool = false,
+    WITHDRAWN: Bool = false,
+    BODYOffset BODY: Offset = Offset(),
+    AUTHOR_HANDLESVectorOffset AUTHOR_HANDLES: Offset = Offset(),
+    EVIDENCEVectorOffset EVIDENCE: Offset = Offset(),
+    REPRODUCEVectorOffset REPRODUCE: Offset = Offset(),
+    PLOTOffset PLOT: Offset = Offset(),
+    IMAGESVectorOffset IMAGES: Offset = Offset()
+  ) -> Offset {
+    let __start = ADFFollowUp.startADFFollowUp(&fbb)
+    ADFFollowUp.add(PARENT_ID: PARENT_ID, &fbb)
+    ADFFollowUp.add(ID: ID, &fbb)
+    ADFFollowUp.add(TITLE: TITLE, &fbb)
+    ADFFollowUp.add(KIND: KIND, &fbb)
+    ADFFollowUp.add(KIND_TEXT: KIND_TEXT, &fbb)
+    ADFFollowUp.add(AUTHOR: AUTHOR, &fbb)
+    ADFFollowUp.add(DATE: DATE, &fbb)
+    ADFFollowUp.add(SUMMARY: SUMMARY, &fbb)
+    ADFFollowUp.add(REPO: REPO, &fbb)
+    ADFFollowUp.add(REPRODUCE_COMMAND: REPRODUCE_COMMAND, &fbb)
+    ADFFollowUp.add(DATA_INPUTS: DATA_INPUTS, &fbb)
+    ADFFollowUp.add(OBSERVED_BY: OBSERVED_BY, &fbb)
+    ADFFollowUp.add(MEASURED_BY: MEASURED_BY, &fbb)
+    ADFFollowUp.add(FOUND_BY: FOUND_BY, &fbb)
+    ADFFollowUp.add(REPORTED_TO: REPORTED_TO, &fbb)
+    ADFFollowUp.add(RA_DEG: RA_DEG, &fbb)
+    ADFFollowUp.add(DEC_DEG: DEC_DEG, &fbb)
+    ADFFollowUp.add(HAS_COORDS: HAS_COORDS, &fbb)
+    ADFFollowUp.add(WITHDRAWN: WITHDRAWN, &fbb)
+    ADFFollowUp.add(BODY: BODY, &fbb)
+    ADFFollowUp.addVectorOf(AUTHOR_HANDLES: AUTHOR_HANDLES, &fbb)
+    ADFFollowUp.addVectorOf(EVIDENCE: EVIDENCE, &fbb)
+    ADFFollowUp.addVectorOf(REPRODUCE: REPRODUCE, &fbb)
+    ADFFollowUp.add(PLOT: PLOT, &fbb)
+    ADFFollowUp.addVectorOf(IMAGES: IMAGES, &fbb)
+    return ADFFollowUp.endADFFollowUp(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.PARENT_ID, fieldName: "PARENT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ID, fieldName: "ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TITLE, fieldName: "TITLE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.KIND, fieldName: "KIND", required: false, type: adfFollowUpKind.self)
+    try _v.visit(field: VT.KIND_TEXT, fieldName: "KIND_TEXT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.AUTHOR, fieldName: "AUTHOR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DATE, fieldName: "DATE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SUMMARY, fieldName: "SUMMARY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REPO, fieldName: "REPO", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REPRODUCE_COMMAND, fieldName: "REPRODUCE_COMMAND", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DATA_INPUTS, fieldName: "DATA_INPUTS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBSERVED_BY, fieldName: "OBSERVED_BY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MEASURED_BY, fieldName: "MEASURED_BY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FOUND_BY, fieldName: "FOUND_BY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REPORTED_TO, fieldName: "REPORTED_TO", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RA_DEG, fieldName: "RA_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.DEC_DEG, fieldName: "DEC_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.HAS_COORDS, fieldName: "HAS_COORDS", required: false, type: Bool.self)
+    try _v.visit(field: VT.WITHDRAWN, fieldName: "WITHDRAWN", required: false, type: Bool.self)
+    try _v.visit(field: VT.BODY, fieldName: "BODY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.AUTHOR_HANDLES, fieldName: "AUTHOR_HANDLES", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.EVIDENCE, fieldName: "EVIDENCE", required: false, type: ForwardOffset<Vector<ForwardOffset<ADFSummaryRow>, ADFSummaryRow>>.self)
+    try _v.visit(field: VT.REPRODUCE, fieldName: "REPRODUCE", required: false, type: ForwardOffset<Vector<ForwardOffset<ADFReproFile>, ADFReproFile>>.self)
+    try _v.visit(field: VT.PLOT, fieldName: "PLOT", required: false, type: ForwardOffset<ADFViewerData>.self)
+    try _v.visit(field: VT.IMAGES, fieldName: "IMAGES", required: false, type: ForwardOffset<Vector<ForwardOffset<ADFMediaRef>, ADFMediaRef>>.self)
+    _v.finish()
+  }
+}
+
 ///  Astronomical Discovery Finding (ADF)
 public struct ADF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -1048,6 +1300,7 @@ public struct ADF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let VETTING_CHECKS: VOffset = 116
     static let HARD_ERRORS: VOffset = 118
     static let PROVENANCE: VOffset = 120
+    static let FOLLOW_UPS: VOffset = 122
   }
 
   ///  Stable lowercase slug identifier (e.g., "2017-ht119", "gaia-bh-4041396").
@@ -1203,7 +1456,9 @@ public struct ADF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var HARD_ERRORS: FlatbufferVector<String?> { return _accessor.vector(at: VT.HARD_ERRORS, byteSize: 4) }
   ///  Per-record source, provider, software, license terms, and lineage.
   public var PROVENANCE: PVN? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : PVN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startADF(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 59) }
+  ///  Follow-ups and corrections attached to this finding, in source order.
+  public var FOLLOW_UPS: FlatbufferVector<ADFFollowUp> { return _accessor.vector(at: VT.FOLLOW_UPS, byteSize: 4) }
+  public static func startADF(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 60) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(SHORT_DESCRIPTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SHORT_DESCRIPTION, at: VT.SHORT_DESCRIPTION) }
@@ -1267,6 +1522,7 @@ public struct ADF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(VETTING_CHECKS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VETTING_CHECKS, at: VT.VETTING_CHECKS) }
   public static func addVectorOf(HARD_ERRORS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HARD_ERRORS, at: VT.HARD_ERRORS) }
   public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
+  public static func addVectorOf(FOLLOW_UPS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FOLLOW_UPS, at: VT.FOLLOW_UPS) }
   public static func endADF(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createADF(
     _ fbb: inout FlatBufferBuilder,
@@ -1328,7 +1584,8 @@ public struct ADF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     REPRODUCE_FILESVectorOffset REPRODUCE_FILES: Offset = Offset(),
     VETTING_CHECKSVectorOffset VETTING_CHECKS: Offset = Offset(),
     HARD_ERRORSVectorOffset HARD_ERRORS: Offset = Offset(),
-    PROVENANCEOffset PROVENANCE: Offset = Offset()
+    PROVENANCEOffset PROVENANCE: Offset = Offset(),
+    FOLLOW_UPSVectorOffset FOLLOW_UPS: Offset = Offset()
   ) -> Offset {
     let __start = ADF.startADF(&fbb)
     ADF.add(ID: ID, &fbb)
@@ -1390,6 +1647,7 @@ public struct ADF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ADF.addVectorOf(VETTING_CHECKS: VETTING_CHECKS, &fbb)
     ADF.addVectorOf(HARD_ERRORS: HARD_ERRORS, &fbb)
     ADF.add(PROVENANCE: PROVENANCE, &fbb)
+    ADF.addVectorOf(FOLLOW_UPS: FOLLOW_UPS, &fbb)
     return ADF.endADF(&fbb, start: __start)
   }
 
@@ -1454,6 +1712,7 @@ public struct ADF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.VETTING_CHECKS, fieldName: "VETTING_CHECKS", required: false, type: ForwardOffset<Vector<ForwardOffset<ADFVettingCheck>, ADFVettingCheck>>.self)
     try _v.visit(field: VT.HARD_ERRORS, fieldName: "HARD_ERRORS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<PVN>.self)
+    try _v.visit(field: VT.FOLLOW_UPS, fieldName: "FOLLOW_UPS", required: false, type: ForwardOffset<Vector<ForwardOffset<ADFFollowUp>, ADFFollowUp>>.self)
     _v.finish()
   }
 }
