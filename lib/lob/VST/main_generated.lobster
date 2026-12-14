@@ -191,13 +191,43 @@ class VSTCameraOptions : flatbuffers.handle
     def ROTATION() -> VSTCameraRotation?:
         let o = flatbuffers.field_table(buf_, pos_, 10)
         return if o: VSTCameraRotation { buf_, o } else: nil
+    /// Camera world position X in the central body's reference frame, in meters (NaN when unset).
+    def POSITION_X() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Camera world position Y in the central body's reference frame, in meters (NaN when unset).
+    def POSITION_Y() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Camera world position Z in the central body's reference frame, in meters (NaN when unset).
+    def POSITION_Z() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).
+    def TRACKED_OFFSET_X() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).
+    def TRACKED_OFFSET_Y() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).
+    def TRACKED_OFFSET_Z() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// Engine tracking reference frame identifier when tracking an entity (-1 when unset).
+    def TRACKING_REFERENCE_FRAME() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 24, -1)
+    /// Camera vertical field of view in radians (NaN when unset).
+    def FOV_RAD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 26, nan)
+    /// Sensor reference id when viewing along a sensor boresight.
+    def VIEW_SENSOR_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 28)
+    /// True when ground surface observer mode is active.
+    def SURFACE_OBSERVER() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 30, 0))
 
 def GetRootAsVSTCameraOptions(buf:string): return VSTCameraOptions { buf, flatbuffers.indirect(buf, 0) }
 
 struct VSTCameraOptionsBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(4)
+        b_.StartObject(14)
         return this
     def add_CAMERA_FRAME_MODE(CAMERA_FRAME_MODE:viewerCameraFrameMode):
         b_.PrependInt8Slot(0, CAMERA_FRAME_MODE, 0)
@@ -210,6 +240,36 @@ struct VSTCameraOptionsBuilder:
         return this
     def add_ROTATION(ROTATION:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(3, ROTATION)
+        return this
+    def add_POSITION_X(POSITION_X:float):
+        b_.PrependFloat64Slot(4, POSITION_X, nan)
+        return this
+    def add_POSITION_Y(POSITION_Y:float):
+        b_.PrependFloat64Slot(5, POSITION_Y, nan)
+        return this
+    def add_POSITION_Z(POSITION_Z:float):
+        b_.PrependFloat64Slot(6, POSITION_Z, nan)
+        return this
+    def add_TRACKED_OFFSET_X(TRACKED_OFFSET_X:float):
+        b_.PrependFloat64Slot(7, TRACKED_OFFSET_X, nan)
+        return this
+    def add_TRACKED_OFFSET_Y(TRACKED_OFFSET_Y:float):
+        b_.PrependFloat64Slot(8, TRACKED_OFFSET_Y, nan)
+        return this
+    def add_TRACKED_OFFSET_Z(TRACKED_OFFSET_Z:float):
+        b_.PrependFloat64Slot(9, TRACKED_OFFSET_Z, nan)
+        return this
+    def add_TRACKING_REFERENCE_FRAME(TRACKING_REFERENCE_FRAME:int):
+        b_.PrependInt32Slot(10, TRACKING_REFERENCE_FRAME, -1)
+        return this
+    def add_FOV_RAD(FOV_RAD:float):
+        b_.PrependFloat64Slot(11, FOV_RAD, nan)
+        return this
+    def add_VIEW_SENSOR_ID(VIEW_SENSOR_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, VIEW_SENSOR_ID)
+        return this
+    def add_SURFACE_OBSERVER(SURFACE_OBSERVER:bool):
+        b_.PrependBoolSlot(13, SURFACE_OBSERVER, 0)
         return this
     def end():
         return b_.EndObject()

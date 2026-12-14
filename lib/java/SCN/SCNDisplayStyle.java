@@ -77,6 +77,130 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
   public double RIC_AXES_COUNT() { int o = __offset(66); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   public double MODEL_COUNT() { int o = __offset(68); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   public double COVARIANCE_COUNT() { int o = __offset(70); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Maximum number of group members whose orbit paths are drawn (NaN when unset).
+   */
+  public double PATH_LIMIT() { int o = __offset(72); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * 3D model uniform scale multiplier (NaN when unset).
+   */
+  public double MODEL_SCALE() { int o = __offset(74); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Attitude control law identifier for spacecraft orientation.
+   */
+  public String ATTITUDE_LAW() { int o = __offset(76); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ATTITUDE_LAWAsByteBuffer() { return __vector_as_bytebuffer(76, 1); }
+  public ByteBuffer ATTITUDE_LAWInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 76, 1); }
+  /**
+   * Body axis aligned by the attitude law.
+   */
+  public String ATTITUDE_AXIS() { int o = __offset(78); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ATTITUDE_AXISAsByteBuffer() { return __vector_as_bytebuffer(78, 1); }
+  public ByteBuffer ATTITUDE_AXISInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 78, 1); }
+  /**
+   * Target entity or direction reference for the attitude law.
+   */
+  public String ATTITUDE_TARGET() { int o = __offset(80); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ATTITUDE_TARGETAsByteBuffer() { return __vector_as_bytebuffer(80, 1); }
+  public ByteBuffer ATTITUDE_TARGETInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 80, 1); }
+  /**
+   * Maximum attitude slew rate in degrees per second (NaN when unset).
+   */
+  public double ATTITUDE_SLEW_RATE() { int o = __offset(82); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Sensor volume base color token (#rrggbb).
+   */
+  public String SENSOR_COLOR() { int o = __offset(84); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SENSOR_COLORAsByteBuffer() { return __vector_as_bytebuffer(84, 1); }
+  public ByteBuffer SENSOR_COLORInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 84, 1); }
+  /**
+   * Sensor volume opacity from 0 to 1 (NaN when unset).
+   */
+  public double SENSOR_OPACITY() { int o = __offset(86); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Sensor viewshed visible-region color token (#rrggbb).
+   */
+  public String SENSOR_VISIBLE_COLOR() { int o = __offset(88); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SENSOR_VISIBLE_COLORAsByteBuffer() { return __vector_as_bytebuffer(88, 1); }
+  public ByteBuffer SENSOR_VISIBLE_COLORInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 88, 1); }
+  /**
+   * Sensor viewshed occluded-region color token (#rrggbb).
+   */
+  public String SENSOR_OCCLUDED_COLOR() { int o = __offset(90); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SENSOR_OCCLUDED_COLORAsByteBuffer() { return __vector_as_bytebuffer(90, 1); }
+  public ByteBuffer SENSOR_OCCLUDED_COLORInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 90, 1); }
+  /**
+   * Sensor surface intersection line color token (#rrggbb).
+   */
+  public String SENSOR_INTERSECTION_COLOR() { int o = __offset(92); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SENSOR_INTERSECTION_COLORAsByteBuffer() { return __vector_as_bytebuffer(92, 1); }
+  public ByteBuffer SENSOR_INTERSECTION_COLORInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 92, 1); }
+  /**
+   * Sensor display mode identifier (VOLUME, RADIATION, or BOTH).
+   */
+  public String SENSOR_DISPLAY() { int o = __offset(94); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SENSOR_DISPLAYAsByteBuffer() { return __vector_as_bytebuffer(94, 1); }
+  public ByteBuffer SENSOR_DISPLAYInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 94, 1); }
+  /**
+   * Sensor volume surface style identifier (GRID, SOLID, or STRIPES).
+   */
+  public String SENSOR_SURFACE() { int o = __offset(96); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SENSOR_SURFACEAsByteBuffer() { return __vector_as_bytebuffer(96, 1); }
+  public ByteBuffer SENSOR_SURFACEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 96, 1); }
+  /**
+   * Alternate stripe color token (#rrggbb) for STRIPES surface mode.
+   */
+  public String SENSOR_STRIPE_COLOR() { int o = __offset(98); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SENSOR_STRIPE_COLORAsByteBuffer() { return __vector_as_bytebuffer(98, 1); }
+  public ByteBuffer SENSOR_STRIPE_COLORInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 98, 1); }
+  /**
+   * Toggle for drawing the sensor ground intersection curve.
+   */
+  public byte SENSOR_INTERSECTION() { int o = __offset(100); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Toggle for drawing the 3D sensor volume geometry.
+   */
+  public byte SENSOR_VOLUME() { int o = __offset(102); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Toggle for drawing the far end cap of the sensor volume.
+   */
+  public byte SENSOR_END_CAP() { int o = __offset(104); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Toggle for projecting the sensor terrain viewshed overlay.
+   */
+  public byte SENSOR_VIEWSHED() { int o = __offset(106); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).
+   */
+  public String SENSOR_OVERLAY() { int o = __offset(108); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SENSOR_OVERLAYAsByteBuffer() { return __vector_as_bytebuffer(108, 1); }
+  public ByteBuffer SENSOR_OVERLAYInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 108, 1); }
+  /**
+   * Toggle for terminating sensor rays at terrain occlusion.
+   */
+  public byte SENSOR_STOP_AT_OCCLUSION() { int o = __offset(110); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Toggle for clamping sensor intersection and viewshed onto terrain.
+   */
+  public byte SENSOR_ON_TERRAIN() { int o = __offset(112); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Viewshed shadow-map texture resolution in pixels (NaN when unset).
+   */
+  public double SENSOR_RESOLUTION() { int o = __offset(114); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * RF antenna lobe cutoff threshold in dB below peak (NaN when unset).
+   */
+  public double SENSOR_LOBE_CUTOFF_DB() { int o = __offset(116); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Pixel size of catalog dots detected inside this sensor cone (NaN when unset).
+   */
+  public double SENSOR_DETECTED_DOT_SIZE() { int o = __offset(118); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Color token (#rrggbb) of catalog dots detected inside this sensor cone.
+   */
+  public String SENSOR_DETECTED_DOT_COLOR() { int o = __offset(120); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SENSOR_DETECTED_DOT_COLORAsByteBuffer() { return __vector_as_bytebuffer(120, 1); }
+  public ByteBuffer SENSOR_DETECTED_DOT_COLORInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 120, 1); }
 
   public static int createSCNDisplayStyle(FlatBufferBuilder builder,
       int DOT_COLOROffset,
@@ -112,8 +236,40 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
       double LABEL_COUNT,
       double RIC_AXES_COUNT,
       double MODEL_COUNT,
-      double COVARIANCE_COUNT) {
-    builder.startTable(34);
+      double COVARIANCE_COUNT,
+      double PATH_LIMIT,
+      double MODEL_SCALE,
+      int ATTITUDE_LAWOffset,
+      int ATTITUDE_AXISOffset,
+      int ATTITUDE_TARGETOffset,
+      double ATTITUDE_SLEW_RATE,
+      int SENSOR_COLOROffset,
+      double SENSOR_OPACITY,
+      int SENSOR_VISIBLE_COLOROffset,
+      int SENSOR_OCCLUDED_COLOROffset,
+      int SENSOR_INTERSECTION_COLOROffset,
+      int SENSOR_DISPLAYOffset,
+      int SENSOR_SURFACEOffset,
+      int SENSOR_STRIPE_COLOROffset,
+      byte SENSOR_INTERSECTION,
+      byte SENSOR_VOLUME,
+      byte SENSOR_END_CAP,
+      byte SENSOR_VIEWSHED,
+      int SENSOR_OVERLAYOffset,
+      byte SENSOR_STOP_AT_OCCLUSION,
+      byte SENSOR_ON_TERRAIN,
+      double SENSOR_RESOLUTION,
+      double SENSOR_LOBE_CUTOFF_DB,
+      double SENSOR_DETECTED_DOT_SIZE,
+      int SENSOR_DETECTED_DOT_COLOROffset) {
+    builder.startTable(59);
+    SCNDisplayStyle.addSensorDetectedDotSize(builder, SENSOR_DETECTED_DOT_SIZE);
+    SCNDisplayStyle.addSensorLobeCutoffDb(builder, SENSOR_LOBE_CUTOFF_DB);
+    SCNDisplayStyle.addSensorResolution(builder, SENSOR_RESOLUTION);
+    SCNDisplayStyle.addSensorOpacity(builder, SENSOR_OPACITY);
+    SCNDisplayStyle.addAttitudeSlewRate(builder, ATTITUDE_SLEW_RATE);
+    SCNDisplayStyle.addModelScale(builder, MODEL_SCALE);
+    SCNDisplayStyle.addPathLimit(builder, PATH_LIMIT);
     SCNDisplayStyle.addCovarianceCount(builder, COVARIANCE_COUNT);
     SCNDisplayStyle.addModelCount(builder, MODEL_COUNT);
     SCNDisplayStyle.addRicAxesCount(builder, RIC_AXES_COUNT);
@@ -134,6 +290,18 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
     SCNDisplayStyle.addPathWidth(builder, PATH_WIDTH);
     SCNDisplayStyle.addOutlineWidth(builder, OUTLINE_WIDTH);
     SCNDisplayStyle.addDotSize(builder, DOT_SIZE);
+    SCNDisplayStyle.addSensorDetectedDotColor(builder, SENSOR_DETECTED_DOT_COLOROffset);
+    SCNDisplayStyle.addSensorOverlay(builder, SENSOR_OVERLAYOffset);
+    SCNDisplayStyle.addSensorStripeColor(builder, SENSOR_STRIPE_COLOROffset);
+    SCNDisplayStyle.addSensorSurface(builder, SENSOR_SURFACEOffset);
+    SCNDisplayStyle.addSensorDisplay(builder, SENSOR_DISPLAYOffset);
+    SCNDisplayStyle.addSensorIntersectionColor(builder, SENSOR_INTERSECTION_COLOROffset);
+    SCNDisplayStyle.addSensorOccludedColor(builder, SENSOR_OCCLUDED_COLOROffset);
+    SCNDisplayStyle.addSensorVisibleColor(builder, SENSOR_VISIBLE_COLOROffset);
+    SCNDisplayStyle.addSensorColor(builder, SENSOR_COLOROffset);
+    SCNDisplayStyle.addAttitudeTarget(builder, ATTITUDE_TARGETOffset);
+    SCNDisplayStyle.addAttitudeAxis(builder, ATTITUDE_AXISOffset);
+    SCNDisplayStyle.addAttitudeLaw(builder, ATTITUDE_LAWOffset);
     SCNDisplayStyle.addSelectorBinding(builder, SELECTOR_BINDINGOffset);
     SCNDisplayStyle.addSelectorColor(builder, SELECTOR_COLOROffset);
     SCNDisplayStyle.addLabelColor(builder, LABEL_COLOROffset);
@@ -141,6 +309,12 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
     SCNDisplayStyle.addPathRelativeTo(builder, PATH_RELATIVE_TOOffset);
     SCNDisplayStyle.addOutlineColor(builder, OUTLINE_COLOROffset);
     SCNDisplayStyle.addDotColor(builder, DOT_COLOROffset);
+    SCNDisplayStyle.addSensorOnTerrain(builder, SENSOR_ON_TERRAIN);
+    SCNDisplayStyle.addSensorStopAtOcclusion(builder, SENSOR_STOP_AT_OCCLUSION);
+    SCNDisplayStyle.addSensorViewshed(builder, SENSOR_VIEWSHED);
+    SCNDisplayStyle.addSensorEndCap(builder, SENSOR_END_CAP);
+    SCNDisplayStyle.addSensorVolume(builder, SENSOR_VOLUME);
+    SCNDisplayStyle.addSensorIntersection(builder, SENSOR_INTERSECTION);
     SCNDisplayStyle.addShowSelectorLabel(builder, SHOW_SELECTOR_LABEL);
     SCNDisplayStyle.addShowSelector(builder, SHOW_SELECTOR);
     SCNDisplayStyle.addShowCovariance(builder, SHOW_COVARIANCE);
@@ -151,7 +325,7 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
     return SCNDisplayStyle.endSCNDisplayStyle(builder);
   }
 
-  public static void startSCNDisplayStyle(FlatBufferBuilder builder) { builder.startTable(34); }
+  public static void startSCNDisplayStyle(FlatBufferBuilder builder) { builder.startTable(59); }
   public static void addDotColor(FlatBufferBuilder builder, int DOT_COLOROffset) { builder.addOffset(0, DOT_COLOROffset, 0); }
   public static void addDotSize(FlatBufferBuilder builder, double DOT_SIZE) { builder.addDouble(1, DOT_SIZE, Double.NaN); }
   public static void addOutlineColor(FlatBufferBuilder builder, int OUTLINE_COLOROffset) { builder.addOffset(2, OUTLINE_COLOROffset, 0); }
@@ -186,6 +360,31 @@ public final class SCNDisplayStyle extends com.google.flatbuffers.Table {
   public static void addRicAxesCount(FlatBufferBuilder builder, double RIC_AXES_COUNT) { builder.addDouble(31, RIC_AXES_COUNT, Double.NaN); }
   public static void addModelCount(FlatBufferBuilder builder, double MODEL_COUNT) { builder.addDouble(32, MODEL_COUNT, Double.NaN); }
   public static void addCovarianceCount(FlatBufferBuilder builder, double COVARIANCE_COUNT) { builder.addDouble(33, COVARIANCE_COUNT, Double.NaN); }
+  public static void addPathLimit(FlatBufferBuilder builder, double PATH_LIMIT) { builder.addDouble(34, PATH_LIMIT, Double.NaN); }
+  public static void addModelScale(FlatBufferBuilder builder, double MODEL_SCALE) { builder.addDouble(35, MODEL_SCALE, Double.NaN); }
+  public static void addAttitudeLaw(FlatBufferBuilder builder, int ATTITUDE_LAWOffset) { builder.addOffset(36, ATTITUDE_LAWOffset, 0); }
+  public static void addAttitudeAxis(FlatBufferBuilder builder, int ATTITUDE_AXISOffset) { builder.addOffset(37, ATTITUDE_AXISOffset, 0); }
+  public static void addAttitudeTarget(FlatBufferBuilder builder, int ATTITUDE_TARGETOffset) { builder.addOffset(38, ATTITUDE_TARGETOffset, 0); }
+  public static void addAttitudeSlewRate(FlatBufferBuilder builder, double ATTITUDE_SLEW_RATE) { builder.addDouble(39, ATTITUDE_SLEW_RATE, Double.NaN); }
+  public static void addSensorColor(FlatBufferBuilder builder, int SENSOR_COLOROffset) { builder.addOffset(40, SENSOR_COLOROffset, 0); }
+  public static void addSensorOpacity(FlatBufferBuilder builder, double SENSOR_OPACITY) { builder.addDouble(41, SENSOR_OPACITY, Double.NaN); }
+  public static void addSensorVisibleColor(FlatBufferBuilder builder, int SENSOR_VISIBLE_COLOROffset) { builder.addOffset(42, SENSOR_VISIBLE_COLOROffset, 0); }
+  public static void addSensorOccludedColor(FlatBufferBuilder builder, int SENSOR_OCCLUDED_COLOROffset) { builder.addOffset(43, SENSOR_OCCLUDED_COLOROffset, 0); }
+  public static void addSensorIntersectionColor(FlatBufferBuilder builder, int SENSOR_INTERSECTION_COLOROffset) { builder.addOffset(44, SENSOR_INTERSECTION_COLOROffset, 0); }
+  public static void addSensorDisplay(FlatBufferBuilder builder, int SENSOR_DISPLAYOffset) { builder.addOffset(45, SENSOR_DISPLAYOffset, 0); }
+  public static void addSensorSurface(FlatBufferBuilder builder, int SENSOR_SURFACEOffset) { builder.addOffset(46, SENSOR_SURFACEOffset, 0); }
+  public static void addSensorStripeColor(FlatBufferBuilder builder, int SENSOR_STRIPE_COLOROffset) { builder.addOffset(47, SENSOR_STRIPE_COLOROffset, 0); }
+  public static void addSensorIntersection(FlatBufferBuilder builder, byte SENSOR_INTERSECTION) { builder.addByte(48, SENSOR_INTERSECTION, 0); }
+  public static void addSensorVolume(FlatBufferBuilder builder, byte SENSOR_VOLUME) { builder.addByte(49, SENSOR_VOLUME, 0); }
+  public static void addSensorEndCap(FlatBufferBuilder builder, byte SENSOR_END_CAP) { builder.addByte(50, SENSOR_END_CAP, 0); }
+  public static void addSensorViewshed(FlatBufferBuilder builder, byte SENSOR_VIEWSHED) { builder.addByte(51, SENSOR_VIEWSHED, 0); }
+  public static void addSensorOverlay(FlatBufferBuilder builder, int SENSOR_OVERLAYOffset) { builder.addOffset(52, SENSOR_OVERLAYOffset, 0); }
+  public static void addSensorStopAtOcclusion(FlatBufferBuilder builder, byte SENSOR_STOP_AT_OCCLUSION) { builder.addByte(53, SENSOR_STOP_AT_OCCLUSION, 0); }
+  public static void addSensorOnTerrain(FlatBufferBuilder builder, byte SENSOR_ON_TERRAIN) { builder.addByte(54, SENSOR_ON_TERRAIN, 0); }
+  public static void addSensorResolution(FlatBufferBuilder builder, double SENSOR_RESOLUTION) { builder.addDouble(55, SENSOR_RESOLUTION, Double.NaN); }
+  public static void addSensorLobeCutoffDb(FlatBufferBuilder builder, double SENSOR_LOBE_CUTOFF_DB) { builder.addDouble(56, SENSOR_LOBE_CUTOFF_DB, Double.NaN); }
+  public static void addSensorDetectedDotSize(FlatBufferBuilder builder, double SENSOR_DETECTED_DOT_SIZE) { builder.addDouble(57, SENSOR_DETECTED_DOT_SIZE, Double.NaN); }
+  public static void addSensorDetectedDotColor(FlatBufferBuilder builder, int SENSOR_DETECTED_DOT_COLOROffset) { builder.addOffset(58, SENSOR_DETECTED_DOT_COLOROffset, 0); }
   public static int endSCNDisplayStyle(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -613,6 +613,31 @@ impl<'a> SCNDisplayStyle<'a> {
     pub const VT_RIC_AXES_COUNT: ::flatbuffers::VOffsetT = 66;
     pub const VT_MODEL_COUNT: ::flatbuffers::VOffsetT = 68;
     pub const VT_COVARIANCE_COUNT: ::flatbuffers::VOffsetT = 70;
+    pub const VT_PATH_LIMIT: ::flatbuffers::VOffsetT = 72;
+    pub const VT_MODEL_SCALE: ::flatbuffers::VOffsetT = 74;
+    pub const VT_ATTITUDE_LAW: ::flatbuffers::VOffsetT = 76;
+    pub const VT_ATTITUDE_AXIS: ::flatbuffers::VOffsetT = 78;
+    pub const VT_ATTITUDE_TARGET: ::flatbuffers::VOffsetT = 80;
+    pub const VT_ATTITUDE_SLEW_RATE: ::flatbuffers::VOffsetT = 82;
+    pub const VT_SENSOR_COLOR: ::flatbuffers::VOffsetT = 84;
+    pub const VT_SENSOR_OPACITY: ::flatbuffers::VOffsetT = 86;
+    pub const VT_SENSOR_VISIBLE_COLOR: ::flatbuffers::VOffsetT = 88;
+    pub const VT_SENSOR_OCCLUDED_COLOR: ::flatbuffers::VOffsetT = 90;
+    pub const VT_SENSOR_INTERSECTION_COLOR: ::flatbuffers::VOffsetT = 92;
+    pub const VT_SENSOR_DISPLAY: ::flatbuffers::VOffsetT = 94;
+    pub const VT_SENSOR_SURFACE: ::flatbuffers::VOffsetT = 96;
+    pub const VT_SENSOR_STRIPE_COLOR: ::flatbuffers::VOffsetT = 98;
+    pub const VT_SENSOR_INTERSECTION: ::flatbuffers::VOffsetT = 100;
+    pub const VT_SENSOR_VOLUME: ::flatbuffers::VOffsetT = 102;
+    pub const VT_SENSOR_END_CAP: ::flatbuffers::VOffsetT = 104;
+    pub const VT_SENSOR_VIEWSHED: ::flatbuffers::VOffsetT = 106;
+    pub const VT_SENSOR_OVERLAY: ::flatbuffers::VOffsetT = 108;
+    pub const VT_SENSOR_STOP_AT_OCCLUSION: ::flatbuffers::VOffsetT = 110;
+    pub const VT_SENSOR_ON_TERRAIN: ::flatbuffers::VOffsetT = 112;
+    pub const VT_SENSOR_RESOLUTION: ::flatbuffers::VOffsetT = 114;
+    pub const VT_SENSOR_LOBE_CUTOFF_DB: ::flatbuffers::VOffsetT = 116;
+    pub const VT_SENSOR_DETECTED_DOT_SIZE: ::flatbuffers::VOffsetT = 118;
+    pub const VT_SENSOR_DETECTED_DOT_COLOR: ::flatbuffers::VOffsetT = 120;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -625,6 +650,13 @@ impl<'a> SCNDisplayStyle<'a> {
         args: &'args SCNDisplayStyleArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SCNDisplayStyle<'bldr>> {
         let mut builder = SCNDisplayStyleBuilder::new(_fbb);
+        builder.add_SENSOR_DETECTED_DOT_SIZE(args.SENSOR_DETECTED_DOT_SIZE);
+        builder.add_SENSOR_LOBE_CUTOFF_DB(args.SENSOR_LOBE_CUTOFF_DB);
+        builder.add_SENSOR_RESOLUTION(args.SENSOR_RESOLUTION);
+        builder.add_SENSOR_OPACITY(args.SENSOR_OPACITY);
+        builder.add_ATTITUDE_SLEW_RATE(args.ATTITUDE_SLEW_RATE);
+        builder.add_MODEL_SCALE(args.MODEL_SCALE);
+        builder.add_PATH_LIMIT(args.PATH_LIMIT);
         builder.add_COVARIANCE_COUNT(args.COVARIANCE_COUNT);
         builder.add_MODEL_COUNT(args.MODEL_COUNT);
         builder.add_RIC_AXES_COUNT(args.RIC_AXES_COUNT);
@@ -645,6 +677,18 @@ impl<'a> SCNDisplayStyle<'a> {
         builder.add_PATH_WIDTH(args.PATH_WIDTH);
         builder.add_OUTLINE_WIDTH(args.OUTLINE_WIDTH);
         builder.add_DOT_SIZE(args.DOT_SIZE);
+        if let Some(x) = args.SENSOR_DETECTED_DOT_COLOR { builder.add_SENSOR_DETECTED_DOT_COLOR(x); }
+        if let Some(x) = args.SENSOR_OVERLAY { builder.add_SENSOR_OVERLAY(x); }
+        if let Some(x) = args.SENSOR_STRIPE_COLOR { builder.add_SENSOR_STRIPE_COLOR(x); }
+        if let Some(x) = args.SENSOR_SURFACE { builder.add_SENSOR_SURFACE(x); }
+        if let Some(x) = args.SENSOR_DISPLAY { builder.add_SENSOR_DISPLAY(x); }
+        if let Some(x) = args.SENSOR_INTERSECTION_COLOR { builder.add_SENSOR_INTERSECTION_COLOR(x); }
+        if let Some(x) = args.SENSOR_OCCLUDED_COLOR { builder.add_SENSOR_OCCLUDED_COLOR(x); }
+        if let Some(x) = args.SENSOR_VISIBLE_COLOR { builder.add_SENSOR_VISIBLE_COLOR(x); }
+        if let Some(x) = args.SENSOR_COLOR { builder.add_SENSOR_COLOR(x); }
+        if let Some(x) = args.ATTITUDE_TARGET { builder.add_ATTITUDE_TARGET(x); }
+        if let Some(x) = args.ATTITUDE_AXIS { builder.add_ATTITUDE_AXIS(x); }
+        if let Some(x) = args.ATTITUDE_LAW { builder.add_ATTITUDE_LAW(x); }
         if let Some(x) = args.SELECTOR_BINDING { builder.add_SELECTOR_BINDING(x); }
         if let Some(x) = args.SELECTOR_COLOR { builder.add_SELECTOR_COLOR(x); }
         if let Some(x) = args.LABEL_COLOR { builder.add_LABEL_COLOR(x); }
@@ -652,6 +696,12 @@ impl<'a> SCNDisplayStyle<'a> {
         if let Some(x) = args.PATH_RELATIVE_TO { builder.add_PATH_RELATIVE_TO(x); }
         if let Some(x) = args.OUTLINE_COLOR { builder.add_OUTLINE_COLOR(x); }
         if let Some(x) = args.DOT_COLOR { builder.add_DOT_COLOR(x); }
+        builder.add_SENSOR_ON_TERRAIN(args.SENSOR_ON_TERRAIN);
+        builder.add_SENSOR_STOP_AT_OCCLUSION(args.SENSOR_STOP_AT_OCCLUSION);
+        builder.add_SENSOR_VIEWSHED(args.SENSOR_VIEWSHED);
+        builder.add_SENSOR_END_CAP(args.SENSOR_END_CAP);
+        builder.add_SENSOR_VOLUME(args.SENSOR_VOLUME);
+        builder.add_SENSOR_INTERSECTION(args.SENSOR_INTERSECTION);
         builder.add_SHOW_SELECTOR_LABEL(args.SHOW_SELECTOR_LABEL);
         builder.add_SHOW_SELECTOR(args.SHOW_SELECTOR);
         builder.add_SHOW_COVARIANCE(args.SHOW_COVARIANCE);
@@ -711,6 +761,55 @@ impl<'a> SCNDisplayStyle<'a> {
         let RIC_AXES_COUNT = self.RIC_AXES_COUNT();
         let MODEL_COUNT = self.MODEL_COUNT();
         let COVARIANCE_COUNT = self.COVARIANCE_COUNT();
+        let PATH_LIMIT = self.PATH_LIMIT();
+        let MODEL_SCALE = self.MODEL_SCALE();
+        let ATTITUDE_LAW = self.ATTITUDE_LAW().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ATTITUDE_AXIS = self.ATTITUDE_AXIS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ATTITUDE_TARGET = self.ATTITUDE_TARGET().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ATTITUDE_SLEW_RATE = self.ATTITUDE_SLEW_RATE();
+        let SENSOR_COLOR = self.SENSOR_COLOR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SENSOR_OPACITY = self.SENSOR_OPACITY();
+        let SENSOR_VISIBLE_COLOR = self.SENSOR_VISIBLE_COLOR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SENSOR_OCCLUDED_COLOR = self.SENSOR_OCCLUDED_COLOR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SENSOR_INTERSECTION_COLOR = self.SENSOR_INTERSECTION_COLOR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SENSOR_DISPLAY = self.SENSOR_DISPLAY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SENSOR_SURFACE = self.SENSOR_SURFACE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SENSOR_STRIPE_COLOR = self.SENSOR_STRIPE_COLOR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SENSOR_INTERSECTION = self.SENSOR_INTERSECTION();
+        let SENSOR_VOLUME = self.SENSOR_VOLUME();
+        let SENSOR_END_CAP = self.SENSOR_END_CAP();
+        let SENSOR_VIEWSHED = self.SENSOR_VIEWSHED();
+        let SENSOR_OVERLAY = self.SENSOR_OVERLAY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SENSOR_STOP_AT_OCCLUSION = self.SENSOR_STOP_AT_OCCLUSION();
+        let SENSOR_ON_TERRAIN = self.SENSOR_ON_TERRAIN();
+        let SENSOR_RESOLUTION = self.SENSOR_RESOLUTION();
+        let SENSOR_LOBE_CUTOFF_DB = self.SENSOR_LOBE_CUTOFF_DB();
+        let SENSOR_DETECTED_DOT_SIZE = self.SENSOR_DETECTED_DOT_SIZE();
+        let SENSOR_DETECTED_DOT_COLOR = self.SENSOR_DETECTED_DOT_COLOR().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         SCNDisplayStyleT {
             DOT_COLOR,
             DOT_SIZE,
@@ -746,6 +845,31 @@ impl<'a> SCNDisplayStyle<'a> {
             RIC_AXES_COUNT,
             MODEL_COUNT,
             COVARIANCE_COUNT,
+            PATH_LIMIT,
+            MODEL_SCALE,
+            ATTITUDE_LAW,
+            ATTITUDE_AXIS,
+            ATTITUDE_TARGET,
+            ATTITUDE_SLEW_RATE,
+            SENSOR_COLOR,
+            SENSOR_OPACITY,
+            SENSOR_VISIBLE_COLOR,
+            SENSOR_OCCLUDED_COLOR,
+            SENSOR_INTERSECTION_COLOR,
+            SENSOR_DISPLAY,
+            SENSOR_SURFACE,
+            SENSOR_STRIPE_COLOR,
+            SENSOR_INTERSECTION,
+            SENSOR_VOLUME,
+            SENSOR_END_CAP,
+            SENSOR_VIEWSHED,
+            SENSOR_OVERLAY,
+            SENSOR_STOP_AT_OCCLUSION,
+            SENSOR_ON_TERRAIN,
+            SENSOR_RESOLUTION,
+            SENSOR_LOBE_CUTOFF_DB,
+            SENSOR_DETECTED_DOT_SIZE,
+            SENSOR_DETECTED_DOT_COLOR,
         }
     }
 
@@ -1020,6 +1144,231 @@ impl<'a> SCNDisplayStyle<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_COVARIANCE_COUNT, Some(f64::NAN)).unwrap()}
     }
+
+    /// Maximum number of group members whose orbit paths are drawn (NaN when unset).
+    #[inline]
+    pub fn PATH_LIMIT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_PATH_LIMIT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// 3D model uniform scale multiplier (NaN when unset).
+    #[inline]
+    pub fn MODEL_SCALE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_MODEL_SCALE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Attitude control law identifier for spacecraft orientation.
+    #[inline]
+    pub fn ATTITUDE_LAW(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNDisplayStyle::VT_ATTITUDE_LAW, None)}
+    }
+
+    /// Body axis aligned by the attitude law.
+    #[inline]
+    pub fn ATTITUDE_AXIS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNDisplayStyle::VT_ATTITUDE_AXIS, None)}
+    }
+
+    /// Target entity or direction reference for the attitude law.
+    #[inline]
+    pub fn ATTITUDE_TARGET(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNDisplayStyle::VT_ATTITUDE_TARGET, None)}
+    }
+
+    /// Maximum attitude slew rate in degrees per second (NaN when unset).
+    #[inline]
+    pub fn ATTITUDE_SLEW_RATE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_ATTITUDE_SLEW_RATE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Sensor volume base color token (#rrggbb).
+    #[inline]
+    pub fn SENSOR_COLOR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNDisplayStyle::VT_SENSOR_COLOR, None)}
+    }
+
+    /// Sensor volume opacity from 0 to 1 (NaN when unset).
+    #[inline]
+    pub fn SENSOR_OPACITY(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_SENSOR_OPACITY, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Sensor viewshed visible-region color token (#rrggbb).
+    #[inline]
+    pub fn SENSOR_VISIBLE_COLOR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNDisplayStyle::VT_SENSOR_VISIBLE_COLOR, None)}
+    }
+
+    /// Sensor viewshed occluded-region color token (#rrggbb).
+    #[inline]
+    pub fn SENSOR_OCCLUDED_COLOR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNDisplayStyle::VT_SENSOR_OCCLUDED_COLOR, None)}
+    }
+
+    /// Sensor surface intersection line color token (#rrggbb).
+    #[inline]
+    pub fn SENSOR_INTERSECTION_COLOR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNDisplayStyle::VT_SENSOR_INTERSECTION_COLOR, None)}
+    }
+
+    /// Sensor display mode identifier (VOLUME, RADIATION, or BOTH).
+    #[inline]
+    pub fn SENSOR_DISPLAY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNDisplayStyle::VT_SENSOR_DISPLAY, None)}
+    }
+
+    /// Sensor volume surface style identifier (GRID, SOLID, or STRIPES).
+    #[inline]
+    pub fn SENSOR_SURFACE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNDisplayStyle::VT_SENSOR_SURFACE, None)}
+    }
+
+    /// Alternate stripe color token (#rrggbb) for STRIPES surface mode.
+    #[inline]
+    pub fn SENSOR_STRIPE_COLOR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNDisplayStyle::VT_SENSOR_STRIPE_COLOR, None)}
+    }
+
+    /// Toggle for drawing the sensor ground intersection curve.
+    #[inline]
+    pub fn SENSOR_INTERSECTION(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNDisplayStyle::VT_SENSOR_INTERSECTION, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// Toggle for drawing the 3D sensor volume geometry.
+    #[inline]
+    pub fn SENSOR_VOLUME(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNDisplayStyle::VT_SENSOR_VOLUME, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// Toggle for drawing the far end cap of the sensor volume.
+    #[inline]
+    pub fn SENSOR_END_CAP(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNDisplayStyle::VT_SENSOR_END_CAP, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// Toggle for projecting the sensor terrain viewshed overlay.
+    #[inline]
+    pub fn SENSOR_VIEWSHED(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNDisplayStyle::VT_SENSOR_VIEWSHED, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).
+    #[inline]
+    pub fn SENSOR_OVERLAY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNDisplayStyle::VT_SENSOR_OVERLAY, None)}
+    }
+
+    /// Toggle for terminating sensor rays at terrain occlusion.
+    #[inline]
+    pub fn SENSOR_STOP_AT_OCCLUSION(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNDisplayStyle::VT_SENSOR_STOP_AT_OCCLUSION, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// Toggle for clamping sensor intersection and viewshed onto terrain.
+    #[inline]
+    pub fn SENSOR_ON_TERRAIN(&self) -> scnToggle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<scnToggle>(SCNDisplayStyle::VT_SENSOR_ON_TERRAIN, Some(scnToggle::UNSET)).unwrap()}
+    }
+
+    /// Viewshed shadow-map texture resolution in pixels (NaN when unset).
+    #[inline]
+    pub fn SENSOR_RESOLUTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_SENSOR_RESOLUTION, Some(f64::NAN)).unwrap()}
+    }
+
+    /// RF antenna lobe cutoff threshold in dB below peak (NaN when unset).
+    #[inline]
+    pub fn SENSOR_LOBE_CUTOFF_DB(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_SENSOR_LOBE_CUTOFF_DB, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Pixel size of catalog dots detected inside this sensor cone (NaN when unset).
+    #[inline]
+    pub fn SENSOR_DETECTED_DOT_SIZE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_SENSOR_DETECTED_DOT_SIZE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Color token (#rrggbb) of catalog dots detected inside this sensor cone.
+    #[inline]
+    pub fn SENSOR_DETECTED_DOT_COLOR(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNDisplayStyle::VT_SENSOR_DETECTED_DOT_COLOR, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCNDisplayStyle<'_> {
@@ -1062,6 +1411,31 @@ impl ::flatbuffers::Verifiable for SCNDisplayStyle<'_> {
             .visit_field::<f64>("RIC_AXES_COUNT", Self::VT_RIC_AXES_COUNT, false)?
             .visit_field::<f64>("MODEL_COUNT", Self::VT_MODEL_COUNT, false)?
             .visit_field::<f64>("COVARIANCE_COUNT", Self::VT_COVARIANCE_COUNT, false)?
+            .visit_field::<f64>("PATH_LIMIT", Self::VT_PATH_LIMIT, false)?
+            .visit_field::<f64>("MODEL_SCALE", Self::VT_MODEL_SCALE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ATTITUDE_LAW", Self::VT_ATTITUDE_LAW, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ATTITUDE_AXIS", Self::VT_ATTITUDE_AXIS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ATTITUDE_TARGET", Self::VT_ATTITUDE_TARGET, false)?
+            .visit_field::<f64>("ATTITUDE_SLEW_RATE", Self::VT_ATTITUDE_SLEW_RATE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SENSOR_COLOR", Self::VT_SENSOR_COLOR, false)?
+            .visit_field::<f64>("SENSOR_OPACITY", Self::VT_SENSOR_OPACITY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SENSOR_VISIBLE_COLOR", Self::VT_SENSOR_VISIBLE_COLOR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SENSOR_OCCLUDED_COLOR", Self::VT_SENSOR_OCCLUDED_COLOR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SENSOR_INTERSECTION_COLOR", Self::VT_SENSOR_INTERSECTION_COLOR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SENSOR_DISPLAY", Self::VT_SENSOR_DISPLAY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SENSOR_SURFACE", Self::VT_SENSOR_SURFACE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SENSOR_STRIPE_COLOR", Self::VT_SENSOR_STRIPE_COLOR, false)?
+            .visit_field::<scnToggle>("SENSOR_INTERSECTION", Self::VT_SENSOR_INTERSECTION, false)?
+            .visit_field::<scnToggle>("SENSOR_VOLUME", Self::VT_SENSOR_VOLUME, false)?
+            .visit_field::<scnToggle>("SENSOR_END_CAP", Self::VT_SENSOR_END_CAP, false)?
+            .visit_field::<scnToggle>("SENSOR_VIEWSHED", Self::VT_SENSOR_VIEWSHED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SENSOR_OVERLAY", Self::VT_SENSOR_OVERLAY, false)?
+            .visit_field::<scnToggle>("SENSOR_STOP_AT_OCCLUSION", Self::VT_SENSOR_STOP_AT_OCCLUSION, false)?
+            .visit_field::<scnToggle>("SENSOR_ON_TERRAIN", Self::VT_SENSOR_ON_TERRAIN, false)?
+            .visit_field::<f64>("SENSOR_RESOLUTION", Self::VT_SENSOR_RESOLUTION, false)?
+            .visit_field::<f64>("SENSOR_LOBE_CUTOFF_DB", Self::VT_SENSOR_LOBE_CUTOFF_DB, false)?
+            .visit_field::<f64>("SENSOR_DETECTED_DOT_SIZE", Self::VT_SENSOR_DETECTED_DOT_SIZE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SENSOR_DETECTED_DOT_COLOR", Self::VT_SENSOR_DETECTED_DOT_COLOR, false)?
             .finish();
         Ok(())
     }
@@ -1102,6 +1476,31 @@ pub struct SCNDisplayStyleArgs<'a> {
     pub RIC_AXES_COUNT: f64,
     pub MODEL_COUNT: f64,
     pub COVARIANCE_COUNT: f64,
+    pub PATH_LIMIT: f64,
+    pub MODEL_SCALE: f64,
+    pub ATTITUDE_LAW: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ATTITUDE_AXIS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ATTITUDE_TARGET: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ATTITUDE_SLEW_RATE: f64,
+    pub SENSOR_COLOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SENSOR_OPACITY: f64,
+    pub SENSOR_VISIBLE_COLOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SENSOR_OCCLUDED_COLOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SENSOR_INTERSECTION_COLOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SENSOR_DISPLAY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SENSOR_SURFACE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SENSOR_STRIPE_COLOR: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SENSOR_INTERSECTION: scnToggle,
+    pub SENSOR_VOLUME: scnToggle,
+    pub SENSOR_END_CAP: scnToggle,
+    pub SENSOR_VIEWSHED: scnToggle,
+    pub SENSOR_OVERLAY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SENSOR_STOP_AT_OCCLUSION: scnToggle,
+    pub SENSOR_ON_TERRAIN: scnToggle,
+    pub SENSOR_RESOLUTION: f64,
+    pub SENSOR_LOBE_CUTOFF_DB: f64,
+    pub SENSOR_DETECTED_DOT_SIZE: f64,
+    pub SENSOR_DETECTED_DOT_COLOR: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for SCNDisplayStyleArgs<'a> {
@@ -1142,6 +1541,31 @@ impl<'a> Default for SCNDisplayStyleArgs<'a> {
             RIC_AXES_COUNT: f64::NAN,
             MODEL_COUNT: f64::NAN,
             COVARIANCE_COUNT: f64::NAN,
+            PATH_LIMIT: f64::NAN,
+            MODEL_SCALE: f64::NAN,
+            ATTITUDE_LAW: None,
+            ATTITUDE_AXIS: None,
+            ATTITUDE_TARGET: None,
+            ATTITUDE_SLEW_RATE: f64::NAN,
+            SENSOR_COLOR: None,
+            SENSOR_OPACITY: f64::NAN,
+            SENSOR_VISIBLE_COLOR: None,
+            SENSOR_OCCLUDED_COLOR: None,
+            SENSOR_INTERSECTION_COLOR: None,
+            SENSOR_DISPLAY: None,
+            SENSOR_SURFACE: None,
+            SENSOR_STRIPE_COLOR: None,
+            SENSOR_INTERSECTION: scnToggle::UNSET,
+            SENSOR_VOLUME: scnToggle::UNSET,
+            SENSOR_END_CAP: scnToggle::UNSET,
+            SENSOR_VIEWSHED: scnToggle::UNSET,
+            SENSOR_OVERLAY: None,
+            SENSOR_STOP_AT_OCCLUSION: scnToggle::UNSET,
+            SENSOR_ON_TERRAIN: scnToggle::UNSET,
+            SENSOR_RESOLUTION: f64::NAN,
+            SENSOR_LOBE_CUTOFF_DB: f64::NAN,
+            SENSOR_DETECTED_DOT_SIZE: f64::NAN,
+            SENSOR_DETECTED_DOT_COLOR: None,
         }
     }
 }
@@ -1323,6 +1747,131 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNDisplayStyleBuilder<'a, 'b
     }
 
     #[inline]
+    pub fn add_PATH_LIMIT(&mut self, PATH_LIMIT: f64) {
+        self.fbb_.push_slot::<f64>(SCNDisplayStyle::VT_PATH_LIMIT, PATH_LIMIT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MODEL_SCALE(&mut self, MODEL_SCALE: f64) {
+        self.fbb_.push_slot::<f64>(SCNDisplayStyle::VT_MODEL_SCALE, MODEL_SCALE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ATTITUDE_LAW(&mut self, ATTITUDE_LAW: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNDisplayStyle::VT_ATTITUDE_LAW, ATTITUDE_LAW);
+    }
+
+    #[inline]
+    pub fn add_ATTITUDE_AXIS(&mut self, ATTITUDE_AXIS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNDisplayStyle::VT_ATTITUDE_AXIS, ATTITUDE_AXIS);
+    }
+
+    #[inline]
+    pub fn add_ATTITUDE_TARGET(&mut self, ATTITUDE_TARGET: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNDisplayStyle::VT_ATTITUDE_TARGET, ATTITUDE_TARGET);
+    }
+
+    #[inline]
+    pub fn add_ATTITUDE_SLEW_RATE(&mut self, ATTITUDE_SLEW_RATE: f64) {
+        self.fbb_.push_slot::<f64>(SCNDisplayStyle::VT_ATTITUDE_SLEW_RATE, ATTITUDE_SLEW_RATE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_COLOR(&mut self, SENSOR_COLOR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNDisplayStyle::VT_SENSOR_COLOR, SENSOR_COLOR);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_OPACITY(&mut self, SENSOR_OPACITY: f64) {
+        self.fbb_.push_slot::<f64>(SCNDisplayStyle::VT_SENSOR_OPACITY, SENSOR_OPACITY, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_VISIBLE_COLOR(&mut self, SENSOR_VISIBLE_COLOR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNDisplayStyle::VT_SENSOR_VISIBLE_COLOR, SENSOR_VISIBLE_COLOR);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_OCCLUDED_COLOR(&mut self, SENSOR_OCCLUDED_COLOR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNDisplayStyle::VT_SENSOR_OCCLUDED_COLOR, SENSOR_OCCLUDED_COLOR);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_INTERSECTION_COLOR(&mut self, SENSOR_INTERSECTION_COLOR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNDisplayStyle::VT_SENSOR_INTERSECTION_COLOR, SENSOR_INTERSECTION_COLOR);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_DISPLAY(&mut self, SENSOR_DISPLAY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNDisplayStyle::VT_SENSOR_DISPLAY, SENSOR_DISPLAY);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_SURFACE(&mut self, SENSOR_SURFACE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNDisplayStyle::VT_SENSOR_SURFACE, SENSOR_SURFACE);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_STRIPE_COLOR(&mut self, SENSOR_STRIPE_COLOR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNDisplayStyle::VT_SENSOR_STRIPE_COLOR, SENSOR_STRIPE_COLOR);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_INTERSECTION(&mut self, SENSOR_INTERSECTION: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNDisplayStyle::VT_SENSOR_INTERSECTION, SENSOR_INTERSECTION, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_VOLUME(&mut self, SENSOR_VOLUME: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNDisplayStyle::VT_SENSOR_VOLUME, SENSOR_VOLUME, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_END_CAP(&mut self, SENSOR_END_CAP: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNDisplayStyle::VT_SENSOR_END_CAP, SENSOR_END_CAP, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_VIEWSHED(&mut self, SENSOR_VIEWSHED: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNDisplayStyle::VT_SENSOR_VIEWSHED, SENSOR_VIEWSHED, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_OVERLAY(&mut self, SENSOR_OVERLAY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNDisplayStyle::VT_SENSOR_OVERLAY, SENSOR_OVERLAY);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_STOP_AT_OCCLUSION(&mut self, SENSOR_STOP_AT_OCCLUSION: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNDisplayStyle::VT_SENSOR_STOP_AT_OCCLUSION, SENSOR_STOP_AT_OCCLUSION, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_ON_TERRAIN(&mut self, SENSOR_ON_TERRAIN: scnToggle) {
+        self.fbb_.push_slot::<scnToggle>(SCNDisplayStyle::VT_SENSOR_ON_TERRAIN, SENSOR_ON_TERRAIN, scnToggle::UNSET);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_RESOLUTION(&mut self, SENSOR_RESOLUTION: f64) {
+        self.fbb_.push_slot::<f64>(SCNDisplayStyle::VT_SENSOR_RESOLUTION, SENSOR_RESOLUTION, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_LOBE_CUTOFF_DB(&mut self, SENSOR_LOBE_CUTOFF_DB: f64) {
+        self.fbb_.push_slot::<f64>(SCNDisplayStyle::VT_SENSOR_LOBE_CUTOFF_DB, SENSOR_LOBE_CUTOFF_DB, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_DETECTED_DOT_SIZE(&mut self, SENSOR_DETECTED_DOT_SIZE: f64) {
+        self.fbb_.push_slot::<f64>(SCNDisplayStyle::VT_SENSOR_DETECTED_DOT_SIZE, SENSOR_DETECTED_DOT_SIZE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_DETECTED_DOT_COLOR(&mut self, SENSOR_DETECTED_DOT_COLOR: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNDisplayStyle::VT_SENSOR_DETECTED_DOT_COLOR, SENSOR_DETECTED_DOT_COLOR);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNDisplayStyleBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNDisplayStyleBuilder {
@@ -1375,6 +1924,31 @@ impl ::core::fmt::Debug for SCNDisplayStyle<'_> {
         ds.field("RIC_AXES_COUNT", &self.RIC_AXES_COUNT());
         ds.field("MODEL_COUNT", &self.MODEL_COUNT());
         ds.field("COVARIANCE_COUNT", &self.COVARIANCE_COUNT());
+        ds.field("PATH_LIMIT", &self.PATH_LIMIT());
+        ds.field("MODEL_SCALE", &self.MODEL_SCALE());
+        ds.field("ATTITUDE_LAW", &self.ATTITUDE_LAW());
+        ds.field("ATTITUDE_AXIS", &self.ATTITUDE_AXIS());
+        ds.field("ATTITUDE_TARGET", &self.ATTITUDE_TARGET());
+        ds.field("ATTITUDE_SLEW_RATE", &self.ATTITUDE_SLEW_RATE());
+        ds.field("SENSOR_COLOR", &self.SENSOR_COLOR());
+        ds.field("SENSOR_OPACITY", &self.SENSOR_OPACITY());
+        ds.field("SENSOR_VISIBLE_COLOR", &self.SENSOR_VISIBLE_COLOR());
+        ds.field("SENSOR_OCCLUDED_COLOR", &self.SENSOR_OCCLUDED_COLOR());
+        ds.field("SENSOR_INTERSECTION_COLOR", &self.SENSOR_INTERSECTION_COLOR());
+        ds.field("SENSOR_DISPLAY", &self.SENSOR_DISPLAY());
+        ds.field("SENSOR_SURFACE", &self.SENSOR_SURFACE());
+        ds.field("SENSOR_STRIPE_COLOR", &self.SENSOR_STRIPE_COLOR());
+        ds.field("SENSOR_INTERSECTION", &self.SENSOR_INTERSECTION());
+        ds.field("SENSOR_VOLUME", &self.SENSOR_VOLUME());
+        ds.field("SENSOR_END_CAP", &self.SENSOR_END_CAP());
+        ds.field("SENSOR_VIEWSHED", &self.SENSOR_VIEWSHED());
+        ds.field("SENSOR_OVERLAY", &self.SENSOR_OVERLAY());
+        ds.field("SENSOR_STOP_AT_OCCLUSION", &self.SENSOR_STOP_AT_OCCLUSION());
+        ds.field("SENSOR_ON_TERRAIN", &self.SENSOR_ON_TERRAIN());
+        ds.field("SENSOR_RESOLUTION", &self.SENSOR_RESOLUTION());
+        ds.field("SENSOR_LOBE_CUTOFF_DB", &self.SENSOR_LOBE_CUTOFF_DB());
+        ds.field("SENSOR_DETECTED_DOT_SIZE", &self.SENSOR_DETECTED_DOT_SIZE());
+        ds.field("SENSOR_DETECTED_DOT_COLOR", &self.SENSOR_DETECTED_DOT_COLOR());
         ds.finish()
     }
 }
@@ -1416,6 +1990,31 @@ pub struct SCNDisplayStyleT {
     pub RIC_AXES_COUNT: f64,
     pub MODEL_COUNT: f64,
     pub COVARIANCE_COUNT: f64,
+    pub PATH_LIMIT: f64,
+    pub MODEL_SCALE: f64,
+    pub ATTITUDE_LAW: Option<alloc::string::String>,
+    pub ATTITUDE_AXIS: Option<alloc::string::String>,
+    pub ATTITUDE_TARGET: Option<alloc::string::String>,
+    pub ATTITUDE_SLEW_RATE: f64,
+    pub SENSOR_COLOR: Option<alloc::string::String>,
+    pub SENSOR_OPACITY: f64,
+    pub SENSOR_VISIBLE_COLOR: Option<alloc::string::String>,
+    pub SENSOR_OCCLUDED_COLOR: Option<alloc::string::String>,
+    pub SENSOR_INTERSECTION_COLOR: Option<alloc::string::String>,
+    pub SENSOR_DISPLAY: Option<alloc::string::String>,
+    pub SENSOR_SURFACE: Option<alloc::string::String>,
+    pub SENSOR_STRIPE_COLOR: Option<alloc::string::String>,
+    pub SENSOR_INTERSECTION: scnToggle,
+    pub SENSOR_VOLUME: scnToggle,
+    pub SENSOR_END_CAP: scnToggle,
+    pub SENSOR_VIEWSHED: scnToggle,
+    pub SENSOR_OVERLAY: Option<alloc::string::String>,
+    pub SENSOR_STOP_AT_OCCLUSION: scnToggle,
+    pub SENSOR_ON_TERRAIN: scnToggle,
+    pub SENSOR_RESOLUTION: f64,
+    pub SENSOR_LOBE_CUTOFF_DB: f64,
+    pub SENSOR_DETECTED_DOT_SIZE: f64,
+    pub SENSOR_DETECTED_DOT_COLOR: Option<alloc::string::String>,
 }
 
 impl Default for SCNDisplayStyleT {
@@ -1455,6 +2054,31 @@ impl Default for SCNDisplayStyleT {
             RIC_AXES_COUNT: f64::NAN,
             MODEL_COUNT: f64::NAN,
             COVARIANCE_COUNT: f64::NAN,
+            PATH_LIMIT: f64::NAN,
+            MODEL_SCALE: f64::NAN,
+            ATTITUDE_LAW: None,
+            ATTITUDE_AXIS: None,
+            ATTITUDE_TARGET: None,
+            ATTITUDE_SLEW_RATE: f64::NAN,
+            SENSOR_COLOR: None,
+            SENSOR_OPACITY: f64::NAN,
+            SENSOR_VISIBLE_COLOR: None,
+            SENSOR_OCCLUDED_COLOR: None,
+            SENSOR_INTERSECTION_COLOR: None,
+            SENSOR_DISPLAY: None,
+            SENSOR_SURFACE: None,
+            SENSOR_STRIPE_COLOR: None,
+            SENSOR_INTERSECTION: scnToggle::UNSET,
+            SENSOR_VOLUME: scnToggle::UNSET,
+            SENSOR_END_CAP: scnToggle::UNSET,
+            SENSOR_VIEWSHED: scnToggle::UNSET,
+            SENSOR_OVERLAY: None,
+            SENSOR_STOP_AT_OCCLUSION: scnToggle::UNSET,
+            SENSOR_ON_TERRAIN: scnToggle::UNSET,
+            SENSOR_RESOLUTION: f64::NAN,
+            SENSOR_LOBE_CUTOFF_DB: f64::NAN,
+            SENSOR_DETECTED_DOT_SIZE: f64::NAN,
+            SENSOR_DETECTED_DOT_COLOR: None,
         }
     }
 }
@@ -1512,6 +2136,55 @@ impl SCNDisplayStyleT {
         let RIC_AXES_COUNT = self.RIC_AXES_COUNT;
         let MODEL_COUNT = self.MODEL_COUNT;
         let COVARIANCE_COUNT = self.COVARIANCE_COUNT;
+        let PATH_LIMIT = self.PATH_LIMIT;
+        let MODEL_SCALE = self.MODEL_SCALE;
+        let ATTITUDE_LAW = self.ATTITUDE_LAW.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ATTITUDE_AXIS = self.ATTITUDE_AXIS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ATTITUDE_TARGET = self.ATTITUDE_TARGET.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ATTITUDE_SLEW_RATE = self.ATTITUDE_SLEW_RATE;
+        let SENSOR_COLOR = self.SENSOR_COLOR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SENSOR_OPACITY = self.SENSOR_OPACITY;
+        let SENSOR_VISIBLE_COLOR = self.SENSOR_VISIBLE_COLOR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SENSOR_OCCLUDED_COLOR = self.SENSOR_OCCLUDED_COLOR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SENSOR_INTERSECTION_COLOR = self.SENSOR_INTERSECTION_COLOR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SENSOR_DISPLAY = self.SENSOR_DISPLAY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SENSOR_SURFACE = self.SENSOR_SURFACE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SENSOR_STRIPE_COLOR = self.SENSOR_STRIPE_COLOR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SENSOR_INTERSECTION = self.SENSOR_INTERSECTION;
+        let SENSOR_VOLUME = self.SENSOR_VOLUME;
+        let SENSOR_END_CAP = self.SENSOR_END_CAP;
+        let SENSOR_VIEWSHED = self.SENSOR_VIEWSHED;
+        let SENSOR_OVERLAY = self.SENSOR_OVERLAY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SENSOR_STOP_AT_OCCLUSION = self.SENSOR_STOP_AT_OCCLUSION;
+        let SENSOR_ON_TERRAIN = self.SENSOR_ON_TERRAIN;
+        let SENSOR_RESOLUTION = self.SENSOR_RESOLUTION;
+        let SENSOR_LOBE_CUTOFF_DB = self.SENSOR_LOBE_CUTOFF_DB;
+        let SENSOR_DETECTED_DOT_SIZE = self.SENSOR_DETECTED_DOT_SIZE;
+        let SENSOR_DETECTED_DOT_COLOR = self.SENSOR_DETECTED_DOT_COLOR.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         SCNDisplayStyle::create(_fbb, &SCNDisplayStyleArgs{
             DOT_COLOR,
             DOT_SIZE,
@@ -1547,6 +2220,31 @@ impl SCNDisplayStyleT {
             RIC_AXES_COUNT,
             MODEL_COUNT,
             COVARIANCE_COUNT,
+            PATH_LIMIT,
+            MODEL_SCALE,
+            ATTITUDE_LAW,
+            ATTITUDE_AXIS,
+            ATTITUDE_TARGET,
+            ATTITUDE_SLEW_RATE,
+            SENSOR_COLOR,
+            SENSOR_OPACITY,
+            SENSOR_VISIBLE_COLOR,
+            SENSOR_OCCLUDED_COLOR,
+            SENSOR_INTERSECTION_COLOR,
+            SENSOR_DISPLAY,
+            SENSOR_SURFACE,
+            SENSOR_STRIPE_COLOR,
+            SENSOR_INTERSECTION,
+            SENSOR_VOLUME,
+            SENSOR_END_CAP,
+            SENSOR_VIEWSHED,
+            SENSOR_OVERLAY,
+            SENSOR_STOP_AT_OCCLUSION,
+            SENSOR_ON_TERRAIN,
+            SENSOR_RESOLUTION,
+            SENSOR_LOBE_CUTOFF_DB,
+            SENSOR_DETECTED_DOT_SIZE,
+            SENSOR_DETECTED_DOT_COLOR,
         })
     }
 }

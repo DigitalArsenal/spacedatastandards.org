@@ -44,25 +44,97 @@ public final class VSTCameraOptions extends com.google.flatbuffers.Table {
    */
   public VSTCameraRotation ROTATION() { return ROTATION(new VSTCameraRotation()); }
   public VSTCameraRotation ROTATION(VSTCameraRotation obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Camera world position X in the central body's reference frame, in meters (NaN when unset).
+   */
+  public double POSITION_X() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Camera world position Y in the central body's reference frame, in meters (NaN when unset).
+   */
+  public double POSITION_Y() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Camera world position Z in the central body's reference frame, in meters (NaN when unset).
+   */
+  public double POSITION_Z() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).
+   */
+  public double TRACKED_OFFSET_X() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).
+   */
+  public double TRACKED_OFFSET_Y() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).
+   */
+  public double TRACKED_OFFSET_Z() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Engine tracking reference frame identifier when tracking an entity (-1 when unset).
+   */
+  public int TRACKING_REFERENCE_FRAME() { int o = __offset(24); return o != 0 ? bb.getInt(o + bb_pos) : -1; }
+  /**
+   * Camera vertical field of view in radians (NaN when unset).
+   */
+  public double FOV_RAD() { int o = __offset(26); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Sensor reference id when viewing along a sensor boresight.
+   */
+  public String VIEW_SENSOR_ID() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer VIEW_SENSOR_IDAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
+  public ByteBuffer VIEW_SENSOR_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  /**
+   * True when ground surface observer mode is active.
+   */
+  public boolean SURFACE_OBSERVER() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createVSTCameraOptions(FlatBufferBuilder builder,
       byte CAMERA_FRAME_MODE,
       byte SATELLITE_ALIGNMENT,
       double DISTANCE_FROM_TARGET,
-      int ROTATIONOffset) {
-    builder.startTable(4);
+      int ROTATIONOffset,
+      double POSITION_X,
+      double POSITION_Y,
+      double POSITION_Z,
+      double TRACKED_OFFSET_X,
+      double TRACKED_OFFSET_Y,
+      double TRACKED_OFFSET_Z,
+      int TRACKING_REFERENCE_FRAME,
+      double FOV_RAD,
+      int VIEW_SENSOR_IDOffset,
+      boolean SURFACE_OBSERVER) {
+    builder.startTable(14);
+    VSTCameraOptions.addFovRad(builder, FOV_RAD);
+    VSTCameraOptions.addTrackedOffsetZ(builder, TRACKED_OFFSET_Z);
+    VSTCameraOptions.addTrackedOffsetY(builder, TRACKED_OFFSET_Y);
+    VSTCameraOptions.addTrackedOffsetX(builder, TRACKED_OFFSET_X);
+    VSTCameraOptions.addPositionZ(builder, POSITION_Z);
+    VSTCameraOptions.addPositionY(builder, POSITION_Y);
+    VSTCameraOptions.addPositionX(builder, POSITION_X);
     VSTCameraOptions.addDistanceFromTarget(builder, DISTANCE_FROM_TARGET);
+    VSTCameraOptions.addViewSensorId(builder, VIEW_SENSOR_IDOffset);
+    VSTCameraOptions.addTrackingReferenceFrame(builder, TRACKING_REFERENCE_FRAME);
     VSTCameraOptions.addRotation(builder, ROTATIONOffset);
+    VSTCameraOptions.addSurfaceObserver(builder, SURFACE_OBSERVER);
     VSTCameraOptions.addSatelliteAlignment(builder, SATELLITE_ALIGNMENT);
     VSTCameraOptions.addCameraFrameMode(builder, CAMERA_FRAME_MODE);
     return VSTCameraOptions.endVSTCameraOptions(builder);
   }
 
-  public static void startVSTCameraOptions(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startVSTCameraOptions(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addCameraFrameMode(FlatBufferBuilder builder, byte CAMERA_FRAME_MODE) { builder.addByte(0, CAMERA_FRAME_MODE, 0); }
   public static void addSatelliteAlignment(FlatBufferBuilder builder, byte SATELLITE_ALIGNMENT) { builder.addByte(1, SATELLITE_ALIGNMENT, 0); }
   public static void addDistanceFromTarget(FlatBufferBuilder builder, double DISTANCE_FROM_TARGET) { builder.addDouble(2, DISTANCE_FROM_TARGET, 0.0); }
   public static void addRotation(FlatBufferBuilder builder, int ROTATIONOffset) { builder.addOffset(3, ROTATIONOffset, 0); }
+  public static void addPositionX(FlatBufferBuilder builder, double POSITION_X) { builder.addDouble(4, POSITION_X, Double.NaN); }
+  public static void addPositionY(FlatBufferBuilder builder, double POSITION_Y) { builder.addDouble(5, POSITION_Y, Double.NaN); }
+  public static void addPositionZ(FlatBufferBuilder builder, double POSITION_Z) { builder.addDouble(6, POSITION_Z, Double.NaN); }
+  public static void addTrackedOffsetX(FlatBufferBuilder builder, double TRACKED_OFFSET_X) { builder.addDouble(7, TRACKED_OFFSET_X, Double.NaN); }
+  public static void addTrackedOffsetY(FlatBufferBuilder builder, double TRACKED_OFFSET_Y) { builder.addDouble(8, TRACKED_OFFSET_Y, Double.NaN); }
+  public static void addTrackedOffsetZ(FlatBufferBuilder builder, double TRACKED_OFFSET_Z) { builder.addDouble(9, TRACKED_OFFSET_Z, Double.NaN); }
+  public static void addTrackingReferenceFrame(FlatBufferBuilder builder, int TRACKING_REFERENCE_FRAME) { builder.addInt(10, TRACKING_REFERENCE_FRAME, -1); }
+  public static void addFovRad(FlatBufferBuilder builder, double FOV_RAD) { builder.addDouble(11, FOV_RAD, Double.NaN); }
+  public static void addViewSensorId(FlatBufferBuilder builder, int VIEW_SENSOR_IDOffset) { builder.addOffset(12, VIEW_SENSOR_IDOffset, 0); }
+  public static void addSurfaceObserver(FlatBufferBuilder builder, boolean SURFACE_OBSERVER) { builder.addBoolean(13, SURFACE_OBSERVER, false); }
   public static int endVSTCameraOptions(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

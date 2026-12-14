@@ -214,8 +214,232 @@ COVARIANCE_COUNT():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Maximum number of group members whose orbit paths are drawn (NaN when unset).
+ */
+PATH_LIMIT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * 3D model uniform scale multiplier (NaN when unset).
+ */
+MODEL_SCALE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Attitude control law identifier for spacecraft orientation.
+ */
+ATTITUDE_LAW():string|null
+ATTITUDE_LAW(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ATTITUDE_LAW(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Body axis aligned by the attitude law.
+ */
+ATTITUDE_AXIS():string|null
+ATTITUDE_AXIS(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ATTITUDE_AXIS(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Target entity or direction reference for the attitude law.
+ */
+ATTITUDE_TARGET():string|null
+ATTITUDE_TARGET(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ATTITUDE_TARGET(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Maximum attitude slew rate in degrees per second (NaN when unset).
+ */
+ATTITUDE_SLEW_RATE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Sensor volume base color token (#rrggbb).
+ */
+SENSOR_COLOR():string|null
+SENSOR_COLOR(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SENSOR_COLOR(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Sensor volume opacity from 0 to 1 (NaN when unset).
+ */
+SENSOR_OPACITY():number {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Sensor viewshed visible-region color token (#rrggbb).
+ */
+SENSOR_VISIBLE_COLOR():string|null
+SENSOR_VISIBLE_COLOR(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SENSOR_VISIBLE_COLOR(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Sensor viewshed occluded-region color token (#rrggbb).
+ */
+SENSOR_OCCLUDED_COLOR():string|null
+SENSOR_OCCLUDED_COLOR(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SENSOR_OCCLUDED_COLOR(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Sensor surface intersection line color token (#rrggbb).
+ */
+SENSOR_INTERSECTION_COLOR():string|null
+SENSOR_INTERSECTION_COLOR(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SENSOR_INTERSECTION_COLOR(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 92);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Sensor display mode identifier (VOLUME, RADIATION, or BOTH).
+ */
+SENSOR_DISPLAY():string|null
+SENSOR_DISPLAY(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SENSOR_DISPLAY(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 94);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Sensor volume surface style identifier (GRID, SOLID, or STRIPES).
+ */
+SENSOR_SURFACE():string|null
+SENSOR_SURFACE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SENSOR_SURFACE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 96);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Alternate stripe color token (#rrggbb) for STRIPES surface mode.
+ */
+SENSOR_STRIPE_COLOR():string|null
+SENSOR_STRIPE_COLOR(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SENSOR_STRIPE_COLOR(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 98);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Toggle for drawing the sensor ground intersection curve.
+ */
+SENSOR_INTERSECTION():scnToggle {
+  const offset = this.bb!.__offset(this.bb_pos, 100);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : scnToggle.UNSET;
+}
+
+/**
+ * Toggle for drawing the 3D sensor volume geometry.
+ */
+SENSOR_VOLUME():scnToggle {
+  const offset = this.bb!.__offset(this.bb_pos, 102);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : scnToggle.UNSET;
+}
+
+/**
+ * Toggle for drawing the far end cap of the sensor volume.
+ */
+SENSOR_END_CAP():scnToggle {
+  const offset = this.bb!.__offset(this.bb_pos, 104);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : scnToggle.UNSET;
+}
+
+/**
+ * Toggle for projecting the sensor terrain viewshed overlay.
+ */
+SENSOR_VIEWSHED():scnToggle {
+  const offset = this.bb!.__offset(this.bb_pos, 106);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : scnToggle.UNSET;
+}
+
+/**
+ * Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).
+ */
+SENSOR_OVERLAY():string|null
+SENSOR_OVERLAY(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SENSOR_OVERLAY(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 108);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Toggle for terminating sensor rays at terrain occlusion.
+ */
+SENSOR_STOP_AT_OCCLUSION():scnToggle {
+  const offset = this.bb!.__offset(this.bb_pos, 110);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : scnToggle.UNSET;
+}
+
+/**
+ * Toggle for clamping sensor intersection and viewshed onto terrain.
+ */
+SENSOR_ON_TERRAIN():scnToggle {
+  const offset = this.bb!.__offset(this.bb_pos, 112);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : scnToggle.UNSET;
+}
+
+/**
+ * Viewshed shadow-map texture resolution in pixels (NaN when unset).
+ */
+SENSOR_RESOLUTION():number {
+  const offset = this.bb!.__offset(this.bb_pos, 114);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * RF antenna lobe cutoff threshold in dB below peak (NaN when unset).
+ */
+SENSOR_LOBE_CUTOFF_DB():number {
+  const offset = this.bb!.__offset(this.bb_pos, 116);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Pixel size of catalog dots detected inside this sensor cone (NaN when unset).
+ */
+SENSOR_DETECTED_DOT_SIZE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 118);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Color token (#rrggbb) of catalog dots detected inside this sensor cone.
+ */
+SENSOR_DETECTED_DOT_COLOR():string|null
+SENSOR_DETECTED_DOT_COLOR(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SENSOR_DETECTED_DOT_COLOR(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 120);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startSCNDisplayStyle(builder:flatbuffers.Builder) {
-  builder.startObject(34);
+  builder.startObject(59);
 }
 
 static addDotColor(builder:flatbuffers.Builder, DOT_COLOROffset:flatbuffers.Offset) {
@@ -354,12 +578,112 @@ static addCovarianceCount(builder:flatbuffers.Builder, COVARIANCE_COUNT:number) 
   builder.addFieldFloat64(33, COVARIANCE_COUNT, NaN);
 }
 
+static addPathLimit(builder:flatbuffers.Builder, PATH_LIMIT:number) {
+  builder.addFieldFloat64(34, PATH_LIMIT, NaN);
+}
+
+static addModelScale(builder:flatbuffers.Builder, MODEL_SCALE:number) {
+  builder.addFieldFloat64(35, MODEL_SCALE, NaN);
+}
+
+static addAttitudeLaw(builder:flatbuffers.Builder, ATTITUDE_LAWOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(36, ATTITUDE_LAWOffset, 0);
+}
+
+static addAttitudeAxis(builder:flatbuffers.Builder, ATTITUDE_AXISOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(37, ATTITUDE_AXISOffset, 0);
+}
+
+static addAttitudeTarget(builder:flatbuffers.Builder, ATTITUDE_TARGETOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(38, ATTITUDE_TARGETOffset, 0);
+}
+
+static addAttitudeSlewRate(builder:flatbuffers.Builder, ATTITUDE_SLEW_RATE:number) {
+  builder.addFieldFloat64(39, ATTITUDE_SLEW_RATE, NaN);
+}
+
+static addSensorColor(builder:flatbuffers.Builder, SENSOR_COLOROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(40, SENSOR_COLOROffset, 0);
+}
+
+static addSensorOpacity(builder:flatbuffers.Builder, SENSOR_OPACITY:number) {
+  builder.addFieldFloat64(41, SENSOR_OPACITY, NaN);
+}
+
+static addSensorVisibleColor(builder:flatbuffers.Builder, SENSOR_VISIBLE_COLOROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(42, SENSOR_VISIBLE_COLOROffset, 0);
+}
+
+static addSensorOccludedColor(builder:flatbuffers.Builder, SENSOR_OCCLUDED_COLOROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(43, SENSOR_OCCLUDED_COLOROffset, 0);
+}
+
+static addSensorIntersectionColor(builder:flatbuffers.Builder, SENSOR_INTERSECTION_COLOROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(44, SENSOR_INTERSECTION_COLOROffset, 0);
+}
+
+static addSensorDisplay(builder:flatbuffers.Builder, SENSOR_DISPLAYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(45, SENSOR_DISPLAYOffset, 0);
+}
+
+static addSensorSurface(builder:flatbuffers.Builder, SENSOR_SURFACEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(46, SENSOR_SURFACEOffset, 0);
+}
+
+static addSensorStripeColor(builder:flatbuffers.Builder, SENSOR_STRIPE_COLOROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(47, SENSOR_STRIPE_COLOROffset, 0);
+}
+
+static addSensorIntersection(builder:flatbuffers.Builder, SENSOR_INTERSECTION:scnToggle) {
+  builder.addFieldInt8(48, SENSOR_INTERSECTION, scnToggle.UNSET);
+}
+
+static addSensorVolume(builder:flatbuffers.Builder, SENSOR_VOLUME:scnToggle) {
+  builder.addFieldInt8(49, SENSOR_VOLUME, scnToggle.UNSET);
+}
+
+static addSensorEndCap(builder:flatbuffers.Builder, SENSOR_END_CAP:scnToggle) {
+  builder.addFieldInt8(50, SENSOR_END_CAP, scnToggle.UNSET);
+}
+
+static addSensorViewshed(builder:flatbuffers.Builder, SENSOR_VIEWSHED:scnToggle) {
+  builder.addFieldInt8(51, SENSOR_VIEWSHED, scnToggle.UNSET);
+}
+
+static addSensorOverlay(builder:flatbuffers.Builder, SENSOR_OVERLAYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(52, SENSOR_OVERLAYOffset, 0);
+}
+
+static addSensorStopAtOcclusion(builder:flatbuffers.Builder, SENSOR_STOP_AT_OCCLUSION:scnToggle) {
+  builder.addFieldInt8(53, SENSOR_STOP_AT_OCCLUSION, scnToggle.UNSET);
+}
+
+static addSensorOnTerrain(builder:flatbuffers.Builder, SENSOR_ON_TERRAIN:scnToggle) {
+  builder.addFieldInt8(54, SENSOR_ON_TERRAIN, scnToggle.UNSET);
+}
+
+static addSensorResolution(builder:flatbuffers.Builder, SENSOR_RESOLUTION:number) {
+  builder.addFieldFloat64(55, SENSOR_RESOLUTION, NaN);
+}
+
+static addSensorLobeCutoffDb(builder:flatbuffers.Builder, SENSOR_LOBE_CUTOFF_DB:number) {
+  builder.addFieldFloat64(56, SENSOR_LOBE_CUTOFF_DB, NaN);
+}
+
+static addSensorDetectedDotSize(builder:flatbuffers.Builder, SENSOR_DETECTED_DOT_SIZE:number) {
+  builder.addFieldFloat64(57, SENSOR_DETECTED_DOT_SIZE, NaN);
+}
+
+static addSensorDetectedDotColor(builder:flatbuffers.Builder, SENSOR_DETECTED_DOT_COLOROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(58, SENSOR_DETECTED_DOT_COLOROffset, 0);
+}
+
 static endSCNDisplayStyle(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createSCNDisplayStyle(builder:flatbuffers.Builder, DOT_COLOROffset:flatbuffers.Offset, DOT_SIZE:number, OUTLINE_COLOROffset:flatbuffers.Offset, OUTLINE_WIDTH:number, SHOW_PATH:scnToggle, PATH_RELATIVE_TOOffset:flatbuffers.Offset, PATH_COLOROffset:flatbuffers.Offset, PATH_WIDTH:number, PATH_AHEAD_MIN:number, PATH_BEHIND_MIN:number, SHOW_LABEL:scnToggle, LABEL_COLOROffset:flatbuffers.Offset, LABEL_SIZE:number, LABEL_OPACITY:number, SHOW_RIC_AXES:scnToggle, RIC_AXES_LENGTH_KM:number, SHOW_MODEL:scnToggle, SHOW_COVARIANCE:scnToggle, SHOW_SELECTOR:scnToggle, SHOW_SELECTOR_LABEL:scnToggle, SELECTOR_COLOROffset:flatbuffers.Offset, SELECTOR_WIDTH:number, SELECTOR_SEGMENTS:number, SELECTOR_FILL:number, SELECTOR_BINDINGOffset:flatbuffers.Offset, SELECTOR_MIN:number, SELECTOR_MAX:number, ORIENT_RADIAL_DEG:number, ORIENT_CROSS_TRACK_DEG:number, ORIENT_IN_TRACK_DEG:number, LABEL_COUNT:number, RIC_AXES_COUNT:number, MODEL_COUNT:number, COVARIANCE_COUNT:number):flatbuffers.Offset {
+static createSCNDisplayStyle(builder:flatbuffers.Builder, DOT_COLOROffset:flatbuffers.Offset, DOT_SIZE:number, OUTLINE_COLOROffset:flatbuffers.Offset, OUTLINE_WIDTH:number, SHOW_PATH:scnToggle, PATH_RELATIVE_TOOffset:flatbuffers.Offset, PATH_COLOROffset:flatbuffers.Offset, PATH_WIDTH:number, PATH_AHEAD_MIN:number, PATH_BEHIND_MIN:number, SHOW_LABEL:scnToggle, LABEL_COLOROffset:flatbuffers.Offset, LABEL_SIZE:number, LABEL_OPACITY:number, SHOW_RIC_AXES:scnToggle, RIC_AXES_LENGTH_KM:number, SHOW_MODEL:scnToggle, SHOW_COVARIANCE:scnToggle, SHOW_SELECTOR:scnToggle, SHOW_SELECTOR_LABEL:scnToggle, SELECTOR_COLOROffset:flatbuffers.Offset, SELECTOR_WIDTH:number, SELECTOR_SEGMENTS:number, SELECTOR_FILL:number, SELECTOR_BINDINGOffset:flatbuffers.Offset, SELECTOR_MIN:number, SELECTOR_MAX:number, ORIENT_RADIAL_DEG:number, ORIENT_CROSS_TRACK_DEG:number, ORIENT_IN_TRACK_DEG:number, LABEL_COUNT:number, RIC_AXES_COUNT:number, MODEL_COUNT:number, COVARIANCE_COUNT:number, PATH_LIMIT:number, MODEL_SCALE:number, ATTITUDE_LAWOffset:flatbuffers.Offset, ATTITUDE_AXISOffset:flatbuffers.Offset, ATTITUDE_TARGETOffset:flatbuffers.Offset, ATTITUDE_SLEW_RATE:number, SENSOR_COLOROffset:flatbuffers.Offset, SENSOR_OPACITY:number, SENSOR_VISIBLE_COLOROffset:flatbuffers.Offset, SENSOR_OCCLUDED_COLOROffset:flatbuffers.Offset, SENSOR_INTERSECTION_COLOROffset:flatbuffers.Offset, SENSOR_DISPLAYOffset:flatbuffers.Offset, SENSOR_SURFACEOffset:flatbuffers.Offset, SENSOR_STRIPE_COLOROffset:flatbuffers.Offset, SENSOR_INTERSECTION:scnToggle, SENSOR_VOLUME:scnToggle, SENSOR_END_CAP:scnToggle, SENSOR_VIEWSHED:scnToggle, SENSOR_OVERLAYOffset:flatbuffers.Offset, SENSOR_STOP_AT_OCCLUSION:scnToggle, SENSOR_ON_TERRAIN:scnToggle, SENSOR_RESOLUTION:number, SENSOR_LOBE_CUTOFF_DB:number, SENSOR_DETECTED_DOT_SIZE:number, SENSOR_DETECTED_DOT_COLOROffset:flatbuffers.Offset):flatbuffers.Offset {
   SCNDisplayStyle.startSCNDisplayStyle(builder);
   SCNDisplayStyle.addDotColor(builder, DOT_COLOROffset);
   SCNDisplayStyle.addDotSize(builder, DOT_SIZE);
@@ -395,6 +719,31 @@ static createSCNDisplayStyle(builder:flatbuffers.Builder, DOT_COLOROffset:flatbu
   SCNDisplayStyle.addRicAxesCount(builder, RIC_AXES_COUNT);
   SCNDisplayStyle.addModelCount(builder, MODEL_COUNT);
   SCNDisplayStyle.addCovarianceCount(builder, COVARIANCE_COUNT);
+  SCNDisplayStyle.addPathLimit(builder, PATH_LIMIT);
+  SCNDisplayStyle.addModelScale(builder, MODEL_SCALE);
+  SCNDisplayStyle.addAttitudeLaw(builder, ATTITUDE_LAWOffset);
+  SCNDisplayStyle.addAttitudeAxis(builder, ATTITUDE_AXISOffset);
+  SCNDisplayStyle.addAttitudeTarget(builder, ATTITUDE_TARGETOffset);
+  SCNDisplayStyle.addAttitudeSlewRate(builder, ATTITUDE_SLEW_RATE);
+  SCNDisplayStyle.addSensorColor(builder, SENSOR_COLOROffset);
+  SCNDisplayStyle.addSensorOpacity(builder, SENSOR_OPACITY);
+  SCNDisplayStyle.addSensorVisibleColor(builder, SENSOR_VISIBLE_COLOROffset);
+  SCNDisplayStyle.addSensorOccludedColor(builder, SENSOR_OCCLUDED_COLOROffset);
+  SCNDisplayStyle.addSensorIntersectionColor(builder, SENSOR_INTERSECTION_COLOROffset);
+  SCNDisplayStyle.addSensorDisplay(builder, SENSOR_DISPLAYOffset);
+  SCNDisplayStyle.addSensorSurface(builder, SENSOR_SURFACEOffset);
+  SCNDisplayStyle.addSensorStripeColor(builder, SENSOR_STRIPE_COLOROffset);
+  SCNDisplayStyle.addSensorIntersection(builder, SENSOR_INTERSECTION);
+  SCNDisplayStyle.addSensorVolume(builder, SENSOR_VOLUME);
+  SCNDisplayStyle.addSensorEndCap(builder, SENSOR_END_CAP);
+  SCNDisplayStyle.addSensorViewshed(builder, SENSOR_VIEWSHED);
+  SCNDisplayStyle.addSensorOverlay(builder, SENSOR_OVERLAYOffset);
+  SCNDisplayStyle.addSensorStopAtOcclusion(builder, SENSOR_STOP_AT_OCCLUSION);
+  SCNDisplayStyle.addSensorOnTerrain(builder, SENSOR_ON_TERRAIN);
+  SCNDisplayStyle.addSensorResolution(builder, SENSOR_RESOLUTION);
+  SCNDisplayStyle.addSensorLobeCutoffDb(builder, SENSOR_LOBE_CUTOFF_DB);
+  SCNDisplayStyle.addSensorDetectedDotSize(builder, SENSOR_DETECTED_DOT_SIZE);
+  SCNDisplayStyle.addSensorDetectedDotColor(builder, SENSOR_DETECTED_DOT_COLOROffset);
   return SCNDisplayStyle.endSCNDisplayStyle(builder);
 }
 
@@ -433,7 +782,32 @@ unpack(): SCNDisplayStyleT {
     this.LABEL_COUNT(),
     this.RIC_AXES_COUNT(),
     this.MODEL_COUNT(),
-    this.COVARIANCE_COUNT()
+    this.COVARIANCE_COUNT(),
+    this.PATH_LIMIT(),
+    this.MODEL_SCALE(),
+    this.ATTITUDE_LAW(),
+    this.ATTITUDE_AXIS(),
+    this.ATTITUDE_TARGET(),
+    this.ATTITUDE_SLEW_RATE(),
+    this.SENSOR_COLOR(),
+    this.SENSOR_OPACITY(),
+    this.SENSOR_VISIBLE_COLOR(),
+    this.SENSOR_OCCLUDED_COLOR(),
+    this.SENSOR_INTERSECTION_COLOR(),
+    this.SENSOR_DISPLAY(),
+    this.SENSOR_SURFACE(),
+    this.SENSOR_STRIPE_COLOR(),
+    this.SENSOR_INTERSECTION(),
+    this.SENSOR_VOLUME(),
+    this.SENSOR_END_CAP(),
+    this.SENSOR_VIEWSHED(),
+    this.SENSOR_OVERLAY(),
+    this.SENSOR_STOP_AT_OCCLUSION(),
+    this.SENSOR_ON_TERRAIN(),
+    this.SENSOR_RESOLUTION(),
+    this.SENSOR_LOBE_CUTOFF_DB(),
+    this.SENSOR_DETECTED_DOT_SIZE(),
+    this.SENSOR_DETECTED_DOT_COLOR()
   );
 }
 
@@ -473,6 +847,31 @@ unpackTo(_o: SCNDisplayStyleT): void {
   _o.RIC_AXES_COUNT = this.RIC_AXES_COUNT();
   _o.MODEL_COUNT = this.MODEL_COUNT();
   _o.COVARIANCE_COUNT = this.COVARIANCE_COUNT();
+  _o.PATH_LIMIT = this.PATH_LIMIT();
+  _o.MODEL_SCALE = this.MODEL_SCALE();
+  _o.ATTITUDE_LAW = this.ATTITUDE_LAW();
+  _o.ATTITUDE_AXIS = this.ATTITUDE_AXIS();
+  _o.ATTITUDE_TARGET = this.ATTITUDE_TARGET();
+  _o.ATTITUDE_SLEW_RATE = this.ATTITUDE_SLEW_RATE();
+  _o.SENSOR_COLOR = this.SENSOR_COLOR();
+  _o.SENSOR_OPACITY = this.SENSOR_OPACITY();
+  _o.SENSOR_VISIBLE_COLOR = this.SENSOR_VISIBLE_COLOR();
+  _o.SENSOR_OCCLUDED_COLOR = this.SENSOR_OCCLUDED_COLOR();
+  _o.SENSOR_INTERSECTION_COLOR = this.SENSOR_INTERSECTION_COLOR();
+  _o.SENSOR_DISPLAY = this.SENSOR_DISPLAY();
+  _o.SENSOR_SURFACE = this.SENSOR_SURFACE();
+  _o.SENSOR_STRIPE_COLOR = this.SENSOR_STRIPE_COLOR();
+  _o.SENSOR_INTERSECTION = this.SENSOR_INTERSECTION();
+  _o.SENSOR_VOLUME = this.SENSOR_VOLUME();
+  _o.SENSOR_END_CAP = this.SENSOR_END_CAP();
+  _o.SENSOR_VIEWSHED = this.SENSOR_VIEWSHED();
+  _o.SENSOR_OVERLAY = this.SENSOR_OVERLAY();
+  _o.SENSOR_STOP_AT_OCCLUSION = this.SENSOR_STOP_AT_OCCLUSION();
+  _o.SENSOR_ON_TERRAIN = this.SENSOR_ON_TERRAIN();
+  _o.SENSOR_RESOLUTION = this.SENSOR_RESOLUTION();
+  _o.SENSOR_LOBE_CUTOFF_DB = this.SENSOR_LOBE_CUTOFF_DB();
+  _o.SENSOR_DETECTED_DOT_SIZE = this.SENSOR_DETECTED_DOT_SIZE();
+  _o.SENSOR_DETECTED_DOT_COLOR = this.SENSOR_DETECTED_DOT_COLOR();
 }
 }
 
@@ -511,7 +910,32 @@ constructor(
   public LABEL_COUNT: number = NaN,
   public RIC_AXES_COUNT: number = NaN,
   public MODEL_COUNT: number = NaN,
-  public COVARIANCE_COUNT: number = NaN
+  public COVARIANCE_COUNT: number = NaN,
+  public PATH_LIMIT: number = NaN,
+  public MODEL_SCALE: number = NaN,
+  public ATTITUDE_LAW: string|Uint8Array|null = null,
+  public ATTITUDE_AXIS: string|Uint8Array|null = null,
+  public ATTITUDE_TARGET: string|Uint8Array|null = null,
+  public ATTITUDE_SLEW_RATE: number = NaN,
+  public SENSOR_COLOR: string|Uint8Array|null = null,
+  public SENSOR_OPACITY: number = NaN,
+  public SENSOR_VISIBLE_COLOR: string|Uint8Array|null = null,
+  public SENSOR_OCCLUDED_COLOR: string|Uint8Array|null = null,
+  public SENSOR_INTERSECTION_COLOR: string|Uint8Array|null = null,
+  public SENSOR_DISPLAY: string|Uint8Array|null = null,
+  public SENSOR_SURFACE: string|Uint8Array|null = null,
+  public SENSOR_STRIPE_COLOR: string|Uint8Array|null = null,
+  public SENSOR_INTERSECTION: scnToggle = scnToggle.UNSET,
+  public SENSOR_VOLUME: scnToggle = scnToggle.UNSET,
+  public SENSOR_END_CAP: scnToggle = scnToggle.UNSET,
+  public SENSOR_VIEWSHED: scnToggle = scnToggle.UNSET,
+  public SENSOR_OVERLAY: string|Uint8Array|null = null,
+  public SENSOR_STOP_AT_OCCLUSION: scnToggle = scnToggle.UNSET,
+  public SENSOR_ON_TERRAIN: scnToggle = scnToggle.UNSET,
+  public SENSOR_RESOLUTION: number = NaN,
+  public SENSOR_LOBE_CUTOFF_DB: number = NaN,
+  public SENSOR_DETECTED_DOT_SIZE: number = NaN,
+  public SENSOR_DETECTED_DOT_COLOR: string|Uint8Array|null = null
 ){}
 
 
@@ -523,6 +947,18 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const LABEL_COLOR = (this.LABEL_COLOR !== null ? builder.createString(this.LABEL_COLOR!) : 0);
   const SELECTOR_COLOR = (this.SELECTOR_COLOR !== null ? builder.createString(this.SELECTOR_COLOR!) : 0);
   const SELECTOR_BINDING = (this.SELECTOR_BINDING !== null ? builder.createString(this.SELECTOR_BINDING!) : 0);
+  const ATTITUDE_LAW = (this.ATTITUDE_LAW !== null ? builder.createString(this.ATTITUDE_LAW!) : 0);
+  const ATTITUDE_AXIS = (this.ATTITUDE_AXIS !== null ? builder.createString(this.ATTITUDE_AXIS!) : 0);
+  const ATTITUDE_TARGET = (this.ATTITUDE_TARGET !== null ? builder.createString(this.ATTITUDE_TARGET!) : 0);
+  const SENSOR_COLOR = (this.SENSOR_COLOR !== null ? builder.createString(this.SENSOR_COLOR!) : 0);
+  const SENSOR_VISIBLE_COLOR = (this.SENSOR_VISIBLE_COLOR !== null ? builder.createString(this.SENSOR_VISIBLE_COLOR!) : 0);
+  const SENSOR_OCCLUDED_COLOR = (this.SENSOR_OCCLUDED_COLOR !== null ? builder.createString(this.SENSOR_OCCLUDED_COLOR!) : 0);
+  const SENSOR_INTERSECTION_COLOR = (this.SENSOR_INTERSECTION_COLOR !== null ? builder.createString(this.SENSOR_INTERSECTION_COLOR!) : 0);
+  const SENSOR_DISPLAY = (this.SENSOR_DISPLAY !== null ? builder.createString(this.SENSOR_DISPLAY!) : 0);
+  const SENSOR_SURFACE = (this.SENSOR_SURFACE !== null ? builder.createString(this.SENSOR_SURFACE!) : 0);
+  const SENSOR_STRIPE_COLOR = (this.SENSOR_STRIPE_COLOR !== null ? builder.createString(this.SENSOR_STRIPE_COLOR!) : 0);
+  const SENSOR_OVERLAY = (this.SENSOR_OVERLAY !== null ? builder.createString(this.SENSOR_OVERLAY!) : 0);
+  const SENSOR_DETECTED_DOT_COLOR = (this.SENSOR_DETECTED_DOT_COLOR !== null ? builder.createString(this.SENSOR_DETECTED_DOT_COLOR!) : 0);
 
   return SCNDisplayStyle.createSCNDisplayStyle(builder,
     DOT_COLOR,
@@ -558,7 +994,32 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.LABEL_COUNT,
     this.RIC_AXES_COUNT,
     this.MODEL_COUNT,
-    this.COVARIANCE_COUNT
+    this.COVARIANCE_COUNT,
+    this.PATH_LIMIT,
+    this.MODEL_SCALE,
+    ATTITUDE_LAW,
+    ATTITUDE_AXIS,
+    ATTITUDE_TARGET,
+    this.ATTITUDE_SLEW_RATE,
+    SENSOR_COLOR,
+    this.SENSOR_OPACITY,
+    SENSOR_VISIBLE_COLOR,
+    SENSOR_OCCLUDED_COLOR,
+    SENSOR_INTERSECTION_COLOR,
+    SENSOR_DISPLAY,
+    SENSOR_SURFACE,
+    SENSOR_STRIPE_COLOR,
+    this.SENSOR_INTERSECTION,
+    this.SENSOR_VOLUME,
+    this.SENSOR_END_CAP,
+    this.SENSOR_VIEWSHED,
+    SENSOR_OVERLAY,
+    this.SENSOR_STOP_AT_OCCLUSION,
+    this.SENSOR_ON_TERRAIN,
+    this.SENSOR_RESOLUTION,
+    this.SENSOR_LOBE_CUTOFF_DB,
+    this.SENSOR_DETECTED_DOT_SIZE,
+    SENSOR_DETECTED_DOT_COLOR
   );
 }
 }

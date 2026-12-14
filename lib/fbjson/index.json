@@ -63608,6 +63608,67 @@
                             "$ref": "#/definitions/VSTCameraRotation",
                             "description": "Camera orientation offset.",
                             "x-flatbuffer-type": "VSTCameraRotation"
+                        },
+                        "POSITION_X": {
+                            "type": "number",
+                            "description": "Camera world position X in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "POSITION_Y": {
+                            "type": "number",
+                            "description": "Camera world position Y in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "POSITION_Z": {
+                            "type": "number",
+                            "description": "Camera world position Z in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_X": {
+                            "type": "number",
+                            "description": "Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_Y": {
+                            "type": "number",
+                            "description": "Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_Z": {
+                            "type": "number",
+                            "description": "Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKING_REFERENCE_FRAME": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Engine tracking reference frame identifier when tracking an entity (-1 when unset).",
+                            "x-flatbuffer-type": "int",
+                            "x-flatbuffer-default": "-1"
+                        },
+                        "FOV_RAD": {
+                            "type": "number",
+                            "description": "Camera vertical field of view in radians (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "VIEW_SENSOR_ID": {
+                            "type": "string",
+                            "description": "Sensor reference id when viewing along a sensor boresight.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SURFACE_OBSERVER": {
+                            "type": "boolean",
+                            "description": "True when ground surface observer mode is active.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "additionalProperties": false
@@ -177695,6 +177756,67 @@
                             "$ref": "#/definitions/VSTCameraRotation",
                             "description": "Camera orientation offset.",
                             "x-flatbuffer-type": "VSTCameraRotation"
+                        },
+                        "POSITION_X": {
+                            "type": "number",
+                            "description": "Camera world position X in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "POSITION_Y": {
+                            "type": "number",
+                            "description": "Camera world position Y in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "POSITION_Z": {
+                            "type": "number",
+                            "description": "Camera world position Z in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_X": {
+                            "type": "number",
+                            "description": "Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_Y": {
+                            "type": "number",
+                            "description": "Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_Z": {
+                            "type": "number",
+                            "description": "Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKING_REFERENCE_FRAME": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Engine tracking reference frame identifier when tracking an entity (-1 when unset).",
+                            "x-flatbuffer-type": "int",
+                            "x-flatbuffer-default": "-1"
+                        },
+                        "FOV_RAD": {
+                            "type": "number",
+                            "description": "Camera vertical field of view in radians (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "VIEW_SENSOR_ID": {
+                            "type": "string",
+                            "description": "Sensor reference id when viewing along a sensor boresight.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SURFACE_OBSERVER": {
+                            "type": "boolean",
+                            "description": "True when ground surface observer mode is active.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "additionalProperties": false
@@ -237478,6 +237600,67 @@
                             "$ref": "#/definitions/VSTCameraRotation",
                             "description": "Camera orientation offset.",
                             "x-flatbuffer-type": "VSTCameraRotation"
+                        },
+                        "POSITION_X": {
+                            "type": "number",
+                            "description": "Camera world position X in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "POSITION_Y": {
+                            "type": "number",
+                            "description": "Camera world position Y in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "POSITION_Z": {
+                            "type": "number",
+                            "description": "Camera world position Z in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_X": {
+                            "type": "number",
+                            "description": "Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_Y": {
+                            "type": "number",
+                            "description": "Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_Z": {
+                            "type": "number",
+                            "description": "Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKING_REFERENCE_FRAME": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Engine tracking reference frame identifier when tracking an entity (-1 when unset).",
+                            "x-flatbuffer-type": "int",
+                            "x-flatbuffer-default": "-1"
+                        },
+                        "FOV_RAD": {
+                            "type": "number",
+                            "description": "Camera vertical field of view in radians (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "VIEW_SENSOR_ID": {
+                            "type": "string",
+                            "description": "Sensor reference id when viewing along a sensor boresight.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SURFACE_OBSERVER": {
+                            "type": "boolean",
+                            "description": "True when ground surface observer mode is active.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "additionalProperties": false
@@ -237770,6 +237953,216 @@
                             "type": "number",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "PATH_LIMIT": {
+                            "type": "number",
+                            "description": "Maximum number of group members whose orbit paths are drawn (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MODEL_SCALE": {
+                            "type": "number",
+                            "description": "3D model uniform scale multiplier (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "ATTITUDE_LAW": {
+                            "type": "string",
+                            "description": "Attitude control law identifier for spacecraft orientation.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ATTITUDE_AXIS": {
+                            "type": "string",
+                            "description": "Body axis aligned by the attitude law.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ATTITUDE_TARGET": {
+                            "type": "string",
+                            "description": "Target entity or direction reference for the attitude law.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ATTITUDE_SLEW_RATE": {
+                            "type": "number",
+                            "description": "Maximum attitude slew rate in degrees per second (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_COLOR": {
+                            "type": "string",
+                            "description": "Sensor volume base color token (#rrggbb).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_OPACITY": {
+                            "type": "number",
+                            "description": "Sensor volume opacity from 0 to 1 (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_VISIBLE_COLOR": {
+                            "type": "string",
+                            "description": "Sensor viewshed visible-region color token (#rrggbb).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_OCCLUDED_COLOR": {
+                            "type": "string",
+                            "description": "Sensor viewshed occluded-region color token (#rrggbb).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_INTERSECTION_COLOR": {
+                            "type": "string",
+                            "description": "Sensor surface intersection line color token (#rrggbb).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_DISPLAY": {
+                            "type": "string",
+                            "description": "Sensor display mode identifier (VOLUME, RADIATION, or BOTH).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_SURFACE": {
+                            "type": "string",
+                            "description": "Sensor volume surface style identifier (GRID, SOLID, or STRIPES).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_STRIPE_COLOR": {
+                            "type": "string",
+                            "description": "Alternate stripe color token (#rrggbb) for STRIPES surface mode.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_INTERSECTION": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for drawing the sensor ground intersection curve.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_VOLUME": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for drawing the 3D sensor volume geometry.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_END_CAP": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for drawing the far end cap of the sensor volume.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_VIEWSHED": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for projecting the sensor terrain viewshed overlay.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_OVERLAY": {
+                            "type": "string",
+                            "description": "Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_STOP_AT_OCCLUSION": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for terminating sensor rays at terrain occlusion.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_ON_TERRAIN": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for clamping sensor intersection and viewshed onto terrain.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_RESOLUTION": {
+                            "type": "number",
+                            "description": "Viewshed shadow-map texture resolution in pixels (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_LOBE_CUTOFF_DB": {
+                            "type": "number",
+                            "description": "RF antenna lobe cutoff threshold in dB below peak (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_DETECTED_DOT_SIZE": {
+                            "type": "number",
+                            "description": "Pixel size of catalog dots detected inside this sensor cone (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_DETECTED_DOT_COLOR": {
+                            "type": "string",
+                            "description": "Color token (#rrggbb) of catalog dots detected inside this sensor cone.",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -472081,6 +472474,67 @@
                             "$ref": "#/definitions/VSTCameraRotation",
                             "description": "Camera orientation offset.",
                             "x-flatbuffer-type": "VSTCameraRotation"
+                        },
+                        "POSITION_X": {
+                            "type": "number",
+                            "description": "Camera world position X in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "POSITION_Y": {
+                            "type": "number",
+                            "description": "Camera world position Y in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "POSITION_Z": {
+                            "type": "number",
+                            "description": "Camera world position Z in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_X": {
+                            "type": "number",
+                            "description": "Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_Y": {
+                            "type": "number",
+                            "description": "Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_Z": {
+                            "type": "number",
+                            "description": "Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKING_REFERENCE_FRAME": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Engine tracking reference frame identifier when tracking an entity (-1 when unset).",
+                            "x-flatbuffer-type": "int",
+                            "x-flatbuffer-default": "-1"
+                        },
+                        "FOV_RAD": {
+                            "type": "number",
+                            "description": "Camera vertical field of view in radians (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "VIEW_SENSOR_ID": {
+                            "type": "string",
+                            "description": "Sensor reference id when viewing along a sensor boresight.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SURFACE_OBSERVER": {
+                            "type": "boolean",
+                            "description": "True when ground surface observer mode is active.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "additionalProperties": false
@@ -480451,6 +480905,216 @@
                             "type": "number",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "PATH_LIMIT": {
+                            "type": "number",
+                            "description": "Maximum number of group members whose orbit paths are drawn (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MODEL_SCALE": {
+                            "type": "number",
+                            "description": "3D model uniform scale multiplier (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "ATTITUDE_LAW": {
+                            "type": "string",
+                            "description": "Attitude control law identifier for spacecraft orientation.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ATTITUDE_AXIS": {
+                            "type": "string",
+                            "description": "Body axis aligned by the attitude law.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ATTITUDE_TARGET": {
+                            "type": "string",
+                            "description": "Target entity or direction reference for the attitude law.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ATTITUDE_SLEW_RATE": {
+                            "type": "number",
+                            "description": "Maximum attitude slew rate in degrees per second (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_COLOR": {
+                            "type": "string",
+                            "description": "Sensor volume base color token (#rrggbb).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_OPACITY": {
+                            "type": "number",
+                            "description": "Sensor volume opacity from 0 to 1 (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_VISIBLE_COLOR": {
+                            "type": "string",
+                            "description": "Sensor viewshed visible-region color token (#rrggbb).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_OCCLUDED_COLOR": {
+                            "type": "string",
+                            "description": "Sensor viewshed occluded-region color token (#rrggbb).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_INTERSECTION_COLOR": {
+                            "type": "string",
+                            "description": "Sensor surface intersection line color token (#rrggbb).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_DISPLAY": {
+                            "type": "string",
+                            "description": "Sensor display mode identifier (VOLUME, RADIATION, or BOTH).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_SURFACE": {
+                            "type": "string",
+                            "description": "Sensor volume surface style identifier (GRID, SOLID, or STRIPES).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_STRIPE_COLOR": {
+                            "type": "string",
+                            "description": "Alternate stripe color token (#rrggbb) for STRIPES surface mode.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_INTERSECTION": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for drawing the sensor ground intersection curve.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_VOLUME": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for drawing the 3D sensor volume geometry.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_END_CAP": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for drawing the far end cap of the sensor volume.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_VIEWSHED": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for projecting the sensor terrain viewshed overlay.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_OVERLAY": {
+                            "type": "string",
+                            "description": "Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_STOP_AT_OCCLUSION": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for terminating sensor rays at terrain occlusion.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_ON_TERRAIN": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for clamping sensor intersection and viewshed onto terrain.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_RESOLUTION": {
+                            "type": "number",
+                            "description": "Viewshed shadow-map texture resolution in pixels (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_LOBE_CUTOFF_DB": {
+                            "type": "number",
+                            "description": "RF antenna lobe cutoff threshold in dB below peak (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_DETECTED_DOT_SIZE": {
+                            "type": "number",
+                            "description": "Pixel size of catalog dots detected inside this sensor cone (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_DETECTED_DOT_COLOR": {
+                            "type": "string",
+                            "description": "Color token (#rrggbb) of catalog dots detected inside this sensor cone.",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -714094,6 +714758,67 @@
                             "$ref": "#/definitions/VSTCameraRotation",
                             "description": "Camera orientation offset.",
                             "x-flatbuffer-type": "VSTCameraRotation"
+                        },
+                        "POSITION_X": {
+                            "type": "number",
+                            "description": "Camera world position X in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "POSITION_Y": {
+                            "type": "number",
+                            "description": "Camera world position Y in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "POSITION_Z": {
+                            "type": "number",
+                            "description": "Camera world position Z in the central body's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_X": {
+                            "type": "number",
+                            "description": "Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_Y": {
+                            "type": "number",
+                            "description": "Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKED_OFFSET_Z": {
+                            "type": "number",
+                            "description": "Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TRACKING_REFERENCE_FRAME": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Engine tracking reference frame identifier when tracking an entity (-1 when unset).",
+                            "x-flatbuffer-type": "int",
+                            "x-flatbuffer-default": "-1"
+                        },
+                        "FOV_RAD": {
+                            "type": "number",
+                            "description": "Camera vertical field of view in radians (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "VIEW_SENSOR_ID": {
+                            "type": "string",
+                            "description": "Sensor reference id when viewing along a sensor boresight.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SURFACE_OBSERVER": {
+                            "type": "boolean",
+                            "description": "True when ground surface observer mode is active.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "additionalProperties": false
@@ -714386,6 +715111,216 @@
                             "type": "number",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "PATH_LIMIT": {
+                            "type": "number",
+                            "description": "Maximum number of group members whose orbit paths are drawn (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MODEL_SCALE": {
+                            "type": "number",
+                            "description": "3D model uniform scale multiplier (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "ATTITUDE_LAW": {
+                            "type": "string",
+                            "description": "Attitude control law identifier for spacecraft orientation.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ATTITUDE_AXIS": {
+                            "type": "string",
+                            "description": "Body axis aligned by the attitude law.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ATTITUDE_TARGET": {
+                            "type": "string",
+                            "description": "Target entity or direction reference for the attitude law.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ATTITUDE_SLEW_RATE": {
+                            "type": "number",
+                            "description": "Maximum attitude slew rate in degrees per second (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_COLOR": {
+                            "type": "string",
+                            "description": "Sensor volume base color token (#rrggbb).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_OPACITY": {
+                            "type": "number",
+                            "description": "Sensor volume opacity from 0 to 1 (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_VISIBLE_COLOR": {
+                            "type": "string",
+                            "description": "Sensor viewshed visible-region color token (#rrggbb).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_OCCLUDED_COLOR": {
+                            "type": "string",
+                            "description": "Sensor viewshed occluded-region color token (#rrggbb).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_INTERSECTION_COLOR": {
+                            "type": "string",
+                            "description": "Sensor surface intersection line color token (#rrggbb).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_DISPLAY": {
+                            "type": "string",
+                            "description": "Sensor display mode identifier (VOLUME, RADIATION, or BOTH).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_SURFACE": {
+                            "type": "string",
+                            "description": "Sensor volume surface style identifier (GRID, SOLID, or STRIPES).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_STRIPE_COLOR": {
+                            "type": "string",
+                            "description": "Alternate stripe color token (#rrggbb) for STRIPES surface mode.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_INTERSECTION": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for drawing the sensor ground intersection curve.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_VOLUME": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for drawing the 3D sensor volume geometry.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_END_CAP": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for drawing the far end cap of the sensor volume.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_VIEWSHED": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for projecting the sensor terrain viewshed overlay.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_OVERLAY": {
+                            "type": "string",
+                            "description": "Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SENSOR_STOP_AT_OCCLUSION": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for terminating sensor rays at terrain occlusion.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_ON_TERRAIN": {
+                            "$ref": "#/definitions/scnToggle",
+                            "description": "Toggle for clamping sensor intersection and viewshed onto terrain.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSET": {
+                                    "value": 0
+                                },
+                                "OFF": {
+                                    "value": 1
+                                },
+                                "ON": {
+                                    "value": 2
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSET"
+                        },
+                        "SENSOR_RESOLUTION": {
+                            "type": "number",
+                            "description": "Viewshed shadow-map texture resolution in pixels (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_LOBE_CUTOFF_DB": {
+                            "type": "number",
+                            "description": "RF antenna lobe cutoff threshold in dB below peak (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_DETECTED_DOT_SIZE": {
+                            "type": "number",
+                            "description": "Pixel size of catalog dots detected inside this sensor cone (NaN when unset).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_DETECTED_DOT_COLOR": {
+                            "type": "string",
+                            "description": "Color token (#rrggbb) of catalog dots detected inside this sensor cone.",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false

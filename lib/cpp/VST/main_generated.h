@@ -427,7 +427,17 @@ struct VSTCameraOptions FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CAMERA_FRAME_MODE = 4,
     VT_SATELLITE_ALIGNMENT = 6,
     VT_DISTANCE_FROM_TARGET = 8,
-    VT_ROTATION = 10
+    VT_ROTATION = 10,
+    VT_POSITION_X = 12,
+    VT_POSITION_Y = 14,
+    VT_POSITION_Z = 16,
+    VT_TRACKED_OFFSET_X = 18,
+    VT_TRACKED_OFFSET_Y = 20,
+    VT_TRACKED_OFFSET_Z = 22,
+    VT_TRACKING_REFERENCE_FRAME = 24,
+    VT_FOV_RAD = 26,
+    VT_VIEW_SENSOR_ID = 28,
+    VT_SURFACE_OBSERVER = 30
   };
   /// Camera frame relative to the focused target or default scene.
   viewerCameraFrameMode CAMERA_FRAME_MODE() const {
@@ -445,6 +455,46 @@ struct VSTCameraOptions FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const VSTCameraRotation *ROTATION() const {
     return GetPointer<const VSTCameraRotation *>(VT_ROTATION);
   }
+  /// Camera world position X in the central body's reference frame, in meters (NaN when unset).
+  double POSITION_X() const {
+    return GetField<double>(VT_POSITION_X, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Camera world position Y in the central body's reference frame, in meters (NaN when unset).
+  double POSITION_Y() const {
+    return GetField<double>(VT_POSITION_Y, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Camera world position Z in the central body's reference frame, in meters (NaN when unset).
+  double POSITION_Z() const {
+    return GetField<double>(VT_POSITION_Z, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).
+  double TRACKED_OFFSET_X() const {
+    return GetField<double>(VT_TRACKED_OFFSET_X, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).
+  double TRACKED_OFFSET_Y() const {
+    return GetField<double>(VT_TRACKED_OFFSET_Y, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).
+  double TRACKED_OFFSET_Z() const {
+    return GetField<double>(VT_TRACKED_OFFSET_Z, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Engine tracking reference frame identifier when tracking an entity (-1 when unset).
+  int32_t TRACKING_REFERENCE_FRAME() const {
+    return GetField<int32_t>(VT_TRACKING_REFERENCE_FRAME, -1);
+  }
+  /// Camera vertical field of view in radians (NaN when unset).
+  double FOV_RAD() const {
+    return GetField<double>(VT_FOV_RAD, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Sensor reference id when viewing along a sensor boresight.
+  const ::flatbuffers::String *VIEW_SENSOR_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VIEW_SENSOR_ID);
+  }
+  /// True when ground surface observer mode is active.
+  bool SURFACE_OBSERVER() const {
+    return GetField<uint8_t>(VT_SURFACE_OBSERVER, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -453,6 +503,17 @@ struct VSTCameraOptions FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_DISTANCE_FROM_TARGET, 8) &&
            VerifyOffset(verifier, VT_ROTATION) &&
            verifier.VerifyTable(ROTATION()) &&
+           VerifyField<double>(verifier, VT_POSITION_X, 8) &&
+           VerifyField<double>(verifier, VT_POSITION_Y, 8) &&
+           VerifyField<double>(verifier, VT_POSITION_Z, 8) &&
+           VerifyField<double>(verifier, VT_TRACKED_OFFSET_X, 8) &&
+           VerifyField<double>(verifier, VT_TRACKED_OFFSET_Y, 8) &&
+           VerifyField<double>(verifier, VT_TRACKED_OFFSET_Z, 8) &&
+           VerifyField<int32_t>(verifier, VT_TRACKING_REFERENCE_FRAME, 4) &&
+           VerifyField<double>(verifier, VT_FOV_RAD, 8) &&
+           VerifyOffset(verifier, VT_VIEW_SENSOR_ID) &&
+           verifier.VerifyString(VIEW_SENSOR_ID()) &&
+           VerifyField<uint8_t>(verifier, VT_SURFACE_OBSERVER, 1) &&
            verifier.EndTable();
   }
 };
@@ -473,6 +534,36 @@ struct VSTCameraOptionsBuilder {
   void add_ROTATION(::flatbuffers::Offset<VSTCameraRotation> ROTATION) {
     fbb_.AddOffset(VSTCameraOptions::VT_ROTATION, ROTATION);
   }
+  void add_POSITION_X(double POSITION_X) {
+    fbb_.AddElement<double>(VSTCameraOptions::VT_POSITION_X, POSITION_X, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_POSITION_Y(double POSITION_Y) {
+    fbb_.AddElement<double>(VSTCameraOptions::VT_POSITION_Y, POSITION_Y, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_POSITION_Z(double POSITION_Z) {
+    fbb_.AddElement<double>(VSTCameraOptions::VT_POSITION_Z, POSITION_Z, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TRACKED_OFFSET_X(double TRACKED_OFFSET_X) {
+    fbb_.AddElement<double>(VSTCameraOptions::VT_TRACKED_OFFSET_X, TRACKED_OFFSET_X, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TRACKED_OFFSET_Y(double TRACKED_OFFSET_Y) {
+    fbb_.AddElement<double>(VSTCameraOptions::VT_TRACKED_OFFSET_Y, TRACKED_OFFSET_Y, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TRACKED_OFFSET_Z(double TRACKED_OFFSET_Z) {
+    fbb_.AddElement<double>(VSTCameraOptions::VT_TRACKED_OFFSET_Z, TRACKED_OFFSET_Z, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TRACKING_REFERENCE_FRAME(int32_t TRACKING_REFERENCE_FRAME) {
+    fbb_.AddElement<int32_t>(VSTCameraOptions::VT_TRACKING_REFERENCE_FRAME, TRACKING_REFERENCE_FRAME, -1);
+  }
+  void add_FOV_RAD(double FOV_RAD) {
+    fbb_.AddElement<double>(VSTCameraOptions::VT_FOV_RAD, FOV_RAD, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_VIEW_SENSOR_ID(::flatbuffers::Offset<::flatbuffers::String> VIEW_SENSOR_ID) {
+    fbb_.AddOffset(VSTCameraOptions::VT_VIEW_SENSOR_ID, VIEW_SENSOR_ID);
+  }
+  void add_SURFACE_OBSERVER(bool SURFACE_OBSERVER) {
+    fbb_.AddElement<uint8_t>(VSTCameraOptions::VT_SURFACE_OBSERVER, static_cast<uint8_t>(SURFACE_OBSERVER), 0);
+  }
   explicit VSTCameraOptionsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -489,13 +580,68 @@ inline ::flatbuffers::Offset<VSTCameraOptions> CreateVSTCameraOptions(
     viewerCameraFrameMode CAMERA_FRAME_MODE = viewerCameraFrameMode_DEFAULT,
     viewerSatelliteAlignmentMode SATELLITE_ALIGNMENT = viewerSatelliteAlignmentMode_UNKNOWN,
     double DISTANCE_FROM_TARGET = 0.0,
-    ::flatbuffers::Offset<VSTCameraRotation> ROTATION = 0) {
+    ::flatbuffers::Offset<VSTCameraRotation> ROTATION = 0,
+    double POSITION_X = std::numeric_limits<double>::quiet_NaN(),
+    double POSITION_Y = std::numeric_limits<double>::quiet_NaN(),
+    double POSITION_Z = std::numeric_limits<double>::quiet_NaN(),
+    double TRACKED_OFFSET_X = std::numeric_limits<double>::quiet_NaN(),
+    double TRACKED_OFFSET_Y = std::numeric_limits<double>::quiet_NaN(),
+    double TRACKED_OFFSET_Z = std::numeric_limits<double>::quiet_NaN(),
+    int32_t TRACKING_REFERENCE_FRAME = -1,
+    double FOV_RAD = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> VIEW_SENSOR_ID = 0,
+    bool SURFACE_OBSERVER = false) {
   VSTCameraOptionsBuilder builder_(_fbb);
+  builder_.add_FOV_RAD(FOV_RAD);
+  builder_.add_TRACKED_OFFSET_Z(TRACKED_OFFSET_Z);
+  builder_.add_TRACKED_OFFSET_Y(TRACKED_OFFSET_Y);
+  builder_.add_TRACKED_OFFSET_X(TRACKED_OFFSET_X);
+  builder_.add_POSITION_Z(POSITION_Z);
+  builder_.add_POSITION_Y(POSITION_Y);
+  builder_.add_POSITION_X(POSITION_X);
   builder_.add_DISTANCE_FROM_TARGET(DISTANCE_FROM_TARGET);
+  builder_.add_VIEW_SENSOR_ID(VIEW_SENSOR_ID);
+  builder_.add_TRACKING_REFERENCE_FRAME(TRACKING_REFERENCE_FRAME);
   builder_.add_ROTATION(ROTATION);
+  builder_.add_SURFACE_OBSERVER(SURFACE_OBSERVER);
   builder_.add_SATELLITE_ALIGNMENT(SATELLITE_ALIGNMENT);
   builder_.add_CAMERA_FRAME_MODE(CAMERA_FRAME_MODE);
   return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<VSTCameraOptions> CreateVSTCameraOptionsDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    viewerCameraFrameMode CAMERA_FRAME_MODE = viewerCameraFrameMode_DEFAULT,
+    viewerSatelliteAlignmentMode SATELLITE_ALIGNMENT = viewerSatelliteAlignmentMode_UNKNOWN,
+    double DISTANCE_FROM_TARGET = 0.0,
+    ::flatbuffers::Offset<VSTCameraRotation> ROTATION = 0,
+    double POSITION_X = std::numeric_limits<double>::quiet_NaN(),
+    double POSITION_Y = std::numeric_limits<double>::quiet_NaN(),
+    double POSITION_Z = std::numeric_limits<double>::quiet_NaN(),
+    double TRACKED_OFFSET_X = std::numeric_limits<double>::quiet_NaN(),
+    double TRACKED_OFFSET_Y = std::numeric_limits<double>::quiet_NaN(),
+    double TRACKED_OFFSET_Z = std::numeric_limits<double>::quiet_NaN(),
+    int32_t TRACKING_REFERENCE_FRAME = -1,
+    double FOV_RAD = std::numeric_limits<double>::quiet_NaN(),
+    const char *VIEW_SENSOR_ID = nullptr,
+    bool SURFACE_OBSERVER = false) {
+  auto VIEW_SENSOR_ID__ = VIEW_SENSOR_ID ? _fbb.CreateString(VIEW_SENSOR_ID) : 0;
+  return CreateVSTCameraOptions(
+      _fbb,
+      CAMERA_FRAME_MODE,
+      SATELLITE_ALIGNMENT,
+      DISTANCE_FROM_TARGET,
+      ROTATION,
+      POSITION_X,
+      POSITION_Y,
+      POSITION_Z,
+      TRACKED_OFFSET_X,
+      TRACKED_OFFSET_Y,
+      TRACKED_OFFSET_Z,
+      TRACKING_REFERENCE_FRAME,
+      FOV_RAD,
+      VIEW_SENSOR_ID__,
+      SURFACE_OBSERVER);
 }
 
 /// Viewer State - display and camera state associated with a scenario.

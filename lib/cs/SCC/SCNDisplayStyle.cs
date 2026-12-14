@@ -95,6 +95,128 @@ public struct SCNDisplayStyle : IFlatbufferObject
   public double RIC_AXES_COUNT { get { int o = __p.__offset(66); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   public double MODEL_COUNT { get { int o = __p.__offset(68); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   public double COVARIANCE_COUNT { get { int o = __p.__offset(70); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Maximum number of group members whose orbit paths are drawn (NaN when unset).
+  public double PATH_LIMIT { get { int o = __p.__offset(72); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// 3D model uniform scale multiplier (NaN when unset).
+  public double MODEL_SCALE { get { int o = __p.__offset(74); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Attitude control law identifier for spacecraft orientation.
+  public string ATTITUDE_LAW { get { int o = __p.__offset(76); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetATTITUDE_LAWBytes() { return __p.__vector_as_span<byte>(76, 1); }
+#else
+  public ArraySegment<byte>? GetATTITUDE_LAWBytes() { return __p.__vector_as_arraysegment(76); }
+#endif
+  public byte[] GetATTITUDE_LAWArray() { return __p.__vector_as_array<byte>(76); }
+  /// Body axis aligned by the attitude law.
+  public string ATTITUDE_AXIS { get { int o = __p.__offset(78); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetATTITUDE_AXISBytes() { return __p.__vector_as_span<byte>(78, 1); }
+#else
+  public ArraySegment<byte>? GetATTITUDE_AXISBytes() { return __p.__vector_as_arraysegment(78); }
+#endif
+  public byte[] GetATTITUDE_AXISArray() { return __p.__vector_as_array<byte>(78); }
+  /// Target entity or direction reference for the attitude law.
+  public string ATTITUDE_TARGET { get { int o = __p.__offset(80); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetATTITUDE_TARGETBytes() { return __p.__vector_as_span<byte>(80, 1); }
+#else
+  public ArraySegment<byte>? GetATTITUDE_TARGETBytes() { return __p.__vector_as_arraysegment(80); }
+#endif
+  public byte[] GetATTITUDE_TARGETArray() { return __p.__vector_as_array<byte>(80); }
+  /// Maximum attitude slew rate in degrees per second (NaN when unset).
+  public double ATTITUDE_SLEW_RATE { get { int o = __p.__offset(82); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Sensor volume base color token (#rrggbb).
+  public string SENSOR_COLOR { get { int o = __p.__offset(84); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSENSOR_COLORBytes() { return __p.__vector_as_span<byte>(84, 1); }
+#else
+  public ArraySegment<byte>? GetSENSOR_COLORBytes() { return __p.__vector_as_arraysegment(84); }
+#endif
+  public byte[] GetSENSOR_COLORArray() { return __p.__vector_as_array<byte>(84); }
+  /// Sensor volume opacity from 0 to 1 (NaN when unset).
+  public double SENSOR_OPACITY { get { int o = __p.__offset(86); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Sensor viewshed visible-region color token (#rrggbb).
+  public string SENSOR_VISIBLE_COLOR { get { int o = __p.__offset(88); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSENSOR_VISIBLE_COLORBytes() { return __p.__vector_as_span<byte>(88, 1); }
+#else
+  public ArraySegment<byte>? GetSENSOR_VISIBLE_COLORBytes() { return __p.__vector_as_arraysegment(88); }
+#endif
+  public byte[] GetSENSOR_VISIBLE_COLORArray() { return __p.__vector_as_array<byte>(88); }
+  /// Sensor viewshed occluded-region color token (#rrggbb).
+  public string SENSOR_OCCLUDED_COLOR { get { int o = __p.__offset(90); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSENSOR_OCCLUDED_COLORBytes() { return __p.__vector_as_span<byte>(90, 1); }
+#else
+  public ArraySegment<byte>? GetSENSOR_OCCLUDED_COLORBytes() { return __p.__vector_as_arraysegment(90); }
+#endif
+  public byte[] GetSENSOR_OCCLUDED_COLORArray() { return __p.__vector_as_array<byte>(90); }
+  /// Sensor surface intersection line color token (#rrggbb).
+  public string SENSOR_INTERSECTION_COLOR { get { int o = __p.__offset(92); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSENSOR_INTERSECTION_COLORBytes() { return __p.__vector_as_span<byte>(92, 1); }
+#else
+  public ArraySegment<byte>? GetSENSOR_INTERSECTION_COLORBytes() { return __p.__vector_as_arraysegment(92); }
+#endif
+  public byte[] GetSENSOR_INTERSECTION_COLORArray() { return __p.__vector_as_array<byte>(92); }
+  /// Sensor display mode identifier (VOLUME, RADIATION, or BOTH).
+  public string SENSOR_DISPLAY { get { int o = __p.__offset(94); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSENSOR_DISPLAYBytes() { return __p.__vector_as_span<byte>(94, 1); }
+#else
+  public ArraySegment<byte>? GetSENSOR_DISPLAYBytes() { return __p.__vector_as_arraysegment(94); }
+#endif
+  public byte[] GetSENSOR_DISPLAYArray() { return __p.__vector_as_array<byte>(94); }
+  /// Sensor volume surface style identifier (GRID, SOLID, or STRIPES).
+  public string SENSOR_SURFACE { get { int o = __p.__offset(96); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSENSOR_SURFACEBytes() { return __p.__vector_as_span<byte>(96, 1); }
+#else
+  public ArraySegment<byte>? GetSENSOR_SURFACEBytes() { return __p.__vector_as_arraysegment(96); }
+#endif
+  public byte[] GetSENSOR_SURFACEArray() { return __p.__vector_as_array<byte>(96); }
+  /// Alternate stripe color token (#rrggbb) for STRIPES surface mode.
+  public string SENSOR_STRIPE_COLOR { get { int o = __p.__offset(98); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSENSOR_STRIPE_COLORBytes() { return __p.__vector_as_span<byte>(98, 1); }
+#else
+  public ArraySegment<byte>? GetSENSOR_STRIPE_COLORBytes() { return __p.__vector_as_arraysegment(98); }
+#endif
+  public byte[] GetSENSOR_STRIPE_COLORArray() { return __p.__vector_as_array<byte>(98); }
+  /// Toggle for drawing the sensor ground intersection curve.
+  public scnToggle SENSOR_INTERSECTION { get { int o = __p.__offset(100); return o != 0 ? (scnToggle)__p.bb.GetSbyte(o + __p.bb_pos) : scnToggle.UNSET; } }
+  /// Toggle for drawing the 3D sensor volume geometry.
+  public scnToggle SENSOR_VOLUME { get { int o = __p.__offset(102); return o != 0 ? (scnToggle)__p.bb.GetSbyte(o + __p.bb_pos) : scnToggle.UNSET; } }
+  /// Toggle for drawing the far end cap of the sensor volume.
+  public scnToggle SENSOR_END_CAP { get { int o = __p.__offset(104); return o != 0 ? (scnToggle)__p.bb.GetSbyte(o + __p.bb_pos) : scnToggle.UNSET; } }
+  /// Toggle for projecting the sensor terrain viewshed overlay.
+  public scnToggle SENSOR_VIEWSHED { get { int o = __p.__offset(106); return o != 0 ? (scnToggle)__p.bb.GetSbyte(o + __p.bb_pos) : scnToggle.UNSET; } }
+  /// Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).
+  public string SENSOR_OVERLAY { get { int o = __p.__offset(108); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSENSOR_OVERLAYBytes() { return __p.__vector_as_span<byte>(108, 1); }
+#else
+  public ArraySegment<byte>? GetSENSOR_OVERLAYBytes() { return __p.__vector_as_arraysegment(108); }
+#endif
+  public byte[] GetSENSOR_OVERLAYArray() { return __p.__vector_as_array<byte>(108); }
+  /// Toggle for terminating sensor rays at terrain occlusion.
+  public scnToggle SENSOR_STOP_AT_OCCLUSION { get { int o = __p.__offset(110); return o != 0 ? (scnToggle)__p.bb.GetSbyte(o + __p.bb_pos) : scnToggle.UNSET; } }
+  /// Toggle for clamping sensor intersection and viewshed onto terrain.
+  public scnToggle SENSOR_ON_TERRAIN { get { int o = __p.__offset(112); return o != 0 ? (scnToggle)__p.bb.GetSbyte(o + __p.bb_pos) : scnToggle.UNSET; } }
+  /// Viewshed shadow-map texture resolution in pixels (NaN when unset).
+  public double SENSOR_RESOLUTION { get { int o = __p.__offset(114); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// RF antenna lobe cutoff threshold in dB below peak (NaN when unset).
+  public double SENSOR_LOBE_CUTOFF_DB { get { int o = __p.__offset(116); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Pixel size of catalog dots detected inside this sensor cone (NaN when unset).
+  public double SENSOR_DETECTED_DOT_SIZE { get { int o = __p.__offset(118); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Color token (#rrggbb) of catalog dots detected inside this sensor cone.
+  public string SENSOR_DETECTED_DOT_COLOR { get { int o = __p.__offset(120); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSENSOR_DETECTED_DOT_COLORBytes() { return __p.__vector_as_span<byte>(120, 1); }
+#else
+  public ArraySegment<byte>? GetSENSOR_DETECTED_DOT_COLORBytes() { return __p.__vector_as_arraysegment(120); }
+#endif
+  public byte[] GetSENSOR_DETECTED_DOT_COLORArray() { return __p.__vector_as_array<byte>(120); }
 
   public static Offset<SCNDisplayStyle> CreateSCNDisplayStyle(FlatBufferBuilder builder,
       StringOffset DOT_COLOROffset = default(StringOffset),
@@ -130,8 +252,40 @@ public struct SCNDisplayStyle : IFlatbufferObject
       double LABEL_COUNT = Double.NaN,
       double RIC_AXES_COUNT = Double.NaN,
       double MODEL_COUNT = Double.NaN,
-      double COVARIANCE_COUNT = Double.NaN) {
-    builder.StartTable(34);
+      double COVARIANCE_COUNT = Double.NaN,
+      double PATH_LIMIT = Double.NaN,
+      double MODEL_SCALE = Double.NaN,
+      StringOffset ATTITUDE_LAWOffset = default(StringOffset),
+      StringOffset ATTITUDE_AXISOffset = default(StringOffset),
+      StringOffset ATTITUDE_TARGETOffset = default(StringOffset),
+      double ATTITUDE_SLEW_RATE = Double.NaN,
+      StringOffset SENSOR_COLOROffset = default(StringOffset),
+      double SENSOR_OPACITY = Double.NaN,
+      StringOffset SENSOR_VISIBLE_COLOROffset = default(StringOffset),
+      StringOffset SENSOR_OCCLUDED_COLOROffset = default(StringOffset),
+      StringOffset SENSOR_INTERSECTION_COLOROffset = default(StringOffset),
+      StringOffset SENSOR_DISPLAYOffset = default(StringOffset),
+      StringOffset SENSOR_SURFACEOffset = default(StringOffset),
+      StringOffset SENSOR_STRIPE_COLOROffset = default(StringOffset),
+      scnToggle SENSOR_INTERSECTION = scnToggle.UNSET,
+      scnToggle SENSOR_VOLUME = scnToggle.UNSET,
+      scnToggle SENSOR_END_CAP = scnToggle.UNSET,
+      scnToggle SENSOR_VIEWSHED = scnToggle.UNSET,
+      StringOffset SENSOR_OVERLAYOffset = default(StringOffset),
+      scnToggle SENSOR_STOP_AT_OCCLUSION = scnToggle.UNSET,
+      scnToggle SENSOR_ON_TERRAIN = scnToggle.UNSET,
+      double SENSOR_RESOLUTION = Double.NaN,
+      double SENSOR_LOBE_CUTOFF_DB = Double.NaN,
+      double SENSOR_DETECTED_DOT_SIZE = Double.NaN,
+      StringOffset SENSOR_DETECTED_DOT_COLOROffset = default(StringOffset)) {
+    builder.StartTable(59);
+    SCNDisplayStyle.AddSENSOR_DETECTED_DOT_SIZE(builder, SENSOR_DETECTED_DOT_SIZE);
+    SCNDisplayStyle.AddSENSOR_LOBE_CUTOFF_DB(builder, SENSOR_LOBE_CUTOFF_DB);
+    SCNDisplayStyle.AddSENSOR_RESOLUTION(builder, SENSOR_RESOLUTION);
+    SCNDisplayStyle.AddSENSOR_OPACITY(builder, SENSOR_OPACITY);
+    SCNDisplayStyle.AddATTITUDE_SLEW_RATE(builder, ATTITUDE_SLEW_RATE);
+    SCNDisplayStyle.AddMODEL_SCALE(builder, MODEL_SCALE);
+    SCNDisplayStyle.AddPATH_LIMIT(builder, PATH_LIMIT);
     SCNDisplayStyle.AddCOVARIANCE_COUNT(builder, COVARIANCE_COUNT);
     SCNDisplayStyle.AddMODEL_COUNT(builder, MODEL_COUNT);
     SCNDisplayStyle.AddRIC_AXES_COUNT(builder, RIC_AXES_COUNT);
@@ -152,6 +306,18 @@ public struct SCNDisplayStyle : IFlatbufferObject
     SCNDisplayStyle.AddPATH_WIDTH(builder, PATH_WIDTH);
     SCNDisplayStyle.AddOUTLINE_WIDTH(builder, OUTLINE_WIDTH);
     SCNDisplayStyle.AddDOT_SIZE(builder, DOT_SIZE);
+    SCNDisplayStyle.AddSENSOR_DETECTED_DOT_COLOR(builder, SENSOR_DETECTED_DOT_COLOROffset);
+    SCNDisplayStyle.AddSENSOR_OVERLAY(builder, SENSOR_OVERLAYOffset);
+    SCNDisplayStyle.AddSENSOR_STRIPE_COLOR(builder, SENSOR_STRIPE_COLOROffset);
+    SCNDisplayStyle.AddSENSOR_SURFACE(builder, SENSOR_SURFACEOffset);
+    SCNDisplayStyle.AddSENSOR_DISPLAY(builder, SENSOR_DISPLAYOffset);
+    SCNDisplayStyle.AddSENSOR_INTERSECTION_COLOR(builder, SENSOR_INTERSECTION_COLOROffset);
+    SCNDisplayStyle.AddSENSOR_OCCLUDED_COLOR(builder, SENSOR_OCCLUDED_COLOROffset);
+    SCNDisplayStyle.AddSENSOR_VISIBLE_COLOR(builder, SENSOR_VISIBLE_COLOROffset);
+    SCNDisplayStyle.AddSENSOR_COLOR(builder, SENSOR_COLOROffset);
+    SCNDisplayStyle.AddATTITUDE_TARGET(builder, ATTITUDE_TARGETOffset);
+    SCNDisplayStyle.AddATTITUDE_AXIS(builder, ATTITUDE_AXISOffset);
+    SCNDisplayStyle.AddATTITUDE_LAW(builder, ATTITUDE_LAWOffset);
     SCNDisplayStyle.AddSELECTOR_BINDING(builder, SELECTOR_BINDINGOffset);
     SCNDisplayStyle.AddSELECTOR_COLOR(builder, SELECTOR_COLOROffset);
     SCNDisplayStyle.AddLABEL_COLOR(builder, LABEL_COLOROffset);
@@ -159,6 +325,12 @@ public struct SCNDisplayStyle : IFlatbufferObject
     SCNDisplayStyle.AddPATH_RELATIVE_TO(builder, PATH_RELATIVE_TOOffset);
     SCNDisplayStyle.AddOUTLINE_COLOR(builder, OUTLINE_COLOROffset);
     SCNDisplayStyle.AddDOT_COLOR(builder, DOT_COLOROffset);
+    SCNDisplayStyle.AddSENSOR_ON_TERRAIN(builder, SENSOR_ON_TERRAIN);
+    SCNDisplayStyle.AddSENSOR_STOP_AT_OCCLUSION(builder, SENSOR_STOP_AT_OCCLUSION);
+    SCNDisplayStyle.AddSENSOR_VIEWSHED(builder, SENSOR_VIEWSHED);
+    SCNDisplayStyle.AddSENSOR_END_CAP(builder, SENSOR_END_CAP);
+    SCNDisplayStyle.AddSENSOR_VOLUME(builder, SENSOR_VOLUME);
+    SCNDisplayStyle.AddSENSOR_INTERSECTION(builder, SENSOR_INTERSECTION);
     SCNDisplayStyle.AddSHOW_SELECTOR_LABEL(builder, SHOW_SELECTOR_LABEL);
     SCNDisplayStyle.AddSHOW_SELECTOR(builder, SHOW_SELECTOR);
     SCNDisplayStyle.AddSHOW_COVARIANCE(builder, SHOW_COVARIANCE);
@@ -169,7 +341,7 @@ public struct SCNDisplayStyle : IFlatbufferObject
     return SCNDisplayStyle.EndSCNDisplayStyle(builder);
   }
 
-  public static void StartSCNDisplayStyle(FlatBufferBuilder builder) { builder.StartTable(34); }
+  public static void StartSCNDisplayStyle(FlatBufferBuilder builder) { builder.StartTable(59); }
   public static void AddDOT_COLOR(FlatBufferBuilder builder, StringOffset DOT_COLOROffset) { builder.AddOffset(0, DOT_COLOROffset.Value, 0); }
   public static void AddDOT_SIZE(FlatBufferBuilder builder, double DOT_SIZE) { builder.AddDouble(1, DOT_SIZE, Double.NaN); }
   public static void AddOUTLINE_COLOR(FlatBufferBuilder builder, StringOffset OUTLINE_COLOROffset) { builder.AddOffset(2, OUTLINE_COLOROffset.Value, 0); }
@@ -204,6 +376,31 @@ public struct SCNDisplayStyle : IFlatbufferObject
   public static void AddRIC_AXES_COUNT(FlatBufferBuilder builder, double RIC_AXES_COUNT) { builder.AddDouble(31, RIC_AXES_COUNT, Double.NaN); }
   public static void AddMODEL_COUNT(FlatBufferBuilder builder, double MODEL_COUNT) { builder.AddDouble(32, MODEL_COUNT, Double.NaN); }
   public static void AddCOVARIANCE_COUNT(FlatBufferBuilder builder, double COVARIANCE_COUNT) { builder.AddDouble(33, COVARIANCE_COUNT, Double.NaN); }
+  public static void AddPATH_LIMIT(FlatBufferBuilder builder, double PATH_LIMIT) { builder.AddDouble(34, PATH_LIMIT, Double.NaN); }
+  public static void AddMODEL_SCALE(FlatBufferBuilder builder, double MODEL_SCALE) { builder.AddDouble(35, MODEL_SCALE, Double.NaN); }
+  public static void AddATTITUDE_LAW(FlatBufferBuilder builder, StringOffset ATTITUDE_LAWOffset) { builder.AddOffset(36, ATTITUDE_LAWOffset.Value, 0); }
+  public static void AddATTITUDE_AXIS(FlatBufferBuilder builder, StringOffset ATTITUDE_AXISOffset) { builder.AddOffset(37, ATTITUDE_AXISOffset.Value, 0); }
+  public static void AddATTITUDE_TARGET(FlatBufferBuilder builder, StringOffset ATTITUDE_TARGETOffset) { builder.AddOffset(38, ATTITUDE_TARGETOffset.Value, 0); }
+  public static void AddATTITUDE_SLEW_RATE(FlatBufferBuilder builder, double ATTITUDE_SLEW_RATE) { builder.AddDouble(39, ATTITUDE_SLEW_RATE, Double.NaN); }
+  public static void AddSENSOR_COLOR(FlatBufferBuilder builder, StringOffset SENSOR_COLOROffset) { builder.AddOffset(40, SENSOR_COLOROffset.Value, 0); }
+  public static void AddSENSOR_OPACITY(FlatBufferBuilder builder, double SENSOR_OPACITY) { builder.AddDouble(41, SENSOR_OPACITY, Double.NaN); }
+  public static void AddSENSOR_VISIBLE_COLOR(FlatBufferBuilder builder, StringOffset SENSOR_VISIBLE_COLOROffset) { builder.AddOffset(42, SENSOR_VISIBLE_COLOROffset.Value, 0); }
+  public static void AddSENSOR_OCCLUDED_COLOR(FlatBufferBuilder builder, StringOffset SENSOR_OCCLUDED_COLOROffset) { builder.AddOffset(43, SENSOR_OCCLUDED_COLOROffset.Value, 0); }
+  public static void AddSENSOR_INTERSECTION_COLOR(FlatBufferBuilder builder, StringOffset SENSOR_INTERSECTION_COLOROffset) { builder.AddOffset(44, SENSOR_INTERSECTION_COLOROffset.Value, 0); }
+  public static void AddSENSOR_DISPLAY(FlatBufferBuilder builder, StringOffset SENSOR_DISPLAYOffset) { builder.AddOffset(45, SENSOR_DISPLAYOffset.Value, 0); }
+  public static void AddSENSOR_SURFACE(FlatBufferBuilder builder, StringOffset SENSOR_SURFACEOffset) { builder.AddOffset(46, SENSOR_SURFACEOffset.Value, 0); }
+  public static void AddSENSOR_STRIPE_COLOR(FlatBufferBuilder builder, StringOffset SENSOR_STRIPE_COLOROffset) { builder.AddOffset(47, SENSOR_STRIPE_COLOROffset.Value, 0); }
+  public static void AddSENSOR_INTERSECTION(FlatBufferBuilder builder, scnToggle SENSOR_INTERSECTION) { builder.AddSbyte(48, (sbyte)SENSOR_INTERSECTION, 0); }
+  public static void AddSENSOR_VOLUME(FlatBufferBuilder builder, scnToggle SENSOR_VOLUME) { builder.AddSbyte(49, (sbyte)SENSOR_VOLUME, 0); }
+  public static void AddSENSOR_END_CAP(FlatBufferBuilder builder, scnToggle SENSOR_END_CAP) { builder.AddSbyte(50, (sbyte)SENSOR_END_CAP, 0); }
+  public static void AddSENSOR_VIEWSHED(FlatBufferBuilder builder, scnToggle SENSOR_VIEWSHED) { builder.AddSbyte(51, (sbyte)SENSOR_VIEWSHED, 0); }
+  public static void AddSENSOR_OVERLAY(FlatBufferBuilder builder, StringOffset SENSOR_OVERLAYOffset) { builder.AddOffset(52, SENSOR_OVERLAYOffset.Value, 0); }
+  public static void AddSENSOR_STOP_AT_OCCLUSION(FlatBufferBuilder builder, scnToggle SENSOR_STOP_AT_OCCLUSION) { builder.AddSbyte(53, (sbyte)SENSOR_STOP_AT_OCCLUSION, 0); }
+  public static void AddSENSOR_ON_TERRAIN(FlatBufferBuilder builder, scnToggle SENSOR_ON_TERRAIN) { builder.AddSbyte(54, (sbyte)SENSOR_ON_TERRAIN, 0); }
+  public static void AddSENSOR_RESOLUTION(FlatBufferBuilder builder, double SENSOR_RESOLUTION) { builder.AddDouble(55, SENSOR_RESOLUTION, Double.NaN); }
+  public static void AddSENSOR_LOBE_CUTOFF_DB(FlatBufferBuilder builder, double SENSOR_LOBE_CUTOFF_DB) { builder.AddDouble(56, SENSOR_LOBE_CUTOFF_DB, Double.NaN); }
+  public static void AddSENSOR_DETECTED_DOT_SIZE(FlatBufferBuilder builder, double SENSOR_DETECTED_DOT_SIZE) { builder.AddDouble(57, SENSOR_DETECTED_DOT_SIZE, Double.NaN); }
+  public static void AddSENSOR_DETECTED_DOT_COLOR(FlatBufferBuilder builder, StringOffset SENSOR_DETECTED_DOT_COLOROffset) { builder.AddOffset(58, SENSOR_DETECTED_DOT_COLOROffset.Value, 0); }
   public static Offset<SCNDisplayStyle> EndSCNDisplayStyle(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCNDisplayStyle>(o);
@@ -248,6 +445,31 @@ public struct SCNDisplayStyle : IFlatbufferObject
     _o.RIC_AXES_COUNT = this.RIC_AXES_COUNT;
     _o.MODEL_COUNT = this.MODEL_COUNT;
     _o.COVARIANCE_COUNT = this.COVARIANCE_COUNT;
+    _o.PATH_LIMIT = this.PATH_LIMIT;
+    _o.MODEL_SCALE = this.MODEL_SCALE;
+    _o.ATTITUDE_LAW = this.ATTITUDE_LAW;
+    _o.ATTITUDE_AXIS = this.ATTITUDE_AXIS;
+    _o.ATTITUDE_TARGET = this.ATTITUDE_TARGET;
+    _o.ATTITUDE_SLEW_RATE = this.ATTITUDE_SLEW_RATE;
+    _o.SENSOR_COLOR = this.SENSOR_COLOR;
+    _o.SENSOR_OPACITY = this.SENSOR_OPACITY;
+    _o.SENSOR_VISIBLE_COLOR = this.SENSOR_VISIBLE_COLOR;
+    _o.SENSOR_OCCLUDED_COLOR = this.SENSOR_OCCLUDED_COLOR;
+    _o.SENSOR_INTERSECTION_COLOR = this.SENSOR_INTERSECTION_COLOR;
+    _o.SENSOR_DISPLAY = this.SENSOR_DISPLAY;
+    _o.SENSOR_SURFACE = this.SENSOR_SURFACE;
+    _o.SENSOR_STRIPE_COLOR = this.SENSOR_STRIPE_COLOR;
+    _o.SENSOR_INTERSECTION = this.SENSOR_INTERSECTION;
+    _o.SENSOR_VOLUME = this.SENSOR_VOLUME;
+    _o.SENSOR_END_CAP = this.SENSOR_END_CAP;
+    _o.SENSOR_VIEWSHED = this.SENSOR_VIEWSHED;
+    _o.SENSOR_OVERLAY = this.SENSOR_OVERLAY;
+    _o.SENSOR_STOP_AT_OCCLUSION = this.SENSOR_STOP_AT_OCCLUSION;
+    _o.SENSOR_ON_TERRAIN = this.SENSOR_ON_TERRAIN;
+    _o.SENSOR_RESOLUTION = this.SENSOR_RESOLUTION;
+    _o.SENSOR_LOBE_CUTOFF_DB = this.SENSOR_LOBE_CUTOFF_DB;
+    _o.SENSOR_DETECTED_DOT_SIZE = this.SENSOR_DETECTED_DOT_SIZE;
+    _o.SENSOR_DETECTED_DOT_COLOR = this.SENSOR_DETECTED_DOT_COLOR;
   }
   public static Offset<SCNDisplayStyle> Pack(FlatBufferBuilder builder, SCNDisplayStyleT _o) {
     if (_o == null) return default(Offset<SCNDisplayStyle>);
@@ -258,6 +480,18 @@ public struct SCNDisplayStyle : IFlatbufferObject
     var _LABEL_COLOR = _o.LABEL_COLOR == null ? default(StringOffset) : builder.CreateString(_o.LABEL_COLOR);
     var _SELECTOR_COLOR = _o.SELECTOR_COLOR == null ? default(StringOffset) : builder.CreateString(_o.SELECTOR_COLOR);
     var _SELECTOR_BINDING = _o.SELECTOR_BINDING == null ? default(StringOffset) : builder.CreateString(_o.SELECTOR_BINDING);
+    var _ATTITUDE_LAW = _o.ATTITUDE_LAW == null ? default(StringOffset) : builder.CreateString(_o.ATTITUDE_LAW);
+    var _ATTITUDE_AXIS = _o.ATTITUDE_AXIS == null ? default(StringOffset) : builder.CreateString(_o.ATTITUDE_AXIS);
+    var _ATTITUDE_TARGET = _o.ATTITUDE_TARGET == null ? default(StringOffset) : builder.CreateString(_o.ATTITUDE_TARGET);
+    var _SENSOR_COLOR = _o.SENSOR_COLOR == null ? default(StringOffset) : builder.CreateString(_o.SENSOR_COLOR);
+    var _SENSOR_VISIBLE_COLOR = _o.SENSOR_VISIBLE_COLOR == null ? default(StringOffset) : builder.CreateString(_o.SENSOR_VISIBLE_COLOR);
+    var _SENSOR_OCCLUDED_COLOR = _o.SENSOR_OCCLUDED_COLOR == null ? default(StringOffset) : builder.CreateString(_o.SENSOR_OCCLUDED_COLOR);
+    var _SENSOR_INTERSECTION_COLOR = _o.SENSOR_INTERSECTION_COLOR == null ? default(StringOffset) : builder.CreateString(_o.SENSOR_INTERSECTION_COLOR);
+    var _SENSOR_DISPLAY = _o.SENSOR_DISPLAY == null ? default(StringOffset) : builder.CreateString(_o.SENSOR_DISPLAY);
+    var _SENSOR_SURFACE = _o.SENSOR_SURFACE == null ? default(StringOffset) : builder.CreateString(_o.SENSOR_SURFACE);
+    var _SENSOR_STRIPE_COLOR = _o.SENSOR_STRIPE_COLOR == null ? default(StringOffset) : builder.CreateString(_o.SENSOR_STRIPE_COLOR);
+    var _SENSOR_OVERLAY = _o.SENSOR_OVERLAY == null ? default(StringOffset) : builder.CreateString(_o.SENSOR_OVERLAY);
+    var _SENSOR_DETECTED_DOT_COLOR = _o.SENSOR_DETECTED_DOT_COLOR == null ? default(StringOffset) : builder.CreateString(_o.SENSOR_DETECTED_DOT_COLOR);
     return CreateSCNDisplayStyle(
       builder,
       _DOT_COLOR,
@@ -293,7 +527,32 @@ public struct SCNDisplayStyle : IFlatbufferObject
       _o.LABEL_COUNT,
       _o.RIC_AXES_COUNT,
       _o.MODEL_COUNT,
-      _o.COVARIANCE_COUNT);
+      _o.COVARIANCE_COUNT,
+      _o.PATH_LIMIT,
+      _o.MODEL_SCALE,
+      _ATTITUDE_LAW,
+      _ATTITUDE_AXIS,
+      _ATTITUDE_TARGET,
+      _o.ATTITUDE_SLEW_RATE,
+      _SENSOR_COLOR,
+      _o.SENSOR_OPACITY,
+      _SENSOR_VISIBLE_COLOR,
+      _SENSOR_OCCLUDED_COLOR,
+      _SENSOR_INTERSECTION_COLOR,
+      _SENSOR_DISPLAY,
+      _SENSOR_SURFACE,
+      _SENSOR_STRIPE_COLOR,
+      _o.SENSOR_INTERSECTION,
+      _o.SENSOR_VOLUME,
+      _o.SENSOR_END_CAP,
+      _o.SENSOR_VIEWSHED,
+      _SENSOR_OVERLAY,
+      _o.SENSOR_STOP_AT_OCCLUSION,
+      _o.SENSOR_ON_TERRAIN,
+      _o.SENSOR_RESOLUTION,
+      _o.SENSOR_LOBE_CUTOFF_DB,
+      _o.SENSOR_DETECTED_DOT_SIZE,
+      _SENSOR_DETECTED_DOT_COLOR);
   }
 }
 
@@ -333,6 +592,31 @@ public class SCNDisplayStyleT
   public double RIC_AXES_COUNT { get; set; }
   public double MODEL_COUNT { get; set; }
   public double COVARIANCE_COUNT { get; set; }
+  public double PATH_LIMIT { get; set; }
+  public double MODEL_SCALE { get; set; }
+  public string ATTITUDE_LAW { get; set; }
+  public string ATTITUDE_AXIS { get; set; }
+  public string ATTITUDE_TARGET { get; set; }
+  public double ATTITUDE_SLEW_RATE { get; set; }
+  public string SENSOR_COLOR { get; set; }
+  public double SENSOR_OPACITY { get; set; }
+  public string SENSOR_VISIBLE_COLOR { get; set; }
+  public string SENSOR_OCCLUDED_COLOR { get; set; }
+  public string SENSOR_INTERSECTION_COLOR { get; set; }
+  public string SENSOR_DISPLAY { get; set; }
+  public string SENSOR_SURFACE { get; set; }
+  public string SENSOR_STRIPE_COLOR { get; set; }
+  public scnToggle SENSOR_INTERSECTION { get; set; }
+  public scnToggle SENSOR_VOLUME { get; set; }
+  public scnToggle SENSOR_END_CAP { get; set; }
+  public scnToggle SENSOR_VIEWSHED { get; set; }
+  public string SENSOR_OVERLAY { get; set; }
+  public scnToggle SENSOR_STOP_AT_OCCLUSION { get; set; }
+  public scnToggle SENSOR_ON_TERRAIN { get; set; }
+  public double SENSOR_RESOLUTION { get; set; }
+  public double SENSOR_LOBE_CUTOFF_DB { get; set; }
+  public double SENSOR_DETECTED_DOT_SIZE { get; set; }
+  public string SENSOR_DETECTED_DOT_COLOR { get; set; }
 
   public SCNDisplayStyleT() {
     this.DOT_COLOR = null;
@@ -369,6 +653,31 @@ public class SCNDisplayStyleT
     this.RIC_AXES_COUNT = Double.NaN;
     this.MODEL_COUNT = Double.NaN;
     this.COVARIANCE_COUNT = Double.NaN;
+    this.PATH_LIMIT = Double.NaN;
+    this.MODEL_SCALE = Double.NaN;
+    this.ATTITUDE_LAW = null;
+    this.ATTITUDE_AXIS = null;
+    this.ATTITUDE_TARGET = null;
+    this.ATTITUDE_SLEW_RATE = Double.NaN;
+    this.SENSOR_COLOR = null;
+    this.SENSOR_OPACITY = Double.NaN;
+    this.SENSOR_VISIBLE_COLOR = null;
+    this.SENSOR_OCCLUDED_COLOR = null;
+    this.SENSOR_INTERSECTION_COLOR = null;
+    this.SENSOR_DISPLAY = null;
+    this.SENSOR_SURFACE = null;
+    this.SENSOR_STRIPE_COLOR = null;
+    this.SENSOR_INTERSECTION = scnToggle.UNSET;
+    this.SENSOR_VOLUME = scnToggle.UNSET;
+    this.SENSOR_END_CAP = scnToggle.UNSET;
+    this.SENSOR_VIEWSHED = scnToggle.UNSET;
+    this.SENSOR_OVERLAY = null;
+    this.SENSOR_STOP_AT_OCCLUSION = scnToggle.UNSET;
+    this.SENSOR_ON_TERRAIN = scnToggle.UNSET;
+    this.SENSOR_RESOLUTION = Double.NaN;
+    this.SENSOR_LOBE_CUTOFF_DB = Double.NaN;
+    this.SENSOR_DETECTED_DOT_SIZE = Double.NaN;
+    this.SENSOR_DETECTED_DOT_COLOR = null;
   }
 }
 
@@ -412,6 +721,31 @@ static public class SCNDisplayStyleVerify
       && verifier.VerifyField(tablePos, 66 /*RIC_AXES_COUNT*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 68 /*MODEL_COUNT*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 70 /*COVARIANCE_COUNT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 72 /*PATH_LIMIT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 74 /*MODEL_SCALE*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 76 /*ATTITUDE_LAW*/, false)
+      && verifier.VerifyString(tablePos, 78 /*ATTITUDE_AXIS*/, false)
+      && verifier.VerifyString(tablePos, 80 /*ATTITUDE_TARGET*/, false)
+      && verifier.VerifyField(tablePos, 82 /*ATTITUDE_SLEW_RATE*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 84 /*SENSOR_COLOR*/, false)
+      && verifier.VerifyField(tablePos, 86 /*SENSOR_OPACITY*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 88 /*SENSOR_VISIBLE_COLOR*/, false)
+      && verifier.VerifyString(tablePos, 90 /*SENSOR_OCCLUDED_COLOR*/, false)
+      && verifier.VerifyString(tablePos, 92 /*SENSOR_INTERSECTION_COLOR*/, false)
+      && verifier.VerifyString(tablePos, 94 /*SENSOR_DISPLAY*/, false)
+      && verifier.VerifyString(tablePos, 96 /*SENSOR_SURFACE*/, false)
+      && verifier.VerifyString(tablePos, 98 /*SENSOR_STRIPE_COLOR*/, false)
+      && verifier.VerifyField(tablePos, 100 /*SENSOR_INTERSECTION*/, 1 /*scnToggle*/, 1, false)
+      && verifier.VerifyField(tablePos, 102 /*SENSOR_VOLUME*/, 1 /*scnToggle*/, 1, false)
+      && verifier.VerifyField(tablePos, 104 /*SENSOR_END_CAP*/, 1 /*scnToggle*/, 1, false)
+      && verifier.VerifyField(tablePos, 106 /*SENSOR_VIEWSHED*/, 1 /*scnToggle*/, 1, false)
+      && verifier.VerifyString(tablePos, 108 /*SENSOR_OVERLAY*/, false)
+      && verifier.VerifyField(tablePos, 110 /*SENSOR_STOP_AT_OCCLUSION*/, 1 /*scnToggle*/, 1, false)
+      && verifier.VerifyField(tablePos, 112 /*SENSOR_ON_TERRAIN*/, 1 /*scnToggle*/, 1, false)
+      && verifier.VerifyField(tablePos, 114 /*SENSOR_RESOLUTION*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 116 /*SENSOR_LOBE_CUTOFF_DB*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 118 /*SENSOR_DETECTED_DOT_SIZE*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 120 /*SENSOR_DETECTED_DOT_COLOR*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

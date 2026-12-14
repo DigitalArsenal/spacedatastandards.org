@@ -308,10 +308,85 @@ class SCNDisplayStyle {
   double get modelCount => MODEL_COUNT;
   double get COVARIANCE_COUNT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 70, double.nan);
   double get covarianceCount => COVARIANCE_COUNT;
+  ///  Maximum number of group members whose orbit paths are drawn (NaN when unset).
+  double get PATH_LIMIT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 72, double.nan);
+  double get pathLimit => PATH_LIMIT;
+  ///  3D model uniform scale multiplier (NaN when unset).
+  double get MODEL_SCALE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 74, double.nan);
+  double get modelScale => MODEL_SCALE;
+  ///  Attitude control law identifier for spacecraft orientation.
+  String? get ATTITUDE_LAW => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 76);
+  String? get attitudeLaw => ATTITUDE_LAW;
+  ///  Body axis aligned by the attitude law.
+  String? get ATTITUDE_AXIS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 78);
+  String? get attitudeAxis => ATTITUDE_AXIS;
+  ///  Target entity or direction reference for the attitude law.
+  String? get ATTITUDE_TARGET => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 80);
+  String? get attitudeTarget => ATTITUDE_TARGET;
+  ///  Maximum attitude slew rate in degrees per second (NaN when unset).
+  double get ATTITUDE_SLEW_RATE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 82, double.nan);
+  double get attitudeSlewRate => ATTITUDE_SLEW_RATE;
+  ///  Sensor volume base color token (#rrggbb).
+  String? get SENSOR_COLOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 84);
+  String? get sensorColor => SENSOR_COLOR;
+  ///  Sensor volume opacity from 0 to 1 (NaN when unset).
+  double get SENSOR_OPACITY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 86, double.nan);
+  double get sensorOpacity => SENSOR_OPACITY;
+  ///  Sensor viewshed visible-region color token (#rrggbb).
+  String? get SENSOR_VISIBLE_COLOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 88);
+  String? get sensorVisibleColor => SENSOR_VISIBLE_COLOR;
+  ///  Sensor viewshed occluded-region color token (#rrggbb).
+  String? get SENSOR_OCCLUDED_COLOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 90);
+  String? get sensorOccludedColor => SENSOR_OCCLUDED_COLOR;
+  ///  Sensor surface intersection line color token (#rrggbb).
+  String? get SENSOR_INTERSECTION_COLOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 92);
+  String? get sensorIntersectionColor => SENSOR_INTERSECTION_COLOR;
+  ///  Sensor display mode identifier (VOLUME, RADIATION, or BOTH).
+  String? get SENSOR_DISPLAY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 94);
+  String? get sensorDisplay => SENSOR_DISPLAY;
+  ///  Sensor volume surface style identifier (GRID, SOLID, or STRIPES).
+  String? get SENSOR_SURFACE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 96);
+  String? get sensorSurface => SENSOR_SURFACE;
+  ///  Alternate stripe color token (#rrggbb) for STRIPES surface mode.
+  String? get SENSOR_STRIPE_COLOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 98);
+  String? get sensorStripeColor => SENSOR_STRIPE_COLOR;
+  ///  Toggle for drawing the sensor ground intersection curve.
+  scnToggle get SENSOR_INTERSECTION => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 100, 0));
+  scnToggle get sensorIntersection => SENSOR_INTERSECTION;
+  ///  Toggle for drawing the 3D sensor volume geometry.
+  scnToggle get SENSOR_VOLUME => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 102, 0));
+  scnToggle get sensorVolume => SENSOR_VOLUME;
+  ///  Toggle for drawing the far end cap of the sensor volume.
+  scnToggle get SENSOR_END_CAP => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 104, 0));
+  scnToggle get sensorEndCap => SENSOR_END_CAP;
+  ///  Toggle for projecting the sensor terrain viewshed overlay.
+  scnToggle get SENSOR_VIEWSHED => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 106, 0));
+  scnToggle get sensorViewshed => SENSOR_VIEWSHED;
+  ///  Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).
+  String? get SENSOR_OVERLAY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 108);
+  String? get sensorOverlay => SENSOR_OVERLAY;
+  ///  Toggle for terminating sensor rays at terrain occlusion.
+  scnToggle get SENSOR_STOP_AT_OCCLUSION => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 110, 0));
+  scnToggle get sensorStopAtOcclusion => SENSOR_STOP_AT_OCCLUSION;
+  ///  Toggle for clamping sensor intersection and viewshed onto terrain.
+  scnToggle get SENSOR_ON_TERRAIN => scnToggle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 112, 0));
+  scnToggle get sensorOnTerrain => SENSOR_ON_TERRAIN;
+  ///  Viewshed shadow-map texture resolution in pixels (NaN when unset).
+  double get SENSOR_RESOLUTION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 114, double.nan);
+  double get sensorResolution => SENSOR_RESOLUTION;
+  ///  RF antenna lobe cutoff threshold in dB below peak (NaN when unset).
+  double get SENSOR_LOBE_CUTOFF_DB => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 116, double.nan);
+  double get sensorLobeCutoffDb => SENSOR_LOBE_CUTOFF_DB;
+  ///  Pixel size of catalog dots detected inside this sensor cone (NaN when unset).
+  double get SENSOR_DETECTED_DOT_SIZE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 118, double.nan);
+  double get sensorDetectedDotSize => SENSOR_DETECTED_DOT_SIZE;
+  ///  Color token (#rrggbb) of catalog dots detected inside this sensor cone.
+  String? get SENSOR_DETECTED_DOT_COLOR => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 120);
+  String? get sensorDetectedDotColor => SENSOR_DETECTED_DOT_COLOR;
 
   @override
   String toString() {
-    return 'SCNDisplayStyle{dotColor: ${dotColor}, dotSize: ${dotSize}, outlineColor: ${outlineColor}, outlineWidth: ${outlineWidth}, showPath: ${showPath}, pathRelativeTo: ${pathRelativeTo}, pathColor: ${pathColor}, pathWidth: ${pathWidth}, pathAheadMin: ${pathAheadMin}, pathBehindMin: ${pathBehindMin}, showLabel: ${showLabel}, labelColor: ${labelColor}, labelSize: ${labelSize}, labelOpacity: ${labelOpacity}, showRicAxes: ${showRicAxes}, ricAxesLengthKm: ${ricAxesLengthKm}, showModel: ${showModel}, showCovariance: ${showCovariance}, showSelector: ${showSelector}, showSelectorLabel: ${showSelectorLabel}, selectorColor: ${selectorColor}, selectorWidth: ${selectorWidth}, selectorSegments: ${selectorSegments}, selectorFill: ${selectorFill}, selectorBinding: ${selectorBinding}, selectorMin: ${selectorMin}, selectorMax: ${selectorMax}, orientRadialDeg: ${orientRadialDeg}, orientCrossTrackDeg: ${orientCrossTrackDeg}, orientInTrackDeg: ${orientInTrackDeg}, labelCount: ${labelCount}, ricAxesCount: ${ricAxesCount}, modelCount: ${modelCount}, covarianceCount: ${covarianceCount}}';
+    return 'SCNDisplayStyle{dotColor: ${dotColor}, dotSize: ${dotSize}, outlineColor: ${outlineColor}, outlineWidth: ${outlineWidth}, showPath: ${showPath}, pathRelativeTo: ${pathRelativeTo}, pathColor: ${pathColor}, pathWidth: ${pathWidth}, pathAheadMin: ${pathAheadMin}, pathBehindMin: ${pathBehindMin}, showLabel: ${showLabel}, labelColor: ${labelColor}, labelSize: ${labelSize}, labelOpacity: ${labelOpacity}, showRicAxes: ${showRicAxes}, ricAxesLengthKm: ${ricAxesLengthKm}, showModel: ${showModel}, showCovariance: ${showCovariance}, showSelector: ${showSelector}, showSelectorLabel: ${showSelectorLabel}, selectorColor: ${selectorColor}, selectorWidth: ${selectorWidth}, selectorSegments: ${selectorSegments}, selectorFill: ${selectorFill}, selectorBinding: ${selectorBinding}, selectorMin: ${selectorMin}, selectorMax: ${selectorMax}, orientRadialDeg: ${orientRadialDeg}, orientCrossTrackDeg: ${orientCrossTrackDeg}, orientInTrackDeg: ${orientInTrackDeg}, labelCount: ${labelCount}, ricAxesCount: ${ricAxesCount}, modelCount: ${modelCount}, covarianceCount: ${covarianceCount}, pathLimit: ${pathLimit}, modelScale: ${modelScale}, attitudeLaw: ${attitudeLaw}, attitudeAxis: ${attitudeAxis}, attitudeTarget: ${attitudeTarget}, attitudeSlewRate: ${attitudeSlewRate}, sensorColor: ${sensorColor}, sensorOpacity: ${sensorOpacity}, sensorVisibleColor: ${sensorVisibleColor}, sensorOccludedColor: ${sensorOccludedColor}, sensorIntersectionColor: ${sensorIntersectionColor}, sensorDisplay: ${sensorDisplay}, sensorSurface: ${sensorSurface}, sensorStripeColor: ${sensorStripeColor}, sensorIntersection: ${sensorIntersection}, sensorVolume: ${sensorVolume}, sensorEndCap: ${sensorEndCap}, sensorViewshed: ${sensorViewshed}, sensorOverlay: ${sensorOverlay}, sensorStopAtOcclusion: ${sensorStopAtOcclusion}, sensorOnTerrain: ${sensorOnTerrain}, sensorResolution: ${sensorResolution}, sensorLobeCutoffDb: ${sensorLobeCutoffDb}, sensorDetectedDotSize: ${sensorDetectedDotSize}, sensorDetectedDotColor: ${sensorDetectedDotColor}}';
   }
 }
 
@@ -329,7 +404,7 @@ class SCNDisplayStyleBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(34);
+    fbBuilder.startTable(59);
   }
 
   int addDotColorOffset(int? offset) {
@@ -468,6 +543,106 @@ class SCNDisplayStyleBuilder {
     fbBuilder.addFloat64(33, COVARIANCE_COUNT);
     return fbBuilder.offset;
   }
+  int addPathLimit(double? PATH_LIMIT) {
+    fbBuilder.addFloat64(34, PATH_LIMIT);
+    return fbBuilder.offset;
+  }
+  int addModelScale(double? MODEL_SCALE) {
+    fbBuilder.addFloat64(35, MODEL_SCALE);
+    return fbBuilder.offset;
+  }
+  int addAttitudeLawOffset(int? offset) {
+    fbBuilder.addOffset(36, offset);
+    return fbBuilder.offset;
+  }
+  int addAttitudeAxisOffset(int? offset) {
+    fbBuilder.addOffset(37, offset);
+    return fbBuilder.offset;
+  }
+  int addAttitudeTargetOffset(int? offset) {
+    fbBuilder.addOffset(38, offset);
+    return fbBuilder.offset;
+  }
+  int addAttitudeSlewRate(double? ATTITUDE_SLEW_RATE) {
+    fbBuilder.addFloat64(39, ATTITUDE_SLEW_RATE);
+    return fbBuilder.offset;
+  }
+  int addSensorColorOffset(int? offset) {
+    fbBuilder.addOffset(40, offset);
+    return fbBuilder.offset;
+  }
+  int addSensorOpacity(double? SENSOR_OPACITY) {
+    fbBuilder.addFloat64(41, SENSOR_OPACITY);
+    return fbBuilder.offset;
+  }
+  int addSensorVisibleColorOffset(int? offset) {
+    fbBuilder.addOffset(42, offset);
+    return fbBuilder.offset;
+  }
+  int addSensorOccludedColorOffset(int? offset) {
+    fbBuilder.addOffset(43, offset);
+    return fbBuilder.offset;
+  }
+  int addSensorIntersectionColorOffset(int? offset) {
+    fbBuilder.addOffset(44, offset);
+    return fbBuilder.offset;
+  }
+  int addSensorDisplayOffset(int? offset) {
+    fbBuilder.addOffset(45, offset);
+    return fbBuilder.offset;
+  }
+  int addSensorSurfaceOffset(int? offset) {
+    fbBuilder.addOffset(46, offset);
+    return fbBuilder.offset;
+  }
+  int addSensorStripeColorOffset(int? offset) {
+    fbBuilder.addOffset(47, offset);
+    return fbBuilder.offset;
+  }
+  int addSensorIntersection(scnToggle? SENSOR_INTERSECTION) {
+    fbBuilder.addInt8(48, SENSOR_INTERSECTION?.value);
+    return fbBuilder.offset;
+  }
+  int addSensorVolume(scnToggle? SENSOR_VOLUME) {
+    fbBuilder.addInt8(49, SENSOR_VOLUME?.value);
+    return fbBuilder.offset;
+  }
+  int addSensorEndCap(scnToggle? SENSOR_END_CAP) {
+    fbBuilder.addInt8(50, SENSOR_END_CAP?.value);
+    return fbBuilder.offset;
+  }
+  int addSensorViewshed(scnToggle? SENSOR_VIEWSHED) {
+    fbBuilder.addInt8(51, SENSOR_VIEWSHED?.value);
+    return fbBuilder.offset;
+  }
+  int addSensorOverlayOffset(int? offset) {
+    fbBuilder.addOffset(52, offset);
+    return fbBuilder.offset;
+  }
+  int addSensorStopAtOcclusion(scnToggle? SENSOR_STOP_AT_OCCLUSION) {
+    fbBuilder.addInt8(53, SENSOR_STOP_AT_OCCLUSION?.value);
+    return fbBuilder.offset;
+  }
+  int addSensorOnTerrain(scnToggle? SENSOR_ON_TERRAIN) {
+    fbBuilder.addInt8(54, SENSOR_ON_TERRAIN?.value);
+    return fbBuilder.offset;
+  }
+  int addSensorResolution(double? SENSOR_RESOLUTION) {
+    fbBuilder.addFloat64(55, SENSOR_RESOLUTION);
+    return fbBuilder.offset;
+  }
+  int addSensorLobeCutoffDb(double? SENSOR_LOBE_CUTOFF_DB) {
+    fbBuilder.addFloat64(56, SENSOR_LOBE_CUTOFF_DB);
+    return fbBuilder.offset;
+  }
+  int addSensorDetectedDotSize(double? SENSOR_DETECTED_DOT_SIZE) {
+    fbBuilder.addFloat64(57, SENSOR_DETECTED_DOT_SIZE);
+    return fbBuilder.offset;
+  }
+  int addSensorDetectedDotColorOffset(int? offset) {
+    fbBuilder.addOffset(58, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -509,6 +684,31 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
   final double? _RIC_AXES_COUNT;
   final double? _MODEL_COUNT;
   final double? _COVARIANCE_COUNT;
+  final double? _PATH_LIMIT;
+  final double? _MODEL_SCALE;
+  final String? _ATTITUDE_LAW;
+  final String? _ATTITUDE_AXIS;
+  final String? _ATTITUDE_TARGET;
+  final double? _ATTITUDE_SLEW_RATE;
+  final String? _SENSOR_COLOR;
+  final double? _SENSOR_OPACITY;
+  final String? _SENSOR_VISIBLE_COLOR;
+  final String? _SENSOR_OCCLUDED_COLOR;
+  final String? _SENSOR_INTERSECTION_COLOR;
+  final String? _SENSOR_DISPLAY;
+  final String? _SENSOR_SURFACE;
+  final String? _SENSOR_STRIPE_COLOR;
+  final scnToggle? _SENSOR_INTERSECTION;
+  final scnToggle? _SENSOR_VOLUME;
+  final scnToggle? _SENSOR_END_CAP;
+  final scnToggle? _SENSOR_VIEWSHED;
+  final String? _SENSOR_OVERLAY;
+  final scnToggle? _SENSOR_STOP_AT_OCCLUSION;
+  final scnToggle? _SENSOR_ON_TERRAIN;
+  final double? _SENSOR_RESOLUTION;
+  final double? _SENSOR_LOBE_CUTOFF_DB;
+  final double? _SENSOR_DETECTED_DOT_SIZE;
+  final String? _SENSOR_DETECTED_DOT_COLOR;
 
   SCNDisplayStyleObjectBuilder({
     String? DOT_COLOR,
@@ -579,6 +779,56 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
     double? modelCount,
     double? COVARIANCE_COUNT,
     double? covarianceCount,
+    double? PATH_LIMIT,
+    double? pathLimit,
+    double? MODEL_SCALE,
+    double? modelScale,
+    String? ATTITUDE_LAW,
+    String? attitudeLaw,
+    String? ATTITUDE_AXIS,
+    String? attitudeAxis,
+    String? ATTITUDE_TARGET,
+    String? attitudeTarget,
+    double? ATTITUDE_SLEW_RATE,
+    double? attitudeSlewRate,
+    String? SENSOR_COLOR,
+    String? sensorColor,
+    double? SENSOR_OPACITY,
+    double? sensorOpacity,
+    String? SENSOR_VISIBLE_COLOR,
+    String? sensorVisibleColor,
+    String? SENSOR_OCCLUDED_COLOR,
+    String? sensorOccludedColor,
+    String? SENSOR_INTERSECTION_COLOR,
+    String? sensorIntersectionColor,
+    String? SENSOR_DISPLAY,
+    String? sensorDisplay,
+    String? SENSOR_SURFACE,
+    String? sensorSurface,
+    String? SENSOR_STRIPE_COLOR,
+    String? sensorStripeColor,
+    scnToggle? SENSOR_INTERSECTION,
+    scnToggle? sensorIntersection,
+    scnToggle? SENSOR_VOLUME,
+    scnToggle? sensorVolume,
+    scnToggle? SENSOR_END_CAP,
+    scnToggle? sensorEndCap,
+    scnToggle? SENSOR_VIEWSHED,
+    scnToggle? sensorViewshed,
+    String? SENSOR_OVERLAY,
+    String? sensorOverlay,
+    scnToggle? SENSOR_STOP_AT_OCCLUSION,
+    scnToggle? sensorStopAtOcclusion,
+    scnToggle? SENSOR_ON_TERRAIN,
+    scnToggle? sensorOnTerrain,
+    double? SENSOR_RESOLUTION,
+    double? sensorResolution,
+    double? SENSOR_LOBE_CUTOFF_DB,
+    double? sensorLobeCutoffDb,
+    double? SENSOR_DETECTED_DOT_SIZE,
+    double? sensorDetectedDotSize,
+    String? SENSOR_DETECTED_DOT_COLOR,
+    String? sensorDetectedDotColor,
   })
       : _DOT_COLOR = dotColor ?? DOT_COLOR,
         _DOT_SIZE = dotSize ?? DOT_SIZE,
@@ -613,7 +863,32 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
         _LABEL_COUNT = labelCount ?? LABEL_COUNT,
         _RIC_AXES_COUNT = ricAxesCount ?? RIC_AXES_COUNT,
         _MODEL_COUNT = modelCount ?? MODEL_COUNT,
-        _COVARIANCE_COUNT = covarianceCount ?? COVARIANCE_COUNT;
+        _COVARIANCE_COUNT = covarianceCount ?? COVARIANCE_COUNT,
+        _PATH_LIMIT = pathLimit ?? PATH_LIMIT,
+        _MODEL_SCALE = modelScale ?? MODEL_SCALE,
+        _ATTITUDE_LAW = attitudeLaw ?? ATTITUDE_LAW,
+        _ATTITUDE_AXIS = attitudeAxis ?? ATTITUDE_AXIS,
+        _ATTITUDE_TARGET = attitudeTarget ?? ATTITUDE_TARGET,
+        _ATTITUDE_SLEW_RATE = attitudeSlewRate ?? ATTITUDE_SLEW_RATE,
+        _SENSOR_COLOR = sensorColor ?? SENSOR_COLOR,
+        _SENSOR_OPACITY = sensorOpacity ?? SENSOR_OPACITY,
+        _SENSOR_VISIBLE_COLOR = sensorVisibleColor ?? SENSOR_VISIBLE_COLOR,
+        _SENSOR_OCCLUDED_COLOR = sensorOccludedColor ?? SENSOR_OCCLUDED_COLOR,
+        _SENSOR_INTERSECTION_COLOR = sensorIntersectionColor ?? SENSOR_INTERSECTION_COLOR,
+        _SENSOR_DISPLAY = sensorDisplay ?? SENSOR_DISPLAY,
+        _SENSOR_SURFACE = sensorSurface ?? SENSOR_SURFACE,
+        _SENSOR_STRIPE_COLOR = sensorStripeColor ?? SENSOR_STRIPE_COLOR,
+        _SENSOR_INTERSECTION = sensorIntersection ?? SENSOR_INTERSECTION,
+        _SENSOR_VOLUME = sensorVolume ?? SENSOR_VOLUME,
+        _SENSOR_END_CAP = sensorEndCap ?? SENSOR_END_CAP,
+        _SENSOR_VIEWSHED = sensorViewshed ?? SENSOR_VIEWSHED,
+        _SENSOR_OVERLAY = sensorOverlay ?? SENSOR_OVERLAY,
+        _SENSOR_STOP_AT_OCCLUSION = sensorStopAtOcclusion ?? SENSOR_STOP_AT_OCCLUSION,
+        _SENSOR_ON_TERRAIN = sensorOnTerrain ?? SENSOR_ON_TERRAIN,
+        _SENSOR_RESOLUTION = sensorResolution ?? SENSOR_RESOLUTION,
+        _SENSOR_LOBE_CUTOFF_DB = sensorLobeCutoffDb ?? SENSOR_LOBE_CUTOFF_DB,
+        _SENSOR_DETECTED_DOT_SIZE = sensorDetectedDotSize ?? SENSOR_DETECTED_DOT_SIZE,
+        _SENSOR_DETECTED_DOT_COLOR = sensorDetectedDotColor ?? SENSOR_DETECTED_DOT_COLOR;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -632,7 +907,31 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SELECTOR_COLOR!);
     final int? SELECTOR_BINDINGOffset = _SELECTOR_BINDING == null ? null
         : fbBuilder.writeString(_SELECTOR_BINDING!);
-    fbBuilder.startTable(34);
+    final int? ATTITUDE_LAWOffset = _ATTITUDE_LAW == null ? null
+        : fbBuilder.writeString(_ATTITUDE_LAW!);
+    final int? ATTITUDE_AXISOffset = _ATTITUDE_AXIS == null ? null
+        : fbBuilder.writeString(_ATTITUDE_AXIS!);
+    final int? ATTITUDE_TARGETOffset = _ATTITUDE_TARGET == null ? null
+        : fbBuilder.writeString(_ATTITUDE_TARGET!);
+    final int? SENSOR_COLOROffset = _SENSOR_COLOR == null ? null
+        : fbBuilder.writeString(_SENSOR_COLOR!);
+    final int? SENSOR_VISIBLE_COLOROffset = _SENSOR_VISIBLE_COLOR == null ? null
+        : fbBuilder.writeString(_SENSOR_VISIBLE_COLOR!);
+    final int? SENSOR_OCCLUDED_COLOROffset = _SENSOR_OCCLUDED_COLOR == null ? null
+        : fbBuilder.writeString(_SENSOR_OCCLUDED_COLOR!);
+    final int? SENSOR_INTERSECTION_COLOROffset = _SENSOR_INTERSECTION_COLOR == null ? null
+        : fbBuilder.writeString(_SENSOR_INTERSECTION_COLOR!);
+    final int? SENSOR_DISPLAYOffset = _SENSOR_DISPLAY == null ? null
+        : fbBuilder.writeString(_SENSOR_DISPLAY!);
+    final int? SENSOR_SURFACEOffset = _SENSOR_SURFACE == null ? null
+        : fbBuilder.writeString(_SENSOR_SURFACE!);
+    final int? SENSOR_STRIPE_COLOROffset = _SENSOR_STRIPE_COLOR == null ? null
+        : fbBuilder.writeString(_SENSOR_STRIPE_COLOR!);
+    final int? SENSOR_OVERLAYOffset = _SENSOR_OVERLAY == null ? null
+        : fbBuilder.writeString(_SENSOR_OVERLAY!);
+    final int? SENSOR_DETECTED_DOT_COLOROffset = _SENSOR_DETECTED_DOT_COLOR == null ? null
+        : fbBuilder.writeString(_SENSOR_DETECTED_DOT_COLOR!);
+    fbBuilder.startTable(59);
     fbBuilder.addOffset(0, DOT_COLOROffset);
     fbBuilder.addFloat64(1, _DOT_SIZE);
     fbBuilder.addOffset(2, OUTLINE_COLOROffset);
@@ -667,6 +966,31 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(31, _RIC_AXES_COUNT);
     fbBuilder.addFloat64(32, _MODEL_COUNT);
     fbBuilder.addFloat64(33, _COVARIANCE_COUNT);
+    fbBuilder.addFloat64(34, _PATH_LIMIT);
+    fbBuilder.addFloat64(35, _MODEL_SCALE);
+    fbBuilder.addOffset(36, ATTITUDE_LAWOffset);
+    fbBuilder.addOffset(37, ATTITUDE_AXISOffset);
+    fbBuilder.addOffset(38, ATTITUDE_TARGETOffset);
+    fbBuilder.addFloat64(39, _ATTITUDE_SLEW_RATE);
+    fbBuilder.addOffset(40, SENSOR_COLOROffset);
+    fbBuilder.addFloat64(41, _SENSOR_OPACITY);
+    fbBuilder.addOffset(42, SENSOR_VISIBLE_COLOROffset);
+    fbBuilder.addOffset(43, SENSOR_OCCLUDED_COLOROffset);
+    fbBuilder.addOffset(44, SENSOR_INTERSECTION_COLOROffset);
+    fbBuilder.addOffset(45, SENSOR_DISPLAYOffset);
+    fbBuilder.addOffset(46, SENSOR_SURFACEOffset);
+    fbBuilder.addOffset(47, SENSOR_STRIPE_COLOROffset);
+    fbBuilder.addInt8(48, _SENSOR_INTERSECTION?.value);
+    fbBuilder.addInt8(49, _SENSOR_VOLUME?.value);
+    fbBuilder.addInt8(50, _SENSOR_END_CAP?.value);
+    fbBuilder.addInt8(51, _SENSOR_VIEWSHED?.value);
+    fbBuilder.addOffset(52, SENSOR_OVERLAYOffset);
+    fbBuilder.addInt8(53, _SENSOR_STOP_AT_OCCLUSION?.value);
+    fbBuilder.addInt8(54, _SENSOR_ON_TERRAIN?.value);
+    fbBuilder.addFloat64(55, _SENSOR_RESOLUTION);
+    fbBuilder.addFloat64(56, _SENSOR_LOBE_CUTOFF_DB);
+    fbBuilder.addFloat64(57, _SENSOR_DETECTED_DOT_SIZE);
+    fbBuilder.addOffset(58, SENSOR_DETECTED_DOT_COLOROffset);
     return fbBuilder.endTable();
   }
 

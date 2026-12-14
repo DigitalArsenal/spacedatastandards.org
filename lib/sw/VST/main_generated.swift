@@ -282,6 +282,16 @@ public struct VSTCameraOptions: FlatBufferVerifiableTable, FlatbuffersVectorInit
     static let SATELLITE_ALIGNMENT: VOffset = 6
     static let DISTANCE_FROM_TARGET: VOffset = 8
     static let ROTATION: VOffset = 10
+    static let POSITION_X: VOffset = 12
+    static let POSITION_Y: VOffset = 14
+    static let POSITION_Z: VOffset = 16
+    static let TRACKED_OFFSET_X: VOffset = 18
+    static let TRACKED_OFFSET_Y: VOffset = 20
+    static let TRACKED_OFFSET_Z: VOffset = 22
+    static let TRACKING_REFERENCE_FRAME: VOffset = 24
+    static let FOV_RAD: VOffset = 26
+    static let VIEW_SENSOR_ID: VOffset = 28
+    static let SURFACE_OBSERVER: VOffset = 30
   }
 
   ///  Camera frame relative to the focused target or default scene.
@@ -292,24 +302,76 @@ public struct VSTCameraOptions: FlatBufferVerifiableTable, FlatbuffersVectorInit
   public var DISTANCE_FROM_TARGET: Double { let o = _accessor.offset(VT.DISTANCE_FROM_TARGET); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Camera orientation offset.
   public var ROTATION: VSTCameraRotation? { let o = _accessor.offset(VT.ROTATION); return o == 0 ? nil : VSTCameraRotation(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startVSTCameraOptions(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  ///  Camera world position X in the central body's reference frame, in meters (NaN when unset).
+  public var POSITION_X: Double { let o = _accessor.offset(VT.POSITION_X); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Camera world position Y in the central body's reference frame, in meters (NaN when unset).
+  public var POSITION_Y: Double { let o = _accessor.offset(VT.POSITION_Y); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Camera world position Z in the central body's reference frame, in meters (NaN when unset).
+  public var POSITION_Z: Double { let o = _accessor.offset(VT.POSITION_Z); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).
+  public var TRACKED_OFFSET_X: Double { let o = _accessor.offset(VT.TRACKED_OFFSET_X); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).
+  public var TRACKED_OFFSET_Y: Double { let o = _accessor.offset(VT.TRACKED_OFFSET_Y); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).
+  public var TRACKED_OFFSET_Z: Double { let o = _accessor.offset(VT.TRACKED_OFFSET_Z); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Engine tracking reference frame identifier when tracking an entity (-1 when unset).
+  public var TRACKING_REFERENCE_FRAME: Int32 { let o = _accessor.offset(VT.TRACKING_REFERENCE_FRAME); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  Camera vertical field of view in radians (NaN when unset).
+  public var FOV_RAD: Double { let o = _accessor.offset(VT.FOV_RAD); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Sensor reference id when viewing along a sensor boresight.
+  public var VIEW_SENSOR_ID: String? { let o = _accessor.offset(VT.VIEW_SENSOR_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VIEW_SENSOR_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VIEW_SENSOR_ID) }
+  ///  True when ground surface observer mode is active.
+  public var SURFACE_OBSERVER: Bool { let o = _accessor.offset(VT.SURFACE_OBSERVER); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startVSTCameraOptions(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
   public static func add(CAMERA_FRAME_MODE: viewerCameraFrameMode, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CAMERA_FRAME_MODE.rawValue, def: 0, at: VT.CAMERA_FRAME_MODE) }
   public static func add(SATELLITE_ALIGNMENT: viewerSatelliteAlignmentMode, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SATELLITE_ALIGNMENT.rawValue, def: 0, at: VT.SATELLITE_ALIGNMENT) }
   public static func add(DISTANCE_FROM_TARGET: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DISTANCE_FROM_TARGET, def: 0.0, at: VT.DISTANCE_FROM_TARGET) }
   public static func add(ROTATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROTATION, at: VT.ROTATION) }
+  public static func add(POSITION_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_X, def: .nan, at: VT.POSITION_X) }
+  public static func add(POSITION_Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Y, def: .nan, at: VT.POSITION_Y) }
+  public static func add(POSITION_Z: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Z, def: .nan, at: VT.POSITION_Z) }
+  public static func add(TRACKED_OFFSET_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRACKED_OFFSET_X, def: .nan, at: VT.TRACKED_OFFSET_X) }
+  public static func add(TRACKED_OFFSET_Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRACKED_OFFSET_Y, def: .nan, at: VT.TRACKED_OFFSET_Y) }
+  public static func add(TRACKED_OFFSET_Z: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRACKED_OFFSET_Z, def: .nan, at: VT.TRACKED_OFFSET_Z) }
+  public static func add(TRACKING_REFERENCE_FRAME: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRACKING_REFERENCE_FRAME, def: -1, at: VT.TRACKING_REFERENCE_FRAME) }
+  public static func add(FOV_RAD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FOV_RAD, def: .nan, at: VT.FOV_RAD) }
+  public static func add(VIEW_SENSOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VIEW_SENSOR_ID, at: VT.VIEW_SENSOR_ID) }
+  public static func add(SURFACE_OBSERVER: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SURFACE_OBSERVER, def: false,
+   at: VT.SURFACE_OBSERVER) }
   public static func endVSTCameraOptions(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createVSTCameraOptions(
     _ fbb: inout FlatBufferBuilder,
     CAMERA_FRAME_MODE: viewerCameraFrameMode = .default_,
     SATELLITE_ALIGNMENT: viewerSatelliteAlignmentMode = .unknown,
     DISTANCE_FROM_TARGET: Double = 0.0,
-    ROTATIONOffset ROTATION: Offset = Offset()
+    ROTATIONOffset ROTATION: Offset = Offset(),
+    POSITION_X: Double = .nan,
+    POSITION_Y: Double = .nan,
+    POSITION_Z: Double = .nan,
+    TRACKED_OFFSET_X: Double = .nan,
+    TRACKED_OFFSET_Y: Double = .nan,
+    TRACKED_OFFSET_Z: Double = .nan,
+    TRACKING_REFERENCE_FRAME: Int32 = -1,
+    FOV_RAD: Double = .nan,
+    VIEW_SENSOR_IDOffset VIEW_SENSOR_ID: Offset = Offset(),
+    SURFACE_OBSERVER: Bool = false
   ) -> Offset {
     let __start = VSTCameraOptions.startVSTCameraOptions(&fbb)
     VSTCameraOptions.add(CAMERA_FRAME_MODE: CAMERA_FRAME_MODE, &fbb)
     VSTCameraOptions.add(SATELLITE_ALIGNMENT: SATELLITE_ALIGNMENT, &fbb)
     VSTCameraOptions.add(DISTANCE_FROM_TARGET: DISTANCE_FROM_TARGET, &fbb)
     VSTCameraOptions.add(ROTATION: ROTATION, &fbb)
+    VSTCameraOptions.add(POSITION_X: POSITION_X, &fbb)
+    VSTCameraOptions.add(POSITION_Y: POSITION_Y, &fbb)
+    VSTCameraOptions.add(POSITION_Z: POSITION_Z, &fbb)
+    VSTCameraOptions.add(TRACKED_OFFSET_X: TRACKED_OFFSET_X, &fbb)
+    VSTCameraOptions.add(TRACKED_OFFSET_Y: TRACKED_OFFSET_Y, &fbb)
+    VSTCameraOptions.add(TRACKED_OFFSET_Z: TRACKED_OFFSET_Z, &fbb)
+    VSTCameraOptions.add(TRACKING_REFERENCE_FRAME: TRACKING_REFERENCE_FRAME, &fbb)
+    VSTCameraOptions.add(FOV_RAD: FOV_RAD, &fbb)
+    VSTCameraOptions.add(VIEW_SENSOR_ID: VIEW_SENSOR_ID, &fbb)
+    VSTCameraOptions.add(SURFACE_OBSERVER: SURFACE_OBSERVER, &fbb)
     return VSTCameraOptions.endVSTCameraOptions(&fbb, start: __start)
   }
 
@@ -319,6 +381,16 @@ public struct VSTCameraOptions: FlatBufferVerifiableTable, FlatbuffersVectorInit
     try _v.visit(field: VT.SATELLITE_ALIGNMENT, fieldName: "SATELLITE_ALIGNMENT", required: false, type: viewerSatelliteAlignmentMode.self)
     try _v.visit(field: VT.DISTANCE_FROM_TARGET, fieldName: "DISTANCE_FROM_TARGET", required: false, type: Double.self)
     try _v.visit(field: VT.ROTATION, fieldName: "ROTATION", required: false, type: ForwardOffset<VSTCameraRotation>.self)
+    try _v.visit(field: VT.POSITION_X, fieldName: "POSITION_X", required: false, type: Double.self)
+    try _v.visit(field: VT.POSITION_Y, fieldName: "POSITION_Y", required: false, type: Double.self)
+    try _v.visit(field: VT.POSITION_Z, fieldName: "POSITION_Z", required: false, type: Double.self)
+    try _v.visit(field: VT.TRACKED_OFFSET_X, fieldName: "TRACKED_OFFSET_X", required: false, type: Double.self)
+    try _v.visit(field: VT.TRACKED_OFFSET_Y, fieldName: "TRACKED_OFFSET_Y", required: false, type: Double.self)
+    try _v.visit(field: VT.TRACKED_OFFSET_Z, fieldName: "TRACKED_OFFSET_Z", required: false, type: Double.self)
+    try _v.visit(field: VT.TRACKING_REFERENCE_FRAME, fieldName: "TRACKING_REFERENCE_FRAME", required: false, type: Int32.self)
+    try _v.visit(field: VT.FOV_RAD, fieldName: "FOV_RAD", required: false, type: Double.self)
+    try _v.visit(field: VT.VIEW_SENSOR_ID, fieldName: "VIEW_SENSOR_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SURFACE_OBSERVER, fieldName: "SURFACE_OBSERVER", required: false, type: Bool.self)
     _v.finish()
   }
 }
