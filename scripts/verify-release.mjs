@@ -498,6 +498,9 @@ async function main() {
     const crateRoot = path.join(work, 'rs-crate'); fs.rmSync(crateRoot, { recursive: true, force: true });
     fs.mkdirSync(path.join(crateRoot, 'lib'), { recursive: true });
     fs.cpSync(path.join(ROOT, 'lib/rs'), path.join(crateRoot, 'lib/rs'), { recursive: true });
+    for (const name of ['LICENSE', 'NOTICE']) {
+      fs.copyFileSync(path.join(ROOT, name), path.join(crateRoot, name));
+    }
     run('node', [path.join(ROOT, 'scripts/generateCargoPackage.js')], { cwd: crateRoot });
     dep = `{ path = "${path.join(crateRoot, 'lib/rs')}" }`;
   }
