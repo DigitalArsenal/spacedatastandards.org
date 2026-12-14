@@ -170,6 +170,7 @@ class PVN : Table() {
     fun sourceVersionInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 22, 1)
     /**
      * RFC 3339 UTC fixed-millisecond time the source material was retrieved.
+     * For several retrievals this is the latest time in SOURCE_RECEIPTS.
      */
     val retrievedAt : String?
         get() {
@@ -224,6 +225,29 @@ class PVN : Table() {
         }
     val producerSha256AsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(30, 1)
     fun producerSha256InByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 30, 1)
+    /**
+     * An absent or empty vector leaves the scalar fields above in effect
+     * for one retrieval.
+     * For several retrievals, list every capture of the same SOURCE_ID
+     * and SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.
+     * Order by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,
+     * ascending by UTF-8 bytes with an absent revision treated as empty.
+     * Leave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and
+     * SOURCE_BYTES at zero. Each digest and length describes one retrieval.
+     */
+    fun sourceReceipts(j: Int) : PVNSourceReceipt? = sourceReceipts(PVNSourceReceipt(), j)
+    fun sourceReceipts(obj: PVNSourceReceipt, j: Int) : PVNSourceReceipt? {
+        val o = __offset(32)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val sourceReceiptsLength : Int
+        get() {
+            val o = __offset(32); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVN(_bb: ByteBuffer): PVN = getRootAsPVN(_bb, PVN())
@@ -232,9 +256,10 @@ class PVN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun PVNBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$PVN")
-        fun createPVN(builder: FlatBufferBuilder, sourceIdOffset: Int, sourceKind: Byte, originatorOffset: Int, providerIdOffset: Int, producerOffset: Int, licenseClass: Byte, licenseIdOffset: Int, lineageOffset: Int, sourceUrlOffset: Int, sourceVersionOffset: Int, retrievedAtOffset: Int, sourceSha256Offset: Int, sourceBytes: ULong, producerSha256Offset: Int) : Int {
-            builder.startTable(14)
+        fun createPVN(builder: FlatBufferBuilder, sourceIdOffset: Int, sourceKind: Byte, originatorOffset: Int, providerIdOffset: Int, producerOffset: Int, licenseClass: Byte, licenseIdOffset: Int, lineageOffset: Int, sourceUrlOffset: Int, sourceVersionOffset: Int, retrievedAtOffset: Int, sourceSha256Offset: Int, sourceBytes: ULong, producerSha256Offset: Int, sourceReceiptsOffset: Int) : Int {
+            builder.startTable(15)
             addSOURCEBYTES(builder, sourceBytes)
+            addSOURCERECEIPTS(builder, sourceReceiptsOffset)
             addPRODUCERSHA256(builder, producerSha256Offset)
             addSOURCESHA256(builder, sourceSha256Offset)
             addRETRIEVEDAT(builder, retrievedAtOffset)
@@ -250,7 +275,7 @@ class PVN : Table() {
             addSOURCEKIND(builder, sourceKind)
             return endPVN(builder)
         }
-        fun startPVN(builder: FlatBufferBuilder) = builder.startTable(14)
+        fun startPVN(builder: FlatBufferBuilder) = builder.startTable(15)
         fun addSOURCEID(builder: FlatBufferBuilder, sourceId: Int) = builder.addOffset(0, sourceId, 0)
         fun addSOURCEKIND(builder: FlatBufferBuilder, sourceKind: Byte) = builder.addByte(1, sourceKind, 0)
         fun addORIGINATOR(builder: FlatBufferBuilder, originator: Int) = builder.addOffset(2, originator, 0)
@@ -265,6 +290,15 @@ class PVN : Table() {
         fun addSOURCESHA256(builder: FlatBufferBuilder, sourceSha256: Int) = builder.addOffset(11, sourceSha256, 0)
         fun addSOURCEBYTES(builder: FlatBufferBuilder, sourceBytes: ULong) = builder.addLong(12, sourceBytes.toLong(), 0)
         fun addPRODUCERSHA256(builder: FlatBufferBuilder, producerSha256: Int) = builder.addOffset(13, producerSha256, 0)
+        fun addSOURCERECEIPTS(builder: FlatBufferBuilder, sourceReceipts: Int) = builder.addOffset(14, sourceReceipts, 0)
+        fun createSourceReceiptsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startSourceReceiptsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endPVN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -52,6 +52,76 @@ public enum pvnLicenseClass: Int8, FlatbuffersVectorInitializable, Enum, Verifia
 }
 
 
+///  One retrieval of the source identified by the enclosing PVN.
+public struct PVNSourceReceipt: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PVN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PVNSourceReceipt.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let RETRIEVED_AT: VOffset = 4
+    static let SOURCE_SHA256: VOffset = 6
+    static let SOURCE_BYTES: VOffset = 8
+    static let SOURCE_URL: VOffset = 10
+    static let SOURCE_VERSION: VOffset = 12
+  }
+
+  ///  RFC 3339 UTC time of retrieval with three fractional digits.
+  public var RETRIEVED_AT: String? { let o = _accessor.offset(VT.RETRIEVED_AT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RETRIEVED_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RETRIEVED_AT) }
+  ///  SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters.
+  public var SOURCE_SHA256: String? { let o = _accessor.offset(VT.SOURCE_SHA256); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_SHA256SegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_SHA256) }
+  ///  Number of bytes covered by SOURCE_SHA256, including only the bytes
+  ///  received for a range request.
+  public var SOURCE_BYTES: UInt64 { let o = _accessor.offset(VT.SOURCE_BYTES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Public location of the retrieved material, free of access credentials.
+  public var SOURCE_URL: String? { let o = _accessor.offset(VT.SOURCE_URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_URL) }
+  ///  Verbatim revision, edition or update marker when the source supplies one.
+  public var SOURCE_VERSION: String? { let o = _accessor.offset(VT.SOURCE_VERSION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_VERSIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_VERSION) }
+  public static func startPVNSourceReceipt(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(RETRIEVED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETRIEVED_AT, at: VT.RETRIEVED_AT) }
+  public static func add(SOURCE_SHA256: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_SHA256, at: VT.SOURCE_SHA256) }
+  public static func add(SOURCE_BYTES: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SOURCE_BYTES, def: 0, at: VT.SOURCE_BYTES) }
+  public static func add(SOURCE_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_URL, at: VT.SOURCE_URL) }
+  public static func add(SOURCE_VERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_VERSION, at: VT.SOURCE_VERSION) }
+  public static func endPVNSourceReceipt(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createPVNSourceReceipt(
+    _ fbb: inout FlatBufferBuilder,
+    RETRIEVED_ATOffset RETRIEVED_AT: Offset = Offset(),
+    SOURCE_SHA256Offset SOURCE_SHA256: Offset = Offset(),
+    SOURCE_BYTES: UInt64 = 0,
+    SOURCE_URLOffset SOURCE_URL: Offset = Offset(),
+    SOURCE_VERSIONOffset SOURCE_VERSION: Offset = Offset()
+  ) -> Offset {
+    let __start = PVNSourceReceipt.startPVNSourceReceipt(&fbb)
+    PVNSourceReceipt.add(RETRIEVED_AT: RETRIEVED_AT, &fbb)
+    PVNSourceReceipt.add(SOURCE_SHA256: SOURCE_SHA256, &fbb)
+    PVNSourceReceipt.add(SOURCE_BYTES: SOURCE_BYTES, &fbb)
+    PVNSourceReceipt.add(SOURCE_URL: SOURCE_URL, &fbb)
+    PVNSourceReceipt.add(SOURCE_VERSION: SOURCE_VERSION, &fbb)
+    return PVNSourceReceipt.endPVNSourceReceipt(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.RETRIEVED_AT, fieldName: "RETRIEVED_AT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_SHA256, fieldName: "SOURCE_SHA256", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_BYTES, fieldName: "SOURCE_BYTES", required: false, type: UInt64.self)
+    try _v.visit(field: VT.SOURCE_URL, fieldName: "SOURCE_URL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_VERSION, fieldName: "SOURCE_VERSION", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Product Provenance
 public struct PVN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -79,6 +149,7 @@ public struct PVN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SOURCE_SHA256: VOffset = 26
     static let SOURCE_BYTES: VOffset = 28
     static let PRODUCER_SHA256: VOffset = 30
+    static let SOURCE_RECEIPTS: VOffset = 32
   }
 
   ///  Publisher-stable, lowercase identifier of the source in the provider's
@@ -121,6 +192,7 @@ public struct PVN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var SOURCE_VERSION: String? { let o = _accessor.offset(VT.SOURCE_VERSION); return o == 0 ? nil : _accessor.string(at: o) }
   public var SOURCE_VERSIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_VERSION) }
   ///  RFC 3339 UTC fixed-millisecond time the source material was retrieved.
+  ///  For several retrievals this is the latest time in SOURCE_RECEIPTS.
   public var RETRIEVED_AT: String? { let o = _accessor.offset(VT.RETRIEVED_AT); return o == 0 ? nil : _accessor.string(at: o) }
   public var RETRIEVED_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RETRIEVED_AT) }
   ///  SHA-256 of the exact source payload bytes as retrieved, 64 lowercase
@@ -137,7 +209,16 @@ public struct PVN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Empty when not stated.
   public var PRODUCER_SHA256: String? { let o = _accessor.offset(VT.PRODUCER_SHA256); return o == 0 ? nil : _accessor.string(at: o) }
   public var PRODUCER_SHA256SegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PRODUCER_SHA256) }
-  public static func startPVN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
+  ///  An absent or empty vector leaves the scalar fields above in effect
+  ///  for one retrieval.
+  ///  For several retrievals, list every capture of the same SOURCE_ID
+  ///  and SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.
+  ///  Order by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,
+  ///  ascending by UTF-8 bytes with an absent revision treated as empty.
+  ///  Leave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and
+  ///  SOURCE_BYTES at zero. Each digest and length describes one retrieval.
+  public var SOURCE_RECEIPTS: FlatbufferVector<PVNSourceReceipt> { return _accessor.vector(at: VT.SOURCE_RECEIPTS, byteSize: 4) }
+  public static func startPVN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
   public static func add(SOURCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_ID, at: VT.SOURCE_ID) }
   public static func add(SOURCE_KIND: pvnSourceKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SOURCE_KIND.rawValue, def: 0, at: VT.SOURCE_KIND) }
   public static func add(ORIGINATOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIGINATOR, at: VT.ORIGINATOR) }
@@ -152,6 +233,7 @@ public struct PVN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(SOURCE_SHA256: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_SHA256, at: VT.SOURCE_SHA256) }
   public static func add(SOURCE_BYTES: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SOURCE_BYTES, def: 0, at: VT.SOURCE_BYTES) }
   public static func add(PRODUCER_SHA256: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRODUCER_SHA256, at: VT.PRODUCER_SHA256) }
+  public static func addVectorOf(SOURCE_RECEIPTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_RECEIPTS, at: VT.SOURCE_RECEIPTS) }
   public static func endPVN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPVN(
     _ fbb: inout FlatBufferBuilder,
@@ -168,7 +250,8 @@ public struct PVN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RETRIEVED_ATOffset RETRIEVED_AT: Offset = Offset(),
     SOURCE_SHA256Offset SOURCE_SHA256: Offset = Offset(),
     SOURCE_BYTES: UInt64 = 0,
-    PRODUCER_SHA256Offset PRODUCER_SHA256: Offset = Offset()
+    PRODUCER_SHA256Offset PRODUCER_SHA256: Offset = Offset(),
+    SOURCE_RECEIPTSVectorOffset SOURCE_RECEIPTS: Offset = Offset()
   ) -> Offset {
     let __start = PVN.startPVN(&fbb)
     PVN.add(SOURCE_ID: SOURCE_ID, &fbb)
@@ -185,6 +268,7 @@ public struct PVN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PVN.add(SOURCE_SHA256: SOURCE_SHA256, &fbb)
     PVN.add(SOURCE_BYTES: SOURCE_BYTES, &fbb)
     PVN.add(PRODUCER_SHA256: PRODUCER_SHA256, &fbb)
+    PVN.addVectorOf(SOURCE_RECEIPTS: SOURCE_RECEIPTS, &fbb)
     return PVN.endPVN(&fbb, start: __start)
   }
 
@@ -204,6 +288,7 @@ public struct PVN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SOURCE_SHA256, fieldName: "SOURCE_SHA256", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SOURCE_BYTES, fieldName: "SOURCE_BYTES", required: false, type: UInt64.self)
     try _v.visit(field: VT.PRODUCER_SHA256, fieldName: "PRODUCER_SHA256", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_RECEIPTS, fieldName: "SOURCE_RECEIPTS", required: false, type: ForwardOffset<Vector<ForwardOffset<PVNSourceReceipt>, PVNSourceReceipt>>.self)
     _v.finish()
   }
 }

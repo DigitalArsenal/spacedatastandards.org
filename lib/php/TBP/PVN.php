@@ -129,6 +129,7 @@ class PVN extends Table
     }
 
     /// RFC 3339 UTC fixed-millisecond time the source material was retrieved.
+    /// For several retrievals this is the latest time in SOURCE_RECEIPTS.
     public function getRETRIEVED_AT()
     {
         $o = $this->__offset(24);
@@ -165,22 +166,49 @@ class PVN extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// An absent or empty vector leaves the scalar fields above in effect
+    /// for one retrieval.
+    /// For several retrievals, list every capture of the same SOURCE_ID
+    /// and SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.
+    /// Order by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,
+    /// ascending by UTF-8 bytes with an absent revision treated as empty.
+    /// Leave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and
+    /// SOURCE_BYTES at zero. Each digest and length describes one retrieval.
+    /**
+     * @returnVectorOffset
+     */
+    public function getSOURCE_RECEIPTS($j)
+    {
+        $o = $this->__offset(32);
+        $obj = new PVNSourceReceipt();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSOURCE_RECEIPTSLength()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(14);
+        $builder->StartObject(15);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVN
      */
-    public static function createPVN(FlatBufferBuilder $builder, $SOURCE_ID, $SOURCE_KIND, $ORIGINATOR, $PROVIDER_ID, $PRODUCER, $LICENSE_CLASS, $LICENSE_ID, $LINEAGE, $SOURCE_URL, $SOURCE_VERSION, $RETRIEVED_AT, $SOURCE_SHA256, $SOURCE_BYTES, $PRODUCER_SHA256)
+    public static function createPVN(FlatBufferBuilder $builder, $SOURCE_ID, $SOURCE_KIND, $ORIGINATOR, $PROVIDER_ID, $PRODUCER, $LICENSE_CLASS, $LICENSE_ID, $LINEAGE, $SOURCE_URL, $SOURCE_VERSION, $RETRIEVED_AT, $SOURCE_SHA256, $SOURCE_BYTES, $PRODUCER_SHA256, $SOURCE_RECEIPTS)
     {
-        $builder->startObject(14);
+        $builder->startObject(15);
         self::addSOURCE_ID($builder, $SOURCE_ID);
         self::addSOURCE_KIND($builder, $SOURCE_KIND);
         self::addORIGINATOR($builder, $ORIGINATOR);
@@ -195,6 +223,7 @@ class PVN extends Table
         self::addSOURCE_SHA256($builder, $SOURCE_SHA256);
         self::addSOURCE_BYTES($builder, $SOURCE_BYTES);
         self::addPRODUCER_SHA256($builder, $PRODUCER_SHA256);
+        self::addSOURCE_RECEIPTS($builder, $SOURCE_RECEIPTS);
         $o = $builder->endObject();
         return $o;
     }
@@ -337,6 +366,40 @@ class PVN extends Table
     public static function addPRODUCER_SHA256(FlatBufferBuilder $builder, $PRODUCER_SHA256)
     {
         $builder->addOffsetX(13, $PRODUCER_SHA256, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSOURCE_RECEIPTS(FlatBufferBuilder $builder, $SOURCE_RECEIPTS)
+    {
+        $builder->addOffsetX(14, $SOURCE_RECEIPTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSOURCE_RECEIPTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSOURCE_RECEIPTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

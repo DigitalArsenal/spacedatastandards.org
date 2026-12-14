@@ -13,6 +13,33 @@
       "type" : "string",
       "enum": ["Unspecified", "Predicted", "Observed"]
     },
+    "PVNSourceReceipt" : {
+      "type" : "object",
+      "description" : "One retrieval of the source identified by the enclosing PVN.",
+      "properties" : {
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC time of retrieval with three fractional digits."
+              },
+        "SOURCE_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters."
+              },
+        "SOURCE_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Public location of the retrieved material, free of access credentials."
+              },
+        "SOURCE_VERSION" : {
+                "type" : "string",
+                "description" : "Verbatim revision, edition or update marker when the source supplies one."
+              }
+      },
+      "additionalProperties" : false
+    },
     "PVN" : {
       "type" : "object",
       "description" : "Product Provenance",
@@ -59,7 +86,7 @@
               },
         "RETRIEVED_AT" : {
                 "type" : "string",
-                "description" : "RFC 3339 UTC fixed-millisecond time the source material was retrieved."
+                "description" : "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS."
               },
         "SOURCE_SHA256" : {
                 "type" : "string",
@@ -72,6 +99,10 @@
         "PRODUCER_SHA256" : {
                 "type" : "string",
                 "description" : "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+              },
+        "SOURCE_RECEIPTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PVNSourceReceipt"},
+                "description" : "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval."
               }
       },
       "additionalProperties" : false

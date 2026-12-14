@@ -67,6 +67,7 @@ export * from './ppsTelemetry.js';
 export * from './PVN.js';
 export * from './pvnLicenseClass.js';
 export * from './pvnSourceKind.js';
+export * from './PVNSourceReceipt.js';
 export * from './RFM.js';
 export * from './rfmAxisType.js';
 export * from './RFMCoordinateSystem.js';

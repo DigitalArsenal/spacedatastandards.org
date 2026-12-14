@@ -97,6 +97,7 @@ public final class PVN extends com.google.flatbuffers.Table {
   public ByteBuffer SOURCE_VERSIONInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
   /**
    * RFC 3339 UTC fixed-millisecond time the source material was retrieved.
+   * For several retrievals this is the latest time in SOURCE_RECEIPTS.
    */
   public String RETRIEVED_AT() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer RETRIEVED_ATAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
@@ -123,6 +124,21 @@ public final class PVN extends com.google.flatbuffers.Table {
   public String PRODUCER_SHA256() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer PRODUCER_SHA256AsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
   public ByteBuffer PRODUCER_SHA256InByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
+  /**
+   * An absent or empty vector leaves the scalar fields above in effect
+   * for one retrieval.
+   * For several retrievals, list every capture of the same SOURCE_ID
+   * and SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.
+   * Order by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,
+   * ascending by UTF-8 bytes with an absent revision treated as empty.
+   * Leave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and
+   * SOURCE_BYTES at zero. Each digest and length describes one retrieval.
+   */
+  public PVNSourceReceipt SOURCE_RECEIPTS(int j) { return SOURCE_RECEIPTS(new PVNSourceReceipt(), j); }
+  public PVNSourceReceipt SOURCE_RECEIPTS(PVNSourceReceipt obj, int j) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int SOURCE_RECEIPTSLength() { int o = __offset(32); return o != 0 ? __vector_len(o) : 0; }
+  public PVNSourceReceipt.Vector sourceReceiptsVector() { return sourceReceiptsVector(new PVNSourceReceipt.Vector()); }
+  public PVNSourceReceipt.Vector sourceReceiptsVector(PVNSourceReceipt.Vector obj) { int o = __offset(32); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createPVN(FlatBufferBuilder builder,
       int SOURCE_IDOffset,
@@ -138,9 +154,11 @@ public final class PVN extends com.google.flatbuffers.Table {
       int RETRIEVED_ATOffset,
       int SOURCE_SHA256Offset,
       long SOURCE_BYTES,
-      int PRODUCER_SHA256Offset) {
-    builder.startTable(14);
+      int PRODUCER_SHA256Offset,
+      int SOURCE_RECEIPTSOffset) {
+    builder.startTable(15);
     PVN.addSourceBytes(builder, SOURCE_BYTES);
+    PVN.addSourceReceipts(builder, SOURCE_RECEIPTSOffset);
     PVN.addProducerSha256(builder, PRODUCER_SHA256Offset);
     PVN.addSourceSha256(builder, SOURCE_SHA256Offset);
     PVN.addRetrievedAt(builder, RETRIEVED_ATOffset);
@@ -157,7 +175,7 @@ public final class PVN extends com.google.flatbuffers.Table {
     return PVN.endPVN(builder);
   }
 
-  public static void startPVN(FlatBufferBuilder builder) { builder.startTable(14); }
+  public static void startPVN(FlatBufferBuilder builder) { builder.startTable(15); }
   public static void addSourceId(FlatBufferBuilder builder, int SOURCE_IDOffset) { builder.addOffset(0, SOURCE_IDOffset, 0); }
   public static void addSourceKind(FlatBufferBuilder builder, byte SOURCE_KIND) { builder.addByte(1, SOURCE_KIND, 0); }
   public static void addOriginator(FlatBufferBuilder builder, int ORIGINATOROffset) { builder.addOffset(2, ORIGINATOROffset, 0); }
@@ -172,6 +190,9 @@ public final class PVN extends com.google.flatbuffers.Table {
   public static void addSourceSha256(FlatBufferBuilder builder, int SOURCE_SHA256Offset) { builder.addOffset(11, SOURCE_SHA256Offset, 0); }
   public static void addSourceBytes(FlatBufferBuilder builder, long SOURCE_BYTES) { builder.addLong(12, SOURCE_BYTES, 0L); }
   public static void addProducerSha256(FlatBufferBuilder builder, int PRODUCER_SHA256Offset) { builder.addOffset(13, PRODUCER_SHA256Offset, 0); }
+  public static void addSourceReceipts(FlatBufferBuilder builder, int SOURCE_RECEIPTSOffset) { builder.addOffset(14, SOURCE_RECEIPTSOffset, 0); }
+  public static int createSourceReceiptsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startSourceReceiptsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endPVN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

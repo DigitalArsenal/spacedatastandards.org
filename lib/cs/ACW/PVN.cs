@@ -99,6 +99,7 @@ public struct PVN : IFlatbufferObject
 #endif
   public byte[] GetSOURCE_VERSIONArray() { return __p.__vector_as_array<byte>(22); }
   /// RFC 3339 UTC fixed-millisecond time the source material was retrieved.
+  /// For several retrievals this is the latest time in SOURCE_RECEIPTS.
   public string RETRIEVED_AT { get { int o = __p.__offset(24); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
 #if ENABLE_SPAN_T
   public Span<byte> GetRETRIEVED_ATBytes() { return __p.__vector_as_span<byte>(24, 1); }
@@ -130,6 +131,16 @@ public struct PVN : IFlatbufferObject
   public ArraySegment<byte>? GetPRODUCER_SHA256Bytes() { return __p.__vector_as_arraysegment(30); }
 #endif
   public byte[] GetPRODUCER_SHA256Array() { return __p.__vector_as_array<byte>(30); }
+  /// An absent or empty vector leaves the scalar fields above in effect
+  /// for one retrieval.
+  /// For several retrievals, list every capture of the same SOURCE_ID
+  /// and SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.
+  /// Order by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,
+  /// ascending by UTF-8 bytes with an absent revision treated as empty.
+  /// Leave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and
+  /// SOURCE_BYTES at zero. Each digest and length describes one retrieval.
+  public PVNSourceReceipt? SOURCE_RECEIPTS(int j) { int o = __p.__offset(32); return o != 0 ? (PVNSourceReceipt?)(new PVNSourceReceipt()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int SOURCE_RECEIPTSLength { get { int o = __p.__offset(32); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<PVN> CreatePVN(FlatBufferBuilder builder,
       StringOffset SOURCE_IDOffset = default(StringOffset),
@@ -145,9 +156,11 @@ public struct PVN : IFlatbufferObject
       StringOffset RETRIEVED_ATOffset = default(StringOffset),
       StringOffset SOURCE_SHA256Offset = default(StringOffset),
       ulong SOURCE_BYTES = 0,
-      StringOffset PRODUCER_SHA256Offset = default(StringOffset)) {
-    builder.StartTable(14);
+      StringOffset PRODUCER_SHA256Offset = default(StringOffset),
+      VectorOffset SOURCE_RECEIPTSOffset = default(VectorOffset)) {
+    builder.StartTable(15);
     PVN.AddSOURCE_BYTES(builder, SOURCE_BYTES);
+    PVN.AddSOURCE_RECEIPTS(builder, SOURCE_RECEIPTSOffset);
     PVN.AddPRODUCER_SHA256(builder, PRODUCER_SHA256Offset);
     PVN.AddSOURCE_SHA256(builder, SOURCE_SHA256Offset);
     PVN.AddRETRIEVED_AT(builder, RETRIEVED_ATOffset);
@@ -164,7 +177,7 @@ public struct PVN : IFlatbufferObject
     return PVN.EndPVN(builder);
   }
 
-  public static void StartPVN(FlatBufferBuilder builder) { builder.StartTable(14); }
+  public static void StartPVN(FlatBufferBuilder builder) { builder.StartTable(15); }
   public static void AddSOURCE_ID(FlatBufferBuilder builder, StringOffset SOURCE_IDOffset) { builder.AddOffset(0, SOURCE_IDOffset.Value, 0); }
   public static void AddSOURCE_KIND(FlatBufferBuilder builder, pvnSourceKind SOURCE_KIND) { builder.AddSbyte(1, (sbyte)SOURCE_KIND, 0); }
   public static void AddORIGINATOR(FlatBufferBuilder builder, StringOffset ORIGINATOROffset) { builder.AddOffset(2, ORIGINATOROffset.Value, 0); }
@@ -179,6 +192,12 @@ public struct PVN : IFlatbufferObject
   public static void AddSOURCE_SHA256(FlatBufferBuilder builder, StringOffset SOURCE_SHA256Offset) { builder.AddOffset(11, SOURCE_SHA256Offset.Value, 0); }
   public static void AddSOURCE_BYTES(FlatBufferBuilder builder, ulong SOURCE_BYTES) { builder.AddUlong(12, SOURCE_BYTES, 0); }
   public static void AddPRODUCER_SHA256(FlatBufferBuilder builder, StringOffset PRODUCER_SHA256Offset) { builder.AddOffset(13, PRODUCER_SHA256Offset.Value, 0); }
+  public static void AddSOURCE_RECEIPTS(FlatBufferBuilder builder, VectorOffset SOURCE_RECEIPTSOffset) { builder.AddOffset(14, SOURCE_RECEIPTSOffset.Value, 0); }
+  public static VectorOffset CreateSOURCE_RECEIPTSVector(FlatBufferBuilder builder, Offset<PVNSourceReceipt>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateSOURCE_RECEIPTSVectorBlock(FlatBufferBuilder builder, Offset<PVNSourceReceipt>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSOURCE_RECEIPTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PVNSourceReceipt>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSOURCE_RECEIPTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PVNSourceReceipt>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSOURCE_RECEIPTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<PVN> EndPVN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PVN>(o);
@@ -205,6 +224,8 @@ public struct PVN : IFlatbufferObject
     _o.SOURCE_SHA256 = this.SOURCE_SHA256;
     _o.SOURCE_BYTES = this.SOURCE_BYTES;
     _o.PRODUCER_SHA256 = this.PRODUCER_SHA256;
+    _o.SOURCE_RECEIPTS = new List<PVNSourceReceiptT>();
+    for (var _j = 0; _j < this.SOURCE_RECEIPTSLength; ++_j) {_o.SOURCE_RECEIPTS.Add(this.SOURCE_RECEIPTS(_j).HasValue ? this.SOURCE_RECEIPTS(_j).Value.UnPack() : null);}
   }
   public static Offset<PVN> Pack(FlatBufferBuilder builder, PVNT _o) {
     if (_o == null) return default(Offset<PVN>);
@@ -219,6 +240,12 @@ public struct PVN : IFlatbufferObject
     var _RETRIEVED_AT = _o.RETRIEVED_AT == null ? default(StringOffset) : builder.CreateString(_o.RETRIEVED_AT);
     var _SOURCE_SHA256 = _o.SOURCE_SHA256 == null ? default(StringOffset) : builder.CreateString(_o.SOURCE_SHA256);
     var _PRODUCER_SHA256 = _o.PRODUCER_SHA256 == null ? default(StringOffset) : builder.CreateString(_o.PRODUCER_SHA256);
+    var _SOURCE_RECEIPTS = default(VectorOffset);
+    if (_o.SOURCE_RECEIPTS != null) {
+      var __SOURCE_RECEIPTS = new Offset<PVNSourceReceipt>[_o.SOURCE_RECEIPTS.Count];
+      for (var _j = 0; _j < __SOURCE_RECEIPTS.Length; ++_j) { __SOURCE_RECEIPTS[_j] = PVNSourceReceipt.Pack(builder, _o.SOURCE_RECEIPTS[_j]); }
+      _SOURCE_RECEIPTS = CreateSOURCE_RECEIPTSVector(builder, __SOURCE_RECEIPTS);
+    }
     return CreatePVN(
       builder,
       _SOURCE_ID,
@@ -234,7 +261,8 @@ public struct PVN : IFlatbufferObject
       _RETRIEVED_AT,
       _SOURCE_SHA256,
       _o.SOURCE_BYTES,
-      _PRODUCER_SHA256);
+      _PRODUCER_SHA256,
+      _SOURCE_RECEIPTS);
   }
 }
 
@@ -254,6 +282,7 @@ public class PVNT
   public string SOURCE_SHA256 { get; set; }
   public ulong SOURCE_BYTES { get; set; }
   public string PRODUCER_SHA256 { get; set; }
+  public List<PVNSourceReceiptT> SOURCE_RECEIPTS { get; set; }
 
   public PVNT() {
     this.SOURCE_ID = null;
@@ -270,6 +299,7 @@ public class PVNT
     this.SOURCE_SHA256 = null;
     this.SOURCE_BYTES = 0;
     this.PRODUCER_SHA256 = null;
+    this.SOURCE_RECEIPTS = null;
   }
   public static PVNT DeserializeFromBinary(byte[] fbBuffer) {
     return PVN.GetRootAsPVN(new ByteBuffer(fbBuffer)).UnPack();
@@ -301,6 +331,7 @@ static public class PVNVerify
       && verifier.VerifyString(tablePos, 26 /*SOURCE_SHA256*/, false)
       && verifier.VerifyField(tablePos, 28 /*SOURCE_BYTES*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyString(tablePos, 30 /*PRODUCER_SHA256*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 32 /*SOURCE_RECEIPTS*/, PVNSourceReceiptVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

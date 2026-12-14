@@ -88,6 +88,138 @@ class _pvnLicenseClassReader extends fb.Reader<pvnLicenseClass> {
       pvnLicenseClass.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  One retrieval of the source identified by the enclosing PVN.
+class PVNSourceReceipt {
+  PVNSourceReceipt._(this._bc, this._bcOffset);
+  factory PVNSourceReceipt(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PVNSourceReceipt> reader = _PVNSourceReceiptReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  RFC 3339 UTC time of retrieval with three fractional digits.
+  String? get RETRIEVED_AT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get retrievedAt => RETRIEVED_AT;
+  ///  SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters.
+  String? get SOURCE_SHA256 => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get sourceSha256 => SOURCE_SHA256;
+  ///  Number of bytes covered by SOURCE_SHA256, including only the bytes
+  ///  received for a range request.
+  int get SOURCE_BYTES => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  int get sourceBytes => SOURCE_BYTES;
+  ///  Public location of the retrieved material, free of access credentials.
+  String? get SOURCE_URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get sourceUrl => SOURCE_URL;
+  ///  Verbatim revision, edition or update marker when the source supplies one.
+  String? get SOURCE_VERSION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get sourceVersion => SOURCE_VERSION;
+
+  @override
+  String toString() {
+    return 'PVNSourceReceipt{retrievedAt: ${retrievedAt}, sourceSha256: ${sourceSha256}, sourceBytes: ${sourceBytes}, sourceUrl: ${sourceUrl}, sourceVersion: ${sourceVersion}}';
+  }
+}
+
+class _PVNSourceReceiptReader extends fb.TableReader<PVNSourceReceipt> {
+  const _PVNSourceReceiptReader();
+
+  @override
+  PVNSourceReceipt createObject(fb.BufferContext bc, int offset) =>
+    PVNSourceReceipt._(bc, offset);
+}
+
+class PVNSourceReceiptBuilder {
+  PVNSourceReceiptBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addRetrievedAtOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceSha256Offset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceBytes(int? SOURCE_BYTES) {
+    fbBuilder.addUint64(2, SOURCE_BYTES);
+    return fbBuilder.offset;
+  }
+  int addSourceUrlOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceVersionOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PVNSourceReceiptObjectBuilder extends fb.ObjectBuilder {
+  final String? _RETRIEVED_AT;
+  final String? _SOURCE_SHA256;
+  final int? _SOURCE_BYTES;
+  final String? _SOURCE_URL;
+  final String? _SOURCE_VERSION;
+
+  PVNSourceReceiptObjectBuilder({
+    String? RETRIEVED_AT,
+    String? retrievedAt,
+    String? SOURCE_SHA256,
+    String? sourceSha256,
+    int? SOURCE_BYTES,
+    int? sourceBytes,
+    String? SOURCE_URL,
+    String? sourceUrl,
+    String? SOURCE_VERSION,
+    String? sourceVersion,
+  })
+      : _RETRIEVED_AT = retrievedAt ?? RETRIEVED_AT,
+        _SOURCE_SHA256 = sourceSha256 ?? SOURCE_SHA256,
+        _SOURCE_BYTES = sourceBytes ?? SOURCE_BYTES,
+        _SOURCE_URL = sourceUrl ?? SOURCE_URL,
+        _SOURCE_VERSION = sourceVersion ?? SOURCE_VERSION;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? RETRIEVED_ATOffset = _RETRIEVED_AT == null ? null
+        : fbBuilder.writeString(_RETRIEVED_AT!);
+    final int? SOURCE_SHA256Offset = _SOURCE_SHA256 == null ? null
+        : fbBuilder.writeString(_SOURCE_SHA256!);
+    final int? SOURCE_URLOffset = _SOURCE_URL == null ? null
+        : fbBuilder.writeString(_SOURCE_URL!);
+    final int? SOURCE_VERSIONOffset = _SOURCE_VERSION == null ? null
+        : fbBuilder.writeString(_SOURCE_VERSION!);
+    fbBuilder.startTable(5);
+    fbBuilder.addOffset(0, RETRIEVED_ATOffset);
+    fbBuilder.addOffset(1, SOURCE_SHA256Offset);
+    fbBuilder.addUint64(2, _SOURCE_BYTES);
+    fbBuilder.addOffset(3, SOURCE_URLOffset);
+    fbBuilder.addOffset(4, SOURCE_VERSIONOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Product Provenance
 class PVN {
   PVN._(this._bc, this._bcOffset);
@@ -140,6 +272,7 @@ class PVN {
   String? get SOURCE_VERSION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
   String? get sourceVersion => SOURCE_VERSION;
   ///  RFC 3339 UTC fixed-millisecond time the source material was retrieved.
+  ///  For several retrievals this is the latest time in SOURCE_RECEIPTS.
   String? get RETRIEVED_AT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
   String? get retrievedAt => RETRIEVED_AT;
   ///  SHA-256 of the exact source payload bytes as retrieved, 64 lowercase
@@ -157,10 +290,20 @@ class PVN {
   ///  Empty when not stated.
   String? get PRODUCER_SHA256 => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
   String? get producerSha256 => PRODUCER_SHA256;
+  ///  An absent or empty vector leaves the scalar fields above in effect
+  ///  for one retrieval.
+  ///  For several retrievals, list every capture of the same SOURCE_ID
+  ///  and SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.
+  ///  Order by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,
+  ///  ascending by UTF-8 bytes with an absent revision treated as empty.
+  ///  Leave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and
+  ///  SOURCE_BYTES at zero. Each digest and length describes one retrieval.
+  List<PVNSourceReceipt>? get SOURCE_RECEIPTS => const fb.ListReader<PVNSourceReceipt>(PVNSourceReceipt.reader).vTableGetNullable(_bc, _bcOffset, 32);
+  List<PVNSourceReceipt>? get sourceReceipts => SOURCE_RECEIPTS;
 
   @override
   String toString() {
-    return 'PVN{sourceId: ${sourceId}, sourceKind: ${sourceKind}, ORIGINATOR: ${ORIGINATOR}, providerId: ${providerId}, PRODUCER: ${PRODUCER}, licenseClass: ${licenseClass}, licenseId: ${licenseId}, LINEAGE: ${LINEAGE}, sourceUrl: ${sourceUrl}, sourceVersion: ${sourceVersion}, retrievedAt: ${retrievedAt}, sourceSha256: ${sourceSha256}, sourceBytes: ${sourceBytes}, producerSha256: ${producerSha256}}';
+    return 'PVN{sourceId: ${sourceId}, sourceKind: ${sourceKind}, ORIGINATOR: ${ORIGINATOR}, providerId: ${providerId}, PRODUCER: ${PRODUCER}, licenseClass: ${licenseClass}, licenseId: ${licenseId}, LINEAGE: ${LINEAGE}, sourceUrl: ${sourceUrl}, sourceVersion: ${sourceVersion}, retrievedAt: ${retrievedAt}, sourceSha256: ${sourceSha256}, sourceBytes: ${sourceBytes}, producerSha256: ${producerSha256}, sourceReceipts: ${sourceReceipts}}';
   }
 }
 
@@ -178,7 +321,7 @@ class PVNBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(14);
+    fbBuilder.startTable(15);
   }
 
   int addSourceIdOffset(int? offset) {
@@ -237,6 +380,10 @@ class PVNBuilder {
     fbBuilder.addOffset(13, offset);
     return fbBuilder.offset;
   }
+  int addSourceReceiptsOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -258,6 +405,7 @@ class PVNObjectBuilder extends fb.ObjectBuilder {
   final String? _SOURCE_SHA256;
   final int? _SOURCE_BYTES;
   final String? _PRODUCER_SHA256;
+  final List<PVNSourceReceiptObjectBuilder>? _SOURCE_RECEIPTS;
 
   PVNObjectBuilder({
     String? SOURCE_ID,
@@ -285,6 +433,8 @@ class PVNObjectBuilder extends fb.ObjectBuilder {
     int? sourceBytes,
     String? PRODUCER_SHA256,
     String? producerSha256,
+    List<PVNSourceReceiptObjectBuilder>? SOURCE_RECEIPTS,
+    List<PVNSourceReceiptObjectBuilder>? sourceReceipts,
   })
       : _SOURCE_ID = sourceId ?? SOURCE_ID,
         _SOURCE_KIND = sourceKind ?? SOURCE_KIND,
@@ -299,7 +449,8 @@ class PVNObjectBuilder extends fb.ObjectBuilder {
         _RETRIEVED_AT = retrievedAt ?? RETRIEVED_AT,
         _SOURCE_SHA256 = sourceSha256 ?? SOURCE_SHA256,
         _SOURCE_BYTES = sourceBytes ?? SOURCE_BYTES,
-        _PRODUCER_SHA256 = producerSha256 ?? PRODUCER_SHA256;
+        _PRODUCER_SHA256 = producerSha256 ?? PRODUCER_SHA256,
+        _SOURCE_RECEIPTS = sourceReceipts ?? SOURCE_RECEIPTS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -326,7 +477,9 @@ class PVNObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SOURCE_SHA256!);
     final int? PRODUCER_SHA256Offset = _PRODUCER_SHA256 == null ? null
         : fbBuilder.writeString(_PRODUCER_SHA256!);
-    fbBuilder.startTable(14);
+    final int? SOURCE_RECEIPTSOffset = _SOURCE_RECEIPTS == null ? null
+        : fbBuilder.writeList(_SOURCE_RECEIPTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(15);
     fbBuilder.addOffset(0, SOURCE_IDOffset);
     fbBuilder.addInt8(1, _SOURCE_KIND?.value);
     fbBuilder.addOffset(2, ORIGINATOROffset);
@@ -341,6 +494,7 @@ class PVNObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(11, SOURCE_SHA256Offset);
     fbBuilder.addUint64(12, _SOURCE_BYTES);
     fbBuilder.addOffset(13, PRODUCER_SHA256Offset);
+    fbBuilder.addOffset(14, SOURCE_RECEIPTSOffset);
     return fbBuilder.endTable();
   }
 

@@ -121,6 +121,7 @@ class PVN(object):
         return None
 
     # RFC 3339 UTC fixed-millisecond time the source material was retrieved.
+    # For several retrievals this is the latest time in SOURCE_RECEIPTS.
     # PVN
     def RETRIEVED_AT(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
@@ -158,8 +159,41 @@ class PVN(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # An absent or empty vector leaves the scalar fields above in effect
+    # for one retrieval.
+    # For several retrievals, list every capture of the same SOURCE_ID
+    # and SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.
+    # Order by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,
+    # ascending by UTF-8 bytes with an absent revision treated as empty.
+    # Leave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and
+    # SOURCE_BYTES at zero. Each digest and length describes one retrieval.
+    # PVN
+    def SOURCE_RECEIPTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from PVNSourceReceipt import PVNSourceReceipt
+            obj = PVNSourceReceipt()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PVN
+    def SOURCE_RECEIPTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PVN
+    def SOURCE_RECEIPTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        return o == 0
+
 def PVNStart(builder):
-    builder.StartObject(14)
+    builder.StartObject(15)
 
 def Start(builder):
     PVNStart(builder)
@@ -248,12 +282,35 @@ def PVNAddPRODUCER_SHA256(builder, PRODUCER_SHA256):
 def AddPRODUCER_SHA256(builder, PRODUCER_SHA256):
     PVNAddPRODUCER_SHA256(builder, PRODUCER_SHA256)
 
+def PVNAddSOURCE_RECEIPTS(builder, SOURCE_RECEIPTS):
+    builder.PrependUOffsetTRelativeSlot(14, flatbuffers.number_types.UOffsetTFlags.py_type(SOURCE_RECEIPTS), 0)
+
+def AddSOURCE_RECEIPTS(builder, SOURCE_RECEIPTS):
+    PVNAddSOURCE_RECEIPTS(builder, SOURCE_RECEIPTS)
+
+def PVNStartSOURCE_RECEIPTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartSOURCE_RECEIPTSVector(builder, numElems):
+    return PVNStartSOURCE_RECEIPTSVector(builder, numElems)
+
+def PVNCreateSOURCE_RECEIPTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSOURCE_RECEIPTSVector(builder, data):
+    return PVNCreateSOURCE_RECEIPTSVector(builder, data)
+
 def PVNEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return PVNEnd(builder)
 
+import PVNSourceReceipt
+try:
+    from typing import List
+except:
+    pass
 
 class PVNT(object):
 
@@ -274,6 +331,7 @@ class PVNT(object):
         SOURCE_SHA256 = None,
         SOURCE_BYTES = 0,
         PRODUCER_SHA256 = None,
+        SOURCE_RECEIPTS = None,
     ):
         self.SOURCE_ID = SOURCE_ID  # type: Optional[str]
         self.SOURCE_KIND = SOURCE_KIND  # type: int
@@ -289,6 +347,7 @@ class PVNT(object):
         self.SOURCE_SHA256 = SOURCE_SHA256  # type: Optional[str]
         self.SOURCE_BYTES = SOURCE_BYTES  # type: int
         self.PRODUCER_SHA256 = PRODUCER_SHA256  # type: Optional[str]
+        self.SOURCE_RECEIPTS = SOURCE_RECEIPTS  # type: Optional[List[PVNSourceReceipt.PVNSourceReceiptT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -325,6 +384,14 @@ class PVNT(object):
         self.SOURCE_SHA256 = PVN.SOURCE_SHA256()
         self.SOURCE_BYTES = PVN.SOURCE_BYTES()
         self.PRODUCER_SHA256 = PVN.PRODUCER_SHA256()
+        if not PVN.SOURCE_RECEIPTSIsNone():
+            self.SOURCE_RECEIPTS = []
+            for i in range(PVN.SOURCE_RECEIPTSLength()):
+                if PVN.SOURCE_RECEIPTS(i) is None:
+                    self.SOURCE_RECEIPTS.append(None)
+                else:
+                    pVNSourceReceipt_ = PVNSourceReceipt.PVNSourceReceiptT.InitFromObj(PVN.SOURCE_RECEIPTS(i))
+                    self.SOURCE_RECEIPTS.append(pVNSourceReceipt_)
 
     # PVNT
     def Pack(self, builder):
@@ -350,6 +417,14 @@ class PVNT(object):
             SOURCE_SHA256 = builder.CreateString(self.SOURCE_SHA256)
         if self.PRODUCER_SHA256 is not None:
             PRODUCER_SHA256 = builder.CreateString(self.PRODUCER_SHA256)
+        if self.SOURCE_RECEIPTS is not None:
+            SOURCE_RECEIPTSlist = []
+            for i in range(len(self.SOURCE_RECEIPTS)):
+                SOURCE_RECEIPTSlist.append(self.SOURCE_RECEIPTS[i].Pack(builder))
+            PVNStartSOURCE_RECEIPTSVector(builder, len(self.SOURCE_RECEIPTS))
+            for i in reversed(range(len(self.SOURCE_RECEIPTS))):
+                builder.PrependUOffsetTRelative(SOURCE_RECEIPTSlist[i])
+            SOURCE_RECEIPTS = builder.EndVector()
         PVNStart(builder)
         if self.SOURCE_ID is not None:
             PVNAddSOURCE_ID(builder, SOURCE_ID)
@@ -376,5 +451,7 @@ class PVNT(object):
         PVNAddSOURCE_BYTES(builder, self.SOURCE_BYTES)
         if self.PRODUCER_SHA256 is not None:
             PVNAddPRODUCER_SHA256(builder, PRODUCER_SHA256)
+        if self.SOURCE_RECEIPTS is not None:
+            PVNAddSOURCE_RECEIPTS(builder, SOURCE_RECEIPTS)
         PVN = PVNEnd(builder)
         return PVN

@@ -1660,6 +1660,7 @@ export * from './purchaseTier.js';
 export * from './PVN.js';
 export * from './pvnLicenseClass.js';
 export * from './pvnSourceKind.js';
+export * from './PVNSourceReceipt.js';
 export * from './QEM.js';
 export * from './QEMTokenVector.js';
 export * from './QRP.js';
