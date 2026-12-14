@@ -74,6 +74,7 @@ import DMG.main_generated
 import DOA.main_generated
 import DPM.main_generated
 import DRB.main_generated
+import DSR.main_generated
 import DSS.main_generated
 import DTT.main_generated
 import EGP.main_generated
@@ -1068,6 +1069,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_WXA = 329
     RecordTypeExtended_MLS = 330
     RecordTypeExtended_XRC = 331
+    RecordTypeExtended_DSR = 332
 
 class Record
 

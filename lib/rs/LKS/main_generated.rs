@@ -380,6 +380,7 @@ impl<'a> LKS<'a> {
     pub const VT_FREQUENCY2_TO1_HZ: ::flatbuffers::VOffsetT = 58;
     pub const VT_TRANSMIT_POWER1_TO2_KW: ::flatbuffers::VOffsetT = 60;
     pub const VT_RECEIVED_POWER2_TO1_DBM: ::flatbuffers::VOffsetT = 62;
+    pub const VT_STATUS_TIME: ::flatbuffers::VOffsetT = 64;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -402,6 +403,7 @@ impl<'a> LKS<'a> {
         builder.add_END_POINT2_LAT(args.END_POINT2_LAT);
         builder.add_END_POINT1_LON(args.END_POINT1_LON);
         builder.add_END_POINT1_LAT(args.END_POINT1_LAT);
+        if let Some(x) = args.STATUS_TIME { builder.add_STATUS_TIME(x); }
         if let Some(x) = args.OPS_CAP { builder.add_OPS_CAP(x); }
         if let Some(x) = args.SYS_CAP { builder.add_SYS_CAP(x); }
         if let Some(x) = args.END_POINT2_NAME { builder.add_END_POINT2_NAME(x); }
@@ -484,6 +486,9 @@ impl<'a> LKS<'a> {
         let FREQUENCY2_TO1_HZ = self.FREQUENCY2_TO1_HZ();
         let TRANSMIT_POWER1_TO2_KW = self.TRANSMIT_POWER1_TO2_KW();
         let RECEIVED_POWER2_TO1_DBM = self.RECEIVED_POWER2_TO1_DBM();
+        let STATUS_TIME = self.STATUS_TIME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         LKST {
             ID,
             ID_ON_ORBIT1,
@@ -515,6 +520,7 @@ impl<'a> LKS<'a> {
             FREQUENCY2_TO1_HZ,
             TRANSMIT_POWER1_TO2_KW,
             RECEIVED_POWER2_TO1_DBM,
+            STATUS_TIME,
         }
     }
 
@@ -790,6 +796,17 @@ impl<'a> LKS<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(LKS::VT_RECEIVED_POWER2_TO1_DBM, Some(f64::NAN)).unwrap()}
     }
+
+    /// Time at which LINK_STATE and the per-direction values of this record were
+    /// observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
+    /// timestamp, the same value as $SEN.STATUS_TIME
+    #[inline]
+    pub fn STATUS_TIME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LKS::VT_STATUS_TIME, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for LKS<'_> {
@@ -828,6 +845,7 @@ impl ::flatbuffers::Verifiable for LKS<'_> {
             .visit_field::<f64>("FREQUENCY2_TO1_HZ", Self::VT_FREQUENCY2_TO1_HZ, false)?
             .visit_field::<f64>("TRANSMIT_POWER1_TO2_KW", Self::VT_TRANSMIT_POWER1_TO2_KW, false)?
             .visit_field::<f64>("RECEIVED_POWER2_TO1_DBM", Self::VT_RECEIVED_POWER2_TO1_DBM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STATUS_TIME", Self::VT_STATUS_TIME, false)?
             .finish();
         Ok(())
     }
@@ -864,6 +882,7 @@ pub struct LKSArgs<'a> {
     pub FREQUENCY2_TO1_HZ: f64,
     pub TRANSMIT_POWER1_TO2_KW: f64,
     pub RECEIVED_POWER2_TO1_DBM: f64,
+    pub STATUS_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for LKSArgs<'a> {
@@ -900,6 +919,7 @@ impl<'a> Default for LKSArgs<'a> {
             FREQUENCY2_TO1_HZ: f64::NAN,
             TRANSMIT_POWER1_TO2_KW: f64::NAN,
             RECEIVED_POWER2_TO1_DBM: f64::NAN,
+            STATUS_TIME: None,
         }
     }
 }
@@ -1061,6 +1081,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LKSBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_STATUS_TIME(&mut self, STATUS_TIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LKS::VT_STATUS_TIME, STATUS_TIME);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LKSBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         LKSBuilder {
@@ -1109,6 +1134,7 @@ impl ::core::fmt::Debug for LKS<'_> {
         ds.field("FREQUENCY2_TO1_HZ", &self.FREQUENCY2_TO1_HZ());
         ds.field("TRANSMIT_POWER1_TO2_KW", &self.TRANSMIT_POWER1_TO2_KW());
         ds.field("RECEIVED_POWER2_TO1_DBM", &self.RECEIVED_POWER2_TO1_DBM());
+        ds.field("STATUS_TIME", &self.STATUS_TIME());
         ds.finish()
     }
 }
@@ -1146,6 +1172,7 @@ pub struct LKST {
     pub FREQUENCY2_TO1_HZ: f64,
     pub TRANSMIT_POWER1_TO2_KW: f64,
     pub RECEIVED_POWER2_TO1_DBM: f64,
+    pub STATUS_TIME: Option<alloc::string::String>,
 }
 
 impl Default for LKST {
@@ -1181,6 +1208,7 @@ impl Default for LKST {
             FREQUENCY2_TO1_HZ: f64::NAN,
             TRANSMIT_POWER1_TO2_KW: f64::NAN,
             RECEIVED_POWER2_TO1_DBM: f64::NAN,
+            STATUS_TIME: None,
         }
     }
 }
@@ -1248,6 +1276,9 @@ impl LKST {
         let FREQUENCY2_TO1_HZ = self.FREQUENCY2_TO1_HZ;
         let TRANSMIT_POWER1_TO2_KW = self.TRANSMIT_POWER1_TO2_KW;
         let RECEIVED_POWER2_TO1_DBM = self.RECEIVED_POWER2_TO1_DBM;
+        let STATUS_TIME = self.STATUS_TIME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         LKS::create(_fbb, &LKSArgs{
             ID,
             ID_ON_ORBIT1,
@@ -1279,6 +1310,7 @@ impl LKST {
             FREQUENCY2_TO1_HZ,
             TRANSMIT_POWER1_TO2_KW,
             RECEIVED_POWER2_TO1_DBM,
+            STATUS_TIME,
         })
     }
 }

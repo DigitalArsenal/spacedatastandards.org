@@ -1,0 +1,139 @@
+// Hash: c46f14be46dbf7e8620bd6f37c740d963cd0e8834456a726fd624e95e9a2831d
+// Version: 1.338.0
+// -----------------------------------END_HEADER
+// Data Source Record (DSR)
+// Description
+// What an SDN node knows about one external data source that a data_proxy
+// module serves by pass-through: identity, terms, the record types served,
+// the upstream revision and freshness, health and limits. Metadata only: a
+// DSR never carries the source's records, and the node stores none.
+//
+// Records are requested with $QRP. Its SCHEMA_NAME is one SERVED_TYPES
+// SCHEMA_CODE; the proxy turns the request into upstream requests and streams
+// the translated records back behind the $QRP page header.
+//
+// A fact the proxy does not know is absent: an empty string, a zero time, a
+// false HAS_ flag. An empty LICENSE means the source states no terms; it is
+// never a grant.
+
+/// How a REVISION identifies an upstream version. Append new values only;
+/// never reorder or reuse existing values.
+enum dsrRevisionKind : byte {
+  /// Not stated. On a served type, the source-level REVISION applies.
+  UNSPECIFIED = 0,
+  /// Git commit SHA of the source repository.
+  GIT_COMMIT = 1,
+  /// Git tree SHA of the directory the records are read from.
+  GIT_TREE = 2,
+  /// HTTP ETag of the upstream resource, verbatim with its quotes.
+  ETAG = 3,
+  /// HTTP Last-Modified of the upstream resource, verbatim.
+  LAST_MODIFIED = 4,
+  /// A timestamp the upstream writes into its own payload, verbatim (DSN Now
+  /// dsn.xml <timestamp>, epoch milliseconds).
+  PAYLOAD_TIMESTAMP = 5
+}
+
+/// Health of the upstream as of LAST_CHECKED_AT_MS. Append new values only;
+/// never reorder or reuse existing values.
+enum dsrStatus : byte {
+  /// Not probed yet.
+  UNSPECIFIED = 0,
+  /// The last probe succeeded.
+  OK = 1,
+  /// The upstream answered, but a resource of it failed or answered stale.
+  DEGRADED = 2,
+  /// The last probe failed; LAST_ERROR says how.
+  DOWN = 3
+}
+
+/// One SDS record type the proxy serves from this source.
+table DSRServedType {
+  /// Three-letter SDS code without the dollar sign, e.g. "ADF". A $QRP
+  /// request names it in SCHEMA_NAME.
+  SCHEMA_CODE:string (required);
+  /// SDS schema version of the served records, from the standard's main.fbs
+  /// header, e.g. "1.324.2".
+  SCHEMA_VERSION:string;
+  /// True when UPSTREAM_RECORD_COUNT is known.
+  HAS_UPSTREAM_RECORD_COUNT:bool = false;
+  /// Records of this type the upstream holds as of the probe at
+  /// LAST_CHECKED_AT_MS; a live source counts its current snapshot. Valid only
+  /// when HAS_UPSTREAM_RECORD_COUNT is true.
+  UPSTREAM_RECORD_COUNT:uint64;
+  /// When the upstream last changed the data behind this type (Unix ms, UTC);
+  /// 0 = not known.
+  UPSTREAM_UPDATED_AT_MS:int64;
+  /// Upstream resource this type is read from when it is not BASE_URL, e.g.
+  /// DSN Now config.xml for $GST.
+  SOURCE_URL:string;
+  /// How REVISION identifies the version of SOURCE_URL; UNSPECIFIED = the
+  /// source-level REVISION applies.
+  REVISION_KIND:dsrRevisionKind = UNSPECIFIED;
+  /// Upstream version this type reflects, per REVISION_KIND.
+  REVISION:string;
+}
+
+/// What an SDN node knows about one external data source it proxies.
+table DSR {
+  /// Stable identifier of the source, unique on the serving node, e.g.
+  /// "skydex", "dsn-now".
+  SOURCE_ID:string (required);
+  /// Display name, e.g. "Skydex".
+  NAME:string;
+  /// Who publishes the source, e.g. "NASA Jet Propulsion Laboratory".
+  PROVIDER:string;
+  /// Root URL of the upstream the proxy reads: a document endpoint or the
+  /// repository the records are read from.
+  BASE_URL:string;
+  /// What the source holds, in a sentence or two.
+  DESCRIPTION:string;
+  /// SPDX identifier of the terms that cover the served records, e.g.
+  /// "CC-BY-4.0"; empty when the source states none (unknown terms, never a
+  /// grant).
+  LICENSE:string;
+  /// URL of the license text.
+  LICENSE_URL:string;
+  /// Credit the source requires on its records and anything derived from
+  /// them, verbatim.
+  ATTRIBUTION:string;
+  /// URL of the source's own terms of use, when it publishes them.
+  TERMS_URL:string;
+  /// Record types the proxy serves from this source.
+  SERVED_TYPES:[DSRServedType];
+  /// How REVISION identifies the upstream version.
+  REVISION_KIND:dsrRevisionKind = UNSPECIFIED;
+  /// Upstream version the proxy last saw, per REVISION_KIND, e.g. a git
+  /// commit SHA.
+  REVISION:string;
+  /// HTTP ETag of the last probe response, verbatim; the validator of the
+  /// next conditional probe.
+  ETAG:string;
+  /// HTTP Last-Modified of the last probe response, verbatim.
+  LAST_MODIFIED:string;
+  /// When the upstream last changed (Unix ms, UTC); 0 = not known.
+  UPSTREAM_UPDATED_AT_MS:int64;
+  /// When the proxy last probed the upstream (Unix ms, UTC); 0 = never.
+  LAST_CHECKED_AT_MS:int64;
+  /// Seconds between the proxy's probes of the upstream; 0 = not scheduled.
+  REFRESH_CADENCE_S:uint32;
+  /// Health of the upstream as of LAST_CHECKED_AT_MS.
+  STATUS:dsrStatus = UNSPECIFIED;
+  /// Message of the most recent failed probe or pass-through upstream
+  /// request; empty when none.
+  LAST_ERROR:string;
+  /// When LAST_ERROR occurred (Unix ms, UTC); 0 = none.
+  LAST_ERROR_AT_MS:int64;
+  /// Most upstream requests per minute the proxy makes to this source; 0 = no
+  /// limit applied.
+  RATE_LIMIT_PER_MIN:uint32;
+  /// Most records the proxy returns in one $QRP page; 0 = no limit beyond
+  /// the request's LIMIT.
+  MAX_RECORDS_PER_RESPONSE:uint32;
+  /// $STF.LISTING_ID of the listing that sells access to this source; empty
+  /// when access is open.
+  LISTING_ID:string;
+}
+
+root_type DSR;
+file_identifier "$DSR";

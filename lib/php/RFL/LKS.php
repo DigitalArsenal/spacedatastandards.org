@@ -302,22 +302,31 @@ class LKS extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Time at which LINK_STATE and the per-direction values of this record were
+    /// observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
+    /// timestamp, the same value as $SEN.STATUS_TIME
+    public function getSTATUS_TIME()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startLKS(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(30);
+        $builder->StartObject(31);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return LKS
      */
-    public static function createLKS(FlatBufferBuilder $builder, $ID, $ID_ON_ORBIT1, $SAT_NO1, $ID_ON_ORBIT2, $SAT_NO2, $CONSTELLATION, $LINK_NAME, $LINK_TYPE, $LINK_STATE, $BAND, $LINK_START_TIME, $LINK_STOP_TIME, $ID_BEAM1, $END_POINT1_NAME, $END_POINT1_LAT, $END_POINT1_LON, $ID_BEAM2, $END_POINT2_NAME, $END_POINT2_LAT, $END_POINT2_LON, $DATA_RATE1_TO2, $DATA_RATE2_TO1, $SYS_CAP, $OPS_CAP, $SIGNAL_TYPE1_TO2, $SIGNAL_TYPE2_TO1, $FREQUENCY1_TO2_HZ, $FREQUENCY2_TO1_HZ, $TRANSMIT_POWER1_TO2_KW, $RECEIVED_POWER2_TO1_DBM)
+    public static function createLKS(FlatBufferBuilder $builder, $ID, $ID_ON_ORBIT1, $SAT_NO1, $ID_ON_ORBIT2, $SAT_NO2, $CONSTELLATION, $LINK_NAME, $LINK_TYPE, $LINK_STATE, $BAND, $LINK_START_TIME, $LINK_STOP_TIME, $ID_BEAM1, $END_POINT1_NAME, $END_POINT1_LAT, $END_POINT1_LON, $ID_BEAM2, $END_POINT2_NAME, $END_POINT2_LAT, $END_POINT2_LON, $DATA_RATE1_TO2, $DATA_RATE2_TO1, $SYS_CAP, $OPS_CAP, $SIGNAL_TYPE1_TO2, $SIGNAL_TYPE2_TO1, $FREQUENCY1_TO2_HZ, $FREQUENCY2_TO1_HZ, $TRANSMIT_POWER1_TO2_KW, $RECEIVED_POWER2_TO1_DBM, $STATUS_TIME)
     {
-        $builder->startObject(30);
+        $builder->startObject(31);
         self::addID($builder, $ID);
         self::addID_ON_ORBIT1($builder, $ID_ON_ORBIT1);
         self::addSAT_NO1($builder, $SAT_NO1);
@@ -348,6 +357,7 @@ class LKS extends Table
         self::addFREQUENCY2_TO1_HZ($builder, $FREQUENCY2_TO1_HZ);
         self::addTRANSMIT_POWER1_TO2_KW($builder, $TRANSMIT_POWER1_TO2_KW);
         self::addRECEIVED_POWER2_TO1_DBM($builder, $RECEIVED_POWER2_TO1_DBM);
+        self::addSTATUS_TIME($builder, $STATUS_TIME);
         $o = $builder->endObject();
         return $o;
     }
@@ -650,6 +660,16 @@ class LKS extends Table
     public static function addRECEIVED_POWER2_TO1_DBM(FlatBufferBuilder $builder, $RECEIVED_POWER2_TO1_DBM)
     {
         $builder->addDoubleX(29, $RECEIVED_POWER2_TO1_DBM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSTATUS_TIME(FlatBufferBuilder $builder, $STATUS_TIME)
+    {
+        $builder->addOffsetX(30, $STATUS_TIME, 0);
     }
 
     /**

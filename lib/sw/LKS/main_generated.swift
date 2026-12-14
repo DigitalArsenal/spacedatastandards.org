@@ -102,6 +102,7 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let FREQUENCY2_TO1_HZ: VOffset = 58
     static let TRANSMIT_POWER1_TO2_KW: VOffset = 60
     static let RECEIVED_POWER2_TO1_DBM: VOffset = 62
+    static let STATUS_TIME: VOffset = 64
   }
 
   ///  Unique identifier
@@ -181,7 +182,12 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now
   ///  downlink power); NaN when not stated
   public var RECEIVED_POWER2_TO1_DBM: Double { let o = _accessor.offset(VT.RECEIVED_POWER2_TO1_DBM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startLKS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
+  ///  Time at which LINK_STATE and the per-direction values of this record were
+  ///  observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
+  ///  timestamp, the same value as $SEN.STATUS_TIME
+  public var STATUS_TIME: String? { let o = _accessor.offset(VT.STATUS_TIME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STATUS_TIMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STATUS_TIME) }
+  public static func startLKS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_ON_ORBIT1: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_ON_ORBIT1, at: VT.ID_ON_ORBIT1) }
   public static func add(SAT_NO1: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAT_NO1, def: 0, at: VT.SAT_NO1) }
@@ -212,6 +218,7 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(FREQUENCY2_TO1_HZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQUENCY2_TO1_HZ, def: .nan, at: VT.FREQUENCY2_TO1_HZ) }
   public static func add(TRANSMIT_POWER1_TO2_KW: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRANSMIT_POWER1_TO2_KW, def: .nan, at: VT.TRANSMIT_POWER1_TO2_KW) }
   public static func add(RECEIVED_POWER2_TO1_DBM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECEIVED_POWER2_TO1_DBM, def: .nan, at: VT.RECEIVED_POWER2_TO1_DBM) }
+  public static func add(STATUS_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATUS_TIME, at: VT.STATUS_TIME) }
   public static func endLKS(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createLKS(
     _ fbb: inout FlatBufferBuilder,
@@ -244,7 +251,8 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     FREQUENCY1_TO2_HZ: Double = .nan,
     FREQUENCY2_TO1_HZ: Double = .nan,
     TRANSMIT_POWER1_TO2_KW: Double = .nan,
-    RECEIVED_POWER2_TO1_DBM: Double = .nan
+    RECEIVED_POWER2_TO1_DBM: Double = .nan,
+    STATUS_TIMEOffset STATUS_TIME: Offset = Offset()
   ) -> Offset {
     let __start = LKS.startLKS(&fbb)
     LKS.add(ID: ID, &fbb)
@@ -277,6 +285,7 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LKS.add(FREQUENCY2_TO1_HZ: FREQUENCY2_TO1_HZ, &fbb)
     LKS.add(TRANSMIT_POWER1_TO2_KW: TRANSMIT_POWER1_TO2_KW, &fbb)
     LKS.add(RECEIVED_POWER2_TO1_DBM: RECEIVED_POWER2_TO1_DBM, &fbb)
+    LKS.add(STATUS_TIME: STATUS_TIME, &fbb)
     return LKS.endLKS(&fbb, start: __start)
   }
 
@@ -312,6 +321,7 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.FREQUENCY2_TO1_HZ, fieldName: "FREQUENCY2_TO1_HZ", required: false, type: Double.self)
     try _v.visit(field: VT.TRANSMIT_POWER1_TO2_KW, fieldName: "TRANSMIT_POWER1_TO2_KW", required: false, type: Double.self)
     try _v.visit(field: VT.RECEIVED_POWER2_TO1_DBM, fieldName: "RECEIVED_POWER2_TO1_DBM", required: false, type: Double.self)
+    try _v.visit(field: VT.STATUS_TIME, fieldName: "STATUS_TIME", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

@@ -174,7 +174,8 @@ struct LKS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_FREQUENCY1_TO2_HZ = 56,
     VT_FREQUENCY2_TO1_HZ = 58,
     VT_TRANSMIT_POWER1_TO2_KW = 60,
-    VT_RECEIVED_POWER2_TO1_DBM = 62
+    VT_RECEIVED_POWER2_TO1_DBM = 62,
+    VT_STATUS_TIME = 64
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -299,6 +300,12 @@ struct LKS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double RECEIVED_POWER2_TO1_DBM() const {
     return GetField<double>(VT_RECEIVED_POWER2_TO1_DBM, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Time at which LINK_STATE and the per-direction values of this record were
+  /// observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
+  /// timestamp, the same value as $SEN.STATUS_TIME
+  const ::flatbuffers::String *STATUS_TIME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STATUS_TIME);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -346,6 +353,8 @@ struct LKS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_FREQUENCY2_TO1_HZ, 8) &&
            VerifyField<double>(verifier, VT_TRANSMIT_POWER1_TO2_KW, 8) &&
            VerifyField<double>(verifier, VT_RECEIVED_POWER2_TO1_DBM, 8) &&
+           VerifyOffset(verifier, VT_STATUS_TIME) &&
+           verifier.VerifyString(STATUS_TIME()) &&
            verifier.EndTable();
   }
 };
@@ -444,6 +453,9 @@ struct LKSBuilder {
   void add_RECEIVED_POWER2_TO1_DBM(double RECEIVED_POWER2_TO1_DBM) {
     fbb_.AddElement<double>(LKS::VT_RECEIVED_POWER2_TO1_DBM, RECEIVED_POWER2_TO1_DBM, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_STATUS_TIME(::flatbuffers::Offset<::flatbuffers::String> STATUS_TIME) {
+    fbb_.AddOffset(LKS::VT_STATUS_TIME, STATUS_TIME);
+  }
   explicit LKSBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -486,7 +498,8 @@ inline ::flatbuffers::Offset<LKS> CreateLKS(
     double FREQUENCY1_TO2_HZ = std::numeric_limits<double>::quiet_NaN(),
     double FREQUENCY2_TO1_HZ = std::numeric_limits<double>::quiet_NaN(),
     double TRANSMIT_POWER1_TO2_KW = std::numeric_limits<double>::quiet_NaN(),
-    double RECEIVED_POWER2_TO1_DBM = std::numeric_limits<double>::quiet_NaN()) {
+    double RECEIVED_POWER2_TO1_DBM = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> STATUS_TIME = 0) {
   LKSBuilder builder_(_fbb);
   builder_.add_RECEIVED_POWER2_TO1_DBM(RECEIVED_POWER2_TO1_DBM);
   builder_.add_TRANSMIT_POWER1_TO2_KW(TRANSMIT_POWER1_TO2_KW);
@@ -498,6 +511,7 @@ inline ::flatbuffers::Offset<LKS> CreateLKS(
   builder_.add_END_POINT2_LAT(END_POINT2_LAT);
   builder_.add_END_POINT1_LON(END_POINT1_LON);
   builder_.add_END_POINT1_LAT(END_POINT1_LAT);
+  builder_.add_STATUS_TIME(STATUS_TIME);
   builder_.add_OPS_CAP(OPS_CAP);
   builder_.add_SYS_CAP(SYS_CAP);
   builder_.add_END_POINT2_NAME(END_POINT2_NAME);
@@ -552,7 +566,8 @@ inline ::flatbuffers::Offset<LKS> CreateLKSDirect(
     double FREQUENCY1_TO2_HZ = std::numeric_limits<double>::quiet_NaN(),
     double FREQUENCY2_TO1_HZ = std::numeric_limits<double>::quiet_NaN(),
     double TRANSMIT_POWER1_TO2_KW = std::numeric_limits<double>::quiet_NaN(),
-    double RECEIVED_POWER2_TO1_DBM = std::numeric_limits<double>::quiet_NaN()) {
+    double RECEIVED_POWER2_TO1_DBM = std::numeric_limits<double>::quiet_NaN(),
+    const char *STATUS_TIME = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_ON_ORBIT1__ = ID_ON_ORBIT1 ? _fbb.CreateString(ID_ON_ORBIT1) : 0;
   auto ID_ON_ORBIT2__ = ID_ON_ORBIT2 ? _fbb.CreateString(ID_ON_ORBIT2) : 0;
@@ -567,6 +582,7 @@ inline ::flatbuffers::Offset<LKS> CreateLKSDirect(
   auto END_POINT2_NAME__ = END_POINT2_NAME ? _fbb.CreateString(END_POINT2_NAME) : 0;
   auto SYS_CAP__ = SYS_CAP ? _fbb.CreateString(SYS_CAP) : 0;
   auto OPS_CAP__ = OPS_CAP ? _fbb.CreateString(OPS_CAP) : 0;
+  auto STATUS_TIME__ = STATUS_TIME ? _fbb.CreateString(STATUS_TIME) : 0;
   return CreateLKS(
       _fbb,
       ID__,
@@ -598,7 +614,8 @@ inline ::flatbuffers::Offset<LKS> CreateLKSDirect(
       FREQUENCY1_TO2_HZ,
       FREQUENCY2_TO1_HZ,
       TRANSMIT_POWER1_TO2_KW,
-      RECEIVED_POWER2_TO1_DBM);
+      RECEIVED_POWER2_TO1_DBM,
+      STATUS_TIME__);
 }
 
 inline const LKS *GetLKS(const void *buf) {

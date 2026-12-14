@@ -1,0 +1,16 @@
+{
+ "capturedAt": "2026-12-14T20:12:47Z",
+ "note": "Response headers of the two GETs whose bodies are dsn.xml and config.xml in this directory, taken together",
+ "https://eyes.nasa.gov/dsn/data/dsn.xml": {
+  "etag": "\"6c6da51f906135aee3967bce953cd60c\"",
+  "lastModified": "Mon, 14 Dec 2026 20:12:47 GMT",
+  "cacheControl": "max-age=3600, must-revalidate",
+  "contentType": "text/xml"
+ },
+ "https://eyes.nasa.gov/dsn/config.xml": {
+  "etag": "\"8da9ef187e459c6f27f12247e6f0d875\"",
+  "lastModified": "Wed, 30 Sep 2026 22:50:16 GMT",
+  "cacheControl": "max-age=3600, must-revalidate",
+  "contentType": "text/xml"
+ }
+}

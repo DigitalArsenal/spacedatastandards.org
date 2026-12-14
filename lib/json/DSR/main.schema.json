@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "dsrRevisionKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "GIT_COMMIT", "GIT_TREE", "ETAG", "LAST_MODIFIED", "PAYLOAD_TIMESTAMP"]
+    },
+    "dsrStatus" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "OK", "DEGRADED", "DOWN"]
+    },
+    "DSRServedType" : {
+      "type" : "object",
+      "description" : "One SDS record type the proxy serves from this source.",
+      "properties" : {
+        "SCHEMA_CODE" : {
+                "type" : "string",
+                "description" : "Three-letter SDS code without the dollar sign, e.g. \"ADF\". A $QRP\nrequest names it in SCHEMA_NAME."
+              },
+        "SCHEMA_VERSION" : {
+                "type" : "string",
+                "description" : "SDS schema version of the served records, from the standard's main.fbs\nheader, e.g. \"1.324.2\"."
+              },
+        "HAS_UPSTREAM_RECORD_COUNT" : {
+                "type" : "boolean",
+                "description" : "True when UPSTREAM_RECORD_COUNT is known."
+              },
+        "UPSTREAM_RECORD_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Records of this type the upstream holds as of the probe at\nLAST_CHECKED_AT_MS; a live source counts its current snapshot. Valid only\nwhen HAS_UPSTREAM_RECORD_COUNT is true."
+              },
+        "UPSTREAM_UPDATED_AT_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "When the upstream last changed the data behind this type (Unix ms, UTC);\n0 = not known."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Upstream resource this type is read from when it is not BASE_URL, e.g.\nDSN Now config.xml for $GST."
+              },
+        "REVISION_KIND" : {
+                "$ref" : "#/definitions/dsrRevisionKind",
+                "description" : "How REVISION identifies the version of SOURCE_URL; UNSPECIFIED = the\nsource-level REVISION applies."
+              },
+        "REVISION" : {
+                "type" : "string",
+                "description" : "Upstream version this type reflects, per REVISION_KIND."
+              }
+      },
+      "required" : ["SCHEMA_CODE"],
+      "additionalProperties" : false
+    },
+    "DSR" : {
+      "type" : "object",
+      "description" : "What an SDN node knows about one external data source it proxies.",
+      "properties" : {
+        "SOURCE_ID" : {
+                "type" : "string",
+                "description" : "Stable identifier of the source, unique on the serving node, e.g.\n\"skydex\", \"dsn-now\"."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Display name, e.g. \"Skydex\"."
+              },
+        "PROVIDER" : {
+                "type" : "string",
+                "description" : "Who publishes the source, e.g. \"NASA Jet Propulsion Laboratory\"."
+              },
+        "BASE_URL" : {
+                "type" : "string",
+                "description" : "Root URL of the upstream the proxy reads: a document endpoint or the\nrepository the records are read from."
+              },
+        "DESCRIPTION" : {
+                "type" : "string",
+                "description" : "What the source holds, in a sentence or two."
+              },
+        "LICENSE" : {
+                "type" : "string",
+                "description" : "SPDX identifier of the terms that cover the served records, e.g.\n\"CC-BY-4.0\"; empty when the source states none (unknown terms, never a\ngrant)."
+              },
+        "LICENSE_URL" : {
+                "type" : "string",
+                "description" : "URL of the license text."
+              },
+        "ATTRIBUTION" : {
+                "type" : "string",
+                "description" : "Credit the source requires on its records and anything derived from\nthem, verbatim."
+              },
+        "TERMS_URL" : {
+                "type" : "string",
+                "description" : "URL of the source's own terms of use, when it publishes them."
+              },
+        "SERVED_TYPES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/DSRServedType"},
+                "description" : "Record types the proxy serves from this source."
+              },
+        "REVISION_KIND" : {
+                "$ref" : "#/definitions/dsrRevisionKind",
+                "description" : "How REVISION identifies the upstream version."
+              },
+        "REVISION" : {
+                "type" : "string",
+                "description" : "Upstream version the proxy last saw, per REVISION_KIND, e.g. a git\ncommit SHA."
+              },
+        "ETAG" : {
+                "type" : "string",
+                "description" : "HTTP ETag of the last probe response, verbatim; the validator of the\nnext conditional probe."
+              },
+        "LAST_MODIFIED" : {
+                "type" : "string",
+                "description" : "HTTP Last-Modified of the last probe response, verbatim."
+              },
+        "UPSTREAM_UPDATED_AT_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "When the upstream last changed (Unix ms, UTC); 0 = not known."
+              },
+        "LAST_CHECKED_AT_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "When the proxy last probed the upstream (Unix ms, UTC); 0 = never."
+              },
+        "REFRESH_CADENCE_S" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Seconds between the proxy's probes of the upstream; 0 = not scheduled."
+              },
+        "STATUS" : {
+                "$ref" : "#/definitions/dsrStatus",
+                "description" : "Health of the upstream as of LAST_CHECKED_AT_MS."
+              },
+        "LAST_ERROR" : {
+                "type" : "string",
+                "description" : "Message of the most recent failed probe or pass-through upstream\nrequest; empty when none."
+              },
+        "LAST_ERROR_AT_MS" : {
+                "type" : "integer", "minimum" : -9223372036854775808, "maximum" : 9223372036854775807,
+                "description" : "When LAST_ERROR occurred (Unix ms, UTC); 0 = none."
+              },
+        "RATE_LIMIT_PER_MIN" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Most upstream requests per minute the proxy makes to this source; 0 = no\nlimit applied."
+              },
+        "MAX_RECORDS_PER_RESPONSE" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Most records the proxy returns in one $QRP page; 0 = no limit beyond\nthe request's LIMIT."
+              },
+        "LISTING_ID" : {
+                "type" : "string",
+                "description" : "$STF.LISTING_ID of the listing that sells access to this source; empty\nwhen access is open."
+              }
+      },
+      "required" : ["SOURCE_ID"],
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/DSR"
+}

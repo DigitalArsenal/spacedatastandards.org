@@ -272,8 +272,18 @@ class LKS(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Time at which LINK_STATE and the per-direction values of this record were
+    # observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
+    # timestamp, the same value as $SEN.STATUS_TIME
+    # LKS
+    def STATUS_TIME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def LKSStart(builder):
-    builder.StartObject(30)
+    builder.StartObject(31)
 
 def Start(builder):
     LKSStart(builder)
@@ -458,6 +468,12 @@ def LKSAddRECEIVED_POWER2_TO1_DBM(builder, RECEIVED_POWER2_TO1_DBM):
 def AddRECEIVED_POWER2_TO1_DBM(builder, RECEIVED_POWER2_TO1_DBM):
     LKSAddRECEIVED_POWER2_TO1_DBM(builder, RECEIVED_POWER2_TO1_DBM)
 
+def LKSAddSTATUS_TIME(builder, STATUS_TIME):
+    builder.PrependUOffsetTRelativeSlot(30, flatbuffers.number_types.UOffsetTFlags.py_type(STATUS_TIME), 0)
+
+def AddSTATUS_TIME(builder, STATUS_TIME):
+    LKSAddSTATUS_TIME(builder, STATUS_TIME)
+
 def LKSEnd(builder):
     return builder.EndObject()
 
@@ -500,6 +516,7 @@ class LKST(object):
         FREQUENCY2_TO1_HZ = float('nan'),
         TRANSMIT_POWER1_TO2_KW = float('nan'),
         RECEIVED_POWER2_TO1_DBM = float('nan'),
+        STATUS_TIME = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_ON_ORBIT1 = ID_ON_ORBIT1  # type: Optional[str]
@@ -531,6 +548,7 @@ class LKST(object):
         self.FREQUENCY2_TO1_HZ = FREQUENCY2_TO1_HZ  # type: float
         self.TRANSMIT_POWER1_TO2_KW = TRANSMIT_POWER1_TO2_KW  # type: float
         self.RECEIVED_POWER2_TO1_DBM = RECEIVED_POWER2_TO1_DBM  # type: float
+        self.STATUS_TIME = STATUS_TIME  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -583,6 +601,7 @@ class LKST(object):
         self.FREQUENCY2_TO1_HZ = LKS.FREQUENCY2_TO1_HZ()
         self.TRANSMIT_POWER1_TO2_KW = LKS.TRANSMIT_POWER1_TO2_KW()
         self.RECEIVED_POWER2_TO1_DBM = LKS.RECEIVED_POWER2_TO1_DBM()
+        self.STATUS_TIME = LKS.STATUS_TIME()
 
     # LKST
     def Pack(self, builder):
@@ -614,6 +633,8 @@ class LKST(object):
             SYS_CAP = builder.CreateString(self.SYS_CAP)
         if self.OPS_CAP is not None:
             OPS_CAP = builder.CreateString(self.OPS_CAP)
+        if self.STATUS_TIME is not None:
+            STATUS_TIME = builder.CreateString(self.STATUS_TIME)
         LKSStart(builder)
         if self.ID is not None:
             LKSAddID(builder, ID)
@@ -659,5 +680,7 @@ class LKST(object):
         LKSAddFREQUENCY2_TO1_HZ(builder, self.FREQUENCY2_TO1_HZ)
         LKSAddTRANSMIT_POWER1_TO2_KW(builder, self.TRANSMIT_POWER1_TO2_KW)
         LKSAddRECEIVED_POWER2_TO1_DBM(builder, self.RECEIVED_POWER2_TO1_DBM)
+        if self.STATUS_TIME is not None:
+            LKSAddSTATUS_TIME(builder, STATUS_TIME)
         LKS = LKSEnd(builder)
         return LKS

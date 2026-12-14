@@ -609,8 +609,26 @@ func (rcv *LKS) MutateReceivedPower2To1Dbm(n float64) bool {
 	return rcv.MutateRECEIVED_POWER2_TO1_DBM(n)
 }
 
+/// Time at which LINK_STATE and the per-direction values of this record were
+/// observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
+/// timestamp, the same value as $SEN.STATUS_TIME
+func (rcv *LKS) STATUS_TIME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LKS) StatusTime() []byte {
+	return rcv.STATUS_TIME()
+}
+
+/// Time at which LINK_STATE and the per-direction values of this record were
+/// observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
+/// timestamp, the same value as $SEN.STATUS_TIME
 func LKSStart(builder *flatbuffers.Builder) {
-	builder.StartObject(30)
+	builder.StartObject(31)
 }
 func LKSAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -791,6 +809,12 @@ func LKSAddRECEIVED_POWER2_TO1_DBM(builder *flatbuffers.Builder, RECEIVED_POWER2
 }
 func LKSAddReceivedPower2To1Dbm(builder *flatbuffers.Builder, RECEIVED_POWER2_TO1_DBM float64) {
 	LKSAddRECEIVED_POWER2_TO1_DBM(builder, RECEIVED_POWER2_TO1_DBM)
+}
+func LKSAddSTATUS_TIME(builder *flatbuffers.Builder, STATUS_TIME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(30, flatbuffers.UOffsetT(STATUS_TIME), 0)
+}
+func LKSAddStatusTime(builder *flatbuffers.Builder, STATUS_TIME flatbuffers.UOffsetT) {
+	LKSAddSTATUS_TIME(builder, STATUS_TIME)
 }
 func LKSEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
