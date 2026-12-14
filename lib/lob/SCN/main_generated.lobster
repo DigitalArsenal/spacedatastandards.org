@@ -162,13 +162,88 @@ class SCNDisplayStyle : flatbuffers.handle
         return flatbuffers.field_float64(buf_, pos_, 68, nan)
     def COVARIANCE_COUNT() -> float:
         return flatbuffers.field_float64(buf_, pos_, 70, nan)
+    /// Maximum number of group members whose orbit paths are drawn (NaN when unset).
+    def PATH_LIMIT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 72, nan)
+    /// 3D model uniform scale multiplier (NaN when unset).
+    def MODEL_SCALE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 74, nan)
+    /// Attitude control law identifier for spacecraft orientation.
+    def ATTITUDE_LAW() -> string:
+        return flatbuffers.field_string(buf_, pos_, 76)
+    /// Body axis aligned by the attitude law.
+    def ATTITUDE_AXIS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 78)
+    /// Target entity or direction reference for the attitude law.
+    def ATTITUDE_TARGET() -> string:
+        return flatbuffers.field_string(buf_, pos_, 80)
+    /// Maximum attitude slew rate in degrees per second (NaN when unset).
+    def ATTITUDE_SLEW_RATE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 82, nan)
+    /// Sensor volume base color token (#rrggbb).
+    def SENSOR_COLOR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 84)
+    /// Sensor volume opacity from 0 to 1 (NaN when unset).
+    def SENSOR_OPACITY() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 86, nan)
+    /// Sensor viewshed visible-region color token (#rrggbb).
+    def SENSOR_VISIBLE_COLOR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 88)
+    /// Sensor viewshed occluded-region color token (#rrggbb).
+    def SENSOR_OCCLUDED_COLOR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 90)
+    /// Sensor surface intersection line color token (#rrggbb).
+    def SENSOR_INTERSECTION_COLOR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 92)
+    /// Sensor display mode identifier (VOLUME, RADIATION, or BOTH).
+    def SENSOR_DISPLAY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 94)
+    /// Sensor volume surface style identifier (GRID, SOLID, or STRIPES).
+    def SENSOR_SURFACE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 96)
+    /// Alternate stripe color token (#rrggbb) for STRIPES surface mode.
+    def SENSOR_STRIPE_COLOR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 98)
+    /// Toggle for drawing the sensor ground intersection curve.
+    def SENSOR_INTERSECTION() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 100, 0))
+    /// Toggle for drawing the 3D sensor volume geometry.
+    def SENSOR_VOLUME() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 102, 0))
+    /// Toggle for drawing the far end cap of the sensor volume.
+    def SENSOR_END_CAP() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 104, 0))
+    /// Toggle for projecting the sensor terrain viewshed overlay.
+    def SENSOR_VIEWSHED() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 106, 0))
+    /// Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).
+    def SENSOR_OVERLAY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 108)
+    /// Toggle for terminating sensor rays at terrain occlusion.
+    def SENSOR_STOP_AT_OCCLUSION() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 110, 0))
+    /// Toggle for clamping sensor intersection and viewshed onto terrain.
+    def SENSOR_ON_TERRAIN() -> scnToggle:
+        return scnToggle(flatbuffers.field_int8(buf_, pos_, 112, 0))
+    /// Viewshed shadow-map texture resolution in pixels (NaN when unset).
+    def SENSOR_RESOLUTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 114, nan)
+    /// RF antenna lobe cutoff threshold in dB below peak (NaN when unset).
+    def SENSOR_LOBE_CUTOFF_DB() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 116, nan)
+    /// Pixel size of catalog dots detected inside this sensor cone (NaN when unset).
+    def SENSOR_DETECTED_DOT_SIZE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 118, nan)
+    /// Color token (#rrggbb) of catalog dots detected inside this sensor cone.
+    def SENSOR_DETECTED_DOT_COLOR() -> string:
+        return flatbuffers.field_string(buf_, pos_, 120)
 
 def GetRootAsSCNDisplayStyle(buf:string): return SCNDisplayStyle { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNDisplayStyleBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(34)
+        b_.StartObject(59)
         return this
     def add_DOT_COLOR(DOT_COLOR:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, DOT_COLOR)
@@ -271,6 +346,81 @@ struct SCNDisplayStyleBuilder:
         return this
     def add_COVARIANCE_COUNT(COVARIANCE_COUNT:float):
         b_.PrependFloat64Slot(33, COVARIANCE_COUNT, nan)
+        return this
+    def add_PATH_LIMIT(PATH_LIMIT:float):
+        b_.PrependFloat64Slot(34, PATH_LIMIT, nan)
+        return this
+    def add_MODEL_SCALE(MODEL_SCALE:float):
+        b_.PrependFloat64Slot(35, MODEL_SCALE, nan)
+        return this
+    def add_ATTITUDE_LAW(ATTITUDE_LAW:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(36, ATTITUDE_LAW)
+        return this
+    def add_ATTITUDE_AXIS(ATTITUDE_AXIS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(37, ATTITUDE_AXIS)
+        return this
+    def add_ATTITUDE_TARGET(ATTITUDE_TARGET:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(38, ATTITUDE_TARGET)
+        return this
+    def add_ATTITUDE_SLEW_RATE(ATTITUDE_SLEW_RATE:float):
+        b_.PrependFloat64Slot(39, ATTITUDE_SLEW_RATE, nan)
+        return this
+    def add_SENSOR_COLOR(SENSOR_COLOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(40, SENSOR_COLOR)
+        return this
+    def add_SENSOR_OPACITY(SENSOR_OPACITY:float):
+        b_.PrependFloat64Slot(41, SENSOR_OPACITY, nan)
+        return this
+    def add_SENSOR_VISIBLE_COLOR(SENSOR_VISIBLE_COLOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(42, SENSOR_VISIBLE_COLOR)
+        return this
+    def add_SENSOR_OCCLUDED_COLOR(SENSOR_OCCLUDED_COLOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(43, SENSOR_OCCLUDED_COLOR)
+        return this
+    def add_SENSOR_INTERSECTION_COLOR(SENSOR_INTERSECTION_COLOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(44, SENSOR_INTERSECTION_COLOR)
+        return this
+    def add_SENSOR_DISPLAY(SENSOR_DISPLAY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(45, SENSOR_DISPLAY)
+        return this
+    def add_SENSOR_SURFACE(SENSOR_SURFACE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(46, SENSOR_SURFACE)
+        return this
+    def add_SENSOR_STRIPE_COLOR(SENSOR_STRIPE_COLOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(47, SENSOR_STRIPE_COLOR)
+        return this
+    def add_SENSOR_INTERSECTION(SENSOR_INTERSECTION:scnToggle):
+        b_.PrependInt8Slot(48, SENSOR_INTERSECTION, 0)
+        return this
+    def add_SENSOR_VOLUME(SENSOR_VOLUME:scnToggle):
+        b_.PrependInt8Slot(49, SENSOR_VOLUME, 0)
+        return this
+    def add_SENSOR_END_CAP(SENSOR_END_CAP:scnToggle):
+        b_.PrependInt8Slot(50, SENSOR_END_CAP, 0)
+        return this
+    def add_SENSOR_VIEWSHED(SENSOR_VIEWSHED:scnToggle):
+        b_.PrependInt8Slot(51, SENSOR_VIEWSHED, 0)
+        return this
+    def add_SENSOR_OVERLAY(SENSOR_OVERLAY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(52, SENSOR_OVERLAY)
+        return this
+    def add_SENSOR_STOP_AT_OCCLUSION(SENSOR_STOP_AT_OCCLUSION:scnToggle):
+        b_.PrependInt8Slot(53, SENSOR_STOP_AT_OCCLUSION, 0)
+        return this
+    def add_SENSOR_ON_TERRAIN(SENSOR_ON_TERRAIN:scnToggle):
+        b_.PrependInt8Slot(54, SENSOR_ON_TERRAIN, 0)
+        return this
+    def add_SENSOR_RESOLUTION(SENSOR_RESOLUTION:float):
+        b_.PrependFloat64Slot(55, SENSOR_RESOLUTION, nan)
+        return this
+    def add_SENSOR_LOBE_CUTOFF_DB(SENSOR_LOBE_CUTOFF_DB:float):
+        b_.PrependFloat64Slot(56, SENSOR_LOBE_CUTOFF_DB, nan)
+        return this
+    def add_SENSOR_DETECTED_DOT_SIZE(SENSOR_DETECTED_DOT_SIZE:float):
+        b_.PrependFloat64Slot(57, SENSOR_DETECTED_DOT_SIZE, nan)
+        return this
+    def add_SENSOR_DETECTED_DOT_COLOR(SENSOR_DETECTED_DOT_COLOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(58, SENSOR_DETECTED_DOT_COLOR)
         return this
     def end():
         return b_.EndObject()

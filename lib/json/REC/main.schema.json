@@ -54921,6 +54921,46 @@
         "ROTATION" : {
                 "$ref" : "#/definitions/VSTCameraRotation",
                 "description" : "Camera orientation offset."
+              },
+        "POSITION_X" : {
+                "type" : "number",
+                "description" : "Camera world position X in the central body's reference frame, in meters (NaN when unset)."
+              },
+        "POSITION_Y" : {
+                "type" : "number",
+                "description" : "Camera world position Y in the central body's reference frame, in meters (NaN when unset)."
+              },
+        "POSITION_Z" : {
+                "type" : "number",
+                "description" : "Camera world position Z in the central body's reference frame, in meters (NaN when unset)."
+              },
+        "TRACKED_OFFSET_X" : {
+                "type" : "number",
+                "description" : "Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset)."
+              },
+        "TRACKED_OFFSET_Y" : {
+                "type" : "number",
+                "description" : "Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset)."
+              },
+        "TRACKED_OFFSET_Z" : {
+                "type" : "number",
+                "description" : "Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset)."
+              },
+        "TRACKING_REFERENCE_FRAME" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Engine tracking reference frame identifier when tracking an entity (-1 when unset)."
+              },
+        "FOV_RAD" : {
+                "type" : "number",
+                "description" : "Camera vertical field of view in radians (NaN when unset)."
+              },
+        "VIEW_SENSOR_ID" : {
+                "type" : "string",
+                "description" : "Sensor reference id when viewing along a sensor boresight."
+              },
+        "SURFACE_OBSERVER" : {
+                "type" : "boolean",
+                "description" : "True when ground surface observer mode is active."
               }
       },
       "additionalProperties" : false
@@ -59687,6 +59727,106 @@
               },
         "COVARIANCE_COUNT" : {
                 "type" : "number"
+              },
+        "PATH_LIMIT" : {
+                "type" : "number",
+                "description" : "Maximum number of group members whose orbit paths are drawn (NaN when unset)."
+              },
+        "MODEL_SCALE" : {
+                "type" : "number",
+                "description" : "3D model uniform scale multiplier (NaN when unset)."
+              },
+        "ATTITUDE_LAW" : {
+                "type" : "string",
+                "description" : "Attitude control law identifier for spacecraft orientation."
+              },
+        "ATTITUDE_AXIS" : {
+                "type" : "string",
+                "description" : "Body axis aligned by the attitude law."
+              },
+        "ATTITUDE_TARGET" : {
+                "type" : "string",
+                "description" : "Target entity or direction reference for the attitude law."
+              },
+        "ATTITUDE_SLEW_RATE" : {
+                "type" : "number",
+                "description" : "Maximum attitude slew rate in degrees per second (NaN when unset)."
+              },
+        "SENSOR_COLOR" : {
+                "type" : "string",
+                "description" : "Sensor volume base color token (#rrggbb)."
+              },
+        "SENSOR_OPACITY" : {
+                "type" : "number",
+                "description" : "Sensor volume opacity from 0 to 1 (NaN when unset)."
+              },
+        "SENSOR_VISIBLE_COLOR" : {
+                "type" : "string",
+                "description" : "Sensor viewshed visible-region color token (#rrggbb)."
+              },
+        "SENSOR_OCCLUDED_COLOR" : {
+                "type" : "string",
+                "description" : "Sensor viewshed occluded-region color token (#rrggbb)."
+              },
+        "SENSOR_INTERSECTION_COLOR" : {
+                "type" : "string",
+                "description" : "Sensor surface intersection line color token (#rrggbb)."
+              },
+        "SENSOR_DISPLAY" : {
+                "type" : "string",
+                "description" : "Sensor display mode identifier (VOLUME, RADIATION, or BOTH)."
+              },
+        "SENSOR_SURFACE" : {
+                "type" : "string",
+                "description" : "Sensor volume surface style identifier (GRID, SOLID, or STRIPES)."
+              },
+        "SENSOR_STRIPE_COLOR" : {
+                "type" : "string",
+                "description" : "Alternate stripe color token (#rrggbb) for STRIPES surface mode."
+              },
+        "SENSOR_INTERSECTION" : {
+                "$ref" : "#/definitions/scnToggle",
+                "description" : "Toggle for drawing the sensor ground intersection curve."
+              },
+        "SENSOR_VOLUME" : {
+                "$ref" : "#/definitions/scnToggle",
+                "description" : "Toggle for drawing the 3D sensor volume geometry."
+              },
+        "SENSOR_END_CAP" : {
+                "$ref" : "#/definitions/scnToggle",
+                "description" : "Toggle for drawing the far end cap of the sensor volume."
+              },
+        "SENSOR_VIEWSHED" : {
+                "$ref" : "#/definitions/scnToggle",
+                "description" : "Toggle for projecting the sensor terrain viewshed overlay."
+              },
+        "SENSOR_OVERLAY" : {
+                "type" : "string",
+                "description" : "Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS)."
+              },
+        "SENSOR_STOP_AT_OCCLUSION" : {
+                "$ref" : "#/definitions/scnToggle",
+                "description" : "Toggle for terminating sensor rays at terrain occlusion."
+              },
+        "SENSOR_ON_TERRAIN" : {
+                "$ref" : "#/definitions/scnToggle",
+                "description" : "Toggle for clamping sensor intersection and viewshed onto terrain."
+              },
+        "SENSOR_RESOLUTION" : {
+                "type" : "number",
+                "description" : "Viewshed shadow-map texture resolution in pixels (NaN when unset)."
+              },
+        "SENSOR_LOBE_CUTOFF_DB" : {
+                "type" : "number",
+                "description" : "RF antenna lobe cutoff threshold in dB below peak (NaN when unset)."
+              },
+        "SENSOR_DETECTED_DOT_SIZE" : {
+                "type" : "number",
+                "description" : "Pixel size of catalog dots detected inside this sensor cone (NaN when unset)."
+              },
+        "SENSOR_DETECTED_DOT_COLOR" : {
+                "type" : "string",
+                "description" : "Color token (#rrggbb) of catalog dots detected inside this sensor cone."
               }
       },
       "additionalProperties" : false

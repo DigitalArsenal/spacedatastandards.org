@@ -1077,6 +1077,16 @@ impl<'a> VSTCameraOptions<'a> {
     pub const VT_SATELLITE_ALIGNMENT: ::flatbuffers::VOffsetT = 6;
     pub const VT_DISTANCE_FROM_TARGET: ::flatbuffers::VOffsetT = 8;
     pub const VT_ROTATION: ::flatbuffers::VOffsetT = 10;
+    pub const VT_POSITION_X: ::flatbuffers::VOffsetT = 12;
+    pub const VT_POSITION_Y: ::flatbuffers::VOffsetT = 14;
+    pub const VT_POSITION_Z: ::flatbuffers::VOffsetT = 16;
+    pub const VT_TRACKED_OFFSET_X: ::flatbuffers::VOffsetT = 18;
+    pub const VT_TRACKED_OFFSET_Y: ::flatbuffers::VOffsetT = 20;
+    pub const VT_TRACKED_OFFSET_Z: ::flatbuffers::VOffsetT = 22;
+    pub const VT_TRACKING_REFERENCE_FRAME: ::flatbuffers::VOffsetT = 24;
+    pub const VT_FOV_RAD: ::flatbuffers::VOffsetT = 26;
+    pub const VT_VIEW_SENSOR_ID: ::flatbuffers::VOffsetT = 28;
+    pub const VT_SURFACE_OBSERVER: ::flatbuffers::VOffsetT = 30;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1089,8 +1099,18 @@ impl<'a> VSTCameraOptions<'a> {
         args: &'args VSTCameraOptionsArgs<'args>
     ) -> ::flatbuffers::WIPOffset<VSTCameraOptions<'bldr>> {
         let mut builder = VSTCameraOptionsBuilder::new(_fbb);
+        builder.add_FOV_RAD(args.FOV_RAD);
+        builder.add_TRACKED_OFFSET_Z(args.TRACKED_OFFSET_Z);
+        builder.add_TRACKED_OFFSET_Y(args.TRACKED_OFFSET_Y);
+        builder.add_TRACKED_OFFSET_X(args.TRACKED_OFFSET_X);
+        builder.add_POSITION_Z(args.POSITION_Z);
+        builder.add_POSITION_Y(args.POSITION_Y);
+        builder.add_POSITION_X(args.POSITION_X);
         builder.add_DISTANCE_FROM_TARGET(args.DISTANCE_FROM_TARGET);
+        if let Some(x) = args.VIEW_SENSOR_ID { builder.add_VIEW_SENSOR_ID(x); }
+        builder.add_TRACKING_REFERENCE_FRAME(args.TRACKING_REFERENCE_FRAME);
         if let Some(x) = args.ROTATION { builder.add_ROTATION(x); }
+        builder.add_SURFACE_OBSERVER(args.SURFACE_OBSERVER);
         builder.add_SATELLITE_ALIGNMENT(args.SATELLITE_ALIGNMENT);
         builder.add_CAMERA_FRAME_MODE(args.CAMERA_FRAME_MODE);
         builder.finish()
@@ -1103,11 +1123,33 @@ impl<'a> VSTCameraOptions<'a> {
         let ROTATION = self.ROTATION().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let POSITION_X = self.POSITION_X();
+        let POSITION_Y = self.POSITION_Y();
+        let POSITION_Z = self.POSITION_Z();
+        let TRACKED_OFFSET_X = self.TRACKED_OFFSET_X();
+        let TRACKED_OFFSET_Y = self.TRACKED_OFFSET_Y();
+        let TRACKED_OFFSET_Z = self.TRACKED_OFFSET_Z();
+        let TRACKING_REFERENCE_FRAME = self.TRACKING_REFERENCE_FRAME();
+        let FOV_RAD = self.FOV_RAD();
+        let VIEW_SENSOR_ID = self.VIEW_SENSOR_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SURFACE_OBSERVER = self.SURFACE_OBSERVER();
         VSTCameraOptionsT {
             CAMERA_FRAME_MODE,
             SATELLITE_ALIGNMENT,
             DISTANCE_FROM_TARGET,
             ROTATION,
+            POSITION_X,
+            POSITION_Y,
+            POSITION_Z,
+            TRACKED_OFFSET_X,
+            TRACKED_OFFSET_Y,
+            TRACKED_OFFSET_Z,
+            TRACKING_REFERENCE_FRAME,
+            FOV_RAD,
+            VIEW_SENSOR_ID,
+            SURFACE_OBSERVER,
         }
     }
 
@@ -1146,6 +1188,96 @@ impl<'a> VSTCameraOptions<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<VSTCameraRotation>>(VSTCameraOptions::VT_ROTATION, None)}
     }
+
+    /// Camera world position X in the central body's reference frame, in meters (NaN when unset).
+    #[inline]
+    pub fn POSITION_X(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(VSTCameraOptions::VT_POSITION_X, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Camera world position Y in the central body's reference frame, in meters (NaN when unset).
+    #[inline]
+    pub fn POSITION_Y(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(VSTCameraOptions::VT_POSITION_Y, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Camera world position Z in the central body's reference frame, in meters (NaN when unset).
+    #[inline]
+    pub fn POSITION_Z(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(VSTCameraOptions::VT_POSITION_Z, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).
+    #[inline]
+    pub fn TRACKED_OFFSET_X(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(VSTCameraOptions::VT_TRACKED_OFFSET_X, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).
+    #[inline]
+    pub fn TRACKED_OFFSET_Y(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(VSTCameraOptions::VT_TRACKED_OFFSET_Y, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).
+    #[inline]
+    pub fn TRACKED_OFFSET_Z(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(VSTCameraOptions::VT_TRACKED_OFFSET_Z, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Engine tracking reference frame identifier when tracking an entity (-1 when unset).
+    #[inline]
+    pub fn TRACKING_REFERENCE_FRAME(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(VSTCameraOptions::VT_TRACKING_REFERENCE_FRAME, Some(-1)).unwrap()}
+    }
+
+    /// Camera vertical field of view in radians (NaN when unset).
+    #[inline]
+    pub fn FOV_RAD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(VSTCameraOptions::VT_FOV_RAD, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Sensor reference id when viewing along a sensor boresight.
+    #[inline]
+    pub fn VIEW_SENSOR_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VSTCameraOptions::VT_VIEW_SENSOR_ID, None)}
+    }
+
+    /// True when ground surface observer mode is active.
+    #[inline]
+    pub fn SURFACE_OBSERVER(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(VSTCameraOptions::VT_SURFACE_OBSERVER, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for VSTCameraOptions<'_> {
@@ -1158,6 +1290,16 @@ impl ::flatbuffers::Verifiable for VSTCameraOptions<'_> {
             .visit_field::<viewerSatelliteAlignmentMode>("SATELLITE_ALIGNMENT", Self::VT_SATELLITE_ALIGNMENT, false)?
             .visit_field::<f64>("DISTANCE_FROM_TARGET", Self::VT_DISTANCE_FROM_TARGET, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<VSTCameraRotation>>("ROTATION", Self::VT_ROTATION, false)?
+            .visit_field::<f64>("POSITION_X", Self::VT_POSITION_X, false)?
+            .visit_field::<f64>("POSITION_Y", Self::VT_POSITION_Y, false)?
+            .visit_field::<f64>("POSITION_Z", Self::VT_POSITION_Z, false)?
+            .visit_field::<f64>("TRACKED_OFFSET_X", Self::VT_TRACKED_OFFSET_X, false)?
+            .visit_field::<f64>("TRACKED_OFFSET_Y", Self::VT_TRACKED_OFFSET_Y, false)?
+            .visit_field::<f64>("TRACKED_OFFSET_Z", Self::VT_TRACKED_OFFSET_Z, false)?
+            .visit_field::<i32>("TRACKING_REFERENCE_FRAME", Self::VT_TRACKING_REFERENCE_FRAME, false)?
+            .visit_field::<f64>("FOV_RAD", Self::VT_FOV_RAD, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VIEW_SENSOR_ID", Self::VT_VIEW_SENSOR_ID, false)?
+            .visit_field::<bool>("SURFACE_OBSERVER", Self::VT_SURFACE_OBSERVER, false)?
             .finish();
         Ok(())
     }
@@ -1168,6 +1310,16 @@ pub struct VSTCameraOptionsArgs<'a> {
     pub SATELLITE_ALIGNMENT: viewerSatelliteAlignmentMode,
     pub DISTANCE_FROM_TARGET: f64,
     pub ROTATION: Option<::flatbuffers::WIPOffset<VSTCameraRotation<'a>>>,
+    pub POSITION_X: f64,
+    pub POSITION_Y: f64,
+    pub POSITION_Z: f64,
+    pub TRACKED_OFFSET_X: f64,
+    pub TRACKED_OFFSET_Y: f64,
+    pub TRACKED_OFFSET_Z: f64,
+    pub TRACKING_REFERENCE_FRAME: i32,
+    pub FOV_RAD: f64,
+    pub VIEW_SENSOR_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SURFACE_OBSERVER: bool,
 }
 
 impl<'a> Default for VSTCameraOptionsArgs<'a> {
@@ -1178,6 +1330,16 @@ impl<'a> Default for VSTCameraOptionsArgs<'a> {
             SATELLITE_ALIGNMENT: viewerSatelliteAlignmentMode::UNKNOWN,
             DISTANCE_FROM_TARGET: 0.0,
             ROTATION: None,
+            POSITION_X: f64::NAN,
+            POSITION_Y: f64::NAN,
+            POSITION_Z: f64::NAN,
+            TRACKED_OFFSET_X: f64::NAN,
+            TRACKED_OFFSET_Y: f64::NAN,
+            TRACKED_OFFSET_Z: f64::NAN,
+            TRACKING_REFERENCE_FRAME: -1,
+            FOV_RAD: f64::NAN,
+            VIEW_SENSOR_ID: None,
+            SURFACE_OBSERVER: false,
         }
     }
 }
@@ -1209,6 +1371,56 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VSTCameraOptionsBuilder<'a, '
     }
 
     #[inline]
+    pub fn add_POSITION_X(&mut self, POSITION_X: f64) {
+        self.fbb_.push_slot::<f64>(VSTCameraOptions::VT_POSITION_X, POSITION_X, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_POSITION_Y(&mut self, POSITION_Y: f64) {
+        self.fbb_.push_slot::<f64>(VSTCameraOptions::VT_POSITION_Y, POSITION_Y, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_POSITION_Z(&mut self, POSITION_Z: f64) {
+        self.fbb_.push_slot::<f64>(VSTCameraOptions::VT_POSITION_Z, POSITION_Z, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TRACKED_OFFSET_X(&mut self, TRACKED_OFFSET_X: f64) {
+        self.fbb_.push_slot::<f64>(VSTCameraOptions::VT_TRACKED_OFFSET_X, TRACKED_OFFSET_X, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TRACKED_OFFSET_Y(&mut self, TRACKED_OFFSET_Y: f64) {
+        self.fbb_.push_slot::<f64>(VSTCameraOptions::VT_TRACKED_OFFSET_Y, TRACKED_OFFSET_Y, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TRACKED_OFFSET_Z(&mut self, TRACKED_OFFSET_Z: f64) {
+        self.fbb_.push_slot::<f64>(VSTCameraOptions::VT_TRACKED_OFFSET_Z, TRACKED_OFFSET_Z, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TRACKING_REFERENCE_FRAME(&mut self, TRACKING_REFERENCE_FRAME: i32) {
+        self.fbb_.push_slot::<i32>(VSTCameraOptions::VT_TRACKING_REFERENCE_FRAME, TRACKING_REFERENCE_FRAME, -1);
+    }
+
+    #[inline]
+    pub fn add_FOV_RAD(&mut self, FOV_RAD: f64) {
+        self.fbb_.push_slot::<f64>(VSTCameraOptions::VT_FOV_RAD, FOV_RAD, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_VIEW_SENSOR_ID(&mut self, VIEW_SENSOR_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VSTCameraOptions::VT_VIEW_SENSOR_ID, VIEW_SENSOR_ID);
+    }
+
+    #[inline]
+    pub fn add_SURFACE_OBSERVER(&mut self, SURFACE_OBSERVER: bool) {
+        self.fbb_.push_slot::<bool>(VSTCameraOptions::VT_SURFACE_OBSERVER, SURFACE_OBSERVER, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VSTCameraOptionsBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         VSTCameraOptionsBuilder {
@@ -1231,6 +1443,16 @@ impl ::core::fmt::Debug for VSTCameraOptions<'_> {
         ds.field("SATELLITE_ALIGNMENT", &self.SATELLITE_ALIGNMENT());
         ds.field("DISTANCE_FROM_TARGET", &self.DISTANCE_FROM_TARGET());
         ds.field("ROTATION", &self.ROTATION());
+        ds.field("POSITION_X", &self.POSITION_X());
+        ds.field("POSITION_Y", &self.POSITION_Y());
+        ds.field("POSITION_Z", &self.POSITION_Z());
+        ds.field("TRACKED_OFFSET_X", &self.TRACKED_OFFSET_X());
+        ds.field("TRACKED_OFFSET_Y", &self.TRACKED_OFFSET_Y());
+        ds.field("TRACKED_OFFSET_Z", &self.TRACKED_OFFSET_Z());
+        ds.field("TRACKING_REFERENCE_FRAME", &self.TRACKING_REFERENCE_FRAME());
+        ds.field("FOV_RAD", &self.FOV_RAD());
+        ds.field("VIEW_SENSOR_ID", &self.VIEW_SENSOR_ID());
+        ds.field("SURFACE_OBSERVER", &self.SURFACE_OBSERVER());
         ds.finish()
     }
 }
@@ -1242,6 +1464,16 @@ pub struct VSTCameraOptionsT {
     pub SATELLITE_ALIGNMENT: viewerSatelliteAlignmentMode,
     pub DISTANCE_FROM_TARGET: f64,
     pub ROTATION: Option<alloc::boxed::Box<VSTCameraRotationT>>,
+    pub POSITION_X: f64,
+    pub POSITION_Y: f64,
+    pub POSITION_Z: f64,
+    pub TRACKED_OFFSET_X: f64,
+    pub TRACKED_OFFSET_Y: f64,
+    pub TRACKED_OFFSET_Z: f64,
+    pub TRACKING_REFERENCE_FRAME: i32,
+    pub FOV_RAD: f64,
+    pub VIEW_SENSOR_ID: Option<alloc::string::String>,
+    pub SURFACE_OBSERVER: bool,
 }
 
 impl Default for VSTCameraOptionsT {
@@ -1251,6 +1483,16 @@ impl Default for VSTCameraOptionsT {
             SATELLITE_ALIGNMENT: viewerSatelliteAlignmentMode::UNKNOWN,
             DISTANCE_FROM_TARGET: 0.0,
             ROTATION: None,
+            POSITION_X: f64::NAN,
+            POSITION_Y: f64::NAN,
+            POSITION_Z: f64::NAN,
+            TRACKED_OFFSET_X: f64::NAN,
+            TRACKED_OFFSET_Y: f64::NAN,
+            TRACKED_OFFSET_Z: f64::NAN,
+            TRACKING_REFERENCE_FRAME: -1,
+            FOV_RAD: f64::NAN,
+            VIEW_SENSOR_ID: None,
+            SURFACE_OBSERVER: false,
         }
     }
 }
@@ -1266,11 +1508,33 @@ impl VSTCameraOptionsT {
         let ROTATION = self.ROTATION.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let POSITION_X = self.POSITION_X;
+        let POSITION_Y = self.POSITION_Y;
+        let POSITION_Z = self.POSITION_Z;
+        let TRACKED_OFFSET_X = self.TRACKED_OFFSET_X;
+        let TRACKED_OFFSET_Y = self.TRACKED_OFFSET_Y;
+        let TRACKED_OFFSET_Z = self.TRACKED_OFFSET_Z;
+        let TRACKING_REFERENCE_FRAME = self.TRACKING_REFERENCE_FRAME;
+        let FOV_RAD = self.FOV_RAD;
+        let VIEW_SENSOR_ID = self.VIEW_SENSOR_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SURFACE_OBSERVER = self.SURFACE_OBSERVER;
         VSTCameraOptions::create(_fbb, &VSTCameraOptionsArgs{
             CAMERA_FRAME_MODE,
             SATELLITE_ALIGNMENT,
             DISTANCE_FROM_TARGET,
             ROTATION,
+            POSITION_X,
+            POSITION_Y,
+            POSITION_Z,
+            TRACKED_OFFSET_X,
+            TRACKED_OFFSET_Y,
+            TRACKED_OFFSET_Z,
+            TRACKING_REFERENCE_FRAME,
+            FOV_RAD,
+            VIEW_SENSOR_ID,
+            SURFACE_OBSERVER,
         })
     }
 }

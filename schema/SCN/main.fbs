@@ -1,5 +1,5 @@
-// Hash: ddd46285c0f70c057a96ccbc64c854a3f4a4463812bed25bd6c8d7109b8ef65a
-// Version: 1.136.13
+// Hash: 7ce1e6a8c4d6bbdfd99a08a70e44c80aadac3ead6d958c4635331ef9c669a0e4
+// Version: 1.136.14
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -83,6 +83,56 @@ table SCNDisplayStyle {
   RIC_AXES_COUNT:double = nan;
   MODEL_COUNT:double = nan;
   COVARIANCE_COUNT:double = nan;
+  /// Maximum number of group members whose orbit paths are drawn (NaN when unset).
+  PATH_LIMIT:double = nan;
+  /// 3D model uniform scale multiplier (NaN when unset).
+  MODEL_SCALE:double = nan;
+  /// Attitude control law identifier for spacecraft orientation.
+  ATTITUDE_LAW:string;
+  /// Body axis aligned by the attitude law.
+  ATTITUDE_AXIS:string;
+  /// Target entity or direction reference for the attitude law.
+  ATTITUDE_TARGET:string;
+  /// Maximum attitude slew rate in degrees per second (NaN when unset).
+  ATTITUDE_SLEW_RATE:double = nan;
+  /// Sensor volume base color token (#rrggbb).
+  SENSOR_COLOR:string;
+  /// Sensor volume opacity from 0 to 1 (NaN when unset).
+  SENSOR_OPACITY:double = nan;
+  /// Sensor viewshed visible-region color token (#rrggbb).
+  SENSOR_VISIBLE_COLOR:string;
+  /// Sensor viewshed occluded-region color token (#rrggbb).
+  SENSOR_OCCLUDED_COLOR:string;
+  /// Sensor surface intersection line color token (#rrggbb).
+  SENSOR_INTERSECTION_COLOR:string;
+  /// Sensor display mode identifier (VOLUME, RADIATION, or BOTH).
+  SENSOR_DISPLAY:string;
+  /// Sensor volume surface style identifier (GRID, SOLID, or STRIPES).
+  SENSOR_SURFACE:string;
+  /// Alternate stripe color token (#rrggbb) for STRIPES surface mode.
+  SENSOR_STRIPE_COLOR:string;
+  /// Toggle for drawing the sensor ground intersection curve.
+  SENSOR_INTERSECTION:scnToggle = UNSET;
+  /// Toggle for drawing the 3D sensor volume geometry.
+  SENSOR_VOLUME:scnToggle = UNSET;
+  /// Toggle for drawing the far end cap of the sensor volume.
+  SENSOR_END_CAP:scnToggle = UNSET;
+  /// Toggle for projecting the sensor terrain viewshed overlay.
+  SENSOR_VIEWSHED:scnToggle = UNSET;
+  /// Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).
+  SENSOR_OVERLAY:string;
+  /// Toggle for terminating sensor rays at terrain occlusion.
+  SENSOR_STOP_AT_OCCLUSION:scnToggle = UNSET;
+  /// Toggle for clamping sensor intersection and viewshed onto terrain.
+  SENSOR_ON_TERRAIN:scnToggle = UNSET;
+  /// Viewshed shadow-map texture resolution in pixels (NaN when unset).
+  SENSOR_RESOLUTION:double = nan;
+  /// RF antenna lobe cutoff threshold in dB below peak (NaN when unset).
+  SENSOR_LOBE_CUTOFF_DB:double = nan;
+  /// Pixel size of catalog dots detected inside this sensor cone (NaN when unset).
+  SENSOR_DETECTED_DOT_SIZE:double = nan;
+  /// Color token (#rrggbb) of catalog dots detected inside this sensor cone.
+  SENSOR_DETECTED_DOT_COLOR:string;
 }
 
 /// Coordinate convention for a relative-motion RIC box.

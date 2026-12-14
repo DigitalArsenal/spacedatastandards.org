@@ -243,6 +243,278 @@ class SCNDisplayStyle : Table() {
             val o = __offset(70)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Maximum number of group members whose orbit paths are drawn (NaN when unset).
+     */
+    val pathLimit : Double
+        get() {
+            val o = __offset(72)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * 3D model uniform scale multiplier (NaN when unset).
+     */
+    val modelScale : Double
+        get() {
+            val o = __offset(74)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Attitude control law identifier for spacecraft orientation.
+     */
+    val attitudeLaw : String?
+        get() {
+            val o = __offset(76)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val attitudeLawAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(76, 1)
+    fun attitudeLawInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 76, 1)
+    /**
+     * Body axis aligned by the attitude law.
+     */
+    val attitudeAxis : String?
+        get() {
+            val o = __offset(78)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val attitudeAxisAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(78, 1)
+    fun attitudeAxisInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 78, 1)
+    /**
+     * Target entity or direction reference for the attitude law.
+     */
+    val attitudeTarget : String?
+        get() {
+            val o = __offset(80)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val attitudeTargetAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(80, 1)
+    fun attitudeTargetInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 80, 1)
+    /**
+     * Maximum attitude slew rate in degrees per second (NaN when unset).
+     */
+    val attitudeSlewRate : Double
+        get() {
+            val o = __offset(82)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Sensor volume base color token (#rrggbb).
+     */
+    val sensorColor : String?
+        get() {
+            val o = __offset(84)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sensorColorAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(84, 1)
+    fun sensorColorInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 84, 1)
+    /**
+     * Sensor volume opacity from 0 to 1 (NaN when unset).
+     */
+    val sensorOpacity : Double
+        get() {
+            val o = __offset(86)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Sensor viewshed visible-region color token (#rrggbb).
+     */
+    val sensorVisibleColor : String?
+        get() {
+            val o = __offset(88)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sensorVisibleColorAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(88, 1)
+    fun sensorVisibleColorInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 88, 1)
+    /**
+     * Sensor viewshed occluded-region color token (#rrggbb).
+     */
+    val sensorOccludedColor : String?
+        get() {
+            val o = __offset(90)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sensorOccludedColorAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(90, 1)
+    fun sensorOccludedColorInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 90, 1)
+    /**
+     * Sensor surface intersection line color token (#rrggbb).
+     */
+    val sensorIntersectionColor : String?
+        get() {
+            val o = __offset(92)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sensorIntersectionColorAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(92, 1)
+    fun sensorIntersectionColorInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 92, 1)
+    /**
+     * Sensor display mode identifier (VOLUME, RADIATION, or BOTH).
+     */
+    val sensorDisplay : String?
+        get() {
+            val o = __offset(94)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sensorDisplayAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(94, 1)
+    fun sensorDisplayInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 94, 1)
+    /**
+     * Sensor volume surface style identifier (GRID, SOLID, or STRIPES).
+     */
+    val sensorSurface : String?
+        get() {
+            val o = __offset(96)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sensorSurfaceAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(96, 1)
+    fun sensorSurfaceInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 96, 1)
+    /**
+     * Alternate stripe color token (#rrggbb) for STRIPES surface mode.
+     */
+    val sensorStripeColor : String?
+        get() {
+            val o = __offset(98)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sensorStripeColorAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(98, 1)
+    fun sensorStripeColorInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 98, 1)
+    /**
+     * Toggle for drawing the sensor ground intersection curve.
+     */
+    val sensorIntersection : Byte
+        get() {
+            val o = __offset(100)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Toggle for drawing the 3D sensor volume geometry.
+     */
+    val sensorVolume : Byte
+        get() {
+            val o = __offset(102)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Toggle for drawing the far end cap of the sensor volume.
+     */
+    val sensorEndCap : Byte
+        get() {
+            val o = __offset(104)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Toggle for projecting the sensor terrain viewshed overlay.
+     */
+    val sensorViewshed : Byte
+        get() {
+            val o = __offset(106)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).
+     */
+    val sensorOverlay : String?
+        get() {
+            val o = __offset(108)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sensorOverlayAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(108, 1)
+    fun sensorOverlayInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 108, 1)
+    /**
+     * Toggle for terminating sensor rays at terrain occlusion.
+     */
+    val sensorStopAtOcclusion : Byte
+        get() {
+            val o = __offset(110)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Toggle for clamping sensor intersection and viewshed onto terrain.
+     */
+    val sensorOnTerrain : Byte
+        get() {
+            val o = __offset(112)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Viewshed shadow-map texture resolution in pixels (NaN when unset).
+     */
+    val sensorResolution : Double
+        get() {
+            val o = __offset(114)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * RF antenna lobe cutoff threshold in dB below peak (NaN when unset).
+     */
+    val sensorLobeCutoffDb : Double
+        get() {
+            val o = __offset(116)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Pixel size of catalog dots detected inside this sensor cone (NaN when unset).
+     */
+    val sensorDetectedDotSize : Double
+        get() {
+            val o = __offset(118)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Color token (#rrggbb) of catalog dots detected inside this sensor cone.
+     */
+    val sensorDetectedDotColor : String?
+        get() {
+            val o = __offset(120)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sensorDetectedDotColorAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(120, 1)
+    fun sensorDetectedDotColorInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 120, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCNDisplayStyle(_bb: ByteBuffer): SCNDisplayStyle = getRootAsSCNDisplayStyle(_bb, SCNDisplayStyle())
@@ -250,8 +522,15 @@ class SCNDisplayStyle : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSCNDisplayStyle(builder: FlatBufferBuilder, dotColorOffset: Int, dotSize: Double, outlineColorOffset: Int, outlineWidth: Double, showPath: Byte, pathRelativeToOffset: Int, pathColorOffset: Int, pathWidth: Double, pathAheadMin: Double, pathBehindMin: Double, showLabel: Byte, labelColorOffset: Int, labelSize: Double, labelOpacity: Double, showRicAxes: Byte, ricAxesLengthKm: Double, showModel: Byte, showCovariance: Byte, showSelector: Byte, showSelectorLabel: Byte, selectorColorOffset: Int, selectorWidth: Double, selectorSegments: Double, selectorFill: Double, selectorBindingOffset: Int, selectorMin: Double, selectorMax: Double, orientRadialDeg: Double, orientCrossTrackDeg: Double, orientInTrackDeg: Double, labelCount: Double, ricAxesCount: Double, modelCount: Double, covarianceCount: Double) : Int {
-            builder.startTable(34)
+        fun createSCNDisplayStyle(builder: FlatBufferBuilder, dotColorOffset: Int, dotSize: Double, outlineColorOffset: Int, outlineWidth: Double, showPath: Byte, pathRelativeToOffset: Int, pathColorOffset: Int, pathWidth: Double, pathAheadMin: Double, pathBehindMin: Double, showLabel: Byte, labelColorOffset: Int, labelSize: Double, labelOpacity: Double, showRicAxes: Byte, ricAxesLengthKm: Double, showModel: Byte, showCovariance: Byte, showSelector: Byte, showSelectorLabel: Byte, selectorColorOffset: Int, selectorWidth: Double, selectorSegments: Double, selectorFill: Double, selectorBindingOffset: Int, selectorMin: Double, selectorMax: Double, orientRadialDeg: Double, orientCrossTrackDeg: Double, orientInTrackDeg: Double, labelCount: Double, ricAxesCount: Double, modelCount: Double, covarianceCount: Double, pathLimit: Double, modelScale: Double, attitudeLawOffset: Int, attitudeAxisOffset: Int, attitudeTargetOffset: Int, attitudeSlewRate: Double, sensorColorOffset: Int, sensorOpacity: Double, sensorVisibleColorOffset: Int, sensorOccludedColorOffset: Int, sensorIntersectionColorOffset: Int, sensorDisplayOffset: Int, sensorSurfaceOffset: Int, sensorStripeColorOffset: Int, sensorIntersection: Byte, sensorVolume: Byte, sensorEndCap: Byte, sensorViewshed: Byte, sensorOverlayOffset: Int, sensorStopAtOcclusion: Byte, sensorOnTerrain: Byte, sensorResolution: Double, sensorLobeCutoffDb: Double, sensorDetectedDotSize: Double, sensorDetectedDotColorOffset: Int) : Int {
+            builder.startTable(59)
+            addSENSORDETECTEDDOTSIZE(builder, sensorDetectedDotSize)
+            addSENSORLOBECUTOFFDB(builder, sensorLobeCutoffDb)
+            addSENSORRESOLUTION(builder, sensorResolution)
+            addSENSOROPACITY(builder, sensorOpacity)
+            addATTITUDESLEWRATE(builder, attitudeSlewRate)
+            addMODELSCALE(builder, modelScale)
+            addPATHLIMIT(builder, pathLimit)
             addCOVARIANCECOUNT(builder, covarianceCount)
             addMODELCOUNT(builder, modelCount)
             addRICAXESCOUNT(builder, ricAxesCount)
@@ -272,6 +551,18 @@ class SCNDisplayStyle : Table() {
             addPATHWIDTH(builder, pathWidth)
             addOUTLINEWIDTH(builder, outlineWidth)
             addDOTSIZE(builder, dotSize)
+            addSENSORDETECTEDDOTCOLOR(builder, sensorDetectedDotColorOffset)
+            addSENSOROVERLAY(builder, sensorOverlayOffset)
+            addSENSORSTRIPECOLOR(builder, sensorStripeColorOffset)
+            addSENSORSURFACE(builder, sensorSurfaceOffset)
+            addSENSORDISPLAY(builder, sensorDisplayOffset)
+            addSENSORINTERSECTIONCOLOR(builder, sensorIntersectionColorOffset)
+            addSENSOROCCLUDEDCOLOR(builder, sensorOccludedColorOffset)
+            addSENSORVISIBLECOLOR(builder, sensorVisibleColorOffset)
+            addSENSORCOLOR(builder, sensorColorOffset)
+            addATTITUDETARGET(builder, attitudeTargetOffset)
+            addATTITUDEAXIS(builder, attitudeAxisOffset)
+            addATTITUDELAW(builder, attitudeLawOffset)
             addSELECTORBINDING(builder, selectorBindingOffset)
             addSELECTORCOLOR(builder, selectorColorOffset)
             addLABELCOLOR(builder, labelColorOffset)
@@ -279,6 +570,12 @@ class SCNDisplayStyle : Table() {
             addPATHRELATIVETO(builder, pathRelativeToOffset)
             addOUTLINECOLOR(builder, outlineColorOffset)
             addDOTCOLOR(builder, dotColorOffset)
+            addSENSORONTERRAIN(builder, sensorOnTerrain)
+            addSENSORSTOPATOCCLUSION(builder, sensorStopAtOcclusion)
+            addSENSORVIEWSHED(builder, sensorViewshed)
+            addSENSORENDCAP(builder, sensorEndCap)
+            addSENSORVOLUME(builder, sensorVolume)
+            addSENSORINTERSECTION(builder, sensorIntersection)
             addSHOWSELECTORLABEL(builder, showSelectorLabel)
             addSHOWSELECTOR(builder, showSelector)
             addSHOWCOVARIANCE(builder, showCovariance)
@@ -288,7 +585,7 @@ class SCNDisplayStyle : Table() {
             addSHOWPATH(builder, showPath)
             return endSCNDisplayStyle(builder)
         }
-        fun startSCNDisplayStyle(builder: FlatBufferBuilder) = builder.startTable(34)
+        fun startSCNDisplayStyle(builder: FlatBufferBuilder) = builder.startTable(59)
         fun addDOTCOLOR(builder: FlatBufferBuilder, dotColor: Int) = builder.addOffset(0, dotColor, 0)
         fun addDOTSIZE(builder: FlatBufferBuilder, dotSize: Double) = builder.addDouble(1, dotSize, Double.NaN)
         fun addOUTLINECOLOR(builder: FlatBufferBuilder, outlineColor: Int) = builder.addOffset(2, outlineColor, 0)
@@ -323,6 +620,31 @@ class SCNDisplayStyle : Table() {
         fun addRICAXESCOUNT(builder: FlatBufferBuilder, ricAxesCount: Double) = builder.addDouble(31, ricAxesCount, Double.NaN)
         fun addMODELCOUNT(builder: FlatBufferBuilder, modelCount: Double) = builder.addDouble(32, modelCount, Double.NaN)
         fun addCOVARIANCECOUNT(builder: FlatBufferBuilder, covarianceCount: Double) = builder.addDouble(33, covarianceCount, Double.NaN)
+        fun addPATHLIMIT(builder: FlatBufferBuilder, pathLimit: Double) = builder.addDouble(34, pathLimit, Double.NaN)
+        fun addMODELSCALE(builder: FlatBufferBuilder, modelScale: Double) = builder.addDouble(35, modelScale, Double.NaN)
+        fun addATTITUDELAW(builder: FlatBufferBuilder, attitudeLaw: Int) = builder.addOffset(36, attitudeLaw, 0)
+        fun addATTITUDEAXIS(builder: FlatBufferBuilder, attitudeAxis: Int) = builder.addOffset(37, attitudeAxis, 0)
+        fun addATTITUDETARGET(builder: FlatBufferBuilder, attitudeTarget: Int) = builder.addOffset(38, attitudeTarget, 0)
+        fun addATTITUDESLEWRATE(builder: FlatBufferBuilder, attitudeSlewRate: Double) = builder.addDouble(39, attitudeSlewRate, Double.NaN)
+        fun addSENSORCOLOR(builder: FlatBufferBuilder, sensorColor: Int) = builder.addOffset(40, sensorColor, 0)
+        fun addSENSOROPACITY(builder: FlatBufferBuilder, sensorOpacity: Double) = builder.addDouble(41, sensorOpacity, Double.NaN)
+        fun addSENSORVISIBLECOLOR(builder: FlatBufferBuilder, sensorVisibleColor: Int) = builder.addOffset(42, sensorVisibleColor, 0)
+        fun addSENSOROCCLUDEDCOLOR(builder: FlatBufferBuilder, sensorOccludedColor: Int) = builder.addOffset(43, sensorOccludedColor, 0)
+        fun addSENSORINTERSECTIONCOLOR(builder: FlatBufferBuilder, sensorIntersectionColor: Int) = builder.addOffset(44, sensorIntersectionColor, 0)
+        fun addSENSORDISPLAY(builder: FlatBufferBuilder, sensorDisplay: Int) = builder.addOffset(45, sensorDisplay, 0)
+        fun addSENSORSURFACE(builder: FlatBufferBuilder, sensorSurface: Int) = builder.addOffset(46, sensorSurface, 0)
+        fun addSENSORSTRIPECOLOR(builder: FlatBufferBuilder, sensorStripeColor: Int) = builder.addOffset(47, sensorStripeColor, 0)
+        fun addSENSORINTERSECTION(builder: FlatBufferBuilder, sensorIntersection: Byte) = builder.addByte(48, sensorIntersection, 0)
+        fun addSENSORVOLUME(builder: FlatBufferBuilder, sensorVolume: Byte) = builder.addByte(49, sensorVolume, 0)
+        fun addSENSORENDCAP(builder: FlatBufferBuilder, sensorEndCap: Byte) = builder.addByte(50, sensorEndCap, 0)
+        fun addSENSORVIEWSHED(builder: FlatBufferBuilder, sensorViewshed: Byte) = builder.addByte(51, sensorViewshed, 0)
+        fun addSENSOROVERLAY(builder: FlatBufferBuilder, sensorOverlay: Int) = builder.addOffset(52, sensorOverlay, 0)
+        fun addSENSORSTOPATOCCLUSION(builder: FlatBufferBuilder, sensorStopAtOcclusion: Byte) = builder.addByte(53, sensorStopAtOcclusion, 0)
+        fun addSENSORONTERRAIN(builder: FlatBufferBuilder, sensorOnTerrain: Byte) = builder.addByte(54, sensorOnTerrain, 0)
+        fun addSENSORRESOLUTION(builder: FlatBufferBuilder, sensorResolution: Double) = builder.addDouble(55, sensorResolution, Double.NaN)
+        fun addSENSORLOBECUTOFFDB(builder: FlatBufferBuilder, sensorLobeCutoffDb: Double) = builder.addDouble(56, sensorLobeCutoffDb, Double.NaN)
+        fun addSENSORDETECTEDDOTSIZE(builder: FlatBufferBuilder, sensorDetectedDotSize: Double) = builder.addDouble(57, sensorDetectedDotSize, Double.NaN)
+        fun addSENSORDETECTEDDOTCOLOR(builder: FlatBufferBuilder, sensorDetectedDotColor: Int) = builder.addOffset(58, sensorDetectedDotColor, 0)
         fun endSCNDisplayStyle(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

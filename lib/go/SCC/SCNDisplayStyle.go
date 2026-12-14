@@ -669,8 +669,462 @@ func (rcv *SCNDisplayStyle) MutateCovarianceCount(n float64) bool {
 	return rcv.MutateCOVARIANCE_COUNT(n)
 }
 
+/// Maximum number of group members whose orbit paths are drawn (NaN when unset).
+func (rcv *SCNDisplayStyle) PATH_LIMIT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SCNDisplayStyle) PathLimit() float64 {
+	return rcv.PATH_LIMIT()
+}
+
+/// Maximum number of group members whose orbit paths are drawn (NaN when unset).
+func (rcv *SCNDisplayStyle) MutatePATH_LIMIT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(72, n)
+}
+
+func (rcv *SCNDisplayStyle) MutatePathLimit(n float64) bool {
+	return rcv.MutatePATH_LIMIT(n)
+}
+
+/// 3D model uniform scale multiplier (NaN when unset).
+func (rcv *SCNDisplayStyle) MODEL_SCALE() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SCNDisplayStyle) ModelScale() float64 {
+	return rcv.MODEL_SCALE()
+}
+
+/// 3D model uniform scale multiplier (NaN when unset).
+func (rcv *SCNDisplayStyle) MutateMODEL_SCALE(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(74, n)
+}
+
+func (rcv *SCNDisplayStyle) MutateModelScale(n float64) bool {
+	return rcv.MutateMODEL_SCALE(n)
+}
+
+/// Attitude control law identifier for spacecraft orientation.
+func (rcv *SCNDisplayStyle) ATTITUDE_LAW() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNDisplayStyle) AttitudeLaw() []byte {
+	return rcv.ATTITUDE_LAW()
+}
+
+/// Attitude control law identifier for spacecraft orientation.
+/// Body axis aligned by the attitude law.
+func (rcv *SCNDisplayStyle) ATTITUDE_AXIS() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNDisplayStyle) AttitudeAxis() []byte {
+	return rcv.ATTITUDE_AXIS()
+}
+
+/// Body axis aligned by the attitude law.
+/// Target entity or direction reference for the attitude law.
+func (rcv *SCNDisplayStyle) ATTITUDE_TARGET() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNDisplayStyle) AttitudeTarget() []byte {
+	return rcv.ATTITUDE_TARGET()
+}
+
+/// Target entity or direction reference for the attitude law.
+/// Maximum attitude slew rate in degrees per second (NaN when unset).
+func (rcv *SCNDisplayStyle) ATTITUDE_SLEW_RATE() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SCNDisplayStyle) AttitudeSlewRate() float64 {
+	return rcv.ATTITUDE_SLEW_RATE()
+}
+
+/// Maximum attitude slew rate in degrees per second (NaN when unset).
+func (rcv *SCNDisplayStyle) MutateATTITUDE_SLEW_RATE(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(82, n)
+}
+
+func (rcv *SCNDisplayStyle) MutateAttitudeSlewRate(n float64) bool {
+	return rcv.MutateATTITUDE_SLEW_RATE(n)
+}
+
+/// Sensor volume base color token (#rrggbb).
+func (rcv *SCNDisplayStyle) SENSOR_COLOR() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNDisplayStyle) SensorColor() []byte {
+	return rcv.SENSOR_COLOR()
+}
+
+/// Sensor volume base color token (#rrggbb).
+/// Sensor volume opacity from 0 to 1 (NaN when unset).
+func (rcv *SCNDisplayStyle) SENSOR_OPACITY() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SCNDisplayStyle) SensorOpacity() float64 {
+	return rcv.SENSOR_OPACITY()
+}
+
+/// Sensor volume opacity from 0 to 1 (NaN when unset).
+func (rcv *SCNDisplayStyle) MutateSENSOR_OPACITY(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(86, n)
+}
+
+func (rcv *SCNDisplayStyle) MutateSensorOpacity(n float64) bool {
+	return rcv.MutateSENSOR_OPACITY(n)
+}
+
+/// Sensor viewshed visible-region color token (#rrggbb).
+func (rcv *SCNDisplayStyle) SENSOR_VISIBLE_COLOR() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNDisplayStyle) SensorVisibleColor() []byte {
+	return rcv.SENSOR_VISIBLE_COLOR()
+}
+
+/// Sensor viewshed visible-region color token (#rrggbb).
+/// Sensor viewshed occluded-region color token (#rrggbb).
+func (rcv *SCNDisplayStyle) SENSOR_OCCLUDED_COLOR() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNDisplayStyle) SensorOccludedColor() []byte {
+	return rcv.SENSOR_OCCLUDED_COLOR()
+}
+
+/// Sensor viewshed occluded-region color token (#rrggbb).
+/// Sensor surface intersection line color token (#rrggbb).
+func (rcv *SCNDisplayStyle) SENSOR_INTERSECTION_COLOR() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNDisplayStyle) SensorIntersectionColor() []byte {
+	return rcv.SENSOR_INTERSECTION_COLOR()
+}
+
+/// Sensor surface intersection line color token (#rrggbb).
+/// Sensor display mode identifier (VOLUME, RADIATION, or BOTH).
+func (rcv *SCNDisplayStyle) SENSOR_DISPLAY() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(94))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNDisplayStyle) SensorDisplay() []byte {
+	return rcv.SENSOR_DISPLAY()
+}
+
+/// Sensor display mode identifier (VOLUME, RADIATION, or BOTH).
+/// Sensor volume surface style identifier (GRID, SOLID, or STRIPES).
+func (rcv *SCNDisplayStyle) SENSOR_SURFACE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(96))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNDisplayStyle) SensorSurface() []byte {
+	return rcv.SENSOR_SURFACE()
+}
+
+/// Sensor volume surface style identifier (GRID, SOLID, or STRIPES).
+/// Alternate stripe color token (#rrggbb) for STRIPES surface mode.
+func (rcv *SCNDisplayStyle) SENSOR_STRIPE_COLOR() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(98))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNDisplayStyle) SensorStripeColor() []byte {
+	return rcv.SENSOR_STRIPE_COLOR()
+}
+
+/// Alternate stripe color token (#rrggbb) for STRIPES surface mode.
+/// Toggle for drawing the sensor ground intersection curve.
+func (rcv *SCNDisplayStyle) SENSOR_INTERSECTION() scnToggle {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(100))
+	if o != 0 {
+		return scnToggle(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SCNDisplayStyle) SensorIntersection() scnToggle {
+	return rcv.SENSOR_INTERSECTION()
+}
+
+/// Toggle for drawing the sensor ground intersection curve.
+func (rcv *SCNDisplayStyle) MutateSENSOR_INTERSECTION(n scnToggle) bool {
+	return rcv._tab.MutateInt8Slot(100, int8(n))
+}
+
+func (rcv *SCNDisplayStyle) MutateSensorIntersection(n scnToggle) bool {
+	return rcv.MutateSENSOR_INTERSECTION(n)
+}
+
+/// Toggle for drawing the 3D sensor volume geometry.
+func (rcv *SCNDisplayStyle) SENSOR_VOLUME() scnToggle {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
+	if o != 0 {
+		return scnToggle(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SCNDisplayStyle) SensorVolume() scnToggle {
+	return rcv.SENSOR_VOLUME()
+}
+
+/// Toggle for drawing the 3D sensor volume geometry.
+func (rcv *SCNDisplayStyle) MutateSENSOR_VOLUME(n scnToggle) bool {
+	return rcv._tab.MutateInt8Slot(102, int8(n))
+}
+
+func (rcv *SCNDisplayStyle) MutateSensorVolume(n scnToggle) bool {
+	return rcv.MutateSENSOR_VOLUME(n)
+}
+
+/// Toggle for drawing the far end cap of the sensor volume.
+func (rcv *SCNDisplayStyle) SENSOR_END_CAP() scnToggle {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(104))
+	if o != 0 {
+		return scnToggle(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SCNDisplayStyle) SensorEndCap() scnToggle {
+	return rcv.SENSOR_END_CAP()
+}
+
+/// Toggle for drawing the far end cap of the sensor volume.
+func (rcv *SCNDisplayStyle) MutateSENSOR_END_CAP(n scnToggle) bool {
+	return rcv._tab.MutateInt8Slot(104, int8(n))
+}
+
+func (rcv *SCNDisplayStyle) MutateSensorEndCap(n scnToggle) bool {
+	return rcv.MutateSENSOR_END_CAP(n)
+}
+
+/// Toggle for projecting the sensor terrain viewshed overlay.
+func (rcv *SCNDisplayStyle) SENSOR_VIEWSHED() scnToggle {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	if o != 0 {
+		return scnToggle(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SCNDisplayStyle) SensorViewshed() scnToggle {
+	return rcv.SENSOR_VIEWSHED()
+}
+
+/// Toggle for projecting the sensor terrain viewshed overlay.
+func (rcv *SCNDisplayStyle) MutateSENSOR_VIEWSHED(n scnToggle) bool {
+	return rcv._tab.MutateInt8Slot(106, int8(n))
+}
+
+func (rcv *SCNDisplayStyle) MutateSensorViewshed(n scnToggle) bool {
+	return rcv.MutateSENSOR_VIEWSHED(n)
+}
+
+/// Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).
+func (rcv *SCNDisplayStyle) SENSOR_OVERLAY() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNDisplayStyle) SensorOverlay() []byte {
+	return rcv.SENSOR_OVERLAY()
+}
+
+/// Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).
+/// Toggle for terminating sensor rays at terrain occlusion.
+func (rcv *SCNDisplayStyle) SENSOR_STOP_AT_OCCLUSION() scnToggle {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(110))
+	if o != 0 {
+		return scnToggle(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SCNDisplayStyle) SensorStopAtOcclusion() scnToggle {
+	return rcv.SENSOR_STOP_AT_OCCLUSION()
+}
+
+/// Toggle for terminating sensor rays at terrain occlusion.
+func (rcv *SCNDisplayStyle) MutateSENSOR_STOP_AT_OCCLUSION(n scnToggle) bool {
+	return rcv._tab.MutateInt8Slot(110, int8(n))
+}
+
+func (rcv *SCNDisplayStyle) MutateSensorStopAtOcclusion(n scnToggle) bool {
+	return rcv.MutateSENSOR_STOP_AT_OCCLUSION(n)
+}
+
+/// Toggle for clamping sensor intersection and viewshed onto terrain.
+func (rcv *SCNDisplayStyle) SENSOR_ON_TERRAIN() scnToggle {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(112))
+	if o != 0 {
+		return scnToggle(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SCNDisplayStyle) SensorOnTerrain() scnToggle {
+	return rcv.SENSOR_ON_TERRAIN()
+}
+
+/// Toggle for clamping sensor intersection and viewshed onto terrain.
+func (rcv *SCNDisplayStyle) MutateSENSOR_ON_TERRAIN(n scnToggle) bool {
+	return rcv._tab.MutateInt8Slot(112, int8(n))
+}
+
+func (rcv *SCNDisplayStyle) MutateSensorOnTerrain(n scnToggle) bool {
+	return rcv.MutateSENSOR_ON_TERRAIN(n)
+}
+
+/// Viewshed shadow-map texture resolution in pixels (NaN when unset).
+func (rcv *SCNDisplayStyle) SENSOR_RESOLUTION() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(114))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SCNDisplayStyle) SensorResolution() float64 {
+	return rcv.SENSOR_RESOLUTION()
+}
+
+/// Viewshed shadow-map texture resolution in pixels (NaN when unset).
+func (rcv *SCNDisplayStyle) MutateSENSOR_RESOLUTION(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(114, n)
+}
+
+func (rcv *SCNDisplayStyle) MutateSensorResolution(n float64) bool {
+	return rcv.MutateSENSOR_RESOLUTION(n)
+}
+
+/// RF antenna lobe cutoff threshold in dB below peak (NaN when unset).
+func (rcv *SCNDisplayStyle) SENSOR_LOBE_CUTOFF_DB() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(116))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SCNDisplayStyle) SensorLobeCutoffDb() float64 {
+	return rcv.SENSOR_LOBE_CUTOFF_DB()
+}
+
+/// RF antenna lobe cutoff threshold in dB below peak (NaN when unset).
+func (rcv *SCNDisplayStyle) MutateSENSOR_LOBE_CUTOFF_DB(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(116, n)
+}
+
+func (rcv *SCNDisplayStyle) MutateSensorLobeCutoffDb(n float64) bool {
+	return rcv.MutateSENSOR_LOBE_CUTOFF_DB(n)
+}
+
+/// Pixel size of catalog dots detected inside this sensor cone (NaN when unset).
+func (rcv *SCNDisplayStyle) SENSOR_DETECTED_DOT_SIZE() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(118))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SCNDisplayStyle) SensorDetectedDotSize() float64 {
+	return rcv.SENSOR_DETECTED_DOT_SIZE()
+}
+
+/// Pixel size of catalog dots detected inside this sensor cone (NaN when unset).
+func (rcv *SCNDisplayStyle) MutateSENSOR_DETECTED_DOT_SIZE(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(118, n)
+}
+
+func (rcv *SCNDisplayStyle) MutateSensorDetectedDotSize(n float64) bool {
+	return rcv.MutateSENSOR_DETECTED_DOT_SIZE(n)
+}
+
+/// Color token (#rrggbb) of catalog dots detected inside this sensor cone.
+func (rcv *SCNDisplayStyle) SENSOR_DETECTED_DOT_COLOR() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(120))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNDisplayStyle) SensorDetectedDotColor() []byte {
+	return rcv.SENSOR_DETECTED_DOT_COLOR()
+}
+
+/// Color token (#rrggbb) of catalog dots detected inside this sensor cone.
 func SCNDisplayStyleStart(builder *flatbuffers.Builder) {
-	builder.StartObject(34)
+	builder.StartObject(59)
 }
 func SCNDisplayStyleAddDOT_COLOR(builder *flatbuffers.Builder, DOT_COLOR flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(DOT_COLOR), 0)
@@ -875,6 +1329,156 @@ func SCNDisplayStyleAddCOVARIANCE_COUNT(builder *flatbuffers.Builder, COVARIANCE
 }
 func SCNDisplayStyleAddCovarianceCount(builder *flatbuffers.Builder, COVARIANCE_COUNT float64) {
 	SCNDisplayStyleAddCOVARIANCE_COUNT(builder, COVARIANCE_COUNT)
+}
+func SCNDisplayStyleAddPATH_LIMIT(builder *flatbuffers.Builder, PATH_LIMIT float64) {
+	builder.PrependFloat64Slot(34, PATH_LIMIT, float64(math.NaN()))
+}
+func SCNDisplayStyleAddPathLimit(builder *flatbuffers.Builder, PATH_LIMIT float64) {
+	SCNDisplayStyleAddPATH_LIMIT(builder, PATH_LIMIT)
+}
+func SCNDisplayStyleAddMODEL_SCALE(builder *flatbuffers.Builder, MODEL_SCALE float64) {
+	builder.PrependFloat64Slot(35, MODEL_SCALE, float64(math.NaN()))
+}
+func SCNDisplayStyleAddModelScale(builder *flatbuffers.Builder, MODEL_SCALE float64) {
+	SCNDisplayStyleAddMODEL_SCALE(builder, MODEL_SCALE)
+}
+func SCNDisplayStyleAddATTITUDE_LAW(builder *flatbuffers.Builder, ATTITUDE_LAW flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(36, flatbuffers.UOffsetT(ATTITUDE_LAW), 0)
+}
+func SCNDisplayStyleAddAttitudeLaw(builder *flatbuffers.Builder, ATTITUDE_LAW flatbuffers.UOffsetT) {
+	SCNDisplayStyleAddATTITUDE_LAW(builder, ATTITUDE_LAW)
+}
+func SCNDisplayStyleAddATTITUDE_AXIS(builder *flatbuffers.Builder, ATTITUDE_AXIS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(37, flatbuffers.UOffsetT(ATTITUDE_AXIS), 0)
+}
+func SCNDisplayStyleAddAttitudeAxis(builder *flatbuffers.Builder, ATTITUDE_AXIS flatbuffers.UOffsetT) {
+	SCNDisplayStyleAddATTITUDE_AXIS(builder, ATTITUDE_AXIS)
+}
+func SCNDisplayStyleAddATTITUDE_TARGET(builder *flatbuffers.Builder, ATTITUDE_TARGET flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(38, flatbuffers.UOffsetT(ATTITUDE_TARGET), 0)
+}
+func SCNDisplayStyleAddAttitudeTarget(builder *flatbuffers.Builder, ATTITUDE_TARGET flatbuffers.UOffsetT) {
+	SCNDisplayStyleAddATTITUDE_TARGET(builder, ATTITUDE_TARGET)
+}
+func SCNDisplayStyleAddATTITUDE_SLEW_RATE(builder *flatbuffers.Builder, ATTITUDE_SLEW_RATE float64) {
+	builder.PrependFloat64Slot(39, ATTITUDE_SLEW_RATE, float64(math.NaN()))
+}
+func SCNDisplayStyleAddAttitudeSlewRate(builder *flatbuffers.Builder, ATTITUDE_SLEW_RATE float64) {
+	SCNDisplayStyleAddATTITUDE_SLEW_RATE(builder, ATTITUDE_SLEW_RATE)
+}
+func SCNDisplayStyleAddSENSOR_COLOR(builder *flatbuffers.Builder, SENSOR_COLOR flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(40, flatbuffers.UOffsetT(SENSOR_COLOR), 0)
+}
+func SCNDisplayStyleAddSensorColor(builder *flatbuffers.Builder, SENSOR_COLOR flatbuffers.UOffsetT) {
+	SCNDisplayStyleAddSENSOR_COLOR(builder, SENSOR_COLOR)
+}
+func SCNDisplayStyleAddSENSOR_OPACITY(builder *flatbuffers.Builder, SENSOR_OPACITY float64) {
+	builder.PrependFloat64Slot(41, SENSOR_OPACITY, float64(math.NaN()))
+}
+func SCNDisplayStyleAddSensorOpacity(builder *flatbuffers.Builder, SENSOR_OPACITY float64) {
+	SCNDisplayStyleAddSENSOR_OPACITY(builder, SENSOR_OPACITY)
+}
+func SCNDisplayStyleAddSENSOR_VISIBLE_COLOR(builder *flatbuffers.Builder, SENSOR_VISIBLE_COLOR flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(42, flatbuffers.UOffsetT(SENSOR_VISIBLE_COLOR), 0)
+}
+func SCNDisplayStyleAddSensorVisibleColor(builder *flatbuffers.Builder, SENSOR_VISIBLE_COLOR flatbuffers.UOffsetT) {
+	SCNDisplayStyleAddSENSOR_VISIBLE_COLOR(builder, SENSOR_VISIBLE_COLOR)
+}
+func SCNDisplayStyleAddSENSOR_OCCLUDED_COLOR(builder *flatbuffers.Builder, SENSOR_OCCLUDED_COLOR flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(43, flatbuffers.UOffsetT(SENSOR_OCCLUDED_COLOR), 0)
+}
+func SCNDisplayStyleAddSensorOccludedColor(builder *flatbuffers.Builder, SENSOR_OCCLUDED_COLOR flatbuffers.UOffsetT) {
+	SCNDisplayStyleAddSENSOR_OCCLUDED_COLOR(builder, SENSOR_OCCLUDED_COLOR)
+}
+func SCNDisplayStyleAddSENSOR_INTERSECTION_COLOR(builder *flatbuffers.Builder, SENSOR_INTERSECTION_COLOR flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(44, flatbuffers.UOffsetT(SENSOR_INTERSECTION_COLOR), 0)
+}
+func SCNDisplayStyleAddSensorIntersectionColor(builder *flatbuffers.Builder, SENSOR_INTERSECTION_COLOR flatbuffers.UOffsetT) {
+	SCNDisplayStyleAddSENSOR_INTERSECTION_COLOR(builder, SENSOR_INTERSECTION_COLOR)
+}
+func SCNDisplayStyleAddSENSOR_DISPLAY(builder *flatbuffers.Builder, SENSOR_DISPLAY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(45, flatbuffers.UOffsetT(SENSOR_DISPLAY), 0)
+}
+func SCNDisplayStyleAddSensorDisplay(builder *flatbuffers.Builder, SENSOR_DISPLAY flatbuffers.UOffsetT) {
+	SCNDisplayStyleAddSENSOR_DISPLAY(builder, SENSOR_DISPLAY)
+}
+func SCNDisplayStyleAddSENSOR_SURFACE(builder *flatbuffers.Builder, SENSOR_SURFACE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(46, flatbuffers.UOffsetT(SENSOR_SURFACE), 0)
+}
+func SCNDisplayStyleAddSensorSurface(builder *flatbuffers.Builder, SENSOR_SURFACE flatbuffers.UOffsetT) {
+	SCNDisplayStyleAddSENSOR_SURFACE(builder, SENSOR_SURFACE)
+}
+func SCNDisplayStyleAddSENSOR_STRIPE_COLOR(builder *flatbuffers.Builder, SENSOR_STRIPE_COLOR flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(47, flatbuffers.UOffsetT(SENSOR_STRIPE_COLOR), 0)
+}
+func SCNDisplayStyleAddSensorStripeColor(builder *flatbuffers.Builder, SENSOR_STRIPE_COLOR flatbuffers.UOffsetT) {
+	SCNDisplayStyleAddSENSOR_STRIPE_COLOR(builder, SENSOR_STRIPE_COLOR)
+}
+func SCNDisplayStyleAddSENSOR_INTERSECTION(builder *flatbuffers.Builder, SENSOR_INTERSECTION scnToggle) {
+	builder.PrependInt8Slot(48, int8(SENSOR_INTERSECTION), 0)
+}
+func SCNDisplayStyleAddSensorIntersection(builder *flatbuffers.Builder, SENSOR_INTERSECTION scnToggle) {
+	SCNDisplayStyleAddSENSOR_INTERSECTION(builder, SENSOR_INTERSECTION)
+}
+func SCNDisplayStyleAddSENSOR_VOLUME(builder *flatbuffers.Builder, SENSOR_VOLUME scnToggle) {
+	builder.PrependInt8Slot(49, int8(SENSOR_VOLUME), 0)
+}
+func SCNDisplayStyleAddSensorVolume(builder *flatbuffers.Builder, SENSOR_VOLUME scnToggle) {
+	SCNDisplayStyleAddSENSOR_VOLUME(builder, SENSOR_VOLUME)
+}
+func SCNDisplayStyleAddSENSOR_END_CAP(builder *flatbuffers.Builder, SENSOR_END_CAP scnToggle) {
+	builder.PrependInt8Slot(50, int8(SENSOR_END_CAP), 0)
+}
+func SCNDisplayStyleAddSensorEndCap(builder *flatbuffers.Builder, SENSOR_END_CAP scnToggle) {
+	SCNDisplayStyleAddSENSOR_END_CAP(builder, SENSOR_END_CAP)
+}
+func SCNDisplayStyleAddSENSOR_VIEWSHED(builder *flatbuffers.Builder, SENSOR_VIEWSHED scnToggle) {
+	builder.PrependInt8Slot(51, int8(SENSOR_VIEWSHED), 0)
+}
+func SCNDisplayStyleAddSensorViewshed(builder *flatbuffers.Builder, SENSOR_VIEWSHED scnToggle) {
+	SCNDisplayStyleAddSENSOR_VIEWSHED(builder, SENSOR_VIEWSHED)
+}
+func SCNDisplayStyleAddSENSOR_OVERLAY(builder *flatbuffers.Builder, SENSOR_OVERLAY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(52, flatbuffers.UOffsetT(SENSOR_OVERLAY), 0)
+}
+func SCNDisplayStyleAddSensorOverlay(builder *flatbuffers.Builder, SENSOR_OVERLAY flatbuffers.UOffsetT) {
+	SCNDisplayStyleAddSENSOR_OVERLAY(builder, SENSOR_OVERLAY)
+}
+func SCNDisplayStyleAddSENSOR_STOP_AT_OCCLUSION(builder *flatbuffers.Builder, SENSOR_STOP_AT_OCCLUSION scnToggle) {
+	builder.PrependInt8Slot(53, int8(SENSOR_STOP_AT_OCCLUSION), 0)
+}
+func SCNDisplayStyleAddSensorStopAtOcclusion(builder *flatbuffers.Builder, SENSOR_STOP_AT_OCCLUSION scnToggle) {
+	SCNDisplayStyleAddSENSOR_STOP_AT_OCCLUSION(builder, SENSOR_STOP_AT_OCCLUSION)
+}
+func SCNDisplayStyleAddSENSOR_ON_TERRAIN(builder *flatbuffers.Builder, SENSOR_ON_TERRAIN scnToggle) {
+	builder.PrependInt8Slot(54, int8(SENSOR_ON_TERRAIN), 0)
+}
+func SCNDisplayStyleAddSensorOnTerrain(builder *flatbuffers.Builder, SENSOR_ON_TERRAIN scnToggle) {
+	SCNDisplayStyleAddSENSOR_ON_TERRAIN(builder, SENSOR_ON_TERRAIN)
+}
+func SCNDisplayStyleAddSENSOR_RESOLUTION(builder *flatbuffers.Builder, SENSOR_RESOLUTION float64) {
+	builder.PrependFloat64Slot(55, SENSOR_RESOLUTION, float64(math.NaN()))
+}
+func SCNDisplayStyleAddSensorResolution(builder *flatbuffers.Builder, SENSOR_RESOLUTION float64) {
+	SCNDisplayStyleAddSENSOR_RESOLUTION(builder, SENSOR_RESOLUTION)
+}
+func SCNDisplayStyleAddSENSOR_LOBE_CUTOFF_DB(builder *flatbuffers.Builder, SENSOR_LOBE_CUTOFF_DB float64) {
+	builder.PrependFloat64Slot(56, SENSOR_LOBE_CUTOFF_DB, float64(math.NaN()))
+}
+func SCNDisplayStyleAddSensorLobeCutoffDb(builder *flatbuffers.Builder, SENSOR_LOBE_CUTOFF_DB float64) {
+	SCNDisplayStyleAddSENSOR_LOBE_CUTOFF_DB(builder, SENSOR_LOBE_CUTOFF_DB)
+}
+func SCNDisplayStyleAddSENSOR_DETECTED_DOT_SIZE(builder *flatbuffers.Builder, SENSOR_DETECTED_DOT_SIZE float64) {
+	builder.PrependFloat64Slot(57, SENSOR_DETECTED_DOT_SIZE, float64(math.NaN()))
+}
+func SCNDisplayStyleAddSensorDetectedDotSize(builder *flatbuffers.Builder, SENSOR_DETECTED_DOT_SIZE float64) {
+	SCNDisplayStyleAddSENSOR_DETECTED_DOT_SIZE(builder, SENSOR_DETECTED_DOT_SIZE)
+}
+func SCNDisplayStyleAddSENSOR_DETECTED_DOT_COLOR(builder *flatbuffers.Builder, SENSOR_DETECTED_DOT_COLOR flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(58, flatbuffers.UOffsetT(SENSOR_DETECTED_DOT_COLOR), 0)
+}
+func SCNDisplayStyleAddSensorDetectedDotColor(builder *flatbuffers.Builder, SENSOR_DETECTED_DOT_COLOR flatbuffers.UOffsetT) {
+	SCNDisplayStyleAddSENSOR_DETECTED_DOT_COLOR(builder, SENSOR_DETECTED_DOT_COLOR)
 }
 func SCNDisplayStyleEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -65,6 +65,92 @@ class VSTCameraOptions : Table() {
             null
         }
     }
+    /**
+     * Camera world position X in the central body's reference frame, in meters (NaN when unset).
+     */
+    val positionX : Double
+        get() {
+            val o = __offset(12)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Camera world position Y in the central body's reference frame, in meters (NaN when unset).
+     */
+    val positionY : Double
+        get() {
+            val o = __offset(14)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Camera world position Z in the central body's reference frame, in meters (NaN when unset).
+     */
+    val positionZ : Double
+        get() {
+            val o = __offset(16)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).
+     */
+    val trackedOffsetX : Double
+        get() {
+            val o = __offset(18)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).
+     */
+    val trackedOffsetY : Double
+        get() {
+            val o = __offset(20)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).
+     */
+    val trackedOffsetZ : Double
+        get() {
+            val o = __offset(22)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Engine tracking reference frame identifier when tracking an entity (-1 when unset).
+     */
+    val trackingReferenceFrame : Int
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.getInt(o + bb_pos) else -1
+        }
+    /**
+     * Camera vertical field of view in radians (NaN when unset).
+     */
+    val fovRad : Double
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Sensor reference id when viewing along a sensor boresight.
+     */
+    val viewSensorId : String?
+        get() {
+            val o = __offset(28)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val viewSensorIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(28, 1)
+    fun viewSensorIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 28, 1)
+    /**
+     * True when ground surface observer mode is active.
+     */
+    val surfaceObserver : Boolean
+        get() {
+            val o = __offset(30)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsVSTCameraOptions(_bb: ByteBuffer): VSTCameraOptions = getRootAsVSTCameraOptions(_bb, VSTCameraOptions())
@@ -72,19 +158,39 @@ class VSTCameraOptions : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createVSTCameraOptions(builder: FlatBufferBuilder, cameraFrameMode: Byte, satelliteAlignment: Byte, distanceFromTarget: Double, rotationOffset: Int) : Int {
-            builder.startTable(4)
+        fun createVSTCameraOptions(builder: FlatBufferBuilder, cameraFrameMode: Byte, satelliteAlignment: Byte, distanceFromTarget: Double, rotationOffset: Int, positionX: Double, positionY: Double, positionZ: Double, trackedOffsetX: Double, trackedOffsetY: Double, trackedOffsetZ: Double, trackingReferenceFrame: Int, fovRad: Double, viewSensorIdOffset: Int, surfaceObserver: Boolean) : Int {
+            builder.startTable(14)
+            addFOVRAD(builder, fovRad)
+            addTRACKEDOFFSETZ(builder, trackedOffsetZ)
+            addTRACKEDOFFSETY(builder, trackedOffsetY)
+            addTRACKEDOFFSETX(builder, trackedOffsetX)
+            addPOSITIONZ(builder, positionZ)
+            addPOSITIONY(builder, positionY)
+            addPOSITIONX(builder, positionX)
             addDISTANCEFROMTARGET(builder, distanceFromTarget)
+            addVIEWSENSORID(builder, viewSensorIdOffset)
+            addTRACKINGREFERENCEFRAME(builder, trackingReferenceFrame)
             addROTATION(builder, rotationOffset)
+            addSURFACEOBSERVER(builder, surfaceObserver)
             addSATELLITEALIGNMENT(builder, satelliteAlignment)
             addCAMERAFRAMEMODE(builder, cameraFrameMode)
             return endVSTCameraOptions(builder)
         }
-        fun startVSTCameraOptions(builder: FlatBufferBuilder) = builder.startTable(4)
+        fun startVSTCameraOptions(builder: FlatBufferBuilder) = builder.startTable(14)
         fun addCAMERAFRAMEMODE(builder: FlatBufferBuilder, cameraFrameMode: Byte) = builder.addByte(0, cameraFrameMode, 0)
         fun addSATELLITEALIGNMENT(builder: FlatBufferBuilder, satelliteAlignment: Byte) = builder.addByte(1, satelliteAlignment, 0)
         fun addDISTANCEFROMTARGET(builder: FlatBufferBuilder, distanceFromTarget: Double) = builder.addDouble(2, distanceFromTarget, 0.0)
         fun addROTATION(builder: FlatBufferBuilder, rotation: Int) = builder.addOffset(3, rotation, 0)
+        fun addPOSITIONX(builder: FlatBufferBuilder, positionX: Double) = builder.addDouble(4, positionX, Double.NaN)
+        fun addPOSITIONY(builder: FlatBufferBuilder, positionY: Double) = builder.addDouble(5, positionY, Double.NaN)
+        fun addPOSITIONZ(builder: FlatBufferBuilder, positionZ: Double) = builder.addDouble(6, positionZ, Double.NaN)
+        fun addTRACKEDOFFSETX(builder: FlatBufferBuilder, trackedOffsetX: Double) = builder.addDouble(7, trackedOffsetX, Double.NaN)
+        fun addTRACKEDOFFSETY(builder: FlatBufferBuilder, trackedOffsetY: Double) = builder.addDouble(8, trackedOffsetY, Double.NaN)
+        fun addTRACKEDOFFSETZ(builder: FlatBufferBuilder, trackedOffsetZ: Double) = builder.addDouble(9, trackedOffsetZ, Double.NaN)
+        fun addTRACKINGREFERENCEFRAME(builder: FlatBufferBuilder, trackingReferenceFrame: Int) = builder.addInt(10, trackingReferenceFrame, -1)
+        fun addFOVRAD(builder: FlatBufferBuilder, fovRad: Double) = builder.addDouble(11, fovRad, Double.NaN)
+        fun addVIEWSENSORID(builder: FlatBufferBuilder, viewSensorId: Int) = builder.addOffset(12, viewSensorId, 0)
+        fun addSURFACEOBSERVER(builder: FlatBufferBuilder, surfaceObserver: Boolean) = builder.addBoolean(13, surfaceObserver, false)
         fun endVSTCameraOptions(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

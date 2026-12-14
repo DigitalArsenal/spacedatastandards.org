@@ -25,25 +25,81 @@ public struct VSTCameraOptions : IFlatbufferObject
   public double DISTANCE_FROM_TARGET { get { int o = __p.__offset(8); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Camera orientation offset.
   public VSTCameraRotation? ROTATION { get { int o = __p.__offset(10); return o != 0 ? (VSTCameraRotation?)(new VSTCameraRotation()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Camera world position X in the central body's reference frame, in meters (NaN when unset).
+  public double POSITION_X { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Camera world position Y in the central body's reference frame, in meters (NaN when unset).
+  public double POSITION_Y { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Camera world position Z in the central body's reference frame, in meters (NaN when unset).
+  public double POSITION_Z { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).
+  public double TRACKED_OFFSET_X { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).
+  public double TRACKED_OFFSET_Y { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).
+  public double TRACKED_OFFSET_Z { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Engine tracking reference frame identifier when tracking an entity (-1 when unset).
+  public int TRACKING_REFERENCE_FRAME { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)-1; } }
+  /// Camera vertical field of view in radians (NaN when unset).
+  public double FOV_RAD { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Sensor reference id when viewing along a sensor boresight.
+  public string VIEW_SENSOR_ID { get { int o = __p.__offset(28); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetVIEW_SENSOR_IDBytes() { return __p.__vector_as_span<byte>(28, 1); }
+#else
+  public ArraySegment<byte>? GetVIEW_SENSOR_IDBytes() { return __p.__vector_as_arraysegment(28); }
+#endif
+  public byte[] GetVIEW_SENSOR_IDArray() { return __p.__vector_as_array<byte>(28); }
+  /// True when ground surface observer mode is active.
+  public bool SURFACE_OBSERVER { get { int o = __p.__offset(30); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<VSTCameraOptions> CreateVSTCameraOptions(FlatBufferBuilder builder,
       viewerCameraFrameMode CAMERA_FRAME_MODE = viewerCameraFrameMode.DEFAULT,
       viewerSatelliteAlignmentMode SATELLITE_ALIGNMENT = viewerSatelliteAlignmentMode.UNKNOWN,
       double DISTANCE_FROM_TARGET = 0.0,
-      Offset<VSTCameraRotation> ROTATIONOffset = default(Offset<VSTCameraRotation>)) {
-    builder.StartTable(4);
+      Offset<VSTCameraRotation> ROTATIONOffset = default(Offset<VSTCameraRotation>),
+      double POSITION_X = Double.NaN,
+      double POSITION_Y = Double.NaN,
+      double POSITION_Z = Double.NaN,
+      double TRACKED_OFFSET_X = Double.NaN,
+      double TRACKED_OFFSET_Y = Double.NaN,
+      double TRACKED_OFFSET_Z = Double.NaN,
+      int TRACKING_REFERENCE_FRAME = -1,
+      double FOV_RAD = Double.NaN,
+      StringOffset VIEW_SENSOR_IDOffset = default(StringOffset),
+      bool SURFACE_OBSERVER = false) {
+    builder.StartTable(14);
+    VSTCameraOptions.AddFOV_RAD(builder, FOV_RAD);
+    VSTCameraOptions.AddTRACKED_OFFSET_Z(builder, TRACKED_OFFSET_Z);
+    VSTCameraOptions.AddTRACKED_OFFSET_Y(builder, TRACKED_OFFSET_Y);
+    VSTCameraOptions.AddTRACKED_OFFSET_X(builder, TRACKED_OFFSET_X);
+    VSTCameraOptions.AddPOSITION_Z(builder, POSITION_Z);
+    VSTCameraOptions.AddPOSITION_Y(builder, POSITION_Y);
+    VSTCameraOptions.AddPOSITION_X(builder, POSITION_X);
     VSTCameraOptions.AddDISTANCE_FROM_TARGET(builder, DISTANCE_FROM_TARGET);
+    VSTCameraOptions.AddVIEW_SENSOR_ID(builder, VIEW_SENSOR_IDOffset);
+    VSTCameraOptions.AddTRACKING_REFERENCE_FRAME(builder, TRACKING_REFERENCE_FRAME);
     VSTCameraOptions.AddROTATION(builder, ROTATIONOffset);
+    VSTCameraOptions.AddSURFACE_OBSERVER(builder, SURFACE_OBSERVER);
     VSTCameraOptions.AddSATELLITE_ALIGNMENT(builder, SATELLITE_ALIGNMENT);
     VSTCameraOptions.AddCAMERA_FRAME_MODE(builder, CAMERA_FRAME_MODE);
     return VSTCameraOptions.EndVSTCameraOptions(builder);
   }
 
-  public static void StartVSTCameraOptions(FlatBufferBuilder builder) { builder.StartTable(4); }
+  public static void StartVSTCameraOptions(FlatBufferBuilder builder) { builder.StartTable(14); }
   public static void AddCAMERA_FRAME_MODE(FlatBufferBuilder builder, viewerCameraFrameMode CAMERA_FRAME_MODE) { builder.AddSbyte(0, (sbyte)CAMERA_FRAME_MODE, 0); }
   public static void AddSATELLITE_ALIGNMENT(FlatBufferBuilder builder, viewerSatelliteAlignmentMode SATELLITE_ALIGNMENT) { builder.AddSbyte(1, (sbyte)SATELLITE_ALIGNMENT, 0); }
   public static void AddDISTANCE_FROM_TARGET(FlatBufferBuilder builder, double DISTANCE_FROM_TARGET) { builder.AddDouble(2, DISTANCE_FROM_TARGET, 0.0); }
   public static void AddROTATION(FlatBufferBuilder builder, Offset<VSTCameraRotation> ROTATIONOffset) { builder.AddOffset(3, ROTATIONOffset.Value, 0); }
+  public static void AddPOSITION_X(FlatBufferBuilder builder, double POSITION_X) { builder.AddDouble(4, POSITION_X, Double.NaN); }
+  public static void AddPOSITION_Y(FlatBufferBuilder builder, double POSITION_Y) { builder.AddDouble(5, POSITION_Y, Double.NaN); }
+  public static void AddPOSITION_Z(FlatBufferBuilder builder, double POSITION_Z) { builder.AddDouble(6, POSITION_Z, Double.NaN); }
+  public static void AddTRACKED_OFFSET_X(FlatBufferBuilder builder, double TRACKED_OFFSET_X) { builder.AddDouble(7, TRACKED_OFFSET_X, Double.NaN); }
+  public static void AddTRACKED_OFFSET_Y(FlatBufferBuilder builder, double TRACKED_OFFSET_Y) { builder.AddDouble(8, TRACKED_OFFSET_Y, Double.NaN); }
+  public static void AddTRACKED_OFFSET_Z(FlatBufferBuilder builder, double TRACKED_OFFSET_Z) { builder.AddDouble(9, TRACKED_OFFSET_Z, Double.NaN); }
+  public static void AddTRACKING_REFERENCE_FRAME(FlatBufferBuilder builder, int TRACKING_REFERENCE_FRAME) { builder.AddInt(10, TRACKING_REFERENCE_FRAME, -1); }
+  public static void AddFOV_RAD(FlatBufferBuilder builder, double FOV_RAD) { builder.AddDouble(11, FOV_RAD, Double.NaN); }
+  public static void AddVIEW_SENSOR_ID(FlatBufferBuilder builder, StringOffset VIEW_SENSOR_IDOffset) { builder.AddOffset(12, VIEW_SENSOR_IDOffset.Value, 0); }
+  public static void AddSURFACE_OBSERVER(FlatBufferBuilder builder, bool SURFACE_OBSERVER) { builder.AddBool(13, SURFACE_OBSERVER, false); }
   public static Offset<VSTCameraOptions> EndVSTCameraOptions(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<VSTCameraOptions>(o);
@@ -58,16 +114,37 @@ public struct VSTCameraOptions : IFlatbufferObject
     _o.SATELLITE_ALIGNMENT = this.SATELLITE_ALIGNMENT;
     _o.DISTANCE_FROM_TARGET = this.DISTANCE_FROM_TARGET;
     _o.ROTATION = this.ROTATION.HasValue ? this.ROTATION.Value.UnPack() : null;
+    _o.POSITION_X = this.POSITION_X;
+    _o.POSITION_Y = this.POSITION_Y;
+    _o.POSITION_Z = this.POSITION_Z;
+    _o.TRACKED_OFFSET_X = this.TRACKED_OFFSET_X;
+    _o.TRACKED_OFFSET_Y = this.TRACKED_OFFSET_Y;
+    _o.TRACKED_OFFSET_Z = this.TRACKED_OFFSET_Z;
+    _o.TRACKING_REFERENCE_FRAME = this.TRACKING_REFERENCE_FRAME;
+    _o.FOV_RAD = this.FOV_RAD;
+    _o.VIEW_SENSOR_ID = this.VIEW_SENSOR_ID;
+    _o.SURFACE_OBSERVER = this.SURFACE_OBSERVER;
   }
   public static Offset<VSTCameraOptions> Pack(FlatBufferBuilder builder, VSTCameraOptionsT _o) {
     if (_o == null) return default(Offset<VSTCameraOptions>);
     var _ROTATION = _o.ROTATION == null ? default(Offset<VSTCameraRotation>) : VSTCameraRotation.Pack(builder, _o.ROTATION);
+    var _VIEW_SENSOR_ID = _o.VIEW_SENSOR_ID == null ? default(StringOffset) : builder.CreateString(_o.VIEW_SENSOR_ID);
     return CreateVSTCameraOptions(
       builder,
       _o.CAMERA_FRAME_MODE,
       _o.SATELLITE_ALIGNMENT,
       _o.DISTANCE_FROM_TARGET,
-      _ROTATION);
+      _ROTATION,
+      _o.POSITION_X,
+      _o.POSITION_Y,
+      _o.POSITION_Z,
+      _o.TRACKED_OFFSET_X,
+      _o.TRACKED_OFFSET_Y,
+      _o.TRACKED_OFFSET_Z,
+      _o.TRACKING_REFERENCE_FRAME,
+      _o.FOV_RAD,
+      _VIEW_SENSOR_ID,
+      _o.SURFACE_OBSERVER);
   }
 }
 
@@ -77,12 +154,32 @@ public class VSTCameraOptionsT
   public viewerSatelliteAlignmentMode SATELLITE_ALIGNMENT { get; set; }
   public double DISTANCE_FROM_TARGET { get; set; }
   public VSTCameraRotationT ROTATION { get; set; }
+  public double POSITION_X { get; set; }
+  public double POSITION_Y { get; set; }
+  public double POSITION_Z { get; set; }
+  public double TRACKED_OFFSET_X { get; set; }
+  public double TRACKED_OFFSET_Y { get; set; }
+  public double TRACKED_OFFSET_Z { get; set; }
+  public int TRACKING_REFERENCE_FRAME { get; set; }
+  public double FOV_RAD { get; set; }
+  public string VIEW_SENSOR_ID { get; set; }
+  public bool SURFACE_OBSERVER { get; set; }
 
   public VSTCameraOptionsT() {
     this.CAMERA_FRAME_MODE = viewerCameraFrameMode.DEFAULT;
     this.SATELLITE_ALIGNMENT = viewerSatelliteAlignmentMode.UNKNOWN;
     this.DISTANCE_FROM_TARGET = 0.0;
     this.ROTATION = null;
+    this.POSITION_X = Double.NaN;
+    this.POSITION_Y = Double.NaN;
+    this.POSITION_Z = Double.NaN;
+    this.TRACKED_OFFSET_X = Double.NaN;
+    this.TRACKED_OFFSET_Y = Double.NaN;
+    this.TRACKED_OFFSET_Z = Double.NaN;
+    this.TRACKING_REFERENCE_FRAME = -1;
+    this.FOV_RAD = Double.NaN;
+    this.VIEW_SENSOR_ID = null;
+    this.SURFACE_OBSERVER = false;
   }
 }
 
@@ -96,6 +193,16 @@ static public class VSTCameraOptionsVerify
       && verifier.VerifyField(tablePos, 6 /*SATELLITE_ALIGNMENT*/, 1 /*viewerSatelliteAlignmentMode*/, 1, false)
       && verifier.VerifyField(tablePos, 8 /*DISTANCE_FROM_TARGET*/, 8 /*double*/, 8, false)
       && verifier.VerifyTable(tablePos, 10 /*ROTATION*/, VSTCameraRotationVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 12 /*POSITION_X*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 14 /*POSITION_Y*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 16 /*POSITION_Z*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 18 /*TRACKED_OFFSET_X*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 20 /*TRACKED_OFFSET_Y*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 22 /*TRACKED_OFFSET_Z*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 24 /*TRACKING_REFERENCE_FRAME*/, 4 /*int*/, 4, false)
+      && verifier.VerifyField(tablePos, 26 /*FOV_RAD*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 28 /*VIEW_SENSOR_ID*/, false)
+      && verifier.VerifyField(tablePos, 30 /*SURFACE_OBSERVER*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

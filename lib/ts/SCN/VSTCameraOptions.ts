@@ -62,8 +62,90 @@ ROTATION(obj?:VSTCameraRotation):VSTCameraRotation|null {
   return offset ? (obj || new VSTCameraRotation()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Camera world position X in the central body's reference frame, in meters (NaN when unset).
+ */
+POSITION_X():number {
+  const offset = this.bb!.__offset(this.bb_pos, 12);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Camera world position Y in the central body's reference frame, in meters (NaN when unset).
+ */
+POSITION_Y():number {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Camera world position Z in the central body's reference frame, in meters (NaN when unset).
+ */
+POSITION_Z():number {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).
+ */
+TRACKED_OFFSET_X():number {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).
+ */
+TRACKED_OFFSET_Y():number {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).
+ */
+TRACKED_OFFSET_Z():number {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Engine tracking reference frame identifier when tracking an entity (-1 when unset).
+ */
+TRACKING_REFERENCE_FRAME():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
+}
+
+/**
+ * Camera vertical field of view in radians (NaN when unset).
+ */
+FOV_RAD():number {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Sensor reference id when viewing along a sensor boresight.
+ */
+VIEW_SENSOR_ID():string|null
+VIEW_SENSOR_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+VIEW_SENSOR_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * True when ground surface observer mode is active.
+ */
+SURFACE_OBSERVER():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startVSTCameraOptions(builder:flatbuffers.Builder) {
-  builder.startObject(4);
+  builder.startObject(14);
 }
 
 static addCameraFrameMode(builder:flatbuffers.Builder, CAMERA_FRAME_MODE:viewerCameraFrameMode) {
@@ -82,6 +164,46 @@ static addRotation(builder:flatbuffers.Builder, ROTATIONOffset:flatbuffers.Offse
   builder.addFieldOffset(3, ROTATIONOffset, 0);
 }
 
+static addPositionX(builder:flatbuffers.Builder, POSITION_X:number) {
+  builder.addFieldFloat64(4, POSITION_X, NaN);
+}
+
+static addPositionY(builder:flatbuffers.Builder, POSITION_Y:number) {
+  builder.addFieldFloat64(5, POSITION_Y, NaN);
+}
+
+static addPositionZ(builder:flatbuffers.Builder, POSITION_Z:number) {
+  builder.addFieldFloat64(6, POSITION_Z, NaN);
+}
+
+static addTrackedOffsetX(builder:flatbuffers.Builder, TRACKED_OFFSET_X:number) {
+  builder.addFieldFloat64(7, TRACKED_OFFSET_X, NaN);
+}
+
+static addTrackedOffsetY(builder:flatbuffers.Builder, TRACKED_OFFSET_Y:number) {
+  builder.addFieldFloat64(8, TRACKED_OFFSET_Y, NaN);
+}
+
+static addTrackedOffsetZ(builder:flatbuffers.Builder, TRACKED_OFFSET_Z:number) {
+  builder.addFieldFloat64(9, TRACKED_OFFSET_Z, NaN);
+}
+
+static addTrackingReferenceFrame(builder:flatbuffers.Builder, TRACKING_REFERENCE_FRAME:number) {
+  builder.addFieldInt32(10, TRACKING_REFERENCE_FRAME, -1);
+}
+
+static addFovRad(builder:flatbuffers.Builder, FOV_RAD:number) {
+  builder.addFieldFloat64(11, FOV_RAD, NaN);
+}
+
+static addViewSensorId(builder:flatbuffers.Builder, VIEW_SENSOR_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(12, VIEW_SENSOR_IDOffset, 0);
+}
+
+static addSurfaceObserver(builder:flatbuffers.Builder, SURFACE_OBSERVER:boolean) {
+  builder.addFieldInt8(13, +SURFACE_OBSERVER, +false);
+}
+
 static endVSTCameraOptions(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -93,7 +215,17 @@ unpack(): VSTCameraOptionsT {
     this.CAMERA_FRAME_MODE(),
     this.SATELLITE_ALIGNMENT(),
     this.DISTANCE_FROM_TARGET(),
-    (this.ROTATION() !== null ? this.ROTATION()!.unpack() : null)
+    (this.ROTATION() !== null ? this.ROTATION()!.unpack() : null),
+    this.POSITION_X(),
+    this.POSITION_Y(),
+    this.POSITION_Z(),
+    this.TRACKED_OFFSET_X(),
+    this.TRACKED_OFFSET_Y(),
+    this.TRACKED_OFFSET_Z(),
+    this.TRACKING_REFERENCE_FRAME(),
+    this.FOV_RAD(),
+    this.VIEW_SENSOR_ID(),
+    this.SURFACE_OBSERVER()
   );
 }
 
@@ -103,6 +235,16 @@ unpackTo(_o: VSTCameraOptionsT): void {
   _o.SATELLITE_ALIGNMENT = this.SATELLITE_ALIGNMENT();
   _o.DISTANCE_FROM_TARGET = this.DISTANCE_FROM_TARGET();
   _o.ROTATION = (this.ROTATION() !== null ? this.ROTATION()!.unpack() : null);
+  _o.POSITION_X = this.POSITION_X();
+  _o.POSITION_Y = this.POSITION_Y();
+  _o.POSITION_Z = this.POSITION_Z();
+  _o.TRACKED_OFFSET_X = this.TRACKED_OFFSET_X();
+  _o.TRACKED_OFFSET_Y = this.TRACKED_OFFSET_Y();
+  _o.TRACKED_OFFSET_Z = this.TRACKED_OFFSET_Z();
+  _o.TRACKING_REFERENCE_FRAME = this.TRACKING_REFERENCE_FRAME();
+  _o.FOV_RAD = this.FOV_RAD();
+  _o.VIEW_SENSOR_ID = this.VIEW_SENSOR_ID();
+  _o.SURFACE_OBSERVER = this.SURFACE_OBSERVER();
 }
 }
 
@@ -111,18 +253,39 @@ constructor(
   public CAMERA_FRAME_MODE: viewerCameraFrameMode = viewerCameraFrameMode.DEFAULT,
   public SATELLITE_ALIGNMENT: viewerSatelliteAlignmentMode = viewerSatelliteAlignmentMode.UNKNOWN,
   public DISTANCE_FROM_TARGET: number = 0.0,
-  public ROTATION: VSTCameraRotationT|null = null
+  public ROTATION: VSTCameraRotationT|null = null,
+  public POSITION_X: number = NaN,
+  public POSITION_Y: number = NaN,
+  public POSITION_Z: number = NaN,
+  public TRACKED_OFFSET_X: number = NaN,
+  public TRACKED_OFFSET_Y: number = NaN,
+  public TRACKED_OFFSET_Z: number = NaN,
+  public TRACKING_REFERENCE_FRAME: number = -1,
+  public FOV_RAD: number = NaN,
+  public VIEW_SENSOR_ID: string|Uint8Array|null = null,
+  public SURFACE_OBSERVER: boolean = false
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ROTATION = (this.ROTATION !== null ? this.ROTATION!.pack(builder) : 0);
+  const VIEW_SENSOR_ID = (this.VIEW_SENSOR_ID !== null ? builder.createString(this.VIEW_SENSOR_ID!) : 0);
 
   VSTCameraOptions.startVSTCameraOptions(builder);
   VSTCameraOptions.addCameraFrameMode(builder, this.CAMERA_FRAME_MODE);
   VSTCameraOptions.addSatelliteAlignment(builder, this.SATELLITE_ALIGNMENT);
   VSTCameraOptions.addDistanceFromTarget(builder, this.DISTANCE_FROM_TARGET);
   VSTCameraOptions.addRotation(builder, ROTATION);
+  VSTCameraOptions.addPositionX(builder, this.POSITION_X);
+  VSTCameraOptions.addPositionY(builder, this.POSITION_Y);
+  VSTCameraOptions.addPositionZ(builder, this.POSITION_Z);
+  VSTCameraOptions.addTrackedOffsetX(builder, this.TRACKED_OFFSET_X);
+  VSTCameraOptions.addTrackedOffsetY(builder, this.TRACKED_OFFSET_Y);
+  VSTCameraOptions.addTrackedOffsetZ(builder, this.TRACKED_OFFSET_Z);
+  VSTCameraOptions.addTrackingReferenceFrame(builder, this.TRACKING_REFERENCE_FRAME);
+  VSTCameraOptions.addFovRad(builder, this.FOV_RAD);
+  VSTCameraOptions.addViewSensorId(builder, VIEW_SENSOR_ID);
+  VSTCameraOptions.addSurfaceObserver(builder, this.SURFACE_OBSERVER);
 
   return VSTCameraOptions.endVSTCameraOptions(builder);
 }

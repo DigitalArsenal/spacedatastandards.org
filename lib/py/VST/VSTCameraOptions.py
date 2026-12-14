@@ -65,8 +65,88 @@ class VSTCameraOptions(object):
             return obj
         return None
 
+    # Camera world position X in the central body's reference frame, in meters (NaN when unset).
+    # VSTCameraOptions
+    def POSITION_X(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Camera world position Y in the central body's reference frame, in meters (NaN when unset).
+    # VSTCameraOptions
+    def POSITION_Y(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Camera world position Z in the central body's reference frame, in meters (NaN when unset).
+    # VSTCameraOptions
+    def POSITION_Z(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).
+    # VSTCameraOptions
+    def TRACKED_OFFSET_X(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).
+    # VSTCameraOptions
+    def TRACKED_OFFSET_Y(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).
+    # VSTCameraOptions
+    def TRACKED_OFFSET_Z(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Engine tracking reference frame identifier when tracking an entity (-1 when unset).
+    # VSTCameraOptions
+    def TRACKING_REFERENCE_FRAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return -1
+
+    # Camera vertical field of view in radians (NaN when unset).
+    # VSTCameraOptions
+    def FOV_RAD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Sensor reference id when viewing along a sensor boresight.
+    # VSTCameraOptions
+    def VIEW_SENSOR_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # True when ground surface observer mode is active.
+    # VSTCameraOptions
+    def SURFACE_OBSERVER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def VSTCameraOptionsStart(builder):
-    builder.StartObject(4)
+    builder.StartObject(14)
 
 def Start(builder):
     VSTCameraOptionsStart(builder)
@@ -95,6 +175,66 @@ def VSTCameraOptionsAddROTATION(builder, ROTATION):
 def AddROTATION(builder, ROTATION):
     VSTCameraOptionsAddROTATION(builder, ROTATION)
 
+def VSTCameraOptionsAddPOSITION_X(builder, POSITION_X):
+    builder.PrependFloat64Slot(4, POSITION_X, float('nan'))
+
+def AddPOSITION_X(builder, POSITION_X):
+    VSTCameraOptionsAddPOSITION_X(builder, POSITION_X)
+
+def VSTCameraOptionsAddPOSITION_Y(builder, POSITION_Y):
+    builder.PrependFloat64Slot(5, POSITION_Y, float('nan'))
+
+def AddPOSITION_Y(builder, POSITION_Y):
+    VSTCameraOptionsAddPOSITION_Y(builder, POSITION_Y)
+
+def VSTCameraOptionsAddPOSITION_Z(builder, POSITION_Z):
+    builder.PrependFloat64Slot(6, POSITION_Z, float('nan'))
+
+def AddPOSITION_Z(builder, POSITION_Z):
+    VSTCameraOptionsAddPOSITION_Z(builder, POSITION_Z)
+
+def VSTCameraOptionsAddTRACKED_OFFSET_X(builder, TRACKED_OFFSET_X):
+    builder.PrependFloat64Slot(7, TRACKED_OFFSET_X, float('nan'))
+
+def AddTRACKED_OFFSET_X(builder, TRACKED_OFFSET_X):
+    VSTCameraOptionsAddTRACKED_OFFSET_X(builder, TRACKED_OFFSET_X)
+
+def VSTCameraOptionsAddTRACKED_OFFSET_Y(builder, TRACKED_OFFSET_Y):
+    builder.PrependFloat64Slot(8, TRACKED_OFFSET_Y, float('nan'))
+
+def AddTRACKED_OFFSET_Y(builder, TRACKED_OFFSET_Y):
+    VSTCameraOptionsAddTRACKED_OFFSET_Y(builder, TRACKED_OFFSET_Y)
+
+def VSTCameraOptionsAddTRACKED_OFFSET_Z(builder, TRACKED_OFFSET_Z):
+    builder.PrependFloat64Slot(9, TRACKED_OFFSET_Z, float('nan'))
+
+def AddTRACKED_OFFSET_Z(builder, TRACKED_OFFSET_Z):
+    VSTCameraOptionsAddTRACKED_OFFSET_Z(builder, TRACKED_OFFSET_Z)
+
+def VSTCameraOptionsAddTRACKING_REFERENCE_FRAME(builder, TRACKING_REFERENCE_FRAME):
+    builder.PrependInt32Slot(10, TRACKING_REFERENCE_FRAME, -1)
+
+def AddTRACKING_REFERENCE_FRAME(builder, TRACKING_REFERENCE_FRAME):
+    VSTCameraOptionsAddTRACKING_REFERENCE_FRAME(builder, TRACKING_REFERENCE_FRAME)
+
+def VSTCameraOptionsAddFOV_RAD(builder, FOV_RAD):
+    builder.PrependFloat64Slot(11, FOV_RAD, float('nan'))
+
+def AddFOV_RAD(builder, FOV_RAD):
+    VSTCameraOptionsAddFOV_RAD(builder, FOV_RAD)
+
+def VSTCameraOptionsAddVIEW_SENSOR_ID(builder, VIEW_SENSOR_ID):
+    builder.PrependUOffsetTRelativeSlot(12, flatbuffers.number_types.UOffsetTFlags.py_type(VIEW_SENSOR_ID), 0)
+
+def AddVIEW_SENSOR_ID(builder, VIEW_SENSOR_ID):
+    VSTCameraOptionsAddVIEW_SENSOR_ID(builder, VIEW_SENSOR_ID)
+
+def VSTCameraOptionsAddSURFACE_OBSERVER(builder, SURFACE_OBSERVER):
+    builder.PrependBoolSlot(13, SURFACE_OBSERVER, 0)
+
+def AddSURFACE_OBSERVER(builder, SURFACE_OBSERVER):
+    VSTCameraOptionsAddSURFACE_OBSERVER(builder, SURFACE_OBSERVER)
+
 def VSTCameraOptionsEnd(builder):
     return builder.EndObject()
 
@@ -116,11 +256,31 @@ class VSTCameraOptionsT(object):
         SATELLITE_ALIGNMENT = 0,
         DISTANCE_FROM_TARGET = 0.0,
         ROTATION = None,
+        POSITION_X = float('nan'),
+        POSITION_Y = float('nan'),
+        POSITION_Z = float('nan'),
+        TRACKED_OFFSET_X = float('nan'),
+        TRACKED_OFFSET_Y = float('nan'),
+        TRACKED_OFFSET_Z = float('nan'),
+        TRACKING_REFERENCE_FRAME = -1,
+        FOV_RAD = float('nan'),
+        VIEW_SENSOR_ID = None,
+        SURFACE_OBSERVER = False,
     ):
         self.CAMERA_FRAME_MODE = CAMERA_FRAME_MODE  # type: int
         self.SATELLITE_ALIGNMENT = SATELLITE_ALIGNMENT  # type: int
         self.DISTANCE_FROM_TARGET = DISTANCE_FROM_TARGET  # type: float
         self.ROTATION = ROTATION  # type: Optional[VSTCameraRotation.VSTCameraRotationT]
+        self.POSITION_X = POSITION_X  # type: float
+        self.POSITION_Y = POSITION_Y  # type: float
+        self.POSITION_Z = POSITION_Z  # type: float
+        self.TRACKED_OFFSET_X = TRACKED_OFFSET_X  # type: float
+        self.TRACKED_OFFSET_Y = TRACKED_OFFSET_Y  # type: float
+        self.TRACKED_OFFSET_Z = TRACKED_OFFSET_Z  # type: float
+        self.TRACKING_REFERENCE_FRAME = TRACKING_REFERENCE_FRAME  # type: int
+        self.FOV_RAD = FOV_RAD  # type: float
+        self.VIEW_SENSOR_ID = VIEW_SENSOR_ID  # type: Optional[str]
+        self.SURFACE_OBSERVER = SURFACE_OBSERVER  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -148,16 +308,39 @@ class VSTCameraOptionsT(object):
         self.DISTANCE_FROM_TARGET = VSTCameraOptions.DISTANCE_FROM_TARGET()
         if VSTCameraOptions.ROTATION() is not None:
             self.ROTATION = VSTCameraRotation.VSTCameraRotationT.InitFromObj(VSTCameraOptions.ROTATION())
+        self.POSITION_X = VSTCameraOptions.POSITION_X()
+        self.POSITION_Y = VSTCameraOptions.POSITION_Y()
+        self.POSITION_Z = VSTCameraOptions.POSITION_Z()
+        self.TRACKED_OFFSET_X = VSTCameraOptions.TRACKED_OFFSET_X()
+        self.TRACKED_OFFSET_Y = VSTCameraOptions.TRACKED_OFFSET_Y()
+        self.TRACKED_OFFSET_Z = VSTCameraOptions.TRACKED_OFFSET_Z()
+        self.TRACKING_REFERENCE_FRAME = VSTCameraOptions.TRACKING_REFERENCE_FRAME()
+        self.FOV_RAD = VSTCameraOptions.FOV_RAD()
+        self.VIEW_SENSOR_ID = VSTCameraOptions.VIEW_SENSOR_ID()
+        self.SURFACE_OBSERVER = VSTCameraOptions.SURFACE_OBSERVER()
 
     # VSTCameraOptionsT
     def Pack(self, builder):
         if self.ROTATION is not None:
             ROTATION = self.ROTATION.Pack(builder)
+        if self.VIEW_SENSOR_ID is not None:
+            VIEW_SENSOR_ID = builder.CreateString(self.VIEW_SENSOR_ID)
         VSTCameraOptionsStart(builder)
         VSTCameraOptionsAddCAMERA_FRAME_MODE(builder, self.CAMERA_FRAME_MODE)
         VSTCameraOptionsAddSATELLITE_ALIGNMENT(builder, self.SATELLITE_ALIGNMENT)
         VSTCameraOptionsAddDISTANCE_FROM_TARGET(builder, self.DISTANCE_FROM_TARGET)
         if self.ROTATION is not None:
             VSTCameraOptionsAddROTATION(builder, ROTATION)
+        VSTCameraOptionsAddPOSITION_X(builder, self.POSITION_X)
+        VSTCameraOptionsAddPOSITION_Y(builder, self.POSITION_Y)
+        VSTCameraOptionsAddPOSITION_Z(builder, self.POSITION_Z)
+        VSTCameraOptionsAddTRACKED_OFFSET_X(builder, self.TRACKED_OFFSET_X)
+        VSTCameraOptionsAddTRACKED_OFFSET_Y(builder, self.TRACKED_OFFSET_Y)
+        VSTCameraOptionsAddTRACKED_OFFSET_Z(builder, self.TRACKED_OFFSET_Z)
+        VSTCameraOptionsAddTRACKING_REFERENCE_FRAME(builder, self.TRACKING_REFERENCE_FRAME)
+        VSTCameraOptionsAddFOV_RAD(builder, self.FOV_RAD)
+        if self.VIEW_SENSOR_ID is not None:
+            VSTCameraOptionsAddVIEW_SENSOR_ID(builder, VIEW_SENSOR_ID)
+        VSTCameraOptionsAddSURFACE_OBSERVER(builder, self.SURFACE_OBSERVER)
         VSTCameraOptions = VSTCameraOptionsEnd(builder)
         return VSTCameraOptions

@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Camera options for a space-domain scenario viewer.
@@ -127,8 +128,220 @@ func (rcv *VSTCameraOptions) Rotation(obj *VSTCameraRotation) *VSTCameraRotation
 }
 
 /// Camera orientation offset.
+/// Camera world position X in the central body's reference frame, in meters (NaN when unset).
+func (rcv *VSTCameraOptions) POSITION_X() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *VSTCameraOptions) PositionX() float64 {
+	return rcv.POSITION_X()
+}
+
+/// Camera world position X in the central body's reference frame, in meters (NaN when unset).
+func (rcv *VSTCameraOptions) MutatePOSITION_X(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(12, n)
+}
+
+func (rcv *VSTCameraOptions) MutatePositionX(n float64) bool {
+	return rcv.MutatePOSITION_X(n)
+}
+
+/// Camera world position Y in the central body's reference frame, in meters (NaN when unset).
+func (rcv *VSTCameraOptions) POSITION_Y() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *VSTCameraOptions) PositionY() float64 {
+	return rcv.POSITION_Y()
+}
+
+/// Camera world position Y in the central body's reference frame, in meters (NaN when unset).
+func (rcv *VSTCameraOptions) MutatePOSITION_Y(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(14, n)
+}
+
+func (rcv *VSTCameraOptions) MutatePositionY(n float64) bool {
+	return rcv.MutatePOSITION_Y(n)
+}
+
+/// Camera world position Z in the central body's reference frame, in meters (NaN when unset).
+func (rcv *VSTCameraOptions) POSITION_Z() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *VSTCameraOptions) PositionZ() float64 {
+	return rcv.POSITION_Z()
+}
+
+/// Camera world position Z in the central body's reference frame, in meters (NaN when unset).
+func (rcv *VSTCameraOptions) MutatePOSITION_Z(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(16, n)
+}
+
+func (rcv *VSTCameraOptions) MutatePositionZ(n float64) bool {
+	return rcv.MutatePOSITION_Z(n)
+}
+
+/// Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).
+func (rcv *VSTCameraOptions) TRACKED_OFFSET_X() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *VSTCameraOptions) TrackedOffsetX() float64 {
+	return rcv.TRACKED_OFFSET_X()
+}
+
+/// Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).
+func (rcv *VSTCameraOptions) MutateTRACKED_OFFSET_X(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(18, n)
+}
+
+func (rcv *VSTCameraOptions) MutateTrackedOffsetX(n float64) bool {
+	return rcv.MutateTRACKED_OFFSET_X(n)
+}
+
+/// Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).
+func (rcv *VSTCameraOptions) TRACKED_OFFSET_Y() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *VSTCameraOptions) TrackedOffsetY() float64 {
+	return rcv.TRACKED_OFFSET_Y()
+}
+
+/// Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).
+func (rcv *VSTCameraOptions) MutateTRACKED_OFFSET_Y(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(20, n)
+}
+
+func (rcv *VSTCameraOptions) MutateTrackedOffsetY(n float64) bool {
+	return rcv.MutateTRACKED_OFFSET_Y(n)
+}
+
+/// Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).
+func (rcv *VSTCameraOptions) TRACKED_OFFSET_Z() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *VSTCameraOptions) TrackedOffsetZ() float64 {
+	return rcv.TRACKED_OFFSET_Z()
+}
+
+/// Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).
+func (rcv *VSTCameraOptions) MutateTRACKED_OFFSET_Z(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(22, n)
+}
+
+func (rcv *VSTCameraOptions) MutateTrackedOffsetZ(n float64) bool {
+	return rcv.MutateTRACKED_OFFSET_Z(n)
+}
+
+/// Engine tracking reference frame identifier when tracking an entity (-1 when unset).
+func (rcv *VSTCameraOptions) TRACKING_REFERENCE_FRAME() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *VSTCameraOptions) TrackingReferenceFrame() int32 {
+	return rcv.TRACKING_REFERENCE_FRAME()
+}
+
+/// Engine tracking reference frame identifier when tracking an entity (-1 when unset).
+func (rcv *VSTCameraOptions) MutateTRACKING_REFERENCE_FRAME(n int32) bool {
+	return rcv._tab.MutateInt32Slot(24, n)
+}
+
+func (rcv *VSTCameraOptions) MutateTrackingReferenceFrame(n int32) bool {
+	return rcv.MutateTRACKING_REFERENCE_FRAME(n)
+}
+
+/// Camera vertical field of view in radians (NaN when unset).
+func (rcv *VSTCameraOptions) FOV_RAD() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *VSTCameraOptions) FovRad() float64 {
+	return rcv.FOV_RAD()
+}
+
+/// Camera vertical field of view in radians (NaN when unset).
+func (rcv *VSTCameraOptions) MutateFOV_RAD(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(26, n)
+}
+
+func (rcv *VSTCameraOptions) MutateFovRad(n float64) bool {
+	return rcv.MutateFOV_RAD(n)
+}
+
+/// Sensor reference id when viewing along a sensor boresight.
+func (rcv *VSTCameraOptions) VIEW_SENSOR_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *VSTCameraOptions) ViewSensorId() []byte {
+	return rcv.VIEW_SENSOR_ID()
+}
+
+/// Sensor reference id when viewing along a sensor boresight.
+/// True when ground surface observer mode is active.
+func (rcv *VSTCameraOptions) SURFACE_OBSERVER() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *VSTCameraOptions) SurfaceObserver() bool {
+	return rcv.SURFACE_OBSERVER()
+}
+
+/// True when ground surface observer mode is active.
+func (rcv *VSTCameraOptions) MutateSURFACE_OBSERVER(n bool) bool {
+	return rcv._tab.MutateBoolSlot(30, n)
+}
+
+func (rcv *VSTCameraOptions) MutateSurfaceObserver(n bool) bool {
+	return rcv.MutateSURFACE_OBSERVER(n)
+}
+
 func VSTCameraOptionsStart(builder *flatbuffers.Builder) {
-	builder.StartObject(4)
+	builder.StartObject(14)
 }
 func VSTCameraOptionsAddCAMERA_FRAME_MODE(builder *flatbuffers.Builder, CAMERA_FRAME_MODE viewerCameraFrameMode) {
 	builder.PrependInt8Slot(0, int8(CAMERA_FRAME_MODE), 0)
@@ -153,6 +366,66 @@ func VSTCameraOptionsAddROTATION(builder *flatbuffers.Builder, ROTATION flatbuff
 }
 func VSTCameraOptionsAddRotation(builder *flatbuffers.Builder, ROTATION flatbuffers.UOffsetT) {
 	VSTCameraOptionsAddROTATION(builder, ROTATION)
+}
+func VSTCameraOptionsAddPOSITION_X(builder *flatbuffers.Builder, POSITION_X float64) {
+	builder.PrependFloat64Slot(4, POSITION_X, float64(math.NaN()))
+}
+func VSTCameraOptionsAddPositionX(builder *flatbuffers.Builder, POSITION_X float64) {
+	VSTCameraOptionsAddPOSITION_X(builder, POSITION_X)
+}
+func VSTCameraOptionsAddPOSITION_Y(builder *flatbuffers.Builder, POSITION_Y float64) {
+	builder.PrependFloat64Slot(5, POSITION_Y, float64(math.NaN()))
+}
+func VSTCameraOptionsAddPositionY(builder *flatbuffers.Builder, POSITION_Y float64) {
+	VSTCameraOptionsAddPOSITION_Y(builder, POSITION_Y)
+}
+func VSTCameraOptionsAddPOSITION_Z(builder *flatbuffers.Builder, POSITION_Z float64) {
+	builder.PrependFloat64Slot(6, POSITION_Z, float64(math.NaN()))
+}
+func VSTCameraOptionsAddPositionZ(builder *flatbuffers.Builder, POSITION_Z float64) {
+	VSTCameraOptionsAddPOSITION_Z(builder, POSITION_Z)
+}
+func VSTCameraOptionsAddTRACKED_OFFSET_X(builder *flatbuffers.Builder, TRACKED_OFFSET_X float64) {
+	builder.PrependFloat64Slot(7, TRACKED_OFFSET_X, float64(math.NaN()))
+}
+func VSTCameraOptionsAddTrackedOffsetX(builder *flatbuffers.Builder, TRACKED_OFFSET_X float64) {
+	VSTCameraOptionsAddTRACKED_OFFSET_X(builder, TRACKED_OFFSET_X)
+}
+func VSTCameraOptionsAddTRACKED_OFFSET_Y(builder *flatbuffers.Builder, TRACKED_OFFSET_Y float64) {
+	builder.PrependFloat64Slot(8, TRACKED_OFFSET_Y, float64(math.NaN()))
+}
+func VSTCameraOptionsAddTrackedOffsetY(builder *flatbuffers.Builder, TRACKED_OFFSET_Y float64) {
+	VSTCameraOptionsAddTRACKED_OFFSET_Y(builder, TRACKED_OFFSET_Y)
+}
+func VSTCameraOptionsAddTRACKED_OFFSET_Z(builder *flatbuffers.Builder, TRACKED_OFFSET_Z float64) {
+	builder.PrependFloat64Slot(9, TRACKED_OFFSET_Z, float64(math.NaN()))
+}
+func VSTCameraOptionsAddTrackedOffsetZ(builder *flatbuffers.Builder, TRACKED_OFFSET_Z float64) {
+	VSTCameraOptionsAddTRACKED_OFFSET_Z(builder, TRACKED_OFFSET_Z)
+}
+func VSTCameraOptionsAddTRACKING_REFERENCE_FRAME(builder *flatbuffers.Builder, TRACKING_REFERENCE_FRAME int32) {
+	builder.PrependInt32Slot(10, TRACKING_REFERENCE_FRAME, -1)
+}
+func VSTCameraOptionsAddTrackingReferenceFrame(builder *flatbuffers.Builder, TRACKING_REFERENCE_FRAME int32) {
+	VSTCameraOptionsAddTRACKING_REFERENCE_FRAME(builder, TRACKING_REFERENCE_FRAME)
+}
+func VSTCameraOptionsAddFOV_RAD(builder *flatbuffers.Builder, FOV_RAD float64) {
+	builder.PrependFloat64Slot(11, FOV_RAD, float64(math.NaN()))
+}
+func VSTCameraOptionsAddFovRad(builder *flatbuffers.Builder, FOV_RAD float64) {
+	VSTCameraOptionsAddFOV_RAD(builder, FOV_RAD)
+}
+func VSTCameraOptionsAddVIEW_SENSOR_ID(builder *flatbuffers.Builder, VIEW_SENSOR_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(VIEW_SENSOR_ID), 0)
+}
+func VSTCameraOptionsAddViewSensorId(builder *flatbuffers.Builder, VIEW_SENSOR_ID flatbuffers.UOffsetT) {
+	VSTCameraOptionsAddVIEW_SENSOR_ID(builder, VIEW_SENSOR_ID)
+}
+func VSTCameraOptionsAddSURFACE_OBSERVER(builder *flatbuffers.Builder, SURFACE_OBSERVER bool) {
+	builder.PrependBoolSlot(13, SURFACE_OBSERVER, false)
+}
+func VSTCameraOptionsAddSurfaceObserver(builder *flatbuffers.Builder, SURFACE_OBSERVER bool) {
+	VSTCameraOptionsAddSURFACE_OBSERVER(builder, SURFACE_OBSERVER)
 }
 func VSTCameraOptionsEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

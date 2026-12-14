@@ -1,5 +1,5 @@
-// Hash: db3c1f08ce87616a459412ccd5858af2c0063524201b46a50d32aeb9407ce850
-// Version: 1.136.3
+// Hash: afe2048e933609bfb1f351245029a99b1bdfb63b72cd230bb331d1df1fb1beff
+// Version: 1.136.4
 // -----------------------------------END_HEADER
 /// Viewer map style for scenario display.
 enum viewerMapMode : byte {
@@ -83,6 +83,26 @@ table VSTCameraOptions {
   DISTANCE_FROM_TARGET:double;
   /// Camera orientation offset.
   ROTATION:VSTCameraRotation;
+  /// Camera world position X in the central body's reference frame, in meters (NaN when unset).
+  POSITION_X:double = nan;
+  /// Camera world position Y in the central body's reference frame, in meters (NaN when unset).
+  POSITION_Y:double = nan;
+  /// Camera world position Z in the central body's reference frame, in meters (NaN when unset).
+  POSITION_Z:double = nan;
+  /// Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).
+  TRACKED_OFFSET_X:double = nan;
+  /// Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).
+  TRACKED_OFFSET_Y:double = nan;
+  /// Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).
+  TRACKED_OFFSET_Z:double = nan;
+  /// Engine tracking reference frame identifier when tracking an entity (-1 when unset).
+  TRACKING_REFERENCE_FRAME:int = -1;
+  /// Camera vertical field of view in radians (NaN when unset).
+  FOV_RAD:double = nan;
+  /// Sensor reference id when viewing along a sensor boresight.
+  VIEW_SENSOR_ID:string;
+  /// True when ground surface observer mode is active.
+  SURFACE_OBSERVER:bool = false;
 }
 
 /// Viewer State - display and camera state associated with a scenario.

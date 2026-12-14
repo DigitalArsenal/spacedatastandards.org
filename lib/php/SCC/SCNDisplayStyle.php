@@ -328,22 +328,236 @@ class SCNDisplayStyle extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Maximum number of group members whose orbit paths are drawn (NaN when unset).
+    /**
+     * @return double
+     */
+    public function getPATH_LIMIT()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// 3D model uniform scale multiplier (NaN when unset).
+    /**
+     * @return double
+     */
+    public function getMODEL_SCALE()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Attitude control law identifier for spacecraft orientation.
+    public function getATTITUDE_LAW()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Body axis aligned by the attitude law.
+    public function getATTITUDE_AXIS()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Target entity or direction reference for the attitude law.
+    public function getATTITUDE_TARGET()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Maximum attitude slew rate in degrees per second (NaN when unset).
+    /**
+     * @return double
+     */
+    public function getATTITUDE_SLEW_RATE()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Sensor volume base color token (#rrggbb).
+    public function getSENSOR_COLOR()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Sensor volume opacity from 0 to 1 (NaN when unset).
+    /**
+     * @return double
+     */
+    public function getSENSOR_OPACITY()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Sensor viewshed visible-region color token (#rrggbb).
+    public function getSENSOR_VISIBLE_COLOR()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Sensor viewshed occluded-region color token (#rrggbb).
+    public function getSENSOR_OCCLUDED_COLOR()
+    {
+        $o = $this->__offset(90);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Sensor surface intersection line color token (#rrggbb).
+    public function getSENSOR_INTERSECTION_COLOR()
+    {
+        $o = $this->__offset(92);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Sensor display mode identifier (VOLUME, RADIATION, or BOTH).
+    public function getSENSOR_DISPLAY()
+    {
+        $o = $this->__offset(94);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Sensor volume surface style identifier (GRID, SOLID, or STRIPES).
+    public function getSENSOR_SURFACE()
+    {
+        $o = $this->__offset(96);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Alternate stripe color token (#rrggbb) for STRIPES surface mode.
+    public function getSENSOR_STRIPE_COLOR()
+    {
+        $o = $this->__offset(98);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Toggle for drawing the sensor ground intersection curve.
+    /**
+     * @return sbyte
+     */
+    public function getSENSOR_INTERSECTION()
+    {
+        $o = $this->__offset(100);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \scnToggle::UNSET;
+    }
+
+    /// Toggle for drawing the 3D sensor volume geometry.
+    /**
+     * @return sbyte
+     */
+    public function getSENSOR_VOLUME()
+    {
+        $o = $this->__offset(102);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \scnToggle::UNSET;
+    }
+
+    /// Toggle for drawing the far end cap of the sensor volume.
+    /**
+     * @return sbyte
+     */
+    public function getSENSOR_END_CAP()
+    {
+        $o = $this->__offset(104);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \scnToggle::UNSET;
+    }
+
+    /// Toggle for projecting the sensor terrain viewshed overlay.
+    /**
+     * @return sbyte
+     */
+    public function getSENSOR_VIEWSHED()
+    {
+        $o = $this->__offset(106);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \scnToggle::UNSET;
+    }
+
+    /// Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).
+    public function getSENSOR_OVERLAY()
+    {
+        $o = $this->__offset(108);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Toggle for terminating sensor rays at terrain occlusion.
+    /**
+     * @return sbyte
+     */
+    public function getSENSOR_STOP_AT_OCCLUSION()
+    {
+        $o = $this->__offset(110);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \scnToggle::UNSET;
+    }
+
+    /// Toggle for clamping sensor intersection and viewshed onto terrain.
+    /**
+     * @return sbyte
+     */
+    public function getSENSOR_ON_TERRAIN()
+    {
+        $o = $this->__offset(112);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \scnToggle::UNSET;
+    }
+
+    /// Viewshed shadow-map texture resolution in pixels (NaN when unset).
+    /**
+     * @return double
+     */
+    public function getSENSOR_RESOLUTION()
+    {
+        $o = $this->__offset(114);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// RF antenna lobe cutoff threshold in dB below peak (NaN when unset).
+    /**
+     * @return double
+     */
+    public function getSENSOR_LOBE_CUTOFF_DB()
+    {
+        $o = $this->__offset(116);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Pixel size of catalog dots detected inside this sensor cone (NaN when unset).
+    /**
+     * @return double
+     */
+    public function getSENSOR_DETECTED_DOT_SIZE()
+    {
+        $o = $this->__offset(118);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Color token (#rrggbb) of catalog dots detected inside this sensor cone.
+    public function getSENSOR_DETECTED_DOT_COLOR()
+    {
+        $o = $this->__offset(120);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCNDisplayStyle(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(34);
+        $builder->StartObject(59);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCNDisplayStyle
      */
-    public static function createSCNDisplayStyle(FlatBufferBuilder $builder, $DOT_COLOR, $DOT_SIZE, $OUTLINE_COLOR, $OUTLINE_WIDTH, $SHOW_PATH, $PATH_RELATIVE_TO, $PATH_COLOR, $PATH_WIDTH, $PATH_AHEAD_MIN, $PATH_BEHIND_MIN, $SHOW_LABEL, $LABEL_COLOR, $LABEL_SIZE, $LABEL_OPACITY, $SHOW_RIC_AXES, $RIC_AXES_LENGTH_KM, $SHOW_MODEL, $SHOW_COVARIANCE, $SHOW_SELECTOR, $SHOW_SELECTOR_LABEL, $SELECTOR_COLOR, $SELECTOR_WIDTH, $SELECTOR_SEGMENTS, $SELECTOR_FILL, $SELECTOR_BINDING, $SELECTOR_MIN, $SELECTOR_MAX, $ORIENT_RADIAL_DEG, $ORIENT_CROSS_TRACK_DEG, $ORIENT_IN_TRACK_DEG, $LABEL_COUNT, $RIC_AXES_COUNT, $MODEL_COUNT, $COVARIANCE_COUNT)
+    public static function createSCNDisplayStyle(FlatBufferBuilder $builder, $DOT_COLOR, $DOT_SIZE, $OUTLINE_COLOR, $OUTLINE_WIDTH, $SHOW_PATH, $PATH_RELATIVE_TO, $PATH_COLOR, $PATH_WIDTH, $PATH_AHEAD_MIN, $PATH_BEHIND_MIN, $SHOW_LABEL, $LABEL_COLOR, $LABEL_SIZE, $LABEL_OPACITY, $SHOW_RIC_AXES, $RIC_AXES_LENGTH_KM, $SHOW_MODEL, $SHOW_COVARIANCE, $SHOW_SELECTOR, $SHOW_SELECTOR_LABEL, $SELECTOR_COLOR, $SELECTOR_WIDTH, $SELECTOR_SEGMENTS, $SELECTOR_FILL, $SELECTOR_BINDING, $SELECTOR_MIN, $SELECTOR_MAX, $ORIENT_RADIAL_DEG, $ORIENT_CROSS_TRACK_DEG, $ORIENT_IN_TRACK_DEG, $LABEL_COUNT, $RIC_AXES_COUNT, $MODEL_COUNT, $COVARIANCE_COUNT, $PATH_LIMIT, $MODEL_SCALE, $ATTITUDE_LAW, $ATTITUDE_AXIS, $ATTITUDE_TARGET, $ATTITUDE_SLEW_RATE, $SENSOR_COLOR, $SENSOR_OPACITY, $SENSOR_VISIBLE_COLOR, $SENSOR_OCCLUDED_COLOR, $SENSOR_INTERSECTION_COLOR, $SENSOR_DISPLAY, $SENSOR_SURFACE, $SENSOR_STRIPE_COLOR, $SENSOR_INTERSECTION, $SENSOR_VOLUME, $SENSOR_END_CAP, $SENSOR_VIEWSHED, $SENSOR_OVERLAY, $SENSOR_STOP_AT_OCCLUSION, $SENSOR_ON_TERRAIN, $SENSOR_RESOLUTION, $SENSOR_LOBE_CUTOFF_DB, $SENSOR_DETECTED_DOT_SIZE, $SENSOR_DETECTED_DOT_COLOR)
     {
-        $builder->startObject(34);
+        $builder->startObject(59);
         self::addDOT_COLOR($builder, $DOT_COLOR);
         self::addDOT_SIZE($builder, $DOT_SIZE);
         self::addOUTLINE_COLOR($builder, $OUTLINE_COLOR);
@@ -378,6 +592,31 @@ class SCNDisplayStyle extends Table
         self::addRIC_AXES_COUNT($builder, $RIC_AXES_COUNT);
         self::addMODEL_COUNT($builder, $MODEL_COUNT);
         self::addCOVARIANCE_COUNT($builder, $COVARIANCE_COUNT);
+        self::addPATH_LIMIT($builder, $PATH_LIMIT);
+        self::addMODEL_SCALE($builder, $MODEL_SCALE);
+        self::addATTITUDE_LAW($builder, $ATTITUDE_LAW);
+        self::addATTITUDE_AXIS($builder, $ATTITUDE_AXIS);
+        self::addATTITUDE_TARGET($builder, $ATTITUDE_TARGET);
+        self::addATTITUDE_SLEW_RATE($builder, $ATTITUDE_SLEW_RATE);
+        self::addSENSOR_COLOR($builder, $SENSOR_COLOR);
+        self::addSENSOR_OPACITY($builder, $SENSOR_OPACITY);
+        self::addSENSOR_VISIBLE_COLOR($builder, $SENSOR_VISIBLE_COLOR);
+        self::addSENSOR_OCCLUDED_COLOR($builder, $SENSOR_OCCLUDED_COLOR);
+        self::addSENSOR_INTERSECTION_COLOR($builder, $SENSOR_INTERSECTION_COLOR);
+        self::addSENSOR_DISPLAY($builder, $SENSOR_DISPLAY);
+        self::addSENSOR_SURFACE($builder, $SENSOR_SURFACE);
+        self::addSENSOR_STRIPE_COLOR($builder, $SENSOR_STRIPE_COLOR);
+        self::addSENSOR_INTERSECTION($builder, $SENSOR_INTERSECTION);
+        self::addSENSOR_VOLUME($builder, $SENSOR_VOLUME);
+        self::addSENSOR_END_CAP($builder, $SENSOR_END_CAP);
+        self::addSENSOR_VIEWSHED($builder, $SENSOR_VIEWSHED);
+        self::addSENSOR_OVERLAY($builder, $SENSOR_OVERLAY);
+        self::addSENSOR_STOP_AT_OCCLUSION($builder, $SENSOR_STOP_AT_OCCLUSION);
+        self::addSENSOR_ON_TERRAIN($builder, $SENSOR_ON_TERRAIN);
+        self::addSENSOR_RESOLUTION($builder, $SENSOR_RESOLUTION);
+        self::addSENSOR_LOBE_CUTOFF_DB($builder, $SENSOR_LOBE_CUTOFF_DB);
+        self::addSENSOR_DETECTED_DOT_SIZE($builder, $SENSOR_DETECTED_DOT_SIZE);
+        self::addSENSOR_DETECTED_DOT_COLOR($builder, $SENSOR_DETECTED_DOT_COLOR);
         $o = $builder->endObject();
         return $o;
     }
@@ -720,6 +959,256 @@ class SCNDisplayStyle extends Table
     public static function addCOVARIANCE_COUNT(FlatBufferBuilder $builder, $COVARIANCE_COUNT)
     {
         $builder->addDoubleX(33, $COVARIANCE_COUNT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPATH_LIMIT(FlatBufferBuilder $builder, $PATH_LIMIT)
+    {
+        $builder->addDoubleX(34, $PATH_LIMIT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMODEL_SCALE(FlatBufferBuilder $builder, $MODEL_SCALE)
+    {
+        $builder->addDoubleX(35, $MODEL_SCALE, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addATTITUDE_LAW(FlatBufferBuilder $builder, $ATTITUDE_LAW)
+    {
+        $builder->addOffsetX(36, $ATTITUDE_LAW, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addATTITUDE_AXIS(FlatBufferBuilder $builder, $ATTITUDE_AXIS)
+    {
+        $builder->addOffsetX(37, $ATTITUDE_AXIS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addATTITUDE_TARGET(FlatBufferBuilder $builder, $ATTITUDE_TARGET)
+    {
+        $builder->addOffsetX(38, $ATTITUDE_TARGET, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addATTITUDE_SLEW_RATE(FlatBufferBuilder $builder, $ATTITUDE_SLEW_RATE)
+    {
+        $builder->addDoubleX(39, $ATTITUDE_SLEW_RATE, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSENSOR_COLOR(FlatBufferBuilder $builder, $SENSOR_COLOR)
+    {
+        $builder->addOffsetX(40, $SENSOR_COLOR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSENSOR_OPACITY(FlatBufferBuilder $builder, $SENSOR_OPACITY)
+    {
+        $builder->addDoubleX(41, $SENSOR_OPACITY, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSENSOR_VISIBLE_COLOR(FlatBufferBuilder $builder, $SENSOR_VISIBLE_COLOR)
+    {
+        $builder->addOffsetX(42, $SENSOR_VISIBLE_COLOR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSENSOR_OCCLUDED_COLOR(FlatBufferBuilder $builder, $SENSOR_OCCLUDED_COLOR)
+    {
+        $builder->addOffsetX(43, $SENSOR_OCCLUDED_COLOR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSENSOR_INTERSECTION_COLOR(FlatBufferBuilder $builder, $SENSOR_INTERSECTION_COLOR)
+    {
+        $builder->addOffsetX(44, $SENSOR_INTERSECTION_COLOR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSENSOR_DISPLAY(FlatBufferBuilder $builder, $SENSOR_DISPLAY)
+    {
+        $builder->addOffsetX(45, $SENSOR_DISPLAY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSENSOR_SURFACE(FlatBufferBuilder $builder, $SENSOR_SURFACE)
+    {
+        $builder->addOffsetX(46, $SENSOR_SURFACE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSENSOR_STRIPE_COLOR(FlatBufferBuilder $builder, $SENSOR_STRIPE_COLOR)
+    {
+        $builder->addOffsetX(47, $SENSOR_STRIPE_COLOR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSENSOR_INTERSECTION(FlatBufferBuilder $builder, $SENSOR_INTERSECTION)
+    {
+        $builder->addSbyteX(48, $SENSOR_INTERSECTION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSENSOR_VOLUME(FlatBufferBuilder $builder, $SENSOR_VOLUME)
+    {
+        $builder->addSbyteX(49, $SENSOR_VOLUME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSENSOR_END_CAP(FlatBufferBuilder $builder, $SENSOR_END_CAP)
+    {
+        $builder->addSbyteX(50, $SENSOR_END_CAP, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSENSOR_VIEWSHED(FlatBufferBuilder $builder, $SENSOR_VIEWSHED)
+    {
+        $builder->addSbyteX(51, $SENSOR_VIEWSHED, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSENSOR_OVERLAY(FlatBufferBuilder $builder, $SENSOR_OVERLAY)
+    {
+        $builder->addOffsetX(52, $SENSOR_OVERLAY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSENSOR_STOP_AT_OCCLUSION(FlatBufferBuilder $builder, $SENSOR_STOP_AT_OCCLUSION)
+    {
+        $builder->addSbyteX(53, $SENSOR_STOP_AT_OCCLUSION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSENSOR_ON_TERRAIN(FlatBufferBuilder $builder, $SENSOR_ON_TERRAIN)
+    {
+        $builder->addSbyteX(54, $SENSOR_ON_TERRAIN, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSENSOR_RESOLUTION(FlatBufferBuilder $builder, $SENSOR_RESOLUTION)
+    {
+        $builder->addDoubleX(55, $SENSOR_RESOLUTION, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSENSOR_LOBE_CUTOFF_DB(FlatBufferBuilder $builder, $SENSOR_LOBE_CUTOFF_DB)
+    {
+        $builder->addDoubleX(56, $SENSOR_LOBE_CUTOFF_DB, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSENSOR_DETECTED_DOT_SIZE(FlatBufferBuilder $builder, $SENSOR_DETECTED_DOT_SIZE)
+    {
+        $builder->addDoubleX(57, $SENSOR_DETECTED_DOT_SIZE, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSENSOR_DETECTED_DOT_COLOR(FlatBufferBuilder $builder, $SENSOR_DETECTED_DOT_COLOR)
+    {
+        $builder->addOffsetX(58, $SENSOR_DETECTED_DOT_COLOR, 0);
     }
 
     /**

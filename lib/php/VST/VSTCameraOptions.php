@@ -79,26 +79,133 @@ class VSTCameraOptions extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Camera world position X in the central body's reference frame, in meters (NaN when unset).
+    /**
+     * @return double
+     */
+    public function getPOSITION_X()
+    {
+        $o = $this->__offset(12);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Camera world position Y in the central body's reference frame, in meters (NaN when unset).
+    /**
+     * @return double
+     */
+    public function getPOSITION_Y()
+    {
+        $o = $this->__offset(14);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Camera world position Z in the central body's reference frame, in meters (NaN when unset).
+    /**
+     * @return double
+     */
+    public function getPOSITION_Z()
+    {
+        $o = $this->__offset(16);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).
+    /**
+     * @return double
+     */
+    public function getTRACKED_OFFSET_X()
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).
+    /**
+     * @return double
+     */
+    public function getTRACKED_OFFSET_Y()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).
+    /**
+     * @return double
+     */
+    public function getTRACKED_OFFSET_Z()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Engine tracking reference frame identifier when tracking an entity (-1 when unset).
+    /**
+     * @return int
+     */
+    public function getTRACKING_REFERENCE_FRAME()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : -1;
+    }
+
+    /// Camera vertical field of view in radians (NaN when unset).
+    /**
+     * @return double
+     */
+    public function getFOV_RAD()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Sensor reference id when viewing along a sensor boresight.
+    public function getVIEW_SENSOR_ID()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// True when ground surface observer mode is active.
+    /**
+     * @return bool
+     */
+    public function getSURFACE_OBSERVER()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startVSTCameraOptions(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(4);
+        $builder->StartObject(14);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return VSTCameraOptions
      */
-    public static function createVSTCameraOptions(FlatBufferBuilder $builder, $CAMERA_FRAME_MODE, $SATELLITE_ALIGNMENT, $DISTANCE_FROM_TARGET, $ROTATION)
+    public static function createVSTCameraOptions(FlatBufferBuilder $builder, $CAMERA_FRAME_MODE, $SATELLITE_ALIGNMENT, $DISTANCE_FROM_TARGET, $ROTATION, $POSITION_X, $POSITION_Y, $POSITION_Z, $TRACKED_OFFSET_X, $TRACKED_OFFSET_Y, $TRACKED_OFFSET_Z, $TRACKING_REFERENCE_FRAME, $FOV_RAD, $VIEW_SENSOR_ID, $SURFACE_OBSERVER)
     {
-        $builder->startObject(4);
+        $builder->startObject(14);
         self::addCAMERA_FRAME_MODE($builder, $CAMERA_FRAME_MODE);
         self::addSATELLITE_ALIGNMENT($builder, $SATELLITE_ALIGNMENT);
         self::addDISTANCE_FROM_TARGET($builder, $DISTANCE_FROM_TARGET);
         self::addROTATION($builder, $ROTATION);
+        self::addPOSITION_X($builder, $POSITION_X);
+        self::addPOSITION_Y($builder, $POSITION_Y);
+        self::addPOSITION_Z($builder, $POSITION_Z);
+        self::addTRACKED_OFFSET_X($builder, $TRACKED_OFFSET_X);
+        self::addTRACKED_OFFSET_Y($builder, $TRACKED_OFFSET_Y);
+        self::addTRACKED_OFFSET_Z($builder, $TRACKED_OFFSET_Z);
+        self::addTRACKING_REFERENCE_FRAME($builder, $TRACKING_REFERENCE_FRAME);
+        self::addFOV_RAD($builder, $FOV_RAD);
+        self::addVIEW_SENSOR_ID($builder, $VIEW_SENSOR_ID);
+        self::addSURFACE_OBSERVER($builder, $SURFACE_OBSERVER);
         $o = $builder->endObject();
         return $o;
     }
@@ -141,6 +248,106 @@ class VSTCameraOptions extends Table
     public static function addROTATION(FlatBufferBuilder $builder, $ROTATION)
     {
         $builder->addOffsetX(3, $ROTATION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPOSITION_X(FlatBufferBuilder $builder, $POSITION_X)
+    {
+        $builder->addDoubleX(4, $POSITION_X, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPOSITION_Y(FlatBufferBuilder $builder, $POSITION_Y)
+    {
+        $builder->addDoubleX(5, $POSITION_Y, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPOSITION_Z(FlatBufferBuilder $builder, $POSITION_Z)
+    {
+        $builder->addDoubleX(6, $POSITION_Z, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTRACKED_OFFSET_X(FlatBufferBuilder $builder, $TRACKED_OFFSET_X)
+    {
+        $builder->addDoubleX(7, $TRACKED_OFFSET_X, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTRACKED_OFFSET_Y(FlatBufferBuilder $builder, $TRACKED_OFFSET_Y)
+    {
+        $builder->addDoubleX(8, $TRACKED_OFFSET_Y, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTRACKED_OFFSET_Z(FlatBufferBuilder $builder, $TRACKED_OFFSET_Z)
+    {
+        $builder->addDoubleX(9, $TRACKED_OFFSET_Z, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addTRACKING_REFERENCE_FRAME(FlatBufferBuilder $builder, $TRACKING_REFERENCE_FRAME)
+    {
+        $builder->addIntX(10, $TRACKING_REFERENCE_FRAME, -1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFOV_RAD(FlatBufferBuilder $builder, $FOV_RAD)
+    {
+        $builder->addDoubleX(11, $FOV_RAD, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addVIEW_SENSOR_ID(FlatBufferBuilder $builder, $VIEW_SENSOR_ID)
+    {
+        $builder->addOffsetX(12, $VIEW_SENSOR_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addSURFACE_OBSERVER(FlatBufferBuilder $builder, $SURFACE_OBSERVER)
+    {
+        $builder->addBoolX(13, $SURFACE_OBSERVER, false);
     }
 
     /**

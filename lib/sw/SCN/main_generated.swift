@@ -145,6 +145,31 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     static let RIC_AXES_COUNT: VOffset = 66
     static let MODEL_COUNT: VOffset = 68
     static let COVARIANCE_COUNT: VOffset = 70
+    static let PATH_LIMIT: VOffset = 72
+    static let MODEL_SCALE: VOffset = 74
+    static let ATTITUDE_LAW: VOffset = 76
+    static let ATTITUDE_AXIS: VOffset = 78
+    static let ATTITUDE_TARGET: VOffset = 80
+    static let ATTITUDE_SLEW_RATE: VOffset = 82
+    static let SENSOR_COLOR: VOffset = 84
+    static let SENSOR_OPACITY: VOffset = 86
+    static let SENSOR_VISIBLE_COLOR: VOffset = 88
+    static let SENSOR_OCCLUDED_COLOR: VOffset = 90
+    static let SENSOR_INTERSECTION_COLOR: VOffset = 92
+    static let SENSOR_DISPLAY: VOffset = 94
+    static let SENSOR_SURFACE: VOffset = 96
+    static let SENSOR_STRIPE_COLOR: VOffset = 98
+    static let SENSOR_INTERSECTION: VOffset = 100
+    static let SENSOR_VOLUME: VOffset = 102
+    static let SENSOR_END_CAP: VOffset = 104
+    static let SENSOR_VIEWSHED: VOffset = 106
+    static let SENSOR_OVERLAY: VOffset = 108
+    static let SENSOR_STOP_AT_OCCLUSION: VOffset = 110
+    static let SENSOR_ON_TERRAIN: VOffset = 112
+    static let SENSOR_RESOLUTION: VOffset = 114
+    static let SENSOR_LOBE_CUTOFF_DB: VOffset = 116
+    static let SENSOR_DETECTED_DOT_SIZE: VOffset = 118
+    static let SENSOR_DETECTED_DOT_COLOR: VOffset = 120
   }
 
   public var DOT_COLOR: String? { let o = _accessor.offset(VT.DOT_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
@@ -188,7 +213,69 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public var RIC_AXES_COUNT: Double { let o = _accessor.offset(VT.RIC_AXES_COUNT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   public var MODEL_COUNT: Double { let o = _accessor.offset(VT.MODEL_COUNT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   public var COVARIANCE_COUNT: Double { let o = _accessor.offset(VT.COVARIANCE_COUNT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startSCNDisplayStyle(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 34) }
+  ///  Maximum number of group members whose orbit paths are drawn (NaN when unset).
+  public var PATH_LIMIT: Double { let o = _accessor.offset(VT.PATH_LIMIT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  3D model uniform scale multiplier (NaN when unset).
+  public var MODEL_SCALE: Double { let o = _accessor.offset(VT.MODEL_SCALE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Attitude control law identifier for spacecraft orientation.
+  public var ATTITUDE_LAW: String? { let o = _accessor.offset(VT.ATTITUDE_LAW); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ATTITUDE_LAWSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ATTITUDE_LAW) }
+  ///  Body axis aligned by the attitude law.
+  public var ATTITUDE_AXIS: String? { let o = _accessor.offset(VT.ATTITUDE_AXIS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ATTITUDE_AXISSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ATTITUDE_AXIS) }
+  ///  Target entity or direction reference for the attitude law.
+  public var ATTITUDE_TARGET: String? { let o = _accessor.offset(VT.ATTITUDE_TARGET); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ATTITUDE_TARGETSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ATTITUDE_TARGET) }
+  ///  Maximum attitude slew rate in degrees per second (NaN when unset).
+  public var ATTITUDE_SLEW_RATE: Double { let o = _accessor.offset(VT.ATTITUDE_SLEW_RATE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Sensor volume base color token (#rrggbb).
+  public var SENSOR_COLOR: String? { let o = _accessor.offset(VT.SENSOR_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SENSOR_COLORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SENSOR_COLOR) }
+  ///  Sensor volume opacity from 0 to 1 (NaN when unset).
+  public var SENSOR_OPACITY: Double { let o = _accessor.offset(VT.SENSOR_OPACITY); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Sensor viewshed visible-region color token (#rrggbb).
+  public var SENSOR_VISIBLE_COLOR: String? { let o = _accessor.offset(VT.SENSOR_VISIBLE_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SENSOR_VISIBLE_COLORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SENSOR_VISIBLE_COLOR) }
+  ///  Sensor viewshed occluded-region color token (#rrggbb).
+  public var SENSOR_OCCLUDED_COLOR: String? { let o = _accessor.offset(VT.SENSOR_OCCLUDED_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SENSOR_OCCLUDED_COLORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SENSOR_OCCLUDED_COLOR) }
+  ///  Sensor surface intersection line color token (#rrggbb).
+  public var SENSOR_INTERSECTION_COLOR: String? { let o = _accessor.offset(VT.SENSOR_INTERSECTION_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SENSOR_INTERSECTION_COLORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SENSOR_INTERSECTION_COLOR) }
+  ///  Sensor display mode identifier (VOLUME, RADIATION, or BOTH).
+  public var SENSOR_DISPLAY: String? { let o = _accessor.offset(VT.SENSOR_DISPLAY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SENSOR_DISPLAYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SENSOR_DISPLAY) }
+  ///  Sensor volume surface style identifier (GRID, SOLID, or STRIPES).
+  public var SENSOR_SURFACE: String? { let o = _accessor.offset(VT.SENSOR_SURFACE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SENSOR_SURFACESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SENSOR_SURFACE) }
+  ///  Alternate stripe color token (#rrggbb) for STRIPES surface mode.
+  public var SENSOR_STRIPE_COLOR: String? { let o = _accessor.offset(VT.SENSOR_STRIPE_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SENSOR_STRIPE_COLORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SENSOR_STRIPE_COLOR) }
+  ///  Toggle for drawing the sensor ground intersection curve.
+  public var SENSOR_INTERSECTION: scnToggle { let o = _accessor.offset(VT.SENSOR_INTERSECTION); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  Toggle for drawing the 3D sensor volume geometry.
+  public var SENSOR_VOLUME: scnToggle { let o = _accessor.offset(VT.SENSOR_VOLUME); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  Toggle for drawing the far end cap of the sensor volume.
+  public var SENSOR_END_CAP: scnToggle { let o = _accessor.offset(VT.SENSOR_END_CAP); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  Toggle for projecting the sensor terrain viewshed overlay.
+  public var SENSOR_VIEWSHED: scnToggle { let o = _accessor.offset(VT.SENSOR_VIEWSHED); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).
+  public var SENSOR_OVERLAY: String? { let o = _accessor.offset(VT.SENSOR_OVERLAY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SENSOR_OVERLAYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SENSOR_OVERLAY) }
+  ///  Toggle for terminating sensor rays at terrain occlusion.
+  public var SENSOR_STOP_AT_OCCLUSION: scnToggle { let o = _accessor.offset(VT.SENSOR_STOP_AT_OCCLUSION); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  Toggle for clamping sensor intersection and viewshed onto terrain.
+  public var SENSOR_ON_TERRAIN: scnToggle { let o = _accessor.offset(VT.SENSOR_ON_TERRAIN); return o == 0 ? .unset : scnToggle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unset }
+  ///  Viewshed shadow-map texture resolution in pixels (NaN when unset).
+  public var SENSOR_RESOLUTION: Double { let o = _accessor.offset(VT.SENSOR_RESOLUTION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  RF antenna lobe cutoff threshold in dB below peak (NaN when unset).
+  public var SENSOR_LOBE_CUTOFF_DB: Double { let o = _accessor.offset(VT.SENSOR_LOBE_CUTOFF_DB); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Pixel size of catalog dots detected inside this sensor cone (NaN when unset).
+  public var SENSOR_DETECTED_DOT_SIZE: Double { let o = _accessor.offset(VT.SENSOR_DETECTED_DOT_SIZE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Color token (#rrggbb) of catalog dots detected inside this sensor cone.
+  public var SENSOR_DETECTED_DOT_COLOR: String? { let o = _accessor.offset(VT.SENSOR_DETECTED_DOT_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SENSOR_DETECTED_DOT_COLORSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SENSOR_DETECTED_DOT_COLOR) }
+  public static func startSCNDisplayStyle(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 59) }
   public static func add(DOT_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DOT_COLOR, at: VT.DOT_COLOR) }
   public static func add(DOT_SIZE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DOT_SIZE, def: .nan, at: VT.DOT_SIZE) }
   public static func add(OUTLINE_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OUTLINE_COLOR, at: VT.OUTLINE_COLOR) }
@@ -223,6 +310,31 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public static func add(RIC_AXES_COUNT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RIC_AXES_COUNT, def: .nan, at: VT.RIC_AXES_COUNT) }
   public static func add(MODEL_COUNT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MODEL_COUNT, def: .nan, at: VT.MODEL_COUNT) }
   public static func add(COVARIANCE_COUNT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COVARIANCE_COUNT, def: .nan, at: VT.COVARIANCE_COUNT) }
+  public static func add(PATH_LIMIT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PATH_LIMIT, def: .nan, at: VT.PATH_LIMIT) }
+  public static func add(MODEL_SCALE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MODEL_SCALE, def: .nan, at: VT.MODEL_SCALE) }
+  public static func add(ATTITUDE_LAW: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTITUDE_LAW, at: VT.ATTITUDE_LAW) }
+  public static func add(ATTITUDE_AXIS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTITUDE_AXIS, at: VT.ATTITUDE_AXIS) }
+  public static func add(ATTITUDE_TARGET: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTITUDE_TARGET, at: VT.ATTITUDE_TARGET) }
+  public static func add(ATTITUDE_SLEW_RATE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ATTITUDE_SLEW_RATE, def: .nan, at: VT.ATTITUDE_SLEW_RATE) }
+  public static func add(SENSOR_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_COLOR, at: VT.SENSOR_COLOR) }
+  public static func add(SENSOR_OPACITY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_OPACITY, def: .nan, at: VT.SENSOR_OPACITY) }
+  public static func add(SENSOR_VISIBLE_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_VISIBLE_COLOR, at: VT.SENSOR_VISIBLE_COLOR) }
+  public static func add(SENSOR_OCCLUDED_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_OCCLUDED_COLOR, at: VT.SENSOR_OCCLUDED_COLOR) }
+  public static func add(SENSOR_INTERSECTION_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_INTERSECTION_COLOR, at: VT.SENSOR_INTERSECTION_COLOR) }
+  public static func add(SENSOR_DISPLAY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_DISPLAY, at: VT.SENSOR_DISPLAY) }
+  public static func add(SENSOR_SURFACE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_SURFACE, at: VT.SENSOR_SURFACE) }
+  public static func add(SENSOR_STRIPE_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_STRIPE_COLOR, at: VT.SENSOR_STRIPE_COLOR) }
+  public static func add(SENSOR_INTERSECTION: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_INTERSECTION.rawValue, def: 0, at: VT.SENSOR_INTERSECTION) }
+  public static func add(SENSOR_VOLUME: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_VOLUME.rawValue, def: 0, at: VT.SENSOR_VOLUME) }
+  public static func add(SENSOR_END_CAP: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_END_CAP.rawValue, def: 0, at: VT.SENSOR_END_CAP) }
+  public static func add(SENSOR_VIEWSHED: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_VIEWSHED.rawValue, def: 0, at: VT.SENSOR_VIEWSHED) }
+  public static func add(SENSOR_OVERLAY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_OVERLAY, at: VT.SENSOR_OVERLAY) }
+  public static func add(SENSOR_STOP_AT_OCCLUSION: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_STOP_AT_OCCLUSION.rawValue, def: 0, at: VT.SENSOR_STOP_AT_OCCLUSION) }
+  public static func add(SENSOR_ON_TERRAIN: scnToggle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_ON_TERRAIN.rawValue, def: 0, at: VT.SENSOR_ON_TERRAIN) }
+  public static func add(SENSOR_RESOLUTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_RESOLUTION, def: .nan, at: VT.SENSOR_RESOLUTION) }
+  public static func add(SENSOR_LOBE_CUTOFF_DB: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_LOBE_CUTOFF_DB, def: .nan, at: VT.SENSOR_LOBE_CUTOFF_DB) }
+  public static func add(SENSOR_DETECTED_DOT_SIZE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_DETECTED_DOT_SIZE, def: .nan, at: VT.SENSOR_DETECTED_DOT_SIZE) }
+  public static func add(SENSOR_DETECTED_DOT_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_DETECTED_DOT_COLOR, at: VT.SENSOR_DETECTED_DOT_COLOR) }
   public static func endSCNDisplayStyle(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCNDisplayStyle(
     _ fbb: inout FlatBufferBuilder,
@@ -259,7 +371,32 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     LABEL_COUNT: Double = .nan,
     RIC_AXES_COUNT: Double = .nan,
     MODEL_COUNT: Double = .nan,
-    COVARIANCE_COUNT: Double = .nan
+    COVARIANCE_COUNT: Double = .nan,
+    PATH_LIMIT: Double = .nan,
+    MODEL_SCALE: Double = .nan,
+    ATTITUDE_LAWOffset ATTITUDE_LAW: Offset = Offset(),
+    ATTITUDE_AXISOffset ATTITUDE_AXIS: Offset = Offset(),
+    ATTITUDE_TARGETOffset ATTITUDE_TARGET: Offset = Offset(),
+    ATTITUDE_SLEW_RATE: Double = .nan,
+    SENSOR_COLOROffset SENSOR_COLOR: Offset = Offset(),
+    SENSOR_OPACITY: Double = .nan,
+    SENSOR_VISIBLE_COLOROffset SENSOR_VISIBLE_COLOR: Offset = Offset(),
+    SENSOR_OCCLUDED_COLOROffset SENSOR_OCCLUDED_COLOR: Offset = Offset(),
+    SENSOR_INTERSECTION_COLOROffset SENSOR_INTERSECTION_COLOR: Offset = Offset(),
+    SENSOR_DISPLAYOffset SENSOR_DISPLAY: Offset = Offset(),
+    SENSOR_SURFACEOffset SENSOR_SURFACE: Offset = Offset(),
+    SENSOR_STRIPE_COLOROffset SENSOR_STRIPE_COLOR: Offset = Offset(),
+    SENSOR_INTERSECTION: scnToggle = .unset,
+    SENSOR_VOLUME: scnToggle = .unset,
+    SENSOR_END_CAP: scnToggle = .unset,
+    SENSOR_VIEWSHED: scnToggle = .unset,
+    SENSOR_OVERLAYOffset SENSOR_OVERLAY: Offset = Offset(),
+    SENSOR_STOP_AT_OCCLUSION: scnToggle = .unset,
+    SENSOR_ON_TERRAIN: scnToggle = .unset,
+    SENSOR_RESOLUTION: Double = .nan,
+    SENSOR_LOBE_CUTOFF_DB: Double = .nan,
+    SENSOR_DETECTED_DOT_SIZE: Double = .nan,
+    SENSOR_DETECTED_DOT_COLOROffset SENSOR_DETECTED_DOT_COLOR: Offset = Offset()
   ) -> Offset {
     let __start = SCNDisplayStyle.startSCNDisplayStyle(&fbb)
     SCNDisplayStyle.add(DOT_COLOR: DOT_COLOR, &fbb)
@@ -296,6 +433,31 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     SCNDisplayStyle.add(RIC_AXES_COUNT: RIC_AXES_COUNT, &fbb)
     SCNDisplayStyle.add(MODEL_COUNT: MODEL_COUNT, &fbb)
     SCNDisplayStyle.add(COVARIANCE_COUNT: COVARIANCE_COUNT, &fbb)
+    SCNDisplayStyle.add(PATH_LIMIT: PATH_LIMIT, &fbb)
+    SCNDisplayStyle.add(MODEL_SCALE: MODEL_SCALE, &fbb)
+    SCNDisplayStyle.add(ATTITUDE_LAW: ATTITUDE_LAW, &fbb)
+    SCNDisplayStyle.add(ATTITUDE_AXIS: ATTITUDE_AXIS, &fbb)
+    SCNDisplayStyle.add(ATTITUDE_TARGET: ATTITUDE_TARGET, &fbb)
+    SCNDisplayStyle.add(ATTITUDE_SLEW_RATE: ATTITUDE_SLEW_RATE, &fbb)
+    SCNDisplayStyle.add(SENSOR_COLOR: SENSOR_COLOR, &fbb)
+    SCNDisplayStyle.add(SENSOR_OPACITY: SENSOR_OPACITY, &fbb)
+    SCNDisplayStyle.add(SENSOR_VISIBLE_COLOR: SENSOR_VISIBLE_COLOR, &fbb)
+    SCNDisplayStyle.add(SENSOR_OCCLUDED_COLOR: SENSOR_OCCLUDED_COLOR, &fbb)
+    SCNDisplayStyle.add(SENSOR_INTERSECTION_COLOR: SENSOR_INTERSECTION_COLOR, &fbb)
+    SCNDisplayStyle.add(SENSOR_DISPLAY: SENSOR_DISPLAY, &fbb)
+    SCNDisplayStyle.add(SENSOR_SURFACE: SENSOR_SURFACE, &fbb)
+    SCNDisplayStyle.add(SENSOR_STRIPE_COLOR: SENSOR_STRIPE_COLOR, &fbb)
+    SCNDisplayStyle.add(SENSOR_INTERSECTION: SENSOR_INTERSECTION, &fbb)
+    SCNDisplayStyle.add(SENSOR_VOLUME: SENSOR_VOLUME, &fbb)
+    SCNDisplayStyle.add(SENSOR_END_CAP: SENSOR_END_CAP, &fbb)
+    SCNDisplayStyle.add(SENSOR_VIEWSHED: SENSOR_VIEWSHED, &fbb)
+    SCNDisplayStyle.add(SENSOR_OVERLAY: SENSOR_OVERLAY, &fbb)
+    SCNDisplayStyle.add(SENSOR_STOP_AT_OCCLUSION: SENSOR_STOP_AT_OCCLUSION, &fbb)
+    SCNDisplayStyle.add(SENSOR_ON_TERRAIN: SENSOR_ON_TERRAIN, &fbb)
+    SCNDisplayStyle.add(SENSOR_RESOLUTION: SENSOR_RESOLUTION, &fbb)
+    SCNDisplayStyle.add(SENSOR_LOBE_CUTOFF_DB: SENSOR_LOBE_CUTOFF_DB, &fbb)
+    SCNDisplayStyle.add(SENSOR_DETECTED_DOT_SIZE: SENSOR_DETECTED_DOT_SIZE, &fbb)
+    SCNDisplayStyle.add(SENSOR_DETECTED_DOT_COLOR: SENSOR_DETECTED_DOT_COLOR, &fbb)
     return SCNDisplayStyle.endSCNDisplayStyle(&fbb, start: __start)
   }
 
@@ -335,6 +497,31 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     try _v.visit(field: VT.RIC_AXES_COUNT, fieldName: "RIC_AXES_COUNT", required: false, type: Double.self)
     try _v.visit(field: VT.MODEL_COUNT, fieldName: "MODEL_COUNT", required: false, type: Double.self)
     try _v.visit(field: VT.COVARIANCE_COUNT, fieldName: "COVARIANCE_COUNT", required: false, type: Double.self)
+    try _v.visit(field: VT.PATH_LIMIT, fieldName: "PATH_LIMIT", required: false, type: Double.self)
+    try _v.visit(field: VT.MODEL_SCALE, fieldName: "MODEL_SCALE", required: false, type: Double.self)
+    try _v.visit(field: VT.ATTITUDE_LAW, fieldName: "ATTITUDE_LAW", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ATTITUDE_AXIS, fieldName: "ATTITUDE_AXIS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ATTITUDE_TARGET, fieldName: "ATTITUDE_TARGET", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ATTITUDE_SLEW_RATE, fieldName: "ATTITUDE_SLEW_RATE", required: false, type: Double.self)
+    try _v.visit(field: VT.SENSOR_COLOR, fieldName: "SENSOR_COLOR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SENSOR_OPACITY, fieldName: "SENSOR_OPACITY", required: false, type: Double.self)
+    try _v.visit(field: VT.SENSOR_VISIBLE_COLOR, fieldName: "SENSOR_VISIBLE_COLOR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SENSOR_OCCLUDED_COLOR, fieldName: "SENSOR_OCCLUDED_COLOR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SENSOR_INTERSECTION_COLOR, fieldName: "SENSOR_INTERSECTION_COLOR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SENSOR_DISPLAY, fieldName: "SENSOR_DISPLAY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SENSOR_SURFACE, fieldName: "SENSOR_SURFACE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SENSOR_STRIPE_COLOR, fieldName: "SENSOR_STRIPE_COLOR", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SENSOR_INTERSECTION, fieldName: "SENSOR_INTERSECTION", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.SENSOR_VOLUME, fieldName: "SENSOR_VOLUME", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.SENSOR_END_CAP, fieldName: "SENSOR_END_CAP", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.SENSOR_VIEWSHED, fieldName: "SENSOR_VIEWSHED", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.SENSOR_OVERLAY, fieldName: "SENSOR_OVERLAY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SENSOR_STOP_AT_OCCLUSION, fieldName: "SENSOR_STOP_AT_OCCLUSION", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.SENSOR_ON_TERRAIN, fieldName: "SENSOR_ON_TERRAIN", required: false, type: scnToggle.self)
+    try _v.visit(field: VT.SENSOR_RESOLUTION, fieldName: "SENSOR_RESOLUTION", required: false, type: Double.self)
+    try _v.visit(field: VT.SENSOR_LOBE_CUTOFF_DB, fieldName: "SENSOR_LOBE_CUTOFF_DB", required: false, type: Double.self)
+    try _v.visit(field: VT.SENSOR_DETECTED_DOT_SIZE, fieldName: "SENSOR_DETECTED_DOT_SIZE", required: false, type: Double.self)
+    try _v.visit(field: VT.SENSOR_DETECTED_DOT_COLOR, fieldName: "SENSOR_DETECTED_DOT_COLOR", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

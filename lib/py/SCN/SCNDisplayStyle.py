@@ -269,8 +269,208 @@ class SCNDisplayStyle(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Maximum number of group members whose orbit paths are drawn (NaN when unset).
+    # SCNDisplayStyle
+    def PATH_LIMIT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # 3D model uniform scale multiplier (NaN when unset).
+    # SCNDisplayStyle
+    def MODEL_SCALE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Attitude control law identifier for spacecraft orientation.
+    # SCNDisplayStyle
+    def ATTITUDE_LAW(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Body axis aligned by the attitude law.
+    # SCNDisplayStyle
+    def ATTITUDE_AXIS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Target entity or direction reference for the attitude law.
+    # SCNDisplayStyle
+    def ATTITUDE_TARGET(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Maximum attitude slew rate in degrees per second (NaN when unset).
+    # SCNDisplayStyle
+    def ATTITUDE_SLEW_RATE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Sensor volume base color token (#rrggbb).
+    # SCNDisplayStyle
+    def SENSOR_COLOR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Sensor volume opacity from 0 to 1 (NaN when unset).
+    # SCNDisplayStyle
+    def SENSOR_OPACITY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Sensor viewshed visible-region color token (#rrggbb).
+    # SCNDisplayStyle
+    def SENSOR_VISIBLE_COLOR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Sensor viewshed occluded-region color token (#rrggbb).
+    # SCNDisplayStyle
+    def SENSOR_OCCLUDED_COLOR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Sensor surface intersection line color token (#rrggbb).
+    # SCNDisplayStyle
+    def SENSOR_INTERSECTION_COLOR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Sensor display mode identifier (VOLUME, RADIATION, or BOTH).
+    # SCNDisplayStyle
+    def SENSOR_DISPLAY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Sensor volume surface style identifier (GRID, SOLID, or STRIPES).
+    # SCNDisplayStyle
+    def SENSOR_SURFACE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Alternate stripe color token (#rrggbb) for STRIPES surface mode.
+    # SCNDisplayStyle
+    def SENSOR_STRIPE_COLOR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Toggle for drawing the sensor ground intersection curve.
+    # SCNDisplayStyle
+    def SENSOR_INTERSECTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Toggle for drawing the 3D sensor volume geometry.
+    # SCNDisplayStyle
+    def SENSOR_VOLUME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Toggle for drawing the far end cap of the sensor volume.
+    # SCNDisplayStyle
+    def SENSOR_END_CAP(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Toggle for projecting the sensor terrain viewshed overlay.
+    # SCNDisplayStyle
+    def SENSOR_VIEWSHED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Sensor ground overlay mode identifier (VIEWSHED or RF_PATH_LOSS).
+    # SCNDisplayStyle
+    def SENSOR_OVERLAY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Toggle for terminating sensor rays at terrain occlusion.
+    # SCNDisplayStyle
+    def SENSOR_STOP_AT_OCCLUSION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(110))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Toggle for clamping sensor intersection and viewshed onto terrain.
+    # SCNDisplayStyle
+    def SENSOR_ON_TERRAIN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(112))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Viewshed shadow-map texture resolution in pixels (NaN when unset).
+    # SCNDisplayStyle
+    def SENSOR_RESOLUTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(114))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # RF antenna lobe cutoff threshold in dB below peak (NaN when unset).
+    # SCNDisplayStyle
+    def SENSOR_LOBE_CUTOFF_DB(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(116))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Pixel size of catalog dots detected inside this sensor cone (NaN when unset).
+    # SCNDisplayStyle
+    def SENSOR_DETECTED_DOT_SIZE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(118))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Color token (#rrggbb) of catalog dots detected inside this sensor cone.
+    # SCNDisplayStyle
+    def SENSOR_DETECTED_DOT_COLOR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(120))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def SCNDisplayStyleStart(builder):
-    builder.StartObject(34)
+    builder.StartObject(59)
 
 def Start(builder):
     SCNDisplayStyleStart(builder)
@@ -479,6 +679,156 @@ def SCNDisplayStyleAddCOVARIANCE_COUNT(builder, COVARIANCE_COUNT):
 def AddCOVARIANCE_COUNT(builder, COVARIANCE_COUNT):
     SCNDisplayStyleAddCOVARIANCE_COUNT(builder, COVARIANCE_COUNT)
 
+def SCNDisplayStyleAddPATH_LIMIT(builder, PATH_LIMIT):
+    builder.PrependFloat64Slot(34, PATH_LIMIT, float('nan'))
+
+def AddPATH_LIMIT(builder, PATH_LIMIT):
+    SCNDisplayStyleAddPATH_LIMIT(builder, PATH_LIMIT)
+
+def SCNDisplayStyleAddMODEL_SCALE(builder, MODEL_SCALE):
+    builder.PrependFloat64Slot(35, MODEL_SCALE, float('nan'))
+
+def AddMODEL_SCALE(builder, MODEL_SCALE):
+    SCNDisplayStyleAddMODEL_SCALE(builder, MODEL_SCALE)
+
+def SCNDisplayStyleAddATTITUDE_LAW(builder, ATTITUDE_LAW):
+    builder.PrependUOffsetTRelativeSlot(36, flatbuffers.number_types.UOffsetTFlags.py_type(ATTITUDE_LAW), 0)
+
+def AddATTITUDE_LAW(builder, ATTITUDE_LAW):
+    SCNDisplayStyleAddATTITUDE_LAW(builder, ATTITUDE_LAW)
+
+def SCNDisplayStyleAddATTITUDE_AXIS(builder, ATTITUDE_AXIS):
+    builder.PrependUOffsetTRelativeSlot(37, flatbuffers.number_types.UOffsetTFlags.py_type(ATTITUDE_AXIS), 0)
+
+def AddATTITUDE_AXIS(builder, ATTITUDE_AXIS):
+    SCNDisplayStyleAddATTITUDE_AXIS(builder, ATTITUDE_AXIS)
+
+def SCNDisplayStyleAddATTITUDE_TARGET(builder, ATTITUDE_TARGET):
+    builder.PrependUOffsetTRelativeSlot(38, flatbuffers.number_types.UOffsetTFlags.py_type(ATTITUDE_TARGET), 0)
+
+def AddATTITUDE_TARGET(builder, ATTITUDE_TARGET):
+    SCNDisplayStyleAddATTITUDE_TARGET(builder, ATTITUDE_TARGET)
+
+def SCNDisplayStyleAddATTITUDE_SLEW_RATE(builder, ATTITUDE_SLEW_RATE):
+    builder.PrependFloat64Slot(39, ATTITUDE_SLEW_RATE, float('nan'))
+
+def AddATTITUDE_SLEW_RATE(builder, ATTITUDE_SLEW_RATE):
+    SCNDisplayStyleAddATTITUDE_SLEW_RATE(builder, ATTITUDE_SLEW_RATE)
+
+def SCNDisplayStyleAddSENSOR_COLOR(builder, SENSOR_COLOR):
+    builder.PrependUOffsetTRelativeSlot(40, flatbuffers.number_types.UOffsetTFlags.py_type(SENSOR_COLOR), 0)
+
+def AddSENSOR_COLOR(builder, SENSOR_COLOR):
+    SCNDisplayStyleAddSENSOR_COLOR(builder, SENSOR_COLOR)
+
+def SCNDisplayStyleAddSENSOR_OPACITY(builder, SENSOR_OPACITY):
+    builder.PrependFloat64Slot(41, SENSOR_OPACITY, float('nan'))
+
+def AddSENSOR_OPACITY(builder, SENSOR_OPACITY):
+    SCNDisplayStyleAddSENSOR_OPACITY(builder, SENSOR_OPACITY)
+
+def SCNDisplayStyleAddSENSOR_VISIBLE_COLOR(builder, SENSOR_VISIBLE_COLOR):
+    builder.PrependUOffsetTRelativeSlot(42, flatbuffers.number_types.UOffsetTFlags.py_type(SENSOR_VISIBLE_COLOR), 0)
+
+def AddSENSOR_VISIBLE_COLOR(builder, SENSOR_VISIBLE_COLOR):
+    SCNDisplayStyleAddSENSOR_VISIBLE_COLOR(builder, SENSOR_VISIBLE_COLOR)
+
+def SCNDisplayStyleAddSENSOR_OCCLUDED_COLOR(builder, SENSOR_OCCLUDED_COLOR):
+    builder.PrependUOffsetTRelativeSlot(43, flatbuffers.number_types.UOffsetTFlags.py_type(SENSOR_OCCLUDED_COLOR), 0)
+
+def AddSENSOR_OCCLUDED_COLOR(builder, SENSOR_OCCLUDED_COLOR):
+    SCNDisplayStyleAddSENSOR_OCCLUDED_COLOR(builder, SENSOR_OCCLUDED_COLOR)
+
+def SCNDisplayStyleAddSENSOR_INTERSECTION_COLOR(builder, SENSOR_INTERSECTION_COLOR):
+    builder.PrependUOffsetTRelativeSlot(44, flatbuffers.number_types.UOffsetTFlags.py_type(SENSOR_INTERSECTION_COLOR), 0)
+
+def AddSENSOR_INTERSECTION_COLOR(builder, SENSOR_INTERSECTION_COLOR):
+    SCNDisplayStyleAddSENSOR_INTERSECTION_COLOR(builder, SENSOR_INTERSECTION_COLOR)
+
+def SCNDisplayStyleAddSENSOR_DISPLAY(builder, SENSOR_DISPLAY):
+    builder.PrependUOffsetTRelativeSlot(45, flatbuffers.number_types.UOffsetTFlags.py_type(SENSOR_DISPLAY), 0)
+
+def AddSENSOR_DISPLAY(builder, SENSOR_DISPLAY):
+    SCNDisplayStyleAddSENSOR_DISPLAY(builder, SENSOR_DISPLAY)
+
+def SCNDisplayStyleAddSENSOR_SURFACE(builder, SENSOR_SURFACE):
+    builder.PrependUOffsetTRelativeSlot(46, flatbuffers.number_types.UOffsetTFlags.py_type(SENSOR_SURFACE), 0)
+
+def AddSENSOR_SURFACE(builder, SENSOR_SURFACE):
+    SCNDisplayStyleAddSENSOR_SURFACE(builder, SENSOR_SURFACE)
+
+def SCNDisplayStyleAddSENSOR_STRIPE_COLOR(builder, SENSOR_STRIPE_COLOR):
+    builder.PrependUOffsetTRelativeSlot(47, flatbuffers.number_types.UOffsetTFlags.py_type(SENSOR_STRIPE_COLOR), 0)
+
+def AddSENSOR_STRIPE_COLOR(builder, SENSOR_STRIPE_COLOR):
+    SCNDisplayStyleAddSENSOR_STRIPE_COLOR(builder, SENSOR_STRIPE_COLOR)
+
+def SCNDisplayStyleAddSENSOR_INTERSECTION(builder, SENSOR_INTERSECTION):
+    builder.PrependInt8Slot(48, SENSOR_INTERSECTION, 0)
+
+def AddSENSOR_INTERSECTION(builder, SENSOR_INTERSECTION):
+    SCNDisplayStyleAddSENSOR_INTERSECTION(builder, SENSOR_INTERSECTION)
+
+def SCNDisplayStyleAddSENSOR_VOLUME(builder, SENSOR_VOLUME):
+    builder.PrependInt8Slot(49, SENSOR_VOLUME, 0)
+
+def AddSENSOR_VOLUME(builder, SENSOR_VOLUME):
+    SCNDisplayStyleAddSENSOR_VOLUME(builder, SENSOR_VOLUME)
+
+def SCNDisplayStyleAddSENSOR_END_CAP(builder, SENSOR_END_CAP):
+    builder.PrependInt8Slot(50, SENSOR_END_CAP, 0)
+
+def AddSENSOR_END_CAP(builder, SENSOR_END_CAP):
+    SCNDisplayStyleAddSENSOR_END_CAP(builder, SENSOR_END_CAP)
+
+def SCNDisplayStyleAddSENSOR_VIEWSHED(builder, SENSOR_VIEWSHED):
+    builder.PrependInt8Slot(51, SENSOR_VIEWSHED, 0)
+
+def AddSENSOR_VIEWSHED(builder, SENSOR_VIEWSHED):
+    SCNDisplayStyleAddSENSOR_VIEWSHED(builder, SENSOR_VIEWSHED)
+
+def SCNDisplayStyleAddSENSOR_OVERLAY(builder, SENSOR_OVERLAY):
+    builder.PrependUOffsetTRelativeSlot(52, flatbuffers.number_types.UOffsetTFlags.py_type(SENSOR_OVERLAY), 0)
+
+def AddSENSOR_OVERLAY(builder, SENSOR_OVERLAY):
+    SCNDisplayStyleAddSENSOR_OVERLAY(builder, SENSOR_OVERLAY)
+
+def SCNDisplayStyleAddSENSOR_STOP_AT_OCCLUSION(builder, SENSOR_STOP_AT_OCCLUSION):
+    builder.PrependInt8Slot(53, SENSOR_STOP_AT_OCCLUSION, 0)
+
+def AddSENSOR_STOP_AT_OCCLUSION(builder, SENSOR_STOP_AT_OCCLUSION):
+    SCNDisplayStyleAddSENSOR_STOP_AT_OCCLUSION(builder, SENSOR_STOP_AT_OCCLUSION)
+
+def SCNDisplayStyleAddSENSOR_ON_TERRAIN(builder, SENSOR_ON_TERRAIN):
+    builder.PrependInt8Slot(54, SENSOR_ON_TERRAIN, 0)
+
+def AddSENSOR_ON_TERRAIN(builder, SENSOR_ON_TERRAIN):
+    SCNDisplayStyleAddSENSOR_ON_TERRAIN(builder, SENSOR_ON_TERRAIN)
+
+def SCNDisplayStyleAddSENSOR_RESOLUTION(builder, SENSOR_RESOLUTION):
+    builder.PrependFloat64Slot(55, SENSOR_RESOLUTION, float('nan'))
+
+def AddSENSOR_RESOLUTION(builder, SENSOR_RESOLUTION):
+    SCNDisplayStyleAddSENSOR_RESOLUTION(builder, SENSOR_RESOLUTION)
+
+def SCNDisplayStyleAddSENSOR_LOBE_CUTOFF_DB(builder, SENSOR_LOBE_CUTOFF_DB):
+    builder.PrependFloat64Slot(56, SENSOR_LOBE_CUTOFF_DB, float('nan'))
+
+def AddSENSOR_LOBE_CUTOFF_DB(builder, SENSOR_LOBE_CUTOFF_DB):
+    SCNDisplayStyleAddSENSOR_LOBE_CUTOFF_DB(builder, SENSOR_LOBE_CUTOFF_DB)
+
+def SCNDisplayStyleAddSENSOR_DETECTED_DOT_SIZE(builder, SENSOR_DETECTED_DOT_SIZE):
+    builder.PrependFloat64Slot(57, SENSOR_DETECTED_DOT_SIZE, float('nan'))
+
+def AddSENSOR_DETECTED_DOT_SIZE(builder, SENSOR_DETECTED_DOT_SIZE):
+    SCNDisplayStyleAddSENSOR_DETECTED_DOT_SIZE(builder, SENSOR_DETECTED_DOT_SIZE)
+
+def SCNDisplayStyleAddSENSOR_DETECTED_DOT_COLOR(builder, SENSOR_DETECTED_DOT_COLOR):
+    builder.PrependUOffsetTRelativeSlot(58, flatbuffers.number_types.UOffsetTFlags.py_type(SENSOR_DETECTED_DOT_COLOR), 0)
+
+def AddSENSOR_DETECTED_DOT_COLOR(builder, SENSOR_DETECTED_DOT_COLOR):
+    SCNDisplayStyleAddSENSOR_DETECTED_DOT_COLOR(builder, SENSOR_DETECTED_DOT_COLOR)
+
 def SCNDisplayStyleEnd(builder):
     return builder.EndObject()
 
@@ -525,6 +875,31 @@ class SCNDisplayStyleT(object):
         RIC_AXES_COUNT = float('nan'),
         MODEL_COUNT = float('nan'),
         COVARIANCE_COUNT = float('nan'),
+        PATH_LIMIT = float('nan'),
+        MODEL_SCALE = float('nan'),
+        ATTITUDE_LAW = None,
+        ATTITUDE_AXIS = None,
+        ATTITUDE_TARGET = None,
+        ATTITUDE_SLEW_RATE = float('nan'),
+        SENSOR_COLOR = None,
+        SENSOR_OPACITY = float('nan'),
+        SENSOR_VISIBLE_COLOR = None,
+        SENSOR_OCCLUDED_COLOR = None,
+        SENSOR_INTERSECTION_COLOR = None,
+        SENSOR_DISPLAY = None,
+        SENSOR_SURFACE = None,
+        SENSOR_STRIPE_COLOR = None,
+        SENSOR_INTERSECTION = 0,
+        SENSOR_VOLUME = 0,
+        SENSOR_END_CAP = 0,
+        SENSOR_VIEWSHED = 0,
+        SENSOR_OVERLAY = None,
+        SENSOR_STOP_AT_OCCLUSION = 0,
+        SENSOR_ON_TERRAIN = 0,
+        SENSOR_RESOLUTION = float('nan'),
+        SENSOR_LOBE_CUTOFF_DB = float('nan'),
+        SENSOR_DETECTED_DOT_SIZE = float('nan'),
+        SENSOR_DETECTED_DOT_COLOR = None,
     ):
         self.DOT_COLOR = DOT_COLOR  # type: Optional[str]
         self.DOT_SIZE = DOT_SIZE  # type: float
@@ -560,6 +935,31 @@ class SCNDisplayStyleT(object):
         self.RIC_AXES_COUNT = RIC_AXES_COUNT  # type: float
         self.MODEL_COUNT = MODEL_COUNT  # type: float
         self.COVARIANCE_COUNT = COVARIANCE_COUNT  # type: float
+        self.PATH_LIMIT = PATH_LIMIT  # type: float
+        self.MODEL_SCALE = MODEL_SCALE  # type: float
+        self.ATTITUDE_LAW = ATTITUDE_LAW  # type: Optional[str]
+        self.ATTITUDE_AXIS = ATTITUDE_AXIS  # type: Optional[str]
+        self.ATTITUDE_TARGET = ATTITUDE_TARGET  # type: Optional[str]
+        self.ATTITUDE_SLEW_RATE = ATTITUDE_SLEW_RATE  # type: float
+        self.SENSOR_COLOR = SENSOR_COLOR  # type: Optional[str]
+        self.SENSOR_OPACITY = SENSOR_OPACITY  # type: float
+        self.SENSOR_VISIBLE_COLOR = SENSOR_VISIBLE_COLOR  # type: Optional[str]
+        self.SENSOR_OCCLUDED_COLOR = SENSOR_OCCLUDED_COLOR  # type: Optional[str]
+        self.SENSOR_INTERSECTION_COLOR = SENSOR_INTERSECTION_COLOR  # type: Optional[str]
+        self.SENSOR_DISPLAY = SENSOR_DISPLAY  # type: Optional[str]
+        self.SENSOR_SURFACE = SENSOR_SURFACE  # type: Optional[str]
+        self.SENSOR_STRIPE_COLOR = SENSOR_STRIPE_COLOR  # type: Optional[str]
+        self.SENSOR_INTERSECTION = SENSOR_INTERSECTION  # type: int
+        self.SENSOR_VOLUME = SENSOR_VOLUME  # type: int
+        self.SENSOR_END_CAP = SENSOR_END_CAP  # type: int
+        self.SENSOR_VIEWSHED = SENSOR_VIEWSHED  # type: int
+        self.SENSOR_OVERLAY = SENSOR_OVERLAY  # type: Optional[str]
+        self.SENSOR_STOP_AT_OCCLUSION = SENSOR_STOP_AT_OCCLUSION  # type: int
+        self.SENSOR_ON_TERRAIN = SENSOR_ON_TERRAIN  # type: int
+        self.SENSOR_RESOLUTION = SENSOR_RESOLUTION  # type: float
+        self.SENSOR_LOBE_CUTOFF_DB = SENSOR_LOBE_CUTOFF_DB  # type: float
+        self.SENSOR_DETECTED_DOT_SIZE = SENSOR_DETECTED_DOT_SIZE  # type: float
+        self.SENSOR_DETECTED_DOT_COLOR = SENSOR_DETECTED_DOT_COLOR  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -616,6 +1016,31 @@ class SCNDisplayStyleT(object):
         self.RIC_AXES_COUNT = SCNDisplayStyle.RIC_AXES_COUNT()
         self.MODEL_COUNT = SCNDisplayStyle.MODEL_COUNT()
         self.COVARIANCE_COUNT = SCNDisplayStyle.COVARIANCE_COUNT()
+        self.PATH_LIMIT = SCNDisplayStyle.PATH_LIMIT()
+        self.MODEL_SCALE = SCNDisplayStyle.MODEL_SCALE()
+        self.ATTITUDE_LAW = SCNDisplayStyle.ATTITUDE_LAW()
+        self.ATTITUDE_AXIS = SCNDisplayStyle.ATTITUDE_AXIS()
+        self.ATTITUDE_TARGET = SCNDisplayStyle.ATTITUDE_TARGET()
+        self.ATTITUDE_SLEW_RATE = SCNDisplayStyle.ATTITUDE_SLEW_RATE()
+        self.SENSOR_COLOR = SCNDisplayStyle.SENSOR_COLOR()
+        self.SENSOR_OPACITY = SCNDisplayStyle.SENSOR_OPACITY()
+        self.SENSOR_VISIBLE_COLOR = SCNDisplayStyle.SENSOR_VISIBLE_COLOR()
+        self.SENSOR_OCCLUDED_COLOR = SCNDisplayStyle.SENSOR_OCCLUDED_COLOR()
+        self.SENSOR_INTERSECTION_COLOR = SCNDisplayStyle.SENSOR_INTERSECTION_COLOR()
+        self.SENSOR_DISPLAY = SCNDisplayStyle.SENSOR_DISPLAY()
+        self.SENSOR_SURFACE = SCNDisplayStyle.SENSOR_SURFACE()
+        self.SENSOR_STRIPE_COLOR = SCNDisplayStyle.SENSOR_STRIPE_COLOR()
+        self.SENSOR_INTERSECTION = SCNDisplayStyle.SENSOR_INTERSECTION()
+        self.SENSOR_VOLUME = SCNDisplayStyle.SENSOR_VOLUME()
+        self.SENSOR_END_CAP = SCNDisplayStyle.SENSOR_END_CAP()
+        self.SENSOR_VIEWSHED = SCNDisplayStyle.SENSOR_VIEWSHED()
+        self.SENSOR_OVERLAY = SCNDisplayStyle.SENSOR_OVERLAY()
+        self.SENSOR_STOP_AT_OCCLUSION = SCNDisplayStyle.SENSOR_STOP_AT_OCCLUSION()
+        self.SENSOR_ON_TERRAIN = SCNDisplayStyle.SENSOR_ON_TERRAIN()
+        self.SENSOR_RESOLUTION = SCNDisplayStyle.SENSOR_RESOLUTION()
+        self.SENSOR_LOBE_CUTOFF_DB = SCNDisplayStyle.SENSOR_LOBE_CUTOFF_DB()
+        self.SENSOR_DETECTED_DOT_SIZE = SCNDisplayStyle.SENSOR_DETECTED_DOT_SIZE()
+        self.SENSOR_DETECTED_DOT_COLOR = SCNDisplayStyle.SENSOR_DETECTED_DOT_COLOR()
 
     # SCNDisplayStyleT
     def Pack(self, builder):
@@ -633,6 +1058,30 @@ class SCNDisplayStyleT(object):
             SELECTOR_COLOR = builder.CreateString(self.SELECTOR_COLOR)
         if self.SELECTOR_BINDING is not None:
             SELECTOR_BINDING = builder.CreateString(self.SELECTOR_BINDING)
+        if self.ATTITUDE_LAW is not None:
+            ATTITUDE_LAW = builder.CreateString(self.ATTITUDE_LAW)
+        if self.ATTITUDE_AXIS is not None:
+            ATTITUDE_AXIS = builder.CreateString(self.ATTITUDE_AXIS)
+        if self.ATTITUDE_TARGET is not None:
+            ATTITUDE_TARGET = builder.CreateString(self.ATTITUDE_TARGET)
+        if self.SENSOR_COLOR is not None:
+            SENSOR_COLOR = builder.CreateString(self.SENSOR_COLOR)
+        if self.SENSOR_VISIBLE_COLOR is not None:
+            SENSOR_VISIBLE_COLOR = builder.CreateString(self.SENSOR_VISIBLE_COLOR)
+        if self.SENSOR_OCCLUDED_COLOR is not None:
+            SENSOR_OCCLUDED_COLOR = builder.CreateString(self.SENSOR_OCCLUDED_COLOR)
+        if self.SENSOR_INTERSECTION_COLOR is not None:
+            SENSOR_INTERSECTION_COLOR = builder.CreateString(self.SENSOR_INTERSECTION_COLOR)
+        if self.SENSOR_DISPLAY is not None:
+            SENSOR_DISPLAY = builder.CreateString(self.SENSOR_DISPLAY)
+        if self.SENSOR_SURFACE is not None:
+            SENSOR_SURFACE = builder.CreateString(self.SENSOR_SURFACE)
+        if self.SENSOR_STRIPE_COLOR is not None:
+            SENSOR_STRIPE_COLOR = builder.CreateString(self.SENSOR_STRIPE_COLOR)
+        if self.SENSOR_OVERLAY is not None:
+            SENSOR_OVERLAY = builder.CreateString(self.SENSOR_OVERLAY)
+        if self.SENSOR_DETECTED_DOT_COLOR is not None:
+            SENSOR_DETECTED_DOT_COLOR = builder.CreateString(self.SENSOR_DETECTED_DOT_COLOR)
         SCNDisplayStyleStart(builder)
         if self.DOT_COLOR is not None:
             SCNDisplayStyleAddDOT_COLOR(builder, DOT_COLOR)
@@ -675,5 +1124,42 @@ class SCNDisplayStyleT(object):
         SCNDisplayStyleAddRIC_AXES_COUNT(builder, self.RIC_AXES_COUNT)
         SCNDisplayStyleAddMODEL_COUNT(builder, self.MODEL_COUNT)
         SCNDisplayStyleAddCOVARIANCE_COUNT(builder, self.COVARIANCE_COUNT)
+        SCNDisplayStyleAddPATH_LIMIT(builder, self.PATH_LIMIT)
+        SCNDisplayStyleAddMODEL_SCALE(builder, self.MODEL_SCALE)
+        if self.ATTITUDE_LAW is not None:
+            SCNDisplayStyleAddATTITUDE_LAW(builder, ATTITUDE_LAW)
+        if self.ATTITUDE_AXIS is not None:
+            SCNDisplayStyleAddATTITUDE_AXIS(builder, ATTITUDE_AXIS)
+        if self.ATTITUDE_TARGET is not None:
+            SCNDisplayStyleAddATTITUDE_TARGET(builder, ATTITUDE_TARGET)
+        SCNDisplayStyleAddATTITUDE_SLEW_RATE(builder, self.ATTITUDE_SLEW_RATE)
+        if self.SENSOR_COLOR is not None:
+            SCNDisplayStyleAddSENSOR_COLOR(builder, SENSOR_COLOR)
+        SCNDisplayStyleAddSENSOR_OPACITY(builder, self.SENSOR_OPACITY)
+        if self.SENSOR_VISIBLE_COLOR is not None:
+            SCNDisplayStyleAddSENSOR_VISIBLE_COLOR(builder, SENSOR_VISIBLE_COLOR)
+        if self.SENSOR_OCCLUDED_COLOR is not None:
+            SCNDisplayStyleAddSENSOR_OCCLUDED_COLOR(builder, SENSOR_OCCLUDED_COLOR)
+        if self.SENSOR_INTERSECTION_COLOR is not None:
+            SCNDisplayStyleAddSENSOR_INTERSECTION_COLOR(builder, SENSOR_INTERSECTION_COLOR)
+        if self.SENSOR_DISPLAY is not None:
+            SCNDisplayStyleAddSENSOR_DISPLAY(builder, SENSOR_DISPLAY)
+        if self.SENSOR_SURFACE is not None:
+            SCNDisplayStyleAddSENSOR_SURFACE(builder, SENSOR_SURFACE)
+        if self.SENSOR_STRIPE_COLOR is not None:
+            SCNDisplayStyleAddSENSOR_STRIPE_COLOR(builder, SENSOR_STRIPE_COLOR)
+        SCNDisplayStyleAddSENSOR_INTERSECTION(builder, self.SENSOR_INTERSECTION)
+        SCNDisplayStyleAddSENSOR_VOLUME(builder, self.SENSOR_VOLUME)
+        SCNDisplayStyleAddSENSOR_END_CAP(builder, self.SENSOR_END_CAP)
+        SCNDisplayStyleAddSENSOR_VIEWSHED(builder, self.SENSOR_VIEWSHED)
+        if self.SENSOR_OVERLAY is not None:
+            SCNDisplayStyleAddSENSOR_OVERLAY(builder, SENSOR_OVERLAY)
+        SCNDisplayStyleAddSENSOR_STOP_AT_OCCLUSION(builder, self.SENSOR_STOP_AT_OCCLUSION)
+        SCNDisplayStyleAddSENSOR_ON_TERRAIN(builder, self.SENSOR_ON_TERRAIN)
+        SCNDisplayStyleAddSENSOR_RESOLUTION(builder, self.SENSOR_RESOLUTION)
+        SCNDisplayStyleAddSENSOR_LOBE_CUTOFF_DB(builder, self.SENSOR_LOBE_CUTOFF_DB)
+        SCNDisplayStyleAddSENSOR_DETECTED_DOT_SIZE(builder, self.SENSOR_DETECTED_DOT_SIZE)
+        if self.SENSOR_DETECTED_DOT_COLOR is not None:
+            SCNDisplayStyleAddSENSOR_DETECTED_DOT_COLOR(builder, SENSOR_DETECTED_DOT_COLOR)
         SCNDisplayStyle = SCNDisplayStyleEnd(builder)
         return SCNDisplayStyle

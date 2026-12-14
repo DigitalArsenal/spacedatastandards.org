@@ -202,6 +202,46 @@
         "ROTATION" : {
                 "$ref" : "#/definitions/VSTCameraRotation",
                 "description" : "Camera orientation offset."
+              },
+        "POSITION_X" : {
+                "type" : "number",
+                "description" : "Camera world position X in the central body's reference frame, in meters (NaN when unset)."
+              },
+        "POSITION_Y" : {
+                "type" : "number",
+                "description" : "Camera world position Y in the central body's reference frame, in meters (NaN when unset)."
+              },
+        "POSITION_Z" : {
+                "type" : "number",
+                "description" : "Camera world position Z in the central body's reference frame, in meters (NaN when unset)."
+              },
+        "TRACKED_OFFSET_X" : {
+                "type" : "number",
+                "description" : "Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset)."
+              },
+        "TRACKED_OFFSET_Y" : {
+                "type" : "number",
+                "description" : "Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset)."
+              },
+        "TRACKED_OFFSET_Z" : {
+                "type" : "number",
+                "description" : "Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset)."
+              },
+        "TRACKING_REFERENCE_FRAME" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Engine tracking reference frame identifier when tracking an entity (-1 when unset)."
+              },
+        "FOV_RAD" : {
+                "type" : "number",
+                "description" : "Camera vertical field of view in radians (NaN when unset)."
+              },
+        "VIEW_SENSOR_ID" : {
+                "type" : "string",
+                "description" : "Sensor reference id when viewing along a sensor boresight."
+              },
+        "SURFACE_OBSERVER" : {
+                "type" : "boolean",
+                "description" : "True when ground surface observer mode is active."
               }
       },
       "additionalProperties" : false

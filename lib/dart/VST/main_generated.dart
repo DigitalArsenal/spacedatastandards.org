@@ -506,10 +506,40 @@ class VSTCameraOptions {
   double get distanceFromTarget => DISTANCE_FROM_TARGET;
   ///  Camera orientation offset.
   VSTCameraRotation? get ROTATION => VSTCameraRotation.reader.vTableGetNullable(_bc, _bcOffset, 10);
+  ///  Camera world position X in the central body's reference frame, in meters (NaN when unset).
+  double get POSITION_X => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get positionX => POSITION_X;
+  ///  Camera world position Y in the central body's reference frame, in meters (NaN when unset).
+  double get POSITION_Y => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get positionY => POSITION_Y;
+  ///  Camera world position Z in the central body's reference frame, in meters (NaN when unset).
+  double get POSITION_Z => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get positionZ => POSITION_Z;
+  ///  Camera local offset X in the tracked entity's reference frame, in meters (NaN when unset).
+  double get TRACKED_OFFSET_X => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get trackedOffsetX => TRACKED_OFFSET_X;
+  ///  Camera local offset Y in the tracked entity's reference frame, in meters (NaN when unset).
+  double get TRACKED_OFFSET_Y => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get trackedOffsetY => TRACKED_OFFSET_Y;
+  ///  Camera local offset Z in the tracked entity's reference frame, in meters (NaN when unset).
+  double get TRACKED_OFFSET_Z => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get trackedOffsetZ => TRACKED_OFFSET_Z;
+  ///  Engine tracking reference frame identifier when tracking an entity (-1 when unset).
+  int get TRACKING_REFERENCE_FRAME => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 24, -1);
+  int get trackingReferenceFrame => TRACKING_REFERENCE_FRAME;
+  ///  Camera vertical field of view in radians (NaN when unset).
+  double get FOV_RAD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
+  double get fovRad => FOV_RAD;
+  ///  Sensor reference id when viewing along a sensor boresight.
+  String? get VIEW_SENSOR_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  String? get viewSensorId => VIEW_SENSOR_ID;
+  ///  True when ground surface observer mode is active.
+  bool get SURFACE_OBSERVER => const fb.BoolReader().vTableGet(_bc, _bcOffset, 30, false);
+  bool get surfaceObserver => SURFACE_OBSERVER;
 
   @override
   String toString() {
-    return 'VSTCameraOptions{cameraFrameMode: ${cameraFrameMode}, satelliteAlignment: ${satelliteAlignment}, distanceFromTarget: ${distanceFromTarget}, ROTATION: ${ROTATION}}';
+    return 'VSTCameraOptions{cameraFrameMode: ${cameraFrameMode}, satelliteAlignment: ${satelliteAlignment}, distanceFromTarget: ${distanceFromTarget}, ROTATION: ${ROTATION}, positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, trackedOffsetX: ${trackedOffsetX}, trackedOffsetY: ${trackedOffsetY}, trackedOffsetZ: ${trackedOffsetZ}, trackingReferenceFrame: ${trackingReferenceFrame}, fovRad: ${fovRad}, viewSensorId: ${viewSensorId}, surfaceObserver: ${surfaceObserver}}';
   }
 }
 
@@ -527,7 +557,7 @@ class VSTCameraOptionsBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(4);
+    fbBuilder.startTable(14);
   }
 
   int addCameraFrameMode(viewerCameraFrameMode? CAMERA_FRAME_MODE) {
@@ -546,6 +576,46 @@ class VSTCameraOptionsBuilder {
     fbBuilder.addOffset(3, offset);
     return fbBuilder.offset;
   }
+  int addPositionX(double? POSITION_X) {
+    fbBuilder.addFloat64(4, POSITION_X);
+    return fbBuilder.offset;
+  }
+  int addPositionY(double? POSITION_Y) {
+    fbBuilder.addFloat64(5, POSITION_Y);
+    return fbBuilder.offset;
+  }
+  int addPositionZ(double? POSITION_Z) {
+    fbBuilder.addFloat64(6, POSITION_Z);
+    return fbBuilder.offset;
+  }
+  int addTrackedOffsetX(double? TRACKED_OFFSET_X) {
+    fbBuilder.addFloat64(7, TRACKED_OFFSET_X);
+    return fbBuilder.offset;
+  }
+  int addTrackedOffsetY(double? TRACKED_OFFSET_Y) {
+    fbBuilder.addFloat64(8, TRACKED_OFFSET_Y);
+    return fbBuilder.offset;
+  }
+  int addTrackedOffsetZ(double? TRACKED_OFFSET_Z) {
+    fbBuilder.addFloat64(9, TRACKED_OFFSET_Z);
+    return fbBuilder.offset;
+  }
+  int addTrackingReferenceFrame(int? TRACKING_REFERENCE_FRAME) {
+    fbBuilder.addInt32(10, TRACKING_REFERENCE_FRAME);
+    return fbBuilder.offset;
+  }
+  int addFovRad(double? FOV_RAD) {
+    fbBuilder.addFloat64(11, FOV_RAD);
+    return fbBuilder.offset;
+  }
+  int addViewSensorIdOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addSurfaceObserver(bool? SURFACE_OBSERVER) {
+    fbBuilder.addBool(13, SURFACE_OBSERVER);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -557,6 +627,16 @@ class VSTCameraOptionsObjectBuilder extends fb.ObjectBuilder {
   final viewerSatelliteAlignmentMode? _SATELLITE_ALIGNMENT;
   final double? _DISTANCE_FROM_TARGET;
   final VSTCameraRotationObjectBuilder? _ROTATION;
+  final double? _POSITION_X;
+  final double? _POSITION_Y;
+  final double? _POSITION_Z;
+  final double? _TRACKED_OFFSET_X;
+  final double? _TRACKED_OFFSET_Y;
+  final double? _TRACKED_OFFSET_Z;
+  final int? _TRACKING_REFERENCE_FRAME;
+  final double? _FOV_RAD;
+  final String? _VIEW_SENSOR_ID;
+  final bool? _SURFACE_OBSERVER;
 
   VSTCameraOptionsObjectBuilder({
     viewerCameraFrameMode? CAMERA_FRAME_MODE,
@@ -566,21 +646,63 @@ class VSTCameraOptionsObjectBuilder extends fb.ObjectBuilder {
     double? DISTANCE_FROM_TARGET,
     double? distanceFromTarget,
     VSTCameraRotationObjectBuilder? ROTATION,
+    double? POSITION_X,
+    double? positionX,
+    double? POSITION_Y,
+    double? positionY,
+    double? POSITION_Z,
+    double? positionZ,
+    double? TRACKED_OFFSET_X,
+    double? trackedOffsetX,
+    double? TRACKED_OFFSET_Y,
+    double? trackedOffsetY,
+    double? TRACKED_OFFSET_Z,
+    double? trackedOffsetZ,
+    int? TRACKING_REFERENCE_FRAME,
+    int? trackingReferenceFrame,
+    double? FOV_RAD,
+    double? fovRad,
+    String? VIEW_SENSOR_ID,
+    String? viewSensorId,
+    bool? SURFACE_OBSERVER,
+    bool? surfaceObserver,
   })
       : _CAMERA_FRAME_MODE = cameraFrameMode ?? CAMERA_FRAME_MODE,
         _SATELLITE_ALIGNMENT = satelliteAlignment ?? SATELLITE_ALIGNMENT,
         _DISTANCE_FROM_TARGET = distanceFromTarget ?? DISTANCE_FROM_TARGET,
-        _ROTATION = ROTATION;
+        _ROTATION = ROTATION,
+        _POSITION_X = positionX ?? POSITION_X,
+        _POSITION_Y = positionY ?? POSITION_Y,
+        _POSITION_Z = positionZ ?? POSITION_Z,
+        _TRACKED_OFFSET_X = trackedOffsetX ?? TRACKED_OFFSET_X,
+        _TRACKED_OFFSET_Y = trackedOffsetY ?? TRACKED_OFFSET_Y,
+        _TRACKED_OFFSET_Z = trackedOffsetZ ?? TRACKED_OFFSET_Z,
+        _TRACKING_REFERENCE_FRAME = trackingReferenceFrame ?? TRACKING_REFERENCE_FRAME,
+        _FOV_RAD = fovRad ?? FOV_RAD,
+        _VIEW_SENSOR_ID = viewSensorId ?? VIEW_SENSOR_ID,
+        _SURFACE_OBSERVER = surfaceObserver ?? SURFACE_OBSERVER;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? ROTATIONOffset = _ROTATION?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(4);
+    final int? VIEW_SENSOR_IDOffset = _VIEW_SENSOR_ID == null ? null
+        : fbBuilder.writeString(_VIEW_SENSOR_ID!);
+    fbBuilder.startTable(14);
     fbBuilder.addInt8(0, _CAMERA_FRAME_MODE?.value);
     fbBuilder.addInt8(1, _SATELLITE_ALIGNMENT?.value);
     fbBuilder.addFloat64(2, _DISTANCE_FROM_TARGET);
     fbBuilder.addOffset(3, ROTATIONOffset);
+    fbBuilder.addFloat64(4, _POSITION_X);
+    fbBuilder.addFloat64(5, _POSITION_Y);
+    fbBuilder.addFloat64(6, _POSITION_Z);
+    fbBuilder.addFloat64(7, _TRACKED_OFFSET_X);
+    fbBuilder.addFloat64(8, _TRACKED_OFFSET_Y);
+    fbBuilder.addFloat64(9, _TRACKED_OFFSET_Z);
+    fbBuilder.addInt32(10, _TRACKING_REFERENCE_FRAME);
+    fbBuilder.addFloat64(11, _FOV_RAD);
+    fbBuilder.addOffset(12, VIEW_SENSOR_IDOffset);
+    fbBuilder.addBool(13, _SURFACE_OBSERVER);
     return fbBuilder.endTable();
   }
 
