@@ -17,6 +17,17 @@ enum linkCondition:
     linkCondition_TERMINATED = 4
     linkCondition_UNKNOWN = 5
 
+/// What one direction of a link carries. Append new values only.
+enum linkSignalContent:
+    /// Not stated.
+    linkSignalContent_UNSPECIFIED = 0
+    /// No signal (DSN Now signalType "none").
+    linkSignalContent_NONE = 1
+    /// Unmodulated carrier only (DSN Now signalType "carrier").
+    linkSignalContent_CARRIER = 2
+    /// Carrier modulated with data (DSN Now signalType "data").
+    linkSignalContent_DATA = 3
+
 class LKS
 
 /// Link Status
@@ -93,13 +104,34 @@ class LKS : flatbuffers.handle
     /// Operational capability status
     def OPS_CAP() -> string:
         return flatbuffers.field_string(buf_, pos_, 50)
+    /// What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1
+    /// is the ground antenna, so this is the uplink.
+    def SIGNAL_TYPE1_TO2() -> linkSignalContent:
+        return linkSignalContent(flatbuffers.field_int8(buf_, pos_, 52, 0))
+    /// What the signal from endpoint 2 to 1 carries (the downlink of a ground link)
+    def SIGNAL_TYPE2_TO1() -> linkSignalContent:
+        return linkSignalContent(flatbuffers.field_int8(buf_, pos_, 54, 0))
+    /// Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated
+    def FREQUENCY1_TO2_HZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 56, nan)
+    /// Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated
+    def FREQUENCY2_TO1_HZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 58, nan)
+    /// Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);
+    /// NaN when not stated
+    def TRANSMIT_POWER1_TO2_KW() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 60, nan)
+    /// Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now
+    /// downlink power); NaN when not stated
+    def RECEIVED_POWER2_TO1_DBM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 62, nan)
 
 def GetRootAsLKS(buf:string): return LKS { buf, flatbuffers.indirect(buf, 0) }
 
 struct LKSBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(24)
+        b_.StartObject(30)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -172,6 +204,24 @@ struct LKSBuilder:
         return this
     def add_OPS_CAP(OPS_CAP:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(23, OPS_CAP)
+        return this
+    def add_SIGNAL_TYPE1_TO2(SIGNAL_TYPE1_TO2:linkSignalContent):
+        b_.PrependInt8Slot(24, SIGNAL_TYPE1_TO2, 0)
+        return this
+    def add_SIGNAL_TYPE2_TO1(SIGNAL_TYPE2_TO1:linkSignalContent):
+        b_.PrependInt8Slot(25, SIGNAL_TYPE2_TO1, 0)
+        return this
+    def add_FREQUENCY1_TO2_HZ(FREQUENCY1_TO2_HZ:float):
+        b_.PrependFloat64Slot(26, FREQUENCY1_TO2_HZ, nan)
+        return this
+    def add_FREQUENCY2_TO1_HZ(FREQUENCY2_TO1_HZ:float):
+        b_.PrependFloat64Slot(27, FREQUENCY2_TO1_HZ, nan)
+        return this
+    def add_TRANSMIT_POWER1_TO2_KW(TRANSMIT_POWER1_TO2_KW:float):
+        b_.PrependFloat64Slot(28, TRANSMIT_POWER1_TO2_KW, nan)
+        return this
+    def add_RECEIVED_POWER2_TO1_DBM(RECEIVED_POWER2_TO1_DBM:float):
+        b_.PrependFloat64Slot(29, RECEIVED_POWER2_TO1_DBM, nan)
         return this
     def end():
         return b_.EndObject()

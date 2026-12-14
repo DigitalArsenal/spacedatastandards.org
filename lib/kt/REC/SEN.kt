@@ -193,6 +193,70 @@ class SEN : Table() {
         }
     val notesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(28, 1)
     fun notesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 28, 1)
+    /**
+     * Current activity as the operator states it, verbatim (DSN Now dish
+     * activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+     */
+    val activity : String?
+        get() {
+            val o = __offset(30)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val activityAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(30, 1)
+    fun activityInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 30, 1)
+    /**
+     * Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+     */
+    val azimuthDeg : Double
+        get() {
+            val o = __offset(32)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+     */
+    val elevationDeg : Double
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+     */
+    val windSpeedKmh : Double
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * True when the antenna serves more than one spacecraft at STATUS_TIME
+     * (DSN Multiple Spacecraft Per Aperture)
+     */
+    val isMspa : Boolean
+        get() {
+            val o = __offset(38)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * True when the antenna is arrayed with other antennas at STATUS_TIME
+     */
+    val isArrayed : Boolean
+        get() {
+            val o = __offset(40)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * True when the antenna is taking delta-DOR measurements at STATUS_TIME
+     */
+    val isDdor : Boolean
+        get() {
+            val o = __offset(42)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSEN(_bb: ByteBuffer): SEN = getRootAsSEN(_bb, SEN())
@@ -201,11 +265,15 @@ class SEN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SENBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SEN")
-        fun createSEN(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, typeOffset: Int, status: Byte, siteIdOffset: Int, latitude: Double, longitude: Double, altitude: Double, statusTimeOffset: Int, maintenanceOffset: Int, plansOffset: Int, statisticsOffset: Int, notesOffset: Int) : Int {
-            builder.startTable(13)
+        fun createSEN(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, typeOffset: Int, status: Byte, siteIdOffset: Int, latitude: Double, longitude: Double, altitude: Double, statusTimeOffset: Int, maintenanceOffset: Int, plansOffset: Int, statisticsOffset: Int, notesOffset: Int, activityOffset: Int, azimuthDeg: Double, elevationDeg: Double, windSpeedKmh: Double, isMspa: Boolean, isArrayed: Boolean, isDdor: Boolean) : Int {
+            builder.startTable(20)
+            addWINDSPEEDKMH(builder, windSpeedKmh)
+            addELEVATIONDEG(builder, elevationDeg)
+            addAZIMUTHDEG(builder, azimuthDeg)
             addALTITUDE(builder, altitude)
             addLONGITUDE(builder, longitude)
             addLATITUDE(builder, latitude)
+            addACTIVITY(builder, activityOffset)
             addNOTES(builder, notesOffset)
             addSTATISTICS(builder, statisticsOffset)
             addPLANS(builder, plansOffset)
@@ -215,10 +283,13 @@ class SEN : Table() {
             addTYPE(builder, typeOffset)
             addNAME(builder, nameOffset)
             addID(builder, idOffset)
+            addISDDOR(builder, isDdor)
+            addISARRAYED(builder, isArrayed)
+            addISMSPA(builder, isMspa)
             addSTATUS(builder, status)
             return endSEN(builder)
         }
-        fun startSEN(builder: FlatBufferBuilder) = builder.startTable(13)
+        fun startSEN(builder: FlatBufferBuilder) = builder.startTable(20)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addTYPE(builder: FlatBufferBuilder, type: Int) = builder.addOffset(2, type, 0)
@@ -256,6 +327,13 @@ class SEN : Table() {
         }
         fun startStatisticsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addNOTES(builder: FlatBufferBuilder, notes: Int) = builder.addOffset(12, notes, 0)
+        fun addACTIVITY(builder: FlatBufferBuilder, activity: Int) = builder.addOffset(13, activity, 0)
+        fun addAZIMUTHDEG(builder: FlatBufferBuilder, azimuthDeg: Double) = builder.addDouble(14, azimuthDeg, Double.NaN)
+        fun addELEVATIONDEG(builder: FlatBufferBuilder, elevationDeg: Double) = builder.addDouble(15, elevationDeg, Double.NaN)
+        fun addWINDSPEEDKMH(builder: FlatBufferBuilder, windSpeedKmh: Double) = builder.addDouble(16, windSpeedKmh, Double.NaN)
+        fun addISMSPA(builder: FlatBufferBuilder, isMspa: Boolean) = builder.addBoolean(17, isMspa, false)
+        fun addISARRAYED(builder: FlatBufferBuilder, isArrayed: Boolean) = builder.addBoolean(18, isArrayed, false)
+        fun addISDDOR(builder: FlatBufferBuilder, isDdor: Boolean) = builder.addBoolean(19, isDdor, false)
         fun endSEN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

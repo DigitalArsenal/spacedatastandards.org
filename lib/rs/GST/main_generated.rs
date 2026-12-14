@@ -424,6 +424,8 @@ impl<'a> GST<'a> {
     pub const VT_VALID_FROM: ::flatbuffers::VOffsetT = 60;
     pub const VT_VALID_TO: ::flatbuffers::VOffsetT = 62;
     pub const VT_SOURCE: ::flatbuffers::VOffsetT = 64;
+    pub const VT_ANTENNA_TYPE: ::flatbuffers::VOffsetT = 66;
+    pub const VT_ANTENNA_DIAMETER_M: ::flatbuffers::VOffsetT = 68;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -436,6 +438,7 @@ impl<'a> GST<'a> {
         args: &'args GSTArgs<'args>
     ) -> ::flatbuffers::WIPOffset<GST<'bldr>> {
         let mut builder = GSTBuilder::new(_fbb);
+        builder.add_ANTENNA_DIAMETER_M(args.ANTENNA_DIAMETER_M);
         builder.add_CLOCK_RATE_S_PER_S(args.CLOCK_RATE_S_PER_S);
         builder.add_CLOCK_OFFSET_S(args.CLOCK_OFFSET_S);
         builder.add_ECCENTRICITY_Z(args.ECCENTRICITY_Z);
@@ -451,6 +454,7 @@ impl<'a> GST<'a> {
         builder.add_POSITION_Z(args.POSITION_Z);
         builder.add_POSITION_Y(args.POSITION_Y);
         builder.add_POSITION_X(args.POSITION_X);
+        if let Some(x) = args.ANTENNA_TYPE { builder.add_ANTENNA_TYPE(x); }
         if let Some(x) = args.SOURCE { builder.add_SOURCE(x); }
         if let Some(x) = args.VALID_TO { builder.add_VALID_TO(x); }
         if let Some(x) = args.VALID_FROM { builder.add_VALID_FROM(x); }
@@ -529,6 +533,10 @@ impl<'a> GST<'a> {
         let SOURCE = self.SOURCE().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let ANTENNA_TYPE = self.ANTENNA_TYPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ANTENNA_DIAMETER_M = self.ANTENNA_DIAMETER_M();
         GSTT {
             STATION_ID,
             NAME,
@@ -561,6 +569,8 @@ impl<'a> GST<'a> {
             VALID_FROM,
             VALID_TO,
             SOURCE,
+            ANTENNA_TYPE,
+            ANTENNA_DIAMETER_M,
         }
     }
 
@@ -839,6 +849,25 @@ impl<'a> GST<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GST::VT_SOURCE, None)}
     }
+
+    /// Antenna type as the operating network names it, verbatim (DSN: "70M";
+    /// "34M" beam waveguide; "34MHEF" high efficiency).
+    #[inline]
+    pub fn ANTENNA_TYPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GST::VT_ANTENNA_TYPE, None)}
+    }
+
+    /// Main reflector diameter, metres; NaN when not stated.
+    #[inline]
+    pub fn ANTENNA_DIAMETER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GST::VT_ANTENNA_DIAMETER_M, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for GST<'_> {
@@ -878,6 +907,8 @@ impl ::flatbuffers::Verifiable for GST<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VALID_FROM", Self::VT_VALID_FROM, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VALID_TO", Self::VT_VALID_TO, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE", Self::VT_SOURCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ANTENNA_TYPE", Self::VT_ANTENNA_TYPE, false)?
+            .visit_field::<f64>("ANTENNA_DIAMETER_M", Self::VT_ANTENNA_DIAMETER_M, false)?
             .finish();
         Ok(())
     }
@@ -915,6 +946,8 @@ pub struct GSTArgs<'a> {
     pub VALID_FROM: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub VALID_TO: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ANTENNA_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ANTENNA_DIAMETER_M: f64,
 }
 
 impl<'a> Default for GSTArgs<'a> {
@@ -952,6 +985,8 @@ impl<'a> Default for GSTArgs<'a> {
             VALID_FROM: None,
             VALID_TO: None,
             SOURCE: None,
+            ANTENNA_TYPE: None,
+            ANTENNA_DIAMETER_M: f64::NAN,
         }
     }
 }
@@ -1118,6 +1153,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GSTBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ANTENNA_TYPE(&mut self, ANTENNA_TYPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GST::VT_ANTENNA_TYPE, ANTENNA_TYPE);
+    }
+
+    #[inline]
+    pub fn add_ANTENNA_DIAMETER_M(&mut self, ANTENNA_DIAMETER_M: f64) {
+        self.fbb_.push_slot::<f64>(GST::VT_ANTENNA_DIAMETER_M, ANTENNA_DIAMETER_M, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GSTBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         GSTBuilder {
@@ -1168,6 +1213,8 @@ impl ::core::fmt::Debug for GST<'_> {
         ds.field("VALID_FROM", &self.VALID_FROM());
         ds.field("VALID_TO", &self.VALID_TO());
         ds.field("SOURCE", &self.SOURCE());
+        ds.field("ANTENNA_TYPE", &self.ANTENNA_TYPE());
+        ds.field("ANTENNA_DIAMETER_M", &self.ANTENNA_DIAMETER_M());
         ds.finish()
     }
 }
@@ -1206,6 +1253,8 @@ pub struct GSTT {
     pub VALID_FROM: Option<alloc::string::String>,
     pub VALID_TO: Option<alloc::string::String>,
     pub SOURCE: Option<alloc::string::String>,
+    pub ANTENNA_TYPE: Option<alloc::string::String>,
+    pub ANTENNA_DIAMETER_M: f64,
 }
 
 impl Default for GSTT {
@@ -1242,6 +1291,8 @@ impl Default for GSTT {
             VALID_FROM: None,
             VALID_TO: None,
             SOURCE: None,
+            ANTENNA_TYPE: None,
+            ANTENNA_DIAMETER_M: f64::NAN,
         }
     }
 }
@@ -1309,6 +1360,10 @@ impl GSTT {
         let SOURCE = self.SOURCE.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let ANTENNA_TYPE = self.ANTENNA_TYPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ANTENNA_DIAMETER_M = self.ANTENNA_DIAMETER_M;
         GST::create(_fbb, &GSTArgs{
             STATION_ID,
             NAME,
@@ -1341,6 +1396,8 @@ impl GSTT {
             VALID_FROM,
             VALID_TO,
             SOURCE,
+            ANTENNA_TYPE,
+            ANTENNA_DIAMETER_M,
         })
     }
 }

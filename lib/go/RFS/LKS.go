@@ -4,6 +4,7 @@ package RFS
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Link Status
@@ -470,8 +471,146 @@ func (rcv *LKS) OpsCap() []byte {
 }
 
 /// Operational capability status
+/// What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1
+/// is the ground antenna, so this is the uplink.
+func (rcv *LKS) SIGNAL_TYPE1_TO2() linkSignalContent {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return linkSignalContent(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *LKS) SignalType1To2() linkSignalContent {
+	return rcv.SIGNAL_TYPE1_TO2()
+}
+
+/// What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1
+/// is the ground antenna, so this is the uplink.
+func (rcv *LKS) MutateSIGNAL_TYPE1_TO2(n linkSignalContent) bool {
+	return rcv._tab.MutateInt8Slot(52, int8(n))
+}
+
+func (rcv *LKS) MutateSignalType1To2(n linkSignalContent) bool {
+	return rcv.MutateSIGNAL_TYPE1_TO2(n)
+}
+
+/// What the signal from endpoint 2 to 1 carries (the downlink of a ground link)
+func (rcv *LKS) SIGNAL_TYPE2_TO1() linkSignalContent {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return linkSignalContent(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *LKS) SignalType2To1() linkSignalContent {
+	return rcv.SIGNAL_TYPE2_TO1()
+}
+
+/// What the signal from endpoint 2 to 1 carries (the downlink of a ground link)
+func (rcv *LKS) MutateSIGNAL_TYPE2_TO1(n linkSignalContent) bool {
+	return rcv._tab.MutateInt8Slot(54, int8(n))
+}
+
+func (rcv *LKS) MutateSignalType2To1(n linkSignalContent) bool {
+	return rcv.MutateSIGNAL_TYPE2_TO1(n)
+}
+
+/// Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated
+func (rcv *LKS) FREQUENCY1_TO2_HZ() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LKS) Frequency1To2Hz() float64 {
+	return rcv.FREQUENCY1_TO2_HZ()
+}
+
+/// Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated
+func (rcv *LKS) MutateFREQUENCY1_TO2_HZ(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(56, n)
+}
+
+func (rcv *LKS) MutateFrequency1To2Hz(n float64) bool {
+	return rcv.MutateFREQUENCY1_TO2_HZ(n)
+}
+
+/// Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated
+func (rcv *LKS) FREQUENCY2_TO1_HZ() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LKS) Frequency2To1Hz() float64 {
+	return rcv.FREQUENCY2_TO1_HZ()
+}
+
+/// Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated
+func (rcv *LKS) MutateFREQUENCY2_TO1_HZ(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(58, n)
+}
+
+func (rcv *LKS) MutateFrequency2To1Hz(n float64) bool {
+	return rcv.MutateFREQUENCY2_TO1_HZ(n)
+}
+
+/// Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);
+/// NaN when not stated
+func (rcv *LKS) TRANSMIT_POWER1_TO2_KW() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LKS) TransmitPower1To2Kw() float64 {
+	return rcv.TRANSMIT_POWER1_TO2_KW()
+}
+
+/// Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);
+/// NaN when not stated
+func (rcv *LKS) MutateTRANSMIT_POWER1_TO2_KW(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(60, n)
+}
+
+func (rcv *LKS) MutateTransmitPower1To2Kw(n float64) bool {
+	return rcv.MutateTRANSMIT_POWER1_TO2_KW(n)
+}
+
+/// Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now
+/// downlink power); NaN when not stated
+func (rcv *LKS) RECEIVED_POWER2_TO1_DBM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LKS) ReceivedPower2To1Dbm() float64 {
+	return rcv.RECEIVED_POWER2_TO1_DBM()
+}
+
+/// Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now
+/// downlink power); NaN when not stated
+func (rcv *LKS) MutateRECEIVED_POWER2_TO1_DBM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(62, n)
+}
+
+func (rcv *LKS) MutateReceivedPower2To1Dbm(n float64) bool {
+	return rcv.MutateRECEIVED_POWER2_TO1_DBM(n)
+}
+
 func LKSStart(builder *flatbuffers.Builder) {
-	builder.StartObject(24)
+	builder.StartObject(30)
 }
 func LKSAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -616,6 +755,42 @@ func LKSAddOPS_CAP(builder *flatbuffers.Builder, OPS_CAP flatbuffers.UOffsetT) {
 }
 func LKSAddOpsCap(builder *flatbuffers.Builder, OPS_CAP flatbuffers.UOffsetT) {
 	LKSAddOPS_CAP(builder, OPS_CAP)
+}
+func LKSAddSIGNAL_TYPE1_TO2(builder *flatbuffers.Builder, SIGNAL_TYPE1_TO2 linkSignalContent) {
+	builder.PrependInt8Slot(24, int8(SIGNAL_TYPE1_TO2), 0)
+}
+func LKSAddSignalType1To2(builder *flatbuffers.Builder, SIGNAL_TYPE1_TO2 linkSignalContent) {
+	LKSAddSIGNAL_TYPE1_TO2(builder, SIGNAL_TYPE1_TO2)
+}
+func LKSAddSIGNAL_TYPE2_TO1(builder *flatbuffers.Builder, SIGNAL_TYPE2_TO1 linkSignalContent) {
+	builder.PrependInt8Slot(25, int8(SIGNAL_TYPE2_TO1), 0)
+}
+func LKSAddSignalType2To1(builder *flatbuffers.Builder, SIGNAL_TYPE2_TO1 linkSignalContent) {
+	LKSAddSIGNAL_TYPE2_TO1(builder, SIGNAL_TYPE2_TO1)
+}
+func LKSAddFREQUENCY1_TO2_HZ(builder *flatbuffers.Builder, FREQUENCY1_TO2_HZ float64) {
+	builder.PrependFloat64Slot(26, FREQUENCY1_TO2_HZ, float64(math.NaN()))
+}
+func LKSAddFrequency1To2Hz(builder *flatbuffers.Builder, FREQUENCY1_TO2_HZ float64) {
+	LKSAddFREQUENCY1_TO2_HZ(builder, FREQUENCY1_TO2_HZ)
+}
+func LKSAddFREQUENCY2_TO1_HZ(builder *flatbuffers.Builder, FREQUENCY2_TO1_HZ float64) {
+	builder.PrependFloat64Slot(27, FREQUENCY2_TO1_HZ, float64(math.NaN()))
+}
+func LKSAddFrequency2To1Hz(builder *flatbuffers.Builder, FREQUENCY2_TO1_HZ float64) {
+	LKSAddFREQUENCY2_TO1_HZ(builder, FREQUENCY2_TO1_HZ)
+}
+func LKSAddTRANSMIT_POWER1_TO2_KW(builder *flatbuffers.Builder, TRANSMIT_POWER1_TO2_KW float64) {
+	builder.PrependFloat64Slot(28, TRANSMIT_POWER1_TO2_KW, float64(math.NaN()))
+}
+func LKSAddTransmitPower1To2Kw(builder *flatbuffers.Builder, TRANSMIT_POWER1_TO2_KW float64) {
+	LKSAddTRANSMIT_POWER1_TO2_KW(builder, TRANSMIT_POWER1_TO2_KW)
+}
+func LKSAddRECEIVED_POWER2_TO1_DBM(builder *flatbuffers.Builder, RECEIVED_POWER2_TO1_DBM float64) {
+	builder.PrependFloat64Slot(29, RECEIVED_POWER2_TO1_DBM, float64(math.NaN()))
+}
+func LKSAddReceivedPower2To1Dbm(builder *flatbuffers.Builder, RECEIVED_POWER2_TO1_DBM float64) {
+	LKSAddRECEIVED_POWER2_TO1_DBM(builder, RECEIVED_POWER2_TO1_DBM)
 }
 func LKSEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

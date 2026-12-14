@@ -5962,6 +5962,11 @@
           "type": "string",
           "description": "Method and source provenance for the delta-V estimate (for example\n\"sdn-ap/maneuver-detection+catalog-composer\").",
           "x-flatbuffer-type": "string"
+        },
+        "CATALOG_SHORT_NAME": {
+          "type": "string",
+          "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

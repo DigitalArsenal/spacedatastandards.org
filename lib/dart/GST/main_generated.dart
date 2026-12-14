@@ -256,10 +256,17 @@ class GST {
   ///  Provenance of these coordinates, e.g. "DSN 810-005 rev. E", an ILRS SINEX
   ///  file name, or a VLBI station catalogue identifier.
   String? get SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 64);
+  ///  Antenna type as the operating network names it, verbatim (DSN: "70M";
+  ///  "34M" beam waveguide; "34MHEF" high efficiency).
+  String? get ANTENNA_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
+  String? get antennaType => ANTENNA_TYPE;
+  ///  Main reflector diameter, metres; NaN when not stated.
+  double get ANTENNA_DIAMETER_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 68, double.nan);
+  double get antennaDiameterM => ANTENNA_DIAMETER_M;
 
   @override
   String toString() {
-    return 'GST{stationId: ${stationId}, NAME: ${NAME}, NETWORK: ${NETWORK}, domesNumber: ${domesNumber}, cdpNumber: ${cdpNumber}, frameRealization: ${frameRealization}, frameRealizationName: ${frameRealizationName}, referenceEpoch: ${referenceEpoch}, positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, positionSigmaX: ${positionSigmaX}, positionSigmaY: ${positionSigmaY}, positionSigmaZ: ${positionSigmaZ}, antennaAxisType: ${antennaAxisType}, axisOffsetM: ${axisOffsetM}, eccentricityX: ${eccentricityX}, eccentricityY: ${eccentricityY}, eccentricityZ: ${eccentricityZ}, eccentricityFrame: ${eccentricityFrame}, transmitBands: ${transmitBands}, receiveBands: ${receiveBands}, clockOffsetS: ${clockOffsetS}, clockRateSPerS: ${clockRateSPerS}, clockTimeScale: ${clockTimeScale}, validFrom: ${validFrom}, validTo: ${validTo}, SOURCE: ${SOURCE}}';
+    return 'GST{stationId: ${stationId}, NAME: ${NAME}, NETWORK: ${NETWORK}, domesNumber: ${domesNumber}, cdpNumber: ${cdpNumber}, frameRealization: ${frameRealization}, frameRealizationName: ${frameRealizationName}, referenceEpoch: ${referenceEpoch}, positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, positionSigmaX: ${positionSigmaX}, positionSigmaY: ${positionSigmaY}, positionSigmaZ: ${positionSigmaZ}, antennaAxisType: ${antennaAxisType}, axisOffsetM: ${axisOffsetM}, eccentricityX: ${eccentricityX}, eccentricityY: ${eccentricityY}, eccentricityZ: ${eccentricityZ}, eccentricityFrame: ${eccentricityFrame}, transmitBands: ${transmitBands}, receiveBands: ${receiveBands}, clockOffsetS: ${clockOffsetS}, clockRateSPerS: ${clockRateSPerS}, clockTimeScale: ${clockTimeScale}, validFrom: ${validFrom}, validTo: ${validTo}, SOURCE: ${SOURCE}, antennaType: ${antennaType}, antennaDiameterM: ${antennaDiameterM}}';
   }
 }
 
@@ -277,7 +284,7 @@ class GSTBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(31);
+    fbBuilder.startTable(33);
   }
 
   int addStationIdOffset(int? offset) {
@@ -404,6 +411,14 @@ class GSTBuilder {
     fbBuilder.addOffset(30, offset);
     return fbBuilder.offset;
   }
+  int addAntennaTypeOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
+  int addAntennaDiameterM(double? ANTENNA_DIAMETER_M) {
+    fbBuilder.addFloat64(32, ANTENNA_DIAMETER_M);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -442,6 +457,8 @@ class GSTObjectBuilder extends fb.ObjectBuilder {
   final String? _VALID_FROM;
   final String? _VALID_TO;
   final String? _SOURCE;
+  final String? _ANTENNA_TYPE;
+  final double? _ANTENNA_DIAMETER_M;
 
   GSTObjectBuilder({
     String? STATION_ID,
@@ -503,6 +520,10 @@ class GSTObjectBuilder extends fb.ObjectBuilder {
     String? VALID_TO,
     String? validTo,
     String? SOURCE,
+    String? ANTENNA_TYPE,
+    String? antennaType,
+    double? ANTENNA_DIAMETER_M,
+    double? antennaDiameterM,
   })
       : _STATION_ID = stationId ?? STATION_ID,
         _NAME = NAME,
@@ -534,7 +555,9 @@ class GSTObjectBuilder extends fb.ObjectBuilder {
         _CLOCK_TIME_SCALE = clockTimeScale ?? CLOCK_TIME_SCALE,
         _VALID_FROM = validFrom ?? VALID_FROM,
         _VALID_TO = validTo ?? VALID_TO,
-        _SOURCE = SOURCE;
+        _SOURCE = SOURCE,
+        _ANTENNA_TYPE = antennaType ?? ANTENNA_TYPE,
+        _ANTENNA_DIAMETER_M = antennaDiameterM ?? ANTENNA_DIAMETER_M;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -565,7 +588,9 @@ class GSTObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_VALID_TO!);
     final int? SOURCEOffset = _SOURCE == null ? null
         : fbBuilder.writeString(_SOURCE!);
-    fbBuilder.startTable(31);
+    final int? ANTENNA_TYPEOffset = _ANTENNA_TYPE == null ? null
+        : fbBuilder.writeString(_ANTENNA_TYPE!);
+    fbBuilder.startTable(33);
     fbBuilder.addOffset(0, STATION_IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addUint8(2, _NETWORK?.value);
@@ -597,6 +622,8 @@ class GSTObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(28, VALID_FROMOffset);
     fbBuilder.addOffset(29, VALID_TOOffset);
     fbBuilder.addOffset(30, SOURCEOffset);
+    fbBuilder.addOffset(31, ANTENNA_TYPEOffset);
+    fbBuilder.addFloat64(32, _ANTENNA_DIAMETER_M);
     return fbBuilder.endTable();
   }
 

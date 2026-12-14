@@ -155,6 +155,17 @@ public struct GST : IFlatbufferObject
   public ArraySegment<byte>? GetSOURCEBytes() { return __p.__vector_as_arraysegment(64); }
 #endif
   public byte[] GetSOURCEArray() { return __p.__vector_as_array<byte>(64); }
+  /// Antenna type as the operating network names it, verbatim (DSN: "70M";
+  /// "34M" beam waveguide; "34MHEF" high efficiency).
+  public string ANTENNA_TYPE { get { int o = __p.__offset(66); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetANTENNA_TYPEBytes() { return __p.__vector_as_span<byte>(66, 1); }
+#else
+  public ArraySegment<byte>? GetANTENNA_TYPEBytes() { return __p.__vector_as_arraysegment(66); }
+#endif
+  public byte[] GetANTENNA_TYPEArray() { return __p.__vector_as_array<byte>(66); }
+  /// Main reflector diameter, metres; NaN when not stated.
+  public double ANTENNA_DIAMETER_M { get { int o = __p.__offset(68); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<GST> CreateGST(FlatBufferBuilder builder,
       StringOffset STATION_IDOffset = default(StringOffset),
@@ -187,8 +198,11 @@ public struct GST : IFlatbufferObject
       StringOffset CLOCK_TIME_SCALEOffset = default(StringOffset),
       StringOffset VALID_FROMOffset = default(StringOffset),
       StringOffset VALID_TOOffset = default(StringOffset),
-      StringOffset SOURCEOffset = default(StringOffset)) {
-    builder.StartTable(31);
+      StringOffset SOURCEOffset = default(StringOffset),
+      StringOffset ANTENNA_TYPEOffset = default(StringOffset),
+      double ANTENNA_DIAMETER_M = Double.NaN) {
+    builder.StartTable(33);
+    GST.AddANTENNA_DIAMETER_M(builder, ANTENNA_DIAMETER_M);
     GST.AddCLOCK_RATE_S_PER_S(builder, CLOCK_RATE_S_PER_S);
     GST.AddCLOCK_OFFSET_S(builder, CLOCK_OFFSET_S);
     GST.AddECCENTRICITY_Z(builder, ECCENTRICITY_Z);
@@ -204,6 +218,7 @@ public struct GST : IFlatbufferObject
     GST.AddPOSITION_Z(builder, POSITION_Z);
     GST.AddPOSITION_Y(builder, POSITION_Y);
     GST.AddPOSITION_X(builder, POSITION_X);
+    GST.AddANTENNA_TYPE(builder, ANTENNA_TYPEOffset);
     GST.AddSOURCE(builder, SOURCEOffset);
     GST.AddVALID_TO(builder, VALID_TOOffset);
     GST.AddVALID_FROM(builder, VALID_FROMOffset);
@@ -223,7 +238,7 @@ public struct GST : IFlatbufferObject
     return GST.EndGST(builder);
   }
 
-  public static void StartGST(FlatBufferBuilder builder) { builder.StartTable(31); }
+  public static void StartGST(FlatBufferBuilder builder) { builder.StartTable(33); }
   public static void AddSTATION_ID(FlatBufferBuilder builder, StringOffset STATION_IDOffset) { builder.AddOffset(0, STATION_IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddNETWORK(FlatBufferBuilder builder, gstNetwork NETWORK) { builder.AddByte(2, (byte)NETWORK, 0); }
@@ -265,6 +280,8 @@ public struct GST : IFlatbufferObject
   public static void AddVALID_FROM(FlatBufferBuilder builder, StringOffset VALID_FROMOffset) { builder.AddOffset(28, VALID_FROMOffset.Value, 0); }
   public static void AddVALID_TO(FlatBufferBuilder builder, StringOffset VALID_TOOffset) { builder.AddOffset(29, VALID_TOOffset.Value, 0); }
   public static void AddSOURCE(FlatBufferBuilder builder, StringOffset SOURCEOffset) { builder.AddOffset(30, SOURCEOffset.Value, 0); }
+  public static void AddANTENNA_TYPE(FlatBufferBuilder builder, StringOffset ANTENNA_TYPEOffset) { builder.AddOffset(31, ANTENNA_TYPEOffset.Value, 0); }
+  public static void AddANTENNA_DIAMETER_M(FlatBufferBuilder builder, double ANTENNA_DIAMETER_M) { builder.AddDouble(32, ANTENNA_DIAMETER_M, Double.NaN); }
   public static Offset<GST> EndGST(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // STATION_ID
@@ -311,6 +328,8 @@ public struct GST : IFlatbufferObject
     _o.VALID_FROM = this.VALID_FROM;
     _o.VALID_TO = this.VALID_TO;
     _o.SOURCE = this.SOURCE;
+    _o.ANTENNA_TYPE = this.ANTENNA_TYPE;
+    _o.ANTENNA_DIAMETER_M = this.ANTENNA_DIAMETER_M;
   }
   public static Offset<GST> Pack(FlatBufferBuilder builder, GSTT _o) {
     if (_o == null) return default(Offset<GST>);
@@ -337,6 +356,7 @@ public struct GST : IFlatbufferObject
     var _VALID_FROM = _o.VALID_FROM == null ? default(StringOffset) : builder.CreateString(_o.VALID_FROM);
     var _VALID_TO = _o.VALID_TO == null ? default(StringOffset) : builder.CreateString(_o.VALID_TO);
     var _SOURCE = _o.SOURCE == null ? default(StringOffset) : builder.CreateString(_o.SOURCE);
+    var _ANTENNA_TYPE = _o.ANTENNA_TYPE == null ? default(StringOffset) : builder.CreateString(_o.ANTENNA_TYPE);
     return CreateGST(
       builder,
       _STATION_ID,
@@ -369,7 +389,9 @@ public struct GST : IFlatbufferObject
       _CLOCK_TIME_SCALE,
       _VALID_FROM,
       _VALID_TO,
-      _SOURCE);
+      _SOURCE,
+      _ANTENNA_TYPE,
+      _o.ANTENNA_DIAMETER_M);
   }
 }
 
@@ -406,6 +428,8 @@ public class GSTT
   public string VALID_FROM { get; set; }
   public string VALID_TO { get; set; }
   public string SOURCE { get; set; }
+  public string ANTENNA_TYPE { get; set; }
+  public double ANTENNA_DIAMETER_M { get; set; }
 
   public GSTT() {
     this.STATION_ID = null;
@@ -439,6 +463,8 @@ public class GSTT
     this.VALID_FROM = null;
     this.VALID_TO = null;
     this.SOURCE = null;
+    this.ANTENNA_TYPE = null;
+    this.ANTENNA_DIAMETER_M = Double.NaN;
   }
   public static GSTT DeserializeFromBinary(byte[] fbBuffer) {
     return GST.GetRootAsGST(new ByteBuffer(fbBuffer)).UnPack();
@@ -487,6 +513,8 @@ static public class GSTVerify
       && verifier.VerifyString(tablePos, 60 /*VALID_FROM*/, false)
       && verifier.VerifyString(tablePos, 62 /*VALID_TO*/, false)
       && verifier.VerifyString(tablePos, 64 /*SOURCE*/, false)
+      && verifier.VerifyString(tablePos, 66 /*ANTENNA_TYPE*/, false)
+      && verifier.VerifyField(tablePos, 68 /*ANTENNA_DIAMETER_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -183,22 +183,91 @@ class SEN extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Current activity as the operator states it, verbatim (DSN Now dish
+    /// activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+    public function getACTIVITY()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+    /**
+     * @return double
+     */
+    public function getAZIMUTH_DEG()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+    /**
+     * @return double
+     */
+    public function getELEVATION_DEG()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+    /**
+     * @return double
+     */
+    public function getWIND_SPEED_KMH()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// True when the antenna serves more than one spacecraft at STATUS_TIME
+    /// (DSN Multiple Spacecraft Per Aperture)
+    /**
+     * @return bool
+     */
+    public function getIS_MSPA()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// True when the antenna is arrayed with other antennas at STATUS_TIME
+    /**
+     * @return bool
+     */
+    public function getIS_ARRAYED()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// True when the antenna is taking delta-DOR measurements at STATUS_TIME
+    /**
+     * @return bool
+     */
+    public function getIS_DDOR()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSEN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(13);
+        $builder->StartObject(20);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SEN
      */
-    public static function createSEN(FlatBufferBuilder $builder, $ID, $NAME, $TYPE, $STATUS, $SITE_ID, $LATITUDE, $LONGITUDE, $ALTITUDE, $STATUS_TIME, $MAINTENANCE, $PLANS, $STATISTICS, $NOTES)
+    public static function createSEN(FlatBufferBuilder $builder, $ID, $NAME, $TYPE, $STATUS, $SITE_ID, $LATITUDE, $LONGITUDE, $ALTITUDE, $STATUS_TIME, $MAINTENANCE, $PLANS, $STATISTICS, $NOTES, $ACTIVITY, $AZIMUTH_DEG, $ELEVATION_DEG, $WIND_SPEED_KMH, $IS_MSPA, $IS_ARRAYED, $IS_DDOR)
     {
-        $builder->startObject(13);
+        $builder->startObject(20);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addTYPE($builder, $TYPE);
@@ -212,6 +281,13 @@ class SEN extends Table
         self::addPLANS($builder, $PLANS);
         self::addSTATISTICS($builder, $STATISTICS);
         self::addNOTES($builder, $NOTES);
+        self::addACTIVITY($builder, $ACTIVITY);
+        self::addAZIMUTH_DEG($builder, $AZIMUTH_DEG);
+        self::addELEVATION_DEG($builder, $ELEVATION_DEG);
+        self::addWIND_SPEED_KMH($builder, $WIND_SPEED_KMH);
+        self::addIS_MSPA($builder, $IS_MSPA);
+        self::addIS_ARRAYED($builder, $IS_ARRAYED);
+        self::addIS_DDOR($builder, $IS_DDOR);
         $o = $builder->endObject();
         return $o;
     }
@@ -416,6 +492,76 @@ class SEN extends Table
     public static function addNOTES(FlatBufferBuilder $builder, $NOTES)
     {
         $builder->addOffsetX(12, $NOTES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addACTIVITY(FlatBufferBuilder $builder, $ACTIVITY)
+    {
+        $builder->addOffsetX(13, $ACTIVITY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addAZIMUTH_DEG(FlatBufferBuilder $builder, $AZIMUTH_DEG)
+    {
+        $builder->addDoubleX(14, $AZIMUTH_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addELEVATION_DEG(FlatBufferBuilder $builder, $ELEVATION_DEG)
+    {
+        $builder->addDoubleX(15, $ELEVATION_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addWIND_SPEED_KMH(FlatBufferBuilder $builder, $WIND_SPEED_KMH)
+    {
+        $builder->addDoubleX(16, $WIND_SPEED_KMH, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addIS_MSPA(FlatBufferBuilder $builder, $IS_MSPA)
+    {
+        $builder->addBoolX(17, $IS_MSPA, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addIS_ARRAYED(FlatBufferBuilder $builder, $IS_ARRAYED)
+    {
+        $builder->addBoolX(18, $IS_ARRAYED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addIS_DDOR(FlatBufferBuilder $builder, $IS_DDOR)
+    {
+        $builder->addBoolX(19, $IS_DDOR, false);
     }
 
     /**

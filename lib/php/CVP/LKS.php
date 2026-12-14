@@ -239,22 +239,85 @@ class LKS extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1
+    /// is the ground antenna, so this is the uplink.
+    /**
+     * @return sbyte
+     */
+    public function getSIGNAL_TYPE1_TO2()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \linkSignalContent::UNSPECIFIED;
+    }
+
+    /// What the signal from endpoint 2 to 1 carries (the downlink of a ground link)
+    /**
+     * @return sbyte
+     */
+    public function getSIGNAL_TYPE2_TO1()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \linkSignalContent::UNSPECIFIED;
+    }
+
+    /// Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated
+    /**
+     * @return double
+     */
+    public function getFREQUENCY1_TO2_HZ()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated
+    /**
+     * @return double
+     */
+    public function getFREQUENCY2_TO1_HZ()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);
+    /// NaN when not stated
+    /**
+     * @return double
+     */
+    public function getTRANSMIT_POWER1_TO2_KW()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now
+    /// downlink power); NaN when not stated
+    /**
+     * @return double
+     */
+    public function getRECEIVED_POWER2_TO1_DBM()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startLKS(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(24);
+        $builder->StartObject(30);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return LKS
      */
-    public static function createLKS(FlatBufferBuilder $builder, $ID, $ID_ON_ORBIT1, $SAT_NO1, $ID_ON_ORBIT2, $SAT_NO2, $CONSTELLATION, $LINK_NAME, $LINK_TYPE, $LINK_STATE, $BAND, $LINK_START_TIME, $LINK_STOP_TIME, $ID_BEAM1, $END_POINT1_NAME, $END_POINT1_LAT, $END_POINT1_LON, $ID_BEAM2, $END_POINT2_NAME, $END_POINT2_LAT, $END_POINT2_LON, $DATA_RATE1_TO2, $DATA_RATE2_TO1, $SYS_CAP, $OPS_CAP)
+    public static function createLKS(FlatBufferBuilder $builder, $ID, $ID_ON_ORBIT1, $SAT_NO1, $ID_ON_ORBIT2, $SAT_NO2, $CONSTELLATION, $LINK_NAME, $LINK_TYPE, $LINK_STATE, $BAND, $LINK_START_TIME, $LINK_STOP_TIME, $ID_BEAM1, $END_POINT1_NAME, $END_POINT1_LAT, $END_POINT1_LON, $ID_BEAM2, $END_POINT2_NAME, $END_POINT2_LAT, $END_POINT2_LON, $DATA_RATE1_TO2, $DATA_RATE2_TO1, $SYS_CAP, $OPS_CAP, $SIGNAL_TYPE1_TO2, $SIGNAL_TYPE2_TO1, $FREQUENCY1_TO2_HZ, $FREQUENCY2_TO1_HZ, $TRANSMIT_POWER1_TO2_KW, $RECEIVED_POWER2_TO1_DBM)
     {
-        $builder->startObject(24);
+        $builder->startObject(30);
         self::addID($builder, $ID);
         self::addID_ON_ORBIT1($builder, $ID_ON_ORBIT1);
         self::addSAT_NO1($builder, $SAT_NO1);
@@ -279,6 +342,12 @@ class LKS extends Table
         self::addDATA_RATE2_TO1($builder, $DATA_RATE2_TO1);
         self::addSYS_CAP($builder, $SYS_CAP);
         self::addOPS_CAP($builder, $OPS_CAP);
+        self::addSIGNAL_TYPE1_TO2($builder, $SIGNAL_TYPE1_TO2);
+        self::addSIGNAL_TYPE2_TO1($builder, $SIGNAL_TYPE2_TO1);
+        self::addFREQUENCY1_TO2_HZ($builder, $FREQUENCY1_TO2_HZ);
+        self::addFREQUENCY2_TO1_HZ($builder, $FREQUENCY2_TO1_HZ);
+        self::addTRANSMIT_POWER1_TO2_KW($builder, $TRANSMIT_POWER1_TO2_KW);
+        self::addRECEIVED_POWER2_TO1_DBM($builder, $RECEIVED_POWER2_TO1_DBM);
         $o = $builder->endObject();
         return $o;
     }
@@ -521,6 +590,66 @@ class LKS extends Table
     public static function addOPS_CAP(FlatBufferBuilder $builder, $OPS_CAP)
     {
         $builder->addOffsetX(23, $OPS_CAP, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSIGNAL_TYPE1_TO2(FlatBufferBuilder $builder, $SIGNAL_TYPE1_TO2)
+    {
+        $builder->addSbyteX(24, $SIGNAL_TYPE1_TO2, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSIGNAL_TYPE2_TO1(FlatBufferBuilder $builder, $SIGNAL_TYPE2_TO1)
+    {
+        $builder->addSbyteX(25, $SIGNAL_TYPE2_TO1, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFREQUENCY1_TO2_HZ(FlatBufferBuilder $builder, $FREQUENCY1_TO2_HZ)
+    {
+        $builder->addDoubleX(26, $FREQUENCY1_TO2_HZ, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFREQUENCY2_TO1_HZ(FlatBufferBuilder $builder, $FREQUENCY2_TO1_HZ)
+    {
+        $builder->addDoubleX(27, $FREQUENCY2_TO1_HZ, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTRANSMIT_POWER1_TO2_KW(FlatBufferBuilder $builder, $TRANSMIT_POWER1_TO2_KW)
+    {
+        $builder->addDoubleX(28, $TRANSMIT_POWER1_TO2_KW, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addRECEIVED_POWER2_TO1_DBM(FlatBufferBuilder $builder, $RECEIVED_POWER2_TO1_DBM)
+    {
+        $builder->addDoubleX(29, $RECEIVED_POWER2_TO1_DBM, NAN);
     }
 
     /**

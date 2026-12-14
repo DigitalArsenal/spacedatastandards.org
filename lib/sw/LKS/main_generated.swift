@@ -40,6 +40,25 @@ public enum linkCondition: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
 }
 
 
+///  What one direction of a link carries. Append new values only.
+public enum linkSignalContent: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated.
+  case unspecified = 0
+  ///  No signal (DSN Now signalType "none").
+  case none_ = 1
+  ///  Unmodulated carrier only (DSN Now signalType "carrier").
+  case carrier = 2
+  ///  Carrier modulated with data (DSN Now signalType "data").
+  case data = 3
+
+  public static var max: linkSignalContent { return .data }
+  public static var min: linkSignalContent { return .unspecified }
+}
+
+
 ///  Link Status
 public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -77,6 +96,12 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let DATA_RATE2_TO1: VOffset = 46
     static let SYS_CAP: VOffset = 48
     static let OPS_CAP: VOffset = 50
+    static let SIGNAL_TYPE1_TO2: VOffset = 52
+    static let SIGNAL_TYPE2_TO1: VOffset = 54
+    static let FREQUENCY1_TO2_HZ: VOffset = 56
+    static let FREQUENCY2_TO1_HZ: VOffset = 58
+    static let TRANSMIT_POWER1_TO2_KW: VOffset = 60
+    static let RECEIVED_POWER2_TO1_DBM: VOffset = 62
   }
 
   ///  Unique identifier
@@ -141,7 +166,22 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Operational capability status
   public var OPS_CAP: String? { let o = _accessor.offset(VT.OPS_CAP); return o == 0 ? nil : _accessor.string(at: o) }
   public var OPS_CAPSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OPS_CAP) }
-  public static func startLKS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
+  ///  What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1
+  ///  is the ground antenna, so this is the uplink.
+  public var SIGNAL_TYPE1_TO2: linkSignalContent { let o = _accessor.offset(VT.SIGNAL_TYPE1_TO2); return o == 0 ? .unspecified : linkSignalContent(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  What the signal from endpoint 2 to 1 carries (the downlink of a ground link)
+  public var SIGNAL_TYPE2_TO1: linkSignalContent { let o = _accessor.offset(VT.SIGNAL_TYPE2_TO1); return o == 0 ? .unspecified : linkSignalContent(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated
+  public var FREQUENCY1_TO2_HZ: Double { let o = _accessor.offset(VT.FREQUENCY1_TO2_HZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated
+  public var FREQUENCY2_TO1_HZ: Double { let o = _accessor.offset(VT.FREQUENCY2_TO1_HZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);
+  ///  NaN when not stated
+  public var TRANSMIT_POWER1_TO2_KW: Double { let o = _accessor.offset(VT.TRANSMIT_POWER1_TO2_KW); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now
+  ///  downlink power); NaN when not stated
+  public var RECEIVED_POWER2_TO1_DBM: Double { let o = _accessor.offset(VT.RECEIVED_POWER2_TO1_DBM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startLKS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_ON_ORBIT1: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_ON_ORBIT1, at: VT.ID_ON_ORBIT1) }
   public static func add(SAT_NO1: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAT_NO1, def: 0, at: VT.SAT_NO1) }
@@ -166,6 +206,12 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(DATA_RATE2_TO1: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DATA_RATE2_TO1, def: 0.0, at: VT.DATA_RATE2_TO1) }
   public static func add(SYS_CAP: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SYS_CAP, at: VT.SYS_CAP) }
   public static func add(OPS_CAP: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OPS_CAP, at: VT.OPS_CAP) }
+  public static func add(SIGNAL_TYPE1_TO2: linkSignalContent, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIGNAL_TYPE1_TO2.rawValue, def: 0, at: VT.SIGNAL_TYPE1_TO2) }
+  public static func add(SIGNAL_TYPE2_TO1: linkSignalContent, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIGNAL_TYPE2_TO1.rawValue, def: 0, at: VT.SIGNAL_TYPE2_TO1) }
+  public static func add(FREQUENCY1_TO2_HZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQUENCY1_TO2_HZ, def: .nan, at: VT.FREQUENCY1_TO2_HZ) }
+  public static func add(FREQUENCY2_TO1_HZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQUENCY2_TO1_HZ, def: .nan, at: VT.FREQUENCY2_TO1_HZ) }
+  public static func add(TRANSMIT_POWER1_TO2_KW: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRANSMIT_POWER1_TO2_KW, def: .nan, at: VT.TRANSMIT_POWER1_TO2_KW) }
+  public static func add(RECEIVED_POWER2_TO1_DBM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECEIVED_POWER2_TO1_DBM, def: .nan, at: VT.RECEIVED_POWER2_TO1_DBM) }
   public static func endLKS(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createLKS(
     _ fbb: inout FlatBufferBuilder,
@@ -192,7 +238,13 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DATA_RATE1_TO2: Double = 0.0,
     DATA_RATE2_TO1: Double = 0.0,
     SYS_CAPOffset SYS_CAP: Offset = Offset(),
-    OPS_CAPOffset OPS_CAP: Offset = Offset()
+    OPS_CAPOffset OPS_CAP: Offset = Offset(),
+    SIGNAL_TYPE1_TO2: linkSignalContent = .unspecified,
+    SIGNAL_TYPE2_TO1: linkSignalContent = .unspecified,
+    FREQUENCY1_TO2_HZ: Double = .nan,
+    FREQUENCY2_TO1_HZ: Double = .nan,
+    TRANSMIT_POWER1_TO2_KW: Double = .nan,
+    RECEIVED_POWER2_TO1_DBM: Double = .nan
   ) -> Offset {
     let __start = LKS.startLKS(&fbb)
     LKS.add(ID: ID, &fbb)
@@ -219,6 +271,12 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LKS.add(DATA_RATE2_TO1: DATA_RATE2_TO1, &fbb)
     LKS.add(SYS_CAP: SYS_CAP, &fbb)
     LKS.add(OPS_CAP: OPS_CAP, &fbb)
+    LKS.add(SIGNAL_TYPE1_TO2: SIGNAL_TYPE1_TO2, &fbb)
+    LKS.add(SIGNAL_TYPE2_TO1: SIGNAL_TYPE2_TO1, &fbb)
+    LKS.add(FREQUENCY1_TO2_HZ: FREQUENCY1_TO2_HZ, &fbb)
+    LKS.add(FREQUENCY2_TO1_HZ: FREQUENCY2_TO1_HZ, &fbb)
+    LKS.add(TRANSMIT_POWER1_TO2_KW: TRANSMIT_POWER1_TO2_KW, &fbb)
+    LKS.add(RECEIVED_POWER2_TO1_DBM: RECEIVED_POWER2_TO1_DBM, &fbb)
     return LKS.endLKS(&fbb, start: __start)
   }
 
@@ -248,6 +306,12 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.DATA_RATE2_TO1, fieldName: "DATA_RATE2_TO1", required: false, type: Double.self)
     try _v.visit(field: VT.SYS_CAP, fieldName: "SYS_CAP", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.OPS_CAP, fieldName: "OPS_CAP", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SIGNAL_TYPE1_TO2, fieldName: "SIGNAL_TYPE1_TO2", required: false, type: linkSignalContent.self)
+    try _v.visit(field: VT.SIGNAL_TYPE2_TO1, fieldName: "SIGNAL_TYPE2_TO1", required: false, type: linkSignalContent.self)
+    try _v.visit(field: VT.FREQUENCY1_TO2_HZ, fieldName: "FREQUENCY1_TO2_HZ", required: false, type: Double.self)
+    try _v.visit(field: VT.FREQUENCY2_TO1_HZ, fieldName: "FREQUENCY2_TO1_HZ", required: false, type: Double.self)
+    try _v.visit(field: VT.TRANSMIT_POWER1_TO2_KW, fieldName: "TRANSMIT_POWER1_TO2_KW", required: false, type: Double.self)
+    try _v.visit(field: VT.RECEIVED_POWER2_TO1_DBM, fieldName: "RECEIVED_POWER2_TO1_DBM", required: false, type: Double.self)
     _v.finish()
   }
 }

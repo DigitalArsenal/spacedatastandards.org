@@ -1126,6 +1126,7 @@ export * from './licensingProofMessageType.js';
 export * from './licensingWrappedKeyAlgorithm.js';
 export * from './linkCategory.js';
 export * from './linkCondition.js';
+export * from './linkSignalContent.js';
 export * from './listingCategory.js';
 export * from './LKS.js';
 export * from './LMO.js';

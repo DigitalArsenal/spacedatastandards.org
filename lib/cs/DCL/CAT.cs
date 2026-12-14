@@ -204,6 +204,17 @@ public struct CAT : IFlatbufferObject
   public ArraySegment<byte>? GetDELTA_V_PROVENANCEBytes() { return __p.__vector_as_arraysegment(74); }
 #endif
   public byte[] GetDELTA_V_PROVENANCEArray() { return __p.__vector_as_array<byte>(74); }
+  /// Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+  /// case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+  /// Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+  /// matching short name never shows that two records describe one object.
+  public string CATALOG_SHORT_NAME { get { int o = __p.__offset(76); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetCATALOG_SHORT_NAMEBytes() { return __p.__vector_as_span<byte>(76, 1); }
+#else
+  public ArraySegment<byte>? GetCATALOG_SHORT_NAMEBytes() { return __p.__vector_as_arraysegment(76); }
+#endif
+  public byte[] GetCATALOG_SHORT_NAMEArray() { return __p.__vector_as_array<byte>(76); }
 
   public static Offset<CAT> CreateCAT(FlatBufferBuilder builder,
       StringOffset OBJECT_NAMEOffset = default(StringOffset),
@@ -241,8 +252,9 @@ public struct CAT : IFlatbufferObject
       uint MANEUVER_COUNT = 0,
       StringOffset LAST_MANEUVER_EPOCHOffset = default(StringOffset),
       StringOffset DELTA_V_AS_OFOffset = default(StringOffset),
-      StringOffset DELTA_V_PROVENANCEOffset = default(StringOffset)) {
-    builder.StartTable(36);
+      StringOffset DELTA_V_PROVENANCEOffset = default(StringOffset),
+      StringOffset CATALOG_SHORT_NAMEOffset = default(StringOffset)) {
+    builder.StartTable(37);
     CAT.AddHISTORICAL_DELTA_V_MPS(builder, HISTORICAL_DELTA_V_MPS);
     CAT.AddESTIMATED_DELTA_V_UNC_MPS(builder, ESTIMATED_DELTA_V_UNC_MPS);
     CAT.AddESTIMATED_DELTA_V_MPS(builder, ESTIMATED_DELTA_V_MPS);
@@ -253,6 +265,7 @@ public struct CAT : IFlatbufferObject
     CAT.AddAPOGEE(builder, APOGEE);
     CAT.AddINCLINATION(builder, INCLINATION);
     CAT.AddPERIOD(builder, PERIOD);
+    CAT.AddCATALOG_SHORT_NAME(builder, CATALOG_SHORT_NAMEOffset);
     CAT.AddDELTA_V_PROVENANCE(builder, DELTA_V_PROVENANCEOffset);
     CAT.AddDELTA_V_AS_OF(builder, DELTA_V_AS_OFOffset);
     CAT.AddLAST_MANEUVER_EPOCH(builder, LAST_MANEUVER_EPOCHOffset);
@@ -282,7 +295,7 @@ public struct CAT : IFlatbufferObject
     return CAT.EndCAT(builder);
   }
 
-  public static void StartCAT(FlatBufferBuilder builder) { builder.StartTable(36); }
+  public static void StartCAT(FlatBufferBuilder builder) { builder.StartTable(37); }
   public static void AddOBJECT_NAME(FlatBufferBuilder builder, StringOffset OBJECT_NAMEOffset) { builder.AddOffset(0, OBJECT_NAMEOffset.Value, 0); }
   public static void AddOBJECT_ID(FlatBufferBuilder builder, StringOffset OBJECT_IDOffset) { builder.AddOffset(1, OBJECT_IDOffset.Value, 0); }
   public static void AddNORAD_CAT_ID(FlatBufferBuilder builder, uint NORAD_CAT_ID) { builder.AddUint(2, NORAD_CAT_ID, 0); }
@@ -334,6 +347,7 @@ public struct CAT : IFlatbufferObject
   public static void AddLAST_MANEUVER_EPOCH(FlatBufferBuilder builder, StringOffset LAST_MANEUVER_EPOCHOffset) { builder.AddOffset(33, LAST_MANEUVER_EPOCHOffset.Value, 0); }
   public static void AddDELTA_V_AS_OF(FlatBufferBuilder builder, StringOffset DELTA_V_AS_OFOffset) { builder.AddOffset(34, DELTA_V_AS_OFOffset.Value, 0); }
   public static void AddDELTA_V_PROVENANCE(FlatBufferBuilder builder, StringOffset DELTA_V_PROVENANCEOffset) { builder.AddOffset(35, DELTA_V_PROVENANCEOffset.Value, 0); }
+  public static void AddCATALOG_SHORT_NAME(FlatBufferBuilder builder, StringOffset CATALOG_SHORT_NAMEOffset) { builder.AddOffset(36, CATALOG_SHORT_NAMEOffset.Value, 0); }
   public static Offset<CAT> EndCAT(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<CAT>(o);
@@ -385,6 +399,7 @@ public struct CAT : IFlatbufferObject
     _o.LAST_MANEUVER_EPOCH = this.LAST_MANEUVER_EPOCH;
     _o.DELTA_V_AS_OF = this.DELTA_V_AS_OF;
     _o.DELTA_V_PROVENANCE = this.DELTA_V_PROVENANCE;
+    _o.CATALOG_SHORT_NAME = this.CATALOG_SHORT_NAME;
   }
   public static Offset<CAT> Pack(FlatBufferBuilder builder, CATT _o) {
     if (_o == null) return default(Offset<CAT>);
@@ -420,6 +435,7 @@ public struct CAT : IFlatbufferObject
     var _LAST_MANEUVER_EPOCH = _o.LAST_MANEUVER_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.LAST_MANEUVER_EPOCH);
     var _DELTA_V_AS_OF = _o.DELTA_V_AS_OF == null ? default(StringOffset) : builder.CreateString(_o.DELTA_V_AS_OF);
     var _DELTA_V_PROVENANCE = _o.DELTA_V_PROVENANCE == null ? default(StringOffset) : builder.CreateString(_o.DELTA_V_PROVENANCE);
+    var _CATALOG_SHORT_NAME = _o.CATALOG_SHORT_NAME == null ? default(StringOffset) : builder.CreateString(_o.CATALOG_SHORT_NAME);
     return CreateCAT(
       builder,
       _OBJECT_NAME,
@@ -457,7 +473,8 @@ public struct CAT : IFlatbufferObject
       _o.MANEUVER_COUNT,
       _LAST_MANEUVER_EPOCH,
       _DELTA_V_AS_OF,
-      _DELTA_V_PROVENANCE);
+      _DELTA_V_PROVENANCE,
+      _CATALOG_SHORT_NAME);
   }
 }
 
@@ -499,6 +516,7 @@ public class CATT
   public string LAST_MANEUVER_EPOCH { get; set; }
   public string DELTA_V_AS_OF { get; set; }
   public string DELTA_V_PROVENANCE { get; set; }
+  public string CATALOG_SHORT_NAME { get; set; }
 
   public CATT() {
     this.OBJECT_NAME = null;
@@ -537,6 +555,7 @@ public class CATT
     this.LAST_MANEUVER_EPOCH = null;
     this.DELTA_V_AS_OF = null;
     this.DELTA_V_PROVENANCE = null;
+    this.CATALOG_SHORT_NAME = null;
   }
   public static CATT DeserializeFromBinary(byte[] fbBuffer) {
     return CAT.GetRootAsCAT(new ByteBuffer(fbBuffer)).UnPack();
@@ -590,6 +609,7 @@ static public class CATVerify
       && verifier.VerifyString(tablePos, 70 /*LAST_MANEUVER_EPOCH*/, false)
       && verifier.VerifyString(tablePos, 72 /*DELTA_V_AS_OF*/, false)
       && verifier.VerifyString(tablePos, 74 /*DELTA_V_PROVENANCE*/, false)
+      && verifier.VerifyString(tablePos, 76 /*CATALOG_SHORT_NAME*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -368,6 +368,35 @@
         }
       }
     },
+    "linkSignalContent": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "NONE",
+        "CARRIER",
+        "DATA"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "NONE": {
+          "value": 1,
+          "description": "No signal (DSN Now signalType \"none\")."
+        },
+        "CARRIER": {
+          "value": 2,
+          "description": "Unmodulated carrier only (DSN Now signalType \"carrier\")."
+        },
+        "DATA": {
+          "value": 3,
+          "description": "Carrier modulated with data (DSN Now signalType \"data\")."
+        }
+      }
+    },
     "rfBandDesignation": {
       "type": "string",
       "enum": [
@@ -2262,6 +2291,80 @@
           "type": "string",
           "description": "Operational capability status",
           "x-flatbuffer-type": "string"
+        },
+        "SIGNAL_TYPE1_TO2": {
+          "$ref": "#/definitions/linkSignalContent",
+          "description": "What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1\nis the ground antenna, so this is the uplink.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "NONE": {
+              "value": 1,
+              "description": "No signal (DSN Now signalType \"none\")."
+            },
+            "CARRIER": {
+              "value": 2,
+              "description": "Unmodulated carrier only (DSN Now signalType \"carrier\")."
+            },
+            "DATA": {
+              "value": 3,
+              "description": "Carrier modulated with data (DSN Now signalType \"data\")."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "SIGNAL_TYPE2_TO1": {
+          "$ref": "#/definitions/linkSignalContent",
+          "description": "What the signal from endpoint 2 to 1 carries (the downlink of a ground link)",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "NONE": {
+              "value": 1,
+              "description": "No signal (DSN Now signalType \"none\")."
+            },
+            "CARRIER": {
+              "value": 2,
+              "description": "Unmodulated carrier only (DSN Now signalType \"carrier\")."
+            },
+            "DATA": {
+              "value": 3,
+              "description": "Carrier modulated with data (DSN Now signalType \"data\")."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "FREQUENCY1_TO2_HZ": {
+          "type": "number",
+          "description": "Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FREQUENCY2_TO1_HZ": {
+          "type": "number",
+          "description": "Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TRANSMIT_POWER1_TO2_KW": {
+          "type": "number",
+          "description": "Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);\nNaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RECEIVED_POWER2_TO1_DBM": {
+          "type": "number",
+          "description": "Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now\ndownlink power); NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false

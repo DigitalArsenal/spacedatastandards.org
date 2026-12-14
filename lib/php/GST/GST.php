@@ -344,22 +344,40 @@ class GST extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Antenna type as the operating network names it, verbatim (DSN: "70M";
+    /// "34M" beam waveguide; "34MHEF" high efficiency).
+    public function getANTENNA_TYPE()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Main reflector diameter, metres; NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getANTENNA_DIAMETER_M()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startGST(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(31);
+        $builder->StartObject(33);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return GST
      */
-    public static function createGST(FlatBufferBuilder $builder, $STATION_ID, $NAME, $NETWORK, $DOMES_NUMBER, $CDP_NUMBER, $FRAME_REALIZATION, $FRAME_REALIZATION_NAME, $REFERENCE_EPOCH, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $POSITION_SIGMA_X, $POSITION_SIGMA_Y, $POSITION_SIGMA_Z, $ANTENNA_AXIS_TYPE, $AXIS_OFFSET_M, $ECCENTRICITY_X, $ECCENTRICITY_Y, $ECCENTRICITY_Z, $ECCENTRICITY_FRAME, $TRANSMIT_BANDS, $RECEIVE_BANDS, $CLOCK_OFFSET_S, $CLOCK_RATE_S_PER_S, $CLOCK_TIME_SCALE, $VALID_FROM, $VALID_TO, $SOURCE)
+    public static function createGST(FlatBufferBuilder $builder, $STATION_ID, $NAME, $NETWORK, $DOMES_NUMBER, $CDP_NUMBER, $FRAME_REALIZATION, $FRAME_REALIZATION_NAME, $REFERENCE_EPOCH, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $POSITION_SIGMA_X, $POSITION_SIGMA_Y, $POSITION_SIGMA_Z, $ANTENNA_AXIS_TYPE, $AXIS_OFFSET_M, $ECCENTRICITY_X, $ECCENTRICITY_Y, $ECCENTRICITY_Z, $ECCENTRICITY_FRAME, $TRANSMIT_BANDS, $RECEIVE_BANDS, $CLOCK_OFFSET_S, $CLOCK_RATE_S_PER_S, $CLOCK_TIME_SCALE, $VALID_FROM, $VALID_TO, $SOURCE, $ANTENNA_TYPE, $ANTENNA_DIAMETER_M)
     {
-        $builder->startObject(31);
+        $builder->startObject(33);
         self::addSTATION_ID($builder, $STATION_ID);
         self::addNAME($builder, $NAME);
         self::addNETWORK($builder, $NETWORK);
@@ -391,6 +409,8 @@ class GST extends Table
         self::addVALID_FROM($builder, $VALID_FROM);
         self::addVALID_TO($builder, $VALID_TO);
         self::addSOURCE($builder, $SOURCE);
+        self::addANTENNA_TYPE($builder, $ANTENNA_TYPE);
+        self::addANTENNA_DIAMETER_M($builder, $ANTENNA_DIAMETER_M);
         $o = $builder->endObject();
         $builder->required($o, 4);  // STATION_ID
         return $o;
@@ -752,6 +772,26 @@ class GST extends Table
     public static function addSOURCE(FlatBufferBuilder $builder, $SOURCE)
     {
         $builder->addOffsetX(30, $SOURCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addANTENNA_TYPE(FlatBufferBuilder $builder, $ANTENNA_TYPE)
+    {
+        $builder->addOffsetX(31, $ANTENNA_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addANTENNA_DIAMETER_M(FlatBufferBuilder $builder, $ANTENNA_DIAMETER_M)
+    {
+        $builder->addDoubleX(32, $ANTENNA_DIAMETER_M, NAN);
     }
 
     /**

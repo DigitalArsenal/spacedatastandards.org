@@ -314,6 +314,13 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PLANS: VOffset = 24
     static let STATISTICS: VOffset = 26
     static let NOTES: VOffset = 28
+    static let ACTIVITY: VOffset = 30
+    static let AZIMUTH_DEG: VOffset = 32
+    static let ELEVATION_DEG: VOffset = 34
+    static let WIND_SPEED_KMH: VOffset = 36
+    static let IS_MSPA: VOffset = 38
+    static let IS_ARRAYED: VOffset = 40
+    static let IS_DDOR: VOffset = 42
   }
 
   ///  Unique sensor identifier
@@ -348,7 +355,24 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Additional notes
   public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
   public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
-  public static func startSEN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
+  ///  Current activity as the operator states it, verbatim (DSN Now dish
+  ///  activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+  public var ACTIVITY: String? { let o = _accessor.offset(VT.ACTIVITY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ACTIVITYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ACTIVITY) }
+  ///  Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+  public var AZIMUTH_DEG: Double { let o = _accessor.offset(VT.AZIMUTH_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+  public var ELEVATION_DEG: Double { let o = _accessor.offset(VT.ELEVATION_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+  public var WIND_SPEED_KMH: Double { let o = _accessor.offset(VT.WIND_SPEED_KMH); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when the antenna serves more than one spacecraft at STATUS_TIME
+  ///  (DSN Multiple Spacecraft Per Aperture)
+  public var IS_MSPA: Bool { let o = _accessor.offset(VT.IS_MSPA); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when the antenna is arrayed with other antennas at STATUS_TIME
+  public var IS_ARRAYED: Bool { let o = _accessor.offset(VT.IS_ARRAYED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when the antenna is taking delta-DOR measurements at STATUS_TIME
+  public var IS_DDOR: Bool { let o = _accessor.offset(VT.IS_DDOR); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startSEN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 20) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TYPE, at: VT.TYPE) }
@@ -362,6 +386,16 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(PLANS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLANS, at: VT.PLANS) }
   public static func addVectorOf(STATISTICS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATISTICS, at: VT.STATISTICS) }
   public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func add(ACTIVITY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ACTIVITY, at: VT.ACTIVITY) }
+  public static func add(AZIMUTH_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AZIMUTH_DEG, def: .nan, at: VT.AZIMUTH_DEG) }
+  public static func add(ELEVATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEVATION_DEG, def: .nan, at: VT.ELEVATION_DEG) }
+  public static func add(WIND_SPEED_KMH: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_SPEED_KMH, def: .nan, at: VT.WIND_SPEED_KMH) }
+  public static func add(IS_MSPA: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_MSPA, def: false,
+   at: VT.IS_MSPA) }
+  public static func add(IS_ARRAYED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_ARRAYED, def: false,
+   at: VT.IS_ARRAYED) }
+  public static func add(IS_DDOR: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_DDOR, def: false,
+   at: VT.IS_DDOR) }
   public static func endSEN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSEN(
     _ fbb: inout FlatBufferBuilder,
@@ -377,7 +411,14 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MAINTENANCEVectorOffset MAINTENANCE: Offset = Offset(),
     PLANSVectorOffset PLANS: Offset = Offset(),
     STATISTICSVectorOffset STATISTICS: Offset = Offset(),
-    NOTESOffset NOTES: Offset = Offset()
+    NOTESOffset NOTES: Offset = Offset(),
+    ACTIVITYOffset ACTIVITY: Offset = Offset(),
+    AZIMUTH_DEG: Double = .nan,
+    ELEVATION_DEG: Double = .nan,
+    WIND_SPEED_KMH: Double = .nan,
+    IS_MSPA: Bool = false,
+    IS_ARRAYED: Bool = false,
+    IS_DDOR: Bool = false
   ) -> Offset {
     let __start = SEN.startSEN(&fbb)
     SEN.add(ID: ID, &fbb)
@@ -393,6 +434,13 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SEN.addVectorOf(PLANS: PLANS, &fbb)
     SEN.addVectorOf(STATISTICS: STATISTICS, &fbb)
     SEN.add(NOTES: NOTES, &fbb)
+    SEN.add(ACTIVITY: ACTIVITY, &fbb)
+    SEN.add(AZIMUTH_DEG: AZIMUTH_DEG, &fbb)
+    SEN.add(ELEVATION_DEG: ELEVATION_DEG, &fbb)
+    SEN.add(WIND_SPEED_KMH: WIND_SPEED_KMH, &fbb)
+    SEN.add(IS_MSPA: IS_MSPA, &fbb)
+    SEN.add(IS_ARRAYED: IS_ARRAYED, &fbb)
+    SEN.add(IS_DDOR: IS_DDOR, &fbb)
     return SEN.endSEN(&fbb, start: __start)
   }
 
@@ -411,6 +459,13 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PLANS, fieldName: "PLANS", required: false, type: ForwardOffset<Vector<ForwardOffset<sensorPlan>, sensorPlan>>.self)
     try _v.visit(field: VT.STATISTICS, fieldName: "STATISTICS", required: false, type: ForwardOffset<Vector<ForwardOffset<sensorStats>, sensorStats>>.self)
     try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ACTIVITY, fieldName: "ACTIVITY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.AZIMUTH_DEG, fieldName: "AZIMUTH_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.ELEVATION_DEG, fieldName: "ELEVATION_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.WIND_SPEED_KMH, fieldName: "WIND_SPEED_KMH", required: false, type: Double.self)
+    try _v.visit(field: VT.IS_MSPA, fieldName: "IS_MSPA", required: false, type: Bool.self)
+    try _v.visit(field: VT.IS_ARRAYED, fieldName: "IS_ARRAYED", required: false, type: Bool.self)
+    try _v.visit(field: VT.IS_DDOR, fieldName: "IS_DDOR", required: false, type: Bool.self)
     _v.finish()
   }
 }

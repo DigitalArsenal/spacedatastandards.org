@@ -1262,6 +1262,7 @@ impl<'a> CAT<'a> {
     pub const VT_LAST_MANEUVER_EPOCH: ::flatbuffers::VOffsetT = 70;
     pub const VT_DELTA_V_AS_OF: ::flatbuffers::VOffsetT = 72;
     pub const VT_DELTA_V_PROVENANCE: ::flatbuffers::VOffsetT = 74;
+    pub const VT_CATALOG_SHORT_NAME: ::flatbuffers::VOffsetT = 76;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1284,6 +1285,7 @@ impl<'a> CAT<'a> {
         builder.add_APOGEE(args.APOGEE);
         builder.add_INCLINATION(args.INCLINATION);
         builder.add_PERIOD(args.PERIOD);
+        if let Some(x) = args.CATALOG_SHORT_NAME { builder.add_CATALOG_SHORT_NAME(x); }
         if let Some(x) = args.DELTA_V_PROVENANCE { builder.add_DELTA_V_PROVENANCE(x); }
         if let Some(x) = args.DELTA_V_AS_OF { builder.add_DELTA_V_AS_OF(x); }
         if let Some(x) = args.LAST_MANEUVER_EPOCH { builder.add_LAST_MANEUVER_EPOCH(x); }
@@ -1384,6 +1386,9 @@ impl<'a> CAT<'a> {
         let DELTA_V_PROVENANCE = self.DELTA_V_PROVENANCE().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let CATALOG_SHORT_NAME = self.CATALOG_SHORT_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         CATT {
             OBJECT_NAME,
             OBJECT_ID,
@@ -1421,6 +1426,7 @@ impl<'a> CAT<'a> {
             LAST_MANEUVER_EPOCH,
             DELTA_V_AS_OF,
             DELTA_V_PROVENANCE,
+            CATALOG_SHORT_NAME,
         }
     }
 
@@ -1773,6 +1779,18 @@ impl<'a> CAT<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CAT::VT_DELTA_V_PROVENANCE, None)}
     }
+
+    /// Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+    /// case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+    /// Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+    /// matching short name never shows that two records describe one object.
+    #[inline]
+    pub fn CATALOG_SHORT_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CAT::VT_CATALOG_SHORT_NAME, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for CAT<'_> {
@@ -1817,6 +1835,7 @@ impl ::flatbuffers::Verifiable for CAT<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LAST_MANEUVER_EPOCH", Self::VT_LAST_MANEUVER_EPOCH, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DELTA_V_AS_OF", Self::VT_DELTA_V_AS_OF, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DELTA_V_PROVENANCE", Self::VT_DELTA_V_PROVENANCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CATALOG_SHORT_NAME", Self::VT_CATALOG_SHORT_NAME, false)?
             .finish();
         Ok(())
     }
@@ -1859,6 +1878,7 @@ pub struct CATArgs<'a> {
     pub LAST_MANEUVER_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub DELTA_V_AS_OF: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub DELTA_V_PROVENANCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CATALOG_SHORT_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for CATArgs<'a> {
@@ -1901,6 +1921,7 @@ impl<'a> Default for CATArgs<'a> {
             LAST_MANEUVER_EPOCH: None,
             DELTA_V_AS_OF: None,
             DELTA_V_PROVENANCE: None,
+            CATALOG_SHORT_NAME: None,
         }
     }
 }
@@ -2092,6 +2113,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CATBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_CATALOG_SHORT_NAME(&mut self, CATALOG_SHORT_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CAT::VT_CATALOG_SHORT_NAME, CATALOG_SHORT_NAME);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CATBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         CATBuilder {
@@ -2146,6 +2172,7 @@ impl ::core::fmt::Debug for CAT<'_> {
         ds.field("LAST_MANEUVER_EPOCH", &self.LAST_MANEUVER_EPOCH());
         ds.field("DELTA_V_AS_OF", &self.DELTA_V_AS_OF());
         ds.field("DELTA_V_PROVENANCE", &self.DELTA_V_PROVENANCE());
+        ds.field("CATALOG_SHORT_NAME", &self.CATALOG_SHORT_NAME());
         ds.finish()
     }
 }
@@ -2189,6 +2216,7 @@ pub struct CATT {
     pub LAST_MANEUVER_EPOCH: Option<alloc::string::String>,
     pub DELTA_V_AS_OF: Option<alloc::string::String>,
     pub DELTA_V_PROVENANCE: Option<alloc::string::String>,
+    pub CATALOG_SHORT_NAME: Option<alloc::string::String>,
 }
 
 impl Default for CATT {
@@ -2230,6 +2258,7 @@ impl Default for CATT {
             LAST_MANEUVER_EPOCH: None,
             DELTA_V_AS_OF: None,
             DELTA_V_PROVENANCE: None,
+            CATALOG_SHORT_NAME: None,
         }
     }
 }
@@ -2309,6 +2338,9 @@ impl CATT {
         let DELTA_V_PROVENANCE = self.DELTA_V_PROVENANCE.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let CATALOG_SHORT_NAME = self.CATALOG_SHORT_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         CAT::create(_fbb, &CATArgs{
             OBJECT_NAME,
             OBJECT_ID,
@@ -2346,6 +2378,7 @@ impl CATT {
             LAST_MANEUVER_EPOCH,
             DELTA_V_AS_OF,
             DELTA_V_PROVENANCE,
+            CATALOG_SHORT_NAME,
         })
     }
 }

@@ -367,6 +367,17 @@
           "type": "string",
           "description": "Provenance of these coordinates, e.g. \"DSN 810-005 rev. E\", an ILRS SINEX\nfile name, or a VLBI station catalogue identifier.",
           "x-flatbuffer-type": "string"
+        },
+        "ANTENNA_TYPE": {
+          "type": "string",
+          "description": "Antenna type as the operating network names it, verbatim (DSN: \"70M\";\n\"34M\" beam waveguide; \"34MHEF\" high efficiency).",
+          "x-flatbuffer-type": "string"
+        },
+        "ANTENNA_DIAMETER_M": {
+          "type": "number",
+          "description": "Main reflector diameter, metres; NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "required": [

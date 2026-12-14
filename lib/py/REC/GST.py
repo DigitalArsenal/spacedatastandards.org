@@ -309,8 +309,25 @@ class GST(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Antenna type as the operating network names it, verbatim (DSN: "70M";
+    # "34M" beam waveguide; "34MHEF" high efficiency).
+    # GST
+    def ANTENNA_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Main reflector diameter, metres; NaN when not stated.
+    # GST
+    def ANTENNA_DIAMETER_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def GSTStart(builder):
-    builder.StartObject(31)
+    builder.StartObject(33)
 
 def Start(builder):
     GSTStart(builder)
@@ -525,6 +542,18 @@ def GSTAddSOURCE(builder, SOURCE):
 def AddSOURCE(builder, SOURCE):
     GSTAddSOURCE(builder, SOURCE)
 
+def GSTAddANTENNA_TYPE(builder, ANTENNA_TYPE):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(ANTENNA_TYPE), 0)
+
+def AddANTENNA_TYPE(builder, ANTENNA_TYPE):
+    GSTAddANTENNA_TYPE(builder, ANTENNA_TYPE)
+
+def GSTAddANTENNA_DIAMETER_M(builder, ANTENNA_DIAMETER_M):
+    builder.PrependFloat64Slot(32, ANTENNA_DIAMETER_M, float('nan'))
+
+def AddANTENNA_DIAMETER_M(builder, ANTENNA_DIAMETER_M):
+    GSTAddANTENNA_DIAMETER_M(builder, ANTENNA_DIAMETER_M)
+
 def GSTEnd(builder):
     return builder.EndObject()
 
@@ -572,6 +601,8 @@ class GSTT(object):
         VALID_FROM = None,
         VALID_TO = None,
         SOURCE = None,
+        ANTENNA_TYPE = None,
+        ANTENNA_DIAMETER_M = float('nan'),
     ):
         self.STATION_ID = STATION_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -604,6 +635,8 @@ class GSTT(object):
         self.VALID_FROM = VALID_FROM  # type: Optional[str]
         self.VALID_TO = VALID_TO  # type: Optional[str]
         self.SOURCE = SOURCE  # type: Optional[str]
+        self.ANTENNA_TYPE = ANTENNA_TYPE  # type: Optional[str]
+        self.ANTENNA_DIAMETER_M = ANTENNA_DIAMETER_M  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -663,6 +696,8 @@ class GSTT(object):
         self.VALID_FROM = GST.VALID_FROM()
         self.VALID_TO = GST.VALID_TO()
         self.SOURCE = GST.SOURCE()
+        self.ANTENNA_TYPE = GST.ANTENNA_TYPE()
+        self.ANTENNA_DIAMETER_M = GST.ANTENNA_DIAMETER_M()
 
     # GSTT
     def Pack(self, builder):
@@ -704,6 +739,8 @@ class GSTT(object):
             VALID_TO = builder.CreateString(self.VALID_TO)
         if self.SOURCE is not None:
             SOURCE = builder.CreateString(self.SOURCE)
+        if self.ANTENNA_TYPE is not None:
+            ANTENNA_TYPE = builder.CreateString(self.ANTENNA_TYPE)
         GSTStart(builder)
         if self.STATION_ID is not None:
             GSTAddSTATION_ID(builder, STATION_ID)
@@ -749,5 +786,8 @@ class GSTT(object):
             GSTAddVALID_TO(builder, VALID_TO)
         if self.SOURCE is not None:
             GSTAddSOURCE(builder, SOURCE)
+        if self.ANTENNA_TYPE is not None:
+            GSTAddANTENNA_TYPE(builder, ANTENNA_TYPE)
+        GSTAddANTENNA_DIAMETER_M(builder, self.ANTENNA_DIAMETER_M)
         GST = GSTEnd(builder)
         return GST

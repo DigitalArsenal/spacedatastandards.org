@@ -128,6 +128,8 @@ public struct GST: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let VALID_FROM: VOffset = 60
     static let VALID_TO: VOffset = 62
     static let SOURCE: VOffset = 64
+    static let ANTENNA_TYPE: VOffset = 66
+    static let ANTENNA_DIAMETER_M: VOffset = 68
   }
 
   ///  Stable station identifier as used by the operating network, e.g. "DSS-63".
@@ -200,7 +202,13 @@ public struct GST: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  file name, or a VLBI station catalogue identifier.
   public var SOURCE: String? { let o = _accessor.offset(VT.SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
   public var SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE) }
-  public static func startGST(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
+  ///  Antenna type as the operating network names it, verbatim (DSN: "70M";
+  ///  "34M" beam waveguide; "34MHEF" high efficiency).
+  public var ANTENNA_TYPE: String? { let o = _accessor.offset(VT.ANTENNA_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ANTENNA_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ANTENNA_TYPE) }
+  ///  Main reflector diameter, metres; NaN when not stated.
+  public var ANTENNA_DIAMETER_M: Double { let o = _accessor.offset(VT.ANTENNA_DIAMETER_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startGST(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 33) }
   public static func add(STATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATION_ID, at: VT.STATION_ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(NETWORK: gstNetwork, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NETWORK.rawValue, def: 0, at: VT.NETWORK) }
@@ -232,6 +240,8 @@ public struct GST: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(VALID_FROM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VALID_FROM, at: VT.VALID_FROM) }
   public static func add(VALID_TO: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VALID_TO, at: VT.VALID_TO) }
   public static func add(SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE, at: VT.SOURCE) }
+  public static func add(ANTENNA_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ANTENNA_TYPE, at: VT.ANTENNA_TYPE) }
+  public static func add(ANTENNA_DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ANTENNA_DIAMETER_M, def: .nan, at: VT.ANTENNA_DIAMETER_M) }
   public static func endGST(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createGST(
     _ fbb: inout FlatBufferBuilder,
@@ -265,7 +275,9 @@ public struct GST: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CLOCK_TIME_SCALEOffset CLOCK_TIME_SCALE: Offset = Offset(),
     VALID_FROMOffset VALID_FROM: Offset = Offset(),
     VALID_TOOffset VALID_TO: Offset = Offset(),
-    SOURCEOffset SOURCE: Offset = Offset()
+    SOURCEOffset SOURCE: Offset = Offset(),
+    ANTENNA_TYPEOffset ANTENNA_TYPE: Offset = Offset(),
+    ANTENNA_DIAMETER_M: Double = .nan
   ) -> Offset {
     let __start = GST.startGST(&fbb)
     GST.add(STATION_ID: STATION_ID, &fbb)
@@ -299,6 +311,8 @@ public struct GST: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     GST.add(VALID_FROM: VALID_FROM, &fbb)
     GST.add(VALID_TO: VALID_TO, &fbb)
     GST.add(SOURCE: SOURCE, &fbb)
+    GST.add(ANTENNA_TYPE: ANTENNA_TYPE, &fbb)
+    GST.add(ANTENNA_DIAMETER_M: ANTENNA_DIAMETER_M, &fbb)
     return GST.endGST(&fbb, start: __start)
   }
 
@@ -335,6 +349,8 @@ public struct GST: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.VALID_FROM, fieldName: "VALID_FROM", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.VALID_TO, fieldName: "VALID_TO", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SOURCE, fieldName: "SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ANTENNA_TYPE, fieldName: "ANTENNA_TYPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ANTENNA_DIAMETER_M, fieldName: "ANTENNA_DIAMETER_M", required: false, type: Double.self)
     _v.finish()
   }
 }

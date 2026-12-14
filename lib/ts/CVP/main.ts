@@ -14,6 +14,7 @@ export * from './cvpRingRole.js';
 export * from './CVPUncertainty.js';
 export * from './linkCategory.js';
 export * from './linkCondition.js';
+export * from './linkSignalContent.js';
 export * from './LKS.js';
 export * from './RFB.js';
 export * from './rfBandDesignation.js';

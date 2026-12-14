@@ -1,5 +1,5 @@
-// Hash: 7826576bb9c9c8ff2104c786e1c38a0443983d56247007425afc7762dfc1311f
-// Version: 0.0.4
+// Hash: 31ff8541ca0aead9e21c8de6a7e1d135d3e4fd128c4e519a204546de7db4375d
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 enum linkCategory : byte {
   UPLINK,
@@ -17,6 +17,18 @@ enum linkCondition : byte {
   PLANNED,
   TERMINATED,
   UNKNOWN
+}
+
+/// What one direction of a link carries. Append new values only.
+enum linkSignalContent : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// No signal (DSN Now signalType "none").
+  NONE = 1,
+  /// Unmodulated carrier only (DSN Now signalType "carrier").
+  CARRIER = 2,
+  /// Carrier modulated with data (DSN Now signalType "data").
+  DATA = 3
 }
 
 /// Link Status
@@ -69,6 +81,21 @@ table LKS {
   SYS_CAP:string;
   /// Operational capability status
   OPS_CAP:string;
+  /// What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1
+  /// is the ground antenna, so this is the uplink.
+  SIGNAL_TYPE1_TO2:linkSignalContent = UNSPECIFIED;
+  /// What the signal from endpoint 2 to 1 carries (the downlink of a ground link)
+  SIGNAL_TYPE2_TO1:linkSignalContent = UNSPECIFIED;
+  /// Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated
+  FREQUENCY1_TO2_HZ:double = nan;
+  /// Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated
+  FREQUENCY2_TO1_HZ:double = nan;
+  /// Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);
+  /// NaN when not stated
+  TRANSMIT_POWER1_TO2_KW:double = nan;
+  /// Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now
+  /// downlink power); NaN when not stated
+  RECEIVED_POWER2_TO1_DBM:double = nan;
 }
 
 root_type LKS;

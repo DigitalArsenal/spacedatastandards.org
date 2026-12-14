@@ -4,6 +4,7 @@ package SEN
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Sensor Management
@@ -325,8 +326,158 @@ func (rcv *SEN) Notes() []byte {
 }
 
 /// Additional notes
+/// Current activity as the operator states it, verbatim (DSN Now dish
+/// activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+func (rcv *SEN) ACTIVITY() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SEN) Activity() []byte {
+	return rcv.ACTIVITY()
+}
+
+/// Current activity as the operator states it, verbatim (DSN Now dish
+/// activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+/// Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+func (rcv *SEN) AZIMUTH_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SEN) AzimuthDeg() float64 {
+	return rcv.AZIMUTH_DEG()
+}
+
+/// Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+func (rcv *SEN) MutateAZIMUTH_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(32, n)
+}
+
+func (rcv *SEN) MutateAzimuthDeg(n float64) bool {
+	return rcv.MutateAZIMUTH_DEG(n)
+}
+
+/// Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+func (rcv *SEN) ELEVATION_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SEN) ElevationDeg() float64 {
+	return rcv.ELEVATION_DEG()
+}
+
+/// Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+func (rcv *SEN) MutateELEVATION_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(34, n)
+}
+
+func (rcv *SEN) MutateElevationDeg(n float64) bool {
+	return rcv.MutateELEVATION_DEG(n)
+}
+
+/// Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+func (rcv *SEN) WIND_SPEED_KMH() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SEN) WindSpeedKmh() float64 {
+	return rcv.WIND_SPEED_KMH()
+}
+
+/// Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+func (rcv *SEN) MutateWIND_SPEED_KMH(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(36, n)
+}
+
+func (rcv *SEN) MutateWindSpeedKmh(n float64) bool {
+	return rcv.MutateWIND_SPEED_KMH(n)
+}
+
+/// True when the antenna serves more than one spacecraft at STATUS_TIME
+/// (DSN Multiple Spacecraft Per Aperture)
+func (rcv *SEN) IS_MSPA() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *SEN) IsMspa() bool {
+	return rcv.IS_MSPA()
+}
+
+/// True when the antenna serves more than one spacecraft at STATUS_TIME
+/// (DSN Multiple Spacecraft Per Aperture)
+func (rcv *SEN) MutateIS_MSPA(n bool) bool {
+	return rcv._tab.MutateBoolSlot(38, n)
+}
+
+func (rcv *SEN) MutateIsMspa(n bool) bool {
+	return rcv.MutateIS_MSPA(n)
+}
+
+/// True when the antenna is arrayed with other antennas at STATUS_TIME
+func (rcv *SEN) IS_ARRAYED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *SEN) IsArrayed() bool {
+	return rcv.IS_ARRAYED()
+}
+
+/// True when the antenna is arrayed with other antennas at STATUS_TIME
+func (rcv *SEN) MutateIS_ARRAYED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(40, n)
+}
+
+func (rcv *SEN) MutateIsArrayed(n bool) bool {
+	return rcv.MutateIS_ARRAYED(n)
+}
+
+/// True when the antenna is taking delta-DOR measurements at STATUS_TIME
+func (rcv *SEN) IS_DDOR() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *SEN) IsDdor() bool {
+	return rcv.IS_DDOR()
+}
+
+/// True when the antenna is taking delta-DOR measurements at STATUS_TIME
+func (rcv *SEN) MutateIS_DDOR(n bool) bool {
+	return rcv._tab.MutateBoolSlot(42, n)
+}
+
+func (rcv *SEN) MutateIsDdor(n bool) bool {
+	return rcv.MutateIS_DDOR(n)
+}
+
 func SENStart(builder *flatbuffers.Builder) {
-	builder.StartObject(13)
+	builder.StartObject(20)
 }
 func SENAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -423,6 +574,48 @@ func SENAddNOTES(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 }
 func SENAddNotes(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 	SENAddNOTES(builder, NOTES)
+}
+func SENAddACTIVITY(builder *flatbuffers.Builder, ACTIVITY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(ACTIVITY), 0)
+}
+func SENAddActivity(builder *flatbuffers.Builder, ACTIVITY flatbuffers.UOffsetT) {
+	SENAddACTIVITY(builder, ACTIVITY)
+}
+func SENAddAZIMUTH_DEG(builder *flatbuffers.Builder, AZIMUTH_DEG float64) {
+	builder.PrependFloat64Slot(14, AZIMUTH_DEG, float64(math.NaN()))
+}
+func SENAddAzimuthDeg(builder *flatbuffers.Builder, AZIMUTH_DEG float64) {
+	SENAddAZIMUTH_DEG(builder, AZIMUTH_DEG)
+}
+func SENAddELEVATION_DEG(builder *flatbuffers.Builder, ELEVATION_DEG float64) {
+	builder.PrependFloat64Slot(15, ELEVATION_DEG, float64(math.NaN()))
+}
+func SENAddElevationDeg(builder *flatbuffers.Builder, ELEVATION_DEG float64) {
+	SENAddELEVATION_DEG(builder, ELEVATION_DEG)
+}
+func SENAddWIND_SPEED_KMH(builder *flatbuffers.Builder, WIND_SPEED_KMH float64) {
+	builder.PrependFloat64Slot(16, WIND_SPEED_KMH, float64(math.NaN()))
+}
+func SENAddWindSpeedKmh(builder *flatbuffers.Builder, WIND_SPEED_KMH float64) {
+	SENAddWIND_SPEED_KMH(builder, WIND_SPEED_KMH)
+}
+func SENAddIS_MSPA(builder *flatbuffers.Builder, IS_MSPA bool) {
+	builder.PrependBoolSlot(17, IS_MSPA, false)
+}
+func SENAddIsMspa(builder *flatbuffers.Builder, IS_MSPA bool) {
+	SENAddIS_MSPA(builder, IS_MSPA)
+}
+func SENAddIS_ARRAYED(builder *flatbuffers.Builder, IS_ARRAYED bool) {
+	builder.PrependBoolSlot(18, IS_ARRAYED, false)
+}
+func SENAddIsArrayed(builder *flatbuffers.Builder, IS_ARRAYED bool) {
+	SENAddIS_ARRAYED(builder, IS_ARRAYED)
+}
+func SENAddIS_DDOR(builder *flatbuffers.Builder, IS_DDOR bool) {
+	builder.PrependBoolSlot(19, IS_DDOR, false)
+}
+func SENAddIsDdor(builder *flatbuffers.Builder, IS_DDOR bool) {
+	SENAddIS_DDOR(builder, IS_DDOR)
 }
 func SENEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

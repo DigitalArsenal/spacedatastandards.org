@@ -415,22 +415,32 @@ class CAT extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Short name or mnemonic CATALOG_URI's authority gives the object, exact and
+    /// case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
+    /// Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
+    /// matching short name never shows that two records describe one object.
+    public function getCATALOG_SHORT_NAME()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCAT(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(36);
+        $builder->StartObject(37);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CAT
      */
-    public static function createCAT(FlatBufferBuilder $builder, $OBJECT_NAME, $OBJECT_ID, $NORAD_CAT_ID, $OBJECT_TYPE, $OPS_STATUS_CODE, $OWNER, $LAUNCH_DATE, $LAUNCH_SITE, $DECAY_DATE, $PERIOD, $INCLINATION, $APOGEE, $PERIGEE, $RCS, $DATA_STATUS_CODE, $ORBIT_CENTER, $ORBIT_TYPE, $DEPLOYMENT_DATE, $MANEUVERABLE, $SIZE, $MASS, $MASS_TYPE, $PAYLOADS, $BUS_ID, $CATALOG_URI, $CATALOG_OBJECT_ID, $PRODUCTS, $PRODUCTS_AS_OF, $RECOMMENDED, $ESTIMATED_DELTA_V_MPS, $ESTIMATED_DELTA_V_UNC_MPS, $HISTORICAL_DELTA_V_MPS, $MANEUVER_COUNT, $LAST_MANEUVER_EPOCH, $DELTA_V_AS_OF, $DELTA_V_PROVENANCE)
+    public static function createCAT(FlatBufferBuilder $builder, $OBJECT_NAME, $OBJECT_ID, $NORAD_CAT_ID, $OBJECT_TYPE, $OPS_STATUS_CODE, $OWNER, $LAUNCH_DATE, $LAUNCH_SITE, $DECAY_DATE, $PERIOD, $INCLINATION, $APOGEE, $PERIGEE, $RCS, $DATA_STATUS_CODE, $ORBIT_CENTER, $ORBIT_TYPE, $DEPLOYMENT_DATE, $MANEUVERABLE, $SIZE, $MASS, $MASS_TYPE, $PAYLOADS, $BUS_ID, $CATALOG_URI, $CATALOG_OBJECT_ID, $PRODUCTS, $PRODUCTS_AS_OF, $RECOMMENDED, $ESTIMATED_DELTA_V_MPS, $ESTIMATED_DELTA_V_UNC_MPS, $HISTORICAL_DELTA_V_MPS, $MANEUVER_COUNT, $LAST_MANEUVER_EPOCH, $DELTA_V_AS_OF, $DELTA_V_PROVENANCE, $CATALOG_SHORT_NAME)
     {
-        $builder->startObject(36);
+        $builder->startObject(37);
         self::addOBJECT_NAME($builder, $OBJECT_NAME);
         self::addOBJECT_ID($builder, $OBJECT_ID);
         self::addNORAD_CAT_ID($builder, $NORAD_CAT_ID);
@@ -467,6 +477,7 @@ class CAT extends Table
         self::addLAST_MANEUVER_EPOCH($builder, $LAST_MANEUVER_EPOCH);
         self::addDELTA_V_AS_OF($builder, $DELTA_V_AS_OF);
         self::addDELTA_V_PROVENANCE($builder, $DELTA_V_PROVENANCE);
+        self::addCATALOG_SHORT_NAME($builder, $CATALOG_SHORT_NAME);
         $o = $builder->endObject();
         return $o;
     }
@@ -901,6 +912,16 @@ class CAT extends Table
     public static function addDELTA_V_PROVENANCE(FlatBufferBuilder $builder, $DELTA_V_PROVENANCE)
     {
         $builder->addOffsetX(35, $DELTA_V_PROVENANCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addCATALOG_SHORT_NAME(FlatBufferBuilder $builder, $CATALOG_SHORT_NAME)
+    {
+        $builder->addOffsetX(36, $CATALOG_SHORT_NAME, 0);
     }
 
     /**

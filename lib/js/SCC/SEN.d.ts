@@ -74,6 +74,37 @@ export declare class SEN implements flatbuffers.IUnpackableObject<SENT> {
      */
     NOTES(): string | null;
     NOTES(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Current activity as the operator states it, verbatim (DSN Now dish
+     * activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+     */
+    ACTIVITY(): string | null;
+    ACTIVITY(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+     */
+    AZIMUTH_DEG(): number;
+    /**
+     * Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+     */
+    ELEVATION_DEG(): number;
+    /**
+     * Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+     */
+    WIND_SPEED_KMH(): number;
+    /**
+     * True when the antenna serves more than one spacecraft at STATUS_TIME
+     * (DSN Multiple Spacecraft Per Aperture)
+     */
+    IS_MSPA(): boolean;
+    /**
+     * True when the antenna is arrayed with other antennas at STATUS_TIME
+     */
+    IS_ARRAYED(): boolean;
+    /**
+     * True when the antenna is taking delta-DOR measurements at STATUS_TIME
+     */
+    IS_DDOR(): boolean;
     static startSEN(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -94,10 +125,17 @@ export declare class SEN implements flatbuffers.IUnpackableObject<SENT> {
     static createStatisticsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startStatisticsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addNotes(builder: flatbuffers.Builder, NOTESOffset: flatbuffers.Offset): void;
+    static addActivity(builder: flatbuffers.Builder, ACTIVITYOffset: flatbuffers.Offset): void;
+    static addAzimuthDeg(builder: flatbuffers.Builder, AZIMUTH_DEG: number): void;
+    static addElevationDeg(builder: flatbuffers.Builder, ELEVATION_DEG: number): void;
+    static addWindSpeedKmh(builder: flatbuffers.Builder, WIND_SPEED_KMH: number): void;
+    static addIsMspa(builder: flatbuffers.Builder, IS_MSPA: boolean): void;
+    static addIsArrayed(builder: flatbuffers.Builder, IS_ARRAYED: boolean): void;
+    static addIsDdor(builder: flatbuffers.Builder, IS_DDOR: boolean): void;
     static endSEN(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSENBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSENBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createSEN(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, TYPEOffset: flatbuffers.Offset, STATUS: sensorStatus, SITE_IDOffset: flatbuffers.Offset, LATITUDE: number, LONGITUDE: number, ALTITUDE: number, STATUS_TIMEOffset: flatbuffers.Offset, MAINTENANCEOffset: flatbuffers.Offset, PLANSOffset: flatbuffers.Offset, STATISTICSOffset: flatbuffers.Offset, NOTESOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createSEN(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, TYPEOffset: flatbuffers.Offset, STATUS: sensorStatus, SITE_IDOffset: flatbuffers.Offset, LATITUDE: number, LONGITUDE: number, ALTITUDE: number, STATUS_TIMEOffset: flatbuffers.Offset, MAINTENANCEOffset: flatbuffers.Offset, PLANSOffset: flatbuffers.Offset, STATISTICSOffset: flatbuffers.Offset, NOTESOffset: flatbuffers.Offset, ACTIVITYOffset: flatbuffers.Offset, AZIMUTH_DEG: number, ELEVATION_DEG: number, WIND_SPEED_KMH: number, IS_MSPA: boolean, IS_ARRAYED: boolean, IS_DDOR: boolean): flatbuffers.Offset;
     unpack(): SENT;
     unpackTo(_o: SENT): void;
 }
@@ -115,7 +153,14 @@ export declare class SENT implements flatbuffers.IGeneratedObject {
     PLANS: (sensorPlanT)[];
     STATISTICS: (sensorStatsT)[];
     NOTES: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TYPE?: string | Uint8Array | null, STATUS?: sensorStatus, SITE_ID?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, STATUS_TIME?: string | Uint8Array | null, MAINTENANCE?: (sensorMaintenanceEventT)[], PLANS?: (sensorPlanT)[], STATISTICS?: (sensorStatsT)[], NOTES?: string | Uint8Array | null);
+    ACTIVITY: string | Uint8Array | null;
+    AZIMUTH_DEG: number;
+    ELEVATION_DEG: number;
+    WIND_SPEED_KMH: number;
+    IS_MSPA: boolean;
+    IS_ARRAYED: boolean;
+    IS_DDOR: boolean;
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TYPE?: string | Uint8Array | null, STATUS?: sensorStatus, SITE_ID?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, STATUS_TIME?: string | Uint8Array | null, MAINTENANCE?: (sensorMaintenanceEventT)[], PLANS?: (sensorPlanT)[], STATISTICS?: (sensorStatsT)[], NOTES?: string | Uint8Array | null, ACTIVITY?: string | Uint8Array | null, AZIMUTH_DEG?: number, ELEVATION_DEG?: number, WIND_SPEED_KMH?: number, IS_MSPA?: boolean, IS_ARRAYED?: boolean, IS_DDOR?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SEN.d.ts.map

@@ -187,8 +187,66 @@ class SEN(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Current activity as the operator states it, verbatim (DSN Now dish
+    # activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+    # SEN
+    def ACTIVITY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+    # SEN
+    def AZIMUTH_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+    # SEN
+    def ELEVATION_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+    # SEN
+    def WIND_SPEED_KMH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # True when the antenna serves more than one spacecraft at STATUS_TIME
+    # (DSN Multiple Spacecraft Per Aperture)
+    # SEN
+    def IS_MSPA(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # True when the antenna is arrayed with other antennas at STATUS_TIME
+    # SEN
+    def IS_ARRAYED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # True when the antenna is taking delta-DOR measurements at STATUS_TIME
+    # SEN
+    def IS_DDOR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def SENStart(builder):
-    builder.StartObject(13)
+    builder.StartObject(20)
 
 def Start(builder):
     SENStart(builder)
@@ -307,6 +365,48 @@ def SENAddNOTES(builder, NOTES):
 def AddNOTES(builder, NOTES):
     SENAddNOTES(builder, NOTES)
 
+def SENAddACTIVITY(builder, ACTIVITY):
+    builder.PrependUOffsetTRelativeSlot(13, flatbuffers.number_types.UOffsetTFlags.py_type(ACTIVITY), 0)
+
+def AddACTIVITY(builder, ACTIVITY):
+    SENAddACTIVITY(builder, ACTIVITY)
+
+def SENAddAZIMUTH_DEG(builder, AZIMUTH_DEG):
+    builder.PrependFloat64Slot(14, AZIMUTH_DEG, float('nan'))
+
+def AddAZIMUTH_DEG(builder, AZIMUTH_DEG):
+    SENAddAZIMUTH_DEG(builder, AZIMUTH_DEG)
+
+def SENAddELEVATION_DEG(builder, ELEVATION_DEG):
+    builder.PrependFloat64Slot(15, ELEVATION_DEG, float('nan'))
+
+def AddELEVATION_DEG(builder, ELEVATION_DEG):
+    SENAddELEVATION_DEG(builder, ELEVATION_DEG)
+
+def SENAddWIND_SPEED_KMH(builder, WIND_SPEED_KMH):
+    builder.PrependFloat64Slot(16, WIND_SPEED_KMH, float('nan'))
+
+def AddWIND_SPEED_KMH(builder, WIND_SPEED_KMH):
+    SENAddWIND_SPEED_KMH(builder, WIND_SPEED_KMH)
+
+def SENAddIS_MSPA(builder, IS_MSPA):
+    builder.PrependBoolSlot(17, IS_MSPA, 0)
+
+def AddIS_MSPA(builder, IS_MSPA):
+    SENAddIS_MSPA(builder, IS_MSPA)
+
+def SENAddIS_ARRAYED(builder, IS_ARRAYED):
+    builder.PrependBoolSlot(18, IS_ARRAYED, 0)
+
+def AddIS_ARRAYED(builder, IS_ARRAYED):
+    SENAddIS_ARRAYED(builder, IS_ARRAYED)
+
+def SENAddIS_DDOR(builder, IS_DDOR):
+    builder.PrependBoolSlot(19, IS_DDOR, 0)
+
+def AddIS_DDOR(builder, IS_DDOR):
+    SENAddIS_DDOR(builder, IS_DDOR)
+
 def SENEnd(builder):
     return builder.EndObject()
 
@@ -339,6 +439,13 @@ class SENT(object):
         PLANS = None,
         STATISTICS = None,
         NOTES = None,
+        ACTIVITY = None,
+        AZIMUTH_DEG = float('nan'),
+        ELEVATION_DEG = float('nan'),
+        WIND_SPEED_KMH = float('nan'),
+        IS_MSPA = False,
+        IS_ARRAYED = False,
+        IS_DDOR = False,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -353,6 +460,13 @@ class SENT(object):
         self.PLANS = PLANS  # type: Optional[List[sensorPlan.sensorPlanT]]
         self.STATISTICS = STATISTICS  # type: Optional[List[sensorStats.sensorStatsT]]
         self.NOTES = NOTES  # type: Optional[str]
+        self.ACTIVITY = ACTIVITY  # type: Optional[str]
+        self.AZIMUTH_DEG = AZIMUTH_DEG  # type: float
+        self.ELEVATION_DEG = ELEVATION_DEG  # type: float
+        self.WIND_SPEED_KMH = WIND_SPEED_KMH  # type: float
+        self.IS_MSPA = IS_MSPA  # type: bool
+        self.IS_ARRAYED = IS_ARRAYED  # type: bool
+        self.IS_DDOR = IS_DDOR  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -409,6 +523,13 @@ class SENT(object):
                     sensorStats_ = sensorStats.sensorStatsT.InitFromObj(SEN.STATISTICS(i))
                     self.STATISTICS.append(sensorStats_)
         self.NOTES = SEN.NOTES()
+        self.ACTIVITY = SEN.ACTIVITY()
+        self.AZIMUTH_DEG = SEN.AZIMUTH_DEG()
+        self.ELEVATION_DEG = SEN.ELEVATION_DEG()
+        self.WIND_SPEED_KMH = SEN.WIND_SPEED_KMH()
+        self.IS_MSPA = SEN.IS_MSPA()
+        self.IS_ARRAYED = SEN.IS_ARRAYED()
+        self.IS_DDOR = SEN.IS_DDOR()
 
     # SENT
     def Pack(self, builder):
@@ -448,6 +569,8 @@ class SENT(object):
             STATISTICS = builder.EndVector()
         if self.NOTES is not None:
             NOTES = builder.CreateString(self.NOTES)
+        if self.ACTIVITY is not None:
+            ACTIVITY = builder.CreateString(self.ACTIVITY)
         SENStart(builder)
         if self.ID is not None:
             SENAddID(builder, ID)
@@ -471,5 +594,13 @@ class SENT(object):
             SENAddSTATISTICS(builder, STATISTICS)
         if self.NOTES is not None:
             SENAddNOTES(builder, NOTES)
+        if self.ACTIVITY is not None:
+            SENAddACTIVITY(builder, ACTIVITY)
+        SENAddAZIMUTH_DEG(builder, self.AZIMUTH_DEG)
+        SENAddELEVATION_DEG(builder, self.ELEVATION_DEG)
+        SENAddWIND_SPEED_KMH(builder, self.WIND_SPEED_KMH)
+        SENAddIS_MSPA(builder, self.IS_MSPA)
+        SENAddIS_ARRAYED(builder, self.IS_ARRAYED)
+        SENAddIS_DDOR(builder, self.IS_DDOR)
         SEN = SENEnd(builder)
         return SEN

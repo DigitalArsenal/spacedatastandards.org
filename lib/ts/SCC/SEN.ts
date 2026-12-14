@@ -166,8 +166,68 @@ NOTES(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Current activity as the operator states it, verbatim (DSN Now dish
+ * activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+ */
+ACTIVITY():string|null
+ACTIVITY(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ACTIVITY(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+ */
+AZIMUTH_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+ */
+ELEVATION_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+ */
+WIND_SPEED_KMH():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * True when the antenna serves more than one spacecraft at STATUS_TIME
+ * (DSN Multiple Spacecraft Per Aperture)
+ */
+IS_MSPA():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * True when the antenna is arrayed with other antennas at STATUS_TIME
+ */
+IS_ARRAYED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * True when the antenna is taking delta-DOR measurements at STATUS_TIME
+ */
+IS_DDOR():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startSEN(builder:flatbuffers.Builder) {
-  builder.startObject(13);
+  builder.startObject(20);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -258,6 +318,34 @@ static addNotes(builder:flatbuffers.Builder, NOTESOffset:flatbuffers.Offset) {
   builder.addFieldOffset(12, NOTESOffset, 0);
 }
 
+static addActivity(builder:flatbuffers.Builder, ACTIVITYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(13, ACTIVITYOffset, 0);
+}
+
+static addAzimuthDeg(builder:flatbuffers.Builder, AZIMUTH_DEG:number) {
+  builder.addFieldFloat64(14, AZIMUTH_DEG, NaN);
+}
+
+static addElevationDeg(builder:flatbuffers.Builder, ELEVATION_DEG:number) {
+  builder.addFieldFloat64(15, ELEVATION_DEG, NaN);
+}
+
+static addWindSpeedKmh(builder:flatbuffers.Builder, WIND_SPEED_KMH:number) {
+  builder.addFieldFloat64(16, WIND_SPEED_KMH, NaN);
+}
+
+static addIsMspa(builder:flatbuffers.Builder, IS_MSPA:boolean) {
+  builder.addFieldInt8(17, +IS_MSPA, +false);
+}
+
+static addIsArrayed(builder:flatbuffers.Builder, IS_ARRAYED:boolean) {
+  builder.addFieldInt8(18, +IS_ARRAYED, +false);
+}
+
+static addIsDdor(builder:flatbuffers.Builder, IS_DDOR:boolean) {
+  builder.addFieldInt8(19, +IS_DDOR, +false);
+}
+
 static endSEN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -271,7 +359,7 @@ static finishSizePrefixedSENBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$SEN', true);
 }
 
-static createSEN(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, TYPEOffset:flatbuffers.Offset, STATUS:sensorStatus, SITE_IDOffset:flatbuffers.Offset, LATITUDE:number, LONGITUDE:number, ALTITUDE:number, STATUS_TIMEOffset:flatbuffers.Offset, MAINTENANCEOffset:flatbuffers.Offset, PLANSOffset:flatbuffers.Offset, STATISTICSOffset:flatbuffers.Offset, NOTESOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createSEN(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, TYPEOffset:flatbuffers.Offset, STATUS:sensorStatus, SITE_IDOffset:flatbuffers.Offset, LATITUDE:number, LONGITUDE:number, ALTITUDE:number, STATUS_TIMEOffset:flatbuffers.Offset, MAINTENANCEOffset:flatbuffers.Offset, PLANSOffset:flatbuffers.Offset, STATISTICSOffset:flatbuffers.Offset, NOTESOffset:flatbuffers.Offset, ACTIVITYOffset:flatbuffers.Offset, AZIMUTH_DEG:number, ELEVATION_DEG:number, WIND_SPEED_KMH:number, IS_MSPA:boolean, IS_ARRAYED:boolean, IS_DDOR:boolean):flatbuffers.Offset {
   SEN.startSEN(builder);
   SEN.addId(builder, IDOffset);
   SEN.addName(builder, NAMEOffset);
@@ -286,6 +374,13 @@ static createSEN(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEO
   SEN.addPlans(builder, PLANSOffset);
   SEN.addStatistics(builder, STATISTICSOffset);
   SEN.addNotes(builder, NOTESOffset);
+  SEN.addActivity(builder, ACTIVITYOffset);
+  SEN.addAzimuthDeg(builder, AZIMUTH_DEG);
+  SEN.addElevationDeg(builder, ELEVATION_DEG);
+  SEN.addWindSpeedKmh(builder, WIND_SPEED_KMH);
+  SEN.addIsMspa(builder, IS_MSPA);
+  SEN.addIsArrayed(builder, IS_ARRAYED);
+  SEN.addIsDdor(builder, IS_DDOR);
   return SEN.endSEN(builder);
 }
 
@@ -303,7 +398,14 @@ unpack(): SENT {
     this.bb!.createObjList<sensorMaintenanceEvent, sensorMaintenanceEventT>(this.MAINTENANCE.bind(this), this.maintenanceLength()),
     this.bb!.createObjList<sensorPlan, sensorPlanT>(this.PLANS.bind(this), this.plansLength()),
     this.bb!.createObjList<sensorStats, sensorStatsT>(this.STATISTICS.bind(this), this.statisticsLength()),
-    this.NOTES()
+    this.NOTES(),
+    this.ACTIVITY(),
+    this.AZIMUTH_DEG(),
+    this.ELEVATION_DEG(),
+    this.WIND_SPEED_KMH(),
+    this.IS_MSPA(),
+    this.IS_ARRAYED(),
+    this.IS_DDOR()
   );
 }
 
@@ -322,6 +424,13 @@ unpackTo(_o: SENT): void {
   _o.PLANS = this.bb!.createObjList<sensorPlan, sensorPlanT>(this.PLANS.bind(this), this.plansLength());
   _o.STATISTICS = this.bb!.createObjList<sensorStats, sensorStatsT>(this.STATISTICS.bind(this), this.statisticsLength());
   _o.NOTES = this.NOTES();
+  _o.ACTIVITY = this.ACTIVITY();
+  _o.AZIMUTH_DEG = this.AZIMUTH_DEG();
+  _o.ELEVATION_DEG = this.ELEVATION_DEG();
+  _o.WIND_SPEED_KMH = this.WIND_SPEED_KMH();
+  _o.IS_MSPA = this.IS_MSPA();
+  _o.IS_ARRAYED = this.IS_ARRAYED();
+  _o.IS_DDOR = this.IS_DDOR();
 }
 }
 
@@ -339,7 +448,14 @@ constructor(
   public MAINTENANCE: (sensorMaintenanceEventT)[] = [],
   public PLANS: (sensorPlanT)[] = [],
   public STATISTICS: (sensorStatsT)[] = [],
-  public NOTES: string|Uint8Array|null = null
+  public NOTES: string|Uint8Array|null = null,
+  public ACTIVITY: string|Uint8Array|null = null,
+  public AZIMUTH_DEG: number = NaN,
+  public ELEVATION_DEG: number = NaN,
+  public WIND_SPEED_KMH: number = NaN,
+  public IS_MSPA: boolean = false,
+  public IS_ARRAYED: boolean = false,
+  public IS_DDOR: boolean = false
 ){}
 
 
@@ -353,6 +469,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PLANS = SEN.createPlansVector(builder, builder.createObjectOffsetList(this.PLANS));
   const STATISTICS = SEN.createStatisticsVector(builder, builder.createObjectOffsetList(this.STATISTICS));
   const NOTES = (this.NOTES !== null ? builder.createString(this.NOTES!) : 0);
+  const ACTIVITY = (this.ACTIVITY !== null ? builder.createString(this.ACTIVITY!) : 0);
 
   return SEN.createSEN(builder,
     ID,
@@ -367,7 +484,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     MAINTENANCE,
     PLANS,
     STATISTICS,
-    NOTES
+    NOTES,
+    ACTIVITY,
+    this.AZIMUTH_DEG,
+    this.ELEVATION_DEG,
+    this.WIND_SPEED_KMH,
+    this.IS_MSPA,
+    this.IS_ARRAYED,
+    this.IS_DDOR
   );
 }
 }

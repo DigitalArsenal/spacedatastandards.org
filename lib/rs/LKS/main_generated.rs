@@ -224,6 +224,114 @@ impl<'a> ::flatbuffers::Verifiable for linkCondition {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for linkCondition {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_LINK_SIGNAL_CONTENT: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_LINK_SIGNAL_CONTENT: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_LINK_SIGNAL_CONTENT: [linkSignalContent; 4] = [
+    linkSignalContent::UNSPECIFIED,
+    linkSignalContent::NONE,
+    linkSignalContent::CARRIER,
+    linkSignalContent::DATA,
+];
+
+/// What one direction of a link carries. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct linkSignalContent(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl linkSignalContent {
+    /// Not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// No signal (DSN Now signalType "none").
+    pub const NONE: Self = Self(1);
+    /// Unmodulated carrier only (DSN Now signalType "carrier").
+    pub const CARRIER: Self = Self(2);
+    /// Carrier modulated with data (DSN Now signalType "data").
+    pub const DATA: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::NONE,
+        Self::CARRIER,
+        Self::DATA,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::NONE => Some("NONE"),
+            Self::CARRIER => Some("CARRIER"),
+            Self::DATA => Some("DATA"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for linkSignalContent {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for linkSignalContent {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for linkSignalContent {
+    type Output = linkSignalContent;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for linkSignalContent {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for linkSignalContent {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for linkSignalContent {}
+
 pub enum LKSOffset {}
 
 /// Link Status
@@ -266,6 +374,12 @@ impl<'a> LKS<'a> {
     pub const VT_DATA_RATE2_TO1: ::flatbuffers::VOffsetT = 46;
     pub const VT_SYS_CAP: ::flatbuffers::VOffsetT = 48;
     pub const VT_OPS_CAP: ::flatbuffers::VOffsetT = 50;
+    pub const VT_SIGNAL_TYPE1_TO2: ::flatbuffers::VOffsetT = 52;
+    pub const VT_SIGNAL_TYPE2_TO1: ::flatbuffers::VOffsetT = 54;
+    pub const VT_FREQUENCY1_TO2_HZ: ::flatbuffers::VOffsetT = 56;
+    pub const VT_FREQUENCY2_TO1_HZ: ::flatbuffers::VOffsetT = 58;
+    pub const VT_TRANSMIT_POWER1_TO2_KW: ::flatbuffers::VOffsetT = 60;
+    pub const VT_RECEIVED_POWER2_TO1_DBM: ::flatbuffers::VOffsetT = 62;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -278,6 +392,10 @@ impl<'a> LKS<'a> {
         args: &'args LKSArgs<'args>
     ) -> ::flatbuffers::WIPOffset<LKS<'bldr>> {
         let mut builder = LKSBuilder::new(_fbb);
+        builder.add_RECEIVED_POWER2_TO1_DBM(args.RECEIVED_POWER2_TO1_DBM);
+        builder.add_TRANSMIT_POWER1_TO2_KW(args.TRANSMIT_POWER1_TO2_KW);
+        builder.add_FREQUENCY2_TO1_HZ(args.FREQUENCY2_TO1_HZ);
+        builder.add_FREQUENCY1_TO2_HZ(args.FREQUENCY1_TO2_HZ);
         builder.add_DATA_RATE2_TO1(args.DATA_RATE2_TO1);
         builder.add_DATA_RATE1_TO2(args.DATA_RATE1_TO2);
         builder.add_END_POINT2_LON(args.END_POINT2_LON);
@@ -300,6 +418,8 @@ impl<'a> LKS<'a> {
         builder.add_SAT_NO1(args.SAT_NO1);
         if let Some(x) = args.ID_ON_ORBIT1 { builder.add_ID_ON_ORBIT1(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_SIGNAL_TYPE2_TO1(args.SIGNAL_TYPE2_TO1);
+        builder.add_SIGNAL_TYPE1_TO2(args.SIGNAL_TYPE1_TO2);
         builder.add_LINK_STATE(args.LINK_STATE);
         builder.add_LINK_TYPE(args.LINK_TYPE);
         builder.finish()
@@ -358,6 +478,12 @@ impl<'a> LKS<'a> {
         let OPS_CAP = self.OPS_CAP().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let SIGNAL_TYPE1_TO2 = self.SIGNAL_TYPE1_TO2();
+        let SIGNAL_TYPE2_TO1 = self.SIGNAL_TYPE2_TO1();
+        let FREQUENCY1_TO2_HZ = self.FREQUENCY1_TO2_HZ();
+        let FREQUENCY2_TO1_HZ = self.FREQUENCY2_TO1_HZ();
+        let TRANSMIT_POWER1_TO2_KW = self.TRANSMIT_POWER1_TO2_KW();
+        let RECEIVED_POWER2_TO1_DBM = self.RECEIVED_POWER2_TO1_DBM();
         LKST {
             ID,
             ID_ON_ORBIT1,
@@ -383,6 +509,12 @@ impl<'a> LKS<'a> {
             DATA_RATE2_TO1,
             SYS_CAP,
             OPS_CAP,
+            SIGNAL_TYPE1_TO2,
+            SIGNAL_TYPE2_TO1,
+            FREQUENCY1_TO2_HZ,
+            FREQUENCY2_TO1_HZ,
+            TRANSMIT_POWER1_TO2_KW,
+            RECEIVED_POWER2_TO1_DBM,
         }
     }
 
@@ -601,6 +733,63 @@ impl<'a> LKS<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LKS::VT_OPS_CAP, None)}
     }
+
+    /// What the signal from endpoint 1 to 2 carries. For a ground link endpoint 1
+    /// is the ground antenna, so this is the uplink.
+    #[inline]
+    pub fn SIGNAL_TYPE1_TO2(&self) -> linkSignalContent {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<linkSignalContent>(LKS::VT_SIGNAL_TYPE1_TO2, Some(linkSignalContent::UNSPECIFIED)).unwrap()}
+    }
+
+    /// What the signal from endpoint 2 to 1 carries (the downlink of a ground link)
+    #[inline]
+    pub fn SIGNAL_TYPE2_TO1(&self) -> linkSignalContent {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<linkSignalContent>(LKS::VT_SIGNAL_TYPE2_TO1, Some(linkSignalContent::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Carrier frequency from endpoint 1 to 2 (Hz); NaN when not stated
+    #[inline]
+    pub fn FREQUENCY1_TO2_HZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LKS::VT_FREQUENCY1_TO2_HZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Carrier frequency from endpoint 2 to 1 (Hz); NaN when not stated
+    #[inline]
+    pub fn FREQUENCY2_TO1_HZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LKS::VT_FREQUENCY2_TO1_HZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Power endpoint 1 transmits toward endpoint 2 (kW; DSN Now uplink power);
+    /// NaN when not stated
+    #[inline]
+    pub fn TRANSMIT_POWER1_TO2_KW(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LKS::VT_TRANSMIT_POWER1_TO2_KW, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Power of the endpoint 2 signal as received at endpoint 1 (dBm; DSN Now
+    /// downlink power); NaN when not stated
+    #[inline]
+    pub fn RECEIVED_POWER2_TO1_DBM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LKS::VT_RECEIVED_POWER2_TO1_DBM, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for LKS<'_> {
@@ -633,6 +822,12 @@ impl ::flatbuffers::Verifiable for LKS<'_> {
             .visit_field::<f64>("DATA_RATE2_TO1", Self::VT_DATA_RATE2_TO1, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SYS_CAP", Self::VT_SYS_CAP, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OPS_CAP", Self::VT_OPS_CAP, false)?
+            .visit_field::<linkSignalContent>("SIGNAL_TYPE1_TO2", Self::VT_SIGNAL_TYPE1_TO2, false)?
+            .visit_field::<linkSignalContent>("SIGNAL_TYPE2_TO1", Self::VT_SIGNAL_TYPE2_TO1, false)?
+            .visit_field::<f64>("FREQUENCY1_TO2_HZ", Self::VT_FREQUENCY1_TO2_HZ, false)?
+            .visit_field::<f64>("FREQUENCY2_TO1_HZ", Self::VT_FREQUENCY2_TO1_HZ, false)?
+            .visit_field::<f64>("TRANSMIT_POWER1_TO2_KW", Self::VT_TRANSMIT_POWER1_TO2_KW, false)?
+            .visit_field::<f64>("RECEIVED_POWER2_TO1_DBM", Self::VT_RECEIVED_POWER2_TO1_DBM, false)?
             .finish();
         Ok(())
     }
@@ -663,6 +858,12 @@ pub struct LKSArgs<'a> {
     pub DATA_RATE2_TO1: f64,
     pub SYS_CAP: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub OPS_CAP: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SIGNAL_TYPE1_TO2: linkSignalContent,
+    pub SIGNAL_TYPE2_TO1: linkSignalContent,
+    pub FREQUENCY1_TO2_HZ: f64,
+    pub FREQUENCY2_TO1_HZ: f64,
+    pub TRANSMIT_POWER1_TO2_KW: f64,
+    pub RECEIVED_POWER2_TO1_DBM: f64,
 }
 
 impl<'a> Default for LKSArgs<'a> {
@@ -693,6 +894,12 @@ impl<'a> Default for LKSArgs<'a> {
             DATA_RATE2_TO1: 0.0,
             SYS_CAP: None,
             OPS_CAP: None,
+            SIGNAL_TYPE1_TO2: linkSignalContent::UNSPECIFIED,
+            SIGNAL_TYPE2_TO1: linkSignalContent::UNSPECIFIED,
+            FREQUENCY1_TO2_HZ: f64::NAN,
+            FREQUENCY2_TO1_HZ: f64::NAN,
+            TRANSMIT_POWER1_TO2_KW: f64::NAN,
+            RECEIVED_POWER2_TO1_DBM: f64::NAN,
         }
     }
 }
@@ -824,6 +1031,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LKSBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SIGNAL_TYPE1_TO2(&mut self, SIGNAL_TYPE1_TO2: linkSignalContent) {
+        self.fbb_.push_slot::<linkSignalContent>(LKS::VT_SIGNAL_TYPE1_TO2, SIGNAL_TYPE1_TO2, linkSignalContent::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_SIGNAL_TYPE2_TO1(&mut self, SIGNAL_TYPE2_TO1: linkSignalContent) {
+        self.fbb_.push_slot::<linkSignalContent>(LKS::VT_SIGNAL_TYPE2_TO1, SIGNAL_TYPE2_TO1, linkSignalContent::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_FREQUENCY1_TO2_HZ(&mut self, FREQUENCY1_TO2_HZ: f64) {
+        self.fbb_.push_slot::<f64>(LKS::VT_FREQUENCY1_TO2_HZ, FREQUENCY1_TO2_HZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FREQUENCY2_TO1_HZ(&mut self, FREQUENCY2_TO1_HZ: f64) {
+        self.fbb_.push_slot::<f64>(LKS::VT_FREQUENCY2_TO1_HZ, FREQUENCY2_TO1_HZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TRANSMIT_POWER1_TO2_KW(&mut self, TRANSMIT_POWER1_TO2_KW: f64) {
+        self.fbb_.push_slot::<f64>(LKS::VT_TRANSMIT_POWER1_TO2_KW, TRANSMIT_POWER1_TO2_KW, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RECEIVED_POWER2_TO1_DBM(&mut self, RECEIVED_POWER2_TO1_DBM: f64) {
+        self.fbb_.push_slot::<f64>(LKS::VT_RECEIVED_POWER2_TO1_DBM, RECEIVED_POWER2_TO1_DBM, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LKSBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         LKSBuilder {
@@ -866,6 +1103,12 @@ impl ::core::fmt::Debug for LKS<'_> {
         ds.field("DATA_RATE2_TO1", &self.DATA_RATE2_TO1());
         ds.field("SYS_CAP", &self.SYS_CAP());
         ds.field("OPS_CAP", &self.OPS_CAP());
+        ds.field("SIGNAL_TYPE1_TO2", &self.SIGNAL_TYPE1_TO2());
+        ds.field("SIGNAL_TYPE2_TO1", &self.SIGNAL_TYPE2_TO1());
+        ds.field("FREQUENCY1_TO2_HZ", &self.FREQUENCY1_TO2_HZ());
+        ds.field("FREQUENCY2_TO1_HZ", &self.FREQUENCY2_TO1_HZ());
+        ds.field("TRANSMIT_POWER1_TO2_KW", &self.TRANSMIT_POWER1_TO2_KW());
+        ds.field("RECEIVED_POWER2_TO1_DBM", &self.RECEIVED_POWER2_TO1_DBM());
         ds.finish()
     }
 }
@@ -897,6 +1140,12 @@ pub struct LKST {
     pub DATA_RATE2_TO1: f64,
     pub SYS_CAP: Option<alloc::string::String>,
     pub OPS_CAP: Option<alloc::string::String>,
+    pub SIGNAL_TYPE1_TO2: linkSignalContent,
+    pub SIGNAL_TYPE2_TO1: linkSignalContent,
+    pub FREQUENCY1_TO2_HZ: f64,
+    pub FREQUENCY2_TO1_HZ: f64,
+    pub TRANSMIT_POWER1_TO2_KW: f64,
+    pub RECEIVED_POWER2_TO1_DBM: f64,
 }
 
 impl Default for LKST {
@@ -926,6 +1175,12 @@ impl Default for LKST {
             DATA_RATE2_TO1: 0.0,
             SYS_CAP: None,
             OPS_CAP: None,
+            SIGNAL_TYPE1_TO2: linkSignalContent::UNSPECIFIED,
+            SIGNAL_TYPE2_TO1: linkSignalContent::UNSPECIFIED,
+            FREQUENCY1_TO2_HZ: f64::NAN,
+            FREQUENCY2_TO1_HZ: f64::NAN,
+            TRANSMIT_POWER1_TO2_KW: f64::NAN,
+            RECEIVED_POWER2_TO1_DBM: f64::NAN,
         }
     }
 }
@@ -987,6 +1242,12 @@ impl LKST {
         let OPS_CAP = self.OPS_CAP.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let SIGNAL_TYPE1_TO2 = self.SIGNAL_TYPE1_TO2;
+        let SIGNAL_TYPE2_TO1 = self.SIGNAL_TYPE2_TO1;
+        let FREQUENCY1_TO2_HZ = self.FREQUENCY1_TO2_HZ;
+        let FREQUENCY2_TO1_HZ = self.FREQUENCY2_TO1_HZ;
+        let TRANSMIT_POWER1_TO2_KW = self.TRANSMIT_POWER1_TO2_KW;
+        let RECEIVED_POWER2_TO1_DBM = self.RECEIVED_POWER2_TO1_DBM;
         LKS::create(_fbb, &LKSArgs{
             ID,
             ID_ON_ORBIT1,
@@ -1012,6 +1273,12 @@ impl LKST {
             DATA_RATE2_TO1,
             SYS_CAP,
             OPS_CAP,
+            SIGNAL_TYPE1_TO2,
+            SIGNAL_TYPE2_TO1,
+            FREQUENCY1_TO2_HZ,
+            FREQUENCY2_TO1_HZ,
+            TRANSMIT_POWER1_TO2_KW,
+            RECEIVED_POWER2_TO1_DBM,
         })
     }
 }

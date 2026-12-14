@@ -248,13 +248,36 @@ class SEN : flatbuffers.handle
     /// Additional notes
     def NOTES() -> string:
         return flatbuffers.field_string(buf_, pos_, 28)
+    /// Current activity as the operator states it, verbatim (DSN Now dish
+    /// activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+    def ACTIVITY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 30)
+    /// Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+    def AZIMUTH_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 32, nan)
+    /// Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+    def ELEVATION_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 34, nan)
+    /// Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+    def WIND_SPEED_KMH() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, nan)
+    /// True when the antenna serves more than one spacecraft at STATUS_TIME
+    /// (DSN Multiple Spacecraft Per Aperture)
+    def IS_MSPA() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 38, 0))
+    /// True when the antenna is arrayed with other antennas at STATUS_TIME
+    def IS_ARRAYED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 40, 0))
+    /// True when the antenna is taking delta-DOR measurements at STATUS_TIME
+    def IS_DDOR() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 42, 0))
 
 def GetRootAsSEN(buf:string): return SEN { buf, flatbuffers.indirect(buf, 0) }
 
 struct SENBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(13)
+        b_.StartObject(20)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -294,6 +317,27 @@ struct SENBuilder:
         return this
     def add_NOTES(NOTES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(12, NOTES)
+        return this
+    def add_ACTIVITY(ACTIVITY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, ACTIVITY)
+        return this
+    def add_AZIMUTH_DEG(AZIMUTH_DEG:float):
+        b_.PrependFloat64Slot(14, AZIMUTH_DEG, nan)
+        return this
+    def add_ELEVATION_DEG(ELEVATION_DEG:float):
+        b_.PrependFloat64Slot(15, ELEVATION_DEG, nan)
+        return this
+    def add_WIND_SPEED_KMH(WIND_SPEED_KMH:float):
+        b_.PrependFloat64Slot(16, WIND_SPEED_KMH, nan)
+        return this
+    def add_IS_MSPA(IS_MSPA:bool):
+        b_.PrependBoolSlot(17, IS_MSPA, 0)
+        return this
+    def add_IS_ARRAYED(IS_ARRAYED:bool):
+        b_.PrependBoolSlot(18, IS_ARRAYED, 0)
+        return this
+    def add_IS_DDOR(IS_DDOR:bool):
+        b_.PrependBoolSlot(19, IS_DDOR, 0)
         return this
     def end():
         return b_.EndObject()

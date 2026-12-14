@@ -542,7 +542,14 @@ struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MAINTENANCE = 22,
     VT_PLANS = 24,
     VT_STATISTICS = 26,
-    VT_NOTES = 28
+    VT_NOTES = 28,
+    VT_ACTIVITY = 30,
+    VT_AZIMUTH_DEG = 32,
+    VT_ELEVATION_DEG = 34,
+    VT_WIND_SPEED_KMH = 36,
+    VT_IS_MSPA = 38,
+    VT_IS_ARRAYED = 40,
+    VT_IS_DDOR = 42
   };
   /// Unique sensor identifier
   const ::flatbuffers::String *ID() const {
@@ -596,6 +603,36 @@ struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *NOTES() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
   }
+  /// Current activity as the operator states it, verbatim (DSN Now dish
+  /// activity, e.g. "Spacecraft Telemetry, Tracking, and Command")
+  const ::flatbuffers::String *ACTIVITY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ACTIVITY);
+  }
+  /// Antenna azimuth at STATUS_TIME in degrees; NaN when not reported
+  double AZIMUTH_DEG() const {
+    return GetField<double>(VT_AZIMUTH_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Antenna elevation at STATUS_TIME in degrees; NaN when not reported
+  double ELEVATION_DEG() const {
+    return GetField<double>(VT_ELEVATION_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Wind speed at the sensor at STATUS_TIME in km/h; NaN when not reported
+  double WIND_SPEED_KMH() const {
+    return GetField<double>(VT_WIND_SPEED_KMH, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True when the antenna serves more than one spacecraft at STATUS_TIME
+  /// (DSN Multiple Spacecraft Per Aperture)
+  bool IS_MSPA() const {
+    return GetField<uint8_t>(VT_IS_MSPA, 0) != 0;
+  }
+  /// True when the antenna is arrayed with other antennas at STATUS_TIME
+  bool IS_ARRAYED() const {
+    return GetField<uint8_t>(VT_IS_ARRAYED, 0) != 0;
+  }
+  /// True when the antenna is taking delta-DOR measurements at STATUS_TIME
+  bool IS_DDOR() const {
+    return GetField<uint8_t>(VT_IS_DDOR, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -624,6 +661,14 @@ struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(STATISTICS()) &&
            VerifyOffset(verifier, VT_NOTES) &&
            verifier.VerifyString(NOTES()) &&
+           VerifyOffset(verifier, VT_ACTIVITY) &&
+           verifier.VerifyString(ACTIVITY()) &&
+           VerifyField<double>(verifier, VT_AZIMUTH_DEG, 8) &&
+           VerifyField<double>(verifier, VT_ELEVATION_DEG, 8) &&
+           VerifyField<double>(verifier, VT_WIND_SPEED_KMH, 8) &&
+           VerifyField<uint8_t>(verifier, VT_IS_MSPA, 1) &&
+           VerifyField<uint8_t>(verifier, VT_IS_ARRAYED, 1) &&
+           VerifyField<uint8_t>(verifier, VT_IS_DDOR, 1) &&
            verifier.EndTable();
   }
 };
@@ -671,6 +716,27 @@ struct SENBuilder {
   void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
     fbb_.AddOffset(SEN::VT_NOTES, NOTES);
   }
+  void add_ACTIVITY(::flatbuffers::Offset<::flatbuffers::String> ACTIVITY) {
+    fbb_.AddOffset(SEN::VT_ACTIVITY, ACTIVITY);
+  }
+  void add_AZIMUTH_DEG(double AZIMUTH_DEG) {
+    fbb_.AddElement<double>(SEN::VT_AZIMUTH_DEG, AZIMUTH_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ELEVATION_DEG(double ELEVATION_DEG) {
+    fbb_.AddElement<double>(SEN::VT_ELEVATION_DEG, ELEVATION_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WIND_SPEED_KMH(double WIND_SPEED_KMH) {
+    fbb_.AddElement<double>(SEN::VT_WIND_SPEED_KMH, WIND_SPEED_KMH, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_IS_MSPA(bool IS_MSPA) {
+    fbb_.AddElement<uint8_t>(SEN::VT_IS_MSPA, static_cast<uint8_t>(IS_MSPA), 0);
+  }
+  void add_IS_ARRAYED(bool IS_ARRAYED) {
+    fbb_.AddElement<uint8_t>(SEN::VT_IS_ARRAYED, static_cast<uint8_t>(IS_ARRAYED), 0);
+  }
+  void add_IS_DDOR(bool IS_DDOR) {
+    fbb_.AddElement<uint8_t>(SEN::VT_IS_DDOR, static_cast<uint8_t>(IS_DDOR), 0);
+  }
   explicit SENBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -696,11 +762,22 @@ inline ::flatbuffers::Offset<SEN> CreateSEN(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<sensorMaintenanceEvent>>> MAINTENANCE = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<sensorPlan>>> PLANS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<sensorStats>>> STATISTICS = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ACTIVITY = 0,
+    double AZIMUTH_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ELEVATION_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double WIND_SPEED_KMH = std::numeric_limits<double>::quiet_NaN(),
+    bool IS_MSPA = false,
+    bool IS_ARRAYED = false,
+    bool IS_DDOR = false) {
   SENBuilder builder_(_fbb);
+  builder_.add_WIND_SPEED_KMH(WIND_SPEED_KMH);
+  builder_.add_ELEVATION_DEG(ELEVATION_DEG);
+  builder_.add_AZIMUTH_DEG(AZIMUTH_DEG);
   builder_.add_ALTITUDE(ALTITUDE);
   builder_.add_LONGITUDE(LONGITUDE);
   builder_.add_LATITUDE(LATITUDE);
+  builder_.add_ACTIVITY(ACTIVITY);
   builder_.add_NOTES(NOTES);
   builder_.add_STATISTICS(STATISTICS);
   builder_.add_PLANS(PLANS);
@@ -710,6 +787,9 @@ inline ::flatbuffers::Offset<SEN> CreateSEN(
   builder_.add_TYPE(TYPE);
   builder_.add_NAME(NAME);
   builder_.add_ID(ID);
+  builder_.add_IS_DDOR(IS_DDOR);
+  builder_.add_IS_ARRAYED(IS_ARRAYED);
+  builder_.add_IS_MSPA(IS_MSPA);
   builder_.add_STATUS(STATUS);
   return builder_.Finish();
 }
@@ -728,7 +808,14 @@ inline ::flatbuffers::Offset<SEN> CreateSENDirect(
     const std::vector<::flatbuffers::Offset<sensorMaintenanceEvent>> *MAINTENANCE = nullptr,
     const std::vector<::flatbuffers::Offset<sensorPlan>> *PLANS = nullptr,
     const std::vector<::flatbuffers::Offset<sensorStats>> *STATISTICS = nullptr,
-    const char *NOTES = nullptr) {
+    const char *NOTES = nullptr,
+    const char *ACTIVITY = nullptr,
+    double AZIMUTH_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ELEVATION_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double WIND_SPEED_KMH = std::numeric_limits<double>::quiet_NaN(),
+    bool IS_MSPA = false,
+    bool IS_ARRAYED = false,
+    bool IS_DDOR = false) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto TYPE__ = TYPE ? _fbb.CreateString(TYPE) : 0;
@@ -738,6 +825,7 @@ inline ::flatbuffers::Offset<SEN> CreateSENDirect(
   auto PLANS__ = PLANS ? _fbb.CreateVector<::flatbuffers::Offset<sensorPlan>>(*PLANS) : 0;
   auto STATISTICS__ = STATISTICS ? _fbb.CreateVector<::flatbuffers::Offset<sensorStats>>(*STATISTICS) : 0;
   auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
+  auto ACTIVITY__ = ACTIVITY ? _fbb.CreateString(ACTIVITY) : 0;
   return CreateSEN(
       _fbb,
       ID__,
@@ -752,7 +840,14 @@ inline ::flatbuffers::Offset<SEN> CreateSENDirect(
       MAINTENANCE__,
       PLANS__,
       STATISTICS__,
-      NOTES__);
+      NOTES__,
+      ACTIVITY__,
+      AZIMUTH_DEG,
+      ELEVATION_DEG,
+      WIND_SPEED_KMH,
+      IS_MSPA,
+      IS_ARRAYED,
+      IS_DDOR);
 }
 
 inline const SEN *GetSEN(const void *buf) {
